@@ -141,7 +141,7 @@ async function resolveEditableFilePath(relativePath, options = {}) {
   return null;
 }
 
-async function readRequestJsonBody(request) {
+async function readRequestJsonBody(request, { strictUtf8 = false, signal } = {}) {
   return await new Promise((resolve, reject) => {
     const bodyChunks = [];
     let bodyBytes = 0;
@@ -166,9 +166,15 @@ async function readRequestJsonBody(request) {
         return;
       }
       finished = true;
+      signal?.removeEventListener('abort', onAbort);
       reject(error);
     };
 
+    function onAbort() {
+      const error = new Error('request body read cancelled');
+      error.statusCode = 409; error.errorCode = 'request_cancelled';
+      finishError(error);
+    }
     const onError = (error) => finishError(error || new Error('request stream error'));
 
     const onData = (chunk) => {
@@ -198,19 +204,23 @@ async function readRequestJsonBody(request) {
         return;
       }
 
-      const body = Buffer.concat(bodyChunks).toString('utf8');
-      if (!body.trim()) {
-        resolve({});
-        return;
-      }
-
       try {
-        resolve(JSON.parse(body));
+        const bytes = Buffer.concat(bodyChunks);
+        let body;
+        if (strictUtf8) {
+          try { body = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); }
+          catch { throw new SyntaxError('JSON request body is not valid UTF-8.'); }
+        } else body = bytes.toString('utf8');
+        const value = body.trim() ? JSON.parse(body) : {};
+        finished = true; signal?.removeEventListener('abort', onAbort);
+        resolve(value);
       } catch (error) {
         finishError(error);
       }
     };
 
+    if (signal?.aborted) { onAbort(); return; }
+    signal?.addEventListener('abort', onAbort, { once: true });
     request.on('data', onData);
     request.on('end', onEnd);
     request.on('error', onError);

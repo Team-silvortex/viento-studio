@@ -1,0 +1,134 @@
+{
+  "format": "viento-release-content-audit",
+  "schemaVersion": 1,
+  "status": "passed",
+  "release": "0.3.2",
+  "recordedAt": "2026-12-02T11:33:15.944047+00:00",
+  "scope": "Independent read-only audit of pending official LeseLang SDK, newly added acceptance evidence and source-package enumeration. No application edits, old evidence edits, credential retrieval, commit or push.",
+  "snapshotBoundary": "Checks below were completed before the release-specific evidence directory was added. Counts are retained as observed; no final release file count or final test coverage is asserted.",
+  "methods": [
+    "Read repository AGENTS.md, pending git status/diff, LeseLang provenance/LICENSE/README, desktop/mobile source preparation rules, release-version verifier and current CI configuration.",
+    "Compared all 27 vendored output JS SHA-256 hashes with provenance.outputSha256 and all 32 provenance.inputSha256 files against the available fixed-revision upstream checkout. Compared vendored LICENSE SHA-256 with the upstream LICENSE input digest.",
+    "Read both evidence inventories; verified each indexed file existence, byte length and SHA-256, and compared inventory path set to actual evidence files except each self-describing inventory.",
+    "Read text and gzip contents, and regular members of the two author tar.gz archives, searching fixed patterns for GitHub credentials, private-key PEM headers, AWS access-key IDs and long Authorization Bearer values. Only match kind and path would have been emitted; no sensitive values were printed.",
+    "Enumerated archive paths/types and checked for absolute/parent-traversal paths, special/symlink entries and ELF/PE/WASM magic bytes; inspected authored contents to confirm synthetic actor/scene/animation/behavior/project and unchanged official starter scripts.",
+    "Enumerated then-untracked files for ELF/PE/WASM magic and imported desktop/package-source.py with bytecode disabled to call source_files() read-only across INPUTS. No archive build or toolchain install was performed."
+  ],
+  "vendor": {
+    "sourceRepository": "https://github.com/Team-silvortex/leselang",
+    "sourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "license": "MIT",
+    "runtimeModules": 27,
+    "verifiedUpstreamInputs": 32,
+    "outputHashMismatches": [],
+    "inputHashMismatches": [],
+    "licenseHashMatches": true,
+    "sourcePackageVendorFiles": 30,
+    "binaryOrToolchainVendored": false
+  },
+  "evidence": {
+    "docs/test-results/leselang-control/": {
+      "indexedFilesExcludingInventory": 26,
+      "fileHashOrSizeMismatches": [],
+      "unindexedFiles": [],
+      "missingFiles": [],
+      "textOrArchiveEntriesScanned": 20,
+      "credentialPatternMatches": [],
+      "totalDirectoryBytesObserved": 2911495
+    },
+    "docs/test-results/scene-behavior-create-animation/": {
+      "indexedFilesExcludingInventory": 57,
+      "fileHashOrSizeMismatches": [],
+      "unindexedFiles": [],
+      "missingFiles": [],
+      "textOrArchiveEntriesScanned": 106,
+      "credentialPatternMatches": [],
+      "totalDirectoryBytesObserved": 3074776
+    },
+    "countClarification": "The observed inventories were 26 and 57 indexed files, 83 total excluding the two inventories. No observed 63-entry inventory is claimed or relabelled.",
+    "archives": {
+      "gui-author.tar.gz": {
+        "totalEntries": 46,
+        "regularFiles": 28,
+        "unsafePaths": [],
+        "specialEntries": [],
+        "executableOrWasmEntries": [],
+        "content": "Synthetic seven-document acceptance workspace, metadata, templates and .viento transaction/cache state; no user work."
+      },
+      "lese-author.tar.gz": {
+        "totalEntries": 46,
+        "regularFiles": 28,
+        "unsafePaths": [],
+        "specialEntries": [],
+        "executableOrWasmEntries": [],
+        "content": "Twin synthetic acceptance workspace with explicit real Lese behavior-create apply; no user work."
+      }
+    },
+    "singleFileOverOneMillionBytes": [],
+    "allDirectoriesCombinedBytesObserved": 5986271,
+    "limitations": "Pattern scanning and archive inspection are bounded checks, not a claim of exhaustive security analysis. Screenshots were not OCR-scanned. Existing local absolute paths in raw logs are documented evidence, not portable runtime inputs."
+  },
+  "sourcePackaging": {
+    "filesObservedBeforeReleaseProof": 18188,
+    "countIsHistoricalSnapshotNotFinal": true,
+    "vendorFiles": 30,
+    "vendorLicenseIncluded": true,
+    "excludedPrivateRootsPresent": [],
+    "workerOrToolchainBinaryPresent": false,
+    "notes": "Four source paths containing the word toolchain were documentation/JSON evidence only. No node_modules, dist, target or desktop/resources paths appeared in the enumerated source package."
+  },
+  "thenUntrackedFiles": {
+    "filesObserved": 138,
+    "ELF_PE_WASM_magicMatches": [],
+    "countIsSnapshotOnly": true
+  },
+  "releaseChecks": {
+    "notRunByAuditor": true,
+    "reason": "Root owns version synchronization and the formal full application recheck. Audit avoids duplicate application execution.",
+    "suggestedMinimum": [
+      "node --test --test-reporter=tap scripts/tests/version.test.mjs scripts/tests/leselang-tool.test.mjs scripts/tests/check-project-output.test.mjs",
+      "node scripts/function-atlas.mjs --check",
+      "git diff --check"
+    ],
+    "ciBoundary": "CI runs ordinary Lese contract/service/HTTP/UI/tool/provenance tests. Native Rust VM tests require VIENTO_LESELANG_TEST_WORKER and otherwise conditionally skip; native real-worker evidence was already retained in the prior acceptance proof."
+  },
+  "blockers": [],
+  "keyFileHashesAtReceipt": {
+    "scripts/vendor/leselang/README.md": {
+      "bytes": 773,
+      "sha256": "e510d67fea5dc972493c5cbed0ed80bf90993549a2a57f3144ddc9a7655250a5"
+    },
+    "scripts/vendor/leselang/LICENSE": {
+      "bytes": 1065,
+      "sha256": "2b8d458c11298b97994297056d41b07644b5a17644c42387e9bea1d083e3360e"
+    },
+    "scripts/vendor/leselang/provenance.json": {
+      "bytes": 6862,
+      "sha256": "db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e"
+    },
+    "docs/test-results/leselang-control/evidence-inventory.json": {
+      "bytes": 3803,
+      "sha256": "14aa20473cfc99790fe0b4bed9bbe4ede2396591c417c266c4e9d8ba5da02086"
+    },
+    "docs/test-results/leselang-control/final-verification.json": {
+      "bytes": 3490,
+      "sha256": "c2927e04a41a74e995f5665f57393ee47d733ac5691e5b8c72dc6771cc3fff30"
+    },
+    "docs/test-results/scene-behavior-create-animation/evidence-inventory.json": {
+      "bytes": 8555,
+      "sha256": "b138ff9a035e6def6f7c1a839d4874db6c407bacef38ddd781393a3471c77eea"
+    },
+    "docs/test-results/scene-behavior-create-animation/final-verification.json": {
+      "bytes": 4735,
+      "sha256": "e518d9acd3a122c6ffaf5c6d1f366f2ee416f775b5d32c5a66924d0b7b03747a"
+    },
+    "docs/test-results/scene-behavior-create-animation/gui-author.tar.gz": {
+      "bytes": 12839,
+      "sha256": "4dfa2eff61c736e2838d63890bc0661241f73864c370fab5b354ce1c92d631be"
+    },
+    "docs/test-results/scene-behavior-create-animation/lese-author.tar.gz": {
+      "bytes": 12795,
+      "sha256": "c2695aea9234dd0054274851d8c318cbfdf7d47b90952195a650ea97304f1fd7"
+    }
+  }
+}

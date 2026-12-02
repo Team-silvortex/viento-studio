@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: saved animation directory returns frozen source identity and original bytes without writes or asset reads
+ok 1 - saved animation directory returns frozen source identity and original bytes without writes or asset reads
+  ---
+  duration_ms: 53.085262
+  type: 'test'
+  ...
+# Subtest: missing or corrupt image bytes and absent resource registrations do not block saved clip identities
+ok 2 - missing or corrupt image bytes and absent resource registrations do not block saved clip identities
+  ---
+  duration_ms: 72.965462
+  type: 'test'
+  ...
+# Subtest: more than 256 unrelated registered image assets do not constrain clip identity browsing
+ok 3 - more than 256 unrelated registered image assets do not constrain clip identity browsing
+  ---
+  duration_ms: 206.842703
+  type: 'test'
+  ...
+# Subtest: only an explicit animation relation admits a manifest, including Scene2D v2 and v3
+ok 4 - only an explicit animation relation admits a manifest, including Scene2D v2 and v3
+  ---
+  duration_ms: 33.322177
+  type: 'test'
+  ...
+# Subtest: animation directory does not require unrelated actor rendering or complete build plans
+ok 5 - animation directory does not require unrelated actor rendering or complete build plans
+  ---
+  duration_ms: 14.766845
+  type: 'test'
+  ...
+# Subtest: duplicate animation selection and missing selected registration or content cannot masquerade as empty
+ok 6 - duplicate animation selection and missing selected registration or content cannot masquerade as empty
+  ---
+  duration_ms: 40.773766
+  type: 'test'
+  ...
+# Subtest: manifest scene mismatch missing reverse reference ownership-only reverse reference and malformed semantics are rejected
+ok 7 - manifest scene mismatch missing reverse reference ownership-only reverse reference and malformed semantics are rejected
+  ---
+  duration_ms: 96.732085
+  type: 'test'
+  ...
+# Subtest: registered scene JSON identity is checked independently from animation declarations
+ok 8 - registered scene JSON identity is checked independently from animation declarations
+  ---
+  duration_ms: 70.712528
+  type: 'test'
+  ...
+# Subtest: animation directory enforces its own manifest source budget and unicode byte budget
+ok 9 - animation directory enforces its own manifest source budget and unicode byte budget
+  ---
+  duration_ms: 32.589873
+  type: 'test'
+  ...
+# Subtest: request data is captured synchronously and getters are never invoked
+ok 10 - request data is captured synchronously and getters are never invoked
+  ---
+  duration_ms: 17.948559
+  type: 'test'
+  ...
+# Subtest: a snapshot race maps to a conflict and never returns mixed scene/animation revisions
+ok 11 - a snapshot race maps to a conflict and never returns mixed scene/animation revisions
+  ---
+  duration_ms: 11.026208
+  type: 'test'
+  ...
+# Subtest: saved legacy schema1/2 and schema3 empty clips are ready and remain byte-for-byte unchanged
+ok 12 - saved legacy schema1/2 and schema3 empty clips are ready and remain byte-for-byte unchanged
+  ---
+  duration_ms: 40.837975
+  type: 'test'
+  ...
+# Subtest: animation content up to 128 KiB including formatting remains readable independently of behavior source budgets
+ok 13 - animation content up to 128 KiB including formatting remains readable independently of behavior source budgets
+  ---
+  duration_ms: 20.23595
+  type: 'test'
+  ...
+# Subtest: native clip validation and duplicate raw keys fail even while the selected registration is valid
+ok 14 - native clip validation and duplicate raw keys fail even while the selected registration is valid
+  ---
+  duration_ms: 68.298063
+  type: 'test'
+  ...
+# Subtest: missing scene registration is unavailable rather than empty
+ok 15 - missing scene registration is unavailable rather than empty
+  ---
+  duration_ms: 6.462249
+  type: 'test'
+  ...
+# Subtest: saved clip identities remain available for repair when a track instance or actor document is absent
+ok 16 - saved clip identities remain available for repair when a track instance or actor document is absent
+  ---
+  duration_ms: 18.119482
+  type: 'test'
+  ...
+# Subtest: sprite frame declarations retain their clips even when their image resource cannot be rendered
+ok 17 - sprite frame declarations retain their clips even when their image resource cannot be rendered
+  ---
+  duration_ms: 17.143885
+  type: 'test'
+  ...
+# Subtest: creation catalog is immutable, saved-world pinned and read-only without exposing or executing script bytes
+ok 18 - creation catalog is immutable, saved-world pinned and read-only without exposing or executing script bytes
+  ---
+  duration_ms: 64.874974
+  type: 'test'
+  ...
+# Subtest: catalog offers all readable registered TXT candidates while excluding unregistered, missing, non-text and oversized sources
+ok 19 - catalog offers all readable registered TXT candidates while excluding unregistered, missing, non-text and oversized sources
+  ---
+  duration_ms: 41.856095
+  type: 'test'
+  ...
+# Subtest: existing or dangling behavior relations reject first creation without modifying the world
+ok 20 - existing or dangling behavior relations reject first creation without modifying the world
+  ---
+  duration_ms: 34.052784
+  type: 'test'
+  ...
+# Subtest: catalog captures requests before await and rejects accessors, aliases, extras and malformed IDs without invoking them
+ok 21 - catalog captures requests before await and rejects accessors, aliases, extras and malformed IDs without invoking them
+  ---
+  duration_ms: 29.15796
+  type: 'test'
+  ...
+# Subtest: catalog keeps 256 candidate budget separate from eight binding sources and does not truncate silently
+ok 22 - catalog keeps 256 candidate budget separate from eight binding sources and does not truncate silently
+  ---
+  duration_ms: 474.26511
+  type: 'test'
+  ...
+# Subtest: behavior.create workspace v2 preview predicts all three owned files and apply preserves every other author byte
+ok 23 - behavior.create workspace v2 preview predicts all three owned files and apply preserves every other author byte
+  ---
+  duration_ms: 186.051845
+  type: 'test'
+  ...
+# Subtest: behavior.create workspace v3 preview predicts all three owned files and apply preserves every other author byte
+ok 24 - behavior.create workspace v3 preview predicts all three owned files and apply preserves every other author byte
+  ---
+  duration_ms: 128.252112
+  type: 'test'
+  ...
+# Subtest: behavior creation treats implementation text as inert source and never adds author script content
+ok 25 - behavior creation treats implementation text as inert source and never adds author script content
+  ---
+  duration_ms: 86.555523
+  type: 'test'
+  ...
+# Subtest: scene script actor and metadata edits invalidate preview before any of the three targets publishes
+ok 26 - scene script actor and metadata edits invalidate preview before any of the three targets publishes
+  ---
+  duration_ms: 170.343862
+  type: 'test'
+  ...
+# Subtest: a dependency edit at beforeIntent keeps all author targets unchanged and removes unpublished staging
+ok 27 - a dependency edit at beforeIntent keeps all author targets unchanged and removes unpublished staging
+  ---
+  duration_ms: 62.367241
+  type: 'test'
+  ...
+# Subtest: request extensions paths malformed declarations identities and stale scene revisions refuse all writes
+ok 28 - request extensions paths malformed declarations identities and stale scene revisions refuse all writes
+  ---
+  duration_ms: 96.316592
+  type: 'test'
+  ...
+# Subtest: parallel in-process and real multi-process requests cannot create two first behavior manifests
+ok 29 - parallel in-process and real multi-process requests cannot create two first behavior manifests
+  ---
+  duration_ms: 279.520682
+  type: 'test'
+  ...
+# Subtest: occupied portable aliases and filesystem links outside source keep foreign files intact
+ok 30 - occupied portable aliases and filesystem links outside source keep foreign files intact
+  ---
+  duration_ms: 47.929606
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1193.83996

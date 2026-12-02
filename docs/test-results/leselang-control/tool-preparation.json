@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "installation": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "receipt": {
+    "schemaVersion": 1,
+    "sourceRepository": "https://github.com/Team-silvortex/leselang",
+    "sourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "sourceTree": "b7aabba595828d78184c61bbfed8e7dd88e9245e",
+    "sourceTrackedSha256": "e17d274fa691bebb60fa50f969b2b7ae1fa764ddbefae018ab5d4e3e599dff98",
+    "protocolVersion": 4,
+    "binaryName": "leselang-agent-worker",
+    "binarySha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "rustcVersionSha256": "0f1e5974425d9a3f3697d68725b2196a47e04096fb98160ce78b3b706d7c5054",
+    "cargoVersion": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "buildArguments": [
+      "+stable",
+      "build",
+      "--manifest-path",
+      "hosts/registered/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--profile",
+      "lean",
+      "--bin",
+      "leselang-agent-worker"
+    ],
+    "platform": "linux",
+    "arch": "x64",
+    "preparedAt": "2026-12-02T10:28:49.762Z"
+  },
+  "note": "Explicit preparation in application cache; discovery only checks presence/access. Installed Studio was not updated."
+}

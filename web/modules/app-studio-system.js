@@ -13,6 +13,7 @@ import { setupSettings } from '../i18n/settings.js';
 import { setupMediaEditor } from './app-media-editor.js';
 import { setupExport } from './app-export.js';
 import { setupProjectSettings } from './app-project-settings.js';
+import { setupLeselangControl } from './app-leselang-control.js';
 import { setupWorldBrowser } from './app-world-browser.js';
 import { setupProjectBuild } from './app-project-build.js';
 import { setupScene3DPreview } from './app-scene3d-preview.js';
@@ -26,7 +27,7 @@ import { setupScene3DDistribution } from './app-scene3d-distribution.js';
 import { setupScene3DCopy } from './app-scene3d-copy.js';
 import { setupScene3DRemoval } from './app-scene3d-removal.js';
 
-const IDS = Object.freeze({ scenePhysics2D: 'org.viento.scene-physics2d', sceneAnimation: 'org.viento.scene-animation', compositionCreate: 'org.viento.scene-composition-create', scripts: 'org.viento.scripts', sceneBehaviors: 'org.viento.scene-behaviors', sceneAudio: 'org.viento.scene-audio', document: 'org.viento.document', settings: 'org.viento.settings', world: 'org.viento.world',
+const IDS = Object.freeze({ leselang: 'org.viento.leselang-control', scenePhysics2D: 'org.viento.scene-physics2d', sceneAnimation: 'org.viento.scene-animation', compositionCreate: 'org.viento.scene-composition-create', scripts: 'org.viento.scripts', sceneBehaviors: 'org.viento.scene-behaviors', sceneAudio: 'org.viento.scene-audio', document: 'org.viento.document', settings: 'org.viento.settings', world: 'org.viento.world',
   project: 'org.viento.project', export: 'org.viento.export', media: 'org.viento.media', build: 'org.viento.build', scene3d: 'org.viento.scene3d',
   scene3dTransforms: 'org.viento.scene3d-transforms', scene3dObjects: 'org.viento.scene3d-objects', scene3dEnvironment: 'org.viento.scene3d-environment', scene3dProperties: 'org.viento.scene3d-properties',
   scene3dTranslation: 'org.viento.scene3d-translation', scene3dAlignment: 'org.viento.scene3d-alignment', scene3dDistribution: 'org.viento.scene3d-distribution', scene3dCopy: 'org.viento.scene3d-copy', scene3dRemoval: 'org.viento.scene3d-removal' });
@@ -40,7 +41,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
  */
 export async function setupStudioSystem({ settings, features = {}, ports = {} } = {}) {
   const registry = createStudioModuleRegistry();
-  const enabledModules = { [IDS.scenePhysics2D]: Boolean(ports.scenePhysics2D) && features.scenePhysics2D !== false, [IDS.sceneAnimation]: Boolean(ports.sceneAnimation) && features.sceneAnimation !== false, [IDS.sceneAudio]: Boolean(ports.sceneAudio) && features.sceneAudio !== false, [IDS.compositionCreate]: Boolean(ports.compositionCreate) && features.compositionCreate !== false, [IDS.scripts]: Boolean(ports.scripts) && features.scripts !== false, [IDS.sceneBehaviors]: Boolean(ports.sceneBehaviors) && features.sceneBehaviors !== false, [IDS.project]: features.project !== false, [IDS.export]: features.export !== false, [IDS.media]: features.media !== false,
+  const enabledModules = { [IDS.leselang]: Boolean(ports.leselang) && features.leselang !== false, [IDS.scenePhysics2D]: Boolean(ports.scenePhysics2D) && features.scenePhysics2D !== false, [IDS.sceneAnimation]: Boolean(ports.sceneAnimation) && features.sceneAnimation !== false, [IDS.sceneAudio]: Boolean(ports.sceneAudio) && features.sceneAudio !== false, [IDS.compositionCreate]: Boolean(ports.compositionCreate) && features.compositionCreate !== false, [IDS.scripts]: Boolean(ports.scripts) && features.scripts !== false, [IDS.sceneBehaviors]: Boolean(ports.sceneBehaviors) && features.sceneBehaviors !== false, [IDS.project]: features.project !== false, [IDS.export]: features.export !== false, [IDS.media]: features.media !== false,
     [IDS.scene3d]: Boolean(ports.scene3d) && features.scene3d !== false,
     [IDS.scene3dTransforms]: Boolean(ports.scene3dTransforms) && features.scene3dTransforms !== false,
     [IDS.scene3dObjects]: Boolean(ports.scene3dObjects) && features.scene3dObjects !== false,
@@ -52,10 +53,10 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
     [IDS.scene3dCopy]: Boolean(ports.scene3dCopy) && features.scene3dCopy !== false,
     [IDS.scene3dRemoval]: Boolean(ports.scene3dRemoval) && features.scene3dRemoval !== false };
   let profile = null, plan = registry.plan(profile, { enabledModules });
-  let hostCapabilities = { semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false };
+  let hostCapabilities = { leselangControl: false, semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false };
   const controllers = new Map(), initialized = [IDS.document];
   const active = id => plan.modules.some(module => module.id === id && module.active);
-  const injectedPorts = Object.fromEntries(['scenePhysics2D', 'sceneAnimation', 'compositionCreate', 'scripts', 'sceneBehaviors', 'sceneAudio', 'world', 'build', 'project', 'export', 'media', 'scene3d', 'scene3dTransforms', 'scene3dObjects', 'scene3dEnvironment', 'scene3dProperties', 'scene3dTranslation', 'scene3dAlignment', 'scene3dDistribution', 'scene3dCopy', 'scene3dRemoval']
+  const injectedPorts = Object.fromEntries(['leselang', 'scenePhysics2D', 'sceneAnimation', 'compositionCreate', 'scripts', 'sceneBehaviors', 'sceneAudio', 'world', 'build', 'project', 'export', 'media', 'scene3d', 'scene3dTransforms', 'scene3dObjects', 'scene3dEnvironment', 'scene3dProperties', 'scene3dTranslation', 'scene3dAlignment', 'scene3dDistribution', 'scene3dCopy', 'scene3dRemoval']
     .map(name => [name, Object.freeze({ ...(ports[name] || {}) })]));
   const options = name => injectedPorts[name];
   function mount(id, setup, injected) {
@@ -92,6 +93,12 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   if (typeof setupSceneAnimation === 'function') mount(IDS.sceneAnimation, setupSceneAnimation, options('sceneAnimation'));
   if (typeof setupSceneAudio === 'function') mount(IDS.sceneAudio, setupSceneAudio, options('sceneAudio'));
   mount(IDS.world, setupWorldBrowser, options('world'));
+  if (typeof setupLeselangControl === 'function') {
+    const ownPorts = options('leselang');
+    mount(IDS.leselang, setupLeselangControl, Object.freeze({ ...ownPorts,
+      getContext: () => { const context = ownPorts.getContext?.() || {};
+        return { ...context, available: context.available === true && active(IDS.leselang) && hostCapabilities.leselangControl }; } }));
+  }
   const buildPorts = { ...options('build') }; delete buildPorts.requestScriptCreation;
   if (scriptReturn) buildPorts.requestScriptCreation = intent => scriptReturn.request(intent);
   behaviorBuild = mount(IDS.build, setupProjectBuild, Object.freeze(buildPorts));
@@ -118,13 +125,14 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   if (typeof setupScene3DRemoval === 'function') mount(IDS.scene3dRemoval, setupScene3DRemoval, options('scene3dRemoval'));
 
   function applyCapabilities() {
+    controllers.get(IDS.leselang)?.refresh?.();
     controllers.get(IDS.compositionCreate)?.setAvailable?.(active(IDS.compositionCreate) && hostCapabilities.semanticProjection);
     controllers.get(IDS.world)?.setAvailable?.(active(IDS.world) && hostCapabilities.semanticProjection, [...hostCapabilities.semanticCommands]);
     controllers.get(IDS.build)?.setAvailable?.(active(IDS.build) && hostCapabilities.projectBuild, [...hostCapabilities.semanticCommands],
       { scenePreview: active(IDS.build) && hostCapabilities.scenePreview, sceneAnimationPreview: active(IDS.build) && active(IDS.sceneAnimation) && hostCapabilities.scenePreview && hostCapabilities.sceneAnimationPreview, sceneBehaviorDirectory: active(IDS.build) && hostCapabilities.sceneBehaviorDirectory });
   }
   function updateCapabilities(payload) {
-    hostCapabilities = { semanticProjection: payload?.semanticProjection === true,
+    hostCapabilities = { leselangControl: payload?.leselangControl === true, semanticProjection: payload?.semanticProjection === true,
       semanticCommands: Array.isArray(payload?.semanticCommands) ? payload.semanticCommands.filter(command => typeof command === 'string') : [],
       projectBuild: payload?.projectBuild === true, scenePreview: payload?.scenePreview === true, sceneAnimationPreview: payload?.sceneAnimationPreview === true, sceneBehaviorDirectory: payload?.sceneBehaviorDirectory === true };
     applyCapabilities();
@@ -142,6 +150,7 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
     return snapshot();
   }
   function refreshMedia() {
+    controllers.get(IDS.leselang)?.refresh?.();
     scriptReturn?.refresh();
     controllers.get(IDS.document)?.refresh?.();
     controllers.get(IDS.compositionCreate)?.refresh?.();

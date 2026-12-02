@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "method": "Reverse only the nine explicit release version fields and installer counters; compare exact bytes to the frozen pre-release feature hashes, or tracked baseline Cargo.lock.",
+  "files": [
+    {
+      "path": "VERSION",
+      "releasedSha256": "511a100eedfb9ea66441e5d506392dba2d8aa290f98c4c544c70ae75ec3c3396",
+      "inverseSha256": "79e3f22ca37c7fdf4c29ae3648d6b008c3cb6547260a453409275470919dc674",
+      "expectedPriorSha256": "79e3f22ca37c7fdf4c29ae3648d6b008c3cb6547260a453409275470919dc674",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "package.json",
+      "releasedSha256": "5db32ef3a50e3ded2602a45200949d51337be916de754510b90f521f9b48633d",
+      "inverseSha256": "054bd4f40f7e3d24d86f18d3d2c3d4ee2f8c95059b271c76289131be4636b0d0",
+      "expectedPriorSha256": "054bd4f40f7e3d24d86f18d3d2c3d4ee2f8c95059b271c76289131be4636b0d0",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "package-lock.json",
+      "releasedSha256": "830cc11fe0623830c7411c9d0e29a2ba241bfd9e7a8c061b4d2242966d2ceb13",
+      "inverseSha256": "a88dd18e9580f7962cc4ec7987e3fccd9b44ea0d980d7affc88c47eed60eaaf4",
+      "expectedPriorSha256": "a88dd18e9580f7962cc4ec7987e3fccd9b44ea0d980d7affc88c47eed60eaaf4",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "releasedSha256": "75046ca148ea411750e47d44b380c6b2c3e0364ea491713eda3a96a7236a81e0",
+      "inverseSha256": "36d24ef9c3ad1f762bb4f476578ecd4d7f6fdfa10c85ec756e422a19a94b0e21",
+      "expectedPriorSha256": "36d24ef9c3ad1f762bb4f476578ecd4d7f6fdfa10c85ec756e422a19a94b0e21",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "src-tauri/tauri.android.conf.json",
+      "releasedSha256": "0e7b8f94ee1107fb1cd68b935430f444c3dd027f8ccfd165e631ee03148c52a4",
+      "inverseSha256": "c44afb06a03dc9d1be8ab846d8894f3e532543582174cd1e5d894456b801dcbe",
+      "expectedPriorSha256": "c44afb06a03dc9d1be8ab846d8894f3e532543582174cd1e5d894456b801dcbe",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "releasedSha256": "f87046936bf34f5c734b25adc82136be526fd9ab9926aa477329040b395aeb83",
+      "inverseSha256": "a563a276cef3335c4127ab87e4bb3bc5c5f8c60a898e74995af614c537455c05",
+      "expectedPriorSha256": "a563a276cef3335c4127ab87e4bb3bc5c5f8c60a898e74995af614c537455c05",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "releasedSha256": "f88e30facface9581a3edf7ba3f8aa84d9b9582d55fe97279619fd6ad477ab58",
+      "inverseSha256": "c7a3c881da3a6eaaac2540d70637637bef02f8e91669c8dd4753c37055cd124d",
+      "expectedPriorSha256": "c7a3c881da3a6eaaac2540d70637637bef02f8e91669c8dd4753c37055cd124d",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "web/index.html",
+      "releasedSha256": "7ff7993c366601b1b5f5923cfd4347fe77d3dad3556fcb85ee50f867e8e46fd8",
+      "inverseSha256": "75dccfbefaed36a1f41ffef482f093e73aac0115ed8157c18690f85cc488c2ab",
+      "expectedPriorSha256": "75dccfbefaed36a1f41ffef482f093e73aac0115ed8157c18690f85cc488c2ab",
+      "onlyExpectedVersionFieldsChanged": true
+    },
+    {
+      "path": "desktop/ui/index.html",
+      "releasedSha256": "3853c9b02e71431dbda1f525829df8e42fccebf6de781eaf3155275cefce62b9",
+      "inverseSha256": "d79734be078f91cdd2d1252f89895d59e05c7f87f337a209f07e4fb5e5f93118",
+      "expectedPriorSha256": "d79734be078f91cdd2d1252f89895d59e05c7f87f337a209f07e4fb5e5f93118",
+      "onlyExpectedVersionFieldsChanged": true
+    }
+  ]
+}

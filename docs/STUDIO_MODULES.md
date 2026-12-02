@@ -2,7 +2,7 @@
 
 Studio 将工程需求、模块实现、GUI 装配、宿主权限和执行后端分开。本文说明当前注册表和接入规则；架构全貌见[系统架构](ARCHITECTURE.md)，模板数据见[工程模板](PROJECT_TEMPLATES.md)。
 
-当前源码 **0.2.10** 固定注册 **23 个模块、45 项声明能力**；物理参数、角色运动、单向平台与水平／垂直往返编辑复用已有物理模块，移动碰撞、下穿、端点事件和平台启停沿独立端口接入。原始观察留存、生命周期与共用有限执行预算分别维护，调度／业务帧及请求观察沿独立合同接入；事件位置面板不增加模块或执行能力。模块数只表示实现装配，不代表本机安装、工具可用或平台验收。此前各阶段数字、接线记录与测试次数见[整理前快照](history/studio-modules-2026-10-25.md)，当前验证范围见 [STATUS](STATUS.md)。
+当前源码 **0.3.2** 固定注册 **24 个模块、46 项声明能力**，新增[Lese控制工作台](LESELANG_CONTROL.md)；物理参数、角色运动、单向平台与水平／垂直往返编辑复用已有物理模块，移动碰撞、下穿、端点事件和平台启停沿独立端口接入。原始观察留存、生命周期与共用有限执行预算分别维护，调度／业务帧及请求观察沿独立合同接入；事件位置面板不增加模块或执行能力。模块数只表示实现装配，不代表本机安装、工具可用或平台验收。此前各阶段数字、接线记录与测试次数见[整理前快照](history/studio-modules-2026-10-25.md)，当前验证范围见 [STATUS](STATUS.md)。
 
 ## 系统的五层边界
 
@@ -42,6 +42,7 @@ flowchart TD
 | `org.viento.settings` | 工作台设置和语言初始化 |
 | `org.viento.project` | 工程类型与模板配置 |
 | `org.viento.world` | 世界查询、命令、对象和投影创作 |
+| `org.viento.leselang-control` | 以外置 Rust VM 查询保存态 World 与场景创作目录，准备字段修改或首次行为创建提案；提供 `workbench.leselang`，依赖文档与World，显式单次应用复用既有World发布器 |
 | `org.viento.export` | 工程导出与资源包 |
 | `org.viento.media` | 图片、视频、音频的资源引用 |
 | `org.viento.build` | 当前聚合的 2D 场景、配方、后端工程和执行工作区；独立控制器分别提供首次行为／声音／动画／物理入口及 `scene.authoring.behavior-creation`、`scene.authoring.audio-creation`、`scene.authoring.animation-creation`、`scene.authoring.physics2d-creation` |
@@ -94,6 +95,7 @@ flowchart TD
 
 | 接入点 | 契约与边界 |
 | --- | --- |
+| `leselang` | `getContext`／`request`／`applied`／`setBusy`；工作台只持有源码、参数和审阅，宿主持有catalog、grants、worker及提案记录；不传递可执行文件路径或直接文件写权 |
 | `scripts` | `getContext`／`createDraft`；纯品牌提案经宿主重新核对会话、正文目录与类型目录后建立普通 TXT 草稿，不取得保存或执行端口 |
 | `compositionCreate` | 保存态对象／投影目录与普通 JSON 草稿交接；缺查询能力只关闭创建，不取得构建权限 |
 | `sceneBehaviors` | `getContext`／`getSource`／`inspect`／`applyDraft`；依赖摘要复验与字段审阅独立，不调用普通 Save、World 或后端 |
@@ -103,6 +105,8 @@ flowchart TD
 | 九个 3D 作者端口 | `scene3dTransforms`／`Objects`／`Environment`／`Properties`／`Translation`／`Alignment`／`Distribution`／`Copy`／`Removal` 分别注入 `getContext`／`getSource`／`applyDraft`；独立 feature、Rust 探针、私有提案及释放边界 |
 | 首次行为／声音／动画／物理 | 构建模块中的独立创建控制器读取目录、审阅、提交窄 World 命令并回源；缺对应命令只关闭首次创建，不接管已有编辑器 |
 | 其他功能区 | `world`、`build`、`project`、`export`、`media` 保持独立端口；资源区可选借用单资源导出函数，关闭导出不影响资源插入 |
+
+Lese控制模块仍为 boot-only：启动时按依赖装配，不引入动态安装或热卸载。`leselangControl` 表示宿主提供本机服务，catalog中的 `available` 另表示已发现可执行worker；`canPropose`与运行时grants再决定当前能否准备／应用提案。内置控制不调用模型，不因此获得游戏脚本或远程GUI自动化能力。
 
 装配、宿主、核心和后端是四项独立判断：`snapshot.plan.modules[].active` 表示模块已装配，`hostCapabilities` 表示服务可用，可选 Rust marker 表示该操作规则可用，执行描述符表示目标后端能运行对应计划。工程 profile 不替代任何一项检查。关闭某个 3D 或行为编辑区不把它的审批权转交给兄弟模块。
 

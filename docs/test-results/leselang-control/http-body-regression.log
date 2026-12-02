@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: capability discovery includes the live project configuration and preview routes
+ok 1 - capability discovery includes the live project configuration and preview routes
+  ---
+  duration_ms: 499.64914
+  type: 'test'
+  ...
+# Subtest: browser module graph is served as JavaScript; server-only modules stay private
+ok 2 - browser module graph is served as JavaScript; server-only modules stay private
+  ---
+  duration_ms: 1282.318973
+  type: 'test'
+  ...
+# Subtest: installed parsing dependencies remain private after source editing moves into Rust
+ok 3 - installed parsing dependencies remain private after source editing moves into Rust
+  ---
+  duration_ms: 431.398891
+  type: 'test'
+  ...
+# Subtest: same-version concurrent edits accept one writer, including source-path aliases
+ok 4 - same-version concurrent edits accept one writer, including source-path aliases
+  ---
+  duration_ms: 502.440026
+  type: 'test'
+  ...
+# Subtest: concurrent creation is exclusive and a rejected write does not block subsequent saves
+ok 5 - concurrent creation is exclusive and a rejected write does not block subsequent saves
+  ---
+  duration_ms: 475.552582
+  type: 'test'
+  ...
+# Subtest: preserving the modification time cannot hide an external edit from the save conflict check
+ok 6 - preserving the modification time cannot hide an external edit from the save conflict check
+  ---
+  duration_ms: 611.685754
+  type: 'test'
+  ...
+# Subtest: atomic saves preserve permissions and advance modification times on coarse clocks
+ok 7 - atomic saves preserve permissions and advance modification times on coarse clocks
+  ---
+  duration_ms: 204.843521
+  type: 'test'
+  ...
+# Subtest: static resources do not consume the API rate limit or leak active request counts
+ok 8 - static resources do not consume the API rate limit or leak active request counts
+  ---
+  duration_ms: 450.393127
+  type: 'test'
+  ...
+# Subtest: mutable workspace files revalidate and If-None-Match takes precedence over dates
+ok 9 - mutable workspace files revalidate and If-None-Match takes precedence over dates
+  ---
+  duration_ms: 423.14263
+  type: 'test'
+  ...
+# Subtest: media responses identify their format and support bounded seeking without downloading the whole file
+ok 10 - media responses identify their format and support bounded seeking without downloading the whole file
+  ---
+  duration_ms: 393.350837
+  type: 'test'
+  ...
+# Subtest: local media avoids persistent HTTP copies with internal storage
+ok 11 - local media avoids persistent HTTP copies with internal storage
+  ---
+  duration_ms: 465.789141
+  type: 'test'
+  ...
+# Subtest: local media avoids persistent HTTP copies with external storage
+ok 12 - local media avoids persistent HTTP copies with external storage
+  ---
+  duration_ms: 602.906507
+  type: 'test'
+  ...
+# Subtest: an unreadable asset cannot terminate the editing service
+ok 13 - an unreadable asset cannot terminate the editing service
+  ---
+  duration_ms: 394.734935
+  type: 'test'
+  ...
+# Subtest: real API router exposes no-store local catalog and forwards exact run/apply bodies with cancellation signals
+ok 14 - real API router exposes no-store local catalog and forwards exact run/apply bodies with cancellation signals
+  ---
+  duration_ms: 6.181052
+  type: 'test'
+  ...
+# Subtest: real API router rejects query strings, invalid JSON, wrong methods and non-JSON writes before dispatch
+ok 15 - real API router rejects query strings, invalid JSON, wrong methods and non-JSON writes before dispatch
+  ---
+  duration_ms: 3.060069
+  type: 'test'
+  ...
+# Subtest: real API router requires existing write authentication for both run and apply
+ok 16 - real API router requires existing write authentication for both run and apply
+  ---
+  duration_ms: 0.876683
+  type: 'test'
+  ...
+# Subtest: every Leselang route checks real socket loopback, exact local Host and same Origin without trusting proxy headers
+ok 17 - every Leselang route checks real socket loopback, exact local Host and same Origin without trusting proxy headers
+  ---
+  duration_ms: 4.176219
+  type: 'test'
+  ...
+# Subtest: real HTTP disconnect aborts an in-flight run and apply signal without dispatching again
+ok 18 - real HTTP disconnect aborts an in-flight run and apply signal without dispatching again
+  ---
+  duration_ms: 31.505619
+  type: 'test'
+  ...
+# Subtest: Leselang JSON rejects invalid and truncated UTF-8 while preserving valid multibyte text across byte boundaries
+ok 19 - Leselang JSON rejects invalid and truncated UTF-8 while preserving valid multibyte text across byte boundaries
+  ---
+  duration_ms: 3.777535
+  type: 'test'
+  ...
+# Subtest: an incomplete real TCP request body settles on disconnect before any Leselang service callback
+ok 20 - an incomplete real TCP request body settles on disconnect before any Leselang service callback
+  ---
+  duration_ms: 7.181426
+  type: 'test'
+  ...
+# Subtest: property.set v2: zero-write preview, exact publication, no-op and guarded inverse
+ok 21 - property.set v2: zero-write preview, exact publication, no-op and guarded inverse
+  ---
+  duration_ms: 145.480625
+  type: 'test'
+  ...
+# Subtest: property.set v3: zero-write preview, exact publication, no-op and guarded inverse
+ok 22 - property.set v3: zero-write preview, exact publication, no-op and guarded inverse
+  ---
+  duration_ms: 110.524681
+  type: 'test'
+  ...
+# Subtest: property.set preserves json syntax around count: ﻿{ "count":9007199254740993,
+ok 23 - property.set preserves json syntax around count: ﻿{ "count":9007199254740993,
+  ---
+  duration_ms: 49.776448
+  type: 'test'
+  ...
+# Subtest: property.set preserves yaml syntax around count: ﻿count: 9007199254740993 \# r
+ok 24 - property.set preserves yaml syntax around count: ﻿count: 9007199254740993 \# r
+  ---
+  duration_ms: 49.631228
+  type: 'test'
+  ...
+# Subtest: property.set preserves json syntax around label: {"label":"old","flag":false}
+ok 25 - property.set preserves json syntax around label: {"label":"old","flag":false}
+  ---
+  duration_ms: 46.683598
+  type: 'test'
+  ...
+# Subtest: property.set preserves yaml syntax around label: label: |\\r\\n  old\\r\\nflag: true 
+ok 26 - property.set preserves yaml syntax around label: label: |\\r\\n  old\\r\\nflag: true 
+  ---
+  duration_ms: 45.587399
+  type: 'test'
+  ...
+# Subtest: commands reject missing revisions, extra keys, invalid types and structure-changing text without writes
+ok 27 - commands reject missing revisions, extra keys, invalid types and structure-changing text without writes
+  ---
+  duration_ms: 40.439471
+  type: 'test'
+  ...
+# Subtest: unknown and unregistered objects remain read-only; changed parser metadata invalidates a preview
+ok 28 - unknown and unregistered objects remain read-only; changed parser metadata invalidates a preview
+  ---
+  duration_ms: 55.30088
+  type: 'test'
+  ...
+# Subtest: same-size external edits and two in-process writers cannot silently replace a stale revision
+ok 29 - same-size external edits and two in-process writers cannot silently replace a stale revision
+  ---
+  duration_ms: 55.071604
+  type: 'test'
+  ...
+# Subtest: HTTP, CLI and the legacy editor share writes, revisions and the cross-process registry lock
+ok 30 - HTTP, CLI and the legacy editor share writes, revisions and the cross-process registry lock
+  ---
+  duration_ms: 895.030336
+  type: 'test'
+  ...
+# Subtest: HTTP command preview and apply use existing auth, JSON limits, and method restrictions
+ok 31 - HTTP command preview and apply use existing auth, JSON limits, and method restrictions
+  ---
+  duration_ms: 470.465486
+  type: 'test'
+  ...
+# Subtest: command schemas match the runtime contract and proposals remain separate from save receipts
+ok 32 - command schemas match the runtime contract and proposals remain separate from save receipts
+  ---
+  duration_ms: 80.038491
+  type: 'test'
+  ...
+# Subtest: publication preconditions can reject an edit without replacing its source or leaking temporary files
+ok 33 - publication preconditions can reject an edit without replacing its source or leaking temporary files
+  ---
+  duration_ms: 4.386891
+  type: 'test'
+  ...
+# Subtest: property planning runs in browser globals without host APIs
+ok 34 - property planning runs in browser globals without host APIs
+  ---
+  duration_ms: 81.779644
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6858.270445

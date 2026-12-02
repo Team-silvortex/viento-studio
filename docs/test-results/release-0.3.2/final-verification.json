@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "version": "0.3.2",
+  "baseline": "ef6ea97a55ff04ae2e4a9ea910c571ded438cd29",
+  "branch": "main",
+  "release": "Source commit and push; no tag, GitHub Release or installer build requested.",
+  "application": {
+    "status": "passed",
+    "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker npm run check -- --app-only",
+    "exitCode": 0,
+    "version": "0.3.2",
+    "javascriptFiles": 1803,
+    "testFiles": 909,
+    "tests": 10016,
+    "pass": 9316,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 700,
+    "sourceInputs": 2090,
+    "sourceHashesUnchanged": true,
+    "scope": "Application syntax, release identity, API preflight and all test files. Native Lese cases explicitly enabled; conditional tool/device skips remain scoped."
+  },
+  "versionAndSourceArchive": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "skipped": 0
+  },
+  "versionOnlyAudit": {
+    "files": 9,
+    "passed": true,
+    "report": "version-only-audit.json"
+  },
+  "installer": {
+    "androidVersionCode": 1003002,
+    "macOSBundleVersion": "1.3.2",
+    "identifier": "io.viento.studio",
+    "lastInstalledVersion": "0.2.0"
+  },
+  "preservation": {
+    "status": "passed",
+    "protectedFiles": 15723,
+    "changed": [],
+    "excludedExpectedVersionPaths": [
+      "VERSION",
+      "package.json",
+      "package-lock.json",
+      "src-tauri/tauri.conf.json",
+      "src-tauri/tauri.android.conf.json",
+      "src-tauri/Cargo.toml",
+      "src-tauri/Cargo.lock",
+      "web/index.html",
+      "desktop/ui/index.html"
+    ],
+    "method": "Recheck all prior protected examples, schemas and historical evidence, including both current feature proof trees; only the nine explicit application version files are exempted and separately proven by inverse-byte audit."
+  },
+  "atlasSemanticReview": "atlas-semantics.json",
+  "contentReview": "content-audit.json",
+  "initialAttempt": {
+    "status": "intentionally_interrupted",
+    "reason": "The previous application fingerprint set omitted Cargo.lock. The exact-change guard was corrected to use every tracked lockfile, and the full release check restarted after the source freeze.",
+    "log": "application-initial-interrupted.log.gz"
+  },
+  "limitations": [
+    "Old Chrome/Rust/Godot feature reports retain their pre-release 0.3.1 working-tree scope and bytes.",
+    "No new installed Tauri, mobile/device, Rust desktop/core suite, visible Godot, speaker, Bevy parity, complete blank-game or standalone distribution acceptance is claimed.",
+    "GitHub Actions results are separate from local checks; this report does not assert remote CI success."
+  ]
+}

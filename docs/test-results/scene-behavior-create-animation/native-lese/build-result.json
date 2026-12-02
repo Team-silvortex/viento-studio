@@ -1,0 +1,318 @@
+{
+  "ok": true,
+  "status": "succeeded",
+  "buildDirectory": "/tmp/viento-create-animation-native-build-7M5jZg/build",
+  "record": {
+    "format": "viento-build-record",
+    "schemaVersion": 1,
+    "buildId": "cfd5e342-4651-4878-a6a9-598a7d19b7e0",
+    "status": "succeeded",
+    "snapshotId": "sha256:220f6ee3ea11e6b6c40ea466b99d0dba2f62a2632552e0e9a5638a5d287260f7",
+    "backend": {
+      "id": "org.viento.godot4",
+      "version": "0.47.0",
+      "protocolVersion": 7,
+      "capabilities": [
+        "animation.clips2d",
+        "animation.visual2d",
+        "behavior.bindings",
+        "behavior.gdscript",
+        "input.arrows",
+        "project.scenes",
+        "scene2d",
+        "state.movement",
+        "project.scene-switching",
+        "project.shared-state",
+        "project.events",
+        "project.audio-control",
+        "project.animation-control",
+        "project.animation-completion",
+        "runtime.execution-clock",
+        "runtime.execution-frames",
+        "runtime.animation-requests",
+        "project.scene-retry",
+        "project.scene-restart"
+      ],
+      "artifactKind": "godot-project",
+      "platforms": [
+        "linux"
+      ],
+      "execution": {
+        "headlessLogic": true,
+        "windowPreview": true,
+        "embeddedViewport": false,
+        "gpuCompute": false
+      },
+      "sha256": "8586d0532a465ee9fcce0ccc5d13db8b067cb800497a83e63d66f7732dcd4815"
+    },
+    "executionAdapter": {
+      "id": "org.viento.godot4",
+      "contractVersion": 1,
+      "sha256": "8aed866681628a4e6a68e72c8c9b7971640b1dc0868850b448e3726f8ae0a696"
+    },
+    "tool": {
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "artifact": {
+      "kind": "godot-project",
+      "entry": "project/project.godot",
+      "requiresTool": true,
+      "files": [
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/main.tscn",
+          "size": 211,
+          "sha256": "2e654fe147b8995cc9857d6bc937db15cd6daeb967828b9afe50da072ec1ea56"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/runtime.gd",
+          "size": 4448,
+          "sha256": "203d660036234b97c951a631b23f2fe813fe0ef3fbf450e2e09189bbd008f220"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/scene.json",
+          "size": 994,
+          "sha256": "21417cf62d8346aa137922819c838be6bfc4d5833c69728d699e2a01bc06553a"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/behavior-runtime.gd",
+          "size": 6339,
+          "sha256": "11911c144099b3f6c045a46ac594e5b996b53266e899f9ab872531bffae2343e"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/behaviors.json",
+          "size": 1291,
+          "sha256": "581f27e277e9a330875967b124509576df122385460338800a3b36528406402b"
+        },
+        {
+          "path": "behaviors/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.gd",
+          "size": 400,
+          "sha256": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8"
+        },
+        {
+          "path": "behaviors/dfe30099-89c9-4807-a6e8-4228ba70b891.gd",
+          "size": 1176,
+          "sha256": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/animation-runtime.gd",
+          "size": 4831,
+          "sha256": "b372fcfe0fa3a144320b5ece0e921c7b806251087b5719a45ca997097b00a249"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/animation.json",
+          "size": 2116,
+          "sha256": "14d2c197322b264d409fab88ba73fdeb32e70f88e57b28d965b9b29023f0d26e"
+        },
+        {
+          "path": "scenes/5d15ef67-edab-478a-ad1a-2decd06d59bc/project-scene.gd",
+          "size": 6815,
+          "sha256": "f42304d4d32aa4aaf53364418d565772f9a8a6f776df8b549b425857625e0d88"
+        },
+        {
+          "path": "project.godot",
+          "size": 314,
+          "sha256": "744135a93e08086c10a402f476be922368a1c3a7d24fa2e86cc3df9af2412670"
+        },
+        {
+          "path": "project-runtime.gd",
+          "size": 13105,
+          "sha256": "9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d"
+        },
+        {
+          "path": "project-events.gd",
+          "size": 7340,
+          "sha256": "37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9"
+        },
+        {
+          "path": "project-audio.gd",
+          "size": 2346,
+          "sha256": "76a6b15bb20bb4510bfb3b6631776eaf6e9f640df15cd23dbe03eaf751583c51"
+        },
+        {
+          "path": "project-control-runtime.gd",
+          "size": 2580,
+          "sha256": "3c2f1baee1ce23ce93006ed9547ff008baa35ea3af5429e152ef7b19c261d81c"
+        },
+        {
+          "path": "project-animation.gd",
+          "size": 3405,
+          "sha256": "3ae9b0653d46a2b6d4fb1be1268832d3ba13c9286088ba28a9e223aaebd52576"
+        },
+        {
+          "path": "project-clip-runtime.gd",
+          "size": 868,
+          "sha256": "dc66abc93c25493eecc4f8c2fc2d7634e1529f7460d66c19e2fcbb5050fef86e"
+        },
+        {
+          "path": "project-completion-runtime.gd",
+          "size": 2493,
+          "sha256": "0513ab0de54c730ca1635b48a1c9e7c51cff8adcf008cb92f6037a385c650412"
+        },
+        {
+          "path": "project-animation-completions.gd",
+          "size": 6127,
+          "sha256": "593b5b6b8eed11378342588ed8284a0f7393aa58bb65b0283d6eaab784eaf3d4"
+        },
+        {
+          "path": "project.tscn",
+          "size": 182,
+          "sha256": "8e204d9c926c46e49afa4c23d412523db7269c7614ec0590b0843a20610d5005"
+        },
+        {
+          "path": "assembly.json",
+          "size": 1166,
+          "sha256": "610f918332fbe8646f3b56a2a536d8cf5d1cb4c2da50e36c987101b85ebbb949"
+        },
+        {
+          "path": "project-execution-budget.gd",
+          "size": 1939,
+          "sha256": "69985e28c2f2a8cf2d4d011974fb5c1af5c0eaa215c24f9264a940ce080ac413"
+        },
+        {
+          "path": "execution-budget.json",
+          "size": 452,
+          "sha256": "f8da1a24224d8484be151f886c2af9880b01ce60c9312281fceab7ae8f6a1a36"
+        },
+        {
+          "path": "execution-clock-original.godot",
+          "size": 247,
+          "sha256": "e5bfaff49b1e30443fdcf0b09a436b7fbd4e925e36b0d5ea6e5b940f08c610a9"
+        },
+        {
+          "path": "execution-clock.json",
+          "size": 281,
+          "sha256": "9b40bae2b48c01321792425ad435b6106233bceb749443b0460ca6e4b4730911"
+        },
+        {
+          "path": "execution-clock-host.gd",
+          "size": 955,
+          "sha256": "56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031"
+        },
+        {
+          "path": "execution-clock-budget.gd",
+          "size": 1996,
+          "sha256": "000a6ac20cc4c2255f25e608c2e18222d3d6b414c08d0a6d92312d356f76c341"
+        },
+        {
+          "path": "execution-frames-original-project-runtime.gd.txt",
+          "size": 13108,
+          "sha256": "74ba65fda2c3274b9d315dc92b3251daa26167b27ffb1ef79bfef0f0bd30e317"
+        },
+        {
+          "path": "execution-frames-original-project-control-runtime.gd.txt",
+          "size": 2583,
+          "sha256": "829fbb9b6e5ed7a639b54e9a57050d0af2b7ab2d867299d0bbf7b358adcae5ea"
+        },
+        {
+          "path": "execution-frames-original-project-clip-runtime.gd.txt",
+          "size": 871,
+          "sha256": "90d2bc29c0bf63e3ae67630aebb84e9e44dc3949bffd5d82645bdeb6dd7fd57c"
+        },
+        {
+          "path": "execution-frames-original-project-completion-runtime.gd.txt",
+          "size": 2496,
+          "sha256": "4df909448eecf24a876a55d8cefc7c6045cacab7b32e01bde6d22ffdf40d2f75"
+        },
+        {
+          "path": "execution-frame-emitter.gd",
+          "size": 499,
+          "sha256": "5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0"
+        },
+        {
+          "path": "execution-frames.json",
+          "size": 1535,
+          "sha256": "24a1aa7a98a343288d4d24b0d418237fb583171e0c2aa9c58f95aeea52a278b3"
+        },
+        {
+          "path": "animation-requests-original-project-animation.gd.txt",
+          "size": 3114,
+          "sha256": "c8a4b64510685aaf77090223158080e2bcba9b1a923ee2c5d8e09ccf8844e23c"
+        },
+        {
+          "path": "animation-request-emitter.gd",
+          "size": 1447,
+          "sha256": "a97f59bb5224af8c4684ae6b2ac96c4a91d19ac746c2c5ec99f7d5a8a5ceb4be"
+        },
+        {
+          "path": "animation-requests.json",
+          "size": 615,
+          "sha256": "4897f4cc62c510b668355c3b61e7eca4936e515f07913efebb06e602b4104408"
+        },
+        {
+          "path": "retry-project.json",
+          "size": 379,
+          "sha256": "7b9467887490cca6cb12020b1743b06efea9dc8ebf88a8fddc1b6fd5a77fd33f"
+        },
+        {
+          "path": "retry-original.godot",
+          "size": 306,
+          "sha256": "acbb3d1fa2264218f8c3af9f5cf8de2b6ae2fd363df8414538898079aa24fbe5"
+        },
+        {
+          "path": "retry-original-clock.godot",
+          "size": 239,
+          "sha256": "6ec0043b8cd1bb8ef191ad73e0de307d1a87600c59bde602c95aff62c9f8a1f0"
+        },
+        {
+          "path": "retry-project-runtime.gd",
+          "size": 4481,
+          "sha256": "673147071d6c621a3b82e0ecdc4427cbd7b0cf221b0aa15b609a575516f2d153"
+        },
+        {
+          "path": "retry-project.tscn",
+          "size": 177,
+          "sha256": "e9db2995fd7f643f54a3b123fb9d5e2b80b59ca49560e5933731e71e96ac4811"
+        },
+        {
+          "path": "restart-project.json",
+          "size": 382,
+          "sha256": "1f5ae10b6b0e1405abfccda3edfb9ddf0bd6dadc0c02643691b80998899b004e"
+        },
+        {
+          "path": "restart-original.godot",
+          "size": 312,
+          "sha256": "3d8e2dbdf2d0f8856ed78cea891bcc90ad18642a22bbc4e27d4cd25b0b7b0eb9"
+        },
+        {
+          "path": "restart-original-clock.godot",
+          "size": 245,
+          "sha256": "d66bb9f7558642b82fab693927cccac153f23e98701e1dcc8b338409683fc58f"
+        },
+        {
+          "path": "restart-project-runtime.gd",
+          "size": 2802,
+          "sha256": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba"
+        },
+        {
+          "path": "restart-project.tscn",
+          "size": 179,
+          "sha256": "8bd61a9a9f4d694322dbbc70de4c10f05c81ab4691dcca257aca5561ca3436c7"
+        }
+      ]
+    },
+    "diagnostics": [],
+    "phases": [
+      {
+        "phase": "import",
+        "status": "succeeded",
+        "exitCode": 0,
+        "exitSignal": null,
+        "stdout": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | Started Registering global classes... (21 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[   4% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[   9% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  13% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  18% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  22% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  27% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  31% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  36% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  40% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  45% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  54% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  59% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  63% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  68% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  72% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  77% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  81% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  86% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  90% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mupdate_scripts_classes\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n",
+        "stderr": "",
+        "durationMs": 3217
+      },
+      {
+        "phase": "script-check",
+        "status": "succeeded",
+        "exitCode": 0,
+        "exitSignal": null,
+        "stdout": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n",
+        "stderr": "",
+        "durationMs": 6754
+      }
+    ]
+  }
+}

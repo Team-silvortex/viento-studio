@@ -1,3 +1,4 @@
+import { setupSceneBehaviorCreateAnimation } from '../../web/modules/app-scene-behavior-create-animation.js';
 import { setupSceneBehaviorCreateAudio } from '../../web/modules/app-scene-behavior-create-audio.js';
 import { setupSceneBehaviorCreateReferences } from '../../web/modules/app-scene-behavior-create-references.js';
 import { setupSceneBehaviorCreateParameters } from '../../web/modules/app-scene-behavior-create-parameters.js';
@@ -223,6 +224,10 @@ export async function dialogHarness(module, overrides = {}) {
     setupSceneBehaviorCreateAudio: options => setupSceneBehaviorCreateAudio({ ...options,
       getContext: () => { const context = options.getContext(); return { ...context, origin: context.origin ? parameterData(context.origin) : context.origin }; },
       ...(typeof options.getAudioTracks === 'function' ? { getAudioTracks: async payload => parameterData(await options.getAudioTracks(payload)) } : {}),
+    }),
+    setupSceneBehaviorCreateAnimation: options => setupSceneBehaviorCreateAnimation({ ...options,
+      getContext: () => { const context = options.getContext(); return { ...context, origin: context.origin ? parameterData(context.origin) : context.origin }; },
+      ...(typeof options.getAnimationClips === 'function' ? { getAnimationClips: async payload => parameterData(await options.getAnimationClips(payload)) } : {}),
     }),
     captureScriptParameterContract: value => captureScriptParameterContract(parameterData(value)),
     reviewSceneBehaviorCreateParameters: value => reviewSceneBehaviorCreateParameters(parameterData(value)),

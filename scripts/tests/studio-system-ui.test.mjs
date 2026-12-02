@@ -26,7 +26,7 @@ function fixture(options = {}) {
   };
   const factories = {};
   for (const [name, binding] of Object.entries({ world: 'setupWorldBrowser', build: 'setupProjectBuild', project: 'setupProjectSettings',
-    export: 'setupExport', media: 'setupMediaEditor' })) factories[binding] = injected => {
+    export: 'setupExport', media: 'setupMediaEditor', leselang: 'setupLeselangControl' })) factories[binding] = injected => {
     events.push(name); calls.set(name, [...(calls.get(name) || []), injected]);
     return Object.hasOwn(options.controllers || {}, name) ? options.controllers[name] : controllers[name];
   };
@@ -148,7 +148,7 @@ test('host capability refresh fails closed for non-booleans and revokes previous
   const h = fixture(), system = await h.setup();
   system.updateCapabilities({ semanticProjection: true, semanticCommands: ['scene.update'], projectBuild: true, scenePreview: true });
   system.updateCapabilities({ semanticProjection: 'true', semanticCommands: 'scene.update', projectBuild: 1, scenePreview: 'yes' });
-  assert.deepEqual(h.snapshot(system).hostCapabilities, { semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false });
+  assert.deepEqual(h.snapshot(system).hostCapabilities, { leselangControl: false, semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false });
   assert.deepEqual(h.worldAvailability.at(-1), [false, []]); assert.deepEqual(h.buildAvailability.at(-1), [false, [], { scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false }]);
 });
 
@@ -175,7 +175,7 @@ test('a future required 3D request reports the missing capability without unmoun
   const h = fixture(), system = await h.setup(); system.updateProject({ studioProfile: profile(['scene.representation.scene4d', 'document.edit']) });
   const snapshot = h.snapshot(system);
   assert.equal(snapshot.plan.satisfied, false); assert.equal(snapshot.plan.requests[0].status, 'missing');
-  assert.equal(snapshot.plan.requests[1].status, 'supported'); assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d').every(module => module.active), true);
+  assert.equal(snapshot.plan.requests[1].status, 'supported'); assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d' && module.id !== 'org.viento.leselang-control').every(module => module.active), true);
   assert.equal(snapshot.plan.capabilities.find(item => item.capability === 'scene.authoring.composition2d').active, true);
   assert.equal(h.calls.get('build').length, 1);
 });
@@ -203,7 +203,7 @@ test('malformed project profiles report a local diagnostic and preserve the alre
   assert.equal(snapshot.plan.satisfied, false); assert.equal(snapshot.plan.diagnostics[0].code, 'studio_profile_invalid');
   assert.equal(snapshot.plan.modules.find(module => module.id === 'org.viento.scene3d-translation').active, false);
   assert.equal(snapshot.plan.modules.find(module => module.id === 'org.viento.scene3d-alignment').active, false);
-  assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d').every(module => module.active), true); assert.deepEqual(h.events, mounted);
+  assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d' && module.id !== 'org.viento.leselang-control').every(module => module.active), true); assert.deepEqual(h.events, mounted);
 });
 
 test('an explicitly null profile is invalid while an absent profile remains legacy, without rewriting author data', async () => {
@@ -211,7 +211,7 @@ test('an explicitly null profile is invalid while an absent profile remains lega
   system.updateProject(workspace);
   assert.equal(h.snapshot(system).plan.satisfied, false);
   assert.equal(h.snapshot(system).plan.diagnostics[0].code, 'studio_profile_invalid'); assert.deepEqual(workspace, before);
-  assert.equal(h.snapshot(system).plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d').every(module => module.active), true);
+  assert.equal(h.snapshot(system).plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d' && module.id !== 'org.viento.leselang-control').every(module => module.active), true);
   system.updateProject({ title: 'Legacy project' });
   assert.equal(h.snapshot(system).plan.satisfied, true); assert.deepEqual(h.snapshot(system).plan.diagnostics, []);
 });
@@ -224,7 +224,7 @@ test('a future profile schema preserves authored requests and assembled modules 
   assert.equal(snapshot.plan.diagnostics[0].code, 'studio_profile_invalid');
   assert.equal(snapshot.plan.modules.find(module => module.id === 'org.viento.scene3d-translation').active, false);
   assert.equal(snapshot.plan.modules.find(module => module.id === 'org.viento.scene3d-alignment').active, false); assert.deepEqual(workspace, before);
-  assert.deepEqual(snapshot.initializedModules, initialized); assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d').every(module => module.active), true);
+  assert.deepEqual(snapshot.initializedModules, initialized); assert.equal(snapshot.plan.modules.filter(module => module.id !== 'org.viento.scene-composition-create' && module.id !== id('scripts') && module.id !== id('scene3d') && module.id !== 'org.viento.scene3d-transforms' && module.id !== 'org.viento.scene3d-objects' && module.id !== 'org.viento.scene3d-environment' && module.id !== 'org.viento.scene3d-properties' && module.id !== 'org.viento.scene3d-translation' && module.id !== 'org.viento.scene3d-alignment' && module.id !== 'org.viento.scene3d-distribution' && module.id !== 'org.viento.scene3d-copy' && module.id !== 'org.viento.scene3d-removal' && module.id !== 'org.viento.scene-behaviors' && module.id !== 'org.viento.scene-audio' && module.id !== 'org.viento.scene-animation' && module.id !== 'org.viento.scene-physics2d' && module.id !== 'org.viento.leselang-control').every(module => module.active), true);
 });
 
 test('moving between additive profiles and a legacy project changes only plan diagnostics', async () => {
@@ -278,6 +278,28 @@ test('saved scene animation preview requires both its module and explicit host g
     assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,expected);assert.equal(h.buildAvailability.at(-1)[0],false);assert.deepEqual(h.buildAvailability.at(-1)[1],[]);
     system.updateCapabilities({scenePreview:false,sceneAnimationPreview:true});assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,false);
     system.updateCapabilities({scenePreview:true,sceneAnimationPreview:'true'});assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,false);
-    assert.equal(h.snapshot(system).plan.modules.length,23);assert.equal(h.snapshot(system).plan.capabilities.length,45);
+    assert.equal(h.snapshot(system).plan.modules.length,24);assert.equal(h.snapshot(system).plan.capabilities.length,46);
   }
+});
+
+
+test('Leselang mounts through independent frozen ports and live module plus host grants without receiving a World sibling controller', async () => {
+  let refreshes = 0;
+  const h = fixture({ controllers: { leselang: { refresh() { refreshes++; } } } });
+  const context = { available: true, sourceToken: 'saved:1', dirty: false }, request = () => {};
+  const system = await h.setup({ ports: { leselang: { getContext: () => context, request } } });
+  const received = h.calls.get('leselang')[0];
+  assert.equal(Object.isFrozen(received), true); assert.equal(received.request, request);
+  assert.equal(Object.hasOwn(received, 'world'), false); assert.equal(received.getContext().available, false);
+  for (const [grant, expected] of [[true, true], ['true', false], [undefined, false], [false, false], [true, true]]) {
+    system.updateCapabilities({ leselangControl: grant });
+    assert.equal(received.getContext().available, expected);
+  }
+  context.available = false; assert.equal(received.getContext().available, false);
+  const count = refreshes; system.refreshMedia(); assert.equal(refreshes, count + 1);
+  assert.equal(h.calls.get('leselang').length, 1);
+  const disabled = fixture(), base = await disabled.setup({ features: { leselang: false }, ports: { leselang: { request } } });
+  assert.equal(disabled.calls.has('leselang'), false);
+  assert.equal(base.snapshot().plan.modules.find(item => item.id === 'org.viento.leselang-control').active, false);
+  assert.equal(disabled.calls.has('world'), true);
 });

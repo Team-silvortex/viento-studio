@@ -24,6 +24,7 @@ import {
 } from './doc-api-contract.mjs';
 import { appendFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
+import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/build-plan.mjs';
@@ -329,6 +330,7 @@ function isTokenAllowed(rawToken) {
 }
 
 function isMutatingWriteRequest(pathname, method = '') {
+  if ([LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply].includes(pathname) && method === API_METHODS.POST) return true;
   if ([SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === SCENE_PREVIEW_API_PATH && ['POST', 'DELETE'].includes(method)) return true;
   if (pathname === PROJECT_BUILD_API_PATH && method === API_METHODS.POST) return true;
@@ -569,6 +571,25 @@ async function handleApiMetrics(response, service, requestId = '') {
   }
 }
 
+async function handleLeselang(response, request, requestUrl, service, action, requestId) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const disconnected = () => { if (!response.writableEnded) abort(); };
+  request.once('aborted', abort); response.once('close', disconnected);
+  try {
+    if (requestUrl.search) throw Object.assign(new Error('Leselang requests do not accept query parameters.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+    response.setHeader('Cache-Control', 'no-store');
+    const data = action === 'catalog' ? await service.leselangControl.catalog()
+      : await service.leselangControl[action](await readRequestJsonBody(request, { strictUtf8: true, signal: controller.signal }), { signal: controller.signal });
+    if (!response.destroyed) sendApiResponse(response, data, requestId);
+    return 200;
+  } catch (error) {
+    if (response.destroyed) return 499;
+    if (error instanceof SyntaxError) return mapServiceErrorToHttp(Object.assign(error, { statusCode: 400, errorCode: 'leselang_request_invalid' }), response, requestId);
+    return mapServiceErrorToHttp(error, response, requestId);
+  } finally { request.off('aborted', abort); response.off('close', disconnected); }
+}
+
 async function handleApiRequest({
   pathname,
   request,
@@ -581,6 +602,9 @@ async function handleApiRequest({
   let requestId = '';
 
   const route = {
+    [LESELANG_API_PATHS.catalog]: { [API_METHODS.GET]: () => handleLeselang(response, request, requestUrl, service, 'catalog', requestId) },
+    [LESELANG_API_PATHS.run]: { [API_METHODS.POST]: () => handleLeselang(response, request, requestUrl, service, 'run', requestId) },
+    [LESELANG_API_PATHS.apply]: { [API_METHODS.POST]: () => handleLeselang(response, request, requestUrl, service, 'apply', requestId) },
     [SCENE_COMPOSITION_CREATE_API_PATH]: {
       [API_METHODS.GET]: async () => {
         try {
@@ -919,6 +943,10 @@ async function handleApiRequest({
   const handlers = route[pathname];
   if (!handlers) {
     return false;
+  }
+  if (Object.values(LESELANG_API_PATHS).includes(pathname) && (!service.leselangControl || !isLocalBuildRequest(request))) {
+    sendApiError(response, 403, 'Leselang requires a local editor session.', { errorCode: 'leselang_local_only' });
+    return true;
   }
   if (pathname === PROJECT_BUILD_API_PATH && (!service.projectBuild || !isLocalBuildRequest(request))) {
     sendApiError(response, 403, 'Project builds require a local editor session.', { errorCode: 'build_local_only' });

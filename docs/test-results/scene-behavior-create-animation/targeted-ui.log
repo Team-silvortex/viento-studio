@@ -1,0 +1,442 @@
+TAP version 13
+# Subtest: native preferences and the shared browser/API registry accept the same language IDs
+ok 1 - native preferences and the shared browser/API registry accept the same language IDs
+  ---
+  duration_ms: 3.472631
+  type: 'test'
+  ...
+# Subtest: translation catalogues have identical keys, no duplicate entries and intact parameters
+ok 2 - translation catalogues have identical keys, no duplicate entries and intact parameters
+  ---
+  duration_ms: 58.291329
+  type: 'test'
+  ...
+# Subtest: marked interface messages are covered in English and Japanese
+ok 3 - marked interface messages are covered in English and Japanese
+  ---
+  duration_ms: 748.982402
+  type: 'test'
+  ...
+# Subtest: nested interface diagnostics switch language while paths, punctuation and UI-like authored names stay literal
+ok 4 - nested interface diagnostics switch language while paths, punctuation and UI-like authored names stay literal
+  ---
+  duration_ms: 1.706536
+  type: 'test'
+  ...
+# Subtest: message tracking does not confuse fullwidth or whitespace-distinct authored filenames
+ok 5 - message tracking does not confuse fullwidth or whitespace-distinct authored filenames
+  ---
+  duration_ms: 0.840021
+  type: 'test'
+  ...
+# Subtest: invalid or unknown diagnostic descriptors fall back to literal diagnostics without interpreting parameters
+ok 6 - invalid or unknown diagnostic descriptors fall back to literal diagnostics without interpreting parameters
+  ---
+  duration_ms: 0.322092
+  type: 'test'
+  ...
+# Subtest: HTTP template, field and export failures provide translated reasons without changing project data
+ok 7 - HTTP template, field and export failures provide translated reasons without changing project data
+  ---
+  duration_ms: 600.173763
+  type: 'test'
+  ...
+# Subtest: language changes update retained UI references while preserving authored labels and interpolation values
+ok 8 - language changes update retained UI references while preserving authored labels and interpolation values
+  ---
+  duration_ms: 1.573656
+  type: 'test'
+  ...
+# Subtest: English and Japanese catalogues preserve all message parameters
+ok 9 - English and Japanese catalogues preserve all message parameters
+  ---
+  duration_ms: 27.078785
+  type: 'test'
+  ...
+# Subtest: unknown messages cannot resolve inherited object properties in either catalogue
+ok 10 - unknown messages cannot resolve inherited object properties in either catalogue
+  ---
+  duration_ms: 0.450181
+  type: 'test'
+  ...
+# Subtest: desktop language preferences require the local session and stay outside the project
+ok 11 - desktop language preferences require the local session and stay outside the project
+  ---
+  duration_ms: 603.573235
+  type: 'test'
+  ...
+# Subtest: mount is capability gated and performs no read, run or write
+ok 12 - mount is capability gated and performs no read, run or write
+  ---
+  duration_ms: 37.414672
+  type: 'test'
+  ...
+# Subtest: explicit opening reads only the saved World catalog and focuses source
+ok 13 - explicit opening reads only the saved World catalog and focuses source
+  ---
+  duration_ms: 21.404687
+  type: 'test'
+  ...
+# Subtest: unconfigured native runtime explains setup without pretending to execute or compiling at mount
+ok 14 - unconfigured native runtime explains setup without pretending to execute or compiling at mount
+  ---
+  duration_ms: 13.912178
+  type: 'test'
+  ...
+# Subtest: dirty, creating or externally busy state can explain the block but cannot read, run or apply
+ok 15 - dirty, creating or externally busy state can explain the block but cannot read, run or apply
+  ---
+  duration_ms: 28.47417
+  type: 'test'
+  ...
+# Subtest: native run forwards named text arguments and exact saved World identity without saving
+ok 16 - native run forwards named text arguments and exact saved World identity without saving
+  ---
+  duration_ms: 13.118199
+  type: 'test'
+  ...
+# Subtest: invalid source or nontext, oversized or unfinished argument objects preserve inputs and cannot dispatch run
+ok 17 - invalid source or nontext, oversized or unfinished argument objects preserve inputs and cannot dispatch run
+  ---
+  duration_ms: 83.660985
+  type: 'test'
+  ...
+# Subtest: a single proposal renders object, before and after, source revisions as literal text; only explicit apply writes
+ok 18 - a single proposal renders object, before and after, source revisions as literal text; only explicit apply writes
+  ---
+  duration_ms: 20.679909
+  type: 'test'
+  ...
+# Subtest: readonly queries never request or apply proposals
+ok 19 - readonly queries never request or apply proposals
+  ---
+  duration_ms: 23.913357
+  type: 'test'
+  ...
+# Subtest: malformed catalogs, cross-World reports and multiple or wrong-command proposals fail closed
+ok 20 - malformed catalogs, cross-World reports and multiple or wrong-command proposals fail closed
+  ---
+  duration_ms: 138.940766
+  type: 'test'
+  ...
+# Subtest: source or argument edits revoke a reviewed proposal, including silent input changes before apply
+ok 21 - source or argument edits revoke a reviewed proposal, including silent input changes before apply
+  ---
+  duration_ms: 55.001809
+  type: 'test'
+  ...
+# Subtest: cancel aborts an in-flight native run, ignores its late proposal and never writes
+ok 22 - cancel aborts an in-flight native run, ignores its late proposal and never writes
+  ---
+  duration_ms: 10.851781
+  type: 'test'
+  ...
+# Subtest: editing during a pending run aborts it and keeps the new raw draft
+ok 23 - editing during a pending run aborts it and keeps the new raw draft
+  ---
+  duration_ms: 8.672579
+  type: 'test'
+  ...
+# Subtest: source switch or dirty state revokes a late result and demands a fresh catalog without discarding the draft
+ok 24 - source switch or dirty state revokes a late result and demands a fresh catalog without discarding the draft
+  ---
+  duration_ms: 85.603046
+  type: 'test'
+  ...
+# Subtest: close, Escape and reopen preserve source/arguments and restore keyboard focus without writes
+ok 25 - close, Escape and reopen preserve source/arguments and restore keyboard focus without writes
+  ---
+  duration_ms: 18.081117
+  type: 'test'
+  ...
+# Subtest: loading examples requires explicit replacement approval and does not execute them
+ok 26 - loading examples requires explicit replacement approval and does not execute them
+  ---
+  duration_ms: 14.771618
+  type: 'test'
+  ...
+# Subtest: apply cannot be canceled or repeated while pending, and no AbortSignal claims to undo a write
+ok 27 - apply cannot be canceled or repeated while pending, and no AbortSignal claims to undo a write
+  ---
+  duration_ms: 14.865267
+  type: 'test'
+  ...
+# Subtest: committed success survives a failing host refresh and cannot be applied again
+ok 28 - committed success survives a failing host refresh and cannot be applied again
+  ---
+  duration_ms: 12.835548
+  type: 'test'
+  ...
+# Subtest: unknown apply failure or forged receipt consumes the review and never retries
+ok 29 - unknown apply failure or forged receipt consumes the review and never retries
+  ---
+  duration_ms: 35.72709
+  type: 'test'
+  ...
+# Subtest: a confirmed write to an old source is retained without refreshing a different project
+ok 30 - a confirmed write to an old source is retained without refreshing a different project
+  ---
+  duration_ms: 12.926259
+  type: 'test'
+  ...
+# Subtest: all three languages preserve drafts, review, selected example and focused control
+ok 31 - all three languages preserve drafts, review, selected example and focused control
+  ---
+  duration_ms: 18.96834
+  type: 'test'
+  ...
+# Subtest: dispose aborts reads and releases busy ownership without accepting detached late responses
+ok 32 - dispose aborts reads and releases busy ownership without accepting detached late responses
+  ---
+  duration_ms: 5.998764
+  type: 'test'
+  ...
+# Subtest: all visible control messages have English and Japanese translations and CSS includes isolated narrow layouts
+ok 33 - all visible control messages have English and Japanese translations and CSS includes isolated narrow layouts
+  ---
+  duration_ms: 1.116761
+  type: 'test'
+  ...
+# Subtest: actual HTTP error payload exposes bounded compiler diagnostics as literal text
+ok 34 - actual HTTP error payload exposes bounded compiler diagnostics as literal text
+  ---
+  duration_ms: 10.428653
+  type: 'test'
+  ...
+# Subtest: a native behavior creation proposal exposes its complete exact source and all registration changes before a separate explicit apply
+ok 35 - a native behavior creation proposal exposes its complete exact source and all registration changes before a separate explicit apply
+  ---
+  duration_ms: 15.360947
+  type: 'test'
+  ...
+# Subtest: behavior proposal review fails closed if the full content, registration or scene relationship is missing or disagrees
+ok 36 - behavior proposal review fails closed if the full content, registration or scene relationship is missing or disagrees
+  ---
+  duration_ms: 86.024913
+  type: 'test'
+  ...
+# Subtest: three-language changes preserve the complete behavior proposal, and editing source revokes both source and changes review
+ok 37 - three-language changes preserve the complete behavior proposal, and editing source revokes both source and changes review
+  ---
+  duration_ms: 17.373051
+  type: 'test'
+  ...
+# Subtest: behavior proposal examples require explicit loading and keep all binding identities as user inputs without running or applying
+ok 38 - behavior proposal examples require explicit loading and keep all binding identities as user inputs without running or applying
+  ---
+  duration_ms: 7.756322
+  type: 'test'
+  ...
+# Subtest: first-creation runtime exposes a live independent strict-boolean animation-directory capability and rejects disabled reads before transport
+ok 39 - first-creation runtime exposes a live independent strict-boolean animation-directory capability and rejects disabled reads before transport
+  ---
+  duration_ms: 33.550017
+  type: 'test'
+  ...
+# Subtest: creation directory failures propagate unchanged without consulting a saved-source host or any write port
+ok 40 - creation directory failures propagate unchanged without consulting a saved-source host or any write port
+  ---
+  duration_ms: 5.905406
+  type: 'test'
+  ...
+# Subtest: the actual creation runtime port reaches the existing authenticated readonly animation transport with only a saved scene identity
+ok 41 - the actual creation runtime port reaches the existing authenticated readonly animation transport with only a saved scene identity
+  ---
+  duration_ms: 6.570483
+  type: 'test'
+  ...
+# Subtest: the actual build controller injects the optional readonly function unchanged and forwards current ownership and capability into creation
+ok 42 - the actual build controller injects the optional readonly function unchanged and forwards current ownership and capability into creation
+  ---
+  duration_ms: 265.442659
+  type: 'test'
+  ...
+# Subtest: legacy build composition with no directory port still opens ordinary behavior creation and forwards absent capability unchanged
+ok 43 - legacy build composition with no directory port still opens ordinary behavior creation and forwards absent capability unchanged
+  ---
+  duration_ms: 231.828351
+  type: 'test'
+  ...
+# Subtest: first animation is optional, strictly capability gated and never reads or edits at mount
+ok 44 - first animation is optional, strictly capability gated and never reads or edits at mount
+  ---
+  duration_ms: 22.513923
+  type: 'test'
+  ...
+# Subtest: explicit load lists ordered clip identities without auto-selecting or confusing identically named clips
+ok 45 - explicit load lists ordered clip identities without auto-selecting or confusing identically named clips
+  ---
+  duration_ms: 27.73296
+  type: 'test'
+  ...
+# Subtest: fill rereads the directory and replaces only the explicitly selected String token
+ok 46 - fill rereads the directory and replaces only the explicitly selected String token
+  ---
+  duration_ms: 27.419435
+  type: 'test'
+  ...
+# Subtest: an equal semantic clip value preserves its escaped source and approved review
+ok 47 - an equal semantic clip value preserves its escaped source and approved review
+  ---
+  duration_ms: 27.947013
+  type: 'test'
+  ...
+# Subtest: unfinished duplicate nonscalar and nonobject JSON remain untouched and expose no target String
+ok 48 - unfinished duplicate nonscalar and nonobject JSON remain untouched and expose no target String
+  ---
+  duration_ms: 93.010594
+  type: 'test'
+  ...
+# Subtest: an empty saved directory and a valid animation with no named clips provide no invented choices
+ok 49 - an empty saved directory and a valid animation with no named clips provide no invented choices
+  ---
+  duration_ms: 24.991991
+  type: 'test'
+  ...
+# Subtest: world and saved scene changes request an explicit parent refresh instead of adopting another creation baseline
+ok 50 - world and saved scene changes request an explicit parent refresh instead of adopting another creation baseline
+  ---
+  duration_ms: 45.834419
+  type: 'test'
+  ...
+# Subtest: fresh manifest versions, paths, identities, clip order, range and name changes refuse the pending fill
+ok 51 - fresh manifest versions, paths, identities, clip order, range and name changes refuse the pending fill
+  ---
+  duration_ms: 152.492574
+  type: 'test'
+  ...
+# Subtest: each owner identity change revokes late loads and prevents detached controls from acquiring the new form
+ok 52 - each owner identity change revokes late loads and prevents detached controls from acquiring the new form
+  ---
+  duration_ms: 239.094173
+  type: 'test'
+  ...
+# Subtest: each owner identity change also revokes an already selected clip during fresh fill revalidation
+ok 53 - each owner identity change also revokes an already selected clip during fresh fill revalidation
+  ---
+  duration_ms: 312.647179
+  type: 'test'
+  ...
+# Subtest: silent JSON and selector changes cannot overwrite a concurrent edit or redirect a pending clip fill
+ok 54 - silent JSON and selector changes cannot overwrite a concurrent edit or redirect a pending clip fill
+  ---
+  duration_ms: 74.895052
+  type: 'test'
+  ...
+# Subtest: an observed pending phase, capability withdrawal or suspension permanently revokes a late response
+ok 55 - an observed pending phase, capability withdrawal or suspension permanently revokes a late response
+  ---
+  duration_ms: 48.504084
+  type: 'test'
+  ...
+# Subtest: failed load or revalidation clears unusable choices and allows retry without editing raw parameters or review
+ok 56 - failed load or revalidation clears unusable choices and allows retry without editing raw parameters or review
+  ---
+  duration_ms: 65.031033
+  type: 'test'
+  ...
+# Subtest: forged track, clip or parameter choices cannot issue a fill request
+ok 57 - forged track, clip or parameter choices cannot issue a fill request
+  ---
+  duration_ms: 70.03868
+  type: 'test'
+  ...
+# Subtest: all three display languages retain explicit choices, focused controls and unmodified parameters
+ok 58 - all three display languages retain explicit choices, focused controls and unmodified parameters
+  ---
+  duration_ms: 12.508583
+  type: 'test'
+  ...
+# Subtest: duplicate reads and reset or disposed controls cannot issue another read or deliver a late mutation
+ok 59 - duplicate reads and reset or disposed controls cannot issue another read or deliver a late mutation
+  ---
+  duration_ms: 43.500585
+  type: 'test'
+  ...
+# Subtest: a malformed directory never evaluates author getters and leaves manual editing and approval intact
+ok 60 - a malformed directory never evaluates author getters and leaves manual editing and approval intact
+  ---
+  duration_ms: 9.476645
+  type: 'test'
+  ...
+# Subtest: the actual creation dialog revokes an approved transaction only after an effective clip fill and saves its newly reviewed source
+ok 61 - the actual creation dialog revokes an approved transaction only after an effective clip fill and saves its newly reviewed source
+  ---
+  duration_ms: 139.009468
+  type: 'test'
+  ...
+# Subtest: same-value insertion and failed animation reads preserve the actual parent review and its exact source
+ok 62 - same-value insertion and failed animation reads preserve the actual parent review and its exact source
+  ---
+  duration_ms: 149.876698
+  type: 'test'
+  ...
+# Subtest: actual parent review and script suspend/resume revoke a pending animation read without losing raw JSON
+ok 63 - actual parent review and script suspend/resume revoke a pending animation read without losing raw JSON
+  ---
+  duration_ms: 105.162461
+  type: 'test'
+  ...
+# Subtest: the actual creation dialog keeps manual parameter review when the optional animation port or exact capability is absent
+ok 64 - the actual creation dialog keeps manual parameter review when the optional animation port or exact capability is absent
+  ---
+  duration_ms: 119.775496
+  type: 'test'
+  ...
+# Subtest: actual parent binding, source and instance switches revoke late animation fills and preserve each binding fragment
+ok 65 - actual parent binding, source and instance switches revoke late animation fills and preserve each binding fragment
+  ---
+  duration_ms: 353.539044
+  type: 'test'
+  ...
+# Subtest: every fixed animation-helper message has English and Japanese translations
+ok 66 - every fixed animation-helper message has English and Japanese translations
+  ---
+  duration_ms: 1.243657
+  type: 'test'
+  ...
+# Subtest: a growing UUID that exceeds the fragment source budget preserves approval, raw JSON and the valid animation directory
+ok 67 - a growing UUID that exceeds the fragment source budget preserves approval, raw JSON and the valid animation directory
+  ---
+  duration_ms: 153.121788
+  type: 'test'
+  ...
+# Subtest: a two-binding reviewed source at 32768 bytes rejects aggregate overflow before editing and still saves the original approved source
+ok 68 - a two-binding reviewed source at 32768 bytes rejects aggregate overflow before editing and still saves the original approved source
+  ---
+  duration_ms: 189.036909
+  type: 'test'
+  ...
+# Subtest: valid reviewed sibling bindings accept an effective clip fill and retain all other raw parameter tokens
+ok 69 - valid reviewed sibling bindings accept an effective clip fill and retain all other raw parameter tokens
+  ---
+  duration_ms: 141.735461
+  type: 'test'
+  ...
+# Subtest: unreviewed unfinished sibling parameters never block filling the selected valid fragment or get rewritten
+ok 70 - unreviewed unfinished sibling parameters never block filling the selected valid fragment or get rewritten
+  ---
+  duration_ms: 102.459173
+  type: 'test'
+  ...
+# Subtest: legacy schema1 and schema2 animations remain valid empty clip directories without upgrading or inferring names
+ok 71 - legacy schema1 and schema2 animations remain valid empty clip directories without upgrading or inferring names
+  ---
+  duration_ms: 19.661105
+  type: 'test'
+  ...
+# Subtest: an animation fill and an independently pending audio fill cannot cross-write or acquire each other’s choices
+ok 72 - an animation fill and an independently pending audio fill cannot cross-write or acquire each other’s choices
+  ---
+  duration_ms: 107.533895
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3038.056234

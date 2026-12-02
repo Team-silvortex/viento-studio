@@ -1,0 +1,666 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-02T11:18:16.092Z",
+  "scope": "Six additional directory operations through the actual Rust VM; no game-runtime claim.",
+  "originalRoot": "/tmp/viento-create-animation-browser-final/gui-author",
+  "replayRoot": "/tmp/viento-create-animation-native-directory/pre-create-replay",
+  "browserEvidencePath": "/tmp/viento-create-animation-browser-final/browser.json",
+  "scriptPath": "/tmp/viento-create-animation-native-directory/probe.mjs",
+  "scriptSha256": "abe889e76a9a90c1a8cc23848739b7121d5b42fe1440d5e2938d0b2a95ef9b0d",
+  "runs": [
+    {
+      "operation": "studio.behavior.creation.summary",
+      "descriptor": {
+        "name": "studio.behavior.creation.summary",
+        "parameters": {
+          "scene_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string) = studio.behavior.creation.summary(scene_object_id: scene)",
+      "sourceSha256": "2c12dae4d8e6b5e444116943861c7e01d5e4148e2ce8da91070bb46c44d36a7a",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9995,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"worldId\":\"world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f\",\"baseRevision\":\"sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3\",\"documentRoot\":\"documents\",\"documentTypes\":[{\"id\":\"document\",\"label\":\"文档\"}],\"scene\":{\"objectId\":\"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\"objectRevision\":\"sha256:12c8d5c6bcf273eb551d0fbe8406d6eabd84609cc7e2aea1a7db4010f72b0878\",\"sourcePath\":\"documents/scenes/main.json\",\"sourceRevision\":\"sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4\"},\"instanceCount\":1,\"sourceCount\":2}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.behavior.creation.instances.page",
+      "descriptor": {
+        "name": "studio.behavior.creation.instances.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string) = studio.behavior.creation.instances.page(scene_object_id: scene, offset: 0)",
+      "sourceSha256": "e4c247f03f13478f9fcfec8d1118120f6b466011ff14a9eeaff19bafdb80a715",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9994,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string_list",
+            "value": [
+              "9f28daca-dede-4cd6-8833-f0d871386f2c"
+            ]
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.behavior.creation.instance.summary",
+      "descriptor": {
+        "name": "studio.behavior.creation.instance.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "instance_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string, instance: string) = studio.behavior.creation.instance.summary(scene_object_id: scene, instance_id: instance)",
+      "sourceSha256": "eb0bc4ca339ee1441e565679b7816a7548c780f5ca35058ff1ac6d177bf3efbc",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "instance": "9f28daca-dede-4cd6-8833-f0d871386f2c"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9992,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"instanceId\":\"9f28daca-dede-4cd6-8833-f0d871386f2c\",\"objectId\":\"40840e35-6ca1-40d8-9a30-7c29b9abe598\",\"name\":\"Animated actor\"}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.behavior.creation.sources.page",
+      "descriptor": {
+        "name": "studio.behavior.creation.sources.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string) = studio.behavior.creation.sources.page(scene_object_id: scene, offset: 0)",
+      "sourceSha256": "90ba8577349334c1fc64a12ad55a7f76890a9cb392e357132c47d49863e502a8",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9994,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string_list",
+            "value": [
+              "9bb9632e-53f8-4a0f-8b24-d2aba7995f09",
+              "dfe30099-89c9-4807-a6e8-4228ba70b891"
+            ]
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.behavior.creation.source.summary",
+      "descriptor": {
+        "name": "studio.behavior.creation.source.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "source_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string, source: string) = studio.behavior.creation.source.summary(scene_object_id: scene, source_object_id: source)",
+      "sourceSha256": "012fbb7c4d3a7790b47239d1f831319771a29013724e951122cb0f5ec3960568",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "source": "9bb9632e-53f8-4a0f-8b24-d2aba7995f09"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9992,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"objectId\":\"9bb9632e-53f8-4a0f-8b24-d2aba7995f09\",\"sourcePath\":\"documents/scripts/checkpoint.txt\",\"sourceRevision\":\"sha256:f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8\",\"name\":\"checkpoint.txt\"}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.behavior.creation.source.summary",
+      "descriptor": {
+        "name": "studio.behavior.creation.source.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "source_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string, source: string) = studio.behavior.creation.source.summary(scene_object_id: scene, source_object_id: source)",
+      "sourceSha256": "012fbb7c4d3a7790b47239d1f831319771a29013724e951122cb0f5ec3960568",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "source": "dfe30099-89c9-4807-a6e8-4228ba70b891"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9992,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"objectId\":\"dfe30099-89c9-4807-a6e8-4228ba70b891\",\"sourcePath\":\"documents/scripts/play-clip.txt\",\"sourceRevision\":\"sha256:91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1\",\"name\":\"play-clip.txt\"}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.animation.clip.summary",
+      "descriptor": {
+        "name": "studio.animation.clip.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string, clip: string) = studio.animation.clip.summary(scene_object_id: scene, clip_id: clip)",
+      "sourceSha256": "978e3ae5d3a1d1cd87a8c5a7f124dfd212d3b1fec4af620c506db854367104ea",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "clip": "e5dff8c3-bfb9-4635-a820-59912d6a755d"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9992,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"clipId\":\"e5dff8c3-bfb9-4635-a820-59912d6a755d\",\"name\":\"演出 / Action\",\"startSeconds\":0,\"endSeconds\":0.5,\"loop\":false,\"scene\":{\"objectId\":\"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\"sourcePath\":\"documents/scenes/main.json\",\"sourceRevision\":\"sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4\"},\"manifest\":{\"objectId\":\"6fea6070-a662-400c-abe6-122856ef06c4\",\"sourcePath\":\"documents/animations/main.json\",\"sourceRevision\":\"sha256:83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2\"}}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "operation": "studio.animation.clip.summary",
+      "descriptor": {
+        "name": "studio.animation.clip.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      "source": "fn main(scene: string, clip: string) = studio.animation.clip.summary(scene_object_id: scene, clip_id: clip)",
+      "sourceSha256": "978e3ae5d3a1d1cd87a8c5a7f124dfd212d3b1fec4af620c506db854367104ea",
+      "arguments": {
+        "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "clip": "fb354371-a271-46c8-8a65-5eab79c663e2"
+      },
+      "result": {
+        "status": "verified",
+        "world": {
+          "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+          "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9992,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"clipId\":\"fb354371-a271-46c8-8a65-5eab79c663e2\",\"name\":\"演出 / Action\",\"startSeconds\":1,\"endSeconds\":2,\"loop\":false,\"scene\":{\"objectId\":\"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\"sourcePath\":\"documents/scenes/main.json\",\"sourceRevision\":\"sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4\"},\"manifest\":{\"objectId\":\"6fea6070-a662-400c-abe6-122856ef06c4\",\"sourcePath\":\"documents/animations/main.json\",\"sourceRevision\":\"sha256:83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2\"}}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    }
+  ],
+  "limitation": "The final GUI scene already owns a behavior. Creation directories are therefore inspected on a hash-verified pre-create replay copy, not by repeating the GUI workflow.",
+  "sourcesBefore": {
+    "engine/leselang-control.mjs": "ff53a56034d23553e1c2196e627d53a4f8a7d04222538440410f214c3fdeb3cb",
+    "engine/scene-behavior-create-animation.mjs": "632bec8b00b664ee6a17f8a3cf97d494662599911db5c8d8313b06425a283ae6",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "engine/scene-animation-directory.mjs": "eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+    "engine/scene-animation-core.mjs": "b7032359ed92a5356c57a3b180797686fa8db0e778897b38c7cd24b768413be7",
+    "engine/studio-core.wasm": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "scripts/lib/leselang-service.mjs": "66a19b1fc5c55fd1fdb213510925efafcb511a7c0922d8865f0cd15557df98ab",
+    "scripts/lib/scene-behavior-creation-service.mjs": "e85f1279c27a8e48c423a9c465c4f1e9570a50e1f732a15d228ea20373355ef4",
+    "scripts/lib/scene-animation-directory-service.mjs": "0abfcb583b8ad96e464a29e464452c9eef69b146a500e223f73a4b27d544d3fa",
+    "scripts/lib/leselang-tool.mjs": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7",
+    "scripts/vendor/leselang/node/index.js": "0a3d5dd030e10a90c861e182f08a43832cf8cd4717c6c63e347e5244ffc6a40a",
+    "scripts/vendor/leselang/operations/index.js": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24"
+  },
+  "originalBefore": {
+    ".viento/cache/docs-standard/.entries/03f95ce1f3acb9648c8d13f4b80b716feb1330212caa5f36e2d3c7338565e908.json": "52395ad2c670dc9c838d8a3afa23b9929f6f75e551088af5f9e7f8bb25a84d6f",
+    ".viento/cache/docs-standard/.entries/2342065f369eaa6fdad7ef47a072bab0dc320fe09eac7b4ee931fbf7a5840b65.json": "3c893bc83e022575c5ece511f95bca59de3e52ed2984747b24f0dc988aaeeb83",
+    ".viento/cache/docs-standard/.entries/3fb4e9048d61e973b108f3d34421e33e9b9131409c34567537d449935b37e282.json": "336ff0f480358ec481212cbd9674154449e112f4c42d63da6296e9d91f59ac44",
+    ".viento/cache/docs-standard/.entries/7d8c52240f57e0d92ea08f3edcbc6af37d6313fb614e17c4d1c8f76491c0939b.json": "cfd693ff95c0603e12888646b8fce8c26a8b738e3ce1247ef04e4e85e2f2fa0d",
+    ".viento/cache/docs-standard/.entries/a11115cb6eeafe1962f381d7ff56c405e5bbb61444e02ef3e95b3048fe3c4423.json": "f921bca5c5bebbdc21e57c08b1b3e8be30f05a9741425689d87c078353a68141",
+    ".viento/cache/docs-standard/.entries/aaf47a90abb5bbf68cd67be55f0cbec8cea07b703bab80f00a956a8b6cb8e0ab.json": "91505ce9aea5c6b4072797f149b00becb1622e4cbf6628d8b70fe812f6aff0c9",
+    ".viento/cache/docs-standard/.entries/c870de29ed8ec26460631420c96d0fab222019c92b93c0e4b6b81007ada006be.json": "5cda651030c2907704688aebb28c04ebc81205a6eb053ae11f2a07c15caa9d9a",
+    ".viento/cache/indexes/assets.json": "55909ee0dfbd67e4fa52d08c4120dc2272cc8c729797a4a02fe955c9487706ae",
+    ".viento/cache/indexes/documents.json": "e1110f19e36182df1d6c21c190f1e6da285082344a3238eea432733c44a3259f",
+    ".viento/cache/indexes/references.json": "cbb745764a8429bca4a9095a45e8e90a4bf6559ae717548e49411626e3115dad",
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    ".viento/world-transactions/head.json": "76d5d124b3a6d74601d662883bef9270d483265032067f806735e08a27b63676",
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/behaviors/main.json": "6bfa8fe80c36b58d830b73749f662b9edb2c5ce45537267c46f3d35c97dc641f",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json": "6bf79d8ed551ba6c976b3c70762bad07ada7d2149f53822387ed3fc87762c475",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "94dde1a09b7e96f517061a492b9787c047dbfe366d3a05b1d2875260cc1263c8",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "browserEvidenceSha256": "50acba2f14e81ed3aa5b3ebfaf9729ab501b1d5c38d3961b5301498f7a3cea69",
+  "replayBefore": {
+    ".viento/cache/docs-standard/.entries/03f95ce1f3acb9648c8d13f4b80b716feb1330212caa5f36e2d3c7338565e908.json": "52395ad2c670dc9c838d8a3afa23b9929f6f75e551088af5f9e7f8bb25a84d6f",
+    ".viento/cache/docs-standard/.entries/2342065f369eaa6fdad7ef47a072bab0dc320fe09eac7b4ee931fbf7a5840b65.json": "3c893bc83e022575c5ece511f95bca59de3e52ed2984747b24f0dc988aaeeb83",
+    ".viento/cache/docs-standard/.entries/3fb4e9048d61e973b108f3d34421e33e9b9131409c34567537d449935b37e282.json": "336ff0f480358ec481212cbd9674154449e112f4c42d63da6296e9d91f59ac44",
+    ".viento/cache/docs-standard/.entries/7d8c52240f57e0d92ea08f3edcbc6af37d6313fb614e17c4d1c8f76491c0939b.json": "cfd693ff95c0603e12888646b8fce8c26a8b738e3ce1247ef04e4e85e2f2fa0d",
+    ".viento/cache/docs-standard/.entries/a11115cb6eeafe1962f381d7ff56c405e5bbb61444e02ef3e95b3048fe3c4423.json": "f921bca5c5bebbdc21e57c08b1b3e8be30f05a9741425689d87c078353a68141",
+    ".viento/cache/docs-standard/.entries/aaf47a90abb5bbf68cd67be55f0cbec8cea07b703bab80f00a956a8b6cb8e0ab.json": "91505ce9aea5c6b4072797f149b00becb1622e4cbf6628d8b70fe812f6aff0c9",
+    ".viento/cache/docs-standard/.entries/c870de29ed8ec26460631420c96d0fab222019c92b93c0e4b6b81007ada006be.json": "5cda651030c2907704688aebb28c04ebc81205a6eb053ae11f2a07c15caa9d9a",
+    ".viento/cache/indexes/assets.json": "55909ee0dfbd67e4fa52d08c4120dc2272cc8c729797a4a02fe955c9487706ae",
+    ".viento/cache/indexes/documents.json": "e1110f19e36182df1d6c21c190f1e6da285082344a3238eea432733c44a3259f",
+    ".viento/cache/indexes/references.json": "cbb745764a8429bca4a9095a45e8e90a4bf6559ae717548e49411626e3115dad",
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    ".viento/world-transactions/head.json": "76d5d124b3a6d74601d662883bef9270d483265032067f806735e08a27b63676",
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "74a3609e42afa755e6482cbd340772282fa5ec42eba058d0469d7d5cf21043e5",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "preparation": {
+    "method": "Copy final GUI workspace; invert the exact appended behavior relation and remove its new source and new registration; verify forward append and all non-hidden pre-create hashes.",
+    "note": "The committed transaction retains only its head receipt. No persisted journal before-image was present; this exact inverse is independently checked against the live browser beforeBehavior capture.",
+    "removedPaths": [
+      "documents/behaviors/main.json",
+      "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json"
+    ],
+    "restoredPath": "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json",
+    "replayAuthorFiles": 14,
+    "browserPreCreateHashesMatch": true,
+    "forwardAppendMatchesFinal": true
+  },
+  "worker": {
+    "available": true,
+    "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+    "protocolVersion": 4,
+    "sourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "world": {
+    "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+    "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+  },
+  "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+  "catalog": {
+    "supported": true,
+    "available": true,
+    "profile": "lese.operations",
+    "protocolVersion": 4,
+    "operations": [
+      {
+        "name": "studio.world.summary",
+        "parameters": {},
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.world.valid",
+        "parameters": {},
+        "result": "boolean",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.objects.page",
+        "parameters": {
+          "search": "string",
+          "type_ref": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.object.summary",
+        "parameters": {
+          "object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.properties.page",
+        "parameters": {
+          "object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.read",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string"
+        },
+        "result": "optional_string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.propose_set",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string",
+          "value": "string"
+        },
+        "result": "string",
+        "capability": "studio.property.propose"
+      },
+      {
+        "name": "studio.animation.clips.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.animation.clip.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.summary",
+        "parameters": {
+          "scene_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.instances.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.instance.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "instance_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.sources.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.source.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "source_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.animation.fill",
+        "parameters": {
+          "scene_object_id": "string",
+          "parameters": "string",
+          "parameter": "string",
+          "clip_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.propose_create",
+        "parameters": {
+          "scene_object_id": "string",
+          "document_type": "string",
+          "source_path": "string",
+          "content": "string"
+        },
+        "result": "string",
+        "capability": "studio.behavior.propose"
+      }
+    ],
+    "world": {
+      "id": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+      "revision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3"
+    },
+    "canPropose": false,
+    "limits": {
+      "sourceBytes": 16384,
+      "argumentBytes": 4096,
+      "argumentTotalBytes": 16384,
+      "arguments": 8,
+      "page": 64,
+      "scalarBytes": 4096,
+      "proposals": 16,
+      "proposalTtlMs": 300000
+    }
+  },
+  "coverage": {
+    "uniqueDirectoryOperations": 6,
+    "nativePrograms": 8,
+    "sameNameDistinctClipIdsChecked": true,
+    "commandCalls": 0,
+    "proposals": 0,
+    "excludes": [
+      "clips.page",
+      "animation.fill",
+      "behavior.propose_create",
+      "apply",
+      "game runtime"
+    ]
+  },
+  "replayAfter": {
+    ".viento/cache/docs-standard/.entries/03f95ce1f3acb9648c8d13f4b80b716feb1330212caa5f36e2d3c7338565e908.json": "52395ad2c670dc9c838d8a3afa23b9929f6f75e551088af5f9e7f8bb25a84d6f",
+    ".viento/cache/docs-standard/.entries/2342065f369eaa6fdad7ef47a072bab0dc320fe09eac7b4ee931fbf7a5840b65.json": "3c893bc83e022575c5ece511f95bca59de3e52ed2984747b24f0dc988aaeeb83",
+    ".viento/cache/docs-standard/.entries/3fb4e9048d61e973b108f3d34421e33e9b9131409c34567537d449935b37e282.json": "336ff0f480358ec481212cbd9674154449e112f4c42d63da6296e9d91f59ac44",
+    ".viento/cache/docs-standard/.entries/7d8c52240f57e0d92ea08f3edcbc6af37d6313fb614e17c4d1c8f76491c0939b.json": "cfd693ff95c0603e12888646b8fce8c26a8b738e3ce1247ef04e4e85e2f2fa0d",
+    ".viento/cache/docs-standard/.entries/a11115cb6eeafe1962f381d7ff56c405e5bbb61444e02ef3e95b3048fe3c4423.json": "f921bca5c5bebbdc21e57c08b1b3e8be30f05a9741425689d87c078353a68141",
+    ".viento/cache/docs-standard/.entries/aaf47a90abb5bbf68cd67be55f0cbec8cea07b703bab80f00a956a8b6cb8e0ab.json": "91505ce9aea5c6b4072797f149b00becb1622e4cbf6628d8b70fe812f6aff0c9",
+    ".viento/cache/docs-standard/.entries/c870de29ed8ec26460631420c96d0fab222019c92b93c0e4b6b81007ada006be.json": "5cda651030c2907704688aebb28c04ebc81205a6eb053ae11f2a07c15caa9d9a",
+    ".viento/cache/indexes/assets.json": "55909ee0dfbd67e4fa52d08c4120dc2272cc8c729797a4a02fe955c9487706ae",
+    ".viento/cache/indexes/documents.json": "e1110f19e36182df1d6c21c190f1e6da285082344a3238eea432733c44a3259f",
+    ".viento/cache/indexes/references.json": "cbb745764a8429bca4a9095a45e8e90a4bf6559ae717548e49411626e3115dad",
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    ".viento/world-transactions/head.json": "76d5d124b3a6d74601d662883bef9270d483265032067f806735e08a27b63676",
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "74a3609e42afa755e6482cbd340772282fa5ec42eba058d0469d7d5cf21043e5",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "originalAfter": {
+    ".viento/cache/docs-standard/.entries/03f95ce1f3acb9648c8d13f4b80b716feb1330212caa5f36e2d3c7338565e908.json": "52395ad2c670dc9c838d8a3afa23b9929f6f75e551088af5f9e7f8bb25a84d6f",
+    ".viento/cache/docs-standard/.entries/2342065f369eaa6fdad7ef47a072bab0dc320fe09eac7b4ee931fbf7a5840b65.json": "3c893bc83e022575c5ece511f95bca59de3e52ed2984747b24f0dc988aaeeb83",
+    ".viento/cache/docs-standard/.entries/3fb4e9048d61e973b108f3d34421e33e9b9131409c34567537d449935b37e282.json": "336ff0f480358ec481212cbd9674154449e112f4c42d63da6296e9d91f59ac44",
+    ".viento/cache/docs-standard/.entries/7d8c52240f57e0d92ea08f3edcbc6af37d6313fb614e17c4d1c8f76491c0939b.json": "cfd693ff95c0603e12888646b8fce8c26a8b738e3ce1247ef04e4e85e2f2fa0d",
+    ".viento/cache/docs-standard/.entries/a11115cb6eeafe1962f381d7ff56c405e5bbb61444e02ef3e95b3048fe3c4423.json": "f921bca5c5bebbdc21e57c08b1b3e8be30f05a9741425689d87c078353a68141",
+    ".viento/cache/docs-standard/.entries/aaf47a90abb5bbf68cd67be55f0cbec8cea07b703bab80f00a956a8b6cb8e0ab.json": "91505ce9aea5c6b4072797f149b00becb1622e4cbf6628d8b70fe812f6aff0c9",
+    ".viento/cache/docs-standard/.entries/c870de29ed8ec26460631420c96d0fab222019c92b93c0e4b6b81007ada006be.json": "5cda651030c2907704688aebb28c04ebc81205a6eb053ae11f2a07c15caa9d9a",
+    ".viento/cache/indexes/assets.json": "55909ee0dfbd67e4fa52d08c4120dc2272cc8c729797a4a02fe955c9487706ae",
+    ".viento/cache/indexes/documents.json": "e1110f19e36182df1d6c21c190f1e6da285082344a3238eea432733c44a3259f",
+    ".viento/cache/indexes/references.json": "cbb745764a8429bca4a9095a45e8e90a4bf6559ae717548e49411626e3115dad",
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    ".viento/world-transactions/head.json": "76d5d124b3a6d74601d662883bef9270d483265032067f806735e08a27b63676",
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/behaviors/main.json": "6bfa8fe80c36b58d830b73749f662b9edb2c5ce45537267c46f3d35c97dc641f",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json": "6bf79d8ed551ba6c976b3c70762bad07ada7d2149f53822387ed3fc87762c475",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "94dde1a09b7e96f517061a492b9787c047dbfe366d3a05b1d2875260cc1263c8",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "sourcesAfter": {
+    "engine/leselang-control.mjs": "ff53a56034d23553e1c2196e627d53a4f8a7d04222538440410f214c3fdeb3cb",
+    "engine/scene-behavior-create-animation.mjs": "632bec8b00b664ee6a17f8a3cf97d494662599911db5c8d8313b06425a283ae6",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "engine/scene-animation-directory.mjs": "eb91c83d690fbf0076e47a7c9444d793f060e4ee15ecc7d8b340f6dd49ceb82c",
+    "engine/scene-animation-core.mjs": "b7032359ed92a5356c57a3b180797686fa8db0e778897b38c7cd24b768413be7",
+    "engine/studio-core.wasm": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "scripts/lib/leselang-service.mjs": "66a19b1fc5c55fd1fdb213510925efafcb511a7c0922d8865f0cd15557df98ab",
+    "scripts/lib/scene-behavior-creation-service.mjs": "e85f1279c27a8e48c423a9c465c4f1e9570a50e1f732a15d228ea20373355ef4",
+    "scripts/lib/scene-animation-directory-service.mjs": "0abfcb583b8ad96e464a29e464452c9eef69b146a500e223f73a4b27d544d3fa",
+    "scripts/lib/leselang-tool.mjs": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7",
+    "scripts/vendor/leselang/node/index.js": "0a3d5dd030e10a90c861e182f08a43832cf8cd4717c6c63e347e5244ffc6a40a",
+    "scripts/vendor/leselang/operations/index.js": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24"
+  },
+  "zeroWrite": {
+    "originalFiles": 28,
+    "replayFiles": 26,
+    "originalUnchanged": true,
+    "replayUnchanged": true,
+    "sourcesUnchanged": true
+  },
+  "finishedAt": "2026-12-02T11:18:16.768Z"
+}

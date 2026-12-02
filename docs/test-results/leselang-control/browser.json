@@ -1,0 +1,336 @@
+{
+  "startedAt": "2026-12-02T10:30:07.518Z",
+  "status": "passed",
+  "steps": [
+    "Actual module assembly exposes seven operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.",
+    "Invalid native source exposes diagnostics and publishes no proposal or authored-file write.",
+    "The real native property proposal displays object, field, values and source revisions while every initial authored file remains byte-for-byte unchanged.",
+    "Chinese, English and Japanese render the same proposal at 390 px without horizontal overflow or changing the source, named arguments or approved proposal.",
+    "Exactly one explicit Apply changes only the reviewed 100→125 token, preserving BOM, CRLF and all other files; the ordinary Studio refresh displays the saved field.",
+    "An ordinary unsaved document draft blocks catalog/run/apply and remains unchanged in the editor; opening and closing the console adds zero control requests and zero authored writes."
+  ],
+  "screenshots": [
+    "invalid-source-1440.png",
+    "proposal-1440.png",
+    "proposal-zh-CN-390.png",
+    "proposal-en-390.png",
+    "proposal-ja-390.png",
+    "applied-ja-390.png",
+    "dirty-draft-protection.png"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "url": "/api/leselang",
+      "method": "GET"
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = studio.world.summary()",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main() = studio.unknown()",
+        "arguments": {},
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main(object_id: string, property_path: string, value: string) = studio.property.propose_set(object_id: object_id, property_path: property_path, value: value)",
+        "arguments": {
+          "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "property_path": "/properties/field-1",
+          "value": "125"
+        },
+        "expectedWorldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "expectedRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "allowProposals": true
+      }
+    },
+    {
+      "url": "/api/leselang/apply",
+      "method": "POST",
+      "body": {
+        "proposalId": "360f654d-d2af-4ec5-bf94-78726d64be9f"
+      }
+    }
+  ],
+  "layouts": {
+    "zh-CN": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "应用提案"
+    },
+    "en": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "Apply proposal"
+    },
+    "ja": {
+      "pageWidth": 390,
+      "width": 390,
+      "left": 8,
+      "right": 382,
+      "dialogClient": 372,
+      "dialogScroll": 372,
+      "button": "提案を適用"
+    }
+  },
+  "limitations": [
+    "Real Chrome, local HTTP Studio and explicitly configured native Rust worker only. Installed Tauri, Android and engine behavior execution are not claimed.",
+    "The smoke seeds a registered synthetic two-document workspace. It does not automate project-library creation or native file pickers.",
+    "Control source and named arguments are submitted through real UI input events. Read/run/proposal phases must preserve every initial authored file; one explicit Apply may change only the reviewed field.",
+    "Browser rendering and translated layout are checked at 390 px. Audio output, GPU rendering and game runtime are outside this control-layer test."
+  ],
+  "sourcesBefore": {
+    "web/modules/app-leselang-control.js": "a8215fdad327a9a7231ff6cfddbf36fb588fd7eeecec39a3d3641f6ecabfcbfe",
+    "web/leselang-control.css": "a3b142f66d8dfad46db3fa59d91c372d53ff297342d3a37da08246c161679373",
+    "web/i18n/en.js": "25e8e5570248d43ff6ae58b2628322978dab1568e3e3b7460370dd838e08d281",
+    "web/i18n/ja.js": "614a897b272427d689e9fb6464a32f1fbbc3b2b563cbffd648e8a65242c760db",
+    "scripts/tests/leselang-control-smoke.mjs": "36dd973380b3e0aecdfa40770d4dc80eebd83ed0e181a4e245c23f2437a5fdf7"
+  },
+  "node": "v24.21.0",
+  "worker": {
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "bytes": 6069264
+  },
+  "before": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "initialCatalog": {
+    "profile": "lese.operations",
+    "protocolVersion": 4,
+    "operations": [
+      {
+        "name": "studio.world.summary",
+        "parameters": {},
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.world.valid",
+        "parameters": {},
+        "result": "boolean",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.objects.page",
+        "parameters": {
+          "search": "string",
+          "type_ref": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.object.summary",
+        "parameters": {
+          "object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.properties.page",
+        "parameters": {
+          "object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.read",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string"
+        },
+        "result": "optional_string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.propose_set",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string",
+          "value": "string"
+        },
+        "result": "string",
+        "capability": "studio.property.propose"
+      }
+    ],
+    "limits": {
+      "sourceBytes": 16384,
+      "argumentBytes": 4096,
+      "argumentTotalBytes": 16384,
+      "arguments": 8,
+      "page": 64,
+      "scalarBytes": 4096,
+      "proposals": 16,
+      "proposalTtlMs": 300000
+    }
+  },
+  "summary": {
+    "effects": 1,
+    "fuel_remaining": 9998,
+    "kind": "operation_task_run",
+    "profile": "lese.operations",
+    "result": {
+      "type": "string",
+      "value": "{\"id\":\"world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212\",\"revision\":\"sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7\",\"name\":\"Compatibility v3\",\"objectCount\":2,\"resourceCount\":1,\"diagnosticCount\":0}"
+    },
+    "schema_version": 1
+  },
+  "invalidDiagnostic": "Lese失败（422：Leselang did not complete and verify; no proposal was published.）\n{\n  \"code\": \"leselang_worker_failed\",\n  \"message\": \"node_worker_failed: catalog expression operation signature rejected\"\n}",
+  "review": "对象编号aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa字段名称生命字段路径/properties/field-1原文路径documents/characters/traveler.md修改前100修改后125World 来源修订sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7对象来源修订sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8原文来源修订sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69提案有效期2026-12-02T10:35:09.613Z",
+  "appliedStatus": "提案を保存しました。",
+  "applyReceipt": {
+    "status": "applied",
+    "proposalId": "360f654d-d2af-4ec5-bf94-78726d64be9f",
+    "result": {
+      "status": "applied",
+      "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+      "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "revision": "sha256:7402bc18fe63f99d23ed95d944a8bf6cae1227b30b3c97805491ff2cd1608c0c",
+      "proposal": {
+        "format": "viento-changeset",
+        "schemaVersion": 1,
+        "id": "proposal:58f9623b0ed6c2f02cbc13acc7eb472e0611dadb7991d1011460b950fdc615d1",
+        "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "actorRef": {
+          "kind": "tool",
+          "id": "viento-leselang"
+        },
+        "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "commands": [
+          {
+            "id": "property.set",
+            "input": {
+              "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+              "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+              "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "objectRevision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8",
+              "sourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+              "propertyPath": "/properties/field-1",
+              "value": "125",
+              "actorRef": {
+                "kind": "tool",
+                "id": "viento-leselang"
+              }
+            }
+          }
+        ],
+        "preconditions": [
+          {
+            "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "revision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8"
+          }
+        ],
+        "affectedObjects": [
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        ],
+        "state": "proposed"
+      },
+      "change": {
+        "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "propertyPath": "/properties/field-1",
+        "sourcePath": "documents/characters/traveler.md",
+        "label": "生命",
+        "beforeValue": "100",
+        "afterValue": "125",
+        "beforeSourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "afterSourceRevision": "sha256:a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "range": {
+          "start": 19,
+          "end": 22,
+          "unit": "utf16"
+        },
+        "beforeText": "100",
+        "afterText": "125"
+      },
+      "inverseCommand": {
+        "command": "property.set",
+        "mode": "preview",
+        "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+        "baseRevision": "sha256:7402bc18fe63f99d23ed95d944a8bf6cae1227b30b3c97805491ff2cd1608c0c",
+        "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "objectRevision": "sha256:b63f7bad94ea9cb315951d97c802f61d7c3fd01cdfe56fe2c7fe145977299dd6",
+        "sourceRevision": "sha256:a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "propertyPath": "/properties/field-1",
+        "value": "100",
+        "actorRef": {
+          "kind": "tool",
+          "id": "viento-leselang"
+        }
+      }
+    }
+  },
+  "afterApply": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "changed": [
+    "documents/characters/traveler.md"
+  ],
+  "after": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "sourcesAfter": {
+    "web/modules/app-leselang-control.js": "a8215fdad327a9a7231ff6cfddbf36fb588fd7eeecec39a3d3641f6ecabfcbfe",
+    "web/leselang-control.css": "a3b142f66d8dfad46db3fa59d91c372d53ff297342d3a37da08246c161679373",
+    "web/i18n/en.js": "25e8e5570248d43ff6ae58b2628322978dab1568e3e3b7460370dd838e08d281",
+    "web/i18n/ja.js": "614a897b272427d689e9fb6464a32f1fbbc3b2b563cbffd648e8a65242c760db",
+    "scripts/tests/leselang-control-smoke.mjs": "36dd973380b3e0aecdfa40770d4dc80eebd83ed0e181a4e245c23f2437a5fdf7"
+  },
+  "finishedAt": "2026-12-02T10:30:11.516Z"
+}

@@ -1,0 +1,190 @@
+{
+  "events": [
+    {
+      "animationCommandSequence": 0,
+      "animationCompletionSequence": 0,
+      "assemblyId": "3d55e21c-38fc-4af7-9275-bca9ba76353b",
+      "audioCommandSequence": 0,
+      "entrySceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "event": "ready",
+      "eventSequence": 0,
+      "protocol": 7,
+      "stateRevision": 0
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "visitIndex": 1
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+            "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "stream": "runtime",
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "ab2225fd-801e-4521-ba9a-32563c4bde03",
+      "event": "event-publish",
+      "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+      "name": "checkpoint",
+      "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "6aec4425-d793-463d-8d8a-ca2e79c177aa",
+          "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+          "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+          "subscriptionId": 1
+        },
+        {
+          "bindingId": "ab2225fd-801e-4521-ba9a-32563c4bde03",
+          "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+          "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+          "subscriptionId": 2
+        }
+      ],
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "sequence": 1,
+      "value": "hello",
+      "visitIndex": 1
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "sequence": 1,
+      "status": "handled",
+      "subscriptionId": 1,
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "ab2225fd-801e-4521-ba9a-32563c4bde03",
+      "event": "state",
+      "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+      "key": "last_event",
+      "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 1,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "value": "hello",
+      "visitIndex": 1
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "sequence": 1,
+      "status": "handled",
+      "subscriptionId": 2,
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "6aec4425-d793-463d-8d8a-ca2e79c177aa",
+      "command": {
+        "action": "select",
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2"
+      },
+      "commandSequence": 1,
+      "event": "animation-command",
+      "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+      "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "state": {
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "phase": "paused",
+        "positionSeconds": 0,
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "timeSeconds": 0
+      },
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "6aec4425-d793-463d-8d8a-ca2e79c177aa",
+      "command": {
+        "action": "play"
+      },
+      "commandSequence": 2,
+      "event": "animation-command",
+      "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+      "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+      "protocol": 7,
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "state": {
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "phase": "playing",
+        "positionSeconds": 0,
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "timeSeconds": 0
+      },
+      "visitIndex": 1
+    },
+    {
+      "commandSequence": 2,
+      "completionSequence": 1,
+      "event": "animation-completed",
+      "protocol": 7,
+      "recipients": [],
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "state": {
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "phase": "finished",
+        "positionSeconds": 1,
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "timeSeconds": 1.001176777777776
+      },
+      "visitIndex": 1
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c",
+          "objectId": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 1.1539545555555533,
+      "event": "scene-exit",
+      "protocol": 7,
+      "reason": "finished",
+      "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+      "visitIndex": 1
+    },
+    {
+      "animationCommandSequence": 2,
+      "animationCompletionSequence": 1,
+      "assemblyId": "3d55e21c-38fc-4af7-9275-bca9ba76353b",
+      "audioCommandSequence": 0,
+      "event": "finished",
+      "eventSequence": 1,
+      "protocol": 7,
+      "stateRevision": 1,
+      "totalSeconds": 1.1539545555555533,
+      "visitCount": 1
+    }
+  ],
+  "diagnostics": []
+}

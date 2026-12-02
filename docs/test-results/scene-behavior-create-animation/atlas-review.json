@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T11:25:44.372581+00:00",
+  "scope": "Final production source fingerprint refresh and generation verified. Old 209-feature scoring/evidence objects preserved; new two features independently scoped to unreleased working tree.",
+  "checks": {
+    "oldCellsExact": true,
+    "oldEvidenceExact": true,
+    "oldImplementationsExact": true,
+    "oldBindingsExact": true,
+    "oldDependenciesExact": true,
+    "oldWorkflowsExact": true,
+    "historicalFilesExact": true,
+    "sourceFingerprintsExact": true
+  },
+  "oldFeatureCount": 209,
+  "oldCellCount": 3400,
+  "oldEvidenceCount": 3957,
+  "oldCellsCanonicalSha256": "eca1c51aa5df773a5a415b05de0b05205dce4fc1ee0a1aab7247376323a159b4",
+  "oldEvidenceCanonicalSha256": "4107cb91076c013be5de19c2e4a40498587ca3870ff7a7799912f39d6272d9c8",
+  "historical": {
+    "docs/FUNCTION_NETWORK.md": {
+      "expected": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6",
+      "actual": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6"
+    },
+    "docs/function-network.json": {
+      "expected": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d",
+      "actual": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d"
+    },
+    "docs/function-network.html": {
+      "expected": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9",
+      "actual": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9"
+    },
+    "docs/function-network.mmd": {
+      "expected": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f",
+      "actual": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f"
+    }
+  },
+  "newFeatures": [
+    "behavior.creation_animation",
+    "studio.leselang_behavior_creation"
+  ],
+  "newScores": {
+    "implementation": 4,
+    "verification": 4,
+    "decoupling": 3,
+    "delivery": 2
+  },
+  "counts": {
+    "functions": 211,
+    "implementations": 642,
+    "bindings": 857,
+    "cells": 3428,
+    "evidence": 3992,
+    "dependencies": 667,
+    "workflows": 176,
+    "referencedFiles": 3271
+  },
+  "changedReferencedFiles": [],
+  "generatedSha256": {
+    "function-atlas.json": "ba59030c35da3a3341afedfa64c8aeeef645f5987622ee9d74ef63084b337f52",
+    "FUNCTION_ATLAS.md": "bce8e1574def662f14a23d27f827912576b5454235f9719b58f0c6d8b4228be1",
+    "function-atlas.html": "19c01bc4afc017316493293c8c119f408483093640cfef8b8201bace1f6078e2",
+    "function-atlas.mmd": "80264d302fd7d2924650d3d9f3869c4c4852f94e7d33d009ad596eadab8aebb6"
+  },
+  "logs": {
+    "generate": "/tmp/viento-create-animation-atlas-generate.json",
+    "check": "/tmp/viento-create-animation-atlas-check.json",
+    "tests": "/tmp/viento-create-animation-atlas-tests.log"
+  }
+}

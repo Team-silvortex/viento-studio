@@ -1,0 +1,1231 @@
+{
+  "status": "passed",
+  "scope": "All staged files at this check. The audit and inventory reports are added afterward and the complete index is then rechecked without rewriting this snapshot.",
+  "method": "Read every staged Git blob and compare exact bytes with working files. Recorded PNGs use the existing raw-blob evidence policy via per-invocation clean filter settings; no global Git attributes or filter configuration changed.",
+  "stagedFiles": 203,
+  "stagedBytes": 18676551,
+  "featureProofFiles": 85,
+  "vendorFiles": 30,
+  "rawPngFiles": 13,
+  "maximumBlobBytes": 4014334,
+  "files": {
+    "AGENTS.md": {
+      "gitOid": "919b476cb82077e0e16a683bd6de5491c0a010bb",
+      "mode": "100644",
+      "bytes": 1530,
+      "sha256": "692cfd3adba77e2662f89d257a8d0435fd43f425b8dadfa9e916725ebf8bfd84"
+    },
+    "README.md": {
+      "gitOid": "9c72687c0cda99d1d1fc124208ffb1eedd99d05c",
+      "mode": "100644",
+      "bytes": 6600,
+      "sha256": "465dfe3afd42e7542fbea41a3017893cf3938d344506d099373a01c5d810e3b2"
+    },
+    "VERSION": {
+      "gitOid": "d15723fbe8de36b1c3ae302c77d8095459ea88e6",
+      "mode": "100644",
+      "bytes": 6,
+      "sha256": "511a100eedfb9ea66441e5d506392dba2d8aa290f98c4c544c70ae75ec3c3396"
+    },
+    "desktop/ui/index.html": {
+      "gitOid": "06ac63bc7906cc6aef71e4acbbb636d079c01a4c",
+      "mode": "100644",
+      "bytes": 3747,
+      "sha256": "3853c9b02e71431dbda1f525829df8e42fccebf6de781eaf3155275cefce62b9"
+    },
+    "docs/ARCHITECTURE.md": {
+      "gitOid": "fc76f9c988dfda9727f5390b44b6ba6b420abf83",
+      "mode": "100644",
+      "bytes": 74890,
+      "sha256": "76af4817f790cb31bf09799e714e8ec8ecf9bb915f4e0b6e39dab14de5c942a9"
+    },
+    "docs/FUNCTION_ATLAS.md": {
+      "gitOid": "8d5b52958a9fda64c2659a3d7a3df73e6d939250",
+      "mode": "100644",
+      "bytes": 1102665,
+      "sha256": "0da992b095769a0549d7a225e9545bf71f81d2c730c44bf1779e9809e323ff7c"
+    },
+    "docs/LESELANG_CONTROL.md": {
+      "gitOid": "1e117134db731639eb189caefece69c641efcec1",
+      "mode": "100644",
+      "bytes": 19907,
+      "sha256": "29dbc5d2e2ff37add1fd7e4739aec8aa152a6269c2f29253f35ea8e73a1aedec"
+    },
+    "docs/README.md": {
+      "gitOid": "6e57c39f62176783ef4317b2d4a8ed3e0a6ba405",
+      "mode": "100644",
+      "bytes": 13209,
+      "sha256": "8a484bbd8871aa845e837fa35a92602960bdc7040d2f6af744bf74cafae5e855"
+    },
+    "docs/RELEASE_0.3.2.md": {
+      "gitOid": "4b290589aeded1db136a2c36270bd1aef6cce52b",
+      "mode": "100644",
+      "bytes": 4441,
+      "sha256": "a0b25eafee6aa129194804e65eb593fe3baea544d5bc09e08f52af32aad2ff47"
+    },
+    "docs/ROADMAP.md": {
+      "gitOid": "c0011aa3cfa4d71bb739831b68f8555b1b93978d",
+      "mode": "100644",
+      "bytes": 24559,
+      "sha256": "26745ef2f3c7d8a9df1635e36c1c49a4e99fe624dce6faf25ff2d15023bf141d"
+    },
+    "docs/SCENE_BEHAVIORS.md": {
+      "gitOid": "562734b18a1ad2260b57f81610b7b3bcde82dfe2",
+      "mode": "100644",
+      "bytes": 69333,
+      "sha256": "8f50f0658781a5c294b5ebd9cef4151d839d1593bfc91160fde8c897ebc48b67"
+    },
+    "docs/STATUS.md": {
+      "gitOid": "f42d08e9071e87547808597fdd8fba02e4ea3d33",
+      "mode": "100644",
+      "bytes": 40118,
+      "sha256": "a35884ba76758951ef42605c87f22bc07bad0c104c51d989c94beb5a8e65e7c4"
+    },
+    "docs/STUDIO_MODULES.md": {
+      "gitOid": "f65d49657119def0170321507c9310a1438b26b8",
+      "mode": "100644",
+      "bytes": 16134,
+      "sha256": "77c459a94d41fb4df69132cfec5726a853edc11562f0c97328d24492488e9f63"
+    },
+    "docs/TESTING.md": {
+      "gitOid": "988b0919a7ae9c45bd259b5075f58c8ab3f43b81",
+      "mode": "100644",
+      "bytes": 42578,
+      "sha256": "64848771a9c653280e1ff85c08efc975bf467a7dba2f7184680330da13ba9863"
+    },
+    "docs/function-atlas.html": {
+      "gitOid": "aa80f0c2e11e01c8bc108c8d04e65f23b44bcbc2",
+      "mode": "100644",
+      "bytes": 3223353,
+      "sha256": "9ef795273818fb6d87912d822d8ba212503f26e2e1cfa2b0f68ed2c01981fbfe"
+    },
+    "docs/function-atlas.json": {
+      "gitOid": "d3e6da3974af7659324f45a2e15763da84fbb427",
+      "mode": "100644",
+      "bytes": 4014334,
+      "sha256": "a81bd8ecff44b8245861b89093cdc3f5a8386d14ee82010ce24a3766a219691f"
+    },
+    "docs/function-atlas.mmd": {
+      "gitOid": "935097d6d7ed161bc95523dcd7a48afe90ee0ec8",
+      "mode": "100644",
+      "bytes": 23055,
+      "sha256": "80264d302fd7d2924650d3d9f3869c4c4852f94e7d33d009ad596eadab8aebb6"
+    },
+    "docs/test-results/leselang-control/README.md": {
+      "gitOid": "b23d0067416e00d36b5faa067c33a81a0f2c0af9",
+      "mode": "100644",
+      "bytes": 4898,
+      "sha256": "c948a47bcafc1e33a7f8f65b9d0acad043fdb8a3736c029f505a4d0374f052c0"
+    },
+    "docs/test-results/leselang-control/application-check.log.gz": {
+      "gitOid": "883a3d6091184b69b9dd05bcfec9980bef5cdb52",
+      "mode": "100644",
+      "bytes": 462922,
+      "sha256": "cebb50435fbea086242fc5fc8e4b60e22b35bc6cc1ec24ac825801503372cdc3"
+    },
+    "docs/test-results/leselang-control/application-initial.log.gz": {
+      "gitOid": "046a8593df57270ee5263105c4811ca91fc4b80b",
+      "mode": "100644",
+      "bytes": 464509,
+      "sha256": "bc97a0c1ba6b06026eb7d86d4e78862f8fc8dfcf8cc746b6493affc8da4bc82e"
+    },
+    "docs/test-results/leselang-control/application-sources-after.json.gz": {
+      "gitOid": "364c3d4392fba13edd1017f4932712f4c7deb507",
+      "mode": "100644",
+      "bytes": 96555,
+      "sha256": "271871e02a17657f590ba50324697d5c7a24d15b2e2c716111bc522a8b5e4e35"
+    },
+    "docs/test-results/leselang-control/application-sources-before.json.gz": {
+      "gitOid": "0f147f7ea533c04eb714f97abe4d2272345609ee",
+      "mode": "100644",
+      "bytes": 96556,
+      "sha256": "92866ef4282c2410dea580a27670c928aee437bd6e71c1c3216ab5b12ed2455b"
+    },
+    "docs/test-results/leselang-control/applied-ja-390.png": {
+      "gitOid": "67b348c39982a1a792ca70ed4a169559757a441b",
+      "mode": "100644",
+      "bytes": 87117,
+      "sha256": "344ed9763b0d8112241d746404e483b056fbb94b573392b0bef47559f712eef0"
+    },
+    "docs/test-results/leselang-control/atlas-review.json": {
+      "gitOid": "d66354dca5a6b1a7542784519dd07d3a9c4e4a6c",
+      "mode": "100644",
+      "bytes": 841,
+      "sha256": "dde81b8b7c8ee6e01964d2f1c1d70b1181b26c17c6d389311d783dbe34b76b5f"
+    },
+    "docs/test-results/leselang-control/browser.json": {
+      "gitOid": "d3e7f835ee51e67c370930c93645b6e3853e4b11",
+      "mode": "100644",
+      "bytes": 15489,
+      "sha256": "15add22d91969fe32d4829f75c41965a48ce38ec5dd2f09e3d833d15593034b9"
+    },
+    "docs/test-results/leselang-control/dirty-draft-protection.png": {
+      "gitOid": "b7e91e0ebd0fdb02a17e66acce23357a9b81ceb7",
+      "mode": "100644",
+      "bytes": 210700,
+      "sha256": "8cdbb2c51108099c6fcc7356d8069d5c1576b8cb7db133311d221c47ad1ec1ed"
+    },
+    "docs/test-results/leselang-control/doc-links.json": {
+      "gitOid": "ae1b151439d67ec89671c291ecf1b49915966996",
+      "mode": "100644",
+      "bytes": 47309,
+      "sha256": "d501fbcb51eb2bfa5e7836acd1d91957db8683a922f566e6bce9038f8d7ad038"
+    },
+    "docs/test-results/leselang-control/domain-assembly.log": {
+      "gitOid": "3d0dcc6e7354c2841795c5942b20ec7b40d2cb4a",
+      "mode": "100644",
+      "bytes": 12328,
+      "sha256": "c761ead7b6966f3144a53a1b39dedec89781c7d1457b44f0b28cf3fd1587f4af"
+    },
+    "docs/test-results/leselang-control/evidence-inventory.json": {
+      "gitOid": "e442fe220f42df4c44645fbaee44867e06d07431",
+      "mode": "100644",
+      "bytes": 3803,
+      "sha256": "14aa20473cfc99790fe0b4bed9bbe4ede2396591c417c266c4e9d8ba5da02086"
+    },
+    "docs/test-results/leselang-control/existing-system-browser.json": {
+      "gitOid": "02fce2f36003eef6da9f0d33724f32d884dc03fb",
+      "mode": "100644",
+      "bytes": 54912,
+      "sha256": "cef36e321d63ce1090801f529f135df93fc04aa15112a61406f1382d56c37390"
+    },
+    "docs/test-results/leselang-control/final-verification.json": {
+      "gitOid": "e956af9886305767a525736b5b94fea6cbce0d0b",
+      "mode": "100644",
+      "bytes": 3490,
+      "sha256": "c2927e04a41a74e995f5665f57393ee47d733ac5691e5b8c72dc6771cc3fff30"
+    },
+    "docs/test-results/leselang-control/http-body-regression.log": {
+      "gitOid": "b087c4793df245078f4943bafc4f4f665e105d5f",
+      "mode": "100644",
+      "bytes": 8418,
+      "sha256": "c2feb245589adedd6d70a4a259bf752fc6e0acb3b066488b4ed7a6f4003f47e6"
+    },
+    "docs/test-results/leselang-control/invalid-source-1440.png": {
+      "gitOid": "c31801a35fbaae3337ad63593016040a175052a3",
+      "mode": "100644",
+      "bytes": 189787,
+      "sha256": "5a33fd6b6f709954af993879df6aa26871d617a12aae1122368fdf4b862f99b0"
+    },
+    "docs/test-results/leselang-control/native-catalog.json": {
+      "gitOid": "112edd555bc2b13825227752c3a388b73d32b6f4",
+      "mode": "100644",
+      "bytes": 16208,
+      "sha256": "7e56b43d6980e8199c818a12293a760caa6896930307e5cd9167b99c964093be"
+    },
+    "docs/test-results/leselang-control/packaging-mobile.json": {
+      "gitOid": "f3cca5cdf21021358d7e8068298ed2ff432bbf84",
+      "mode": "100644",
+      "bytes": 12523,
+      "sha256": "169432d79b9c95cddf3f6ee7da4ab6bf83a94464cf584e7766fbc49d0f83be99"
+    },
+    "docs/test-results/leselang-control/preservation.json": {
+      "gitOid": "342ece51942a06c36878b3e6f150d1a67185b7b4",
+      "mode": "100644",
+      "bytes": 460,
+      "sha256": "ca6921828231ee1537e23a351a8898d14f3da716aaef568afa21f9ff9faacee9"
+    },
+    "docs/test-results/leselang-control/proposal-1440.png": {
+      "gitOid": "2cc3de793e3a77a2ef5cd2ea682fccf28ce50661",
+      "mode": "100644",
+      "bytes": 195201,
+      "sha256": "82ed9aaad8519c394fc2c6bc45e3795f43cf4c7600aad720aef0e5076e6ea137"
+    },
+    "docs/test-results/leselang-control/proposal-en-390.png": {
+      "gitOid": "3c59bbcb5337dd0a3536fb0a4edc9807483d9171",
+      "mode": "100644",
+      "bytes": 80014,
+      "sha256": "02bf9e14d302a39009549e9616b796efb3a281e05a07659a51a6044d2f1a9f4c"
+    },
+    "docs/test-results/leselang-control/proposal-ja-390.png": {
+      "gitOid": "8c0f015e4e98bf17db36ec4669fc6e32775b1b8d",
+      "mode": "100644",
+      "bytes": 76296,
+      "sha256": "6b5a081dd1a10fa44655914462d089c5c937238a60120f041252e9f9d379c571"
+    },
+    "docs/test-results/leselang-control/proposal-zh-CN-390.png": {
+      "gitOid": "81a0f11391b59dca58365f0b8cc933d2034db6b2",
+      "mode": "100644",
+      "bytes": 77275,
+      "sha256": "b38d574a86a89057bb1fa5ead4a8b037be8cf432b6655de922e346633844dde7"
+    },
+    "docs/test-results/leselang-control/protected-files.json.gz": {
+      "gitOid": "ffaac81ff9268aa2039befd27c0be5968ed59259",
+      "mode": "100644",
+      "bytes": 657805,
+      "sha256": "1a2bd65de8ed1802f297257c09c5391e4b603fa64a746d122c9a2c48bc33bacc"
+    },
+    "docs/test-results/leselang-control/targeted-tests.log": {
+      "gitOid": "64f9c630b8038f817e89094d338912e1170c7287",
+      "mode": "100644",
+      "bytes": 34314,
+      "sha256": "40c8853914f02cf67428cf76c9c74c5ad473cd68c5eb5fea86214d35c0c7c5f1"
+    },
+    "docs/test-results/leselang-control/tool-preparation.json": {
+      "gitOid": "ca5bc13ea8bfe0532e576244f60cd58fd712c5a3",
+      "mode": "100644",
+      "bytes": 1480,
+      "sha256": "5c0c65789f45ee286f86ab2a5381725385faa89af058559a52c172bb17f2d18c"
+    },
+    "docs/test-results/leselang-control/upstream-wire.log": {
+      "gitOid": "37e4ec8951406a6f9535617f6f59b65f08bd0b31",
+      "mode": "100644",
+      "bytes": 285,
+      "sha256": "4ebf9e7a27aa96694d94b3f1580b4c726f9c6f8d5c2a6e1a405f24a2643760af"
+    },
+    "docs/test-results/release-0.3.2/README.md": {
+      "gitOid": "f0d6fd0ce4d9503c8fa90b56b898c22e8023e4de",
+      "mode": "100644",
+      "bytes": 2456,
+      "sha256": "83123e26dce29b2b781b585d6ef7d92a33a9c0611ea9b3492f948fabb2cad456"
+    },
+    "docs/test-results/release-0.3.2/application-check.log.gz": {
+      "gitOid": "b8856047e3b8e60b20dd6929e9fba456636b7a08",
+      "mode": "100644",
+      "bytes": 465538,
+      "sha256": "967b25ad5fd5c15a09a370e771813c9e33fcce7f90485fe47e7d06f7ac32a3c0"
+    },
+    "docs/test-results/release-0.3.2/application-initial-interrupted.log.gz": {
+      "gitOid": "10efc4fa7b041752e5d4e418cadd990d8aa49f6b",
+      "mode": "100644",
+      "bytes": 59066,
+      "sha256": "0f7759d77506b828e0d713f44dc9a7ac31307a48fc5ad699deac69461e08ae1b"
+    },
+    "docs/test-results/release-0.3.2/application-sources-after.json.gz": {
+      "gitOid": "281f68ed1b1c9c51a506c9ac8709bfa56d39a5f7",
+      "mode": "100644",
+      "bytes": 96995,
+      "sha256": "ab54facd187ec2fead5341eebe657c719edffbb838595bc61954aa3030291706"
+    },
+    "docs/test-results/release-0.3.2/application-sources-before.json.gz": {
+      "gitOid": "281f68ed1b1c9c51a506c9ac8709bfa56d39a5f7",
+      "mode": "100644",
+      "bytes": 96995,
+      "sha256": "ab54facd187ec2fead5341eebe657c719edffbb838595bc61954aa3030291706"
+    },
+    "docs/test-results/release-0.3.2/application-status.json": {
+      "gitOid": "168c455f74f1a2129a0c57c91a2da047cc4a8bf9",
+      "mode": "100644",
+      "bytes": 551,
+      "sha256": "3a966a2e7abf30d4dd341c1530a5517327d66029d915bd562b0af46e97f95e76"
+    },
+    "docs/test-results/release-0.3.2/atlas-check.json": {
+      "gitOid": "5b2c088a301386dee8aba654e8fbde8e9fc314b3",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "8d0f6aa00e66e4e563dc06d3557d661bb53b9bf73aa8966ad6afd22898801e52"
+    },
+    "docs/test-results/release-0.3.2/atlas-generate.json": {
+      "gitOid": "0da98dc0eaa78acdd3f07b9bf089d3af8fcca113",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "7a4c137c7ee48a3f130b11b81d0802bb8fdd9afc7822126ef7eabfb5fe1c1a17"
+    },
+    "docs/test-results/release-0.3.2/atlas-review.json": {
+      "gitOid": "6dcd258d57afc1d0d5f155151e5b627f75de80a4",
+      "mode": "100644",
+      "bytes": 4976,
+      "sha256": "002276e82895a0b01208ad1e864976cefd98ba0c09fa55d29c6c265c3125838c"
+    },
+    "docs/test-results/release-0.3.2/atlas-semantics.json": {
+      "gitOid": "f03c27c419127a662c7ee9234ab85c03e217a980",
+      "mode": "100644",
+      "bytes": 2782,
+      "sha256": "7a054039e68e3792a6136c532cb566cdd973518902f629c1ebf213fef7af6f0a"
+    },
+    "docs/test-results/release-0.3.2/check-doc-links.py": {
+      "gitOid": "a56203a1f329efd7e8b7d666751562bfae499488",
+      "mode": "100644",
+      "bytes": 5824,
+      "sha256": "5286ac947e37584b1ff19489b8d229dade35e14fdd5eaca495be89970f3479da"
+    },
+    "docs/test-results/release-0.3.2/content-audit.json": {
+      "gitOid": "64d2e725e9825e85be7eb7f6ca808ee7c8924de2",
+      "mode": "100644",
+      "bytes": 7261,
+      "sha256": "7a775122595aecbff24316a0a10f21e81c2b5c35ea256aea6c5b6be1e551f809"
+    },
+    "docs/test-results/release-0.3.2/doc-links.json.gz": {
+      "gitOid": "e1fee3bf672f8b96041e5162995bbf54c935ddf0",
+      "mode": "100644",
+      "bytes": 19982,
+      "sha256": "c0f529363ac0543b20ea66c1ecc1d254fe8a1cf7584c74e8fc780990a8fe2c9e"
+    },
+    "docs/test-results/release-0.3.2/final-verification.json": {
+      "gitOid": "6447e67635c9f00ecbd61dea02e092a5462ed72e",
+      "mode": "100644",
+      "bytes": 2685,
+      "sha256": "657ade036b36f050d3aba9048fa5fdceedc231078c1bc5666fbb216e05d96386"
+    },
+    "docs/test-results/release-0.3.2/preservation.json": {
+      "gitOid": "b4b6931fc784fdd4720003ccd4696089dfdf632d",
+      "mode": "100644",
+      "bytes": 587,
+      "sha256": "e4645e1f609a761025c550661c72af6645355a92b9da0213d5097bbdc0b54cd7"
+    },
+    "docs/test-results/release-0.3.2/protected-files.json.gz": {
+      "gitOid": "814cefd85bda75b03b3d2946123954c1f8de6b1f",
+      "mode": "100644",
+      "bytes": 661223,
+      "sha256": "60dafafcb3c0005157d416ab8fabcb1cf718c0c0cbd9645791ca9963a2803127"
+    },
+    "docs/test-results/release-0.3.2/version-change.json": {
+      "gitOid": "f396d000a0826c9a032f5f26addbb5089ce082da",
+      "mode": "100644",
+      "bytes": 1041,
+      "sha256": "7a87089fb94de459161c5380b83d06403c112358e49c924279eb5cd5021d7ec6"
+    },
+    "docs/test-results/release-0.3.2/version-only-audit.json": {
+      "gitOid": "559cc3428198e52cef9a6af9a9d61b3dc634aff1",
+      "mode": "100644",
+      "bytes": 3620,
+      "sha256": "c760a8cc85c1eee008390555c5c95ebc7fb4df2b1a0f268eb4242e1c65adf1d4"
+    },
+    "docs/test-results/release-0.3.2/version-source-archive.log": {
+      "gitOid": "30db46e9064aae3e1e0c87888b893de99687ef0b",
+      "mode": "100644",
+      "bytes": 1981,
+      "sha256": "547bcf1d21753fe202e835beb216c80fd5729c5222b7c56fbe8c535ba421e5c0"
+    },
+    "docs/test-results/scene-behavior-create-animation/README.md": {
+      "gitOid": "5347a6ea47c19a4e2ba7ac434c14af362cf33ad8",
+      "mode": "100644",
+      "bytes": 4698,
+      "sha256": "f5b602702964180771c5fe8a3f0da8efe6c2bbcbd1a6207ac49174c621c8912f"
+    },
+    "docs/test-results/scene-behavior-create-animation/adjacent-ui.log": {
+      "gitOid": "f3a15cc39e36d1061cb0528f205b1a5a4496aebb",
+      "mode": "100644",
+      "bytes": 81395,
+      "sha256": "7c48f553c4091601f6b186871689e03668c22972e3872cbd2c838d645ed94dd0"
+    },
+    "docs/test-results/scene-behavior-create-animation/application-check.log.gz": {
+      "gitOid": "bb9c660c02726dd5abfff2f28b22438be82473ab",
+      "mode": "100644",
+      "bytes": 465553,
+      "sha256": "ded98bfe9c2c2b66a13bd56ecfbdd0ae6c3db3bc8b3095f753abb7228f8f15f9"
+    },
+    "docs/test-results/scene-behavior-create-animation/application-sources-after.json.gz": {
+      "gitOid": "3033056295ddbcc21dcbe4e5f094d94743cc4471",
+      "mode": "100644",
+      "bytes": 96681,
+      "sha256": "817ae1142da26997de67434506e1af5776c3935c73e6ddb0c1f0a0c42111b32a"
+    },
+    "docs/test-results/scene-behavior-create-animation/application-sources-before.json.gz": {
+      "gitOid": "3033056295ddbcc21dcbe4e5f094d94743cc4471",
+      "mode": "100644",
+      "bytes": 96681,
+      "sha256": "817ae1142da26997de67434506e1af5776c3935c73e6ddb0c1f0a0c42111b32a"
+    },
+    "docs/test-results/scene-behavior-create-animation/atlas-check.json": {
+      "gitOid": "d77d64606692dd1ccc9a0fd456ead2fbacc7c0ed",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "072260abe6da3af30170a11bb5fc8ee223bb3bd93ada6fc728099a26639fa58e"
+    },
+    "docs/test-results/scene-behavior-create-animation/atlas-generate.json": {
+      "gitOid": "0558610f2b6411e48fd170c026e49bedb048b1ef",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "a582d16a56eef0ad90eb520b20839c695bf1a9a09626461bd855763976229ad7"
+    },
+    "docs/test-results/scene-behavior-create-animation/atlas-preservation.json": {
+      "gitOid": "829491024814f05b4a586813a568dd130e54fc3e",
+      "mode": "100644",
+      "bytes": 2102,
+      "sha256": "4271602cba12606574d85f056acc8e6d839d2236f20bb9d34ce7e17f7965c053"
+    },
+    "docs/test-results/scene-behavior-create-animation/atlas-review.json": {
+      "gitOid": "216bbf2bb55d486d7440e1a78a51cdc56a008f33",
+      "mode": "100644",
+      "bytes": 2754,
+      "sha256": "339217e8b64ee010eeeef1139fc6a6384c0acbb14ab8c156d0c6c6607af148f6"
+    },
+    "docs/test-results/scene-behavior-create-animation/atlas-tests.log": {
+      "gitOid": "e13c4b160bfaf720dd95046e8cf96ce373f86340",
+      "mode": "100644",
+      "bytes": 2992,
+      "sha256": "4c0f42af26265c8d12e26da7b2684e70e69af3734de043e59ed3bc3e58f06d7f"
+    },
+    "docs/test-results/scene-behavior-create-animation/browser.json": {
+      "gitOid": "1f2e9b854d8f0a58e4c8d83383271ec9327b97d3",
+      "mode": "100644",
+      "bytes": 36234,
+      "sha256": "50acba2f14e81ed3aa5b3ebfaf9729ab501b1d5c38d3961b5301498f7a3cea69"
+    },
+    "docs/test-results/scene-behavior-create-animation/check-doc-links.py": {
+      "gitOid": "78a1362035c052e33ce2f3e0d2707e4f63a1b655",
+      "mode": "100644",
+      "bytes": 5729,
+      "sha256": "8d86772231e12ba657bd14c2a8d5c19b557f138f750347b3bb946d3cc6a48baa"
+    },
+    "docs/test-results/scene-behavior-create-animation/creation-clip-choice-desktop.png": {
+      "gitOid": "585b3dcb4ec904b63c62329d65618cb4ee15da31",
+      "mode": "100644",
+      "bytes": 182221,
+      "sha256": "98d759cfc3514230c427ac31f2e237ce44856ba82750f0a79c7657ba18bb1ce2"
+    },
+    "docs/test-results/scene-behavior-create-animation/creation-en-390.png": {
+      "gitOid": "81716523302bd16f77bb8e8ed4ab069cc30cee0c",
+      "mode": "100644",
+      "bytes": 88360,
+      "sha256": "4df1740372b62bb9d042cdc13c42db8ac6c7441c4a487a75748f48e297008c95"
+    },
+    "docs/test-results/scene-behavior-create-animation/creation-ja-390.png": {
+      "gitOid": "f97ee448afc9d878e96cb23c43d0c7109e863d68",
+      "mode": "100644",
+      "bytes": 85687,
+      "sha256": "80e6f5b5f24d71e07c9001ca9ddfbc9a8658f6adc53d5a8a40d902cc1f31b23b"
+    },
+    "docs/test-results/scene-behavior-create-animation/creation-review-desktop.png": {
+      "gitOid": "0a329197d8157529fe2aa24d235c5043ffa085be",
+      "mode": "100644",
+      "bytes": 169354,
+      "sha256": "712bf3cc8580761957e66878b3c2b35eff2e670ed37a08124c2565abce2214bf"
+    },
+    "docs/test-results/scene-behavior-create-animation/creation-zh-CN-390.png": {
+      "gitOid": "5b8f2376207642cba63a64e187aeb5d19b80da47",
+      "mode": "100644",
+      "bytes": 88089,
+      "sha256": "bde84b030b2f95926e4405444fc035bc282710f64389dd5c2c043e18da91e787"
+    },
+    "docs/test-results/scene-behavior-create-animation/doc-links.json": {
+      "gitOid": "b0901400c9dc85584d4e627f94dec4db8a1fd436",
+      "mode": "100644",
+      "bytes": 224795,
+      "sha256": "9f425a3993bb7fa238164d4e847cc3c33cb7de04f7253c51f0395e5c423910b8"
+    },
+    "docs/test-results/scene-behavior-create-animation/domain-regression.log": {
+      "gitOid": "e5ca6669d56238d9a9785edb4c56f9feecc87c7c",
+      "mode": "100644",
+      "bytes": 8069,
+      "sha256": "ddf93025d6aa7cb5f1ed2bfe28c92bb48278e89e263016a2b1e07bc0aeda6065"
+    },
+    "docs/test-results/scene-behavior-create-animation/evidence-inventory.json": {
+      "gitOid": "32d335009a978942e172099736629272982a1900",
+      "mode": "100644",
+      "bytes": 8555,
+      "sha256": "b138ff9a035e6def6f7c1a839d4874db6c407bacef38ddd781393a3471c77eea"
+    },
+    "docs/test-results/scene-behavior-create-animation/final-verification.json": {
+      "gitOid": "b86ab473c67d3f8e8c9b7883876c2c4af3740a52",
+      "mode": "100644",
+      "bytes": 4735,
+      "sha256": "e518d9acd3a122c6ffaf5c6d1f366f2ee416f775b5d32c5a66924d0b7b03747a"
+    },
+    "docs/test-results/scene-behavior-create-animation/gui-author.tar.gz": {
+      "gitOid": "55df22382b2082c70785624f2a57e4cca650de14",
+      "mode": "100644",
+      "bytes": 12839,
+      "sha256": "4dfa2eff61c736e2838d63890bc0661241f73864c370fab5b354ce1c92d631be"
+    },
+    "docs/test-results/scene-behavior-create-animation/gui-plan.json": {
+      "gitOid": "6bd2be1c0a4e4148b347940be7d3f1eafef42f0f",
+      "mode": "100644",
+      "bytes": 39365,
+      "sha256": "da1abd933183b4af4a917d9587b65305e9d878bb86225ecab5662fad292d1740"
+    },
+    "docs/test-results/scene-behavior-create-animation/http-regression.log": {
+      "gitOid": "cfe2c331fe8b0c9dfc7811f66f5446809568dfc8",
+      "mode": "100644",
+      "bytes": 6532,
+      "sha256": "e72e4ab5cc7bf9cd73376fc2ad34deeba1231200216a583de027bfa3074c9b2b"
+    },
+    "docs/test-results/scene-behavior-create-animation/lese-author.tar.gz": {
+      "gitOid": "f0b644901e9e84fa55a146216bf4550799606449",
+      "mode": "100644",
+      "bytes": 12795,
+      "sha256": "c2695aea9234dd0054274851d8c318cbfdf7d47b90952195a650ea97304f1fd7"
+    },
+    "docs/test-results/scene-behavior-create-animation/lese-creation-review-desktop.png": {
+      "gitOid": "d70817033911ef111810b9f826b6f59965ce7664",
+      "mode": "100644",
+      "bytes": 298797,
+      "sha256": "43a9fef625692e72d1bc04206002fd4c308b4a89ce9b8f9fa5ffc273fb0aa3f9"
+    },
+    "docs/test-results/scene-behavior-create-animation/lese-host.log": {
+      "gitOid": "8c3ab13b41c09ff2b774adcdbe693da2c8dd9bc6",
+      "mode": "100644",
+      "bytes": 10303,
+      "sha256": "0c7739317d61c89a2fc6f05407a65613dad994b87d64b10a6942d4ce7e06a4fc"
+    },
+    "docs/test-results/scene-behavior-create-animation/lese-plan.json": {
+      "gitOid": "cc1fec9cb92ade1751c0068af2824868af4b6ba1",
+      "mode": "100644",
+      "bytes": 39365,
+      "sha256": "ef4fb41bfd62db295d86ec7c58f2ecff53f224e56b8b92b992fa667daae75470"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-directory/probe.log": {
+      "gitOid": "0d28b083ba09103daf31552647f36e07acf83c47",
+      "mode": "100644",
+      "bytes": 3112,
+      "sha256": "58731a40bfe8d5dc45ae59ececb4fa0c16718f24673dadb28ed57999f3e877c9"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-directory/probe.mjs": {
+      "gitOid": "74d45abb6c8a2b86b8f0e645075911eac6d73302",
+      "mode": "100644",
+      "bytes": 14375,
+      "sha256": "abe889e76a9a90c1a8cc23848739b7121d5b42fe1440d5e2938d0b2a95ef9b0d"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-directory/report.json": {
+      "gitOid": "0d9d428ae2eade15b451b5778a5ed150113c788f",
+      "mode": "100644",
+      "bytes": 36906,
+      "sha256": "b57d53b284b49cbcb355d36c145e017e5d241475e06971554f6a301462a0787e"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/author-after.json": {
+      "gitOid": "5d59f0bf5fa1744faf878fa37ce27dbb6f99cbd3",
+      "mode": "100644",
+      "bytes": 3630,
+      "sha256": "ec93ce52a06bdfe7445c6de9832993b4f1e1d6d85d9d40e846565731c9aeeabb"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/author-before.json": {
+      "gitOid": "5d59f0bf5fa1744faf878fa37ce27dbb6f99cbd3",
+      "mode": "100644",
+      "bytes": 3630,
+      "sha256": "ec93ce52a06bdfe7445c6de9832993b4f1e1d6d85d9d40e846565731c9aeeabb"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/build-result.json": {
+      "gitOid": "3a976f3161b39a2574abf7287f73aab7d6342722",
+      "mode": "100644",
+      "bytes": 16054,
+      "sha256": "d898e9ba030e52e9772f5bb191b89f6a94ab15ee1762fb0f2db8609ed526505e"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/events.json": {
+      "gitOid": "9916df2af1956fcc546de2e660a8b6a8421926e0",
+      "mode": "100644",
+      "bytes": 5536,
+      "sha256": "6f5d6670e073311cc9702c0e013524dabf147806d49441358127dff5dacdf1a2"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/native-output.log": {
+      "gitOid": "dd6a33035b030820810bedc6099b7db87a47bcc1",
+      "mode": "100644",
+      "bytes": 28596,
+      "sha256": "6ea7e3e198bd87dbdf255c38dc926805f5930a365bf3afd12c08291eb1ebb12a"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/native-process.json": {
+      "gitOid": "2eecc3e21d77ee4ed91ce4c68843ec03509e8462",
+      "mode": "100644",
+      "bytes": 255,
+      "sha256": "184a40cc910b1ddaccb24aebdfea54e81bcfe0be982e98b74bf956300cc496da"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/observer-result.json": {
+      "gitOid": "90b226a563640731d4f5bff5b73b72c40ae2d12e",
+      "mode": "100644",
+      "bytes": 26863,
+      "sha256": "a9cb09721ab862631163c6ff1527763111dce15ec2ee11f1c92ac5fc293cc36a"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/observer.gd": {
+      "gitOid": "b702b5e3871630b8ec2fd8cb8ecaa38bd298eb36",
+      "mode": "100644",
+      "bytes": 2622,
+      "sha256": "4593ec23034d9a8eb9ab9b6114d8d70a6a3caa4e8b062ebfaf670813e656e87b"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/observer.tscn": {
+      "gitOid": "6c3f2e6ba0d4207b4ac7a5149d9ff83c49e7744b",
+      "mode": "100644",
+      "bytes": 180,
+      "sha256": "df9f66554cdc15c29c29f44e32bbd45db8746f9820164483fc534ae3729d3581"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/phases.json": {
+      "gitOid": "ba50f0513350f9b9178b730be9cb362553f18e2e",
+      "mode": "100644",
+      "bytes": 5478,
+      "sha256": "960f8c587a1b4624eb7bb3e097ba4b02c0c90fa520097264fbd98319cf8fad0e"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/snapshot.json": {
+      "gitOid": "9508e75752ce36175c1dcd895c1e57f3d1bb411b",
+      "mode": "100644",
+      "bytes": 26552,
+      "sha256": "6acbe4408413b4b6c635aff66a3cf75b896129d3c4085aa2998dfa6b810412a7"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-gui/verification.json": {
+      "gitOid": "5c3a7bc8a1984b7b6ac4d43d0702f693acdd07c1",
+      "mode": "100644",
+      "bytes": 13693,
+      "sha256": "7b49763f25cd4ad77f569d237e98b660f5eac14b8c2092a0dc7c77993beb6aa5"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/author-after.json": {
+      "gitOid": "37c04e3fa9187b580063d43e09437207ecf02bc1",
+      "mode": "100644",
+      "bytes": 3630,
+      "sha256": "3bec657092f32bc5d10505a3484a13932642fee58c2379d16ce178894a95cae9"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/author-before.json": {
+      "gitOid": "37c04e3fa9187b580063d43e09437207ecf02bc1",
+      "mode": "100644",
+      "bytes": 3630,
+      "sha256": "3bec657092f32bc5d10505a3484a13932642fee58c2379d16ce178894a95cae9"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/build-result.json": {
+      "gitOid": "d51800133ce28cbbe5397db7aefad1feaf75a29a",
+      "mode": "100644",
+      "bytes": 16054,
+      "sha256": "ebc28ae70535d617b109437fc5cf3b9ba2c5c2032523453f66f447a6dc2df1be"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/events.json": {
+      "gitOid": "dc32ba971618736d40fa02324f38ec93c6840e7e",
+      "mode": "100644",
+      "bytes": 5535,
+      "sha256": "b2c425fb30c4df6f7076c6ea8e3f46812a42c64c0ca460d15a212b32fa93e8f9"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/native-output.log": {
+      "gitOid": "dc5e96fd7e4a7271a3e7f3c2d949f5610939656c",
+      "mode": "100644",
+      "bytes": 28795,
+      "sha256": "31d3bda04a7fdc968a9c16eb996f5040d78f74fb1bc89792bbfd621db72d6f9e"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/native-process.json": {
+      "gitOid": "57aa7e809d41750dc05670e8335f7d2430c3e2d2",
+      "mode": "100644",
+      "bytes": 255,
+      "sha256": "45ca382c7654846576e65b8bd54f493bf402b10c5d72026e7f8426cd1ef2c029"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/observer-result.json": {
+      "gitOid": "36bce49d95c36ced8b7e371889d66cfa1b629eaa",
+      "mode": "100644",
+      "bytes": 27149,
+      "sha256": "830534e89a8152a6b13b4697da2e36a9a1e308e177d136207ef947a85a10dd16"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/observer.gd": {
+      "gitOid": "b702b5e3871630b8ec2fd8cb8ecaa38bd298eb36",
+      "mode": "100644",
+      "bytes": 2622,
+      "sha256": "4593ec23034d9a8eb9ab9b6114d8d70a6a3caa4e8b062ebfaf670813e656e87b"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/observer.tscn": {
+      "gitOid": "6c3f2e6ba0d4207b4ac7a5149d9ff83c49e7744b",
+      "mode": "100644",
+      "bytes": 180,
+      "sha256": "df9f66554cdc15c29c29f44e32bbd45db8746f9820164483fc534ae3729d3581"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/phases.json": {
+      "gitOid": "21e5fa4aacb63aae486861f8dea34405833904fb",
+      "mode": "100644",
+      "bytes": 5478,
+      "sha256": "a8f6d822f39b4b49a7bbfcb8736162c50de288ce73c5aba5923ea49a24eb909f"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/snapshot.json": {
+      "gitOid": "d44bc16d74e9cb7867b1f7cbb7bb4c229ce7e174",
+      "mode": "100644",
+      "bytes": 26552,
+      "sha256": "f845910972f1e079b28b20a76a003126802c00cdb6e3d387e42d50393cbb7c75"
+    },
+    "docs/test-results/scene-behavior-create-animation/native-lese/verification.json": {
+      "gitOid": "e17f15302d31938aa219645ea7346ddbe7ece70c",
+      "mode": "100644",
+      "bytes": 13694,
+      "sha256": "62954f08992813a7a904892531c2155fd0db8b2d51cae874117b592765f69fe2"
+    },
+    "docs/test-results/scene-behavior-create-animation/preservation.json": {
+      "gitOid": "b480e2d990aaa10835bbf709c208bda855d17367",
+      "mode": "100644",
+      "bytes": 392,
+      "sha256": "4c196c91f8470b46ee628b57f03beaca3a84847d8baa86b9b37aefd0ea25b64c"
+    },
+    "docs/test-results/scene-behavior-create-animation/protected-files.json.gz": {
+      "gitOid": "9c581b746e282f1c212b2e8f0f8540c0e48fcf84",
+      "mode": "100644",
+      "bytes": 658824,
+      "sha256": "f8652ea273cd68ac820390813a702e0bcbff584008b7575e0eb2e0b4351fa0b7"
+    },
+    "docs/test-results/scene-behavior-create-animation/targeted-ui.log": {
+      "gitOid": "a9f30ca8aeb7c83d81cae98aac8af19ea7c7b019",
+      "mode": "100644",
+      "bytes": 19344,
+      "sha256": "d286e19cd8ebc0c0282ff2ca2aee43bb8d7413aed60cf26ef6acecb7c474768e"
+    },
+    "engine/leselang-control.mjs": {
+      "gitOid": "5b59685411aa4afd73f6743dfe0235bdaa35c9c4",
+      "mode": "100644",
+      "bytes": 8373,
+      "sha256": "ff53a56034d23553e1c2196e627d53a4f8a7d04222538440410f214c3fdeb3cb"
+    },
+    "engine/scene-behavior-create-animation.mjs": {
+      "gitOid": "afe6843b932da308592715f8bc7ff0d8c7153385",
+      "mode": "100644",
+      "bytes": 5320,
+      "sha256": "632bec8b00b664ee6a17f8a3cf97d494662599911db5c8d8313b06425a283ae6"
+    },
+    "engine/studio-modules.mjs": {
+      "gitOid": "0556a4a97847263d9d38547fac42c3926c8ac41d",
+      "mode": "100644",
+      "bytes": 13597,
+      "sha256": "ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62"
+    },
+    "package-lock.json": {
+      "gitOid": "3f3fa7a81f9b067b2dfff860c11a5829813cfcb5",
+      "mode": "100644",
+      "bytes": 11303,
+      "sha256": "830cc11fe0623830c7411c9d0e29a2ba241bfd9e7a8c061b4d2242966d2ceb13"
+    },
+    "package.json": {
+      "gitOid": "67bd520a926d419840aa49df2f6a35a373262227",
+      "mode": "100644",
+      "bytes": 2160,
+      "sha256": "5db32ef3a50e3ded2602a45200949d51337be916de754510b90f521f9b48633d"
+    },
+    "scripts/leselang.mjs": {
+      "gitOid": "858b332781b0f1a2b35357313da8974611227921",
+      "mode": "100644",
+      "bytes": 4294,
+      "sha256": "e43fd33ff8aaba8b3ef4c735ecc65d18e152ebd13a94e0c5a1bf88fec7a40dc4"
+    },
+    "scripts/lib/doc-api-service.mjs": {
+      "gitOid": "8335200b74176d5319e1f2ff17906b7e3fc99555",
+      "mode": "100644",
+      "bytes": 15493,
+      "sha256": "1396747b0e7dcc0b0237e83134650bee9d1dddbc0888b191dd2ff141ec1a5143"
+    },
+    "scripts/lib/doc-server-routes.mjs": {
+      "gitOid": "f30485b8cbcedd117584eac1352fc5d68cbd27ab",
+      "mode": "100644",
+      "bytes": 52429,
+      "sha256": "f6cf2330a522d19940e55d48f8c5b6fa164b1cb5d1e3b9ce84f860749043e7de"
+    },
+    "scripts/lib/doc-server.mjs": {
+      "gitOid": "cc550759d1598a889b1648a8d6f61a6f5eb209fb",
+      "mode": "100644",
+      "bytes": 22174,
+      "sha256": "4e689d59e0ab3386698a785c045c85d43c269c0b1468a65bcb6a5e9b92e88e8b"
+    },
+    "scripts/lib/leselang-service.mjs": {
+      "gitOid": "ef8100ab75922666b6b0118def8a6d715496bc83",
+      "mode": "100644",
+      "bytes": 23000,
+      "sha256": "66a19b1fc5c55fd1fdb213510925efafcb511a7c0922d8865f0cd15557df98ab"
+    },
+    "scripts/lib/leselang-tool.mjs": {
+      "gitOid": "3193d819a6224040b6042925f02c9c1daccec760",
+      "mode": "100644",
+      "bytes": 2697,
+      "sha256": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7"
+    },
+    "scripts/prepare-leselang.mjs": {
+      "gitOid": "a7262804bbec59637e77d008dc656d977c1d49af",
+      "mode": "100644",
+      "bytes": 9114,
+      "sha256": "6f1695f0b12de925450680b5961d7688d22b463468705cfccc7d743bfc7b6135"
+    },
+    "scripts/tests/dialog-harness.mjs": {
+      "gitOid": "a51e8778a18ac20758102cff4fe0577aa4102d96",
+      "mode": "100644",
+      "bytes": 28829,
+      "sha256": "98239727d4ba4eac434b4b167c01ddd3bdf62cd6ecaf9470d53be061c4022093"
+    },
+    "scripts/tests/leselang-control-smoke.mjs": {
+      "gitOid": "2b2a50152a10022847493d5922491e694bf31c7f",
+      "mode": "100644",
+      "bytes": 18888,
+      "sha256": "36dd973380b3e0aecdfa40770d4dc80eebd83ed0e181a4e245c23f2437a5fdf7"
+    },
+    "scripts/tests/leselang-control-ui.test.mjs": {
+      "gitOid": "42bb3c2048afc0eb2eba0381b2a20dd528d704be",
+      "mode": "100644",
+      "bytes": 26888,
+      "sha256": "1834e6a14f8414dbc33a39f00ddb5a6b656acab334e8ca2d598e499e9d78574d"
+    },
+    "scripts/tests/leselang-control.test.mjs": {
+      "gitOid": "ac452aadc6ee429f814391d2afc95036b66b6c78",
+      "mode": "100644",
+      "bytes": 5935,
+      "sha256": "5e616000647ffafe86da539c5614e3a2e2a467b97b5629dee6f5c79a18fafb7e"
+    },
+    "scripts/tests/leselang-http.test.mjs": {
+      "gitOid": "7fc8eb656e22231dee96138e1119340d21f61ca4",
+      "mode": "100644",
+      "bytes": 14909,
+      "sha256": "bb0fc40ef8932ec41de0cc7705ef0591b9917d3fb6e7714fb1df862906bf8a5f"
+    },
+    "scripts/tests/leselang-service.test.mjs": {
+      "gitOid": "c234a87ebee49f1b3e78d55358b52714d4e1e63c",
+      "mode": "100644",
+      "bytes": 39014,
+      "sha256": "ea1013978ed13941c10237bbaddbddf36f7f3d55fa1c4820053c24bb27690490"
+    },
+    "scripts/tests/leselang-tool.test.mjs": {
+      "gitOid": "b6e827127a054f3217a87381f8dd1c4c74459948",
+      "mode": "100644",
+      "bytes": 6780,
+      "sha256": "efb306ad8ed97f056870937f489bd6d7ca367e0693acf11bd3766c2426175e0b"
+    },
+    "scripts/tests/leselang-transport.test.mjs": {
+      "gitOid": "0ad9692d0cde42de22bfa7b3fadb34b384d049bf",
+      "mode": "100644",
+      "bytes": 5018,
+      "sha256": "3a8f51bd0efba2948a55e0c8aba61fb56d473d0131ffc586d1b0bba4b7e67764"
+    },
+    "scripts/tests/scene-behavior-create-animation-native-smoke.mjs": {
+      "gitOid": "4ed0e8816f9002b685375b02f7320e7784e15fc9",
+      "mode": "100644",
+      "bytes": 17976,
+      "sha256": "295aad68b313b5e711fd761b5f0a370f052156d04b0f49f64659e4cdddf208e8"
+    },
+    "scripts/tests/scene-behavior-create-animation-smoke.mjs": {
+      "gitOid": "2596f0e2072eb912d8337f235fedcafd5e2dac37",
+      "mode": "100644",
+      "bytes": 26031,
+      "sha256": "8f80906ccb24006b5ab62ed08c1acef9e5aa243bd4be73f04e8cb16c7b26535c"
+    },
+    "scripts/tests/scene-behavior-create-animation-transport.test.mjs": {
+      "gitOid": "fe3bf2f25280a83685c902d3ad1b9b888eb60eb5",
+      "mode": "100644",
+      "bytes": 10298,
+      "sha256": "9adc55d4fd69b3b6f3715fea8288e44fd65de1373656b10a492ae8e78c5362f1"
+    },
+    "scripts/tests/scene-behavior-create-animation-ui.test.mjs": {
+      "gitOid": "3012b3ec67f478cf43d6dd8481679c405cba3f87",
+      "mode": "100644",
+      "bytes": 32917,
+      "sha256": "c7c77692712d793802755274d9977638ba78feeb01b756e1c5603563b11c7614"
+    },
+    "scripts/tests/scene-behavior-create-animation.test.mjs": {
+      "gitOid": "0437665f8679195cd7772ca9cb57b964abef39de",
+      "mode": "100644",
+      "bytes": 17297,
+      "sha256": "78bf73fb740dc1d53db4538cef5c98d2d5499d9019cf65811cf4c27b0e757417"
+    },
+    "scripts/tests/scene-physics2d-system-ports.test.mjs": {
+      "gitOid": "4eaef8d85a03287af67ed918678fb01a2d28d033",
+      "mode": "100644",
+      "bytes": 6021,
+      "sha256": "24f819ad20fbbbfe727a78d46386781fa624f50e3034f6f26d69ad9319416f6e"
+    },
+    "scripts/tests/scene3d-alignment-system-ports.test.mjs": {
+      "gitOid": "00aa91f66e3afb353bbac58e98370c307c2cf849",
+      "mode": "100644",
+      "bytes": 6383,
+      "sha256": "5ffa651842a05848f363f6954ea25e3bea53b5e139613b41486be1655d509925"
+    },
+    "scripts/tests/scene3d-copy-system-ports.test.mjs": {
+      "gitOid": "80a39177253731e3ca6182a2b0811838c69bc530",
+      "mode": "100644",
+      "bytes": 6552,
+      "sha256": "b8729e185f45a5471725248bb0e33f31aea8bf8eae17b2112c866cacc54123cd"
+    },
+    "scripts/tests/scene3d-distribution-system-ports.test.mjs": {
+      "gitOid": "84caa0e9178a8c868bb0a72c6d1cb9c7ced19ca0",
+      "mode": "100644",
+      "bytes": 6582,
+      "sha256": "7851e87b1474f628c3c2e07f2f049b3edef5b99509e778a67ac363bfffe36754"
+    },
+    "scripts/tests/scene3d-environment-system-ports.test.mjs": {
+      "gitOid": "8bc41c21b532f16940a1867e5d349d78a08f6d71",
+      "mode": "100644",
+      "bytes": 6454,
+      "sha256": "0c1c780567e2196287375e0a98d5577535797ce78048a62bd9f75a8c2dc4e543"
+    },
+    "scripts/tests/scene3d-property-system-ports.test.mjs": {
+      "gitOid": "4ec12d0d96aea598840c25cb33086ca49fa3d7a5",
+      "mode": "100644",
+      "bytes": 6792,
+      "sha256": "c7562f62ca84cbc6b654f28c238f82547a8d0af02ca2d4d5601ec02ec42b9a78"
+    },
+    "scripts/tests/scene3d-removal-system-ports.test.mjs": {
+      "gitOid": "8884ab187f2249884edbb1c73539a0b99f7240d3",
+      "mode": "100644",
+      "bytes": 6738,
+      "sha256": "c03b694f9698668315bf6214bd82953ae05ac2cb20d6627d86a6d2d1e014dcc5"
+    },
+    "scripts/tests/scene3d-translation-system-ports.test.mjs": {
+      "gitOid": "093b8028a199e7be46cdc253e0c5cadc2be21cab",
+      "mode": "100644",
+      "bytes": 6284,
+      "sha256": "90a29a3b3e68657f0c2c9c8c5753d35471df8771f98b06993528b953d68888b3"
+    },
+    "scripts/tests/studio-modules.test.mjs": {
+      "gitOid": "7ceeb4f73fb4612abe7803df0b9710bc95b0e8ea",
+      "mode": "100644",
+      "bytes": 19200,
+      "sha256": "6888fb111e53c5f00c0ad55fa9370b1fc8b274f48836caf97d8844f47a0397d5"
+    },
+    "scripts/tests/studio-system-smoke.mjs": {
+      "gitOid": "594e02f9c1f0dfa8e8d1325b54cf4f92965485e4",
+      "mode": "100644",
+      "bytes": 20126,
+      "sha256": "492ba187b6df6ea987e8a40b1655c0b454c4323eda677b6275bab0ed5e3db65b"
+    },
+    "scripts/tests/studio-system-ui.test.mjs": {
+      "gitOid": "907ff33689e2cb3197a0cd1377def84cab6b1e5c",
+      "mode": "100644",
+      "bytes": 26692,
+      "sha256": "831195d1af4492a59176cfd6bb24e41ab258af314b2d9048721c98d1db3544bc"
+    },
+    "scripts/vendor/leselang/LICENSE": {
+      "gitOid": "5766ae3f7391f277ba5cc7b57b355be5644ffaa5",
+      "mode": "100644",
+      "bytes": 1065,
+      "sha256": "2b8d458c11298b97994297056d41b07644b5a17644c42387e9bea1d083e3360e"
+    },
+    "scripts/vendor/leselang/README.md": {
+      "gitOid": "33ea7364dcc801d40db9fc640d70745ae9f113e2",
+      "mode": "100644",
+      "bytes": 773,
+      "sha256": "e510d67fea5dc972493c5cbed0ed80bf90993549a2a57f3144ddc9a7655250a5"
+    },
+    "scripts/vendor/leselang/agent/data.js": {
+      "gitOid": "d4ccdf4f9e3e1067d38fc7f34e8c785b42cec05c",
+      "mode": "100644",
+      "bytes": 6500,
+      "sha256": "170fe4da4c70a689ccd86ac9f365daf836359ae512026cce5ac3001994fae0f4"
+    },
+    "scripts/vendor/leselang/agent/registered-application.js": {
+      "gitOid": "91eccb5074847c85e9e5cebc761ad45f7957fd2d",
+      "mode": "100644",
+      "bytes": 11808,
+      "sha256": "04d91f7bbc1c847a84e4348ce8394131360bab2f8b79b023f8be2d26a42b3339"
+    },
+    "scripts/vendor/leselang/agent/registered-evidence.js": {
+      "gitOid": "1084fca350d6f16cf95b3a85762666f5afc1065d",
+      "mode": "100644",
+      "bytes": 5590,
+      "sha256": "c7e2f2e0120a3a68e682289218590a336886b408171d311b8e284ac164d7c622"
+    },
+    "scripts/vendor/leselang/agent/registered-host.js": {
+      "gitOid": "2e857cbc3e8672d6907d2d8c9a1d47267b6602c1",
+      "mode": "100644",
+      "bytes": 16129,
+      "sha256": "20cadb523e2503ab3c654bd3c381bafdb2bd1263005b30132185d2aa52da726b"
+    },
+    "scripts/vendor/leselang/agent/session.js": {
+      "gitOid": "df2e9410d76ba1bd2b3a10297fd053b7a39d1f81",
+      "mode": "100644",
+      "bytes": 5492,
+      "sha256": "c224aebc739aadce0fea5ceea82e8f72dded1eb0089f3374fd91173a4b219510"
+    },
+    "scripts/vendor/leselang/agent/workflow-bindings.js": {
+      "gitOid": "66f1bcffe00d1c89bf365501d06c167fd751e4e5",
+      "mode": "100644",
+      "bytes": 9751,
+      "sha256": "3b6d5ffd84e1b2b4257e6eccd5abb11bea50622841c10cdbcb9018f5aeed56fc"
+    },
+    "scripts/vendor/leselang/agent/workflow.js": {
+      "gitOid": "6d0ebdb55e07be09ed04a07b4133021c331a80e0",
+      "mode": "100644",
+      "bytes": 12437,
+      "sha256": "dab0cfc21852d990591db91ff5db5fcb8333512093c48a6b0166ea34ef23a96f"
+    },
+    "scripts/vendor/leselang/bridge.js": {
+      "gitOid": "5d84fec9026adb0069902be847fdf62bf408a83f",
+      "mode": "100644",
+      "bytes": 16273,
+      "sha256": "9c78fba4c4baaf851743dc94ba97af2f9b8ab0f6233db3f3908b23825130b523"
+    },
+    "scripts/vendor/leselang/dom/controls.js": {
+      "gitOid": "36738a839a7d1059c402cd23056c41234af2259a",
+      "mode": "100644",
+      "bytes": 12077,
+      "sha256": "a0ee098ac281034bed053a246dee079926a351450ccf9814ea989ccba3ee0ec6"
+    },
+    "scripts/vendor/leselang/dom/index.js": {
+      "gitOid": "f445ccadb6794ba22ba622b1b4fd1dfbad7f4b88",
+      "mode": "100644",
+      "bytes": 159,
+      "sha256": "828f057533bb241645e9f47be4d5b92e2cbab856e428ad3a701025b8cc3d59fd"
+    },
+    "scripts/vendor/leselang/index.js": {
+      "gitOid": "6ac517b7bd7f33eda751b6374ff0ac3acfd5f1a0",
+      "mode": "100644",
+      "bytes": 789,
+      "sha256": "6abafbe595108a57cd0542d3018918c76c6d620b72c569ba778d4f9b1c9854bb"
+    },
+    "scripts/vendor/leselang/node/index.js": {
+      "gitOid": "f8170e3cb9c234ec19a9842ef252f9cec75d29dd",
+      "mode": "100644",
+      "bytes": 122,
+      "sha256": "0a3d5dd030e10a90c861e182f08a43832cf8cd4717c6c63e347e5244ffc6a40a"
+    },
+    "scripts/vendor/leselang/node/operation-host.js": {
+      "gitOid": "0cb4bb5a8ca91a9f59562ee36ccc9a95af073f91",
+      "mode": "100644",
+      "bytes": 8117,
+      "sha256": "42150c567706e7cb9c9c5f006682fd357c1ebe7ef5cf57c0c4bb670bac83ec33"
+    },
+    "scripts/vendor/leselang/node/transport.js": {
+      "gitOid": "424676df7e2206d62f74c97078cd45b858465fc1",
+      "mode": "100644",
+      "bytes": 24355,
+      "sha256": "898031f5167e9c9a526db63cdb7397ecd2cd1824399299a5b7e472f253b0843d"
+    },
+    "scripts/vendor/leselang/node/worker-profile.js": {
+      "gitOid": "bd5344b837f9b11f509bf50a6ab20485fb586a82",
+      "mode": "100644",
+      "bytes": 1691,
+      "sha256": "d285eccb690e6e6f477d8e76c0325e68e9360683d05e3b2058a580530d307db9"
+    },
+    "scripts/vendor/leselang/operations/index.js": {
+      "gitOid": "b91486d6103d363faf043a52c8594b248456e555",
+      "mode": "100644",
+      "bytes": 7422,
+      "sha256": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24"
+    },
+    "scripts/vendor/leselang/provenance.json": {
+      "gitOid": "1b9cc9f75b3a169150ba8ab24d224e860b0718d3",
+      "mode": "100644",
+      "bytes": 6862,
+      "sha256": "db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e"
+    },
+    "scripts/vendor/leselang/providers/model.js": {
+      "gitOid": "fc04206a0736dc73621915c842bfa2c9212bf8a7",
+      "mode": "100644",
+      "bytes": 17560,
+      "sha256": "c59fe9dbd1eedaa57f7f535f75a4343f99af27eb18d39b678af09d7bdd6c4ae1"
+    },
+    "scripts/vendor/leselang/providers/semantic.js": {
+      "gitOid": "e4d50080e91438e92c2c3f51feaf5be71c1bcde1",
+      "mode": "100644",
+      "bytes": 4033,
+      "sha256": "d9bb52910774a795dc867dc3ca2bc5e8c35c156d43c3d4d7f97f98782e7164db"
+    },
+    "scripts/vendor/leselang/semantics/authoring.js": {
+      "gitOid": "74bdd78fc7511c554e06d2b7d5cfa4fe71f54e03",
+      "mode": "100644",
+      "bytes": 1717,
+      "sha256": "5c46566dd04750575b07ca7f0a09a50b94d8523ec19d01490e9d66ac29c35606"
+    },
+    "scripts/vendor/leselang/semantics/catalog.js": {
+      "gitOid": "e3a5a5712dd7e7943b4c53cedbdb6bea730f29f3",
+      "mode": "100644",
+      "bytes": 14049,
+      "sha256": "f069eb742f197be385551ed507d11a3ecf711c564e4d53e2d2eef7599ba83799"
+    },
+    "scripts/vendor/leselang/semantics/declarations.js": {
+      "gitOid": "c3186ae574ab224de50093aafb61afdee9190f93",
+      "mode": "100644",
+      "bytes": 93,
+      "sha256": "8bceb14d6b321a35f0a185a5e61626a52f1c16d21d6fd625f432ef381322dee9"
+    },
+    "scripts/vendor/leselang/semantics/index.js": {
+      "gitOid": "a7aadd8d6d58ecb46c696a3d494cbef2dcda45a0",
+      "mode": "100644",
+      "bytes": 3468,
+      "sha256": "6e3d57c76ec489442fe97cb4f998088f09ea36d8f92c0c38afd71c977a4b817d"
+    },
+    "scripts/vendor/leselang/semantics/json.js": {
+      "gitOid": "d99991b077fd2e78fb813074dc01504ef6872929",
+      "mode": "100644",
+      "bytes": 9061,
+      "sha256": "9ab9dbd85a71c9abc71fc517cbe17b38bbdab873b594cab00ed0e74cfefc82b6"
+    },
+    "scripts/vendor/leselang/semantics/registered-task.js": {
+      "gitOid": "0874191944c08d3e2e28f3491bbfc26bbfea625c",
+      "mode": "100644",
+      "bytes": 10293,
+      "sha256": "82acd0b4eedaa5104763f2e5b83b3ceee22901a0b82d27a52c95f95e56080b5e"
+    },
+    "scripts/vendor/leselang/semantics/report.js": {
+      "gitOid": "3962fbf2a270817028dd58ffb8316f41bad445e0",
+      "mode": "100644",
+      "bytes": 7810,
+      "sha256": "493cb77aa937fe4c182565a882544c32a99798f078bf95b386ef67ab1215433b"
+    },
+    "scripts/vendor/leselang/semantics/source.js": {
+      "gitOid": "f6b3104350e50778574a1e30bb846ce9fd2f2c1e",
+      "mode": "100644",
+      "bytes": 8115,
+      "sha256": "648123e2034837b7d03ab2647cd700fb7815d56c9204f9944786725875197655"
+    },
+    "scripts/vendor/leselang/verification.js": {
+      "gitOid": "38555413674bf91118bf86d85dcda3f576bf37ce",
+      "mode": "100644",
+      "bytes": 3689,
+      "sha256": "024ef8b35e9a8b1ddce3467f6c27d2e376af2225200d1af484b6f165f3a45714"
+    },
+    "src-tauri/Cargo.lock": {
+      "gitOid": "0d00f52e8febe914df36d955d449079fa07c1ace",
+      "mode": "100644",
+      "bytes": 130112,
+      "sha256": "f88e30facface9581a3edf7ba3f8aa84d9b9582d55fe97279619fd6ad477ab58"
+    },
+    "src-tauri/Cargo.toml": {
+      "gitOid": "f57b685d3f7e1706f0bf588a1c56af4d83400b85",
+      "mode": "100644",
+      "bytes": 1447,
+      "sha256": "f87046936bf34f5c734b25adc82136be526fd9ab9926aa477329040b395aeb83"
+    },
+    "src-tauri/tauri.android.conf.json": {
+      "gitOid": "2b8b48a90fdbcfc5cb51e6e94d9f820f0660de60",
+      "mode": "100644",
+      "bytes": 802,
+      "sha256": "0e7b8f94ee1107fb1cd68b935430f444c3dd027f8ccfd165e631ee03148c52a4"
+    },
+    "src-tauri/tauri.conf.json": {
+      "gitOid": "961f8b80ec30674942881cc73a2970d886927715",
+      "mode": "100644",
+      "bytes": 1728,
+      "sha256": "75046ca148ea411750e47d44b380c6b2c3e0364ea491713eda3a96a7236a81e0"
+    },
+    "web/i18n/en.js": {
+      "gitOid": "9f8cfadbc8f1e609dcfedddf2256d1c391e26412",
+      "mode": "100644",
+      "bytes": 485625,
+      "sha256": "1cb49c0a68d112539bd602af706a5f8dcb1241d269f0b86b389b8bfe20ba37f0"
+    },
+    "web/i18n/ja.js": {
+      "gitOid": "31a1a5b805a680bd30d436516b16a177e9aff1cc",
+      "mode": "100644",
+      "bytes": 597235,
+      "sha256": "12910e463e521078287e5798ed1b3c985d55c24d12745d061963da34927b5761"
+    },
+    "web/index.html": {
+      "gitOid": "b89c6271971c81207d89f36b509f5186b5eff051",
+      "mode": "100644",
+      "bytes": 22633,
+      "sha256": "7ff7993c366601b1b5f5923cfd4347fe77d3dad3556fcb85ee50f867e8e46fd8"
+    },
+    "web/leselang-control.css": {
+      "gitOid": "beb21460baf5123beb6f3263b164085a3d342164",
+      "mode": "100644",
+      "bytes": 3420,
+      "sha256": "a3b142f66d8dfad46db3fa59d91c372d53ff297342d3a37da08246c161679373"
+    },
+    "web/modules/app-doc-service.js": {
+      "gitOid": "0d6abe4089e4f9b3145655c7cdf11abaf559dbc4",
+      "mode": "100644",
+      "bytes": 24999,
+      "sha256": "431b59307513b7ef8553eccffb07f992bc9e3c3afc76083b257da08c502df0c4"
+    },
+    "web/modules/app-leselang-control.js": {
+      "gitOid": "737d7b3ec1440d0a172bf7a411deaea9a80f021f",
+      "mode": "100644",
+      "bytes": 21935,
+      "sha256": "9690a09faa4413e1b37c4dc3c0181c2eba41158bdf1f41fc18082ccd639899ea"
+    },
+    "web/modules/app-project-build.js": {
+      "gitOid": "0859be20c814f6f303b3639de8115945a3652dc7",
+      "mode": "100644",
+      "bytes": 179375,
+      "sha256": "9c6d43d3b48f88f7e8b3e277f17f2f208b146f52ea1f29e23693fac98e6dd0d5"
+    },
+    "web/modules/app-runtime.js": {
+      "gitOid": "5012711c434ca1ea86766c5fc75095f77171b630",
+      "mode": "100644",
+      "bytes": 264761,
+      "sha256": "271817e3b3306243432ef600ec311a8831f6be08a69fe5efd3066efd1e5a7c32"
+    },
+    "web/modules/app-scene-behavior-create-animation.js": {
+      "gitOid": "fe108a6b0b823e5dd5db8e02d41673f3d6a68d63",
+      "mode": "100644",
+      "bytes": 13000,
+      "sha256": "c860ac9a1e9a01ef6c54713f0f32498751aaea97492bd3cf776fa60df3d3988b"
+    },
+    "web/modules/app-scene-behavior-create.js": {
+      "gitOid": "9c1ee06a606871df32e61e27bae198f1d815d150",
+      "mode": "100644",
+      "bytes": 42744,
+      "sha256": "210b8540af5c2ddda54a8e3703b16ada40358d7c7e07be6a2f2066c1b480f88a"
+    },
+    "web/modules/app-studio-system.js": {
+      "gitOid": "80362be669a92201d6bda12f078f98789c1acdbf",
+      "mode": "100644",
+      "bytes": 14912,
+      "sha256": "12e29a62c8de2b3cb6ba84f1f036730234ac9f8f265a34d49d9ba65c70523833"
+    },
+    "web/scene-behavior-create.css": {
+      "gitOid": "672886622ff5d0553bcef9a82c0e92575a3763ad",
+      "mode": "100644",
+      "bytes": 5192,
+      "sha256": "12c7f7be003acc401ea27abf1347feb349e2f7ea16e88ff11cd7950fbcfc41fe"
+    }
+  }
+}

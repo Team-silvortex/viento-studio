@@ -4,7 +4,7 @@
 
 [快速开始](GETTING_STARTED.md) · [完整工作流](PROJECT_WORKFLOW.md) · [0.5.0 验收目标](MILESTONE_0.5.0.md) · [当前状态](STATUS.md) · [开发路线](ROADMAP.md) · [历史索引](history/README.md)
 
-当前源码的[0.3.1 发布记录](RELEASE_0.3.1.md)说明首次行为参数、名称与音轨连接及 CI 修复；本次发布验证见[发布检查](test-results/release-0.3.1/README.md)，上一版见[0.3.0 发布记录](RELEASE_0.3.0.md)。源码版本、安装包和平台覆盖以 [STATUS](STATUS.md) 为准；操作和契约查专题指南，逐轮验证查历史记录。先确认使用的源码或安装包范围，再按下列入口操作。
+当前源码的[0.3.2 发布记录](RELEASE_0.3.2.md)收录[首次动画片段选择](SCENE_BEHAVIORS.md#首次创建时选择动画片段)与[Lese 保存态控制、场景目录和行为提案](LESELANG_CONTROL.md)；本次验证见[发布检查](test-results/release-0.3.2/README.md)，上一版见[0.3.1 发布记录](RELEASE_0.3.1.md)。本次只发布源码，本机安装仍为 0.2.0。源码版本、安装包和平台覆盖以 [STATUS](STATUS.md) 为准；操作和契约查专题指南，逐轮验证查历史记录。先确认使用的源码或安装包范围，再按下列入口操作。
 
 ## 第一次使用
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | 打开可编辑的俯视收集游戏初稿、查看玩法和迁移边界 | [晶石庭院](../examples/topdown-collect/README.md)、[本轮证据](test-results/topdown-collect/README.md) |
 | 场景实例／分组、布局与源码草稿预览、构建和测试 | [构建与运行](PROJECT_BUILD.md) |
-| 首次建立行为并填写参数、按名称连接对象／动作或选择音轨 | [首次参数配置](SCENE_BEHAVIORS.md#首次创建时配置参数)、[名称连接](SCENE_BEHAVIORS.md#首次创建时按名称连接参数)、[音轨选择](SCENE_BEHAVIORS.md#首次创建时选择音轨) |
+| 首次建立行为并填写参数、按名称连接对象／动作、音轨或动画片段 | [首次参数配置](SCENE_BEHAVIORS.md#首次创建时配置参数)、[名称连接](SCENE_BEHAVIORS.md#首次创建时按名称连接参数)、[音轨选择](SCENE_BEHAVIORS.md#首次创建时选择音轨)、[动画片段选择](SCENE_BEHAVIORS.md#首次创建时选择动画片段) |
 | 设置运行主相机的固定中心／实例跟随，保留独立编辑取景 | [二维运行主相机](SCENE_CAMERA2D.md) |
 | 编辑屏幕文本／状态条、锚点与共享状态样本 | [场景 HUD](SCENE_HUD2D.md) |
 | 新建多演员配方、起始排布、九域编辑及生成独立运行场景 | [场景片段组合](SCENE_COMPOSITION.md) |
@@ -65,6 +65,7 @@
 | 同一 OC 的 RPG、视觉小说、文学与戏剧配置 | [子模板与多份投影](OBJECT_PROJECTIONS.md) |
 | 文档身份、背景故事与共享归属 | [文档模型](OC_DOCUMENT_MODEL.md) |
 | 对象查询、字段来源与单属性修改 | [世界与对象](WORLD_PROJECTION.md) |
+| 用 Lese 查询保存态对象／动画／首次行为目录、填写参数并审阅字段或行为创建提案 | [LeseLang 控制](LESELANG_CONTROL.md)、[动画与首次行为](LESELANG_CONTROL.md#动画目录与首次行为创建) |
 | 多对象属性提交、读取屏障与恢复 | [批量事务](WORLD_TRANSACTIONS.md) |
 | 创建对象、追加关系、绑定已登记资源 | [对象创建](WORLD_OBJECT_CREATE.md)、[对象关系](WORLD_RELATIONS.md)、[资源绑定](WORLD_RESOURCES.md) |
 | 机器可读格式和额外运行时校验 | [Schemas](../schemas/README.md) |
@@ -79,6 +80,7 @@
 | 可移植解析、字段、存储及语义规划接口 | [引擎接口](../engine/README.md) |
 | 执行能力描述符、可信宿主注册表与具体引擎隔离 | [执行后端中间层](BACKEND_MIDDLEWARE.md) |
 | 本机 Godot 修订来源、重建、验证与回退 | [Godot 工具链](GODOT_TOOLCHAIN.md) |
+| 准备外置LeseLang worker、运行只读CLI和核对SDK来源 | [Lese工具与控制边界](LESELANG_CONTROL.md#准备本机执行工具) |
 | Node 本地服务、索引与维护命令 | [脚本说明](../scripts/README.md) |
 | 桌面启动、打包、原生交互和清理 | [桌面说明](../desktop/README.md) |
 | Android 私有存储、构建与设备限制 | [移动端说明](../mobile/README.md) |

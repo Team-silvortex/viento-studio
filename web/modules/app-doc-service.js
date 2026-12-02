@@ -19,6 +19,7 @@ import { API_PATHS, API_REQUEST_KEYS, DOC_CAPABILITIES_FIELDS } from '../../scri
 import { fetchJsonApiRequest, fetchTextApiRequest, fetchWithTimeout, makeRequestError, safeParseJsonResponse, withCacheBust } from './app-services.js';
 import { RESOURCE_PACKAGE_API } from '../../engine/resource-package.mjs';
 import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-state.js';
+import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
 
@@ -86,6 +87,13 @@ export async function requestProjectBuildDocument(payload) {
   return (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   }), 45000, t('管理运行验收文档'))).payload;
+}
+
+export async function requestLeselangControl({ action, ...payload }, { signal } = {}) {
+  if (!Object.hasOwn(LESELANG_API_PATHS, action)) throw new TypeError('Unknown Leselang action.');
+  const options = action === 'catalog' ? { signal } : { method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+  return (await fetchJsonApiRequest(LESELANG_API_PATHS[action], withAuthHeaders(options), 45000, 'Lese')).payload;
 }
 
 export async function requestWorldCommand(payload) {

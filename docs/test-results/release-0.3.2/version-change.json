@@ -1,0 +1,28 @@
+{
+  "version": "0.3.2",
+  "previous": "0.3.1",
+  "files": [
+    "VERSION",
+    "package.json",
+    "package-lock.json",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/tauri.android.conf.json",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock",
+    "web/index.html",
+    "desktop/ui/index.html"
+  ],
+  "androidVersionCode": 1003002,
+  "macOSBundleVersion": "1.3.2",
+  "applicationInputs": 2090,
+  "sourceInputAddition": [
+    "crates/viento-bevy-runtime/Cargo.lock",
+    "crates/viento-studio-core/Cargo.lock",
+    "docs/test-results/film-template/checks/native-wrapper/Cargo.lock",
+    "docs/test-results/project-menu/browser/native-import-Cargo.lock",
+    "scripts/backends/bevy-rust/Cargo.lock",
+    "src-tauri/Cargo.lock"
+  ],
+  "preflightNote": "The prior feature fingerprint set omitted Cargo.lock. Its exact-change-count guard caught the missing input; the early check was stopped and retained. The release run restarts with every tracked lockfile and all version files captured before launch.",
+  "interruptedProcessCount": 4
+}

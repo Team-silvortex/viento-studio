@@ -1,6 +1,6 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-11-20**。源码版本 **0.3.1**；审查基线为提交 `fbaff4632b412f9205b70fdbeab8c982538c8f20`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-02**。源码版本 **0.3.2**；审查基线为提交 `ef6ea97a55ff04ae2e4a9ea910c571ded438cd29`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
@@ -20,14 +20,14 @@
 | 项目 | 数量 |
 | --- | ---: |
 | 架构区域 | 11 |
-| 功能 | 208 |
-| 实现单元（含规划占位） | 631 |
-| 已审查实现关系 | 846 |
-| 显式评分单元 | 3384 |
-| 语义依赖边 | 658 |
-| 工作流切片 | 173 |
+| 功能 | 211 |
+| 实现单元（含规划占位） | 642 |
+| 已审查实现关系 | 857 |
+| 显式评分单元 | 3428 |
+| 语义依赖边 | 667 |
+| 工作流切片 | 176 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 3229 |
+| 引用并校验指纹的文件 | 3277 |
 
 ## 评分锚点
 
@@ -275,6 +275,9 @@
 | [空白作者结构→已保存TXT→首次逐绑定参数→显式补缺/审阅/取消或保存→实际计划](function-atlas.html#workflow=scene-behavior-creation-parameters) | [内置脚本起始内容与普通TXT草稿保存](#script.authoring) → [从已保存场景首次创建行为声明与关联](#behavior.creation) → [首次行为清单的多实例与多脚本创建](#behavior.multi_creation) → [保存态脚本参数接口与当前绑定显式修复](#authoring.script_parameter_interface) → [首次行为创建的逐绑定参数草稿与显式接口补齐](#behavior.creation_parameters) | 本次未登记额外缺口（不表示完成） | 首次行为参数作者纵切；浏览器/原生结果按专题，非整款游戏、既有dirty原文往返或新安装验收。 |
 | [空白作者结构→首次参数→显式名称选择→重核来源→审阅/取消或保存→实际组装运行](function-atlas.html#workflow=scene-behavior-creation-references) | [内置脚本起始内容与普通TXT草稿保存](#script.authoring) → [从已保存场景首次创建行为声明与关联](#behavior.creation) → [首次行为清单的多实例与多脚本创建](#behavior.multi_creation) → [首次行为创建的逐绑定参数草稿与显式接口补齐](#behavior.creation_parameters) → [首次行为创建时按名称连接文本参数](#behavior.creation_references) | 本次未登记额外缺口（不表示完成） | 首次创建名称连接作者纵切；与旧保存态编辑各自保持来源品牌，不代表完整游戏从空白或安装验收。 |
 | [空白作者结构→WAV/场景声音→首次行为选音轨→审阅保存→事件驱动真实播放器](function-atlas.html#workflow=scene-behavior-creation-audio) | [内置脚本起始内容与普通TXT草稿保存](#script.authoring) → [保存场景首次创建声音与完整登记](#scene.audio_creation) → [已有场景声音的素材选择、轨道管理与时间提示编排](#scene.audio_authoring) → [首次行为创建的逐绑定参数草稿与显式接口补齐](#behavior.creation_parameters) → [首次行为创建的声明音轨选择与文本填入](#behavior.creation_audio) → [行为驱动项目音轨播放停止与实际命令观察](#runtime.project_audio_controls) | 本次未登记额外缺口（不表示完成） | 首次音轨接线作者纵切，Dummy音频驱动仅验证真实播放器状态；不代表整款游戏、扬声器或新安装。 |
+| [Studio保存态→LeseLang真实VM查询/提案→显式字段应用→文档刷新](function-atlas.html#workflow=studio-leselang-property-control) | [World／Object／Resource 观察投影与查询](#world.query) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) → [单对象单属性语义修改](#world.property-set) | 本次未登记额外缺口（不表示完成） | 仅单字段审阅式控制；运行零写、apply失联不重试。无游戏脚本替换、模型Agent、更多领域命令、安装及移动端执行声明。 |
+| [空白模板→保存命名动画→首次行为选同名片段UUID→完整审阅→三文件保存](function-atlas.html#workflow=scene-behavior-creation-animation) | [内置脚本起始内容与普通TXT草稿保存](#script.authoring) → [命名动画片段编辑、采样与行为选择](#scene.animation_clips) → [首次行为创建的逐绑定参数草稿与显式接口补齐](#behavior.creation_parameters) → [首次行为创建的命名动画片段选择与保真文本填入](#behavior.creation_animation) → [首次行为清单的多实例与多脚本创建](#behavior.multi_creation) | 本次未登记额外缺口（不表示完成） | 真实Chrome空模板到七文档与三语390px；GUI作者实际Godot无头12事件/51样本，第二片段Node2D变换/自然完成，作者与标准生成文件保真。非完整参考游戏、可见窗口/GPU、既有dirty行为往返或安装。 |
+| [Lese保存态目录→真实Rust共享fill→完整行为预览→审阅→明确单次原事务应用](function-atlas.html#workflow=studio-leselang-behavior-creation) | [World／Object／Resource 观察投影与查询](#world.query) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) → [首次行为创建的命名动画片段选择与保真文本填入](#behavior.creation_animation) → [Lese动画与首次行为目录、纯参数填入和完整创建提案](#studio.leselang_behavior_creation) → [从已保存场景首次创建行为声明与关联](#behavior.creation) | 本次未登记额外缺口（不表示完成） | twin工程实际Rust VM/HTTP/Chrome目录和fill零写，发布完整正文/两逻辑changes后明确apply三文件；重复ID拒绝。控制Studio创作，不执行Lese游戏行为，不是多步骤自动化、完整游戏或安装验收。 Lese保存twin作者经Godot无头12事件/52样本验证同一第二片段自然完成；不证明可见窗口或GPU。 |
 
 ## 功能与实现切片
 
@@ -4037,6 +4040,59 @@
 平台：Linux Node与Chrome三语390px；实际Godot Dummy音频驱动状态按专题、0.3.1源码收录；最近安装验收仍0.2.0，非新安装、Bevy对等或实体设备验收。边界：复用既有只读音轨目录API和native/WASM声音声明校验；首次创建另立来源品牌，不制造已登记行为或借用旧编辑器品牌。；只选择当前保存态声明的音轨身份，不选素材身份；同资源不同音轨各自显示序号/角色/身份，显式选择既有String，不推断参数用途、增键或创建关系。；填入前fresh读取，比较world/base/scene及声音声明修订与音轨身份目录；会话、绑定、脚本、实例、脚本语言、读轮次、控件与完整原片段均受保护。目录不是伪造宿主的字节认证。；读/选/同值/失败保留原文与审阅；真改才撤审阅，有完整approval时共用全bindings预算预检；无approval的未完成兄弟绑定保留到普通检查。；纯提案、视图、只读宿主和原事务分离；native/WASM声音校验不可用时ready读取失败，empty/null合法，手工参数和普通审阅仍可；不添加JS替代规则。；真实7文档1WAV作者纵切和只读播放器观察，不代表整款游戏从空白、设备出声、跨启动存档、持续运行、独立发行或候选安装。。
 
 下一步：继续从空白完成参考关卡；首次动画片段选择与已有dirty行为脚本往返分别验证，保持来源与草稿边界。
+
+<a id="studio.leselang_control"></a>
+### Studio LeseLang 保存态查询与审阅式字段控制
+
+`studio.leselang_control` · 创作与工程 · 源码交付
+
+入口：独立Lese控制→读取保存态catalog→真实Rust VM查询/字段提案→审阅→显式单次World apply→正文刷新
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **LeseLang数据合同与标量预算**；LeseLang数据合同与标量预算 | 4 / 4 / 3 / 3 | [docs/test-results/leselang-control/README\.md](../docs/test-results/leselang-control/README.md)、[docs/test-results/leselang-control/browser\.json](../docs/test-results/leselang-control/browser.json)、[docs/test-results/leselang-control/final-verification\.json](../docs/test-results/leselang-control/final-verification.json) |
+| 本机服务与适配 | **官方Rust worker桥接、只读运行和提案单次发布**；官方Rust worker桥接、只读运行和提案单次发布 | 4 / 4 / 3 / 3 | [docs/test-results/leselang-control/README\.md](../docs/test-results/leselang-control/README.md)、[docs/test-results/leselang-control/browser\.json](../docs/test-results/leselang-control/browser.json)、[docs/test-results/leselang-control/final-verification\.json](../docs/test-results/leselang-control/final-verification.json) |
+| 交互与渲染 | **独立Lese控制台与三语审阅交互**；独立Lese控制台与三语审阅交互 | 4 / 4 / 3 / 3 | [docs/test-results/leselang-control/README\.md](../docs/test-results/leselang-control/README.md)、[docs/test-results/leselang-control/browser\.json](../docs/test-results/leselang-control/browser.json)、[docs/test-results/leselang-control/final-verification\.json](../docs/test-results/leselang-control/final-verification.json) |
+| 交互与渲染 | **Studio模块与实时编辑器控制端口**；Studio模块与实时编辑器控制端口 | 4 / 4 / 3 / 3 | [docs/test-results/leselang-control/README\.md](../docs/test-results/leselang-control/README.md)、[docs/test-results/leselang-control/browser\.json](../docs/test-results/leselang-control/browser.json)、[docs/test-results/leselang-control/final-verification\.json](../docs/test-results/leselang-control/final-verification.json) |
+
+平台：Linux Node本机宿主与真实Chrome中英日390px；外置Rust worker v4、0.3.2源码收录，未更新安装包；Android/远程/纯静态无执行能力。边界：控制Studio工程操作；Godot GDScript/Bevy Rust游戏行为及未来ns-nova运行保持独立。；官方LeseLang SHA1122a926固定SDK与外置Rust编译/VM；7个有类型宿主操作，显式read/propose grant，不调用模型，不增加JS解释器。；同一运行读取冻结保存态；只经既有property.set preview准备一个提案。干净worker退出、SDK单次verify和最新World复核后发布，运行不写作者文件。；opaque提案服务内最多16份/5分钟；GUI只按已审阅ID显式应用，重核World/Object/来源修订，派发前消费ID；失联unknown不自动重试，取消不回滚已完成保存。；纯合同、Node执行/提案账本、固定HTTP与CLI、独立视图及装配端口分离；来源/dirty/其他busy变化撤销界面旧审阅，自己的busy不使来源失效。；原生worker显式准备到应用缓存，不放作品或分发资源；发现仅stat/access，运行才验证v4。上游Rust1.98 pin与本机stable1.95 override分别记录；不声称移动/安装验收。；本条四项评分及原报告仍限定初版7操作／字段控制；当前catalog总16操作，新增动画/首次行为目录、纯fill和behavior.create由studio.leselang_behavior_creation独立列项评分，不继承初版验证结果。。
+
+下一步：新增场景目录与首次行为纵切见studio.leselang_behavior_creation；更多领域命令继续逐项定义签名、preview/apply和恢复边界，原生宿主替换、跨启动草稿与安装交付另行验收。
+
+<a id="behavior.creation_animation"></a>
+### 首次行为创建的命名动画片段选择与保真文本填入
+
+`behavior.creation_animation` · 创作与工程 · 源码交付
+
+入口：保存命名动画→首次添加行为→明确选择片段名称/UUID和已有String→重核来源→完整审阅→原三文件事务
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **首次动画来源捕获、无行为source投影与String词元提案**；首次动画来源捕获、无行为source投影与String词元提案 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+| 交互与渲染 | **命名动画辅助与首次创建共享草稿/审阅守卫**；命名动画辅助与首次创建共享草稿/审阅守卫 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+| 交互与渲染 | **可选动画目录端口、构建入口和能力接线**；可选动画目录端口、构建入口和能力接线 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+
+平台：Linux Node编辑服务与真实Chrome中英日390px；官方Godot4.7.2音频修订无头实际变换/事件观察、0.3.2源码收录，未更新安装；不推断Android、Bevy动画执行或实体设备验收。边界：复用captureSceneAnimationDirectory与Rust/WASM inspect，source-neutral目录投影无需已有行为正文；首次创建使用origin私有品牌，与旧saved-source品牌分离，不制造已登记行为来源。 入口仅对尚无behavior关联的场景开放，已有行为继续原编辑链。；只读保存态当前场景显式动画关联，按作者顺序列出clipId/name/startSeconds/endSeconds/loop；同名按UUID区分。合法schema1/2及schema3/4空列表保持无候选，不生成默认片段或升级作者声明。；World/baseRevision、场景对象修订与原文、动画清单身份/修订分别捕获。读取/选择不写，填入前fresh读取并比对；目录不构成伪造宿主的字节认证，也不读取图片或执行动画。；只替换一个已存在String词元，不猜参数用途、增键、转换标量或添加引用关系；手工参数、未改原文、转义/负零/指数保持，同值保留原lexeme。纯模块覆盖BOM/CRLF，实际textarea依浏览器规范显示行尾。；会话、绑定、实例、脚本、后端/语言、创建读轮次、选项及完整原参数片段约束异步请求；迟到、来源变化、坏JSON和失败保留原输入/有效审阅，真改才要求重审。；原片段和完整行为继续由既有标量/32KiB与全清单预算准入；已有完整审阅时先做全manifest预算预检。声明无效或core缺失保留手工JSON和名称/音轨辅助。；普通保存继续原behavior.create完整校验及三文件可恢复事务；片段字符串不保护删除、不授予播放权限，不修改脚本、场景正文或动画清单。；真实Chrome从空白模板创建6文档再保存第7份行为，两同名片段明确选第二个；六截图含三语390px。GUI作者真实Godot无头12事件/51样本，第二片段驱动Node2D约55→100并自然完成；28作者与46生成文件保持。非可见窗口/GPU、完整参考游戏、既有dirty行为往返、独立发行或安装验收，topdown示例原文不改。。
+
+下一步：继续完整参考关卡从空白复建与既有dirty行为脚本往返，保持手工参数、稳定身份及来源/草稿边界；实际后端结果独立验收。
+
+<a id="studio.leselang_behavior_creation"></a>
+### Lese动画与首次行为目录、纯参数填入和完整创建提案
+
+`studio.leselang_behavior_creation` · 创作与工程 · 源码交付
+
+入口：冻结World→真实Rust VM目录分页/摘要→共享String填入→完整behavior.create预览→SDK验证→完整审阅→显式单次应用
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Lese新增9项场景操作、创建摘要与标量合同**；Lese新增9项场景操作、创建摘要与标量合同 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+| 本机服务与适配 | **可信领域目录、共享纯fill与behavior\.create预览/单次派发**；可信领域目录、共享纯fill与behavior\.create预览/单次派发 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+| 交互与渲染 | **完整行为正文与两逻辑变更的独立提案审阅**；完整行为正文与两逻辑变更的独立提案审阅 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+| 本机服务与适配 | **Node目录单例注入与CLI已验证World命令导出**；Node目录单例注入与CLI已验证World命令导出 | 4 / 4 / 3 / 3 | [docs/test-results/scene-behavior-create-animation/README\.md](../docs/test-results/scene-behavior-create-animation/README.md)、[docs/test-results/scene-behavior-create-animation/browser\.json](../docs/test-results/scene-behavior-create-animation/browser.json)、[docs/test-results/scene-behavior-create-animation/domain-regression\.log](../docs/test-results/scene-behavior-create-animation/domain-regression.log) |
+
+平台：Linux Node可信宿主/固定HTTP/CLI与真实Chrome；官方外置Rust worker v4、0.3.2源码收录，模块24/46保持；未更新安装或验收移动执行/远程控制。边界：在原7操作上新增9项，总catalog16：动画clips.page/clip.summary，首次行为summary/instances.page/instance.summary/sources.page/source.summary，animation.fill及behavior.propose_create。原7操作历史评分单独保留。；目录复用现scene-animation-directory与scene-behavior-creation可信只读服务，校验冻结World/场景/脚本修订并按场景缓存；分页UUID和逐项摘要避免返回完整manifest/TXT。新元数据不截断以凑标量预算。 首次创建目录、fill和创建只接受尚无behavior关联的保存场景；已有行为走原编辑链，独立动画目录读取不据此扩大为行为管理接口。；read与纯fill只需studio.world.read。fill复用首次创建捕获/提案规则，只返回完整JSON；目标须已存在String且clipId为目录成员，输入/输出各4096UTF8，无提案、作者写入或游戏执行。；behavior.propose_create独立要求studio.behavior.propose，只有allowProposals与宿主当前策略同时允许才授予；content最多4096字节，采用现行为schema1，调用方明确bindingId/instance/source/backend/language，宿主分配新文档UUID及可信actor/来源修订。；调用原behavior.create preview，不另建写入逻辑；干净worker、官方execute/单次verify与fresh World后才发布。完整content与behavior.create/relation.add两项逻辑changes供作者审阅，实际保存新正文/登记/场景登记三个文件。；字段与行为共用一程序一提案、最多16待处理记录、5分钟TTL；apply只接opaque ID，派发前消费，撤权/冲突/取消拒绝旧审阅，派发失联unknown不重放。CLI从私有已验证命令导出普通World applyRequest，退出不保留跨进程ID。；真实Chrome twin工程通过真实Rust clips.page、同一纯fill、完整行为提案审阅及显式apply，目录/preview零写、只改三个文件、重复apply拒绝；原场景/脚本/动画保持。新功能现纳入0.3.2源码，发布前工作树证据仍按原时点阅读，不借旧7ops证据推断新增验证。 Lese保存作者真实Godot无头12事件/52样本，沿原官方脚本播放第二片段至自然完成，28作者与46生成文件保持；不证明可见窗口/GPU。；Lese控制Studio创作合同，保存的行为仍为Godot GDScript/Bevy Rust声明；不增加游戏语言、JS解释器、模型调用、运行协议、workspace或worker版本，不授予播放/构建/任意命令能力。；剩余6个新增目录操作另以默认缓存真实Rust worker完成8个只读程序；pre-create副本经过forward equality、14项非隐藏树与browser.beforeBehavior及World修订校核，原GUI28文件/副本26文件前后保持，零World命令/提案。该副本不是第二次GUI全程创建或故障恢复验收。。
+
+下一步：沿后续真实主线任务同步类型化Lese操作与普通作者流程；更多混合写入、任务、原生宿主和安装平台各按独立合同验收。
 
 ## 旧功能链路映射
 

@@ -1,0 +1,190 @@
+{
+  "status": "passed",
+  "date": "2026-12-02T11:44:04.913511+00:00",
+  "version": "0.3.2",
+  "scope": "Source-release delivery changes only. Development proof reports retain their original 0.3.1 working-tree scope and bytes. No installer/device or new implementation/verification score increase.",
+  "commands": [
+    {
+      "command": "node scripts/function-atlas.mjs --write --refresh-sources",
+      "exitCode": 0,
+      "log": "atlas-generate.json"
+    },
+    {
+      "command": "node scripts/function-atlas.mjs --check",
+      "exitCode": 0,
+      "log": "atlas-check.json"
+    }
+  ],
+  "checks": {
+    "only11DeliveryCellsChanged": true,
+    "other3417CellsExact": true,
+    "prior3992EvidenceObjectsExact": true,
+    "implementationsExact": true,
+    "dependenciesExact": true,
+    "workflowsExact": true,
+    "maturityAnchorsExact": true,
+    "otherFeatureDescriptionsExact": true,
+    "other846BindingsExact": true,
+    "historicalFilesExact": true,
+    "allSourceFingerprintsCurrent": true,
+    "generateStderrEmpty": true,
+    "checkStderrEmpty": true,
+    "threeFeaturesSourceReleased": true
+  },
+  "deliveryChanges": [
+    {
+      "coordinates": [
+        "semantic-js",
+        "studio.leselang_control",
+        "i632",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "node-service",
+        "studio.leselang_control",
+        "i633",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "ui",
+        "studio.leselang_control",
+        "i634",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "ui",
+        "studio.leselang_control",
+        "i635",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "semantic-js",
+        "behavior.creation_animation",
+        "i636",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "ui",
+        "behavior.creation_animation",
+        "i637",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "ui",
+        "behavior.creation_animation",
+        "i638",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "semantic-js",
+        "studio.leselang_behavior_creation",
+        "i639",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "node-service",
+        "studio.leselang_behavior_creation",
+        "i640",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "ui",
+        "studio.leselang_behavior_creation",
+        "i641",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    },
+    {
+      "coordinates": [
+        "node-service",
+        "studio.leselang_behavior_creation",
+        "i642",
+        "delivery"
+      ],
+      "before": 2,
+      "after": 3
+    }
+  ],
+  "featureBindings": {
+    "behavior.creation_animation": 3,
+    "studio.leselang_behavior_creation": 4,
+    "studio.leselang_control": 4
+  },
+  "unchangedCellsCanonicalSha256": "46be79ba5e4ca28c2ecc6fe0fb82b28cbfa538c6c435bb4ef00a50f4110425ec",
+  "priorEvidenceCanonicalSha256": "aa6596479ac128bb27dee31ab7daeebc7ba613a31195e3a6a10aaa8e6f0f3e76",
+  "historical": {
+    "docs/FUNCTION_NETWORK.md": {
+      "expected": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6",
+      "actual": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6"
+    },
+    "docs/function-network.json": {
+      "expected": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d",
+      "actual": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d"
+    },
+    "docs/function-network.html": {
+      "expected": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9",
+      "actual": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9"
+    },
+    "docs/function-network.mmd": {
+      "expected": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f",
+      "actual": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f"
+    }
+  },
+  "counts": {
+    "architectures": 11,
+    "functions": 211,
+    "implementations": 642,
+    "bindings": 857,
+    "cells": 3428,
+    "evidence": 3998,
+    "dependencyEdges": 667,
+    "workflows": 176,
+    "historicalChains": 50,
+    "referencedFiles": 3277
+  },
+  "changedReferencedFiles": [],
+  "generatedSha256": {
+    "function-atlas.json": "a81bd8ecff44b8245861b89093cdc3f5a8386d14ee82010ce24a3766a219691f",
+    "FUNCTION_ATLAS.md": "0da992b095769a0549d7a225e9545bf71f81d2c730c44bf1779e9809e323ff7c",
+    "function-atlas.html": "9ef795273818fb6d87912d822d8ba212503f26e2e1cfa2b0f68ed2c01981fbfe",
+    "function-atlas.mmd": "80264d302fd7d2924650d3d9f3869c4c4852f94e7d33d009ad596eadab8aebb6"
+  }
+}

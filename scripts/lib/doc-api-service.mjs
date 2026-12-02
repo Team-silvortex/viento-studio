@@ -46,6 +46,7 @@ import { readTransactionStatus, readWorldFence, assertWorldFence } from './world
 import { createProjectBuildService } from './project-build-service.mjs';
 import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs';
 import { createScenePreviewService } from './scene-preview-service.mjs';
+import { createLeselangService } from './leselang-service.mjs';
 
 const DEFAULT_INDEX_CACHE_TTL_MS = 5000;
 let requestSequence = 0;
@@ -106,8 +107,19 @@ function createDocumentService(options = {}) {
     onWrite: invalidateIndexCache,
   });
 
+  async function executeWorldCommand(payload) {
+    if (state.rebuildInProgress) throw createError(409, 'Workspace is busy', {}, 'world_write_busy');
+    const result = await commandWorld(payload);
+    if (['applied', 'committed', 'rolled-back'].includes(result.status)) invalidateIndexCache();
+    return result;
+  }
+  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand,
+    inspectBehaviorCreation: payload => sceneBehaviorCreation.inspect(payload),
+    inspectAnimationDirectory: payload => sceneAnimationDirectory.inspect(payload),
+    canPropose: () => !state.rebuildInProgress });
+
   async function getCapabilities() {
-    return { ...makeCapabilitiesPayload(state.editablePrefixes, state.backstoryMergeMode), resourcePackages: true, scriptUsage: true, sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioCreation: true, sceneAudioDirectory: true, sceneAnimationDirectory: true, sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true, scenePhysics2DTargets: true, scenePhysics2DSpace: true, sceneAnimationCreation: true, scenePhysics2DCreation: true, projectBuild: projectBuildEnabled, scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, semanticProjection: true, semanticCommands: ['property.set', 'changeset.apply', 'object.create', 'scene.create', 'behavior.create', 'audio.create', 'animation.create', 'physics2d.create', 'camera2d.create', 'hud2d.create', 'projection.create', 'projection.update', 'scene.update', 'relation.add', 'resource.bind', 'world.recover'] };
+    return { ...makeCapabilitiesPayload(state.editablePrefixes, state.backstoryMergeMode), resourcePackages: true, scriptUsage: true, sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioCreation: true, sceneAudioDirectory: true, sceneAnimationDirectory: true, sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true, scenePhysics2DTargets: true, scenePhysics2DSpace: true, sceneAnimationCreation: true, scenePhysics2DCreation: true, projectBuild: projectBuildEnabled, scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true, semanticProjection: true, semanticCommands: ['property.set', 'changeset.apply', 'object.create', 'scene.create', 'behavior.create', 'audio.create', 'animation.create', 'physics2d.create', 'camera2d.create', 'hud2d.create', 'projection.create', 'projection.update', 'scene.update', 'relation.add', 'resource.bind', 'world.recover'] };
   }
 
   function getRuntimeConfig() {
@@ -305,12 +317,8 @@ function createDocumentService(options = {}) {
       const { pending, receipt } = await readTransactionStatus(PROJECT_ROOT);
       return { pending, receipt };
     },
-    async executeWorldCommand(payload) {
-      if (state.rebuildInProgress) throw createError(409, 'Workspace is busy', {}, 'world_write_busy');
-      const result = await commandWorld(payload);
-      if (['applied', 'committed', 'rolled-back'].includes(result.status)) invalidateIndexCache();
-      return result;
-    },
+    executeWorldCommand,
+    leselangControl,
     getProject: () => readProjectConfiguration(PROJECT_ROOT),
     previewProject: (payload) => previewProjectTemplate(reloadWorkspaceManifest(), payload),
     saveProject,

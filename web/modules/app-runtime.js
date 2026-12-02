@@ -104,9 +104,12 @@ import {
   inspectSceneAnimationDirectory,
   inspectSceneAnimationUsage,
   inspectScriptUsage,
+  requestLeselangControl,
 } from './app-doc-service.js';
 
 let studioSystem = null;
+let leselangControlAvailable = false, leselangBusy = false;
+let leselangObservation = null, leselangGeneration = 0;
 let sceneScriptReturnHost = null;
 let sourceIndentationController = null;
 let sourcePositionController = null;
@@ -1527,7 +1530,7 @@ function isInEditSession() {
 }
 
 function isEditorWriteBusy() {
-  return state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isMutatingWorld;
+  return leselangBusy || state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isMutatingWorld;
 }
 
 function isEditorBusy() {
@@ -2043,6 +2046,7 @@ async function detectEditBackend() {
   const normalizedDetection = normalizeEditBackendState(detection);
   detectedEditBackendState = normalizedDetection;
   state.editBackendAvailable = Boolean(normalizedDetection.available);
+  leselangControlAvailable = normalizedDetection.available === true && detection.payload?.leselangControl === true;
   sceneBehaviorAuthoringAvailable = normalizedDetection.available === true && detection.payload?.sceneBehaviorAuthoring === true;
   sceneAudioResourcesAvailable = normalizedDetection.available === true && detection.payload?.sceneAudioCreation === true;
   sceneBehaviorReferencesAvailable = normalizedDetection.available === true && detection.payload?.sceneBehaviorReferences === true;
@@ -3775,6 +3779,37 @@ function documentCreateContext() {
     documentCreateGeneration++; documentCreateObservation = observed;
   }
   return { editable, busy, dirty, creating, sourceToken: `create:${documentCreateGeneration}`, documentRoot, documentTypes };
+}
+
+function leselangControlContext() {
+  const observed = [state.workspace, state.activePath, state.activeEditPath, state.activeEditSource,
+    editorLoadToken, sourceEditorContentEpoch, editSessionVersion, state.mode,
+    isInEditSession() ? getCurrentEditContent() : ''];
+  if (!leselangObservation || observed.some((value, index) => value !== leselangObservation[index])) {
+    leselangObservation = observed; leselangGeneration++;
+  }
+  return { available: leselangControlAvailable, editable: isEditModeActive(),
+    dirty: Boolean(state.editHasUnsavedChanges), creating: Boolean(state.isCreating),
+    busy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject
+      || state.isMutatingWorld || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
+    sourceToken: `leselang:${leselangGeneration}` };
+}
+
+async function handleWorldApplied(result) {
+  if (!['applied', 'committed', 'rolled-back'].includes(result.status)) return;
+  // Preserve an older unsaved draft during recovery; its version must still conflict.
+  if (result.status !== 'applied' && (state.editHasUnsavedChanges || state.isCreating)) return;
+  const changes = result.changes || (result.change ? [result.change] : []);
+  const affectedPaths = new Set(changes.flatMap(change => [change.sourcePath, change.targetSourcePath].filter(Boolean)));
+  for (const sourcePath of affectedPaths) {
+    const doc = getDocBySourcePath(sourcePath);
+    if (state.isEditing && canonicalizeSourcePath(state.activeEditSource) === canonicalizeSourcePath(sourcePath)) applyEditMode(doc, false);
+    if (doc) for (const key of ['_sourceCachedText', '_sourceRenderedText', '_sourceVersion', '_renderSignature']) delete doc[key];
+  }
+  if (!changes.length && state.isEditing) applyEditMode(getActiveDoc(), false);
+  const sourceFilter = changes.length === 1 && !['relation.add', 'resource.bind'].includes(changes[0].kind) ? toRebuildFilter(changes[0].sourcePath) : '';
+  await rebuildDocIndex({ rebuildUrl: DOC_REBUILD_URL, sourceFilter, requestTimeoutMs: DATA_INDEX_REQUEST_TIMEOUT_MS });
+  await loadData(state.activePath, { forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
 }
 
 let inputMapObservation = null, inputMapGeneration = 0;
@@ -6052,7 +6087,7 @@ async function initApp(options = {}) {
       scene3dCopy: { getContext: scene3DTransformSourceContext, getSource: getScene3DTransformSourceSnapshot, applyDraft: applyScene3DCopyDraft },
       scene3dRemoval: { getContext: scene3DTransformSourceContext, getSource: getScene3DTransformSourceSnapshot, applyDraft: applyScene3DRemovalDraft },
       build: {
-        getContext: () => ({ editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy(), referencesAvailable: sceneBehaviorReferencesAvailable === true, audioTracksAvailable: sceneAudioDirectoryAvailable === true,
+        getContext: () => ({ editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy(), referencesAvailable: sceneBehaviorReferencesAvailable === true, audioTracksAvailable: sceneAudioDirectoryAvailable === true, animationClipsAvailable: sceneAnimationDirectoryAvailable === true,
           nonWorldBusy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields), path: canonicalizeSourcePath(getSourcePath(getActiveDoc())),
           sceneDraftPath: state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '',
           sceneDraftWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source' && state.editHasUnsavedChanges,
@@ -6065,6 +6100,10 @@ async function initApp(options = {}) {
         getAudioTracks: async payload => {
           if (sceneAudioDirectoryAvailable !== true) throw Object.assign(new Error('Scene audio directory is unavailable.'), { errorCode: 'scene_audio_directory_unavailable' });
           return inspectSceneAudioDirectory(payload);
+        },
+        getAnimationClips: async payload => {
+          if (sceneAnimationDirectoryAvailable !== true) throw Object.assign(new Error('Scene animation directory is unavailable.'), { errorCode: 'scene_animation_directory_unavailable' });
+          return inspectSceneAnimationDirectory(payload);
         },
         getSceneDraft: getScenePreviewDraft,
         applySceneDraft: applySceneSourceLayoutDraft,
@@ -6095,24 +6134,19 @@ async function initApp(options = {}) {
         },
         getContext: () => ({ editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy() }),
         setBusy: busy => { state.isMutatingWorld = busy; refreshEditButtons(); },
-        applied: async result => {
-          if (!['applied', 'committed', 'rolled-back'].includes(result.status)) return;
-          // Recovery can be requested while an older document draft is open.
-          // Keep that draft and its original version; a later stale save must conflict.
-          if (result.status !== 'applied' && (state.editHasUnsavedChanges || state.isCreating)) return;
-          const changes = result.changes || (result.change ? [result.change] : []);
-          const affectedPaths = new Set(changes.flatMap(change => [change.sourcePath, change.targetSourcePath].filter(Boolean)));
-          for (const sourcePath of affectedPaths) {
-            const doc = getDocBySourcePath(sourcePath);
-            if (state.isEditing && canonicalizeSourcePath(state.activeEditSource) === canonicalizeSourcePath(sourcePath)) applyEditMode(doc, false);
-            if (doc) for (const key of ['_sourceCachedText', '_sourceRenderedText', '_sourceVersion', '_renderSignature']) delete doc[key];
+        applied: handleWorldApplied,
+      },
+      leselang: {
+        getContext: leselangControlContext,
+        setBusy: busy => { leselangBusy = busy === true; refreshEditButtons(); },
+        request: (payload, options) => {
+          const context = leselangControlContext();
+          if (!context.available || context.busy || context.dirty || context.creating || payload?.action === 'apply' && !context.editable) {
+            throw Object.assign(new Error('Studio control is unavailable in the current editor state.'), { errorCode: 'leselang_editor_unavailable' });
           }
-          if (!changes.length && state.isEditing) applyEditMode(getActiveDoc(), false);
-          // Ownership changes affect both ends and the hierarchy of their children.
-          const sourceFilter = changes.length === 1 && !['relation.add', 'resource.bind'].includes(changes[0].kind) ? toRebuildFilter(changes[0].sourcePath) : '';
-          await rebuildDocIndex({ rebuildUrl: DOC_REBUILD_URL, sourceFilter, requestTimeoutMs: DATA_INDEX_REQUEST_TIMEOUT_MS });
-          await loadData(state.activePath, { forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
+          return requestLeselangControl(payload, options);
         },
+        applied: handleWorldApplied,
       },
       project: {
         getContext: () => ({ workspace: state.workspace, editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy() }),

@@ -2,7 +2,7 @@
 
 Viento Studio 以作者原文和稳定元数据为中心，连接通用创作、场景实现与后端工程交付。本文按职责、数据流和扩展边界描述当前实现；具体操作见[工作流](PROJECT_WORKFLOW.md)，API 入口见[可移植引擎](../engine/README.md)，GUI 装配见[系统模块](STUDIO_MODULES.md)。
 
-源码版本为 **0.3.1**，调度时钟、因果锚点、业务帧、媒体请求与事件位置观察分别维护，事件位置面板只消费经校验的冻结任务快照；固定注册 **23 个模块、45 项声明能力**。源码、开发阶段验证和本机安装分别记录于 [STATUS](STATUS.md)；本机 **0.2.0 Linux** 验收不代表这些新能力已安装。旧发布数字和逐轮实现细节完整保存在[整理前快照](history/architecture-2026-10-25.md)，不在本文逐轮追加。
+源码版本为 **0.3.2**，调度时钟、因果锚点、业务帧、媒体请求与事件位置观察分别维护，事件位置面板只消费经校验的冻结任务快照；固定注册 **24 个模块、46 项声明能力**，新增 Lese 控制工作台，装配仍仅在启动时完成。源码、开发阶段验证和本机安装分别记录于 [STATUS](STATUS.md)；本机 **0.2.0 Linux** 验收不代表这些新能力已安装。旧发布数字和逐轮实现细节完整保存在[整理前快照](history/architecture-2026-10-25.md)，不在本文逐轮追加。
 
 当前优先补齐可实际创作、运行和交付的功能范式。最终 Studio 将由 ns-nova 原生实现接替，JS／Node／Web／Tauri 是当前实验宿主；要传承的是作者语义、稳定身份、命令效果、来源与修订、构建／会话及交付合同和测试样例，而非当前实现语言、DOM 状态或 HTTP 路由。功能先形成可用闭环，再据真实需求沉淀原生实现；不把维持双套 GUI 或一套长期 JS 平台作为目标。具体约束见[原生演进方向](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎)。
 
@@ -14,6 +14,7 @@ Viento Studio 以作者原文和稳定元数据为中心，连接通用创作、
 | UI 如何接入功能、避免互相调用 | [模块与依赖](#模块与依赖方向)、[系统模块](STUDIO_MODULES.md) |
 | 编辑、检查、应用、保存各负责什么 | [文档存储](#文档编辑与宿主存储)、[共享 Rust](#共享-rust-核心的运行边界) |
 | 哪些操作是可恢复的作者事务 | [World 命令](#world-查询语义命令与事务) |
+| 如何用类型化程序查询 Studio、审阅字段／首次行为提案 | [LeseLang 控制](LESELANG_CONTROL.md)、[控制链](#leselang-控制-studio) |
 | 引擎如何接入、工程如何交付 | [构建与运行](#构建与运行)、[中间层](BACKEND_MIDDLEWARE.md) |
 | 能力实现到什么程度、在哪里验证 | [状态](STATUS.md)、[功能图谱](FUNCTION_ATLAS.md)、[测试指南](TESTING.md) |
 
@@ -58,6 +59,11 @@ flowchart TB
   Web --> Mobile[Android 请求桥]
   Node --> Core[可移植 engine]
   Mobile --> Core
+  Node --> Lese[Lese 控制服务与保存态快照]
+  Lese --> LeseVM[外置原生 Rust VM]
+  LeseVM --> LeseOps[声明操作与当前授权]
+  LeseOps --> Core
+  Lese -->|明确应用已验证提案| IO
   Node --> IO[Node 存储与事务适配]
   Mobile --> Rust[Rust 私有存储与归档]
   IO --> Source[作者工程与素材]
@@ -145,7 +151,17 @@ GUI / HTTP / CLI 语义请求
 
 Node 语义命令与旧文档保存共享登记锁。多记录发布先保存意图和前后镜像，以提交标记决定恢复到完整旧版或新版；读者在活动事务期间拒绝取得混合状态。World、旧编辑、资源包及 Node／Rust 完整导出遵守相应屏障。语义批次还不是任意混合命令事务，资源文件内容和 Build 不属于这些作者事务。
 
-请求中的 `actorRef` 只是操作标签；HTTP 鉴权仍由宿主负责。语义命令描述不等于已接入远程 AI、Lese 或协作权限系统。使用、协议及恢复边界见 [World 投影](WORLD_PROJECTION.md)、[批量事务](WORLD_TRANSACTIONS.md)、[对象创建](WORLD_OBJECT_CREATE.md)、[关系](WORLD_RELATIONS.md) 与 [资源绑定](WORLD_RESOURCES.md)。
+请求中的 `actorRef` 只是操作标签；HTTP 鉴权仍由宿主负责。LeseLang 通过下述独立本机控制服务复用这些命令；远程 AI 与协作权限系统仍未接入。使用、协议及恢复边界见 [World 投影](WORLD_PROJECTION.md)、[批量事务](WORLD_TRANSACTIONS.md)、[对象创建](WORLD_OBJECT_CREATE.md)、[关系](WORLD_RELATIONS.md) 与 [资源绑定](WORLD_RESOURCES.md)。
+
+## LeseLang 控制 Studio
+
+`engine/leselang-control.mjs` 声明十六个类型化宿主操作、源码／参数边界和 opaque 提案 ID；`scripts/lib/leselang-service.mjs` 持有冻结保存态、当前 grants 与有期限的提案记录。官方 JS SDK 启动独立 Rust worker，以 `lese.operations`／worker v4 执行编译和 `poll → authorize → dispatch → accept`；Web 只持有程序草稿与审阅手势，不加载语言 VM。
+
+读取及纯参数填入使用 `studio.world.read`，字段提案使用 `studio.property.propose`，首次行为创建使用独立 `studio.behavior.propose`。目录复用已有动画／行为创建服务，纯 fill 复用同一 String 词元规则；写入只调用既有 `property.set` 或 `behavior.create` preview，行为提案审阅完整正文与两项逻辑变更后沿原三文件事务保存。一程序最多暂存一项提案；干净 worker 退出、SDK 单次验证和保存态修订复查全部通过后才发布。每服务最多16项、发布后5分钟失效。应用只接收 ID，在普通 World 发布前消费；失联、取消或坏回执返回 unknown，不自动重试、不回滚已提交写入。游戏行为、构建和原生 Nuis 执行沿各自接口继续演进。
+
+固定上游 SHA 为 `1122a926b1aa80973dc526dc17180d39ff1fa577`。`scripts/vendor/leselang/` 保留 MIT 许可、官方 TypeScript 构建产生的27个运行JS模块及输入／输出摘要，无新增 npm 运行依赖。原生 worker 需显式准备到应用缓存；默认工具发现只检查文件和执行权限，不下载、不编译。准备器以已安装的 `cargo +stable --locked --offline` 覆盖上游 Rust1.98 pin，本机Rust1.95验证另留工具receipt。
+
+工作台模块 `org.viento.leselang-control` 提供 `workbench.leselang`，依赖文档与World，仍为 boot-only 装配。模块、宿主能力、外置worker和当前写入策略分别判断。完整操作、CLI、缓存及失败边界见[Lese控制指南](LESELANG_CONTROL.md)。
 
 ## 构建与运行
 

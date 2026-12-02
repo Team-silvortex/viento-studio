@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: physics authoring is a separate module with only document dependency and no implicit simulation capability
+ok 1 - physics authoring is a separate module with only document dependency and no implicit simulation capability
+  ---
+  duration_ms: 4.454458
+  type: 'test'
+  ...
+# Subtest: physics source ports mount independently of audio animation build grants and remain private
+ok 2 - physics source ports mount independently of audio animation build grants and remain private
+  ---
+  duration_ms: 3.639288
+  type: 'test'
+  ...
+# Subtest: missing disabled and legacy absent setup leave old author modules mounted without physics authority
+ok 3 - missing disabled and legacy absent setup leave old author modules mounted without physics authority
+  ---
+  duration_ms: 6.466082
+  type: 'test'
+  ...
+# Subtest: physics ports are captured before settings awaits and cannot borrow sibling state or execute services
+ok 4 - physics ports are captured before settings awaits and cannot borrow sibling state or execute services
+  ---
+  duration_ms: 1.872544
+  type: 'test'
+  ...
+# Subtest: profile and host refresh cannot hot-mount physics or grant writes or engine availability
+ok 5 - profile and host refresh cannot hot-mount physics or grant writes or engine availability
+  ---
+  duration_ms: 4.309767
+  type: 'test'
+  ...
+# Subtest: alignment is a separate source authoring module with only document dependency
+ok 6 - alignment is a separate source authoring module with only document dependency
+  ---
+  duration_ms: 8.432261
+  type: 'test'
+  ...
+# Subtest: alignment mounts with all five other authoring areas and readonly preview explicitly disabled
+ok 7 - alignment mounts with all five other authoring areas and readonly preview explicitly disabled
+  ---
+  duration_ms: 3.651592
+  type: 'test'
+  ...
+# Subtest: missing and disabled alignment leave all existing views mounted and do not create author authority
+ok 8 - missing and disabled alignment leave all existing views mounted and do not create author authority
+  ---
+  duration_ms: 5.716947
+  type: 'test'
+  ...
+# Subtest: alignment ports are captured before settings await and cannot borrow a sibling controller or callbacks
+ok 9 - alignment ports are captured before settings await and cannot borrow a sibling controller or callbacks
+  ---
+  duration_ms: 1.777866
+  type: 'test'
+  ...
+# Subtest: additive profile requests diagnose only mounted alignment and never hot-mount or imply save/execution
+ok 10 - additive profile requests diagnose only mounted alignment and never hot-mount or imply save/execution
+  ---
+  duration_ms: 5.817085
+  type: 'test'
+  ...
+# Subtest: copy is a separate source authoring module with only document dependency
+ok 11 - copy is a separate source authoring module with only document dependency
+  ---
+  duration_ms: 4.231119
+  type: 'test'
+  ...
+# Subtest: copy mounts with all seven other authoring areas and readonly preview explicitly disabled
+ok 12 - copy mounts with all seven other authoring areas and readonly preview explicitly disabled
+  ---
+  duration_ms: 3.667402
+  type: 'test'
+  ...
+# Subtest: missing and disabled copy leave all existing views mounted and do not create author authority
+ok 13 - missing and disabled copy leave all existing views mounted and do not create author authority
+  ---
+  duration_ms: 5.568438
+  type: 'test'
+  ...
+# Subtest: copy ports are captured before settings await and cannot borrow a sibling controller or callbacks
+ok 14 - copy ports are captured before settings await and cannot borrow a sibling controller or callbacks
+  ---
+  duration_ms: 1.514833
+  type: 'test'
+  ...
+# Subtest: additive profile requests diagnose only mounted copy and never hot-mount or imply save/execution
+ok 15 - additive profile requests diagnose only mounted copy and never hot-mount or imply save/execution
+  ---
+  duration_ms: 4.152321
+  type: 'test'
+  ...
+# Subtest: distribution is a separate source authoring module with only document dependency
+ok 16 - distribution is a separate source authoring module with only document dependency
+  ---
+  duration_ms: 3.632736
+  type: 'test'
+  ...
+# Subtest: distribution mounts with all six other authoring areas and readonly preview explicitly disabled
+ok 17 - distribution mounts with all six other authoring areas and readonly preview explicitly disabled
+  ---
+  duration_ms: 3.435145
+  type: 'test'
+  ...
+# Subtest: missing and disabled distribution leave all existing views mounted and do not create author authority
+ok 18 - missing and disabled distribution leave all existing views mounted and do not create author authority
+  ---
+  duration_ms: 6.802193
+  type: 'test'
+  ...
+# Subtest: distribution ports are captured before settings await and cannot borrow a sibling controller or callbacks
+ok 19 - distribution ports are captured before settings await and cannot borrow a sibling controller or callbacks
+  ---
+  duration_ms: 1.603208
+  type: 'test'
+  ...
+# Subtest: additive profile requests diagnose only mounted distribution and never hot-mount or imply save/execution
+ok 20 - additive profile requests diagnose only mounted distribution and never hot-mount or imply save/execution
+  ---
+  duration_ms: 4.011206
+  type: 'test'
+  ...
+# Subtest: independent environment module mounts without preview, other authoring domains, World or backend host capabilities
+ok 21 - independent environment module mounts without preview, other authoring domains, World or backend host capabilities
+  ---
+  duration_ms: 6.290353
+  type: 'test'
+  ...
+# Subtest: missing or disabled environment leaves readonly preview and both existing authoring domains intact
+ok 22 - missing or disabled environment leaves readonly preview and both existing authoring domains intact
+  ---
+  duration_ms: 5.891084
+  type: 'test'
+  ...
+# Subtest: all four source ports are detached before settings await and controller references never escape
+ok 23 - all four source ports are detached before settings await and controller references never escape
+  ---
+  duration_ms: 2.370538
+  type: 'test'
+  ...
+# Subtest: environment request and future capabilities remain declarative without creating write or tool authority
+ok 24 - environment request and future capabilities remain declarative without creating write or tool authority
+  ---
+  duration_ms: 4.203306
+  type: 'test'
+  ...
+# Subtest: object authoring module mounts with preview explicitly disabled and no backend or World capability
+ok 25 - object authoring module mounts with preview explicitly disabled and no backend or World capability
+  ---
+  duration_ms: 6.65644
+  type: 'test'
+  ...
+# Subtest: missing or disabled authoring port leaves readonly preview and all legacy modules available
+ok 26 - missing or disabled authoring port leaves readonly preview and all legacy modules available
+  ---
+  duration_ms: 4.277816
+  type: 'test'
+  ...
+# Subtest: separate readonly and authoring callbacks are captured before settings await and controllers never escape
+ok 27 - separate readonly and authoring callbacks are captured before settings await and controllers never escape
+  ---
+  duration_ms: 1.852305
+  type: 'test'
+  ...
+# Subtest: authoring capability request reports its optional port availability and does not imply save or execution access
+ok 28 - authoring capability request reports its optional port availability and does not imply save or execution access
+  ---
+  duration_ms: 3.994094
+  type: 'test'
+  ...
+# Subtest: properties mount independently without preview, other authoring domains, World or backend capabilities
+ok 29 - properties mount independently without preview, other authoring domains, World or backend capabilities
+  ---
+  duration_ms: 7.633784
+  type: 'test'
+  ...
+# Subtest: missing or disabled properties keep readonly preview and all three existing authoring domains mounted
+ok 30 - missing or disabled properties keep readonly preview and all three existing authoring domains mounted
+  ---
+  duration_ms: 6.277078
+  type: 'test'
+  ...
+# Subtest: all five source ports detach before the settings await and controller references remain private
+ok 31 - all five source ports detach before the settings await and controller references remain private
+  ---
+  duration_ms: 2.008719
+  type: 'test'
+  ...
+# Subtest: property and future profile requests stay declarative and cannot create or hot-mount source authority
+ok 32 - property and future profile requests stay declarative and cannot create or hot-mount source authority
+  ---
+  duration_ms: 3.654197
+  type: 'test'
+  ...
+# Subtest: removal is a separate source authoring module with only document dependency
+ok 33 - removal is a separate source authoring module with only document dependency
+  ---
+  duration_ms: 4.245376
+  type: 'test'
+  ...
+# Subtest: removal mounts with all eight other authoring areas and readonly preview explicitly disabled
+ok 34 - removal mounts with all eight other authoring areas and readonly preview explicitly disabled
+  ---
+  duration_ms: 3.434164
+  type: 'test'
+  ...
+# Subtest: missing and disabled removal leave all existing views mounted and do not create author authority
+ok 35 - missing and disabled removal leave all existing views mounted and do not create author authority
+  ---
+  duration_ms: 5.839216
+  type: 'test'
+  ...
+# Subtest: removal ports are captured before settings await and cannot borrow a sibling controller or callbacks
+ok 36 - removal ports are captured before settings await and cannot borrow a sibling controller or callbacks
+  ---
+  duration_ms: 1.489816
+  type: 'test'
+  ...
+# Subtest: additive profile requests diagnose only mounted removal and never hot-mount or imply save/execution
+ok 37 - additive profile requests diagnose only mounted removal and never hot-mount or imply save/execution
+  ---
+  duration_ms: 7.760452
+  type: 'test'
+  ...
+# Subtest: transform authoring module mounts with preview explicitly disabled and no backend or World capability
+ok 38 - transform authoring module mounts with preview explicitly disabled and no backend or World capability
+  ---
+  duration_ms: 6.512049
+  type: 'test'
+  ...
+# Subtest: missing or disabled authoring port leaves readonly preview and all legacy modules available
+ok 39 - missing or disabled authoring port leaves readonly preview and all legacy modules available
+  ---
+  duration_ms: 6.068146
+  type: 'test'
+  ...
+# Subtest: separate readonly and authoring callbacks are captured before settings await and controllers never escape
+ok 40 - separate readonly and authoring callbacks are captured before settings await and controllers never escape
+  ---
+  duration_ms: 1.903632
+  type: 'test'
+  ...
+# Subtest: authoring capability request reports its optional port availability and does not imply save or execution access
+ok 41 - authoring capability request reports its optional port availability and does not imply save or execution access
+  ---
+  duration_ms: 3.6666
+  type: 'test'
+  ...
+# Subtest: translation is a separate source authoring module with only document dependency
+ok 42 - translation is a separate source authoring module with only document dependency
+  ---
+  duration_ms: 5.713631
+  type: 'test'
+  ...
+# Subtest: translation mounts with all four other authoring areas and readonly preview explicitly disabled
+ok 43 - translation mounts with all four other authoring areas and readonly preview explicitly disabled
+  ---
+  duration_ms: 4.841955
+  type: 'test'
+  ...
+# Subtest: missing and disabled translation leave all existing views mounted and do not create author authority
+ok 44 - missing and disabled translation leave all existing views mounted and do not create author authority
+  ---
+  duration_ms: 6.681096
+  type: 'test'
+  ...
+# Subtest: translation ports are captured before settings await and cannot borrow a sibling controller or callbacks
+ok 45 - translation ports are captured before settings await and cannot borrow a sibling controller or callbacks
+  ---
+  duration_ms: 1.564816
+  type: 'test'
+  ...
+# Subtest: additive profile requests diagnose only mounted translation and never hot-mount or imply save/execution
+ok 46 - additive profile requests diagnose only mounted translation and never hot-mount or imply save/execution
+  ---
+  duration_ms: 4.597437
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 379.306738

@@ -1,0 +1,445 @@
+{
+  "format": "viento-leselang-native-catalog-probe",
+  "schemaVersion": 1,
+  "status": "passed",
+  "workerDiscovery": "default installed application cache, without VIENTO_LESELANG_WORKER override",
+  "tool": {
+    "available": true,
+    "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+    "protocolVersion": 4,
+    "sourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577"
+  },
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "fixtureSha256": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+  "catalog": {
+    "supported": true,
+    "available": true,
+    "profile": "lese.operations",
+    "protocolVersion": 4,
+    "operations": [
+      {
+        "name": "studio.world.summary",
+        "parameters": {},
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.world.valid",
+        "parameters": {},
+        "result": "boolean",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.objects.page",
+        "parameters": {
+          "search": "string",
+          "type_ref": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.object.summary",
+        "parameters": {
+          "object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.properties.page",
+        "parameters": {
+          "object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.read",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string"
+        },
+        "result": "optional_string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.property.propose_set",
+        "parameters": {
+          "object_id": "string",
+          "property_path": "string",
+          "value": "string"
+        },
+        "result": "string",
+        "capability": "studio.property.propose"
+      }
+    ],
+    "world": {
+      "id": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+      "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7"
+    },
+    "canPropose": true,
+    "limits": {
+      "sourceBytes": 16384,
+      "argumentBytes": 4096,
+      "argumentTotalBytes": 16384,
+      "arguments": 8,
+      "page": 64,
+      "scalarBytes": 4096,
+      "proposals": 16,
+      "proposalTtlMs": 300000
+    }
+  },
+  "world": {
+    "id": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+    "revision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7"
+  },
+  "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "propertyPath": "/properties/field-1",
+  "operationCount": 7,
+  "runCount": 12,
+  "results": [
+    {
+      "name": "world.summary",
+      "source": "fn main() = studio.world.summary()",
+      "sourceSha256": "13d42bff1945ea7832fa7db910d0503060e422be3c4fc5737bf1142d454eb5ed",
+      "arguments": {},
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9998,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"id\":\"world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212\",\"revision\":\"sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7\",\"name\":\"Compatibility v3\",\"objectCount\":2,\"resourceCount\":1,\"diagnosticCount\":0}"
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "world.valid",
+      "source": "fn main() = studio.world.valid()",
+      "sourceSha256": "46f400c6545526ed8fcecb98437a9565e7d24462179fdfec7da8052728d1005e",
+      "arguments": {},
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9998,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "boolean",
+          "value": true
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "objects.page:first",
+      "source": "fn main() = studio.objects.page(search: \"\", type_ref: \"\", offset: 0)",
+      "sourceSha256": "23986080d75699d1f92a52ae384e578e22aefbd9c46484957de323cf0ae5cef0",
+      "arguments": {},
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": [
+            "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+          ]
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "objects.page:offset-one",
+      "source": "fn main() = studio.objects.page(search: \"\", type_ref: \"\", offset: 1)",
+      "sourceSha256": "06c370246e13952d35b8211da6c1ad74d886ba31de8bb925bdef2531bb31d690",
+      "arguments": {},
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": [
+            "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+          ]
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "objects.page:max-u64",
+      "source": "fn main() = studio.objects.page(search: \"\", type_ref: \"\", offset: 18446744073709551615)",
+      "sourceSha256": "fc6138076adc5744573ed808a72a367f1334a675d1fec918857d0ed4a16d3629",
+      "arguments": {},
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": []
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "object.summary",
+      "source": "fn main(object_id: string) = studio.object.summary(object_id: object_id)",
+      "sourceSha256": "d59cf65721a859067c3ccfd52e1d9e41421c6606dbb4dfac7a191081cc8c17fa",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"id\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"name\":\"旅人\",\"typeRef\":\"io.viento.document/character\",\"revision\":\"sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8\",\"sourcePath\":\"documents/characters/traveler.md\",\"sourceRevision\":\"sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69\",\"propertyCount\":2}"
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "properties.page:first",
+      "source": "fn main(object_id: string) = studio.properties.page(object_id: object_id, offset: 0)",
+      "sourceSha256": "d7e56c7bba10a6eafd37fdeb051c2fe59e18a1750b181a740dc725129304c153",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9994,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": [
+            "/properties/field-0",
+            "/properties/field-1"
+          ]
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "properties.page:offset-one",
+      "source": "fn main(object_id: string) = studio.properties.page(object_id: object_id, offset: 1)",
+      "sourceSha256": "debf7e51004fabb89a58fd68b2d4bc5e6b135fd821777d46fb13792786ab8682",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9994,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": [
+            "/properties/field-1"
+          ]
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "properties.page:max-u64",
+      "source": "fn main(object_id: string) = studio.properties.page(object_id: object_id, offset: 18446744073709551615)",
+      "sourceSha256": "c176f12d7fd91cfcfea52f9fe1119426fcd529c0e9bb700258567f67140471a4",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9994,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string_list",
+          "value": []
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "property.read:hit",
+      "source": "fn main(object_id: string, property_path: string) = studio.property.read(object_id: object_id, property_path: property_path)",
+      "sourceSha256": "2a760a6782a5a072270ea2e6ddf0868d5a536da0a37bb006c4b550d2a4448489",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "property_path": "/properties/field-1"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "optional_string",
+          "value": "100"
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "property.read:missing",
+      "source": "fn main(object_id: string, property_path: string) = studio.property.read(object_id: object_id, property_path: property_path)",
+      "sourceSha256": "2a760a6782a5a072270ea2e6ddf0868d5a536da0a37bb006c4b550d2a4448489",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "property_path": "/properties/field-9999"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "optional_string",
+          "value": null
+        },
+        "schema_version": 1
+      },
+      "proposals": [],
+      "filesUnchanged": true,
+      "fileCount": 10
+    },
+    {
+      "name": "property.propose_set",
+      "source": "fn main(object_id: string, property_path: string, value: string) = studio.property.propose_set(object_id: object_id, property_path: property_path, value: value)",
+      "sourceSha256": "847541a1b351b7820d9c507eda010b87c94b1183d3a78bf4151714415cae94d2",
+      "arguments": {
+        "object_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "property_path": "/properties/field-1",
+        "value": "125"
+      },
+      "status": "verified",
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9989,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "69ddeb7b-0085-426c-8fb6-28789c7a1414"
+        },
+        "schema_version": 1
+      },
+      "proposals": [
+        {
+          "id": "69ddeb7b-0085-426c-8fb6-28789c7a1414",
+          "expiresAt": 1796208267843,
+          "command": "property.set",
+          "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "propertyPath": "/properties/field-1",
+          "sourcePath": "documents/characters/traveler.md",
+          "label": "生命",
+          "beforeValue": "100",
+          "afterValue": "125",
+          "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+          "objectRevision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8",
+          "sourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69"
+        }
+      ],
+      "filesUnchanged": true,
+      "fileCount": 10
+    }
+  ],
+  "worldCommands": [
+    {
+      "command": "property.set",
+      "mode": "preview",
+      "worldId": "world:6f166b49254aab99c9229fef7baa440481a306f2cb2cf1ecadacbcfebebfc212",
+      "baseRevision": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+      "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "objectRevision": "sha256:cb0ca21f8259100aab30bf49a52bc181fe9a831b6efb15a41cec24a920a35fb8",
+      "sourceRevision": "sha256:482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+      "propertyPath": "/properties/field-1",
+      "value": "125",
+      "actorRef": {
+        "kind": "tool",
+        "id": "viento-leselang"
+      }
+    }
+  ],
+  "sourceFilesBefore": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "sourceFilesAfter": {
+    ".viento/workspace.json": "1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808",
+    "assets/reference.svg": "bca3fa76d54a35d55738b725d44d37a7791b33499f876a75ebc8bebcecf80433",
+    "documents/characters/traveler.md": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+    "documents/stories/origin.md": "aad89a6b51f8eef9dee9b05d95bbb1dff3f37ec246fb886fad1d267f1029a38b",
+    "metadata/assets/cccccccc-cccc-4ccc-8ccc-cccccccccccc.json": "dab6b30722fa6cb913d3821f6450df47405d6048fa499bce3b96047e06591d59",
+    "metadata/documents/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.json": "6ce2092d08bb050e0656cc090402a193f9c6ed89d3ca90001e438dc382f0de1a",
+    "metadata/documents/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.json": "836aa8bc4f1901b7ec8a4a22ac81e7e91efed5ef15e982981b41991f6ec7a22a",
+    "templates/character.md": "e1b9c05235cf98857586f49874367b2484e2d7ff08d2331e86e469c933091de9",
+    "templates/story.md": "e03ad45b251ca23530f9d73d78445b8286d86d1332f0fedd04a7ad02df571cc2",
+    "workspace.json": "f71b33bcfa156a6233b59d923c9c797ba6b7e2ff3f9ecda71ce07be095d38a15"
+  },
+  "fileCount": 10,
+  "filesUnchanged": true,
+  "applyInvocations": 0,
+  "workspaceRemoved": true
+}

@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "baseline": "ef6ea97a55ff04ae2e4a9ea910c571ded438cd29",
+  "scope": "0.3.1 subsequent working tree, Studio control only; no new release, installed app update or author-format migration.",
+  "application": {
+    "command": "VIENTO_LESELANG_TEST_WORKER=<explicit prepared v4 worker> npm run check -- --app-only",
+    "node": "v24.21.0",
+    "javascriptFiles": 1796,
+    "testFiles": 906,
+    "tests": 9947,
+    "pass": 9247,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 700,
+    "sourceFiles": 2077,
+    "sourceHashesUnchanged": true,
+    "conditionalSkipScope": "Existing Godot/Bevy/tool/device-dependent cases are conditional; the Leselang native cases ran explicitly."
+  },
+  "initialApplicationAttempt": {
+    "summary": {
+      "tests": 9945,
+      "pass": 9237,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 700
+    },
+    "finding": "Eight existing system-ports tests still asserted 23 modules/45 capabilities. Only their counts were updated to 24/46; domain isolation assertions stayed intact. Initial log retained, final full frozen run passed."
+  },
+  "targetedAfterFinalFixes": {
+    "tests": 136,
+    "pass": 136,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "domainAssemblyAfterCountFixes": {
+    "tests": 46,
+    "pass": 46,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "upstreamWire": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0
+  },
+  "nativeCatalog": {
+    "operations": 7,
+    "verifiedRuns": 12,
+    "authorFiles": 10,
+    "applyInvocations": 0,
+    "unchanged": true,
+    "defaultManagedCacheDiscovery": true
+  },
+  "browser": {
+    "status": "passed",
+    "steps": 6,
+    "requests": 5,
+    "screenshots": 7,
+    "languages": [
+      "zh-CN",
+      "en",
+      "ja"
+    ],
+    "viewportWidth": 390,
+    "changed": [
+      "documents/characters/traveler.md"
+    ],
+    "readAndProposalZeroWrite": true,
+    "bomCrLfPreserved": true
+  },
+  "existingStudioBrowser": {
+    "status": "passed",
+    "steps": 7,
+    "scope": "Settings, templates, World/build/export dialogs, prose ordinary Save and optional export isolation; not an installed WebView."
+  },
+  "preservation": {
+    "status": "passed",
+    "baseline": "ef6ea97a55ff04ae2e4a9ea910c571ded438cd29",
+    "protectedFiles": 15641,
+    "authorExampleAndSchemaFiles": 180,
+    "historicalEvidenceFiles": 15454,
+    "changed": [],
+    "method": "Each tracked baseline Git blob in examples/, schemas/, historical test-results, legacy network and version/native author manifests was compared with current bytes; full SHA256 index adjacent. New proof directory is excluded from HEAD baseline."
+  },
+  "packagingMobileAudit": "packaging-mobile.json",
+  "limitations": [
+    "LeseLang controls Studio saved-World queries and one property proposal; it is not a game behavior language or a model Agent.",
+    "Current runtime and SDK host are Node-based; the Rust VM is external. Android/remote/static hosts have no native execution grant.",
+    "Worker presence discovery does not attest its bytes. Explicit prepare validates the clean pinned source and installs a binary receipt; runtime validates worker v4.",
+    "One proposal per program, 16 pending IDs per service, five-minute lifetime. Apply consumes once before dispatch; unknown is not retried or rolled back.",
+    "Source and arguments drafts last in the current page only. No install package, device, game runtime or general GUI automation acceptance is claimed."
+  ]
+}

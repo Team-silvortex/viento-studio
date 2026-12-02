@@ -1,0 +1,130 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "version": "0.3.1 working tree",
+  "scope": "First-behavior named animation choices and matching typed Lese control. No release, install or author/runtime format change.",
+  "application": {
+    "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker npm run check -- --app-only",
+    "javascriptFiles": 1803,
+    "testFiles": 909,
+    "tests": 10016,
+    "pass": 9316,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 700,
+    "sourceFiles": 2084,
+    "sourceHashesUnchanged": true,
+    "conditionalSkipScope": "Existing tool/device/native-dependent application cases are conditional. Lese native cases ran explicitly; separate Godot smoke proofs are linked."
+  },
+  "browser": {
+    "status": "passed",
+    "screenshots": 6,
+    "languages": [
+      "zh-CN",
+      "en",
+      "ja"
+    ],
+    "viewportWidth": 390,
+    "readAndProposalZeroWrite": true,
+    "guiChangedFiles": [
+      "documents/behaviors/main.json",
+      "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json",
+      "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json"
+    ],
+    "leseChangedFiles": [
+      "documents/behaviors/main.json",
+      "metadata/documents/42adec40-4d4e-4f9b-89df-9f0e8fcdbae8.json",
+      "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json"
+    ],
+    "ordinaryAuthorDocuments": 7,
+    "assets": 0,
+    "driverScope": "Blank template initialized by harness; six ordinary GUI-authored documents before the seventh first behavior. Lese starts from a pre-behavior twin."
+  },
+  "nativeGodot": {
+    "gui": {
+      "events": 12,
+      "samples": 51,
+      "authorFiles": 28,
+      "generatedFiles": 46,
+      "unchanged": true,
+      "result": {
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "documentSeconds": 2,
+        "elapsedSeconds": 1.1564569999999996,
+        "failed": false,
+        "finished": false,
+        "observedFinishedMilliseconds": 152,
+        "phase": "finished",
+        "positionSeconds": 1,
+        "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "state": {
+          "last_event": "hello"
+        },
+        "stateRevision": 1,
+        "visitIndex": 1,
+        "visualClass": "Node2D",
+        "visualX": 100,
+        "visualY": 0
+      },
+      "report": "native-gui/verification.json"
+    },
+    "lese": {
+      "events": 12,
+      "samples": 52,
+      "authorFiles": 28,
+      "generatedFiles": 46,
+      "unchanged": true,
+      "result": {
+        "clipId": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "documentSeconds": 2,
+        "elapsedSeconds": 1.1539545555555533,
+        "failed": false,
+        "finished": false,
+        "observedFinishedMilliseconds": 152,
+        "phase": "finished",
+        "positionSeconds": 1,
+        "sceneId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "state": {
+          "last_event": "hello"
+        },
+        "stateRevision": 1,
+        "visitIndex": 1,
+        "visualClass": "Node2D",
+        "visualX": 100,
+        "visualY": 0
+      },
+      "report": "native-lese/verification.json"
+    }
+  },
+  "nativeDirectory": {
+    "status": "passed",
+    "operations": 6,
+    "verifiedPrograms": 8,
+    "originalFiles": 28,
+    "preCreateReplayFiles": 26,
+    "unchanged": true,
+    "scope": "Hash-verified inverse of exact append on temporary replay copy, matching live pre-create capture and World revision. Not a recovery or a second GUI task.",
+    "report": "native-directory/report.json"
+  },
+  "targeted": {
+    "ui": 72,
+    "adjacentUi": 295,
+    "leseHost": 37,
+    "domain": 30,
+    "http": 27,
+    "scope": "All passed; overlapping groups, not additive coverage percentages."
+  },
+  "preservation": {
+    "status": "passed",
+    "baseline": "ef6ea97a55ff04ae2e4a9ea910c571ded438cd29",
+    "protectedFiles": 15668,
+    "changed": [],
+    "scope": "All 15641 previously protected baseline files plus all 27 prior Lese proof files. Includes examples, schemas, historical evidence, native author/version manifests and legacy network snapshots. Prior proof hashes are preserved; this proof is additive."
+  },
+  "limitations": [
+    "Lese controls Studio, not game behavior. Current native worker remains external and requires explicit local preparation.",
+    "Only existing String parameters are filled; no inferred parameter meaning, automatic defaults, new clip or playback is created by the helper.",
+    "Lese Strings/complete behavior content are bounded to 4096 UTF-8 bytes; ordinary author parameter/behavior budgets retain their existing 32KiB checks.",
+    "No installed Tauri, Android, Bevy animation, GPU/window, standalone distribution or complete blank-game acceptance is claimed."
+  ]
+}

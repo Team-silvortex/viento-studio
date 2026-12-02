@@ -1,0 +1,651 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-02T11:13:06.057Z",
+  "steps": [
+    "Starting with the empty official template, ordinary controls save six documents: definition, scene, two unchanged official scripts, animation with two same-name clips, and assembly.",
+    "First creation chooses the second same-name clip and one existing String explicitly; read/selection/review are zero-write. One ordinary behavior transaction saves the exact reviewed source and two registrations.",
+    "A twin pre-behavior workspace runs real Rust clip discovery, the identical pure String-token fill, behavior preview and explicit Lese apply. Exactly three files change; duplicate apply is rejected."
+  ],
+  "screenshots": [
+    "creation-clip-choice-desktop.png",
+    "creation-review-desktop.png",
+    "creation-zh-CN-390.png",
+    "creation-en-390.png",
+    "creation-ja-390.png",
+    "lese-creation-review-desktop.png"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "url": "/api/capabilities",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "POST",
+      "body": {
+        "path": "documents/actor.md",
+        "content": "# Animated actor\n\nOrdinary authored definition.\n",
+        "create": true,
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": "documents/actor.md"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/world",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "scene.create",
+        "mode": "preview",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:230e183076ebf71d961e9cc2ea860380e199d8e3ea35cc05165a7a330a5d829e",
+        "actorRef": {
+          "kind": "user",
+          "id": "local-ui"
+        },
+        "objectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "content": "{\n  \"format\": \"viento-scene2d\",\n  \"schemaVersion\": 2,\n  \"title\": \"Named animation scene\",\n  \"viewport\": [\n    800,\n    480\n  ],\n  \"background\": \"#0d1829\",\n  \"actors\": [\n    {\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"objectId\": \"40840e35-6ca1-40d8-9a30-7c29b9abe598\",\n      \"position\": [\n        200,\n        220\n      ],\n      \"size\": [\n        80,\n        80\n      ],\n      \"color\": \"#ffffff\",\n      \"speed\": 0,\n      \"controls\": \"none\"\n    }\n  ]\n}\n",
+        "documentType": "document",
+        "sourcePath": "documents/scenes/main.json"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "scene.create",
+        "mode": "apply",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:230e183076ebf71d961e9cc2ea860380e199d8e3ea35cc05165a7a330a5d829e",
+        "actorRef": {
+          "kind": "user",
+          "id": "local-ui"
+        },
+        "objectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "content": "{\n  \"format\": \"viento-scene2d\",\n  \"schemaVersion\": 2,\n  \"title\": \"Named animation scene\",\n  \"viewport\": [\n    800,\n    480\n  ],\n  \"background\": \"#0d1829\",\n  \"actors\": [\n    {\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"objectId\": \"40840e35-6ca1-40d8-9a30-7c29b9abe598\",\n      \"position\": [\n        200,\n        220\n      ],\n      \"size\": [\n        80,\n        80\n      ],\n      \"color\": \"#ffffff\",\n      \"speed\": 0,\n      \"controls\": \"none\"\n    }\n  ]\n}\n",
+        "documentType": "document",
+        "sourcePath": "documents/scenes/main.json"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": "documents/scenes/main.json"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "POST",
+      "body": {
+        "path": "documents/scripts/play-clip.txt",
+        "content": "extends Node\n\n@export var event_name: String = \"checkpoint\"\n@export var clip_id: String = \"\"\nvar _project\nvar _subscription: int = 0\n\nfunc _ready() -> void:\n\tif event_name.is_empty() or not has_meta(\"viento_project\"):\n\t\treturn\n\tvar project = get_meta(\"viento_project\")\n\tif typeof(project) != TYPE_OBJECT or not is_instance_valid(project):\n\t\treturn\n\tfor method in [\"subscribe_event\", \"unsubscribe_event\", \"select_animation_clip\", \"play_animation\"]:\n\t\tif not project.has_method(method):\n\t\t\treturn\n\t_project = project\n\t_subscription = _project.subscribe_event(event_name, _on_event)\n\nfunc _on_event(_value) -> bool:\n\tif _subscription == 0 or typeof(_project) != TYPE_OBJECT or not is_instance_valid(_project):\n\t\treturn false\n\tvar selection = null if clip_id.is_empty() else clip_id\n\tif not _project.select_animation_clip(selection):\n\t\treturn false\n\treturn _project.play_animation()\n\nfunc _exit_tree() -> void:\n\tvar project = _project\n\tvar subscription = _subscription\n\t_project = null\n\t_subscription = 0\n\tif subscription != 0 and typeof(project) == TYPE_OBJECT and is_instance_valid(project) and project.has_method(\"unsubscribe_event\"):\n\t\tproject.unsubscribe_event(subscription)\n",
+        "create": true,
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": "documents/scripts/play-clip.txt"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "POST",
+      "body": {
+        "path": "documents/scripts/checkpoint.txt",
+        "content": "extends Node\n\nvar _project\n\nfunc _ready() -> void:\n\tif not has_meta(\"viento_project\"):\n\t\treturn\n\t_project = get_meta(\"viento_project\")\n\t_project.subscribe_event(\"checkpoint\", _on_checkpoint)\n\tcall_deferred(\"_publish_checkpoint\")\n\nfunc _publish_checkpoint() -> void:\n\t_project.publish_event(\"checkpoint\", \"hello\")\n\nfunc _on_checkpoint(value) -> bool:\n\treturn _project.write_state(\"last_event\", value)\n",
+        "create": true,
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": "documents/scripts/checkpoint.txt"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/scene-animation-creation",
+      "method": "POST",
+      "body": {
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "animation.create",
+        "mode": "preview",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:95eced2b54dc2a085fc811168a53b07dc6318660153a92297fb11e90d86430cc",
+        "actorRef": {
+          "kind": "user",
+          "id": "studio-animation-create"
+        },
+        "objectId": "6fea6070-a662-400c-abe6-122856ef06c4",
+        "documentType": "document",
+        "sourcePath": "documents/animations/main.json",
+        "content": "{\n  \"durationSeconds\": 2,\n  \"format\": \"viento-scene-animation\",\n  \"loop\": false,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"schemaVersion\": 1,\n  \"tracks\": [\n    {\n      \"id\": \"1b92b780-fa96-4bd5-ae2e-8224e7f32978\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"interpolation\": \"linear\",\n      \"keyframes\": [\n        {\n          \"atSeconds\": 0,\n          \"value\": [\n            0,\n            0\n          ]\n        },\n        {\n          \"atSeconds\": 2,\n          \"value\": [\n            100,\n            0\n          ]\n        }\n      ],\n      \"property\": \"offset2d\"\n    }\n  ]\n}\n",
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "sceneObjectRevision": "sha256:aa2eb71a09d314f3388a907abde950b298e0e054d2c05ee583e798c88d3fe0fd",
+        "sceneSourceRevision": "sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "animation.create",
+        "mode": "apply",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:95eced2b54dc2a085fc811168a53b07dc6318660153a92297fb11e90d86430cc",
+        "actorRef": {
+          "kind": "user",
+          "id": "studio-animation-create"
+        },
+        "objectId": "6fea6070-a662-400c-abe6-122856ef06c4",
+        "documentType": "document",
+        "sourcePath": "documents/animations/main.json",
+        "content": "{\n  \"durationSeconds\": 2,\n  \"format\": \"viento-scene-animation\",\n  \"loop\": false,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"schemaVersion\": 1,\n  \"tracks\": [\n    {\n      \"id\": \"1b92b780-fa96-4bd5-ae2e-8224e7f32978\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"interpolation\": \"linear\",\n      \"keyframes\": [\n        {\n          \"atSeconds\": 0,\n          \"value\": [\n            0,\n            0\n          ]\n        },\n        {\n          \"atSeconds\": 2,\n          \"value\": [\n            100,\n            0\n          ]\n        }\n      ],\n      \"property\": \"offset2d\"\n    }\n  ]\n}\n",
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "sceneObjectRevision": "sha256:aa2eb71a09d314f3388a907abde950b298e0e054d2c05ee583e798c88d3fe0fd",
+        "sceneSourceRevision": "sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": ""
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/scene-animation-creation",
+      "method": "POST",
+      "body": {
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "POST",
+      "body": {
+        "path": "docs-standard/documents/animations/main.json",
+        "content": "{\n  \"durationSeconds\": 2,\n  \"format\": \"viento-scene-animation\",\n  \"loop\": false,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"schemaVersion\": 3,\n  \"tracks\": [\n    {\n      \"id\": \"1b92b780-fa96-4bd5-ae2e-8224e7f32978\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"interpolation\": \"linear\",\n      \"keyframes\": [\n        {\n          \"atSeconds\": 0,\n          \"value\": [\n            0,\n            0\n          ]\n        },\n        {\n          \"atSeconds\": 2,\n          \"value\": [\n            100,\n            0\n          ]\n        }\n      ],\n      \"property\": \"offset2d\"\n    }\n  ],\n  \"clips\": [\n    {\n      \"id\": \"e5dff8c3-bfb9-4635-a820-59912d6a755d\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 0,\n      \"endSeconds\": 0.5,\n      \"loop\": false\n    },\n    {\n      \"id\": \"fb354371-a271-46c8-8a65-5eab79c663e2\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 1,\n      \"endSeconds\": 2,\n      \"loop\": false\n    }\n  ]\n}\n",
+        "expectedLastModified": "sha256:9be6c65f08752e5b0e004b4362a2c8964882b177089f2dcd106c0276ae4e6d06"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": "documents/animations/main.json"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "POST",
+      "body": {
+        "action": "assembly-list"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "POST",
+      "body": {
+        "action": "assembly-save",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:30440a17b490c99d636e63e902213351739c3c41653ef8b0f1ab24853120b55b",
+        "content": "{\n  \"format\": \"viento-project-assembly\",\n  \"schemaVersion\": 1,\n  \"title\": \"Animation creation trial\",\n  \"entrySceneId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"sceneIds\": [\n    \"5d15ef67-edab-478a-ad1a-2decd06d59bc\"\n  ]\n}\n",
+        "sourcePath": "documents/projects/game.json",
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": ""
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/scene-behavior-creation",
+      "method": "POST",
+      "body": {
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/scene-animation-directory",
+      "method": "POST",
+      "body": {
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/scene-animation-directory",
+      "method": "POST",
+      "body": {
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/assets/insert",
+      "method": "POST",
+      "body": {
+        "content": "{\n  \"durationSeconds\": 2,\n  \"format\": \"viento-scene-animation\",\n  \"loop\": false,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"schemaVersion\": 3,\n  \"tracks\": [\n    {\n      \"id\": \"1b92b780-fa96-4bd5-ae2e-8224e7f32978\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"interpolation\": \"linear\",\n      \"keyframes\": [\n        {\n          \"atSeconds\": 0,\n          \"value\": [\n            0,\n            0\n          ]\n        },\n        {\n          \"atSeconds\": 2,\n          \"value\": [\n            100,\n            0\n          ]\n        }\n      ],\n      \"property\": \"offset2d\"\n    }\n  ],\n  \"clips\": [\n    {\n      \"id\": \"e5dff8c3-bfb9-4635-a820-59912d6a755d\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 0,\n      \"endSeconds\": 0.5,\n      \"loop\": false\n    },\n    {\n      \"id\": \"fb354371-a271-46c8-8a65-5eab79c663e2\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 1,\n      \"endSeconds\": 2,\n      \"loop\": false\n    }\n  ]\n}\n",
+        "sourcePath": "documents/animations/main.json",
+        "assetIds": [],
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "behavior.create",
+        "mode": "preview",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3",
+        "actorRef": {
+          "kind": "user",
+          "id": "studio-behavior-create"
+        },
+        "objectId": "1158e410-311e-49f7-a25e-516d990a3c10",
+        "documentType": "document",
+        "sourcePath": "documents/behaviors/main.json",
+        "content": "{\n  \"format\": \"viento-scene-behaviors\",\n  \"schemaVersion\": 1,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"bindings\": [\n    {\n      \"bindingId\": \"6aec4425-d793-463d-8d8a-ca2e79c177aa\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"dfe30099-89c9-4807-a6e8-4228ba70b891\"\n      },\n      \"parameters\": {\n  \"event_name\" : \"checkpoint\",\n  \"clip_\\u0069d\" : \"fb354371-a271-46c8-8a65-5eab79c663e2\"\n},\n      \"events\": []\n    },\n    {\n      \"bindingId\": \"ab2225fd-801e-4521-ba9a-32563c4bde03\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"9bb9632e-53f8-4a0f-8b24-d2aba7995f09\"\n      },\n      \"parameters\": {},\n      \"events\": []\n    }\n  ]\n}\n",
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "sceneObjectRevision": "sha256:12c8d5c6bcf273eb551d0fbe8406d6eabd84609cc7e2aea1a7db4010f72b0878",
+        "sceneSourceRevision": "sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/world/commands",
+      "method": "POST",
+      "body": {
+        "command": "behavior.create",
+        "mode": "apply",
+        "worldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "baseRevision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3",
+        "actorRef": {
+          "kind": "user",
+          "id": "studio-behavior-create"
+        },
+        "objectId": "1158e410-311e-49f7-a25e-516d990a3c10",
+        "documentType": "document",
+        "sourcePath": "documents/behaviors/main.json",
+        "content": "{\n  \"format\": \"viento-scene-behaviors\",\n  \"schemaVersion\": 1,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"bindings\": [\n    {\n      \"bindingId\": \"6aec4425-d793-463d-8d8a-ca2e79c177aa\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"dfe30099-89c9-4807-a6e8-4228ba70b891\"\n      },\n      \"parameters\": {\n  \"event_name\" : \"checkpoint\",\n  \"clip_\\u0069d\" : \"fb354371-a271-46c8-8a65-5eab79c663e2\"\n},\n      \"events\": []\n    },\n    {\n      \"bindingId\": \"ab2225fd-801e-4521-ba9a-32563c4bde03\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"9bb9632e-53f8-4a0f-8b24-d2aba7995f09\"\n      },\n      \"parameters\": {},\n      \"events\": []\n    }\n  ]\n}\n",
+        "sceneObjectId": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+        "sceneObjectRevision": "sha256:12c8d5c6bcf273eb551d0fbe8406d6eabd84609cc7e2aea1a7db4010f72b0878",
+        "sceneSourceRevision": "sha256:72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": ""
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/project-build",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/assets/insert",
+      "method": "POST",
+      "body": {
+        "content": "{\n  \"durationSeconds\": 2,\n  \"format\": \"viento-scene-animation\",\n  \"loop\": false,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"schemaVersion\": 3,\n  \"tracks\": [\n    {\n      \"id\": \"1b92b780-fa96-4bd5-ae2e-8224e7f32978\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"interpolation\": \"linear\",\n      \"keyframes\": [\n        {\n          \"atSeconds\": 0,\n          \"value\": [\n            0,\n            0\n          ]\n        },\n        {\n          \"atSeconds\": 2,\n          \"value\": [\n            100,\n            0\n          ]\n        }\n      ],\n      \"property\": \"offset2d\"\n    }\n  ],\n  \"clips\": [\n    {\n      \"id\": \"e5dff8c3-bfb9-4635-a820-59912d6a755d\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 0,\n      \"endSeconds\": 0.5,\n      \"loop\": false\n    },\n    {\n      \"id\": \"fb354371-a271-46c8-8a65-5eab79c663e2\",\n      \"name\": \"演出 / Action\",\n      \"startSeconds\": 1,\n      \"endSeconds\": 2,\n      \"loop\": false\n    }\n  ]\n}\n",
+        "sourcePath": "documents/animations/main.json",
+        "assetIds": [],
+        "documentType": "document"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/capabilities",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/leselang",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main(scene: string) = studio.animation.clips.page(scene_object_id: scene, offset: 0)",
+        "arguments": {
+          "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc"
+        },
+        "expectedWorldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "expectedRevision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3",
+        "allowProposals": true
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main(scene: string, parameters: string, parameter: string, clip: string) = studio.behavior.creation.animation.fill(scene_object_id: scene, parameters: parameters, parameter: parameter, clip_id: clip)",
+        "arguments": {
+          "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+          "parameters": "{\n  \"event_name\" : \"checkpoint\",\n  \"clip_\\u0069d\" : \"\"\n}",
+          "parameter": "clip_id",
+          "clip": "fb354371-a271-46c8-8a65-5eab79c663e2"
+        },
+        "expectedWorldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "expectedRevision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3",
+        "allowProposals": true
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/leselang/run",
+      "method": "POST",
+      "body": {
+        "source": "fn main(scene: string, path: string, content: string) = studio.behavior.propose_create(scene_object_id: scene, document_type: \"document\", source_path: path, content: content)",
+        "arguments": {
+          "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+          "path": "documents/behaviors/main.json",
+          "content": "{\n  \"format\": \"viento-scene-behaviors\",\n  \"schemaVersion\": 1,\n  \"sceneObjectId\": \"5d15ef67-edab-478a-ad1a-2decd06d59bc\",\n  \"bindings\": [\n    {\n      \"bindingId\": \"6aec4425-d793-463d-8d8a-ca2e79c177aa\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"dfe30099-89c9-4807-a6e8-4228ba70b891\"\n      },\n      \"parameters\": {\n  \"event_name\" : \"checkpoint\",\n  \"clip_\\u0069d\" : \"fb354371-a271-46c8-8a65-5eab79c663e2\"\n},\n      \"events\": []\n    },\n    {\n      \"bindingId\": \"ab2225fd-801e-4521-ba9a-32563c4bde03\",\n      \"instanceId\": \"9f28daca-dede-4cd6-8833-f0d871386f2c\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"9bb9632e-53f8-4a0f-8b24-d2aba7995f09\"\n      },\n      \"parameters\": {},\n      \"events\": []\n    }\n  ]\n}\n"
+        },
+        "expectedWorldId": "world:ba4e994fe23f295b91353b090e036a463f6b439911c204a08081fd57ebc0f71f",
+        "expectedRevision": "sha256:4b0aa9005ca9ad9abc32c76bd52e92bcbcec682ae5cc64f20fdd3f8ff0d395e3",
+        "allowProposals": true
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/leselang/apply",
+      "method": "POST",
+      "body": {
+        "proposalId": "7b9b81d4-a54c-4782-a2d5-a4a35aac6f06"
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/rebuild",
+      "method": "POST",
+      "body": {
+        "source": ""
+      },
+      "status": 200
+    },
+    {
+      "url": "/api/doc",
+      "method": "GET",
+      "body": null,
+      "status": 200
+    }
+  ],
+  "layouts": {
+    "zh-CN": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364
+    },
+    "en": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364
+    },
+    "ja": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364
+    }
+  },
+  "limitations": [
+    "Initial workspace/template folders are harness-initialized; library and native picker creation are not automated.",
+    "Definition, scene, two official scripts, animation, named clips, assembly and first behavior are authored through actual Studio controls and ordinary source Save.",
+    "Lese comparison starts from a copy of the GUI-authored pre-behavior workspace. It is a separate control-path task, not a second all-from-empty project.",
+    "Real Chrome and native Rust worker; actual Godot execution is a separate observer smoke. No installed Tauri, device or independent distribution claim."
+  ],
+  "sourcesBefore": {
+    "engine/scene-behavior-create-animation.mjs": "632bec8b00b664ee6a17f8a3cf97d494662599911db5c8d8313b06425a283ae6",
+    "engine/leselang-control.mjs": "ff53a56034d23553e1c2196e627d53a4f8a7d04222538440410f214c3fdeb3cb",
+    "scripts/lib/leselang-service.mjs": "66a19b1fc5c55fd1fdb213510925efafcb511a7c0922d8865f0cd15557df98ab",
+    "scripts/lib/doc-api-service.mjs": "1396747b0e7dcc0b0237e83134650bee9d1dddbc0888b191dd2ff141ec1a5143",
+    "web/modules/app-scene-behavior-create-animation.js": "c860ac9a1e9a01ef6c54713f0f32498751aaea97492bd3cf776fa60df3d3988b",
+    "web/modules/app-scene-behavior-create.js": "210b8540af5c2ddda54a8e3703b16ada40358d7c7e07be6a2f2066c1b480f88a",
+    "web/modules/app-project-build.js": "9c6d43d3b48f88f7e8b3e277f17f2f208b146f52ea1f29e23693fac98e6dd0d5",
+    "web/modules/app-runtime.js": "271817e3b3306243432ef600ec311a8831f6be08a69fe5efd3066efd1e5a7c32",
+    "web/modules/app-leselang-control.js": "9690a09faa4413e1b37c4dc3c0181c2eba41158bdf1f41fc18082ccd639899ea",
+    "web/scene-behavior-create.css": "12c7f7be003acc401ea27abf1347feb349e2f7ea16e88ff11cd7950fbcfc41fe",
+    "web/i18n/en.js": "1cb49c0a68d112539bd602af706a5f8dcb1241d269f0b86b389b8bfe20ba37f0",
+    "web/i18n/ja.js": "12910e463e521078287e5798ed1b3c985d55c24d12745d061963da34927b5761",
+    "scripts/tests/scene-behavior-create-animation-smoke.mjs": "8f80906ccb24006b5ab62ed08c1acef9e5aa243bd4be73f04e8cb16c7b26535c"
+  },
+  "initial": {
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "guiChanged": [
+    "documents/behaviors/main.json",
+    "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json"
+  ],
+  "leseChanged": [
+    "documents/behaviors/main.json",
+    "metadata/documents/42adec40-4d4e-4f9b-89df-9f0e8fcdbae8.json",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json"
+  ],
+  "identities": {
+    "definition": "40840e35-6ca1-40d8-9a30-7c29b9abe598",
+    "scene": "5d15ef67-edab-478a-ad1a-2decd06d59bc",
+    "animation": "6fea6070-a662-400c-abe6-122856ef06c4",
+    "assembly": "3d55e21c-38fc-4af7-9275-bca9ba76353b",
+    "subscriber": "dfe30099-89c9-4807-a6e8-4228ba70b891",
+    "publisher": "9bb9632e-53f8-4a0f-8b24-d2aba7995f09",
+    "clips": [
+      {
+        "id": "e5dff8c3-bfb9-4635-a820-59912d6a755d",
+        "name": "演出 / Action",
+        "startSeconds": 0,
+        "endSeconds": 0.5,
+        "loop": false
+      },
+      {
+        "id": "fb354371-a271-46c8-8a65-5eab79c663e2",
+        "name": "演出 / Action",
+        "startSeconds": 1,
+        "endSeconds": 2,
+        "loop": false
+      }
+    ],
+    "bindings": [
+      "6aec4425-d793-463d-8d8a-ca2e79c177aa",
+      "ab2225fd-801e-4521-ba9a-32563c4bde03"
+    ],
+    "instanceId": "9f28daca-dede-4cd6-8833-f0d871386f2c"
+  },
+  "beforeBehavior": {
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "74a3609e42afa755e6482cbd340772282fa5ec42eba058d0469d7d5cf21043e5",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "guiAfter": {
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/behaviors/main.json": "6bfa8fe80c36b58d830b73749f662b9edb2c5ce45537267c46f3d35c97dc641f",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/1158e410-311e-49f7-a25e-516d990a3c10.json": "6bf79d8ed551ba6c976b3c70762bad07ada7d2149f53822387ed3fc87762c475",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "94dde1a09b7e96f517061a492b9787c047dbfe366d3a05b1d2875260cc1263c8",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "leseAfter": {
+    "documents/actor.md": "abab95e15018ff1c1f5b40b89a0b73d7197e3ba42b6c94d669334db3da4ca16e",
+    "documents/animations/main.json": "83b4b2366f13c9027769ce902327daeecc524c2e8b1604ba21cd2915f5db37f2",
+    "documents/behaviors/main.json": "6bfa8fe80c36b58d830b73749f662b9edb2c5ce45537267c46f3d35c97dc641f",
+    "documents/projects/game.json": "96dfd4a031ddaf9a167312f886e04094aeba7e75ccf98e40cdf8bf2d59bf8cab",
+    "documents/scenes/main.json": "72f9106197cc129da51223980636e65284c59a0e68009e291a1174d5387bf5b4",
+    "documents/scripts/checkpoint.txt": "f40e086df243c90358345a774ae7c7c6a237273d12aed61cffb5e7848d0829b8",
+    "documents/scripts/play-clip.txt": "91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "metadata/documents/3d55e21c-38fc-4af7-9275-bca9ba76353b.json": "64b6930eefd630082ff948ff59c96f6c0d013d79867f756f7f81cb582b518d8a",
+    "metadata/documents/40840e35-6ca1-40d8-9a30-7c29b9abe598.json": "e27f5902c105cb374aed1ff348c3f7ce20fd2be7d09d0e34909f3a865a6d5eae",
+    "metadata/documents/42adec40-4d4e-4f9b-89df-9f0e8fcdbae8.json": "e4747a9dbdbfad248ca79aafbc62ef6c85482114f94bf81aa76d1bda0f38a150",
+    "metadata/documents/5d15ef67-edab-478a-ad1a-2decd06d59bc.json": "8e1e62ecac5289e6c92fe9caa420184afbb9846b884f46d07333eda238a1a41d",
+    "metadata/documents/6fea6070-a662-400c-abe6-122856ef06c4.json": "775e8af95c0baef2801fb64b11b21f22097934e65b907fd483bf0f4e789e5560",
+    "metadata/documents/9bb9632e-53f8-4a0f-8b24-d2aba7995f09.json": "e366dad8c4186c4e4ed04f9f6d0dea68d09628e07a3a4e9262c1c21c0eb7e590",
+    "metadata/documents/dfe30099-89c9-4807-a6e8-4228ba70b891.json": "3134074aa9a805c05c7aae8860a7dabbb0a388d4eb821f823bb81f6971091763",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "5829e4c55596b970bf3337ddea2a1296cf4fa8d183487cdeb29816f0b8d1bc04"
+  },
+  "worker": {
+    "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "sourcesAfter": {
+    "engine/scene-behavior-create-animation.mjs": "632bec8b00b664ee6a17f8a3cf97d494662599911db5c8d8313b06425a283ae6",
+    "engine/leselang-control.mjs": "ff53a56034d23553e1c2196e627d53a4f8a7d04222538440410f214c3fdeb3cb",
+    "scripts/lib/leselang-service.mjs": "66a19b1fc5c55fd1fdb213510925efafcb511a7c0922d8865f0cd15557df98ab",
+    "scripts/lib/doc-api-service.mjs": "1396747b0e7dcc0b0237e83134650bee9d1dddbc0888b191dd2ff141ec1a5143",
+    "web/modules/app-scene-behavior-create-animation.js": "c860ac9a1e9a01ef6c54713f0f32498751aaea97492bd3cf776fa60df3d3988b",
+    "web/modules/app-scene-behavior-create.js": "210b8540af5c2ddda54a8e3703b16ada40358d7c7e07be6a2f2066c1b480f88a",
+    "web/modules/app-project-build.js": "9c6d43d3b48f88f7e8b3e277f17f2f208b146f52ea1f29e23693fac98e6dd0d5",
+    "web/modules/app-runtime.js": "271817e3b3306243432ef600ec311a8831f6be08a69fe5efd3066efd1e5a7c32",
+    "web/modules/app-leselang-control.js": "9690a09faa4413e1b37c4dc3c0181c2eba41158bdf1f41fc18082ccd639899ea",
+    "web/scene-behavior-create.css": "12c7f7be003acc401ea27abf1347feb349e2f7ea16e88ff11cd7950fbcfc41fe",
+    "web/i18n/en.js": "1cb49c0a68d112539bd602af706a5f8dcb1241d269f0b86b389b8bfe20ba37f0",
+    "web/i18n/ja.js": "12910e463e521078287e5798ed1b3c985d55c24d12745d061963da34927b5761",
+    "scripts/tests/scene-behavior-create-animation-smoke.mjs": "8f80906ccb24006b5ab62ed08c1acef9e5aa243bd4be73f04e8cb16c7b26535c"
+  },
+  "finishedAt": "2026-12-02T11:13:16.597Z"
+}

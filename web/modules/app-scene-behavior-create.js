@@ -1,3 +1,4 @@
+import { setupSceneBehaviorCreateAnimation } from './app-scene-behavior-create-animation.js';
 import { setupSceneBehaviorCreateAudio } from './app-scene-behavior-create-audio.js';
 import { setupSceneBehaviorCreateReferences } from './app-scene-behavior-create-references.js';
 import { setupSceneBehaviorCreateParameters } from './app-scene-behavior-create-parameters.js';
@@ -17,7 +18,7 @@ const behaviorProfiles = Object.freeze([
 // Creation owns a local declaration and a single reviewed transaction. Source
 // navigation, world authority and author-file writes belong to injected ports.
 export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = () => {}, inspect = async () => null,
-  command = async () => null, applied = async () => {}, openSource = async () => false, requestScriptCreation, getReferences, getAudioTracks } = {}) {
+  command = async () => null, applied = async () => {}, openSource = async () => false, requestScriptCreation, getReferences, getAudioTracks, getAnimationClips } = {}) {
   if (!document.getElementById('sceneBehaviorCreateStyle')) {
     const link = document.createElement('link'); link.id = 'sceneBehaviorCreateStyle'; link.rel = 'stylesheet'; link.href = '/web/scene-behavior-create.css';
     (document.head || document.body).append(link);
@@ -47,7 +48,8 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
       <p class="scene-behavior-create-note" data-i18n="每条绑定独立保存参数 JSON；无效或未完成的输入会保留，审阅时再检查。"></p>
       <section id="sceneBehaviorCreateParameterInterface" hidden></section>
       <section id="sceneBehaviorCreateReferences" hidden></section>
-      <section id="sceneBehaviorCreateAudio" hidden></section></fieldset>
+      <section id="sceneBehaviorCreateAudio" hidden></section>
+      <section id="sceneBehaviorCreateAnimation" hidden></section></fieldset>
     <section id="sceneBehaviorCreateReview" hidden><h3 data-i18n="创建行为审阅"></h3><p data-i18n="保存会新建下列完整原文和文档登记，并更新场景登记中的行为关系；场景正文与脚本正文保持原样。"></p>
       <h4 data-i18n="将登记的关系"></h4><ul id="sceneBehaviorCreateRelations"></ul><h4 data-i18n="将创建的完整原文"></h4><pre id="sceneBehaviorCreateSourceText" tabindex="0"></pre></section></div>
     <div class="scene-behavior-create-feedback"><p id="sceneBehaviorCreateStatus" role="status" aria-live="polite"></p><p id="sceneBehaviorCreateDetails" class="scene-behavior-create-note"></p></div>
@@ -160,6 +162,15 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     }; },
     onUse: applyChosenString,
   }) : null;
+  const animation = typeof setupSceneBehaviorCreateAnimation === 'function' ? setupSceneBehaviorCreateAnimation({ container: el('Animation'), getAnimationClips, translate: t,
+    getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
+      available: getContext().animationClipsAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
+      session: owner, catalog, source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId, instanceId: el('Instance').value,
+      backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, content: bindingFields().parametersContent,
+      origin: catalog ? { worldId: catalog.worldId, baseRevision: catalog.baseRevision, scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, catalog.scene[key]])) } : null,
+    }; },
+    onUse: applyChosenString,
+  }) : null;
   function applyChosenString(proposed, { isCurrent }) {
     if (!canChange() || !proposed.changed || !isCurrent()) return;
     if (approval()) {
@@ -202,7 +213,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
       const item = document.createElement('li'); item.textContent = `${from} → ${kind} → ${to}`; el('Relations').append(item);
     }
     el('Status').textContent = t(message); el('Details').textContent = details;
-    parameterInterface?.refresh(); references?.refresh(); audio?.refresh();
+    parameterInterface?.refresh(); references?.refresh(); audio?.refresh(); animation?.refresh();
   }
   function validateCatalog(value) {
     if (!exact(value, ['format', 'schemaVersion', 'worldId', 'baseRevision', 'documentRoot', 'documentTypes', 'scene', 'sources'])
@@ -418,6 +429,6 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     },
     suspendForScript, resumeFromScript, discardSuspended,
     setAvailable(value, commands = []) { enabled = value === true; supported = Array.isArray(commands) && commands.includes('behavior.create'); if (dialog.open) { if (!enabled || !supported) { preview = null; if (owner) owner.invalidated = true; } update(); } },
-    dispose() { if (disposed) return; disposed = true; epoch++; scriptRequestSequence++; suspended = null; returnOrigin = null; scriptRequest = false; if (phase && phase !== 'open') setBusy(false); phase = ''; owner = null; parameterInterface?.dispose(); references?.dispose(); audio?.dispose(); if (typeof unsubscribe === 'function') unsubscribe(); dialog.close(); dialog.remove(); },
+    dispose() { if (disposed) return; disposed = true; epoch++; scriptRequestSequence++; suspended = null; returnOrigin = null; scriptRequest = false; if (phase && phase !== 'open') setBusy(false); phase = ''; owner = null; parameterInterface?.dispose(); references?.dispose(); audio?.dispose(); animation?.dispose(); if (typeof unsubscribe === 'function') unsubscribe(); dialog.close(); dialog.remove(); },
   });
 }

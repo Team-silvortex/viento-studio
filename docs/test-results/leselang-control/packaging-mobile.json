@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-02T10:37:54.580Z",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "scope": "Read-only packaging, mobile capability and tool-presence audit; no prepare, installer, archive creation or repository mutation was performed.",
+  "status": "passed",
+  "source_revision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "source_archive": {
+    "method": "Executed desktop/package-source.py source_files enumerator over actual current repository inputs; did not create an archive.",
+    "enumerated_file_count": 18113,
+    "key_paths": [
+      {
+        "path": "scripts/vendor/leselang/index.js",
+        "included": true
+      },
+      {
+        "path": "scripts/vendor/leselang/node/index.js",
+        "included": true
+      },
+      {
+        "path": "scripts/vendor/leselang/operations/index.js",
+        "included": true
+      },
+      {
+        "path": "scripts/vendor/leselang/LICENSE",
+        "included": true
+      },
+      {
+        "path": "scripts/vendor/leselang/provenance.json",
+        "included": true
+      },
+      {
+        "path": "engine/leselang-control.mjs",
+        "included": true
+      },
+      {
+        "path": "web/modules/app-leselang-control.js",
+        "included": true
+      },
+      {
+        "path": "web/leselang-control.css",
+        "included": true
+      }
+    ],
+    "leselang_runtime_javascript_count": 27,
+    "worker_binary_paths": [],
+    "rules": [
+      {
+        "file": "desktop/package-source.py",
+        "line": 14,
+        "end_line": 17,
+        "rule": "Actual enumerated INPUTS include engine, web, scripts and their nested vendored SDK."
+      },
+      {
+        "file": "desktop/package-source.py",
+        "line": 18,
+        "end_line": 21,
+        "rule": "Generated binaries, desktop resources/cache and mobile dist are excluded from source packaging."
+      }
+    ]
+  },
+  "desktop": {
+    "method": "Inspected actual recursive-copy and containment rules and checked each current source path against the filters; did not execute prepare or claim a newly built installer.",
+    "required_resource_paths": [
+      {
+        "path": "scripts/vendor/leselang/index.js",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "scripts/vendor/leselang/node/index.js",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "scripts/vendor/leselang/operations/index.js",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "scripts/vendor/leselang/LICENSE",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "scripts/vendor/leselang/provenance.json",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "engine/leselang-control.mjs",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "web/modules/app-leselang-control.js",
+        "included_by_recursive_filter": true
+      },
+      {
+        "path": "web/leselang-control.css",
+        "included_by_recursive_filter": true
+      }
+    ],
+    "rules": [
+      {
+        "file": "desktop/prepare.mjs",
+        "line": 69,
+        "end_line": 75,
+        "rule": "Recursively copies engine, scripts, web and schemas; excludes hidden basenames, scripts/tests, web/data and Bevy Rust target. All required LeseLang paths pass this filter."
+      },
+      {
+        "file": "desktop/prepare.mjs",
+        "line": 77,
+        "end_line": 85,
+        "rule": "Copies declared non-dev npm dependencies and writes an ESM package.json. The vendored SDK uses relative runtime modules and adds no npm runtime dependency."
+      },
+      {
+        "file": "src-tauri/tauri.conf.json",
+        "line": 41,
+        "end_line": 43,
+        "rule": "Maps desktop/resources into bundled runtime/. This is application code, not author workspace data."
+      },
+      {
+        "file": "src-tauri/src/desktop_host.rs",
+        "line": 724,
+        "end_line": 734,
+        "rule": "Starts the bundled Node runtime with scripts/desktop-server.mjs and VIENTO_APP_ROOT pointing to runtime; author root remains separately supplied."
+      },
+      {
+        "file": "scripts/lib/doc-server-static-routes.mjs",
+        "line": 59,
+        "end_line": 66,
+        "rule": "Allows /engine/[a-z0-9-]+.mjs and /web/ resources, including the new portable contract, controller and CSS. The server-only SDK does not need a browser route."
+      },
+      {
+        "file": "scripts/lib/doc-server.mjs",
+        "line": 587,
+        "end_line": 589,
+        "rule": "Resolves web/engine/scripts resources from application roots rather than author content."
+      },
+      {
+        "file": "scripts/lib/doc-server.mjs",
+        "line": 594,
+        "end_line": 599,
+        "rule": "Selects APPLICATION_ROOT as the containment root for /web, /scripts and /engine resources."
+      }
+    ],
+    "worker_automatically_bundled": false,
+    "worker_reason": "prepareResources copies application source directories, not the application cache or VIENTO_LESELANG_WORKER target. No LeseLang worker binary is present in the source archive enumerator."
+  },
+  "mobile": {
+    "method": "Called the real createMobilePlatform request dispatcher with a synthetic predecessor-v3 context through an in-memory mobile_storage stub. This exercises JavaScript protocol/capability behavior, not Android device or native storage acceptance.",
+    "static_resource_paths": [
+      {
+        "path": "engine/leselang-control.mjs",
+        "included_by_web_engine_filter": true
+      },
+      {
+        "path": "web/modules/app-leselang-control.js",
+        "included_by_web_engine_filter": true
+      },
+      {
+        "path": "web/leselang-control.css",
+        "included_by_web_engine_filter": true
+      }
+    ],
+    "rules": [
+      {
+        "file": "mobile/prepare.mjs",
+        "line": 14,
+        "end_line": 16,
+        "rule": "Recursively copies web and engine, excluding hidden names, web/data and Markdown; includes the Lese control contract, controller and CSS."
+      },
+      {
+        "file": "mobile/prepare.mjs",
+        "line": 27,
+        "end_line": 30,
+        "rule": "Only three scripts/lib files and the fixed mobile frontend files are copied; scripts/vendor/leselang and a native worker are not included."
+      },
+      {
+        "file": "mobile/platform.mjs",
+        "line": 101,
+        "end_line": 106,
+        "rule": "Mobile capability response declares native document operations; leselangControl is absent and LeseLang routes are not advertised."
+      },
+      {
+        "file": "mobile/platform.mjs",
+        "line": 124,
+        "end_line": 125,
+        "rule": "Unsupported LeseLang routes fall through to HTTP 501."
+      },
+      {
+        "file": "web/modules/app-runtime.js",
+        "line": 2049,
+        "rule": "Frontend requires payload.leselangControl === true, so an absent field cannot grant the control capability."
+      }
+    ],
+    "capabilities": {
+      "status": 200,
+      "payload": {
+        "ok": true,
+        "mode": "edit",
+        "editablePrefixes": [
+          "documents/",
+          "docs-standard/documents/"
+        ],
+        "endpoints": [
+          "/api/capabilities",
+          "/api/index",
+          "/api/doc",
+          "/api/rebuild",
+          "/api/doc/fields"
+        ],
+        "backstoryMergeMode": "disabled",
+        "version": "android-native",
+        "capabilities": {
+          "edit": true,
+          "create": true,
+          "rebuild": true,
+          "media": false,
+          "export": false,
+          "project": false
+        },
+        "projectBuild": false
+      },
+      "leselang_control_field_present": false,
+      "leselang_control_supported": false,
+      "advertised_leselang_endpoints": []
+    },
+    "unsupported_routes": [
+      {
+        "method": "GET",
+        "path": "/api/leselang",
+        "status": 501,
+        "body": {
+          "ok": false,
+          "error": "当前移动端预览版尚不支持此操作"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/leselang/run",
+        "status": 501,
+        "body": {
+          "ok": false,
+          "error": "当前移动端预览版尚不支持此操作"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/leselang/apply",
+        "status": 501,
+        "body": {
+          "ok": false,
+          "error": "当前移动端预览版尚不支持此操作"
+        }
+      }
+    ],
+    "stub_invocations": [
+      {
+        "command": "mobile_storage",
+        "action": "context"
+      },
+      {
+        "command": "mobile_storage",
+        "action": "context"
+      },
+      {
+        "command": "mobile_storage",
+        "action": "context"
+      },
+      {
+        "command": "mobile_storage",
+        "action": "context"
+      }
+    ],
+    "worker_bundled": false,
+    "server_sdk_bundled": false
+  },
+  "tool_presence": {
+    "method": "Called getLeselangTool with the existing process.execPath as a configured executable; did not run that executable.",
+    "probe": {
+      "configured_executable": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "result": {
+        "available": true,
+        "executable": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+        "protocolVersion": 4
+      }
+    },
+    "rules": [
+      {
+        "file": "scripts/lib/leselang-tool.mjs",
+        "line": 28,
+        "end_line": 44,
+        "rule": "Discovery performs only stat(isFile) and access(X_OK); it does not read receipt.json, hash the binary, spawn it or verify source provenance."
+      },
+      {
+        "file": "docs/LESELANG_CONTROL.md",
+        "line": 9,
+        "rule": "Guide accurately states presence-only discovery and execution-time strict worker-v4 delivery checks."
+      }
+    ],
+    "limitations": [
+      "available means a configured/default path is a regular executable file, not that it is a genuine LeseLang worker.",
+      "An explicitly configured executable reports no sourceRevision. A sourceRevision returned for the default cache path denotes the expected cache namespace and is not binary attestation.",
+      "receipt.json and binary/source hashes are preparation-time provenance; discovery does not verify them.",
+      "Worker-v4 protocol validation at execution checks bounded messages and completion; it is not cryptographic proof of the executable source."
+    ],
+    "default_install_directory": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "default_install_is_application_cache": true,
+    "author_workspace_or_application_source_modified": false
+  },
+  "evidence_sha256": {
+    "desktop/prepare.mjs": "bba6f34bdf89e718bc21275cf0681890d52451bfcce2ec178696edb1ef56d390",
+    "mobile/prepare.mjs": "f223d33e55a5623d728d04ea7d15ced551fac3b223c095f034f5a47274974a3f",
+    "desktop/package-source.py": "5e852515f3a84b61b32af250b76fedae7c5ab151d3796b01154ccbdf0d2142ba",
+    "src-tauri/tauri.conf.json": "36d24ef9c3ad1f762bb4f476578ecd4d7f6fdfa10c85ec756e422a19a94b0e21",
+    "src-tauri/tauri.android.conf.json": "c44afb06a03dc9d1be8ab846d8894f3e532543582174cd1e5d894456b801dcbe",
+    "src-tauri/src/desktop_host.rs": "cf5ef9448848178d8084782712545ed9aa3017e6a9bf16d14112495f8b6bd5e8",
+    "scripts/lib/doc-server-static-routes.mjs": "a5b6b35796680ac7865b6da28123a4a112a699df4c378b449d6af1c64f82d01b",
+    "scripts/lib/doc-server.mjs": "4e689d59e0ab3386698a785c045c85d43c269c0b1468a65bcb6a5e9b92e88e8b",
+    "scripts/lib/leselang-tool.mjs": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7",
+    "mobile/platform.mjs": "921d587a591dbb662630598b838d0d6095774de386a0ecb8468cfb064753a771",
+    "web/modules/app-runtime.js": "9d2964d874ce898c982ff5f0328158652068f4c0fd20fadc33a2599a574bd5e3",
+    "web/modules/app-leselang-control.js": "a8215fdad327a9a7231ff6cfddbf36fb588fd7eeecec39a3d3641f6ecabfcbfe",
+    "docs/LESELANG_CONTROL.md": "02e96fa89b8a9891cbe13ba4a7c16e97525c1a3c4c77f7733bcec9538f20ed60"
+  },
+  "findings": [],
+  "limitations": [
+    "No desktop/mobile prepare command, archive creation, installer packaging or device launch was run.",
+    "The source archive claim is from the production enumerator over current files, not from a newly emitted tarball.",
+    "Explicit custom --output or environment configuration remains trusted user configuration; this audit verifies the default application-cache placement and absence of automatic worker bundling."
+  ]
+}

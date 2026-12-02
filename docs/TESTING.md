@@ -1,6 +1,6 @@
 # 验证指南
 
-本页提供验证入口和证据要求。当前源码为 **0.3.1**；最近安装验收仍为 **0.2.0**，具体范围见[当前状态](STATUS.md)。0.3.1 发布验证见[发布检查](test-results/release-0.3.1/README.md)；此前发布记录与本轮能力的发布前专题保留各自执行时点，专题证据不重标为本轮发布或安装验收。逐轮日志、旧命令上下文和历史计数见[验证指南历史快照](history/testing-2026-10-25.md)，原 `test-results/` 报告不改写。
+本页提供验证入口和证据要求。当前源码为 **0.3.2**；最近安装验收仍为 **0.2.0**，具体范围见[当前状态](STATUS.md)。0.3.2 发布验证见[发布检查](test-results/release-0.3.2/README.md)；此前发布记录与本轮能力的发布前专题保留各自执行时点，专题证据不重标为本轮发布或安装验收。逐轮日志、旧命令上下文和历史计数见[验证指南历史快照](history/testing-2026-10-25.md)，原 `test-results/` 报告不改写。
 
 0.2.6 收录的[调度观察专题](test-results/runtime-execution-clock/README.md)独立验证真实引擎帧归窗、七维用量、留存与取消，不修改原运行协议或累计上限。复现纯合同与库存：
 
@@ -130,6 +130,17 @@ node --test --test-reporter=tap scripts/tests/check-project-output.test.mjs
 ```
 
 核对各绑定原始 JSON、稳定身份、只读目录来源、迟到请求拒绝、同值／失败保留审阅，以及完整多绑定 32 KiB 预算。真实 Chrome 作者纵切及其 Godot 结果分别保存在[参数专题](test-results/scene-behavior-create-parameters/README.md)、[名称专题](test-results/scene-behavior-create-references/README.md)与[音轨专题](test-results/scene-behavior-create-audio/README.md)，原命令、失败现场和完整检查数保持执行时点。音轨采用 Headless／Dummy 驱动检查解码流和播放器状态，不代表物理设备出声；这些作者纵切也不代表整款游戏从空白、安装或其他后端对等。检查器输出测试另核对实时转发、错误诊断及失败退出码，不能代替远端 CI 运行结果。
+
+## 首次动画选择与 Lese 控制
+
+0.3.2 收录命名动画首次填入及 Lese 保存态控制。纯来源／String 词元、独立界面和只读传输分别验证；有显式准备的真实 worker 时，启用原生 VM／CLI 用例：
+
+```sh
+node --test scripts/tests/scene-behavior-create-animation.test.mjs scripts/tests/scene-behavior-create-animation-ui.test.mjs scripts/tests/scene-behavior-create-animation-transport.test.mjs scripts/tests/leselang-control-ui.test.mjs
+VIENTO_LESELANG_TEST_WORKER=/absolute/path/to/leselang-agent-worker node --test scripts/tests/leselang-control.test.mjs scripts/tests/leselang-service.test.mjs scripts/tests/leselang-http.test.mjs
+```
+
+[发布前动画／Lese 专题](test-results/scene-behavior-create-animation/README.md)保留真实 Chrome、目录只读程序、GUI／Lese 作者的独立 Godot 无头观察、完整应用和来源保全，执行时点仍为 0.3.1 工作树。复验须分别核对读取／预览零写、同名片段 UUID、原始参数、单次应用与派发后 unknown；原生独立观察器不发送玩法命令，不能用逻辑快照冒充真实变换。升版后的命令与来源范围见[0.3.2 发布检查](test-results/release-0.3.2/README.md)，不把旧报告改标为新执行或安装验收。
 
 ## 共享 Rust 核心
 
