@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "date": "2026-12-02T11:58:14.873209+00:00",
+  "version": "0.3.2",
+  "scope": "cookie0.18.2→0.18.3 dependency-only security fix. Atlas semantic, feature, score, evidence, implementation, workflow and metadata objects are unchanged; only current source fingerprints refresh. No installer or new platform claim.",
+  "checks": {
+    "allSemanticObjectsExact": true,
+    "all3428CellsExact": true,
+    "all3998EvidenceObjectsExact": true,
+    "all211FeaturesExact": true,
+    "all642ImplementationsExact": true,
+    "all857BindingsExact": true,
+    "all667DependenciesExact": true,
+    "all176WorkflowsExact": true,
+    "metaAndVersionExact": true,
+    "referencePathSetExact": true,
+    "historicalFilesExact": true,
+    "currentReferencedFilesExact": true,
+    "onlyExpectedReferenceChanges": true,
+    "generateStderrEmpty": true,
+    "checkStderrEmpty": true
+  },
+  "semanticCanonicalSha256Before": "a4ab93725db8270be0cf46c481b112f609cf47c879b69724499a7e84fcd24f7a",
+  "semanticCanonicalSha256After": "a4ab93725db8270be0cf46c481b112f609cf47c879b69724499a7e84fcd24f7a",
+  "changedReferencedHashes": [
+    {
+      "path": "docs/STATUS.md",
+      "before": "a35884ba76758951ef42605c87f22bc07bad0c104c51d989c94beb5a8e65e7c4",
+      "after": "1b93c5309d9246022c8a45cf3b14c4f1c3d2b37f56c42538879de6fd3a6768ad"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "before": "f88e30facface9581a3edf7ba3f8aa84d9b9582d55fe97279619fd6ad477ab58",
+      "after": "e3484ae2627860bf465393737e1b7bd80c3c582b765c0620aa95f049c1bf317c"
+    }
+  ],
+  "mismatchedCurrentFiles": [],
+  "historical": {
+    "docs/FUNCTION_NETWORK.md": {
+      "expected": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6",
+      "actual": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6"
+    },
+    "docs/function-network.json": {
+      "expected": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d",
+      "actual": "f3d06deb06701d7a7f5990eeb185fe34a19a7f2f3463551a4407a19c7128892d"
+    },
+    "docs/function-network.html": {
+      "expected": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9",
+      "actual": "bf42bb7b77083ed40316cd12ba21544e07b5a3b45f045b88ac0b24af056039d9"
+    },
+    "docs/function-network.mmd": {
+      "expected": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f",
+      "actual": "a153d860a8171d1ce01ae45fd3a2e5d08d59e506d2d52ca966d5cfc3d87af39f"
+    }
+  },
+  "counts": {
+    "architectures": 11,
+    "functions": 211,
+    "implementations": 642,
+    "bindings": 857,
+    "cells": 3428,
+    "evidence": 3998,
+    "dependencyEdges": 667,
+    "workflows": 176,
+    "historicalChains": 50,
+    "referencedFiles": 3277
+  },
+  "commands": [
+    {
+      "command": "node scripts/function-atlas.mjs --write --refresh-sources",
+      "exitCode": 0,
+      "log": "atlas-generate.json"
+    },
+    {
+      "command": "node scripts/function-atlas.mjs --check",
+      "exitCode": 0,
+      "log": "atlas-check.json"
+    }
+  ],
+  "generatedSha256": {
+    "function-atlas.json": "d092f2c96593684bcf95845607b3b4503610a65d3ec7ce0b6a026cfd4c09ef38",
+    "FUNCTION_ATLAS.md": "0da992b095769a0549d7a225e9545bf71f81d2c730c44bf1779e9809e323ff7c",
+    "function-atlas.html": "78ad7a4243fc09c4b8aa6e4f9192eecccffd5706176b783ffcf91592f7382fbe",
+    "function-atlas.mmd": "80264d302fd7d2924650d3d9f3869c4c4852f94e7d33d009ad596eadab8aebb6"
+  }
+}

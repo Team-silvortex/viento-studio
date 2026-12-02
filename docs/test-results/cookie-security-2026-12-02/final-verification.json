@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "baseline": "135a0a42bbaf82ebc3b2f788e75c427116311440",
+  "version": "0.3.2",
+  "advisory": "GHSA-8wcq-xq25-7fhm",
+  "fix": {
+    "package": "cookie",
+    "before": "0.18.2",
+    "after": "0.18.3",
+    "changedLockPackages": 1,
+    "unchangedLockPackages": 504,
+    "manifestChanged": false
+  },
+  "native": {
+    "command": "CARGO_BUILD_JOBS=2 cargo test --manifest-path src-tauri/Cargo.toml --locked",
+    "exitCode": 0,
+    "passed": 61,
+    "failed": 0,
+    "ignored": 1,
+    "glibOptimizedTestsPassed": 5,
+    "ignoredScope": "Existing full-size project migration requires explicit VIENTO_TEST_SOURCE_ROOT and is not part of this patch acceptance.",
+    "rustc": "1.95.0"
+  },
+  "hostRegression": {
+    "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node --test --test-reporter=tap scripts/tests/desktop-close.test.mjs scripts/tests/desktop-library.test.mjs scripts/tests/desktop-workspace.test.mjs scripts/tests/source-archive.test.mjs scripts/tests/version.test.mjs scripts/tests/leselang-service.test.mjs scripts/tests/leselang-http.test.mjs",
+    "exitCode": 0,
+    "tests": 56,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0
+  },
+  "applicationInputs": {
+    "checked": 2090,
+    "unchanged": 2089,
+    "changed": [
+      "src-tauri/Cargo.lock"
+    ]
+  },
+  "preservedFiles": 15740,
+  "exposure": "Current native dependency graph only enables cookie default; private/secure are absent. Application source has no explicit PrivateJar or fork-without-exec path identified. This is feature/source review, not an exploit reproduction.",
+  "leselang": "No domain/operation/permission/I-O change; sixteen existing operations preserved, real native VM host regression executed.",
+  "limits": [
+    "No installer was rebuilt or installed. Existing installed artifacts are not updated by this source change.",
+    "No private-cookie feature or fork exploitation test was enabled; no Android/other-platform/new graphical-device acceptance claimed.",
+    "Remote closure is determined by Dependabot after the fixed default-branch commit is pushed; this report does not dismiss the alert."
+  ]
+}

@@ -1,0 +1,67 @@
+cookie v0.18.3
+└── cookie feature "default"
+    ├── tauri v2.11.5
+    │   ├── tauri-plugin-opener v2.5.5
+    │   │   └── tauri-plugin-opener feature "default"
+    │   │       └── viento-studio v0.3.2 (/home/chiharukiryu/cdev/viento-studio/src-tauri)
+    │   │           └── viento-studio feature "default" (command-line)
+    │   ├── tauri-plugin-shell v2.3.6
+    │   │   └── tauri-plugin-shell feature "default"
+    │   │       └── viento-studio v0.3.2 (/home/chiharukiryu/cdev/viento-studio/src-tauri) (*)
+    │   └── tauri-plugin-single-instance v2.4.4
+    │       └── tauri-plugin-single-instance feature "default"
+    │           └── viento-studio v0.3.2 (/home/chiharukiryu/cdev/viento-studio/src-tauri) (*)
+    │   ├── tauri feature "common-controls-v6"
+    │   │   └── tauri feature "default"
+    │   │       └── viento-studio v0.3.2 (/home/chiharukiryu/cdev/viento-studio/src-tauri) (*)
+    │   ├── tauri feature "compression"
+    │   │   └── tauri feature "default" (*)
+    │   ├── tauri feature "dbus"
+    │   │   └── tauri feature "default" (*)
+    │   ├── tauri feature "default" (*)
+    │   ├── tauri feature "dynamic-acl"
+    │   │   └── tauri feature "default" (*)
+    │   ├── tauri feature "tauri-runtime-wry"
+    │   │   └── tauri feature "wry"
+    │   │       └── tauri feature "default" (*)
+    │   ├── tauri feature "webkit2gtk"
+    │   │   └── tauri feature "wry" (*)
+    │   ├── tauri feature "webview2-com"
+    │   │   └── tauri feature "wry" (*)
+    │   ├── tauri feature "wry" (*)
+    │   └── tauri feature "x11"
+    │       └── tauri feature "default" (*)
+    ├── tauri-runtime v2.11.3
+    │   └── tauri-runtime feature "default"
+    │       ├── tauri v2.11.5 (*)
+    │       └── tauri-runtime-wry v2.11.4
+    │           └── tauri v2.11.5 (*)
+    │           ├── tauri-runtime-wry feature "common-controls-v6"
+    │           │   └── tauri feature "common-controls-v6" (*)
+    │           ├── tauri-runtime-wry feature "dbus"
+    │           │   └── tauri feature "dbus" (*)
+    │           └── tauri-runtime-wry feature "x11"
+    │               └── tauri feature "x11" (*)
+    └── wry v0.55.1
+        ├── wry feature "gdkx11"
+        │   └── wry feature "x11"
+        │       └── tauri-runtime-wry feature "x11" (*)
+        ├── wry feature "javascriptcore-rs"
+        │   └── wry feature "os-webview"
+        │       └── tauri-runtime-wry v2.11.4 (*)
+        │       └── wry feature "linux-body"
+        │           └── tauri-runtime-wry v2.11.4 (*)
+        ├── wry feature "linux-body" (*)
+        ├── wry feature "os-webview" (*)
+        ├── wry feature "protocol"
+        │   └── tauri-runtime-wry v2.11.4 (*)
+        ├── wry feature "soup3"
+        │   └── wry feature "os-webview" (*)
+        ├── wry feature "webkit2gtk"
+        │   ├── wry feature "linux-body" (*)
+        │   └── wry feature "os-webview" (*)
+        ├── wry feature "webkit2gtk-sys"
+        │   └── wry feature "os-webview" (*)
+        ├── wry feature "x11" (*)
+        └── wry feature "x11-dl"
+            └── wry feature "x11" (*)

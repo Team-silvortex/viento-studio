@@ -85,6 +85,7 @@
 | 桌面启动、打包、原生交互和清理 | [桌面说明](../desktop/README.md) |
 | Android 私有存储、构建与设备限制 | [移动端说明](../mobile/README.md) |
 | 如何验证修改、复现问题与保存证据 | [测试指南](TESTING.md) |
+| 当前 cookie 传递依赖补丁、告警条件与源码／安装区别 | [cookie 安全修复](SECURITY_COOKIE_2026-12-02.md)、[验证记录](test-results/cookie-security-2026-12-02/README.md) |
 | 代码、文档及发布维护约定 | [贡献指南](../.github/CONTRIBUTING.md) |
 
 ## 架构演进
