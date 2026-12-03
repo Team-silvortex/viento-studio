@@ -1,178 +1,74 @@
-# 当前能力与平台
+# Current status
 
-截至 **2026-12-02**，Viento Studio 的主线是 **设定 → 设定投影 → 场景实现 → 组装打包 → 工程交付**。本页区分源码交付、开发阶段验证和实际安装验收；详细操作从[文档中心](README.md)进入，开发顺序见[路线图](ROADMAP.md)。
+[Retained Chinese reference](STATUS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-## 版本与交付
+Reviewed **2026-12-03**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
 
-| 层次 | 当前事实 | 依据 |
-| --- | --- | --- |
-| 最近源码版本 | 应用版本为 **0.3.2**；在 0.3.1 基础上收录首次命名动画片段选择，以及 Studio 自身的 Lese 保存态查询、纯参数填入与字段／首次行为创建提案；此前参数、名称、音轨及影视／重启／暂停／菜单继续保留 | [0.3.2 发布记录](RELEASE_0.3.2.md)；[0.3.1 记录](RELEASE_0.3.1.md)与各开发专题保留原范围 |
-| 本版 Lese 与动画控制 | 首次行为保存前按名称选择命名动画片段；真实 Rust VM 通过 16 个操作查询保存态 World／场景目录、纯填入参数，或准备字段修改／首次行为创建提案，由作者明确单次应用；worker 外置于本机应用缓存，游戏行为语言保持独立 | [首次动画选择](SCENE_BEHAVIORS.md#首次创建时选择动画片段)、[控制指南](LESELANG_CONTROL.md)、[发布前动画与 Lese 专题](test-results/scene-behavior-create-animation/README.md)、[初版控制验证](test-results/leselang-control/README.md)；0.3.2 源码收录，未更新安装包 |
-| 本版作者与运行链 | 配置复制、首次行为创建与普通脚本往返分别保留作者确认；重启、暂停和菜单沿普通 TXT／行为保存链启用，菜单可按成员名称替换目标或追加跳转／重试按钮 | [行为编辑](SCENE_BEHAVIORS.md)、[原地重启](SCENE_RESTART.md)、[暂停与恢复](PROJECT_PAUSE.md)、[运行菜单](PROJECT_MENU.md) |
-| 阶段出口 | 0.3.2 是源码交付；从空白完成整款游戏、跨启动存档、持续运行和独立发行仍待验收 | [开发顺序与未完成出口](ROADMAP.md) |
-| 本版首次行为创作 | 首次添加行为时逐绑定填写参数 JSON、明确补齐已识别脚本的缺失默认项，并按名称将实例／成员场景／保存态输入动作填入指定现有文本参数；另可选择当前场景已保存音轨，区分音轨与素材身份；未保存输入与稳定身份保留，仍沿既有审阅及三文件事务 | [参数配置](SCENE_BEHAVIORS.md#首次创建时配置参数)、[首次名称连接](SCENE_BEHAVIORS.md#首次创建时按名称连接参数)、[参数验证](test-results/scene-behavior-create-parameters/README.md)、[名称连接验证](test-results/scene-behavior-create-references/README.md)、[首次音轨选择](SCENE_BEHAVIORS.md#首次创建时选择音轨)、[音轨验证](test-results/scene-behavior-create-audio/README.md)；本版源码收录，不代表新安装验收 |
-| 本次发布检查 | 0.3.2 的升版验证、来源摘要与实际命令见对应记录；开发专题保留各自 0.3.1 工作树执行版本、计数和来源范围 | [发布检查](test-results/release-0.3.2/README.md) |
-| 功能与设备证据 | Godot、Chrome 与工具链修订按开发专题的实际执行范围验收；旧报告保留升版前版本与摘要 | [下方专题索引](#验证边界) |
-| Godot 执行适配器 | 当前描述符为 **0.49.0**；明确要求 `project.menu` 的组装使用0.49.0菜单外层；无菜单而要求 `project.pause` 的组装使用0.48.0暂停外层，无暂停生成继续0.47.0重启层；0.2.10发布为0.46.0，重试内层保持；相机、边界、HUD 和既有业务内容使用各自的内部适配层与协议，不按最外层版本统一推断 | [执行中间层](BACKEND_MIDDLEWARE.md)、[各内容的协议选择](PROJECT_BUILD.md#当前项目协议选择)、[最近重试增量](SCENE_RETRY.md) |
-| 本机 Godot 工具 | 已验收并切换至独立音频清理修订版，原官方 4.7.2 工具保留；工具更换不等于 Studio 升级 | [音频退出补丁](test-results/godot-audio-shutdown-patch/README.md)、[工具链指南](GODOT_TOOLCHAIN.md) |
-| 本机安装 | 最近安装并实测的 Linux x86_64 AppImage 为 **0.2.0** | [安装验收](test-results/native-installed-0.2.0/README.md) |
-| 源码分发 | 从源码启动或自行构建；安装包 CI 可手动生成构件 | [桌面构建](../desktop/README.md) |
-| 当前源码结构 | **24 模块／46 项声明能力**；**211 功能／642 实现／857 绑定／3428 评分单元／176 工作流** | [模块边界](STUDIO_MODULES.md)、[功能图谱](FUNCTION_ATLAS.md) |
+## Versions and delivery
 
-0.2.9 源码收录[触发区占用](SCENE_PHYSICS2D.md#多对象压力板与触发区占用)、[自由平面行为意图](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)、[验收样本定位](SCENE_PHYSICS2D.md#从验收条目定位物理样本)和[碰撞示意](SCENE_PHYSICS2D.md#查看位移与碰撞示意)；0.2.8 的 Bevy 入口验收及垂直／事件平台能力继续保留。源码推送不会自动更新本机或其他机器的安装。0.2.10 发布时，11项功能的交付状态更新为源码交付，其余原评分和证据保留审查时点，不因发布提高实现、验证或解耦评分；图谱计数也不是全部平台的支持率。
-
-0.3.2 之后的[cookie 安全修复](SECURITY_COOKIE_2026-12-02.md)将 Tauri 传递依赖 cookie 0.18.2 升至官方补丁 0.18.3，处理私有加密 Cookie 在特定 Unix fork 配置下的 nonce 重用告警。当前仅启用默认 feature，未发现应用私有 Cookie／fork 路径，仍采用补丁升级；Lese 16 项操作合同保持。应用版本仍为 0.3.2，未重打包或更新安装，实际检查见[安全专题](test-results/cookie-security-2026-12-02/README.md)。
-
-0.2.9 已收录 0.2.8 后续提交的 [ZIP 安全修复](SECURITY_ZIP_2026-11-04.md)升级 zip 9.0.5，并在桌面／移动入口显式验证双头一致性；旧安装包尚未重建，验证范围按独立记录阅读。
-
-`.viento.zip` 保存作者工程和素材；`.viento-build.zip` 交付已经生成、可审查的后端工程，仍需要相应工具。独立可运行游戏程序的发行导出尚未接通。工具、缓存和生成工程与作者数据分离，见[数据目录](WORKSPACE_LAYOUT.md)和[工程交付](BACKEND_PROJECTS.md#交付生成工程)。
-
-0.2.10 已将二维作者工作平面与运行视口分离，视口外实例可查看和布置，提供全部／选择取景及有界负坐标网格。该增量验证完整作者操作范式，界面和JS仅为当前承载；未来由ns-nova原生Studio接替。编辑工作平面范围见[专题](test-results/scene2d-world-workspace/README.md)；独立[运行主相机](SCENE_CAMERA2D.md)现支持Godot组装中的固定中心和稳定实例跟随，作者／事务／冻结准入／真实窗口／包迁移分别验收。
-
-## 已实现的能力
-
-| 工作环节 | 当前能力 | 使用说明 |
-| --- | --- | --- |
-| 设定与正文 | Markdown／TXT／JSON／YAML，源码、分段和字段表编辑；保留原格式，检查外部冲突；中英日界面 | [字段编辑](FIELD_EDITING.md)、[语言](LANGUAGES.md) |
-| 类型与模板 | 工程独立的类型、解析规则、布局和模板；通用起始工程，游戏／文学／戏剧／影视等 OC 用途 | [工程模板](PROJECT_TEMPLATES.md) |
-| OC 与用途投影 | 同一 OC 建立多份投影，继承子模板、独立配置、关联原设定并登记依赖 | [投影](OBJECT_PROJECTIONS.md) |
-| World 与素材 | 对象／字段／关系／资源查询和受限语义命令；图片、视频、音频引用；分享、单素材导出、选择式资源包与完整迁移 | [World](WORLD_PROJECTION.md)、[导出](EXPORT.md)、[资源包](RESOURCE_PACKAGES.md) |
-| 俯视收集参考初稿 | 独立普通作者工程，以真实碰撞串起三枚晶体、计分、实体门、受伤、胜负与重试，组合相机／HUD／动画／声音；仍为有限会话，未证明完整 0.3 出口 | [样例](../examples/topdown-collect/README.md)、[实测](test-results/topdown-collect/README.md) |
-| 场景屏幕 HUD | 独立文档、文本／数值条、有序叠放与九点锚、临时样本／完整审阅保存；Godot 组装只读共享状态，首次三文件事务可恢复 | [HUD](SCENE_HUD2D.md)、[0.5.0 出口](MILESTONE_0.5.0.md) |
-| 二维场景 | 稳定实例、组织分组、大纲、继承覆盖、保存态／草稿预览、布局拖动、对齐及位置历史；独立固定／实例跟随运行主相机、逻辑构图拖动、可选世界边界与显式审阅保存，来源可定位原文 | [二维功能对接](FUNCTION_MAPPING_2D.md)、[相机](SCENE_CAMERA2D.md)、[构建](PROJECT_BUILD.md) |
-| 片段配方 | 定义、放置、共享演员和组结构；局部覆盖、恢复继承、单／多实例位置及整组偏移；审阅原文草稿后普通保存 | [配方](SCENE_COMPOSITION.md)、[独立创作流程](SCENE_AUTHORING.md) |
-| 脚本与行为 | 内置 GDScript／Bevy Rust 起始草稿，首次多绑定创建及逐绑定参数、显式接口补缺、名称／音轨连接，后续工作树另增首次命名动画片段选择及 Lese 创建提案；已有参数／信号表单及脚本关联；可显式复制绑定到所选实例，首次创建可暂存配置并在普通脚本保存／取消后明确返回；文本辅助和诊断回源 | [行为](SCENE_BEHAVIORS.md) |
-| 同场景原地重启 | 独立访问接口重新实例化当前成员，只覆盖指定共享键；旧访问撤销、未列进度和累计预算保持，原导航／重试仍拒绝自身 | [原地重启](SCENE_RESTART.md)、[本轮验证](test-results/scene-restart/README.md)；尚未随新版安装程序验收 |
-| 暂停与恢复 | Godot组装的独立控制器、同一访问玩法／媒体与游戏时钟暂停、失焦保护及恢复松键闸门；墙钟和累计预算保持 | [暂停指南](PROJECT_PAUSE.md)、[作者链证据](test-results/project-pause/browser/README.md)；原生／离线与完整应用回归已通过，Bevy未接入 |
-| 失败页关卡重试 | 按动作重新进入另一个成员，显式JSON初始化分数/生命等键；原子覆盖、旧访问撤销、未列进度和预算保持 | [关卡重试](SCENE_RETRY.md) |
-| 项目组装 | 多场景成员、启动入口与独立键盘映射；Godot 支持场景切换、跨场景共享标量状态和项目事件；本版提供按动作／事件导航的普通TXT起始内容与组装目标准入，Bevy 数据通道仅运行入口 | [组装](PROJECT_ASSEMBLY.md)、[导航](SCENE_NAVIGATION.md)、[状态](PROJECT_SHARED_STATE.md)、[事件](PROJECT_EVENTS.md) |
-| 声音 | 首次创建、轨道编辑／复制／移除、时间提示编排、绑定 WAV 选择与试听；Godot 行为播放／停止及命令记录 | [声音](SCENE_AUDIO.md)、[行为声音](PROJECT_AUDIO_CONTROLS.md) |
-| 动画 | 视觉属性和网格序列帧、片段与轨道创作、整场景／逐实例预览；Godot 播放控制、自然完成、状态转换、条件、进入来源和试算用例 | [动画](SCENE_ANIMATION.md) |
-| 二维物理 | 矩形／圆形、静态障碍、角色碰撞与触发区域；首次创建、实例修复、字段编辑、保存态空间图、偏移／尺寸编辑及角色停止／滑动选择；物理观察、重力／跳跃、起跳／落地和自由平面移动碰撞事件、单向平台下穿、水平／垂直往返、端点事件及触发区事件驱动的平台启停；0.2.9 的[触发区占用模板](SCENE_PHYSICS2D.md#多对象压力板与触发区占用)汇总多对象首入／末离，按板UUID连接平台；支持重力角色的行为局部运动意图，0.2.9 另接入[自由平面角色二维意图](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)，以及单场景、无行为／声音／动画的物理输入回放与独立验收；0.2.10 可按实例 UUID 独立输入、切换时间轴目标并保存迁移；0.2.9 可从验收条目定位实际物理样本，以等比示意比较请求／实际端点及接触法线，再明确打开声明来源 | [物理](SCENE_PHYSICS2D.md) |
-| 三维实验 | 方块、相机、灯光、雾与通用粒子场；九类原文编辑区、检索／点选／取景与 WebGL2 预览；独立 Godot 导出 | [3D](SCENE3D.md) |
-| 构建、运行与检查 | 冻结输入、工具身份、任务取消与诊断、后端工程目录；有限输入回放、运行对象、用例／有序验收组及成员报告；原始留存范围、独立生命周期及有限执行预算；真实时钟、因果锚点、业务帧、媒体请求和事件位置观察 | [构建](PROJECT_BUILD.md)、[运行验收](RUNTIME_CASES.md)、[验收组](RUNTIME_CASE_SUITES.md) |
-
-原文、登记、素材是作者数据；解析结果、预览和生成工程是派生数据。专用编辑区沿 **检查 → 完整审阅 → 应用草稿 → 普通保存** 交接；首次创建等跨文件动作另走有界事务。临时预览、选择、取景和运行观察不直接取得保存权限。
-
-二维实例目前限 1–128 个，v3 的组织组不改变绝对坐标或叠放顺序。配方显式生成独立 Scene2D 后进入运行链，后续编辑生成场景不会自动回写配方。物理空间图展示作者几何，不是物理模拟器；空间手势只修改声明几何；角色滑动由 Godot 运行层求解。
-
-## 平台接入
-
-表中“源码已接入”说明有对应实现；“实测”限定具体宿主和任务。未验收的平台不据此判定为不能运行，也不承接其他平台的通过结论。
-
-| 宿主／执行通道 | 已接入范围 | 已有证据与当前边界 |
-| --- | --- | --- |
-| Linux 本地编辑服务＋Chrome | 当前作者编辑、World、资源、场景、组装及构建工作台 | 事件位置面板有三语／两尺寸独立组件及受控本地服务的构建对话框接线证据；合成快照不替代完整应用或引擎验收。其他作者流程按各专题范围验证 |
-| Tauri 桌面 | 作品库、本地工程、原生归档、媒体和 Web 编辑宿主 | 0.2.0 AppImage 已验编辑媒体、导出、配方到 Godot 无头链及动画试算；0.2.1–0.3.2 尚未随新安装程序验收；0.2.6 DEB 曾解包后使用隔离数据实测，未覆盖已安装程序 |
-| Windows／macOS | 桌面构建与宿主源码 | 系统选择器、解码、生命周期、签名及具体安装产物须在目标系统验收；Linux 证据不能替代 |
-| Android 预览宿主 | 私有工程目录、正文／字段编辑、三语、起始工程、完整 v2／v3 包导入导出 | 类型配置界面、World、媒体插入播放、选择式导出、场景编辑与引擎执行尚未接入移动宿主；完整包仍保留相关作者数据。设备覆盖按[移动端说明](../mobile/README.md)与专题记录区分 |
-| Godot 4 | 图片、GDScript 行为、项目组装、声音、动画和当前二维物理；无头及独立窗口；另有 3D 导出 | 本版观察链与媒体请求有真实无头专题证据；回执不代表扬声器验收。3D 粒子使用独立图形／软件图形证据，不能用 dummy 渲染器证明像素或物理 GPU |
-| Bevy 数据通道 | 无图二维场景、可信运行程序、有限方向回放和实例采样；受限组装检查全部成员并仅运行入口，支持入口方向回放 | 与 Godot 分别验收；未接项目输入映射、场景切换、图片、声音、窗口、物理或 GPU 通道 |
-| Bevy Rust 作者通道 | 独立 Cargo 源工程、就绪／固定步自身位置回调、参数与事件 | 已有实际 Cargo／Chrome／工程交付证据；需固定工具链与缓存，未接有限输入回放、图形窗口和热更新 |
-| ns-nova／yalivia／Nuislang | 原生接入目标 | 尚无产品执行适配器或原生 GUI 验收；后续按真实可调用工具链接入 |
-
-只读浏览服务不开放语义写入、项目配置或引擎执行；资源包仅开放清单与导出。Web/Tauri 的共享资源准备测试、移动纯模块测试都不等于系统窗口或设备验收。执行通道的详细能力见[中间层](BACKEND_MIDDLEWARE.md)与[Bevy](BEVY_BACKEND.md)。
-
-## 验证边界
-
-0.3.2 源码发布的版本一致性、源码归档和完整检查见[本版发布检查](test-results/release-0.3.2/README.md)。本次仅将 Lese 基线、首次动画选择与 Lese 行为创建三项功能的 11 个交付评分从工作树 2 调整为源码交付 3；实现、验证、解耦及其他功能评分保持，不由升版推导新安装或设备验收。
-
-0.3.1 之后的[首次动画片段选择与 Lese 同步专题](test-results/scene-behavior-create-animation/README.md)记录本轮独立作者任务、参数保真、来源／迟到请求、16 项操作目录、真实 Rust VM 与显式行为创建提案。提案按完整正文及两项逻辑变更审阅，再调用原三文件事务；纯填入只返回 JSON。一程序一提案、16 项待处理记录、5 分钟期限和已派发失联 `unknown` 不重放继续保持。具体通过计数与原生范围以专题实际记录为准，不改写旧专题，不外推完整参考游戏、新安装或其他平台。
-
-0.3.1 收录的首次行为创建按三个独立开发专题验收：[参数配置](test-results/scene-behavior-create-parameters/README.md)、[名称连接](test-results/scene-behavior-create-references/README.md)、[音轨选择](test-results/scene-behavior-create-audio/README.md)。真实 Chrome 从空白结构保存作者工程，再直接进入 Godot 验证重试／HUD 或声明音轨；三个纵切不相加为整款游戏验收。音轨验证采用 Headless／Dummy 驱动，确认流、播放器、音量及循环状态，没有扬声器听测。升版后检查以[0.3.1 发布记录](test-results/release-0.3.1/README.md)为准，旧专题的完整检查计数与执行来源不重标。
-
-本轮[暂停作者链](test-results/project-pause/browser/README.md)已通过真实Chrome：11PNG、9组三语390px布局、零异常；完整UI创建／关联／三参数编辑／审阅／保存／重开及取消零写入分别核对，12条既有绑定字节保留。102文件现场、101份标准作者数据与README旁附经标准ZIP导出和真实Rust导入恢复逐哈希验证，18份素材及登记完整覆盖。核心与作者专项已接通，**暂停最终Godot原生3/3；完整应用9623项：8929通过、694条件跳过、零失败／取消；退出0，2281份受检来源前后保持**；不据此宣称安装、持续运行或完整菜单通过。
-
-本轮[绑定配置复制专题](test-results/scene-behavior-binding-copy/README.md)已完成纯模块 **12/12**、界面 **14/14**，Chrome **11 张截图／九组三语窄屏布局／零页面错误**；实际临时工程复制、取消、重新审阅、普通保存与重开分别核对，98 份正式示范文件保持。复制不重写参数中的引用，也未更改作者格式、元数据关系或运行协议。Godot原窗口与标准ZIP离线2/2通过，各10阶段／6访问／11PNG，直接使用界面保存的98文件；最终完整应用9541项：8853通过、688条件跳过、零失败／取消，2237份来源前后保持。实际环境与首轮驱动失败见专题，不推导安装验收。
-
-0.2.10 的[发布检查](test-results/release-0.2.10/README.md)完成完整应用 **9515项：8827通过、688条件跳过、零失败／取消**，版本／源码分发专项8/8；2265份Git清单来源检查期间不变。14,002份既有证据、50份旧发布记录、86份后端GD／文本和98份示范文件保持原字节；本次未重跑浏览器／Godot窗口或更新安装，以下开发专题保留原执行条件。
-
-[晶石庭院专题](test-results/topdown-collect/README.md)以实际可编辑作者工程组合既有能力，不新增运行协议或更改旧后端脚本。普通依赖／生成／两种作者包迁移与源码分发专项 5/5；Godot 原窗口和标准 ZIP 离线各完成真实方向键拾取／碰撞／胜负／重试，合计两窗、12 次访问、20 个阶段、22 张游戏截图；输入由 XTest 合成。Chrome 另完成 11 张截图、九组三语窄屏布局、保存取消／重开和 UI 检查构建，未声称从空白逐步界面复建。最终完整应用9442项：8754通过、688条件跳过、零失败／取消，退出0；2771份代码／示范文件前后不变。首轮外层收集143与最后完整重跑分别保留，来源范围以本轮报告为准；不外推扬声器听感、暂停／存档／长期运行、独立发行或已安装程序。
-
-[关卡重试专题](test-results/scene-retry/README.md)接通失败页重进关卡及显式标量初始值，复用旧切换/状态协议，新增Godot0.46.0独立端口和认证外层。新增专项35项32通过3原生条件跳过；真实原生3/3含6合同场景、17解析对照、2个XTest窗口8访问/8PNG，标准ZIP离线重跑；Chrome三语390px、7PNG/17来源守卫。原功能真实49项首轮48通过/1数量断言过期，校正后该项真实复验1/1；宽守卫的13项无关测试断言更新和收集进程中断单独留证。完整应用9436项：8750通过、686条件跳过，零失败/取消，2666来源检查期间不变；之后仅校正并原生验证该条件测试数量与组合库存断言，应用源码不改。旧7专题481、85GD/text及13020历史证据保全，只新增retryGD；不代表同场景即时重启、完整胜负/暂停/存档/长期游戏、独立发行或安装。
-
-[场景导航专题](test-results/scene-navigation/README.md)补齐按动作／事件切换的普通作者模板、完整组装成员预检和既有输入建议，三语作者保存、资源包迁移与Godot原窗口／离线工程分别验收。新专项31项28通过3原生条件跳过，真实原生3/3；两个窗口合计12访问、16次事件发布、16次投递与6PNG，XTest为合成窗口事件。修复损坏成员场景导致合法目标误报的诊断顺序问题；首轮与修复后完整回归分别保留。最终完整应用9401项：8718通过、683环境跳过，零失败／取消，2648代码／测试来源前后不变。旧6专题360文件、85后端GD／文本和13020历史证据保全；不升级应用、执行描述符或运行协议，不代表鼠标菜单、完整胜负／重开／暂停、存档、持续运行、独立发行或安装。
-
-[HUD专题](test-results/scene-hud2d/README.md)接通独立作者文档、有序文本／数值条、九点屏幕锚、临时示例和完整审阅保存；首次三文件事务v14的9处真实SIGKILL恢复验证，既有文档版本保护保存。新增76项72通过4原生条件跳过；独立Godot4/4、15观察／4PNG／九锚／标准ZIP离线，Chrome105断言／33源码／9张三语截图。完整应用9370项：8690通过、680环境条件跳过，零失败／取消，2634源码前后不变。修复冻结同帧像素滞后及多行预览，旧五专题292文件、13020历史证据与83旧GD／文本保留。当前为只读HUD，不证明菜单交互、存档、持续运行、独立发行或安装；这些进入[0.5.0两款参考小游戏门槛](MILESTONE_0.5.0.md)。
-
-[世界边界专题](test-results/scene-camera2d-limits/README.md)通过显式作者相机v2保存四边范围，并保留期望中心与实际取景。真实Chrome107断言；Godot5/5、33观察样本／3张窗口PNG，包含分数边界、小世界、实际窗口resize、场景重入、跟随偏移、动画视觉隔离及原物理角色运动；标准工程ZIP在原作者／build路径移离后仍可导入、检查并运行。只新增边界适配层，事务日志v13、Scene2D与运行线协议保持。旧v1生成文件及sourceMap保持，源码指纹按实际实现更新；完整应用9294项：8618通过、676环境条件跳过，零失败／取消，2609受检来源前后不变。不外推硬GPU、安装、HUD或Bevy相机。
-
-[相机构图专题](test-results/scene-camera2d-composer/README.md)为运行主相机增加逻辑几何示意：拖动或方向键只改数字表单，仍需重新审阅和显式保存；适配、平移、示意缩放及组装入口视口参照只影响编辑视图。几何与参照读取失败只关闭示意，数字编辑保持可用。固定和同OC第二实例跟随均经过实际Chrome保存、标准Godot构建和窗口像素核对；当前场景设计视口与组装入口尺寸分别展示，不含素材、动画、物理模拟或屏幕空间HUD。该构图增量没有增加作者格式、运行协议或后端版本。其新增定向55/55，最终Chrome132断言；完整应用9247项：8576通过、671环境条件跳过，零失败／取消，2600份受检来源前后不变。
-
-[运行相机专题](test-results/scene-camera2d/README.md)在真实Chrome完成117断言，含三语390px、创建／取消、真实HTTP409后保留表单重审保存与no-op无写；真实Godot5/5、33观察样本／5张PNG、物理／作者动画轨道／场景重入和工程ZIP离线运行分别留证。图形为Xvfb＋Mesa llvmpipe软件OpenGL；不外推硬GPU、HUD、Bevy相机或安装验收。最终完整应用9192项：8521通过、671条件跳过、零失败／取消，2589代码／测试来源前后不变；首轮3项便携兼容回归及修复后完整重跑分别留在专题。
-
-世界工作平面本轮完成完整应用 **9118项：8452通过、666条件跳过，零失败／取消**；纯几何12/12、画布48/48、界面与三语83/83。真实Chrome检查负坐标／框外像素、点选、多选拖动与普通保存，资源包恢复后由标准Godot无头运行与独立原生探针核对世界坐标；取景未改运行viewport。全量期间仅独立观察脚本修正，生产和单元测试来源保持；首败和来源例外分别留在[专题](test-results/scene2d-world-workspace/README.md)，不外推运行相机或安装版。
-
-0.2.10 收录的[逐角色物理回放](test-results/physics-instance-replay/README.md)在0.2.9开发时点完成完整应用 **9096项：8430通过、666条件跳过，零失败／取消**；纯合同25/25、后端24/24、界面及三语43/43按各自范围留证。真实Chrome/Godot核对独立方向与第7/13步起跳、验收定位、三语390px及资源包离线恢复重跑；v2、v1和迁移后三份完整120样本分别保存。首轮旧版本断言失败、精确修正及全量复验分开记录，未更新安装程序或改写旧证据。
-
-0.2.9 的[发布检查](test-results/release-0.2.9/README.md)完成完整应用 **9058项：8397通过、661条件跳过、零失败／取消**；版本与临时源码归档8/8、真实Godot原生组17/17。首次触发区测试时序失败、保持断言的等待修复与最终复验分别留证。开发专题161份文件字节保持，该次发布没有重新运行浏览器或更新安装程序。
-
-升版前的[物理样本示意专题](test-results/physics-sample-diagram/README.md)完成完整应用 **9058 项：8397 通过、661 条件跳过、零失败／取消**，最终受影响链105/105；首次完整进程中断及重跑分别留证。真实Chrome／Godot核对碰撞与自然零位移的实际SVG几何、全精度数值、三语390px、独立原文导航和新任务撤销，39个作者文件摘要保持。纯模型、界面与实际引擎范围分开，原协议／0.41执行描述符保持；不代表安装验收。
-
-升版前的[自由平面行为意图专题](test-results/scene-physics2d-planar-intent/README.md)完成完整应用 9037 项：8376 通过、661 条件跳过、零失败／取消；作者专项132/132、generated11/11（含7组真实Godot）、适配器11/11，以及端口组件8组170断言分别按各自范围留证。真实Chrome三语作者链、57文件不变、19文档恢复及生成ZIP离线运行通过；实际键盘设备、其他后端与安装不在本轮范围。
-
-0.2.8 后续工作树补齐[物理验收条目到实际样本与原文来源](test-results/physics-case-inspection/README.md)：本轮完整应用检查 9015 项，8363 通过、652 条件跳过，零失败／取消。完整检查启动后还发现并修复状态长摘要溢出与焦点滚动问题；最终受影响链 73/73 及真实 Chrome／Godot 五任务复验通过，中英日 390px 可操作，39 个作者文件摘要保持。执行时点与源码范围分别见专题，不将最终定向复验描述为再次全量重跑，也不外推为安装验收。
-
-0.2.8 收录的[平台启停开发专题](test-results/scene-physics2d-platform-control/README.md)分别记录普通脚本创建/保存/绑定、中英日窄屏、Godot压力板联动与生命周期、严格库存、资源迁移及工程交付；与[垂直平台专题](test-results/scene-physics2d-platform-vertical/README.md)按各自时点阅读，不改写为发布或安装验收。升版前开发阶段完整应用检查 8995 项：8344 通过、651 条件跳过、零失败／取消；平台控制真实 Godot 主组 13/13、暂停起跳／下穿 2/2，另有既有物理回放和预算／调度兼容复验；条件与日志见该专题，不合并作覆盖率。
-
-0.2.8 发布检查完成完整应用 8995 项：8344 通过、651 条件跳过、零失败／取消；Rust 核心 420/420、版本与源码归档 8/8、真实 Godot 13/13、Bevy 2/2 通过。实际命令、工具与范围见[本版发布检查](test-results/release-0.2.8/README.md)；[0.2.7 发布检查](test-results/release-0.2.7/README.md)保留原时点。开发阶段分别验证了[键盘输入映射](test-results/project-input-map/README.md)、[物理回放验收](test-results/physics-replay-acceptance/README.md)、[Bevy 项目组装](test-results/bevy-project-assembly/README.md)及[入口回放](test-results/bevy-project-control-replay/README.md)；这些记录保留各自的执行时点，不视作发布时重新运行。
-
-此前 **0.2.6** 发布检查的 app-only 共 **8684 项，8122 通过、562 条件跳过，零失败／取消**；Rust 核心 **417／417**、版本与源码分发专项 **8／8**，详见[历史发布检查](test-results/release-0.2.6/README.md)。升版前 **0.2.5 工作树**的[事件位置面板专题](test-results/runtime-event-positions-ui/README.md)也记录相同的完整检查计数；它是另一执行时点的开发证据，原版本、日志和源码摘要不改写为本轮重跑。发布全量的条件跳过不替代下列真实引擎专题。
-
-| 0.2.6 收录专题 | 独立开发证据与范围 |
+| Layer | Current scope |
 | --- | --- |
-| [调度时钟与预算窗口](test-results/runtime-execution-clock/README.md) | 最终真实 Godot 9／9、宿主异常边界 3／3；核对引擎帧对、七维差值、32 窗轮转、零用量及取消／失败终态 |
-| [因果锚点](test-results/runtime-causal-anchors/README.md) | 新真实 Godot 4／4、原调度回归 9／9、宿主 4／4；长尾依赖、逐实例播放来源、未决投递和跨访问释放 |
-| [精确业务帧](test-results/runtime-execution-frames/README.md) | 新真实 Godot 4／4、旧交付 6／6、调度／因果回归 13／13；真实输出时钟、零成本回执、尾部及取消保留 |
-| [动画请求](test-results/runtime-animation-requests/README.md) | 真实 Godot 主组 23／23、兼容组 7／7，含新请求 7 案；接受／应用／中止、FIFO、实例与片段边界、取消和终态轮转 |
-| [音频请求](test-results/runtime-audio-requests/README.md) | 新真实 Godot 7／7、旧动画与迁移 8／8、原音频 5／5；库存 16／16 含真实导入检查，覆盖固定 UID、混合媒体、拒绝及未决保留 |
-| [事件位置](test-results/runtime-event-positions/README.md) | 定向 171／171、新真实 Godot 6／6、媒体兼容 14／14；逐接收者、嵌套与部分失败、尾部淘汰及任务交接 |
-| [事件位置面板](test-results/runtime-event-positions-ui/README.md) | 定向 162／162；Chrome 独立组件以合成快照验证中英日及宽／窄屏共 6 组，另用受控本地服务核对真实构建对话框接线；未运行 Godot 或已安装程序 |
+| Source release | **0.3.3**: Lese runner/control-manifest separation; menu/pause/restart combined in Crystal Courtyard; existing dirty-behavior script return; English-primary maintained guides |
+| Studio control scope | 16 typed Lese saved-state/query/fill/proposal operations; runtime discovery keeps effects/readiness separate from grants and dispatch authority |
+| Last locally accepted Linux installation | **0.2.0**; later source changes are not implied to be installed |
+| Godot adapter | **0.49.0**, separate from Studio product and author-format versions |
+| Lese execution | Explicitly prepared native Rust worker, carrier protocol 4; no enabled official WASM/JSPI integration or AI chat assistant |
 
-各专题保留首次失败、修复、实际复验范围及源码摘要。专项与完整检查有交集，不相加为覆盖率；条件跳过不算真实工具通过。浏览器独立组件和对话框接线不能替代完整应用流程，原生无头回执不能替代图形、扬声器或设备验收。原生运行后仅调整非原生测试的情况按对应来源守卫说明，不能把旧引擎记录改标为最终测试文件更新后的重跑。
+The [0.3.3 release notes](RELEASE_0.3.3.md) and [release verification](test-results/release-0.3.3/README.md) describe this source delivery. The [0.3.2 release](RELEASE_0.3.2.md) and [its verification](test-results/release-0.3.2/README.md) retain their original execution scope. This release does not update the locally installed application.
 
-Godot 音频退出修订独立验证于[补丁专题](test-results/godot-audio-shutdown-patch/README.md)：42 个独立探针及 33 个项目用例通过，31 次项目原生运行无该路径的退出残留；原官方引擎保留，本机默认工具已经切换。它不代表上游补丁已合并、全部音频路径已验证或 Studio 安装包已更新。[原调查](test-results/godot-audio-shutdown/README.md)及当时仍有警告的因果专题保持原记录，重建和回退见[工具链指南](GODOT_TOOLCHAIN.md)。
+## Creation capabilities
 
-此前物理玩法、原始留存与有限执行预算见[0.2.5 记录](RELEASE_0.2.5.md)及其[发布检查](test-results/release-0.2.5/README.md)；基础物理和碰撞响应见[0.2.4](RELEASE_0.2.4.md)与[0.2.3](RELEASE_0.2.3.md)。所有历史专题、源码摘要与安装记录保持原时点，完整入口见[历史索引](history/README.md)。验证方法与跳过原因处理见[验证指南](TESTING.md)。
+| Area | Implemented | Current boundary |
+| --- | --- | --- |
+| Workspace and documents | Project-owned types/templates; Markdown/TXT/JSON/YAML; source, section and field editing; stable document/asset identity | New workspaces use v3; legacy formats retain their own paths. No automatic broad rewrite |
+| Media and portability | Image/video/audio insertion and references; reader exports; complete author archives; selective packages; individual original files | Browser decoding and Android media support remain host-specific |
+| World and projections | Read-only World view, property changes, recoverable commands, explicit relations/resources, multiple purpose-specific OC projections | Not an automatic conversion of arbitrary stories into executable games |
+| 2D scene authoring | Instances/groups/layout, composition recipes, behavior bindings, sound, animation, physics, camera and HUD editors | Each editor has its own draft/revision boundary; organizational groups are not transform hierarchy |
+| Project execution | Assembly, input mapping, session state, events, scene switching, retry/restart, optional pause and keyboard/mouse menus | Finite preview sessions and cumulative execution budgets remain |
+| Studio automation | 16 Lese operations sharing existing domain services; reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
+| Film | Characters, outlines, script scenes, shots, locations, props and production planning | No editing timeline, camera execution or finished-film render |
+| 3D | Independent Scene3D blocks, camera/light/environment/fog/particles, preview and Godot source project | Not part of 2D project assembly; no general imported-model pipeline |
+| Bevy | Data and Rust headless channels, limited data-project execution and source delivery | No graphics/audio/animation/physics parity; Rust channel lacks project assembly |
 
-## 尚未实现的目标
+## Reference-game verification
 
-调度时钟、请求状态及事件位置已经可观察，但当前仍是有限会话；完整语义账本、身份去重与 FIFO 未裁剪，累计预算也不因轮转或场景切换重置。持续运行、宿主实时准入和其他跨尾部引用需要独立合同。
+[Crystal Courtyard](../examples/topdown-collect/README.md) combines real collection, scoring, a gated exit, damage, win/loss, retry, start/result menus, P pause/resume and R in-play restart using ordinary author documents and the existing runtime.
 
-俯视收集初稿已经串起实际收集、计分、开门、伤害与结果流程；下一轮围绕它验证成员／实例／动作选择的实际效率，逐步从空白界面复建，复核0.3.0已收录的同场景重启／暂停与键鼠菜单，并记录跨编辑区交接缺口。规划依次为 **0.3 第一款完整可玩游戏 → 0.4 持久存档、持续运行、第二款游戏与独立发行候选 → 0.5.0 稳定交付验收**；具体入口、依赖和完成条件统一见[路线图](ROADMAP.md#内置创作到交付的推进顺序)。这些是目标，不是当前能力或升版声明。Bevy 按真实共享需求跟进，3D 与原生 Studio 单独推进。
+The [combined-flow report](test-results/topdown-game-flow/README.md) records real Chrome authoring, native Rust Lese control, original Godot windows and a standard generated-project ZIP run offline after moving roots. Each new native route has seven visits, fifteen stages and 137 admitted events. Its non-overlapping application/atlas phases passed **9,337 tests**, with **700 conditional skips** and zero failures. Separate native tests are not added to that total. Original author data and historical evidence remained intact.
 
-LSP 标准接口、跨视图统一撤销、Live Build、内嵌运行视口、原生 ns-nova GUI／执行器及 GPU 计算通道仍在路线内。当前粒子参数能表现雨雪，但没有积雪、粒子碰撞或完整天气玩法系统。进入条件见[路线图](ROADMAP.md)。
+This verifies an existing editable reference project, not a full from-blank creation task, a cross-launch save, thirty-minute play, standalone distribution or acceptance in a current installed candidate. The original [gameplay report](test-results/topdown-collect/README.md) remains an earlier independent record.
 
-## 0.0.10 之后的 3D 开发验证记录
+## Existing behavior script handoff
 
-逐轮开发日志已迁入[状态历史快照](history/status-2026-10-25.md)。该快照保留整理前的全部内容及当时版本说明；它记录历史时点，当前判断以本页与相应专题为准。
+The existing behavior editor now retains dirty raw JSON and local multi-binding edits while creating an ordinary TXT script, then explicitly returns after source/dependency checks. Previous approval is revoked; normal review, draft application and Save remain required. No script is selected or linked automatically. Its [separate acceptance](test-results/scene-existing-script-return/README.md) records 126 focused passes, 8 new Chrome screenshots and the original three-case/17-screenshot regression with one real Godot run. The continuation is in-memory, GUI-only and does not add a persisted format or Lese operation.
 
-0.2.10 的[参数参考](SCENE_BEHAVIORS.md#按名称填写成员实例与输入动作)将成员、当前场景实例和已保存输入动作选入普通String：显式组装、填入前重核来源，随后沿原有原文审阅／普通保存。真实Chrome三语窄屏、取消／保存重开、迟到回复和477项相邻回归的范围见[独立专题](test-results/scene-behavior-reference-picker/README.md)；这项辅助不增加运行后端能力，不替代从空白复建或0.3／0.5出口。
+## Platform scope
 
-参数参考增量的最终完整应用检查为9496项：8808通过、688条件跳过、零失败／取消，退出0；2932份来源检查前后不变。[最终回执](test-results/scene-behavior-reference-picker/final-verification.json)区分原有专题与本轮新增范围；本机安装未更新。
+| Host or backend | Evidence and limits |
+| --- | --- |
+| Linux desktop | Actual installed 0.2.0 evidence is retained separately. Current browser/native source tests do not update that installation |
+| Local browser | Main authoring and build service; read-only browsing is separate. Requires an existing workspace and host-configured tools |
+| Windows/macOS | Packaging configuration exists; native interaction, signing and current installer acceptance need their own machines |
+| Android preview | Private workspace storage, editing, migration and three-language UI have separate device/emulator records; not the desktop Node/build/media workflow |
+| Godot | Primary 2D verification backend. Native tests may use Xvfb/Mesa and injected input; this is not hardware-GPU or physical-input evidence |
+| Bevy | Independently prepared trusted headless tools and separate declared capabilities |
+| ns-nova/yalivia | Native target architecture; no claim that current execution or GUI already runs on it |
 
-0.2.10 进一步补齐[官方重试参数起始项](SCENE_BEHAVIORS.md#官方重试脚本的参数起始项)：显式加入原脚本三项String默认值，已有参数不覆盖；可选接口改变仅撤销旧辅助按钮，普通审阅保持。初始化零正文的空白结构后，真实界面创建八文档的两场景试点，并在标准Godot窗口验证Enter进入Level及HUD Score0／Health3；[独立专题](test-results/scene-retry-parameters/README.md)区分浏览器、原生和完整应用范围，不表示桌面库创建或整款游戏复建完成。
+## Remaining release gates
 
-官方重试参数起始项的最终完整应用检查为9515项：8827通过、688条件跳过、零失败／取消，退出0；2940份受检来源前后不变。两场景作者操作和真实窗口的边界见[最终回执](test-results/scene-retry-parameters/final-verification.json)，不替代既有历史专题或安装记录。
+Complete the first game through the built-in UI from a blank project. Then define persistent progress and bounded sustained execution, build the platformer reference, package standalone Linux x86_64 games with font/license closure, and repeat both full creation/delivery tasks in a current installed Studio candidate. Both games require actual thirty-minute sessions before 0.5.0 acceptance.
 
-本轮[原地重启专题](test-results/scene-restart/README.md)完成针对性49/49、真实Chrome11PNG／九组三语布局，以及Godot3/3（8个接口模式；原窗口和标准ZIP离线各11阶段／4访问／94事件／9PNG）。使用界面实际保存100份作者文件，旧11条绑定保真；受伤／开门后重启恢复明确状态，预算和访问编号继续。全量结果以专题最终回执为准；不外推暂停、存档、独立发行或新安装验收。
+Author archives, generated source-project ZIPs, standalone games and Studio installers are distinct deliverables. A backend audio acknowledgement does not prove sound reached a speaker; an unresolved callback request does not prove the callback has not executed. Use the [middleware contracts](BACKEND_MIDDLEWARE.md) and scoped evidence to interpret observations.
 
-同场景重启的最终完整应用 9574项：8883通过、691条件跳过、零失败／取消；退出0，2257份受检来源前后保持。来源、阶段范围及首轮驱动修正见[最终回执](test-results/scene-restart/final-verification.json)。
+For earlier iteration counts and results, use [validation history](history/VALIDATION.md) and the original reports. The [feature atlas](FEATURE_ATLAS.md) locates implementations and maturity evidence without treating them as an overall completion percentage.
 
-暂停专题最终完整应用回归9623项：8929通过、694条件跳过、零失败／取消，2281份受检来源在检查期间保持。之后仅修正并独立原生复验两份条件动画测试夹具（完整流与128条日志尾分别核对），生产源码未改；具体结果见[暂停验证回执](test-results/project-pause/final-verification.json)。
-
-0.3.0 源码收录[运行菜单](PROJECT_MENU.md)：独立普通TXT三参数配置，标题／结果页按钮复用导航／重试／重开，暂停页支持继续／结束；真实Button与鼠标、Tab／方向键／确认键由内置控制器处理，等待松键后才执行。旧HUD与GD／文本保留，无菜单生成内容保持；真实Chrome三语作者保存与标准作者包Rust恢复已通过；Godot4/4含完整原窗口／标准ZIP离线键鼠流程、暂停退出／Escape／真实窗口关闭、鼠标和Enter长按释放后场景重开。来源与完整应用回归见[菜单专题](test-results/project-menu/README.md)，不外推暂停中重开、从空白整款游戏、持续运行或安装。
-
-运行菜单最终完整应用回归9670项：8971通过、699条件跳过、零失败／取消；退出0，2303份受检来源前后保持。真实原生4/4、既有相机／HUD／切换／暂停25/25和动画12/12均零跳过，作者包经现有Rust真实恢复；具体来源与限制见[最终回执](test-results/project-menu/final-verification.json)。
-
-0.3.0 另收录[影视起始模板](FILM_WORKFLOW.md)：人物、剧本场次、分镜、地点、道具和制作计划复用普通文档与资源链，场次／大纲采用prose保护对白，人物背景保留自身。它是并列作者模板，不包含剪辑时间线、镜头执行、成片渲染或新引擎支持；创建、保存与迁移的实测范围见[专题](test-results/film-template/README.md)。
-
-影视模板开发专题的定向Node33/33、共用链119/119、新媒体迁移1/1和Rust模板5/5分别通过；真实Chrome8PNG／17来源稳定，影视空工程、场次／分镜保存重开与标准作者ZIP异地恢复均留证。该专题当时未重跑前轮9670项完整应用，旧报告保持原时点；具体范围见[影视最终回执](test-results/film-template/final-verification.json)。
-
-### 菜单目标作者辅助
-
-0.3.0 提供[按名称连接菜单按钮](PROJECT_MENU.md#按名称连接菜单按钮)，用于当前官方场景菜单的嵌套JSON目标。明确选组装、按钮和成员后重核来源，只填当前参数；其他条目的原文和初始化值保持。新增重试使用显式空覆盖，实际重置值须作者填写。完整验证范围见[本轮记录](test-results/menu-target-authoring/README.md)，本机已安装版本仍为0.2.0，未更新安装。
-
-### 首次行为的脚本创建往返
-
-0.3.0 已接通[创建脚本后返回场景](SCENE_BEHAVIORS.md#创建脚本后返回场景)：暂存首次行为配置，经普通TXT创建与保存，再明确返回并用新目录复核来源。原文档／绑定身份和未完成选择保留，作者明确选脚本后重新审阅；取消与改源拒绝分别验证。实际Godot无头事件来自所选第二实例；[专题](test-results/scene-script-return/README.md)不代替完整游戏或新安装验收。
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="当前能力与平台"></a>
+<a id="版本与交付"></a>
+<a id="已实现的能力"></a>
+<a id="平台接入"></a>
+<a id="验证边界"></a>
+<a id="尚未实现的目标"></a>
+<a id="0010-之后的-3d-开发验证记录"></a>
+<a id="菜单目标作者辅助"></a>
+<a id="首次行为的脚本创建往返"></a>

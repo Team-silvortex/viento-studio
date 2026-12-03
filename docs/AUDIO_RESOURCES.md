@@ -1,52 +1,38 @@
-# 音频资源引用
+# Audio references
 
-**0.1.3 收录说明**：本页标为 0.1.2 后工作树的多行为、脚本引用、Bevy Rust 与声音增量现已纳入[本版源码](RELEASE_0.1.3.md)。历史版本、模块数和验收条件保留原时点；当前为 21 模块／38 项声明能力，本次未制作或更新安装包。
+[Retained Chinese reference](AUDIO_RESOURCES.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-场景运行时的音乐与音效另见[场景声音](SCENE_AUDIO.md)：当前工作树支持独立声音声明、内置字段编辑和 Godot PCM WAV 播放；下面的素材库格式支持不等于后端执行格式支持。
+Audio uses the same asset registration, insertion and migration workflow as images/video in every document type. [Media](MEDIA_RESOURCES.md) owns general operations. **Document playback formats are independent of engine runtime formats**; [Scene audio](SCENE_AUDIO.md) describes Godot's declared PCM-WAV support.
 
-本页补充音频语法、播放与缓冲细节。导入、预览、对象绑定和资源导出的统一操作见 [图片、视频与音频资源](MEDIA_RESOURCES.md)。
+## Insert and play
 
-桌面版与本地浏览器编辑服务支持以下操作。Android 预览版的项目包保留音频字节与引用，但素材访问、插入和播放尚未接入。
+On desktop/browser, import or drag audio, or search/filter the existing asset picker. MP3, WAV, OGG/OGA, Opus, FLAC, M4A and AAC imports are allowed up to 256 MiB. No transcoding occurs; actual decoding depends on the browser/system.
 
-配音、音乐和音效与图片、视频使用同一套素材登记与引用流程，适用于任何项目类型。
-
-## 编辑与播放
-
-进入编辑状态，点击 **插入素材 → 从电脑导入**，或把音频文件拖入编辑区。素材窗口可按“音频”筛选、搜索并复用已有文件。支持 MP3、WAV、OGG / OGA、Opus、FLAC、M4A 和 AAC，单个文件最多 256 MB。
-
-文本与 Markdown 在光标处插入引用；JSON / YAML 在媒体列表中追加对象，保留原有内容、注释和换行。源码、区块与 [字段模式](FIELD_EDITING.md)均可编辑，草稿里立即显示播放器，保存后在正文对应位置显示。
-
-播放器提供播放、暂停、进度拖动和原音频下载，不自动播放。文件保留原始编码，实际播放取决于浏览器或系统解码器；离线、缺失或编码不支持时显示提示，并保留原文件入口。
-
-音频采用正常缓冲，避免 Linux WebKit 在仅加载元信息时把短 OGG 的时长算错、跳转回开头。缓冲不触发自动播放；退出编辑或替换草稿预览时，会暂停旧播放器。
-
-## 文件与引用
-
-新音频位于当前作品素材存储的 `media/audio/<UUID>.<扩展名>`，登记保存在 `metadata/assets/<UUID>.json`，类型为 `audio`。已有音频保持原目录和标识；若作品绑定外置素材目录，导入会写入该目录。素材不会写入程序目录。
-
-文本与 Markdown 使用音频扩展语法：
+Players provide play/pause, seek and original download without autoplay. Normal buffering avoids short-OGG duration/seek issues in Linux WebKit; it does not start playback. Replacing a preview/leaving editing pauses the old player. Offline/missing/unsupported content retains a useful diagnostic and original-file entry.
 
 ```md
-!audio[角色配音](asset:00000000-0000-0000-0000-000000000001)
+!audio[Character voice](asset:00000000-0000-0000-0000-000000000001)
 ```
-
-JSON / YAML 使用媒体对象，例如：
 
 ```yaml
-配音:
+voice:
   type: audio
   src: asset:00000000-0000-0000-0000-000000000001
-  caption: 角色配音
+  caption: Character voice
 ```
 
-可将对象放入任意字段或列表，无需角色专用字段。代码围栏中的引用示例保持代码显示。旧的 `assets/...` 路径仍可解析，新插入的引用使用稳定 ID。
+Any suitable field/list may contain the structured object; no character-specific key is required. Fenced examples stay code. Source/section/field edits preserve unrelated text/comments/line endings. New files use `media/audio/<UUID>.<extension>` in the active store and audio registrations; existing IDs/paths and old asset references remain readable.
 
-同一音频再次导入时复用内容一致且完整的原文件。导入完成后取消文档编辑，会保留已登记音频，便于下次使用；格式不符、超限或上传中断则清理本次未完成的临时文件。
+Identical intact imports reuse registered content. Canceling the document draft retains already-ingested audio; invalid/oversized/interrupted uploads remove incomplete temporary files.
 
-## 导出与迁移
+## Export and hosts
 
-- 离线网页分享包携带实际引用或明确绑定的音频，在网页中显示播放器及下载入口。
-- Markdown 分享包携带原始音频，并生成相对文件链接；`sources/` 保留原始引用语法。
-- 完整项目包保留全部音频、元数据与正文，并逐文件校验。恢复到其他目录后仍通过稳定 ID 访问，外置素材在迁移包内归入 `assets/`。
+Reader HTML includes referenced/bound audio players and downloads. Markdown includes original files with relative links, while sources/ retains exact input. Complete archives include every original file, registration and source; external media becomes portable assets/ and UUID resolution survives a new root. Single original export and selective packages have their own [Export](EXPORT.md) entries.
 
-回归测试覆盖格式识别、旧素材复用、源码保留、分段读取、保存重建、导出及迁移。原生桌面流程还检查常用音频编码的播放、暂停、进度跳转，以及筛选、拖入和重新打开后的引用。
+Android archives retain bytes/references but asset access/insertion/playback is not connected. Native codec/seek/device behavior requires actual host tests; a backend playback acknowledgement is not speaker evidence.
+
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="音频资源引用"></a>
+<a id="编辑与播放"></a>
+<a id="文件与引用"></a>
+<a id="导出与迁移"></a>

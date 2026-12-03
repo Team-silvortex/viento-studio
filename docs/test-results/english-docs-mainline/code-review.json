@@ -1,0 +1,113 @@
+{
+  "status": "reviewed-no-actionable-findings",
+  "reviewedAt": "2026-12-03T10:39:27.702917+00:00",
+  "method": "Independent read-only review of the production diff, neighboring ownership/navigation/save code, new capsule/coordinator and added behavior UI cases, plus frozen browser acceptance. No tests executed or product/test/document/proof files modified during this review.",
+  "scope": {
+    "productionDiff": [
+      "web/modules/app-runtime.js",
+      "web/modules/app-scene-behaviors.js",
+      "web/modules/app-scene-script-return.js",
+      "web/modules/app-studio-system.js"
+    ],
+    "newOrChangedTests": [
+      "scripts/tests/scene-existing-script-return-runtime.test.mjs",
+      "scripts/tests/scene-existing-script-return-coordinator.test.mjs",
+      "scripts/tests/scene-behaviors-editor-ui.test.mjs"
+    ],
+    "supportRead": [
+      "web/modules/app-behavior-source.js",
+      "web/modules/app-scene-script-return-host.js",
+      "scripts/tests/scene-existing-script-return-smoke.mjs",
+      "docs/test-results/scene-existing-script-return/README.md",
+      "docs/test-results/scene-existing-script-return/source-inputs.json",
+      "docs/test-results/scene-existing-script-return/verification.json"
+    ]
+  },
+  "findings": [],
+  "checks": [
+    {
+      "area": "Draft preservation",
+      "assessment": "Preparation recaptures the same five-field source before and after catalog IO, parks exact raw source/baseline/version/selection/scroll under an opaque editor ticket, and does not write author files."
+    },
+    {
+      "area": "Return revisions and races",
+      "assessment": "Coordinator rechecks originating scene and optional saved script; source navigation independently requires the original behavior baseline SHA. Source/form ownership is rechecked after async boundaries; stale input does not overwrite current drafts."
+    },
+    {
+      "area": "Close/cancel",
+      "assessment": "Suspended local form remains marked dirty and source-only dirty state is included in unload protection. Source and local form discard require explicit confirmation; current ordinary script drafts remain independent."
+    },
+    {
+      "area": "Failure and retry",
+      "assessment": "Unconfirmed saves remain dirty and block return; rejected baseline navigation retains pending tickets. Restoring exact baseline bytes permits an explicit retry. Failed restoration/resume does not claim success or release the retained capsule."
+    },
+    {
+      "area": "Linkage and review",
+      "assessment": "Ordinary new-script Save does not mutate existing behavior references/implementation. Form resume retains local binding inputs but invalidates prior approval; ordinary check, draft apply, and Save remain required."
+    },
+    {
+      "area": "Single use",
+      "assessment": "Pending/preparing gates serialize flows; opaque ticket identity, source revisions, workspace identity, sequence ownership, and token clearing prevent foreign/replayed restoration after completion."
+    }
+  ],
+  "evidenceFingerprintMatch": true,
+  "inputs": {
+    "web/modules/app-runtime.js": {
+      "bytes": 268646,
+      "sha256": "1a0d4310a311675c474ec04b7085650c96dc73fb1272dd26d4f145ebd95fcd34"
+    },
+    "web/modules/app-scene-behaviors.js": {
+      "bytes": 48266,
+      "sha256": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1"
+    },
+    "web/modules/app-scene-script-return.js": {
+      "bytes": 8979,
+      "sha256": "ca5f489b72a89187c4ed9e846e1a989675cbd12ee3c5f6b9fb65abb9696d2483"
+    },
+    "web/modules/app-studio-system.js": {
+      "bytes": 15532,
+      "sha256": "8f1dcebca1892444a3c0d4c2122e906908b1c9a005095c7bf4d0f38d3f2f8b32"
+    },
+    "scripts/tests/scene-existing-script-return-runtime.test.mjs": {
+      "bytes": 5241,
+      "sha256": "7e55ad538c44527d0cbdf8468da523724cb7c59d9ca9422715ac10d9d5274341"
+    },
+    "scripts/tests/scene-existing-script-return-coordinator.test.mjs": {
+      "bytes": 6500,
+      "sha256": "1df92b220edbba6aa57a96047d919bc4f60860b4827c6bce769f47261b1769da"
+    },
+    "scripts/tests/scene-behaviors-editor-ui.test.mjs": {
+      "bytes": 63497,
+      "sha256": "0ca197c9f877d9d19f836a70703ab5b3ca5e8562ea116d14d73e13c33f4bc7ab"
+    },
+    "web/modules/app-behavior-source.js": {
+      "bytes": 13578,
+      "sha256": "6c68d1b59bcaf8898a0b6cd6e49c08fbe19fbc5ec7008b3646e4a432216e34c7"
+    },
+    "web/modules/app-scene-script-return-host.js": {
+      "bytes": 8977,
+      "sha256": "701d1f9958a12b53d005451377f08af19ea27d6866609d1e917154e34473a0cb"
+    },
+    "scripts/tests/scene-existing-script-return-smoke.mjs": {
+      "bytes": 29700,
+      "sha256": "d4f1056e7756f22867f7e48e651c96e48316934c3ad8a04cc26be3df075c7485"
+    },
+    "docs/test-results/scene-existing-script-return/README.md": {
+      "bytes": 4570,
+      "sha256": "e9fc88cde9f1b43605afb943b179a47da7c0c6748cc1315c512454c1f5bfae86"
+    },
+    "docs/test-results/scene-existing-script-return/source-inputs.json": {
+      "bytes": 1824,
+      "sha256": "41d3d8448c2373a41e5d983a21cad0adf16e465c3e162f6f3f4dfbf8eac3f90c"
+    },
+    "docs/test-results/scene-existing-script-return/verification.json": {
+      "bytes": 1973,
+      "sha256": "db904009f51d42b35c81e7f52e2fbbceecfddaeca2e40d7c93a791ab53c70d77"
+    }
+  },
+  "limits": [
+    "Static review only; parent task runs the full suite. Recorded126-case and browser/Godot results were inspected, not rerun here.",
+    "No installed Tauri, mobile-device, force-termination/crash recovery, or multi-document durable-draft acceptance. The continuation is explicitly page-memory scoped.",
+    "No review of preceding Lese changes, documentation rewrites, engine adapters, or unrelated worktree changes."
+  ]
+}

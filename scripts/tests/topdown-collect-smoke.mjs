@@ -13,6 +13,7 @@ import '../adapters/node-studio-core.mjs';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { readRegistry } from '../lib/workspace.mjs';
+import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
 const canonical = path.join(appRoot, 'examples/topdown-collect');
@@ -23,7 +24,7 @@ if (!tool || !path.isAbsolute(tool)) throw Error('Set VIENTO_GODOT_BIN to an abs
 if (!output.startsWith('/tmp/')) throw Error('This smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceNames = ['web/modules/app-project-build.js', 'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/modules/app-scene-preview.js', 'web/modules/app-scene-preview-canvas.js', 'web/modules/app-scene-physics2d.js', 'web/modules/app-scene-hud2d.js', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/adapters/node-project-build.mjs', 'scripts/adapters/node-build-snapshot.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs'];
+const sourceNames = ['web/modules/app-project-build.js', 'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/modules/app-scene-preview.js', 'web/modules/app-scene-preview-canvas.js', 'web/modules/app-scene-physics2d.js', 'web/modules/app-scene-hud2d.js', 'web/modules/app-scene-behaviors.js', 'web/modules/app-scene-behavior-parameters.js', 'engine/scene-behaviors-edit.mjs', 'engine/godot-project-menu-script.mjs', 'engine/godot-project-pause-script.mjs', 'engine/godot-scene-restart-script.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/adapters/node-project-build.mjs', 'scripts/adapters/node-build-snapshot.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs'];
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const hashes = {};
@@ -35,11 +36,18 @@ async function authorTree(root) {
   }
   return Object.fromEntries(Object.entries(hashes).sort());
 }
+function bindingBytes(content) {
+  const parsed = parseJsonSource(content); assert.equal(parsed.ok, true);
+  return Object.fromEntries(parsed.value.bindings.map((binding, index) => {
+    const range = locateJsonSource(parsed, `/bindings/${index}`); assert.equal(range.exact, true);
+    return [binding.bindingId, content.slice(range.start, range.end)];
+  }));
+}
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };
 const report = { startedAt: new Date().toISOString(), steps: [], screenshots: [], jobs: [], errors: [], dialogs: [], layout: {}, limitations: [
   'Actual Chrome and Studio HTTP editor over a disposable copy of the existing reference-game author workspace. This is not from-blank UI creation.',
   'Canvas, collision-map and HUD sample previews are author views. No gameplay, actual native game input, installed Tauri, Android, independent export, 30-minute session or physical keyboard claim.',
-  'The sole intended author change is an ordinary saved guide/controller comment. HUD cancellation and inspection must preserve every other author file.'
+  'Exactly two ordinary author files may change: the saved guide/controller comment and one existing level menu title. Pause/restart inspection, canceled menu review, HUD cancellation, all other binding source bytes and all other author files must remain exact.'
 ] };
 const wait = async (check, label, budget = 45000) => { for (const end = Date.now() + budget; Date.now() < end;) { if (await check()) return; await delay(100); } throw Error('Timed out: ' + label); };
 let socket, captureFailure, confirmAccept = false, author;
@@ -59,10 +67,19 @@ try {
   assert.ok(assembly && level, 'sample has a saved registered assembly and physical level');
   const physics = documents.find(row => row.value?.format === 'viento-scene-physics2d' && row.value.sceneObjectId === level.record.id);
   const hud = documents.find(row => row.value?.format === 'viento-scene-hud2d' && row.value.sceneObjectId === level.record.id);
+  const behavior = documents.find(row => row.value?.format === 'viento-scene-behaviors' && row.value.sceneObjectId === level.record.id);
+  assert.ok(behavior, 'sample has registered level behaviors');
+  const flowScripts = Object.fromEntries(['menu', 'pause', 'restart'].map(name => {
+    const document = documents.find(row => row.record.sourcePath === `documents/scripts/${name}.txt`); assert.ok(document, 'registered flow script ' + name); return [name, document];
+  }));
+  const flowBindings = Object.fromEntries(Object.entries(flowScripts).map(([name, document]) => {
+    const binding = behavior.value.bindings.find(row => row.implementation.sourceObjectId === document.record.id); assert.ok(binding, 'existing flow binding ' + name); return [name, binding];
+  }));
+  assert.equal(behavior.value.bindings.length, 14, 'integrated official level has 14 saved bindings');
   const controller = documents.find(row => row.record.sourcePath === 'documents/scripts/controller.txt') || documents.find(row => /controller/i.test(row.record.sourcePath) && /^extends Node/m.test(row.content));
   const guide = documents.find(row => /\.md$/i.test(row.record.sourcePath) && /guide|说明|玩法|操作/i.test(row.record.sourcePath + ' ' + (row.record.title || '')));
   const editDoc = guide || controller; assert.ok(physics && hud && editDoc, 'sample has registered physics, HUD and editable guide/controller');
-  report.sample = { source, assembly: assembly.record, level: level.record, physics: physics.record, hud: hud.record, controller: controller?.record, guide: guide?.record, edited: editDoc.record, sceneCount: assembly.value.sceneIds.length, actorCount: level.value.actors.length, bodyCount: physics.value.bodies.length, hudElements: hud.value.elements.length, preexistingSample: true };
+  report.sample = { source, assembly: assembly.record, level: level.record, physics: physics.record, hud: hud.record, behavior: behavior.record, flowScripts: Object.fromEntries(Object.entries(flowScripts).map(([name, row]) => [name, row.record])), flowBindings, bindingCount: behavior.value.bindings.length, controller: controller?.record, guide: guide?.record, edited: editDoc.record, sceneCount: assembly.value.sceneIds.length, actorCount: level.value.actors.length, bodyCount: physics.value.bodies.length, hudElements: hud.value.elements.length, preexistingSample: true };
   const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: author, VIENTO_GODOT_BIN: tool, VIENTO_EXECUTION_BACKEND: 'org.viento.godot4', XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config') };
   delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
   const rebuilt = await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env }); assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt));
@@ -78,6 +95,7 @@ try {
   socket.addEventListener('message', event => { const data = JSON.parse(event.data); if (data.id) { const p = pending.get(data.id); pending.delete(data.id); data.error ? p?.reject(Error(data.error.message)) : p?.resolve(data.result); } else if (data.method === 'Runtime.exceptionThrown') report.errors.push(data.params.exceptionDetails); else if (data.method === 'Page.javascriptDialogOpening') { report.dialogs.push({ type: data.params.type, message: data.params.message, accepted: confirmAccept }); void call('Page.handleJavaScriptDialog', { accept: confirmAccept }); } });
   const evaluate = async expression => { const result = await call('Runtime.evaluate', { expression: `(async()=>(${expression}))()`, awaitPromise: true, returnByValue: true, userGesture: true }); if (result.exceptionDetails) throw Error(JSON.stringify(result.exceptionDetails)); return result.result.value; };
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const value = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).value`);
   const fill = (selector, value, event = 'input') => evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));})()`);
   const enabled = selector => wait(() => evaluate(`document.querySelector(${JSON.stringify(selector)})?.disabled===false&&!document.querySelector(${JSON.stringify(selector)}).hidden`), selector + ' enabled');
   const screenshot = async name => { const result = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(result.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); report.screenshots.push({ name, bytes: bytes.length, sha256: hash(bytes) }); };
@@ -96,7 +114,19 @@ try {
   const openBuild = async target => { if (!await evaluate(`document.querySelector('#projectBuildDialog')?.open`)) { await enabled('#projectBuildBtn'); await click('#projectBuildBtn'); } await enabled('#projectBuildScene'); await fill('#projectBuildScene', target, 'change'); };
   const closeBuild = async () => { await click('#projectBuildClose'); await wait(() => evaluate(`!document.querySelector('#projectBuildDialog').open`), 'build closed'); };
   const language = async value => { await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }); await evaluate(`(await import('/web/i18n/index.js')).applyLanguage(${JSON.stringify(value)})`); };
-  const resetSize = () => call('Emulation.clearDeviceMetricsOverride');
+  const resetSize = async () => { await call('Emulation.clearDeviceMetricsOverride'); await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('zh-CN')`); };
+  const parameters = () => evaluate(`Object.fromEntries(Array.from(document.querySelectorAll('#sceneBehaviorsParameters input[id$="Name"]')).map((row,index)=>[row.value,document.querySelector('#sceneBehaviorsParam'+index+'Value').value]))`);
+  const rowValueSelector = async name => {
+    const index = await evaluate(`Array.from(document.querySelectorAll('#sceneBehaviorsParameters input[id$="Name"]')).findIndex(row=>row.value===${JSON.stringify(name)})`);
+    assert.ok(index >= 0, 'parameter row ' + name); return '#sceneBehaviorsParam' + index + 'Value';
+  };
+  const openBehavior = async () => { await enabled('#sceneBehaviorsBtn'); await click('#sceneBehaviorsBtn'); await enabled('#sceneBehaviorsAddBinding'); };
+  const closeBehavior = async () => { await click('#sceneBehaviorsCancel'); await wait(() => evaluate(`!document.querySelector('#sceneBehaviorsDialog').open`), 'behavior closed'); };
+  const selectFlow = async name => {
+    const binding = flowBindings[name]; await fill('#sceneBehaviorsBinding', binding.bindingId, 'change');
+    assert.equal(await value('#sceneBehaviorsSource'), binding.implementation.sourceObjectId); assert.equal(await value('#sceneBehaviorsInstance'), binding.instanceId);
+    assert.deepEqual(await parameters(), Object.fromEntries(Object.entries(binding.parameters).map(([key, val]) => [key, String(val)])));
+  };
   const modalLayout = async selector => evaluate(`(()=>{const d=document.querySelector(${JSON.stringify(selector)});return {noOverflow:d.scrollWidth<=d.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1,title:d.querySelector('h2')?.textContent,width:innerWidth,height:innerHeight};})()`);
   captureFailure = async () => { await screenshot('failure.png'); report.pageFailure = await evaluate(`({text:document.body.innerText,source:document.querySelector('#docSourceEditor')?.value,state:window.__topdownState})`); report.serviceFailure = await state(); };
   await call('Runtime.enable'); await call('Page.enable'); report.browser = (await call('Browser.getVersion')).product;
@@ -113,12 +143,73 @@ try {
   await openDocument(editDoc.record); await fill('#docSourceEditor', beforeText + comment); await enabled('#docSaveBtn'); await click('#docSaveBtn');
   await wait(async () => await fs.readFile(path.join(author, editDoc.record.sourcePath), 'utf8') === beforeText + comment, 'ordinary comment saved'); await idle();
   await wait(() => evaluate('!window.__topdownState.editHasUnsavedChanges'), 'saved editor clean');
-  const saved = await authorTree(author); assert.deepEqual(saved, { ...initial, [editDoc.record.sourcePath]: hash(Buffer.from(beforeText + comment)) });
+  let saved = await authorTree(author); assert.deepEqual(saved, { ...initial, [editDoc.record.sourcePath]: hash(Buffer.from(beforeText + comment)) });
   await screenshot('ordinary-source-saved-desktop.png');
   await call('Page.reload'); await wait(() => evaluate(`document.readyState==='complete'&&(await import('/web/modules/app-state.js')).appState.editBackendAvailable`), 'Studio reopen'); await evaluate(`window.__topdownState=(await import('/web/modules/app-state.js')).appState`);
   await openDocument(editDoc.record); assert.equal(await evaluate(`document.querySelector('#docSourceEditor').value`), (beforeText + comment).replace(/\r\n?/g, '\n')); assert.deepEqual(await authorTree(author), saved);
   report.edit = { sourcePath: editDoc.record.sourcePath, beforeSha256: hash(Buffer.from(beforeText)), afterSha256: saved[editDoc.record.sourcePath], changedPaths: Object.keys(saved).filter(p => saved[p] !== initial[p]), reopened: true };
   report.steps.push('Save persists exactly one ordinary guide/controller source file; reloading Studio and reopening retains the saved comment.');
+
+  // Inspect the integrated author flow through the ordinary parameter form;
+  // this does not inject runtime state or synthesize a new binding.
+  await openDocument(behavior.record); await openBehavior();
+  assert.equal(await evaluate(`document.querySelector('#sceneBehaviorsBinding').options.length`), behavior.value.bindings.length);
+  for (const name of ['pause', 'restart', 'menu']) {
+    await selectFlow(name);
+    for (const lang of ['zh-CN', 'en', 'ja']) {
+      await language(lang); await evaluate(`document.querySelector('#sceneBehaviorsParameters').scrollIntoView({block:'center'})`);
+      const layout = await modalLayout('#sceneBehaviorsDialog'); assert.equal(layout.noOverflow, true, JSON.stringify(layout));
+      const form = await evaluate(`(()=>{const e=document.querySelector('#sceneBehaviorsParameters'),r=e.getBoundingClientRect();return {left:r.left,right:r.right,binding:document.querySelector('#sceneBehaviorsBinding').value,source:document.querySelector('#sceneBehaviorsSource').value,instance:document.querySelector('#sceneBehaviorsInstance').value};})()`);
+      assert.ok(form.left >= 0 && form.right <= 390, JSON.stringify(form));
+      const params = await parameters(); assert.deepEqual(params, Object.fromEntries(Object.entries(flowBindings[name].parameters).map(([key, val]) => [key, String(val)])));
+      report.layout[name + '-' + lang] = { ...layout, ...form, parameters: params }; await screenshot(`${name}-${lang}-390.png`);
+    }
+    await resetSize();
+  }
+  const behaviorBefore = behavior.content, beforeBindingBytes = bindingBytes(behaviorBefore), menuBinding = flowBindings.menu;
+  const titleSelector = await rowValueSelector('title');
+  await fill(titleSelector, menuBinding.parameters.title + ' [canceled]'); await enabled('#sceneBehaviorsCheck'); await click('#sceneBehaviorsCheck'); await enabled('#sceneBehaviorsApply');
+  assert.equal(await evaluate(`document.querySelector('#sceneBehaviorsBefore').textContent`), behaviorBefore);
+  assert.equal(JSON.parse(await evaluate(`document.querySelector('#sceneBehaviorsAfter').textContent`)).bindings.find(row => row.bindingId === menuBinding.bindingId).parameters.title, menuBinding.parameters.title + ' [canceled]');
+  assert.deepEqual(await authorTree(author), saved, 'Check must not write author files');
+  confirmAccept = true; await closeBehavior(); confirmAccept = false;
+  assert.deepEqual(await authorTree(author), saved, 'Cancel of checked flow changes must preserve all author files');
+  await openBehavior(); await selectFlow('menu');
+  const desiredTitle = 'Courtyard paused · 作者验证 / Author check / 作者確認';
+  await fill(await rowValueSelector('title'), desiredTitle); await enabled('#sceneBehaviorsCheck'); await click('#sceneBehaviorsCheck'); await enabled('#sceneBehaviorsApply');
+  const behaviorAfter = await evaluate(`document.querySelector('#sceneBehaviorsAfter').textContent`), candidate = JSON.parse(behaviorAfter);
+  const expected = structuredClone(behavior.value); expected.bindings.find(row => row.bindingId === menuBinding.bindingId).parameters.title = desiredTitle;
+  assert.deepEqual(candidate, expected, 'complete candidate changes only the chosen existing menu title');
+  assert.equal(await evaluate(`document.querySelector('#sceneBehaviorsBefore').textContent`), behaviorBefore, 'complete review preserves exact before source');
+  const afterBindingBytes = bindingBytes(behaviorAfter), bindingAudit = [];
+  for (const [id, bytes] of Object.entries(beforeBindingBytes)) {
+    if (id !== menuBinding.bindingId) assert.equal(afterBindingBytes[id], bytes, 'untouched binding raw source ' + id);
+    bindingAudit.push({ bindingId: id, changed: id === menuBinding.bindingId, beforeSha256: hash(bytes), afterSha256: hash(afterBindingBytes[id]), beforeBytes: Buffer.byteLength(bytes), afterBytes: Buffer.byteLength(afterBindingBytes[id]) });
+  }
+  for (const lang of ['zh-CN', 'en', 'ja']) {
+    await language(lang); await evaluate(`document.querySelector('#sceneBehaviorsReview').scrollIntoView({block:'center'})`);
+    const layout = await modalLayout('#sceneBehaviorsDialog'); assert.equal(layout.noOverflow, true, JSON.stringify(layout));
+    const review = await evaluate(`({visible:!document.querySelector('#sceneBehaviorsReview').hidden,before:document.querySelector('#sceneBehaviorsBefore').textContent,after:document.querySelector('#sceneBehaviorsAfter').textContent,paths:document.querySelector('#sceneBehaviorsChangedPaths').textContent})`);
+    assert.equal(review.visible, true); assert.equal(review.before, behaviorBefore); assert.equal(review.after, behaviorAfter);
+    report.layout['menu-review-' + lang] = { ...layout, visible: review.visible, changedPaths: review.paths, beforeSha256: hash(review.before), afterSha256: hash(review.after) }; await screenshot(`menu-review-${lang}-390.png`);
+  }
+  await resetSize(); assert.deepEqual(await authorTree(author), saved, 'menu review remains a draft');
+  await fs.writeFile(path.join(output, 'behavior-before.json'), behaviorBefore); await fs.writeFile(path.join(output, 'behavior-after.json'), behaviorAfter);
+  await fs.writeFile(path.join(output, 'binding-source-audit.json'), JSON.stringify(bindingAudit, null, 2) + '\n');
+  await fs.writeFile(path.join(output, 'guide-before.txt'), beforeText); await fs.writeFile(path.join(output, 'guide-after.txt'), beforeText + comment);
+  await click('#sceneBehaviorsApply'); await wait(() => evaluate(`!document.querySelector('#sceneBehaviorsDialog').open`), 'review applied to ordinary document draft');
+  assert.deepEqual(await authorTree(author), saved, 'Apply updates source draft only'); assert.equal(await value('#docSourceEditor'), behaviorAfter.replace(/\r\n?/g, '\n'));
+  await enabled('#docSaveBtn'); await click('#docSaveBtn');
+  await wait(async () => await fs.readFile(path.join(author, behavior.record.sourcePath), 'utf8') === behaviorAfter, 'menu title ordinarily saved'); await idle();
+  await wait(() => evaluate('!window.__topdownState.editHasUnsavedChanges'), 'saved behavior clean');
+  const flowSaved = await authorTree(author); assert.deepEqual(flowSaved, { ...saved, [behavior.record.sourcePath]: hash(behaviorAfter) }); saved = flowSaved;
+  await call('Page.reload'); await wait(() => evaluate(`document.readyState==='complete'&&(await import('/web/modules/app-state.js')).appState.editBackendAvailable`), 'Studio flow reopen');
+  await evaluate(`window.__topdownState=(await import('/web/modules/app-state.js')).appState`); await openDocument(behavior.record); await openBehavior();
+  await fill('#sceneBehaviorsBinding', menuBinding.bindingId, 'change'); assert.deepEqual(await parameters(), { ...Object.fromEntries(Object.entries(menuBinding.parameters).map(([key, val]) => [key, String(val)])), title: desiredTitle });
+  assert.equal(await value('#sceneBehaviorsSource'), menuBinding.implementation.sourceObjectId); assert.equal(await value('#sceneBehaviorsInstance'), menuBinding.instanceId);
+  assert.equal(await evaluate(`document.querySelector('#sceneBehaviorsDialog').dataset.dirty`), 'false'); await screenshot('menu-title-saved-reopened-desktop.png'); await closeBehavior(); assert.deepEqual(await authorTree(author), saved);
+  report.flowEdit = { sourcePath: behavior.record.sourcePath, bindingId: menuBinding.bindingId, beforeTitle: menuBinding.parameters.title, afterTitle: desiredTitle, bindingCount: candidate.bindings.length, preservedBindings: bindingAudit.filter(row => !row.changed).length, bindingAudit, fullReview: true, applyOnlyDraft: true, cancelPreservedAllFiles: true, ordinarySave: true, reopened: true };
+  report.steps.push('Inspect existing pause, restart and paused-menu bindings and exact parameters in Chinese, English and Japanese at 390px. Cancel after Check preserves every author file. A second title edit uses complete before/after review, Apply to draft, ordinary Save and reopen; the other thirteen binding source ranges remain byte-exact.');
 
   await openDocument(level.record); await openBuild(level.record.id); await enabled('#projectBuildTabPreview'); await click('#projectBuildTabPreview'); await enabled('#scenePreviewRefresh'); await click('#scenePreviewRefresh');
   await wait(() => evaluate(`document.querySelectorAll('#scenePreviewObjects button[data-actor-id]').length===${level.value.actors.length}&&document.querySelector('#projectBuildPreviewPanel').getAttribute('aria-busy')!=='true'`), 'all saved level actors in preview');
@@ -166,7 +257,12 @@ try {
   await screenshot('assembly-plan-build-desktop.png'); await closeBuild();
   assert.deepEqual(await authorTree(author), saved, 'planning/build must consume saved author files without editing them');
   report.steps.push(process.env.VIENTO_TOPDOWN_SKIP_BUILD === '1' ? 'The actual assembly passes Check plan in the Studio UI; native generation was explicitly skipped.' : 'The actual assembly passes Check plan and Build project through Studio controls; author data remains unchanged.');
-  report.authorBefore = initial; report.authorAfter = await authorTree(author); report.sampleAfter = await authorTree(source); assert.deepEqual(report.sampleAfter, report.sampleBefore, 'original sample changed during browser run');
+  report.authorBefore = initial; report.authorAfter = await authorTree(author);
+  report.changedAuthorPaths = Object.keys(report.authorAfter).filter(name => report.authorAfter[name] !== initial[name]);
+  assert.deepEqual(report.changedAuthorPaths.sort(), [editDoc.record.sourcePath, behavior.record.sourcePath].sort(), 'exactly guide comment and existing menu title changed');
+  await fs.copyFile(fileURLToPath(import.meta.url), path.join(output, 'driver.mjs'));
+  await fs.writeFile(path.join(output, 'inputs-before-after.json'), JSON.stringify({ sampleBefore: report.sampleBefore, authorBefore: initial, authorAfter: report.authorAfter, changedAuthorPaths: report.changedAuthorPaths }, null, 2) + '\n');
+  report.sampleAfter = await authorTree(source); assert.deepEqual(report.sampleAfter, report.sampleBefore, 'original sample changed during browser run');
   report.sourcesAfter = await sourceHashes(); assert.deepEqual(report.sourcesAfter, report.sourcesBefore); assert.equal(hash(await fs.readFile(fileURLToPath(import.meta.url))), report.driverSha256); assert.deepEqual(report.errors, []); report.ok = true;
 } catch (error) { report.ok = false; report.failure = error.stack; process.exitCode = 1; console.error(error); try { await captureFailure?.(); } catch (failure) { report.captureFailure = failure.message; } }
 finally {

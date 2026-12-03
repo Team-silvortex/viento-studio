@@ -1,4 +1,4 @@
-// Actual Studio pause author task on a disposable unchanged reference-game copy.
+// Actual Studio pause author task on a disposable gameplay-only reference-game fixture.
 // The canonical sample, generated runtime and prior evidence stay unchanged.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -66,6 +66,7 @@ try {
   report.sourcesBefore = await sourceHashes(); report.driverSha256 = hash(await fs.readFile(fileURLToPath(import.meta.url)));
   report.sampleBefore = await authorTree(source); report.node = { version: process.version, sha256: hash(await fs.readFile(process.execPath)) };
   const prepared = await godotProjectPauseAuthor(fixture), { temporary, author } = prepared;
+  report.fixtureProjection = prepared.fixtureProjection;
   const behaviorPath = 'documents/behaviors/level.json';
   const levelBefore = await prepared.read(behaviorPath); levelBefore.bindings = levelBefore.bindings.filter(row => row.bindingId !== prepared.bindingId); await prepared.write(behaviorPath, levelBefore);
   const metadataPath = `metadata/documents/${'c011ec70-2026-4113-8113-000000000041'}.json`;

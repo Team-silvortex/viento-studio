@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: topdown public author project freezes four scenes with real projection, collision, media, HUD and input dependencies
+ok 1 - topdown public author project freezes four scenes with real projection, collision, media, HUD and input dependencies
+  ---
+  duration_ms: 280.825129
+  type: 'test'
+  ...
+# Subtest: the standard Godot adapter generates the sample without altering saved scripts, resources or author data
+ok 2 - the standard Godot adapter generates the sample without altering saved scripts, resources or author data
+  ---
+  duration_ms: 540.935119
+  type: 'test'
+  ...
+# Subtest: selecting the sample assembly exports a complete author closure that rebuilds at a different document root with its source offline
+ok 3 - selecting the sample assembly exports a complete author closure that rebuilds at a different document root with its source offline
+  ---
+  duration_ms: 1251.540415
+  type: 'test'
+  ...
+# Subtest: a full standard workspace ZIP preserves all author bytes and restores a buildable standalone author project
+ok 4 - a full standard workspace ZIP preserves all author bytes and restores a buildable standalone author project
+  ---
+  duration_ms: 437.048741
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2680.03623

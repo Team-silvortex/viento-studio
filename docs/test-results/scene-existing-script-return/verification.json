@@ -1,0 +1,50 @@
+{
+  "status": "passed-scoped-acceptance",
+  "sourceVersion": "0.3.2",
+  "committed": false,
+  "installedApplicationUpdated": false,
+  "runtimeOrFormatUpgrade": false,
+  "focusedTests": {
+    "tests": 126,
+    "pass": 126,
+    "fail": 0,
+    "skip": 0,
+    "files": [
+      "scripts/tests/scene-existing-script-return-runtime.test.mjs",
+      "scripts/tests/scene-existing-script-return-coordinator.test.mjs",
+      "scripts/tests/scene-script-return-host.test.mjs",
+      "scripts/tests/scene-script-return-coordinator-ui.test.mjs",
+      "scripts/tests/scene-script-return-save-wiring.test.mjs",
+      "scripts/tests/scene-behaviors-editor-ui.test.mjs",
+      "scripts/tests/studio-system-ui.test.mjs"
+    ]
+  },
+  "browser": {
+    "ok": true,
+    "screenshots": 8,
+    "viewportLanguageCases": 6,
+    "preservedOtherBindingSourceRanges": 13,
+    "changedExistingAuthorFiles": 1,
+    "newAuthorFiles": 2,
+    "savedWrites": "ordinary script source+registration and one existing behavior title only"
+  },
+  "firstCreateRegression": {
+    "ok": true,
+    "cases": 3,
+    "screenshots": 17,
+    "godotPlanBuildHeadlessRuns": 1
+  },
+  "earlierAffectedRegression": {
+    "tests": 873,
+    "pass": 865,
+    "fail": 2,
+    "conditionalSkip": 6,
+    "failures": "New runtime fixture omitted the active source path after manifest-path admission was tightened. Fixture activation was completed; all three runtime cases and the final seven-file126-case scope pass. Full application regression is reported separately by the parent task."
+  },
+  "leselang": {
+    "operationSignaturesChanged": false,
+    "currentOperationCount": 16,
+    "newContinuationOperation": false,
+    "reason": "This change adds an in-memory GUI navigation continuation, not a new persisted author/domain operation. Ordinary Save, existing reviewed behavior draft publisher and existing typed Lese domain contracts retain their authority. No DOM control signature or runtime input operation was added."
+  }
+}

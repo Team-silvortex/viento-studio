@@ -1,0 +1,113 @@
+{
+  "status": "passed",
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "crates/viento-studio-core/Cargo.toml",
+    "--locked"
+  ],
+  "cwd": "/home/chiharukiryu/cdev/viento-studio",
+  "startedAtUTC": "2026-12-03T11:04:33.307050+00:00",
+  "durationSeconds": 12.215135759994155,
+  "exitCode": 0,
+  "environmentOverrides": {
+    "PATHPrepend": "/home/chiharukiryu/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin",
+    "CARGO_TARGET_DIR": "/tmp/viento-release-0.3.3/core-target"
+  },
+  "cargoVersion": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "harnesses": [
+    {
+      "status": "ok",
+      "passed": 371,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    }
+  ],
+  "counts": {
+    "passed": 420,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filteredOut": 0
+  },
+  "trackedLockfilesUnchanged": true,
+  "changedLockfiles": [],
+  "lockfiles": {
+    "crates/viento-bevy-runtime/Cargo.lock": "020a9107ef3963bff994b8519f8cdc40e794bc6f8a4a05f6822c2f000328fce1",
+    "crates/viento-studio-core/Cargo.lock": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396",
+    "docs/test-results/film-template/checks/native-wrapper/Cargo.lock": "b6e445a85161e11570c918b25bee60b966be4c1c35338433932296efb4258b81",
+    "docs/test-results/project-menu/browser/native-import-Cargo.lock": "b337700dd211c8196fa5c55996f9741555ede9d6127b592e4c9e42fc1fdc6e7e",
+    "package-lock.json": "f3e528f5dfe2eeea0a6a84d56af9f303453ef2de5cca7ef44b7d5baa5ab08e4f",
+    "scripts/backends/bevy-rust/Cargo.lock": "6e10bacff1b1e21af9e72a4026edfc7edf06ba5e28dc4e7eb32358e015c7e25f",
+    "src-tauri/Cargo.lock": "67c376717147e39f3ec431b92bd144d4591b9f00ea6a915df22907b36dfecfe3"
+  },
+  "logSha256": "2c1aa3212016d8de48cc14b99cb24d11dba415c999c8cbdba4dec6ba0173e6d9"
+}

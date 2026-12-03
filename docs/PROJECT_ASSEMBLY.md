@@ -1,44 +1,43 @@
-# 项目组装与启动场景
+# Project assemblies and entry scenes
 
-本页基础能力已纳入源码交付；早期开发证据保留执行时的 0.1.3 工作树身份。0.2.8 另收录 Bevy 数据通道冻结入口的已保存用例与验收组；相关专题保留 0.2.7 开发阶段条件。安装及目标设备范围以[当前状态](STATUS.md)为准，本机安装仍为 0.2.0。
+English is the maintained documentation language. The [retained Chinese reference](PROJECT_ASSEMBLY.zh-CN.md) preserves the exact previous guide. This page describes current source capabilities, not an installed-device claim; the local installation remains 0.2.0 unless [Status](STATUS.md) says otherwise.
 
-项目组装把 **1–32 个已保存的 Scene2D** 组织为一个可构建目标，明确选择启动场景。Godot 4 支持组装运行与场景切换；Bevy 数据通道支持无输入映射的简单组装，逐一检查所有成员并仅无头运行入口。Bevy Rust 作者行为通道仍拒绝项目计划。安装包与设备范围见[当前状态](STATUS.md)。
+An assembly makes **1–32 saved Scene2D documents** one build target with an explicit entry scene. Godot supports running and switching members. The Bevy data channel checks every simple member and runs only the entry headlessly; it cannot consume project input maps. Bevy Rust behavior projects do not support assemblies.
 
-## 从当前场景开始
+<a id="从当前场景开始"></a>
+## Start from the current scene
 
-在 **构建与运行** 中选择已保存的二维场景，点击 **用当前场景创建组装**。编辑器重新读取工程目录，核对场景身份后，把它放入新组装草稿，并设为启动场景。可继续添加其他场景，也可只保留这一个成员。
+Select a saved Scene2D in **Build & Run → Create assembly from current scene**. Studio rereads the catalog, checks the scene identity, and seeds a new draft with that scene as entry. Add more members or retain one.
 
-名称和 JSON 保存位置会预填；默认路径为 `documents/projects/assembly-<场景 UUID>.json`（正文根目录随工程配置），遇到目录内已有组装时追加数字。名称、位置、文档类型仍可修改；文档类型默认遵循工程目录，请选择适合工程组织方式的分类。其他文件占用路径时，保存事务仍会拒绝覆盖。
+The suggested JSON path is `documents/projects/assembly-<scene UUID>.json`, adjusted for the project's document root and existing assembly names with numeric suffixes. Title, path, and registered document type remain editable. Another file occupying the final path still prevents saving.
 
-点击 **审阅组装** 核对完整 JSON，再点击 **保存组装**。保存确认后，构建目标切换到新组装，返回构建面板继续 **检查计划 → 构建项目 → 无头测试／窗口预览**。打开入口、审阅、取消均不会创建文档或执行任务；离开未保存的预填草稿时会确认丢弃。
+Choose **Review assembly**, inspect the entire JSON, then **Save assembly**. After confirmed save, the build target becomes the new assembly. Continue **Check plan → Build project → Headless test / Window preview**. Opening, review, and cancellation do not create documents or run tasks; leaving a changed draft requests discard confirmation.
 
-这是从场景进入项目的作者入口。项目端口与[逐实例动画](SCENE_ANIMATION.md#为正式运行选择播放范围)沿既有项目运行路径执行；原场景、动画和行为文档继续独立维护。当前场景在目录中消失、作者会话／场景选择变化或草稿尚未保存时，不能继续应用旧选择。**项目组装** 仍可手动新建或编辑已有组装。
+Source/session/selection changes invalidate old selections. A scene disappearing from the catalog or an unsaved source prevents applying stale data. Manual **Project assembly** creation and editing remain available. Scene, animation, and behavior documents stay independent; per-instance animation still requires assembly execution. See [Entry creation validation](test-results/scene-assembly-entry/README.md) and [Animation preflight](SCENE_ANIMATION.md#构建前检查状态片段绑定).
 
-本轮操作与实际 Godot 验证见[从场景创建组装验收](test-results/scene-assembly-entry/README.md)。独立 Scene2D 的逐实例动画构建仍要求项目组装，作者格式、运行协议与执行后端契约保持。
+<a id="在编辑器中使用"></a>
+## Use the assembly editor
 
-项目的 **检查计划** 也会检查已保存生成状态控制器的动画绑定。缺失片段、错误参数、缺少场景动画或实例轨道会在启动工具前报告，可直接定位原文并普通保存修正；见[操作和边界](SCENE_ANIMATION.md#构建前检查状态片段绑定)。
+1. Save member scenes and their objects, projections, behaviors, audio, and other declarations. First [materialize a composition](SCENE_COMPOSITION.md#从配方创建运行场景) if needed.
+2. Open **Build & Run → Project assembly**. Add registered scenes, reorder or remove members, and choose the entry.
+3. Set the title, JSON path inside the document root, and existing type. Review the complete candidate, then explicitly save.
+4. Check and build the saved assembly. One generated project includes every member and begins at the chosen entry.
+5. Review assembly provenance, member revisions, resources, and generated inventory in backend project details before [delivering it](BACKEND_PROJECTS.md#交付生成工程).
 
-## 在编辑器中使用
+Load another saved assembly or create a separate one from the same editor. Multiple assemblies may reference the same scene. Removing membership does not delete source; member order does not imply navigation.
 
-1. 先保存各场景及其需要的对象、投影、行为和声音。组装成员必须已经登记；片段配方先[生成独立 Scene2D](SCENE_COMPOSITION.md#从配方创建运行场景)。
-2. 打开 **构建与运行 → 项目组装**。选择可添加场景，点击 **加入项目**；通过 **上移／下移／移除成员** 维护顺序，并选择 **启动场景**。
-3. 填写组装名称、工程正文目录内的 JSON 保存位置和文档类型。点击 **审阅组装** 查看完整候选，再点击 **保存组装**。仅审阅或取消不写入作品。
-4. 返回构建面板，已保存组装会成为当前构建目标。执行 **检查计划 → 构建项目 → 无头测试／窗口预览**。构建包含全部成员的一个工程；运行从指定入口开始。
-5. 在后端工程详情核对组装来源、启动场景、各成员修订、资源和生成文件，再按[工程交付](BACKEND_PROJECTS.md#交付生成工程)生成 `.viento-build.zip`。
+Source, metadata, or member changes after review reject the old save while preserving inputs. Reload and review again. Creation cannot overwrite a target path. If communication leaves the save outcome unknown, reread and compare path, stable identity, source, and revisions before retrying; do not automatically repeat an unconfirmed write.
 
-选择已有组装后再次打开 **项目组装** 可调整成员与入口；也可在窗口中载入其他组装，或新建独立组装。多个组装可以引用同一个场景。修改成员列表不会删除场景原文；成员顺序只表示项目中的保存顺序，不隐含自动切换。
+<a id="作者数据与依赖"></a>
+## Author data and dependencies
 
-原文、元数据或成员在审阅后变化时，保存会拒绝旧修订并保留输入。重新读取工程后需再次审阅；已存在的目标路径不会被新建操作覆盖。通信中断导致保存结果不明时，重新读取会按原文、路径、稳定身份和修订核对，未确认前不自动重复写入。
-
-## 作者数据与依赖
-
-组装是普通已登记的 JSON 作者文档，不含生成路径或引擎对象：
+An assembly is an ordinary registered author JSON document, independent of generated paths and engine nodes:
 
 ```json
 {
   "format": "viento-project-assembly",
   "schemaVersion": 1,
-  "title": "双场景作品",
+  "title": "Two-scene project",
   "entrySceneId": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
   "sceneIds": [
     "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
@@ -47,22 +46,17 @@
 }
 ```
 
-文档至多 32 KiB，名称 1–160 个 UTF-16 单元；成员为 1–32 个互不重复的小写 UUID，入口必须包含在成员内，成员不能是组装自身。成员支持现有 Scene2D v1／v2／v3，按原场景的规则继续解析对象、投影、图片、行为与声音。需要的脚本后端必须与当前宿主兼容。
+Limits: 32 KiB source, a title of 1–160 UTF-16 units, and 1–32 distinct lowercase member UUIDs. Entry must be a member; an assembly cannot contain itself. Members may be Scene2D v1/v2/v3 and retain their own object, projection, image, behavior, and sound rules. Their script backend must match the selected host.
 
-`sceneIds` 是成员关系的权威。无须手动再创建一份同义 metadata 关系。资源包目录从组装正文派生成员依赖，递归收集其对象、脚本和素材；导入再次校验声明与依赖闭包。原有显式登记关系仍按原规则保留。完整作者工程迁移使用 `.viento.zip`；选定资源迁移使用[资源包](RESOURCE_PACKAGES.md)；生成工程交付使用 `.viento-build.zip`。
+`sceneIds` is authoritative membership; no duplicate metadata edge is required. Resource packaging derives member dependencies from the source, recursively collects objects/scripts/assets, and rechecks closure on import. Existing explicit relationships remain. Use `.viento.zip` for the complete editable author project, [resource packages](RESOURCE_PACKAGES.md) for selected author content, and `.viento-build.zip` for generated backend projects.
 
-## 项目键盘输入映射
+<a id="项目键盘输入映射"></a>
+## Project keyboard input maps
 
-可以把物理按键与项目动作保存为独立的作者 JSON，再由组装引用。操作链如下：
-
-1. 在可编辑的工程中，结束或保存当前草稿，点击 **输入映射**。添加动作并为每个动作添加物理键；新建时还需选择正文目录内的 JSON 路径和文档类型。
-2. 点击 **检查输入映射**，审阅完整原文后点击 **应用到原文草稿**，再通过编辑器普通保存。应用本身不会写入工程。已保存的有效输入映射 JSON 也可重新打开并用同一入口编辑。
-3. 打开 **构建与运行 → 项目组装**，在 **项目输入映射** 中选择已保存的有效文档，审阅并保存组装。没有需要时可选择 **不使用输入映射**。映射保存和组装引用是两次独立保存，改变映射后也需重新构建。
-4. 需要动作的行为绑定显式填写对应动作名。例如 **Godot / 角色运动意图** 使用文本参数 `left_action`、`right_action`、`jump_action`，**Godot / 单向平台下穿** 使用 `drop_action`；输入声明不会替脚本或绑定改参数。再对组装执行 **检查计划 → 构建项目 → 无头测试／窗口预览**。
-
-**动作缺失提示：** 检查项目组装计划时，会对原样使用的官方 Godot 角色运动意图脚本核对 `left_action`、`right_action` 和 `jump_action`，并对原样使用的官方单向平台下穿脚本核对 `drop_action` 的绑定参数。自由平面运动意图同样检查四向动作，新增按动作切场景模板检查 `action_name`；只对未改写的官方源码推导。项目引用有效输入映射时，未出现在映射中的自定义动作会显示非阻断警告；未引用映射时，显式填写的自定义动作也会提示。警告尽可能定位到行为绑定参数；可以检查参数、补充映射或确认脚本是否在运行时注册了动作。警告不会阻止构建，也不会改写脚本、映射或绑定。`ui_*` 动作保守地不提示；单场景计划和修改过的脚本不做此项推断，因此没有警告不等于动作一定可用。提示最多显示 256 条，超出时会提示部分结果已省略。
-
-输入文档采用以下独立格式，组装保存其登记 UUID：
+1. Save or finish the current draft and open **Input map**. Add actions and physical keys. New maps require a JSON path and existing type.
+2. **Check input map → review complete source → Apply to source draft → ordinary Save**. Applying alone does not persist it. Reopen a valid saved map to edit later.
+3. In **Project assembly → Project input map**, explicitly select the saved map or **No input map**, review, and save the assembly. Saving a map and referencing it are two independent writes.
+4. Fill behavior parameters with the action names the scripts require. Character intent uses `left_action`, `right_action`, `jump_action`; drop-through uses `drop_action`. The declaration does not rewrite scripts or bindings. Check and rebuild after changes.
 
 ```json
 {
@@ -75,35 +69,33 @@
 }
 ```
 
-物理键表示键盘位置，首版支持 `KeyA`–`KeyZ`、`Digit0`–`Digit9`、四个 `Arrow` 方向键、`Space`、`Enter` 和 `Tab`；不提供鼠标、手柄或修饰键。动作名以小写字母开头，其余只用小写字母、数字或下划线，最多 64 个字符，`ui_` 前缀保留。每份映射有 1–64 个动作，每个动作有 1–16 个不同按键；动作名及同一动作内按键不能重复。不同动作可以共享同一按键，按下时会同时触发。方向键、空格、Enter 或 Tab 还可能同时触发 Godot 的默认 `ui_*` 动作；自定义映射不会替换这些默认动作。
+Supported physical positions: `KeyA`–`KeyZ`, `Digit0`–`Digit9`, the four `Arrow` keys, `Space`, `Enter`, and `Tab`. Mouse, controller, and modifier-key mappings are not supported. Names start with a lowercase ASCII letter, contain lowercase letters/digits/underscores, and allow at most 64 characters; `ui_` is reserved. Each map has 1–64 unique actions and 1–16 distinct keys per action. Different actions can share a key and activate together. Godot's default `ui_*` actions may also activate; custom mappings do not replace them.
 
-输入文档及其原文修订随项目计划冻结。选择组装导出资源包并包含依赖时，输入文档与场景、脚本和素材一起迁移；导入会核验依赖。生成工程交付包包含已生成的引擎配置，而完整作者数据仍通过作品备份或资源包迁移。配置缺失、失效或尚未保存时不能作为有效组装构建；既有未引用映射的组装无需迁移。当前由 Godot 项目适配器实现；Bevy 数据通道支持无映射的项目计划 schema 1，明确拒绝引用输入映射的 schema 2，Bevy Rust 通道仍拒绝项目计划。执行适配器指纹已变化，旧冻结构建需要重新构建后运行；这不会自动修改作者脚本或旧组装。
+Assembly preflight recognizes only exact official character-intent, planar-intent, drop-through, and action-navigation source when checking their corresponding action parameters. A missing custom action produces a nonblocking warning, including explicit custom names when no map is selected. It never rewrites parameters or infers arbitrary modified scripts. `ui_*` is conservatively excluded; single-scene plans are not covered. At most 256 warnings are displayed, with an omission notice. No warning is not proof that an action exists.
 
-## 构建和运行边界
+The plan freezes the map's ID, path, revision, and validated declaration. Assembly resource-package dependency closure includes it; import rechecks it. Delivery includes generated engine configuration, while editable declarations use author backup/packages. Invalid, missing, or unsaved maps prevent an effective assembly build. Unmapped assemblies need no migration. Godot implements project maps; Bevy data accepts project plan 1 and rejects mapped plan 2, and Bevy Rust rejects project plans. Changed adapter fingerprints require an explicit rebuild of old frozen output.
 
-项目计划沿用 `viento-build-plan` 封装，`kind: "project"` 包含组装来源、入口 UUID、原样子场景计划及去重后的资源／能力并集。没有输入映射的组装继续使用计划 schema 1；选择输入映射后使用 schema 2，并冻结其登记身份、路径、原文修订及验证后的声明。不把项目伪装为一个场景，也不把各场景实例合并到同一空间。现有单场景计划和静态预览保持原格式。
+<a id="构建和运行边界"></a>
+## Build and runtime boundaries
 
-一次 World 观察与提交屏障冻结全部成员。资源按 UUID 去重并核对实际字节；任何成员或共享素材变化都使旧快照批准失效。每份资源至多 32 MiB、资源总计至多 128 MiB，组装联合资源清单至多 128 项；生成文件仍受现有构建预算约束。
+`viento-build-plan` with `kind: "project"` freezes assembly provenance, entry, unchanged child plans, and deduplicated resources/capabilities. Assemblies without maps use project plan schema 1; mapped assemblies use schema 2. Scenes are not merged into one coordinate space or disguised as a scene.
 
-Godot 适配器 `0.11.0` 生成一个 `project.godot`、可读的 `assembly.json`（schema 5） 和 `scenes/<场景 UUID>/` 子目录，共享图片、WAV 与作者脚本按稳定身份保存。只调整宿主生成模板中的固定路径；作者 GDScript 内容保持原字节。脚本不应依赖生成器内部的根 `scene.json`／`runtime.gd` 路径，这些不是作者接口。
+One World read/commit barrier captures all members. Resources deduplicate by UUID and are checked against actual bytes. Any changed member or shared resource invalidates approval. Limits: 32 MiB per resource, 128 MiB total, 128 union resources, plus existing generated-output budgets.
 
-后端工程清单 v2 明确记录组装身份、入口和所有成员来源；单场景继续使用 v1。持久目录兼容混合新旧工程，恢复后仍需显式选择运行工程。工程 ZIP 携带全部生成的成员及受支持的去重素材；接收方须另备对应的 Godot 或可信 Bevy 运行工具。作者快照、运行报告和缓存不随工程 ZIP 交付；完整迁移另用作品备份或带依赖的资源包。
+The Godot project contains `project.godot`, readable `assembly.json`, member directories `scenes/<UUID>/`, and shared stable-ID images, WAV, and author script copies. Author GDScript bytes remain unchanged. Generator-internal root paths such as `scene.json` and `runtime.gd` are not author APIs. Protocol and layer versions depend on content; use the [current selection table](PROJECT_BUILD.md#current-project-protocol-selection), not old initial-layer version numbers.
 
-Godot 运行从启动场景开始，已绑定行为可请求进入其他成员；当前对象观察随场景变化，任务和工程身份仍指向组装。Godot 项目目标不显示单场景布局、行为、声音和控制回放／验收入口；需要修改成员时选择对应单场景。[跨场景共享状态](PROJECT_SHARED_STATE.md)、[项目事件](PROJECT_EVENTS.md)和[行为声音控制](PROJECT_AUDIO_CONTROLS.md)已接通；状态存档、事件留存重放、连续调试、组装级回放以及独立发行程序尚待接入。窗口预览保留现有五分钟上限。
+Backend-project manifest v2 records assembly, entry, and all members; standalone scenes retain v1. A persistent catalog may contain both. Restored projects require explicit run selection. Delivery contains registered generated members and supported deduplicated resources, without author snapshots, run reports, caches, or tools. Recipients need the matching tool/runtime.
 
-Bevy 数据通道只支持 project plan schema 1 及无图、无行为的 Scene2D plan 1／2；构建时逐一检查所有成员，运行时只执行入口场景，宿主将真实入口事件纳入项目访问观察。已构建项目可对冻结入口执行有限控制回放：全局方向或逐实例输入，后者只支持入口 Scene2D plan 2；工作台中的实例和样本均归属于冻结入口。入口为 Scene2D plan 2 时，可对冻结构建和快照执行运行验收，比较入口实例的步骤位置／状态；验收结果与执行结果分开显示，取消、失败或缺失样本不会视为通过。可显式保存和载入绑定入口场景的验收用例，其他使用同一场景的项目也可复用。项目草稿按后端、项目、构建、快照和入口隔离；界面比较上次读取的作者场景与冻结入口修订，差异或不可比较时需明确确认保存，运行仍使用冻结入口。更新使用载入修订、另存使用目录修订，其他依赖仍可能不同。网络中断后服务端写入可能仍在执行；刷新或载入不能证明旧写入结束，应先检查目标位置及原文，避免立即重复新建。可将已保存用例组成场景绑定的有序验收组，并针对同一冻结项目入口运行；断言失败继续，执行失败、超时或取消停止余项，每个已执行成员有独立报告。资源包应直接选择组或用例，或选择入口场景并启用“包含子内容”后核对预览；仅选组装不保证包含这些文档。它不具备场景切换、项目输入映射、实体键盘输入、物理回放或窗口预览。生成工程与工具配置详见 [Bevy 指南](BEVY_BACKEND.md#数据通道项目组装与交付)；当前桌面宿主按启动配置固定一个后端，不自动切换。已有作者组装无需迁移，适配器更新后的旧冻结 Bevy 构建需重新构建。
+Godot runtime observation follows the current scene; project/task identity remains the assembly. Edit scene-level layout, behavior, sound, or replay by selecting the member scene separately. [Shared state](PROJECT_SHARED_STATE.md), [events](PROJECT_EVENTS.md), [audio control](PROJECT_AUDIO_CONTROLS.md), [retry](SCENE_RETRY.md), [same-scene restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), and [menus](PROJECT_MENU.md) use separate contracts. Cross-launch saves, persistent event replay, continuous debugging, assembly-wide replay, and standalone game distribution remain incomplete. Window preview is still bounded to five minutes.
 
-## 运行中切换场景
+Bevy data checks all untextured, behavior-free plan 1/2 members but runs only the entry. Its frozen entry supports bounded global replay; per-instance input requires entry plan 2. Entry plan 2 also supports position/state cases and ordered suites. Execution status and assertion status are separate; missing samples, failure, and cancellation never imply a pass. Assertions may continue after an assertion failure; execution failure, timeout, or cancellation stops later suite members. Every executed case has its own report.
 
-这是 0.1.3 后工作树的第二步，接在组装保存与构建之后。Godot 适配器声明 `project.scene-switching`；Bevy 数据通道虽可构建简单组装，尚不支持场景切换，组装作者格式和原有单场景计划没有因此升级。
+Saved Bevy cases bind the entry scene and can be reused by another assembly using that same scene. Drafts isolate backend/project/build/snapshot/entry. Saving compares the last-read author revision against the frozen entry and requests explicit confirmation when different or incomparable. Updates use loaded revisions; Save As uses directory revisions. Refresh does not prove an interrupted server write has ended: inspect the target before creating again. To migrate cases, select the case/suite directly, or select the entry with child content and check package preview; selecting only the assembly does not guarantee them. Bevy data still lacks switching, project maps, physical keyboard input, physics replay, and windows. See [Bevy](BEVY_BACKEND.md#数据通道项目组装与交付).
 
-1. 在 **新建脚本** 中选择 **Godot / 场景切换**，审阅后进入原文草稿，再普通保存。
-2. 给源场景的实例添加该行为；在行为参数里设置字符串 `target_scene_id`，值为目标成员的场景 UUID。可从组装审阅原文的 `sceneIds` 取得。只有支持行为的 Scene2D v2／v3 能绑定脚本，目标成员可使用已有场景版本。
-3. 保存行为并重新构建组装。运行到该行为就绪时，会请求切换。窗口中的 **场景访问记录** 显示实际顺序，**当前场景** 与对象信息随成功进入的场景变化；访问记录中的原文入口只做导航。
+<a id="运行中切换场景"></a>
+## Switch scenes at runtime
 
-需要等待玩家操作时，改用新增的 **Godot / 按动作切换场景**；需要通关或触发区条件时，使用 **Godot / 按事件切换场景**。两者只使用既有请求端口，作者完整操作、长按／失焦、事件筛选与目标预检见[场景导航](SCENE_NAVIGATION.md)。原就绪即跳转模板仍保持原样。 失败后需要复位指定状态再返回关卡时，使用独立[关卡重试](SCENE_RETRY.md)模板；普通切换仍保留状态。
-
-起始内容使用仅在项目运行时注入的窄接口：
+Create and save **Godot / Scene switching**, bind it to a source-scene instance, and set `target_scene_id` to another frozen assembly member. Rebuild the assembly. The ready-time template requests navigation immediately; use [action/event navigation](SCENE_NAVIGATION.md) for player or gameplay triggers, or [retry](SCENE_RETRY.md) for explicit state resets before returning to another member.
 
 ```gdscript
 extends Node
@@ -116,28 +108,40 @@ func _ready() -> void:
     get_meta("viento_project").request_scene(target_scene_id)
 ```
 
-`request_scene` 只接受当前组装已冻结的成员 UUID，不接受文件路径或引擎节点。请求延迟到当前回调结束后执行；退出前停止该场景处理、关闭声音并撤销旧访问的接口，再创建目标场景。返回同一场景会创建新的场景实例，不恢复旧坐标。每个接口绑定发起行为与访问编号，退出后持有的旧引用不能切换新访问。
+`request_scene` accepts only a frozen member UUID, never a path or node. Execution is deferred until the callback ends. The old scene stops processing, audio closes, and its visit ports are revoked before the new scene is created. A later return creates a fresh instance rather than restoring previous coordinates. Each port belongs to its originating binding and visit; retained references cannot control a later visit.
 
-此导航端口对同场景、已经有待执行请求或过期引用返回 `false`；当前成员重建另用工作树新增的[独立重启端口](SCENE_RESTART.md)。非成员目标会报告行为错误并停止运行，可从问题列表定位绑定。当前每次运行最多进入 64 次场景，循环触发超过预算会明确失败。起始内容在就绪时请求切换，双向引用需自行设置触发条件，不能把两个无条件跳转脚本作为持续游戏循环。
+The navigation port returns `false` for the current scene, a pending transition, or stale access. Rebuilding the current member uses the distinct [restart port](SCENE_RESTART.md). An unknown member is a behavior error and stops the run. One run allows 64 scene visits; unconditionally linking two ready-time switch scripts will exhaust that budget rather than create a sustainable loop.
 
-无头测试仍使用整个项目合计两步、每步 0.25 秒的有限移动／声音检查；切换不会重置总预算。它会处理就绪时及步进之间的请求；脚本提前关闭导致累计时间不足时，本次测试明确失败。时长要求由 Godot 适配器提供，通用读取器只校验约定和引擎报告，不构成任意作者脚本的完整时间模拟。窗口运行保留正常 Godot 回调；工程 ZIP 含协调器、成员、脚本和资源，在另一处启动也采用同一切换接口。
+Headless smoke remains two steps of 0.25 seconds total across the project. Switching does not reset its budget. Ready-time and between-step requests are processed; early shutdown before the required duration makes smoke fail. Normal windows use Godot callbacks. Relocated delivery includes the same coordinator and ports. Legacy protocol readers remain supported; actual new builds select protocol 4/7/10/11 from content. See [switching](test-results/project-scene-switching/README.md), [state](test-results/project-shared-state/README.md), and [event](test-results/project-events/README.md) evidence at their original versions.
 
-运行中间层当前使用独立 `VIENTO_PROJECT:` 协议 4，按项目就绪、场景进入、带访问身份的原场景事件、共享状态变更、事件发布与投递、实际声音命令、场景退出及项目结束校验。纯读取器仍支持显式协议 1／2／3；本机旧工程按冻结适配器指纹守护，升级后需重新构建。每次访问重新建立原协议 1／2／3 的对象与行为校验；声音保留独立子协议 1。对象来源与成员列表来自冻结计划，切换间隙立即撤销旧坐标，A→B→A 的迟到导航也不能写回新访问。切换首轮证据见[场景切换验收](test-results/project-scene-switching/README.md)，状态首轮见[共享状态验收](test-results/project-shared-state/README.md)，协议 3 首轮见[项目事件验收](test-results/project-events/README.md)；当前声音控制范围见[专题指南](PROJECT_AUDIO_CONTROLS.md)。
+<a id="行为声音与场景退出"></a>
+## Audio requests and scene exit
 
-## 行为声音与场景退出
+Current-visit behaviors may call `play_audio(trackId)` or `stop_audio(trackId)` for declared local tracks, including inside project-event callbacks. After initialization and zero-time cues, events drain before audio requests; both queues drain before normal navigation or finish. Exit stops old players, and old commands cannot control the next visit. The audio-control view shows admitted execution receipts with independent behavior/track provenance; details and budgets are in [Project audio controls](PROJECT_AUDIO_CONTROLS.md).
 
-当前访问中的行为可用 `play_audio(trackId)`／`stop_audio(trackId)` 请求控制本场景已声明的音轨，也可在项目事件回调中调用。场景初始化及零时刻提示完成后，先处理项目事件，再执行声音请求，两类队列排空才切场景或正常结束。离场统一停止旧播放器，历史命令不能控制新访问。**声音控制记录** 保留实际回执及行为／音轨双来源；预算、空提示和失败规则见[行为驱动场景声音](PROJECT_AUDIO_CONTROLS.md)。
-
-## 命令行与接口
+<a id="命令行与接口"></a>
+## CLI and service interfaces
 
 ```sh
-node scripts/project-build.mjs --command plan --root /path/to/workspace --target <assembly-uuid>
-node scripts/project-build.mjs --command build --root /path/to/workspace --target <assembly-uuid> --tool /path/to/Godot --output /outside/source/build
+node scripts/project-build.mjs --command plan --root /path/to/project --target <assembly-uuid>
+node scripts/project-build.mjs --command build --root /path/to/project --target <assembly-uuid> --tool /path/to/Godot --output /outside/source/build
 node scripts/project-build.mjs --command run --build /outside/source/build --tool /path/to/Godot
 ```
 
-`--target` 接受登记 UUID 或工程内来源路径；旧 `--scene` 仍可用于单场景，两者互斥。运行和检查只接受冻结构建目录，不重新读取作者正文。
+`--target` accepts a registered UUID or project-relative source path. Legacy `--scene` is scene-only and mutually exclusive with `--target`. Run and inspect use frozen output, not current author source.
 
-本机构建 API 的 `plan/build` 新增 `targetId`；旧 `sceneId` 只准入单场景。作者窗口使用 `assembly-list`、`assembly-load`、`assembly-save`，保存需 World 与原文修订。运行查询 `inspect` 可按当前实例或对象筛选，项目任务同时返回当前场景与访问记录；查询不会返回已离开场景的旧对象。HTTP 不接收工具路径、输出目录或超时覆盖。领域校验、作者存储、窗口和执行适配器各自独立，系统能力为构建模块的 `project.authoring.assembly`。
+Local `plan/build` accept `targetId`; legacy `sceneId` accepts only scenes. Author actions `assembly-list`, `assembly-load`, and `assembly-save` use World/source revisions. `inspect` filters current instances or definitions and returns visit history without stale departed objects. HTTP accepts no tool paths, output paths, timeout overrides, or arbitrary commands. Domain validation, storage, UI, and adapters remain separate. The module capability is `project.authoring.assembly`.
 
-实现与实测见[本轮记录](test-results/project-assembly/README.md)、[功能图谱](FUNCTION_ATLAS.md#build.project_assembly)。
+See [Assembly validation](test-results/project-assembly/README.md) and [Function atlas](FUNCTION_ATLAS.md#build.project_assembly). Historical source-release and installed-platform claims remain scoped to their recorded reports.
+
+## Legacy inbound links
+
+These compatibility anchors retain existing links; the maintained operations are described above.
+
+<a id="项目组装与启动场景"></a>
+
+## Additional historical references
+
+These retained references describe their original execution conditions; they do not extend current support.
+
+- [Reference 1](SCENE_ANIMATION.md#为正式运行选择播放范围)

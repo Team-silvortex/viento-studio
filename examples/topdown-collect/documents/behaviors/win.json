@@ -9,12 +9,12 @@
       "implementation": {
         "backendId": "org.viento.godot4",
         "language": "gdscript",
-        "sourceObjectId": "c011ec70-2026-4113-8113-000000000113"
+        "sourceObjectId": "c011ec70-2026-4113-8113-000000000116"
       },
       "parameters": {
-        "action_name": "start_retry",
-        "target_scene_id": "c011ec70-2026-4113-8113-000000000031",
-        "state_values_json": "{\"score\":0,\"health\":3,\"door_open\":false}"
+        "title": "Courtyard cleared!",
+        "items_json": "[{\"id\":\"retry\",\"label\":\"Play again\",\"command\":\"retry\",\"targetSceneId\":\"c011ec70-2026-4113-8113-000000000031\",\"values\":{\"score\":0,\"health\":3,\"door_open\":false}},{\"id\":\"finish\",\"label\":\"Exit preview\",\"command\":\"finish\"}]",
+        "display_mode": "scene"
       },
       "events": []
     }

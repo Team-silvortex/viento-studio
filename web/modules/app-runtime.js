@@ -93,7 +93,7 @@ import {
   writeDoc,
   loadDocumentFields,
   inspectSceneBehaviorAuthoring,
-  inspectSceneBehaviorCreation,
+  inspectSceneBehaviorCreation, inspectSceneBehaviorDirectory,
   inspectSceneBehaviorReferenceDirectory,
   inspectSceneAudioCreation,
   inspectSceneAudioDirectory,
@@ -111,6 +111,7 @@ let studioSystem = null;
 let leselangControlAvailable = false, leselangBusy = false;
 let leselangObservation = null, leselangGeneration = 0;
 let sceneScriptReturnHost = null;
+let retainedBehaviorScriptSource = null;
 let sourceIndentationController = null;
 let sourcePositionController = null;
 let sourceDiagnosticController = null;
@@ -3854,6 +3855,50 @@ function sceneScriptReturnContext() {
     sourcePath: state.isCreating ? getCreateInputPath() : canonicalizeSourcePath(state.activeEditSource || getSourcePath(getActiveDoc())),
     content: getCurrentEditContent() };
 }
+// A single editor-owned, in-memory navigation capsule. It never writes author
+// bytes, migrates recovery data, or changes the source Save/conflict contract.
+async function prepareExistingBehaviorScript(request, sourceHost, { isCurrent = () => true } = {}) {
+  if (retainedBehaviorScriptSource || typeof isCurrent !== 'function' || !isCurrent()) return null;
+  const before = await sourceHost.getSource();
+  if (!before || !request?.source || Object.keys(before).some(key => before[key] !== request.source[key]) || !isCurrent()) return null;
+  const creation = await inspectSceneBehaviorDirectory({ sceneObjectId: request.scene.objectId });
+  const after = await sourceHost.getSource();
+  if (!after || Object.keys(before).some(key => before[key] !== after[key]) || !isCurrent()
+    || creation?.format !== 'viento-scene-behavior-directory' || creation.schemaVersion !== 1 || creation.status !== 'ready'
+    || creation.manifest?.sourcePath !== before.sourcePath
+    || creation.scene?.objectId !== request.scene.objectId || creation.scene.sourcePath !== request.scene.sourcePath
+    || creation.scene.sourceRevision !== request.scene.sourceRevision || isEditorBusy() || state.isCreating || state.editInputMode !== 'source') return null;
+  const ticket = Object.freeze({});
+  const held = { ticket, workspaceId: state.workspace.id, sourcePath: before.sourcePath, baseSourceRevision: before.baseSourceRevision,
+    baseline: editSessionBaselineContent, version: editSessionVersion, content: before.content,
+    start: editEditorEl.selectionStart, end: editEditorEl.selectionEnd, top: editEditorEl.scrollTop, left: editEditorEl.scrollLeft,
+    dirty: before.content !== editSessionBaselineContent };
+  retainedBehaviorScriptSource = held;
+  setSourceEditorContent(held.baseline); refreshEditSessionDirtyState(); refreshEditButtons();
+  return { ticket, origin: { worldId: creation.worldId, documentRoot: creation.documentRoot,
+    scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, creation.scene[key]])),
+    backendId: request.backendId, language: request.language } };
+}
+function restoreExistingBehaviorScript(ticket, { isCurrent = () => true } = {}) {
+  const held = retainedBehaviorScriptSource;
+  if (!held || held.ticket !== ticket || !isCurrent() || held.workspaceId !== state.workspace?.id || isEditorBusy()
+    || !state.isEditing || state.isCreating || state.editInputMode !== 'source' || state.editHasUnsavedChanges
+    || canonicalizeSourcePath(state.activeEditSource) !== held.sourcePath || getCurrentEditContent() !== held.baseline) return false;
+  setEditSessionClean(held.baseline, held.version); setSourceEditorContent(held.content);
+  if (Number.isInteger(held.start) && Number.isInteger(held.end)) editEditorEl.setSelectionRange?.(held.start, held.end);
+  editEditorEl.scrollTop = held.top; editEditorEl.scrollLeft = held.left;
+  refreshEditSessionDirtyState(); refreshEditButtons(); return true;
+}
+function releaseExistingBehaviorScript(ticket) {
+  if (!retainedBehaviorScriptSource || retainedBehaviorScriptSource.ticket !== ticket) return false;
+  retainedBehaviorScriptSource = null; return true;
+}
+async function openSceneScriptReturnSource(sourcePath, request) {
+  const held = retainedBehaviorScriptSource;
+  if (!held) return openAuthorSource(sourcePath, request);
+  if (held.workspaceId !== state.workspace?.id) return false;
+  return openAuthorSource(held.sourcePath, { ...request, sourceRevision: held.baseSourceRevision });
+}
 function captureSceneScriptSave() { try { return sceneScriptReturnHost?.captureSave() || null; } catch { return null; } }
 function noteSceneScriptSaved(ticket, sourcePath, sourceRevision) {
   // A navigation receipt is observational; it cannot change ordinary Save's
@@ -6064,13 +6109,15 @@ async function initApp(options = {}) {
     inspectUsage: payload => inspectScriptUsage(payload),
     navigateSource: (source, { isCurrent }) => openScriptUsageSource(source, { isCurrent }),
   });
-  sceneScriptReturnHost = createSceneScriptReturnHost({ getContext: sceneScriptReturnContext, openSource: openAuthorSource });
+  sceneScriptReturnHost = createSceneScriptReturnHost({ getContext: sceneScriptReturnContext, openSource: openSceneScriptReturnSource });
   studioSystem = await setupStudioSystem({
     settings: options.settings,
     features: options.features,
     ports: {
       inputMap: { getContext: inputMapContext, applyDraft: applyInputMapDraft },
-      scripts: { getContext: scriptCreateContext, createDraft: createScriptDraft, editStateTable: animationStateScriptSourceHost, usage: scriptUsageSourceHost, sceneReturn: { host: sceneScriptReturnHost, inspect: inspectSceneBehaviorCreation } },
+      scripts: { getContext: scriptCreateContext, createDraft: createScriptDraft, editStateTable: animationStateScriptSourceHost, usage: scriptUsageSourceHost, sceneReturn: { host: sceneScriptReturnHost, inspect: inspectSceneBehaviorCreation, existing: {
+        inspect: inspectSceneBehaviorDirectory, prepare: (request, options) => prepareExistingBehaviorScript(request, behaviorSourceHost, options),
+        restore: restoreExistingBehaviorScript, release: releaseExistingBehaviorScript } } },
       compositionCreate: { getContext: compositionCreateContext, createDraft: createCompositionDraft },
       sceneAudio: audioSourceHost,
       sceneAnimation: animationSourceHost,
@@ -6436,7 +6483,7 @@ async function initApp(options = {}) {
     window.addEventListener('keydown', handleWindowKeydown);
 
     window.addEventListener('beforeunload', (event) => {
-      if (!state.editHasUnsavedChanges && !document.querySelector('dialog[data-viento-close-guard="true"][data-dirty="true"], dialog[data-viento-close-guard="true"][aria-busy="true"], #sceneAudioDialog[data-dirty="true"], #sceneAudioDialog[aria-busy="true"], #sceneBehaviorLinksDialog[data-dirty="true"], #sceneMaterializeDialog[data-dirty="true"], #sceneBehaviorLinksDialog[aria-busy="true"], #sceneMaterializeDialog[aria-busy="true"], #sceneCompositionCreateDialog[data-dirty="true"], #sceneCompositionCreateDialog[aria-busy="true"], #scriptCreateDialog[data-dirty="true"], #scriptCreateDialog[aria-busy="true"], #sceneBehaviorCreateDialog[data-dirty="true"], #sceneBehaviorCreateDialog[aria-busy="true"], #sceneBehaviorsDialog[data-dirty="true"], #sceneBehaviorsDialog[aria-busy="true"], #projectSettingsDialog[data-dirty="true"], #worldBrowserDialog[data-dirty="true"], #worldBrowserDialog[aria-busy="true"], #sceneCreateDialog[data-dirty="true"], #sceneLayoutDialog[data-dirty="true"], #sceneCreateDialog[aria-busy="true"], #sceneLayoutDialog[aria-busy="true"], #objectProjectionDialog[data-dirty="true"], #objectProjectionDialog[aria-busy="true"]')) {
+      if (!state.editHasUnsavedChanges && !retainedBehaviorScriptSource?.dirty && !document.querySelector('dialog[data-viento-close-guard="true"][data-dirty="true"], dialog[data-viento-close-guard="true"][aria-busy="true"], #sceneAudioDialog[data-dirty="true"], #sceneAudioDialog[aria-busy="true"], #sceneBehaviorLinksDialog[data-dirty="true"], #sceneMaterializeDialog[data-dirty="true"], #sceneBehaviorLinksDialog[aria-busy="true"], #sceneMaterializeDialog[aria-busy="true"], #sceneCompositionCreateDialog[data-dirty="true"], #sceneCompositionCreateDialog[aria-busy="true"], #scriptCreateDialog[data-dirty="true"], #scriptCreateDialog[aria-busy="true"], #sceneBehaviorCreateDialog[data-dirty="true"], #sceneBehaviorCreateDialog[aria-busy="true"], #sceneBehaviorsDialog[data-dirty="true"], #sceneBehaviorsDialog[aria-busy="true"], #projectSettingsDialog[data-dirty="true"], #worldBrowserDialog[data-dirty="true"], #worldBrowserDialog[aria-busy="true"], #sceneCreateDialog[data-dirty="true"], #sceneLayoutDialog[data-dirty="true"], #sceneCreateDialog[aria-busy="true"], #sceneLayoutDialog[aria-busy="true"], #objectProjectionDialog[data-dirty="true"], #objectProjectionDialog[aria-busy="true"]')) {
         return;
       }
       event.preventDefault();

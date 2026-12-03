@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "baseline": "8e757c765850d47626d0302f79a4d5f4e66ee227",
+  "sourceVersion": "0.3.2",
+  "delivery": "working-tree adaptation; no commit, version bump, push or installer rebuild in this turn",
+  "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node --test --test-concurrency=2 --test-reporter=tap scripts/tests/leselang*.test.mjs scripts/tests/doc-api.test.mjs scripts/tests/source-archive.test.mjs scripts/tests/studio-modules.test.mjs scripts/tests/desktop-close.test.mjs",
+  "exitCode": 0,
+  "targeted": {
+    "tests": 130,
+    "pass": 130,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "nativeWorkerEnabled": true,
+  "checks": [
+    "Actual Rust compiler/VM and CLI property and behavior proposals and existing World application",
+    "Native runtime description, tool re-resolution, profile/metadata refusal, zero-execution discovery",
+    "Trusted non-path execution-port test double; not WASM or ns-nova acceptance",
+    "Missing domain and proposal policy readiness does not grant execution authority",
+    "Late async host cancellation/disposal closes once without execution",
+    "Unchanged revision/grants/one-proposal/one-dispatch/unknown-result semantics",
+    "UI readiness JSON renders inertly; HTTP and frontend port boundaries retained",
+    "Real example CLI catalog has native runtime and all sixteen domain entries available"
+  ],
+  "operationCount": 16,
+  "operationEffects": {
+    "read": 13,
+    "pure": 1,
+    "propose": 2
+  },
+  "sdkSignatureFileUnchanged": true,
+  "applicationInputSha256": {
+    "engine/leselang-control-manifest.mjs": "c276cec61a527933053cff3ac0cf6021fecc575875351bb805db4cb6d48c396b",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/lib/leselang-service.mjs": "606a3cb1cec97dfc81167e025d71ec0c5c7ac0ed6a20eed77247588292ff4db4",
+    "scripts/tests/leselang-control-manifest.test.mjs": "7b805000e291edbc04944069bc7c47a0445f7a56177f7844157044e38bdfc4b6",
+    "scripts/tests/leselang-control-ui.test.mjs": "2cc40e21ad9356fa1d08e0869325de6691bc6a524531b6a8cf6433bdc954158b",
+    "scripts/tests/leselang-runtime.test.mjs": "cb51e2037eb982fa7fa81f363863a5d2230eb002c11b245fb78c8719a0f3248c",
+    "scripts/tests/leselang-service.test.mjs": "83f38610849fa1b8e944d453d3ec8abd8ac2f04bdf0db4507ec34aa2e2149f67",
+    "web/modules/app-leselang-control.js": "7f31a1f4d49e553483af3cffb81a03f85504313779058586b317020c01a7de2f"
+  },
+  "protectedFiles": 15790,
+  "limits": [
+    "No model provider, chat UI, automatic application policy or persistent agent session connected.",
+    "No Lese WASM execution, new browser/device/GUI/GPU or other-platform acceptance performed.",
+    "No full application or native Rust rebuild repeated; this change is the JS control/execution seam.",
+    "No author formats, runtime protocols, SDK pin, installer or existing proof tree changed."
+  ]
+}

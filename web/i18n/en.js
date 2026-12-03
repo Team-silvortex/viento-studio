@@ -4530,4 +4530,9 @@ export default {
   "场景原文路径": "Scene source path",
   "场景对象来源修订": "Scene object source revision",
   "场景原文来源修订": "Scene text source revision",
+  "新建脚本后返回": "Create a script and return",
+  "暂存当前表单和原文草稿，保存脚本后明确返回；新脚本仍须显式关联，不会自动替换当前绑定。": "Keep this form and source draft while creating a script, then return explicitly after saving. Link the new script separately; the current binding is not replaced automatically.",
+  "原文草稿和行为表单已恢复；请重新检查依赖并审阅后应用。": "Source draft and behavior form restored. Check dependencies and review again before applying.",
+  "未能恢复原文草稿；暂存内容仍保留，请核对来源后重试。": "The source draft could not be restored. The retained content is still available; check the source and retry.",
+  "放弃暂存的行为表单和原文草稿？脚本正文仍由编辑器保存或取消。": "Discard the retained behavior form and source draft? Save or cancel the script separately in the editor.",
 };

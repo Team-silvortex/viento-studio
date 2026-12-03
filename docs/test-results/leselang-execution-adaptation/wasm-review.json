@@ -1,0 +1,29 @@
+{
+  "reviewDate": "2026-12-02",
+  "upstreamRevision": "6de947fbf8558206babe231a6a9858ecbd407575",
+  "upstreamVersion": "0.2.4",
+  "studioRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "studioProfile": "lese.operations",
+  "studioNativeWorkerVersion": 4,
+  "wasmProfile": "javascript.registered",
+  "wasmStartVersion": 3,
+  "wasmRequirements": [
+    "WebAssembly.Suspending",
+    "WebAssembly.promising"
+  ],
+  "decision": "Keep existing pinned SDK and native worker; establish a trusted runtime seam, without claiming WASM execution. The reviewed WASM registered entry is not an operations-profile carrier.",
+  "sources": [
+    {
+      "url": "https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/packages/javascript/src/wasm/index.ts",
+      "sha256": "4c6d6cbd5369e10c6ad5867f46187ecbb590037e4ad45d8a2a6fec45f9b0294d"
+    },
+    {
+      "url": "https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/hosts/wasm/src/lib.rs",
+      "sha256": "4abba0b777fc662c3ee5c174d83e2ccc521369ebacb5c609b174d7b2bf8fa8ac"
+    },
+    {
+      "url": "https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/docs/javascript-sdk.md",
+      "sha256": "a05ab1845ac7ecfb5e4359a3e68d489422adf885f6dc29e4c7cdfa0565e14494"
+    }
+  ]
+}

@@ -15,6 +15,12 @@ import { planExport, writeExportZip } from '../lib/export-package.mjs';
 import { unpackResourcePackage } from '../lib/resource-package-reader.mjs';
 import { planPackageImport } from '../lib/resource-package-import.mjs';
 import { applyPackageImport } from '../lib/resource-package-transaction.mjs';
+import { GODOT_PROJECT_MENU_SCRIPT } from '../../engine/godot-project-menu-script.mjs';
+import { GODOT_ACTION_PROJECT_PAUSE_SCRIPT } from '../../engine/godot-project-pause-script.mjs';
+import { GODOT_ACTION_SCENE_RESTART_SCRIPT } from '../../engine/godot-scene-restart-script.mjs';
+import { GODOT_ACTION_SCENE_RETRY_SCRIPT } from '../../engine/godot-scene-retry-script.mjs';
+import { validateProjectMenuConfiguration } from '../../engine/project-menu.mjs';
+import { parseProjectSceneRetryStateValues } from '../../engine/project-scene-retry-diagnostics.mjs';
 
 // Copy the public author project, not a test fixture or generated Godot project.
 // The override permits testing an unpromoted author draft with the same tests.
@@ -108,7 +114,9 @@ test('topdown public author project freezes four scenes with real projection, co
   const f = await sample(t), captured = await capture(f.author), { plan } = captured;
   assert.equal(plan.kind, 'project'); assert.equal(plan.assembly.objectId, assemblyId);
   assert.equal(plan.entrySceneId, sceneIds[0]); assert.deepEqual(plan.scenes.map(scene => scene.scene.objectId), sceneIds);
-  assert.deepEqual(plan.inputMap.document.actions, [{ name: 'start_retry', keys: ['Enter', 'Space'] }]);
+  assert.deepEqual(plan.inputMap.document.actions, [
+    { name: 'start_retry', keys: ['Enter', 'Space'] }, { name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyR'] },
+  ]);
   const [start, level, win, fail] = plan.scenes, player = level.actors.find(actor => actor.instanceId === id(301));
   assert.ok(player); assert.equal(player.objectId, id(11)); assert.equal(player.origin.objectId, id(10));
   assert.equal(player.origin.sourcePath, 'documents/definitions/traveler.md');
@@ -141,16 +149,40 @@ test('topdown public author project freezes four scenes with real projection, co
   }
   assert.equal(win.audio.document.cues[0].trackId, win.audio.document.tracks[0].id);
   for (const result of [start, win, fail]) {
-    const retry = result.behaviors.bindings.find(binding => binding.parameters.target_scene_id === level.scene.objectId);
-    assert.ok(retry); assert.equal(retry.parameters.action_name, 'start_retry');
-    assert.deepEqual(JSON.parse(retry.parameters.state_values_json), { score: 0, health: 3, door_open: false });
+    assert.equal(result.behaviors.bindings.length, 1, 'one menu owns title/result input; no duplicate retry polling');
+    const binding = result.behaviors.bindings[0];
+    assert.equal(binding.implementation.sourceObjectId, id(116));
+    assert.equal(result.behaviors.sources.find(source => source.objectId === id(116)).content, GODOT_PROJECT_MENU_SCRIPT);
+    const menu = validateProjectMenuConfiguration(binding.parameters, { sceneIds, currentSceneId: result.scene.objectId });
+    assert.equal(menu.displayMode, 'scene'); assert.equal(menu.items.length, 2);
+    assert.deepEqual(menu.items.map(item => item.command), ['retry', 'finish']);
+    assert.equal(menu.items[0].targetSceneId, level.scene.objectId);
+    assert.deepEqual(menu.items[0].values, { score: 0, health: 3, door_open: false });
   }
+  assert.equal(level.behaviors.bindings.length, 14);
+  assert.equal(level.behaviors.sources.length, 8, 'the ordinary scene source cap is respected');
+  const binding = n => level.behaviors.bindings.find(item => item.bindingId === id(n));
+  const pause = binding(421), pausedMenu = binding(422), restart = binding(423);
+  for (const item of [pause, pausedMenu, restart]) assert.equal(item.instanceId, player.instanceId);
+  assert.equal(pause.implementation.sourceObjectId, id(117));
+  assert.deepEqual(pause.parameters, { action_name: 'pause', paused_text: 'Paused', resume_text: 'Release controls to resume' });
+  assert.equal(restart.implementation.sourceObjectId, id(118));
+  assert.equal(restart.parameters.action_name, 'restart_game');
+  assert.deepEqual(parseProjectSceneRetryStateValues(restart.parameters.state_values_json), { door_open: false, health: 3, score: 0 });
+  assert.equal(pausedMenu.implementation.sourceObjectId, id(116));
+  const paused = validateProjectMenuConfiguration(pausedMenu.parameters, { sceneIds, currentSceneId: level.scene.objectId });
+  assert.equal(paused.displayMode, 'paused');
+  assert.deepEqual(paused.items.map(item => item.command), ['resume', 'finish']);
+  for (const [n, source] of [[116, GODOT_PROJECT_MENU_SCRIPT], [117, GODOT_ACTION_PROJECT_PAUSE_SCRIPT], [118, GODOT_ACTION_SCENE_RESTART_SCRIPT]]) {
+    assert.equal(level.behaviors.sources.find(item => item.objectId === id(n)).content, source, 'official source bytes opt into existing runtime capabilities');
+  }
+  assert.equal(await fs.readFile(path.join(f.author, 'documents/scripts/retry.txt'), 'utf8'), GODOT_ACTION_SCENE_RETRY_SCRIPT, 'the previous ordinary retry source remains portable author data');
   const nav = level.behaviors.bindings.filter(binding => ['game.complete', 'game.failed'].includes(binding.parameters.event_name));
   assert.deepEqual(nav.map(binding => [binding.parameters.event_name, binding.parameters.target_scene_id]), [
     ['game.complete', win.scene.objectId], ['game.failed', fail.scene.objectId],
   ]);
   for (const scene of plan.scenes) assert.equal(scene.hud2d.document.sceneObjectId, scene.scene.objectId);
-  for (const capability of ['physics.character-slide2d', 'scene.camera2d.limits2d', 'scene.hud2d', 'audio.timeline', 'animation.visual2d', 'project.input-map']) {
+  for (const capability of ['physics.character-slide2d', 'scene.camera2d.limits2d', 'scene.hud2d', 'audio.timeline', 'animation.visual2d', 'project.input-map', 'project.menu', 'project.pause', 'project.scene-restart']) {
     assert.ok(plan.requiredCapabilities.includes(capability), capability);
   }
   await assertResourceBytes(f.author, captured);
@@ -163,7 +195,9 @@ test('the standard Godot adapter generates the sample without altering saved scr
   const signatures = files => [...files].map(([name, content]) => [name, buildHash(bytes(content))]).sort(([a], [b]) => a.localeCompare(b));
   assert.deepEqual(signatures(generated.files), signatures(again.files));
   assert.equal(generated.artifact.entry, 'project.godot'); assert.equal(generated.artifact.requiresTool, true);
-  assert.ok(generated.backend.capabilities.includes('project.scene-retry'));
+  for (const capability of ['project.scene-retry', 'project.scene-restart', 'project.pause', 'project.menu']) {
+    assert.ok(generated.backend.capabilities.includes(capability), capability);
+  }
   assert.deepEqual(generated.sourceMap.scenes.map(scene => scene.sceneId), sceneIds);
   const registered = await readRegistry(f.author), sources = new Map(captured.plan.scenes.flatMap(scene => scene.behaviors.sources.map(source => [source.objectId, source])));
   const emitted = new Set();

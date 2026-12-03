@@ -1,4 +1,4 @@
-// Actual Studio restart author task on a disposable unchanged reference-game copy.
+// Actual Studio restart author task on a disposable gameplay-only reference-game fixture.
 // The canonical sample, generated runtime and prior evidence stay unchanged.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +15,7 @@ import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { readRegistry } from '../lib/workspace.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
+import { prepareTopdownGameplayFixture } from './helpers/topdown-gameplay-fixture.mjs';
 import { GODOT_ACTION_SCENE_RESTART_SCRIPT } from '../../engine/godot-scene-restart-script.mjs';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -65,6 +66,7 @@ try {
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-scene-restart-browser-'));
   cleanups.push(() => fs.rm(temporary, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const author = path.join(temporary, 'author'); await fs.cp(source, author, { recursive: true, filter: name => !path.basename(name).startsWith('.') });
+  if (!process.env.VIENTO_SCENE_RESTART_BROWSER_SOURCE) report.fixtureProjection = await prepareTopdownGameplayFixture(author);
   const readFixture = async name => JSON.parse(await fs.readFile(path.join(author, name), 'utf8'));
   const writeFixture = async (name, data) => fs.writeFile(path.join(author, name), JSON.stringify(data, null, 2) + '\n');
   const input = await readFixture('documents/inputs/keyboard.json'); input.actions.push({ name: 'restart_game', keys: ['KeyR', 'Space'] }); await writeFixture('documents/inputs/keyboard.json', input);

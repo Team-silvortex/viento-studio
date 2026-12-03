@@ -76,6 +76,7 @@ async function fixture(t, settings = {}) {
   h.runtime.window.confirm = value => { confirms.push(value); return settings.confirm?.() ?? true; };
   let controller;
   controller = h.runtime.setupSceneBehaviors({ getContext: () => context,
+    ...(settings.requestScriptCreation ? { requestScriptCreation: settings.requestScriptCreation } : {}),
     getSource: async () => { loads++; return settings.source ? settings.source(snapshot()) : snapshot(); },
     ...(settings.audioPort === false ? {} : { getAudioTracks: async source => { audioLoads.push(copy(source)); return settings.audioTracks ? settings.audioTracks(copy(source), audioLoads.length) : audioDirectory(source); } }),
     ...(settings.animationPort === false ? {} : { getAnimationClips: async source => { animationLoads.push(copy(source)); return settings.animationClips ? settings.animationClips(copy(source), animationLoads.length) : animationDirectory(source); } }),
@@ -97,7 +98,7 @@ async function fixture(t, settings = {}) {
 const editTitle = h => h.set('Param0Value', 'changed');
 
 test('entry is specific to existing behavior JSON and semantic-host availability, without execution-tool dependencies', async t => {
-  const h = await fixture(t); assert.deepEqual(Object.keys(h.controller).sort(), ['dispose', 'open', 'refresh']);
+  const h = await fixture(t); assert.deepEqual(Object.keys(h.controller).sort(), ['discardSuspended', 'dispose', 'open', 'refresh', 'resumeFromScript', 'suspendForScript']);
   assert.equal(h.el('Btn').hidden, false); assert.equal(h.el('Btn').disabled, false);
   for (const [key, value] of [['editable', false], ['creating', true], ['sourceJSON', false], ['behaviorSource', false], ['sourcePath', '']]) {
     const old = h.context[key]; h.context[key] = value; h.controller.refresh(); assert.equal(h.el('Btn').hidden, true); assert.equal(await h.open(), false); h.context[key] = old;
@@ -541,4 +542,40 @@ test('state clip configuration cancels with ordinary form, and a script dependen
   await h.click('Cancel'); assert.equal(h.content(), h.original); assert.equal(h.confirms.length, 1);
   await h.open(); await h.click('StateBindingsLoad'); h.set('StateBinding_attack', id(711), 'change'); await h.click('StateBindingsApply');
   dependency = hash('new script'); await h.check(); assert.equal(h.el('Apply').disabled, true); assert.equal(h.content(), h.original);
+});
+
+
+test('existing dirty multi-binding form survives script suspension and requires a new review against its unchanged raw source', async t => {
+  let intent, ticket;
+  const h = await fixture(t, { requestScriptCreation: async request => { intent = request; ticket = h.controller.suspendForScript(request); return Boolean(ticket); } });
+  await h.open(); editTitle(h); await h.check(); assert.equal(h.el('Apply').disabled, false);
+  await h.select(id(102)); h.set('Param1Value', '12.50'); h.set('Event0Name', 'after_return');
+  const before = h.content(); await h.click('NewScript');
+  assert.ok(intent); assert.ok(ticket); assert.equal(h.el('Dialog').open, false); assert.equal(h.content(), before); assert.equal(h.calls.length, 0);
+  assert.equal(h.el('Dialog').dataset.dirty, 'true'); assert.equal(h.controller.suspendForScript(intent), false);
+  h.context.sourceToken = 'returned:2';
+  assert.equal(await h.controller.resumeFromScript(ticket, { isCurrent: () => true }), true);
+  assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Binding').value, id(102)); assert.equal(h.el('Param1Value').value, '12.50'); assert.equal(h.el('Event0Name').value, 'after_return');
+  assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Review').hidden, true); assert.equal(h.content(), before);
+  await h.select(id(101)); assert.equal(h.el('Param0Value').value, 'changed'); await h.check();
+  assert.equal(h.el('Apply').disabled, false); assert.equal(h.el('Before').textContent, before); assert.equal(h.calls.length, 0);
+  await h.apply(); assert.equal(h.calls.length, 1); const result = inspectSceneBehaviors(h.content()).value;
+  assert.equal(result.bindings[0].parameters.title, 'changed'); assert.equal(result.bindings[1].parameters.amount, 12.5); assert.equal(result.bindings[1].events[0].event, 'after_return');
+  assert.equal(await h.controller.resumeFromScript(ticket), false);
+});
+
+test('existing continuation rejects foreign tickets and source changes while preserving the suspended form until explicit discard', async t => {
+  let ticket; const h = await fixture(t, { requestScriptCreation: async request => { ticket = h.controller.suspendForScript(request); return true; } });
+  await h.open(); editTitle(h); await h.click('NewScript'); assert.ok(ticket);
+  assert.equal(await h.controller.resumeFromScript({}), false); assert.equal(h.controller.discardSuspended({}), false);
+  h.context.sourcePath = 'documents/behaviors/other.json'; h.context.sourceToken = 'other';
+  assert.equal(await h.controller.resumeFromScript(ticket), false); assert.equal(h.el('Dialog').open, false); assert.equal(h.el('Dialog').dataset.dirty, 'true');
+  assert.equal(h.controller.discardSuspended(ticket), true); assert.equal(h.el('Dialog').dataset.dirty, 'false'); assert.equal(h.controller.discardSuspended(ticket), false); assert.equal(h.calls.length, 0);
+});
+
+test('a denied existing script request keeps reviewed form values and never applies or saves them', async t => {
+  const h = await fixture(t, { requestScriptCreation: async () => false }); await h.open(); editTitle(h); await h.check();
+  const before = h.content(), review = h.el('After').textContent; await h.click('NewScript');
+  assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Param0Value').value, 'changed'); assert.equal(h.el('After').textContent, review);
+  assert.equal(h.el('Apply').disabled, false); assert.equal(h.content(), before); assert.equal(h.calls.length, 0);
 });

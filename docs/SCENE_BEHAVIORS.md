@@ -1,297 +1,236 @@
-# 场景实例行为
+# Scene instance behaviors
 
-本页按 **脚本草稿与保存 → 场景绑定 → 参数／信号编辑 → 构建运行 → 来源诊断** 说明行为工作流。当前源码版本为 **0.3.2**，收录首次动画片段选择与 Lese 控制；本机安装仍为 **0.2.0**；当前平台与交付范围见[状态页](STATUS.md)。历次增量前言移至[历史归档](history/scene-behaviors-2026-10-25.md)，旧专题仍按实际执行条件阅读。
+English is the maintained documentation language. The [retained Chinese reference](SCENE_BEHAVIORS.zh-CN.md) preserves the exact preceding guide; earlier iteration notes remain in [history](history/scene-behaviors-2026-10-25.md).
 
-行为声明是独立 JSON，源码是普通已登记 TXT，不写入 OC 定义或场景演员字段。Scene2D v2／v3 的显式绑定生成 plan／runtime 3；无行为场景沿原 plan／runtime 1／2。Godot/GDScript 与 Bevy/Rust 使用相同的绑定编辑流程、各自的执行适配器；作者选择后端不会切换宿主或转换源码。World、workspace 与 Scene2D 作者格式不因此升级。
+The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.3; local installation remains 0.2.0. See [Status](STATUS.md).
 
-| 需要完成的事 | 阅读入口 |
+Behavior declarations are independent registered JSON; source is ordinary registered TXT. Neither is embedded in OC definitions or Scene2D actors. Explicit behaviors in Scene2D v2/v3 use plan/runtime 3; behavior-free scenes retain plan/runtime 1/2. Godot/GDScript and Bevy/Rust share declaration editing but use distinct execution adapters. Selecting a declaration backend never switches the host or translates code.
+
+Godot assembly behaviors may use [navigation](PROJECT_ASSEMBLY.md#switch-scenes-at-runtime), [state](PROJECT_SHARED_STATE.md), [events](PROJECT_EVENTS.md), [audio](PROJECT_AUDIO_CONTROLS.md), [animation](SCENE_ANIMATION.md), [restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), and [menus](PROJECT_MENU.md). Visit-local project ports are not injected into standalone scene runs. See [protocol selection](PROJECT_BUILD.md#current-project-protocol-selection) and [Bevy limits](BEVY_BACKEND.md).
+
+<a id="内置脚本创建"></a>
+## Create scripts in Studio
+
+Choose **New script**, a starter, an existing project document type, and a `.txt` path under the document root. Review the complete source, **Create script draft**, edit normally, then **Save** to create/register it. No dedicated `script` type or execution toolchain is required. Ordinary save handles path conflicts and preserves a failed draft. A busy host, another creation, or unsaved source must be resolved first. Cancel writes nothing; changed session/root/type catalog requires reopening.
+
+Starter text changes only the new draft, not type templates, bindings, parameters, event mappings, or metadata links. The separate `org.viento.scripts` module exposes `authoring.script`; creation/editing does not execute or infer arbitrary source, provide LSP, or compile Rust. Explicit backend build/run does that.
+
+| Starter family | Contract and next author step |
 | --- | --- |
-| 写脚本并保存 | [内置脚本创建](#内置脚本创建) · [缩进](#原文缩进编辑) · [查找替换](#原文查找与替换) · [示例试用](#试用) |
-| 首次建立场景行为 | [首次添加](#从场景首次添加行为) · [首次动画片段选择](#首次创建时选择动画片段) · [作者文件与登记](#作者文件与登记) |
-| 修改已有绑定或引入新脚本 | [行为字段编辑](#内置行为编辑) · [复制实例配置](#复制当前绑定到场景实例) · [按名称填写参数](#按名称填写成员实例与输入动作) · [脚本引用管理](#管理已有行为) |
-| 配置声音或动画控制 | [音轨编号](#将音轨编号填入行为参数) · [片段编号](#将动画片段编号填入行为参数) · [状态片段](#按状态配置片段) · [接口参数修复](#根据脚本接口修复参数) |
-| 核对执行端和数据边界 | [Godot](#godot-实现与事件) · [Bevy Rust](#bevy-rust-实现与事件) · [Rust 固定步](#bevy-rust-固定步行为) · [逐实例动画身份](#逐实例动画端口的身份边界) |
-| 诊断、使用位置与交付 | [原文诊断](#原文诊断上下文) · [脚本使用位置](#从脚本查看使用位置) · [冻结与迁移](#冻结诊断与迁移) · [构建工作台](PROJECT_BUILD.md#编辑器工作台) |
+| Godot empty Node / parameters and signals | `extends Node`; sample uses `checkpoint`, `amount`, `arrived`; explicitly configure binding |
+| Bevy Rust empty / parameters and signals | `ready` returning `Result`; typed sample described below |
+| Bevy Rust fixed-step movement | Explicit registration, `velocity_x`/`velocity_y`, mapped `moved` signal |
+| Godot scene switching | `target_scene_id`, project-only ready-time navigation; use action/event variants to wait |
+| Godot shared state | Increments `visit_count` on ready; state starts fresh each project run |
+| Godot project event | Subscribes `checkpoint`, deferred publication, writes `last_event`; visit exit revokes subscription |
+| Godot event audio | Subscribes `sound`, explicit local `track_id`, requests play/stop; no automatic track/binding |
+| Godot event animation clip | `event_name` defaults `checkpoint`; empty disables subscription; selects `clip_id` then plays on event; empty clip means full animation |
+| Godot animation completion chaining | `finished_clip_id` and `next_clip_id`, empty means full animation; acts on natural completion only |
+| Godot animation state table | Separate table generates reviewed ordinary TXT; exact version/source match allows later table editing |
+| Godot physics sensors / occupancy | Per-body enter/exit or first-occupied/last-vacant events; occupancy payload is sensor instance UUID |
+| Godot character takeoff/landing / project-event sound | Real motion events, optional instance filter, animation/audio wiring |
+| Godot character movement contacts | Blocking-set changes for stop/slide or gravity characters; payload is other instance UUID; not geometric-separation or sensor events |
+| Godot platform endpoints | Horizontal/vertical platform; `origin_event`/`destination_event`, empty disables one; platform UUID payload, at most one per endpoint/project step, no initial event |
+| Godot event-controlled platform | Explicit `initial_running`, event requests, optional player UUID filter; next-physics-step semantics |
+| Godot character motion intent | Gravity character with `controls: none`; action parameters and visit-local requests, actual solver determines movement/jump |
+| Godot planar motion intent | No-gravity character with `controls: none`; four explicit actions, normal stop/slide solver |
+| Godot one-way drop-through | Gravity character, rising edge of `drop_action` (default `ui_down`), own port rather than node/collision-layer edits |
+| Godot retry / same-scene restart / pause / menu | Exact official source has explicit parameter helpers; see below and dedicated guides |
 
-Godot 项目行为可以使用[场景切换](PROJECT_ASSEMBLY.md#运行中切换场景)、[共享状态](PROJECT_SHARED_STATE.md)、[项目事件](PROJECT_EVENTS.md)、[声音控制](PROJECT_AUDIO_CONTROLS.md)和[动画控制](SCENE_ANIMATION.md#行为控制项目动画)，这些端口绑定当前场景访问，单场景运行不注入项目端口。实际运行协议按[冻结项目内容选择](PROJECT_BUILD.md#当前项目协议选择)；Bevy 的有限执行范围见[独立指南](BEVY_BACKEND.md)。
+Project-only starters return safely outside projects. Event-animation ready does not publish/play; whole-scene autoplay and explicit instance initial-stop remain separate. It unsubscribes on exit and does nothing on old ports without clip selection. Animation completion does not mean a loop, manual seek, or stop completed naturally. Motion requests during pause are refused; accepted requests wait for a resumed project step or are discarded with the binding. See [Physics](SCENE_PHYSICS2D.md), [Animation](SCENE_ANIMATION.md), [Events](PROJECT_EVENTS.md), and [script-authoring evidence](test-results/script-authoring/).
 
-## 内置脚本创建
+<a id="原文缩进编辑"></a>
+## Indentation
 
-在主编辑器操作栏点击 **新建脚本**，选择 Godot 的 **空 Node**／**参数与信号示例**／**Godot / 场景切换**／**Godot / 共享状态**／**Godot / 项目事件**／**Godot / 事件声音**／**Godot / 事件动画片段**／**Godot / 动画完成后衔接片段**，或 **Bevy Rust / 空行为**／**Bevy Rust / 参数与信号示例**／**Bevy Rust / 固定步移动**，再选择工程已有文档类型，以及正文目录内的 `.txt` 路径。界面显示完整脚本预览；点击 **创建脚本草稿** 后，在内置原文编辑器继续编写，再使用普通保存创建文件并登记。工程无需专门的 `script` 类型，也无需安装执行工具链才能创建。已有文件与路径冲突由普通保存检查；保存失败保留草稿供修改或重试。
+Source tooling supports tabs, two spaces, or four spaces; **Indent / Unindent** or `Ctrl/Cmd+]` / `Ctrl/Cmd+[` changes the current/selected lines. A selection ending at the next line's start excludes that line. Initial choice follows the first existing indentation; authors may change it. This is text assistance, not language formatting.
 
-[Godot / 动画状态表](SCENE_ANIMATION.md#从状态表生成动画脚本)使用独立表格生成并审阅源码；[Godot / 物理触发区](SCENE_PHYSICS2D.md#从接触到项目事件和动画)将真实接触转换为项目事件。两者仍需普通保存、场景绑定和参数配置。当前另提供 **Godot / 角色起跳与落地** 和 **Godot / 项目事件播放声音**，通过真实角色事件及可选实例过滤连接动画／音轨；具体配置见[角色运动事件](SCENE_PHYSICS2D.md#用角色运动事件驱动动画与声音)。
+Tab remains focus navigation. IME composition, save/load, and open dialogs guard edits. Supported native text transactions preserve undo/redo; failure leaves source unchanged with feedback. BOM remains at the start; unchanged lines retain bytes, and changed regions use the original first line-ending style. Changes remain an ordinary draft, without added LSP/highlighting/runtime permission.
 
-**Godot / 事件声音** 订阅 `sound`，使用已声明的 `track_id` 请求播放／停止；需明确填写当前成员场景的音轨 UUID，也可通过[音轨选入文本参数](#将音轨编号填入行为参数)辅助填写；脚本创建不会自动生成音轨或行为绑定。普通单场景运行会安全返回。请求受理、实际执行记录和双来源导航见[行为驱动场景声音](PROJECT_AUDIO_CONTROLS.md)。
+<a id="原文位置与跳转"></a>
+## Source position and go to line
 
-**Godot / 事件动画片段** 仅订阅文本参数 `event_name`（默认 `checkpoint`），收到事件后选择 `clip_id` 并从头播放；空 `clip_id` 表示完整动画，空事件名禁用订阅。脚本就绪时不发布事件或主动播放；整场景保持默认自动播放，显式逐实例范围保持初始停止，退出时主动取消订阅；旧项目缺少片段选择端口时不执行。创建 TXT 不自动增加参数或绑定，行为参数仍需显式审阅和普通保存。片段可按名称[选入编号](#将动画片段编号填入行为参数)，实际执行与回执边界见[事件动画用法](SCENE_ANIMATION.md#用项目事件触发动画片段)。
+The source footer shows logical line/column/total lines. **Go to line** or `Ctrl/Cmd+G` positions at a requested line start and scrolls it into view. Soft wrapping does not add logical lines. Cancel/Esc restores prior selection/scroll.
 
-**Godot / 动画完成后衔接片段** 新增普通文本参数 `finished_clip_id` 和 `next_clip_id`，分别选择要等待和随后播放的片段；空值代表完整动画。可复用片段名称选择，匹配自然完成后才提交选择／播放命令，详见[自然完成用法](SCENE_ANIMATION.md#动画自然完成与片段衔接)。
+Positions are one-based UTF-16 columns; most emoji span two units, and the initial BOM does not count. Reverse selections use the active end. Navigation changes no source/dirty flag/undo history. It is guarded during IME, busy, read-only, or other dialogs; changed session/text requires reopening. Gutter numbering, highlighting, and LSP remain separate work. See [Navigation evidence](test-results/source-navigation/).
 
-**Godot / 项目事件** 订阅 `checkpoint` 并延迟发布一个值，接收后写入 `last_event`；只在项目运行生效，离开场景后自动撤销订阅。同步回调、顺序与预算见[项目事件](PROJECT_EVENTS.md)。
+<a id="原文诊断上下文"></a>
+## Source diagnostic context
 
-**Godot / 共享状态** 在每次实例就绪时累加 `visit_count`；只在项目运行中生效，新运行清空。读写、删除、预算和只读观察见[共享状态](PROJECT_SHARED_STATE.md)。
+**Build & Run → diagnostics → Open source** retains that diagnostic beside source: explanation, source field, location status, and expandable original details. Exact ranges require matching source revisions. Old/approximate/missing locations are labeled without invented precision; wrapped targets scroll into view.
 
-**Godot / 场景切换** 使用 `target_scene_id` 字符串参数请求进入组装成员，单场景运行时不切换；流程和有限运行边界见[项目内切换](PROJECT_ASSEMBLY.md#运行中切换场景)。
+Editing marks the result as needing recheck, even after undo returns to the same bytes. Explicitly rerun/reopen diagnostics to replace it. Closing, language changes, or detail expansion do not save. Switching documents/leaving source mode clears it. This is one read-only diagnostic context, not background language checking or a project problem index. See [Diagnostic navigation evidence](test-results/source-diagnostics/).
 
-Godot 空 Node 只有 `extends Node`；Rust 空行为提供返回 `Ok(())` 的 `ready` 函数。两种参数与信号示例都使用下文的 `checkpoint`、`amount` 和 `arrived`，源码仍分别属于各自后端。Rust 固定步移动示例显式注册回调，以 `velocity_x`、`velocity_y` 两个数字参数移动自身实例，并发送 `moved` 信号。起始内容只填充新草稿，不覆盖工程文档类型模板，也不添加参数、信号映射或场景关系。保存成功后，回到 **构建与运行**，使用[首次添加行为](#从场景首次添加行为)选择这份已登记 TXT；场景已有行为文档时，转到[管理已有行为](#管理已有行为)添加脚本引用。新增绑定默认以空参数和空信号映射开始；0.3.1 源码可在首次创建时[填写参数并明确补齐接口默认项](#首次创建时配置参数)，信号仍由保存后的行为编辑器配置。
+<a id="内置行为编辑"></a>
+## Edit existing behavior bindings
 
-当前有未保存草稿、正在创建其他文档或宿主忙碌时，先完成当前操作；取消脚本窗口不会写文件。预览与创建草稿之间若文档会话、正文目录或类型目录变化，需重新打开核对。此入口属于独立 `org.viento.scripts` 模块，提供 `authoring.script`。创建和编辑只生成普通草稿，不解析或执行 GDScript／Rust，也不提供 LSP 或自动发现导出属性。Rust 编译由独立 Bevy Rust 执行适配器在显式构建／运行时负责。
+Open a registered valid binding JSON in source edit mode, then **Edit scene behavior** (`org.viento.scene-behaviors`, capability `scene.authoring.behaviors`). No engine needs to start.
 
-[脚本创建专题](test-results/script-authoring/)记录三语、390px 界面、普通保存、首次行为、参数／信号、真实 Godot 与生成工程异地导入验证；安装包与移动实机范围另行验收。
+1. Select/add/remove bindings. Existing IDs stay stable; new IDs are independent UUIDs. One instance may have multiple behaviors, and at least one binding remains.
+2. Choose an instance in this scene and a registered TXT already linked to this document.
+3. Add/edit/remove explicitly typed text/number/boolean parameters and script-signal → public-event mappings.
+4. **Check behavior changes**, inspect complete before/after source and dependencies. Real exported types/signals are validated by the backend later.
+5. **Apply to source draft → ordinary Save**. Closing/canceling does not apply unconfirmed form edits. Source, session, save-baseline, or dependency changes invalidate old review.
 
-**Godot / 平台端点事件** 绑定已声明水平往返的平台实例；0.2.8 源码也支持垂直往返。它通过 `origin_event`／`destination_event` 发布本平台UUID；空名禁用对应端。每端每项目步最多通知一次，初始位置不发布。它复用普通TXT、引用和参数保存；完整使用与累计事件预算见[平台端点指南](SCENE_PHYSICS2D.md#用平台端点事件驱动动画与声音)。
+Scene/backend/language remain fixed. Add a script reference separately before selecting a new source. The form edits only this source draft; it does not manage metadata or execute scripts.
 
-0.2.8 源码提供 **Godot / 事件控制平台** 起始脚本：绑定移动平台，按 `initial_running` 和项目事件请求启停，可用玩家实例 UUID 过滤载荷；脚本、引用和绑定都需显式保存。触发区压力板配置、请求竞争与下一物理步生效规则见[事件控制平台](SCENE_PHYSICS2D.md#用事件控制平台启停)。
+JSON.parse admits syntax; a bounded token index records ranges and duplicate keys. Patches locate stable bindings and preserve unchanged bindings, BOM, line endings, escapes, and number spelling. Value-only changes replace tokens; parameter/event structural edits reformat only the relevant container; binding add/remove rebuilds necessary separators. Unknown fields/future versions/duplicate keys/invalid declarations are not silently cleaned. Use source mode to repair them. See [Editing evidence](test-results/scene-behavior-authoring/summary.json) and [browser scope](test-results/scene-behavior-authoring/browser-smoke.json).
 
-0.2.9 源码收录 **Godot / 触发区占用**：把触发区内多个物理体汇总为首入／末离状态，两个文本参数为 `occupied_event` 和 `vacant_event`，载荷为触发区自身实例 UUID。它与逐对象进出模板分别选择，同样需要普通 TXT 保存和显式绑定；多人压力板设置、初始化和生命周期见[触发区占用](SCENE_PHYSICS2D.md#多对象压力板与触发区占用)。
+<a id="复制当前绑定到场景实例"></a>
+## Copy a binding to another instance
 
-自由平面角色可在 0.2.9 源码使用 **Godot / 平面运动意图** 起始脚本：普通保存并绑定到 `controls: none`、无重力的物理角色，通过四个动作文本参数提交二维方向，实际移动仍由物理求解决定。AI 或巡逻也可普通编辑该源码；适用条件和端口见[自由平面角色](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)。
+Select a source binding, including current unsaved form parameters/events. Explicitly choose **Copy to scene instance**; repeated definitions show separate instance/definition IDs. **Copy current binding** appends a new independent binding ID and selects it, preserving script, parameter/event order, and literal UUIDs inside parameter strings. Review those parameter targets yourself, then recheck/review/apply/save.
 
-## 原文缩进编辑
+Choosing a target alone does not dirty/revoke review; actual copying does. The 32-binding limit remains. Invalid unfinished fields stay local for later correction; unavailable target/source or ID allocation failure preserves input. Switching binding/script/instance clears the copy target, and late helpers/old buttons cannot edit its replacement. No scripts, relationships, backend, or schema are copied/migrated. See [Copy evidence](test-results/scene-behavior-binding-copy/README.md).
 
-脚本、JSON、YAML 和其他普通原文共用源码工具条。选择 **制表符**、**2 个空格** 或 **4 个空格**，用 **增加缩进／减少缩进** 调整当前行或选中多行；快捷键为 **Ctrl / ⌘ + ]／[**。选区恰好停在下一行开头时，不会连带修改该行。新载入正文会按已有首处缩进给出初始选项，随后可手动选择；它只是文本辅助，不判断脚本语言或自动格式化。
+<a id="按名称填写成员实例与输入动作"></a>
+## Fill instance, member, and action parameters by name
 
-Tab 仍用于焦点导航。中文／日文输入法组合期间、保存或加载期间和弹窗打开时，缩进不改原文。支持原生文本事务的浏览器可沿用撤销／重做；无法执行时保留原文并提示。按钮只修改普通草稿，随后仍用普通保存；BOM 保持开头，换行沿用现有保真序列化规则（未改的前后行保持原字节，改动区域采用原首个换行风格）。这是正文模块的通用能力，不增加执行后端、LSP 或语法高亮。
+In **Edit scene behavior → Connect parameters by name**, **Read connection catalog**, select a reference kind and an existing String parameter, then explicitly **Fill parameter value**:
 
-## 原文位置与跳转
+- Current-scene instances retain distinct instance IDs even when their definitions match.
+- Member scenes require an explicitly selected saved assembly, even if only one exists; the inserted value is the scene object UUID.
+- Input actions come only from that assembly's saved input map; the inserted value is the action name. No map means no invented defaults; backend actions such as `ui_accept` remain manually editable.
 
-源码编辑区底部显示当前逻辑行、列和总行数。点击 **跳转到行**，或在正文中按 **Ctrl / ⌘ + G**，输入行号后跳到该行开头；自动折行不增加逻辑行数，定位会按实际排版将目标滚动到可见位置。取消或 Esc 返回原选区和滚动位置。
+Reading/selecting/switching scope does not change values or review. Fill rechecks catalog revisions, scope, binding/script/instance/parameter ownership, then updates one String and requires normal review/save. Changing inputs during a request or closing the window invalidates late replies. Failures preserve input and review. Unsaved external drafts are excluded.
 
-行列从 1 开始，列按 UTF-16 码元计数（多数 Emoji 占两列），开头的 BOM 不计入列号。反向选区显示光标活动端的位置。此操作只移动光标，不改正文、未保存状态或撤销记录；输入法组合、保存／加载、只读状态或其他弹窗期间不执行跳转。窗口打开后若正文或编辑会话变化，需关闭后重新定位。
+The helper never guesses semantics from `target_scene_id` or other names, modifies the build target, or creates persistent relationships. Filled values remain ordinary strings without deletion protection. Optional helper failure does not block manual editing. See [Reference-picker evidence](test-results/scene-behavior-reference-picker/README.md).
 
-当前提供位置状态和跳转窗口，保留原生软换行；侧边逐行行号、语法高亮和 LSP 另行接入；构建诊断的只读上下文见下节。中英日与 390px 实测、普通保存兼容记录见[原文导航专题](test-results/source-navigation/)。
+<a id="将音轨编号填入行为参数"></a>
+## Fill audio track IDs
 
-## 原文诊断上下文
+Save the scene audio declaration, open its behavior source, then **Read scene audio tracks**. Choose a declared track beside any existing text parameter and explicitly **Fill track ID**. Read/selection leaves values/review unchanged; fill requires the normal check/full-review/draft/save sequence. Number/boolean fields are not converted.
 
-在 **构建与运行 → 构建诊断** 点击 **打开原文** 后，源码旁会保留这一条诊断的说明、来源字段和定位状态；展开 **诊断详情** 可查看原始代码与消息。准确位置经过原文版本核对，自动折行后的目标也会滚动到可见区域。旧版本、大致位置和缺少位置分别说明，不猜测范围。
+Only local stable track UUIDs are offered, with source metadata. It does not infer `track_id` semantics, inspect WAV, play audio, add relations, or protect track deletion. Unsaved audio changes are excluded. No relation yields an empty catalog; ambiguous/invalid/stale sources fail instead of returning old options. Manual parameters remain available. See [Audio-picker evidence](test-results/scene-behavior-audio-picker/README.md).
 
-正文修改后显示“尚未重新检查”；撤销回原文字节也不视为问题已解决。需要显式重新检查并打开新的诊断，才能替换这份结果。关闭提示、切换语言和查看详情不改正文或保存；切换文档或退出源码编辑会清除当前提示。窄屏下内容区可滚动，同时保留源码编辑区域。
+<a id="从场景首次添加行为"></a>
+## Add behaviors to a scene for the first time
 
-这是正文模块的单条只读诊断上下文，不是持续后台检查或工程问题总表。诊断数据、界面、来源核对及执行后端分别维护，未增加 LSP 或脚本运行权限。实测及边界见[诊断导航专题](test-results/source-diagnostics/)。
+1. Save a Scene2D v2/v3 and registered TXT sources. In **Build & Run → Add scene behavior**, choose new JSON path/type and Godot/GDScript or Bevy/Rust matching the source.
+2. Assign each binding a stable scene instance and TXT. Add/remove 1–32 bindings with at most eight distinct source documents. One script may serve many instances, and one instance may have several behaviors. Switching bindings/language retains identities and inputs.
+3. Fill per-binding parameter JSON or explicit recognized defaults/helpers below. Initial event mappings are empty; edit signals after creation in the behavior editor.
+4. **Review new behavior** checks all binding/source identities and budgets, complete source, and deduplicated scene/script dependencies. Correct any invalid member before proceeding.
+5. **Save behavior and relations** commits new source, its registration, and the original scene registration's `behavior` relation in one recoverable three-file transaction. Scene/TXT source and unrelated metadata remain unchanged.
 
-<a id="内置行为编辑010-之后的工作树"></a>
+Any existing `behavior` relation prevents a second first-create document. Edit the existing one or use separate script-reference management. Switching backend retains identities/selections but does not translate source or change the host. Option edits invalidate review. World/scene/source changes reject stale previews; recover an unfinished commit before resubmitting. Recovery freezes required scene/scripts/definitions as read-only evidence, not author rewrites.
 
-## 内置行为编辑
+The portable `scene-behavior-create-plan.mjs` plans already assigned identities, source, and sorted deduplicated script IDs; it owns no ID allocation, filesystem, DOM, or engine. The common validator still admits format/budgets. Backend choices do not prove compilation/signals/parameters. See [Initial creation](test-results/scene-behavior-creation/) and [Multi-binding creation](test-results/scene-behavior-multi-create/README.md).
 
-已登记且格式有效的绑定文档现在可以通过独立的 **编辑场景行为** 面板修改。它属于 `org.viento.scene-behaviors`，声明能力为 `scene.authoring.behaviors`。界面、可移植原文补丁、只读依赖核对和文档草稿宿主分别接入，不需要启动 Godot 或外部 IDE。
+<a id="首次创建时配置参数"></a>
+## Configure parameters during first creation
 
-1. 打开已有绑定 JSON，进入编辑并切到源码模式，再打开 **编辑场景行为**。
-2. 选择现有绑定，或新增／移除绑定。已有 `bindingId` 保持稳定；新增绑定获得独立 UUID，同一个场景实例可以有多份行为，至少保留一条绑定。目标实例来自该场景，脚本选项来自本文档已经引用的已登记 TXT。
-3. 添加、修改或删除参数，明确选择文本、数字或布尔类型；信号映射分别填写脚本信号名和对外事件名。字段名、类型和数量继续遵守下文的原有协议。
-4. 点击 **检查行为修改**，核对修改路径和前后完整原文。候选同时检查已登记的场景、角色定义、脚本与引用关系；具体脚本导出类型和真实信号仍在构建／运行时由后端检查。
-5. 点击 **应用到原文草稿** 后，再使用主编辑器普通保存。关闭或取消面板不会应用尚未确认的表单；切换文档、改变原文／保存基线或依赖后，旧审阅不能继续应用。
+Each binding has its own raw **Parameters JSON**, initially `{}`. Only strings, finite numbers, and booleans are allowed; for example `{"action_name":"pause","enabled":false,"speed":0}`. Existing name/string/32-parameter/32-KiB limits apply. Binding switches, language changes, and script round trips retain raw inputs, escapes, numeric spelling, and identities.
 
-编辑表单固定原声明的场景、后端和语言，仍只修改当前原文草稿；首次创建使用下述独立入口。已有声明的元数据关联不由编辑表单增删，新增可选脚本依赖先通过[管理已有行为](#管理已有行为)单独审阅并保存引用。TXT 脚本继续在内置源码编辑器编辑，不解析或执行 GDScript，也不提供 LSP。表单本身不授予执行权限；Rust 行为由下文的独立后端接入，3D 行为及其他执行语言继续分别实现。
+Recognized official retry/restart/pause/menu or supported generated-state sources show a **Script parameter interface**. Only **Fill missing parameters** appends missing defaults; selection/read does not fill anything, and existing values/types/unknown keys remain. Custom/modified/future sources remain manually editable. Defaults do not create maps, select navigation targets, or initialize state. Actual changes invalidate review; unchanged/failed fills preserve it.
 
-可移植 JS 核心复用无第三方浏览器依赖的 JSON 源码索引：JSON.parse 负责语法准入，词元扫描只记录范围、预算和重复键。原文补丁按稳定绑定身份定位。未修改的绑定、BOM、行尾、转义和数值写法保留；同结构修改只替换变化的值。参数或信号集合结构变化时，仅重新排版相应容器；增删绑定仅重建必要分隔符。未知字段、未来版本、重复键或无效声明不会被表单自动清洗，仍可在源码模式修复。候选仅改变内存，普通保存继续负责磁盘修订和外部冲突。
+Review all source/dependencies, then save through the same creation transaction. Unfinished numbers, duplicates, nested structures, reserved names, or excess content are not rewritten by helpers. Browser textareas display entered line endings as LF; do not claim raw CRLF entry fidelity from that behavior. See [First-create parameters](test-results/scene-behavior-create-parameters/README.md).
 
-首次编辑专题的核心、宿主、依赖服务、界面和浏览器证据分别保存在[行为编辑专题](test-results/scene-behavior-authoring/summary.json)；[浏览器记录](test-results/scene-behavior-authoring/browser-smoke.json)限定其实际运行环境。该专题用真实 Chrome 和 Godot 验证表单修改、普通保存、两实例运行事件、工程交付下载及异地导入。该专题不包含安装包或 Android 实机验收；现行安装范围以状态页为准。
+<a id="首次创建时按名称连接参数"></a>
+## Connect named references during first creation
 
-## 复制当前绑定到场景实例
+Prepare existing String keys manually or by explicit default fill. **Connect parameters by name → Read connection catalog** provides local instances, or saved assembly members/actions after explicit assembly selection. Choose which existing String receives the reference, then fill. The helper rechecks saved scope/source and changes one literal value only.
 
-0.3.0 在 **编辑场景行为** 内增加 **复制当前绑定**，用于将已配好的脚本、参数和信号用于另一个场景实例。
+Read, selection, same-value, and failed actions preserve input/review. A real change requires reviewing the complete list and relationships before the creation save. Switching binding/script/instance/backend/language/session or editing JSON during a request invalidates its reply. Refresh creation source explicitly after saved-state changes; no automatic baseline adoption. Existing complete reviews enforce whole-list budgets before fill; without one, ordinary review later checks other unfinished bindings. See [First-create reference evidence](test-results/scene-behavior-create-references/README.md).
 
-1. 选择作为来源的行为绑定，按需编辑当前参数和信号。复制读取当前表单，包含尚未普通保存的修改。
-2. 在 **复制到场景实例** 明确选择目标。初始不选择目标；同一定义的多个实例分别显示序号、名称、定义 UUID 和实例 UUID，不能用定义编号代替实例。
-3. 点击 **复制当前绑定**。新绑定获得独立 `bindingId` 并成为当前绑定；来源脚本、参数及信号顺序保持。`target_instance_id` 等参数内的 UUID 也按原字符串保留，随后应按脚本约定明确核对或修改。
-4. 点击 **检查行为修改**，审阅前后完整原文，再 **应用到原文草稿 → 普通保存**。只选择目标不修改表单或已有审阅；复制成功会撤销旧审阅，需要重新检查。
+<a id="首次创建时选择音轨"></a>
+## Select tracks during first creation
 
-一个文档仍最多 32 条绑定；达到上限时不能继续复制。未完成的数字、布尔选项和参数名称可以留在本地表单中，复制不代替后续合法性检查。目标或来源不可用、身份分配失败时保留已有输入；取消关闭后不应用未确认的表单，已保存数据不变。
+Save scene audio and TXT first. In first-create parameters, prepare an existing String, **Read scene audio tracks**, select a declared track and target parameter, then **Fill track ID**. Order, kind, track UUID, asset UUID, and source distinguish tracks, including two using one asset. Recheck source before replacement. Real changes require full review; reading/selecting/unchanged/failed fill preserves it.
 
-切换当前绑定、脚本或实例后需重新选择复制目标。旧行按钮及尚未完成的辅助读取不会取得新绑定的编辑权；参数接口继续按原脚本提供，不自动补齐或改写值。此操作只复制当前文档中的本地配置，不创建脚本、修改元数据关系、变更后端或升级作者／运行协议。纯草稿复制与界面、原文提案和宿主保存分别维护，验证范围见[绑定复制专题](test-results/scene-behavior-binding-copy/README.md)。
+This creates no track, parameter, relation, playback grant, or deletion protection. It reads declarations rather than asset bytes. Empty/invalid/unavailable audio leaves manual JSON and other helpers usable. Ownership and total-budget checks match named helpers. See [First-create audio evidence](test-results/scene-behavior-create-audio/README.md).
 
-## 按名称填写成员、实例与输入动作
+<a id="首次创建时选择动画片段"></a>
+## Select animation clips during first creation
 
-在 **编辑场景行为 → 按名称连接行为参数** 中点击 **读取连接目录**，再选择参考类型与要填写的文本参数。当前场景的实例可直接选择；成员场景和输入动作须先明确选择组装，即使只有一份组装也不会自动代选。
+Save named clips and their explicit scene relation first. Prepare an existing String parameter, **Read animation clips**, explicitly choose clip/target, then **Fill animation clip ID**. Catalog order, names, seconds, loop, UUIDs, and source revisions distinguish even same-name clips. Only the chosen String token changes; other raw source is preserved. Recheck/review/save through the same transaction.
 
-- **场景实例**只来自当前行为所属的场景。重复使用同一定义的多个演员保留各自的实例编号；详情显示实例 UUID、定义 UUID 与来源文件。
-- **成员场景**来自所选已保存组装，填入场景对象 UUID。组装是这次查询的范围，不改变构建目标、成员登记或输入映射。
-- **输入动作**只来自所选组装引用的已保存输入映射，显示动作名、按键和来源；填入的是动作名。没有映射时不生成默认动作，`ui_accept` 等后端名称仍可手输。
+The catalog is bound to saved World, scene object/source, and animation revisions. First-create and existing-behavior catalogs use different private capture brands; copied/serialized data cannot impersonate capture. Late responses lose ownership when binding/instance/script/backend/session/input changes. Valid schema 1/2 or empty schema 3/4 produces no synthetic clips or migration; invalid declarations, missing validation, or bad JSON leave manual editing available. No images, playback, full build, hidden references, or deletion protection are involved.
 
-先选参考项与目标 String 参数，再点击 **填入参数值**。选择、读取或切换组装不改表单值和已有审阅；填入只更新该参数，随后仍需 **检查行为修改 → 审阅 → 应用到原文草稿 → 普通保存**。不会根据 `target_scene_id`、`player_instance_id` 等参数名称猜用途，也不增删元数据关系或执行脚本。
+The same declaration projection/String patch powers [Lese animation fill](LESELANG_CONTROL.md#animation-catalogs-and-first-behavior-creation); proposals still need separate grants and explicit apply. See [Slice evidence](test-results/scene-behavior-create-animation/README.md) and [0.3.2 checks](test-results/release-0.3.2/README.md). Crystal Courtyard has no named clips, so this independent test does not imply full-game clip coverage.
 
-填入前重新读取目录，核对来源修订、组装范围以及当前绑定、脚本、实例和参数行。读取期间切换目标、继续修改该参数或关闭窗口，会使旧响应失效；来源变化或读取失败保留原参数和审阅，可重新读取后再选。目录只查看已保存的其他文档；其他窗口尚未保存的组装或映射草稿不会混入。
+<a id="管理已有行为"></a>
+## Manage script references
 
-填入后仍是普通字符串，不建立持续跟踪的隐藏引用。以后修改／删除成员或动作时仍需重新核对，并使用正常构建诊断；普通手输始终可用。辅助目录能力缺失不阻断原有行为编辑、声音和动画参数工具。
+Save/register TXT normally, select the saved scene in Build & Run, then **Manage existing behavior**. Inspect its unique behavior source, linked scripts, and binding usage. Select an unlinked TXT, review, and **Save reference**. Existing `relation.add` appends only `references` in the behavior registration; source, scripts, bindings, and scene registration stay unchanged. Reload to confirm, then open the behavior source and edit bindings separately.
 
-示范工程内的从空白操作草案保留制作时的入口说明，其中“参数选择器尚在规划”的描述以本节当前用法为准；本轮未改示范作者原文。
+Candidates are registered readable UTF-8 TXT, at most 64 KiB each, 256 candidates. Used bindings still allow only eight distinct sources. Existing non-`part-of` reference kinds count as dependencies; ownership alone does not. Unused linked scripts may remain.
 
-目录纯数据合同、保存态读取服务、当前原文守护和界面面板分别维护，不依赖具体运行后端，也不增加作者格式或运行协议。开发验证范围见[参数参考专题](test-results/scene-behavior-reference-picker/README.md)。
+Missing behavior yields an empty state and first-create route; multiple relations, missing/mismatched/invalid targets stop management without guessing. Source/session checks apply to reading/review/save/navigation. Unknown saves need inspection before retry. Canceling a selection does not undo a saved reference. Removal, scene/backend/language migration, and code execution are not provided. See [Reference-management evidence](test-results/scene-behavior-links/README.md).
 
-## 将音轨编号填入行为参数
+<a id="试用"></a>
+## Try the two-instance example
 
-在 **编辑场景行为** 中提供可选的 **读取场景音轨**。先保存场景声音声明，再打开该场景的行为绑定 JSON：
-
-1. 点击 **读取场景音轨**，查看已保存声音文档的来源。读取不会修改参数或现有审阅。
-2. 在任意**文本**参数旁选择音轨，再点击 **填入音轨编号**。仅切换选项不会修改参数；数字和布尔参数不提供该选择器，也不会自动改成文本。
-3. 核对参数名及所用脚本的约定，点击 **检查行为修改**，审阅后 **应用到原文草稿**，最后使用普通保存。取消面板不应用本次表单修改。
-
-目录只提供当前场景已声明的稳定音轨 UUID；例如事件声音脚本使用 `track_id`，其他参数须由作者明确决定含义。编辑器不按参数名字推断用途、不解析脚本，也不新增引用关系或跟踪后续音轨删除。所选 UUID 仍是普通字符串，保存后的脚本类型和实际播放由构建／运行独立验证。声音文件尚未保存的改动不会出现在目录中；行为原文可以已有未保存草稿，既有草稿和普通保存基线继续保留。
-
-没有声音关联时显示空目录；关联歧义、声明无效或来源变化时不返回旧选项。宿主未提供这一读取能力时，原有参数编辑仍可使用。目录读取失败保留当前表单和审阅供重试；来源或会话失效后需重新打开。验证范围见[行为音轨选择专题](test-results/scene-behavior-audio-picker/README.md)，不据此推导安装或设备验收。
-
-## 从场景首次添加行为
-
-首次创建从一条绑定开始，可增删绑定，并明确选择 Godot 4／GDScript 或 Bevy／Rust；默认保持 Godot。先保存 Scene2D 场景和准备使用的已登记 TXT 脚本，再进行下列操作：
-
-1. 在 **构建与运行** 中选择已保存的 Scene2D v2／v3，点击 **添加场景行为**，填写新绑定文档的类型与 JSON 路径，选择与 TXT 内容一致的 **行为后端与脚本语言**。
-2. 在绑定列表中选择一项，为它指定场景实例和已登记脚本。用 **添加行为绑定／移除选中绑定** 调整清单，至少保留一条，最多 32 条；整份清单最多引用 8 份不同脚本。切换列表保留各项设置，新增项获得独立 `bindingId`，删除一项不会重新分配其他绑定身份。重检和切换语言也保留当前文档及绑定 UUID。
-3. 可以给不同实例选择同一脚本，也可以给同一实例添加多份行为。每项参数默认是空对象，可在下方 **参数 JSON** 中独立填写；已识别脚本可明确补齐缺失默认项，详见[首次参数配置](#首次创建时配置参数)，已有文本参数可[按名称连接](#首次创建时按名称连接参数)，或[选择已保存音轨](#首次创建时选择音轨)／[命名动画片段](#首次创建时选择动画片段)。信号映射初始为空，创建后通过独立行为编辑器配置。
-4. 点击 **审阅新行为**，核对全部绑定的完整 JSON 和去重后的场景／脚本依赖；任一实例、脚本、身份或数量无效时，整份清单需修正后重新审阅。
-5. 点击 **保存行为与关系**。新绑定正文、新绑定登记、原场景登记中的 `behavior` 关联仍由同一次可恢复的三文件事务提交。新登记包含场景和每份所选脚本的 `references` 依赖，重复使用同一脚本只登记一次；场景正文、脚本正文及场景登记中的其他内容保持原样。
-
-场景已经有任意 `behavior` 关联时，首次创建入口拒绝再挂一份。已有绑定应转到 **编辑场景行为** 修改；引入尚未关联的脚本则先走下述独立管理入口。首次创建的三文件事务与已有文档的脚本引用事务分别维护。
-
-修改选项后需要重新审阅。切换后端保留全部绑定身份、实例和脚本选择，但不会转换源码；当前宿主执行器也不会随作者表单切换。World、场景对象或场景原文版本变化时保存拒绝旧预览；发生未完成提交时，先恢复并核对结果。事务冻结必要场景、全部所选脚本和角色定义的只读证据供恢复验证，不把这些证据写回作者文件。创建完成后打开新绑定原文，使用已有行为表单填写带类型参数和信号映射，审阅后应用草稿并普通保存。
-
-可移植 `scene-behavior-create-plan.mjs` 只把已经分配身份的清单规划为现有行为正文，并返回稳定排序的去重脚本身份；格式、绑定和源码数量继续由既有行为校验器准入。它不读取宿主、文件或 DOM，也不分配身份或执行后端。`behavior.create` 继续接受中立后端与语言声明；界面的后端选项不代表脚本语法、参数类型或信号已经通过运行验证，修改后仍需重新检查计划、构建和测试。未登记脚本先通过内置入口创建并普通保存。
-
-首次多绑定清单专题没有增加系统模块、声明能力、作者格式、运行协议或执行后端；后续 Bevy Rust 通道独立增加执行实现，仍复用原作者格式与 protocol 3。已有声明的场景／后端／语言迁移、LSP 和 3D 行为仍分别接入。旧首版证据保留在[首次创建专题](test-results/scene-behavior-creation/)，新增清单操作及其验证范围记录在[多绑定创建专题](test-results/scene-behavior-multi-create/README.md)；各记录不互相替代，也不声明新的安装或设备验收。
-
-## 首次创建时配置参数
-
-0.3.1 源码在 **添加场景行为** 内提供逐绑定的 **参数 JSON**，不必先保存空参数再重开文档。默认 `{}`；选择其他绑定、切换语言或进入首次脚本创建往返时，分别保留各自的原始参数草稿和绑定身份。
-
-1. 明确选择实例和已登记脚本。参数对象只使用文本、有限数字或布尔值，例如 `{"action_name":"pause","enabled":false,"speed":0}`；名称、字符串长度、32 项和完整声明 32 KiB 限制沿原行为格式。空白、转义、指数数值和负零不会因切换绑定而被重排。
-2. 已识别的官方重试、重启、暂停、菜单或受支持动画状态脚本，会显示 **脚本参数接口**。点击 **补齐缺失参数** 才追加缺失的默认项；已有参数和值保持，选择脚本或读取目录本身不填入参数。普通／手改／未来版本脚本保留手工编辑路径，不从任意 GDScript 或 Rust 猜接口。
-3. 按脚本约定修改动作、目标成员及初始化 JSON 字符串。辅助提示只说明接口，不会创建输入映射、选择跳转目标或初始化共享状态；未知参数和类型不匹配仍需作者处理，真实构建继续检查导出接口。
-4. 点击 **审阅新行为**，核对完整正文及场景／脚本关系，再 **保存行为与关系**。参数与绑定进入原有同一次三文件事务；没有新增保存或恢复格式。补齐成功撤销旧审阅，必须重审；无变化或补齐失败保留原输入与有效审阅。
-
-未完成数字、重复键、数组／嵌套对象、保留名称和超预算文本留在输入框供手工修正，不会被辅助重写。浏览器文本框按其标准行为把直接输入的行尾显示为 LF；便携原文规则另覆盖 BOM／CRLF 片段，不能把文本框的行尾规范化声称为原始文件 CRLF 逐字节输入。
-
-当前接入仍限定可用的首次创建宿主，不扩大 Android、已安装版本或 Bevy 执行能力。旧的身份专用规划器保持严格，参数提案、界面与只读来源目录分别维护。验证范围见[首次参数配置专题](test-results/scene-behavior-create-parameters/README.md)。
-
-## 首次创建时按名称连接参数
-
-0.3.1 源码将名称选择接入 **添加场景行为**，可在首次保存前填写已存在的文本参数。先手动写好参数 JSON，或明确补齐所选脚本的接口默认项，再点击 **按名称连接行为参数 → 读取连接目录**。
-
-1. 选择 **本场景实例**，可区分同一定义的多份实例；写入的是实例身份，界面同时显示定义与来源。
-2. 需要 **组装成员场景** 或 **组装输入动作** 时，先明确选择当前场景所属的项目组装，再选择保存态目录中的名称。即使只有一份组装也不代选。
-3. 明确选择 **写入哪个文本参数**，点击 **填入参数值**。只列出当前 JSON 中已经存在的 String；不会猜测参数用途、创建键、增添关系或设置共享状态。
-4. 填入前重新读取并核对来源；实际更改后，重新检查完整行为正文及登记关系，再 **保存行为与关系**。读取、选择、同值、失败均保留参数与原审阅。
-
-每条绑定保留自己的原始输入。切换绑定、脚本、实例或语言，不会让旧请求写入新表单；请求期间手工改参数也会撤销迟到写入。目录与创建来源不同，须在创建窗口重新读取工程，再明确选择。未完成、重复键、非文本目标或超预算输入保持手工编辑，不自动修复。此辅助只提出一个本地文本替换，最终仍沿已有完整校验和创建事务；已有行为的名称选择入口保持独立。 单绑定片段即时检查；已有有效完整审阅时，写入前另核全清单合计预算，失败不撤销原审阅。尚无完整审阅时可继续各自编辑，整份清单由普通检查和保存事务准入。
-
-从空白模板的界面创建、三语窄屏、迟到请求与真实 Godot 运行范围见[首次创建名称连接专题](test-results/scene-behavior-create-references/README.md)。本专题不代表完整参考游戏、Bevy 执行对等或新安装验收。
-
-## 首次创建时选择音轨
-
-0.3.1 源码在 **添加场景行为** 内提供 **按声明音轨填写行为参数**，无需先保存行为再重开编辑器。先保存当前场景的声音声明、准备好所需 TXT，再打开首次创建窗口。
-
-1. 为当前绑定手工填写参数 JSON，或明确补齐可识别脚本的默认项。音轨辅助只列出已经存在的 String，不猜测参数用途，也不从普通 GDScript 自动发现接口。
-2. 点击 **读取场景音轨**，明确选择声明顺序中的音轨与 **写入哪个文本参数**。选项显示音乐／音效、稳定音轨身份；详情同时显示素材身份和声音来源。同一素材的两条音轨仍是不同对象。
-3. 点击 **填入音轨编号**，填入前重新读取并核对保存态来源；只替换选定文本值。读取、选择、同值和失败不修改原参数或有效审阅，实际修改才要求重新审阅。
-4. 点击 **审阅新行为**，检查全部绑定及关系，再 **保存行为与关系**。参数仍进入原有三文件事务；所选音轨字符串不新增静态关系，不保护后续删除，也不授予播放权限。
-
-切换绑定、脚本、实例、后端／脚本语言或会话，以及读取期间手改参数，都会使旧请求失效。目录与创建来源不同，须在创建窗口重新读取工程；不自动采纳新保存基线。已有有效完整审阅时，填入前同时检查整份多绑定预算；未完成的其他绑定则留给普通检查，不阻断当前合法片段的编辑。
-
-没有声音关联时目录为空；无效声明或声音校验不可用时读取失败，手工 JSON、名称连接与普通审阅仍可使用。辅助不播放声音、不读取素材字节，也不创建声音、音轨或行为参数。实际资源和播放另由构建及运行验证；[首次音轨专题](test-results/scene-behavior-create-audio/README.md)分别记录真实界面与 Godot 的范围，不代表扬声器、完整游戏或新安装验收。
-
-## 首次创建时选择动画片段
-
-0.3.2 在 **添加场景行为** 内提供 **按名称填写动画片段参数**，可在首次保存前连接当前场景已保存的命名片段。先在[动画编辑器](SCENE_ANIMATION.md#命名动画片段)保存片段及其显式场景关联，再打开首次创建窗口；未保存的动画草稿不进入目录。
-
-1. 为选中绑定手工填写参数 JSON，或明确补齐已识别脚本的接口默认项。辅助只列出已经存在的 String，不猜测 `clip_id` 等名称的用途，不创建参数，也不把数字或布尔值改成文本。
-2. 点击 **读取动画片段**，明确选择 **可选动画片段** 和 **写入哪个文本参数**。列表保留声明顺序，同时显示名称、起止秒数和完整 UUID；同名片段仍按不同 `clipId` 区分。详情显示循环设置、场景及动画来源。
-3. 点击 **填入动画片段编号**。填入前重读并核对保存态来源，只替换指定 String 的原文词元。读取、选择、失败和同值不修改参数或有效审阅；实际改变后需重新审阅。其他手工参数、转义、数值写法及未改区域保持。
-4. 点击 **审阅新行为**，检查全部绑定正文与依赖，再 **保存行为与关系**。保存继续使用原三文件事务；片段编号是普通文本，不新增静态关系，不防止后续片段删除，也不授予播放权限。
-
-创建 catalog 绑定保存态 World 修订、场景对象修订与场景原文；只读片段投影不需要先有行为文件，也不会伪造行为来源。首次创建选择与已有行为文档的选择具有不同的私有品牌，复制或序列化目录不能替代捕获。切换绑定、实例、脚本、后端／语言、工程会话或在读取期间手改参数，会使旧请求失效；来源变化须在创建窗口重新读取工程，不能自动采纳新基线。已有有效完整审阅时，填入前同时核对全清单预算。
-
-没有动画关联时目录为空；合法 schema 1／2 动画、schema 3／4 的空片段列表不会生成默认片段或升级原文。声明无效、原生校验不可用、未完成／重复键／超预算参数均保留手工编辑；目录失败不阻断普通 JSON、名称／音轨辅助和既有审阅。此入口只核对声明身份，不读取图片、不播放动画或执行游戏脚本。
-
-同一只读投影和 String 替换规则由 [Lese 动画目录与参数填入](LESELANG_CONTROL.md#动画目录与首次行为创建)复用；行为创建提案仍须独立权限和显式应用。真实作者流程、Rust VM 及后端范围见[发布前专题](test-results/scene-behavior-create-animation/README.md)，保留 0.3.1 工作树执行时点；升版验证见[0.3.2 发布检查](test-results/release-0.3.2/README.md)。晶石庭院当前示例没有命名片段，本轮不改写其作者原文；这个独立纵切不代表完整参考游戏或新安装验收。
-
-## 管理已有行为
-
-此入口用于查看已保存场景的唯一行为文档，并为它补充已登记脚本引用。
-
-1. 先在主编辑器创建或修改 TXT 脚本，并用普通保存完成正文与登记。回到 **构建与运行**，选择已保存的 Scene2D v2／v3，打开 **管理已有行为**。
-2. 查看行为文档、已关联脚本及各脚本被绑定使用的情况；在 **新增脚本引用** 中选择尚未关联的 TXT，点击 **审阅新增引用**。
-3. 核对目标后点击 **保存引用**。此操作通过既有 `relation.add` 事务，只向行为文档的登记追加 `references`；行为正文、脚本正文、现有绑定与场景登记保持原样。保存后重新读取目录确认结果。
-4. 点击 **打开行为原文**，在源码模式进入独立的 **编辑场景行为**，新增绑定或更换绑定脚本，并配置参数／信号。审阅后 **应用到原文草稿**，最后使用主编辑器普通保存。添加引用本身不会创建或更换绑定。
-
-目录只提供已登记、可读的 UTF-8 TXT，单份至多 64 KiB，至多 256 个可用候选；这是选择目录的预算，行为正文仍限制 1–32 条绑定、实际使用至多 8 份脚本。已有 `reference`／`references` 等非 `part-of` 关系均认作显式依赖，只有归属关系的脚本仍需另加引用；已关联但尚未使用的脚本可以保留。
-
-没有 `behavior` 关系时显示空状态，返回构建后使用首次添加入口。多个行为关系、目标缺失、声明与场景不符或依赖无效时停止管理，不猜测目标或自动修复。读取、审阅、保存和打开原文均核对来源及会话；外部修改后须重新读取。保存结果尚未确认时先核对目录，不重复提交；取消本次选择不会撤销已经保存的引用。
-
-此管理区不移除引用、不改场景／后端／语言，也不执行脚本；绑定草稿与普通保存继续由各自编辑模块负责。引用管理沿用既有作者格式与关系事务，不增加运行协议或后端能力。验证与交付范围见[已有行为关联专题](test-results/scene-behavior-links/README.md)，既有专题和安装记录保留原条件。
-
-## 试用
-
-将 [完整样例](../examples/scene-behaviors/README.md) 所在目录复制到临时工程。构建工作台会显示两份实例绑定和一份行为源码：检查计划、构建，再点击无头测试。两个演员复用同一份源码，参数分别为 `east / 40` 和 `west / 20`；列表会显示两个独立 `checkpoint` 事件。当前静态场景预览只展示布局，不校验或执行绑定；保存态绑定错误仍可能得到有效几何预览，运行事件来自实际引擎进程。
-
-现有 CLI 同样接通，不增加加载模块或指定行为路径的 HTTP 参数：
+Copy [the example](../examples/scene-behaviors/README.md) to a temporary project. Check/build/headless-test its two bindings and shared source: `east / 40`, `west / 20`, with two independent checkpoint events. Static geometry preview does not validate or execute bindings, so it can succeed when behavior build fails.
 
 ```sh
-node scripts/project-build.mjs --root /tmp/my-behavior-workspace --scene documents/scenes/demo.json
-node scripts/project-build.mjs --command build --root /tmp/my-behavior-workspace --scene documents/scenes/demo.json --godot /absolute/path/to/godot --output /tmp/my-behavior-build
-node scripts/project-build.mjs --command run --build /tmp/my-behavior-build --godot /absolute/path/to/godot
+node scripts/project-build.mjs --root /tmp/my-behavior-project --scene documents/scenes/demo.json
+node scripts/project-build.mjs --command build --root /tmp/my-behavior-project --scene documents/scenes/demo.json --godot /absolute/path/to/Godot --output /tmp/my-behavior-build
+node scripts/project-build.mjs --command run --build /tmp/my-behavior-build --godot /absolute/path/to/Godot
 ```
 
-输出目录必须位于作者工程和素材目录之外，且此前不存在。修改已保存的源码或绑定后需重新检查、构建；运行始终使用冻结产物。打开的未保存文档仍触发原草稿保护。
+Output must not already exist and must be outside source/asset roots. Rebuild saved changes. Run uses frozen output and honors unsaved-draft guards.
 
-## 作者文件与登记
+<a id="作者文件与登记"></a>
+## Author documents and registrations
 
-三类数据各有稳定 UUID：场景文档、绑定文档和行为源码文档。场景的元数据通过 `kind: "behavior"` 关系明确指向绑定文档；最多选择一份。绑定文档通过普通的非 `part-of` 引用关系，登记其场景和每份源码依赖。正文中的 UUID 与登记边必须一致；示例用已有 `reference` 关系。
-
-绑定文档使用严格 JSON：
+Scene, binding document, and each source have stable document UUIDs. One scene `kind: "behavior"` relation selects the declaration. Its non-ownership references declare the scene and every used script. Source IDs and registered edges must agree.
 
 ```json
 {
   "format": "viento-scene-behaviors",
   "schemaVersion": 1,
   "sceneObjectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  "bindings": [
-    {
-      "bindingId": "99999999-9999-4999-8999-999999999991",
-      "instanceId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
-      "implementation": {
-        "backendId": "org.viento.godot4",
-        "language": "gdscript",
-        "sourceObjectId": "ffffffff-ffff-4fff-8fff-ffffffffffff"
-      },
-      "parameters": { "checkpoint": "east", "amount": 40 },
-      "events": [ { "signal": "arrived", "event": "checkpoint" } ]
-    }
-  ]
+  "bindings": [{
+    "bindingId": "99999999-9999-4999-8999-999999999991",
+    "instanceId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+    "implementation": {
+      "backendId": "org.viento.godot4",
+      "language": "gdscript",
+      "sourceObjectId": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+    },
+    "parameters": { "checkpoint": "east", "amount": 40 },
+    "events": [{ "signal": "arrived", "event": "checkpoint" }]
+  }]
 }
 ```
 
-每份绑定文档只声明一种后端和语言；`instanceId` 必须属于该场景。重复的 OC 定义允许存在，绑定和事件使用实例 UUID 区分。`bindingId` 在同一文档中唯一，同一个实例可以挂多份具有不同绑定身份的行为。
+One document uses one backend/language. Instance IDs must belong to the scene; binding IDs are unique, and multiple bindings may target the same instance.
 
-当前限制：绑定正文 32 KiB，1–32 份绑定，最多 8 份源码；每份源码 64 KiB，合计最多 512 KiB。每份绑定最多 32 个具名参数、8 个信号映射。参数和信号名使用 ASCII 标识符，参数只接受布尔值、有限数字和不超过 4096 个 UTF-16 码元的文本（如多数 Emoji 占两个码元）；整数不能超出 JavaScript 安全整数范围。不支持数组、字典、资源引用、任意 Variant 或隐式类型转换。
+| Item | Limit |
+| --- | --- |
+| Declaration | 32 KiB, 1–32 bindings, eight distinct sources |
+| Source | 64 KiB each, 512 KiB total |
+| Per binding | 32 named parameters, eight signal mappings |
+| Parameters | ASCII identifiers; booleans, finite numbers, strings ≤4096 UTF-16 units; integers within JS safe range |
 
-普通保存可保留尚未完成的绑定和源码，完整工程包继续保存其原字节。构建和选择式资源包会检查完整声明及依赖，不能用没有登记的文件或本机绝对路径补齐。源码必须是已登记 TXT 文档；无需把 `.gd` 文件或引擎缓存放入作者素材目录。
+No arrays, dictionaries, arbitrary Variants, implicit conversions, or host paths. Ordinary saving/full backup may retain incomplete source; builds/selected packages validate complete declarations/closure. TXT source registration is required; engine `.gd` or cache files do not belong in author assets.
 
-## Godot 实现与事件
+<a id="godot-实现与事件"></a>
+## Godot execution and events
 
-样例源码是普通 TXT 原文，生成时按源码 UUID 原字节复制为 `behaviors/<UUID>.gd`：
+Exact TXT bytes become `behaviors/<source UUID>.gd`:
 
 ```gdscript
 extends Node
-
 signal arrived(checkpoint: String, amount: float)
 @export var checkpoint: String = "dock"
 @export var amount: float = 0.0
-
 func _ready() -> void:
     arrived.emit(checkpoint, amount)
 ```
 
-适配器检查脚本编译；运行时读取脚本自己的导出属性和信号元数据，先核对类型，设置参数并连接信号，再把独立 Node 加入对应演员节点。行为须能以无参数构造函数创建 Node。参数只能写脚本自身的导出属性，不能借参数接口写 `name`、`script` 等 Node 内建属性；整数参数可赋给浮点导出属性，分数不能赋给整数导出属性。
+Godot compiles source, reads the script's own exported property/signal metadata, checks types, sets parameters, connects events, and adds an independent Node to the instance. Construction must take no arguments. Parameters cannot target built-in Node properties such as `name`/`script`. Integers can fill float exports; fractions cannot fill integer exports.
 
-映射信号最多携带四个明确类型的标量参数。运行事件包含 `protocol: 3`、`event: "behavior"`、`bindingId`、`instanceId`、`objectId`、声明的事件名 `name` 和参数数组 `arguments`。身份来自冻结绑定，信号参数不能改写事件归属。协议读取器检查已知身份、事件别名、标量和生命周期，拒绝在 ready 前或 finished 后发送行为事件。
+Mapped signals carry at most four typed scalars. A runtime 3 behavior event includes frozen `bindingId`, `instanceId`, `objectId`, declared event `name`, and `arguments`. Signal payload cannot change provenance; readers reject unknown identities/aliases/types and events before ready/after finish.
 
-脚本按当前本机用户权限运行；生成项目和独立进程不是代码沙箱。初次接入保留既有方向键移动测试，不提供跨引擎源码互译、任意方法调用 RPC、热重载或通用状态机。上文的行为编辑表单只修改声明，不扩展运行权限。Godot 执行器只接 GDScript；Bevy Rust 使用下文的独立后端身份。缺少所选语言或能力时拒绝构建，不自动翻译源码。
+Author code executes with the current user's process/engine permissions. A separate process is not a sandbox. There is no cross-engine translation, arbitrary-method RPC, hot reload, or implied general state machine. Missing backend/language capability rejects builds.
 
-## Bevy Rust 实现与事件
+<a id="bevy-rust-实现与事件"></a>
+## Bevy Rust execution and events
 
-`org.viento.bevy-rust` 使用既有行为 schema 1 和 plan／runtime 3。TXT 保持作者原文，生成器按源码 UUID 复制到 `src/behaviors/b_<UUID>.rs`（UUID 中的连字符改为下划线），为每份独立绑定调用一次 `ready`：
+`org.viento.bevy-rust` uses behavior schema 1 and plan/runtime 3. Exact TXT becomes `src/behaviors/b_<UUID with underscores>.rs`; each binding receives one `ready` call:
 
 ```rust
 use crate::runtime::BehaviorContext;
-
 pub fn ready(ctx: &mut BehaviorContext) -> Result<(), String> {
     let checkpoint = ctx.string("checkpoint")?.to_owned();
     let amount = ctx.number("amount")?;
@@ -300,22 +239,20 @@ pub fn ready(ctx: &mut BehaviorContext) -> Result<(), String> {
 }
 ```
 
-行为表单需要声明文本 `checkpoint`、数字 `amount`，以及 `arrived` 到对外事件名的映射。`ctx.string`、`ctx.number` 和 `ctx.boolean` 返回类型化结果，缺失或类型不符时返回错误；不会从 TXT 自动推导或补齐参数。先把借用字符串转为拥有的值，再向上下文发出信号。`emit` 使用当前绑定的信号映射，事件身份、数量和标量预算继续由现有准入层核对。
+Declare text `checkpoint`, numeric `amount`, and the `arrived` event mapping explicitly. `string`/`number`/`boolean` return typed errors for missing/mismatched values. Own borrowed strings before emitting. Signal mapping and existing identity/count/scalar checks apply.
 
-当前通道仅支持 Linux 无图行为场景、就绪回调、显式固定步位置操作和有界无头测试；图片、窗口、有限输入回放、热更新及 3D 行为均未声明。原生 Rust 源码在工具链与本机程序中执行，独立进程不是代码沙箱；编辑器不执行这些代码。固定工具链、离线依赖、临时编译回收及 Cargo 源工程交付见[Bevy 配置指南](BEVY_BACKEND.md#配置与缓存)，首轮就绪回调证据见[独立记录](test-results/bevy-rust-behaviors/README.md)，固定步证据见下节。
+The Linux channel is untextured and headless: ready callbacks, explicit bounded fixed-step self-position, and smoke only. No images, window, control replay, hot reload, 3D, or assembly. Rust executes natively, not in an editor sandbox. See [Toolchain/cache/delivery](BEVY_BACKEND.md#配置与缓存) and [Ready validation](test-results/bevy-rust-behaviors/README.md).
 
+<a id="bevy-rust-固定步行为"></a>
+## Bevy Rust fixed-step behaviors
 
-## Bevy Rust 固定步行为
-
-适配器与模板 `0.2.0` 增加显式固定步回调，沿用行为 schema 1 和 plan／runtime 3。**新建脚本 → Bevy Rust / 固定步移动** 提供以下 TXT 起始内容：
+Adapter/template 0.2.0 uses explicit registration without changing author schema or runtime 3:
 
 ```rust
 use crate::runtime::{BehaviorContext, FixedStep};
-
 pub fn ready(ctx: &mut BehaviorContext) -> Result<(), String> {
     ctx.on_fixed_update(fixed_update)
 }
-
 fn fixed_update(ctx: &mut BehaviorContext, step: FixedStep) -> Result<(), String> {
     let vx = ctx.number("velocity_x")?;
     let vy = ctx.number("velocity_y")?;
@@ -326,161 +263,193 @@ fn fixed_update(ctx: &mut BehaviorContext, step: FixedStep) -> Result<(), String
 }
 ```
 
-普通保存后，沿已有创建或引用管理入口关联脚本，再在行为表单明确设置两个数字参数 `velocity_x`、`velocity_y` 和 `moved` 的事件映射。事件携带当前 `[x, y]` 两个数字；模板不自动添加参数、绑定或关系。只使用 `ready` 的旧脚本不必注册固定回调。
+Save/link/bind it normally, set both numeric velocities and event mapping. Registration is a function pointer allowed once during ready only; duplicate/wrong-phase registration fails even if its error is ignored. No closure captures or cross-step mutable script state. Ready-only scripts need not register.
 
-每个绑定先执行一次 `ready`；`on_fixed_update` 只允许在此阶段登记一次，重复登记或从固定回调中登记都会报告生命周期错误，即使作者忽略返回值也不会提交当前调用。回调使用函数指针，本轮不提供闭包捕获或跨步可变脚本状态。当前无头 smoke 随后执行固定两步，每步 `delta_seconds = 0.25`，`tick` 依次为 0、1；每步先处理既有默认方向移动，再按绑定清单顺序调用已注册的固定回调。这是有界测试生命周期，时间步与次数不是作者可配置的控制回放或连续游戏循环。
+Smoke executes two steps, `delta_seconds=0.25`, ticks0/1. Each step applies default direction movement before callbacks in binding order. This is not a continuous game loop or author-configurable replay.
 
-`position()` 返回当前绑定实例的位置；`set_position([x, y])` 和 `translate([dx, dy])` 只改变该实例，坐标和计算结果必须有限。同实例多绑定依次可见上一个成功回调的位置，无法通过这些接口修改其他实例、作者场景或 OC 定义。单次调用的候选位置、事件与回调登记在返回成功后共同提交；返回错误、panic 或被作者忽略的参数／位置／事件接口错误都会阻止该次提交。此前成功调用的结果保留；这里的事务不回滚任意 Rust 副作用，也不是代码沙箱。
+`position`, `set_position`, and `translate` affect only the current binding's instance and require finite inputs/results. Same-instance bindings observe prior successful callbacks. One callback commits candidate position/events/registration together only on success; error, panic, or ignored domain-interface error prevents its commit. Prior successful calls remain. This does not roll back arbitrary Rust side effects or sandbox code.
 
-每个绑定在一次完整运行内最多发出 64 个事件，预算包含 `ready` 和后续固定回调，不按时间步重置。事件继续使用冻结绑定身份和已声明信号映射；失败诊断仍指向原绑定文档，修改后需重新构建。编译错误继续定位到 TXT 原文。旧源码可重建，旧适配器生成的工程需重新生成后再运行。
+Each binding may emit 64 events over the whole run, including ready/fixed steps. Budgets do not reset per step. Errors map to the binding or TXT; changed sources/adapter output require rebuild. See [Fixed-step evidence](test-results/bevy-rust-fixed-step/README.md).
 
-固定步沿用既有作者格式与运行协议；实际验收范围见[固定步专题](test-results/bevy-rust-fixed-step/README.md)，不能从无头执行结果推导图形窗口、安装或移动设备支持。
+<a id="冻结诊断与迁移"></a>
+## Freeze, diagnose, and migrate
 
-## 冻结、诊断与迁移
+Plan3 freezes bindings, exact source, instance pairings, registrations, definitions, and hashes. Build/run share pure planning. Recovery recomputes bindings and validates tool/generator/adapter/inventory instead of trusting modified output. Completed builds can run with author source offline.
 
-计划 v3 包含绑定来源、精确源码原文和实例配对；整个工程观察仍包含正文、登记与摘要。构建与运行共用同一纯规划入口，恢复时重算绑定，核对工具、生成器、执行适配器和每份生成文件，不能直接信任产物里改写的脚本或绑定。源码工程离线后仍可回放已完成构建。
+Compilation diagnostics map generated source UUIDs to frozen TXT; parameter diagnostics map to binding JSON Pointers. Author revisions define exact ranges; engine output cannot select arbitrary editor paths. Source navigation guards stale ranges.
 
-编译诊断根据生成的源码 UUID 映回冻结 TXT 原文；运行参数诊断映回绑定文档的 JSON Pointer。精确范围和正文修订由冻结作者数据确定，引擎输出不能指定编辑器路径。点击诊断后沿用已有的原文导航和过期定位保护。
+Resource packages rederive scene/script dependencies and validate registration edges, instances, budgets, and import closure. Direct scene/source dependencies cannot be replaced by coincidental target UUIDs. Locked external dependencies require actual digests/revisions; transitive definitions may be read only through their locked declared edges. Scene/definitions/images/bindings/TXT migrate; generated output/caches do not. Full backup preserves author source. See [Middleware](BACKEND_MIDDLEWARE.md), [Packages](RESOURCE_PACKAGES.md), and [runtime evidence](test-results/scene-behavior-runtime/results.json).
 
-选择式资源包从绑定正文重新推导场景与源码 UUID，并复验元数据边、实例和内容预算；读包及导入同样复核。已锁定的外部依赖在导入时验证具体内容和摘要，场景和源码这些直接依赖不能借目标工程里碰巧存在的同 UUID 文件补缺。包内场景必须同时声明其角色定义依赖，不能借未声明的目标对象；若场景本身是已锁定的外部依赖，则可沿其已锁定元数据边读取传递角色，读取仍核对内容摘要和并发修订。场景、定义、图片、绑定和 TXT 原文随闭包迁移，生成工程和缓存不进入包；完整 `.viento.zip` 仍按原规则保存作品。
+<a id="原文查找与替换"></a>
+## Find and replace
 
-职责与后端七项能力见 [执行中间层](BACKEND_MIDDLEWARE.md)，场景操作见 [构建与运行](PROJECT_BUILD.md)，迁移见 [资源包](RESOURCE_PACKAGES.md)。本轮实际验证保存在 [行为运行记录](test-results/scene-behavior-runtime/results.json)，既有报告保留原条件。
+`Ctrl/Cmd+F` opens literal current-document search. Navigate previous/next with buttons, F3/Shift+F3, or Enter/Shift+Enter in search. Case-sensitive is default; multiline inputs are supported. Source ranges use UTF-16 regardless of wrapping. Search edits nothing.
 
-## 原文查找与替换
+**Replace current** requires an exactly selected match. **Replace all** edits nonoverlapping matches in one undoable native transaction. Replacement is literal: `$&`, `$1`, and backslashes are not substitution syntax. Ordinary Save persists results; diagnostics need explicit recheck.
 
-源码编辑区的 **查找与替换** 适用于所有当前文本，不要求工程声明脚本类型或执行后端。Ctrl / ⌘ + F 在源码区域打开工具；输入字面文本后可查看匹配数量，用上一个／下一个、F3 / Shift + F3 或查找输入中的 Enter / Shift + Enter 定位。默认区分大小写，可明确关闭该选项；查询和替换输入均可粘贴多行文本。查找不编辑原文；自动折行保持，匹配仍按原文 UTF-16 位置定位。
+`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, or Ctrl+Y use the focused source textarea's native history, including the desktop WebKit routing adapter. Busy/dialog/IME states do not intercept keys. No second history or cross-document/restart guarantee exists. [Installed0.1.1 evidence](test-results/native-installed-0.1.1/README.md) belongs to that historical installer.
 
-**替换当前** 只修改当前精确选中的匹配；先导航到目标再替换。**全部替换** 对当前文档的非重叠匹配执行一次原生编辑，可一次撤销；替换值按字面文本处理，`$&`、`$1` 和反斜杠不会变成替换语法。替换先进入普通草稿，保存、外部冲突和诊断待复验继续沿原有流程。
+Search boxes do not forward pasted images/dropped files into media imports. Document reload/switch clears context. Empty queries match nothing. Source/final result ≤4 Mi UTF-16 units; query≤4096, replacement≤65536, matches≤10000. Excess fails the whole operation. No regex, project-wide replacement, or language service.
 
-源码区的 Ctrl / ⌘ + Z 撤销，Ctrl / ⌘ + Shift + Z 或 Ctrl + Y 重做，复用当前文本框的浏览器编辑历史；桌面 WebKit 保留历史却未路由快捷键时由独立宿主接线补齐。仅在当前可编辑源码获得焦点时处理，保存／加载忙碌、弹窗和输入法组合期间不拦截；没有第二套正文历史，也不承诺跨文档或重启持久化。Linux 安装版已核对查找替换后的完整原文撤销／重做，见 [安装验收](test-results/native-installed-0.1.1/README.md)。
+<a id="将动画片段编号填入行为参数"></a>
+## Fill animation clip IDs
 
-查找／替换输入框中的图片粘贴和文件拖放不会转交正文素材导入器。工具绑定当前源码会话，切换或重新加载文档后清除旧上下文；加载、保存、弹窗和输入法组合期间保护正文。空查询没有匹配；原文及最终结果不超过 4 Mi UTF-16，查询最多 4096 码元、替换输入最多 65536 码元、匹配最多 10000 处，超限拒绝，不只替换部分结果。此处为单文档字面操作，不提供正则表达式、全工程替换或语言服务。
+Save named clips, then open the behavior source and **Read animation clips**. Choose an existing text parameter and clip; explicit **Fill animation clip ID** changes one String and revokes old review. Read/selection does not. Review/apply/save normally. Empty `clip_id` means full animation only for scripts defining that convention.
 
+Only saved local declarations are read; old valid formats/empty clips produce empty options. Requests have independent audio/animation ownership and cannot fill a different row after switching/closing. Language changes retain unfinished text/focus/selection. Catalogs check declarations, not images, playback, or complete build success. IDs remain ordinary strings without relations/deletion protection. See [Clip-picker evidence](test-results/scene-behavior-animation-picker/README.md) and [Animation usage](SCENE_ANIMATION.md#查看动画片段使用位置).
 
-## 将动画片段编号填入行为参数
+<a id="按状态配置片段"></a>
+## Configure clips by animation state
 
-可选片段目录提供已保存动画中的片段名称与编号。先在动画字段编辑器定义并保存[命名动画片段](SCENE_ANIMATION.md#命名动画片段)，再打开同场景的行为清单，点 **编辑场景行为 → 读取动画片段**。
+For a supported saved state-table TXT, **States and animation clips → Read state clip configuration** selects named local clips per state and explicitly applies parameter changes. Completion transitions warn on looping clips; missing clips, duplicate target keys, wrong types, and 32-parameter limits are checked. Continue ordinary source review/save. See [State clips](SCENE_ANIMATION.md#按状态配置动画片段).
 
-1. 在需要引用片段的参数行选择 **文本** 类型。使用 **Godot / 命名动画片段** 或 **Godot / 事件动画片段** 脚本起始内容时，该参数通常为 `clip_id`；助手不会根据参数名猜测用途，也不会自动新增参数。
-2. 选择列表中会显示片段名称、起止秒数和完整 UUID。选项暂选不会修改参数；点 **填入动画片段编号** 才替换该行文本，并撤销之前的修改审阅。
-3. 点 **检查行为修改**，审阅完整原文，再 **应用到原文草稿**，最后在编辑器普通保存。项目组装运行时，原有 GDScript 接口消费保存的字符串编号。
+<a id="根据脚本接口修复参数"></a>
+## Repair parameters from a recognized interface
 
-读取和刷新只查看当前行为所属场景的已保存声明；未保存动画字段不进入目录。没有动画关系、合法旧动画没有片段、schema 3／4 的片段列表为空会分别得到空目录提示，仍可直接输入普通参数。读取失败、关闭、切换绑定或参数行等情况下，过期回复不能填入另一个输入；中英日切换保留未完成文本、焦点与选区。
+The current binding's **Script parameter interface** recognizes versioned, exact generated state-table sources and exact official retry/restart/pause/menu text. It does not infer arbitrary GDScript/Rust or unknown versions. State-table parameters are `clip_<state-key>`; diagnostics distinguish missing/undeclared/duplicate/type/UUID problems.
 
-音轨选择和动画片段选择分别读取、各自撤销在途请求；可选目录不可用不影响普通行为审阅与保存。目录只检查动画声明和归属，不读取图片、执行脚本或要求完整场景构建成功。动画目标实例或图片正在修复时仍可枚举已经声明的片段；登记整体损坏仍可能阻止 World 快照读取。
+After renaming state `attack` to `strike`, explicitly choose `clip_strike` beside the old `clip_attack` and **Rename and retain value**. Existing targets, duplicates, and incompatible types cannot receive it. There is no guessed state migration or automatic deletion.
 
-填入的 UUID 是普通文本，不产生静态引用关系，不保护后续片段删除，也不自动重写脚本。目录可读不代表当前场景可以构建；实际构建继续验证目标、资源和脚本类型。清空 `clip_id` 以选择整份动画属于该起始脚本的约定，不是所有文本参数的统一规则。
+**Fill missing parameters** appends defaults only. State clip defaults are empty, meaning full animation rather than disabled state. UUID syntax alone does not prove a clip exists. Only changed inputs require recheck/review/apply/save; choosing a rename target does not dirty the form. Dependency/source changes require reopening. Optional helper failure leaves manual editing available. See [Interface repair evidence](test-results/animation-parameter-bindings/README.md).
 
-源码 HTTP、普通保存、真实浏览器与 Godot 的分段验收见[片段参数选入记录](test-results/scene-behavior-animation-picker/README.md)。本轮没有安装包、Android 或 Bevy 动画验收。
+Official parameter recognition allows four exact representations: LF or uniform CRLF, each with zero/one leading BOM. Any other edit/comment/mixed line endings/forged marker is custom source. This helper scope does not expand build preflight/capability inference, which still requires exact official original bytes. No normalization or migration occurs; fixed providers do not depend on animation-core availability.
 
-在动画侧调整片段前，可通过[查看动画片段使用位置](SCENE_ANIMATION.md#查看动画片段使用位置)查看本场景已保存行为参数中的完整编号文字匹配，并就地定位参数原文；此查询不自动修改参数或保护片段删除。
+<a id="官方重试脚本的参数起始项"></a>
+### Retry defaults
 
+Create/save/link **Godot / Retry level on action**, then explicitly fill missing parameters. Use named assembly action/member selection, set initial state manually, then review/save.
 
-## 按状态配置片段
-
-已保存的状态表脚本可在当前绑定中使用 **状态与动画片段 → 读取状态片段配置**，按名称为每个状态选择本场景片段，再显式应用到参数表。完成转换遇到循环片段会提示；缺片段、重复目标参数、错误类型和 32 项预算分别检查。随后仍使用普通原文审阅和保存。操作、取消与来源变化规则见[动画状态片段配置](SCENE_ANIMATION.md#按状态配置动画片段)。
-
-## 根据脚本接口修复参数
-
-在 **编辑场景行为 → 脚本参数接口** 查看当前绑定的参数要求。目前接入带完整版本声明的状态表脚本，以及源码完整匹配的[官方重试](#官方重试脚本的参数起始项)、[原地重启脚本](#官方原地重启脚本的参数起始项)及[暂停脚本](#官方暂停脚本的参数起始项)。提示只针对当前选中绑定；多个实例使用同一脚本时，各自的参数保持独立。选择状态表脚本后，面板按该 TXT 的声明列出 `clip_<状态键>`，提示缺失、未声明、重复、类型不匹配或片段编号格式问题。
-
-例如把状态 `attack` 改名为 `strike` 并保存脚本后，行为里原有的 `clip_attack` 会显示为未声明，`clip_strike` 会显示为缺失。在旧参数旁明确选择目标 `clip_strike`，点击 **更名并保留值**，即可把原片段编号保留到新名称；已经存在的名称、类型不合和重复行不能作为转移目标。助手不会猜测新旧状态的对应关系，也不会自动删除未声明参数。
-
-**补齐缺失参数** 只把当前接口缺少的默认值加入本地表单，保留所有已有值。状态表生成器的片段参数默认留空，含义是**播放完整动画**。需要命名片段时，继续使用 **读取动画片段 → 填入动画片段编号**。空值不会关闭状态；合法 UUID 也不证明片段在当前场景仍然存在，实际构建与运行另行验证。
-
-修改后点击 **检查行为修改**，审阅完整前后原文，**应用到原文草稿**，再普通保存。取消保留原正文；仅暂选更名目标不会使表单变脏。脚本或其他登记依赖在检查后变化时，需要重新打开行为编辑，以免把旧接口审阅应用到新的来源。辅助信息暂时不可用不改变普通参数编辑与保存能力。
-
-状态表 TXT 必须同时通过同文件版本声明和完整生成源码校验。手改源码、未知生成版本和缺少核心能力会给出状态提示，继续按普通参数编辑；官方重试 TXT 使用下述独立的固定源码匹配，不依赖动画核心。其他普通 GDScript、Rust 或旧状态脚本不推断接口。这是当前绑定的显式修复辅助，不是全工程引用迁移或通用语言服务。协议、脚本文件、作者登记与已安装程序均不随辅助操作自动迁移。
-
-实际验证及平台边界见[参数接口与修复验收](test-results/animation-parameter-bindings/README.md)。
-
-### 官方重试脚本的参数起始项
-
-1. 在 **新建脚本 → Godot / 按动作重试关卡** 创建并普通保存 TXT；在场景中明确关联脚本并创建绑定。
-2. 打开行为 JSON 的 **编辑场景行为 → 脚本参数接口**。首次绑定仍从空参数开始；点击 **补齐缺失参数**，才将下列缺失行加入当前表单。
-3. 使用 **按名称连接行为参数**，明确选择组装，再将已保存输入动作和另一个成员场景填入相应文本参数。`state_values_json` 仍是普通 String，按玩法手动设置。
-4. **检查行为修改 → 审阅完整原文 → 应用到原文草稿 → 普通保存**。取消不改原文；保存后重开可继续编辑。
-
-| 参数 | 脚本原有默认值 | 作者下一步 |
+| Parameter | Original default | Required author choice |
 | --- | --- | --- |
-| `action_name` | `ui_accept` | 可显式选入组装已保存动作，如 `start_retry`；不代建按键映射 |
-| `target_scene_id` | 空字符串 | 显式选择另一个成员；默认空值不表示已完成配置 |
-| `state_values_json` | `{"score":0,"health":100}` | 例如手动改为 `{"score":0,"health":3}`；初始值规则见[重试指南](SCENE_RETRY.md#初始值的规则) |
+| `action_name` | `ui_accept` | Registered action such as `start_retry`; mapping is separate |
+| `target_scene_id` | Empty | Another assembly member |
+| `state_values_json` | `{"score":0,"health":100}` | Explicit game-specific values, e.g. health3 |
 
-已有同名参数即使类型不匹配也不会被覆盖；未知参数、不完整数字和其他绑定保持。重复名称或超过32行预算时，先手动处理再补齐。助手不根据参数名猜目标，不把100点生命改成特定示范的3点，也不在添加参数时执行重试。
+Existing keys, including wrong-typed ones, are not overwritten. Resolve duplicates/32-row limit manually. The helper does not run retry or guess game health. See [Retry rules](SCENE_RETRY.md#初始值的规则) and [blank-structure pilot](test-results/scene-retry-parameters/README.md), which is not full-game reconstruction or the desktop library creation-dialog test.
 
-此提供器只比较当前官方源码的四种完整文本表示：LF／统一CRLF，各自可带一个开头BOM。任何正文修改、额外注释、混合换行、伪造声明或其他脚本均不提供接口，继续普通编辑；没有可靠的版本标记，因此不猜它是“改过的官方脚本”还是自定义脚本。源码本身不规范化或迁移。**这是参数辅助的识别范围**；现有重试专用构建预检仍按原始官方字节完全匹配，不据此扩大其范围。
+<a id="从脚本查看使用位置"></a>
+## Find script usage
 
-动画核心不可用不影响这一固定接口。重新检查得到不同的可选接口时，只撤销旧辅助按钮，已有表单节点与值保持；普通审阅继续按原来源和依赖核对，不把辅助状态当成保存权限。实际脚本或登记修订变化仍须重新打开检查。
+Open saved registered TXT in source mode → **View script usage**. The saved catalog follows non-ownership registered references across the project, independent of source language/interface. Rows distinguish real bindings, reference-only documents, ordinary references, invalid behavior/JSON, and missing source. Valid bindings show scene/instance/backend/parameters and `/bindings/N` separately.
 
-[空白工程专项](test-results/scene-retry-parameters/README.md)从官方空白结构的零正文／零登记起步，通过真实Studio界面创建八份作者文档，再以实际Godot窗口验证Enter进入另一成员及初始化HUD。空白结构由测试夹具初始化，不声称桌面作品库创建窗口验收，也不代替整款游戏从空白复建。
+**View binding source** shows the captured complete source and selects its binding; **View document source** helps inspect other/invalid content. **Open source in editor** rechecks script/target identities, honors unsaved-draft confirmation, and does not claim an old range is exact after changes. Repair explicitly in the behavior editor, save, and refresh usage.
+
+Reads use the script's saved baseline despite a current unsaved draft. Results are snapshots, not live tracking. Closing/switching/refreshing/service loss revokes old actions. No dynamic-code scan, unregistered dependency discovery, images, build, or execution is required; no result does not imply safe deletion. Limits:128 referring documents,128 KiB UTF-8 each/current script,2 MiB complete response; overflow fails rather than truncating. See [Usage evidence](test-results/script-usage/README.md).
+
+<a id="逐实例动画端口的身份边界"></a>
+## Per-instance animation identity boundaries
+
+Playback scope is saved in the animation document, not inferred from a behavior parameter, clip selection, or preview toggle. Explicitly choose instance scope, check/review/save, and rebuild an assembly. State-table v1–v5 sources retain their existing ports without migration.
+
+Whole-scene bindings share one playhead. Instance scope targets the binding's own instance; multiple bindings on that instance still share playback, without priority/blending arbitration. Missing target tracks do not redirect commands. Event-start and completion-chain scripts must bind the same instance to control the same actor.
+
+Protocol11 registers the actual port object with original visit/binding/instance. Commands, completion subscriptions, and state entry recheck those identities; editing public fields or substituting another valid binding cannot redirect provenance. Errors still point to the original binding. This is identity protection, not a GDScript sandbox. Instance projects use protocol 11/manifest12; use [current adapter/layer selection](PROJECT_BUILD.md#current-project-protocol-selection), not historical initial versions. Standalone scenes/Bevy do not support this scope. See [Instance-runtime evidence](test-results/animation-instance-runtime/README.md).
+
+<a id="官方原地重启脚本的参数起始项"></a>
+### Same-scene restart defaults
+
+Official **Restart current level on action** fills missing String `action_name: ui_accept` and `state_values_json: {"score":0,"health":100}` only after an explicit action. It needs no target scene. Choose game values/action yourself; existing values remain. Ordinary review/save and exact-source rules apply. See [Restart](SCENE_RESTART.md).
+
+<a id="官方暂停脚本的参数起始项"></a>
+### Pause defaults
+
+Official pause TXT fills three missing Strings: `action_name: pause`, `paused_text: Paused`, `resume_text: Release controls to resume`. Save a mapped action such as P separately. One official controller per scene is allowed; duplicates block builds, and ordinary gameplay does not become ALWAYS.
+
+`ui_cancel` is forbidden. Both messages allow1–160 valid Unicode characters without controls. Existing/unknown parameters remain. Explicit default fill edits only the form; review/apply/save is still required. The independent controller handles focus/input/release; pause keeps nodes/progress and freezes gameplay time, not wall-clock/cumulative budgets. Godot's optional0.48 layer implements it; Bevy does not. See [Pause](PROJECT_PAUSE.md).
+
+<a id="运行菜单参数"></a>
+### Runtime menu parameters
+
+Official menu TXT explicitly fills `title`, `items_json`, and `display_mode`, preserving existing values. Up to eight finite commands,1–160-character Unicode title/labels, other-member targets, and one menu per mode/scene. Paused mode needs the official local pause controller. Cancel writes nothing; draft application still needs Save. See [Menus](PROJECT_MENU.md).
+
+<a id="按名称连接菜单按钮"></a>
+## Connect menu buttons by member name
+
+For official menu `scene` mode with the three Strings, read the saved reference catalog, explicitly choose an assembly/member, and replace a `scene`/`retry` target or append a button. New retry `values:{}` resets nothing; author real initial values in JSON. Only current `items_json` changes; other entries/raw bindings remain. Review/apply/save as usual. See [Menu helper](PROJECT_MENU.md#按名称连接菜单按钮) and [evidence](test-results/menu-target-authoring/README.md).
+
+<a id="创建脚本后返回场景"></a>
+## Create a script and return to first behavior setup
+
+From first creation, **New TXT script and return** retains type/path/backend/binding IDs/instances/script choices in memory and revokes old review. This route is independent of existing-behavior source editing.
+
+1. Choose ordinary starter content, create a TXT draft, edit, and ordinary-save; backend only seeds the starter picker.
+2. Save or cancel that draft, then **Return to scene behavior setup**. Studio rereads saved catalogs and checks original scene/object/source plus actual saved script path/revision.
+3. The original form and choices return; an empty script selection stays empty. Explicitly select the saved script and review/save the complete new behavior again.
+4. Canceling the script picker can also return. **Discard suspended setup** requests confirmation and does not save/cancel the separate source draft for you.
+
+Suspension is page memory, not backup/recovery metadata, and participates in close protection. Unsaved/rejected scripts, late receipts, project switches, or index-refresh uncertainty cannot authorize return. Changed source preserves settings for inspection/retry/discard; failed second catalog validation permits viewing but locks submission. See [Round-trip evidence](test-results/scene-script-return/README.md).
 
 
+## Create a script and return to an existing behavior draft
 
-## 从脚本查看使用位置
+The existing behavior editor also provides **Create a script and return**. This keeps the valid unsaved raw behavior JSON and the complete local multi-binding form in an in-memory continuation capsule. It is separate from first-creation setup above and does not automatically save the behavior draft.
 
-打开已经登记保存的 TXT，进入原文编辑，点击 **查看脚本使用位置**。查询跨当前工程的场景，列出登记中以非 `part-of` 关系指向此脚本的文档。它适用于普通 GDScript、Rust 和状态表脚本，不要求源码带参数接口声明。
+1. Start the continuation from the existing behavior form. Studio retains the raw draft, source baseline/version/caret, selected binding, and local form inputs, while revoking the old review.
+2. Use the ordinary script picker and source editor. Canceling the picker or saving a TXT does not automatically return. A script is created only by ordinary Save; a failed Save blocks return.
+3. Explicitly choose **Return to scene behavior settings**. Studio rereads the original behavior's saved baseline and requires an exact match before restoring the raw draft/version/caret and retained form. A concurrent baseline change blocks return and keeps both drafts available for inspection; restoring the exact original baseline permits an explicit retry.
+4. The new TXT is **not automatically referenced or bound**. Add its script reference through the ordinary management operation when needed. Recheck the restored behavior, inspect complete source, explicitly apply to draft, and ordinary-save. The pre-continuation review cannot authorize that application.
 
-每份文档分别显示实际行为绑定、仅引用未绑定、普通文档引用、无效行为、损坏 JSON 或来源缺失。合法绑定显示场景、实例、后端／语言、参数和 `/bindings/N`；同一文档里多个绑定分别列出，不按文件名或参数名猜测归属。这里只读取已登记引用，不解析动态代码，也不补找未登记的依赖；没有结果不表示脚本可以安全删除。
+The capsule is page memory, not a new project file, persistence/recovery format, or guaranteed restart backup. Cancellation, form/source ownership, and ordinary conflict rules remain in force. No domain command, HTTP API, runtime protocol, application version, or Lese signature changes. Existing author field/property publishers stay authoritative; this GUI continuation itself is not a Lese/DOM operation.
 
-1. 点击 **查看绑定原文**，在窗口内读取当次查询保存的完整原文，并选中该绑定。**查看文档原文** 则查看整份引用文档；它也可以帮助检查无法解析的正文。来源缺失时不提供原文。
-2. 点击 **在编辑器中打开原文**，先复核脚本与目标的保存身份，再通过主编辑器打开。当前脚本存在未保存修改时，沿用原有确认；取消会保留草稿。若在导航过程中原文又变化，编辑器显示当前来源状态，不把旧范围当成精确位置。
-3. 对合法行为文档，继续使用 **编辑场景行为** 和上一节的参数接口辅助，明确选择需要修复的绑定，审阅后应用草稿并普通保存。返回脚本重新查询，即可查看新的保存结果；其他绑定不自动迁移。
+[Existing-script continuation evidence](test-results/scene-existing-script-return/README.md) records 126 targeted passes with zero failures/skips, the new real-Chrome flow with eight screenshots, and the original first-create browser regression with three cases/17 screenshots, including one actual Godot plan/build/headless event. Those targeted checks do not replace a separately reported full-application or installed-device run.
 
-**刷新使用位置** 重新读取保存态目录。只读原文和参数值代表上次查询，窗口打开后不会自行跟随外部编辑。当前 TXT 可以有未保存草稿，但查询仍以它的保存基线为准，不会保存或覆盖这份草稿。切换文档、关闭窗口、重读或可选服务失效会撤销旧结果的操作归属。
+## Legacy inbound links
 
-查询不需要场景能够构建，不读取图片或运行脚本。最多读取 128 份引用文档，每份正文及当前脚本不超过 128 KiB UTF-8，完整响应最多 2 MiB；超限整次返回错误，不截断成看似完整的结果。登记整体损坏或并发保存冲突会单独报错，可修正后重试。
+These compatibility anchors retain existing links; the maintained operations are described above.
 
-源码浏览器、双目录工作流与只读保护的验证见[脚本使用位置验收](test-results/script-usage/README.md)，该专题不覆盖安装或移动设备验收。
+<a id="内置行为编辑010-之后的工作树"></a>
+<a id="场景实例行为"></a>
 
+## Additional historical references
 
-## 逐实例动画端口的身份边界
+These retained references describe their original execution conditions; they do not extend current support.
 
-运行播放范围属于动画文档，不属于行为参数。作者在动画字段中选择“每个实例独立播放”，检查、审阅并保存后，从项目组装重新构建；选择片段、补齐 `clip_<状态键>` 参数或临时切换预览范围都不会替作者开启它。状态表v1–v5作者源码不用迁移，仍通过现有 `viento_project` 方法选择、播放和订阅完成。
-
-整场景范围的所有绑定控制一个播放头；逐实例范围按绑定所属实例分开，同一实例的多份绑定仍共享该实例播放状态。没有该实例动画轨道时，端口不会改为控制其他角色。事件启动和完成衔接行为若要控制同一角色，需绑定同一实例；同实例多控制器的优先级和混合不由本轮自动仲裁。
-
-协议11的公开动画端口以实际端口对象登记原始访问、完整绑定和行为实例。后续命令、完成订阅／撤销及状态进入采集核对这些身份；修改公开字段、替换整份绑定为另一条合法记录不能改变其来源与目标。失败诊断仍指向原登记绑定。此约束防止公开端口错配，不提供GDScript代码沙箱；作者代码仍有引擎与本机进程权限。
-
-逐实例项目使用协议11／清单12；当前执行适配器为0.28.0，具体生成器和整场景分支见[协议选择表](PROJECT_BUILD.md#当前项目协议选择)。单独场景构建和Bevy尚不接入该范围；精确使用方法、stop语义及验证见[动画指南](SCENE_ANIMATION.md#为正式运行选择播放范围)和[本轮记录](test-results/animation-instance-runtime/README.md)。
-
-0.2.4已收录 **Godot / 角色移动碰撞** 起始脚本；0.2.5 起同时支持自由平面停止／滑动和重力／跳跃角色，按本步移动阻挡集合变化发布开始／结束事件，载荷为对方实例UUID，自身保留在发布来源中；可显式填写 `other_instance_id` 过滤。它不是触发区进出或几何分离通知，设置及生命周期见[物理指南](SCENE_PHYSICS2D.md#用角色移动碰撞驱动项目事件)。
-
-**Godot / 角色运动意图** 是普通 TXT 起始脚本，绑定到 `controls: none` 且启用重力与跳跃的角色实例后，使用该实例的访问局部端口提交左右方向和单次跳跃请求。新的模板可通过行为参数 `left_action`、`right_action`、`jump_action` 指定已注册的动作；默认仍使用 `ui_left`、`ui_right`、`ui_accept`。自定义动作可以在 Studio [保存输入映射并由项目组装引用](PROJECT_ASSEMBLY.md#项目键盘输入映射)，然后在每个行为绑定分别填写动作名；模板本身不会创建按键映射或自动修改绑定参数。需要普通保存、行为绑定与项目组装，既有作者脚本不会自动改写；请求受理不等于已经移动或起跳。暂停期间不接受新提交，已接受请求留待恢复后的项目步（绑定失效则丢弃）。配置方式、输入节拍、竞争和离场边界见[物理指南](SCENE_PHYSICS2D.md#用行为脚本驱动单个角色)。
-
-**Godot / 单向平台下穿** 是0.2.5已收录的普通TXT起始脚本，绑定重力角色后用 `drop_action`（默认 `ui_down`）的按键上升沿请求下穿。它只消费自身的独立运行端口，不直接修改节点位置或碰撞层；普通保存与行为参数工作流保持。请求受理和实际落地分开，见[物理指南](SCENE_PHYSICS2D.md#从单向平台主动下穿)。
-
-### 官方原地重启脚本的参数起始项
-
-0.3.0 新增 **Godot / 按动作原地重启关卡** 普通TXT。创建、保存、关联并添加绑定后，**脚本参数接口 → 补齐缺失参数** 可明确加入两个String：`action_name` 默认 `ui_accept`，`state_values_json` 默认 `{"score":0,"health":100}`；不需要目标场景。默认值不替作者设置特定游戏生命值，已有参数保持；名称选择、完整审阅与普通保存沿原链。
-
-完整匹配支持LF／统一CRLF各自可有一个开头BOM，手改正文不猜测接口；专用预检与能力推导只匹配官方原始字节。此提供器不依赖动画核心、不执行脚本。运行语义、输入生命周期、状态范围及交付见[原地重启](SCENE_RESTART.md)。
-
-### 官方暂停脚本的参数起始项
-
-0.3.0 新增 **Godot / 按动作暂停与恢复** 普通TXT。明确创建、保存、关联并新增绑定后，**脚本参数接口 → 补齐缺失参数** 可加入三个String：`action_name` 默认 `pause`，`paused_text` 默认 `Paused`，`resume_text` 默认 `Release controls to resume`。需要在组装输入图先保存动作，例如P；模板不代建映射。一个场景只配置一份官方暂停绑定，重复绑定阻断构建；普通玩法绑定不因暂停变成ALWAYS。
-
-动作名不允许 `ui_cancel`；两提示均为1–160个有效Unicode字符且无控制字符，可分别填写中英日。参数助手只接受当前官方完整正文LF／统一CRLF各带零或一个开头BOM；其他源码不推断接口，不执行脚本，不依赖动画核心。专用构建预检与能力推导仍要求原始官方字节。已有值、未知参数和其他绑定保持，补齐只改本地表单，仍须检查、完整审阅、应用草稿和普通保存。
-
-引擎的独立控制器管理输入、失焦、基础提示与恢复松键；TXT只配置访问端口。暂停保留同一节点与进度、冻结游戏时间，墙钟及累计预算保持，不能用于复位关卡或延长会话。Godot可选0.48.0外层支持，Bevy未接入。具体步骤与当前验证边界见[暂停指南](PROJECT_PAUSE.md)，作者链与Chrome已通过，原生／离线与完整应用回归已通过。
-
-### 运行菜单参数
-
-**Godot / 运行菜单** 是普通TXT起始项，参数助手对完整官方正文明确补齐 `title`、`items_json`、`display_mode`。已有值保留，取消不写，应用只更新待保存草稿。最多8项有限命令，标题与标签1–160 Unicode，场景目标须为冻结组装其他成员；每场景每模式最多一份菜单，paused另需官方暂停控制器。说明与示例见[运行菜单](PROJECT_MENU.md)。
-
-## 按名称连接菜单按钮
-
-绑定官方 **Godot / 运行菜单** 并补齐三个String参数后，`scene`模式可读取保存态目录、明确选择组装和成员，替换已有 `scene`／`retry` 按钮目标或追加新按钮。新增重试的 `values:{}` 不复位任何共享键，实际初值仍在原JSON明确填写。辅助只更新当前 `items_json` 一行，保留旧条目的原文和其他绑定；仍经检查、完整审阅、应用草稿与普通保存。操作和失效边界见[菜单指南](PROJECT_MENU.md#按名称连接菜单按钮)，[验证范围](test-results/menu-target-authoring/README.md)按实际记录阅读。
-
-## 创建脚本后返回场景
-
-首次 **为场景添加行为** 时，无论目录是否已有TXT，都可点击 **新建 TXT 脚本并返回**。当前路径、后端、类型、全部绑定身份、实例与脚本选择会留在原表单内，旧审阅撤销。现有行为原文编辑器的脚本关联仍按原流程操作。
-
-1. 在普通 **新建脚本** 中选择起始内容，创建TXT草稿；后端只用于初始选择，作者仍须核对语言。原文可继续编辑，只有普通保存才写入正文和登记。
-2. 保存或取消脚本草稿后，点击编辑器中的 **返回场景行为设置**。返回入口会重读保存态目录，核对原场景身份、正文／对象修订，以及实际写入的脚本路径与修订。
-3. 原表单恢复相同的文档和绑定身份，保留原选择。原先空的脚本仍为空；请明确选择已保存脚本，再重新 **审阅新行为 → 保存行为与关系**。目录总版本因新脚本变化是正常情况，不复用旧审阅。
-4. 取消脚本选择也可明确返回。若决定不继续，使用 **放弃暂存设置** 并确认；脚本正文仍由编辑器另行保存或取消。
-
-暂存只在当前窗口内存中，不进入作品包或恢复日志；关闭保护仍包含暂存表单。未保存脚本、保存拒绝、迟到回执或切换工程不会取得返回权限。写入成功与索引重建分别处理，返回时仍须由新目录确认；原场景或脚本版本变化时保留设置供核对、重试或明确放弃，不覆盖其他编辑内容。恢复后的二次目录校验若失败，原配置可查看，但提交被锁定。
-
-三语窄屏、成功／取消／改源与真实Godot范围见[本轮验证](test-results/scene-script-return/README.md)。
+- [Reference 1](#bevy-rust-固定步行为)
+- [Reference 2](#bevy-rust-实现与事件)
+- [Reference 3](#godot-实现与事件)
+- [Reference 4](#从场景首次添加行为)
+- [Reference 5](#从脚本查看使用位置)
+- [Reference 6](#作者文件与登记)
+- [Reference 7](#内置脚本创建)
+- [Reference 8](#内置行为编辑)
+- [Reference 9](#冻结诊断与迁移)
+- [Reference 10](#原文查找与替换)
+- [Reference 11](#原文缩进编辑)
+- [Reference 12](#原文诊断上下文)
+- [Reference 13](#复制当前绑定到场景实例)
+- [Reference 14](#官方原地重启脚本的参数起始项)
+- [Reference 15](#官方暂停脚本的参数起始项)
+- [Reference 16](#官方重试脚本的参数起始项)
+- [Reference 17](#将动画片段编号填入行为参数)
+- [Reference 18](#将音轨编号填入行为参数)
+- [Reference 19](#按名称填写成员实例与输入动作)
+- [Reference 20](#按状态配置片段)
+- [Reference 21](#根据脚本接口修复参数)
+- [Reference 22](#管理已有行为)
+- [Reference 23](#试用)
+- [Reference 24](#逐实例动画端口的身份边界)
+- [Reference 25](#首次创建时按名称连接参数)
+- [Reference 26](#首次创建时选择动画片段)
+- [Reference 27](#首次创建时选择音轨)
+- [Reference 28](#首次创建时配置参数)
+- [Reference 29](LESELANG_CONTROL.md#动画目录与首次行为创建)
+- [Reference 30](PROJECT_ASSEMBLY.md#运行中切换场景)
+- [Reference 31](PROJECT_ASSEMBLY.md#项目键盘输入映射)
+- [Reference 32](PROJECT_BUILD.md)
+- [Reference 33](PROJECT_BUILD.md#当前项目协议选择)
+- [Reference 34](PROJECT_BUILD.md#编辑器工作台)
+- [Reference 35](SCENE_ANIMATION.md#为正式运行选择播放范围)
+- [Reference 36](SCENE_ANIMATION.md#从状态表生成动画脚本)
+- [Reference 37](SCENE_ANIMATION.md#动画自然完成与片段衔接)
+- [Reference 38](SCENE_ANIMATION.md#命名动画片段)
+- [Reference 39](SCENE_ANIMATION.md#用项目事件触发动画片段)
+- [Reference 40](SCENE_ANIMATION.md#行为控制项目动画)
+- [Reference 41](SCENE_PHYSICS2D.md#从单向平台主动下穿)
+- [Reference 42](SCENE_PHYSICS2D.md#从接触到项目事件和动画)
+- [Reference 43](SCENE_PHYSICS2D.md#多对象压力板与触发区占用)
+- [Reference 44](SCENE_PHYSICS2D.md#用事件控制平台启停)
+- [Reference 45](SCENE_PHYSICS2D.md#用平台端点事件驱动动画与声音)
+- [Reference 46](SCENE_PHYSICS2D.md#用行为脚本驱动单个角色)
+- [Reference 47](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)
+- [Reference 48](SCENE_PHYSICS2D.md#用角色移动碰撞驱动项目事件)
+- [Reference 49](SCENE_PHYSICS2D.md#用角色运动事件驱动动画与声音)

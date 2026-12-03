@@ -1,0 +1,21 @@
+{
+  "path": "/tmp/viento-topdown-flow/native-final/original/frames/frame-019.png",
+  "pairedJson": "/tmp/viento-topdown-flow/native-final/original/frames/frame-019.json",
+  "sha256": "27ec051979c09885835a6ae4567cd0ea5f862c8a3793cf70cda722651b3db963",
+  "matchesNativeVerificationCapture": true,
+  "observedTitle": "Courtyard paused",
+  "observedButtons": [
+    "Resume game",
+    "Exit preview"
+  ],
+  "observedHud": [
+    "Score: 0",
+    "Health: 3"
+  ],
+  "observedGame": "Traveler and crystals are visible behind the centered pause panel. The title and both actions fit inside the 960x540 viewport.",
+  "snapshotPhase": "paused",
+  "snapshotMenuArmed": false,
+  "heldPauseKey": true,
+  "caveat": "This frame is captured immediately after pause with P held, so both buttons are disabled by the existing input release guard. Interactive mouse resume and keyboard finish are verified later by the real input transcript, not by this still image.",
+  "futureOptionalVisualImprovement": "For future demo captures, include menuArmed in the read-only capture key so a post-release enabled menu is also saved. This is not required to validate the current native workflow."
+}

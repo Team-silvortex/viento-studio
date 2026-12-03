@@ -1,13 +1,12 @@
 // Leselang controls a frozen saved World through declared scalar operations.
 // VM callbacks may prepare one ordinary World proposal; only apply() writes.
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { captureSceneAnimationClipDirectory, captureSceneBehaviorCreateAnimation, proposeSceneBehaviorCreateAnimation } from '../../engine/scene-behavior-create-animation.mjs';
 import { inspectSceneBehaviors } from '../../engine/scene-behaviors.mjs';
-import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
-import { getLeselangTool } from './leselang-tool.mjs';
+import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
+import { describeLeselangControl } from '../../engine/leselang-control-manifest.mjs';
 import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_OPERATIONS, LESELANG_READ_CAPABILITY,
   LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, captureLeselangRun, captureLeselangApply, leselangError,
   leselangText, leselangObject, leselangPage, leselangWorldSummary, leselangObjectSummary, leselangJson, leselangCreationSummary } from '../../engine/leselang-control.mjs';
@@ -22,8 +21,9 @@ const diagnostic = error => ({ code: typeof error?.errorCode === 'string' && err
   message: String(error?.message || 'The Leselang worker failed.').slice(0, 1024) });
 
 export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, canPropose = () => true,
-  resolveTool = getLeselangTool, createHost = createNodeOperationHost, now = Date.now, timeoutMs = 15000 } = {}) {
-  if ([queryWorld, executeWorldCommand, canPropose, resolveTool, createHost, now].some(value => typeof value !== 'function')) {
+  runtime = createNodeLeselangRuntime(), now = Date.now, timeoutMs = 15000 } = {}) {
+  if ([queryWorld, executeWorldCommand, canPropose, now].some(value => typeof value !== 'function')
+    || !runtime || typeof runtime.describe !== 'function' || typeof runtime.createHost !== 'function') {
     throw new TypeError('Leselang requires trusted saved-World host ports.');
   }
   if ([inspectBehaviorCreation, inspectAnimationDirectory].some(value => value !== undefined && typeof value !== 'function')) {
@@ -33,6 +33,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
   let active = null, disposed = false;
   const allowed = () => !disposed && canPropose() === true;
   const assertOpen = () => { if (disposed) throw leselangError('leselang_closed', 'The Leselang host is closed.', 409); };
+  const closeHost = owner => { const host = owner?.host; if (host) { owner.host = null; host.close(); } };
   const prune = () => { const timestamp = now(); for (const [id, entry] of proposals) if (entry.expiresAt <= timestamp) proposals.delete(id); };
   async function snapshot() {
     const result = await queryWorld({ command: 'world.inspect' });
@@ -65,11 +66,15 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
     proposalApplyRequest(raw) { return { ...copy(proposalEntry(raw).command), mode: 'apply' }; },
     async catalog() {
       assertOpen(); prune();
-      const [tool, view] = await Promise.all([resolveTool(), snapshot()]);
+      const [description, view] = await Promise.all([runtime.describe(), snapshot()]);
       assertOpen();
-      return { supported: true, available: tool?.available === true && tool.protocolVersion === 4,
-        profile: LESELANG_PROFILE, protocolVersion: 4, operations: copy(LESELANG_OPERATIONS),
-        world: { id: view.worldId, revision: view.revision }, canPropose: allowed(), limits: { ...LESELANG_LIMITS } };
+      const execution = captureLeselangRuntimeDescription(description), canPropose = allowed();
+      return { supported: true, available: execution.available, runtime: execution,
+        profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_OPERATIONS),
+        control: describeLeselangControl({ runtimeAvailable: execution.available, canPropose,
+          behaviorCreationAvailable: typeof inspectBehaviorCreation === 'function',
+          animationDirectoryAvailable: typeof inspectAnimationDirectory === 'function' }),
+        world: { id: view.worldId, revision: view.revision }, canPropose, limits: { ...LESELANG_LIMITS } };
     },
     async run(raw, { signal: externalSignal } = {}) {
       const request = captureLeselangRun(raw);
@@ -83,12 +88,9 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         checkSignal(signal);
         const view = await snapshot();
         checkSignal(signal); sameWorld(view, request.expectedWorldId, request.expectedRevision);
-        const tool = await resolveTool({ signal });
+        const execution = captureLeselangRuntimeDescription(await runtime.describe({ signal }));
         checkSignal(signal);
-        if (!tool?.available || tool.protocolVersion !== 4 || typeof tool.executable !== 'string'
-          || !path.isAbsolute(tool.executable) || tool.executable.includes('\0')) {
-          throw leselangError('leselang_worker_unavailable', 'A verified Leselang worker v4 is required.', 422);
-        }
+        if (!execution.available) throw leselangError('leselang_worker_unavailable', 'The trusted Leselang execution runtime is unavailable.', 422);
         const grantProposal = () => request.allowProposals && allowed();
         const creationReads = new Map(), animationReads = new Map();
         const domainScene = (raw, sceneId, revisionKey) => {
@@ -226,7 +228,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           } })));
         const plan = freeze({ summary: 'Run Studio saved-World control program', source: request.source,
           arguments: request.arguments, inputMode: 'named_strings' });
-        const host = createHost({ executable: tool.executable, profile: LESELANG_PROFILE, registry, timeoutMs,
+        const host = await runtime.createHost({ profile: LESELANG_PROFILE, registry, timeoutMs, signal,
           grants: () => signal.aborted || disposed ? [] : [LESELANG_READ_CAPABILITY,
             ...(grantProposal() ? [LESELANG_PROPOSE_CAPABILITY,
               ...(inspectBehaviorCreation ? [LESELANG_BEHAVIOR_PROPOSE_CAPABILITY] : [])] : [])],
@@ -235,7 +237,12 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             && report.profile === LESELANG_PROFILE && report.effects === calls
             && before.worldId === after.worldId && before.revision === after.revision
             && before.proposals === 0 && after.proposals === (staged ? 1 : 0) });
+        if (!host || !['execute', 'verify', 'close'].every(key => typeof host[key] === 'function')) {
+          try { if (typeof host?.close === 'function') host.close(); } catch { /* Reject the malformed trusted adapter. */ }
+          throw leselangError('leselang_runtime_invalid', 'The trusted Leselang execution host is invalid.', 422);
+        }
         owner.host = host;
+        checkSignal(signal);
         const result = await host.execute(plan, signal);
         checkSignal(signal);
         if (await host.verify(result, plan, signal) !== true) {
@@ -260,7 +267,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         const details = callbackDiagnostic || diagnostic(error);
         throw leselangError('leselang_execution_failed', 'Leselang did not complete and verify; no proposal was published.', 422, { diagnostics: [details] });
       } finally {
-        owner.host?.close();
+        closeHost(owner);
         if (active === owner) active = null;
       }
     },
@@ -296,6 +303,6 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         throw error;
       } finally { if (active === owner) active = null; }
     },
-    dispose() { if (disposed) return; disposed = true; lifetime.abort(); active?.controller.abort(); active?.host?.close(); proposals.clear(); },
+    dispose() { if (disposed) return; disposed = true; lifetime.abort(); active?.controller.abort(); closeHost(active); proposals.clear(); },
   });
 }

@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+const excluded = ['function-atlas.test.mjs', 'function-atlas-view.test.mjs'];
+const files = (await fs.readdir('scripts/tests')).filter(name => name.endsWith('.test.mjs') && !excluded.includes(name)).sort().map(name => 'scripts/tests/' + name);
+await fs.writeFile('/tmp/viento-topdown-flow/application-scope.json', JSON.stringify({files, excluded, reason:'Atlas data/view checks are run after the final evidence catalogue is generated; all other application test files run here.'}, null, 2)+'\n');
+const process_ = spawn(process.execPath, ['--test', '--test-concurrency=2', '--test-reporter=tap', ...files], { stdio: 'inherit' });
+process_.on('error', error => { console.error(error); process.exitCode = 1; });
+const [code, signal] = await once(process_, 'exit');
+process.exitCode = code ?? 1;
+if (signal) console.error('Test process terminated by signal: '+signal);

@@ -1,0 +1,234 @@
+{
+  "ok": true,
+  "liveSampleFiles": 104,
+  "liveSampleUnchanged": true,
+  "results": [
+    {
+      "label": "restart",
+      "ok": true,
+      "diagnostics": [],
+      "snapshotId": "sha256:561a81b89baf07da1fec7a36e9fe4bf42b4a0baa9f378bb44e1f34936faa6e16",
+      "fixtureProjection": {
+        "kind": "explicit-disposable-gameplay-only-author-fixture",
+        "removedControllerIds": [
+          "c011ec70-2026-4113-8113-000000000116",
+          "c011ec70-2026-4113-8113-000000000117",
+          "c011ec70-2026-4113-8113-000000000118"
+        ],
+        "titleAndResultInput": "ordinary-retry-binding",
+        "levelBindings": 11,
+        "levelSources": 5,
+        "actions": [
+          "start_retry"
+        ],
+        "runtimeOrGeneratedChanges": false
+      },
+      "bindings": 12,
+      "sources": 6,
+      "actions": [
+        {
+          "name": "start_retry",
+          "keys": [
+            "Enter",
+            "Space"
+          ]
+        },
+        {
+          "name": "restart_game",
+          "keys": [
+            "KeyR",
+            "Space"
+          ]
+        }
+      ],
+      "requiredCapabilities": [
+        "animation.visual2d",
+        "audio.nonspatial",
+        "audio.timeline",
+        "behavior.bindings",
+        "behavior.gdscript",
+        "image",
+        "input.arrows",
+        "physics.bodies2d",
+        "physics.character-slide2d",
+        "physics.character2d",
+        "physics.sensors2d",
+        "project.input-map",
+        "project.scene-restart",
+        "project.scenes",
+        "scene.camera2d",
+        "scene.camera2d.limits2d",
+        "scene.hud2d",
+        "scene2d",
+        "state.movement"
+      ],
+      "generatedBackend": {
+        "id": "org.viento.godot4",
+        "version": "0.47.0",
+        "protocolVersion": 7,
+        "capabilities": [
+          "animation.visual2d",
+          "audio.nonspatial",
+          "audio.timeline",
+          "behavior.bindings",
+          "behavior.gdscript",
+          "image",
+          "input.arrows",
+          "project.scene-restart",
+          "project.scenes",
+          "scene2d",
+          "state.movement",
+          "project.scene-switching",
+          "project.shared-state",
+          "project.events",
+          "project.audio-control",
+          "project.animation-control",
+          "project.animation-completion",
+          "physics.bodies2d",
+          "physics.character2d",
+          "physics.sensors2d",
+          "physics.character-slide2d",
+          "physics.observe2d",
+          "physics.character-contacts2d",
+          "runtime.execution-clock",
+          "runtime.execution-frames",
+          "runtime.animation-requests",
+          "runtime.audio-requests",
+          "project.input-map",
+          "scene.camera2d",
+          "scene.camera2d.limits2d",
+          "scene.hud2d",
+          "project.scene-retry"
+        ],
+        "artifactKind": "godot-project",
+        "platforms": [
+          "linux"
+        ],
+        "execution": {
+          "headlessLogic": true,
+          "windowPreview": true,
+          "embeddedViewport": false,
+          "gpuCompute": false
+        },
+        "sha256": "82d1c9bf66cd13e8d135a2c89b6bb8228ec02ad451563fcc85f27a45abe07a0d"
+      },
+      "generatedFiles": 109,
+      "scriptId": "c011ec70-2026-4113-8113-000000000117",
+      "bindingId": "c011ec70-2026-4113-8113-000000000421"
+    },
+    {
+      "label": "pause",
+      "ok": true,
+      "diagnostics": [],
+      "snapshotId": "sha256:8669fd7cc1e55508e6922d759abbe29aad28f95055e38d37a1f0d444698734ae",
+      "fixtureProjection": {
+        "kind": "explicit-disposable-gameplay-only-author-fixture",
+        "removedControllerIds": [
+          "c011ec70-2026-4113-8113-000000000116",
+          "c011ec70-2026-4113-8113-000000000117",
+          "c011ec70-2026-4113-8113-000000000118"
+        ],
+        "titleAndResultInput": "ordinary-retry-binding",
+        "levelBindings": 11,
+        "levelSources": 5,
+        "actions": [
+          "start_retry"
+        ],
+        "runtimeOrGeneratedChanges": false
+      },
+      "bindings": 13,
+      "sources": 7,
+      "actions": [
+        {
+          "name": "start_retry",
+          "keys": [
+            "Enter",
+            "Space"
+          ]
+        },
+        {
+          "name": "pause",
+          "keys": [
+            "KeyP",
+            "Space"
+          ]
+        }
+      ],
+      "requiredCapabilities": [
+        "animation.visual2d",
+        "audio.nonspatial",
+        "audio.timeline",
+        "behavior.bindings",
+        "behavior.gdscript",
+        "image",
+        "input.arrows",
+        "physics.bodies2d",
+        "physics.character-slide2d",
+        "physics.character2d",
+        "physics.sensors2d",
+        "project.input-map",
+        "project.pause",
+        "project.scenes",
+        "scene.camera2d",
+        "scene.camera2d.limits2d",
+        "scene.hud2d",
+        "scene2d",
+        "state.movement"
+      ],
+      "generatedBackend": {
+        "id": "org.viento.godot4",
+        "version": "0.48.0",
+        "protocolVersion": 7,
+        "capabilities": [
+          "animation.visual2d",
+          "audio.nonspatial",
+          "audio.timeline",
+          "behavior.bindings",
+          "behavior.gdscript",
+          "image",
+          "input.arrows",
+          "project.pause",
+          "project.scenes",
+          "scene2d",
+          "state.movement",
+          "project.scene-switching",
+          "project.shared-state",
+          "project.events",
+          "project.audio-control",
+          "project.animation-control",
+          "project.animation-completion",
+          "physics.bodies2d",
+          "physics.character2d",
+          "physics.sensors2d",
+          "physics.character-slide2d",
+          "physics.observe2d",
+          "physics.character-contacts2d",
+          "runtime.execution-clock",
+          "runtime.execution-frames",
+          "runtime.animation-requests",
+          "runtime.audio-requests",
+          "project.input-map",
+          "scene.camera2d",
+          "scene.camera2d.limits2d",
+          "scene.hud2d",
+          "project.scene-retry",
+          "project.scene-restart"
+        ],
+        "artifactKind": "godot-project",
+        "platforms": [
+          "linux"
+        ],
+        "execution": {
+          "headlessLogic": true,
+          "windowPreview": true,
+          "embeddedViewport": false,
+          "gpuCompute": false
+        },
+        "sha256": "04f767f1700a0465c0cde57f4ec787de7cbc0c496ae01fac3b6be10961e0835e"
+      },
+      "generatedFiles": 116,
+      "scriptId": "c011ec70-2026-4113-8113-000000000118",
+      "bindingId": "c011ec70-2026-4113-8113-000000000422"
+    }
+  ]
+}

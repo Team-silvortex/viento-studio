@@ -1,149 +1,166 @@
-# 用 LeseLang 控制 Studio
+# Control Studio with LeseLang
 
-当前源码为 Studio 自身提供 **Lese 控制**：程序读取已保存的 World、对象、字段和场景目录，按已保存动画片段填写参数 JSON，或准备一个字段修改／首次行为创建提案。审阅后显式应用提案，才沿既有 `property.set` 或 `behavior.create` 保存。执行使用独立的原生 Rust LeseLang 编译器与 VM；控制台不调用模型。
+English is the maintained documentation language. The [retained Chinese reference](LESELANG_CONTROL.zh-CN.md) preserves the exact preceding guide.
 
-这是编辑器控制接口。游戏行为仍使用已有的 Godot GDScript／Bevy Rust 路径；LeseLang 没有成为场景行为语言，也没有接入 Nuislang／ns-nova 游戏运行或通用 GUI 自动化。本能力已纳入 0.3.2 源码，与已安装 0.2.0 和各平台覆盖分开判断；本次不构建或更新安装包。
+**Lese control** reads saved World/object/field/scene data, fills animation parameters, and prepares a field-change or first-behavior proposal. Explicit host application uses the existing `property.set` or `behavior.create` publisher. Execution uses the native Rust LeseLang compiler/VM; this console does not call a model.
 
-## 准备本机执行工具
+This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 separates the runtime adapter and exposes operation effects/readiness; there is still no AI dialog, full automation, or Lese WASM execution. The local installed app remains 0.2.0. See [Status](STATUS.md).
 
-Studio 附带官方 JavaScript 桥接模块，Rust worker 由本机显式准备。读取操作目录只检查工具是否存在且可执行，不启动 worker、不下载依赖，也不探测任意程序的版本。真正执行时，SDK 按严格 worker v4 协议校验交付。
+<a id="当前覆盖与控制缺口"></a>
+## Coverage and control gaps
 
-固定上游为 [Team-silvortex/leselang](https://github.com/Team-silvortex/leselang/tree/1122a926b1aa80973dc526dc17180d39ff1fa577)，源码修订：
+There are **16 VM operations: 13 reads, one pure parameter edit, and two proposal operations**. Studio domain commands are not all mapped.
 
-```text
-1122a926b1aa80973dc526dc17180d39ff1fa577
-```
+| Author task | Available | Still missing |
+| --- | --- | --- |
+| Understand saved projects | World summary/error presence; object search/paging/provenance; bounded field reads | Detailed diagnostics, complete source, relations/resources |
+| Change fields | One reviewed `property.set` proposal with explicit host apply | Multi-object batches, arbitrary source/property-path writes |
+| First scene behavior | Instance/script/animation catalogs, pure clip fill, one `behavior.create` proposal | Existing behavior editing, script round trip, track/member/action helpers |
+| Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update |
+| Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/physics/camera/HUD authoring |
+| Assemble, validate, deliver | No mapped operations | Assembly, build plan/run, task state/cancel/result, export/delivery |
+| Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
 
-先准备该修订的干净本地 checkout。初次获取源码、Rust 工具链和 Cargo 依赖由开发者显式完成；准备命令不会代办下载。以下路径需换成本机绝对路径，在 Studio 仓库执行：
+Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
+
+<a id="准备本机执行工具"></a>
+## Prepare the local execution tool
+
+Studio vendors the official JavaScript bridge; explicitly prepare the Rust worker locally. Reading the catalog checks existence/executability only: no worker launch, download, or arbitrary version probing. Actual execution validates worker v4 strictly.
+
+Pinned upstream: [Team-silvortex/leselang](https://github.com/Team-silvortex/leselang/tree/1122a926b1aa80973dc526dc17180d39ff1fa577), exact revision `1122a926b1aa80973dc526dc17180d39ff1fa577`. Prepare a clean checkout; initial source/toolchain/dependency acquisition is separate and explicit. From the Studio repository:
 
 ```sh
 cargo +stable fetch --locked --manifest-path /absolute/path/to/leselang/hosts/registered/Cargo.toml
 npm run leselang:prepare -- --source /absolute/path/to/leselang
 ```
 
-准备器先检查 checkout 根、精确 SHA、已跟踪内容及未跟踪文件，再以 `cargo +stable build --locked --offline --profile lean` 编译独立 `leselang-agent-worker`。构建产物位于临时目录；源码复查通过后安装 worker 和 `receipt.json`，失败清理临时产物。receipt 保存源码树、源码内容 SHA-256、二进制 SHA-256、Rust 版本及其摘要、Cargo 版本、构建参数和平台。重复准备只复用与 receipt 匹配的现有安装；不覆盖不匹配的目录。
+The preparer validates the checkout root, exact SHA, tracked bytes, and untracked files. It builds `leselang-agent-worker` in a temporary directory with `cargo +stable build --locked --offline --profile lean`, rechecks source, then installs worker plus `receipt.json`. Failures clean temporary output. The receipt records source tree/content SHA-256, binary SHA-256, Rust version/digest, Cargo version, arguments, and platform. Reuse requires a matching receipt; mismatched installations are not overwritten.
 
-上游 `rust-toolchain.toml` 固定 **Rust 1.98.0**；本机验证使用 **Rust 1.95.0**，准备器显式选择已安装的 `+stable` 覆盖上游 pin。这不声明 1.95 是最低兼容版本，也不自动安装或更换 Rust。构建失败时检查当前 stable 工具链及离线依赖。
+Upstream `rust-toolchain.toml` pins **Rust 1.98.0**; local verification used **1.95.0** through the explicitly installed `+stable` override. This is not a minimum-version declaration or automatic toolchain installation. Check installed stable and cached dependencies if compilation fails.
 
-默认安装在应用本机缓存，独立于作者工程：
-
-| 系统 | 应用缓存根 |
+| Platform | Application cache root |
 | --- | --- |
-| Linux | 绝对 `XDG_CACHE_HOME/io.viento.studio`；未设置或为相对路径时使用 `~/.cache/io.viento.studio` |
+| Linux | Absolute `XDG_CACHE_HOME/io.viento.studio`; otherwise `~/.cache/io.viento.studio` |
 | macOS | `~/Library/Caches/io.viento.studio` |
-| Windows | `%LOCALAPPDATA%\io.viento.studio`；缺失时使用用户目录的 `AppData\Local\io.viento.studio` |
+| Windows | `%LOCALAPPDATA%\io.viento.studio`; otherwise user `AppData\Local\io.viento.studio` |
 
-缓存根之下是 `toolchains/leselang/<源码SHA>/leselang-agent-worker`，Windows 文件名带 `.exe`。可指定独立安装目录：
+The worker is under `toolchains/leselang/<source-SHA>/leselang-agent-worker` (`.exe` on Windows), outside author projects. A custom final installation directory can be used:
 
 ```sh
 npm run leselang:prepare -- --source /absolute/path/to/leselang --output /absolute/path/to/worker-install
 ```
 
-`--output` 是直接包含 worker 和 receipt 的最终目录。内部工具发现接口的 `cacheRoot` 则是上表的应用缓存根，两者含义不同。自定义位置通过启动 Studio 时的 **`VIENTO_LESELANG_WORKER` 绝对可执行文件路径**选择；该变量是可信本机配置，不接受程序、HTTP 请求或模型输出指定。准备命令不修改环境、工程或用户偏好。
+`--output` directly contains worker/receipt; internal `cacheRoot` means the application cache root instead. Select a custom executable through trusted startup **`VIENTO_LESELANG_WORKER`**, an absolute path. Programs, HTTP, and model output cannot choose it. Preparation does not alter environment, project, or preferences.
 
-## 在编辑器中使用
+<a id="在编辑器中使用"></a>
+## Use the console
 
-1. 在本机 Node 编辑宿主打开工程，保存或取消当前正文草稿，等待其他工程操作结束。
-2. 点击世界对象入口旁的 **Lese 控制**，读取保存态操作目录与 World 修订。未准备 worker 时会显示不可运行状态；准备后点 **重新读取操作目录**。
-3. 载入 **读取工程概况** 或 **列出对象** 示例，点 **运行并审阅**。参数区可留空，也可填写最多八个文本值的 JSON 对象。
-4. 修改字段时使用 **提出字段修改** 示例，明确填写对象 ID、`/properties/field-N` 字段路径和新值。运行只准备提案；核对对象、字段、来源、前后值和修订后，再点 **应用提案**。
-5. 首次添加行为时，使用 **创建行为提案** 示例，先按下节查询场景、实例、脚本和动画目录，填写完整行为 JSON。审阅新文档身份、完整正文及两项逻辑变更后，再点 **应用提案**。
-6. 输入变化、来源切换或编辑状态变化会撤销界面的旧提案。关闭控制台保留当前页面内的源码及参数草稿；重新打开后重读目录。它不自动保存为工程文件，也不提供跨重启草稿保证。
+1. Open a project in the local Node editing host. Save/cancel source drafts and wait for other project operations.
+2. Open **Lese control** beside World & Objects. Read the catalog and saved World revision. If the worker is unavailable, prepare it and **Reload operation catalog**.
+3. Load the summary or object-list example and **Run and review**. Arguments are optional JSON with at most eight string values.
+4. For a field proposal, supply real object ID, `/properties/field-N`, and replacement text. Run prepares only; inspect target/source/before/after/revisions, then **Apply proposal**.
+5. For first behavior, query scene/instance/script/animation catalogs, provide complete behavior JSON, inspect the new identity/full source/two logical changes, then explicitly apply.
+6. Input, source, or editor-state changes revoke the UI's old proposal. Closing retains console source/arguments only in the current page; reopening rereads the catalog. There is no automatic project-file save or cross-restart draft guarantee.
 
-读取和运行可停止；应用进入普通 World 发布后，界面等待回执并阻止重复应用。只读编辑状态仅可查询。Android、静态浏览和远程宿主没有因此获得本机进程执行能力。
+Reads/runs can stop. Once ordinary World publishing starts, the UI awaits the result and blocks repeated apply. Read-only editing policy permits queries only. Android, static browsing, and remote hosts do not gain local process execution.
 
-## 十六个宿主操作
+<a id="十六个宿主操作"></a>
+## The 16 host operations
 
-catalog 的执行 profile 为 `lese.operations`。每条 operation 声明 `name`、命名 `parameters`、`result` 和 `capability`，不携带 handler 或权限授予。
+Execution profile is `lese.operations`. SDK operation definitions contain `name`, named `parameters`, `result`, and `capability`, without handlers or grants.
 
-| 操作 | 命名参数 | 返回值 |
+| Operation | Named parameters | Result |
 | --- | --- | --- |
-| `studio.world.summary` | 无 | `string`：有界 JSON 工程概况 |
-| `studio.world.valid` | 无 | `boolean`：保存态没有 error 级诊断 |
-| `studio.objects.page` | `search: string`、`type_ref: string`、`offset: integer` | `string_list`：对象 ID；空筛选字符串表示全部 |
-| `studio.object.summary` | `object_id: string` | `string`：有界 JSON 对象与来源概况 |
-| `studio.properties.page` | `object_id: string`、`offset: integer` | `string_list`：字段路径 |
-| `studio.property.read` | `object_id: string`、`property_path: string` | `optional_string`：字段文本；不存在或路径不支持时为 `null` 空值 |
-| `studio.property.propose_set` | `object_id: string`、`property_path: string`、`value: string` | `string`：字段提案 ID |
-| `studio.animation.clips.page` | `scene_object_id: string`、`offset: integer` | `string_list`：按声明顺序列出的片段 UUID |
-| `studio.animation.clip.summary` | `scene_object_id: string`、`clip_id: string` | `string`：片段名称、范围、循环及来源 JSON |
-| `studio.behavior.creation.summary` | `scene_object_id: string` | `string`：首次创建上下文 JSON |
-| `studio.behavior.creation.instances.page` | `scene_object_id: string`、`offset: integer` | `string_list`：可绑定的场景实例 UUID |
-| `studio.behavior.creation.instance.summary` | `scene_object_id: string`、`instance_id: string` | `string`：实例 UUID、定义对象 UUID 与名称 JSON |
-| `studio.behavior.creation.sources.page` | `scene_object_id: string`、`offset: integer` | `string_list`：可用的已登记脚本对象 UUID |
-| `studio.behavior.creation.source.summary` | `scene_object_id: string`、`source_object_id: string` | `string`：脚本来源、名称及可选参数接口 JSON，不含脚本正文 |
-| `studio.behavior.creation.animation.fill` | `scene_object_id: string`、`parameters: string`、`parameter: string`、`clip_id: string` | `string`：完整参数 JSON，仅替换已有 String |
-| `studio.behavior.propose_create` | `scene_object_id: string`、`document_type: string`、`source_path: string`、`content: string` | `string`：首次行为创建提案 ID |
+| `studio.world.summary` | None | `string`: bounded World JSON |
+| `studio.world.valid` | None | `boolean`: no saved error-level diagnostics |
+| `studio.objects.page` | `search: string`, `type_ref: string`, `offset: integer` | `string_list`: object IDs; empty filters mean all |
+| `studio.object.summary` | `object_id: string` | `string`: bounded object/provenance JSON |
+| `studio.properties.page` | `object_id: string`, `offset: integer` | `string_list`: property paths |
+| `studio.property.read` | `object_id: string`, `property_path: string` | `optional_string`; `null` if missing/unsupported |
+| `studio.property.propose_set` | `object_id: string`, `property_path: string`, `value: string` | `string`: proposal ID |
+| `studio.animation.clips.page` | `scene_object_id: string`, `offset: integer` | `string_list`: clip UUIDs in declaration order |
+| `studio.animation.clip.summary` | `scene_object_id: string`, `clip_id: string` | `string`: name/range/loop/provenance JSON |
+| `studio.behavior.creation.summary` | `scene_object_id: string` | `string`: first-create context JSON |
+| `studio.behavior.creation.instances.page` | `scene_object_id: string`, `offset: integer` | `string_list`: bindable instance UUIDs |
+| `studio.behavior.creation.instance.summary` | `scene_object_id: string`, `instance_id: string` | `string`: instance/definition IDs and name JSON |
+| `studio.behavior.creation.sources.page` | `scene_object_id: string`, `offset: integer` | `string_list`: registered script IDs |
+| `studio.behavior.creation.source.summary` | `scene_object_id: string`, `source_object_id: string` | `string`: source/name/optional parameter-contract JSON, no TXT content |
+| `studio.behavior.creation.animation.fill` | `scene_object_id: string`, `parameters: string`, `parameter: string`, `clip_id: string` | `string`: complete parameter JSON, one existing String replaced |
+| `studio.behavior.propose_create` | `scene_object_id: string`, `document_type: string`, `source_path: string`, `content: string` | `string`: first-create proposal ID |
 
-所有读取及纯参数填入要求 `studio.world.read`。字段提案要求 `studio.property.propose`，首次行为提案另要求 `studio.behavior.propose`；提案权限只有请求显式允许提案且当前宿主策略允许时授予。完整程序及冷分支在第一次回调前检查签名、类型与 grants；脚本不能自行生成 grant。
+All reads/pure fills require `studio.world.read`. Field proposals require `studio.property.propose`; first behavior requires `studio.behavior.propose`. Proposal grants require explicit request opt-in and host policy. Signatures, types, and grants are checked for the whole program, including cold branches, before any callback. Programs cannot grant themselves permission.
 
-每次运行使用同一份冻结保存态。准备提案后的读取仍观察原保存值，直到显式应用后另行读取新 World。对象和字段来自现有投影，动画和首次行为目录来自现有只读领域服务；每份目录与本次 World／场景来源核对后按场景缓存。未知对象、只读字段、类型不符或无法保真写回的值由原有 World 规则拒绝。
+Every operation observes one frozen saved World. Reads after proposing still see its original values until explicit apply and a new capture. Catalogs reuse existing read-only domain services, verify World/scene provenance, and cache per scene. Existing World rules reject unknown objects, read-only fields, mismatched types, or values that cannot be saved faithfully.
 
-源程序最多 **16 KiB UTF-8**；入口为 `main`，最多八个命名字符串参数，每个 4096 字节、合计 16 KiB。拒绝 NUL、无效 Unicode、额外字段和保留参数名。worker 初始 **10000 Fuel**，原生 worker 交换默认超时 15 秒（保存态读取及后续 World 复核不计入该交换时限）；Fuel 计量 VM 工作，不提供原生回调沙箱。
+| Budget | Limit |
+| --- | --- |
+| Program | 16 KiB UTF-8, entry `main` |
+| Arguments | At most 8 named strings; 4096 bytes each, 16 KiB total |
+| Worker | Initial 10000 Fuel; default native exchange timeout 15 seconds |
+| Operation string | 4096 UTF-8 bytes |
+| List | 64 entries, 4096 bytes total |
 
-操作字符串最多 4096 UTF-8 字节；列表最多 64 项、合计 4096 字节。分页 `offset` 是无符号 64 位整数，SDK 以 `bigint` 处理，wire 及报告中的整数使用十进制字符串，避免 JavaScript Number 舍入。超出标量边界会使运行失败，不截断字段值后继续修改。
+NUL, invalid Unicode, extra fields, and reserved argument names are rejected. Fuel meters VM work, not a native-callback sandbox. Saved-state reads and final World rechecks are outside worker exchange timeout. Page offsets are unsigned 64-bit integers: SDK `bigint`, decimal strings on wire/reports, avoiding Number rounding. Exceeding scalar limits fails; values are never truncated before modification.
 
-## 动画目录与首次行为创建
+Crystal Courtyard's menu/pause/restart composition adds ordinary author data, not new Studio commands, so it retains these signatures. Existing projected scalars such as paused-menu title use `property.read`/`propose_set`. [Real VM evidence](test-results/topdown-game-flow/README.md) covers new script lookup, grant rejection, zero-write preview, and single application through the original field publisher while preserving the other 13 binding slices. Lese edits author data; it does not issue in-game pause/restart input or run unmapped build tasks.
 
-`behavior.creation.*` 与 `behavior.propose_create` 面向尚未关联行为文档的场景；已有行为继续使用原有编辑链。这些操作不会把已关联行为重建成首次创建目录，也不覆盖原文。
+<a id="动画目录与首次行为创建"></a>
+## Animation catalogs and first behavior creation
 
-先用 `studio.behavior.creation.summary` 取得 `worldId`、`baseRevision`、正文根 `documentRoot`、可选 `documentTypes`（`id`／`label`）、场景 `objectId`／`objectRevision`／`sourcePath`／`sourceRevision`，以及实例、脚本数量。通过两组 `page` 取得稳定身份，再逐项 `summary`；实例结果为 `instanceId`、定义 `objectId` 与名称，脚本结果为 `objectId`、`sourcePath`、`sourceRevision`、名称及可选 `parameterContract`。同一定义的实例不能互换编号；脚本目录不返回 TXT 正文，也不猜普通 GDScript／Rust 的参数接口。
+`behavior.creation.*` and `propose_create` apply only before a scene has a behavior relation. They do not recreate or overwrite existing bindings. The creation summary includes World ID/base revision, document root/types, scene object/source revisions, and instance/script counts. Page IDs and inspect each summary. Repeated definitions retain distinct instance IDs; script summaries omit TXT and infer no arbitrary GDScript/Rust interface.
 
-动画 `clips.page` 只列当前场景显式关联的保存态声明；`clip.summary` 返回 `clipId`、`name`、`startSeconds`、`endSeconds`、`loop`，以及场景和动画清单的 `objectId`／`sourcePath`／`sourceRevision`。同名片段按 UUID 区分，秒数位于返回的 JSON 文本中。合法旧 schema 1／2 或空命名列表不产生默认片段；无效声明报错。目录只检查声明，不要求图片可用，不执行动画或完整构建。
-
-纯填入操作复用[首次创建辅助](SCENE_BEHAVIORS.md#首次创建时选择动画片段)，输入是整份参数对象的 JSON 文本：
+Animation catalogs enumerate only explicitly linked saved declarations and return `clipId`, name, start/end seconds, loop, scene/animation IDs, paths, and revisions. Duplicate names remain distinct IDs. Valid schema 1/2 or empty named lists create no default clip. Invalid declarations fail. Catalog reads validate declarations without requiring images or running animation/build.
 
 ```lese
 fn main(scene_object_id: string, parameters: string, parameter: string, clip_id: string) =
   studio.behavior.creation.animation.fill(scene_object_id: scene_object_id, parameters: parameters, parameter: parameter, clip_id: clip_id)
 ```
 
-它只返回修改后的参数 JSON，不创建提案或写入作者文件。目标必须是输入中已有的 String，值必须是该保存态目录中的片段 UUID；其他手工参数、未改原文、BOM、CRLF、转义与数值拼写保持，同值直接返回原文。输入与完整输出各受 4096 UTF-8 字节限制，超限报错，不截断或只返回局部替换。普通手输仍可使用；填入不增加引用关系、播放权限或对删除的保护。
+Pure fill returns complete JSON, without a proposal/write. The target must be an existing String and the clip must be in that saved catalog. Other source, BOM/CRLF, escapes, and numeric spelling stay unchanged; same-value fill returns original text. Both input/output have the 4096-byte bound. It creates no relation, playback permission, or deletion protection. See [First-create helper](SCENE_BEHAVIORS.md#select-animation-clips-during-first-creation).
 
-`studio.behavior.propose_create` 接受完整现有 `viento-scene-behaviors` schema 1 正文。调用方明确提供每项 `bindingId`、实例、脚本、后端、语言、参数与信号映射；新行为文档的对象 UUID 由宿主分配，World／场景修订与 actor 也由可信宿主附入。类型须来自创建目录，目标路径仍受普通 `behavior.create` 的目录、冲突和登记规则限制，不能覆盖已有行为或绕过依赖检查。Lese 的 `content` 上限是 4096 字节；普通作者界面的完整行为上限仍为 32 KiB，二者不混用。
+`propose_create` accepts complete existing `viento-scene-behaviors` schema 1. Callers explicitly provide binding IDs, instance/script IDs, backend/language, parameters, and events. The trusted host assigns the new document UUID and attaches actor/World/scene revisions. Type/path/conflict/dependency rules come from ordinary `behavior.create`. Lese content allows 4096 bytes; GUI behavior documents retain their separate 32 KiB limit.
 
-运行只调用同一个 `behavior.create` 预览。验证后的公开提案包含完整 `content`、新对象／场景身份、类型、路径、World／场景修订和完整 `changes`：一项 `behavior.create` 与一项场景 `relation.add`。这是 **两项逻辑变更、三个实际作者文件**：新行为正文、新行为登记，以及增加 `behavior` 关系的原场景登记。作者须审阅全部内容后明确应用；场景正文、TXT、动画清单及其他登记内容保持。没有给 Lese 另建写入逻辑，也没有把 Lese 程序存成游戏行为脚本。
+The public reviewed proposal includes full source, new/scenario identities, type/path/revisions, and `changes`: `behavior.create` plus scene `relation.add`. Those are **two logical changes across three actual files**: new source, new registration, original scene registration. Explicit apply preserves scene source, TXT, animation, and unrelated registration content. Workspace, worker 4, author/runtime formats, and the boot-only 24-module/46-capability assembly stay unchanged. See [Original slice](test-results/scene-behavior-create-animation/README.md) and [0.3.2 release checks](test-results/release-0.3.2/README.md), at their recorded versions.
 
-该纵切保持 workspace、worker v4、作者格式和运行协议；系统仍为 24 模块／46 项声明能力的启动装配范围；本能力纳入 0.3.2 源码，不更新安装。实际普通作者链与 Rust VM 验证见[发布前专题](test-results/scene-behavior-create-animation/README.md)，该报告保留 0.3.1 工作树执行时点；升版验证另见[0.3.2 发布检查](test-results/release-0.3.2/README.md)。
-
-## 运行、提案与应用的边界
+<a id="运行提案与应用的边界"></a>
+## Run, proposal, and apply boundaries
 
 ```text
-Lese 源码 + 文本参数 + 保存态 World 修订
-  → 官方 SDK 声明 catalog 与当前 grants
-  → 原生 Rust 编译与 VM：poll → authorize → dispatch → accept
-  → 只读查询／纯参数填入，或一次 property.set／behavior.create preview
-  → 干净 worker 退出 + SDK 单次验证 + 再读保存态修订
-  → 发布提案 ID → 作者明确 apply → 既有 World 锁、复查与原文保存
+Source + string arguments + saved World revision
+  → Official SDK catalog and current grants
+  → Rust compiler/VM: poll → authorize → dispatch → accept
+  → Reads/pure fill or one existing domain preview
+  → Clean worker exit + SDK single validation + saved-state recheck
+  → Published proposal ID → explicit host apply → existing locks/rechecks/save
 ```
 
-字段与行为创建合计，一份程序最多准备 **一个提案**；第二次提案调用、后续源码失败、异常退出、坏回执、尾随输出、取消、权限撤销或修订变化均不会发布本次暂存提案。没有 `apply` 宿主操作供 Lese 程序调用。
+One program may prepare **one proposal total** across both types. A second proposal, later source failure, abnormal exit, invalid receipt/trailing output, cancellation, revoked permission, or revision change prevents publication. There is no program-callable `apply` operation.
 
-每个服务最多留存 **16 个待应用提案**，有效期为发布后 **5 分钟**。ID 只在原服务实例内有效；关闭工程服务或重启后失效。界面撤销审阅不等于立刻删除服务中的记录，剩余记录在到期后回收。运行与应用共用一个活动槽，不能重叠执行。
+A service retains at most **16 pending proposals**, each expiring **five minutes after publication**. IDs belong to that service instance and die on service restart. Revoking UI review need not immediately delete its service record; expiry reclaims it. Run and apply share one active slot.
 
-应用请求只接受提案 ID，不接受替换值、命令或文件路径。应用前再次检查期限、编辑策略、World ID 和修订；进入现有发布器前消费 ID。成功、`unchanged`、失联或异常都不会用同一 ID 再次派发。
+Apply accepts only the ID, not replacement content/commands/paths. It rechecks expiry, policy, World ID/revision and consumes the ID before dispatch. Success, `unchanged`, disconnection, or exception never redispatches that ID.
 
-若已派发后连接丢失、取消或回执无法确认，返回 **`leselang_apply_unknown` / `outcome: unknown`**。这表示原文可能已经修改：先重读工程核对，不能将它视为未执行或自动重试。取消不回滚已经完成的普通 World 写入。
+After dispatch, unconfirmed cancellation/connection/receipt returns **`leselang_apply_unknown` / `outcome: unknown`**: source may already have changed. Reread and verify before further action. Cancellation does not roll back a completed ordinary World write.
 
-## 命令行
-
-读取目录无需运行 worker：
+<a id="命令行"></a>
+## CLI
 
 ```sh
-npm run leselang -- --root /absolute/path/to/workspace --catalog
+npm run leselang -- --root /absolute/path/to/project --catalog
 ```
 
-将下面内容保存到工程之外的 `summary.lese`，或自行管理的程序文件：
+Catalog reads do not execute the worker. Save a program outside the project or in an explicitly managed location:
 
 ```lese
 fn main() = studio.world.summary()
 ```
 
 ```sh
-npm run leselang -- --root /absolute/path/to/workspace --source /absolute/path/to/summary.lese
+npm run leselang -- --root /absolute/path/to/project --source /absolute/path/to/summary.lese
 ```
 
-字段示例使用真实对象 ID 和字段路径；可先通过 `npm run world -- --root ... --command object.list` 与 `object.inspect --object ...` 查询。
+Use real IDs/paths from `world object.list` and `object.inspect`. A field example:
 
 ```lese
 fn main(object_id: string, property_path: string, value: string) =
@@ -151,43 +168,85 @@ fn main(object_id: string, property_path: string, value: string) =
 ```
 
 ```sh
-npm run leselang -- --root /absolute/path/to/workspace --source /absolute/path/to/property.lese --arg object_id=OBJECT_ID --arg property_path=/properties/field-1 --arg value=125 --allow-proposals
+npm run leselang -- --root /absolute/path/to/project --source /absolute/path/to/property.lese --arg object_id=OBJECT_ID --arg property_path=/properties/field-1 --arg value=125 --allow-proposals
 ```
 
-首次行为提案可保存以下程序，并用 `--arg` 明确传入场景、目录内类型、未占用 JSON 路径和完整行为正文，再加 `--allow-proposals`：
+First behavior uses `studio.behavior.propose_create` with explicit scene, catalog type, unused JSON path, complete content, and `--allow-proposals`.
 
-```lese
-fn main(scene_object_id: string, document_type: string, source_path: string, content: string) =
-  studio.behavior.propose_create(scene_object_id: scene_object_id, document_type: document_type, source_path: source_path, content: content)
-```
+CLI reads or proposes only. Exiting closes its service, so another process cannot apply that proposal ID. Verified output also includes a normal World `applyRequest` for human review. Save that reviewed object separately and explicitly run `npm run world -- --root /absolute/path/to/project --request /absolute/path/to/apply.json`; this uses the ordinary World command revision contract, not cross-process proposal-ID reuse.
 
-CLI 同样只读取或准备提案。它退出时释放服务，输出中的 ID 不能交给另一个进程应用；每个已验证提案另附一个供人工审阅的普通 World `applyRequest`。确需保存时，将审阅后的该对象单独存为 JSON，再显式调用 `npm run world -- --root /absolute/path/to/workspace --request /absolute/path/to/apply.json`。这使用普通 World 命令自己的修订合同，不是跨进程复用 Lese 提案 ID。
+<a id="宿主模块与依赖"></a>
+## Host interfaces and dependencies
 
-## 宿主、模块与依赖
+Local routes are `GET /api/leselang`, `POST /api/leselang/run`, and `POST /api/leselang/apply`, using existing session/authentication/request checks. Run includes source, string arguments, `expectedWorldId`, `expectedRevision`, and optional `allowProposals`. HTTP never exposes full worker paths or accepts an executable.
 
-本机 API 为 `GET /api/leselang`、`POST /api/leselang/run` 和 `POST /api/leselang/apply`，沿用本地会话、鉴权及请求边界。run 请求固定包含源码、字符串参数、`expectedWorldId`、`expectedRevision`，可选 `allowProposals`。HTTP 不返回 worker 的完整宿主路径，也不能指定执行程序。
+Catalog retains SDK `operations`, `world`, `canPropose`, and budgets, and adds:
 
-`org.viento.leselang-control` 提供 `workbench.leselang`，依赖 `org.viento.document` 和 `org.viento.world`。启动装配仍为 boot-only；模块启用、宿主支持、worker 可用和当前写入策略分别判断，不因新模块而增加动态插件或热卸载。
-
-`engine/leselang-control.mjs` 保存可移植数据合同；`scripts/lib/leselang-service.mjs` 持有保存态、权限、SDK 和提案记录；Web 控制器只持有源码草稿与显式审阅手势。当前 Rust VM 是外置原生工具，没有新增浏览器 WASM 语言实现。
-
-`scripts/vendor/leselang/` 是固定源码修订的官方 TypeScript SDK，经其锁定的 **TypeScript 5.9.3** 构建后原样保留的 **27 个运行 JS 模块**，无新增 npm 运行依赖。MIT 许可见其 `LICENSE`，输入与输出 SHA-256、构建命令和版本见 `provenance.json`；不手改第三方生成模块。上游项目版本为 0.2.3，crate／SDK manifest 版本为 0.1.0，不能混用版本号推断兼容。
-
-本机 Linux 已验证真实 Rust worker 的编译、提案、普通 World 应用、缺权限拒绝、撤权及取消；模块和 UI 测试分别验证界面来源与审阅守护。Windows／macOS 安装、Android、本机 GUI 原生迁移和完整代理工作流仍需各自验收，不继承这次 Linux 结果。
-
-## 主线能力的同步验收
-
-完善主线能力时，Lese 接入属于同一轮交付。当前十六个操作覆盖保存态查询、纯动画参数填入及字段／首次行为提案；后续沿真实作者任务扩展控制范围，受影响的既有缺口同步补齐。开发时先列明领域能力、现有 GUI／CLI 端口及对应 Lese 操作或缺口，再完成下列交付项：
-
-| 交付项 | 验收要求 |
+| Metadata | Meaning |
 | --- | --- |
-| 能力与操作 | 新增或调整的作者／工程能力有对应类型化操作，输入、输出、预算和可用条件明确；语义未变时说明既有操作如何覆盖。 |
-| 共用领域规则 | GUI、CLI、Lese 调用同一服务／命令合同，复用稳定身份与来源；控制接口不依赖 DOM、界面布局或当前渲染实现。 |
-| 权限与副作用 | 读取、提案、作者写入、构建／导出任务分别声明权限及副作用；延续检查／预览、明确应用、修订、锁与恢复规则。当前仅派发已实现的字段修改或首次行为创建合同；其他多步骤／混合写入须先实现并验收独立合同。 |
-| 生命周期与诊断 | 同步操作结果、来源变化、权限拒绝、取消、过期及未知结果；任务控制覆盖状态与结果，已派发写入不自动重试。 |
-| 实际验证 | 同一作者任务分别通过普通工作流与真实 Rust VM 控制路径，核对语义结果一致；按副作用验证拒绝、冲突、取消、单次派发和作者数据保真。 |
-| 文档与图谱 | 同步操作目录、示例、能力／平台边界、功能图谱及本轮证据；未完成的控制接线明确列为该轮未完成项。 |
+| `runtime` | Required `id`, `profile: lese.operations`, `available`; optional carrier `protocolVersion`/`reason`; default `native-worker`, no local paths |
+| `control.operations` | `name`, `effect: read/pure/propose`, availability/reasons; only proposal operations name their existing World command |
+| `control.proposals` | Explicit opt-in, one per program, `programApply: false` |
+| `control.apply` | ID-only explicit single dispatch; unknown outcome requires refresh/verification |
 
-引擎新增运行能力时，这里的接入对象是 Studio 对该能力的创作、配置、绑定、构建和观察操作。游戏行为脚本和引擎执行继续沿自身接口演进。仅视觉布局调整且领域与控制合同未变时，可复用既有操作，记录无需修改的理由并核对回归。
+Carrier `runtime.protocolVersion` is optional; native uses 4. The compatibility top-level field copies it or is `null`. Worker4 is not a universal domain protocol. The separate [control manifest](../engine/leselang-control-manifest.mjs) uses schema 1, incremental coverage, saved-world snapshots, without adding fields to strict SDK operation signatures.
 
-主线顺序见[路线图](ROADMAP.md#主线与-lese-同步推进)，代理开发约定见[根目录 AGENTS.md](../AGENTS.md)。
+Unavailable reasons may combine `runtime_unavailable`, `behavior_creation_unavailable`, `animation_directory_unavailable`, and `proposal_policy_denied`. Catalog availability describes host readiness at read time, not program grants. Dispatch still checks opt-in, permissions, revisions, and domain rules. Catalogs grant no model process/filesystem access.
+
+Boot-only `org.viento.leselang-control` supplies `workbench.leselang` and depends on document/World modules. Module enabled, host support, worker availability, and write policy are separate; there is no new dynamic-plugin/hot-unload mechanism.
+
+`engine/leselang-control.mjs` owns portable data contracts; the manifest owns effects/readiness; `scripts/lib/leselang-service.mjs` owns snapshots/grants/domain callbacks/proposals. The UI owns program drafts and explicit review gestures. Trusted host injection supplies runtime `describe()` and `createHost(options)`. [Native adapter](../scripts/lib/leselang-runtime.mjs) owns discovery, worker 4/absolute-path validation, and official Node operation-host creation. Requests/models cannot inject it. Service use of `node:crypto`/`node:util` means extraction alone does not make it a browser service.
+
+The execution-boundary change included in 0.3.3 passed [130 targeted tests](test-results/leselang-execution-adaptation/README.md), including real VM/CLI, late disposal, grants, and apply; that report is not an installer/platform claim.
+
+<a id="wasm-接入的实际边界"></a>
+### WASM compatibility boundary
+
+Upstream 0.2.4 revision `6de947fbf8558206babe231a6a9858ecbd407575` has a WASM path; see its [SDK guide](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/docs/javascript-sdk.md), [transport](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/packages/javascript/src/wasm/index.ts), and [Rust entry](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/hosts/wasm/src/lib.rs). These are pinned-reference facts, not a claim about later upstream releases.
+
+| Boundary | Studio pin | Referenced upstream WASM |
+| --- | --- | --- |
+| Profile/start | `lese.operations`, worker 4 | `javascript.registered`, registered3 / start schema 3 |
+| Host entry | `createNodeOperationHost`, typed operation registry | `createWasmTransport(module, { semantics })`, registered task semantics |
+| Browser | VM not currently executed there | JSPI: `WebAssembly.Suspending` / `WebAssembly.promising` |
+
+WASM support therefore is not a drop-in replacement for the pinned SDK/contract. No new upstream artifacts are imported. A new trusted carrier must adapt operation semantics, async callbacks, budgets/cancel, and result validation, then compare the same author tasks with native execution. JSPI, module loading, and mobile WebViews need separate acceptance and unavailable states.
+
+`scripts/vendor/leselang/` contains the pinned official TypeScript SDK compiled with locked **TypeScript 5.9.3**, preserving **27 generated runtime JS modules** without new npm runtime dependencies. Do not hand-edit vendor output. Its MIT license and input/output hashes/commands are in `LICENSE`/`provenance.json`. Pinned project version 0.2.3 and crate/SDK manifest0.1.0 are distinct. Linux native verification does not cover Windows/macOS installation, Android, native-GUI migration, or complete agents.
+
+<a id="ai-助手的渐进接入"></a>
+## Incremental assistant integration
+
+The existing-behavior [script continuation](SCENE_BEHAVIORS.md#create-a-script-and-return-to-an-existing-behavior-draft) retains unsaved source/form state while using ordinary script saving and explicit return. This is an in-memory GUI coordination change, not a new domain operation or DOM-facing Lese command. The same 16 typed signatures, grants, saved-state revisions, and authoritative field/property publishers remain unchanged. Existing-behavior editing and script creation are still explicit control gaps in the coverage table; the new GUI route does not claim to map them. Ordinary workflow validation is recorded in [its dedicated evidence](test-results/scene-existing-script-return/README.md).
+
+
+The eventual assistant should complete inspectable author tasks through these domain services. The console has no model or chat yet. Add context/diagnostics first, then a small reviewed task, task state/cancel/results, and finally an explicit trusted session policy for automation. Models cannot grant themselves permission or replay unknown writes. Dialog, provider, VM carrier, and domain services stay separate. Future ns-nova replaces host implementation while retaining task semantics, IDs, revisions, grants, and results; HTTP routes and JS object layouts are not permanent contracts. WASM does not require every feature to be mapped first.
+
+<a id="主线能力的同步验收"></a>
+## Mainline and Lese acceptance
+
+Mainline development must evaluate Lese control in the same delivery. List the affected domain capability, GUI/CLI port, and operation or explicit gap before implementation. Existing supported semantics can reuse operations; record why no signature change is necessary.
+
+| Deliverable | Acceptance |
+| --- | --- |
+| Capability/operation | Typed inputs/results, budgets, readiness, or an explicit incomplete control mapping |
+| Shared domain rules | GUI/CLI/Lese use the same service/command, stable IDs/provenance; no DOM/layout dependency |
+| Permissions/effects | Separate reads, proposals, author writes, build/export tasks; preserve preview, explicit apply, revisions, locks, recovery |
+| Lifecycle/diagnostics | Results, source changes, grant rejection, cancellation, expiry, unknown outcomes; tasks include status/results; no automatic redispatch |
+| Real validation | Same author task through ordinary workflow and real Rust VM, checking semantic agreement and side-effect-specific rejection/conflict/cancel/preservation |
+| Documentation/atlas | Current catalog, examples, capability/platform limits, evidence, and explicit remaining gaps |
+
+Only implemented field/first-behavior publishers may currently dispatch writes. New mixed/multistep writes need their own tested contract. Engine features map here through Studio author/configure/bind/build/observe operations; in-game scripts remain engine interfaces. Purely visual changes may retain existing operations with regression evidence. See [Roadmap](ROADMAP.md) and [AGENTS.md](../AGENTS.md).
+
+## Legacy inbound links
+
+These compatibility anchors retain existing links; the maintained operations are described above.
+
+<a id="用-leselang-控制-studio"></a>
+
+## Additional historical references
+
+These retained references describe their original execution conditions; they do not extend current support.
+
+- [Reference 1](ROADMAP.md#主线与-lese-同步推进)
+- [Reference 2](SCENE_BEHAVIORS.md#首次创建时选择动画片段)

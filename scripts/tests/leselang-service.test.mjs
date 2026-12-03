@@ -8,6 +8,7 @@ import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { createLeselangService } from '../lib/leselang-service.mjs';
+import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { createSceneBehaviorCreationService } from '../lib/scene-behavior-creation-service.mjs';
 import { createSceneAnimationDirectoryService } from '../lib/scene-animation-directory-service.mjs';
 import { behaviorFixture, fingerprint, sceneId, scriptId } from './helpers/world-behavior-create-fixture.mjs';
@@ -73,8 +74,9 @@ async function fixture(t, options = {}) {
   };
   const service = createLeselangService({ queryWorld: options.queryWorld ? query_ => options.queryWorld(query_, query) : query,
     executeWorldCommand: async command => { calls.push(structuredClone(command)); return options.execute ? options.execute(command, execute) : execute(command); },
-    resolveTool: async () => options.unavailable ? { available: false } : { available: true, executable: options.native ? nativeWorker : process.execPath, protocolVersion: 4 },
-    createHost, canPropose: () => permitted, now: () => clock, timeoutMs: 3000 });
+    runtime: options.runtime || createNodeLeselangRuntime({
+      resolveTool: async () => options.unavailable ? { available: false, protocolVersion: 4, reason: 'not_installed' } : { available: true, executable: options.native ? nativeWorker : process.execPath, protocolVersion: 4 },
+      createHost }), canPropose: () => permitted, now: () => clock, timeoutMs: 3000 });
   t.after(() => service.dispose());
   const input = source => ({ source, arguments: { object: object.id, property: `/properties/${key}`, value: '125' },
     expectedWorldId: view.worldId, expectedRevision: view.revision, allowProposals: true });
@@ -273,10 +275,10 @@ async function creationFixture(t, options = {}) {
     executeWorldCommand: async command => { calls.push(structuredClone(command)); return options.execute ? options.execute(command, f.execute) : f.execute(command); },
     inspectBehaviorCreation: options.noCreation ? undefined : async payload => { reads.creation++; const value = await creation.inspect(payload); return options.creation ? options.creation(value) : value; },
     inspectAnimationDirectory: async payload => { reads.animation++; const value = await directory.inspect(payload); return options.animation ? options.animation(value) : value; },
-    resolveTool: async () => ({ available: true, executable: options.native ? nativeWorker : process.execPath, protocolVersion: 4 }),
+    runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: options.native ? nativeWorker : process.execPath, protocolVersion: 4 }),
     createHost: settings => createNodeOperationHost({ ...settings,
       registry: { describe: () => settings.registry.describe(), dispatch(...args) { dispatches.push(args[0]); return settings.registry.dispatch(...args); } },
-      ...(options.native ? {} : { args: ['--input-type=module', '-e', peer, '--'] }) }),
+      ...(options.native ? {} : { args: ['--input-type=module', '-e', peer, '--'] }) }) }),
     canPropose: () => permitted, now: () => clock, timeoutMs: 5000 });
   t.after(() => service.dispose());
   const input = (operation, parameters, result_type = 'string', source = 'operation') => ({ source,
@@ -454,4 +456,121 @@ test('native Rust VM: capability admission rejects the whole behavior program be
     arguments: { scene: sceneId, params: fragment, clip: clipId } }), error => error.errorCode === 'leselang_execution_failed'
       && error.payload.diagnostics[0].code === 'leselang_scalar_limit');
   assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+// This trusted test adapter deliberately has no executable in its description
+// or service options. The SDK carrier inside it remains the artificial peer;
+// this proves port substitution, not browser/WASM execution support.
+function injectedRuntime({ verify = true, created = () => {}, closed = () => {} } = {}) {
+  return { describe: async () => ({ id: 'test-runtime', profile: 'lese.operations', available: true }),
+    createHost(settings) {
+      assert.equal(Object.hasOwn(settings, 'executable'), false);
+      created(settings);
+      const { signal, ...options } = settings;
+      const host = createNodeOperationHost({ ...options, executable: process.execPath, args: ['--input-type=module', '-e', peer, '--'] });
+      return { execute: (...args) => host.execute(...args),
+        verify: async (...args) => (await host.verify(...args)) && verify,
+        close() { closed(); host.close(); } };
+    } };
+}
+
+test('trusted runtime injection keeps saved reads, proposal verification and explicit one-time World application independent of tool paths', async t => {
+  let constructions = 0, closures = 0;
+  const runtime = injectedRuntime({ created: () => constructions++, closed: () => closures++ });
+  const f = await fixture(t, { runtime }), before = await fingerprints(f.root);
+  const catalog = await f.service.catalog();
+  assert.deepEqual(catalog.runtime, { id: 'test-runtime', profile: 'lese.operations', available: true });
+  assert.equal(catalog.protocolVersion, null); assert.equal(constructions, 0);
+  assert.equal(JSON.stringify(catalog).includes(process.execPath), false);
+  assert.equal((await f.service.run(f.input('summary'))).status, 'verified');
+  const proposal = (await f.service.run(f.input('proposal'))).proposals[0];
+  assert.deepEqual(await fingerprints(f.root), before);
+  assert.equal(constructions, 2); assert.equal(closures, 2);
+  assert.equal((await f.service.apply({ proposalId: proposal.id })).status, 'applied');
+  await assert.rejects(f.service.apply({ proposalId: proposal.id }), errorCode('leselang_proposal_missing'));
+  assert.equal(f.calls.filter(item => item.mode === 'apply').length, 1);
+  assert.equal(constructions, 2); assert.equal(closures, 2);
+});
+
+test('invalid trusted runtime descriptions and host shapes fail before execution or author publication', async t => {
+  for (const description of [
+    { id: 'test-runtime', profile: 'javascript.registered', protocolVersion: 3, available: true },
+    { id: 'test-runtime', profile: 'lese.operations', protocolVersion: 4, available: 'true' },
+    { id: 'test-runtime', profile: 'lese.operations', protocolVersion: 4, available: true, executable: '/private/path' },
+  ]) {
+    const f = await fixture(t, { runtime: { describe: async () => description, createHost() { assert.fail('Invalid description cannot create a host.'); } } });
+    await assert.rejects(f.service.catalog(), errorCode('leselang_runtime_invalid'));
+    await assert.rejects(f.service.run(f.input('summary')), errorCode('leselang_runtime_invalid'));
+    assert.deepEqual(f.calls, []);
+  }
+  for (const missing of ['execute', 'verify', 'close']) {
+    let closures = 0;
+    const host = { execute() { assert.fail('Invalid host cannot execute.'); }, verify() { assert.fail('Invalid host cannot verify.'); }, close() { closures++; } };
+    delete host[missing];
+    const runtime = { ...injectedRuntime(), createHost: async () => host };
+    const f = await fixture(t, { runtime }), before = await fingerprints(f.root);
+    await assert.rejects(f.service.run(f.input('proposal')), errorCode('leselang_runtime_invalid'));
+    assert.equal(closures, missing === 'close' ? 0 : 1);
+    assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprints(f.root), before);
+  }
+});
+
+test('injected host verification failure and live grant loss publish no proposal or author change', async t => {
+  let closures = 0;
+  const rejected = await fixture(t, { runtime: injectedRuntime({ verify: false, closed: () => closures++ }) });
+  const before = await fingerprints(rejected.root);
+  await assert.rejects(rejected.service.run(rejected.input('proposal')), errorCode('leselang_verification_failed'));
+  assert.equal(closures, 1); assert.ok(rejected.calls.every(item => item.mode === 'preview'));
+  assert.deepEqual(await fingerprints(rejected.root), before);
+  let f;
+  f = await fixture(t, { runtime: injectedRuntime({ created: () => f.setPermitted(false) }) });
+  await assert.rejects(f.service.run(f.input('proposal')), errorCode('leselang_execution_failed'));
+  assert.deepEqual(f.calls, []);
+});
+
+test('disposal cancels an injected host and closes it exactly once', async t => {
+  let closures = 0, started;
+  const ready = new Promise(resolve => { started = resolve; });
+  const f = await fixture(t, { runtime: injectedRuntime({ created: started, closed: () => closures++ }) });
+  const pending = f.service.run(f.input('hang'));
+  await ready; f.service.dispose();
+  await assert.rejects(pending, errorCode('leselang_cancelled'));
+  assert.equal(closures, 1); assert.deepEqual(f.calls, []);
+});
+
+
+test('catalog readiness separates runtime, live policy and missing domain inspection ports without constructing a host', async t => {
+  const f = await fixture(t), catalog = await f.service.catalog();
+  assert.deepEqual(catalog.runtime, { id: 'native-worker', profile: 'lese.operations', protocolVersion: 4, available: true });
+  assert.equal(catalog.protocolVersion, 4);
+  const policies = new Map(catalog.control.operations.map(item => [item.name, item]));
+  assert.equal(policies.get('studio.world.summary').available, true);
+  assert.equal(policies.get('studio.property.propose_set').available, true);
+  assert.deepEqual(policies.get('studio.animation.clips.page').unavailableReasons, ['animation_directory_unavailable']);
+  assert.deepEqual(policies.get('studio.behavior.propose_create').unavailableReasons, ['behavior_creation_unavailable']);
+  assert.deepEqual(policies.get('studio.behavior.creation.animation.fill').unavailableReasons,
+    ['behavior_creation_unavailable', 'animation_directory_unavailable']);
+  f.setPermitted(false);
+  const denied = await f.service.catalog(), deniedPolicies = new Map(denied.control.operations.map(item => [item.name, item]));
+  assert.equal(denied.canPropose, false);
+  assert.equal(deniedPolicies.get('studio.world.summary').available, true);
+  assert.deepEqual(deniedPolicies.get('studio.property.propose_set').unavailableReasons, ['proposal_policy_denied']);
+  assert.deepEqual(f.calls, []); assert.deepEqual(f.dispatches, []);
+});
+
+test('cancellation or disposal during async host creation retires the late host once without executing it', async t => {
+  for (const mode of ['cancel', 'dispose']) {
+    let started, release, closures = 0;
+    const ready = new Promise(resolve => { started = resolve; }), pendingHost = new Promise(resolve => { release = resolve; });
+    const runtime = { ...injectedRuntime(), async createHost() { started(); return pendingHost; } };
+    const f = await fixture(t, { runtime }), before = await fingerprints(f.root), controller = new AbortController();
+    const pending = f.service.run(f.input('proposal'), { signal: controller.signal });
+    await ready;
+    if (mode === 'cancel') controller.abort(); else f.service.dispose();
+    release({ execute() { assert.fail('A late cancelled host cannot execute.'); },
+      verify() { assert.fail('A late cancelled host cannot verify.'); }, close() { closures++; } });
+    await assert.rejects(pending, errorCode('leselang_cancelled'));
+    assert.equal(closures, 1); assert.deepEqual(f.calls, []);
+    assert.deepEqual(await fingerprints(f.root), before);
+  }
 });

@@ -1,0 +1,21 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-existing-script-return-smoke.mjs:169:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+{
+  "ok": false,
+  "output": "/tmp/viento-existing-script-browser-04",
+  "screenshots": 4,
+  "steps": [
+    "Cancel script chooser, explicitly return, retain dirty raw bytes and selected reviewed form; old approval is revoked without any author write."
+  ],
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-existing-script-return-smoke.mjs:169:10"
+}

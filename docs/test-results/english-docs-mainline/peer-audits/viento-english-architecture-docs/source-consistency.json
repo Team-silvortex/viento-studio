@@ -1,0 +1,183 @@
+{
+  "status": "passed",
+  "scope": "Read-only documentation contract and exact Chinese-preservation audit; no engine executions or installer/device acceptance",
+  "moduleCount": 24,
+  "declaredCapabilities": 46,
+  "backends": [
+    {
+      "id": "org.viento.godot4",
+      "version": "0.49.0",
+      "platforms": [
+        "linux"
+      ],
+      "plans": [
+        {
+          "kind": "scene2d",
+          "schemaVersion": 1,
+          "runtimeProtocolVersion": 1
+        },
+        {
+          "kind": "scene2d",
+          "schemaVersion": 2,
+          "runtimeProtocolVersion": 2
+        },
+        {
+          "kind": "scene2d",
+          "schemaVersion": 3,
+          "runtimeProtocolVersion": 3
+        },
+        {
+          "kind": "project",
+          "schemaVersion": 1,
+          "runtimeProtocolVersion": 11
+        },
+        {
+          "kind": "project",
+          "schemaVersion": 2,
+          "runtimeProtocolVersion": 11
+        }
+      ],
+      "execution": {
+        "build": true,
+        "headlessLogic": true,
+        "windowPreview": true,
+        "windowCapture": true,
+        "offscreenRender": false,
+        "embeddedViewport": false,
+        "gpuCompute": false
+      }
+    },
+    {
+      "id": "org.viento.bevy",
+      "version": "0.3.0",
+      "platforms": [
+        "linux"
+      ],
+      "plans": [
+        {
+          "kind": "scene2d",
+          "schemaVersion": 1,
+          "runtimeProtocolVersion": 1
+        },
+        {
+          "kind": "scene2d",
+          "schemaVersion": 2,
+          "runtimeProtocolVersion": 2
+        },
+        {
+          "kind": "project",
+          "schemaVersion": 1,
+          "runtimeProtocolVersion": 1
+        }
+      ],
+      "execution": {
+        "build": true,
+        "headlessLogic": true,
+        "windowPreview": false,
+        "windowCapture": false,
+        "offscreenRender": false,
+        "embeddedViewport": false,
+        "gpuCompute": false
+      }
+    },
+    {
+      "id": "org.viento.bevy-rust",
+      "version": "0.2.0",
+      "platforms": [
+        "linux"
+      ],
+      "plans": [
+        {
+          "kind": "scene2d",
+          "schemaVersion": 3,
+          "runtimeProtocolVersion": 3
+        }
+      ],
+      "execution": {
+        "build": true,
+        "headlessLogic": true,
+        "windowPreview": false,
+        "windowCapture": false,
+        "offscreenRender": false,
+        "embeddedViewport": false,
+        "gpuCompute": false
+      }
+    }
+  ],
+  "menuLimits": {
+    "items": 8,
+    "bytes": 8192,
+    "text": 160,
+    "valueKeys": 16,
+    "valueBytes": 4096
+  },
+  "executionBudgetPolicy": {
+    "eventRegistrations": 1024,
+    "eventPublishes": 128,
+    "eventDeliveries": 1024,
+    "eventBytes": 524288,
+    "stateMutations": 1024,
+    "audioRequests": 256,
+    "animationRequests": 256
+  },
+  "leseOperations": 16,
+  "documents": [
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "dd99f5f9420b2d32a0ba4424b88d39d3d400f37a18a07b75cc29fd1105295956"
+    },
+    {
+      "path": "docs/BACKEND_MIDDLEWARE.md",
+      "sha256": "d012c1755dccc61f98d5d4d5ca241702d64aac293b6db1987af93ebc4f9b643b"
+    },
+    {
+      "path": "docs/BACKEND_PROJECTS.md",
+      "sha256": "df2157ae8ef6952f54cf7e55c1936371e178b75b3e9f58bec2e0d3155b8a94d8"
+    },
+    {
+      "path": "docs/STUDIO_MODULES.md",
+      "sha256": "3f166af1f4c6a9fac1aa3a047aef739567bdb4dd8033b8f44a6b186b229bff06"
+    },
+    {
+      "path": "docs/BEVY_BACKEND.md",
+      "sha256": "ed41fc72e32870bfd88f5c3e0b77e5c5c4877455c52e49ac138246255495a928"
+    },
+    {
+      "path": "engine/README.md",
+      "sha256": "ed05146c685685c569e9f039c19b41e62f5001c9b7ef6147222fc55e3866a969"
+    },
+    {
+      "path": "docs/PROJECT_SHARED_STATE.md",
+      "sha256": "2ec5cca705bb8a2575e5b633caba01ce2c4aa4b29fc7b9943de82ad97860e857"
+    },
+    {
+      "path": "docs/PROJECT_EVENTS.md",
+      "sha256": "177e5ea86470d3e02ec8b6c2a085c0f6d6814d557263789a3303c55f4e24e796"
+    },
+    {
+      "path": "docs/PROJECT_AUDIO_CONTROLS.md",
+      "sha256": "14a15c6dfd59022d488737846999a88843e0a135aa82eb48d192b60bafed700e"
+    },
+    {
+      "path": "docs/PROJECT_MENU.md",
+      "sha256": "dcf8cf1b4f66d6da89ed18963d67c40f6fc709a5bb127c031e527f87348de8a5"
+    },
+    {
+      "path": "docs/PROJECT_PAUSE.md",
+      "sha256": "7c8a65a6b38abb66db559c7855039a84a83abb2c0e8e63dd05136f1d1f8774f7"
+    },
+    {
+      "path": "docs/SCENE_RESTART.md",
+      "sha256": "6ea7e650aad33c824148fb87fb987a6bb803209b22de9156a3183382c313c410"
+    },
+    {
+      "path": "docs/SCENE_RETRY.md",
+      "sha256": "f2d323082ec04c7301e04de07147cea4cc7ecea90311e3975409e0811cb117d4"
+    },
+    {
+      "path": "docs/SCENE_NAVIGATION.md",
+      "sha256": "dd24668e53b4b2e0e41264511fc7bfbd939e0724224e6252c06d3087a265ce48"
+    }
+  ],
+  "exactChineseBackups": 14
+}

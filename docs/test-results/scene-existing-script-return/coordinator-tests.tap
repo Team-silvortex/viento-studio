@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: existing dirty raw source and form return through saved directory with one explicit restore and no automatic Save/link
+ok 1 - existing dirty raw source and form return through saved directory with one explicit restore and no automatic Save/link
+  ---
+  duration_ms: 13.73591
+  type: 'test'
+  ...
+# Subtest: failed editor suspension restores its raw source immediately and clears only its fresh correlation
+ok 2 - failed editor suspension restores its raw source immediately and clears only its fresh correlation
+  ---
+  duration_ms: 4.345592
+  type: 'test'
+  ...
+# Subtest: failed source restoration retains the pending return and form instead of claiming completion or releasing bytes
+ok 3 - failed source restoration retains the pending return and form instead of claiming completion or releasing bytes
+  ---
+  duration_ms: 6.23978
+  type: 'test'
+  ...
+# Subtest: preparation owns one request and a declined prepare never starts script creation or source Save
+ok 4 - preparation owns one request and a declined prepare never starts script creation or source Save
+  ---
+  duration_ms: 2.590155
+  type: 'test'
+  ...
+# Subtest: explicit discard covers retained raw source and form while leaving an ordinary script draft alone
+ok 5 - explicit discard covers retained raw source and form while leaving an ordinary script draft alone
+  ---
+  duration_ms: 5.392469
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.828565

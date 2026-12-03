@@ -1,0 +1,2796 @@
+{
+  "name": "offline",
+  "ok": true,
+  "startMode": "mouse",
+  "visits": 7,
+  "stages": 15,
+  "events": [
+    {
+      "animationCommandSequence": 0,
+      "animationCompletionSequence": 0,
+      "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+      "audioCommandSequence": 0,
+      "entrySceneId": "c011ec70-2026-4113-8113-000000000030",
+      "event": "ready",
+      "eventSequence": 0,
+      "protocol": 7,
+      "stateRevision": 0
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "visitIndex": 1
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000320",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              480,
+              320
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000030"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "stream": "runtime",
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000400",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000320",
+      "key": "door_open",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "value": false,
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000400",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000320",
+      "key": "health",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 2,
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "value": 3,
+      "visitIndex": 1
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000400",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000320",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 3,
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "value": 0,
+      "visitIndex": 1
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000320",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            480,
+            320
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.6833333333333338,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000031",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000030",
+      "visitIndex": 1
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000301",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              140,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000302",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              300,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000303",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              570,
+              480
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000304",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              900,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000305",
+            "objectId": "c011ec70-2026-4113-8113-000000000014",
+            "position": [
+              600,
+              300
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000306",
+            "objectId": "c011ec70-2026-4113-8113-000000000013",
+            "position": [
+              1080,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000307",
+            "objectId": "c011ec70-2026-4113-8113-000000000016",
+            "position": [
+              1180,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000308",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              100
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000309",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              660
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000310",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              36,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000311",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              1244,
+              380
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "ready",
+        "protocol": 1,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031",
+        "trackIds": [
+          "c011ec70-2026-4113-8113-000000000500",
+          "c011ec70-2026-4113-8113-000000000501"
+        ]
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000411",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000302",
+      "name": "game.collect",
+      "objectId": "c011ec70-2026-4113-8113-000000000012",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 1
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000419",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 7
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 1,
+      "value": "c011ec70-2026-4113-8113-000000000302",
+      "visitIndex": 2
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 4,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 1,
+      "visitIndex": 2
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 1,
+      "status": "handled",
+      "subscriptionId": 1,
+      "visitIndex": 2
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 1,
+      "status": "handled",
+      "subscriptionId": 7,
+      "visitIndex": 2
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000419",
+      "commandSequence": 1,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000206",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 1.5833333333333326,
+      "trackId": "c011ec70-2026-4113-8113-000000000500",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000423",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 5,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 0,
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "finished",
+        "protocol": 1,
+        "timeSeconds": 2.8166666666666615
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 2
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            343.666748046875,
+            232.66641235351562
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000302",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            300,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000303",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            570,
+            480
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000304",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            900,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000305",
+          "objectId": "c011ec70-2026-4113-8113-000000000014",
+          "position": [
+            600,
+            300
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000306",
+          "objectId": "c011ec70-2026-4113-8113-000000000013",
+          "position": [
+            1080,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000307",
+          "objectId": "c011ec70-2026-4113-8113-000000000016",
+          "position": [
+            1180,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000308",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            100
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000309",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            660
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000310",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            36,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000311",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            1244,
+            380
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 2.8166666666666615,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000031",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000301",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              140,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000302",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              300,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000303",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              570,
+              480
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000304",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              900,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000305",
+            "objectId": "c011ec70-2026-4113-8113-000000000014",
+            "position": [
+              600,
+              300
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000306",
+            "objectId": "c011ec70-2026-4113-8113-000000000013",
+            "position": [
+              1080,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000307",
+            "objectId": "c011ec70-2026-4113-8113-000000000016",
+            "position": [
+              1180,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000308",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              100
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000309",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              660
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000310",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              36,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000311",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              1244,
+              380
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "ready",
+        "protocol": 1,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031",
+        "trackIds": [
+          "c011ec70-2026-4113-8113-000000000500",
+          "c011ec70-2026-4113-8113-000000000501"
+        ]
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000411",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000302",
+      "name": "game.collect",
+      "objectId": "c011ec70-2026-4113-8113-000000000012",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 9
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000419",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 15
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 2,
+      "value": "c011ec70-2026-4113-8113-000000000302",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 6,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 1,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 2,
+      "status": "handled",
+      "subscriptionId": 9,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 2,
+      "status": "handled",
+      "subscriptionId": 15,
+      "visitIndex": 3
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000419",
+      "commandSequence": 2,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000206",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 12.5000000000002,
+      "trackId": "c011ec70-2026-4113-8113-000000000500",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000412",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000303",
+      "name": "game.collect",
+      "objectId": "c011ec70-2026-4113-8113-000000000012",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 9
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000419",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 15
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 3,
+      "value": "c011ec70-2026-4113-8113-000000000303",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 2,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 3,
+      "status": "handled",
+      "subscriptionId": 9,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 3,
+      "status": "handled",
+      "subscriptionId": 15,
+      "visitIndex": 3
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000419",
+      "commandSequence": 3,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000206",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 14.850000000000318,
+      "trackId": "c011ec70-2026-4113-8113-000000000500",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000413",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000304",
+      "name": "game.collect",
+      "objectId": "c011ec70-2026-4113-8113-000000000012",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 9
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000419",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 15
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 4,
+      "value": "c011ec70-2026-4113-8113-000000000304",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 8,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 3,
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "door_open",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 9,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": true,
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "name": "game.door_open",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000416",
+          "instanceId": "c011ec70-2026-4113-8113-000000000306",
+          "objectId": "c011ec70-2026-4113-8113-000000000013",
+          "subscriptionId": 12
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 5,
+      "value": true,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 4,
+      "status": "handled",
+      "subscriptionId": 9,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 4,
+      "status": "handled",
+      "subscriptionId": 15,
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 5,
+      "status": "handled",
+      "subscriptionId": 12,
+      "visitIndex": 3
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000419",
+      "commandSequence": 4,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000206",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 19.966666666666814,
+      "trackId": "c011ec70-2026-4113-8113-000000000500",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000415",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000307",
+      "name": "game.exit",
+      "objectId": "c011ec70-2026-4113-8113-000000000016",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 11
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 6,
+      "value": "c011ec70-2026-4113-8113-000000000307",
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 6,
+      "status": "handled",
+      "subscriptionId": 11,
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "name": "game.complete",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000417",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 13
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 7,
+      "value": "win",
+      "visitIndex": 3
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 7,
+      "status": "handled",
+      "subscriptionId": 13,
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "finished",
+        "protocol": 1,
+        "timeSeconds": 22.133333333333358
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 3
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            1179.9263916015625,
+            306.3331298828125
+          ],
+          "state": "moving"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000302",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            300,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000303",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            570,
+            480
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000304",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            900,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000305",
+          "objectId": "c011ec70-2026-4113-8113-000000000014",
+          "position": [
+            600,
+            300
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000306",
+          "objectId": "c011ec70-2026-4113-8113-000000000013",
+          "position": [
+            1080,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000307",
+          "objectId": "c011ec70-2026-4113-8113-000000000016",
+          "position": [
+            1180,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000308",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            100
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000309",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            660
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000310",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            36,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000311",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            1244,
+            380
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 22.133333333333358,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000032",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000322",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              480,
+              320
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000032"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "stream": "runtime",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "ready",
+        "protocol": 1,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000032",
+        "trackIds": [
+          "c011ec70-2026-4113-8113-000000000502"
+        ]
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "stream": "audio",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "action": "play",
+        "atSeconds": 0.05,
+        "cueId": "c011ec70-2026-4113-8113-000000000510",
+        "event": "command",
+        "protocol": 1,
+        "resourceId": "c011ec70-2026-4113-8113-000000000208",
+        "trackId": "c011ec70-2026-4113-8113-000000000502"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "stream": "audio",
+      "visitIndex": 4
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000402",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000322",
+      "key": "door_open",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 10,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "value": false,
+      "visitIndex": 4
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000402",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000322",
+      "key": "score",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 11,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "value": 0,
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "finished",
+        "protocol": 1,
+        "timeSeconds": 0.8166666666666675
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "stream": "audio",
+      "visitIndex": 4
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000322",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            480,
+            320
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.8166666666666675,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000031",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000032",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000301",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              140,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000302",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              300,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000303",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              570,
+              480
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000304",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              900,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000305",
+            "objectId": "c011ec70-2026-4113-8113-000000000014",
+            "position": [
+              600,
+              300
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000306",
+            "objectId": "c011ec70-2026-4113-8113-000000000013",
+            "position": [
+              1080,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000307",
+            "objectId": "c011ec70-2026-4113-8113-000000000016",
+            "position": [
+              1180,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000308",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              100
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000309",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              660
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000310",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              36,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000311",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              1244,
+              380
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "ready",
+        "protocol": 1,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031",
+        "trackIds": [
+          "c011ec70-2026-4113-8113-000000000500",
+          "c011ec70-2026-4113-8113-000000000501"
+        ]
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000414",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000305",
+      "name": "game.hazard",
+      "objectId": "c011ec70-2026-4113-8113-000000000014",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 18
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000420",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 24
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 8,
+      "value": "c011ec70-2026-4113-8113-000000000305",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "health",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 12,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 2,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 8,
+      "status": "handled",
+      "subscriptionId": 18,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 8,
+      "status": "handled",
+      "subscriptionId": 24,
+      "visitIndex": 5
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000420",
+      "commandSequence": 5,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000207",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 2.3833333333333298,
+      "trackId": "c011ec70-2026-4113-8113-000000000501",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000414",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000305",
+      "name": "game.hazard",
+      "objectId": "c011ec70-2026-4113-8113-000000000014",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 18
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000420",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 24
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 9,
+      "value": "c011ec70-2026-4113-8113-000000000305",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "health",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 13,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 1,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 9,
+      "status": "handled",
+      "subscriptionId": 18,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 9,
+      "status": "handled",
+      "subscriptionId": 24,
+      "visitIndex": 5
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000420",
+      "commandSequence": 6,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000207",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 4.799999999999988,
+      "trackId": "c011ec70-2026-4113-8113-000000000501",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "idle"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "state",
+        "instanceId": "c011ec70-2026-4113-8113-000000000301",
+        "objectId": "c011ec70-2026-4113-8113-000000000011",
+        "protocol": 3,
+        "state": "moving"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000414",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000305",
+      "name": "game.hazard",
+      "objectId": "c011ec70-2026-4113-8113-000000000014",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000410",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 18
+        },
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000420",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 24
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 10,
+      "value": "c011ec70-2026-4113-8113-000000000305",
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "key": "health",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 14,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "value": 0,
+      "visitIndex": 5
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000410",
+      "event": "event-publish",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "name": "game.failed",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "recipients": [
+        {
+          "bindingId": "c011ec70-2026-4113-8113-000000000418",
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "subscriptionId": 22
+        }
+      ],
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 11,
+      "value": "lose",
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 10,
+      "status": "handled",
+      "subscriptionId": 18,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 10,
+      "status": "handled",
+      "subscriptionId": 24,
+      "visitIndex": 5
+    },
+    {
+      "event": "event-delivery",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 11,
+      "status": "handled",
+      "subscriptionId": 22,
+      "visitIndex": 5
+    },
+    {
+      "action": "play",
+      "bindingId": "c011ec70-2026-4113-8113-000000000420",
+      "commandSequence": 7,
+      "event": "audio-command",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "protocol": 7,
+      "resourceId": "c011ec70-2026-4113-8113-000000000207",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "timeSeconds": 6.416666666666649,
+      "trackId": "c011ec70-2026-4113-8113-000000000501",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "finished",
+        "protocol": 1,
+        "timeSeconds": 6.416666666666649
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 5
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            668.6663818359375,
+            301.99981689453125
+          ],
+          "state": "moving"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000302",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            300,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000303",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            570,
+            480
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000304",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            900,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000305",
+          "objectId": "c011ec70-2026-4113-8113-000000000014",
+          "position": [
+            600,
+            300
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000306",
+          "objectId": "c011ec70-2026-4113-8113-000000000013",
+          "position": [
+            1080,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000307",
+          "objectId": "c011ec70-2026-4113-8113-000000000016",
+          "position": [
+            1180,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000308",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            100
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000309",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            660
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000310",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            36,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000311",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            1244,
+            380
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 6.416666666666649,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000033",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000033",
+      "visitIndex": 6
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000323",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              480,
+              320
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000033"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000033",
+      "stream": "runtime",
+      "visitIndex": 6
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000403",
+      "event": "state",
+      "instanceId": "c011ec70-2026-4113-8113-000000000323",
+      "key": "health",
+      "objectId": "c011ec70-2026-4113-8113-000000000011",
+      "operation": "set",
+      "protocol": 7,
+      "revision": 15,
+      "sceneId": "c011ec70-2026-4113-8113-000000000033",
+      "value": 3,
+      "visitIndex": 6
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000323",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            480,
+            320
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 1.3333333333333335,
+      "event": "scene-exit",
+      "nextSceneId": "c011ec70-2026-4113-8113-000000000031",
+      "protocol": 7,
+      "reason": "switch",
+      "sceneId": "c011ec70-2026-4113-8113-000000000033",
+      "visitIndex": 6
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 7
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000301",
+            "objectId": "c011ec70-2026-4113-8113-000000000011",
+            "position": [
+              140,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000302",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              300,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000303",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              570,
+              480
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000304",
+            "objectId": "c011ec70-2026-4113-8113-000000000012",
+            "position": [
+              900,
+              240
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000305",
+            "objectId": "c011ec70-2026-4113-8113-000000000014",
+            "position": [
+              600,
+              300
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000306",
+            "objectId": "c011ec70-2026-4113-8113-000000000013",
+            "position": [
+              1080,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000307",
+            "objectId": "c011ec70-2026-4113-8113-000000000016",
+            "position": [
+              1180,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000308",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              100
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000309",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              640,
+              660
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000310",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              36,
+              380
+            ],
+            "state": "idle"
+          },
+          {
+            "instanceId": "c011ec70-2026-4113-8113-000000000311",
+            "objectId": "c011ec70-2026-4113-8113-000000000015",
+            "position": [
+              1244,
+              380
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031"
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "runtime",
+      "visitIndex": 7
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "ready",
+        "protocol": 1,
+        "sceneObjectId": "c011ec70-2026-4113-8113-000000000031",
+        "trackIds": [
+          "c011ec70-2026-4113-8113-000000000500",
+          "c011ec70-2026-4113-8113-000000000501"
+        ]
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 7
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "event": "finished",
+        "protocol": 1,
+        "timeSeconds": 0.36666666666666664
+      },
+      "protocol": 7,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "stream": "audio",
+      "visitIndex": 7
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000301",
+          "objectId": "c011ec70-2026-4113-8113-000000000011",
+          "position": [
+            140,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000302",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            300,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000303",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            570,
+            480
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000304",
+          "objectId": "c011ec70-2026-4113-8113-000000000012",
+          "position": [
+            900,
+            240
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000305",
+          "objectId": "c011ec70-2026-4113-8113-000000000014",
+          "position": [
+            600,
+            300
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000306",
+          "objectId": "c011ec70-2026-4113-8113-000000000013",
+          "position": [
+            1080,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000307",
+          "objectId": "c011ec70-2026-4113-8113-000000000016",
+          "position": [
+            1180,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000308",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            100
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000309",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            640,
+            660
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000310",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            36,
+            380
+          ],
+          "state": "idle"
+        },
+        {
+          "instanceId": "c011ec70-2026-4113-8113-000000000311",
+          "objectId": "c011ec70-2026-4113-8113-000000000015",
+          "position": [
+            1244,
+            380
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.36666666666666664,
+      "event": "scene-exit",
+      "protocol": 7,
+      "reason": "finished",
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "visitIndex": 7
+    },
+    {
+      "animationCommandSequence": 0,
+      "animationCompletionSequence": 0,
+      "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+      "audioCommandSequence": 7,
+      "event": "finished",
+      "eventSequence": 11,
+      "protocol": 7,
+      "stateRevision": 15,
+      "totalSeconds": 34.56666666666599,
+      "visitCount": 7
+    }
+  ],
+  "pauseFrames": [
+    {
+      "elapsedSeconds": 2.083333333333331,
+      "event": "state",
+      "phase": "paused",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 1,
+      "totalSeconds": 2.7666666666666617,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 2.083333333333331,
+      "event": "state",
+      "phase": "waiting-for-release",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 2,
+      "totalSeconds": 2.7666666666666617,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 2.083333333333331,
+      "event": "state",
+      "phase": "running",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 3,
+      "totalSeconds": 2.7666666666666617,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 2.549999999999996,
+      "event": "state",
+      "phase": "paused",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 4,
+      "totalSeconds": 3.2333333333333267,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 2.549999999999996,
+      "event": "state",
+      "phase": "waiting-for-release",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 5,
+      "totalSeconds": 3.2333333333333267,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 2.549999999999996,
+      "event": "state",
+      "phase": "running",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 6,
+      "totalSeconds": 3.2333333333333267,
+      "visitIndex": 2
+    },
+    {
+      "elapsedSeconds": 0.36666666666666664,
+      "event": "state",
+      "phase": "paused",
+      "protocol": 1,
+      "sceneId": "c011ec70-2026-4113-8113-000000000031",
+      "sequence": 7,
+      "totalSeconds": 34.56666666666599,
+      "visitIndex": 7
+    }
+  ],
+  "screenshots": 19,
+  "flow": {
+    "assemblyTitle": "Crystal Courtyard",
+    "start": "c011ec70-2026-4113-8113-000000000030",
+    "game": "c011ec70-2026-4113-8113-000000000031",
+    "win": "c011ec70-2026-4113-8113-000000000032",
+    "fail": "c011ec70-2026-4113-8113-000000000033",
+    "startMode": "mouse"
+  },
+  "captures": {
+    "frame-001.png": "3f6b5e86088862802974f700bcd05ed48413e0f62bc1ef988278ff3e43ea908f",
+    "frame-002.png": "98203ec6648cdab8b5e30e0c9235a1520b22d23a07b07997436599028d7075de",
+    "frame-003.png": "b4d66588f2e68390031c717f8c06d58b7e5f352c7efaecb4f3a8489c590ecc30",
+    "frame-004.png": "6cd86b3329b13bd3cd94a8dde054d4a320e1043be09532e25526f3ee7e746b35",
+    "frame-005.png": "6cd86b3329b13bd3cd94a8dde054d4a320e1043be09532e25526f3ee7e746b35",
+    "frame-006.png": "98eebbc1da1a96954256c8b776249514287b574181f4e8449a0ad28fec5d7336",
+    "frame-007.png": "505666a46fab441635cbfdf42b8d008803f543152228943b8a482b32c99dd1f9",
+    "frame-008.png": "505666a46fab441635cbfdf42b8d008803f543152228943b8a482b32c99dd1f9",
+    "frame-009.png": "41d666100ce9ab638e78c99725c04180f131063c0ce9df3775f1fb72e524cf68",
+    "frame-010.png": "3dad449d5b8f61ba8bff23443437c0bb39c90888cc7ba24ddcec9c3bf27205f1",
+    "frame-011.png": "cc0845612939d239f5617c860d44dbeee0b8ecc2e493fd61ab5f76e133bf1cb9",
+    "frame-012.png": "6759795639fa8de58fc96d3c96fd7c41593ba0e1f386ef9c2115a750b77c0bcf",
+    "frame-013.png": "ddb881989a7fc5d5e021ab0ef9f28a0d54c08ebc79ea00255df75fd70cbbba50",
+    "frame-014.png": "41d666100ce9ab638e78c99725c04180f131063c0ce9df3775f1fb72e524cf68",
+    "frame-015.png": "424d3deb84f88f51866c1dec26c1f5b9022c208f6582b705299302dc8532f473",
+    "frame-016.png": "9cb5ab61e3bbed29239df68c063301636c6575ec9c81a1451c196521803b4ca9",
+    "frame-017.png": "f0b80a4c2258a9065e0029f55bf18f9e526f2adbc1ce83eeef9ea98881d60616",
+    "frame-018.png": "badda6783cc245ec4b29d4ca85dd37fc5c053fd801b790e4ec60937af8968f2c",
+    "frame-019.png": "3f2f669677d7a095aec9a0cb2426454e4bcaf62cff3e36368d3ffb068fefe21d"
+  }
+}

@@ -93,7 +93,7 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     el('Availability').textContent = !contextReady() ? t('请先保存或取消当前编辑，并等待工程操作完成。')
       : catalog?.available === false ? t('LeseLang 运行环境尚未配置，请按设置指南准备后刷新。')
       : c.editable !== true ? t('当前工程为只读；可查询，但不能应用修改提案。') : '';
-    el('Operations').textContent = catalog ? stringify({ profile: catalog.profile, protocolVersion: catalog.protocolVersion, operations: catalog.operations, limits: catalog.limits }) : '';
+    el('Operations').textContent = catalog ? stringify({ profile: catalog.profile, protocolVersion: catalog.protocolVersion, runtime: catalog.runtime, control: catalog.control, operations: catalog.operations, limits: catalog.limits }) : '';
     el('Report').hidden = !report; el('Result').textContent = report ? stringify(report) : '';
     el('Review').hidden = !approved(); el('Proposal').replaceChildren();
     const behavior = approved() && review.proposal.command === 'behavior.create';

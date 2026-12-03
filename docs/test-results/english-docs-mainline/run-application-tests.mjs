@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+const excluded=['function-atlas.test.mjs','function-atlas-view.test.mjs'];
+const files=(await fs.readdir('scripts/tests')).filter(name=>name.endsWith('.test.mjs')&&!excluded.includes(name)).sort().map(name=>'scripts/tests/'+name);
+await fs.writeFile('/tmp/viento-english-docs/application-scope.json',JSON.stringify({files,excluded,reason:'Atlas checks follow final English documentation and source snapshot generation.'},null,2)+'\n');
+const child=spawn(process.execPath,['--test','--test-concurrency=2','--test-reporter=tap',...files],{stdio:'inherit'});
+child.on('error',e=>{console.error(e);process.exitCode=1;});
+const [code,signal]=await once(child,'exit');
+await fs.writeFile('/tmp/viento-english-docs/application-exit.json',JSON.stringify({code,signal})+'\n');
+process.exitCode=code??1;

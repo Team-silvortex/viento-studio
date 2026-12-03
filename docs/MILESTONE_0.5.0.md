@@ -1,45 +1,42 @@
-# 0.5.0：可完成并交付小型 2D 游戏
+# 0.5.0: create and deliver small 2D games
 
-这是 2026-11-11 确立、2026-11-13 整理的产品门槛，**不是当前已完成的能力声明或发布日期承诺**。应用源码为 0.3.1，本机安装为 0.2.0。以两款参考游戏从空白工程到独立发行的完整结果判断成熟度；[路线图](ROADMAP.md#内置创作到交付的推进顺序)负责开发顺序，本页负责验收，功能图谱负责定位实现与证据缺口。
+[Retained Chinese reference](MILESTONE_0.5.0.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-## 两款参考游戏
+These are acceptance gates, not a claim that the work is complete or a promised release date. Reviewed 2026-12-03: source 0.3.3, last locally accepted Linux installation 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
 
-- **俯视收集关卡**：移动、碰撞、收集、计分、开门与通关，另有伤害／失败；使用开始／关卡／结果场景、屏幕 HUD、声音、动画和重开。
-- **平台跳跃关卡**：重力跳跃、静态与移动平台、触发伤害／死亡、检查点与过关；复用开始／结果、HUD、声音和动画，验证已有物理与实例身份的组合。
+## Two reference games
 
-两者都必须能主要在 Studio 内置编辑器中完成。允许在内置文本编辑区编写 GDScript 等后端行为；外部 IDE／LSP 可选，不要求任意脚本可视化。不能靠手工修补生成工程完成验收。每款保留可迁移的作者工程、从空白创建的操作步骤及对应构建和运行记录。
+- **Top-down collection:** movement, collisions, collection, scoring, a gate and victory, damage/failure, start/level/result scenes, HUD, audio, animation and restart.
+- **Platformer:** gravity/jump, static and moving platforms, damage/death triggers, checkpoints and completion, reusing menus/HUD/audio/animation and proving physics/instance identity together.
 
-## 必须通过的出口
+Both must be created mainly in Studio. Writing GDScript or other supported behavior in its built-in text editor is allowed; external IDE/LSP is optional. Hand-editing generated projects cannot satisfy a gate. Preserve portable author projects, from-blank steps and corresponding build/run records.
 
-以下门槛全部通过才可收口 0.5.0，不按功能数量或平均成熟度抵扣。
+## Required exit gates
 
-| 环节 | 0.5.0 通过条件 | 当前起点／待补部分 |
+| Gate | Required result | Current boundary |
 | --- | --- | --- |
-| 设定与复用 | OC、用途投影、实例和资源有明确来源；两款关卡可复用对象与片段，作者可辨认修改目标和显示顺序 | 已有设定／投影／配方；用实际关卡验证放置效率、参数选择、跨区交接与来源定位 |
-| 2D 场景与相机 | 视口外关卡可编辑、玩家取景正确，碰撞／触发／动画／声音／HUD 组合运行 | 世界工作平面、固定／跟随相机、世界边界和只读文本／数值条 HUD 已接通源码，组合游戏仍待验收 |
-| 游戏流程 | 开始→游玩→通关／失败→重新开始；同场景重启、暂停恢复、鼠标／键盘菜单、失焦及窗口尺寸行为明确 | 动作／事件导航和不同成员间显式状态复位重试已接通；[俯视收集初稿](../examples/topdown-collect/README.md)已有真实拾取／伤害／开门／胜负组合，0.3.0 已收录[同场景重启](SCENE_RESTART.md)和[暂停核心／作者链](PROJECT_PAUSE.md)，暂停原生／离线及完整应用回归已通过；另补[基础键鼠运行菜单](PROJECT_MENU.md)及参考副本原窗口／离线流程；尚缺从空白界面复建与里程碑组合验收 |
-| 持久进度 | 至少一项进度退出后重启仍能恢复；缺失、损坏、异工程、不兼容及中断写入均有明确结果 | 当前共享状态只属于运行会话；须建立独立的游戏／工程身份、版本、存储和恢复合同，不写回作者正文或以缓存冒充存档 |
-| 持续运行 | 两款游戏分别实际交互至少 30 分钟，超过旧 128 事件／1024 状态变更累计门槛仍可游玩；内存与账本增长有界，递归等失控逻辑被阻断 | 原始观察尾部已有界，完整语义账本和累计预算仍有限；需保留身份、顺序、未决请求与必要因果。短时自动冒烟或延长超时不能替代 |
-| 保存与迁移 | 保存、关闭重开、取消、外部冲突、资源缺失及中断恢复均经过实际入口；两份作者包在新根目录恢复并重建 | 已有版本保护、资源包和事务专项；仍须重复完整游戏任务，核对 UUID、引用、素材和字体字节 |
-| 组装与独立发行 | 独立游戏在无 Godot／Cargo 的干净 Linux x86_64 环境启动；保留构建输入、工具／导出模板身份、产物库存及摘要，取消／失败不产出伪成功包 | 当前 `.viento-build.zip` 是需要工具的生成工程交付，**不满足独立发行**；须新增正式导出链及字体运行依赖 |
-| 候选安装与回归 | 在当期 Studio 候选版本的实际安装中重复两款从创作到交付的完整任务，并对该版本生成的两款游戏重新完成各 30 分钟交互；三语与失败／取消／恢复均可用 | 旧 0.2.0 安装、开发浏览器和原生／软件图形证据分别保留；旧通过结果不能替代候选验收 |
+| Definitions and reuse | Clear provenance for OC, projection, instance and resource; reusable objects/fragments with identifiable edit targets/order | Existing definitions/projections/recipes still need complete level-authoring acceptance |
+| 2D scene and camera | Off-viewport editing, correct player framing and combined collision/trigger/animation/audio/HUD | Individual tools exist; both complete games must prove composition |
+| Game flow | Start→play→win/loss→restart, same-scene restart, pause/resume, keyboard/mouse menus and clear focus/resize behavior | Combined Crystal Courtyard works in real and relocated windows; from-blank and candidate acceptance remain |
+| Persistent progress | At least one progress item survives exit/relaunch; missing/corrupt/foreign/incompatible/interrupted writes have defined outcomes | Shared state is session-only; independent save identity/version/storage/recovery is still required |
+| Sustained execution | Each game actually played for at least thirty minutes, beyond old 128-event/1024-state cumulative thresholds; bounded memory and ledgers, runaway logic blocked | Current previews and cumulative semantic budgets remain finite; short smoke tests or longer timeouts do not qualify |
+| Save and migration | Real save/reopen/cancel/conflict/missing-resource/interruption paths; both author archives restored and rebuilt at new roots | Existing archive/transaction slices must be repeated for complete games, checking UUIDs, references, media and font bytes |
+| Standalone distribution | Games start on clean Linux x86_64 without Godot/Cargo; pinned tools/templates, complete inventory/digests, cancellation/failure never produce false success | `.viento-build.zip` is a generated source project and does not meet this gate |
+| Installed candidate and regression | Repeat both creation/delivery tasks in the current installed Studio candidate; both generated games again receive thirty-minute sessions; three languages and recovery paths work | Prior 0.2.0 installation and browser/native development evidence are independent, earlier scopes |
 
-首个独立发行目标固定为 **Linux x86_64**；Windows、macOS、Android 和其他后端分别声明支持范围，不能继承 Linux／Godot 结论。中文、英文、日文 Studio 界面均需检查；游戏中日文字体必须登记、参与依赖／包闭包并被实际运行使用，在干净环境确认显示及分发许可，不能依赖开发机字体。
+The first standalone target is **Linux x86_64**. Windows/macOS/Android and other backends require separate scope and evidence. Studio's Chinese, English and Japanese UI must be checked. Games must declare, package, actually use and have permission to distribute their Chinese/Japanese fonts; development-machine fonts cannot stand in for this closure.
 
-## 实施顺序
+## Sequence and replaceable implementation
 
-基础起点已经接通：[场景相机](SCENE_CAMERA2D.md)、[只读 HUD](SCENE_HUD2D.md)、[动作／事件导航](SCENE_NAVIGATION.md)、[不同成员间关卡重试](SCENE_RETRY.md)。它们无需重新立项，但仍须参与组合验收。0.3.0 新增同场景重启及可选暂停／恢复，暂停作者链与Chrome已通过，原生／离线与完整应用回归已通过；本轮基础菜单在参考副本另验，同一访问冻结与松键恢复不等于从空白创作、持续运行或里程碑出口完成。
+Finish the first game's complete author task in 0.3; establish saves, sustained play, the second game and an export candidate in 0.4; converge regression/recovery/migration/installed acceptance for 0.5.0. A feature count or average maturity score cannot offset a failed gate.
 
-1. **0.3 阶段**：先形成俯视收集游戏初稿，减少寻找成员／实例／动作编号的重复操作；补实际胜负、同场景重启、暂停恢复与鼠标／键盘菜单，完成第一款游戏全流程及换根恢复。
-2. **0.4 阶段**：分别接通持久存档和有界持续运行，完成平台跳跃参考游戏；形成首个独立发行候选与字体闭包，两款各完成 30 分钟交互。导出工具／模板可行性提早验证。
-3. **0.5.0 收口**：对当期候选做完整回归、失败恢复、作者迁移、干净环境发行和实际安装验收，重新核对全部门槛后决定发布。
+Stable identities, revisions, commands, plans, observations and recovery are migration assets. Current Web/Node/Tauri code is replaceable by the future ns-nova implementation. GUI, storage/process host and Godot/Bevy adapters retain distinct responsibilities. Native rewrite, generic RPC and permanent dual GUI are not prerequisites.
 
-阶段拆分和下一轮具体交付统一查[路线图](ROADMAP.md#接下来的三项开发工作)。本页门槛不会因单项专项通过而自动完成。
+Placement/reuse must prove usable in the reference levels; a complete TileMap/automatic terrain system is not predetermined. Dynamic rigid bodies, rotating platforms, skeletal animation, networking, full Bevy parity and complete 3D are not default gates. Pause-menu restart is a separate transaction and is not implied by working in-play restart.
 
-地图放置与复用必须在参考关卡证明可用，但不预设整套 TileMap／自动地形。动态刚体、旋转平台、骨骼动画、联网及 Bevy 全能力对等不作为默认硬门槛；样例确需时，先定义合同和后端支持再调整范围。3D 与原生 Studio 保持独立边界。
-
-## 可替换的实现
-
-长期资产是作者语义、稳定身份、来源修订、受限命令、构建计划、运行观察、归档与恢复合同。JS／Node／Web／Tauri 当前验证工作范式，未来由 ns-nova 原生实现接替。界面负责编辑和呈现，宿主负责存储／进程，Godot／Bevy 各自声明实现能力；全面 Rust 迁移、通用 JS RPC、全局工作流框架和永久双 GUI 不是本里程碑的前置条件。
-
-0.3.0 另收录[基础鼠标／键盘运行菜单](PROJECT_MENU.md)，与只读HUD分离。场景页导航／重试／重开和暂停页恢复／结束有独立合同，专项原窗口、标准ZIP离线和场景重开长按释放已验证，具体来源与应用回归见[回执](test-results/project-menu/README.md)；完整从空白作者任务、暂停中重开和里程碑组合出口继续分别验收。
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="050可完成并交付小型-2d-游戏"></a>
+<a id="两款参考游戏"></a>
+<a id="必须通过的出口"></a>
+<a id="实施顺序"></a>
+<a id="可替换的实现"></a>

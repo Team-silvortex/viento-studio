@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { prepareTopdownGameplayFixture } from './topdown-gameplay-fixture.mjs';
 import { GODOT_ACTION_PROJECT_PAUSE_SCRIPT } from '../../../engine/godot-project-pause-script.mjs';
 export const pauseId = number => `c011ec70-2026-4113-8113-${String(number).padStart(12, '0')}`;
 export const pauseSample = fileURLToPath(new URL('../../../examples/topdown-collect/', import.meta.url));
@@ -22,9 +23,10 @@ export async function godotProjectPauseAuthor(t) {
   const author = path.join(temporary, 'author'), authorSource = process.env.VIENTO_PROJECT_PAUSE_AUTHOR;
   if (authorSource && !path.isAbsolute(authorSource)) throw new TypeError('The browser author workspace must have an absolute path.');
   await fs.cp(authorSource || pauseSample, author, { recursive: true });
+  const fixtureProjection = authorSource ? null : await prepareTopdownGameplayFixture(author);
   const read = async name => JSON.parse(await fs.readFile(path.join(author, name), 'utf8'));
   const write = async (name, value) => { const file = path.join(author, name); await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n'); };
-  const common = { temporary, author, read, write, assemblyId: pauseId(100), menuId: pauseId(30), gameId: pauseId(31), winId: pauseId(32), failureId: pauseId(33), playerId: pauseId(301), menuBindingId: pauseId(400), initialPosition: [140, 380], collectTrackId: pauseId(500) };
+  const common = { temporary, author, read, write, fixtureProjection, assemblyId: pauseId(100), menuId: pauseId(30), gameId: pauseId(31), winId: pauseId(32), failureId: pauseId(33), playerId: pauseId(301), menuBindingId: pauseId(400), initialPosition: [140, 380], collectTrackId: pauseId(500) };
   if (authorSource) {
     const sources = new Set();
     for (const name of await fs.readdir(path.join(author, 'metadata/documents'))) {

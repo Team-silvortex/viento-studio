@@ -23,6 +23,7 @@ test('source archives retain both Rust crates and official examples while exclud
     if (error.code === 'ENOENT') { t.skip('Python is required only for source archive verification'); return; }
     throw error;
   }
+  assert.ok(inputs.includes('README.zh-CN.md'), 'English entry must ship its retained Chinese reference');
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-source-archive-'));
   t.after(() => fs.rm(temporary, { recursive: true, force: true }));
   const root = path.join(temporary, 'application');
@@ -50,6 +51,7 @@ test('source archives retain both Rust crates and official examples while exclud
     required.set(name, { size: bytes.length, sha256: digest(bytes) });
     await write(name, bytes);
   }
+  for (const name of ['README.md', 'README.zh-CN.md']) await retain(name);
   for (const crate of crates) {
     for (const relative of ['Cargo.toml', 'Cargo.lock', ...(await fs.readdir(path.join(application, crate, 'src'), { recursive: true }))
       .filter(file => file.endsWith('.rs')).map(file => `src/${file}`), ...(await fs.readdir(path.join(application, crate, 'tests'), { recursive: true }))

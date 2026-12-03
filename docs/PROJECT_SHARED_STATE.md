@@ -1,23 +1,24 @@
-# 项目会话共享状态
+<a id="项目会话共享状态"></a>
+# Project session shared state
 
-本页能力已纳入源码交付；开发证据保留执行时的 0.1.3 工作树身份，安装及目标设备范围以[当前状态](STATUS.md)为准。
+Godot assembly behaviors share small scalar values during one project run: keys, score, progress, dialogue branches. Scene exit preserves them; a new run, a restarted exported project, or a recovered frozen build run starts **empty**. This is runtime state, not an author document or persistent game save. Local session reports are observations and are never restored as the next game's state.
 
-已收录 [0.1.4 源码](RELEASE_0.1.4.md)。在[项目组装与场景切换](PROJECT_ASSEMBLY.md#运行中切换场景)之上，Godot 行为可以在一次项目运行中共享少量值，例如已取得钥匙、关卡进度、分数和对话分支。场景退出不会清空这些值；重新运行、重新启动导出的工程或恢复冻结工程后再次运行，都会从空状态开始。
+The capability entered source 0.1.4; this guide describes current source **0.3.3**, not a new protocol/version. The locally verified installation remains **0.2.0**. See [Status](STATUS.md), exact [retained Chinese reference](PROJECT_SHARED_STATE.zh-CN.md), [assembly/navigation](PROJECT_ASSEMBLY.md#运行中切换场景), [events](PROJECT_EVENTS.md), and [audio controls](PROJECT_AUDIO_CONTROLS.md). Cross-launch persistence/event replay/live debug mutation remain separate work.
 
-这是运行状态，不是作者文档或游戏存档。宿主会把观察结果记入本机运行会话记录，便于审阅，但下一次运行不会从该记录恢复状态。[项目事件发布与订阅](PROJECT_EVENTS.md)与[行为声音控制](PROJECT_AUDIO_CONTROLS.md)已独立接入；磁盘存档、事件留存重放和实时调试修改尚未接入。
+<a id="在-studio-中使用"></a>
+## Use in Studio
 
-## 在 Studio 中使用
+1. **New Script → Godot / Shared state**, review, create ordinary source draft, save.
+2. Bind it to a saved assembly-member instance. The starter increments `visit_count` on ready; each binding counts independently, even multiple bindings on one instance.
+3. Save behavior, check/rebuild assembly, run. **Build & Run → Session shared state** shows global revision, current values, each key's last source, and last write/deletion.
+4. Filter by key and **Open state source** to reveal the frozen behavior declaration. The view cannot modify state.
 
-1. 打开 **新建脚本**，选择 **Godot / 共享状态**，审阅后进入普通原文草稿并保存。
-2. 将脚本绑定到组装成员场景的实例。起始内容在该行为就绪时累加 `visit_count`；同场景多个绑定会分别调用，同一实例的多条行为也分别计数。
-3. 保存行为、检查并重新构建组装，然后运行。**构建与运行 → 会话共享状态** 显示全局修订、当前键值、各键最后来源，以及最后一次写入或删除。
-4. 按状态键筛选，或点击 **打开状态来源** 返回冻结构建对应的行为声明。该面板只读取观察结果，没有修改游戏状态的按钮。
+English/Chinese/Japanese UI never translates author keys/strings/filenames. Scene switches preserve filter; a new task clears it and old snapshot. After deleting the last key, last-deletion source remains visible. Old protocols lacking observation are not presented as a fully observed empty state.
 
-中英文和日文界面只翻译操作标签，作者的键、字符串和文件名称保持原样。切换场景保留当前筛选；换运行任务清空筛选和旧快照。删除最后一个键后仍能查看最后删除来源。旧项目协议没有此状态快照时，面板不把它当作一个已经完成观测的空状态。
+<a id="行为接口"></a>
+## Behavior interface
 
-## 行为接口
-
-仅项目运行注入 `viento_project` 访问接口，普通单场景运行不注入。每个接口属于发起行为及本次场景访问；场景退出后，即使脚本保留了接口引用，也不能读取或修改后续场景的状态。
+Project runs inject visit/binding-scoped `viento_project`; ordinary single-scene runs do not. Old ports expire at exit and cannot access later scenes.
 
 ```gdscript
 extends Node
@@ -33,42 +34,38 @@ func _ready() -> void:
     project.write_state("visit_count", count + 1)
 ```
 
-| 方法 | 语义 |
+| Method | Result |
 | --- | --- |
-| `read_state(key)` | 返回当前值；键不存在或访问已过期时返回 `null` |
-| `write_state(key, value)` | 成功返回 `true`；相同类型和数值的重复写入返回 `true`，不产生新修订 |
-| `erase_state(key)` | 删除已有键返回 `true`；键不存在或访问已过期时返回 `false` |
+| `read_state(key)` | Current value; null if missing or expired |
+| `write_state(key,value)` | true on success; same type/value returns true without a new revision |
+| `erase_state(key)` | true for an existing key; false when missing/expired |
 
-值支持布尔、有限数字和字符串，不存储 `null`，从而明确区分缺失键。数字的整数／浮点表示统一为数值语义，`1` 与 `1.0` 是同值；`true` 与 `1` 是不同类型。空字符串、`false` 和 `0` 都是有效的已存值。
+Values are boolean, finite number, or valid Unicode string, never null. Numbers use numeric semantics (`1==1.0`), distinct from booleans (`true!=1`); empty string/false/0 are stored values. You may write before request_scene in one callback: navigation queues rather than destroys immediately, so target ready reads the updated value. Reentering creates new nodes/positions but retains session values. [Retry](SCENE_RETRY.md) or [same-scene restart](SCENE_RESTART.md) explicitly overwrites selected keys at the transition; neither creates a new session/save.
 
-可以先写入再调用 `request_scene`；同一回调中排队的切换不会立刻销毁场景，写入在真正退出前仍属于当前访问。目标场景的行为就绪时可读取这些值。返回同一场景会创建新的场景实例，但共享值仍属于本次项目会话，不恢复旧场景节点或坐标。
+<a id="范围与失败处理"></a>
+## Limits and failure
 
-需要在失败页返回关卡时明确复位指定键，可使用[关卡重试](SCENE_RETRY.md)。它把显式初始值和不同成员的切换一起预留，在切换边界应用；未指定的进度、会话修订和预算继续保留，不是新会话或磁盘存档。
-
-## 范围与失败处理
-
-| 限制 | 范围 |
+| Data | Limit |
 | --- | --- |
-| 键 | 区分大小写，1–64 个 ASCII 字符，以字母开头，后续允许字母、数字、下划线、点和连字符；禁止 `constructor`、`prototype`、`__proto__` |
-| 数字 | 有限且绝对值不超过 1,000,000,000 |
-| 字符串 | 有效 Unicode，UTF-8 至多 4096 字节 |
-| 同时存在的键 | 至多 64 个 |
-| 总容量 | 至多 16384 字节：键按 ASCII 字节计，布尔值计 1、数字计 8、字符串按 UTF-8 字节计 |
-| 单次运行的有效变更 | 至多 1024 次；同值写入和删除不存在的键不消耗修订 |
+| Keys | Case-sensitive, 1–64 ASCII, leading letter then letters/digits/underscore/dot/hyphen; reject constructor/prototype/__proto__ |
+| Numbers | Finite, absolute value≤1,000,000,000 |
+| Strings | Valid Unicode, ≤4096 UTF-8 bytes |
+| Existing keys | ≤64 |
+| State size | ≤16384 bytes: ASCII keys, boolean1, number8, string UTF-8 |
+| Effective changes/run | ≤1024; same-value write/absent erase consumes no revision |
 
-每次变更先校验完整候选，再原子更新状态、修订和事件。活跃接口的非法输入或超额会报告对应行为错误并使运行失败，未批准的候选不成为新状态；旧访问调用则直接失效。原有项目访问次数、事件、输出和运行时间限制继续适用。
+Validate the complete candidate before atomic state/revision/event publication. Invalid active-port input or excess fails the run at that behavior; rejected candidates never become state. Expired ports simply fail. Existing visit/event/output/time budgets still apply, and pause/restart does not refill them.
 
-## 中间层和兼容
+<a id="中间层和兼容"></a>
+## Middleware and compatibility
 
-项目协议 2 在就绪时声明空状态修订，状态事件只传当前访问、场景、绑定、实例、对象、操作、键值和连续修订。状态来源位置由通用核心从冻结行为声明推导，执行事件不能引入文件路径。结束事件必须匹配已准入的最终修订；当前对象筛选不会删除项目共享状态。
+Project runtime2 introduced empty-ready revision/state frames with visit/scene/binding/instance/object/operation/key/value/continuous revision. The core derives source from frozen bindings; process events cannot provide paths. Finish must match final admitted revision; instance filtering never removes shared state.
 
-纯契约、事件准入、观察查询、Godot 存储与界面分开。界面接收已校验快照，不直接读取进程输出或执行写状态命令。Godot 适配器声明 `project.shared-state`；这不代表其他后端已经支持该能力。
+Pure contracts/admission/query, Godot storage, and GUI are separate. Descriptor `project.shared-state` grants no other backend support. Assembly author schema1/plan1 and old single-scene contracts are independent. Base audio-control generation originally used Godot0.11/runtime4/assembly5, retaining runtime2 state and runtime3 events; current [content-based protocol selection](PROJECT_BUILD.md#当前项目协议选择) may add animation/physics/input without altering scalar semantics. Old reader compatibility does not bypass changed adapter/tool/generated-byte fingerprints; rebuild affected frozen caches. Older exported projects retain their own code.
 
-作者组装 schema 1、项目计划 1 及旧单场景协议保持，纯读取器显式兼容项目协议 1／2／3。当前新工程使用 Godot 适配器 0.11.0 和项目协议 4，保留协议 2 的状态语义与协议 3 的事件记录，再增加独立实际声音命令记录；生成 `assembly.json` 为 schema 5。适配器指纹改变后，旧本机构建需要重新构建，不绕过来源或生成字节校验。此前导出的独立工程保留自己的生成代码和语义。声音命令不自动修改共享状态，也不把状态值解释为播放器当前状态。
+Generated ZIP includes coordinator/member behaviors/assets, **not current progress**; recipient runs start empty. See [management](BACKEND_PROJECTS.md) and original [shared-state evidence](test-results/project-shared-state/README.md), which retains its actual development version.
 
-工程 ZIP 包含协调器、成员行为与素材，接收方使用 Godot 启动后也会从空状态开始；状态不会作为当前游戏进度打进包内。使用与交付边界见[后端工程](BACKEND_PROJECTS.md)，本轮实际验证见[共享状态验收](test-results/project-shared-state/README.md)。
+<a id="用于动画事件条件"></a>
+## Animation event conditions
 
-
-## 用于动画事件条件
-
-动画状态表可以在收到事件时读取指定共享键并进行有类型比较，无需手写条件脚本。配置、读取时机和缺键规则见[按项目共享状态选择转换](SCENE_ANIMATION.md#按项目共享状态选择转换)。写入或删除共享键本身不会触发动画转换，现有状态观察也不记录各条件的求值过程。
+State tables can read typed shared values when an event arrives; [configuration/timing/missing-key rules](SCENE_ANIMATION.md#按项目共享状态选择转换) are explicit. Writing/erasing a key does not itself trigger transitions. State observation records no per-condition evaluation trace.

@@ -1,0 +1,134 @@
+{
+  "status": "passed",
+  "version": "0.3.3",
+  "date": "2026-12-03",
+  "baselineCommit": "8e757c765850d47626d0302f79a4d5f4e66ee227",
+  "scope": "Source release commit and push; no new installer, tag or GitHub Release.",
+  "application": {
+    "status": "passed",
+    "version": "0.3.3",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "startedAt": "2026-12-03T11:02:55.345232+00:00",
+    "finishedAt": "2026-12-03T11:12:37.588101+00:00",
+    "durationSeconds": 582.243,
+    "exitCode": 0,
+    "counts": {
+      "tests": 10049,
+      "suites": 0,
+      "pass": 9349,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedFiles": 2423,
+    "changedInputs": [],
+    "nativeLeseWorkerConfigured": true,
+    "logSha256": "73112cccc36a95b9a0c633b88093499cb0126431b0f93ff3242f140e60042a09"
+  },
+  "rustCore": {
+    "status": "passed",
+    "counts": {
+      "passed": 420,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0
+    },
+    "exitCode": 0,
+    "trackedLockfilesUnchanged": true
+  },
+  "versionAndArchive": {
+    "status": "passed",
+    "exitCode": 0,
+    "version": "0.3.3",
+    "command": "node --test --test-concurrency=2 --test-reporter=tap scripts/tests/version.test.mjs scripts/tests/source-archive.test.mjs",
+    "node": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+    "counts": {
+      "tests": 8,
+      "suites": 0,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sourceArchiveIncludesBothRootReadmes": true,
+    "versionFilesStillMatchFrozenAudit": true,
+    "tapSha256": "9b95f742c1b9252b0f82c0071f7ee208d4218bcd2f3beda3b336bb78d24a0882"
+  },
+  "documentationLinks": {
+    "documents": 78,
+    "links": 1381,
+    "localLinks": 1366,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 294,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "atlas": {
+    "commands": [
+      {
+        "arguments": [
+          "--write",
+          "--refresh-sources"
+        ],
+        "exitCode": 0
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exitCode": 0
+      }
+    ],
+    "counts": {
+      "ok": true,
+      "mode": "check",
+      "architectures": 11,
+      "functions": 212,
+      "implementations": 643,
+      "bindings": 858,
+      "cells": 3432,
+      "dependencyEdges": 670,
+      "workflows": 177,
+      "historicalChains": 50,
+      "referencedFiles": 3324
+    },
+    "onlyOneExistingDeliveryCellPromoted": true,
+    "oldEvidenceObjectsPreserved": 4027,
+    "otherMaturityCellsPreserved": 3431
+  },
+  "preservation": {
+    "protectedFilesRechecked": 16158,
+    "mismatches": [],
+    "applicationInputsRechecked": 2423,
+    "priorDevelopmentReportsUnchanged": true,
+    "retainedChineseCompanionsUnchanged": true,
+    "originalAuthorSampleDataUnchanged": true
+  },
+  "unchangedContracts": {
+    "studioModules": 24,
+    "declaredCapabilities": 46,
+    "leseOperations": 16,
+    "leseWorkerProtocol": 4,
+    "godotAdapter": "0.49.0",
+    "applicationIdentity": "io.viento.studio",
+    "lastLocallyAcceptedLinuxInstallation": "0.2.0"
+  },
+  "limits": [
+    "Conditional skips are not actual tool, platform or device acceptance.",
+    "Earlier targeted, browser, native and offline development reports retain their original source dates and are not added into a coverage percentage.",
+    "No full from-blank game creation, cross-launch progress, thirty-minute play, standalone-game or installed-candidate acceptance is claimed."
+  ],
+  "candidateContentAudit": {
+    "status": "passed",
+    "path": "candidate-content-audit.json",
+    "findings": [],
+    "scope": "Candidate files before this final audit report and inventory refresh; prior evidence, original data, license, source archive coverage and credential/cache patterns checked."
+  }
+}

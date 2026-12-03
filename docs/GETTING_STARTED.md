@@ -1,23 +1,25 @@
-# 快速开始
+# Get started
 
-先选择运行方式，再创建或打开一份工程。应用、工程和构建缓存分别保存；工程中的正文、类型、模板与资源可以独立迁移。
+[Retained Chinese reference](GETTING_STARTED.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-[当前平台范围](STATUS.md) · [日常工作流](PROJECT_WORKFLOW.md) · [文档中心](README.md)
+Choose a host, then create or open a workspace. The application, workspaces, assets and generated builds are stored separately.
 
-## 选择入口
+[Status](STATUS.md) · [Daily workflow](PROJECT_WORKFLOW.md) · [Documentation](README.md)
 
-| 需要 | 入口 |
+## Choose an entry point
+
+| Need | Entry point |
 | --- | --- |
-| 使用已有桌面安装包 | 从应用图标进入作品库；支持范围以该安装包版本为准 |
-| 使用当前源码功能、新建工程或导入完整包 | 从源码启动桌面版，见下文 |
-| 已有工程，想在浏览器编辑或体验合成样例 | 启动本机编辑服务，见下文 |
-| Android 预览 | 按 [移动端说明](../mobile/README.md) 构建与导入，先确认功能和设备限制 |
+| Use an existing desktop installation | Open the library from the application icon; its installed version determines its features |
+| Use current source features or create/import workspaces | Start the desktop development host below |
+| Edit an existing workspace in a browser | Start the local editing service below |
+| Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-当前源码版本为 **0.3.1**，交付范围见[发布记录](RELEASE_0.3.1.md)。本机最近验收的 Linux AppImage 仍为 **0.2.0**。源码和安装范围分别记录，不代表其他平台验收，见 [当前状态](STATUS.md#版本与交付)。
+Current source is **0.3.3**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
 
-## 从源码启动桌面版
+## Start the desktop host
 
-推荐准备已验证的 Node.js 24、Rust 稳定版及 [Tauri 系统依赖](https://v2.tauri.app/start/prerequisites/)，在仓库根目录执行：
+Prepare tested Node.js 24, stable Rust and the [Tauri system prerequisites](https://v2.tauri.app/start/prerequisites/). From the repository root:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -25,41 +27,37 @@ npm ci
 npm run desktop:dev
 ```
 
-首次运行会下载并校验固定版本的 Node sidecar，准备资源并编译桌面宿主。完成后在首页选择 **新建作品库**，填写名称、保存位置和起始工程模板；也可以 **打开已有文件夹** 或 **导入迁移包**。
+Preparation downloads and verifies a pinned Node sidecar, prepares resources, and compiles the host. In the library, choose New, enter a name and location, and select a starter package. You may also open an existing folder or import an archive.
 
-当前源码提供空白、游戏、文学、戏剧、影视和软件设计。空白工程适合自己定义类型，其余包提供起始文档模板；创建后都由这份工程独立维护。已有工程的正文和类型不会因选择器新增模板而被替换，见 [工程模板](PROJECT_TEMPLATES.md)。
+Blank, game, literature, theatre, film and software-design packages are available. Blank is the default and starts without documents. Types and templates are copied into the workspace and become independently editable. These packages do not replace existing content or automatically create a runnable game. Packaging and cleanup are covered by the [desktop guide](../desktop/README.md). A packaged desktop application includes Node; its users do not need the development toolchain.
 
-桌面打包、平台依赖、资源准备和清理集中在 [桌面说明](../desktop/README.md)。已构建的安装包内置 Node，普通使用者无需另装开发工具。
+## Open an existing workspace in a browser
 
-## 从浏览器打开工程
-
-从源码首次准备本机编辑服务需要 Node.js 24、Rust 稳定版和 WASM 编译目标。共享核心编译后随应用资源分发，正常运行无需 Rust。先准备已有的工程目录，再显式指定：
+The source setup needs Rust and the WASM target to prepare the shared core. Running a prepared application does not need Rust.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 npm ci
-VIENTO_WORKSPACE_ROOT=/完整路径/我的工程 npm start -- --no-open
+VIENTO_WORKSPACE_ROOT=/absolute/path/to/workspace npm start -- --no-open
 ```
 
-按终端打印的地址打开页面，默认是 `http://127.0.0.1:4173/web/?mode=edit`。启动会从正文生成派生索引；保存后继续更新预览。该命令不会替你创建空白工程。需要只读访问时，同样指定工程并运行 `npm run browse -- --no-open`，打开终端打印的浏览地址。
+Open the printed URL, normally `http://127.0.0.1:4173/web/?mode=edit`. Startup builds derived indexes. This command opens an existing workspace; it does not create a blank one. For read-only access, select the same root and run `npm run browse -- --no-open`.
 
-查看默认目录可运行 `npm run workspace -- paths`。环境变量仅为这次命令选择工程，日常设置和外置素材绑定见 [本机数据目录](LOCAL_DATA_STORAGE.md)。服务参数集中在 [脚本说明](../scripts/README.md)。
+Use `npm run workspace -- paths` to inspect local defaults. Environment selection is per command; preferences and external asset bindings are described in [Local storage](LOCAL_DATA_STORAGE.md).
 
-## 完成第一份文档
+## Create your first document
 
-1. 先切换到 **编辑** 模式，再打开 **项目类型与模板**，确认已有类型，或新增自己的类型与起始正文。预览后保存并应用。
-2. 新建文档，选择类型和保存位置，填写标题与内容。源码与字段表共用草稿；首次保存后也可使用分段编辑。
-3. 在桌面／浏览器中通过 **插入素材** 添加图片、视频或音频；先保存正文，再进行分享或备份。
-4. 需要关联档案时，在 **世界与对象** 中添加引用、归属或资源绑定，并先预览修改。角色自己的背景可直接写入角色档案；独立长篇背景可归属角色，详见 [文档模型](OC_DOCUMENT_MODEL.md)。
-5. 分享给读者选择文档 HTML / Markdown 包；在另一个工程复用部分内容选择资源包；换机并继续编辑选择完整 `.viento.zip`，见 [导出](EXPORT.md)。
+1. Enter Edit mode and open Project types and templates. Inspect an existing type or add your own; preview before applying.
+2. Create a document, select its type/location, and enter its title and content. Source and field editors share a draft. Section editing becomes available after the first save.
+3. On desktop/browser, use Insert media for images, video or audio. Save before exporting.
+4. In World and objects, explicitly add references, ownership or registered asset bindings. A character's own background belongs in its document; long/shared background can be linked by ownership.
+5. Export HTML/Markdown for readers, a selective resource package for reuse, or `.viento.zip` to continue editing elsewhere.
 
-切换模式、返回窗口或保存遇到冲突时，按提示保留和处理草稿。导出读取已保存的内容；保存完成而预览刷新失败时，可重试刷新。详细操作见 [项目工作流](PROJECT_WORKFLOW.md)。
+Mode changes and conflicts protect the draft. Exports read saved content. A successful source save followed by an index-refresh error is reported separately; retry the refresh instead of blindly saving again.
 
-## 体验二维场景构建
+## Try 2D creation and execution
 
-仓库的 [examples/scene2d](../examples/scene2d/README.md) 是完整的合成工程。复制整个目录到自己的工程位置后，可通过上述浏览器命令或桌面首页打开它；默认空白工程和游戏设计模板不会自动生成可运行场景。
-
-安装 npm 依赖后，先准备共享 WASM 核心，再检查样例计划；计划检查只读取工程，无需安装 Godot：
+Copy an entire example outside the repository before editing it. [Scene2D](../examples/scene2d/README.md) is a small introduction; [Crystal Courtyard](../examples/topdown-collect/README.md) is an editable game reference with collection, damage, menus, pause and restart.
 
 ```sh
 npm run core:build
@@ -67,22 +65,31 @@ npm run project:build -- --command plan \
   --root examples/scene2d --scene documents/scenes/demo.json
 ```
 
-要真正构建和运行，当前需 Linux 本机以及可执行的 Godot 4 编辑器。将工具放在工程之外，为编辑服务指定绝对路径：
+Planning is read-only and does not require Godot. Actual build/run currently needs a local Linux host and a trusted Godot 4 editor executable outside the author project:
 
 ```sh
-VIENTO_GODOT_BIN=/绝对路径/Godot可执行文件 \
-VIENTO_WORKSPACE_ROOT=/完整路径/scene2d体验副本 \
+VIENTO_GODOT_BIN=/absolute/path/to/Godot \
+VIENTO_WORKSPACE_ROOT=/absolute/path/to/example-copy \
 npm start -- --no-open
 ```
 
-打开 **构建与运行** 后，可先切换 **场景预览** 查看已保存的布局，无需启动 Godot。要验证运行行为，切回 **构建任务**，依次检查计划、构建场景，再选择无头测试或窗口预览。窗口预览需要图形会话；无头测试验证运行逻辑。产物是需要对应 Godot 工具执行的生成工程，记录与缓存位于本机应用缓存目录。场景字段、任务取消、诊断和限制见 [构建指南](PROJECT_BUILD.md)。
+Open Build and run. Scene preview displays saved layout without launching Godot; Build tasks provides plan, build, headless test and window preview. The window needs a graphical session. Generated projects still require their matching engine tool; artifacts and observations live in host cache outside author source. See [Build and run](PROJECT_BUILD.md) for diagnostics, cancellation and bounded-session limits.
 
-需要试验第二后端时，可按 [Bevy 指南](BEVY_BACKEND.md) 单独准备可信无头运行工具，并先核对其支持范围；桌面宿主的默认后端仍是 Godot。
+Bevy is a separate trusted headless tool with narrower capabilities; see [Bevy](BEVY_BACKEND.md).
 
-## 参与开发前的检查
+## Check a development change
 
 ```sh
 npm run check -- --app-only
 ```
 
-这会检查程序语法、版本、接口与临时样例；没有配置原生辅助工具或 Godot 时，相关集成测试会明确跳过。无需为应用检查选择日常作品。原生、浏览器及设备验证按 [测试指南](TESTING.md) 执行；代码和文档维护约定见 [贡献指南](../.github/CONTRIBUTING.md)。
+This checks application syntax, versions, contracts and temporary-fixture tests. Missing optional native tools produce explicit skips. Browser, engine, installed-app and device verification remain separate; see [Testing](TESTING.md).
+
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="快速开始"></a>
+<a id="选择入口"></a>
+<a id="从源码启动桌面版"></a>
+<a id="从浏览器打开工程"></a>
+<a id="完成第一份文档"></a>
+<a id="体验二维场景构建"></a>
+<a id="参与开发前的检查"></a>

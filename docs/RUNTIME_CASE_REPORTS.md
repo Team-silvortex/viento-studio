@@ -1,56 +1,35 @@
-# 批次成员详情与报告导出
+# Case-member reports
 
-本页能力已纳入 [0.0.9 源码交付](RELEASE_0.0.9.md)。保留的“未发布增量”标题和阶段验证描述对应此前 0.0.8 工作树，旧报告版本与条件保持；已安装程序需另行更新。
+[Retained Chinese reference](RUNTIME_CASE_REPORTS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-这项能力随 **0.0.9 源码**交付。它接在[有序验收组](RUNTIME_CASE_SUITES.md)后面：每份实际执行的成员完成后，宿主保存一份独立报告，界面可以查看并下载。先前用例的失败步骤不会被后续会话覆盖。
+Every executed suite member gets an independent report. Open a completed member's details even while later members run, then explicitly download its JSON. Opening/closing details never downloads, reruns or changes expectations/drafts/caret. Unrun/queued/running members do not yet have reports. UI step numbers are one-based; stored stepIndex is zero-based.
 
-## 操作
+## Format and evaluation
 
-1. 在构建工作台保存并运行验收组。
-2. 已完成成员的「查看用例详情」按钮可用。后续成员仍在运行时也可以查看前面的报告。
-3. 详情分别显示执行结果和验收结果，以及实例、步骤、预期位置／状态、实际位置／状态、逐轴容差。界面步骤从 1 开始；JSON 的 `stepIndex` 保持从 0 开始。
-4. 点击「导出用例报告 JSON」，下载 `runtime-case-report-<用例 UUID>.json`。查看或关闭详情不会触发下载。
+viento-runtime-case-report/schema1 has exactly format/schemaVersion/context/executionStatus/targets/definition/samples/evaluation. Context records frozen scene relative path/UUID, build/snapshot/backend, suite/member UUID and **captured raw-source** revisions, plus session UUID or null. Renaming author source later does not rewrite historical context; formatting a definition cannot recreate its raw-source hash.
 
-中文、英文和日文入口一致。查看与导出不改变用例、验收组、正文草稿、光标或运行任务，不用实际值自动更新预期。这里只导出单个已完成成员；批次顺序与汇总仍由原验收组回执记录。
+Targets contain stable instance/object pairs. Pure validation recomputes every check and requires exact evaluation agreement, returning separated deeply frozen data. It accepts no filesystem/DOM/engine handles. The size limit is2 MiB compact UTF-8 JSON including the trailing newline; existing64-step/128-instance/1,024 actor-step/128-check limits remain. Unknown fields, invalid numbers/Unicode, accessors/prototypes/cycles/sparse arrays fail.
 
-## 报告内容与通用层
+Pure consistency does not certify actual engine execution or original author bytes. The current owned host task and pinned file establish provenance; there is no external report import, cross-job history adoption or recovery facility.
 
-`viento-runtime-case-report` schema 1 具有八个固定字段：`format`、`schemaVersion`、`context`、`executionStatus`、`targets`、`definition`、`samples` 和 `evaluation`。
+## Failure semantics
 
-`context` 保存冻结场景的相对来源路径与 UUID、构建 UUID、快照摘要、后端标识、验收组 UUID 与捕获的正文摘要、成员 UUID 与捕获的正文摘要、运行会话 UUID。来源路径属于当时的冻结计划，作者之后重命名文件不会改写它。正文摘要是捕获原字节的 `sha256:` 修订，不能从格式化后的用例定义重新推导。
+Successful execution yields passed or failed assertions. Failed/canceled/timed-out execution yields incomplete with admitted prefix samples/check facts. A member failing before session creation has no samples and sessionId:null. Unrun members have no report. Steps alone cannot reconstruct complete event/sample interleaving and are not a synthetic runtime replay.
 
-`targets` 只有稳定实例 UUID 与对象 UUID；同一对象可以有多个实例。`definition`、`samples` 与 `evaluation` 复用已有用例及步骤采样规则。[纯模块](../engine/runtime-case-report.mjs)重新计算全部检查，并要求存储的评价与计算结果完全一致；返回脱离输入的深度冻结数据。它不读文件、作者解析器、DOM 或引擎。
+If report persistence fails, runtime_report_write stops queued members while preserving committed execution/check/sample facts. A batch can therefore fail even if completed members' checks passed; final summary cannot hide a disk error.
 
-报告上限是 **2 MiB 的实际 UTF-8 紧凑 JSON，包含末尾换行**。原单用例的 64 步、128 实例、1024 个实例×步骤、128 条检查限制保持。解析不接受未知字段、非有限数、稀疏数组、访问器、额外原型、循环引用或无效 Unicode。
+## Host and permissions
 
-纯校验能证明数据结构及评价相互一致；单独拿到一份外部 JSON，不能证明它由真实引擎执行，也不能据此认证其原作者字节。GUI 的可信来源由当前宿主任务和文件 pin 共同保证。报告没有导入、跨任务历史查询或自动恢复入口。
+The host writes member-<UUID>.json in its own suite cache with0600 permissions, exclusive temporary creation and atomic non-overwriting publication. Read rejects linked/replaced/oversized/invalid UTF-8 or inconsistent files, then verifies raw hash, full context and canonical definition hash. Absolute paths/pins stay host-internal.
 
-## 终态与失败
+Authenticated local suite-report accepts only action/jobId/documentId for the **current service's current suite task**. It takes no execution slot and does not recheck tools/open current author source/frozen build, so captured reports remain readable if source/build is later offline. A new owning job or service invalidates old API access. Shutdown drains active reads and rejects late results; it does not scan/adopt previous cache.
 
-| 情形 | 执行结果 | 报告中的验收结果 |
-| --- | --- | --- |
-| 所有步骤完整，预期全部满足 | `succeeded` | `passed` |
-| 所有步骤完整，至少一条预期不满足 | `succeeded` | `failed`；验收组继续执行后续成员 |
-| 执行失败、取消或超时 | `failed`／`cancelled`／`timeout` | `incomplete`；保留已经接收的步骤与各条检查事实 |
-| 后续成员在创建会话前失败 | 非成功终态 | `incomplete`，空采样，`sessionId: null` |
-| 排队、正在执行或未运行 | 尚无终态 | 没有成员报告，按钮不可用 |
+Reports do not enter complete author archives or selective packages. Explicit downloads can be saved independently; CLI suite receipts identify their cache directory. See [Suites](RUNTIME_CASE_SUITES.md), [Cases](RUNTIME_CASES.md), [Testing](TESTING.md) and original scoped reports in the retained reference.
 
-报告保存失败时，宿主停止剩余排队成员并报告 `runtime_report_write`；已经提交的成员执行结果、通过／失败检查与采样仍保留。因此批次任务可以 `failed`，而已完成成员或最终断言汇总仍为 `passed`。磁盘错误不会被最终完整汇总掩盖。
-
-步骤样本不能重建原会话中事件与采样的完整交错顺序，详情不会伪造运行对象回放。
-
-## 宿主、缓存和权限
-
-[可信文件层](../scripts/lib/runtime-case-reports.mjs)在宿主选定的独立 suite 缓存目录写入 `member-<UUID>.json`，权限为 0600，临时文件独占创建后原子发布，已有报告不被覆盖。回读只按成员 UUID 推导文件名，拒绝目录链或最终文件符号链接、文件替换、超限文件、UTF-8／评价不一致；再核对原文件 SHA、完整上下文与规范定义 SHA。文件 pin 和绝对路径保留在宿主内部。
-
-HTTP 使用原本机认证的 `POST /api/project-build`，正文只允许 `action: "suite-report"`、`jobId` 和 `documentId`。它只查询**当前服务的当前验收组任务**。读取不检查工具、不打开作者正文或冻结构建，也不占用执行槽；已经捕获的报告在作者来源离线或构建文件被外部清理后仍可读取。新计划、构建或运行任务取得归属后，旧任务报告不再通过接口读取。关闭服务等待正在读取的报告结束，拒绝迟到结果；新服务不扫描或接管旧缓存。
-
-缓存报告不属于工程正文／素材／元数据，不进入选择式资源包或标准完整工程迁移。显式下载的 JSON 可以自行保存；当前没有缓存历史管理或跨重启报告恢复。CLI 批次命令原样返回宿主回执目录，该目录里可以找到成员 JSON；没有新增任意路径 HTTP 读取或外部报告导入。
-
-## 验证
-
-本轮完整应用检查 **2017／2017**，0 失败／跳过／取消，**430** 个 JavaScript 文件与 API／版本预检通过；新增 **55** 项已包含在全量，定向重复不累加。真实 Chrome **6** 流程、**5** 个唯一任务，中英日 390px、成员详情与显式 JSON 下载通过，作者原字节、编辑草稿和光标保留。准备资源使用固定 Node 24.20.0，核对桌面 **511**／移动 **201** 文件，重点源码 **125**／**79** 份；Godot／Bevy 两个实际后端的报告执行与独立回读见[准备资源记录](test-results/runtime-case-reports/packaged-resources.json)。移动仅执行隔离纯模块，不代表 Android 报告宿主或引擎执行。
-
-1945 份历史证据、9 份冻结后端／WASM、19 份 Rust 源码及 520 份最终产品／测试摘要核对。使用本轮新构建的原生辅助程序完成应用检查，未重跑独立 Rust 测试或准备探针中的原生完整归档迁移。只清理初始不存在的 7 个本轮生成目录，回收 **1.831 GiB**，既有作品、工具、偏好和安装保留；源码仍为 0.0.8 未发布工作树。
-
-复现入口与完整结果见[测试指南](TESTING.md)及[本轮记录](test-results/runtime-case-reports/results.json)。真实引擎、浏览器、准备资源和纯移动模块分别记录；源码／准备副本的通过不代表更新了日常安装版或验收了 Android 引擎宿主。
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="批次成员详情与报告导出"></a>
+<a id="操作"></a>
+<a id="报告内容与通用层"></a>
+<a id="终态与失败"></a>
+<a id="宿主缓存和权限"></a>
+<a id="验证"></a>

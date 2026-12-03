@@ -1,9 +1,14 @@
-# 安全问题报告
+# Security reporting
 
-请通过 GitHub 的 [Report a vulnerability](https://github.com/Team-silvortex/viento-studio/security/advisories/new) 私密报告可利用的安全问题，避免把漏洞细节或私人作品发到公开 Issue。
+[Retained Chinese reference](SECURITY.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-报告请包含应用版本、操作系统、复现步骤、预期影响和最小测试样例。可以使用合成正文、素材和迁移包；请勿附带真实密钥、个人配置或无关作品数据。
+Report exploitable vulnerabilities privately through GitHub's [Report a vulnerability](https://github.com/Team-silvortex/viento-studio/security/advisories/new). Do not publish exploit details or private author projects in an Issue.
 
-当前维护重点是 `main` 分支和最新测试版；报告旧版问题时请注明是否也能在最新版本复现。普通编辑器故障与功能建议可使用 [Issues](https://github.com/Team-silvortex/viento-studio/issues)。
+Include application version, operating system, reproduction steps, expected impact and a minimal synthetic document/asset/archive. Do not include real keys, local credentials or unrelated work.
 
-桌面版默认只向本机提供编辑服务。共享作品应使用编辑器导出或完整项目包；请勿把本地编辑服务直接当作公网服务部署。
+Maintenance focuses on `main` and the latest experimental release. When reporting an older version, state whether the issue reproduces on current source. Ordinary editor bugs and feature requests belong in [Issues](https://github.com/Team-silvortex/viento-studio/issues).
+
+The desktop editor service is local by default. Share exported documents or project archives; do not expose the local editing service as a public web service.
+
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="安全问题报告"></a>

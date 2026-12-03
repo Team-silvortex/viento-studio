@@ -67,10 +67,13 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   if (active(IDS.settings)) { await setupSettings(settings ?? ports.settings ?? {}); initialized.push(IDS.settings); }
   if (ports.inputMap && typeof setupInputMap === 'function') controllers.set(IDS.document, setupInputMap(Object.freeze({ ...ports.inputMap })));
   if (typeof setupSceneCompositionCreate === 'function') mount(IDS.compositionCreate, setupSceneCompositionCreate, options('compositionCreate'));
-  let scriptCreation = null, behaviorBuild = null;
+  let scriptCreation = null, behaviorBuild = null, behaviorEditor = null;
   const returnPorts = options('scripts').sceneReturn;
   const scriptReturn = active(IDS.scripts) && active(IDS.build) && returnPorts?.host && typeof setupSceneScriptReturn === 'function' ? setupSceneScriptReturn({
-    host: returnPorts.host, inspect: returnPorts.inspect,
+    host: returnPorts.host, inspect: returnPorts.inspect, existing: returnPorts.existing,
+    suspendExistingBehavior: request => behaviorEditor?.suspendForScript?.(request) || false,
+    resumeExistingBehavior: (ticket, request) => behaviorEditor?.resumeFromScript?.(ticket, request) || false,
+    discardExistingBehavior: ticket => behaviorEditor?.discardSuspended?.(ticket) === true,
     openScript: request => scriptCreation?.open?.(request) === true,
     suspendBehavior: intent => behaviorBuild?.suspendBehaviorCreation?.(intent) || false,
     resumeBehavior: (ticket, request) => behaviorBuild?.resumeBehaviorCreation?.(ticket, request) || false,
@@ -88,7 +91,11 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
     return Object.freeze({ refresh() { creation?.refresh?.(); editing?.refresh?.(); usageReader?.refresh?.(); },
       dispose() { creation?.dispose?.(); editing?.dispose?.(); usageReader?.dispose?.(); } });
   }, options('scripts'));
-  if (typeof setupSceneBehaviors === 'function') mount(IDS.sceneBehaviors, setupSceneBehaviors, options('sceneBehaviors'));
+  if (typeof setupSceneBehaviors === 'function') {
+    const behaviorPorts = { ...options('sceneBehaviors') }; delete behaviorPorts.requestScriptCreation;
+    if (scriptReturn && returnPorts.existing) behaviorPorts.requestScriptCreation = request => scriptReturn.requestExisting(request);
+    behaviorEditor = mount(IDS.sceneBehaviors, setupSceneBehaviors, Object.freeze(behaviorPorts));
+  }
   if (typeof setupScenePhysics2D === 'function') mount(IDS.scenePhysics2D, setupScenePhysics2D, options('scenePhysics2D'));
   if (typeof setupSceneAnimation === 'function') mount(IDS.sceneAnimation, setupSceneAnimation, options('sceneAnimation'));
   if (typeof setupSceneAudio === 'function') mount(IDS.sceneAudio, setupSceneAudio, options('sceneAudio'));

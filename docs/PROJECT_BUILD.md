@@ -1,481 +1,442 @@
-# 二维场景构建与运行（实验性）
+# Build and run 2D scenes
 
-本页说明从已保存的二维场景到构建、运行和生成工程交付的操作。当前源码版本为 **0.2.10**，支持 Godot 逐角色运动意图、项目键盘映射、受限物理回放验收、垂直平台与事件启停，以及 Bevy 数据通道的受限项目组装、入口回放和已保存用例／验收组；原始留存与有限执行预算分别维护，本机已安装程序仍为 **0.2.0**。当前能力、平台与验收范围统一见[状态页](STATUS.md)，历次开发前言及选型探针移至[历史归档](history/project-build-2026-10-25.md)。
+English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-首次使用先读[项目工作流](PROJECT_WORKFLOW.md)；对照入口和后端支持用[二维功能对接表](FUNCTION_MAPPING_2D.md)。Godot 交付物是需要 Godot 工具的生成工程，Bevy 数据与 Rust 通道各需对应运行程序或工具链；均未接入独立游戏发行。构建入口目前只面向 Linux 本机编辑宿主，静态预览与真实引擎运行分别验证。
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.3; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
-| 需要完成的事 | 阅读入口 |
+Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
+
+<a id="运行记录与留存"></a>
+## Runtime records and retention
+
+Execution outcome and retained raw detail are independent. The UI keeps the latest 32768 UTF-16 log units and128 raw event summaries, with total/retained/removed counts. Cropping avoids splitting surrogate pairs. Removed detail does not reverse success or mean its business event never happened.
+
+Interactive project sessions (`smoke:false`) retain128 raw frames plus `eventRetention`/independent `lifecycle`; bounded smoke/replay retains complete records within 4096 frames. Pure readers default to4096 but hosts may choose smaller windows. Current callbacks still receive every newly admitted frame. Semantic state/event/audio/animation/causal ledgers do not disappear with raw tails. Suite transitions clear the previous case's detail, preserving removal counts. Legacy hosts without retention metadata make no completeness claim.
+
+Godot project session/task interfaces also expose:
+
+| View | Meaning and retention |
 | --- | --- |
-| 从设定建立可执行场景 | [创建场景](#创建场景) · [同一 OC 的投影](#使用同一-oc-的不同投影) · [配方转场景](#配方接入二维构建) |
-| 修改保存场景或当前草稿 | [编辑已有场景](#编辑已有场景) · [保存态布局](#编辑场景布局) · [草稿布局](#调整当前文本草稿的布局) · [分组大纲](#场景分组与大纲) |
-| 配置场景能力 | [行为](SCENE_BEHAVIORS.md) · [声音](SCENE_AUDIO.md) · [动画](SCENE_ANIMATION.md) · [物理](SCENE_PHYSICS2D.md) |
-| 预览、组装、检查与构建 | [静态场景预览](#场景预览选项卡) · [项目组装](PROJECT_ASSEMBLY.md) · [编辑器工作台](#编辑器工作台) |
-| 运行并定位问题 | [任务问题列表](#当前任务问题列表) · [运行对象](RUNTIME_OBJECTS.md) · [验收用例](#运行验收用例) · [批量验收](RUNTIME_CASE_SUITES.md) |
-| 交付、核对与迁移 | [后端工程管理](BACKEND_PROJECTS.md) · [工程交付](BACKEND_PROJECTS.md#交付生成工程) · [记录与清理](#记录与清理) |
-| 查询数据接口与版本 | [场景声明](#场景与引用) · [数据与适配边界](#数据与适配边界) · [当前项目协议选择](#当前项目协议选择) · [源码 CLI](#运行样例) |
+| `executionClock` | Actual idle/physics frame pairs, seven cumulative budgets/window deltas; latest 32 windows with removed count |
+| `causalAnchors` | Unsettled deliveries and referenced entry/completion provenance, separate from raw-frame/time-window retention |
+| `executionFrames` | Exact admitted business-receipt engine counters, consecutive position, business identity; latest 128 |
+| `animationRequests` | Request IDs, acceptance clock, binding/target, evidenced apply/discard;128 terminal tail plus all pending |
+| `audioRequests` | Independent audio IDs/budgets/terminal tail; actual playback/stop receipt, not speaker output |
+| `eventPositions` | Exact publication and handled/skipped receiver frame positions; latest 32 settled publications plus all pending |
 
-0.2.6 源码保存**调度观察**：Godot新项目在 `session.json.executionClock` 记录真实引擎 idle／physics 帧对、七维累计预算及各窗口差值，保留最近32窗并注明移出数量。任务接口也提供此字段，当前没有新增界面控件。取消或异常保留最后有效摘要并标为 `incomplete`；它不保证包含强制终止前尚未输出的全部消耗。没有预算调用的正常会话保存一个零用量终态窗口。观察窗口不是完整因果事务，累计额度仍不重置，具体合同见[后端调度观察](BACKEND_MIDDLEWARE.md#执行调度观察)与[验证专题](test-results/runtime-execution-clock/README.md)。
+Cancellation/notification failure keeps the last valid incomplete snapshot. `pending` means insufficient outcome evidence; a callback may already have executed. Do not infer cancellation/non-execution or invent discarded results. Removed frame positions are not reconstructed from older anchors. Event positions have a separate read-only UI tied to the frozen task/backend. See [Middleware observation contracts](BACKEND_MIDDLEWARE.md).
 
-项目会话及任务状态另提供 `causalAnchors`：在最近记录之外保留未完成投递和仍被进入／完成引用的来源，区分全局命令截止与准确的实例播放命令。原始帧或时钟窗口移出不自动释放这些引用；`retention`只描述锚点投影，完整语义账本和有限累计预算仍在。字段和真实长尾验证见[因果保留](test-results/runtime-causal-anchors/README.md)。
+These are bounded-session facilities, not unrestricted continuous running. Cumulative limits still include128 event publications,1024 state changes,256 audio commands,256 animation commands,64 visits, plus frames/output/time. Shared budget accounting does not reset business IDs, queues, or causal ledgers. Historical validation counts remain in their respective reports.
 
-0.2.6 源码另保存**业务回执位置**：新Godot项目把每个已接受业务帧的真实idle／physics计数、连续位置索引与业务身份保存到 `session.json.executionFrames` 和任务接口，默认保留最近128条。它独立于预算窗口，零成本回执也有位置；取消或通知错误保留最后有效位置并标为 `incomplete`。当前无新增界面入口，也不为已移出的位置或更早因果锚点推算时钟。新增0.34能力和库存必须匹配冻结重生成结果，旧构建指纹改变时需要显式重建。见[合同](BACKEND_MIDDLEWARE.md#业务回执的精确引擎帧)与[实测](test-results/runtime-execution-frames/README.md)。
+<a id="从内置编辑到工程交付"></a>
+## From authoring to generated delivery
 
-新动画项目还保存 `session.json.animationRequests` 和任务同名快照：请求ID、接受时钟、冻结绑定来源与目标，以及有完整证据的应用或中止结果。默认保留最近128条终态，全部未决请求另行保留；计数和retention明确说明总量、保留与移出。**pending只表示结果证据未齐**，业务回执可能已经执行，但进程中断或通知错误使后续applied未到达；不能据此推定尚未执行或已取消。此能力仍是会话／任务接口，没有新增界面。含动画而无音轨项目生成0.35.0，两者均无时保持0.34.0；合同见[动画请求观察](BACKEND_MIDDLEWARE.md#动画排队请求观察)，验收范围见[专题](test-results/runtime-animation-requests/README.md)。
+Create setting documents/fields, explicit [projections](OBJECT_PROJECTIONS.md), and scene instances. Save optional behavior/audio/animation/physics/camera/HUD declarations, then check/build a scene or [assembly](PROJECT_ASSEMBLY.md). Successful output can be reviewed in **Backend projects → Details → Deliver project** and exported as `.viento-build.zip`.
 
-含音轨项目另保存 `session.json.audioRequests` 和任务同名快照，生成外层为0.36.0。音频与动画分别拥有请求ID、256次请求预算、64条待处理容量和128条默认终态尾部；共用观察代码不合并两域计数。音频applied须对应已准入audio-command及精确帧，只证明后端播放／停止调用已有回执，不能视为设备出声。缺完整终态时保持pending，取消不制造discarded；当前没有新界面。合同见[音频请求观察](BACKEND_MIDDLEWARE.md#音频排队请求观察)，开发阶段原生及兼容范围见[专题](test-results/runtime-audio-requests/README.md)；其中完整检查8626项、8070通过、556条件跳过属于该专题时点。
+Delivery includes inventory-approved generated scripts/assets, not original author snapshots, logs, tools, caches, or binaries. Use `.viento.zip` for the complete editable source project. Scene3D has a separate path. Source TXT and generated state-table editing are built in; external IDE/LSP is still separate work.
 
+<a id="文件内片段组合实验"></a>
+## Composition recipes
 
-项目事件另保存 `session.json.eventPositions` 和任务同名快照：已有发布回执及每个handled／skipped接收者回执分别记录精确时钟与业务帧索引，默认保留按发布序号最近32条已结清记录加全部未决记录。原始事件与执行帧尾部移出后，未决发布仍保留来源及已确认的部分投递位置；取消时pending不表示回调未执行，也不会产生推测的丢弃结果。只有项目协议≥3且已有精确业务帧能力的Godot读取链选择此视图，没有新增生成层；backend版本和产物保持，旧冻结构建仍因新的宿主读取器指纹须重建。0.2.6 在构建对话框提供独立只读事件位置面板，中英日显示发布和逐接收者已确认帧及留存范围；仅展示当前后端与冻结任务匹配的有效快照。未确认只表示缺少回执，回调可能已经执行。Bevy目前不支持项目事件。事件位置的定向171项及真实Godot六案、全量与兼容结果见[开发报告](test-results/runtime-event-positions/README.md)，合同见[中间层](BACKEND_MIDDLEWARE.md#项目事件发布与投递位置)。[面板专题](test-results/runtime-event-positions-ui/README.md)另有定向162／162和真实Chrome组件三语／两尺寸共6组合成快照验证，并通过受控本地服务核对构建对话框的任务切换和无效快照清除；该轮未运行Godot或安装程序。其app-only完整检查8684项、8122通过、562条件跳过、零失败／取消属于升版前0.2.5工作树，不改标为0.2.6重跑。
+`scene:compose` expands repeated file-local fragments into existing Scene2D v3 using explicit instance/group IDs and overrides. Default CLI output is stdout; `--emit bundle` adds original recipe digest/JSON-Pointer provenance. It neither writes/registers documents nor starts an engine.
 
-## 运行记录与留存
+Saved/current-draft recipe previews locate templates, overrides, offsets, and IDs. [Composition editors](SCENE_COMPOSITION.md) review and apply source drafts independently. A recipe preview does not authorize Scene2D layout writes. Materialize a new ordinary scene before runtime building; generated scene edits do not write back to its recipe.
 
-0.2.5 收录的构建与运行工作台把**运行结果**与**当前保留的原始细节**分别呈现。原始细节旁显示日志和原始事件摘要的总量、当前保留量及已移出量；移出旧记录不会将成功改成失败，也不说明相应业务没有发生。
+<a id="编辑器工作台"></a>
+## Build workbench
 
-- 工作台保留最近32768个UTF-16代码单元的日志和最近128条原始事件摘要。日志裁剪避开代理对内部，避免把表情切成半个字符；代码单元数量不等于字节数或显示字符数。
-- 项目交互运行（`smoke:false`）的会话原始帧也保留最近128条，`session.json` 的 `eventRetention` 记录保留范围，`lifecycle` 独立记录是否已接收合法启动／结束帧。帧范围序号属于原始帧，不是项目事件的业务序号。
-- 有限测试／回放仍保留既有完整原始记录，上限4096条。纯项目读取器默认也保持4096，可由宿主选择更小窗口；单次输入及回调始终获得全部本次通过校验的帧。
-- 项目事件、共享状态、声音、动画和因果来源仍使用原来的完整语义账本；原始摘要移出不删除这些账本。批量验收切换成员会清空上一成员摘要，累计已移出数量仍保留；失败和取消也可查看已经收到的记录。
+Configure trusted local startup environment, never through HTTP/model input:
 
-旧宿主未提供留存信息时，界面不推算或宣称记录完整。运行状态继续依据原有诊断和对应模式的生命周期要求，不再从保留数组中寻找已经移出的启动帧。
+| Backend | Configuration | Execution |
+| --- | --- | --- |
+| Default Godot 4 | `VIENTO_GODOT_BIN=/absolute/path/to/Godot` | Build, headless, supported windows |
+| Bevy data | `VIENTO_EXECUTION_BACKEND=org.viento.bevy`, `VIENTO_BEVY_BIN` | Trusted headless data runtime |
+| Bevy Rust | `VIENTO_EXECUTION_BACKEND=org.viento.bevy-rust`, `VIENTO_BEVY_RUST_CARGO`; cold compile may need `VIENTO_EXECUTION_TIMEOUT_MS=300000` | Offline Cargo build/check and bounded headless run |
 
-这是持续运行的准备工作，**尚未解除累计执行限制**：项目事件128次、状态修改1024次、声音／动画命令各256次、场景访问64次，以及协议帧、进程输出和运行时限仍适用。当前已把七维累计准入额度抽成共用组件，业务序号与当前队列容量分别维护；仍需设计调度周期和有界因果账本，不能直接清零身份序号或静默删除账本。验证见[运行观察留存专题](test-results/runtime-observation-retention/README.md)与[执行预算专题](test-results/runtime-execution-budget/README.md)。
+One backend is fixed per service start; author backend choices do not switch it. No configured tool still permits static preview/neutral plan checks. **Check tool identity** explicitly probes compatibility/version without a build task or source write; refresh never launches it automatically. Failed probes do not disable neutral planning. Actual build/run rechecks identity. See [Bevy](BEVY_BACKEND.md) and [Middleware](BACKEND_MIDDLEWARE.md).
 
-## 从内置编辑到工程交付
+1. Save drafts, open **Build & Run**, select a registered scene or assembly.
+2. **Check plan**; inspect source/resource/binding counts and snapshot identity. Then explicitly build. Changed author input invalidates old approval.
+3. Explicitly **Headless test** or **Window preview** the successful frozen output. Later author edits require another build.
+4. Inspect [runtime objects](RUNTIME_OBJECTS.md), events, diagnostics, logs, and source mappings. State changes without new position samples are labeled.
+5. Inspect backend-project inventory/provenance, then explicitly prepare/download delivery. Later author edits cannot leak into it.
+6. **Cancel task** stops execution. Return/Esc merely closes the panel; reopen to observe the continuing task. Service/project shutdown cancels and awaits exit. Delivery has its own cancel/temp cleanup; desktop save dialogs must finish/cancel first.
 
-当前主路径是 **设定 → 投影 → 场景实现 → 组装打包 → 工程交付**：用文档／字段表编写设定，内置投影和场景表单建立明确用途与实例，再从已保存 Scene2D 检查计划并构建。成功工程可在 **后端工程 → 工程详情 → 交付工程** 审阅并导出 `.viento-build.zip`。必要素材和脚本随登记的生成清单携带；原始作者快照、运行日志、缓存和工具不随包复制。Godot 与 Bevy 仍各自需要其运行工具，完整作者迁移继续使用 `.viento.zip`。
+One service has one task slot, including delivery until ZIP writing/final verification ends. Window stages allow five minutes; headless defaults30 seconds. Host `VIENTO_EXECUTION_TIMEOUT_MS` accepts1–300000 ms; browser requests cannot override it. Successful projects persist in a local catalog across service starts but require revalidation and explicit run selection. Auto-cleanup retains the latest three service-owned unchanged ordinary outputs; external changes/new files/links/reports prevent deletion and are explained. Other sessions/CLI output are not silently adopted or cleaned. See [Backend projects](BACKEND_PROJECTS.md).
 
-这条交付路径只接入现有 Scene2D 构建目录；Scene3D 与片段配方各自的内置创作、预览及 CLI 能力没有自动并入。当前内置源码编辑可修改已登记 TXT 脚本；[行为编辑器](SCENE_BEHAVIORS.md)提供绑定、参数和信号表单，动画状态表可生成并重新编辑严格匹配的 GDScript。外部 IDE／LSP 接口仍待独立接入。总体操作见[项目工作流](PROJECT_WORKFLOW.md)，包的核对与生命周期见[工程交付](BACKEND_PROJECTS.md#交付生成工程)。
+If saved source goes offline after a successful capture, existing frozen tasks/builds remain inspectable/runnable and the last scene list gets a separate source warning. New plans/builds need source restored; an initially invalid project still fails.
 
-## 文件内片段组合实验
-
-独立 `scene:compose` CLI：一份配方内的片段可以多次放置，显式保存各实例／组 UUID 与局部覆盖，Rust 展开为现有 Scene2D v3。默认只向 stdout 输出场景，`--emit bundle` 附带配方原始字节摘要和 JSON Pointer 来源；不写工程、不登记依赖、不启动引擎。场景预览选项卡已支持已登记配方的保存版和当前未保存原文，能够分别定位模板、覆盖、偏移和身份的真实来源。配方预览不授予 Scene2D 编辑权限；同一份配方处于当前源码编辑时，可通过[单实例覆盖](SCENE_COMPOSITION.md#编辑单个实例的局部覆盖)对话框检查修改、应用到原文草稿并普通保存。构建、运行及布局写入仍只处理普通 Scene2D，编辑独立生成场景不会回写配方。用法、样例和 `scene.create` 接入边界见[场景片段组合](SCENE_COMPOSITION.md)。
-
-## 编辑器工作台
-
-在 Linux 本机编辑服务中，用宿主环境变量 `VIENTO_GODOT_BIN` 配置 Godot 4 的绝对路径，然后打开工程。工具配置不写入作品，也不从网页请求接受任意程序路径。未配置工具时仍可检查场景计划，构建／运行按钮会提示缺少工具。
-
-Godot 仍是默认后端。尝试第二引擎时，在启动服务前设置 `VIENTO_EXECUTION_BACKEND=org.viento.bevy` 与 `VIENTO_BEVY_BIN`，先构建可信运行程序并使用无图场景；Rust 作者行为改选 `org.viento.bevy-rust`，配置实际工具链的 `VIENTO_BEVY_RUST_CARGO` 与冷编译预算 `VIENTO_EXECUTION_TIMEOUT_MS=300000`；完整命令见 [Bevy 指南](BEVY_BACKEND.md)。宿主每次固定一个后端，网页没有选择器。Bevy 只开放构建／无头测试，窗口入口禁用；工具与后端不写入作品。
-
-使用 **检查工具身份**：显式检查已配置工具是否与后端兼容，显示版本或缺失／不兼容／超时等原因。检查可以在保留编辑草稿时执行，不创建构建任务；状态刷新不会自动启动工具。检查失败后仍可检查计划及预览场景，实际构建与运行仍会重新校验工具。完整契约见[工具身份检查](BACKEND_MIDDLEWARE.md#工具身份检查未发布增量)。
-
-1. 先保存编辑草稿，打开顶部 **构建与运行**，选择已登记的 Scene2D JSON 文档。当前文档是场景时优先选中它。
-2. 点击 **检查计划**，核对场景、角色／资源数量及快照标识，再点击 **构建场景**。计划后作者文件变化会拒绝构建，要求重新检查。
-3. 构建成功后手动选择 **无头测试** 或 **窗口预览**。运行使用最近成功产物的固定快照；后续编辑需重新构建。
-4. 当前运行任务的 **运行对象** 区域显示实例／定义 UUID、移动状态和启动／结束位置样本，可本地检索并打开冻结声明；状态变化后位置未更新时会明确标注。实际操作和只读查询见[运行对象](RUNTIME_OBJECTS.md)。
-5. 面板显示导入、脚本检查、引擎启动及运行状态；诊断可返回源文档，原始日志和事件可展开查看。未保存草稿会阻止新任务，跳转仍沿用编辑器的草稿确认。
-
-6. 在 **后端工程** 中查看所需成功工程的详情，核对来源与文件后点击 **交付工程 → 准备交付包**，完成后下载或保存。交付不选择运行目标，也不重新执行引擎；后续作者修改不会混入已生成的包。
-7. **取消任务** 停止当前构建／运行任务。返回编辑器或按 Esc 仅关闭构建面板，任务继续，顶部按钮显示进行中；重开可继续观察。交付窗口有独立取消和清理规则，桌面保存窗口先完成或取消再返回。关闭宿主服务或桌面工程时取消任务并等待执行退出。
-
-点击构建诊断的 **打开原文** 后，编辑器会保留[当前诊断说明和定位状态](SCENE_BEHAVIORS.md#原文诊断上下文)。修改后需显式重新检查；打开诊断、展开详情或关闭提示均不会保存或重新构建。
-
-同一服务同时运行一个任务。窗口预览每阶段最多五分钟，无头测试默认每阶段 30 秒；宿主可用 `VIENTO_EXECUTION_TIMEOUT_MS` 配置 1–300000 毫秒，网页请求不能改写。服务实例只自动回收自己创建且内容未变的普通输出，保留最近三份；外部修改、新增文件、链接和运行报告会保留，并在工程列表说明原因。先前会话和 CLI 缓存不自动清理或接管。成功工程按本机持久索引跨服务列出，重启后需重新核对并明确选择运行目标；未登记旧目录仍可用 CLI 只读检查。交付准备也占用同一任务位置，直至 ZIP 写入和最终复核结束，之后下载冻结包不占构建位置。详见[后端工程管理](BACKEND_PROJECTS.md)。
-
-源工程离线后仍可观察已有任务：已拥有成功冻结构建时，源目录读取失败会保留最近场景列表、显示单独提示，已有产物仍可运行和观察。新计划／构建需要重新读到作者文件，源工程恢复后刷新可解除提示；首次打开无效工程仍报错。
-
-面板支持中英日及窄屏布局。当前只在本机 Linux 编辑服务声明能力；浏览服务器和 Android 没有构建入口。新 HTTP 路由同时校验真实回环连接、Host／Origin，POST 沿用编辑写入鉴权；客户端只能提交场景、已登记构建和任务 ID；inspect 可附实例／定义 UUID，只读当前运行对象样本。不能传工具路径、输出路径或任意命令。
-
-Godot 构建执行导入和脚本检查，旧 Bevy 执行场景数据检查，Bevy Rust 执行离线 Cargo 编译检查；阶段属于各适配器。使用源码 CLI 可通过 `--backend <已登记后端 ID> --tool <本机绝对路径>`明确选择。原 `--godot` 仅为 Godot 旧别名；默认中立 `plan` 保持只读，显式后端的 `plan` 另检查对应能力。
-
-工具检查无需打开工程，也不生成输出；它只接受后端、工具和可选 1–12000 毫秒预算。成功退出为 0，缺失／不兼容／取消等结果退出为 1；JSON 的 `toolStatus` 不含本机路径。
+Only Linux local edit service exposes the build routes. Loopback connection, Host/Origin, and write authentication are enforced. Clients submit scene/build/task IDs, not executable/output paths or commands. Inspection accepts optional instance/definition filters. Source CLI can choose a registered backend/tool explicitly; `--godot` is a legacy Godot alias. Neutral `plan` is read-only; backend-specific `plan` also checks capability admission.
 
 ```sh
-node scripts/project-build.mjs --command tool-check --backend org.viento.bevy --tool /绝对路径/viento-bevy-runtime
-node scripts/project-build.mjs --command tool-check --godot /绝对路径/Godot --timeout-ms 12000
+node scripts/project-build.mjs --command tool-check --backend org.viento.bevy --tool /absolute/path/to/viento-bevy-runtime
+node scripts/project-build.mjs --command tool-check --godot /absolute/path/to/Godot --timeout-ms 12000
 ```
 
-<a id="运行验收用例未发布"></a>
+Tool-check needs no project/output, permits1–12000 ms, exits0 on success/1 otherwise, and omits local paths from `toolStatus`.
 
-### 运行验收用例
+<a id="运行验收用例"></a>
+### Runtime cases
 
-对冻结 plan 2 可把控制程序与位置／状态预期组成[运行验收用例](RUNTIME_CASES.md)，在工作台显式运行，也可用 CLI `run --runtime-case /绝对路径/用例.json`。它与 `--control-program` 互斥；原有限输入与采样预算继续适用。进程成功与验收通过分别展示：不满足预期为验收失败，取消／超时／缺样本为未完成，保留实际已采样值。用例可明确登记、保存、载入或另存到工程；包装绑定场景身份，选择式资源包携带依赖，CLI 兼容该包装与原纯用例。用例、验收组与成员报告分别见[RUNTIME_CASES](RUNTIME_CASES.md)、[RUNTIME_CASE_SUITES](RUNTIME_CASE_SUITES.md)和[RUNTIME_CASE_REPORTS](RUNTIME_CASE_REPORTS.md)；有行为、声音、动画或物理的工程不能据此推导支持有限回放。
+Supported frozen plan 2 can combine control input with expected position/state in [runtime cases](RUNTIME_CASES.md). CLI `run --runtime-case /absolute/path/to/case.json` is mutually exclusive with `--control-program`. Execution success and assertion pass differ: failed assertions are failures; cancel/timeout/missing samples are incomplete. Explicit save/load/Save As registers scene-bound cases, packaged with dependencies; CLI reads wrappers or original pure cases. [Suites](RUNTIME_CASE_SUITES.md) and [reports](RUNTIME_CASE_REPORTS.md) are separate. Behavior/audio/animation/physics support must not be inferred from simple plan 2 replay.
 
-### 有限控制回放
+<a id="有限控制回放"></a>
+### Bounded control replay
 
-支持的后端与无行为计划另有 **编辑控制回放 → 控制回放**。编辑四个方向布尔值、固定时长和有限步骤，在已批准冻结构建上执行；全局 schema 1 保留原语义，schema 2 可按冻结 plan 2 实例 UUID 分别输入，未列实例每步释放。**输入示例的目标 → 生成输入示例**提供全局或单实例起点；只有点击生成才替换 JSON。运行对象显示逐步样本及完成步数。只用于无头测试，不写入工程；普通 **无头测试** 保持原 smoke。JSON 错误、对象与步骤联合超限、草稿、过期批准或行为计划不能启动回放。
+For supported behavior-free plans, **Edit control replay → Control replay** edits four directional booleans and bounded steps. Schema1 remains global; schema 2 targets frozen plan 2 instance IDs, with omitted instances released each step. **Generate input example** explicitly replaces JSON with global/single-instance input. Run uses approved frozen output, shows samples/completed steps, and writes no author source. Normal headless smoke remains unchanged.
 
-CLI 的 `run` 可选 `--control-program /绝对路径/程序.json`，不能与窗口、截图或交互长运行同用。1–64 步、每步至多 0.25 秒、总时长至多 8 秒、最后全释放且对象数 × 步数至多 1024；schema 2 另限每步 128 行、全程序 1024 行输入，未知实例提前拒绝。CLI 文件 schema 1 至多 16 KiB、schema 2 至多 256 KiB；完整格式、接口和引擎版本见[有限控制回放](RUNTIME_CONTROL.md)。HTTP 仅在 `run` 新增纯数据 `controlProgram`，不接磁盘路径或执行命令；已有 inspect 可读取控制采样摘要。
+CLI `--control-program` cannot combine with windows/capture/interactive. Limits:1–64 steps,≤0.25 s each,≤8 s total, final release, object-count×steps≤1024. Schema2 also≤128 rows/step and1024 rows total; unknown targets fail before run. Files≤16 KiB for schema 1/256 KiB for schema 2. HTTP accepts pure `controlProgram`, never paths/commands. See [Runtime control](RUNTIME_CONTROL.md).
 
-### 物理输入回放与验收
+<a id="物理输入回放与验收"></a>
+### Physics replay and acceptance
 
-物理工程使用独立的 **编辑物理输入回放** 与 **编辑物理验收**。受限 Godot 单场景项目支持五动作、30 步固定物理回放；全局输入版本 1 保留，0.2.10 增加按实例 UUID 的版本 2。点击 **转为逐角色输入** 后通过 **物理输入目标** 分别编辑，切换视图不改整份 JSON；运行和保存仍包含全部实例。角色资格及八目标预算由冻结计划核对，验收内嵌输入同样检查，失败不会创建运行任务。
+Separate editors provide five-action,30-step fixed physics input for restricted Godot single-scene assemblies without behavior/audio/animation. Version1 is global; version 2 targets up to eight qualified `arrows` characters. **Convert to per-character input** and the target selector change editing scope without dropping other targets. Frozen-plan eligibility and budgets are checked before task creation, including embedded case input.
 
-回放文档和验收文档分别显式保存，随场景依赖进入资源包；恢复后重新组装、构建再运行。HTTP 使用纯数据 `physicsControlProgram` 或 `physicsReplayCase`，Node 宿主有对应可选参数；本轮未为命令行新增物理回放文件选项。完整格式、操作、能力边界和真实运行证据见[物理指南](SCENE_PHYSICS2D.md#物理项目输入回放)。
+Replay and acceptance documents save independently and migrate with scene dependencies; rebuild after import. HTTP/Node use `physicsControlProgram` or `physicsReplayCase`; no CLI physics-file option is provided. See [Physics replay](SCENE_PHYSICS2D.md#物理项目输入回放).
 
-## 场景预览选项卡
+<a id="场景预览选项卡"></a>
+## Static scene preview
 
-打开 **构建与运行**，选择场景，再切换 **场景预览**。无需配置或启动 Godot；默认的 **构建任务** 选项卡保留原有计划、构建、测试和日志流程。
+Select a scene in **Build & Run → Scene preview** without launching/configuring an engine. Saved declarations provide background, decoded images, centers, effective sizes/colors/draw order, and projection inheritance. Zoom/fit/pan/grid and object selection affect views only. **View field source** locates scene overrides or projection inheritance using checked revisions/UTF-16 ranges; stale/approximate ranges preserve the current cursor/draft.
 
-- 画布按已保存声明显示背景、图片、角色中心位置、尺寸、颜色与前后顺序，使用解析后的投影继承和场景覆盖值。
-- 可缩放、适配画布、平移及切换网格；点击画布或对象列表选中角色，在检查栏查看有效配置，点击 **查看字段来源** 打开原文编辑器并选中对应值。继承值定位到投影配置，局部覆盖定位到场景声明；宽度和高度可分别定位。原文变化或合成字段只有近似范围时会显示说明，不盲选旧位置；已有未保存草稿和光标保留。查看操作不写文件。
-- **编辑场景布局** 打开独立的位置草稿画布，见下方操作；**编辑场景** 打开已有完整表单。保存后重新读取预览；**预览已保存场景** 读取外部保存的最新内容。默认读取保存版本；当前场景的未保存原文可通过 **预览当前草稿** 单独查看，见下节。
-- 保存版本无效时显示诊断并移除旧画面。草稿预览失败保留同一场景上一次有效画面，并明确标出画面与诊断各自的来源。切换场景会清理旧结果；关闭面板取消请求，草稿模式仅保留一份已解码画面供返回编辑器后继续查看。切换选项卡不取消正在进行的构建任务。
+**Edit scene layout** opens position-only drafts; **Edit scene** opens the full form. Save then refresh, or explicitly **Preview saved scene** after external edits. Invalid saved source clears the old image; invalid current draft retains the last valid image with separate image/diagnostic provenance. Scene switches clear results; closing cancels requests and releases resources. Switching tabs does not cancel builds.
 
-布局移动、吸附、对齐和位置批次校验由共享 Rust/WASM 核心执行；源码草稿的严格结构检查和精确坐标补丁也由同一核心执行，界面仍负责手势和绘制。核心无法加载时会提示，已保存场景仍可预览；仅支持旧布局操作的核心不能执行源码草稿回写。
+Static preview never advances movement/state/behavior. A valid geometry image may coexist with invalid bindings. Browser image/font/SVG rendering is not pixel-identical Godot proof. Rust/WASM owns layout geometry/history and strict source coordinate patches; unavailable core leaves saved preview working, and an old layout-only core cannot patch source.
 
-这是静态设计画布。预览选项卡可显示保存状态或当前原文草稿，布局编辑器另有位置草稿；这些视图都不推进移动／状态机。图片由浏览器解码，字体与 SVG 光栅化不承诺和 Godot 逐像素一致；运行行为仍通过 **构建任务 → 无头测试／窗口预览** 验证。静态预览不校验或执行行为清单，保存态行为绑定错误也可能得到有效几何预览；这不表示行为可以构建或运行。
+`POST /api/scene-preview` captures the same source/registration/resource hashes and returns portable data plus session resource URLs. GET reads frozen images, DELETE releases. Local auth applies. At most two snapshots/128 MiB images,10-minute expiry, service-exit cleanup; no project/disk preview cache.
 
-服务使用同一快照捕获和 Scene2D 规划器，核对正文、登记及图片摘要。`POST /api/scene-preview` 接受场景 ID，返回可移植计划及会话资源 URL；`GET` 只读取相应冻结图片，`DELETE` 释放快照。路由仅开放给 Linux 本机编辑服务，沿用本机连接与写入鉴权检查。最多保留两份快照且图片总字节不超过 128 MiB，十分钟过期，退出服务时清理；不写入作品或磁盘预览缓存。
+<a id="预览当前场景原文草稿"></a>
+### Preview the current source draft
 
-### 预览当前场景原文草稿
+For a registered Scene2D v1/v2/v3 in source mode, modify JSON and **Preview current draft** for that same scene. Valid content updates canvas/outline/provenance; partial JSON retains the last valid view but shows current diagnostics. Returning to the same scene reparses the current page draft; page reload does not restore preview cache.
 
-1. 在主编辑器打开一个已登记的场景 JSON，修改原文后进入 **构建与运行 → 场景预览**，选择同一场景，点击 **预览当前草稿**。
-2. 有效草稿会更新静态画布、分组大纲和字段来源。返回编辑器继续修改后，重开同一场景会继续草稿模式并重新解析；JSON 未写完或字段无效时保留上一次有效画面，诊断来自本次草稿。草稿只在当前页面会话内保留，刷新页面不会恢复预览缓存。
-3. 点击草稿字段或组名来源可回到当前原文并选中相应值。正文摘要须与这次预览相同；过期、近似或缺失范围保留现有内容和光标。投影继承字段仍定位到已保存的投影来源，沿用跨文档草稿保护。
-4. 当前仍处于同一场景的**源码模式**且草稿与预览一致时，点击 **调整草稿布局** 可将位置修改应用回文本草稿，操作见下节。**预览已保存场景** 回到磁盘保存版本；草稿结果不会授予场景表单或事务保存权限。构建任务始终只使用保存版本，预览成功不代表已保存或已经通过事务检查。
+Source navigation requires an exact draft digest; inheritance still navigates saved projection source with normal unsaved-draft protection. Drafts≤128 KiB UTF-8. Resources/relations/projections remain saved inputs; missing registrations produce diagnostics, not auto-links. Changed external save baselines reject preview while preserving input. New unregistered scenes, multi-file drafts, and shared cross-view undo are absent.
 
-本切片只覆盖当前场景原文，支持 Scene2D v1／v2／v3，草稿上限 **128 KiB UTF-8**。投影、图片、场景到定义的关系及资源绑定取已保存状态；新引用缺少登记时会给诊断，不自动补登记。外部修改了该场景的保存基线时，拒绝此次预览并保留输入，需在编辑器处理保存冲突。新建未登记文档、多文件草稿和跨视图统一撤销尚未接入；配方展开与单实例覆盖另走独立流程，当前只允许把同一场景的布局坐标补丁应用回源码草稿。
+API accepts `{sceneId,draft:{sourcePath,baseSourceRevision,content}}`; path must match, base revision is `sha256:`. Reply includes base/draft revisions and ranges but no executable snapshot or scene-edit permission. Invalid/oversize draft returns400, overall JSON>1MiB413, baseline conflict409. Nothing is written.
 
-接口增加 `{ sceneId, draft: { sourcePath, baseSourceRevision, content } }`，保留原 `{ sceneId }` 请求。路径须精确匹配所选已登记场景，基线为正文的 `sha256:` 摘要。响应附 `draft: { baseSourceRevision, sourceRevision }`，来源范围绑定原样草稿，不返回 `sceneEditing` 或可执行 `snapshot`；图片仍走同一冻结与摘要校验。内容超限／参数不合法返回 400，总 JSON 请求超过既有 1 MiB 限制返回 413，基线变化返回 409。所有草稿预览均不写正文、元数据或构建缓存。
+<a id="调整当前文本草稿的布局"></a>
+### Adjust layout in the text draft
 
-### 调整当前文本草稿的布局
+After a matching valid draft preview in source mode, **Adjust draft layout** supports drag/nudge/numeric/group movement/alignment with existing Rust geometry and100-batch history. **Preview layout changes** shows complete candidate text; explicitly **Apply to text draft** replaces changed coordinate tokens only, preserving IDs/groups/inheritance/BOM/CRLF/unmodified text. Later gestures invalidate review.
 
-1. 在主编辑器的**源码模式**修改已登记的 Scene2D JSON，打开场景预览并点击 **预览当前草稿**。仅当这次有效结果仍对应当前原文时，**调整草稿布局** 可用；错误草稿保留的旧画面不能作为编辑基线。
-2. 在布局画布中拖动、按方向键微调、输入坐标，或选择逻辑组的后代实例后整体移动／对齐。几何和最近 100 批次撤销／重做复用既有 Rust 核心；修改暂存在这个布局会话中。
-3. 点击 **预览布局修改**，检查 **将应用到文本草稿的完整内容**，再点击 **应用到文本草稿**。后续坐标修改会使审阅失效。应用只替换变化的坐标数值，保留分组、身份、继承字段、BOM、CRLF 和其他未改原文。
-4. 应用成功关闭布局窗口并重新预览；尚有文本修改时，返回主编辑器后点击普通 **保存** 才会写入文件。若布局恰好使原文回到保存基线，编辑器恢复无修改状态并显示保存态预览。应用不重置原保存版本，外部修改仍由主编辑器的正常保存冲突检查处理。
+Application closes/repreviews. Ordinary Save persists; returning exactly to the saved baseline clears dirty state. Cancel discards only unapplied positions. Changed text/path/session/save-baseline rejects old application; refresh before trying again. No field/section/other-document/stale-image application, cross-view undo, or layout-history restoration. Result remains≤128 KiB.
 
-取消只丢弃本次尚未应用的位置调整，不修改已有文本草稿。打开或应用期间若当前原文、路径、编辑会话或编辑器所持的保存基线发生变化，会保留输入并拒绝旧结果；重新预览当前草稿后再调整。字段／分段模式、其他文档、新建未登记场景及过期画面均不能接收补丁。修改后正文仍须在 **128 KiB UTF-8** 内；没有跨源码、表单和画布统一的撤销栈，关闭后不恢复布局历史。
+Patching does not read disk. External edits are caught by later preview/ordinary Save using the original baseline, preserving conflicts. This path uses no World command, metadata/asset/projection write, or build task. It is separate from the saved-scene transaction below.
 
-应用坐标补丁不读磁盘。如果文件在编辑器之外发生了变化，本地草稿仍可接收布局；随后的草稿预览会提示保存基线冲突，主编辑器的普通 **保存** 使用原版本条件并保留冲突草稿，不覆盖外部文件。
+<a id="编辑场景布局"></a>
+### Edit saved scene layout
 
-这条路径不调用 World 命令，不写元数据、素材、OC 或投影，也不创建构建任务。保存版的直接事务布局编辑仍使用下方流程；两者共用几何能力，但来源基线、审阅结果与应用方式相互隔离。
+From a loaded saved preview, **Edit scene layout** requires edit permission, `scene.update`, matching source/revision, no other draft, and no running build task.
 
-### 编辑场景布局
+1. Click a canvas actor; Shift/Ctrl/Cmd toggles selection. Clicking an already-selected actor preserves the group; a list name selects only one. List checkboxes, Select all/Clear, or focused Ctrl/Cmd+A also work. Blank click clears selection.
+2. Drag selected actors together or nudge1 unit with arrows/10 with Shift. Relative offsets stay; bounds±100000 clamp common movement. Fractions survive unsnapped movement.
+3. Single selection exposes center X/Y, including decimals.32-unit snap uses the grabbed actor center as anchor, preserving spacing; coordinate bounds take priority. Grid display is independent; numeric/nudge editing ignores snap.
+4. Two or more selections enable left/center/right/top/middle/bottom alignment by effective logical rectangles and union bounds. It changes one axis; out-of-range batches fail together.
+5. Blank/Space/middle drag or Pan mode moves the view; Esc cancels a temporary drag. View movement/selection/zoom does not edit author coordinates.
+6. Undo/redo retains100 batches; group drags/nudges/alignment count as one. Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z, Ctrl/Cmd+Y work.
+7. **Preview layout changes → inspect complete saved scene → Save layout**. Any further position edit invalidates review. Save refreshes preview/invalidates the plan; rebuild to run it.
 
-在已加载的**保存态场景预览**中点击 **编辑场景布局**。入口需要本机编辑权限、`scene.update` 能力，以及与当前预览一致的场景原文和修订；先处理编辑器中的其他草稿，等待正在进行的构建任务结束。
+Only existing actor positions change. Sizes/images/projection inheritance/null/omitted fields/groups remain. Scene v1/v2/v3 is preserved. Save uses `scene.update` revision checks, lossless transform, and recovery. Selection/history are page-local, not author/package/build data. External changes preserve draft and reject old baseline. Reload requests discard confirmation.
 
-1. 点击角色可选择对象；按住 Shift、Ctrl 或 Command（⌘）点击可切换该对象是否选中，也可使用列表复选框。普通点击画布中已选对象会保留整组选中，点击未选对象会改为单选；普通点击列表名称始终改为单选。使用 **全选对象／清除选择**，或在画布获得焦点时按 Ctrl／Command + A 全选；单击空白处清除选择。
-2. 在 **移动对象** 模式拖动已选角色可整体移动选中对象。画布获得焦点后，方向键使整组微调 1 像素，Shift + 方向键微调 10 像素。所有对象采用相同位移，保持相对间距；任一对象到达 ±100000 坐标边界时，限制整组共同位移。缩放不会改变坐标单位，未吸附时保留原有小数部分。
-3. 单选角色时，可填写 **位置 X／Y**，坐标表示角色中心且允许小数。这两个输入只在单选时显示，多选通过整体拖动或对齐调整位置，保留原有单对象坐标含义。**吸附到 32 像素网格** 以实际抓住的角色中心为锚点，整组跟随相同位移，不会将每个对象分别吸附而改变间距；坐标范围优先于网格吸附。网格显示可以单独开关，方向键微调和手填坐标不受吸附开关影响。
-4. 选中至少两个对象后，可使用 **左侧对齐／水平居中／右侧对齐** 或 **顶部对齐／垂直居中／底部对齐**。对齐以当前选择的整体外接矩形为参照，采用投影继承和场景覆盖解析后的有效尺寸：侧边对齐计算各对象边缘，居中对齐使用整体边界中心。对齐只改变对应坐标轴的位置；超出坐标范围时拒绝整次操作。
-5. 拖动空白处、按住空格拖动或使用鼠标中键可平移视图，也可切换 **平移视图** 模式；拖动空白处平移时保留选择。缩放、适配画布、平移和对象选择只改变查看方式。拖动中按 Esc 会取消本次临时移动。
-6. **撤销布局修改／重做布局修改** 管理当前内存草稿的最近 100 步修改，也支持 Ctrl／Command + Z、Shift + Ctrl／Command + Z 或 Ctrl／Command + Y。一次整组拖动、方向键微调或对齐计为一步，所有相关对象一起撤销或重做；位置修改先保留在内存草稿中。
-7. 点击 **预览布局修改**，检查 **将保存的场景**，确认后点击 **保存布局**。任何后续位置修改都会使这次检查失效，需要再次预览。保存成功后刷新场景预览，使旧构建计划失效；运行新位置需重新检查计划并构建。
+An unknown save locks resubmission. **Check save result** rereads World/source, verifies identity/path/revisions and complete declaration semantics; matching content confirms, otherwise retain/reload/inspect. A successful save followed by preview failure is reported separately. Panel/page/desktop close guards include this draft/busy state; crash recovery is not guaranteed.
 
-布局草稿只修改现有角色的 `position`。尺寸、图片、投影继承、显式覆盖、`imageResourceId: null`、可选字段省略和其他声明保持原有含义；增删角色或修改其他配置使用 **编辑场景**。选择集只属于当前页面视图，选择操作本身不会产生未保存修改，也不进入作品、迁移包或构建输入。保存沿用 `scene.update` 的修订检查、保真原文变换和可恢复事务，保留 Scene2D v1／v2／v3 的原声明版本和全部分组，无须修改 workspace 格式；v2／v3 的多选、位置与撤销按独立实例区分；预览检查及画布操作均不写作者文件。
+<a id="世界工作平面与运行视口"></a>
+### World workplane and runtime viewport
 
-如果场景或工程在打开草稿后变化，预览或保存会拒绝旧基线，并保留当前草稿供核对。**重新读取已保存场景** 在确认丢弃草稿后返回预览并刷新；重新进入布局编辑时使用最新基线。保存请求的结果不确定时会暂停再次提交，使用 **核对保存结果** 只读获取 World 和原文，核对场景身份、路径及修订，再对比完整声明的语义内容；相符才确认保存，不相符则保留草稿并要求核对、重新读取。保存已经完成而预览刷新失败时，界面单独提示刷新问题，避免重复保存。
+Actors outside `[0,0]…viewport` remain visible/selectable/editable in world coordinates. **Fit runtime viewport** (0/Home), **Frame all objects** (viewport plus all logical rectangles), and **Frame selection** change view only. Search does not change framing membership. Resize keeps the framing mode; manual pan/zoom keeps world center.
 
-返回预览、取消或关闭布局对话框时会检查未保存修改；离开页面和桌面关闭流程也纳入布局草稿及保存忙碌状态。布局草稿和撤销历史目前只保留在当前页面内存中，不承诺崩溃后恢复。
+Grid extends into negative visible coordinates,≤256 lines/axis, doubling spacing at distance; snapping stays32 units. Zoom ranges0.0001%–1600%. Logical position/size determines framing, not temporary animation offsets/rotation/scale. This is not the [runtime camera](SCENE_CAMERA2D.md) or an author/protocol upgrade. See [World-workspace evidence](test-results/scene2d-world-workspace/README.md).
 
-### 世界工作平面与运行视口
+<a id="屏幕-hud"></a>
+### Screen HUD
 
-0.2.10 将编辑世界与 `viewport` 分离。视口边框标出当前默认运行取景，角色在框外仍可显示、点选和布置，继续使用原来的世界坐标与合法范围；视口尺寸不再作为编辑命中或绘图的剪裁边界。
+Select a saved scene → Scene HUD; author fixed/state text and bars, anchors, temporary samples, full review, explicit save. First creation atomically saves source/two registrations. Runtime requires an assembly and adds a read-only 0.45 display layer without a business-protocol upgrade. Preview reads no running state. See [HUD](SCENE_HUD2D.md).
 
-- **适应运行视口** 取景保存的 `[0,0]～viewport`，也是 `0`／Home 的默认操作。
-- **聚焦全部对象** 将运行视口和全部实例的逻辑矩形一起纳入画布；列表搜索不隐藏其他实例，也不改变取景集合。
-- **聚焦当前选择** 只取景当前实例；布局区支持多选的联合逻辑边界。没有选择时不可用。取景不改变选择、作者坐标、撤销历史或已经审阅的保存内容；窗口尺寸变化后保持相应取景模式，手动平移／缩放则保持当前世界中心。
+<a id="创建场景"></a>
+## Create a scene
 
-网格只绘制当前可见世界范围，向负坐标延伸，每轴最多256条；远景时按二倍间距稀疏，最细仍为32世界单位。**吸附到32像素网格** 的作者规则保持，视觉网格稀疏不改变吸附步长。缩放范围为0.0001%～1600%，很小比例仍显示小数。
+In **Build & Run → Create scene**, choose an existing type, JSON path, title, viewport/background, and registered object actors. New scenes default to v2. Set instance position/size/color/speed/arrows-or-none and optional image; no image displays a rectangle. Reuse an object or **Duplicate instance** for a new instance UUID; reorder to change drawing order while retaining identities.
 
-此处取景依据实例保存或布局草稿中的逻辑位置／尺寸，不拟合动画的临时偏移、旋转和缩放；也不设置运行镜头。未声明相机时 Godot 仍使用原默认视口；固定／实例跟随通过独立[运行主相机](SCENE_CAMERA2D.md)显式设置。工作平面改动不升级 Scene2D、构建计划或运行协议；原文草稿和普通保存沿下节及布局流程。实际验证见[世界工作平面专题](test-results/scene2d-world-workspace/README.md)。
+For blank projects, first **World & Objects → Create object**, using the ordinary `document` type if desired. Import images through its Insert media, then save/finish drafts. Neither characters nor scenes require a fixed type name; drama's prose scene type is not automatically executable.
 
-### 屏幕 HUD
+**Preview scene → inspect complete JSON/dependencies → Save scene** publishes source/registration plus derived object links/image bindings in a recoverable transaction. It never auto-runs. Changed input or saved state invalidates preview; reload/review while retaining inputs. Cancel/Esc/close/page departure guards drafts; no crash recovery is promised. Real resource bytes/decoding are checked during capture/import.
 
-选择保存场景后打开“场景 HUD”，添加固定／共享状态文本与数值条，设置屏幕锚点，用临时样本预览，审阅后显式保存；首次创建正文与双向引用使用三文件事务。运行要求项目组装，界面预览不读取运行状态。含 HUD 的 Godot 工程另叠加0.45.0只读显示层，HUD层不改业务运行协议或无HUD内容；新组装统一重试外层见下方协议选择。操作及限制见[场景 HUD](SCENE_HUD2D.md)。
+<a id="使用同一-oc-的不同投影"></a>
+### Use different projections of one OC
 
-## 创建场景
+Only [projections](OBJECT_PROJECTIONS.md) with Scene2D runtime mappings enter the picker. **Use projection defaults** inherits size/color/speed/controls/image; position remains scene-owned. v2 supports repeated projection instances; v1 still identifies actors uniquely by referenced object. Non-runtime literary/drama/visual-novel projections are not listed.
 
-在 **构建与运行 → 创建场景** 中选择本工程已有的文档类型与 JSON 保存路径，填写标题、视口、背景，再选择一个或多个已登记对象作为角色。新场景默认采用 Scene2D v2：每个实例可设置位置、尺寸、颜色、速度、方向键／无输入，并选择已登记图片；没有图片时显示纯色矩形。同一对象可重复选择，或点击 **复制场景实例** 保留当前配置并分配新身份。复制时位置相同，可随后修改位置；**上移实例／下移实例** 改变列表及重叠绘制顺序，保留实例身份。
+Enable individual overrides as needed. Omitted image inherits; `imageResourceId:null` explicitly removes it. `useProjectionDefaults:true` works in handwritten source too. Old explicit scenes retain behavior. Build provenance records the original OC and routes inherited/local diagnostics to their real source.
 
-全新空白工程先在 **世界与对象 → 创建对象** 中创建一份角色文档，需要图片时打开角色文档，通过 **插入素材 → 从电脑导入** 完成入库，然后保存或结束文档草稿。角色不限定为 `character` 类型；空白包的 `document` 类型即可使用。场景也复用工程已有类型，不修改工作区清单、文学／戏剧的模板正文或已有角色。戏剧包里的“场景”文档类型本身不代表可执行场景。
+<a id="编辑已有场景"></a>
+## Edit an existing scene
 
-1. 填写表单后先 **预览场景**，核对将保存的 JSON 和引用。
-2. **保存场景** 会一次发布场景正文及身份登记，并自动写入场景到角色的引用关系和所选图片绑定。失败恢复时不会留下只有正文或只有登记的半成品。
-3. 创建成功后返回构建面板，选择新场景，再检查计划、构建与运行；保存不会自动启动引擎。
+Select saved scene → **Edit scene**. The form checks saved World/source and fixes UUID/type/path. Change title, viewport/background, actor references/configuration; add/remove/reorder/duplicate instances without deleting definitions, retaining1–128. v1 stays object-unique until explicit **Enable scene instances**, which seeds instance IDs from old object IDs; only reviewed save upgrades to v2.
 
-修改任一输入会使预览失效。预览之后工程变化会拒绝保存并保留表单；重新读取对象后再预览。取消、Esc、离开页面及桌面关闭均检查场景草稿；草稿目前仅在当前页面内存中保存，不承诺崩溃后恢复。图片实际字节和可解码性继续在计划快照与真实引擎导入阶段核验。
+Inheritance/overrides/null/omitted fields are preserved. **Preview changes → inspect actual source → Save changes** updates only current source and necessary metadata. Unchanged JSON tokens/BOM/line endings/format survive, matched by object(v1)/instance(v2/v3). No-op creates no transaction. Stale review rejects with inputs retained; an unknown outcome must verify content, not merely UUID existence.
 
-已有场景可使用同一表单继续修改，见下方 [编辑已有场景](#编辑已有场景)。源文档／字段编辑器仍可使用；只调整角色位置时，可使用 [场景布局编辑器](#编辑场景布局)。
+Added references/images append missing dependencies. Removed actors/replaced images do not automatically remove old metadata; packages may retain historical dependencies while runtime uses current declarations. No downgrade/type/path migration or arbitrary code execution. Unknown fields/invalid data that cannot be represented losslessly require source repair. Save invalidates old plans; refresh does not reauthorize them.
 
-### 使用同一 OC 的不同投影
+<a id="场景分组与大纲"></a>
+## Groups and outline
 
-角色选择器可选择带 Scene2D 运行映射的 [OC 投影](OBJECT_PROJECTIONS.md)。勾选 **使用投影配置** 后，尺寸、颜色、速度、控制与图片取自投影，位置仍由场景维护。v2 每个实例有独立 `instanceId`，`objectId` 引用所选投影；同一投影可创建多个实例，不必复制投影文档。旧 v1 仍以投影 UUID 区分角色，两份投影也可同时使用同一 OC。视觉小说、文学、戏剧等没有运行映射的投影不会列入角色选择器。
+**Enable scene groups** explicitly upgrades a v2 draft to v3; v1 enables instances first. Preview/save is required; cancellation does not convert disk. Groups have stable IDs, names, optional parents, and instance assignments. Only empty groups without child groups can be removed. Outline collapse/search is view-local, retaining matching ancestor paths/descendants. Layout group selection selects descendants in actor order for existing batch movement/alignment/undo.
 
-勾选继承后，可分别启用尺寸、颜色、速度、控制或图片的场景覆盖；其余字段继续跟随投影。图片覆盖选择 **不使用图片**，会明确关闭继承图片。手写声明同样可设置 `useProjectionDefaults: true` 并覆盖个别运行字段；`imageResourceId: null` 明确去掉继承图片。旧场景不含此字段时保持原有显式配置行为。Build 额外记录原 OC 的 UUID、路径及修订；诊断按实际字段来源回到投影配置或场景。
+Groups are organization, not transforms/visibility/events. Coordinates remain absolute, actor array retains draw order, changing parents does not move actors, and collapsing does not hide canvas objects. v3 requires `groups`,0–128 entries,≤16 levels; names1–160 nonblank units/no controls. IDs cannot collide with groups/instances; missing parents/cycles/dangling membership fail with source paths. Root membership omits fields, not `null`. Groups migrate in source but create no World objects. Behavior-free v3 still compiles plan 2; independent `sceneStructure` supplies preview organization. Saving changes the source/snapshot and requires rebuild.
 
-## 编辑已有场景
+<a id="场景命令"></a>
+## Scene commands
 
-在 **构建与运行** 中选择场景，点击 **编辑场景**。表单读取已保存的 JSON 并核对 World 中的正文修订，保留该场景的 UUID、类型和路径。
+<a id="场景创建命令"></a>
+### `scene.create`
 
-1. 修改名称、视口、背景、角色位置或运行配置；可以增加、移除或改选角色引用。移除场景中的实例不删除定义文档。v2 允许共享同一定义的多个实例，可以复制和重排；始终至少保留一个，最多 128 个。旧 v1 仍保持对象唯一，点击 **启用场景实例** 后才进入 v2 草稿，已有实例以旧对象 UUID 初始化身份；完成预览并保存才升级文件。
-2. 投影角色可逐项选择继承或场景覆盖。读取已有声明时保留局部覆盖、明确不使用图片及可选字段的省略；修改名称不会顺带把继承值固化到场景。
-3. 点击 **预览修改**，核对真正将保存的原文，再 **保存修改**。保存只更新当前场景正文和必要的依赖登记，保持其他场景、OC、投影及素材原字节不变。
-4. 返回构建后重新 **检查计划 → 构建场景**。保存会使当前面板的旧计划失效；刷新状态不会重新启用该旧计划。既有产物仍是它构建时的固定快照，需重新构建才能运行新配置。
+GUI, HTTP, and `world.mjs --request` share `mode`, `worldId`, `baseRevision`, `actorRef`, new `objectId`, existing `documentType`, `sourcePath`, complete JSON `content`. Path must be `.json` inside the document root. Review/save share UUID/revision. The service derives metadata dependencies; callers cannot inject registrations. Invalid scenes return planner diagnostics through `world_scene_invalid`; ordinary object conflict rules apply.
 
-原文更新保留未变化的 JSON 值写法、BOM、行尾和周围格式；v1 按对象 UUID、v2 按实例 UUID 复用增删或重排后的未变内容。预览无写入，完全无变化保存不创建事务。外部修改会拒绝旧预览并保留草稿；重新读取后再预览。保存响应不确定时核对实际保存内容，不能仅凭场景 UUID 已存在就宣布成功。
+Restricted transaction intent5 adds one source/registration and validates derived metadata, other registration hashes, and both targets during recovery. Older intents keep their rules. It does not widen property-only `changeset.apply`. See [Transactions](WORLD_TRANSACTIONS.md).
 
-新增角色或显式图片会追加缺少的关系／绑定，既有关系、绑定和元数据扩展保留。移除角色或换图不会自动清理历史依赖，因此选择式资源包可能继续包含旧角色和旧图片；运行计划只使用当前声明中的角色和图片。完整迁移继续保留所有作者文件。
+<a id="场景更新命令"></a>
+### `scene.update`
 
-此入口编辑 Scene2D v1／v2／v3 声明，支持显式启用实例和分组；当前不提供格式降级，不切换文档类型或路径，也不执行任意脚本。无法无损展示的未知字段或损坏声明会阻止表单编辑，可返回源文档检查。继承字段的最终有效性、依赖与后端能力仍由同一构建规划器校验。
+Updates include existing `objectId`, `objectRevision`, `sourceRevision`, full candidate and ordinary World/actor fields. UUID/type/path stay fixed; same-version edits or explicit upgrades only. `changes[0].afterText` is the actual source-preserving output.
 
-## 场景分组与大纲
+Valid original/metadata and complete candidate planning are required. Restricted intent8 guards source/registration even if metadata is unchanged; no-op is `unchanged`. Recovery replays the restricted transform/dependency additions and other-registration hashes without rewriting other actor source. Legacy v1 recovery retains old duplicate-key handling; v2/v3 rejects duplicates/index over-budget. This is not an arbitrary mixed-command transaction.
 
-在 **编辑场景** 中点击 **启用场景分组**，草稿升级为 Scene2D 作者格式 v3。旧 v1 先点击 **启用场景实例**；新建场景仍默认 v2，启用分组后才使用 v3。升级、修改分组与分配成员均需预览并保存，取消草稿不会转换磁盘文件。
+<a id="运行样例"></a>
+## CLI example
 
-- 添加分组、填写名称并选择父分组，再用每个实例的分组选择器分配成员。分组拥有稳定 UUID，可嵌套；修改名称、父组或实例配置不会重建身份。只有没有实例和子组的空组可以从表单删除，先移出成员再删除。
-- 预览与布局中的大纲按层次展示分组和实例，支持折叠、搜索名称或身份。搜索保留匹配项的祖先路径；匹配组名会显示其后代。查询和折叠仅影响视图，不写入场景。
-- 在布局中选择分组，会按原实例顺序选中其全部后代；随后使用已有整组移动、对齐和撤销。普通预览仍一次检查一个实例，组名的来源按钮可定位到场景原文。
+Use Node24 and `npm ci`, plus an explicitly supplied executable Godot 4. Tools belong in application tool caches, not each project; builds do not download them. Actual tested binary/version/hash belongs to its evidence report.
 
-分组是**编辑组织**：实例位置仍是场景绝对坐标，`actors` 数组仍决定重叠绘制顺序。改变父组不会移动实例，折叠分组不会隐藏画布对象。当前没有组变换、组可见性或事件流程；文件内片段组合由独立配方描述，不改变组织分组的这些语义。
+```sh
+export VIENTO_GODOT_BIN=/absolute/path/to/Godot
+npm run project:build -- --command plan --root examples/scene2d --scene documents/scenes/demo.json
+npm run project:build -- --command build --root examples/scene2d --scene documents/scenes/demo.json
+npm run project:build -- --command run --build /previous/buildDirectory
+npm run project:build -- --command run --build /previous/buildDirectory --window --capture
+npm run project:build -- --command run --build /previous/buildDirectory --window --interactive --timeout-ms 300000
+```
 
-v3 声明要求 `groups` 数组，允许 0–128 个组，最多 16 层。每个组包含 `groupId`、`name` 和可选的 `parentGroupId`；实例用可选 `groupId` 归组。根级关系省略字段，不使用 `null`。组 ID 不可重复或与实例 ID 冲突；名称允许重复，长度 1–160 且不可全空白或包含控制字符。缺失父组、环或悬空成员会以原文路径报错。例如：
+`--scene` accepts registered UUID/relative path; `--target` also accepts assemblies. `--godot` overrides environment. Default output is `$XDG_CACHE_HOME/io.viento.studio/builds/<UUID>/` (fallback `~/.cache`). Explicit `--output` must not exist and must be outside project/actual asset roots. CLI stages default 30 s, maximum one hour; cancellation/timeout terminates the process group, reclaims temporary run copies, and retains diagnostics.
+
+Default smoke injects `ui_right` through the interactive input path, advances0.25 s, releases, and checks position/state; it does not prove a physical keyboard. Capture requires window smoke, not interactive. Copy [the example](../examples/scene2d/README.md) before editing; generated `project/` is not author source.
+
+<a id="场景与引用"></a>
+## Scene data and references
+
+Scene2D is ordinary registered JSON with a stable document ID, independent of workspace versions. Core actor fields:
 
 ```json
 {
-  "format": "viento-scene2d",
-  "schemaVersion": 3,
-  "title": "城镇入口",
-  "viewport": [800, 480],
-  "background": "#0d1829",
-  "groups": [
-    {"groupId": "55555555-5555-4555-8555-555555555555", "name": "城镇"},
-    {"groupId": "66666666-6666-4666-8666-666666666666", "name": "居民", "parentGroupId": "55555555-5555-4555-8555-555555555555"}
-  ],
+  "format": "viento-scene2d", "schemaVersion": 2,
+  "title": "Example", "viewport": [800,480], "background": "#0d1829",
   "actors": [{
     "instanceId": "11111111-1111-4111-8111-111111111111",
     "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    "groupId": "66666666-6666-4666-8666-666666666666",
-    "position": [200, 220],
-    "size": [80, 80],
-    "color": "#ffffff",
-    "speed": 0,
-    "controls": "none"
+    "position": [200,220], "size": [80,80], "color": "#ffffff",
+    "speed": 160, "controls": "arrows"
   }]
 }
 ```
 
-场景仍只登记定义和素材依赖，分组与实例均不另建 World 对象。分组保存在作者 JSON 中，随资源包迁移；无损保存按组 UUID 匹配原文片段，布局保存只替换实例位置。运行端不解释组织分组：没有行为绑定的作者 v3 编译成现有 plan v2，预览结构通过独立 `sceneStructure` 附加信息传递，旧 v1／v2 生成器保持原字节。分组编辑仍改变原文修订与快照摘要，需重新检查构建。
+v2 instance IDs are unique lowercase UUIDs, stable across edits/reorders; duplication allocates new ones. v1 rejects instance IDs and repeated definitions. `objectId` references readable registered definitions/projections with explicit scene dependencies. Image UUIDs must reference registered/hash-matched PNG/JPEG/WebP/SVG bound to the scene or definition; engine import separately proves decoding.
 
-## 场景命令
+Limits:1–128 actors, positions±100000, dimensions1–2048, speed0–2000 pixels/s, viewport integer64–4096, controls `arrows`/`none`; images 32 MiB each/128 MiB selected total. Runtime state never overwrites author data. Unknown fields, missing objects/links, or unsupported capability fail preflight with stable source ID/path/JSON Pointer. Engine node paths are not author metadata.
 
-### 场景创建命令
-
-GUI、HTTP 和 `scripts/world.mjs --request` 共用 `scene.create`。请求字段与 `object.create` 一致：`mode`、`worldId`、`baseRevision`、`actorRef`、新 `objectId`、工程已有 `documentType`、`sourcePath` 和 `content`；`content` 是完整 Scene2D v1／v2／v3 JSON 字符串。路径必须位于当前正文根，扩展名为 `.json`。预览和保存使用同一 UUID 与世界修订号。
-
-服务端从声明派生依赖，不接受调用者提供的任意登记内容，也不先创建再逐条补关系。`world_scene_invalid` 返回沿用构建规划器的字段诊断；路径、身份或世界冲突沿用对象命令错误。返回结构与对象创建一致，包含预计对象、`changes`、提案与世界修订号；保存还带事务回执。
-
-该命令使用受限的第 5 版事务意图，只新增一个正文与一个登记；旧第 1–4 版意图保留各自验证规则。恢复核对声明派生的登记、其余登记摘要和两个目标文件，不改写已有角色或图片。它不放宽 `changeset.apply` 的属性专用范围，作品格式仍是 v2 / v3。详见 [事务恢复](WORLD_TRANSACTIONS.md)。
-
-### 场景更新命令
-
-`scene.update` 接受 `mode`、`worldId`、`baseRevision`、`actorRef`、已有 `objectId`、`objectRevision`、`sourceRevision` 和完整候选 JSON `content`。它固定场景文档 UUID、类型与路径，只修改声明支持的字段；接受同版本编辑或向更高作者格式版本显式升级，拒绝降级。`changes[0].afterText` 返回保真变换后的实际正文，供预览与保存核对。
-
-原场景须具有有效结构和登记；候选场景还须通过完整构建规划校验。第 8 版受限事务固定守护既有正文与登记两个文件，即使登记内容不变也核对其版本；全部值不变返回 `unchanged`。恢复重放同一受限原文变换和依赖追加规则，核对其余登记摘要，只恢复当前场景，不读取或覆盖其他角色的当前正文。旧第 1–7 版意图保持原规则；v1 历史恢复继续兼容旧重复键读取，v2／v3 恢复严格拒绝重复键及解析索引超限。实例扩展复用既有两文件边界，不是任意混合命令事务。
-
-## 运行样例
-
-使用 Node.js 24，执行 `npm ci`。准备可执行的 Linux Godot 4 编辑器二进制，显式指定绝对路径；本轮实测为 `4.7.2.stable.official.ed1daf0bf`。工具可以置于 `$XDG_CACHE_HOME/io.viento.studio/toolchains/`（默认 `~/.cache/io.viento.studio/toolchains/`），不复制进每份作品。构建命令不会自动下载工具。
-
-```sh
-export VIENTO_GODOT_BIN=/绝对路径/Godot可执行文件
-
-# 读取并校验源文、身份、依赖及图片实际字节；不写工程或生成输出
-npm run project:build -- --command plan \
-  --root examples/scene2d --scene documents/scenes/demo.json
-
-# 真正调用 Godot 导入图片并检查生成脚本
-npm run project:build -- --command build \
-  --root examples/scene2d --scene documents/scenes/demo.json
-
-# 用上一步返回的 buildDirectory 运行冻结产物
-npm run project:build -- --command run --build /上一步的构建目录
-
-# 打开正常窗口，运行同一固定步长测试，并保存 preview.png
-npm run project:build -- --command run --build /上一步的构建目录 --window --capture
-
-# 手动预览：方向键移动，Esc 关闭；最多 5 分钟，Ctrl+C 取消
-npm run project:build -- --command run --build /上一步的构建目录 \
-  --window --interactive --timeout-ms 300000
-```
-
-`--scene` 接受文档 UUID 或工程相对路径。`--godot /绝对路径` 可以覆盖环境变量。默认构建输出为 `$XDG_CACHE_HOME/io.viento.studio/builds/<UUID>/`，未设 XDG 时使用 `~/.cache`。`--output` 可指定一个**尚不存在**的目录；禁止输出到源工程或实际素材目录内，不覆盖已有构建。每阶段超时默认为 30 秒，上限一小时；取消和超时会终止本次进程组，回收运行副本并保留诊断记录。
-
-默认 run 是无头 smoke：通过与交互运行相同的输入处理路径注入 `ui_right`，推进 0.25 秒后释放，检查位置和运动状态。它验证运行逻辑，不代替实体键盘输入验收。`--capture` 仅适用于窗口 smoke；手动预览使用 `--window --interactive`。
-
-样例在 [examples/scene2d](../examples/scene2d/README.md)。样例、测试、工具缓存和日常作品相互独立。编辑样例前复制整个工程到自己的作品目录；不要把生成的 `project/` 当成作者工程编辑。
-
-## 场景与引用
-
-场景是普通已登记 JSON 文档，沿用工程目录和稳定文档 UUID，不增加一种新的 workspace 持久版本。新场景采用独立版本的 Scene2D v2，例如：
-
-```json
-{
-  "format": "viento-scene2d",
-  "schemaVersion": 2,
-  "title": "Viento Scene2D",
-  "viewport": [800, 480],
-  "background": "#0d1829",
-  "actors": [{
-    "instanceId": "11111111-1111-4111-8111-111111111111",
-    "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    "position": [200, 220],
-    "size": [80, 80],
-    "color": "#ffffff",
-    "speed": 160,
-    "controls": "arrows",
-    "imageResourceId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
-  }, {
-    "instanceId": "22222222-2222-4222-8222-222222222222",
-    "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    "position": [400, 220],
-    "size": [80, 80],
-    "color": "#99aaff",
-    "speed": 160,
-    "controls": "none",
-    "imageResourceId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
-  }]
-}
-```
-
-- v2 的 `instanceId` 是场景内唯一的小写 UUID；实例复制产生新 UUID，重排、移动、覆盖修改不改变它。v1 不接受该字段，仍要求同一定义只出现一次。
-- `objectId` 引用另一个已登记且可读取的文档作为角色定义；名称和背景仍由角色自身文档维护。场景元数据须有到该对象的关系，便于选择式资源包保留依赖；可用已有 `relation.add` 登记。
-- 未继承投影时，`imageResourceId` 可省略并显示纯色矩形；继承时省略表示使用投影图片，显式 `null` 才表示去掉继承图片。图片须为已登记、内容摘要匹配的 PNG、JPEG、WebP 或 SVG，并通过 `resource.bind` 绑定到角色或场景。图片是否实际可解码，还由真实 Godot 导入核验。
-- 显式场景声明的位置、尺寸和速度属于场景文档；使用投影继承时运行配置属于投影，位置始终属于场景；v2 的实例 UUID 对应运行节点，运行事件同时带定义 UUID，运行状态不覆盖定义或场景正文。同一定义的多个实例可有不同位置、图片、控制方式及局部覆盖。
-- `controls` 只支持 `arrows` / `none`；速度单位为每秒像素，范围 0–2000。位置范围 ±100000，尺寸 1–2048，视口为 64–4096 的整数。一个场景 1–128 个角色／实例；v3 另提供组织分组，坐标及绘制仍按平面列表执行，未增加空间变换、复用片段或剧本事件。单张图片最多 32 MiB，所选图片合计最多 128 MiB。
-- 未知字段、未实现行为、缺对象或未登记依赖会在构建前拒绝，并返回源文档 UUID、逻辑路径和 JSON 指针。字段规则与类型、输入、后端能力分开，不把 Godot 节点路径写入元数据。
-
-## 数据与适配边界
+<a id="数据与适配边界"></a>
+## Domain and adapter boundaries
 
 ```mermaid
 flowchart LR
-  Source[已登记工程与场景文档] --> Snapshot[原文快照与图片摘要校验]
-  Snapshot --> Geometry[可移植 Scene2D 几何计划]
-  Geometry --> Preview[浏览器保存状态预览]
-  Geometry --> Plan[构建计划：按显式关系组合行为]
-  Preview --> Layout[对象位置草稿与撤销历史]
-  Layout --> Review[scene.update 检查与确认保存]
+  Source[Registered author data] --> Snapshot[Revision and resource capture]
+  Snapshot --> Geometry[Portable scene geometry]
+  Geometry --> Preview[Static preview and layout]
+  Preview --> Review[Source review and explicit save]
   Review --> Source
-  Plan --> Admission[可移植执行能力检查]
-  Admission --> Registry[可信宿主注册表与通用执行编排]
-  Registry --> Backend[Godot / Bevy 执行适配器]
-  Backend --> Artifact[生成工程与来源映射]
-  Artifact --> Session[独立运行副本与会话记录]
-  Session --> Evidence[状态事件、诊断与可选截图]
-  Evidence --> Observation[独立运行对象观察与冻结来源]
+  Geometry --> Plan[Explicit subsystem build plan]
+  Plan --> Admission[Capability admission]
+  Admission --> Host[Trusted execution orchestration]
+  Host --> Backend[Godot or Bevy adapter]
+  Backend --> Output[Frozen inventory and source map]
+  Output --> Session[Isolated run copy and evidence]
 ```
 
-`engine/scene-model.mjs` 是无 Node / Godot 依赖的语义解析器，负责支持的场景字段、定义／实例身份、投影继承及依赖；`build-plan.mjs` 默认发射对应 v1／v2 几何计划，明确关联行为时由 `scene-behaviors.mjs` 验证注册清单、实例和源码并发射 plan 3，`backend-capabilities.mjs` 分别校验操作、平台、计划版本和能力需求。`scripts/adapters/node-build-snapshot.mjs` 复用 World 读取屏障，复查正文与登记，核对并保留图片字节。`node-execution-backends.mjs` 固定可信适配器，通用 `node-project-build.mjs` 校验中立的文件／资源输出并管理构建及会话；`godot4-adapter.mjs` 承接 Godot 参数、环境、阶段和缓存，再通过 `godot4-dispatch.mjs` 按计划版本调用原 `godot4.mjs`／`runtime.gd` 或实例版 `godot4-instances.mjs`／`runtime-v2.gd`。plan 3 使用独立 `godot4-behaviors.mjs` 和 `behavior-runtime.gd`，历史 v1／v2 生成器、脚本和摘要不变；`build-process.mjs` 继续管理进程组和输出上限。
+`engine/scene-model.mjs` owns portable semantics/identity/inheritance/dependencies; `build-plan.mjs` emits geometry plan 1/2 or explicit behavior plan 3. `backend-capabilities.mjs` admits operations/platforms/versions/capabilities. Node snapshot adapters reuse the World barrier and verify exact source/registration/image bytes. Trusted backend registration and generic project-build orchestration validate files/resources and sessions; adapters own actual parameters/stages/cache/generation. Process management enforces groups/output limits.
 
-`scripts/lib/scene-preview-service.mjs` 管理独立的短期图片快照；`web/modules/app-scene-preview.js` 管理选项卡的读取与资源生命周期。捕获结果在冻结快照外提供该场景原文及 World／对象／正文修订，作为布局编辑基线；来源附加信息记录有效字段的文件、正文修订与 UTF-16 范围。`scene-model.mjs` 负责语义解析，`build-plan.mjs` 发射对应版本计划，v1 DTO 及原生成器保持不变；来源范围不进入冻结计划，不改变旧快照与生成产物。v2 来源按实例索引，继承字段仍定位到共用定义。`app-scene-preview-canvas.js` 绘制已解析值，移动手势只提交位置变化，不重做引擎规划或修改传入模型。
+Preview lifecycle, canvas, layout gestures, source-draft host, transactions, runtime queries, and backend execution remain distinct modules. Rust/WASM owns bounded geometry/history and stateless strict `sceneSource.inspect/patch`; JS retains digest/session checks and complete current model/planner. Instance IDs are opaque geometry selection keys even where a DTO calls them `objectId`; definition identities do not change. Sources/ranges are provenance sidecars, not new frozen-plan fields.
 
-`engine/scene-layout.mjs` 将已验证的作者声明适配为 Rust/WASM 的几何与位置草稿操作，由 Rust 管理有界批次历史、位移、吸附与六向对齐。v2／v3 将实例 UUID 作为几何协议中名为 `objectId` 的不透明选择键，作者的定义引用不变；几何和历史操作不解释完整场景语义。批次先校验全部坐标，再一起更新草稿；从原始声明生成 `scene.update` 请求，避免把投影解析结果反向固化为场景覆盖。`web/modules/app-scene-layout.js` 管理内存选择集、画布、坐标输入、检查／保存及未知响应核对；实际写入仍由已有 World 命令和事务执行器完成。
+Scene author v1/v2/v3, plan/runtime 1/2/3, workspace, snapshots, sessions, generator layers, and execution descriptors are different interfaces. No batch migration occurs; old text editors are not automatically read-only for newer formats. Current adapters are limited Godot 4, Bevy data, and Bevy Rust; no frozen plugin ABI or implied ns-nova/GPU interface exists.
 
-源码草稿另经 `scene-source-layout.mjs` 调用 Rust 无状态 `sceneSource.inspect`／`sceneSource.patch`：检查严格 JSON、v1／v2／v3 身份／坐标与组关系，按原数值 token 生成补丁。JS 保留预览匹配、摘要和编辑会话复核，主编辑器只接收内存候选，普通保存仍走原冲突检查。源码前后均限 128 KiB，组与实例上限不变，后端完整模型、来源导航和事务解析仍在 JS；本轮没有增加片段格式或修改构建／运行协议。验证见 [Rust 源码补丁记录](test-results/rust-scene-source/results.json)。
+<a id="当前项目协议选择"></a>
+### Current project protocol selection
 
-`scripts/lib/project-build-service.mjs` 管理跨请求任务、进度、产物 ID 和退出清理；`web/modules/app-project-build.js` 通过同一服务观察状态，不直接启动引擎。当前新增 `engine/scene-runtime-query.mjs` 从已验证冻结计划取身份及来源，独立保存完整对象观察；工作台本地检索，服务 inspect 只读当前 run 任务。状态变化不更新坐标，取消／失败保留最后有效样本，详见[运行对象](RUNTIME_OBJECTS.md)。运行标准输出按 UTF-8 流解码，v1 协议帧沿用角色身份；v2 校验实例 UUID 与定义 UUID 的配对及生命周期顺序，再由冻结计划映射到声明或继承字段，不能仅凭共享 `objectId` 选择一个实例。
+For **new Godot assemblies**, [project generator](../scripts/backends/godot4-project.mjs) chooses by frozen content:
 
-场景声明独立支持 v1／v2／v3；没有行为绑定的计划与运行协议、所有静态预览载荷仍为 v1／v2，v3 的编辑组织通过独立结构附加信息传递。明确行为场景的构建计划与运行协议另用 v3，加入注册清单、源码修订与绑定身份；冻结快照容器、构建和会话记录沿用现有版本。新代码继续读取旧 v1 声明与冻结构建，不批量迁移作者工程。旧客户端可能仍通过普通文本入口改写新格式，不能把格式版本号当作所有旧入口的只读保护。
-
-当前 Linux 源码已有 Godot 4、Bevy 数据和 Bevy Rust 三个受限执行适配器，各按实际能力声明。中间层已有纯数据描述符与可信宿主适配契约，尚未冻结通用插件 ABI；测试替代后端仍不算额外产品接入。后续副引擎可以消费明确支持的计划；原生异构计算能力通过独立契约扩展，不受本场景子集限制。GUI 只提交语义请求并显示状态，不决定作者数据的存储形式。
-
-### 当前项目协议选择
-
-[静态单向平台](SCENE_PHYSICS2D.md#配置静态单向平台)先按普通流程创建，再在已有物理编辑器启用并审阅保存；schema 4 的 `oneWay` 只含 `margin`（1–64，默认 1），且只允许静态矩形。关闭删除字段但不降 schema，只有实际字段要求 `physics.one-way-platform2d`。Godot 固定朝上的原生平台沿用角色运动及作者事件，不增加项目线协议或物理观察协议；Bevy 两个通道明确拒绝；0.2.5 收录的[水平往返](SCENE_PHYSICS2D.md#配置水平往返平台)与[主动下穿](SCENE_PHYSICS2D.md#从单向平台主动下穿)由后续独立层提供。
-
-以下适用于当前源码新构建的 **Godot 项目组装**，规则来自[项目生成器](../scripts/backends/godot4-project.mjs)与[物理包装生成器](../scripts/backends/godot4-physics.mjs)。0.2.6 发布时的 `executionAdapter` 为 **0.36.0**，0.2.7 为 **0.38.0**，0.2.8 为 **0.40.0**，0.2.9 发布时为 **0.41.0**，0.2.10 收录从逐实例回放 **0.42.0** 到发布执行描述符 **0.46.0** 的增量，当前工作树描述符增至 **0.49.0**，在0.47.0原地重启外层之外按 `project.pause` 可选叠加0.48.0暂停，按 `project.menu` 再叠加0.49.0菜单，含相机的项目另叠加可选[运行主相机层](SCENE_CAMERA2D.md)；无边界相机生成层仍为0.43.0，显式v2世界边界采用0.44.0独立限界层，运行协议不因边界升级；0.2.5 的历史交付为 **0.32.0**。新项目组装在下表对应基础层外接入[共用有限预算生成层](../scripts/backends/godot4-execution-budget.mjs)，有限预算层 `backend.version` 为 **0.32.0**，调度观察层为 **0.33.0**，业务位置层为 **0.34.0**，含动画项目再套 **0.35.0** 动画请求层，含音轨项目最后套 **0.36.0** 音频请求层；无音轨但有动画为0.35.0，两者均无为0.34.0；若项目中存在 `controls: none` 且启用 `characterMotion` 的角色，无需作者新增字段或脚本扫描，自动叠加0.37.0意图层；组装引用项目输入映射时再由0.38.0层生成输入配置。实际垂直往返平台由 0.39.0 内层接入；项目实际包含水平或垂直移动平台时再叠加 0.40.0 启停控制层，组合输入映射后该内层回执仍为 0.40.0。所有新组装在0.46.0[关卡重试层](SCENE_RETRY.md)外再套0.47.0[原地重启层](SCENE_RESTART.md)，无暂停需求时生成回执仍为0.47.0，明确要求 `project.pause` 的组装再叠加0.48.0[暂停层](PROJECT_PAUSE.md)，保留并认证全部内层、原设置／入口／时钟设置；前述版本均为内容生成内层。项目协议和 `assembly.json` 版本仍按内容选择。应用版本、执行适配器、基础生成层与线协议分别维护。
-
-`execution-budget.json` 明确记录会话范围、七维限额和受转换脚本；运行前严格核对它与 `project-execution-budget.gd` 及生成脚本的一致性。删除部分预算文件不能降级成旧工程。原生成器和原始脚本继续保留，历史工程经原有库存验证；旧本机构建仍需按执行指纹要求重建。
-
-| 冻结项目内容（从特殊到一般） | 项目运行协议 | `assembly.json` 版本 | 无物理时的基础生成层 |
+| Priority/content | Project protocol | `assembly.json` schema | Base generator without physics |
 | --- | --- | --- | --- |
-| 任一成员使用动画 `playbackScope: "instance"` | 11 | 12 | 0.20.0 |
-| 无逐实例范围，含完整识别的动画状态表控制器 | 10 | 11 | 0.19.0 |
-| 其余含整场景动画的项目 | 7 | 8 | 0.16.0 |
-| 不含动画的项目 | 4 | 5 | 0.11.0 |
+| Any instance animation scope | 11 | 12 | 0.20.0 |
+| Otherwise recognized animation state controller | 10 | 11 | 0.19.0 |
+| Other whole-scene animation | 7 | 8 | 0.16.0 |
+| No animation | 4 | 5 | 0.11.0 |
 
-新物理构建的基础层使用[观察包装](../scripts/backends/godot4-physics-observation.mjs) **0.23.0**：内部复用 schema 1 的原 **0.21.0** 物理生成器，或 schema 2 的[响应包装](../scripts/backends/godot4-physics-response.mjs) **0.22.0**。三者继续使用上表选出的项目协议和组装清单版本，原 `physics-project.json` 与可选 `physics-response-project.json` 保留；新观察另有严格脚本库存。半秒测试发出独立 `VIENTO_PHYSICS2D` 协议1，不把逐步碰撞挤入项目事件或动画协议。显式角色重力／跳跃在观察层之上再使用独立运动包装 **0.24.0**，增加 `physics.character-motion2d` 与独立参数／脚本库存；当前新运动构建再套角色事件包装 **0.25.0**，增加可选 `physics.character-events2d` 和独立事件脚本库存，作者行为将真实起跳／落地接入既有项目事件；关闭运动的 schema 3 可继续构建，旧生成器保持。实际静态单向平台另由[0.26.0包装](../scripts/backends/godot4-physics-one-way.mjs)配置原生单向碰撞，附带 `one-way-project.json` 和参数／脚本库存；schema 4 无 `oneWay` 时复用旧生成分支。0.2.4使用的0.27.0移动碰撞包装只覆盖运动角色；0.2.5 的自由平面能力使用[0.28.0统一包装](../scripts/backends/godot4-physics-movement-contacts.mjs)，为自由平面停止／滑动和重力角色提供同一行为局部端口。它从0.26及更早层组合唯一收集器，不叠加0.27收集器；纯平面场景按需加入交互运行薄层，仍复用原求解结果。没有角色的场景保持旧分支。0.29.0生成层在同场景同时包含重力角色与单向平台时增加[下穿生成层](../scripts/backends/godot4-physics-drop-through.mjs)：保留0.28 helper原文，由薄桥委托独立控制器和访问端口，新增脚本与严格清单进入工程交付；不改变原生移动次数或项目协议。声明 `platformMotion` 时，0.30.0再接入独立水平轨迹与承载控制器，新增严格库存和可搬迁源文件；schema 5没有该字段时继续旧生成结果。角色承载合入既有求解请求，不增加项目线协议。0.31.0在含水平往返的平台场景外增加端点事件包装，保存旧入口并严格核对新入口引用及独立端口；每端每步合并通知，不改变旧轨迹和求解。普通项目事件预算保持。作者 Scene2D v1／v2／v3、项目组装 v1／v2、动画 v1–v4 和物理 v1–v6 分别维护；组装 v2 用于引用输入映射，未引用映射的组装继续使用 v1；只有显式保存滑动、角色运动、单向平台、水平或垂直往返运动才升级相应物理格式。单场景构建不套用此表：逐实例动画及物理目前要求项目组装，其他单场景计划按既有分支处理。
+Current execution descriptor is **0.49.0**. It is not the content-dependent inner generator version or application version. Layers preserve and inventory-check earlier output:
 
-显式垂直平台使用独立[0.39.0生成层](../scripts/backends/godot4-physics-platform-vertical.mjs)及 `physics.platform-vertical2d`。它保留旧水平生成文件，在已验证的旧入口之外增加垂直声明、控制器和场景包装；库存先验证完整新层，再归一化入口继续旧层检查。未启用垂直时，schema 6 仅在私有生成副本中降为 5，原文、冻结计划及来源保持。新生成文件随工程 ZIP 交付；项目线协议和物理观察协议仍保持，旧托管构建受执行指纹保护，须显式重建。实际移动平台另叠加 0.40.0 层，提供可选 `physics.platform-control2d` 行为局部启停端口；不含移动平台的项目不叠加该层。使用与请求语义见[事件控制平台](SCENE_PHYSICS2D.md#用事件控制平台启停)。
-
-0.2.9 源码为自由平面、`controls: none` 的角色实例叠加可选 **0.41.0** 平面意图层和 `physics.planar-intent2d`。行为提交二维方向后仍经过上述原生停止／滑动求解；重力意图端口保持独立。派生继承链、局部控制器、端口与严格库存随生成工程 ZIP 交付，旧作者字段及运行／观察协议保持。执行适配器指纹改变后需显式重新构建；无合格角色的生成分支保持原结果。作者操作见[自由平面角色](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)。
-
-旧协议和记录继续按其格式读取；修改 Studio 适配器或工具后，旧冻结构建需按执行指纹规则重新构建才能运行。旧专题中的“适配器 0.11.0／0.16.0／0.19.0／0.20.0”保留首次接入时点，不能覆盖当前宿主描述符。该兼容读取不自动迁移作者文件或更新本机安装。
-
-## 记录与清理
-
-| 构建目录内容 | 用途 |
+| Layer | Purpose / admission |
 | --- | --- |
-| `backend-project.json` | 新成功构建的统一来源／工具／库存／生命周期清单，精确锁定三份证据文件；旧无清单产物只读派生 |
-| `snapshot.json` | 原文、解释它的工程定义与登记、构建计划；以 SHA-256 标识 |
-| `project/` | Godot 的配置、场景、固定适配脚本及图片，行为场景另含清单和 `.gd` 副本；或 Bevy 的 `scene-data.json` 数据工程 |
-| `source-map.json` | v1 角色 UUID；v2 的实例／定义 UUID 配对，以及原文 revision、声明位置和运行节点映射；行为场景追加绑定与脚本来源 |
-| `build.json` | 实际工具版本及二进制摘要、历史生成器 `backend` 版本及源码摘要、新执行适配器 `executionAdapter` 指纹、输出摘要、导入／检查日志和状态 |
-| `sessions/<UUID>/session.json` | 关联 build / snapshot／后端与执行适配器的运行模式、状态事件、日志、诊断及独立的 `runtime` 对象观察；新物理测试另存 `physics` 快照 |
-| `sessions/<UUID>/preview.png` | 显式要求的窗口截图 |
+| 0.21 physics /0.22 response /0.23 observation | Existing body/stop-slide branches; independent `VIENTO_PHYSICS2D` protocol 1 |
+| 0.24 motion /0.25 events | Explicit gravity/jump; real takeoff/landing |
+| 0.26 one-way | Actual static rectangle `oneWay.margin`1–64(default 1), fixed upward native collision |
+| 0.28 movement contacts | Unified planar stop/slide and gravity collector, not stacked over historical 0.27 |
+| 0.29 drop-through | Gravity character and one-way platform together; local controller/port, no extra native moves |
+| 0.30 horizontal platform /0.31 endpoints | Explicit motion, native-support carry, per-step endpoint coalescing |
+| 0.32 budgets /0.33 clock /0.34 exact frames | New assemblies share seven-dimensional cumulative accounting and observations |
+| 0.35 animation requests /0.36 audio requests | Applied only when corresponding content exists; independent request budgets/queues |
+| 0.37 character intent | `controls:none` gravity characters; no script scanning required |
+| 0.38 input map | Explicit assembly map generates settings |
+| 0.39 vertical platform /0.40 platform control | Actual vertical motion / actual moving platforms; explicit strict inventories |
+| 0.41 planar intent | Qualified no-gravity `controls:none` characters, original stop/slide solver |
+| 0.42 per-instance physics replay | Restricted frozen input replay |
+| 0.43 camera /0.44 bounds | Optional camera, explicit v2 bounds without business-protocol change |
+| 0.45 HUD | Read-only screen display |
+| 0.46 retry /0.47 restart | New assemblies' different-member and current-member reset ports |
+| 0.48 pause | Optional `project.pause`; absent content retains0.47 outer generation |
+| 0.49 menu | Explicit `project.menu` plus `project.pause`; absent menu retains previous outer layer |
 
-运行时重新校验快照、计划、生成文件、适配器和工具摘要，再创建独立运行副本。源工程移走后仍可运行；修改生成文件、换引擎二进制或更改适配器需要重建。作者工程的实际本机素材路径不写入快照；仅由捕获时的本地绑定解析。
+`execution-budget.json`, scripts, and converted inventories must match; removing partial files cannot downgrade into an older branch. Qualified content decides layers. A disabled newer author schema does not force its feature; vertical-disabled schema 6 is normalized only in a private generated copy, never in author/frozen source. Moving-platform controllers preserve old horizontal files and authenticate normalized inner inventories.
 
-新执行适配器指纹与旧生成器摘要分开。本次意图层变更执行适配器指纹，旧冻结构建需显式重新构建；作者文件不会自动迁移或改写。已知 Godot 适配器显式允许缺少新字段的历史记录，仍核对工具、协议及全部产物；新字段存在时必须匹配，其他后端不能自动继承此兼容。完整契约与边界见[中间层说明](BACKEND_MIDDLEWARE.md#宿主适配与冻结回放)。
+Author Scene2D 1–3, assemblies1/2(input map), animation1–4, and physics1–6 are independent. Only explicit saves enable newer author fields; disabling does not downgrade schema. Physics and instance animation require assemblies; this table does not redefine single-scene builds. Old protocols remain readable at their own conditions, but changed adapter/tool/host fingerprints require explicit rebuilding. Compatibility reads neither migrate author data nor update installed programs.
 
-成功或正常失败结束后删除 Godot 缓存及会话工作副本，留下小型生成工程和证据。Godot 用户数据、设置与缓存也重定向到本次工作目录，结束后回收。整份构建目录与工具缓存都可独立删除，不影响作品。宿主被 SIGKILL 或断电后的进程／会话恢复尚未实现，不把 SIGINT / SIGTERM 取消验收解释为宿主崩溃恢复。
+<a id="记录与清理"></a>
+## Build records and cleanup
 
-## 验证
+| Path | Contents |
+| --- | --- |
+| `backend-project.json` | Successful source/tool/inventory/lifecycle manifest locking its three evidence files; old missing manifests are derived read-only |
+| `snapshot.json` | Source, definitions, registrations, plan; SHA-256 identity |
+| `project/` | Generated backend configuration/data/scripts/assets |
+| `source-map.json` | Definition/instance/behavior/script mappings and frozen source ranges/revisions |
+| `build.json` | Tool version/hash, generator `backend`, execution-adapter fingerprint, inventory/logs/status |
+| `sessions/<UUID>/session.json` | Build/snapshot/backend/mode, events/logs/diagnostics/runtime/physics observations |
+| `sessions/<UUID>/preview.png` | Explicit window screenshot |
+
+Run rechecks snapshot/plan/inventory/adapter/tool before making an isolated copy. Offline author source is supported after build; changed output/tool/adapter requires rebuild. Physical author asset paths do not enter the portable snapshot.
+
+Known Godot legacy records may omit specific newer fingerprint fields only under explicit compatibility rules; present fields still must match, and other backends do not inherit it. See [Frozen replay](BACKEND_MIDDLEWARE.md#宿主适配与冻结回放).
+
+Normal success/failure cleans engine caches/work copies and redirected Godot user/config/cache directories, retaining compact generated evidence. Build/tool caches can be deleted without deleting author projects. SIGKILL/power-loss process/session recovery is not implemented; orderly signal cancellation does not prove it.
+
+<a id="验证"></a>
+## Verification
 
 ```sh
-VIENTO_GODOT_BIN=/绝对路径/Godot可执行文件 \
-  node --test scripts/tests/project-build.test.mjs \
-  scripts/tests/project-build-service.test.mjs scripts/tests/project-build-http.test.mjs \
-  scripts/tests/build-runtime-protocol.test.mjs scripts/tests/project-build-ui.test.mjs
-VIENTO_GODOT_BIN=/绝对路径/Godot可执行文件 npm run check -- --app-only
-
-# Chrome + HTTP + 真实 Godot；窗口预览需可用的 Linux 图形会话
-VIENTO_GODOT_BIN=/绝对路径/Godot可执行文件 \
-  node scripts/tests/project-build-smoke.mjs /绝对路径/chromium
+VIENTO_GODOT_BIN=/absolute/path/to/Godot node --test --test-reporter=tap scripts/tests/project-build.test.mjs scripts/tests/project-build-service.test.mjs scripts/tests/project-build-http.test.mjs scripts/tests/build-runtime-protocol.test.mjs scripts/tests/project-build-ui.test.mjs
+VIENTO_GODOT_BIN=/absolute/path/to/Godot npm run check -- --app-only
+VIENTO_GODOT_BIN=/absolute/path/to/Godot node scripts/tests/project-build-smoke.mjs /absolute/path/to/chromium
 ```
 
-没有提供工具时，真实引擎测试会明确跳过；模拟子进程测试不代表 Godot 验收。首次 Linux 实测记录见 [构建验证](test-results/scene2d-build/results.json)，正常窗口截图见 [预览](test-results/scene2d-build/preview.png)。工作台增量验证见 [工作台记录](test-results/build-workbench/results.json)；新建场景到运行、完整迁移及恢复验证见 [场景创作记录](test-results/scene-authoring/results.json)。同一 OC 的多投影、继承配置、选择包与完整迁移见 [投影验证](test-results/oc-projections/results.json)。已有场景编辑、逐字段继承覆盖、旧计划失效和迁移见 [场景编辑验证](test-results/scene-edit/results.json)。无需运行引擎的静态画布、选项卡及缓存生命周期见 [场景预览验证](test-results/scene-preview/results.json)。其他平台、APK 和重新制作的安装包需分别接入与验收。
+Missing tools explicitly skip native tests; mocked processes are not engine evidence. Browser/window testing needs Linux graphics. Refer to [initial build](test-results/scene2d-build/results.json), [workbench](test-results/build-workbench/results.json), [creation](test-results/scene-authoring/results.json), [projections](test-results/oc-projections/results.json), [editing](test-results/scene-edit/results.json), and [static preview](test-results/scene-preview/results.json) at their recorded versions. [Godot CLI](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) is the external interface; standalone export needs presets/templates not supplied by this delivery path.
 
-调用参数依据 [Godot 官方 CLI 文档](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)；独立可执行文件导出还需要对应的导出预设与模板，本轮没有下载全平台导出模板。
+<a id="场景实例行为"></a>
+## Scene instance behaviors
 
+Registered JSON selects instances/TXT/typed parameters/signals through explicit scene/behavior links. Build freezes source and dependencies, maps diagnostics to exact source, and emits real instance events. Static preview cannot prove behavior validity. No workspace/actor-field migration or author-execution sandbox is implied. See [Behaviors](SCENE_BEHAVIORS.md), [example](../examples/scene-behaviors/README.md), and [Bevy](BEVY_BACKEND.md).
+
+<a id="行为绑定选型历史预研"></a>
+## Historical language evaluation
+
+Current behavior channels use limited GDScript and Rust. C# is deferred; Nuislang/ns-nova remains long-term work. The2026-10-03 comparison/probes live in [history](history/project-build-2026-10-25.md#行为绑定选型与独立探针) and are not current product acceptance.
+
+<a id="当前任务问题列表"></a>
+## Current task problems
+
+The panel lists only the current plan/build/run diagnostics, not continuous project-wide analysis. Task scene identity does not change with the picker. Empty task/no diagnostics/no filter match are distinct. Filter severity or literal path/field/code/message, matching translated and raw text. Expand original details; missing-source rows remain without navigation. Duplicates remain. Limit256 diagnostics.
+
+Equivalent refreshes retain search/focus/expanded state; a new task/backend/window session clears it. Only current buttons can navigate, with revision/range guards. Editing/undo still needs explicit recheck. Filtering/details/language changes never save/run anything.
+
+<a id="配方接入二维构建"></a>
+## Materialize a recipe for 2D building
+
+Select a saved recipe in Scene preview → **Create scene from composition**. Review expansion and save to a new JSON path/type through `scene.create`. Its build page opens, but execution still requires a fresh plan. Recipe source/registration stay unchanged and do not synchronize later edits. See [Composition](SCENE_COMPOSITION.md#从配方创建运行场景) and [2D workflow evidence](test-results/two-dimensional-workflow/README.md).
+
+<a id="项目声音命令与构建身份"></a>
+## Project audio controls and build identity
+
+Saved member audio plus behavior binding is built as an assembly. `play_audio`/`stop_audio` accept frozen tracks in the current visit. Actual command receipts provide behavior/track source links; queued requests are not completed playback. Protocol depends on animation/state/physics content, not audio presence alone. Normal finish drains audio; cancel/failure preserves only received evidence. See [Audio controls](PROJECT_AUDIO_CONTROLS.md).
+
+<a id="项目整体暂停与恢复"></a>
+## Pause and resume projects
+
+Save a mapped action and one official pause TXT binding per member, fill action/messages, review/save/rebuild. Duplicate controllers or marker removal cannot bypass capability checks. Only Godot assembly supports it.
+
+Same-visit nodes/state/monotonic IDs stay; gameplay/media/game clock freeze. The independent controller owns fresh input, GUI consumption, focus loss, all-actions-release, and close. Safe-point refusal leaves queues/state/budgets intact. Wall timeout/output/cumulative limits remain; pause is not continuous-run mode. Read-only observation shows admitted pause/wait/resume or last incomplete state, without browser remote control. Independent pause protocol 1 leaves business4/7/10/11 unchanged. See [Pause evidence and guide](PROJECT_PAUSE.md).
+
+<a id="运行菜单生成与输入边界"></a>
+### Runtime menus and input boundaries
+
+[Menus](PROJECT_MENU.md) require `project.menu` and `project.pause`, adding Godot 0.49 only to assemblies needing them. JSON finite commands reuse existing ports/budgets; scene mode does not suspend InputMap polling. Paused mode freezes gameplay and permits resume/finish only. Focus/held keyboard/mouse release gating prevents repeated selections; loss of focus cancels an unexecuted choice, and old-visit GUI cannot act. See [Menu evidence](test-results/project-menu/README.md) and [reference-game composition](test-results/topdown-game-flow/README.md).
+
+## Legacy inbound links
+
+These compatibility anchors retain existing links; the maintained operations are described above.
+
+<a id="二维场景构建与运行实验性"></a>
 <a id="场景实例行为008-源码"></a>
-
-## 场景实例行为
-
-用普通已登记 JSON 清单声明实例、源码、标量参数和信号映射，场景通过 `behavior` 关系明确选择清单，脚本保存为普通已登记 `.txt` 文档。操作与完整格式见[场景行为绑定](SCENE_BEHAVIORS.md)，可运行样例见[双实例行为](../examples/scene-behaviors/README.md)。不需要升级 workspace 或改写 Scene2D actor 字段；World v1 的 `behaviorBindings` 仍为空。
-
-工作台计划显示绑定和源码数量；运行显示独立实例的行为事件与参数，保留原始日志。参数类型由真实 Godot 导出属性检查，错误定位到清单字段；脚本编译错误定位到注册 TXT 原文。任一文档仍有编辑草稿时，构建／运行沿用已有保护，不运行未保存文本。脚本在用户权限下执行；尚无任意方法 RPC 或热更新。Bevy 数据通道不消费作者代码；独立 [Bevy Rust 通道](BEVY_BACKEND.md)支持显式 Rust 绑定、`ready` 与有限固定步自身位置驱动，不消费 GDScript。
-
-静态预览只处理几何与图片，不验证或执行绑定。行为参数／源码及全部依赖进入构建冻结快照，选择式资源包严格检查闭包；完整备份仍保留未完成原文。
-
 <a id="行为绑定选型预研尚未接入"></a>
+<a id="运行验收用例未发布"></a>
 
-## 行为绑定选型（历史预研）
+## Additional historical references
 
-当前分别使用 GDScript 与 Rust 的受限行为契约，C# 暂缓，Nuislang 仍是长期原生方向。2026-10-03 的选型表、官方资料和独立 Godot 探针已移至[历史归档](history/project-build-2026-10-25.md#行为绑定选型与独立探针)。探针不代表当前产品验收；现行操作与验证范围见[行为指南](SCENE_BEHAVIORS.md)和[Bevy 指南](BEVY_BACKEND.md)。
+These retained references describe their original execution conditions; they do not extend current support.
 
-## 当前任务问题列表
-
-构建窗口中的问题列表只展示**当前任务**报告的诊断，覆盖检查计划、构建及运行结果。它不是整份工程的持续检查，也不把当前场景选择器的值当作旧任务的来源。无任务、任务没有诊断和筛选没有匹配会分别提示。
-
-可按错误／警告／信息筛选，或输入文件路径、字段路径、诊断代码和消息中的字面文本；搜索同时匹配当前界面的翻译与原始详情。数量显示筛选结果及本次任务的严重度统计。每条诊断可展开原始细节；没有来源的条目仍会显示，但没有打开原文按钮。重复诊断保留，方便对应实际输出。
-
-同一任务的等价状态刷新保留查询、焦点和展开状态；新任务、后端或窗口会话重新开始时清理旧筛选。只有当前结果里的按钮可以导航；打开原文仍核对实际文件版本和范围，旧版本或近似位置不会冒充精确选区。修改原文后保留“尚未重新检查”，须显式再次检查。
-
-列表只读取诊断和发起受守护的来源导航，筛选、查看详情和切换界面语言均不会保存正文或运行引擎。当前最多 256 条，沿既有单任务诊断预算；工程问题汇总、历史记录及持续语言服务另行设计。
-
-
-## 配方接入二维构建
-
-在 **场景预览** 中选择已保存的配方，使用 **从配方创建场景**，检查完整展开内容并保存到新的 JSON 路径。创建成功后自动进入新 Scene2D 的构建页，仍需明确检查计划后才能构建；已有计划不会替新场景授权执行。随后可添加行为、运行测试和交付生成工程。
-
-此入口复用工程已有文档类型及 `scene.create` 事务；配方原文与登记保留。生成场景与配方独立维护，不自动同步。草稿、冲突和保存结果核对见[配方指南](SCENE_COMPOSITION.md#从配方创建运行场景)，实测见[二维工作流记录](test-results/two-dimensional-workflow/README.md)。
-
-## 项目声音命令与构建身份
-
-在已保存的成员场景声明音轨并绑定行为后，选择项目组装进行检查、构建与运行；`play_audio(trackId)`／`stop_audio(trackId)` 只接受当前访问的冻结轨道。**声音控制记录** 显示实际执行的命令，可分别打开行为绑定与音轨声明；受理请求还未执行时没有完成记录。操作流程与起始脚本见[行为驱动场景声音](PROJECT_AUDIO_CONTROLS.md)。
-
-无动画项目使用项目协议 4 和生成 `assembly.json` schema 5；与动画、状态控制器或物理组合时，按[当前项目协议选择](#当前项目协议选择)生成，不能仅凭存在声音推断协议。作者组装、项目计划及旧单场景协议不变。宿主按已验证冻结工程选择读取器，适配器升级后旧本机构建仍须重建。正常结束要求声音请求已执行；失败或取消只保留已收到的回执，不把命令记录解释为持续播放或物理设备验收。
-
-## 项目整体暂停与恢复
-
-工作树新增[普通暂停脚本](PROJECT_PAUSE.md)：在已保存输入图配置动作，给成员建立一份官方绑定，补齐动作和两条提示，再普通保存、检查并构建整个组装。能力检查阻止重复官方控制器和删标记降级；单独场景应改选包含该场景的组装，Bevy未接入。
-
-暂停沿同一访问保持当前节点、状态和单调序号，玩法／媒体与游戏时钟停止；独立控制器处理新按下、GUI消费、失焦、等待全部注册动作释放和关闭。安全点拒绝不清队列、不补额度或改业务状态。宿主墙钟超时和输出预算继续，因此暂停不是持续运行模式。
-
-运行面板只读展示实际收到的暂停、等待松键与恢复状态，未完成观察标明最后状态；不提供浏览器远程暂停命令，也不以显示状态代替后端业务采样。暂停观察使用独立协议1，项目业务协议4／7／10／11、作者与事务格式不变。核心和真实Chrome作者链已通过，Godot原生／ZIP离线及完整应用回归均已通过；工程交付仍需Godot工具。
-
-### 运行菜单生成与输入边界
-
-[菜单](PROJECT_MENU.md)明确要求 `project.menu` 和 `project.pause`，仅Godot项目组装启用0.49.0菜单外层；无菜单生成仍按是否暂停选择0.47.0／0.48.0。作者JSON只含有限按钮命令，实际执行复用原端口和预算，项目业务协议不变。scene模式不停止InputMap轮询；paused模式沿原游戏冻结，仅支持恢复／结束。重聚焦、长按、鼠标与键盘等待释放后才接纳新选择，失焦取消未执行选择，旧访问GUI失效；最终实测见[专项](test-results/project-menu/README.md)。
+- [Reference 1](#使用同一-oc-的不同投影)
+- [Reference 2](#创建场景)
+- [Reference 3](#场景与引用)
+- [Reference 4](#场景分组与大纲)
+- [Reference 5](#场景预览选项卡)
+- [Reference 6](#当前任务问题列表)
+- [Reference 7](#当前项目协议选择)
+- [Reference 8](#数据与适配边界)
+- [Reference 9](#编辑器工作台)
+- [Reference 10](#编辑场景布局)
+- [Reference 11](#编辑已有场景)
+- [Reference 12](#记录与清理)
+- [Reference 13](#调整当前文本草稿的布局)
+- [Reference 14](#运行样例)
+- [Reference 15](#运行验收用例)
+- [Reference 16](#配方接入二维构建)
+- [Reference 17](../scripts/backends/godot4-execution-budget.mjs)
+- [Reference 18](../scripts/backends/godot4-physics-drop-through.mjs)
+- [Reference 19](../scripts/backends/godot4-physics-movement-contacts.mjs)
+- [Reference 20](../scripts/backends/godot4-physics-observation.mjs)
+- [Reference 21](../scripts/backends/godot4-physics-one-way.mjs)
+- [Reference 22](../scripts/backends/godot4-physics-platform-vertical.mjs)
+- [Reference 23](../scripts/backends/godot4-physics-response.mjs)
+- [Reference 24](../scripts/backends/godot4-physics.mjs)
+- [Reference 25](BACKEND_MIDDLEWARE.md#业务回执的精确引擎帧)
+- [Reference 26](BACKEND_MIDDLEWARE.md#动画排队请求观察)
+- [Reference 27](BACKEND_MIDDLEWARE.md#工具身份检查未发布增量)
+- [Reference 28](BACKEND_MIDDLEWARE.md#执行调度观察)
+- [Reference 29](BACKEND_MIDDLEWARE.md#音频排队请求观察)
+- [Reference 30](BACKEND_MIDDLEWARE.md#项目事件发布与投递位置)
+- [Reference 31](BACKEND_PROJECTS.md#交付生成工程)
+- [Reference 32](SCENE_ANIMATION.md)
+- [Reference 33](SCENE_AUDIO.md)
+- [Reference 34](SCENE_BEHAVIORS.md#原文诊断上下文)
+- [Reference 35](SCENE_COMPOSITION.md#编辑单个实例的局部覆盖)
+- [Reference 36](SCENE_PHYSICS2D.md)
+- [Reference 37](SCENE_PHYSICS2D.md#从单向平台主动下穿)
+- [Reference 38](SCENE_PHYSICS2D.md#用事件控制平台启停)
+- [Reference 39](SCENE_PHYSICS2D.md#用行为脚本驱动自由平面角色)
+- [Reference 40](SCENE_PHYSICS2D.md#配置水平往返平台)
+- [Reference 41](SCENE_PHYSICS2D.md#配置静态单向平台)
+- [Reference 42](SCENE_RESTART.md)
+- [Reference 43](SCENE_RETRY.md)
+- [Reference 44](test-results/runtime-animation-requests/README.md)
+- [Reference 45](test-results/runtime-audio-requests/README.md)
+- [Reference 46](test-results/runtime-causal-anchors/README.md)
+- [Reference 47](test-results/runtime-event-positions-ui/README.md)
+- [Reference 48](test-results/runtime-event-positions/README.md)
+- [Reference 49](test-results/runtime-execution-budget/README.md)
+- [Reference 50](test-results/runtime-execution-clock/README.md)
+- [Reference 51](test-results/runtime-execution-frames/README.md)
+- [Reference 52](test-results/runtime-observation-retention/README.md)
+- [Reference 53](test-results/rust-scene-source/results.json)
+- [Reference 54](test-results/scene2d-build/preview.png)

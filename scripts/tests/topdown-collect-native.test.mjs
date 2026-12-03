@@ -23,7 +23,15 @@ async function inventory(root){const files=(await fs.readdir(root,{recursive:tru
 async function prepare(t){const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'viento-topdown-native-'));t.after(()=>fs.rm(temporary,{recursive:true,force:true}));const author=path.join(temporary,'author');await fs.cp(sample,author,{recursive:true});const before=await inventory(author),output=path.join(temporary,'build');const result=await buildProject({root:author,targetId:ident(100),tool:executable,output,timeoutMs:90000});assert.equal(result.ok,true,JSON.stringify(result));const snapshot=JSON.parse(await fs.readFile(path.join(output,'snapshot.json')));const generated=await adapter.generate(snapshot.plan);return{temporary,author,before,output,plan:snapshot.plan,generated,directory:path.join(output,'project'),tool:await adapter.identify(executable)};}
 function succeeded(result){assert.equal(result.status,'succeeded',result.stdout+result.stderr);assert.doesNotMatch(result.stdout+result.stderr,/(?:SCRIPT ERROR:|ERROR:|TOPDOWN_OBSERVER_ERROR:)/);}
 async function keyboard(f,output){await fs.mkdir(output,{recursive:true});for(const phase of adapter.buildPhases)succeeded(await adapter.executePhase({phase,directory:f.directory,tool:f.tool,timeoutMs:90000}));
- const observer=await fs.readFile(path.join(helpers,'topdown-observer.gd'),'utf8');
+ // Observe the actual generated outer runtime, including optional menu/pause/restart.
+ // Selecting the historical retry superclass would bypass newly declared features.
+ const settings=f.generated.files.get('project.godot').toString('utf8'),entry=settings.match(/^run\/main_scene="res:\/\/([^"]+)"$/m)?.[1];
+ assert.ok(entry&&f.generated.files.has(entry),'generated project entry exists');
+ const runtime=f.generated.files.get(entry).toString('utf8').match(/\[ext_resource type="Script" path="res:\/\/([^"]+\.gd)"/)?.[1];
+ assert.ok(runtime&&f.generated.files.has(runtime),'generated entry runtime exists');
+ const originalObserver=await fs.readFile(path.join(helpers,'topdown-observer.gd'),'utf8');
+ assert.ok(originalObserver.startsWith('extends "res://retry-project-runtime.gd"'));
+ const observer=originalObserver.replace('extends "res://retry-project-runtime.gd"','extends "res://'+runtime+'"');
  await fs.writeFile(path.join(f.directory,'topdown-observer.gd'),observer);
  await fs.writeFile(path.join(f.directory,'topdown-observer.tscn'),`[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://topdown-observer.gd" id="1"]\n\n[node name="VientoProject" type="Node2D"]\nscript = ExtResource("1")\nsample_directory = ${JSON.stringify(path.join(output,'frames'))}\n`);
  let result;try{result=await runBuildProcess('python3',[path.join(helpers,'topdown-keyboard.py'),executable,f.directory,output],{cwd:f.directory,env:{...process.env,LIBGL_ALWAYS_SOFTWARE:'1',XDG_DATA_HOME:path.join(f.temporary,'xdg/data'),XDG_CONFIG_HOME:path.join(f.temporary,'xdg/config'),XDG_CACHE_HOME:path.join(f.temporary,'xdg/cache')},timeoutMs:120000});succeeded(result);}finally{for(const name of ['topdown-observer.gd','topdown-observer.gd.uid','topdown-observer.tscn'])await fs.rm(path.join(f.directory,name),{force:true});}

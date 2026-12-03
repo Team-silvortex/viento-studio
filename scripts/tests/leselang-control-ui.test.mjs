@@ -224,3 +224,17 @@ test('behavior proposal examples require explicit loading and keep all binding i
   assert.match(h.el('Source').value, /studio.behavior.propose_create/); const args = JSON.parse(h.el('Arguments').value); assert.deepEqual(Object.keys(args).sort(), ['content', 'document_type', 'scene_object_id', 'source_path']);
   const body = JSON.parse(args.content); assert.equal(args.scene_object_id, ''); assert.equal(body.bindings[0].bindingId, ''); assert.equal(body.bindings[0].instanceId, ''); assert.equal(body.bindings[0].implementation.sourceObjectId, ''); assert.equal(h.calls.length, 1); assert.equal(h.notifications.length, 0);
 });
+
+
+test('operation directory displays runtime and control readiness as inert discovery data', async t => {
+  const current = catalog();
+  current.runtime = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 };
+  current.control = { coverage: 'incremental', operations: [{ name: 'studio.behavior.propose_create', effect: 'propose',
+    available: false, unavailableReasons: ['behavior_creation_unavailable'] }],
+    apply: { singleDispatch: true, unknownOutcome: 'refresh-before-next-action' } };
+  const h = await harness(t, { catalog: current }); await h.open();
+  const displayed = JSON.parse(h.el('Operations').textContent);
+  assert.deepEqual(displayed.runtime, current.runtime); assert.deepEqual(displayed.control, current.control);
+  assert.deepEqual(h.calls.map(call => call.payload), [{ action: 'catalog' }]);
+  assert.equal(h.el('Apply').disabled, true);
+});

@@ -1,0 +1,252 @@
+TAP version 13
+# Subtest: exact pause advisory representations expose only three immutable actual String defaults without core
+ok 1 - exact pause advisory representations expose only three immutable actual String defaults without core
+  ---
+  duration_ms: 3.395584
+  type: 'test'
+  ...
+# Subtest: pause edits, counterfeit declarations, mixed encodings, and caller coercion cannot acquire a contract
+ok 2 - pause edits, counterfeit declarations, mixed encodings, and caller coercion cannot acquire a contract
+  ---
+  duration_ms: 0.293962
+  type: 'test'
+  ...
+# Subtest: existing row review offers only missing pause defaults and preserves unknown or authored values
+ok 3 - existing row review offers only missing pause defaults and preserves unknown or authored values
+  ---
+  duration_ms: 1.023835
+  type: 'test'
+  ...
+# Subtest: fresh pause discovery does not instantiate WASM or fetch and preserves retry discovery
+ok 4 - fresh pause discovery does not instantiate WASM or fetch and preserves retry discovery
+  ---
+  duration_ms: 58.658325
+  type: 'test'
+  ...
+# Subtest: exact restart advisory representations expose only two immutable actual String defaults without core
+ok 5 - exact restart advisory representations expose only two immutable actual String defaults without core
+  ---
+  duration_ms: 3.212279
+  type: 'test'
+  ...
+# Subtest: restart edits, counterfeit declarations, mixed encodings, and caller coercion cannot acquire a contract
+ok 6 - restart edits, counterfeit declarations, mixed encodings, and caller coercion cannot acquire a contract
+  ---
+  duration_ms: 0.405452
+  type: 'test'
+  ...
+# Subtest: existing row review offers only missing restart defaults and preserves unknown or authored values
+ok 7 - existing row review offers only missing restart defaults and preserves unknown or authored values
+  ---
+  duration_ms: 0.726656
+  type: 'test'
+  ...
+# Subtest: fresh restart discovery does not instantiate WASM or fetch and preserves retry discovery
+ok 8 - fresh restart discovery does not instantiate WASM or fetch and preserves retry discovery
+  ---
+  duration_ms: 55.297657
+  type: 'test'
+  ...
+# Subtest: pause prepares an exact ordinary source draft with no target or author write authority
+ok 9 - pause prepares an exact ordinary source draft with no target or author write authority
+  ---
+  duration_ms: 3.242145
+  type: 'test'
+  ...
+# Subtest: pause author source delegates only bounded configuration to its independent visit controller
+ok 10 - pause author source delegates only bounded configuration to its independent visit controller
+  ---
+  duration_ms: 0.238909
+  type: 'test'
+  ...
+# Subtest: saved references are read only, source-labelled and preserve separate repeated instances without reading resource bytes
+ok 11 - saved references are read only, source-labelled and preserve separate repeated instances without reading resource bytes
+  ---
+  duration_ms: 231.089146
+  type: 'test'
+  ...
+# Subtest: explicit selected assembly uses declared membership and its linked input map, with names and original sources
+not ok 12 - explicit selected assembly uses declared membership and its linked input map, with names and original sources
+  ---
+  duration_ms: 168.416946
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-reference-directory-service.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          keys: [
+            'Enter',
+            'Space'
+    ...
+        },
+    +   {
+    +     keys: [
+    +       'KeyP'
+    +     ],
+    +     name: 'pause'
+    +   },
+    +   {
+    +     keys: [
+    +       'KeyR'
+    +     ],
+    +     name: 'restart_game'
+    +   }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      name: 'start_retry'
+      keys:
+        0: 'Enter'
+        1: 'Space'
+  actual:
+    0:
+      name: 'start_retry'
+      keys:
+        0: 'Enter'
+        1: 'Space'
+    1:
+      name: 'pause'
+      keys:
+        0: 'KeyP'
+    2:
+      name: 'restart_game'
+      keys:
+        0: 'KeyR'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-reference-directory-service.test.mjs:72:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: multiple containing projects stay ambiguous until chosen and each exposes only its own map
+not ok 13 - multiple containing projects stay ambiguous until chosen and each exposes only its own map
+  ---
+  duration_ms: 335.741509
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-reference-directory-service.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'start_retry',
+    +   'pause',
+    +   'restart_game'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'start_retry'
+  actual:
+    0: 'start_retry'
+    1: 'pause'
+    2: 'restart_game'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-reference-directory-service.test.mjs:85:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: schema one assembly has no authored input actions and unrelated maps never fill it
+ok 14 - schema one assembly has no authored input actions and unrelated maps never fill it
+  ---
+  duration_ms: 155.694279
+  type: 'test'
+  ...
+# Subtest: reference browsing is independent of rendering, tool availability and external asset bytes
+ok 15 - reference browsing is independent of rendering, tool availability and external asset bytes
+  ---
+  duration_ms: 155.898743
+  type: 'test'
+  ...
+# Subtest: selected missing or malformed members and maps cannot silently become empty
+ok 16 - selected missing or malformed members and maps cannot silently become empty
+  ---
+  duration_ms: 2411.989584
+  type: 'test'
+  ...
+# Subtest: selected assembly registration, declaration, membership and byte limits are checked explicitly
+ok 17 - selected assembly registration, declaration, membership and byte limits are checked explicitly
+  ---
+  duration_ms: 1106.519597
+  type: 'test'
+  ...
+# Subtest: current instance UUIDs and readable linked definition registrations are required without collapsing repeats
+ok 18 - current instance UUIDs and readable linked definition registrations are required without collapsing repeats
+  ---
+  duration_ms: 1032.456116
+  type: 'test'
+  ...
+# Subtest: full World revision invalidates references for saved definition, member, input-map and metadata changes
+ok 19 - full World revision invalidates references for saved definition, member, input-map and metadata changes
+  ---
+  duration_ms: 712.001242
+  type: 'test'
+  ...
+# Subtest: request fields are captured before awaiting a snapshot and accessors never run
+ok 20 - request fields are captured before awaiting a snapshot and accessors never run
+  ---
+  duration_ms: 153.039552
+  type: 'test'
+  ...
+# Subtest: source changes during a real snapshot return conflict instead of mixed member/input revisions
+ok 21 - source changes during a real snapshot return conflict instead of mixed member/input revisions
+  ---
+  duration_ms: 119.637607
+  type: 'test'
+  ...
+# Subtest: snapshot fences and source limits preserve explicit service error classes
+ok 22 - snapshot fences and source limits preserve explicit service error classes
+  ---
+  duration_ms: 0.975784
+  type: 'test'
+  ...
+# Subtest: directory HTTP advertises its independent capability and requires author tokens for a no-store readonly catalog
+ok 23 - directory HTTP advertises its independent capability and requires author tokens for a no-store readonly catalog
+  ---
+  duration_ms: 684.928393
+  type: 'test'
+  ...
+# Subtest: directory HTTP rejects query and extra input fields and accepts only authenticated JSON POST
+ok 24 - directory HTTP rejects query and extra input fields and accepts only authenticated JSON POST
+  ---
+  duration_ms: 440.741115
+  type: 'test'
+  ...
+# Subtest: browse-only host does not expose the author directory or advertise its capability
+ok 25 - browse-only host does not expose the author directory or advertise its capability
+  ---
+  duration_ms: 281.59668
+  type: 'test'
+  ...
+# Subtest: restart prepares an exact ordinary source draft with no target or author write authority
+ok 26 - restart prepares an exact ordinary source draft with no target or author write authority
+  ---
+  duration_ms: 3.241103
+  type: 'test'
+  ...
+# Subtest: restart retains exact established input/focus and strict parser code while old retry keeps its target contract
+ok 27 - restart retains exact established input/focus and strict parser code while old retry keeps its target contract
+  ---
+  duration_ms: 0.315413
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 25
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6756.259792

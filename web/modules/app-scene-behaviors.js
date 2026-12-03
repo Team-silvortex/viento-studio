@@ -15,7 +15,7 @@ import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 // This editor owns only its local form and review. The document host owns source
 // versions, dependency checks and applying the resulting unsaved draft.
 export function setupSceneBehaviors({ getContext = () => ({}), getSource = async () => null,
-  inspect = async () => null, applyDraft = async () => null, getAudioTracks, getAnimationClips, getReferences } = {}) {
+  inspect = async () => null, applyDraft = async () => null, getAudioTracks, getAnimationClips, getReferences, requestScriptCreation } = {}) {
   if (!document.getElementById('sceneBehaviorsStyle')) {
     const style = document.createElement('link'); style.id = 'sceneBehaviorsStyle'; style.rel = 'stylesheet';
     style.href = '/web/scene-behaviors.css'; (document.head || document.body).append(style);
@@ -39,6 +39,8 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
       <p id="sceneBehaviorsBindingId" class="scene-behaviors-note"></p><div class="scene-behaviors-targets">
       <label><span data-i18n="场景实例"></span><select id="sceneBehaviorsInstance"></select></label>
       <label><span data-i18n="已关联脚本"></span><select id="sceneBehaviorsSource"></select></label></div>
+      <button id="sceneBehaviorsNewScript" type="button" class="doc-btn doc-btn-ghost" data-i18n="新建脚本后返回"></button>
+      <p id="sceneBehaviorsScriptHint" class="scene-behaviors-note" data-i18n="暂存当前表单和原文草稿，保存脚本后明确返回；新脚本仍须显式关联，不会自动替换当前绑定。"></p>
       <h3 data-i18n="行为参数"></h3><p class="scene-behaviors-note" data-i18n="参数使用文本、数字或布尔值；名称须为ASCII标识符，具体脚本类型在构建与运行时检查。"></p>
       <section id="sceneBehaviorsStateBindingsTools" hidden></section>
       <section id="sceneBehaviorsParameterInterface" hidden></section>
@@ -78,6 +80,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
   let epoch = 0, disposed = false, pending = false, session = null, selected = '', draft = [], initialSignature = '';
   let proposal = null, approvalSignature = '', parameterInputs = [], eventInputs = [], opener = null, message = '', diagnostic = '';
   const parameterIdentity = Symbol('parameterIdentity');
+  let suspended = null, scriptRequest = null, suppressClose = false;
   let rowSequence = 0, audioRequest = 0, audioPending = false, audioCatalog = null, audioMessage = '';
   let copyTarget = '', copyBindingId = '', copyScene = null;
   const audioChoices = new Map();
@@ -287,12 +290,13 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     button.textContent = t('编辑场景行为'); button.title = t(context.available === true ? '编辑场景行为' : '当前宿主不支持行为依赖检查。');
     if (proposal && !approved()) invalidate();
     if (session && !current()) { if (!pending) proposal = null; message = '原文或依赖已变化，请返回后重新打开行为编辑。'; }
-    translatePage(dialog); dialog.setAttribute('aria-busy', String(pending)); dialog.dataset.dirty = String(dirty());
-    el('Fields').hidden = !session; const locked = pending || !current();
+    translatePage(dialog); dialog.setAttribute('aria-busy', String(pending)); dialog.dataset.dirty = String(dirty() || Boolean(suspended && session?.source.sourceRevision !== session?.source.baseSourceRevision));
+    el('Fields').hidden = !session; const locked = pending || Boolean(scriptRequest) || !current();
     for (const element of el('Fields').querySelectorAll('input,select,textarea,button')) element.disabled = locked;
     el('AddBinding').disabled = locked || draft.length >= 32; el('RemoveBinding').disabled = locked || draft.length <= 1;
     el('AddParameter').disabled = locked || !active() || active().parameters.length >= 32;
     el('AddEvent').disabled = locked || !active() || active().events.length >= 8;
+    el('NewScript').hidden = typeof requestScriptCreation !== 'function'; el('ScriptHint').hidden = el('NewScript').hidden;
     el('Check').disabled = locked || !dirty(); el('Apply').disabled = locked || !approved();
     el('Status').textContent = t(message); el('Diagnostic').textContent = diagnostic ? t(diagnostic) : '';
     el('Review').hidden = !proposal; el('Before').textContent = proposal?.beforeContent || ''; el('After').textContent = proposal?.afterContent || '';
@@ -302,6 +306,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     refreshCopyTools(); refreshAudioTracks(); animationClips.refresh(); references.refresh(); menuTargets.refresh(); parameterInterface.refresh(); stateBindings.refresh();
   }
   function close(force = false) {
+    if (suspended || scriptRequest) return false;
     if (!force && dirty() && !window.confirm(t('丢弃本次行为表单修改？原文草稿不会改变。'))) return false;
     const target = opener, request = ++epoch; opener = null; session = null; draft = []; selected = ''; pending = false;
     resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); parameterInterface.reset(); stateBindings.reset(); proposal = null; parameterInputs = []; eventInputs = []; message = ''; diagnostic = '';
@@ -351,7 +356,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     if (sources.some((source, index) => source !== owner.catalog.sources[index])) owner.catalog = { ...owner.catalog, sources };
   }
   async function open() {
-    const context = { ...getContext() }; if (disposed || dialog.open || !eligible(context) || context.busy || context.available !== true) return false;
+    const context = { ...getContext() }; if (disposed || suspended || scriptRequest || dialog.open || !eligible(context) || context.busy || context.available !== true) return false;
     const request = ++epoch; opener = document.activeElement; pending = true; message = '正在读取行为绑定与依赖…'; diagnostic = ''; dialog.showModal(); refresh();
     const owns = () => { const next = getContext(); return !disposed && dialog.open && request === epoch && eligible(next)
       && !next.busy && next.available === true && context.sourcePath === next.sourcePath && context.sourceToken === next.sourceToken; };
@@ -423,6 +428,41 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     } catch (error) { if (owns()) fail(error, '行为修改未确认应用，输入已保留。'); return false; }
     finally { if (owns()) { pending = false; refresh(); } }
   }
+  async function requestScript() {
+    if (pending || scriptRequest || suspended || !current() || typeof requestScriptCreation !== 'function') return false;
+    capture(); const owner = session, request = epoch;
+    const intent = Object.freeze({ source: owner.source, scene: Object.freeze({ ...owner.catalog.scene }), backendId: owner.backendId, language: owner.language });
+    scriptRequest = intent; refresh();
+    try { const accepted = await requestScriptCreation(intent) === true;
+      if (!accepted && !disposed && session === owner && epoch === request) message = '未进入脚本创建，行为设置已保留，请重试。';
+      return accepted; }
+    catch { return false; }
+    finally { if (scriptRequest === intent) { scriptRequest = null; if (!disposed && session === owner && epoch === request) refresh(); } }
+  }
+  function suspendForScript(intent) {
+    // Only the in-flight composition-root request may park this form. The
+    // editor has already parked its exact source bytes under its own ticket.
+    if (disposed || suspended || pending || !dialog.open || scriptRequest !== intent || !session || intent.source !== session.source) return false;
+    capture(); const ticket = Object.freeze({}); suspended = { ticket, source: session.source };
+    epoch++; proposal = null; approvalSignature = ''; suppressClose = true;
+    resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); parameterInterface.reset(); stateBindings.reset();
+    dialog.close(); refresh(); return ticket;
+  }
+  async function resumeFromScript(ticket, { isCurrent = () => true } = {}) {
+    if (disposed || !suspended || suspended.ticket !== ticket || dialog.open || !isCurrent()) return false;
+    const held = suspended, owner = session, request = ++epoch;
+    const owns = () => !disposed && suspended === held && session === owner && epoch === request && isCurrent();
+    const source = await getSource(); if (!owns() || !source || source.sourcePath !== held.source.sourcePath
+      || source.content !== held.source.content || source.sourceRevision !== held.source.sourceRevision || source.baseSourceRevision !== held.source.baseSourceRevision) return false;
+    session = { ...owner, source: Object.freeze({ ...source }) }; suspended = null; scriptRequest = null;
+    proposal = null; approvalSignature = ''; message = '原文草稿和行为表单已恢复；请重新检查依赖并审阅后应用。'; diagnostic = '';
+    renderBinding(); dialog.showModal(); refresh(); return true;
+  }
+  function discardSuspended(ticket) {
+    if (disposed || !suspended || suspended.ticket !== ticket) return false;
+    suspended = null; scriptRequest = null; opener = null; return close(true);
+  }
+  el('NewScript').addEventListener('click', () => void requestScript());
   el('Binding').addEventListener('change', () => { if (pending || !current()) return; const next = el('Binding').value; capture();
     if (proposal && !approved()) invalidate(); if (draft.some(binding => binding.bindingId === next)) selected = next; renderBinding(); refresh(); });
   for (const key of ['Instance', 'Source']) el(key).addEventListener('change', () => {
@@ -451,7 +491,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
   el('Close').addEventListener('click', () => close()); el('Cancel').addEventListener('click', () => close());
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (!event.repeat && !event.isComposing && event.keyCode !== 229) close(); } });
-  dialog.addEventListener('close', () => { if (!dialog.open && (session || pending)) close(true); });
+  dialog.addEventListener('close', () => { if (suppressClose) { suppressClose = false; return; } if (!dialog.open && (session || pending)) close(true); });
   const unsubscribe = onLanguageChange(() => {
     if (disposed) return; capture(); if (proposal && !approved()) invalidate();
     for (const [index, option] of [...el('Binding').children].entries()) option.textContent = t('绑定 {0}', index + 1);
@@ -463,6 +503,6 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     }
     refresh();
   });
-  function dispose() { if (disposed) return; close(true); disposed = true; references.dispose(); menuTargets.dispose(); animationClips.dispose(); parameterInterface.dispose(); stateBindings.dispose(); unsubscribe?.(); button.remove(); dialog.remove(); }
-  refresh(); return Object.freeze({ refresh, dispose, open });
+  function dispose() { if (disposed) return; suspended = null; scriptRequest = null; close(true); disposed = true; references.dispose(); menuTargets.dispose(); animationClips.dispose(); parameterInterface.dispose(); stateBindings.dispose(); unsubscribe?.(); button.remove(); dialog.remove(); }
+  refresh(); return Object.freeze({ refresh, dispose, open, suspendForScript, resumeFromScript, discardSuspended });
 }

@@ -154,6 +154,50 @@
         "track_id": "c011ec70-2026-4113-8113-000000000501"
       },
       "events": []
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000421",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "c011ec70-2026-4113-8113-000000000117"
+      },
+      "parameters": {
+        "action_name": "pause",
+        "paused_text": "Paused",
+        "resume_text": "Release controls to resume"
+      },
+      "events": []
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000422",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "c011ec70-2026-4113-8113-000000000116"
+      },
+      "parameters": {
+        "title": "Courtyard paused",
+        "items_json": "[{\"id\":\"resume\",\"label\":\"Resume game\",\"command\":\"resume\"},{\"id\":\"finish\",\"label\":\"Exit preview\",\"command\":\"finish\"}]",
+        "display_mode": "paused"
+      },
+      "events": []
+    },
+    {
+      "bindingId": "c011ec70-2026-4113-8113-000000000423",
+      "instanceId": "c011ec70-2026-4113-8113-000000000301",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "c011ec70-2026-4113-8113-000000000118"
+      },
+      "parameters": {
+        "action_name": "restart_game",
+        "state_values_json": "{\"score\":0,\"health\":3,\"door_open\":false}"
+      },
+      "events": []
     }
   ]
 }

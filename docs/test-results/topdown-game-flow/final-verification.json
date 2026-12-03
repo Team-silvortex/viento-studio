@@ -1,0 +1,108 @@
+{
+  "status": "passed-scoped-acceptance",
+  "date": "2026-12-02",
+  "version": "0.3.2",
+  "scope": "Working-tree composition of existing menu/pause/restart facilities into the reference game; no runtime, SDK or author-format upgrade. Full application regression is reported separately.",
+  "baseline": "8e757c765850d47626d0302f79a4d5f4e66ee227 plus the previously verified Lese runtime adaptation working tree",
+  "structureAndMigration": {
+    "passed": 4,
+    "failed": 0
+  },
+  "leselang": {
+    "actualRustVm": true,
+    "passed": 1,
+    "skipped": 0,
+    "operationsUnchanged": 16,
+    "scenario": "Saved new scripts and paused-menu title read, denied ungranted proposal, zero-write preview, explicit single apply through ordinary field publisher, thirteen other bindings byte-exact, valid project plan."
+  },
+  "browser": {
+    "ok": true,
+    "screenshots": 24,
+    "threeLanguageLayoutGroups": 21,
+    "unmodifiedOtherBindingSlices": 13,
+    "changedTemporaryAuthorFiles": [
+      "documents/guide.md",
+      "documents/behaviors/level.json"
+    ],
+    "publicSampleFilesPreserved": 104
+  },
+  "native": {
+    "runs": [
+      {
+        "name": "original",
+        "ok": true,
+        "startMode": "keyboard",
+        "visits": 7,
+        "stages": 15,
+        "events": 137,
+        "pauseFrames": 7,
+        "screenshots": 19
+      },
+      {
+        "name": "offline",
+        "ok": true,
+        "startMode": "mouse",
+        "visits": 7,
+        "stages": 15,
+        "events": 137,
+        "pauseFrames": 7,
+        "screenshots": 19
+      }
+    ],
+    "oldNativeRegressionPassed": 2,
+    "skipped": 0,
+    "generatedFilesPreserved": 122,
+    "authorFilesPreserved": 104,
+    "offlineOriginalPathsUnavailable": true,
+    "tool": {
+      "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "consumers": {
+    "passed": 41,
+    "failed": 0,
+    "classicFixture": {
+      "bindings": 11,
+      "sources": 5
+    },
+    "restartFixture": {
+      "bindings": 12,
+      "sources": 6
+    },
+    "pauseFixture": {
+      "bindings": 13,
+      "sources": 7
+    },
+    "oldBrowserPilots": "Updated fixture preparation and syntax/domain capture checks; not rerun as GUI in this round."
+  },
+  "priorLeseApplicationInputsUnchanged": {
+    "engine/leselang-control-manifest.mjs": "c276cec61a527933053cff3ac0cf6021fecc575875351bb805db4cb6d48c396b",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/lib/leselang-service.mjs": "606a3cb1cec97dfc81167e025d71ec0c5c7ac0ed6a20eed77247588292ff4db4",
+    "scripts/tests/leselang-control-manifest.test.mjs": "7b805000e291edbc04944069bc7c47a0445f7a56177f7844157044e38bdfc4b6",
+    "scripts/tests/leselang-control-ui.test.mjs": "2cc40e21ad9356fa1d08e0869325de6691bc6a524531b6a8cf6433bdc954158b",
+    "scripts/tests/leselang-runtime.test.mjs": "cb51e2037eb982fa7fa81f363863a5d2230eb002c11b245fb78c8719a0f3248c",
+    "scripts/tests/leselang-service.test.mjs": "83f38610849fa1b8e944d453d3ec8abd8ac2f04bdf0db4507ec34aa2e2149f67",
+    "web/modules/app-leselang-control.js": "7f31a1f4d49e553483af3cffb81a03f85504313779058586b317020c01a7de2f"
+  },
+  "driverPreparationFailures": [
+    {
+      "log": "native-attempt-1.log",
+      "reason": "New driver omitted required Godot import phases; fixed test preparation, no runtime change."
+    },
+    {
+      "log": "native-attempt-2.log",
+      "reason": "Driver awaited a release sample after normal window finish; fixed termination observation to use exit and admitted finished event, no runtime change."
+    }
+  ],
+  "limits": [
+    "No from-blank complete UI creation, cross-start save, 30-minute session, standalone game distribution or installed-app acceptance.",
+    "Native runs use isolated Xvfb/Mesa software graphics and XTest input; observer extends the complete generated menu outer layer and only records state.",
+    "No business runtime or generated declaration patched; test-only observer/config files removed before byte verification and standard delivery.",
+    "No model or AI chat implementation; no version bump, commit, push or installation in this turn."
+  ]
+}

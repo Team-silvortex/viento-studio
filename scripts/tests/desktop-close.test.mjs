@@ -15,6 +15,8 @@ const beforeUnload = browserSource.match(/window\.addEventListener\('beforeunloa
 
 async function closeHarness() {
   const harness = await dialogHarness('app-project-settings');
+  // Match the source runtime's optional editor-owned continuation closure.
+  harness.runtime.retainedBehaviorScriptSource = null;
   harness.runtime.setupProjectSettings({ getContext: () => ({}), applied: async () => {}, setBusy() {} });
   return harness;
 }
@@ -193,4 +195,28 @@ test('unrelated dirty dialogs do not silently opt into whole-window close protec
   const sent = [], id = randomUUID(); runtime.fetch = async (_url, options) => { sent.push(JSON.parse(options.body)); return { ok: true }; };
   await vm.runInContext(closeScript.replace('__VIENTO_CLOSE_ID__', JSON.stringify(id)), runtime);
   assert.deepEqual(sent, [{ id, dirty: false, busy: false }]);
+});
+
+
+test('browser unload retains a parked raw behavior draft until explicit restoration or discard', async () => {
+  const { runtime } = await closeHarness();
+  runtime.state = { editHasUnsavedChanges: false };
+  const retained = { dirty: true, content: '\ufeff{\"title\":\"unsaved\"}\r\n' };
+  const onUnload = vm.runInContext(`(${beforeUnload})`, runtime);
+  runtime.retainedBehaviorScriptSource = retained;
+  let prevented = false;
+  const event = { preventDefault() { prevented = true; } };
+  onUnload(event);
+  assert.equal(prevented, true);
+  assert.equal(event.returnValue, '');
+  assert.equal(runtime.retainedBehaviorScriptSource, retained);
+  assert.equal(retained.content, '\ufeff{\"title\":\"unsaved\"}\r\n');
+  for (const resolved of [null, { dirty: false }]) {
+    runtime.retainedBehaviorScriptSource = resolved;
+    let blocked = false;
+    const cleanEvent = { preventDefault() { blocked = true; } };
+    onUnload(cleanEvent);
+    assert.equal(blocked, false);
+    assert.equal(cleanEvent.returnValue, undefined);
+  }
 });

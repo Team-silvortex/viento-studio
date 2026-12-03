@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "clientDate": "2026-12-03",
+  "auditedAtUtc": "2026-12-03T11:14:00.747522+00:00",
+  "head": "8e757c765850d47626d0302f79a4d5f4e66ee227",
+  "readOnlyRepositoryAudit": true,
+  "changedOrNewFileCount": 516,
+  "newFiles": 388,
+  "totalChangedOrNewBytes": 35897090,
+  "largestChangedOrNewFiles": [
+    {
+      "path": "docs/function-atlas.json",
+      "status": "MM",
+      "bytes": 4042047,
+      "sha256": "a01afe45721cb429c70d0caf2f6dffd6f0dc4cb27d01274b34a7f767e579c46b"
+    },
+    {
+      "path": "docs/function-atlas.html",
+      "status": "MM",
+      "bytes": 3247138,
+      "sha256": "44883b3d3d4247457acab1a33ce366e1ae6236ff2857b69a192d14769e215f1e"
+    },
+    {
+      "path": "docs/test-results/topdown-game-flow/native/original/keyboard.json",
+      "status": "A ",
+      "bytes": 3021873,
+      "sha256": "09fa4414e8fc58281558ea9fc9c31be62d5dc1c06a095c57c4063bdaaaa3c380"
+    },
+    {
+      "path": "docs/test-results/topdown-game-flow/native/offline/keyboard.json",
+      "status": "A ",
+      "bytes": 2994967,
+      "sha256": "73c35eecf277fbb49688e52eefb090e1c37b317a6fc938db0f2c171e9ea9049b"
+    },
+    {
+      "path": "docs/test-results/scene-existing-script-return/earlier-attempts/browser-02.json",
+      "status": "A ",
+      "bytes": 1219064,
+      "sha256": "ecf403aeac6ec309c5e6d6e7bbb6a1fcdaa3e6096a14c1cfd95a35b283862fb8"
+    },
+    {
+      "path": "docs/test-results/scene-existing-script-return/earlier-attempts/browser-01.json",
+      "status": "A ",
+      "bytes": 1203644,
+      "sha256": "d39a7d92873e2f00b6faedd5f8af67da50ef6a02aaeb0feca72ff8cc60bc89b7"
+    },
+    {
+      "path": "docs/test-results/scene-existing-script-return/earlier-attempts/browser-04.json",
+      "status": "A ",
+      "bytes": 1188231,
+      "sha256": "1b964dd8c1488c74960bb34c504fdf5cae1d4b1f3e79a2026838866fc96bf4fd"
+    },
+    {
+      "path": "docs/FUNCTION_ATLAS.md",
+      "status": "M ",
+      "bytes": 1108818,
+      "sha256": "1eae704824fd3f7727631ef2a216e8f09bcb42abd467e64723abc2c08be20c6d"
+    },
+    {
+      "path": "web/i18n/ja.js",
+      "status": "M ",
+      "bytes": 598431,
+      "sha256": "0c0eee5a987114084d44ccc02f5b3bfc6c617fe72974f60cb577c8e6479309ec"
+    },
+    {
+      "path": "docs/test-results/release-0.3.3/doc-links.json",
+      "status": "??",
+      "bytes": 495422,
+      "sha256": "f9806fe829c3d3c382a2120c964df47e11e8b92c2d82818ff466c7f3b3a92e83"
+    },
+    {
+      "path": "docs/test-results/release-0.3.3/preparation/doc-links-before-report-copy.json",
+      "status": "??",
+      "bytes": 495366,
+      "sha256": "bf322f316300dfe7ff75b659697a57c9dc498c22ea330655588f1a0387d617a5"
+    },
+    {
+      "path": "web/i18n/en.js",
+      "status": "M ",
+      "bytes": 486581,
+      "sha256": "b03d23078047a28cd72666c188e3fe8a195c6e197f79d17de46aad331e0c3440"
+    }
+  ],
+  "proofInventories": [
+    {
+      "root": "docs/test-results/leselang-execution-adaptation",
+      "inventory": "inventory.json",
+      "verifiedFiles": 11,
+      "mismatches": [],
+      "unexpectedFiles": []
+    },
+    {
+      "root": "docs/test-results/topdown-game-flow",
+      "inventory": "evidence-inventory.json",
+      "verifiedFiles": 156,
+      "mismatches": [],
+      "unexpectedFiles": []
+    },
+    {
+      "root": "docs/test-results/scene-existing-script-return",
+      "inventory": "inventory.json",
+      "verifiedFiles": 74,
+      "mismatches": [],
+      "unexpectedFiles": []
+    },
+    {
+      "root": "docs/test-results/english-docs-mainline",
+      "inventory": "inventory.json",
+      "verifiedFiles": 31,
+      "mismatches": [],
+      "unexpectedFiles": []
+    }
+  ],
+  "reviewedSourceScopes": [
+    {
+      "scope": "leselang-adaptation",
+      "inputFiles": 8,
+      "mismatches": []
+    },
+    {
+      "scope": "existing-script-return",
+      "inputFiles": 12,
+      "mismatches": []
+    },
+    {
+      "scope": "independent-production-review",
+      "inputFiles": 13,
+      "mismatches": []
+    }
+  ],
+  "retainedChineseReferences": {
+    "verified": 74,
+    "expected": 74,
+    "mismatches": [],
+    "issueTemplateRetained": true
+  },
+  "previouslyTrackedProofFiles": 15580,
+  "previouslyTrackedProofAndSdkDiff": [],
+  "vendor": {
+    "revision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "license": "MIT",
+    "licenseSha256MatchesProvenance": true,
+    "workerExecutableAdded": false
+  },
+  "sourceArchiveCoverage": {
+    "sourceFiles": 18620,
+    "newSourceOrDocumentFilesRequired": 97,
+    "missing": [],
+    "localCachesExcluded": true
+  },
+  "originalReferenceData": {
+    "files": 21,
+    "mismatches": []
+  },
+  "newArchives": [
+    {
+      "path": "docs/test-results/topdown-game-flow/native/topdown-flow.viento-build.zip",
+      "entries": 133,
+      "unsafeOrCacheMembers": []
+    }
+  ],
+  "credentialPatternMatches": [],
+  "executableBinaries": [],
+  "localOrCredentialPaths": [],
+  "findings": [],
+  "limits": [
+    "No credentials or keychain values were read; scanning used candidate release files only.",
+    "Historical proof claims, including dated source version and verification scopes, were validated for byte preservation rather than rewritten.",
+    "This audit did not execute application tests, create tags/releases, install, commit or push."
+  ]
+}

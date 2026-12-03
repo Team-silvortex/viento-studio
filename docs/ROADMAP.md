@@ -1,167 +1,99 @@
-# 演进路线与验收
+# Development roadmap
 
-整理日期：**2026-12-02**。当前源码版本为 **0.3.2**，收录首次动画片段选择与 Lese 控制；本机已安装 **0.2.0**；本版新增能力尚未进入新安装验收。本页负责开发顺序和阶段出口；已实现范围与证据由[当前状态](STATUS.md)负责，操作从[完整工作流](PROJECT_WORKFLOW.md)进入，长期模型见[下一代架构书](NEXT_ARCHITECTURE.zh-CN.md)。0.3.2 发布验证见[发布检查](test-results/release-0.3.2/README.md)。下列阶段出口仍待逐项验收，源码版本不代表完整游戏出口已完成或日期承诺。
+[Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-## 方向与边界
+Reviewed **2026-12-03**. The mainline is a usable 2D creation pipeline: **definitions → projections → scene implementation → assembly/build → delivery**. The current source is 0.3.3; the last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
 
-Viento 提供 **设定 → 多用途投影 → 场景实现 → 组装打包 → 工程交付** 的内置创作链。近期以两款小型 2D 游戏验证整条链路，优先消除作者完成任务的阻碍；每轮新增模板或适配层只解决可复现的真实需求。
+[Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
-原生目标是 **ns-nova／yalivia runtime／Nuislang**。JS／Node／Web／Tauri 是当前实验承载；保留作者语义、稳定身份、来源修订、受限命令、构建、会话、归档和恢复合同，后续替换实现。Godot 是近期游戏主验收后端；Bevy 的两个受限通道按共享需求独立跟进，不承诺功能对等。
+## Delivery sequence
 
-作者原文、登记和素材是权威数据；工具、缓存、运行存档、会话和生成工程分别管理。图形操作形成可审阅的原文提案，普通保存保持明确。基本编辑在 Studio 内完成；外部 IDE／LSP 是可选接入，不是完成游戏的前置条件。
-
-## 主线与 Lese 同步推进
-
-从本轮起，主线功能的新增、完善和语义调整都同时交付对应的 Lese 控制能力。设定、投影、场景、组装、构建、工程管理与交付沿同一领域服务推进，GUI、CLI 和 Lese 共用身份、来源、命令及结果合同；既有控制缺口在推进受影响链路时一并补齐。
-
-每轮验收同时检查普通作者流程和真实 Rust VM 控制路径，更新操作目录／权限、检查与明确应用、任务状态／取消、诊断及证据。Lese 控制 Studio 的编辑与工程操作，游戏行为与执行语义继续由引擎提供。仅视觉布局变化时说明接口无需变更的原因；未完成的控制接线列为该轮未完成项。具体交付项见[同步验收](LESELANG_CONTROL.md#主线能力的同步验收)，开发代理同样遵循[项目约定](../AGENTS.md)。
-
-## Studio 控制的当前纵切
-
-[LeseLang 控制](LESELANG_CONTROL.md)已接通本机外置 Rust VM、十六个类型化操作及内置审阅界面：查询 World、对象、动画片段与首次行为目录，纯文本填写片段参数，或用独立权限准备字段修改／首次行为创建提案；验证后显式单次应用，沿既有 World 修订和发布规则保存。工具按固定SHA显式准备，模块仍仅在启动时装配。该工作承接Studio自身操作，不改变游戏行为语言或Godot主验收顺序，本次收录 0.3.2 源码，安装包与新安装验收另行推进。
-
-后续控制能力先以真实作者任务验证，再逐项增加声明操作及对应权限、观察、来源与取消证据。当前一程序一提案、16项待处理记录及5分钟期限继续保持；现有首次行为创建的两项逻辑变更继续通过既有三文件事务明确应用；其他多步骤／混合自动应用、持久代理会话、模型供应商、远程控制、WASM语言执行和原生GUI适配各自需要独立合同。跨平台worker、安装包交付及新安装验收分别推进，不以Linux源码运行代替。
-
-## 0.5.0 的明确出口
-
-[0.5.0 验收门槛](MILESTONE_0.5.0.md)负责最终判断：俯视收集与平台跳跃两款游戏主要在内置编辑器完成，具备胜负、重开、暂停、HUD、跨启动进度；各实际交互至少 30 分钟，作者工程能换根恢复，独立游戏能在无引擎工具的目标环境运行，并在当期 Studio 候选安装中重复整条流程。首个发行目标为 **Linux x86_64**，其他平台另行验收。
-
-当前可用的起点与仍待证明的产品结果分开记录：
-
-| 环节 | 已接通的源码起点 | 尚缺的完整结果 |
+| Stage | Focus | Exit condition |
 | --- | --- | --- |
-| 设定与场景制作 | OC／多用途投影、稳定实例与组织分组、片段配方、世界工作平面 | 一份实际关卡中高效复用、放置、显示顺序与跨编辑区交接 |
-| 运动与表现 | 角色碰撞、重力／跳跃、触发、平台、声音和动画；固定／跟随[相机与世界边界](SCENE_CAMERA2D.md)；[晶石庭院初稿](../examples/topdown-collect/README.md)已串起真实拾取、计分、开门、伤害及胜负 | 从空白工程的完整界面复建、参数接线效率、持续运行和里程碑组合仍需验收 |
-| 屏幕与流程 | 只读[文本／数值条 HUD](SCENE_HUD2D.md)、[动作／事件导航](SCENE_NAVIGATION.md)、[不同成员间关卡重试与显式状态初始化](SCENE_RETRY.md) | 0.3.0 已收录[同场景重启](SCENE_RESTART.md)与[暂停核心和作者链](PROJECT_PAUSE.md)，暂停原生／离线与完整应用回归已通过；[键鼠运行菜单](PROJECT_MENU.md)已补原窗口和标准ZIP离线流程，完整从空白任务与里程碑组合继续验收 |
-| 运行与进度 | 会话共享状态、观察尾部、有限调度与因果记录、物理回放及验收 | 跨启动存档、持续运行的有界账本与调度、两款 30 分钟交互证据 |
-| 迁移与交付 | `.viento.zip` 作者包、`.viento-package.zip` 选择式资源包、`.viento-build.zip` 生成工程包 | 无引擎工具可启动的游戏发行物、字体闭包、当前候选安装验收 |
+| 0.3 source baseline | Configuration reuse, script round trips, restart/pause/menu and named references; parallel film templates | Describe actual source scope and continue real game-authoring tasks |
+| 0.3.1–0.3.2 increments | First-create parameters, named object/action/audio/animation selection, reviewed Lese control | Independent author/VM/backend slices; not a full-game or installer gate |
+| [0.3.3 source release](RELEASE_0.3.3.md) | Lese runtime/catalog separation, combined reference-game menus/pause/restart, existing dirty-behavior script return and English-primary guides | [Scoped release verification](test-results/release-0.3.3/README.md); full from-blank creation and installed acceptance remain open |
+| 0.3: first complete playable game | Crystal Courtyard collection level and its complete creation workflow | Build start→play→win/loss→restart in the built-in editor from blank; save/reopen and restore to another root; repeat in real Godot windows |
+| 0.4: sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
+| 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 
-相机、HUD、导航和不同成员重试已有专项证据；[俯视收集初稿](test-results/topdown-collect/README.md)进一步证明了这些能力与真实拾取、伤害、胜负的组合。0.3.0 已补基础运行菜单；仍未达到从空白创作和长期运行的完整游戏门槛。功能图谱的评分也不能替代上述结果。
+The dependency order is **first game → restart/pause/input lifecycle → sustained execution and saves → second game and standalone delivery → installed-candidate acceptance**. Investigate exporter/template/font feasibility early rather than discovering it at the last gate.
 
-## 内置创作到交付的推进顺序
+## Next work
 
-| 阶段 | 交付重点 | 进入条件 | 完成出口 |
-| --- | --- | --- | --- |
-| **0.3.0 源码基线** | 收录配置复用、脚本往返、重启／暂停／菜单与名称接线，影视作为并列作者模板 | 0.2.10 源码及各开发专题证据 | 本版收录范围清楚，继续第一款游戏的真实作者任务；不以源码发布代替完整游戏或安装验收 |
-| **0.3.2 动画与 Studio 控制** | 首次行为按名称选动画片段；16 项 Lese 查询、纯填入与字段／行为提案，明确单次应用 | 首次动画与 Lese 独立作者／Rust VM／Godot 纵切 | 源码交付；不替代完整参考游戏、安装或独立发行 |
-| **0.3.1 作者辅助增量** | 首次创建直接配置参数，显式补齐已识别默认项，按名称填实例／成员／输入动作／音轨 | 0.3.0 基线与三个独立作者纵切 | 源码收录范围和来源保真分别复核；完整游戏从空白仍按下一阶段验收 |
-| **0.3 阶段：第一款完整可玩游戏** | 俯视收集关卡；补实际玩法、选择与接线、同场景重启、暂停恢复和菜单 | 复用现有场景、物理、相机、HUD、导航与重试 | 在内置编辑器从空白完成开始→游玩→通关／失败→重开，鼠标与键盘流程明确；保存重开、换根恢复后在真实 Godot 窗口复现。有限会话边界仍单列 |
-| **0.4 阶段：可持续运行与交付候选** | 持久进度、有界持续运行；平台跳跃参考游戏；首个独立发行链与字体 | 第一款完整流程及稳定的重启／暂停／输入合同 | 两款游戏各交互 30 分钟、跨启动恢复，错误存档可诊断；发行候选在无引擎工具的干净 Linux x86_64 环境启动 |
-| **0.5.0：稳定创作与交付** | 收敛缺陷、完整回归、失败恢复、迁移、三语及候选安装 | 两款作者工程与独立发行候选均已形成 | [里程碑全部门槛](MILESTONE_0.5.0.md#必须通过的出口)通过，并保留作者工程、发行物、工具版本和验证证据；再决定发布 |
+1. **Finish the complete author task.** The editable reference already combines collection, health, gates, outcomes, menu, pause and restart. Rebuild it from blank in Studio and record repeated parameter lookup, diagnostics and cross-editor handoffs. A sample that already exists is not proof of blank-project creation.
+2. **Remove concrete editor interruptions.** First-create script return, named references, parameter defaults and configuration copying already exist. Existing dirty behavior/script round trips must preserve the current draft, selected identities, baseline revisions and explicit review/save boundaries. The [existing dirty-behavior handoff](test-results/scene-existing-script-return/README.md) now has focused and real-browser evidence; continue applying it to the full from-blank author task. It remains an in-memory GUI continuation, not persistent multi-document recovery.
+3. **Define saves and delivery as independent contracts.** Keep author source, game progress, frozen build, runtime observations and host cache separate. Do not use a larger timeout, unbounded ledger or generated-project patch as a substitute for the missing capability.
 
-依赖顺序是 **第一款游戏 → 重启／暂停与输入生命周期 → 持续运行＋持久存档 → 第二款游戏与独立发行 → 候选安装全链验收**。第一款游戏先用已有能力形成可运行初稿，随后补缺口达到 0.3 出口；发行工具、模板和字体的可行性应提早验证，不拖到最后一阶段才探索。
+Source 0.3.3 combines existing facilities in [Crystal Courtyard](../examples/topdown-collect/README.md): start/result menus, P pause/resume and R restart while playing. The [combined-flow acceptance](test-results/topdown-game-flow/README.md) covers original and relocated offline execution. From-blank creation, persistent progress and standalone distribution remain open.
 
-### 接下来的三项开发工作
+## 0.4 work packages
 
-1. **把已有游戏初稿变成可顺畅复建的作者任务。** [晶石庭院](../examples/topdown-collect/README.md)已形成可迁移作者工程，真实收集、计分、开门、伤害、胜负与重试通过原窗口和离线工程验证。接下来按工程内指南从空白在 Studio 逐步复建，记录重复操作、参数查找和来源交接的阻碍；已存在样例的保存／构建检查不替代从空白复建。玩法继续保留普通行为文本，不修补生成工程。
-2. **减少寻找编号和重复接线。** 0.2.10 新增[参数参考](SCENE_BEHAVIORS.md#按名称填写成员实例与输入动作)：从当前场景选择实例，显式选择组装后选择成员／已保存输入动作，核对来源后填入普通String，再沿原有审阅保存。多个实例或组装分别显示身份，不推断参数用途。0.2.10 另补[官方重试参数起始项](SCENE_BEHAVIORS.md#官方重试脚本的参数起始项)：明确补齐三行原始默认值，再按名称接线；已从初始化的空白结构通过界面创建八文档的两场景试点，真实窗口Enter切换和HUD初始状态另验。0.3.0 收录[绑定配置复制](SCENE_BEHAVIORS.md#复制当前绑定到场景实例)：明确选择目标实例，复制当前脚本／参数／信号并生成新绑定身份，参数内引用保持，由作者重新检查保存。0.3.0 已接通首次行为创建的[脚本往返](SCENE_BEHAVIORS.md#创建脚本后返回场景)；0.3.1 进一步将参数填写、接口补缺以及实例／成员／动作／音轨名称选择前移到首次保存前。接下来继续完整关卡复建和诊断交接；没有跨绑定自动接线或隐式关系。
-3. **完成菜单后的完整作者任务。** 0.3.0 已收录[独立重启链](SCENE_RESTART.md)和[暂停／恢复](PROJECT_PAUSE.md)：同一访问保留节点与进度，独立控制器处理输入和失焦，恢复前释放全部注册动作，游戏时钟冻结而墙钟／输出／累计预算保持。普通TXT三参数和实际三语作者操作已通过；Godot原生、工程ZIP离线和完整回归均已通过。本轮[运行菜单](PROJECT_MENU.md)已分别验证真实鼠标／键盘、原窗口／标准ZIP离线完整游戏流程，以及场景菜单长按释放后重开；暂停页仅恢复／结束。接下来完成从空白界面复建与跨编辑区交接，暂停中重开须单独事务，持续运行另验。
-
-每项先完成一条可独立审阅和实测的纵切，再推进下一条。后续沿 **0.3 阶段** 的作者任务继续增量推进；发布时继续区分实际交付、阶段出口与尚存缺口，不以升版代替完整游戏验收。
-
-### 0.4 的独立工作包
-
-| 工作包 | 必须先定清的规则 | 验收方式 |
+| Package | Contract to establish | Acceptance |
 | --- | --- | --- |
-| 跨启动进度 | 游戏／工程／组装身份、存档版本及内容兼容；恢复副本与另建分支的区别；独立存储、原子保存和恢复 | 退出再启动恢复；缺失、损坏、异工程、不兼容和中断写入可诊断，不污染作者原文或缓存 |
-| 有界持续运行 | 分开运行准入、调度额度与观察保留；保留单调身份、FIFO、去重、未决请求及必要因果来源 | 超过旧累计预算仍可玩；内存与账本增长有界；递归发布等失控逻辑受阻。不能只延长超时、提高上限或删除显示尾部 |
-| 平台跳跃与复用 | 检查点／死亡／重试状态范围，物理、动画、声音和地图放置的组合 | 在第二款作者工程证明关卡制作可用；只补两款游戏实际需要的复用能力 |
-| 独立发行 | 固定导出器／工具／模板身份、目标平台、取消及产物库存；字体依赖、许可与运行使用 | 无 Godot／Cargo 的干净环境启动，中文／日文实际显示；保存构建输入、工具和产物摘要 |
+| Cross-launch progress | Game/workspace/assembly identity; save version/content compatibility; branching vs recovery; independent atomic storage | Exit/relaunch recovery; missing/corrupt/foreign/incompatible/interrupted saves are diagnosable without altering author source or build cache |
+| Bounded sustained execution | Separate admission, scheduling quota and retained observations; monotonic identities, FIFO, deduplication, pending requests and causal provenance | Continue beyond old cumulative budgets with bounded memory/ledgers; runaway recursion is rejected rather than hidden |
+| Platformer and reuse | Checkpoint/death/retry scope; physics, animation, sound and reusable placement | A second actual author project proves level creation; add only reuse facilities required by the two games |
+| Standalone distribution | Pinned exporter/tool/templates/target, cancellation and artifact inventory; fonts, licenses and runtime use | Start on clean Linux x86_64 without engine tools; display Chinese/Japanese text using declared packaged fonts |
 
-持续运行的旧边界见[执行中间层](BACKEND_MIDDLEWARE.md)和[项目构建](PROJECT_BUILD.md)：预览仍有限时，场景访问和事件／状态／媒体有累计预算；重试保留会话与预算，不能用反复重试绕过。事件继续使用已有发布身份，不重复发明请求协议。
+## Native-ready architecture
 
-## Studio 核心与界面解耦
+Preserve stable identity, source revisions, restricted commands, dependencies, build plans, sessions, observation and recovery contracts. Current JS/Node/Web/Tauri implementations validate those contracts and can later be replaced by ns-nova. DOM owners, HTTP paths and JS object guards are host details, not permanent semantic APIs.
 
-共享 Rust 核心已承接布局、位置草稿与历史、保存状态、严格声明及若干保真补丁；Web 使用同源 WASM。大部分 World／构建规划、完整场景语义、依赖与投影继承仍在 JS，不据此宣称全 Rust 化。
+The shared Rust core already handles layout, drafts/history, save state, strict declarations and selected lossless patches; Web consumes the same core through WASM. Most World/build planning, full scene semantics, dependencies and projection inheritance still reside in JS. A complete Rust migration, generic RPC system or permanent dual GUI is not a prerequisite for 0.5.0.
 
-近期按完整作者任务保留便携样例和结果，随功能需要沉淀领域规则。渲染负责绘制、命中、视图坐标、焦点和输入法；宿主负责文件、进程、设备及回执。身份、命令、来源／修订、依赖、构建、会话与恢复是迁移资产；HTTP 路径、DOM owner、JS 对象防护和控制器组织不是永久接口。
+Rendering owns drawing, hit testing, view coordinates, focus and IME. Hosts own files, processes, devices and acknowledgements. Editors exchange provenance and restricted commands without merging unrelated unsaved drafts, permissions or histories. GUI/CLI/Lese share domain services; Lese controls Studio, while game execution belongs to backend adapters.
 
-现有物理空间编辑的纯提案、临时绘制、字段更新、审阅和普通保存继续分别负责；配方与 3D 编辑区保持独立写入边界。跨区选择先传递来源和受限命令，不合并各区未保存草稿、权限或历史。原生替换使用同一组语义样例验证，不以全面 Rust 迁移、JS Provider、通用 RPC 或永久双 GUI 为近期前置工程。详见[当前架构](ARCHITECTURE.md)和[模块边界](STUDIO_MODULES.md)。
+## Scene and backend expansion
 
-## 下一阶段：把文本驱动的场景接入现有构建链路
-
-本节保留原有导航锚点。文本场景接入的基础阶段已完成；当前主线以上述两款游戏为准，不重启这一阶段。
-
-| 表示 | 当前可用链路 | 后续进入条件 |
-| --- | --- | --- |
-| Scene2D | 稳定实例、局部覆盖、组织分组、草稿预览与位置回写；行为、声音、动画、物理、相机、HUD 和项目组装 | 参考游戏证明需要后，再增加空间变换层级或大规模处理 |
-| 片段配方 | 文件内定义／放置／覆盖与结构编辑，显式生成独立 Scene2D | 嵌套／跨文件复用须先定义来源、覆盖、多文件提交及生成结果同步 |
-| Scene3D | 独立方块、环境／粒子、编辑预览与 Godot 工程导出 | 模型素材、空间变换、投影、行为和组装分别形成实际任务；不阻塞 2D |
-
-## 文本驱动场景的实施顺序
-
-1. **沿用定义与实例分离。** 稳定身份、显式依赖和来源继续复用；当前 128 实例及组织组 128／16 层的上限，扩容前建立解析、索引、选择和预览基准。
-2. **先明确空间与复用语义。** 区分组织、空间变换、放置和叙事顺序，确定共享声明与局部覆盖的写回目标，再做嵌套和跨文件引用。
-3. **视图共享来源与受限命令。** 文本、大纲和画布指向同一身份；错误保留输入与最后有效预览，构建继续读显式保存版本。跨视图历史和多文件事务另行定义。
-4. **剧本按实际玩法推进。** 复用项目事件、共享状态、声音、动画和物理触发；对白、出场和时间轴需要独立的时间、顺序、条件及后端合同。
-
-作者格式、构建计划和执行协议分别演进；workspace v4 仍是候选，不因接入新能力自动迁移作品。近期行为路径是 GDScript 与 Bevy Rust；C# 暂缓，Nuislang 不作为当前闭环的前置条件。
-
-## 原生执行与 GPU 能力
-
-这条路线可按真实工具可用程度独立试验，不阻塞 0.5.0 的 Godot 主验收，也不以现有后端结果代替原生执行证据。
-
-| 阶段 | 进入条件 | 完成证明 |
-| --- | --- | --- |
-| 原生最小执行器 | 真实可调用的 ns-nova／yalivia 工具与版本合同 | 独立样例构建、运行、诊断和取消；保留对象身份并拒绝缺能力计划 |
-| 同设计双后端 | 一项真实且可移植的场景行为 | 分别验收时间、事件顺序和数值容差；不要求源码互译或逐像素相同 |
-| GPU 纵切 | 真实并行工作量及资源所有权／同步规则 | 记录设备、GPU 时间、传输量、峰值内存及失败释放；设备句柄不进入作者包 |
-| 原生 Studio／内嵌视口 | 已可用的选择、命令、草稿、资源和会话端口 | 实际作者任务与三语、输入法、焦点、可访问性和关闭保护通过目标宿主验证 |
-
-窗口、离屏、内嵌视口和 GPU 计算分别声明。现有 WebGL 或软件图形证据不替代原生 GUI、硬件 GPU 或计算通道的验收。
-
-## 后续能力及进入条件
-
-| 方向 | 进入条件与边界 |
+| Direction | Entry condition |
 | --- | --- |
-| Bevy 跟进 | 由一项真实共享需求驱动中立合同，分别补生命周期、资源或运行能力并实测；不要求先追平 Godot |
-| 更广作者事务 | 明确混合写入的权威与恢复模型；中断只得到完整旧版或新版，外部冲突保留现场 |
-| LSP 与跨区工作流 | 文档 URI、版本、来源范围、诊断、受保护的草稿应用；内置编辑可独立完成任务，迟到响应与冲突有测试 |
-| Live Build／内嵌运行 | 后端先提供补丁、安全点、会话与恢复合同；不支持的变更明确要求重建 |
-| 类型化工程包 | 至少两种真实工程证明共同语义，再定义版本锁定、未知类型保留与显式升级 |
-| 规模与磁盘 | 隔离大工程、明确预算和产物归属，再处理大量对象、空间不足、缓存失效及可重建输出清理 |
-| Windows／macOS／Android | 对应工具链与宿主入口可用后，分别验证安装、交互、设备、签名；不继承 Linux 通过结论 |
+| Larger 2D scenes | Establish parsing/indexing/selection/preview benchmarks before raising current instance/group/depth limits |
+| Spatial hierarchy and reusable compositions | Define transform vs organization, shared declarations, local overrides, source ownership and multi-file commit rules before nested/cross-file reuse |
+| Narrative execution | Explicit time/order/conditions for dialogue, appearance and timelines, built on existing state/events/audio/animation |
+| Scene3D | Separate real tasks for models, transforms, projections, behavior and assembly; must not block 2D |
+| Bevy | One real shared requirement at a time; validate each declared capability independently rather than demanding Godot parity |
+| LSP/external IDE | Document URI/version/source ranges, diagnostics and protected draft application; late responses and conflicts tested |
+| Live build/embedded viewport | Backend patch/safe-point/session/recovery contract first; unsupported changes require an explicit rebuild |
+| Scale and disk | Isolated large projects, artifact ownership and disk budgets before cache cleanup or limit increases |
+| Other platforms | Actual host/toolchain/device/signing verification; no inheritance of Linux evidence |
 
-动态刚体、旋转平台、骨骼动画、联网、整套 TileMap／自动地形、Bevy 对等和 3D 完整工作流不默认成为 0.5.0 门槛；参考游戏确需时先说明缺口和合同，再调整范围。
+Current behavior languages are Godot GDScript and Bevy Rust. C# is deferred; Nuislang is not a prerequisite for the current loop. Workspace format, author documents, build plans and runtime protocols evolve independently; workspace v4 remains a proposal, not an automatic migration.
 
-## 场景声音的下一步
+## Native execution and GPU work
 
-已有非空间音轨、时间提示、试听及行为播放／停止；[请求身份与结果](BACKEND_MIDDLEWARE.md#音频排队请求观察)可核对，后端回执不代表设备实际出声。0.3.0 已通过可选[项目暂停层](PROJECT_PAUSE.md)接入整体暂停／恢复的生命周期，声音、动画、物理、行为时钟与工程离线组合已通过本轮专项。本轮运行菜单已加入原窗口／离线组合，后续继续从空白作者任务与持续运行验收；整体暂停不等于逐轨暂停或跳转接口。空间声音、混音、定位和自然完成另按真实需求接入；Godot 能力不自动授予 Bevy。操作见[声音指南](SCENE_AUDIO.md)。
+Start only when a real versioned ns-nova/yalivia tool is callable. Prove build, run, diagnostics and cancellation on an isolated sample, preserving object identity and rejecting unsupported plans. Dual-backend semantics require explicit time/order/numerical tolerances rather than source translation or pixel equality.
 
-## 每个阶段共同的完成条件
+A GPU slice needs a real parallel workload, resource ownership/synchronization, device identity, GPU time, transfer volume, peak memory and failure cleanup. Device handles never enter author packages. Window, offscreen, embedded viewport and compute support are separate capabilities; WebGL or software rendering does not establish native-GUI or hardware-compute acceptance.
 
-- **作者任务闭环**：有隔离样例、内置操作步骤、实际后端结果和可迁移工程；生成目录中的临时修补不能冒充作者能力。
-- **失败可恢复**：缺资源、错误版本、过期来源、外部冲突、取消、超时与进程结束均可观察；新增持久数据先定义归档与恢复。
-- **来源与归属清楚**：原文、稳定身份、关系和素材经导出恢复核对；作者数据、存档、工具、缓存、会话和产物不混用。
-- **证据对应交付**：源码、浏览器、原生窗口、独立发行和候选安装分别记录；按改动范围执行检查，保留历史报告与原始摘要。
-- **文档有单一职责**：操作更新专题／工作流，当前事实更新状态，实施边界更新架构，顺序更新本页，最终门槛更新里程碑；图谱评分依据证据，不随规划自动提高。
+## Completion rules
 
-## 0.0.10 之后的 3D 开发阶段记录
+Every slice needs an isolated author task, built-in steps, actual backend results and a portable project. Missing resources, stale source, conflicts, cancellation, timeout and process exit must be observable and recoverable. Distinguish author data, saves, tools, caches, sessions and deliverables. Keep source/browser/native/standalone/installed evidence separate and preserve older reports.
 
-旧阶段与细粒度增量留在[路线历史快照](history/roadmap-2026-10-25.md)和各专题。长期 V0–V6／V-M0–V-M5 编号留在[下一代架构书](NEXT_ARCHITECTURE.zh-CN.md#10-分阶段施工路线与首批里程碑)，用于追溯架构决策；它们不与本页 0.3／0.4／0.5 产品阶段对应，也不是新的待办清单。
+Film planning remains a parallel author template; executable shots, timelines, editing and rendering need separate contracts. Full TileMap/terrain, rigid bodies, rotating platforms, skeletal animation, networking and Bevy/3D parity are not default 0.5.0 requirements unless the reference games demonstrate a need.
 
-### 运行菜单增量
+Earlier staged plans and detailed iteration history remain in the [roadmap snapshot](history/roadmap-2026-10-25.md) and [long-term architecture design](NEXT_ARCHITECTURE.zh-CN.md). Their V0–V6/V-M0–V-M5 labels are design history, not replacements for the product milestones above.
 
-0.3.0 已收录[独立运行菜单](PROJECT_MENU.md)的作者合同和Godot0.49.0可选层：场景菜单支持开始／结果导航，暂停菜单支持恢复／结束，键鼠交互与松键闸门分别验证。最终验证仍以[专项记录](test-results/project-menu/README.md)为准。下一步补从空白的完整作者任务与组合验收；暂停中的重开需单独事务，不用临时恢复普通玩法绕过门禁。
-
-### 影视创作分支
-
-新增[影视起始模板](FILM_WORKFLOW.md)复用共同设定、文档、对象和图片／音频／视频资源，先完成剧本、分镜、制作协作与可迁移作者交付。镜头序列、时间同步、摄影机调度、剪辑与成片渲染仍需独立中立合同及后端支持；预计时长文字不自动变成运行时钟。此分支不新增0.5.0两款2D参考游戏的出口，游戏主线继续从空白作者任务推进。
-
-### 菜单目标的名称接线增量
-
-[菜单目标辅助](PROJECT_MENU.md#按名称连接菜单按钮)补齐嵌套 `items_json` 内的显式接线：保留旧条目原文，追加或替换目标后仍沿普通审阅保存。验证以独立三场景作者纵切为限，完整关卡复建仍待完成。0.3.0 已接通首次行为创建的[脚本往返](SCENE_BEHAVIORS.md#创建脚本后返回场景)，保留未保存配置、重核来源并重新审阅。下一步继续从空白完整复建关卡，记录尚需反复寻找参数和跨区操作的步骤；现有行为原文含未保存修改时的往返另行处理。
-
-### 首次行为的脚本往返增量
-
-[本轮专题](test-results/scene-script-return/README.md)验证一次性配置暂存、普通脚本创建／保存、显式返回与重验；真实第二实例事件证明普通绑定链仍有效。后续继续第一款关卡的完整从空白作者任务，按实际重复操作改进参数和诊断交接，不把这个四文档纵切视为完整0.3阶段出口。 0.3.1 源码进一步将[接口默认参数补齐](SCENE_BEHAVIORS.md#首次创建时配置参数)接入首次创建，避免先保存空清单再重开填写；仍需从空白完整复建关卡，不能用局部参数配置代替阶段出口。 0.3.1 已将[名称选择](SCENE_BEHAVIORS.md#首次创建时按名称连接参数)前移到首次行为保存前，复用同一只读目录并核对迟到请求；继续以完整关卡复建寻找剩余重复操作与诊断断点。
-
-### 首次行为的音轨连接增量
-
-0.3.1 将[保存态音轨选择](SCENE_BEHAVIORS.md#首次创建时选择音轨)接入首次行为创建，解决拾取／受伤声音须手抄编号或保存后重开的实际步骤。同素材多音轨身份分开，文本填入与播放权限分开；真实带 WAV 的作者任务及后端结果按[专题](test-results/scene-behavior-create-audio/README.md)验收。继续从空白完成第一款参考关卡；[动画片段首次选择](SCENE_BEHAVIORS.md#首次创建时选择动画片段)已在 0.3.2 源码补齐，并同步 Lese 目录、纯填入和行为提案；已有 dirty 行为脚本往返、整款游戏组合及阶段出口仍分别推进。
-
-### 首次行为的动画连接与 Lese 同步增量
-
-0.3.2 收录[保存态命名片段](SCENE_BEHAVIORS.md#首次创建时选择动画片段)接入首次行为保存前的现有 String 参数，名称与完整 UUID 同时选择，同名片段不混同。手工参数、来源核对、审阅和三文件事务继续复用原规则；旧 schema 和空目录不生成默认片段，晶石庭院当前无命名片段的示例原文保持。
-
-本轮同时补齐 [Lese 的场景目录、参数填入与完整行为提案](LESELANG_CONTROL.md#动画目录与首次行为创建)，控制 Studio 创作操作；游戏执行仍沿现有后端。普通作者链、真实 Rust VM 与后端证据按[专项](test-results/scene-behavior-create-animation/README.md)阅读，不升级 workspace／作者格式／运行协议或 worker v4，保持 24 模块／46 项声明能力，本次发布源码、不构建或更新安装。发布前专题仍保留 0.3.1 工作树的执行时点，升版验证见[0.3.2 发布检查](test-results/release-0.3.2/README.md)。下一步继续完整关卡复建与已有 dirty 行为脚本往返，局部纵切不代替阶段出口。
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="演进路线与验收"></a>
+<a id="方向与边界"></a>
+<a id="主线与-lese-同步推进"></a>
+<a id="studio-控制的当前纵切"></a>
+<a id="050-的明确出口"></a>
+<a id="内置创作到交付的推进顺序"></a>
+<a id="接下来的三项开发工作"></a>
+<a id="04-的独立工作包"></a>
+<a id="studio-核心与界面解耦"></a>
+<a id="下一阶段把文本驱动的场景接入现有构建链路"></a>
+<a id="文本驱动场景的实施顺序"></a>
+<a id="原生执行与-gpu-能力"></a>
+<a id="后续能力及进入条件"></a>
+<a id="场景声音的下一步"></a>
+<a id="每个阶段共同的完成条件"></a>
+<a id="0010-之后的-3d-开发阶段记录"></a>
+<a id="运行菜单增量"></a>
+<a id="影视创作分支"></a>
+<a id="菜单目标的名称接线增量"></a>
+<a id="首次行为的脚本往返增量"></a>
+<a id="首次行为的音轨连接增量"></a>
+<a id="首次行为的动画连接与-lese-同步增量"></a>

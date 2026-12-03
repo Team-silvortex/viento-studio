@@ -1,0 +1,766 @@
+TAP version 13
+# Subtest: entry is specific to existing behavior JSON and semantic-host availability, without execution-tool dependencies
+ok 1 - entry is specific to existing behavior JSON and semantic-host availability, without execution-tool dependencies
+  ---
+  duration_ms: 58.997408
+  type: 'test'
+  ...
+# Subtest: opening shows fixed scene/backend/language and preserves the exact source and untouched draft
+ok 2 - opening shows fixed scene/backend/language and preserves the exact source and untouched draft
+  ---
+  duration_ms: 31.020392
+  type: 'test'
+  ...
+# Subtest: typed false, zero and empty text survive review and apply only to the current unsaved source
+ok 3 - typed false, zero and empty text survive review and apply only to the current unsaved source
+  ---
+  duration_ms: 64.416929
+  type: 'test'
+  ...
+# Subtest: unfinished input survives binding changes and three-language rerender without a proposal or write
+ok 4 - unfinished input survives binding changes and three-language rerender without a proposal or write
+  ---
+  duration_ms: 65.996203
+  type: 'test'
+  ...
+# Subtest: text parameter CRLF and carriage returns stay exact across open, language changes and unrelated edits
+ok 5 - text parameter CRLF and carriage returns stay exact across open, language changes and unrelated edits
+  ---
+  duration_ms: 51.813251
+  type: 'test'
+  ...
+# Subtest: valid alternate JSON key order retains exact untouched source while allowing a leaf edit
+ok 6 - valid alternate JSON key order retains exact untouched source while allowing a leaf edit
+  ---
+  duration_ms: 34.799609
+  type: 'test'
+  ...
+# Subtest: one script remains independently bound to multiple instances and changing a source or instance is explicit
+ok 7 - one script remains independently bound to multiple instances and changing a source or instance is explicit
+  ---
+  duration_ms: 42.862053
+  type: 'test'
+  ...
+# Subtest: adding a binding allocates one stable identity and removing preserves surviving identities and last-binding minimum
+ok 8 - adding a binding allocates one stable identity and removing preserves surviving identities and last-binding minimum
+  ---
+  duration_ms: 83.539515
+  type: 'test'
+  ...
+# Subtest: new parameter and signal rows permit typed editing and removal without losing sibling data
+ok 9 - new parameter and signal rows permit typed editing and removal without losing sibling data
+  ---
+  duration_ms: 94.465915
+  type: 'test'
+  ...
+# Subtest: duplicate or reserved parameter names, incomplete numbers and duplicate signals cannot be approved
+ok 10 - duplicate or reserved parameter names, incomplete numbers and duplicate signals cannot be approved
+  ---
+  duration_ms: 295.998531
+  type: 'test'
+  ...
+# Subtest: input changes and silent DOM changes revoke approval including after language changes
+ok 11 - input changes and silent DOM changes revoke approval including after language changes
+  ---
+  duration_ms: 148.479737
+  type: 'test'
+  ...
+# Subtest: dependency changes and forged same-revision catalogs reject candidate approval without dropping edits
+ok 12 - dependency changes and forged same-revision catalogs reject candidate approval without dropping edits
+  ---
+  duration_ms: 165.394636
+  type: 'test'
+  ...
+# Subtest: unknown catalog versions, missing dependencies and malformed source snapshots fail closed
+ok 13 - unknown catalog versions, missing dependencies and malformed source snapshots fail closed
+  ---
+  duration_ms: 106.579921
+  type: 'test'
+  ...
+# Subtest: a normal JSON, unknown behavior schema or duplicate JSON keys cannot be rewritten through an accidentally enabled entry
+ok 14 - a normal JSON, unknown behavior schema or duplicate JSON keys cannot be rewritten through an accidentally enabled entry
+  ---
+  duration_ms: 33.601859
+  type: 'test'
+  ...
+# Subtest: cloned proposals never become an approved review
+ok 15 - cloned proposals never become an approved review
+  ---
+  duration_ms: 34.413742
+  type: 'test'
+  ...
+# Subtest: late source reads cannot enter a closed, changed or disposed session
+ok 16 - late source reads cannot enter a closed, changed or disposed session
+  ---
+  duration_ms: 49.322797
+  type: 'test'
+  ...
+# Subtest: late dependency checks cannot approve a changed form, source, capability, closed session or newer opening
+ok 17 - late dependency checks cannot approve a changed form, source, capability, closed session or newer opening
+  ---
+  duration_ms: 247.562337
+  type: 'test'
+  ...
+# Subtest: apply passes a live source/form guard that rejects edits or closing while the host waits
+ok 18 - apply passes a live source/form guard that rejects edits or closing while the host waits
+  ---
+  duration_ms: 243.800691
+  type: 'test'
+  ...
+# Subtest: failed or mismatched application receipts retain the form and never report successful application
+ok 19 - failed or mismatched application receipts retain the form and never report successful application
+  ---
+  duration_ms: 86.469069
+  type: 'test'
+  ...
+# Subtest: close and Escape require explicit discard for a dirty form and never write the author source
+ok 20 - close and Escape require explicit discard for a dirty form and never write the author source
+  ---
+  duration_ms: 26.350347
+  type: 'test'
+  ...
+# Subtest: busy state disables all mutations and explicit handlers also refuse synthetic clicks
+ok 21 - busy state disables all mutations and explicit handlers also refuse synthetic clicks
+  ---
+  duration_ms: 49.84731
+  type: 'test'
+  ...
+# Subtest: binding and row budgets disable additions while preserving current content
+ok 22 - binding and row budgets disable additions while preserving current content
+  ---
+  duration_ms: 52.214417
+  type: 'test'
+  ...
+# Subtest: dynamic source text is displayed literally and every new fixed message has both translations
+ok 23 - dynamic source text is displayed literally and every new fixed message has both translations
+  ---
+  duration_ms: 48.747015
+  type: 'test'
+  ...
+# Subtest: audio ID picker is opt-in and does not affect ordinary editing when its capability or port is missing
+ok 24 - audio ID picker is opt-in and does not affect ordinary editing when its capability or port is missing
+  ---
+  duration_ms: 130.616243
+  type: 'test'
+  ...
+# Subtest: loading tracks exposes authored ordering, roles, full IDs and source without changing text, dirty state or review
+ok 25 - loading tracks exposes authored ordering, roles, full IDs and source without changing text, dirty state or review
+  ---
+  duration_ms: 39.576997
+  type: 'test'
+  ...
+# Subtest: any string name accepts explicit insertion while selecting alone preserves an approved review
+ok 26 - any string name accepts explicit insertion while selecting alone preserves an approved review
+  ---
+  duration_ms: 119.129539
+  type: 'test'
+  ...
+# Subtest: audio selections and unfinished text survive language changes and binding switches without guessing a default
+ok 27 - audio selections and unfinished text survive language changes and binding switches without guessing a default
+  ---
+  duration_ms: 84.013119
+  type: 'test'
+  ...
+# Subtest: empty, forged and failed track directories preserve form and review and permit an explicit retry
+ok 28 - empty, forged and failed track directories preserve form and review and permit an explicit retry
+  ---
+  duration_ms: 280.296221
+  type: 'test'
+  ...
+# Subtest: track loading only locks its controls, prevents duplicate reads and permits checking or applying ordinary edits
+ok 29 - track loading only locks its controls, prevents duplicate reads and permits checking or applying ordinary edits
+  ---
+  duration_ms: 94.887444
+  type: 'test'
+  ...
+# Subtest: late directory reads never populate a closed, reopened, disposed or differently owned source
+ok 30 - late directory reads never populate a closed, reopened, disposed or differently owned source
+  ---
+  duration_ms: 176.857681
+  type: 'test'
+  ...
+# Subtest: loading across form edits or a binding change only offers choices in the current row and retains all entered text
+ok 31 - loading across form edits or a binding change only offers choices in the current row and retains all entered text
+  ---
+  duration_ms: 63.013288
+  type: 'test'
+  ...
+# Subtest: parameter identity prevents detached row controls from filling another row after removal, type change or binding change
+ok 32 - parameter identity prevents detached row controls from filling another row after removal, type change or binding change
+  ---
+  duration_ms: 179.908055
+  type: 'test'
+  ...
+# Subtest: reloading does not write selected values and failure disables old choices without dropping approved edits
+ok 33 - reloading does not write selected values and failure disables old choices without dropping approved edits
+  ---
+  duration_ms: 68.075303
+  type: 'test'
+  ...
+# Subtest: forged option values and silently replaced choices cannot write arbitrary text through the track picker
+ok 34 - forged option values and silently replaced choices cannot write arbitrary text through the track picker
+  ---
+  duration_ms: 47.544238
+  type: 'test'
+  ...
+# Subtest: audio ID picker strings and status remain translated while current text and selection survive
+ok 35 - audio ID picker strings and status remain translated while current text and selection survive
+  ---
+  duration_ms: 55.443421
+  type: 'test'
+  ...
+# Subtest: animation clip discovery is opt-in and lists duplicate names with source range and full IDs only for string parameters
+ok 36 - animation clip discovery is opt-in and lists duplicate names with source range and full IDs only for string parameters
+  ---
+  duration_ms: 52.245385
+  type: 'test'
+  ...
+# Subtest: only explicit clip insertion changes an arbitrary text parameter and ordinary review applies an unsaved draft
+ok 37 - only explicit clip insertion changes an arbitrary text parameter and ordinary review applies an unsaved draft
+  ---
+  duration_ms: 66.440705
+  type: 'test'
+  ...
+# Subtest: clip reads selections errors and translations preserve focused incomplete input and an unrelated approved review
+ok 38 - clip reads selections errors and translations preserve focused incomplete input and an unrelated approved review
+  ---
+  duration_ms: 91.327884
+  type: 'test'
+  ...
+# Subtest: missing animation and empty legacy clip catalog have distinct messages without touching an approved review
+ok 39 - missing animation and empty legacy clip catalog have distinct messages without touching an approved review
+  ---
+  duration_ms: 233.494188
+  type: 'test'
+  ...
+# Subtest: old clip responses and detached insertion buttons cannot target another row binding source or reopened session
+ok 40 - old clip responses and detached insertion buttons cannot target another row binding source or reopened session
+  ---
+  duration_ms: 250.779833
+  type: 'test'
+  ...
+# Subtest: a changed clip list revokes selection without writing and silent or forged choice never inserts
+ok 41 - a changed clip list revokes selection without writing and silent or forged choice never inserts
+  ---
+  duration_ms: 22.606349
+  type: 'test'
+  ...
+# Subtest: all fixed animation clip picker messages have unambiguous English and Japanese keys
+ok 42 - all fixed animation clip picker messages have unambiguous English and Japanese keys
+  ---
+  duration_ms: 0.666009
+  type: 'test'
+  ...
+# Subtest: completion starter parameters use the same generic clip picker for both string rows and retain ordinary review and cancellation
+ok 43 - completion starter parameters use the same generic clip picker for both string rows and retain ordinary review and cancellation
+  ---
+  duration_ms: 99.877603
+  type: 'test'
+  ...
+# Subtest: declared script parameters can be explicitly renamed and filled without changing another binding or writing before review
+ok 44 - declared script parameters can be explicitly renamed and filled without changing another binding or writing before review
+  ---
+  duration_ms: 89.353783
+  type: 'test'
+  ...
+# Subtest: contract hints and target selection preserve an existing approval and language focus until rename is explicit
+ok 45 - contract hints and target selection preserve an existing approval and language focus until rename is explicit
+  ---
+  duration_ms: 61.00583
+  type: 'test'
+  ...
+# Subtest: advisory contract statuses and field withdrawal/restoration do not block ordinary dependency approval
+ok 46 - advisory contract statuses and field withdrawal/restoration do not block ordinary dependency approval
+  ---
+  duration_ms: 166.465206
+  type: 'test'
+  ...
+# Subtest: source switch, binding switch and close invalidate old helper actions without losing values
+ok 47 - source switch, binding switch and close invalidate old helper actions without losing values
+  ---
+  duration_ms: 81.368724
+  type: 'test'
+  ...
+# Subtest: typed scalar and incomplete text survive missing-slot additions while interface warnings remain advisory
+ok 48 - typed scalar and incomplete text survive missing-slot additions while interface warnings remain advisory
+  ---
+  duration_ms: 38.763762
+  type: 'test'
+  ...
+# Subtest: state clip configuration stays local until explicit application, ordinary review and source draft apply
+ok 49 - state clip configuration stays local until explicit application, ordinary review and source draft apply
+  ---
+  duration_ms: 95.437856
+  type: 'test'
+  ...
+# Subtest: state clip configuration cancels with ordinary form, and a script dependency change rejects review
+ok 50 - state clip configuration cancels with ordinary form, and a script dependency change rejects review
+  ---
+  duration_ms: 117.917286
+  type: 'test'
+  ...
+# Subtest: existing dirty multi-binding form survives script suspension and requires a new review against its unchanged raw source
+ok 51 - existing dirty multi-binding form survives script suspension and requires a new review against its unchanged raw source
+  ---
+  duration_ms: 89.643509
+  type: 'test'
+  ...
+# Subtest: existing continuation rejects foreign tickets and source changes while preserving the suspended form until explicit discard
+ok 52 - existing continuation rejects foreign tickets and source changes while preserving the suspended form until explicit discard
+  ---
+  duration_ms: 33.124787
+  type: 'test'
+  ...
+# Subtest: a denied existing script request keeps reviewed form values and never applies or saves them
+ok 53 - a denied existing script request keeps reviewed form values and never applies or saves them
+  ---
+  duration_ms: 39.829661
+  type: 'test'
+  ...
+# Subtest: existing dirty raw source and form return through saved directory with one explicit restore and no automatic Save/link
+ok 54 - existing dirty raw source and form return through saved directory with one explicit restore and no automatic Save/link
+  ---
+  duration_ms: 14.859693
+  type: 'test'
+  ...
+# Subtest: failed editor suspension restores its raw source immediately and clears only its fresh correlation
+ok 55 - failed editor suspension restores its raw source immediately and clears only its fresh correlation
+  ---
+  duration_ms: 4.740255
+  type: 'test'
+  ...
+# Subtest: failed source restoration retains the pending return and form instead of claiming completion or releasing bytes
+ok 56 - failed source restoration retains the pending return and form instead of claiming completion or releasing bytes
+  ---
+  duration_ms: 9.670261
+  type: 'test'
+  ...
+# Subtest: preparation owns one request and a declined prepare never starts script creation or source Save
+ok 57 - preparation owns one request and a declined prepare never starts script creation or source Save
+  ---
+  duration_ms: 3.590032
+  type: 'test'
+  ...
+# Subtest: explicit discard covers retained raw source and form while leaving an ordinary script draft alone
+ok 58 - explicit discard covers retained raw source and form while leaving an ordinary script draft alone
+  ---
+  duration_ms: 7.479348
+  type: 'test'
+  ...
+# Subtest: actual editor capsule retains BOM/CRLF raw draft, original version, caret and scroll without any source write
+ok 59 - actual editor capsule retains BOM/CRLF raw draft, original version, caret and scroll without any source write
+  ---
+  duration_ms: 25.839307
+  type: 'test'
+  ...
+# Subtest: source or revision navigation during asynchronous prepare cannot park stale editor bytes
+ok 60 - source or revision navigation during asynchronous prepare cannot park stale editor bytes
+  ---
+  duration_ms: 4.842745
+  type: 'test'
+  ...
+# Subtest: retained capsule refuses foreign workspace, busy editor, changed baseline and forced dirty content
+ok 61 - retained capsule refuses foreign workspace, busy editor, changed baseline and forced dirty content
+  ---
+  duration_ms: 5.030651
+  type: 'test'
+  ...
+# Subtest: request suspends once, forwards only starter preferences, and cannot overwrite a pending normal request
+ok 62 - request suspends once, forwards only starter preferences, and cannot overwrite a pending normal request
+  ---
+  duration_ms: 13.379003
+  type: 'test'
+  ...
+# Subtest: picker cancellation returns explicitly without manufacturing a saved script or changing the held behavior draft
+ok 63 - picker cancellation returns explicitly without manufacturing a saved script or changing the held behavior draft
+  ---
+  duration_ms: 7.966026
+  type: 'test'
+  ...
+# Subtest: actual host write receipt enables explicit return with the exact saved script after ordinary index-session replacement
+ok 64 - actual host write receipt enables explicit return with the exact saved script after ordinary index-session replacement
+  ---
+  duration_ms: 6.555515
+  type: 'test'
+  ...
+# Subtest: unsaved or failed ordinary Save keeps the script and behavior input and cannot start return inspection
+ok 65 - unsaved or failed ordinary Save keeps the script and behavior input and cannot start return inspection
+  ---
+  duration_ms: 7.995774
+  type: 'test'
+  ...
+# Subtest: discarding an ordinary unsaved script through the editor can return without claiming a write
+ok 66 - discarding an ordinary unsaved script through the editor can return without claiming a write
+  ---
+  duration_ms: 7.670821
+  type: 'test'
+  ...
+# Subtest: fresh world, scene, source and written-script revision mismatches preserve the held form without navigating
+ok 67 - fresh world, scene, source and written-script revision mismatches preserve the held form without navigating
+  ---
+  duration_ms: 45.952741
+  type: 'test'
+  ...
+# Subtest: a failed fresh inspection allows a later explicit retry and never invokes Save or implicit binding
+ok 68 - a failed fresh inspection allows a later explicit retry and never invokes Save or implicit binding
+  ---
+  duration_ms: 4.814961
+  type: 'test'
+  ...
+# Subtest: clean editor navigation during fresh inspection prevents a late return from pulling the author back
+ok 69 - clean editor navigation during fresh inspection prevents a late return from pulling the author back
+  ---
+  duration_ms: 10.842817
+  type: 'test'
+  ...
+# Subtest: dirty, busy, creating and workspace changes while inspecting reject stale completion without replacing input
+ok 70 - dirty, busy, creating and workspace changes while inspecting reject stale completion without replacing input
+  ---
+  duration_ms: 19.613952
+  type: 'test'
+  ...
+# Subtest: a new successful Save during preflight cannot be mistaken for the older frozen written receipt
+ok 71 - a new successful Save during preflight cannot be mistaken for the older frozen written receipt
+  ---
+  duration_ms: 8.538512
+  type: 'test'
+  ...
+# Subtest: navigation refusal and resume refusal keep the request available without overwriting its held settings
+ok 72 - navigation refusal and resume refusal keep the request available without overwriting its held settings
+  ---
+  duration_ms: 8.708394
+  type: 'test'
+  ...
+# Subtest: explicit discard confirms once and affects only held behavior settings while script text stays in its editor
+ok 73 - explicit discard confirms once and affects only held behavior settings while script text stays in its editor
+  ---
+  duration_ms: 5.838787
+  type: 'test'
+  ...
+# Subtest: failed suspension clears only its new host token; a failed picker leaves a recoverable pending request
+ok 74 - failed suspension clears only its new host token; a failed picker leaves a recoverable pending request
+  ---
+  duration_ms: 7.236704
+  type: 'test'
+  ...
+# Subtest: dispose revokes late inspection and chooser callbacks without changing the detached form or editor
+ok 75 - dispose revokes late inspection and chooser callbacks without changing the detached form or editor
+  ---
+  duration_ms: 4.971345
+  type: 'test'
+  ...
+# Subtest: begin captures one immutable origin and opaque token without exposing source text or replacing an existing request
+ok 76 - begin captures one immutable origin and opaque token without exposing source text or replacing an existing request
+  ---
+  duration_ms: 3.100146
+  type: 'test'
+  ...
+# Subtest: begin requires a clean idle editable noncreating workspace and fails closed on context errors
+ok 77 - begin requires a clean idle editable noncreating workspace and fails closed on context errors
+  ---
+  duration_ms: 0.931697
+  type: 'test'
+  ...
+# Subtest: origin validates exact data and portable source identities without invoking getters or coercion hooks
+ok 78 - origin validates exact data and portable source identities without invoking getters or coercion hooks
+  ---
+  duration_ms: 2.393217
+  type: 'test'
+  ...
+# Subtest: draft association requires the actual applied receipt to match the current creating editor
+ok 79 - draft association requires the actual applied receipt to match the current creating editor
+  ---
+  duration_ms: 0.562497
+  type: 'test'
+  ...
+# Subtest: draft receipt capture rejects accessors, hidden fields and serializer hooks without running them
+ok 80 - draft receipt capture rejects accessors, hidden fields and serializer hooks without running them
+  ---
+  duration_ms: 0.480297
+  type: 'test'
+  ...
+# Subtest: ordinary busy Save captures current edited bytes and renamed TXT path in the same created editor session
+ok 81 - ordinary busy Save captures current edited bytes and renamed TXT path in the same created editor session
+  ---
+  duration_ms: 0.429658
+  type: 'test'
+  ...
+# Subtest: captureSave ignores chooser, foreign drafts, changed sessions and sources outside the original document root
+ok 82 - captureSave ignores chooser, foreign drafts, changed sessions and sources outside the original document root
+  ---
+  duration_ms: 0.624258
+  type: 'test'
+  ...
+# Subtest: write receipts cannot attach after their exact owner, content, path, mode or active ticket changes
+ok 83 - write receipts cannot attach after their exact owner, content, path, mode or active ticket changes
+  ---
+  duration_ms: 0.967397
+  type: 'test'
+  ...
+# Subtest: only the latest save attempt accepts one exact, strict receipt
+ok 84 - only the latest save attempt accepts one exact, strict receipt
+  ---
+  duration_ms: 0.740454
+  type: 'test'
+  ...
+# Subtest: later ordinary Save of the written script updates its receipt after an index reload changes editor session
+ok 85 - later ordinary Save of the written script updates its receipt after an index reload changes editor session
+  ---
+  duration_ms: 0.511998
+  type: 'test'
+  ...
+# Subtest: chooser cancellation and a discarded ordinary script draft may return without inventing a saved script
+ok 86 - chooser cancellation and a discarded ordinary script draft may return without inventing a saved script
+  ---
+  duration_ms: 0.351415
+  type: 'test'
+  ...
+# Subtest: explicit return passes the frozen scene revision and survives its own source loading and session change
+ok 87 - explicit return passes the frozen scene revision and survives its own source loading and session change
+  ---
+  duration_ms: 0.504634
+  type: 'test'
+  ...
+# Subtest: return checks the injected guard before dispatch and cannot use it to silently change navigation owner
+ok 88 - return checks the injected guard before dispatch and cannot use it to silently change navigation owner
+  ---
+  duration_ms: 0.86665
+  type: 'test'
+  ...
+# Subtest: pending return rejects duplicates and stale completion while retaining the active origin
+ok 89 - pending return rejects duplicates and stale completion while retaining the active origin
+  ---
+  duration_ms: 1.376124
+  type: 'test'
+  ...
+# Subtest: navigation failure and exceptions keep the origin available for an explicit retry
+ok 90 - navigation failure and exceptions keep the origin available for an explicit retry
+  ---
+  duration_ms: 0.414158
+  type: 'test'
+  ...
+# Subtest: context getters are never evaluated and a cleared old token cannot affect a replacement request
+ok 91 - context getters are never evaluated and a cleared old token cannot affect a replacement request
+  ---
+  duration_ms: 0.368449
+  type: 'test'
+  ...
+# Subtest: actual new-document Save rejects a write without a receipt, retains creating text, and accepts only the successful retry bytes
+ok 92 - actual new-document Save rejects a write without a receipt, retains creating text, and accepts only the successful retry bytes
+  ---
+  duration_ms: 30.134982
+  type: 'test'
+  ...
+# Subtest: actual later existing-document Save refreshes the correlated path and SHA from the successful write before the index hook
+ok 93 - actual later existing-document Save refreshes the correlated path and SHA from the successful write before the index hook
+  ---
+  duration_ms: 7.280368
+  type: 'test'
+  ...
+# Subtest: a late actual write after a forced editor-session replacement cannot activate the old script return receipt
+ok 94 - a late actual write after a forced editor-session replacement cannot activate the old script return receipt
+  ---
+  duration_ms: 6.864948
+  type: 'test'
+  ...
+# Subtest: index failure cannot turn a rejected write into success; a completed write receipt remains observational until fresh directory validation
+ok 95 - index failure cannot turn a rejected write into success; a completed write receipt remains observational until fresh directory validation
+  ---
+  duration_ms: 9.898194
+  type: 'test'
+  ...
+# Subtest: the real script chooser optional profile selects Bevy and delivers one onCreated receipt without an onCancel callback
+ok 96 - the real script chooser optional profile selects Bevy and delivers one onCreated receipt without an onCancel callback
+  ---
+  duration_ms: 80.861362
+  type: 'test'
+  ...
+# Subtest: the real script chooser invokes optional onCancel once and reopening without options never inherits callbacks or profile
+ok 97 - the real script chooser invokes optional onCancel once and reopening without options never inherits callbacks or profile
+  ---
+  duration_ms: 98.580079
+  type: 'test'
+  ...
+# Subtest: settings finish before localized areas mount, with the document authority already host-owned
+ok 98 - settings finish before localized areas mount, with the document authority already host-owned
+  ---
+  duration_ms: 6.443196
+  type: 'test'
+  ...
+# Subtest: a failed language initialization does not partly mount domain views
+ok 99 - a failed language initialization does not partly mount domain views
+  ---
+  duration_ms: 2.667592
+  type: 'test'
+  ...
+# Subtest: each area receives only its own frozen options and unchanged author callbacks
+ok 100 - each area receives only its own frozen options and unchanged author callbacks
+  ---
+  duration_ms: 2.277702
+  type: 'test'
+  ...
+# Subtest: port configuration is captured before awaiting settings and caller mutation cannot replace source authority
+ok 101 - port configuration is captured before awaiting settings and caller mutation cannot replace source authority
+  ---
+  duration_ms: 2.035119
+  type: 'test'
+  ...
+# Subtest: the public system surface and snapshots never expose controllers, functions or source text
+ok 102 - the public system surface and snapshots never expose controllers, functions or source text
+  ---
+  duration_ms: 1.920345
+  type: 'test'
+  ...
+# Subtest: media receives the declared export provider rather than a caller-supplied sibling override
+ok 103 - media receives the declared export provider rather than a caller-supplied sibling override
+  ---
+  duration_ms: 5.801765
+  type: 'test'
+  ...
+# Subtest: disabling export leaves reference editing active and gives media no phantom export provider
+ok 104 - disabling export leaves reference editing active and gives media no phantom export provider
+  ---
+  duration_ms: 1.603106
+  type: 'test'
+  ...
+# Subtest: an exporter without an asset provider does not disable or invent the optional media service
+ok 105 - an exporter without an asset provider does not disable or invent the optional media service
+  ---
+  duration_ms: 1.386093
+  type: 'test'
+  ...
+# Subtest: disabling project settings does not disable the document, world or build modules
+ok 106 - disabling project settings does not disable the document, world or build modules
+  ---
+  duration_ms: 2.09228
+  type: 'test'
+  ...
+# Subtest: disabling media leaves package exporting available and refresh performs no hidden media setup
+ok 107 - disabling media leaves package exporting available and refresh performs no hidden media setup
+  ---
+  duration_ms: 1.698022
+  type: 'test'
+  ...
+# Subtest: all legacy optional features may be disabled while base source and execution views stay assembled
+ok 108 - all legacy optional features may be disabled while base source and execution views stay assembled
+  ---
+  duration_ms: 1.906258
+  type: 'test'
+  ...
+# Subtest: module assembly does not grant host World writes, execution or preview availability
+ok 109 - module assembly does not grant host World writes, execution or preview availability
+  ---
+  duration_ms: 2.031662
+  type: 'test'
+  ...
+# Subtest: World access, execution and scene preview are independent host capabilities
+ok 110 - World access, execution and scene preview are independent host capabilities
+  ---
+  duration_ms: 1.835149
+  type: 'test'
+  ...
+# Subtest: host capability refresh fails closed for non-booleans and revokes previous grants
+ok 111 - host capability refresh fails closed for non-booleans and revokes previous grants
+  ---
+  duration_ms: 2.219489
+  type: 'test'
+  ...
+# Subtest: command arrays are isolated from the caller and every receiving area
+ok 112 - command arrays are isolated from the caller and every receiving area
+  ---
+  duration_ms: 1.597887
+  type: 'test'
+  ...
+# Subtest: snapshot mutation cannot change future module plans or capability delivery
+ok 113 - snapshot mutation cannot change future module plans or capability delivery
+  ---
+  duration_ms: 2.577096
+  type: 'test'
+  ...
+# Subtest: a future required 3D request reports the missing capability without unmounting current authoring
+ok 114 - a future required 3D request reports the missing capability without unmounting current authoring
+  ---
+  duration_ms: 2.02487
+  type: 'test'
+  ...
+# Subtest: optional missing or unsupported capabilities remain diagnostics and never imply Rust author compilation
+ok 115 - optional missing or unsupported capabilities remain diagnostics and never imply Rust author compilation
+  ---
+  duration_ms: 1.844577
+  type: 'test'
+  ...
+# Subtest: a disabled requested module is inactive while its independent sibling still supports author resources
+ok 116 - a disabled requested module is inactive while its independent sibling still supports author resources
+  ---
+  duration_ms: 2.150003
+  type: 'test'
+  ...
+# Subtest: malformed project profiles report a local diagnostic and preserve the already mounted editor
+ok 117 - malformed project profiles report a local diagnostic and preserve the already mounted editor
+  ---
+  duration_ms: 2.073073
+  type: 'test'
+  ...
+# Subtest: an explicitly null profile is invalid while an absent profile remains legacy, without rewriting author data
+ok 118 - an explicitly null profile is invalid while an absent profile remains legacy, without rewriting author data
+  ---
+  duration_ms: 2.855589
+  type: 'test'
+  ...
+# Subtest: a future profile schema preserves authored requests and assembled modules with a local invalid diagnostic
+ok 119 - a future profile schema preserves authored requests and assembled modules with a local invalid diagnostic
+  ---
+  duration_ms: 1.759291
+  type: 'test'
+  ...
+# Subtest: moving between additive profiles and a legacy project changes only plan diagnostics
+ok 120 - moving between additive profiles and a legacy project changes only plan diagnostics
+  ---
+  duration_ms: 2.025831
+  type: 'test'
+  ...
+# Subtest: refresh affects only the mounted media controller and does not remount any functional area
+ok 121 - refresh affects only the mounted media controller and does not remount any functional area
+  ---
+  duration_ms: 2.183839
+  type: 'test'
+  ...
+# Subtest: assembly and metadata refresh preserve injected source callbacks without invoking ordinary Save
+ok 122 - assembly and metadata refresh preserve injected source callbacks without invoking ordinary Save
+  ---
+  duration_ms: 2.582767
+  type: 'test'
+  ...
+# Subtest: settings fallback is used once and the explicit runtime settings remain authoritative
+ok 123 - settings fallback is used once and the explicit runtime settings remain authoritative
+  ---
+  duration_ms: 3.403167
+  type: 'test'
+  ...
+# Subtest: behavior directory reads are an explicit host grant independent of relationship writes
+ok 124 - behavior directory reads are an explicit host grant independent of relationship writes
+  ---
+  duration_ms: 1.479916
+  type: 'test'
+  ...
+# Subtest: saved scene animation preview requires both its module and explicit host grants without granting writes
+ok 125 - saved scene animation preview requires both its module and explicit host grants without granting writes
+  ---
+  duration_ms: 4.56836
+  type: 'test'
+  ...
+# Subtest: Leselang mounts through independent frozen ports and live module plus host grants without receiving a World sibling controller
+ok 126 - Leselang mounts through independent frozen ports and live module plus host grants without receiving a World sibling controller
+  ---
+  duration_ms: 3.557157
+  type: 'test'
+  ...
+1..126
+# tests 126
+# suites 0
+# pass 126
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5241.22835

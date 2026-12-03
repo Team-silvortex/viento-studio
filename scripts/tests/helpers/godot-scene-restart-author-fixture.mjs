@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { prepareTopdownGameplayFixture } from './topdown-gameplay-fixture.mjs';
 import { GODOT_ACTION_SCENE_RESTART_SCRIPT } from '../../../engine/godot-scene-restart-script.mjs';
 
 export const restartId = number => `c011ec70-2026-4113-8113-${String(number).padStart(12, '0')}`;
@@ -16,7 +17,8 @@ export async function sceneRestartInventory(directory) {
   })));
 }
 
-// The official sample is copied unchanged first. All restart pilot choices below
+// The sample is copied before an explicit gameplay-only fixture projection.
+// This pilot begins without the newer menu/pause/restart controllers. All choices below
 // are ordinary saved author documents in a disposable workspace; no generated
 // runtime, engine command or example source is patched for test completion.
 export async function godotSceneRestartAuthor(t) {
@@ -26,6 +28,7 @@ export async function godotSceneRestartAuthor(t) {
   const authorSource = process.env.VIENTO_SCENE_RESTART_AUTHOR;
   if (authorSource && !path.isAbsolute(authorSource)) throw new TypeError('The saved browser author workspace must have an absolute path.');
   await fs.cp(authorSource || restartSample, author, { recursive: true });
+  const fixtureProjection = authorSource ? null : await prepareTopdownGameplayFixture(author);
   const read = async name => JSON.parse(await fs.readFile(path.join(author, name), 'utf8'));
   const write = async (name, value) => {
     const file = path.join(author, name); await fs.mkdir(path.dirname(file), { recursive: true });
@@ -42,7 +45,7 @@ export async function godotSceneRestartAuthor(t) {
     const bindings = level.bindings.filter(row => sources.has(row.implementation.sourceObjectId));
     if (bindings.length !== 1) throw new TypeError('Expected one saved exact restart source binding in the browser-authored level.');
     const binding = bindings[0];
-    return { temporary, author, read, write, assemblyId: restartId(100), menuId: restartId(30), gameId: restartId(31),
+    return { temporary, author, read, write, fixtureProjection, assemblyId: restartId(100), menuId: restartId(30), gameId: restartId(31),
       winId: restartId(32), failureId: restartId(33), scriptId: binding.implementation.sourceObjectId, bindingId: binding.bindingId,
       playerId: restartId(301), menuBindingId: restartId(400), initialPosition: [140, 380], defaults: restartDefaults,
       collectTrackId: restartId(500), browserAuthorSource: authorSource };
@@ -66,7 +69,7 @@ export async function godotSceneRestartAuthor(t) {
   // An actual collected crystal starts a looping existing PCM track, so the
   // window pilot observes old live playback being stopped by visit teardown.
   const audio = await read('documents/audio/level.json'); audio.tracks[0].loop = true; await write('documents/audio/level.json', audio);
-  return { temporary, author, read, write, assemblyId: restartId(100), menuId: restartId(30), gameId: restartId(31),
+  return { temporary, author, read, write, fixtureProjection, assemblyId: restartId(100), menuId: restartId(30), gameId: restartId(31),
     winId: restartId(32), failureId: restartId(33), scriptId, bindingId, playerId, menuBindingId: restartId(400),
     initialPosition: [140, 380], defaults: restartDefaults, collectTrackId: restartId(500) };
 }

@@ -1,10 +1,12 @@
-# 2D 关键帧动画示例
+# 2D keyframe animation example
 
-复制整个目录到新的临时作品后打开。示例不包含外部素材。
+[Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../../docs/DOCUMENTATION.md)
 
-- 打开 `documents/animations/demo.json` 的原文，进入 **编辑场景动画**，编辑通道和关键帧，播放或拖动时间查看示意预览。
-- 检查完整原文后应用草稿，再使用普通保存。
-- 对 `documents/scenes/demo.json` 选择 Godot 4 构建并运行，观察视觉偏移、旋转、缩放和阶梯透明度。第一个实例仍可用方向键移动；动画不会改变移动逻辑坐标。
-- 每轮 2 秒循环。所有目标使用稳定实例 UUID；编辑器示意图不代替真实场景渲染。
+Copy the complete synthetic workspace before editing; there are no external assets. Open documents/animations/demo.json and choose Edit scene animation. Edit channels/keys, play or scrub the schematic, review/apply the draft and save normally.
 
-场景以 `animation` 关系明确选择动画文档，文档反向登记 `reference` 关系供迁移和资源包依赖收集。实际格式与边界见 [动画指南](../../docs/SCENE_ANIMATION.md)。
+Build/run documents/scenes/demo.json with Godot to observe visual offset, rotation, scale and stepped opacity over a two-second loop. The first actor still moves with arrow keys; animation does not change its logical motion coordinates. Stable instance UUIDs identify targets. An editor schematic is not real scene rendering.
+
+The scene explicitly selects animation through its relation; the animation's scene reference preserves package/migration closure. See [Animation](../../docs/SCENE_ANIMATION.md).
+
+<!-- Compatibility anchors for links into the retained Chinese guide. -->
+<a id="2d-关键帧动画示例"></a>

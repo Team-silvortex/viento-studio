@@ -1,0 +1,167 @@
+{
+  "status": "passed",
+  "auditedAtUtc": "2026-12-03T11:04:51.421471+00:00",
+  "clientDate": "2026-12-03",
+  "readOnly": true,
+  "protectedContent": {
+    "expectedFiles": 16158,
+    "checkedFiles": 16158,
+    "canonicalBeforeManifestSha256": "bf144b7c87291347482d84e9ccb2f22f3c4dd7ec3f320b3eee3851598b1dbca9",
+    "mismatches": []
+  },
+  "atlas": {
+    "sourceBaseline": "/tmp/viento-release-0.3.3/atlas-before.json",
+    "versionBefore": "0.3.2",
+    "versionAfter": "0.3.3",
+    "counts": {
+      "functions": 212,
+      "implementations": 643,
+      "bindings": 858,
+      "cells": 3432,
+      "workflows": 177,
+      "evidenceBefore": 4027,
+      "evidenceAfter": 4031
+    },
+    "onlyAuthorizedCellPromotion": true,
+    "changedCells": [
+      {
+        "index": 3431,
+        "before": {
+          "coordinates": [
+            "ui",
+            "behavior.existing_script_creation_return",
+            "i643",
+            "delivery"
+          ],
+          "value": 2,
+          "reason": "Uncommitted source0.3.2 working-tree capability; no release, push or updated installer."
+        },
+        "after": {
+          "coordinates": [
+            "ui",
+            "behavior.existing_script_creation_return",
+            "i643",
+            "delivery"
+          ],
+          "value": 3,
+          "reason": "Included in source release 0.3.3 with independent development acceptance and release regression; no updated installation or platform acceptance."
+        }
+      }
+    ],
+    "other3431CellsAndReasonsUnchanged": true,
+    "old4027EvidenceObjectsExact": true,
+    "oldEvidenceCanonicalSha256": "9bbd550bf3b900c22d83276068aff500a1af54a1a158c1fc0ae42687d71a91e8",
+    "currentOldEvidencePrefixCanonicalSha256": "9bbd550bf3b900c22d83276068aff500a1af54a1a158c1fc0ae42687d71a91e8",
+    "leseAndReferenceScores": {
+      "studio.leselang_behavior_creation": {
+        "cells": 16,
+        "unchanged": true
+      },
+      "studio.leselang_control": {
+        "cells": 16,
+        "unchanged": true
+      },
+      "workflow.topdown_collect": {
+        "cells": 12,
+        "unchanged": true
+      }
+    },
+    "structuralChecks": {
+      "schemaVersion": true,
+      "dependencies": true,
+      "legacyCoverage": true,
+      "priorities": true,
+      "axis:architecture": true,
+      "axis:implementation": true,
+      "axis:maturity": true
+    },
+    "featureDescriptionUpdates": [
+      {
+        "id": "workflow.topdown_collect",
+        "changedFields": [
+          "boundary"
+        ]
+      },
+      {
+        "id": "behavior.script_creation_return",
+        "changedFields": [
+          "boundary"
+        ]
+      },
+      {
+        "id": "studio.leselang_control",
+        "changedFields": [
+          "boundary"
+        ]
+      },
+      {
+        "id": "behavior.existing_script_creation_return",
+        "changedFields": [
+          "platforms",
+          "delivery"
+        ]
+      }
+    ],
+    "bindingOnlyAddsReleaseEvidence": true,
+    "workflowOnlyScopeClarification": true,
+    "workflowChanges": [
+      {
+        "id": "topdown-reference-game",
+        "changedFields": [
+          "boundary"
+        ]
+      },
+      {
+        "id": "existing-behavior-script-return",
+        "changedFields": [
+          "boundary"
+        ]
+      }
+    ],
+    "newEvidence": [
+      {
+        "id": "e4028",
+        "kind": "report",
+        "path": "docs/RELEASE_0.3.3.md",
+        "note": "Source0.3.3 inclusion, unchanged contracts and explicit installation/milestone limits."
+      },
+      {
+        "id": "e4029",
+        "kind": "report",
+        "path": "docs/test-results/release-0.3.3/README.md",
+        "note": "Versioned release checks; earlier browser/native reports keep their original dates and scope."
+      },
+      {
+        "id": "e4030",
+        "kind": "report",
+        "path": "docs/test-results/release-0.3.3/version-source-archive-summary.json",
+        "note": "Eight release-version/source-archive tests passed, including both root README languages."
+      },
+      {
+        "id": "e4031",
+        "kind": "test",
+        "path": "scripts/tests/source-archive.test.mjs",
+        "note": "Generated source tar retains exact English and Chinese root README bytes."
+      }
+    ],
+    "missingEvidencePaths": []
+  },
+  "releaseNotesScopeChecks": {
+    "version0.3.3": true,
+    "newGuiFeatureSourceRelease": true,
+    "sourceInclusionDoesNotClaimInstallation": true,
+    "leseCountsAndLimits": true,
+    "referenceRouteCounts": true,
+    "english76Chinese74Anchors839": true,
+    "finiteContinuationNoPersistentRecovery": true,
+    "remainingMilestonesExplicit": true,
+    "runtimeSdkToolVersionsUnchanged": true,
+    "releaseNotesKeepsDevelopmentEvidenceSeparate": true
+  },
+  "findings": [],
+  "limits": [
+    "This independent audit validates frozen protected hashes and release scope, not execution of in-progress full application tests.",
+    "Prior browser/native and SDK/source acceptance retains its original scope; no score or new platform acceptance is inferred from documentation translation or release inclusion.",
+    "No repository file, historical proof, test, atlas, version, installation or Git state was modified by this audit."
+  ]
+}

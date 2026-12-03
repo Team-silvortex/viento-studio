@@ -1,31 +1,30 @@
-# 行为驱动场景声音
+<a id="行为驱动场景声音"></a>
+# Behavior-driven scene audio
 
-Godot 项目组装中的行为可以请求播放／停止当前场景已声明的音轨。声音控制独立于[项目事件](PROJECT_EVENTS.md)：普通行为和事件回调调用同一接口，界面查看独立执行回执及行为／音轨来源。素材试听与正式运行控制分别处理。
+Godot project behaviors can request play/stop for tracks declared in the current scene. This is separate from [project events](PROJECT_EVENTS.md), asset audition, and author editing: normal callbacks and event callbacks share the same port; an independent view displays actual command receipts and frozen behavior/track sources.
 
-[作者工作流](#作者工作流) · [场景声音编辑](SCENE_AUDIO.md) · [当前项目协议选择](PROJECT_BUILD.md#当前项目协议选择)
+Current source is **0.3.3**; [Status](STATUS.md) separates it from the locally verified **0.2.0** installation. Earlier integration conditions remain in [history](history/runtime-guides-2026-10-25.md#行为声音控制) and the exact [Chinese reference](PROJECT_AUDIO_CONTROLS.zh-CN.md). Use [scene audio](SCENE_AUDIO.md) and [content-based protocol selection](PROJECT_BUILD.md#当前项目协议选择).
 
-源码范围、安装版本与平台验收以[当前状态](STATUS.md)为准；旧版本前言见[历史归档](history/runtime-guides-2026-10-25.md#行为声音控制)。
+<a id="作者工作流"></a>
+## Author workflow
 
-开发工作树新增 **Godot / 项目事件播放声音**：按 `event_name` 订阅并播放 `track_id`，可用 `instance_id` 过滤角色 UUID，不在就绪时自行发声。它与原布尔 `sound` 示例分开，配置步骤见[起跳／落地接线](SCENE_PHYSICS2D.md#用角色运动事件驱动动画与声音)。
+1. Import PCM16 WAV into media, create a saved Scene2D's tracks through **Scene audio settings**. Existing declarations use **Edit scene audio**.
+2. Choose **Triggered by behavior** to omit timed cues; all such tracks yield `cues:[]`. Timed/behavior control can coexist. Add/remove/retarget/reorder cues through the audio editor; simultaneous cues follow list order. This does not change script track_id.
+3. **New Script → Godot / Event audio**, review/save normally; bind to a member instance. **Edit scene behavior → Read scene tracks**, select the String `track_id`, explicitly fill UUID, Check → Review → Apply draft → normal Save. Manual UUID entry is allowed; a new script alone creates no binding/run. The basic starter subscribes sound and deferred-publishes true: true plays from start, false stops.
+4. Save an [assembly](PROJECT_ASSEMBLY.md), check/build/run it.
+5. **Build & Run → Audio control records** filters by track/resource. **Open control source** reveals behavior; **Open track declaration** reveals frozen audio source/exact range if available.
+6. **Deliver project** exports generated coordinator/audio module/members/scripts/WAV, importable with Godot in another directory.
 
-## 作者工作流
+A separate **Godot / Project event plays audio** starter subscribes event_name, plays track_id, optionally filters instance_id, and does not self-play on ready. See [jump/landing wiring](SCENE_PHYSICS2D.md#用角色运动事件驱动动画与声音).
 
-1. 通过素材库导入 PCM16 WAV，在已保存 Scene2D 的 **场景声音设置** 创建音轨。已有轨道也可通过 **编辑场景声音** 修改音量和循环，详见[场景声音](SCENE_AUDIO.md)。
-2. 新建音轨时可将 **播放方式** 设为 **由行为触发**，该轨道不生成定时提示；全部选择时自动得到 `cues: []`。目标音轨的 `id` 可从声音原文复制，也可使用下一步的场景音轨目录。可在 **编辑场景声音** 中增删已有声明的时间提示，移除全部提示后普通保存即可保留纯行为时间线；轨道与素材绑定保持，定时播放也可以与行为命令并存。还可调整提示目标轨道并上移／下移，同刻提示依列表执行；这只编辑声音声明，不改行为脚本里的 `track_id`。详见[提示编排](SCENE_AUDIO.md#调整提示目标轨道与顺序)。
-3. **新建脚本 → Godot / 事件声音**，审阅后普通保存。为成员场景绑定该脚本，在 **编辑场景行为** 中点击 **读取场景音轨**，为文本参数 `track_id` 选择音轨并明确点击 **填入音轨编号**；检查修改、应用草稿后普通保存。也可直接输入 UUID。目录可用于任意文本参数，不识别其用途，详见[音轨选入](SCENE_BEHAVIORS.md#将音轨编号填入行为参数)。新建脚本本身不会自动创建绑定或运行。
-4. 将场景放入[项目组装](PROJECT_ASSEMBLY.md)，检查、构建并运行组装。示例订阅 `sound`，延迟发布 `true`；`true` 请求从头播放，`false` 请求停止。也可以直接在行为逻辑中调用声音接口。
-5. **构建与运行 → 声音控制记录** 查看实际执行的命令，按音轨或资源标识筛选。**打开控制来源** 返回行为绑定，**打开音轨声明** 返回声音文档；有真实文本范围时定位该范围。
-6. 通过后端工程的 **交付工程** 导出 ZIP。交付物包含协调器、声音控制模块、成员工程、脚本和 WAV，在新目录中由 Godot 导入运行。
+[Copying a track](SCENE_AUDIO.md#复制与移除已有声音轨道) creates a new UUID without cues/behavior references. Removing first requires resolving cues, but arbitrary scripts are not statically checked for old UUIDs. Update parameters/calls explicitly; stale IDs fail on request. No timed cues does not mean no behavior use. Assets/bindings remain.
 
-已有声音面板支持[复制／移除轨道](SCENE_AUDIO.md#复制与移除已有声音轨道)。复制产生独立 ID，不复制时间提示或行为引用；移除要求先处理当前提示，但编辑器不会静态验证任意脚本中的轨道 ID。作者需另行更新行为参数和播放／停止调用；未更新的旧 ID 在实际请求时会报告未知轨道错误，不能把“没有时间提示”当作“未被行为使用”。素材绑定与文件保持。
+[Replacing a track resource](SCENE_AUDIO.md#替换音轨使用的素材) uses **World & Objects → Bind resource**, then explicit saved bound-resource selection in audio editor. Track ID stays, so old track_id still refers to it. Binding save and content save are separate; playback changes only after save/rebuild. Directory checks registration/declaration, not WAV bytes/hash; build revalidates independently.
 
-本轮可先通过 **世界与对象 → 绑定资源** 为声音文档绑定 WAV，再在声音编辑器显式读取并[选择已绑定素材](SCENE_AUDIO.md#替换音轨使用的素材)。替换只改变音轨的资源引用，原音轨 ID 保留，因此已有 `track_id` 继续指向同一音轨；保存并重新构建后才播放新素材。绑定保存与正文保存分开，目录读取不证明实际 PCM 或哈希有效，构建仍独立验证。
+Track catalogs only read saved scene/audio identity/relations, no WAV/build/play/save, and chosen UUID text has no lasting reference protection. They can fill any String parameter without inferring intent. See [picker evidence](test-results/scene-behavior-audio-picker/README.md). Ports are project-only; ordinary single-scene starters return safely. UUIDs resolve only in current scene, never paths/other-scene names. UI preserves author IDs in all languages.
 
-音轨目录只检查已保存的场景／声音登记与声明，不读取 WAV，也不替代完整构建检查。读取和选择不播放声音、不保存数据；所选字符串没有持续引用保护。目录接入范围见[行为音轨选择专题](test-results/scene-behavior-audio-picker/README.md)。
-
-当前接口仅注入项目组装的行为。普通单场景运行没有 `viento_project`；起始脚本会安全返回。轨道 UUID 只在所在场景内查找，不加载路径、不自动寻找其他场景的同名音轨。中英日界面保留作者身份原文。
-
-## 接口与执行顺序
+<a id="接口与执行顺序"></a>
+## Interface and order
 
 ```gdscript
 @export var track_id: String = ""
@@ -39,26 +38,17 @@ func _on_sound(value) -> bool:
     return project.stop_audio(track_id)
 ```
 
-`play_audio(track_id)` 和 `stop_audio(track_id)` 返回布尔值。`true` 表示请求已受理，不表示此时已经输出声音。播放从头重新开始；停止是幂等操作，但每次实际执行仍会形成独立命令回执。音量、循环和资源由冻结声音声明决定，本接口不编辑作者数据。
+`play_audio`/`stop_audio` return boolean: **true means accepted, not audible or applied yet**. Play restarts; stop is idempotent but every actual execution receives its own receipt. Frozen declaration controls volume/loop/resource, no author write.
 
-行为 `_ready()` 可能早于音轨初始化，因此请求进入独立有界队列。场景完整初始化、音轨就绪及零时刻提示执行完后，在安全执行点先排空项目事件，再按请求顺序执行声音命令。事件回调中新加入的声音请求同样进入队列。两类队列均清空后，才执行场景切换或正常窗口关闭。
+Ready may precede player initialization, so requests queue independently. After full scene/tracks/zero-time cues initialize, safe points drain events, then audio in request order, then animation/transition/normal finish as required. New event-callback audio joins the queue. Later due timeline cues execute before behavior commands at that safe point and may override earlier results at future times. This is discrete control, not a sample-accurate music timeline.
 
-后续场景时间推进时，已经到期的时间线提示先执行，再执行该安全点的行为声音请求。时间线可以在后续时刻再次覆盖先前播放／停止结果。这是离散控制命令，不是逐采样精度的音乐时间轴。
+**256 accepted requests/run /64 pending**. Unknown current-scene track/overflow fails at originating behavior; rejection consumes no sequence/quota. Expired/ended/failed ports return false and cannot control next visit. Exit stops current-scene audio; new run has empty command history. Failure/cancellation may leave accepted pending requests, without fabricated completion/rollback of earlier effects. Problems shows actual failure; observations retain only admitted receipts.
 
-每次运行最多受理 **256** 条声音请求，同时待执行最多 **64** 条。超限或当前场景未声明的轨道会在调用行为处报告错误，使本次运行失败；拒绝不会消耗命令序号或请求预算。旧访问端口、已结束或失败的项目返回 `false`，不能控制后来进入的场景。退出会统一停止该场景声音；新运行从空控制记录开始。
+<a id="观察记录与中间层"></a>
+## Observation and middleware
 
-失败和宿主取消可能留下未执行的已受理请求，不制造完成回执，也不撤销此前已执行的命令或作者副作用。界面只保留实际收到并校验通过的执行回执；具体失败原因见任务问题列表。
+Receipts show continuous session sequence/action/visit/local time/track/resource UUIDs plus separate frozen sources. Scene changes preserve history/filter; new task clears; historical source never becomes today's same-ID source. Task/visit/draft guards protect reveal. Applied play proves a backend player call, not hardware output or still-playing state. Natural end/current position/device/mix measurements are outside this contract; timed cues retain their separate original stream.
 
-## 观察记录与中间层
+Portable ledger/admission/query and Godot queue/player bridge are separate; GUI reads validated snapshots, not logs, with no play port. Rust retains declaration/empty-cue validation without a new ABI. Protocol4 originally added audio-command and start/end audioCommandSequence, preserving project1–3, single-scene, audio subprotocol1, author assembly/plan1. Base generator0.11/assembly5 remain distinct from current content-selected versions and execution adapter fingerprints. Old caches rebuild when fingerprints change; old exported ZIP keeps code. Unified project manifest/delivery format does not upgrade because of audio.
 
-每条记录显示会话内连续序号、动作、场景访问与局部时间、音轨和资源 UUID，以及两份各自冻结的来源。切场景保留历史与筛选，新任务清空；历史来源不会变成当前同对象或同音轨的新来源。回源受任务、访问及草稿状态保护。
-
-“已执行播放命令”表示后端已调用播放器，不证明物理设备发出了声音，也不表示此刻仍在播放。自然结束、当前位置、设备状态和混音测量不在本观察契约内。普通定时提示仍属于原声音流，不伪装成行为控制记录。
-
-可移植核心负责有界命令账本、冻结来源准入和只读查询；Godot 的请求队列与场景播放器桥接独立实现；界面不解析原始日志，也不取得播放控制端口。时间线声明与空提示校验继续由 Rust 负责，不新增 Rust ABI。
-
-声音控制首次在项目协议 **4** 增加 `audio-command` 与起止 `audioCommandSequence`。原项目协议 1／2／3、单场景协议及声音子协议 1 保持；作者项目组装和计划仍为 1。该接入阶段 Godot 生成器为 **0.11.0**、`assembly.json` 为 schema **5**；当前按[冻结项目内容选择版本](PROJECT_BUILD.md#当前项目协议选择)，宿主执行适配器另行记录。统一后端工程清单与交付包版本保持。适配器指纹变化后旧本机构建需重建，独立旧 ZIP 保留原生成代码。
-
-声音声明 schema 1 的提示范围扩展为 **0–64**；原有非空声明含义不变。空提示需要本轮源码支持，旧安装校验仍可能要求至少一条。源码与安装验收分开，不因资源准备或浏览器通过而声称 Android、其他系统或新版 Tauri 已验收。
-
-实际结果见[本轮验收](test-results/project-audio-controls/README.md)。后续能力包括 Bevy 声音、空间声源、总线混音、暂停／跳转、实时音量和自然结束观察。
+Audio schema1 permits **0–64 cues**, retaining old nonempty semantics; older installed validators may require a cue. Project [pause](PROJECT_PAUSE.md) now freezes audio with gameplay. Per-track pause/seek, real-time volume, natural-end observation, Bevy audio, spatial sources, buses/mixing remain separate future interfaces. See original [audio-control acceptance](test-results/project-audio-controls/README.md); its source/browser proof is not new Android/installer/device acceptance.

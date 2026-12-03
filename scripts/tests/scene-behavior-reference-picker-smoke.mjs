@@ -14,6 +14,7 @@ import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { readRegistry } from '../lib/workspace.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
+import { prepareTopdownGameplayFixture } from './helpers/topdown-gameplay-fixture.mjs';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
 const source = path.resolve(process.env.VIENTO_BEHAVIOR_REFERENCE_SOURCE || path.join(appRoot, 'examples/topdown-collect'));
@@ -52,6 +53,7 @@ try {
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-behavior-reference-browser-'));
   cleanups.push(() => fs.rm(temporary, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const author = path.join(temporary, 'author'); await fs.cp(source, author, { recursive: true, filter: name => !path.basename(name).startsWith('.') });
+  if (!process.env.VIENTO_BEHAVIOR_REFERENCE_SOURCE) report.fixtureProjection = await prepareTopdownGameplayFixture(author);
   const registry = await readRegistry(author), byPath = value => registry.documents.find(row => row.sourcePath === value);
   const startPath = 'documents/behaviors/start.json', levelPath = 'documents/behaviors/level.json';
   const startRecord = byPath(startPath), levelRecord = byPath(levelPath), assembly = byPath('documents/projects/game.json'), levelScene = byPath('documents/scenes/level.json');
