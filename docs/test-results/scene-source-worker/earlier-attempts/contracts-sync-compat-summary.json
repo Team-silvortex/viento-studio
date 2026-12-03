@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "command": "node --test --test-reporter=tap scripts/tests/scene-source-task.test.mjs scripts/tests/studio-core-source.test.mjs scripts/tests/scene-source-layout.test.mjs scripts/tests/scene-source-layout-async.test.mjs",
+  "rawLog": "/tmp/viento-source-worker/contracts-sync-compat.log",
+  "tests": 86,
+  "pass": 85,
+  "fail": 0,
+  "skip": 1,
+  "skipReason": "Native source parity requires VIENTO_STUDIO_CORE_BIN; executable absent in targeted cached/toolchain/tmp search",
+  "originalReproduction": "/tmp/viento-source-worker/review/sync-cross-realm.log",
+  "fixedReproduction": "/tmp/viento-source-worker/review/sync-cross-realm-fixed.log",
+  "ownedFileSha256": {
+    "engine/scene-source-task.mjs": "f8a120019b54b8d0b2517779cc44e0715c6693e89aa79c680a578a96cec4a042",
+    "engine/studio-core.mjs": "45b60e384056ac4173887569246d44613e6dd2cd191b9a6bd12db0f5c1987cd1",
+    "scripts/tests/scene-source-task.test.mjs": "1728e9b24abf0315c1b80aef4c75ff9f5c7fe28230a650043d97542af528e279"
+  }
+}

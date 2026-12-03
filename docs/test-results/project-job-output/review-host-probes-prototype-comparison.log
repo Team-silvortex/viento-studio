@@ -1,0 +1,117 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
++ [Object: null prototype] {
+- {
+    backendId: 'org.viento.godot4',
+    buildId: null,
++   events: [Object: null prototype] {
+-   events: {
+      after: 8,
+      dropped: 9,
+      from: 9,
+      gap: 1,
+      items: [
+...
+    kind: 'run',
++   logs: [Object: null prototype] {
+-   logs: {
+      after: 0,
+      dropped: 0,
+      from: 0,
+      gap: 0,
+      limit: 32768,
+
+    at file:///tmp/viento-job-output/review-host-probes.mjs:24:149 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Object: null prototype] {
+    format: 'viento-project-job-output',
+    schemaVersion: 1,
+    jobId: '11111111-1111-4111-8111-111111111111',
+    backendId: 'org.viento.godot4',
+    buildId: null,
+    snapshotId: null,
+    kind: 'run',
+    status: 'running',
+    phase: 'running',
+    logs: [Object: null prototype] {
+      unit: 'utf16-code-units',
+      limit: 32768,
+      total: 7,
+      retained: 7,
+      dropped: 0,
+      after: 0,
+      from: 0,
+      next: 0,
+      gap: 0,
+      text: ''
+    },
+    events: [Object: null prototype] {
+      unit: 'records',
+      limit: 128,
+      total: 11,
+      retained: 2,
+      dropped: 9,
+      after: 8,
+      from: 9,
+      next: 10,
+      gap: 1,
+      items: [
+        [Object: null prototype] {
+          event: 'one',
+          nested: [Object: null prototype] { ['__proto__']: [Array] }
+        }
+      ]
+    }
+  },
+  expected: {
+    format: 'viento-project-job-output',
+    schemaVersion: 1,
+    jobId: '11111111-1111-4111-8111-111111111111',
+    backendId: 'org.viento.godot4',
+    buildId: null,
+    snapshotId: null,
+    kind: 'run',
+    status: 'running',
+    phase: 'running',
+    logs: {
+      unit: 'utf16-code-units',
+      limit: 32768,
+      total: 7,
+      retained: 7,
+      dropped: 0,
+      after: 0,
+      from: 0,
+      next: 0,
+      gap: 0,
+      text: ''
+    },
+    events: {
+      unit: 'records',
+      limit: 128,
+      total: 11,
+      retained: 2,
+      dropped: 9,
+      after: 8,
+      from: 9,
+      next: 10,
+      gap: 1,
+      items: [
+        [Object: null prototype] {
+          event: 'one',
+          nested: [Object: null prototype] { ['__proto__']: [Array] }
+        }
+      ]
+    }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

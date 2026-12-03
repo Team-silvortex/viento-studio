@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T12:27:47.751778+00:00",
+  "baselineFiles": 18865,
+  "baselineSha256": "49c545ec2ea4aa355071ca56c668b25c0f76b7ea00b0ba7bcd1962ff54addbe9",
+  "changedExistingPaths": [
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/ROADMAP.md",
+    "docs/STATUS.md",
+    "docs/WORLD_PROJECTION.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "scripts/adapters/node-world-projection.mjs",
+    "scripts/leselang.mjs",
+    "scripts/lib/doc-api-service.mjs",
+    "scripts/lib/leselang-service.mjs",
+    "scripts/lib/scene-behavior-creation-service.mjs"
+  ],
+  "missing": [],
+  "unexpectedChanges": [],
+  "previousProofFilesUnchanged": 16109,
+  "applicationInputsUnchanged": 2433,
+  "previousAtlas": {
+    "cellsUnchanged": 3444,
+    "evidenceUnchanged": 4043,
+    "bindingsUnchanged": 861,
+    "workflowsUnchanged": 178,
+    "noExistingScorePromoted": true
+  },
+  "runtimeAndAuthorChecks": {
+    "browser": {
+      "sourceFiles": 38,
+      "unchanged": true
+    },
+    "native-gui": {
+      "sourceFiles": 9,
+      "unchanged": true,
+      "authorFiles": 22,
+      "generatedFiles": 57,
+      "retainedAuthorAndZipExact": true
+    },
+    "native-lese": {
+      "sourceFiles": 9,
+      "unchanged": true,
+      "authorFiles": 22,
+      "generatedFiles": 57,
+      "retainedAuthorAndZipExact": true
+    }
+  },
+  "independentIntegrityReview": "final-integrity-review.json"
+}

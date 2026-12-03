@@ -1,0 +1,128 @@
+{
+  "kind": "read-only-job-output-ui-audit",
+  "repo": "/home/chiharukiryu/cdev/viento-studio",
+  "basis": "source inspection; no repository mutations or tests in this audit",
+  "decision": {
+    "feasible": true,
+    "minimalScope": "Opt-in status raw=0 omits only raw job.logs/job.events, preserving all validated observations/catalog/status/diagnostics/retention; bounded exact-current-job output route; independent GUI output controller.",
+    "avoid": "Do not clone the complete job and delete fields afterwards. Destructure raw fields before cloning to avoid repeated raw allocations. Do not change status cadence, World freshness, command admission, runtime/author protocols, task execution/cancel authority or runtime observation semantics."
+  },
+  "callsites": [
+    {
+      "file": "scripts/lib/project-build-service.mjs",
+      "line": 380,
+      "role": "status serializes full job; omit only logs/events before clone for raw=0 and advertise explicit compact output reference marker"
+    },
+    {
+      "file": "scripts/lib/doc-server-routes.mjs",
+      "line": 837,
+      "role": "GET currently strictly accepts optional refresh=1 only; raw=0 needs strict allowlist/singleton validation; default remains byte-compatible shape"
+    },
+    {
+      "file": "scripts/lib/doc-server-routes.mjs",
+      "line": 951,
+      "role": "New /api/project-build/output must inherit exact same localhost/session/read-auth/rate gates; never accidentally expose as generic file/process read"
+    },
+    {
+      "file": "web/modules/app-project-build.js",
+      "line": 1724,
+      "role": "GUI periodic status request chooses ?raw=0 (and &refresh=1); status view does not itself cause raw detail fetch"
+    },
+    {
+      "file": "web/modules/app-project-build.js",
+      "line": 1788,
+      "role": "Existing POST responses may contain full raw job; consume or ignore via central compatibility path; do not alter command receipt API in this bounded slice"
+    }
+  ],
+  "allRawGuiConsumers": [
+    {
+      "file": "web/modules/app-project-build.js",
+      "lines": [
+        1536,
+        1547,
+        1550
+      ],
+      "consumer": "retention labels",
+      "implication": "Existing validation equates host retained count to local raw buffer length. Compact state must validate host retention independently, and separately show loaded buffer/catch-up/error state; never call missing raw fields empty complete history."
+    },
+    {
+      "file": "web/modules/app-project-build.js",
+      "lines": [
+        1660,
+        1661
+      ],
+      "consumer": "raw-event retained count",
+      "implication": "Use independently validated host retention.events.retained for advertised available count; fetched local entries may lag. Preserve explicit raw ring vs semantic event ledger distinction."
+    },
+    {
+      "file": "web/modules/app-project-build.js",
+      "lines": [
+        1664,
+        1674
+      ],
+      "consumer": "default-visible behavior-event list",
+      "implication": "Events cannot be fetched only when raw details are open. Build tab visible requires event deltas because behavior events are visible outside details. Preserve string/finite-scalar arguments allowlist and textContent literal rendering."
+    },
+    {
+      "file": "web/modules/app-project-build.js",
+      "lines": [
+        1675,
+        1676
+      ],
+      "consumer": "raw detail diagnostics/events/logs text",
+      "implication": "Fetch logs only when projectBuildRaw.open. Events reuse visible-build buffer. Keep diagnostics/errorDetails immediate from status; preserve pre element/focus/details state and do not stringify complete output on unrelated renders."
+    }
+  ],
+  "minimumUiBehavior": {
+    "newModule": "web/modules/app-project-job-output.js owns output requests, abort/epochs, exact owner, cursors, local bounded buffers, pending/error/catch-up presentation and render signatures; app-project-build injects request/context and receives bounded view.",
+    "demand": "available && dialog.open && activeTab===build && current compact job marker. Read events while this holds; add logs only when raw details open. No raw requests in closed dialog or preview tab. Existing main status polling may continue exactly as before.",
+    "compatibility": "Only explicit compact marker activates new route. Full legacy payload without marker consumes existing logs/events directly through one central adapter, preserves legacy/missing-retention labels, and never calls output route. A raw=0 HTTP error is displayed normally, not retried as full raw status.",
+    "owner": "Capture dialogSession + backend signature + job.id + job.backendId + optional buildId/snapshotId + selection/tab scope as an immutable owner; every await and publication checks exact owner and demand. No main requestBusy coupling.",
+    "revoke": "Close, capability off, preview tab, job/backend replacement, selected-target change, and terminal owner/session disposal abort pending output and revoke epoch. Reopen creates new request owner; late completion cannot resurrect old content. Abort output never cancels the build.",
+    "parallelism": "Capacity one output request per controller; refresh metadata while request active records desired next read without queueing jobs. Reconcile one later request only if server totals/floor or demand still require it; errors wait next ordinary tick or explicit details toggle, never busy-loop.",
+    "memory": "At most current host retention window (32768 UTF-16 logs, 128 events) and one in-flight response. Drop local prefix below server floor, even when output is not fetched. Release/clear references when owner/session ends. No unbounded transcript, background subscription or historical-job cache.",
+    "rendering": "Keep the pre/details DOM nodes; change text only when bounded output signature or diagnostics changes. Rebuild behavior rows only when their bounded event view changes. Local focus and selection survive unchanged polls."
+  },
+  "apiProposal": {
+    "status": "GET /api/project-build?raw=0 (optional refresh=1); default GET remains full legacy. Compact job omits logs/events only and carries output:{format:viento-project-job-output-reference,schemaVersion:1}. Existing job.retention is retained.",
+    "service": "readOutput({jobId,logAfter,eventAfter,logLimit,eventLimit}); exact current UUID only, no pathname/cache/process override. New HTTP GET /api/project-build/output maps strict singleton query to same service.",
+    "requestLimits": "Safe nonnegative cursor integers. logLimit 0 disables logs, eventLimit 0 disables events; existing upper budgets retained. Both zero may return metadata-only. For enabled logs, choose a minimum chunk that guarantees progress across a surrogate pair; reject invalid in-window midpoint cursor or return a separately diagnosed aligned boundary.",
+    "identity": "jobId/backendId plus available buildId/snapshotId/target ownership captured synchronously with chunks/retention; no await between choosing current job and slicing its data.",
+    "intervals": "Use zero-based absolute consumed-count cursors. Retained range is [dropped,total). Start=max(after,dropped), gap=start-after, next=start+actual returned units/records. Event ordinal wrappers are distinct from existing domain event.sequence fields. Preserve underlying accepted event payload exactly.",
+    "futureCursor": "Reject after>total; wrong/replaced job returns missing, never data from latest other job; repeat same request is read-only/idempotent within retained window.",
+    "gap": "Return explicit dropped-range metadata, never label evicted data complete. Partial chunks advance only through delivered data; no new event silently dropped due response budget. A too-large indivisible event needs explicit diagnostic and unchanged cursor, not truncation.",
+    "unicode": "Offsets are UTF-16 code units, not bytes/codepoints. Retention already aligns the oldest retained boundary; returned chunk end also needs alignment. No lone surrogate introduced by slicing."
+  },
+  "criticalRaces": [
+    "Suite caseStarted clears job.events but leaves total monotonic and sets retained=0/dropped=total. Cached old events must be pruned when floor rises, even if event total did not change.",
+    "Cancellation drain still appends logs/events before aborted-phase check. A cancelled phase/terminal state alone does not mean output is stable; compare retained metadata and perform final reconciliation while demanded.",
+    "Compact status and output responses may cross. Reconcile floors and end cursors monotonically for the same job; an older status/response must not lower observed floor or revive already-evicted items.",
+    "Changing log demand from closed to open must start at retained floor/initial cursor with gap metadata, not assume logs were already consumed because event polling continued.",
+    "A read failure must preserve already verified bounded same-owner output with visible stale/error state or clear it explicitly; never display another job or call stale buffer latest.",
+    "Output/session abort is a local read cancellation and cannot dispatch build.cancel or alter terminal status."
+  ],
+  "lese": {
+    "currentGap": "Current22 operations have no build/task state/output mapping. New live task reads must be explicitly described and granted independently from saved-World author read/proposal grants.",
+    "minimum": "Typed discover/current-task metadata + exact-job output-state and bounded logs read through the same service; no start/build/run/cancel, tool/file path or publication authority. Saved-World snapshot validation still applies to existing author operations but does not freeze live task observations.",
+    "budget": "Existing string scalar result cap is4096UTF8bytes. Do not return whole retained output/event arrays. Bound log chunks by encoded JSON response (control characters expand) and preserve exact text. If generic raw-event read is exposed, an oversized event gets explicit scalar-limit diagnostic without advancing cursor; no invented truncation.",
+    "readiness": "Separate taskRead port readiness/capability in manifest. Actual native VM verifies grant denial, no port, exactjob mismatch/replacement, bounded logs/gaps, cancellation and zero author writes; CLI must not pretend a new process sees GUI service in-memory job.",
+    "coverageStatement": "Partial read-only task mapping is useful and must be stated as such; execution/cancel/result publication remain explicitly unmapped until implemented."
+  },
+  "tests": {
+    "unitAndUi": [
+      "Pure cursor/range/reducer conformance: no-change, overlap, repeated packet, append, retention overrun, exact chunk limits, Unicode surrogate edge, future/malformed cursors, getters/sparse arrays/poisoned serializers, detached output.",
+      "Raw details closed: events read while build visible, no logs; opening reads logs; closing stops logs without replacingpre or losing focus; previewtab/closed/capabilityoff stops both.",
+      "Deferred response after close/reopen/job/backend/targetchange rejected; cursor state does not leak between jobs; local abort does not cancel host job.",
+      "Legacy full status fixture remains compatible without output endpoint; compact status never fabricates empty logs/events; malformed metadata shows unavailable.",
+      "No repeated raw clone/stringify on idle compact poll; log/event/render counters measured separately."
+    ],
+    "existing": [
+      "scripts/tests/project-build-retention.test.mjs (real deferred140events+largeUnicode logs; canceldrain; suite132->0->264 reset)",
+      "scripts/tests/project-build-retention-ui.test.mjs (1200synthetic events, retention validation, literaltext/focus)",
+      "scripts/tests/project-build-http.test.mjs (strict queries/read auth/localhost/session/cancel)",
+      "scripts/tests/project-build-ui.test.mjs and project-build-tabs.test.mjs (legacyfull fixtures and panelselection)",
+      "scripts/tests/runtime-case-suite-host.test.mjs (casereset/runtime untouched)"
+    ],
+    "actual": "Actual browser idle/append/delayedoutput/rawopenclose/buildpreviewtab, semantic runtimepanels unchanged; ordinaryauthor hashes exact; responsebyte measurements for rawclosed vsrawopen. Actual nativeLese read/grants. Fullapp frozen baseline onlyafter slice tests pass."
+  }
+}

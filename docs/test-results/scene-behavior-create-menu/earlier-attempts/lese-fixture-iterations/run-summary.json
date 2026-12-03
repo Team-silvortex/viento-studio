@@ -1,0 +1,28 @@
+{
+  "provenance": "Result counts, command and session metadata transcribed from visible tool output. Raw output and contemporaneous TAP/log were not retained. No tests were rerun to create this summary.",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "execSessionId": 97124,
+  "sourceToolChunks": [
+    "2a544b",
+    "6ab1d5"
+  ],
+  "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node --test scripts/tests/leselang-menu.test.mjs scripts/tests/leselang-control.test.mjs scripts/tests/leselang-control-manifest.test.mjs scripts/tests/leselang-service.test.mjs scripts/tests/topdown-collect-leselang.test.mjs scripts/tests/leselang-http.test.mjs scripts/tests/leselang-transport.test.mjs scripts/tests/leselang-control-ui.test.mjs",
+  "result": {
+    "exitCode": 0,
+    "tests": 88,
+    "pass": 88,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "duration_ms": 7254.567256
+  },
+  "newMenuCoverage": {
+    "tests": 9,
+    "nativeVmOrCliTests": 8,
+    "contractOnlyTests": 1
+  },
+  "limitations": [
+    "Historical author-fixture validation, not the later complete from-blank UI pilot or Godot window verification.",
+    "No contemporaneous on-disk TAP/log was produced."
+  ]
+}

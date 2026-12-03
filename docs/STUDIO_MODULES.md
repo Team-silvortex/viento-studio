@@ -123,6 +123,26 @@ Author edits share source5 capture and a final host memory guard, while each dom
 
 The physics renderer has mutually exclusive `view|offset|resize` modes and optional `onOffsetProposal` / `onResizeProposal`. Gestures draw temporary outlines; the controller checks exact view/body/model, source/capability generation, and raw form before filling changed fields. Zero change preserves spelling/review; a real change follows Check → Review → Apply → Save. No scene-root transform or file-write port is exposed. Earlier detailed composition records remain in the [historical interface snapshot](history/studio-modules-2026-10-25.md#section-04).
 
+## Bounded source worker
+
+The working-tree source-layout editor uses `sceneSourceTasks` for its initial source inspection, full-text review patch and final host apply check. This is a trusted internal port for the two existing stateless Rust source operations, not a registered module, new capability or generic RPC interface. The registry remains **24 modules / 46 capabilities**. Lese's twenty-two operation signatures and grants are unchanged.
+
+One module Worker runs one active request with no queue. Missing Worker support is an explicit failure; the source-layout route does not fall back to synchronous main-thread parsing/patching. Cancellation or timeout terminates that worker, and a later request can create another. Each layout session owns its abort signal; source/session changes, close and replaced owners retire pending results before any editor-memory application.
+
+The main-thread and worker instances consume the same cached Rust WASM bytes through the bounded browser loader. Retaining that cache and a separate worker instance has additional memory and transfer costs. Mutable layout geometry/history/save state still use the main-thread Rust/WASM instance; broader domains and the Node World/build host are not migrated by this port. Ordinary Save remains with the document owner. See [architecture](ARCHITECTURE.md#asynchronous-source-worker), [source handoff](SCENE_AUTHORING.md#asynchronous-source-layout-handoff) and [scoped evidence](test-results/scene-source-worker/README.md).
+
+## Preview image resource port
+
+The three layout controllers consume `imageResources` for four entrances: saved Scene2D layout, unsaved-source layout, single-instance recipe layout and batch recipe layout. Preview, temporary handoff and editor retain separate leases; each receives a shallow Map of the same read-only drawables. The receiving editor retains before asynchronous preparation and releases on failure, replacement or closure. Final release clears the browser canvas pixels, independently of renderer cleanup success.
+
+`engine/scene-preview-image-resources.mjs` owns bounded opaque-resource lifetime; the browser adapter supplies provenance capture and canvas disposal. This adds no registered module, capability, author command or Lese grant. Registry counts remain **24 modules / 46 capabilities**. Direct legacy Map callers use centralized copies; a supplied bad or retired lease never selects that fallback. Browser decoding, resampling, rendering and tint-cache ownership remain unchanged. See [architecture](ARCHITECTURE.md#scene-preview-image-ownership) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
+
+## Task output view port
+
+`app-project-job-output.js` owns raw task display demand, one cancelable in-flight read, cursor merging, retained view buffers and raw/behavior formatting. The build composition root injects its exact job/backend/dialog/target context and HTTP read port. Semantic runtime observers keep their existing owners and DTOs. Build-tab visibility requests raw events for the behavior list; raw logs require expanded details. Compact polls do not reformat hidden raw output; unchanged views keep their DOM nodes. Legacy full payloads remain compatible without a hidden full-status retry.
+
+The pure cursor/receipt contract is in `engine/project-job-output.mjs`; Node owns the current slot and retention tails. This adds no registered module or author capability: registry counts remain **24 modules / 46 capabilities**. Lese task observation has its own `studio.task.read` scope and policy, separate from saved-World and proposal grants. It does not authorize execution or job cancellation. See [architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [evidence](test-results/project-job-output/README.md).
+
 <a id="项目运行中的声音观察"></a>
 ## Runtime audio observation
 
@@ -135,7 +155,7 @@ Define author data, pure rules, host ports, and backend requirements before addi
 
 Layout, keyboard, touch, and focus belong to interaction adapters; media, spatial hierarchy, cross-object transactions, and backend execution require separate validation. The fixed registry has no external plugin installation, dynamic code loading, hot unloading, or module permission sandbox.
 
-Remaining aggregates are explicit: `app-runtime.js` owns document lifecycle, World combines queries/commands, and build combines 2D preview/execution. Preview availability still depends on that region. Nine 3D author views have independent disposal; older regions have no unified disposal protocol. Only boot-time assembly is promised.
+Remaining aggregates are explicit: `app-runtime.js` owns document lifecycle, World combines queries/commands, and build combines 2D preview/execution. Preview availability still depends on that region. Nine 3D author views have independent disposal; older regions have no unified disposal protocol. Only boot-time assembly is promised. [Progressive native ownership](ARCHITECTURE.md#progressive-native-ownership) moves reusable domain work and host services behind their existing ports. A module or renderer is not the owner of project-wide indexes, filesystem jobs or engine resources. New heavy semantics should be reusable without DOM callbacks; request/session/source guards and explicit result application remain required when execution moves to a worker or native host. This is an architectural direction, not a new module capability or transport.
 
 <a id="验证与证据"></a>
 ## Validation and evidence

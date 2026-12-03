@@ -1,0 +1,76 @@
+{
+  "scope": "Independent re-review of producer/handoff, three layout consumers, unchanged read-only canvas, harness and relevant UI tests. New image-resource modules are included in hashes, not claimed as independently reviewed by their author.",
+  "originalReview": {
+    "path": "/tmp/viento-native-step4/review.json",
+    "sha256": "5abf603bc0971a85ac292f38995d13c205c82db98a7e72d18113935978edc6f8",
+    "preserved": true
+  },
+  "checkedFiles": {
+    "engine/scene-preview-image-resources.mjs": "89de7403e48b2d670fd6cba8161c527c90f81ec348575ea49a6b777f31809c71",
+    "web/modules/scene-preview-image-resources.js": "aec8136d009ac2736c47fcb544b830b690d251bea6fb135934f7d308f63b8e61",
+    "web/modules/app-scene-preview.js": "a381b8aedddd5b71d534e9fe42c0d5fe883ea7fe7fc9a826b975e31c9324700a",
+    "web/modules/app-scene-layout.js": "d0de7d4425175e75d671b7efb8143829a7b60277d1147b432779bd052d5cea51",
+    "web/modules/app-scene-composition-layout.js": "18bc3d8a4365ce08c43298b1171f585b245af38c531336130841dcf4b5b901f9",
+    "web/modules/app-scene-composition-batch-layout.js": "e7fd46578725729ec52e3cf22abe1f29e77d606c8ba3c5171b2d8f41012b3b58",
+    "web/modules/app-scene-preview-canvas.js": "a0f6b8336e5ad5a7bb4b1192eac7b34fa965545b82a5a50ed538d779dd123442",
+    "scripts/tests/dialog-harness.mjs": "74332dcf4a6310d37527abfcffc82a582b91e924f1415e4fc30b5e38397faf0b",
+    "scripts/tests/scene-layout-ui.test.mjs": "d77c7839708b6bfeead816622a5f878dab1105f9e28d19adb8cb52bd4b9cad3e",
+    "scripts/tests/scene-source-layout-ui.test.mjs": "bc69352913b9ec07962746bb72f3f6a541d9eafb60f819a5d47a87ffaadfb27c",
+    "scripts/tests/scene-composition-layout-ui.test.mjs": "c4d6ad5fae001c2179918bffe784c60e9871c3e024e458cdad7719208de96738",
+    "scripts/tests/scene-composition-batch-layout-ui.test.mjs": "014aafb1b7d95beadba4372d644168da31fbef2f851be2ad25554247be4685d0",
+    "scripts/tests/scene-preview-ui.test.mjs": "6acb0942ff281725389f23fe7b7f85484958b1b520aa377256f2c0fb4f5842b2",
+    "scripts/tests/scene-draft-preview-ui.test.mjs": "623f5b15fbcee9776c3c7d803975a0ebcb1868b2d75b987fd97430db2a4585c1",
+    "scripts/tests/scene-composition-preview-ui.test.mjs": "66374f03dddf4b860c880480d7f8c58d76a26470ae4615772c3d076352f7b33a",
+    "scripts/tests/scene-preview-image-resources-ui.test.mjs": "c877471aad5d7b82d268cf00791eb26a49e436211d973ff4b1ff90bae64e134a",
+    "scripts/tests/scene-preview-image-resources.test.mjs": "e759f130280aa8339640469b94bb2ec18ff261cf25b67101b5e7b0b4f0b9ad29",
+    "scripts/tests/scene-preview-image-resources-browser.test.mjs": "90471d94fd6a883d27bc60cac592962bb00848009342ab9bba7a822f1eee9b26"
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "status": "closed",
+      "evidence": "Independent then-getter failure driver now keeps only the parent reference, then destroy retires the complete pool and sets image width to zero."
+    },
+    {
+      "id": "R2",
+      "status": "closed",
+      "evidence": "Independent renderer-failure replacement driver now retires the old root immediately; destroy retires the newly adopted root. All drawables finish at zero dimensions."
+    },
+    {
+      "id": "R3",
+      "status": "closed",
+      "evidence": "Independent consumer close driver with renderer clear failure now retires the sole child reference. Retried close is idempotent; drawable width remains zero. Source read confirms the same finally/best-effort cleanup in all three consumers."
+    }
+  ],
+  "reruns": [
+    {
+      "driver": "/tmp/viento-native-step4/review-repro.mjs",
+      "sha256": "95a66b9c3853f607853f4e439569db2e38ff4bc969ff26657184a014df05f8fa",
+      "result": "/tmp/viento-native-step4/review-repro-final.json",
+      "exitCode": 0
+    },
+    {
+      "driver": "/tmp/viento-native-step4/review-consumer-repro.mjs",
+      "sha256": "349cefeb937ad858915ed14477605f9915e76360a7fad8ec77ce46fb3afa2da9",
+      "result": "/tmp/viento-native-step4/review-consumer-repro-final.json",
+      "exitCode": 0
+    }
+  ],
+  "existingFocusedLogs": [
+    {
+      "path": "/tmp/viento-native-step4/resources.log",
+      "sha256": "a2801633c87d6b251292d057ca35fa874d16d8269c599d6bd65f293c9c5fc6d8"
+    },
+    {
+      "path": "/tmp/viento-native-step4/producer-reviewed.log",
+      "sha256": "c38320a272755dd63bc9f0cbe91c2d24d6bc0d88bd83eed526678d24252a1a11"
+    },
+    {
+      "path": "/tmp/viento-native-step4/layout-consumers-reviewed.log",
+      "sha256": "13257d1276da6792c75e3b371dee617df2ec998783136bb40c1933a23641f964"
+    }
+  ],
+  "compatibility": "Without an imageResources port, legacy direct callers keep independent canvas clones via the central browser adapter. A provided invalid/null/released/mismatched port never falls back to cloning. No new operations, grants, author-write capabilities, protocols or Lese signatures are introduced.",
+  "limits": "Image ownership is bounded to 128 entries and 256 active references per pool. These bounds do not expand the existing scene actor, source, compressed resource, image dimension or decoded pixel budgets. Pixel-clone reduction is not a claim about complete decode peak memory.",
+  "remainingFindings": []
+}

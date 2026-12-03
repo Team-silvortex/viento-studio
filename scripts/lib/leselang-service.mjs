@@ -1,13 +1,17 @@
-// Leselang controls a frozen saved World through declared scalar operations.
-// VM callbacks may prepare one ordinary World proposal; only apply() writes.
+// Declared scalar operations control a saved World or observe one host task.
+// Only the default World scope can prepare proposals; only apply() writes.
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { captureSceneAnimationClipDirectory, captureSceneBehaviorCreateAnimation, proposeSceneBehaviorCreateAnimation } from '../../engine/scene-behavior-create-animation.mjs';
+import { captureSceneBehaviorCreateReferences } from '../../engine/scene-behavior-create-references.mjs';
+import { proposeSceneBehaviorCreateMenuTarget, proposeSceneBehaviorCreateMenuAppend } from '../../engine/scene-behavior-create-menu.mjs';
 import { inspectSceneBehaviors } from '../../engine/scene-behaviors.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
-import { describeLeselangControl } from '../../engine/leselang-control-manifest.mjs';
+import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
+import { describeLeselangControl, describeLeselangTaskControl } from '../../engine/leselang-control-manifest.mjs';
 import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_OPERATIONS, LESELANG_READ_CAPABILITY,
+  LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_TASK_READ_CAPABILITY, LESELANG_TASK_LIMITS, captureLeselangCatalog, captureLeselangRecord,
   LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, captureLeselangRun, captureLeselangApply, leselangError,
   leselangText, leselangObject, leselangPage, leselangWorldSummary, leselangObjectSummary, leselangJson, leselangCreationSummary } from '../../engine/leselang-control.mjs';
 
@@ -20,13 +24,14 @@ const checkSignal = signal => { if (signal.aborted) throw cancelled(); };
 const diagnostic = error => ({ code: typeof error?.errorCode === 'string' && error.errorCode ? error.errorCode : 'leselang_worker_failed',
   message: String(error?.message || 'The Leselang worker failed.').slice(0, 1024) });
 
-export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, canPropose = () => true,
+export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, canPropose = () => true,
+  queryTaskOutput, canReadTasks = () => false,
   runtime = createNodeLeselangRuntime(), now = Date.now, timeoutMs = 15000 } = {}) {
-  if ([queryWorld, executeWorldCommand, canPropose, now].some(value => typeof value !== 'function')
+  if ([queryWorld, executeWorldCommand, canPropose, canReadTasks, now].some(value => typeof value !== 'function')
     || !runtime || typeof runtime.describe !== 'function' || typeof runtime.createHost !== 'function') {
     throw new TypeError('Leselang requires trusted saved-World host ports.');
   }
-  if ([inspectBehaviorCreation, inspectAnimationDirectory].some(value => value !== undefined && typeof value !== 'function')) {
+  if ([inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, queryTaskOutput].some(value => value !== undefined && typeof value !== 'function')) {
     throw new TypeError('Leselang domain inspection ports must be trusted functions.');
   }
   const lifetime = new AbortController(), proposals = new Map();
@@ -60,11 +65,127 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
     if (entry.expiresAt <= now()) { proposals.delete(proposalId); throw leselangError('leselang_proposal_expired', 'This proposal expired; run again.', 409); }
     return entry;
   }
+  const taskAllowed = () => {
+    try { return !disposed && typeof queryTaskOutput === 'function' && canReadTasks() === true; } catch { return false; }
+  };
+  const taskIdentity = value => value === null ? null : Object.fromEntries(
+    ['jobId', 'backendId', 'buildId', 'snapshotId', 'kind'].map(key => [key, value[key]]));
+  const taskChanged = () => leselangError('leselang_task_changed', 'The host-owned task changed; read its current identity again.', 409);
+  const sameTask = (value, origin) => { if (!isDeepStrictEqual(taskIdentity(value), taskIdentity(origin))) throw taskChanged(); };
+  const assertTaskRead = signal => {
+    checkSignal(signal); assertOpen();
+    if (typeof queryTaskOutput !== 'function') throw leselangError('leselang_task_unavailable', 'This host does not expose owned task output.', 422);
+    if (!taskAllowed()) throw leselangError('leselang_task_read_forbidden', 'Host task observation is not granted.', 403);
+  };
+  // Consumers own cancellation. Abandoning an inspection never closes or
+  // cancels the execution job, even if a trusted read port settles later.
+  async function taskQuery(request, signal) {
+    assertTaskRead(signal);
+    const reading = Promise.resolve().then(() => { assertTaskRead(signal); return queryTaskOutput(Object.freeze(request), { signal }); });
+    reading.catch(() => {});
+    let cancel;
+    const interrupted = new Promise((_, reject) => { cancel = () => reject(cancelled()); signal.addEventListener('abort', cancel, { once: true }); });
+    try { const value = await Promise.race([reading, interrupted]); assertTaskRead(signal); return value; }
+    finally { signal.removeEventListener('abort', cancel); }
+  }
+  function taskHead(value) {
+    if (value === null) return null;
+    try {
+      const data = captureLeselangRecord(value, ['jobId', 'backendId', 'buildId', 'snapshotId', 'kind', 'status', 'phase', 'retention']);
+      const { jobId, ...fields } = data;
+      return captureProjectJobTask({ id: jobId, ...fields });
+    } catch { throw leselangError('leselang_task_invalid', 'The trusted task observation is invalid.', 422); }
+  }
+  const readTaskHead = async signal => taskHead(await taskQuery({ type: 'current' }, signal));
+  async function taskCatalog(externalSignal) {
+    const signal = AbortSignal.any([lifetime.signal, ...(externalSignal ? [externalSignal] : [])]);
+    checkSignal(signal); assertOpen();
+    const execution = captureLeselangRuntimeDescription(await runtime.describe({ signal }));
+    checkSignal(signal); assertOpen();
+    const canRead = taskAllowed(), currentTask = canRead ? await readTaskHead(signal) : null;
+    const control = describeLeselangTaskControl({ runtimeAvailable: execution.available,
+      taskOutputAvailable: typeof queryTaskOutput === 'function', canReadTasks: canRead });
+    return { supported: true, scope: LESELANG_TASK_SCOPE, available: execution.available && canRead, runtime: execution,
+      profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_TASK_OPERATIONS),
+      control, currentTask, canPropose: false, limits: { sourceBytes: LESELANG_LIMITS.sourceBytes,
+        argumentBytes: LESELANG_LIMITS.argumentBytes, argumentTotalBytes: LESELANG_LIMITS.argumentTotalBytes,
+        arguments: LESELANG_LIMITS.arguments, ...LESELANG_TASK_LIMITS } };
+  }
+  async function runTask(request, externalSignal) {
+    assertOpen();
+    if (active) throw leselangError('leselang_busy', 'Another Leselang request is active.', 409);
+    const controller = new AbortController(), signal = AbortSignal.any([controller.signal, lifetime.signal,
+      ...(externalSignal ? [externalSignal] : [])]);
+    const owner = { controller, host: null }; active = owner;
+    let calls = 0, callbackDiagnostic = null;
+    try {
+      assertTaskRead(signal);
+      const origin = await readTaskHead(signal);
+      if ((origin?.jobId ?? null) !== request.expectedJobId) throw taskChanged();
+      const execution = captureLeselangRuntimeDescription(await runtime.describe({ signal }));
+      checkSignal(signal);
+      if (!execution.available) throw leselangError('leselang_worker_unavailable', 'The trusted Leselang execution runtime is unavailable.', 422);
+      const observedHead = async currentSignal => { const value = await readTaskHead(currentSignal); sameTask(value, origin); return value; };
+      const output = async (jobId, offset, withLogs, currentSignal) => {
+        assertTaskRead(currentSignal);
+        if (!origin || jobId !== origin.jobId) throw taskChanged();
+        if (typeof offset !== 'bigint' || offset < 0n || offset > BigInt(Number.MAX_SAFE_INTEGER)) {
+          throw leselangError('leselang_task_cursor_invalid', 'The task log cursor is invalid.', 400);
+        }
+        const query = { jobId, logAfter: Number(offset), eventAfter: 0,
+          logLimit: withLogs ? LESELANG_TASK_LIMITS.logCodeUnits : 0, eventLimit: 0 };
+        const raw = await taskQuery({ type: withLogs ? 'logs' : 'summary', jobId, logAfter: query.logAfter }, currentSignal);
+        let value;
+        try { value = validateProjectJobOutput(raw, query); }
+        catch { throw leselangError('leselang_task_invalid', 'The trusted task output receipt is invalid.', 422); }
+        sameTask(value, origin);
+        return value;
+      };
+      const handlers = {
+        'studio.task.current': async (_, context) => { const value = await observedHead(context.signal); return value === null ? null : leselangJson(value); },
+        'studio.task.summary': async ({ job_id }, context) => {
+          const value = await output(job_id, 0n, false, context.signal);
+          const meta = stream => Object.fromEntries(['unit', 'limit', 'total', 'retained', 'dropped'].map(key => [key, stream[key]]));
+          return leselangJson({ ...taskIdentity(value), status: value.status, phase: value.phase,
+            retention: { logs: meta(value.logs), events: meta(value.events) } });
+        },
+        'studio.task.logs': async ({ job_id, offset }, context) => leselangJson(await output(job_id, offset, true, context.signal)),
+      };
+      const registry = createOperationRegistry(LESELANG_TASK_OPERATIONS.map(schema => ({ ...schema,
+        async handle(args, context) {
+          try { assertTaskRead(context.signal); const value = await handlers[schema.name](args, context); calls++; return value; }
+          catch (error) { callbackDiagnostic = diagnostic(error); throw error; }
+        } })));
+      const plan = freeze({ summary: 'Read one host-owned Studio task', source: request.source, arguments: request.arguments, inputMode: 'named_strings' });
+      const host = await runtime.createHost({ profile: LESELANG_PROFILE, registry, timeoutMs, signal,
+        grants: () => !signal.aborted && taskAllowed() ? [LESELANG_TASK_READ_CAPABILITY] : [],
+        observe: () => ({ scope: LESELANG_TASK_SCOPE, task: taskIdentity(origin), proposals: 0 }),
+        verify: ({ report, before, after, signal: verificationSignal }) => !verificationSignal.aborted
+          && report.profile === LESELANG_PROFILE && report.effects === calls && before.scope === LESELANG_TASK_SCOPE
+          && after.scope === LESELANG_TASK_SCOPE && before.proposals === 0 && after.proposals === 0 && isDeepStrictEqual(before.task, after.task) });
+      if (!host || !['execute', 'verify', 'close'].every(key => typeof host[key] === 'function')) {
+        try { if (typeof host?.close === 'function') host.close(); } catch { /* Reject an invalid trusted carrier. */ }
+        throw leselangError('leselang_runtime_invalid', 'The trusted Leselang execution host is invalid.', 422);
+      }
+      owner.host = host; checkSignal(signal);
+      const result = await host.execute(plan, signal); checkSignal(signal);
+      if (await host.verify(result, plan, signal) !== true) throw leselangError('leselang_verification_failed', 'Leselang application verification failed.', 422);
+      checkSignal(signal); sameTask(await readTaskHead(signal), origin); assertTaskRead(signal);
+      return { status: 'verified', scope: LESELANG_TASK_SCOPE, task: taskIdentity(origin), report: JSON.parse(result), proposals: [] };
+    } catch (error) {
+      if (signal.aborted || disposed) throw cancelled();
+      if (error?.errorCode?.startsWith('leselang_')) throw error;
+      throw leselangError('leselang_execution_failed', 'Leselang task observation did not complete and verify.', 422,
+        { diagnostics: [callbackDiagnostic || diagnostic(error)] });
+    } finally { closeHost(owner); if (active === owner) active = null; }
+  }
   return Object.freeze({
     // Local CLI port only. The HTTP adapter exposes catalog/run/apply, and this
     // exports the exact verified command rather than rebuilding it from a view.
     proposalApplyRequest(raw) { return { ...copy(proposalEntry(raw).command), mode: 'apply' }; },
-    async catalog() {
+    async catalog(options, { signal } = {}) {
+      const request = captureLeselangCatalog(options);
+      if (request.scope === LESELANG_TASK_SCOPE) return taskCatalog(signal);
       assertOpen(); prune();
       const [description, view] = await Promise.all([runtime.describe(), snapshot()]);
       assertOpen();
@@ -73,11 +194,13 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_OPERATIONS),
         control: describeLeselangControl({ runtimeAvailable: execution.available, canPropose,
           behaviorCreationAvailable: typeof inspectBehaviorCreation === 'function',
+          behaviorReferencesAvailable: typeof inspectBehaviorReferences === 'function',
           animationDirectoryAvailable: typeof inspectAnimationDirectory === 'function' }),
         world: { id: view.worldId, revision: view.revision }, canPropose, limits: { ...LESELANG_LIMITS } };
     },
     async run(raw, { signal: externalSignal } = {}) {
       const request = captureLeselangRun(raw);
+      if (request.scope === LESELANG_TASK_SCOPE) return runTask(request, externalSignal);
       assertOpen(); prune();
       if (active) throw leselangError('leselang_busy', 'Another Leselang request is active.', 409);
       const controller = new AbortController(), signal = AbortSignal.any([controller.signal, lifetime.signal,
@@ -92,7 +215,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         checkSignal(signal);
         if (!execution.available) throw leselangError('leselang_worker_unavailable', 'The trusted Leselang execution runtime is unavailable.', 422);
         const grantProposal = () => request.allowProposals && allowed();
-        const creationReads = new Map(), animationReads = new Map();
+        const creationReads = new Map(), animationReads = new Map(), referenceReads = new Map();
         const domainScene = (raw, sceneId, revisionKey) => {
           sameWorld({ worldId: raw?.worldId, revision: raw?.[revisionKey] }, view.worldId, view.revision);
           const object = leselangObject(view, sceneId), ref = object.documentRefs[0];
@@ -128,6 +251,47 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           })());
           return (await animationReads.get(sceneId)).directory;
         }
+        const creationOrigin = catalog => ({ worldId: catalog.worldId, baseRevision: catalog.baseRevision,
+          scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, catalog.scene[key]])) });
+        async function references(sceneId, assemblyId = null) {
+          leselangText(sceneId); if (assemblyId !== null) leselangText(assemblyId);
+          if (typeof inspectBehaviorReferences !== 'function') throw leselangError('leselang_domain_unavailable', 'Behavior reference inspection is unavailable.', 422);
+          const key = JSON.stringify([sceneId, assemblyId]);
+          if (!referenceReads.has(key)) referenceReads.set(key, (async () => {
+            // Both domains read the same saved state; the trusted backend may
+            // coalesce their concurrent capture. Observe both rejections, retain
+            // creation's error precedence, and keep cancellation consumer-local.
+            const [created, inspected] = await Promise.allSettled([
+              creation(sceneId),
+              Promise.resolve().then(() => inspectBehaviorReferences({ sceneObjectId: sceneId, assemblyObjectId: assemblyId })),
+            ]);
+            checkSignal(signal);
+            if (created.status === 'rejected') throw created.reason;
+            if (inspected.status === 'rejected') throw inspected.reason;
+            const origin = creationOrigin(created.value), raw = inspected.value;
+            domainScene(raw, sceneId, 'revision');
+            const catalog = captureSceneBehaviorCreateReferences(origin, raw);
+            if (assemblyId !== null && catalog.selectedAssembly?.objectId !== assemblyId
+              || assemblyId === null && catalog.selectedAssembly !== null) throw conflict();
+            const entries = [...catalog.instances, ...catalog.assemblies,
+              ...(catalog.selectedAssembly ? [catalog.selectedAssembly, ...catalog.selectedAssembly.members,
+                ...(catalog.selectedAssembly.inputMap ? [catalog.selectedAssembly.inputMap] : [])] : [])];
+            for (const entry of entries) {
+              const object = view.objects.find(item => item.id === entry.objectId), ref = object?.documentRefs[0];
+              if (entry.sourcePath !== ref?.sourcePath || entry.sourceRevision !== ref?.sourceRevision) throw conflict();
+            }
+            return { catalog, origin };
+          })());
+          return referenceReads.get(key);
+        }
+        const menuAssembly = directory => {
+          const { members, inputMap, actions, ...assembly } = directory.selectedAssembly;
+          return assembly;
+        };
+        const menuContent = value => {
+          try { return leselangText(value.content, LESELANG_LIMITS.scalarBytes); }
+          catch { throw leselangError('leselang_scalar_limit', 'The complete menu parameter fragment exceeds the 4096-byte operation budget.', 413); }
+        };
         const selected = (rows, key, id) => {
           const value = rows.find(item => item[key] === id);
           if (!value) throw leselangError('leselang_directory_entry_missing', 'The saved directory entry is unavailable.', 404);
@@ -203,6 +367,30 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             const result = proposeSceneBehaviorCreateAnimation({ content: parameters, catalog, origin, parameter, clipId: clip_id });
             try { return leselangText(result.content, LESELANG_LIMITS.scalarBytes); }
             catch { throw leselangError('leselang_scalar_limit', 'The complete parameter fragment exceeds the 4096-byte operation budget.', 413); }
+          },
+          'studio.behavior.creation.menu.assemblies.page': async ({ scene_object_id, offset }) =>
+            leselangPage((await references(scene_object_id)).catalog.assemblies.map(item => item.objectId), offset),
+          'studio.behavior.creation.menu.assembly.summary': async ({ scene_object_id, assembly_object_id }) => {
+            const { catalog, origin } = await references(scene_object_id, assembly_object_id);
+            return leselangJson({ ...menuAssembly(catalog), worldId: catalog.worldId, baseRevision: catalog.revision,
+              scene: origin.scene, memberCount: catalog.selectedAssembly.members.length });
+          },
+          'studio.behavior.creation.menu.members.page': async ({ scene_object_id, assembly_object_id, offset }) =>
+            leselangPage((await references(scene_object_id, assembly_object_id)).catalog.selectedAssembly.members.map(item => item.objectId), offset),
+          'studio.behavior.creation.menu.member.summary': async ({ scene_object_id, assembly_object_id, member_scene_id }) => {
+            const { catalog, origin } = await references(scene_object_id, assembly_object_id);
+            return leselangJson({ ...selected(catalog.selectedAssembly.members, 'objectId', member_scene_id),
+              worldId: catalog.worldId, baseRevision: catalog.revision, scene: origin.scene, assembly: menuAssembly(catalog) });
+          },
+          'studio.behavior.creation.menu.set_target': async ({ scene_object_id, assembly_object_id, parameters, item_id, target_scene_id }) => {
+            const { catalog, origin } = await references(scene_object_id, assembly_object_id);
+            return menuContent(proposeSceneBehaviorCreateMenuTarget({ content: parameters, catalog, origin,
+              itemId: item_id, targetSceneId: target_scene_id }));
+          },
+          'studio.behavior.creation.menu.append': async ({ scene_object_id, assembly_object_id, parameters, item_id, label, command, target_scene_id }) => {
+            const { catalog, origin } = await references(scene_object_id, assembly_object_id);
+            return menuContent(proposeSceneBehaviorCreateMenuAppend({ content: parameters, catalog, origin,
+              id: item_id, label, command, targetSceneId: target_scene_id }));
           },
           'studio.behavior.propose_create': async ({ scene_object_id, document_type, source_path, content }, context) => {
             if (!grantProposal()) throw leselangError('leselang_proposal_forbidden', 'World proposals are not granted.', 403);

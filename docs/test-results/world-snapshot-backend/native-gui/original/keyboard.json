@@ -1,0 +1,5419 @@
+{
+  "ok": true,
+  "scope": "Real generated Godot menu GUI, XTest mouse/Tab/Enter in Xvfb/Mesa; unmodified read-only observer, no author or gameplay port invocation.",
+  "stages": [
+    {
+      "label": "start-menu",
+      "sample": {
+        "focused": true,
+        "frame": 0,
+        "keys": {},
+        "menuArmed": true,
+        "menuButtons": [
+          {
+            "disabled": false,
+            "focused": true,
+            "id": "finish",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              82.0,
+              528.0,
+              44.0
+            ],
+            "text": "Exit",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "go",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              138.0,
+              528.0,
+              44.0
+            ],
+            "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "retry",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              194.0,
+              528.0,
+              44.0
+            ],
+            "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+            "visible": true
+          }
+        ],
+        "mouseButtons": {},
+        "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+        "state": {},
+        "viewportSize": [
+          800.0,
+          480.0
+        ],
+        "visit": 1,
+        "windowSize": [
+          800,
+          480
+        ]
+      }
+    },
+    {
+      "label": "mouse-navigate-result",
+      "sample": {
+        "focused": true,
+        "frame": 207,
+        "keys": {},
+        "menuArmed": true,
+        "menuButtons": [
+          {
+            "disabled": false,
+            "focused": true,
+            "id": "finish",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              82.0,
+              528.0,
+              44.0
+            ],
+            "text": "Exit",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "back",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              138.0,
+              528.0,
+              44.0
+            ],
+            "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+            "visible": true
+          }
+        ],
+        "mouseButtons": {
+          "1": false
+        },
+        "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+        "state": {},
+        "viewportSize": [
+          800.0,
+          480.0
+        ],
+        "visit": 2,
+        "windowSize": [
+          800,
+          480
+        ]
+      }
+    },
+    {
+      "label": "keyboard-back-start",
+      "sample": {
+        "focused": true,
+        "frame": 524,
+        "keys": {
+          "4194306": false,
+          "4194309": false
+        },
+        "menuArmed": true,
+        "menuButtons": [
+          {
+            "disabled": false,
+            "focused": true,
+            "id": "finish",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              82.0,
+              528.0,
+              44.0
+            ],
+            "text": "Exit",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "go",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              138.0,
+              528.0,
+              44.0
+            ],
+            "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "retry",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              194.0,
+              528.0,
+              44.0
+            ],
+            "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+            "visible": true
+          }
+        ],
+        "mouseButtons": {
+          "1": false
+        },
+        "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+        "state": {},
+        "viewportSize": [
+          800.0,
+          480.0
+        ],
+        "visit": 3,
+        "windowSize": [
+          800,
+          480
+        ]
+      }
+    },
+    {
+      "label": "keyboard-retry-game",
+      "sample": {
+        "focused": true,
+        "frame": 829,
+        "keys": {
+          "4194306": false,
+          "4194309": false
+        },
+        "menuArmed": true,
+        "menuButtons": [
+          {
+            "disabled": false,
+            "focused": true,
+            "id": "finish",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              82.0,
+              528.0,
+              44.0
+            ],
+            "text": "Exit",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "back",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              138.0,
+              528.0,
+              44.0
+            ],
+            "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+            "visible": true
+          }
+        ],
+        "mouseButtons": {
+          "1": false
+        },
+        "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+        "state": {},
+        "viewportSize": [
+          800.0,
+          480.0
+        ],
+        "visit": 4,
+        "windowSize": [
+          800,
+          480
+        ]
+      }
+    },
+    {
+      "label": "mouse-back-start",
+      "sample": {
+        "focused": true,
+        "frame": 1033,
+        "keys": {
+          "4194306": false,
+          "4194309": false
+        },
+        "menuArmed": true,
+        "menuButtons": [
+          {
+            "disabled": false,
+            "focused": true,
+            "id": "finish",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              82.0,
+              528.0,
+              44.0
+            ],
+            "text": "Exit",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "go",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              138.0,
+              528.0,
+              44.0
+            ],
+            "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "focused": false,
+            "id": "retry",
+            "mode": "scene",
+            "rect": [
+              136.0,
+              194.0,
+              528.0,
+              44.0
+            ],
+            "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+            "visible": true
+          }
+        ],
+        "mouseButtons": {
+          "1": false
+        },
+        "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+        "state": {},
+        "viewportSize": [
+          800.0,
+          480.0
+        ],
+        "visit": 5,
+        "windowSize": [
+          800,
+          480
+        ]
+      }
+    }
+  ],
+  "samples": [
+    {
+      "focused": true,
+      "frame": 0,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {},
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {},
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 16,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 31,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 44,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 57,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 71,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 86,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 100,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 114,
+      "keys": {},
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 1,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 117,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 128,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 144,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 161,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 176,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 192,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 207,
+      "keys": {},
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 224,
+      "keys": {
+        "4194306": true
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 238,
+      "keys": {
+        "4194306": true
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 253,
+      "keys": {
+        "4194306": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 268,
+      "keys": {
+        "4194306": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 284,
+      "keys": {
+        "4194306": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 300,
+      "keys": {
+        "4194306": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 316,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 331,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 348,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 361,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 376,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 397,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 418,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 434,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "46560659-d021-4eab-a990-b442d4ecbc71",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 2,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 436,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 446,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 460,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 476,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 492,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 509,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 524,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 540,
+      "keys": {
+        "4194306": true,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 556,
+      "keys": {
+        "4194306": true,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 568,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 582,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 596,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 608,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 620,
+      "keys": {
+        "4194306": true,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 632,
+      "keys": {
+        "4194306": true,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 642,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 651,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 661,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 672,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 682,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 694,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 708,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 723,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 735,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 749,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 762,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 774,
+      "keys": {
+        "4194306": false,
+        "4194309": true
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 3,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 776,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 786,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 800,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 809,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 819,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 829,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 838,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 848,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 860,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 880,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 892,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 906,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 918,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 933,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 945,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "back",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "Back \u00b7 \u8fd4\u56de \u00b7 \u623b\u308b",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "2795465c-2e10-42c7-9ecb-639ad517b767",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 4,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 947,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 955,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 968,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 980,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 998,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1016,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1033,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1046,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": true,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": false
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1061,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    },
+    {
+      "focused": true,
+      "frame": 1078,
+      "keys": {
+        "4194306": false,
+        "4194309": false
+      },
+      "menuArmed": false,
+      "menuButtons": [
+        {
+          "disabled": false,
+          "focused": true,
+          "id": "finish",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            82.0,
+            528.0,
+            44.0
+          ],
+          "text": "Exit",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "go",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            138.0,
+            528.0,
+            44.0
+          ],
+          "text": "See result \u00b7 \u67e5\u770b\u7ed3\u679c \u00b7 \u7d50\u679c\u3078",
+          "visible": true
+        },
+        {
+          "disabled": false,
+          "focused": false,
+          "id": "retry",
+          "mode": "scene",
+          "rect": [
+            136.0,
+            194.0,
+            528.0,
+            44.0
+          ],
+          "text": "Retry game \u00b7 \u91cd\u8bd5\u5173\u5361 \u00b7 \u30b2\u30fc\u30e0\u518d\u8a66\u884c",
+          "visible": true
+        }
+      ],
+      "mouseButtons": {
+        "1": true
+      },
+      "sceneId": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+      "state": {},
+      "viewportSize": [
+        800.0,
+        480.0
+      ],
+      "visit": 5,
+      "windowSize": [
+        800,
+        480
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "mouse": "go",
+      "rootPosition": [
+        720,
+        420
+      ],
+      "rect": [
+        136.0,
+        138.0,
+        528.0,
+        44.0
+      ],
+      "seconds": 1.641
+    },
+    {
+      "symbol": "0xff09",
+      "down": true,
+      "seconds": 2.017
+    },
+    {
+      "symbol": "0xff09",
+      "down": false,
+      "seconds": 2.158
+    },
+    {
+      "symbol": "0xff0d",
+      "down": true,
+      "seconds": 2.324
+    },
+    {
+      "symbol": "0xff0d",
+      "down": false,
+      "seconds": 2.734
+    },
+    {
+      "symbol": "0xff09",
+      "down": true,
+      "seconds": 3.125
+    },
+    {
+      "symbol": "0xff09",
+      "down": false,
+      "seconds": 3.266
+    },
+    {
+      "symbol": "0xff09",
+      "down": true,
+      "seconds": 3.432
+    },
+    {
+      "symbol": "0xff09",
+      "down": false,
+      "seconds": 3.574
+    },
+    {
+      "symbol": "0xff0d",
+      "down": true,
+      "seconds": 3.739
+    },
+    {
+      "symbol": "0xff0d",
+      "down": false,
+      "seconds": 4.15
+    },
+    {
+      "mouse": "back",
+      "rootPosition": [
+        720,
+        420
+      ],
+      "rect": [
+        136.0,
+        138.0,
+        528.0,
+        44.0
+      ],
+      "seconds": 4.969
+    },
+    {
+      "mouse": "finish",
+      "rootPosition": [
+        720,
+        364
+      ],
+      "rect": [
+        136.0,
+        82.0,
+        528.0,
+        44.0
+      ],
+      "seconds": 5.562
+    }
+  ],
+  "exitCode": 0,
+  "flow": {
+    "assemblyTitle": "Menu targets trial",
+    "start": "e17e5b6f-726e-42a7-bbb3-5d0ba94527f6",
+    "game": "2795465c-2e10-42c7-9ecb-639ad517b767",
+    "result": "46560659-d021-4eab-a990-b442d4ecbc71"
+  }
+}

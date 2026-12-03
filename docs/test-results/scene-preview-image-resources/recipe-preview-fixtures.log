@@ -1,0 +1,352 @@
+TAP version 13
+# Subtest: the whole-recipe definition toolbar opens without a selected actor and needs its own capability/source ownership
+ok 1 - the whole-recipe definition toolbar opens without a selected actor and needs its own capability/source ownership
+  ---
+  duration_ms: 169.197444
+  type: 'test'
+  ...
+# Subtest: actor selection changes preserve the recipe definition owner but source token or scene changes revoke it
+ok 2 - actor selection changes preserve the recipe definition owner but source token or scene changes revoke it
+  ---
+  duration_ms: 108.058617
+  type: 'test'
+  ...
+# Subtest: a pending definition opening blocks all sibling editors and late rejection cannot revive a hidden preview
+ok 3 - a pending definition opening blocks all sibling editors and late rejection cannot revive a hidden preview
+  ---
+  duration_ms: 63.556873
+  type: 'test'
+  ...
+# Subtest: every sibling pending opener independently excludes definition authoring
+ok 4 - every sibling pending opener independently excludes definition authoring
+  ---
+  duration_ms: 386.85197
+  type: 'test'
+  ...
+# Subtest: unsupported definition authoring leaves earlier composition entries usable and reports a current failed opening
+ok 5 - unsupported definition authoring leaves earlier composition entries usable and reports a current failed opening
+  ---
+  duration_ms: 39.819492
+  type: 'test'
+  ...
+# Subtest: the shared fragment action requires a source-bound selected recipe instance and its independent capability
+ok 6 - the shared fragment action requires a source-bound selected recipe instance and its independent capability
+  ---
+  duration_ms: 158.216455
+  type: 'test'
+  ...
+# Subtest: a pending shared opening blocks all recipe edit entry points and a late rejection cannot revive a hidden preview
+ok 7 - a pending shared opening blocks all recipe edit entry points and a late rejection cannot revive a hidden preview
+  ---
+  duration_ms: 86.574022
+  type: 'test'
+  ...
+# Subtest: the shared editor opening is invalidated by a different selected instance or a changed source token
+ok 8 - the shared editor opening is invalidated by a different selected instance or a changed source token
+  ---
+  duration_ms: 64.126007
+  type: 'test'
+  ...
+# Subtest: the whole-recipe group toolbar opens without a selected actor and needs its own capability/source ownership
+ok 9 - the whole-recipe group toolbar opens without a selected actor and needs its own capability/source ownership
+  ---
+  duration_ms: 170.277975
+  type: 'test'
+  ...
+# Subtest: actor selection changes preserve the recipe group owner but source token or scene changes revoke it
+ok 10 - actor selection changes preserve the recipe group owner but source token or scene changes revoke it
+  ---
+  duration_ms: 104.406991
+  type: 'test'
+  ...
+# Subtest: a pending group opening blocks all sibling editors and late rejection cannot revive a hidden preview
+ok 11 - a pending group opening blocks all sibling editors and late rejection cannot revive a hidden preview
+  ---
+  duration_ms: 60.621909
+  type: 'test'
+  ...
+# Subtest: every sibling pending opener independently excludes group authoring
+ok 12 - every sibling pending opener independently excludes group authoring
+  ---
+  duration_ms: 330.636343
+  type: 'test'
+  ...
+# Subtest: unsupported group authoring leaves earlier composition entries usable and reports a current failed opening
+ok 13 - unsupported group authoring leaves earlier composition entries usable and reports a current failed opening
+  ---
+  duration_ms: 39.766833
+  type: 'test'
+  ...
+# Subtest: clean source preview offers local values before placement offset and named images without changing the source
+ok 14 - clean source preview offers local values before placement offset and named images without changing the source
+  ---
+  duration_ms: 118.13579
+  type: 'test'
+  ...
+# Subtest: check reviews complete raw source and applies only changed local fields to editor memory after explicit approval
+ok 15 - check reviews complete raw source and applies only changed local fields to editor memory after explicit approval
+  ---
+  duration_ms: 106.096944
+  type: 'test'
+  ...
+# Subtest: six explicit fields form one scoped override while an unchanged field creates no extra override
+ok 16 - six explicit fields form one scoped override while an unchanged field creates no extra override
+  ---
+  duration_ms: 104.490338
+  type: 'test'
+  ...
+# Subtest: non-inherited image fields keep their current resource and do not offer invalid clearing
+ok 17 - non-inherited image fields keep their current resource and do not offer invalid clearing
+  ---
+  duration_ms: 47.941221
+  type: 'test'
+  ...
+# Subtest: an older core hides restoration controls and forced clicks retain the setter workflow
+ok 18 - an older core hides restoration controls and forced clicks retain the setter workflow
+  ---
+  duration_ms: 50.240804
+  type: 'test'
+  ...
+# Subtest: restoration is offered only for existing local overrides and position and size each use one paired action
+ok 19 - restoration is offered only for existing local overrides and position and size each use one paired action
+  ---
+  duration_ms: 47.769877
+  type: 'test'
+  ...
+# Subtest: same-value restoration remains dirty, carries the ordered choices and reviews a delegated complete candidate
+ok 20 - same-value restoration remains dirty, carries the ordered choices and reviews a delegated complete candidate
+  ---
+  duration_ms: 75.543701
+  type: 'test'
+  ...
+# Subtest: restoration can accompany another edited field and cancelling restoration keeps prior raw inputs
+ok 21 - restoration can accompany another edited field and cancelling restoration keeps prior raw inputs
+  ---
+  duration_ms: 56.193395
+  type: 'test'
+  ...
+# Subtest: restoring an explicit no-image override differs from selecting no image and never guesses a projected image
+ok 22 - restoring an explicit no-image override differs from selecting no image and never guesses a projected image
+  ---
+  duration_ms: 52.073625
+  type: 'test'
+  ...
+# Subtest: invalid abandoned numeric input cannot obstruct a selected restoration but remains when restoration is cancelled
+ok 23 - invalid abandoned numeric input cannot obstruct a selected restoration but remains when restoration is cancelled
+  ---
+  duration_ms: 43.878709
+  type: 'test'
+  ...
+# Subtest: changing restoration invalidates review approval and cancellation or Escape preserves the source
+ok 24 - changing restoration invalidates review approval and cancellation or Escape preserves the source
+  ---
+  duration_ms: 68.532409
+  type: 'test'
+  ...
+# Subtest: late restoration validation cannot revive a changed source or closed dialog and a reopened form clears old choices
+ok 25 - late restoration validation cannot revive a changed source or closed dialog and a reopened form clears old choices
+  ---
+  duration_ms: 67.135471
+  type: 'test'
+  ...
+# Subtest: restoration validation failures retain the selected action and candidate without approving source application
+ok 26 - restoration validation failures retain the selected action and candidate without approving source application
+  ---
+  duration_ms: 37.265198
+  type: 'test'
+  ...
+# Subtest: losing the optional restoration capability cannot authorize an existing restored candidate
+ok 27 - losing the optional restoration capability cannot authorize an existing restored candidate
+  ---
+  duration_ms: 38.920995
+  type: 'test'
+  ...
+# Subtest: cancel and Escape discard only the override form and retain editor source and save preconditions
+ok 28 - cancel and Escape discard only the override form and retain editor source and save preconditions
+  ---
+  duration_ms: 40.216381
+  type: 'test'
+  ...
+# Subtest: dependency validation failure keeps the full candidate source and fields but cannot authorize apply
+ok 29 - dependency validation failure keeps the full candidate source and fields but cannot authorize apply
+  ---
+  duration_ms: 66.372028
+  type: 'test'
+  ...
+# Subtest: invalid numeric and recipe fields never call host validation or replace the source
+ok 30 - invalid numeric and recipe fields never call host validation or replace the source
+  ---
+  duration_ms: 175.371573
+  type: 'test'
+  ...
+# Subtest: field changes invalidate the reviewed proposal, including programmatic input while validation is pending
+ok 31 - field changes invalidate the reviewed proposal, including programmatic input while validation is pending
+  ---
+  duration_ms: 51.248165
+  type: 'test'
+  ...
+# Subtest: source, capability and preview ownership changes reject late validation and keep changes for review
+ok 32 - source, capability and preview ownership changes reject late validation and keep changes for review
+  ---
+  duration_ms: 172.934008
+  type: 'test'
+  ...
+# Subtest: asynchronous opens discard old editor sessions and a newer open retains its own form
+ok 33 - asynchronous opens discard old editor sessions and a newer open retains its own form
+  ---
+  duration_ms: 30.386517
+  type: 'test'
+  ...
+# Subtest: ambiguous host apply results never close the form or claim success
+ok 34 - ambiguous host apply results never close the form or claim success
+  ---
+  duration_ms: 273.886303
+  type: 'test'
+  ...
+# Subtest: guarded application exposes live ownership and a forced close cannot apply or reopen stale work
+ok 35 - guarded application exposes live ownership and a forced close cannot apply or reopen stale work
+  ---
+  duration_ms: 43.052437
+  type: 'test'
+  ...
+# Subtest: only the source-bound clean saved or current draft recipe instance enables its own override action
+ok 36 - only the source-bound clean saved or current draft recipe instance enables its own override action
+  ---
+  duration_ms: 83.479808
+  type: 'test'
+  ...
+# Subtest: pending override opens are single flight and stale preview owners cannot revive the action
+ok 37 - pending override opens are single flight and stale preview owners cannot revive the action
+  ---
+  duration_ms: 34.081866
+  type: 'test'
+  ...
+# Subtest: review approval cannot survive a changed form value even if its input event was missed
+ok 38 - review approval cannot survive a changed form value even if its input event was missed
+  ---
+  duration_ms: 38.200504
+  type: 'test'
+  ...
+# Subtest: instance override interface messages are complete in English and Japanese
+ok 39 - instance override interface messages are complete in English and Japanese
+  ---
+  duration_ms: 0.855556
+  type: 'test'
+  ...
+# Subtest: recipe preview canvas action binds the selected stable instance and remains separate from ordinary scene layout
+ok 40 - recipe preview canvas action binds the selected stable instance and remains separate from ordinary scene layout
+  ---
+  duration_ms: 53.782993
+  type: 'test'
+  ...
+# Subtest: pending canvas openings block duplicate and other-modal openings and stale owners stay rejected
+ok 41 - pending canvas openings block duplicate and other-modal openings and stale owners stay rejected
+  ---
+  duration_ms: 37.839342
+  type: 'test'
+  ...
+# Subtest: batch preview action owns the full recipe while parent actor selection stays view state
+ok 42 - batch preview action owns the full recipe while parent actor selection stays view state
+  ---
+  duration_ms: 39.538882
+  type: 'test'
+  ...
+# Subtest: a pending batch opening blocks other edit dialogs and cannot revive a hidden preview
+ok 43 - a pending batch opening blocks other edit dialogs and cannot revive a hidden preview
+  ---
+  duration_ms: 42.911751
+  type: 'test'
+  ...
+# Subtest: the placement action requires the current source-bound selected recipe instance and independent capability
+ok 44 - the placement action requires the current source-bound selected recipe instance and independent capability
+  ---
+  duration_ms: 177.894679
+  type: 'test'
+  ...
+# Subtest: a pending placement opening blocks every composition entry and a late rejection cannot revive a hidden preview
+ok 45 - a pending placement opening blocks every composition entry and a late rejection cannot revive a hidden preview
+  ---
+  duration_ms: 64.161283
+  type: 'test'
+  ...
+# Subtest: changing selected actors or source tokens invalidates placement ownership
+ok 46 - changing selected actors or source tokens invalidates placement ownership
+  ---
+  duration_ms: 73.664741
+  type: 'test'
+  ...
+# Subtest: other pending composition operations exclude placement opening
+ok 47 - other pending composition operations exclude placement opening
+  ---
+  duration_ms: 230.217243
+  type: 'test'
+  ...
+# Subtest: the whole-recipe placement toolbar opens without a selected actor and needs its own capability/source ownership
+ok 48 - the whole-recipe placement toolbar opens without a selected actor and needs its own capability/source ownership
+  ---
+  duration_ms: 151.261961
+  type: 'test'
+  ...
+# Subtest: actor selection changes preserve the recipe placement owner but source token or scene changes revoke it
+ok 49 - actor selection changes preserve the recipe placement owner but source token or scene changes revoke it
+  ---
+  duration_ms: 90.92508
+  type: 'test'
+  ...
+# Subtest: a pending placement opening blocks all sibling editors and late rejection cannot revive a hidden preview
+ok 50 - a pending placement opening blocks all sibling editors and late rejection cannot revive a hidden preview
+  ---
+  duration_ms: 55.553487
+  type: 'test'
+  ...
+# Subtest: every sibling pending opener independently excludes placement management
+ok 51 - every sibling pending opener independently excludes placement management
+  ---
+  duration_ms: 319.949169
+  type: 'test'
+  ...
+# Subtest: unsupported placement management leaves earlier composition entries usable and reports a current failed opening
+ok 52 - unsupported placement management leaves earlier composition entries usable and reports a current failed opening
+  ---
+  duration_ms: 44.794938
+  type: 'test'
+  ...
+# Subtest: structure toolbar opens the whole composition without requiring a selected actor
+ok 53 - structure toolbar opens the whole composition without requiring a selected actor
+  ---
+  duration_ms: 40.030581
+  type: 'test'
+  ...
+# Subtest: actor selection is a view preference and cannot invalidate an opened shared structure editor
+ok 54 - actor selection is a view preference and cannot invalidate an opened shared structure editor
+  ---
+  duration_ms: 32.752386
+  type: 'test'
+  ...
+# Subtest: dirty source requires a matching draft preview before shared structure editing
+ok 55 - dirty source requires a matching draft preview before shared structure editing
+  ---
+  duration_ms: 44.687596
+  type: 'test'
+  ...
+# Subtest: source token, hidden preview and document replacement suppress late structure failures
+ok 56 - source token, hidden preview and document replacement suppress late structure failures
+  ---
+  duration_ms: 84.312872
+  type: 'test'
+  ...
+# Subtest: capability and source ownership are checked at click time and structure failures stay localized
+ok 57 - capability and source ownership are checked at click time and structure failures stay localized
+  ---
+  duration_ms: 26.05698
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2298.60429

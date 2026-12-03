@@ -1,0 +1,47 @@
+✔ first menu is exact-capability and official-contract gated and never reads or edits at mount (25.786061ms)
+✔ scene mode and existing unique String items_json are required without repairing manual JSON (62.291285ms)
+✔ explicit reads show assembly and member names safely and never auto-select any field (28.279915ms)
+✔ target insertion rechecks the exact assembly and preserves every outer parameter token (36.727716ms)
+✔ semantic no-op retains escaped target spelling and approved review (35.751095ms)
+✔ appends only an explicitly named scene or retry item, with empty retry overrides (76.098607ms)
+✔ invalid full menu, forged item or target, self target and invalid command issue no insertion reads (168.015176ms)
+✔ fresh assembly dependency revisions, order, names and membership revoke insertion and preserve approval (158.188864ms)
+✔ changed creation world or scene requests parent refresh without adopting another origin (42.752196ms)
+✔ owner and source mutations permanently revoke late reads and detached controls (401.223002ms)
+✔ owner mutations during fresh insertion reject the late result (753.809621ms)
+✖ observed ABA, pending review, capability withdrawal and resets cannot reacquire a late response (79.527532ms)
+✔ silent selector mutation, detached helper node and dispatched selector ABA cannot redirect insertion (201.507292ms)
+✔ read failures and invalid append IDs retain review and raw JSON, then allow retry (84.262531ms)
+✔ all three languages retain explicit choices, focused nodes and raw parameters (28.307587ms)
+✔ every fixed first-menu message has English and Japanese translations (0.91872ms)
+✔ actual parent reads, selection and no-op preserve review; effective fill revokes it and saves only after new review (316.756052ms)
+✔ actual parent Check and Save invalidate pending helper reads before insertion without losing review (367.534731ms)
+✔ actual parent isolates the selected binding and retains sibling raw source and identities (210.318771ms)
+✔ actual parent field ABA, selected binding changes and suspend/resume revoke late helper results (1107.805814ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4313.747604
+
+✖ failing tests:
+
+test at scripts/tests/scene-behavior-create-menu-ui.test.mjs:124:1
+✖ observed ABA, pending review, capability withdrawal and resets cannot reacquire a late response (79.527532ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-create-menu-ui.test.mjs:129:97)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

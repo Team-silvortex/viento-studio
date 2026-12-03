@@ -1,3 +1,4 @@
+import { createScenePreviewImageResources } from '../../web/modules/scene-preview-image-resources.js';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,7 +57,7 @@ async function harness(t, options = {}) {
     crypto: webcrypto, queueMicrotask, createSceneCompositionBatchLayoutDraft: options.factory || createSceneCompositionBatchLayoutDraft,
     // The real outline, helper, Rust history/geometry and exact patch execute.
     // Drawing and pointer input are spies here; native browser checks own those.
-    createScenePreviewCanvas: settings => { callbacks = settings; return Object.fromEntries(['setScene', 'setVisible', 'setImages', 'selectMany', 'setMultiSelect', 'setMovableIds', 'setEditing', 'setSnap', 'setGrid', 'fit', 'zoom', 'destroy'].map(name => [name, (...args) => views.push({ name, args })])); },
+    createScenePreviewCanvas: settings => { callbacks = settings; return Object.fromEntries(['setScene', 'setVisible', 'setImages', 'selectMany', 'setMultiSelect', 'setMovableIds', 'setEditing', 'setSnap', 'setGrid', 'fit', 'zoom', 'destroy'].map(name => [name, (...args) => { views.push({ name, args }); options.viewFault?.(name, args); }])); },
     requestWorldCommand() { assert.fail('Batch layout must not issue World commands'); },
     fetchJsonApiRequest() { assert.fail('The parent owns dependency validation'); },
   });
@@ -333,4 +334,104 @@ test('batch canvas and parent feedback messages are complete in English and Japa
   const keys = [...source.matchAll(/(?:'([^'\n]*[\u3400-\u9fff][^'\n]*)'|data-i18n(?:-aria-label)?="([^"]+)")/g)].map(match => match[1] || match[2]);
   keys.push('配方批次布局暂不可用，请重新预览当前配方后重试。', '批次布局已应用到原文草稿；尚未保存。', '批次布局已应用；文本与已保存版本一致。');
   for (const key of new Set(keys)) { assert.ok(en[key], `English: ${key}`); assert.ok(ja[key], `Japanese: ${key}`); }
+});
+
+
+function leasedImages(model, serial = 1) {
+  const retainedModel = { ...model, previewId: `90000000-0000-4000-8000-${String(serial).padStart(12, '0')}`,
+    snapshotId: `image-lease-snapshot-${serial}` };
+  let width = 64, height = 32, cleanupCalls = 0;
+  const image = { get width() { return width; }, set width(value) { width = value; if (value === 0) cleanupCalls++; },
+    get height() { return height; }, set height(value) { height = value; if (value === 0) cleanupCalls++; } };
+  const imageId = '80000000-0000-4000-8000-000000000001';
+  const imageResources = createScenePreviewImageResources(retainedModel, new Map([[imageId, image]]));
+  return { model: retainedModel, image, imageId, imageResources, cleanupCalls: () => cleanupCalls };
+}
+
+test('batch layout retains the exact preview image without allocating a canvas and outlives parent release', async t => {
+  const h = await harness(t, { skipOpen: true }), capture = leasedImages(h.value.model);
+  assert.equal(await h.open({ model: capture.model, imageResources: capture.imageResources }), true);
+  assert.equal(h.copies.length, 0);
+  const renderedImages = h.views.filter(call => call.name === 'setImages').at(-1).args[0];
+  assert.equal(renderedImages.get(capture.imageId), capture.image);
+  capture.imageResources.release();
+  assert.equal(capture.image.width, 64); assert.equal(capture.image.height, 32);
+  h.controller.refresh?.();
+  assert.equal(h.views.filter(call => call.name === 'setImages').at(-1).args[0].get(capture.imageId), capture.image);
+  assert.equal(h.controller.close(), true);
+  assert.equal(capture.image.width, 0); assert.equal(capture.image.height, 0);
+  h.controller.close(); assert.equal(capture.image.width, 0); assert.equal(capture.cleanupCalls(), 2);
+});
+
+test('batch layout retains before hashing and releases a cancelled pending opening immediately', async t => {
+  const gate = deferred();
+  const h = await harness(t, { skipOpen: true, factory: async (...args) => { await gate.promise; return createSceneCompositionBatchLayoutDraft(...args); } });
+  const capture = leasedImages(h.value.model), opening = h.open({ model: capture.model, imageResources: capture.imageResources });
+  capture.imageResources.release(); assert.equal(capture.image.width, 64);
+  assert.equal(h.controller.close(), true);
+  assert.equal(capture.image.width, 0); assert.equal(capture.image.height, 0);
+  gate.resolve(); assert.equal(await opening, false); assert.equal(capture.cleanupCalls(), 2); assert.equal(h.el('Dialog').open, false);
+  assert.equal(h.copies.length, 0);
+});
+
+test('batch layout reopening releases only the replaced pending image lease', async t => {
+  const gate = deferred(); let calls = 0;
+  const h = await harness(t, { skipOpen: true, factory: async (...args) => { if (++calls === 1) await gate.promise; return createSceneCompositionBatchLayoutDraft(...args); } });
+  const first = leasedImages(h.value.model, 1), next = leasedImages(h.value.model, 2);
+  const stale = h.open({ model: first.model, imageResources: first.imageResources });
+  first.imageResources.release(); assert.equal(first.image.width, 64);
+  const fresh = h.open({ model: next.model, imageResources: next.imageResources });
+  assert.equal(first.image.width, 0);
+  next.imageResources.release(); assert.equal(next.image.width, 64);
+  assert.equal(await fresh, true);
+  gate.resolve(); assert.equal(await stale, false);
+  assert.equal(h.el('Dialog').open, true); assert.equal(next.image.width, 64);
+  assert.equal(h.views.filter(call => call.name === 'setImages').at(-1).args[0].get(next.imageId), next.image);
+  h.controller.close(); assert.equal(next.image.width, 0); assert.equal(h.copies.length, 0);
+  assert.equal(first.cleanupCalls(), 2); assert.equal(next.cleanupCalls(), 2);
+});
+
+test('batch layout failed openings release their image lease and a provenance mismatch never clones', async t => {
+  const gate = deferred(); let calls = 0;
+  const h = await harness(t, { skipOpen: true, factory: async () => { calls++; return gate.promise; } });
+  const capture = leasedImages(h.value.model), opening = h.open({ model: capture.model, imageResources: capture.imageResources });
+  capture.imageResources.release(); gate.reject(new Error('Expected factory failure'));
+  assert.equal(await opening, false); assert.equal(capture.image.width, 0); assert.equal(capture.image.height, 0); assert.equal(capture.cleanupCalls(), 2);
+  const foreign = leasedImages(h.value.model, 3), other = leasedImages(h.value.model, 4);
+  assert.equal(await h.open({ model: other.model, images: new Map([[foreign.imageId, foreign.image]]), imageResources: foreign.imageResources }), false);
+  assert.equal(calls, 1); assert.equal(h.copies.length, 0); assert.equal(foreign.image.width, 64);
+  foreign.imageResources.release(); other.imageResources.release();
+  assert.equal(foreign.image.width, 0); assert.equal(other.image.width, 0);
+});
+
+
+test('batch layout ignores a rejected old opening without releasing a newer pending lease', async t => {
+  const firstGate = deferred(), nextGate = deferred(); let calls = 0;
+  const h = await harness(t, { skipOpen: true, factory: async (...args) => { await (++calls === 1 ? firstGate.promise : nextGate.promise); return createSceneCompositionBatchLayoutDraft(...args); } });
+  const first = leasedImages(h.value.model, 1), next = leasedImages(h.value.model, 2);
+  const stale = h.open({ model: first.model, imageResources: first.imageResources }); first.imageResources.release();
+  const fresh = h.open({ model: next.model, imageResources: next.imageResources }); next.imageResources.release();
+  assert.equal(first.image.width, 0); assert.equal(next.image.width, 64);
+  firstGate.reject(new Error('Replaced opening failed')); assert.equal(await stale, false);
+  assert.equal(next.image.width, 64); assert.equal(next.cleanupCalls(), 0);
+  nextGate.resolve(); assert.equal(await fresh, true); h.controller.close();
+  assert.equal(first.cleanupCalls(), 2); assert.equal(next.cleanupCalls(), 2); assert.equal(h.copies.length, 0);
+});
+
+
+test('batch layout releases the final image lease even when one or every renderer cleanup fails', async t => {
+  for (const methods of [new Set(['setImages']), new Set(['setEditing', 'setMovableIds', 'setVisible', 'setScene', 'setImages'])]) {
+    let fault = false; const failures = [];
+    const h = await harness(t, { skipOpen: true, viewFault: name => { if (fault && methods.has(name)) { failures.push(name); throw new Error(`Expected ${name} cleanup failure`); } } });
+    const capture = leasedImages(h.value.model);
+    assert.equal(await h.open({ model: capture.model, imageResources: capture.imageResources }), true);
+    capture.imageResources.release(); assert.equal(capture.image.width, 64);
+    fault = true;
+    try { h.controller.close(); } catch { /* A later presentation callback may also fail. Ownership is already retired. */ }
+    assert.equal(capture.imageResources.describe().references, 0); assert.equal(capture.imageResources.describe().disposed, true);
+    assert.equal(capture.image.width, 0); assert.equal(capture.image.height, 0); assert.equal(capture.cleanupCalls(), 2);
+    assert.ok(failures.includes('setImages'));
+    if (methods.size > 1) { assert.ok(failures.includes('setVisible')); assert.ok(failures.includes('setScene')); }
+    fault = false; h.controller.close(); assert.equal(capture.cleanupCalls(), 2);
+  }
 });

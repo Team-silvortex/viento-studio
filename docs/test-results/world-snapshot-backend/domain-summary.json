@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "completedAt": "2026-12-03T12:15:33.061Z",
+  "node": "v24.21.0",
+  "command": "node --test scripts/tests/world-snapshot-reader.test.mjs",
+  "result": {
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "log": "/tmp/viento-world-snapshot-backend/domain.log",
+  "initialAttempt": {
+    "log": "/tmp/viento-world-snapshot-backend/domain-initial.log",
+    "tests": 20,
+    "pass": 19,
+    "fail": 1,
+    "reason": "Controlled rejection test released the capture before the second asynchronous canonical-root lookup joined it; fixed only test synchronization with a delegated realpath barrier."
+  },
+  "sources": {
+    "scripts/lib/world-snapshot-reader.mjs": "7806a85e95cf4dae8e08ac83b15c1275d9d247d9d8e29a8a226f87149040e1b0",
+    "scripts/tests/world-snapshot-reader.test.mjs": "6c361805e6473b3f51f3f31261e1970b4475e7bc97a0a98b256eb9fe8ceb1a1f"
+  },
+  "scope": [
+    "Per-factory fixed host root and capture policy; no global or completed-result cache.",
+    "Plain snapshot data detached once and recursively frozen; capture-owned data is not frozen.",
+    "No request options/signals; each consumer retains its existing cancellation and late-result checks.",
+    "Canonical host root mapping checked per call and again before publication; original snapshot hash, inventory, registration and transaction checks remain inside the unchanged capture."
+  ],
+  "limitations": [
+    "These correctness tests are not a controlled end-to-end capacity or latency benchmark.",
+    "No new authority, public RPC, Lese grant, author format or engine protocol."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "createdAt": "2026-12-03T12:56:22.988004+00:00",
+  "file": "scripts/tests/studio-core.test.mjs",
+  "change": "One fixture copy line adds the source receipt helper required by the actual copied studio-core.mjs. Missing/corrupted WASM remain real unmocked adapter initialization tests; all original assertions preserved.",
+  "beforeSha256": "7d329d0bca6d9dc6b0d11ab6236f91058ac59250919e8e0d9a41b1c2a299824a",
+  "afterSha256": "5df42fb54d775c9ee101ecce3c6d973d8aff0df2f32449711d1bb35e985ef63f",
+  "diff": "--- before\n+++ after\n@@ -273,6 +273,7 @@\n       await fs.mkdir(engineDirectory, { recursive: true }); await fs.mkdir(adapterDirectory, { recursive: true });\n       const loaderPath = path.join(engineDirectory, 'studio-core.mjs'), adapterPath = path.join(adapterDirectory, 'node-studio-core.mjs');\n       await fs.copyFile(new URL('../../engine/studio-core.mjs', import.meta.url), loaderPath);\n+      await fs.copyFile(new URL('../../engine/scene-source-task.mjs', import.meta.url), path.join(engineDirectory, 'scene-source-task.mjs'));\n       await fs.copyFile(new URL('../adapters/node-studio-core.mjs', import.meta.url), adapterPath);\n       if (mode === 'corrupted') await fs.writeFile(path.join(engineDirectory, 'studio-core.wasm'), corrupted);\n       // Preserve the production engine/adapter paths and execute their actual\n",
+  "firstApplicationFinishedBeforeEdit": true,
+  "firstApplication": {
+    "result": "/tmp/viento-source-worker/application-result.json",
+    "status": "failed",
+    "counts": {
+      "tests": 10224,
+      "suites": 0,
+      "pass": 9523,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "changedInputs": []
+  },
+  "command": "node --test --test-reporter=tap scripts/tests/studio-core.test.mjs",
+  "rawLog": "/tmp/viento-source-worker/core-fixture.log",
+  "rawLogSha256": "839622c1d123e8475429f85827e5c0d0cb7b527fddc7b8da8385c17e82f04392",
+  "tests": 16,
+  "pass": 13,
+  "fail": 0,
+  "skip": 3,
+  "skipReason": "All three existing native-only cases skip because compiled temporary native binary was removed; real WASM, actual missing/corrupted adapter checks run and pass.",
+  "independentReview": {
+    "oneAddedCopyLine": true,
+    "productionChanged": false,
+    "priorFrozenReviewFileDrift": [],
+    "preservedAssertions": [
+      "actual unmocked adapter import",
+      "missing WASM absent from fixture",
+      "corrupted original bytes with first byte flipped",
+      "metadata unavailable",
+      "ensureStudioCoreReady rejects",
+      "geometry/draft dispatch unavailable",
+      "healthy main runtime remains ready"
+    ]
+  },
+  "packagingReadOnlyReview": {
+    "desktopResources": "desktop/prepare.mjs:69 recursively copies engine/scripts/web/schemas; filter excludes dot files, scripts/tests, web/data and Bevy target, so engine/scene-source-task.mjs and source Worker scripts are included.",
+    "sourceExport": "desktop/package-source.py INPUTS includes engine and web, recursively enumerated; generated exclusion list does not exclude scene-source-task.mjs.",
+    "buildOrInstallRun": false
+  }
+}

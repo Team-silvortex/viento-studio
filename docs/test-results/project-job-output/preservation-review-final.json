@@ -1,0 +1,341 @@
+{
+  "scope": "Read-only comparison against this turn pre-change working tree; pre-existing uncommitted work remains protected. New proof files and atlas final report references may append after this audit.",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "baseline": {
+    "files": 19153,
+    "manifestSha256": "e5c03b38fe397baa5eaac443d01645836b8f06cfe6849a68abc93b27a4134919",
+    "atlasSha256": "92fa99cd7b73a0ea0a8eadc679ab3bfbc99abcae5fa7939ab17a7aa6cd341ab0",
+    "generatedManifestSha256": "0e3a5616a3a4e18b6dceca322ae54a11dd1bf33e97e44e4c89c3e78d9d9f3a1c"
+  },
+  "files": {
+    "before": 19153,
+    "currentVisible": 19240,
+    "unchanged": 19127,
+    "changed": 26,
+    "removed": 0,
+    "added": 87,
+    "changedPaths": [
+      "docs/ARCHITECTURE.md",
+      "docs/FUNCTION_ATLAS.md",
+      "docs/LESELANG_CONTROL.md",
+      "docs/PROJECT_WORKFLOW.md",
+      "docs/README.md",
+      "docs/ROADMAP.md",
+      "docs/STATUS.md",
+      "docs/STUDIO_MODULES.md",
+      "docs/function-atlas.html",
+      "docs/function-atlas.json",
+      "docs/function-atlas.mmd",
+      "engine/README.md",
+      "engine/leselang-control-manifest.mjs",
+      "engine/leselang-control.mjs",
+      "scripts/lib/doc-api-service.mjs",
+      "scripts/lib/doc-server-routes.mjs",
+      "scripts/lib/leselang-service.mjs",
+      "scripts/lib/project-build-service.mjs",
+      "scripts/tests/backend-project-catalog-build-ui.test.mjs",
+      "scripts/tests/dialog-harness.mjs",
+      "scripts/tests/leselang-http.test.mjs",
+      "scripts/tests/project-build-http.test.mjs",
+      "scripts/tests/project-build-retention.test.mjs",
+      "web/i18n/en.js",
+      "web/i18n/ja.js",
+      "web/modules/app-project-build.js"
+    ],
+    "newCodePaths": [
+      "engine/project-job-output.mjs",
+      "scripts/tests/leselang-task-control.test.mjs",
+      "scripts/tests/leselang-task-host.test.mjs",
+      "scripts/tests/leselang-task-service.test.mjs",
+      "scripts/tests/project-job-output-smoke.mjs",
+      "scripts/tests/project-job-output-ui.test.mjs",
+      "scripts/tests/project-job-output.test.mjs",
+      "web/modules/app-project-job-output.js"
+    ],
+    "newProofFileCount": 79,
+    "unexpected": {
+      "changed": [],
+      "removed": [],
+      "new": []
+    },
+    "categoryDeltas": {
+      "source": {
+        "changed": [
+          "engine/leselang-control-manifest.mjs",
+          "engine/leselang-control.mjs",
+          "scripts/lib/doc-api-service.mjs",
+          "scripts/lib/doc-server-routes.mjs",
+          "scripts/lib/leselang-service.mjs",
+          "scripts/lib/project-build-service.mjs",
+          "web/i18n/en.js",
+          "web/i18n/ja.js",
+          "web/modules/app-project-build.js"
+        ],
+        "added": [
+          "engine/project-job-output.mjs",
+          "web/modules/app-project-job-output.js"
+        ]
+      },
+      "tests": {
+        "changed": [
+          "scripts/tests/backend-project-catalog-build-ui.test.mjs",
+          "scripts/tests/dialog-harness.mjs",
+          "scripts/tests/leselang-http.test.mjs",
+          "scripts/tests/project-build-http.test.mjs",
+          "scripts/tests/project-build-retention.test.mjs"
+        ],
+        "added": [
+          "scripts/tests/leselang-task-control.test.mjs",
+          "scripts/tests/leselang-task-host.test.mjs",
+          "scripts/tests/leselang-task-service.test.mjs",
+          "scripts/tests/project-job-output-smoke.mjs",
+          "scripts/tests/project-job-output-ui.test.mjs",
+          "scripts/tests/project-job-output.test.mjs"
+        ]
+      },
+      "docs": {
+        "changed": [
+          "docs/ARCHITECTURE.md",
+          "docs/FUNCTION_ATLAS.md",
+          "docs/LESELANG_CONTROL.md",
+          "docs/PROJECT_WORKFLOW.md",
+          "docs/README.md",
+          "docs/ROADMAP.md",
+          "docs/STATUS.md",
+          "docs/STUDIO_MODULES.md",
+          "docs/function-atlas.html",
+          "docs/function-atlas.json",
+          "docs/function-atlas.mmd",
+          "engine/README.md"
+        ],
+        "added": []
+      }
+    }
+  },
+  "protected": {
+    "previousProofs": {
+      "files": 16378,
+      "unchanged": 16378,
+      "differences": [],
+      "manifestSha256": "741770f0010fbeb79b390b698bf13bf13e92fbb157c7273e56bece4889fc32b5"
+    },
+    "rustAndRuntimeProtocols": {
+      "files": 341,
+      "unchanged": 341,
+      "differences": [],
+      "manifestSha256": "3a8bbfa6033ccda8348581f275e3206ad9ce44141ca884624d9417480861589b"
+    },
+    "schemas": {
+      "files": 17,
+      "unchanged": 17,
+      "differences": [],
+      "manifestSha256": "176a4bb83ea66350755e69c8e0b31cdfa39c94ba701b61e79ead998397276ce9"
+    },
+    "examplesAndAssets": {
+      "files": 181,
+      "unchanged": 181,
+      "differences": [],
+      "manifestSha256": "42606b1da91d354c8b22db0f0371c3187c73d37a2bc47815fc8e9b2b656b19f0"
+    },
+    "historicalAndRetainedDocs": {
+      "files": 100,
+      "unchanged": 100,
+      "differences": [],
+      "manifestSha256": "4f5b5404ff164f59ada22c4b28001d44a22830e1b1c5225d90a115faeb3e5e77"
+    },
+    "versions": {
+      "files": 7,
+      "unchanged": 7,
+      "differences": [],
+      "manifestSha256": "f53be2b61bd7c07a712f91e335f63c30c07a9140f2369eb8d949d8d4b516e088"
+    },
+    "unchangedLeseCarrierAndTests": {
+      "files": 45,
+      "unchanged": 45,
+      "differences": [],
+      "manifestSha256": "cfa15d6b482bf501af1f82cabf85ab5dd833a667ea0d0b8e63aeb5ee28380109"
+    },
+    "vendorAndThirdParty": {
+      "files": 0,
+      "unchanged": 0,
+      "differences": [],
+      "manifestSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  },
+  "leseDeclarations": {
+    "baselineCopyMatchesPreTurnFile": true,
+    "old22DeclarationBlockExact": true,
+    "oldOperationCount": 22,
+    "currentDefaultOperationCount": 22,
+    "old22DeclarationSha256": "f4e62df7e000f9fd36536a1891a16026be6f9f67135103881e68e8de49a860bb",
+    "reviewReportSha256": "e257436f38964da4ff2c8d3867feea590705f1a74645abac59398605dd079238",
+    "separateTaskScope": "Intentionally added read-only task scope; full Lese files are permitted changes, not claimed byte-identical."
+  },
+  "ignoredGenerated": [
+    {
+      "path": "engine/studio-core.wasm",
+      "beforeSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "afterSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "exact": true
+    },
+    {
+      "path": "engine/studio-core.build.json",
+      "beforeSha256": "35db5bdc5135deb2659a74efd4fae01ff6d02f8e598d7d20171ebbbc68f05a15",
+      "afterSha256": "35db5bdc5135deb2659a74efd4fae01ff6d02f8e598d7d20171ebbbc68f05a15",
+      "exact": true
+    }
+  ],
+  "atlas": {
+    "counts": {
+      "axes.architecture": {
+        "before": 11,
+        "after": 11,
+        "added": 0
+      },
+      "axes.function": {
+        "before": 216,
+        "after": 218,
+        "added": 2
+      },
+      "axes.implementation": {
+        "before": 654,
+        "after": 659,
+        "added": 5
+      },
+      "axes.maturity": {
+        "before": 4,
+        "after": 4,
+        "added": 0
+      },
+      "bindings": {
+        "before": 869,
+        "after": 874,
+        "added": 5
+      },
+      "cells": {
+        "before": 3476,
+        "after": 3496,
+        "added": 20
+      },
+      "evidence": {
+        "before": 4084,
+        "after": 4112,
+        "added": 28
+      },
+      "dependencies": {
+        "before": 685,
+        "after": 690,
+        "added": 5
+      },
+      "workflows": {
+        "before": 181,
+        "after": 183,
+        "added": 2
+      },
+      "legacyCoverage": {
+        "before": 50,
+        "after": 50,
+        "added": 0
+      },
+      "priorities": {
+        "before": 8,
+        "after": 8,
+        "added": 0
+      }
+    },
+    "priorObjectsExactExceptMetaScopeAndSourceSnapshot": true,
+    "differences": [],
+    "priorCellsExact": true,
+    "priorEvidenceExact": true,
+    "sourceSnapshotDelta": {
+      "before": 3364,
+      "after": 3381,
+      "added": [
+        "docs/test-results/project-job-output/README.md",
+        "docs/test-results/project-job-output/browser/attempt-3/browser.json",
+        "docs/test-results/project-job-output/godot-regression/browser.json",
+        "docs/test-results/project-job-output/host-summary.json",
+        "docs/test-results/project-job-output/lese-summary.json",
+        "docs/test-results/project-job-output/review-host.json",
+        "docs/test-results/project-job-output/review-lese.json",
+        "docs/test-results/project-job-output/review-ui.json",
+        "docs/test-results/project-job-output/ui-final.log",
+        "engine/project-job-output.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/project-job-output-smoke.mjs",
+        "scripts/tests/project-job-output-ui.test.mjs",
+        "scripts/tests/project-job-output.test.mjs",
+        "web/modules/app-project-job-output.js"
+      ],
+      "removed": [],
+      "changed": [
+        "docs/ARCHITECTURE.md",
+        "docs/LESELANG_CONTROL.md",
+        "docs/PROJECT_WORKFLOW.md",
+        "docs/ROADMAP.md",
+        "docs/STATUS.md",
+        "docs/STUDIO_MODULES.md",
+        "engine/README.md",
+        "engine/leselang-control-manifest.mjs",
+        "engine/leselang-control.mjs",
+        "scripts/lib/doc-api-service.mjs",
+        "scripts/lib/doc-server-routes.mjs",
+        "scripts/lib/leselang-service.mjs",
+        "scripts/lib/project-build-service.mjs",
+        "scripts/tests/backend-project-catalog-build-ui.test.mjs",
+        "scripts/tests/dialog-harness.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-build-retention.test.mjs",
+        "web/i18n/en.js",
+        "web/i18n/ja.js",
+        "web/modules/app-project-build.js"
+      ]
+    },
+    "sourceSnapshotSha256": "0b46a38dbf0ae4343610a7f7b91790243754fc33e598c444c71ea60ef31e17d5"
+  },
+  "pass": true,
+  "initialPreservationReviewSha256": "05ab4f1d587f35b88b7fa7786f56091e140bc310030e3522f6a97141b4b87bf8",
+  "allowedExistingPaths": [
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/PROJECT_WORKFLOW.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "engine/README.md",
+    "engine/leselang-control-manifest.mjs",
+    "engine/leselang-control.mjs",
+    "scripts/lib/doc-api-service.mjs",
+    "scripts/lib/doc-server-routes.mjs",
+    "scripts/lib/leselang-service.mjs",
+    "scripts/lib/project-build-service.mjs",
+    "scripts/tests/backend-project-catalog-build-ui.test.mjs",
+    "scripts/tests/dialog-harness.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/project-build-http.test.mjs",
+    "scripts/tests/project-build-retention.test.mjs",
+    "web/i18n/en.js",
+    "web/i18n/ja.js",
+    "web/modules/app-project-build.js"
+  ],
+  "finalReviewedArtifacts": {
+    "docs/test-results/project-job-output/README.md": {
+      "sha256": "4e6da441f7a532a4eb841fe6d2db608e9cf956a9c156a1d6c4dbd66744a53d58",
+      "expectedSha256": "4e6da441f7a532a4eb841fe6d2db608e9cf956a9c156a1d6c4dbd66744a53d58",
+      "exact": true
+    },
+    "docs/function-atlas.json": {
+      "sha256": "577915278598a4c13ed45dffd4634b96659a01956e050888b0dcaacafc440f00",
+      "expectedSha256": "577915278598a4c13ed45dffd4634b96659a01956e050888b0dcaacafc440f00",
+      "exact": true
+    }
+  }
+}

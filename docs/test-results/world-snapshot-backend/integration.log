@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+ok 1 - one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+  ---
+  duration_ms: 232.993127
+  type: 'test'
+  ...
+# Subtest: a completed shared read is never retained and later equal-length external source edits are observed
+ok 2 - a completed shared read is never retained and later equal-length external source edits are observed
+  ---
+  duration_ms: 177.582171
+  type: 'test'
+  ...
+# Subtest: native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+ok 3 - native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+  ---
+  duration_ms: 243.984432
+  type: 'test'
+  ...
+# Subtest: native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 4 - native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 164.271431
+  type: 'test'
+  ...
+# Subtest: native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 5 - native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 171.022432
+  type: 'test'
+  ...
+# Subtest: native paired failures retain ordinary creation-error precedence after both inspection ports start
+ok 6 - native paired failures retain ordinary creation-error precedence after both inspection ports start
+  ---
+  duration_ms: 178.728874
+  type: 'test'
+  ...
+# Subtest: native final verification reads again and rejects an external edit after the shared directory capture
+ok 7 - native final verification reads again and rejects an external edit after the shared directory capture
+  ---
+  duration_ms: 178.874289
+  type: 'test'
+  ...
+# Subtest: CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+ok 8 - CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+  ---
+  duration_ms: 356.943813
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1841.211974

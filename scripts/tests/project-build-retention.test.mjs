@@ -180,6 +180,10 @@ test('host retention includes output drained after cancel and keeps the complete
   assert.equal(h.accepted.length, 162);
   assertRetention(complete.job, h.output, h.frames);
   assert.match(complete.job.logs, /drained after cancel/);
+  const drained = h.service.readOutput({ jobId: started.job.id, logAfter: active.job.retention.logs.total, eventAfter: active.job.retention.events.total });
+  assert.equal(drained.status, 'cancelled'); assert.equal(drained.events.items.at(-1).event, 'finished');
+  assert.match(drained.logs.text, /drained after cancel/);
+
   const view = await h.service.command({ action: 'inspect', jobId: started.job.id });
   assert.equal(view.status, 'cancelled'); assert.equal(view.sequence, 162);
 });
@@ -209,6 +213,8 @@ test('suite retention counts cleared member history while the next member owns a
   assert.equal(switching.job.status, 'running');
   assert.deepEqual(switching.job.events, []);
   assert.deepEqual(switching.job.retention.events, { unit: 'records', limit: eventLimit, total: 132, retained: 0, dropped: 132 });
+  const cleared = service.readOutput({ jobId: switching.job.id, logAfter: 0, eventAfter: 0, logLimit: 0 });
+  assert.equal(cleared.events.from, 132); assert.equal(cleared.events.next, 132); assert.equal(cleared.events.gap, 132); assert.deepEqual(cleared.events.items, []);
   assert.ok(switching.job.retention.logs.total > 0);
   assert.equal(switching.job.retention.logs.retained, switching.job.logs.length);
   release.resolve();
@@ -221,4 +227,37 @@ test('suite retention counts cleared member history while the next member owns a
   assert.deepEqual(complete.job.retention.events, { unit: 'records', limit: eventLimit, total: 264, retained: 128, dropped: 136 });
   assert.equal(complete.job.retention.logs.retained, complete.job.logs.length);
   assert.equal(complete.job.retention.logs.dropped, complete.job.retention.logs.total - complete.job.logs.length);
+});
+
+
+test('raw output reads use exact job cursors while light status retains every semantic observation', { skip: process.platform !== 'linux' }, async t => {
+  const entered = deferred(), release = deferred(); t.after(() => release.resolve());
+  const h = await fixture(t, async ({ scene, actors, emit, output }) => { emit(ready(scene, actors)); for (let index = 1; index <= 140; index++) emit(state(actors[0], index)); output('stdout', 'tail😀'.repeat(10000) + '\n'); entered.resolve(); await release.promise; emit(finished(actors)); });
+  const started = await h.service.command({ action: 'run', buildId: h.built.latestBuild.id, mode: 'headless' }); await entered.promise;
+  const full = await h.service.status(), light = await h.service.status({ raw: false });
+  const { logs, events, ...expected } = full.job;
+  assert.deepEqual(light.job, { ...expected, output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } });
+  assert.equal(Object.hasOwn(light.job, 'logs'), false); assert.equal(Object.hasOwn(light.job, 'events'), false);
+  const stringify = JSON.stringify; let fullRawClones = 0;
+  JSON.stringify = (value, ...args) => { if (value?.id === started.job.id && Object.hasOwn(value, 'logs') && Object.hasOwn(value, 'events')) fullRawClones++; return stringify(value, ...args); };
+  try {
+    assert.equal((await h.service.status({ raw: false })).job.runtime.sequence, full.job.runtime.sequence);
+    assert.equal(h.service.currentTask().jobId, started.job.id);
+    assert.equal(h.service.readOutput({ jobId: started.job.id, logAfter: 0, eventAfter: 0, logLimit: 2, eventLimit: 0 }).events.items.length, 0);
+    assert.equal(fullRawClones, 0);
+    await h.service.status(); assert.equal(fullRawClones, 1);
+  } finally { JSON.stringify = stringify; }
+  const head = h.service.currentTask(); assert.equal(head.jobId, started.job.id); assert.equal(Object.hasOwn(head, 'runtime'), false);
+  const page = h.service.readOutput({ jobId: head.jobId, logAfter: 0, eventAfter: 0, logLimit: 16, eventLimit: 2 });
+  assert.equal(page.events.from, 13); assert.equal(page.events.gap, 13); assert.equal(page.events.items.length, 2); assert.equal(page.events.next, 15);
+  assert.equal(page.logs.from, full.job.retention.logs.dropped); assert.ok(page.logs.text.length <= 16);
+  assert.equal(h.service.readOutput({ jobId: head.jobId, logAfter: 0, eventAfter: 0, logLimit: 0, eventLimit: 0 }).events.next, 0);
+  assert.throws(() => h.service.readOutput({ jobId: sceneId, logAfter: 0, eventAfter: 0 }), { errorCode: 'build_job_missing' });
+  assert.throws(() => h.service.readOutput({ jobId: head.jobId, logAfter: head.retention.logs.total + 1, eventAfter: 0 }), { errorCode: 'project_job_output_cursor_ahead' });
+  release.resolve(); const complete = await settled(h.service); assert.equal(complete.job.runtime.phase, 'finished');
+  const final = h.service.readOutput({ jobId: head.jobId, logAfter: head.retention.logs.total, eventAfter: head.retention.events.total });
+  assert.equal(final.status, 'succeeded'); assert.equal(final.events.items.at(-1).event, 'finished');
+  await h.service.command({ action: 'plan', sceneId }); await settled(h.service);
+  assert.throws(() => h.service.readOutput({ jobId: head.jobId, logAfter: 0, eventAfter: 0 }), { errorCode: 'build_job_missing' });
+  await h.service.close(); assert.throws(() => h.service.currentTask(), { errorCode: 'build_service_closed' }); assert.throws(() => h.service.readOutput({ jobId: head.jobId, logAfter: 0, eventAfter: 0 }), { errorCode: 'build_service_closed' });
 });

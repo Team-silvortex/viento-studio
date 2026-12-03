@@ -1,0 +1,395 @@
+{
+  "checkedAt": "2026-12-03T13:58:55.664277+00:00",
+  "scope": "Read-only follow-up for accepted actual Chrome attempt 5, archived initial full-application failure and seven fixture-only corrections. No new tests run. Final complete application run remains pending/not evaluated.",
+  "previousReview": {
+    "path": "/tmp/viento-native-step4/proof-review.json",
+    "sha256": "1a2071b120518d82eef4ae8e057d967e6860d4944f58e32edf87b67101bfd0e9",
+    "preserved": true
+  },
+  "proofRoot": "/home/chiharukiryu/cdev/viento-studio/docs/test-results/scene-preview-image-resources",
+  "readmeSha256": "1d3dc4eb6a15f3552c93d447fb39c9a27d6ef7417b76ea9a435bb885ad919202",
+  "sourceHashChecks": {
+    "attempt5.sourceBefore": {
+      "count": 9,
+      "mismatches": []
+    },
+    "attempt5.sourceAfter": {
+      "count": 9,
+      "mismatches": []
+    },
+    "review-final.checkedFiles": {
+      "count": 18,
+      "mismatches": []
+    },
+    "fixtureSummary.files": {
+      "count": 7,
+      "mismatches": []
+    }
+  },
+  "attempt4To5": {
+    "productionChanged": false,
+    "changedRecordedFiles": [
+      "scripts/tests/scene-preview-image-resources-smoke.mjs"
+    ],
+    "driverDifferenceProvenToBeOnlyOneComment": true,
+    "previousDriverSha256": "ff6417a42e9a9f73079ac317ddc4af2c749422d65ff5dfa8480cd78452db7504",
+    "currentDriverSha256": "c55e48a2a66443568d4994c947c4c0e50217b5c8e626cd86ef1a99bd1cf0baea",
+    "commentNowCorrectlyDistinguishesNaturalAndPreviewDimensions": true
+  },
+  "fixtureCorrections": {
+    "files": 7,
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "skip": 0,
+    "initialFailureNamesClosed": 33,
+    "onlyExistingHashAsSnapshotIdAdded": true,
+    "filesAndDiffs": {
+      "scripts/tests/scene-composition-definitions-preview.test.mjs": {
+        "initialHash": "1ce869b2e1a45848ba332b10d1b07ba116d3328a462259e831d3f471f1eca1ed",
+        "currentHash": "6bc249132c6d29fa1ed4d41b564a6ede19fcfe11899ee7b9c52cbebdbc23d9a7",
+        "removedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: value.model }); await flushDialogs();",
+        "addedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: { ...value.model, snapshotId: value.model.scene.sourceRevision } }); await flushDialogs();",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-fragments-preview.test.mjs": {
+        "initialHash": "6077f216d662144f482f3f5fb593eaac2f5c6659423a5058d6f99c6bc1fa6400",
+        "currentHash": "7b8710285e33d744b785c28f81af7b94d53bd258f8888d4fa4cb1670b593902e",
+        "removedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId,",
+        "addedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId, snapshotId: source.sourceRevision,",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-groups-preview.test.mjs": {
+        "initialHash": "6e2f705aaf618a6e13b29b86f641c8f042aa953cf965a676a4954519d5a68315",
+        "currentHash": "d718d2d5ba8fe50e8180b2b3d7bdd98db2810b5e4ccb873b5ebeadb586f55cfc",
+        "removedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: value.model }); await flushDialogs();",
+        "addedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: { ...value.model, snapshotId: value.model.scene.sourceRevision } }); await flushDialogs();",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-overrides-ui.test.mjs": {
+        "initialHash": "aca0427b1bed7943d00b3ce259eada20d8b7fd87f1f83e9d0059cb9baea02dc0",
+        "currentHash": "a7b475f846084c30f1cab0339538fea9ac7b8c10ed12235ee6fb9bcc938a2da2",
+        "removedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId,",
+        "addedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId, snapshotId: source.sourceRevision,",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-placement-preview.test.mjs": {
+        "initialHash": "3e0b76b26338e2a071cd7a3750c0e90f084e66be83a1007f2c0975ecd2e5a5d0",
+        "currentHash": "85e08c570bc3fb2a1dc2b36176441082645a939be5deb339623fcf549cdbf5a6",
+        "removedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId,",
+        "addedLine": "  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId, snapshotId: source.sourceRevision,",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-placements-preview.test.mjs": {
+        "initialHash": "a069183cd955810c849146a1931ae09d99acece06c21d4b3d100d5107c14f8db",
+        "currentHash": "a2a88ef80877d1a41e1634bb40fa1bff7c5e6f7fc35d8e32e51aa1233b5264d1",
+        "removedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: value.model }); await flushDialogs();",
+        "addedLine": "  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: { ...value.model, snapshotId: value.model.scene.sourceRevision } }); await flushDialogs();",
+        "onlySingleLineChanged": true
+      },
+      "scripts/tests/scene-composition-structure-preview-ui.test.mjs": {
+        "initialHash": "1e69855056e8ed0cb8a5586d8fdd3564cb83fd0532d7dc1573b9625f5f71ba54",
+        "currentHash": "118f2d601bfc310424f04e60ba05290c68a99bbba40047fd57a34bbcf57ee5d2",
+        "removedLine": "    ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId: draft ? draftPreviewId : previewId,",
+        "addedLine": "    ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId: draft ? draftPreviewId : previewId, snapshotId: hash,",
+        "onlySingleLineChanged": true
+      }
+    },
+    "harnessOrProductionAdmissionWeakened": false
+  },
+  "initialFullApplication": {
+    "status": "failed / archived unchanged",
+    "counts": {
+      "tests": 10277,
+      "suites": 0,
+      "pass": 9544,
+      "fail": 33,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "logUncompressedHashMatchesOriginal": true,
+    "recordedInputs": 2448,
+    "changedInputsSinceInitialRun": [
+      "scripts/tests/scene-composition-definitions-preview.test.mjs",
+      "scripts/tests/scene-composition-fragments-preview.test.mjs",
+      "scripts/tests/scene-composition-groups-preview.test.mjs",
+      "scripts/tests/scene-composition-overrides-ui.test.mjs",
+      "scripts/tests/scene-composition-placement-preview.test.mjs",
+      "scripts/tests/scene-composition-placements-preview.test.mjs",
+      "scripts/tests/scene-composition-structure-preview-ui.test.mjs",
+      "scripts/tests/scene-preview-image-resources-smoke.mjs"
+    ],
+    "changesLimitedToSevenFixturesAndDriverComment": true,
+    "isFinalApplicationAcceptance": false
+  },
+  "currentAssertions": {
+    "actualChrome": 107,
+    "focusedRegression": 285,
+    "targetedFixtureRerun": 57,
+    "countsAreNotSummed": true,
+    "recordedRoutes": [
+      "saved-layout",
+      "source-layout",
+      "composition-single-layout",
+      "composition-batch-layout"
+    ],
+    "extraFullSizeResourceCopiesPerRoute": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "liveDecodedImagesPerOpenParentAndChild": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "uncaughtBrowserErrors": 0,
+    "allRetainedResourceCanvasesRetiredAtEnd": true,
+    "sourceBeforeEqualsSourceAfterAndCurrent": true
+  },
+  "measurementScope": {
+    "encodedPng": [
+      4096,
+      4096
+    ],
+    "actualPreviewTarget": [
+      2048,
+      2048
+    ],
+    "logicalRgbaBytesPerAvoidedReferenceClone": 16777216,
+    "directHarnessHistoricalLogicalRgbaBytes": 67108864,
+    "notRssGpuOrCapacityTest": true
+  },
+  "screenshots": [
+    {
+      "path": "saved-layout-shared-image.png",
+      "sha256": "96014a55f2c7509949191662d5f76ce709ed9d9cba04e7275839a10f59283d3c",
+      "matches": true,
+      "visuallyOpened": true
+    },
+    {
+      "path": "source-layout-applied-memory.png",
+      "sha256": "ebe49204d3f3e78d45e4ad21340e4f9d8188baaceb7b4b42e5ca582b7b92345b",
+      "matches": true,
+      "visuallyOpened": true
+    },
+    {
+      "path": "composition-single-shared-image.png",
+      "sha256": "e73810ffd06f174782667fbbbf47304aa153961d5baa5637f4d11dc171fe6fff",
+      "matches": true,
+      "visuallyOpened": true
+    },
+    {
+      "path": "composition-batch-shared-image.png",
+      "sha256": "ad8bb3ea51592e972e895664e711bd6491623a12ba37ebd677cfeee36b20570c",
+      "matches": true,
+      "visuallyOpened": true
+    }
+  ],
+  "visualFinding": "All four screenshots show the green fixture in the expected view. Saved/single/batch layout screenshots show a selected object. Source-applied-memory screenshot shows the parent dirty-source preview, as expected after the child dialog closed; it does not establish an active selection.",
+  "earlierArtifactsUnchanged": [
+    {
+      "path": "audits/audit-resource.json",
+      "sha256": "2358a84f22dcea7410c73a98195322785327a481a98db212aecacaad64d4da17",
+      "unchanged": true
+    },
+    {
+      "path": "audits/audit-resource.mjs",
+      "sha256": "0d1d347010305c539f182c386166a367f8ae1528bb724313dc1d22962061f740",
+      "unchanged": true
+    },
+    {
+      "path": "audits/audit-transport.json",
+      "sha256": "d53f4c9bdb5292566ba466cf686f047e42318a67e2b729f7b7486e7e433df69a",
+      "unchanged": true
+    },
+    {
+      "path": "baseline-files.json.gz",
+      "sha256": "3bcdb1b2d1923fb2b4b82ea367369a321f74c56b869a54af838f86a2ee99c1dc",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-1/browser.json",
+      "sha256": "993c2b81c0f9a61373b4489a77c1dcd74d29dbb9a14412d44da04012b92601ff",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-2/browser.json",
+      "sha256": "71174588c3cb9e9b07f0195ce7b2f8c85b019373cd24cafba6bcbdc117952637",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/browser.json",
+      "sha256": "a0b619badd438e3005cd827d81a3268db52a125ca218e0b5dbd96750b1215e32",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/failure.png",
+      "sha256": "a9761c615fb7cfced2c263f07696caf3ff76fcd49eb4b8b7bd613029fee6e138",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/saved-layout-shared-image.png",
+      "sha256": "9764c199540338effd814eb1cb3e16ead4a274d92e53c6d85b3b354282e2ea3a",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/browser.json",
+      "sha256": "1e21f43bc8cff7f1f85c19058d7f8e4eb2ed3d88261c0eb44cedb29efee65e43",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/composition-batch-shared-image.png",
+      "sha256": "99565379da668dcfac69eea68178c23c129d1d69461b3ddfc6339e308e274b88",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/composition-single-shared-image.png",
+      "sha256": "350067e43657dbf414a2c72ba3df52bcaaa934a1f9f7b18b05dd9672882079a4",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/saved-layout-shared-image.png",
+      "sha256": "ca89303e4afb8a13e220afa47c6b5cd11103fdd941bc4d021ca2dcb6fea3da17",
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/source-layout-applied-memory.png",
+      "sha256": "21cfe7b2051b3af3cd9783566f49bff15ab5f5fd70ee46ac8735abf75f2fcaf7",
+      "unchanged": true
+    },
+    {
+      "path": "browser-attempt-1.log",
+      "sha256": "8f8d69da1b25c000041b8537400ece9b2e21e003202530d989b2af041bb2f6eb",
+      "unchanged": true
+    },
+    {
+      "path": "browser-attempt-2.log",
+      "sha256": "b9d3e320592391a490774f9d9490a197b8c616a5f987afdf2c49df91a573aae0",
+      "unchanged": true
+    },
+    {
+      "path": "browser-attempt-3.log",
+      "sha256": "1fe8f9a365137dcf39c6b75c1d0587f56d1320920ad98dae9d5825da88a18ddb",
+      "unchanged": true
+    },
+    {
+      "path": "browser-attempt-4.log",
+      "sha256": "09906e7b3d9e2eaa0eb033236aaf3fbfbc79fc24d60158af794f36d421d8917c",
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/focused-initial.log",
+      "sha256": "e34c5adc47afe563df6ab6e3a87696f7ba83eea1362760d5774fea81304409bc",
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/layout-consumers-final.log",
+      "sha256": "c31cf1ba195dfa18192e6db5b7bbe084abbb48eb2f77f1de90920f9988576ea1",
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/layout-consumers.log",
+      "sha256": "28d9599a01d3c1a762f0dac6eca3460aadc8e02f25cbe283c30468bbd5b29e79",
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/producer-final.log",
+      "sha256": "38a6abc154b9a14d4bc03f956eda17880e6732033a9aa044ac8a2675dd6ea628",
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/producer-initial.log",
+      "sha256": "4572f6ccd95cf5cbc435606706e6ae399f1ab88009690c58f4daa6caf4f18edd",
+      "unchanged": true
+    },
+    {
+      "path": "focused-final.tap",
+      "sha256": "8c19109e562d92cbd41e76934ab36a5fde4f93b6a07eddbae7409a066b1d04b7",
+      "unchanged": true
+    },
+    {
+      "path": "focused-result.json",
+      "sha256": "c50cd06083b2c5c55737a43e9405c7c5f2517e68aa21ada5c1beb55895bf13a6",
+      "unchanged": true
+    },
+    {
+      "path": "generated-before.json",
+      "sha256": "0e3a5616a3a4e18b6dceca322ae54a11dd1bf33e97e44e4c89c3e78d9d9f3a1c",
+      "unchanged": true
+    },
+    {
+      "path": "layout-consumers-reviewed.log",
+      "sha256": "13257d1276da6792c75e3b371dee617df2ec998783136bb40c1933a23641f964",
+      "unchanged": true
+    },
+    {
+      "path": "producer-reviewed.log",
+      "sha256": "c38320a272755dd63bc9f0cbe91c2d24d6bc0d88bd83eed526678d24252a1a11",
+      "unchanged": true
+    },
+    {
+      "path": "resources.log",
+      "sha256": "a2801633c87d6b251292d057ca35fa874d16d8269c599d6bd65f293c9c5fc6d8",
+      "unchanged": true
+    },
+    {
+      "path": "review-consumer-repro-final.json",
+      "sha256": "1a847685df82d403eefdf525d45f8facf85bb1630f4b2dcf7a8498b77c899110",
+      "unchanged": true
+    },
+    {
+      "path": "review-consumer-repro.json",
+      "sha256": "1a847685df82d403eefdf525d45f8facf85bb1630f4b2dcf7a8498b77c899110",
+      "unchanged": true
+    },
+    {
+      "path": "review-consumer-repro.mjs",
+      "sha256": "349cefeb937ad858915ed14477605f9915e76360a7fad8ec77ce46fb3afa2da9",
+      "unchanged": true
+    },
+    {
+      "path": "review-final.json",
+      "sha256": "aa0aa4e4440fe13b6175477465ed2d3a8e9b7f30f9528bf05f3094d7001f2bf8",
+      "unchanged": true
+    },
+    {
+      "path": "review-repro-final.json",
+      "sha256": "0c65eb094d8b2f5097d12fbb1285f2888af8a453ca1cc97bdb50b7df124d7cef",
+      "unchanged": true
+    },
+    {
+      "path": "review-repro.json",
+      "sha256": "0c65eb094d8b2f5097d12fbb1285f2888af8a453ca1cc97bdb50b7df124d7cef",
+      "unchanged": true
+    },
+    {
+      "path": "review-repro.mjs",
+      "sha256": "95a66b9c3853f607853f4e439569db2e38ff4bc969ff26657184a014df05f8fa",
+      "unchanged": true
+    },
+    {
+      "path": "review.json",
+      "sha256": "5abf603bc0971a85ac292f38995d13c205c82db98a7e72d18113935978edc6f8",
+      "unchanged": true
+    }
+  ],
+  "ownershipFaultsClosed": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "newLeseOperationsOrGrants": false,
+  "guiLayoutAndBuildJobControlStillUnmapped": true,
+  "outstandingFunctionalOrHashMismatches": [],
+  "finalFullApplicationStatus": "pending / not evaluated by this proof reviewer",
+  "documentaryCorrectionsClosed": [
+    "Initial scratch before/after artifact wording corrected to duplicate post-fix observations with original review retained.",
+    "Frozen driver comment now distinguishes natural 4096² PNG pixels from resampled 2048² preview targets; actual Chrome attempt 5 freezes the corrected driver.",
+    "Screenshot caption wording now says relevant layout or source-preview controls, accurately covering the unselected parent draft preview after child application."
+  ],
+  "outstandingFactualMismatches": []
+}

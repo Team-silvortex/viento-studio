@@ -1,0 +1,288 @@
+{
+  "status": "passed",
+  "report": "/tmp/viento-source-worker/browser/browser.json",
+  "log": "/tmp/viento-source-worker/browser.log",
+  "exit": 0,
+  "browser": "Chrome/158.0.8127.36",
+  "assertions": 189,
+  "screenshots": [
+    {
+      "path": "source-layout-review-zh.png",
+      "bytes": 150684,
+      "sha256": "865c825c95a79d1e2afe0a4ac5e9541a43aec0cb05f2247aa4a109cd947481cc"
+    },
+    {
+      "path": "source-layout-narrow-en.png",
+      "bytes": 59951,
+      "sha256": "4553539c465c8b1455c1606160711770aa8876b771d945becdfc6ba4e3498e47"
+    },
+    {
+      "path": "source-layout-narrow-ja.png",
+      "bytes": 55962,
+      "sha256": "c793ef868bfc01a7ab8a0e6e1d35a0db1ca22afb2cac2d15b81c9afa8f8b3603"
+    },
+    {
+      "path": "source-layout-applied-preview-zh.png",
+      "bytes": 222301,
+      "sha256": "7bdc0455c70e3834c46a22cccec48ae0dec3686aaf92cb2c7ee771beefe2dc50"
+    },
+    {
+      "path": "source-layout-save-conflict-zh.png",
+      "bytes": 157160,
+      "sha256": "2ef27961af28826950071ddf1983e23ada7cd1a74cc9744f1a5700a1cc54a8fd"
+    }
+  ],
+  "batch": {
+    "bytes": 122880,
+    "actors": 128,
+    "operations": 96,
+    "frames": 36,
+    "heartbeats": 227,
+    "elapsedMs": 944.3999999910593,
+    "state": {
+      "backend": "web-worker",
+      "scope": "sceneSource",
+      "capacity": 1,
+      "queued": 0,
+      "activeId": null,
+      "generation": 1,
+      "workerStarts": 1,
+      "submitted": 96,
+      "completed": 96,
+      "failed": 0,
+      "cancelled": 0,
+      "disposed": false
+    }
+  },
+  "ui": [
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "apply-recomputed-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "ordinary-editor-save",
+      "submitted": 0,
+      "completed": 0
+    },
+    {
+      "stage": "open-inspect",
+      "submitted": 1,
+      "completed": 1
+    },
+    {
+      "stage": "review-patch",
+      "submitted": 1,
+      "completed": 1
+    }
+  ],
+  "final": {
+    "backend": "web-worker",
+    "scope": "sceneSource",
+    "capacity": 1,
+    "queued": 0,
+    "activeId": null,
+    "generation": 2,
+    "workerStarts": 2,
+    "submitted": 17,
+    "completed": 16,
+    "failed": 0,
+    "cancelled": 1,
+    "disposed": false
+  },
+  "races": {
+    "heldRealReplies": [
+      {
+        "kind": "held-real-result",
+        "operation": "sceneSource.inspect",
+        "id": 10
+      },
+      {
+        "kind": "held-real-result",
+        "operation": "sceneSource.patch",
+        "id": 12
+      },
+      {
+        "kind": "held-real-result",
+        "operation": "sceneSource.patch",
+        "id": 14
+      }
+    ],
+    "closedInspect": {
+      "before": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 1,
+        "workerStarts": 1,
+        "submitted": 9,
+        "completed": 9,
+        "failed": 0,
+        "cancelled": 0,
+        "disposed": false
+      },
+      "after": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 1,
+        "workerStarts": 1,
+        "submitted": 11,
+        "completed": 11,
+        "failed": 0,
+        "cancelled": 0,
+        "disposed": false
+      }
+    },
+    "cancelledReview": {
+      "before": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 1,
+        "workerStarts": 1,
+        "submitted": 11,
+        "completed": 11,
+        "failed": 0,
+        "cancelled": 0,
+        "disposed": false
+      },
+      "after": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 1,
+        "workerStarts": 1,
+        "submitted": 12,
+        "completed": 11,
+        "failed": 0,
+        "cancelled": 1,
+        "disposed": false
+      }
+    },
+    "sourceABA": {
+      "before": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": 14,
+        "generation": 2,
+        "workerStarts": 2,
+        "submitted": 14,
+        "completed": 12,
+        "failed": 0,
+        "cancelled": 1,
+        "disposed": false
+      },
+      "after": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 2,
+        "workerStarts": 2,
+        "submitted": 14,
+        "completed": 13,
+        "failed": 0,
+        "cancelled": 1,
+        "disposed": false
+      },
+      "restoredExactText": true,
+      "retainedX": 300
+    }
+  },
+  "sourceStableDuringProof": true,
+  "sourceHashes": {
+    "engine/scene-source-layout.mjs": "08b50cac5d24b08ba6c1b260cb6be39c4dc31d76aa0a72d39db32b03cde7b816",
+    "engine/scene-source-task.mjs": "f8a120019b54b8d0b2517779cc44e0715c6693e89aa79c680a578a96cec4a042",
+    "engine/studio-core.mjs": "45b60e384056ac4173887569246d44613e6dd2cd191b9a6bd12db0f5c1987cd1",
+    "engine/studio-core.wasm": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "web/modules/app-studio-core.js": "286ec389dd91ae6d71a354d80e541bbe639eaa427141ea3a55bf31f9788aedcf",
+    "web/modules/studio-core-loader.js": "87c2606802e1a3434ba76dc91cfcf1c63fc69d1bcd606ca8a0405d790c644f11",
+    "web/modules/scene-source-tasks.js": "dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4",
+    "web/modules/scene-source-worker.js": "3c54bbd7423e5675e01e5bd7ef21ddd3b6a03e1375468a64570b75cbd1f45841",
+    "web/modules/app-scene-layout.js": "b6180677c16efd46c732a66b3b5f1c0825b844be477860eb5625e264bd4c7585",
+    "web/modules/app-project-build.js": "9c6d43d3b48f88f7e8b3e277f17f2f208b146f52ea1f29e23693fac98e6dd0d5",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+    "scripts/tests/scene-source-layout-smoke.mjs": "e0d6b3e816853b88b728176a86592cfac1437275b87afd41454870ada4b2b61a"
+  },
+  "limitations": [
+    "HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.",
+    "This checks source-draft layout editing and normal editor save in isolated fixtures. No engine process, native IPC or device acceptance is claimed.",
+    "Only source-draft inspect/patch moved to Worker; mutable layout history and ordinary Save remain existing main-thread/host workflows.",
+    "96-operation batch is a bounded responsiveness regression probe, not a whole-project capacity or comparative performance benchmark."
+  ],
+  "memoryAttribution": {
+    "measured": false,
+    "claim": "No heap/RSS measurement, memory saving, leak bound or comparative speed attribution is claimed. RAF/timer counts only show progress during this bounded actual Worker batch."
+  },
+  "sourceHashPin": {
+    "report": "/tmp/viento-source-worker/browser/browser.json",
+    "beforeAfterExact": true,
+    "contractFrozenHashesConfirmed": {
+      "engine/scene-source-task.mjs": "f8a120019b54b8d0b2517779cc44e0715c6693e89aa79c680a578a96cec4a042",
+      "engine/studio-core.mjs": "45b60e384056ac4173887569246d44613e6dd2cd191b9a6bd12db0f5c1987cd1"
+    },
+    "scope": "Exact12 source/driver inputs are pinned in sourceHashes for this actual run; a subsequent implementation edit is not covered by those hashes."
+  }
+}

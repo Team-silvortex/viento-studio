@@ -1,0 +1,787 @@
+{
+  "reviewedAt": "2026-12-03T12:24:40.964578+00:00",
+  "scope": "Read-only baseline SHA-256, append-only atlas and maintained-guide/evidence claim audit while root full application validation is running. No repository edits and no tests executed.",
+  "baseline": {
+    "allFilesPath": "/tmp/viento-world-snapshot-backend/all-before.json",
+    "allFilesSha256": "49c545ec2ea4aa355071ca56c668b25c0f76b7ea00b0ba7bcd1962ff54addbe9",
+    "atlasPath": "/tmp/viento-world-snapshot-backend/atlas-before.json",
+    "atlasSha256": "51b9fe0ce35aa8ce21809ac04858012ef0a9eb8fc8feef13f85e526a99d72c46"
+  },
+  "fileIntegrity": {
+    "baselineFiles": 18865,
+    "unchangedBaselineFiles": 18851,
+    "changedExistingFiles": [
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "before": "b1f599a4dbc6d1f74d7421ba6f12b03a5421942a8fecef2f02b751ff272faf90",
+        "after": "c89dec9ee596cf88344fd006a2923e719af95572e18da05895a7cce544d8ecaa"
+      },
+      {
+        "path": "docs/FUNCTION_ATLAS.md",
+        "before": "ce4334af1b6cc918c9b98f15b1cac5b8636777c81fd3d9c1989e3a15fde2b7c2",
+        "after": "49b875f39c1d3f504ce2aedeaa931b2363a807fa2a3da0b51845db0b7b6f0554"
+      },
+      {
+        "path": "docs/LESELANG_CONTROL.md",
+        "before": "f80f2d26d9df23fe46665f8273ca03a4bf1739a5beee004c9f998a38a6d9ca17",
+        "after": "e6ef6127917794d3591e54f60a342ef74c3dd404001719c7171e1fd02fbdacf9"
+      },
+      {
+        "path": "docs/ROADMAP.md",
+        "before": "8088f7203c5ffafaf78630c32c154a34fe6d263d2367fbb1ca3a8688d0478a3b",
+        "after": "208166df9355f2488a8739f3ea9fbdcc5266898264222c7aa126cb8d5728c9b8"
+      },
+      {
+        "path": "docs/STATUS.md",
+        "before": "042c67c26cd572a6204c0f46a1bf2dd62f9baa78102ad3eb96787e3b84e8059f",
+        "after": "142cddad900bff7a59bef12e3b585ce79f5785c94e6d6c9ecd41ec96335ea8ab"
+      },
+      {
+        "path": "docs/WORLD_PROJECTION.md",
+        "before": "06bc118b4fe7aa1c011613293010010154f67b41a9c883593987d1aa7be7c8bd",
+        "after": "8c1a563f836c279dedbbd28e96adad69afc829dc84830ed6087ce7d54d6b3458"
+      },
+      {
+        "path": "docs/function-atlas.html",
+        "before": "8c19d19b8076d3e2f152fef8424826ca285f33b54f68a5831f37dc03a6579d27",
+        "after": "53544a1411fad436753fdb4a8dd9c1b362de1604fdc0d4dd05e436af1c61282f"
+      },
+      {
+        "path": "docs/function-atlas.json",
+        "before": "51b9fe0ce35aa8ce21809ac04858012ef0a9eb8fc8feef13f85e526a99d72c46",
+        "after": "c222c4c32ccc2e5afd4d7a779d3eda3c8ecd7f6dd8f28869634b4978b5fc7e99"
+      },
+      {
+        "path": "docs/function-atlas.mmd",
+        "before": "bc0871c714a9fff6f86bec5b18e1c8bc852cade39ab9ef0f3fee39f8458353cf",
+        "after": "53c7e40a963fae0723b36343ddbb17d8ff53a9bb85e8e52352cbe3239ffe64b9"
+      },
+      {
+        "path": "scripts/adapters/node-world-projection.mjs",
+        "before": "c98c4ac6eef138605102b9317583c83d416e1e414f9843407aab5ecf4297fa61",
+        "after": "93c1e5e03f116d20c20b6f331ed641ebb02969d5b05ead51a6cd0147fc63601b"
+      },
+      {
+        "path": "scripts/leselang.mjs",
+        "before": "35c858cda69384a6e31a1a58a8ff2c54198b6c29e8c0ea24b7df2e779664c0b0",
+        "after": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8"
+      },
+      {
+        "path": "scripts/lib/doc-api-service.mjs",
+        "before": "1e26e3a82ed2be1d93f4f3f0a0200ecc81cd4bedbe42587567421246934f3711",
+        "after": "03145da5ed0aa82de757cd26d3d7b3e781a78036ca263eee0cff737e8e3b6063"
+      },
+      {
+        "path": "scripts/lib/leselang-service.mjs",
+        "before": "36cda24579307acf798fc08d206154d630788909fcb92388b6327344dc2b7350",
+        "after": "5feb18fe8c56cd9c304f5550acc575fe197bb75ab2f015796ada5eaeaba2ec04"
+      },
+      {
+        "path": "scripts/lib/scene-behavior-creation-service.mjs",
+        "before": "e85f1279c27a8e48c423a9c465c4f1e9570a50e1f732a15d228ea20373355ef4",
+        "after": "955ad5611628cebd3d01d1bf4a0059c46948f569db4a19fa211d4b71506c131c"
+      }
+    ],
+    "missingBaselineFiles": [],
+    "allowedChangedExistingFiles": [
+      "docs/ARCHITECTURE.md",
+      "docs/FUNCTION_ATLAS.md",
+      "docs/LESELANG_CONTROL.md",
+      "docs/ROADMAP.md",
+      "docs/STATUS.md",
+      "docs/WORLD_PROJECTION.md",
+      "docs/function-atlas.html",
+      "docs/function-atlas.json",
+      "docs/function-atlas.mmd",
+      "scripts/adapters/node-world-projection.mjs",
+      "scripts/leselang.mjs",
+      "scripts/lib/doc-api-service.mjs",
+      "scripts/lib/leselang-service.mjs",
+      "scripts/lib/scene-behavior-creation-service.mjs"
+    ],
+    "newFiles": [
+      "docs/test-results/world-snapshot-backend/README.md",
+      "docs/test-results/world-snapshot-backend/atlas-check.json",
+      "docs/test-results/world-snapshot-backend/browser.log",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/behaviors/game.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/behaviors/result.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/behaviors/start.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/definition.md",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/projects/trial.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/scenes/game.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/scenes/result.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/scenes/start.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/scripts/menu.txt",
+      "docs/test-results/world-snapshot-backend/browser/author-final/documents/scripts/sentinel.txt",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/14eea2ca-a247-4770-bc4e-1d4b3768f527.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/2795465c-2e10-42c7-9ecb-639ad517b767.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/2e3ffd3a-761b-49cc-a409-780c963f0c99.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/37312583-bd44-4d80-b2fc-ff7f00142a57.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/37e29571-1df9-4ed7-9409-8c157e92410b.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/46560659-d021-4eab-a990-b442d4ecbc71.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/a7a7c441-c4f6-4721-b837-fc680ee93670.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/b19c3f8d-abba-44f8-beab-354d029f2060.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/e16eec66-5cd8-406c-b18f-93d2cd0da63b.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/metadata/documents/e17e5b6f-726e-42a7-bbb3-5d0ba94527f6.json",
+      "docs/test-results/world-snapshot-backend/browser/author-final/templates/document.md",
+      "docs/test-results/world-snapshot-backend/browser/author-final/workspace.json",
+      "docs/test-results/world-snapshot-backend/browser/browser.json",
+      "docs/test-results/world-snapshot-backend/browser/first-game-review.png",
+      "docs/test-results/world-snapshot-backend/browser/first-menu-en-390.png",
+      "docs/test-results/world-snapshot-backend/browser/first-menu-ja-390.png",
+      "docs/test-results/world-snapshot-backend/browser/first-menu-zh-CN-390.png",
+      "docs/test-results/world-snapshot-backend/browser/first-result-review.png",
+      "docs/test-results/world-snapshot-backend/browser/first-start-review.png",
+      "docs/test-results/world-snapshot-backend/browser/lese-first-menu-review.png",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/behaviors/game.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/behaviors/result.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/behaviors/start.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/definition.md",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/projects/trial.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/scenes/game.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/scenes/result.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/scenes/start.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/scripts/menu.txt",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/documents/scripts/sentinel.txt",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/14eea2ca-a247-4770-bc4e-1d4b3768f527.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/2795465c-2e10-42c7-9ecb-639ad517b767.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/2e3ffd3a-761b-49cc-a409-780c963f0c99.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/37e29571-1df9-4ed7-9409-8c157e92410b.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/46560659-d021-4eab-a990-b442d4ecbc71.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/b1ec10f6-773b-47b0-8bd3-2fe3ddfd5fcb.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/cfc27a29-aa47-4008-9bc4-d79cd69c1198.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/e16eec66-5cd8-406c-b18f-93d2cd0da63b.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/e17e5b6f-726e-42a7-bbb3-5d0ba94527f6.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/metadata/documents/e811ffe7-7488-40ed-b3dd-ded2423309da.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/templates/document.md",
+      "docs/test-results/world-snapshot-backend/browser/lese/author-final/workspace.json",
+      "docs/test-results/world-snapshot-backend/browser/lese/browser.json",
+      "docs/test-results/world-snapshot-backend/doc-links.json",
+      "docs/test-results/world-snapshot-backend/domain-summary.json",
+      "docs/test-results/world-snapshot-backend/domain.log",
+      "docs/test-results/world-snapshot-backend/earlier-attempts/domain-initial.log",
+      "docs/test-results/world-snapshot-backend/focused.tap",
+      "docs/test-results/world-snapshot-backend/integration-summary.json",
+      "docs/test-results/world-snapshot-backend/integration.log",
+      "docs/test-results/world-snapshot-backend/inventory.json",
+      "docs/test-results/world-snapshot-backend/native-gui.exit",
+      "docs/test-results/world-snapshot-backend/native-gui.log",
+      "docs/test-results/world-snapshot-backend/native-gui/keyboard-driver.py",
+      "docs/test-results/world-snapshot-backend/native-gui/menu-targets.viento-build.zip",
+      "docs/test-results/world-snapshot-backend/native-gui/observer.gd",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-001.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-001.png",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-002.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-002.png",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-003.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-003.png",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-004.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-004.png",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-005.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/frames/frame-005.png",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/keyboard.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/verification.json",
+      "docs/test-results/world-snapshot-backend/native-gui/offline/window-output.log",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-001.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-001.png",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-002.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-002.png",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-003.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-003.png",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-004.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-004.png",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-005.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/frames/frame-005.png",
+      "docs/test-results/world-snapshot-backend/native-gui/original/keyboard.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/verification.json",
+      "docs/test-results/world-snapshot-backend/native-gui/original/window-output.log",
+      "docs/test-results/world-snapshot-backend/native-gui/verification.json",
+      "docs/test-results/world-snapshot-backend/native-lese.exit",
+      "docs/test-results/world-snapshot-backend/native-lese.log",
+      "docs/test-results/world-snapshot-backend/native-lese/keyboard-driver.py",
+      "docs/test-results/world-snapshot-backend/native-lese/menu-targets.viento-build.zip",
+      "docs/test-results/world-snapshot-backend/native-lese/observer.gd",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-001.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-001.png",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-002.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-002.png",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-003.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-003.png",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-004.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-004.png",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-005.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/frames/frame-005.png",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/keyboard.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/verification.json",
+      "docs/test-results/world-snapshot-backend/native-lese/offline/window-output.log",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-001.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-001.png",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-002.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-002.png",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-003.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-003.png",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-004.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-004.png",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-005.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/frames/frame-005.png",
+      "docs/test-results/world-snapshot-backend/native-lese/original/keyboard.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/verification.json",
+      "docs/test-results/world-snapshot-backend/native-lese/original/window-output.log",
+      "docs/test-results/world-snapshot-backend/native-lese/verification.json",
+      "docs/test-results/world-snapshot-backend/preservation.json",
+      "docs/test-results/world-snapshot-backend/profile-driver.mjs",
+      "docs/test-results/world-snapshot-backend/read-profile.json",
+      "docs/test-results/world-snapshot-backend/read-profile.log",
+      "docs/test-results/world-snapshot-backend/review-baseline-diff.patch",
+      "docs/test-results/world-snapshot-backend/review.json",
+      "docs/test-results/world-snapshot-backend/verification.json",
+      "scripts/lib/studio-world-read-services.mjs",
+      "scripts/lib/world-snapshot-reader.mjs",
+      "scripts/tests/world-read-services.test.mjs",
+      "scripts/tests/world-snapshot-reader.test.mjs"
+    ],
+    "unexpectedChangedFiles": [],
+    "unexpectedNewFiles": [],
+    "protectedGroups": {
+      "historicalEvidence": {
+        "baselineFiles": 16109,
+        "changedOrMissing": []
+      },
+      "retainedTranslations": {
+        "baselineFiles": 76,
+        "changedOrMissing": []
+      },
+      "ADRs0008And0009": {
+        "baselineFiles": 2,
+        "changedOrMissing": []
+      },
+      "authorExamples": {
+        "baselineFiles": 178,
+        "changedOrMissing": []
+      },
+      "schemas": {
+        "baselineFiles": 17,
+        "changedOrMissing": []
+      },
+      "vendor": {
+        "baselineFiles": 30,
+        "changedOrMissing": []
+      },
+      "versionAndPackageFiles": {
+        "baselineFiles": 14,
+        "changedOrMissing": []
+      }
+    }
+  },
+  "atlas": {
+    "axes": {
+      "architecture": {
+        "before": 11,
+        "after": 11,
+        "addedCount": 0,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [],
+        "missingOrChangedOldObjects": []
+      },
+      "function": {
+        "before": 213,
+        "after": 214,
+        "addedCount": 1,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "boundary": [
+              "Only active equivalent captures within one trusted host/root/policy are shared; settled results are discarded, failures evict and canonical root mapping is revalidated.",
+              "Shared source/projection is detached and deeply frozen. Consumers keep independent cancellation/session ownership; shared IO is not a write or permission grant.",
+              "Original full hash/inventory/registration/source and transaction-fence checks stay in readWorldSnapshot; later reads, commands and builds remain fresh.",
+              "Lese concurrently inspects creation/member directories, preserves creation-error precedence and retains initial/final saved-World verification. All22 signatures/grants and two proposal publishers unchanged.",
+              "Deterministic tests prove ordinary three-port one-capture and native menu three-versus-four captures. Small shared-host six-pair timing observations are not controlled capacity or installed-host acceptance.",
+              "Node ownership only: no Rust World rewrite, persistent cache, asynchronous core or Nuis/ns-nova carrier."
+            ],
+            "delivery": "working-tree",
+            "entry": "Ordinary World + first-behavior context/member inspection → shared active capture → consumer-owned result; native Lese retains entry/final/apply checks",
+            "group": "创作与工程",
+            "id": "studio.world_snapshot_reads",
+            "label": "Host-owned concurrent saved-World capture",
+            "next": "Measure stateless source inspect/patch scheduling and actual-host responsiveness before migrating mutable sessions or additional domains.",
+            "platforms": [
+              "Linux Node24 local authoring and Lese CLI",
+              "Actual Chrome three-language authoring, native Rust worker4, Godot4.7.2 original/offline regression"
+            ]
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "implementation": {
+        "before": 646,
+        "after": 648,
+        "addedCount": 2,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "id": "i647",
+            "kind": "product",
+            "label": "Concurrent immutable saved capture and trusted host read group",
+            "language": [
+              "JavaScript"
+            ],
+            "paths": [
+              "scripts/lib/world-snapshot-reader.mjs",
+              "scripts/lib/studio-world-read-services.mjs",
+              "scripts/adapters/node-world-projection.mjs"
+            ]
+          },
+          {
+            "id": "i648",
+            "kind": "product",
+            "label": "Ordinary authoring and native Lese shared read integration",
+            "language": [
+              "JavaScript"
+            ],
+            "paths": [
+              "scripts/lib/scene-behavior-creation-service.mjs",
+              "scripts/lib/doc-api-service.mjs",
+              "scripts/lib/leselang-service.mjs",
+              "scripts/leselang.mjs"
+            ]
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "maturity": {
+        "before": 4,
+        "after": 4,
+        "addedCount": 0,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [],
+        "missingOrChangedOldObjects": []
+      }
+    },
+    "arrays": {
+      "bindings": {
+        "before": 861,
+        "after": 863,
+        "addedCount": 2,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "architecture": "node-service",
+            "evidence": [
+              "e4044",
+              "e4045",
+              "e4046",
+              "e4047",
+              "e4048",
+              "e4049",
+              "e4050",
+              "e4051",
+              "e4052",
+              "e4053",
+              "e4054"
+            ],
+            "function": "studio.world_snapshot_reads",
+            "id": "b863",
+            "implementation": "i647",
+            "role": "Concurrent immutable saved capture and trusted host read group; only read scheduling and observation ownership change."
+          },
+          {
+            "architecture": "node-service",
+            "evidence": [
+              "e4044",
+              "e4045",
+              "e4046",
+              "e4047",
+              "e4048",
+              "e4049",
+              "e4050",
+              "e4051",
+              "e4052",
+              "e4053",
+              "e4054"
+            ],
+            "function": "studio.world_snapshot_reads",
+            "id": "b864",
+            "implementation": "i648",
+            "role": "Ordinary authoring and native Lese shared read integration; only read scheduling and observation ownership change."
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "cells": {
+        "before": 3444,
+        "after": 3452,
+        "addedCount": 8,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i647",
+              "implementation"
+            ],
+            "reason": "Active-only shared capture and ordinary/native Lese consumers are implemented in the bounded Node host.",
+            "value": 4
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i647",
+              "verification"
+            ],
+            "reason": "Deterministic source/fence/cancel tests, native VM/CLI, actual Chrome authoring and unchanged original/offline Godot regression are retained separately.",
+            "value": 4
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i647",
+              "decoupling"
+            ],
+            "reason": "A trusted reader/host group separates consumers from capture policy; current Node/JS implementation remains to migrate.",
+            "value": 3
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i647",
+              "delivery"
+            ],
+            "reason": "Post0.3.3 working-tree source; no new release or installed-host capacity claim.",
+            "value": 2
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i648",
+              "implementation"
+            ],
+            "reason": "Active-only shared capture and ordinary/native Lese consumers are implemented in the bounded Node host.",
+            "value": 4
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i648",
+              "verification"
+            ],
+            "reason": "Deterministic source/fence/cancel tests, native VM/CLI, actual Chrome authoring and unchanged original/offline Godot regression are retained separately.",
+            "value": 4
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i648",
+              "decoupling"
+            ],
+            "reason": "A trusted reader/host group separates consumers from capture policy; current Node/JS implementation remains to migrate.",
+            "value": 3
+          },
+          {
+            "coordinates": [
+              "node-service",
+              "studio.world_snapshot_reads",
+              "i648",
+              "delivery"
+            ],
+            "reason": "Post0.3.3 working-tree source; no new release or installed-host capacity claim.",
+            "value": 2
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "evidence": {
+        "before": 4043,
+        "after": 4054,
+        "addedCount": 11,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "id": "e4044",
+            "kind": "source",
+            "note": "Fixed host/root/policy, active-only capture sharing, detached immutable results and root revalidation.",
+            "path": "scripts/lib/world-snapshot-reader.mjs"
+          },
+          {
+            "id": "e4045",
+            "kind": "source",
+            "note": "Three existing read ports share one trusted reader; command/build authority remains independent.",
+            "path": "scripts/lib/studio-world-read-services.mjs"
+          },
+          {
+            "id": "e4046",
+            "kind": "source",
+            "note": "Concurrent read-only directories preserve error precedence, cancellation and fresh entry/final/apply boundaries.",
+            "path": "scripts/lib/leselang-service.mjs"
+          },
+          {
+            "id": "e4047",
+            "kind": "test",
+            "note": "Twenty tests including raw parity, external edits, fences, availability, factory/consumer/root isolation.",
+            "path": "scripts/tests/world-snapshot-reader.test.mjs"
+          },
+          {
+            "id": "e4048",
+            "kind": "test",
+            "note": "Ordinary read parity, native VM capture counts, cancellation/disposal, conflicts and CLI.",
+            "path": "scripts/tests/world-read-services.test.mjs"
+          },
+          {
+            "id": "e4049",
+            "kind": "report",
+            "note": "Backend ownership scope, limitations, actual tests, profile and regression evidence.",
+            "path": "docs/test-results/world-snapshot-backend/README.md"
+          },
+          {
+            "id": "e4050",
+            "kind": "report",
+            "note": "Six alternating-order small-fixture pairs; exact capture reductions and qualified raw timing/memory.",
+            "path": "docs/test-results/world-snapshot-backend/read-profile.json"
+          },
+          {
+            "id": "e4051",
+            "kind": "report",
+            "note": "Independent exact before/after source review and unchanged publication/runtime boundaries.",
+            "path": "docs/test-results/world-snapshot-backend/review.json"
+          },
+          {
+            "id": "e4052",
+            "kind": "report",
+            "note": "Unchanged actual first-menu GUI/native VM pilot consumes the new host services.",
+            "path": "docs/test-results/world-snapshot-backend/browser/browser.json"
+          },
+          {
+            "id": "e4053",
+            "kind": "report",
+            "note": "Exact GUI author project original and offline ZIP regression with unchanged Godot driver.",
+            "path": "docs/test-results/world-snapshot-backend/native-gui/verification.json"
+          },
+          {
+            "id": "e4054",
+            "kind": "report",
+            "note": "Exact native VM author project original and offline ZIP regression.",
+            "path": "docs/test-results/world-snapshot-backend/native-lese/verification.json"
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "dependencies": {
+        "before": 674,
+        "after": 678,
+        "addedCount": 4,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "from": "studio.world_snapshot_reads",
+            "reason": "Reuse existing saved-source projections, read-only domain contracts and Lese provenance instead of creating persistence or runtime authority.",
+            "relation": "requires",
+            "to": "world.query"
+          },
+          {
+            "from": "studio.world_snapshot_reads",
+            "reason": "Reuse existing saved-source projections, read-only domain contracts and Lese provenance instead of creating persistence or runtime authority.",
+            "relation": "requires",
+            "to": "behavior.creation"
+          },
+          {
+            "from": "studio.world_snapshot_reads",
+            "reason": "Reuse existing saved-source projections, read-only domain contracts and Lese provenance instead of creating persistence or runtime authority.",
+            "relation": "requires",
+            "to": "behavior.creation_references"
+          },
+          {
+            "from": "studio.world_snapshot_reads",
+            "reason": "Reuse existing saved-source projections, read-only domain contracts and Lese provenance instead of creating persistence or runtime authority.",
+            "relation": "requires",
+            "to": "studio.leselang_control"
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      },
+      "workflows": {
+        "before": 178,
+        "after": 179,
+        "addedCount": 1,
+        "missingOrChangedOldCount": 0,
+        "newObjects": [
+          {
+            "boundary": "Only the active-read ownership slice is complete. Real GUI and VM three-scene author artifacts run original/offline generated projects; full-game, capacity, persistent caching and native Studio execution remain separate gates.",
+            "gaps": [],
+            "id": "host-saved-world-read-ownership",
+            "label": "Concurrent saved reads → immutable host observation → ordinary/native Lese parity → engine regression",
+            "steps": [
+              "world.query",
+              "studio.world_snapshot_reads",
+              "behavior.creation",
+              "behavior.creation_references",
+              "studio.leselang_control",
+              "behavior.creation_menu_targets",
+              "backend.project_delivery"
+            ]
+          }
+        ],
+        "missingOrChangedOldObjects": []
+      }
+    },
+    "legacyCoverageUnchanged": true,
+    "prioritiesUnchanged": true,
+    "metaUnchangedExceptScope": true,
+    "sourceSnapshotAdded": [
+      "docs/test-results/world-snapshot-backend/README.md",
+      "docs/test-results/world-snapshot-backend/browser/browser.json",
+      "docs/test-results/world-snapshot-backend/native-gui/verification.json",
+      "docs/test-results/world-snapshot-backend/native-lese/verification.json",
+      "docs/test-results/world-snapshot-backend/read-profile.json",
+      "docs/test-results/world-snapshot-backend/review.json",
+      "scripts/lib/studio-world-read-services.mjs",
+      "scripts/lib/world-snapshot-reader.mjs",
+      "scripts/tests/world-read-services.test.mjs",
+      "scripts/tests/world-snapshot-reader.test.mjs"
+    ],
+    "sourceSnapshotRemoved": [],
+    "sourceSnapshotMismatches": [],
+    "expectedAdditionCounts": {
+      "bindings": 2,
+      "cells": 8,
+      "evidence": 11,
+      "dependencies": 4,
+      "workflows": 1
+    }
+  },
+  "LeseContracts": {
+    "operations": 22,
+    "effects": {
+      "read": 17,
+      "propose": 2,
+      "pure": 3
+    },
+    "engineMetadataFilesByteIdenticalToBaseline": true,
+    "noProtocolOrWriterBoundaryChanges": true,
+    "boundaries": {
+      "engine/leselang-control.mjs": {
+        "baseline": "de70ad63e379c1e890200392fdc6e22c606b81ff83c62942197e956daaa42b93",
+        "current": "de70ad63e379c1e890200392fdc6e22c606b81ff83c62942197e956daaa42b93",
+        "unchanged": true
+      },
+      "engine/leselang-control-manifest.mjs": {
+        "baseline": "24af4af29596735336572ee56b0fce17a03f8969c1d1d2947d7de9b5ba43dd43",
+        "current": "24af4af29596735336572ee56b0fce17a03f8969c1d1d2947d7de9b5ba43dd43",
+        "unchanged": true
+      },
+      "scripts/lib/leselang-runtime.mjs": {
+        "baseline": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+        "current": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+        "unchanged": true
+      },
+      "engine/world-command-contract.mjs": {
+        "baseline": "ce61c773cdcd10bdedd104ba580d5475f033f9e70028c3359d57e7aac324e0cf",
+        "current": "ce61c773cdcd10bdedd104ba580d5475f033f9e70028c3359d57e7aac324e0cf",
+        "unchanged": true
+      },
+      "scripts/adapters/node-world-commands.mjs": {
+        "baseline": "8bfe4fca4f2a5c20481bf69065584d98586b457ff48e2d8c85071d9abebea98e",
+        "current": "8bfe4fca4f2a5c20481bf69065584d98586b457ff48e2d8c85071d9abebea98e",
+        "unchanged": true
+      },
+      "scripts/lib/world-transactions.mjs": {
+        "baseline": "f065c5cb55de0634bacbfd808d78fa8a1bd2067014e2358026549a902d5b3f3a",
+        "current": "f065c5cb55de0634bacbfd808d78fa8a1bd2067014e2358026549a902d5b3f3a",
+        "unchanged": true
+      },
+      "scripts/lib/world-transaction-state.mjs": {
+        "baseline": "76ad888adecf5cc285e6f16d670aaf305608e3ed9a036ec309969493a74d31f9",
+        "current": "76ad888adecf5cc285e6f16d670aaf305608e3ed9a036ec309969493a74d31f9",
+        "unchanged": true
+      },
+      "scripts/adapters/node-build-snapshot.mjs": {
+        "baseline": "77f258e9e5d550686c1b33abfd7889a374d1041a12f3f228a338e4721f6135de",
+        "current": "77f258e9e5d550686c1b33abfd7889a374d1041a12f3f228a338e4721f6135de",
+        "unchanged": true
+      },
+      "scripts/lib/project-build-service.mjs": {
+        "baseline": "b6c4e934ae603878ae137e3b05e3329fb068bff940a4a1731c7d0588d38ba0b3",
+        "current": "b6c4e934ae603878ae137e3b05e3329fb068bff940a4a1731c7d0588d38ba0b3",
+        "unchanged": true
+      }
+    },
+    "grantsBlock": "grants: () => signal.aborted || disposed ? [] : [LESELANG_READ_CAPABILITY,\n            ...(grantProposal() ? [LESELANG_PROPOSE_CAPABILITY,\n              ...(inspectBehaviorCreation ? [LESELANG_BEHAVIOR_PROPOSE_CAPABILITY] : [])] : [])],\n          observe:"
+  },
+  "docs": {
+    "reviewedGuides": [
+      "docs/ARCHITECTURE.md",
+      "docs/LESELANG_CONTROL.md",
+      "docs/ROADMAP.md",
+      "docs/STATUS.md",
+      "docs/WORLD_PROJECTION.md"
+    ],
+    "newAcceptanceGuide": "docs/test-results/world-snapshot-backend/README.md",
+    "testClaims": {
+      "focused.tap": {
+        "counts": {
+          "tests": 162,
+          "pass": 162,
+          "fail": 0,
+          "skipped": 0
+        },
+        "matchesClaim": true,
+        "sha256": "4aaeba0bf808dfd7eb4c8d674846045b3d40fe3b754195fb850da6b67d32f2aa"
+      },
+      "domain.log": {
+        "counts": {
+          "tests": 20,
+          "pass": 20,
+          "fail": 0,
+          "skipped": 0
+        },
+        "matchesClaim": true,
+        "sha256": "5d9d6506f3f19ae32ad41825c00706f6ee91d8065a5c8454523b85deccda5982"
+      },
+      "integration.log": {
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0
+        },
+        "matchesClaim": true,
+        "sha256": "c0fa0728a40bf05ef59ecd55190715b35df8b11cc03a6b28116d36d910e27269"
+      }
+    },
+    "profile": {
+      "unshared": {
+        "trials": 6,
+        "totalCaptures": 18,
+        "medianMs": 126.77581699999996,
+        "minMs": 115.88306499999999,
+        "maxMs": 143.71994500000005
+      },
+      "shared": {
+        "trials": 6,
+        "totalCaptures": 6,
+        "medianMs": 76.31232800000004,
+        "minMs": 66.69635399999993,
+        "maxMs": 93.137921
+      },
+      "roundedMediansMatch126_8And76_3": true,
+      "readmeExplicitSmallFixtureLimit": true,
+      "readmeNoNativeWorldOrAsyncWasmClaim": true
+    },
+    "pendingRootFinalizationArtifacts": [
+      "docs/test-results/world-snapshot-backend/verification.json",
+      "docs/test-results/world-snapshot-backend/preservation.json",
+      "docs/test-results/world-snapshot-backend/atlas-check.json",
+      "docs/test-results/world-snapshot-backend/doc-links.json",
+      "docs/test-results/world-snapshot-backend/inventory.json"
+    ]
+  },
+  "sourceReviewInputDrift": [],
+  "findings": [],
+  "status": "passed",
+  "note": "Pending evidence finalizers are expected while the parent full application run is active; this audit does not replace final preservation/inventory/atlas/link generation."
+}

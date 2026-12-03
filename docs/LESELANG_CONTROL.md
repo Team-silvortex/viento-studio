@@ -2,28 +2,54 @@
 
 English is the maintained documentation language. The [retained Chinese reference](LESELANG_CONTROL.zh-CN.md) preserves the exact preceding guide.
 
-**Lese control** reads saved World/object/field/scene data, fills animation parameters, and prepares a field-change or first-behavior proposal. Explicit host application uses the existing `property.set` or `behavior.create` publisher. Execution uses the native Rust LeseLang compiler/VM; this console does not call a model.
+**Lese control** reads saved World/object/field/scene data, fills animation and menu parameters, and prepares a field-change or first-behavior proposal. Explicit host application uses the existing `property.set` or `behavior.create` publisher. Execution uses the native Rust LeseLang compiler/VM; this console does not call a model.
 
 This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 separates the runtime adapter and exposes operation effects/readiness; there is still no AI dialog, full automation, or Lese WASM execution. The local installed app remains 0.2.0. See [Status](STATUS.md).
 
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
-There are **16 VM operations: 13 reads, one pure parameter edit, and two proposal operations**. Studio domain commands are not all mapped.
+The post-0.3.3 working tree has **22 saved-World VM operations: 17 reads, three pure parameter edits, and two proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads and two pure menu edits are added. Studio domain commands are not all mapped.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
 | Understand saved projects | World summary/error presence; object search/paging/provenance; bounded field reads | Detailed diagnostics, complete source, relations/resources |
 | Change fields | One reviewed `property.set` proposal with explicit host apply | Multi-object batches, arbitrary source/property-path writes |
-| First scene behavior | Instance/script/animation catalogs, pure clip fill, one `behavior.create` proposal | Existing behavior editing, script round trip, track/member/action helpers |
+| First scene behavior | Instance/script/animation and menu-member catalogs, pure clip/menu fill, one `behavior.create` proposal | Existing behavior editing, script round trip, track/action helpers |
 | Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/physics/camera/HUD authoring |
-| Assemble, validate, deliver | No mapped operations | Assembly, build plan/run, task state/cancel/result, export/delivery |
+| Observe host tasks | Independent current-task, state/retention and bounded log reads | Task start/cancel, raw event bodies, complete runtime/build results |
+| Assemble, validate, deliver | No mapped assembly/build commands | Assembly, build plan/run, export/delivery |
 | Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
 
 Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
 
 <a id="准备本机执行工具"></a>
+## Host-task read scope
+
+The working tree adds a separate **three-operation** task scope alongside the existing 22 saved-World operations. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
+
+| Typed task operation | Result | Boundaries |
+| --- | --- | --- |
+| `studio.task.current()` | Optional JSON String describing the current task | `null` if no task; exact admitted identity is rechecked |
+| `studio.task.summary(job_id)` | JSON String with identity, status, phase and retention counters | No complete build plan, source, runtime observation or diagnostics body |
+| `studio.task.logs(job_id, offset)` | JSON String containing one validated output receipt | At most 256 UTF-16 log units; events disabled; complete JSON within 4 KiB |
+
+Submit to the existing `/api/leselang/run` endpoint with an exact union:
+
+```json
+{
+  "scope": "host-task",
+  "expectedJobId": "00000000-0000-4000-8000-000000000001",
+  "source": "fn main(job_id: string) = studio.task.logs(job_id: job_id, offset: 0)",
+  "arguments": { "job_id": "00000000-0000-4000-8000-000000000001" }
+}
+```
+
+Use a real current job UUID from the task catalog. `expectedJobId: null` allows an empty current-task query, not a wildcard job. This scope rejects saved-World fields and `allowProposals`. Only `studio.task.read` is granted, subject to the trusted host policy; World and proposal operations are absent. Entry/final checks bind job UUID, backend, kind and admission-time top-level build/snapshot IDs. Missing IDs stay `null`; completion never infers identity from a newly produced plan. Live status, phase and output counters may advance without a false identity conflict. Replaced/closed tasks and revoked grants reject results. Canceling the Lese read retires that read, without canceling the execution job. Author data may be offline because this path does not capture World.
+
+A verified response has `scope: "host-task"`, task identity, the VM report and an empty `proposals` list. The native compiler/VM and its existing carrier profile remain unchanged. The standalone CLI owns no GUI task service and does not claim cross-process access. The graphical Lese source dialog remains a saved-World editor in this slice; task mode is available through the typed service/HTTP contract. Starting/canceling jobs, detailed runtime results, raw event bodies, assemblies, builds and delivery remain unmapped to Lese. See [transport architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [scoped evidence](test-results/project-job-output/README.md).
+
 ## Prepare the local execution tool
 
 Studio vendors the official JavaScript bridge; explicitly prepare the Rust worker locally. Reading the catalog checks existence/executability only: no worker launch, download, or arbitrary version probing. Actual execution validates worker v4 strictly.
@@ -66,7 +92,8 @@ npm run leselang:prepare -- --source /absolute/path/to/leselang --output /absolu
 Reads/runs can stop. Once ordinary World publishing starts, the UI awaits the result and blocks repeated apply. Read-only editing policy permits queries only. Android, static browsing, and remote hosts do not gain local process execution.
 
 <a id="十六个宿主操作"></a>
-## The 16 host operations
+<a id="the-16-host-operations"></a>
+## The 22 host operations
 
 Execution profile is `lese.operations`. SDK operation definitions contain `name`, named `parameters`, `result`, and `capability`, without handlers or grants.
 
@@ -88,6 +115,17 @@ Execution profile is `lese.operations`. SDK operation definitions contain `name`
 | `studio.behavior.creation.source.summary` | `scene_object_id: string`, `source_object_id: string` | `string`: source/name/optional parameter-contract JSON, no TXT content |
 | `studio.behavior.creation.animation.fill` | `scene_object_id: string`, `parameters: string`, `parameter: string`, `clip_id: string` | `string`: complete parameter JSON, one existing String replaced |
 | `studio.behavior.propose_create` | `scene_object_id: string`, `document_type: string`, `source_path: string`, `content: string` | `string`: first-create proposal ID |
+
+The working tree adds the following operations, all under `studio.world.read`:
+
+| Operation | Named parameters | Result |
+| --- | --- | --- |
+| `studio.behavior.creation.menu.assemblies.page` | `scene_object_id: string`, `offset: integer` | `string_list`: containing assembly IDs |
+| `studio.behavior.creation.menu.assembly.summary` | `scene_object_id: string`, `assembly_object_id: string` | `string`: assembly metadata, scene provenance and member count |
+| `studio.behavior.creation.menu.members.page` | `scene_object_id: string`, `assembly_object_id: string`, `offset: integer` | `string_list`: saved member-scene IDs |
+| `studio.behavior.creation.menu.member.summary` | `scene_object_id: string`, `assembly_object_id: string`, `member_scene_id: string` | `string`: exact member identity/name/source and assembly/scene provenance |
+| `studio.behavior.creation.menu.set_target` | `scene_object_id`, `assembly_object_id`, `parameters`, `item_id`, `target_scene_id`: all `string` | `string`: complete parameter JSON with one existing navigation target replaced |
+| `studio.behavior.creation.menu.append` | `scene_object_id`, `assembly_object_id`, `parameters`, `item_id`, `label`, `command`, `target_scene_id`: all `string` | `string`: complete parameter JSON with one navigation item appended |
 
 All reads/pure fills require `studio.world.read`. Field proposals require `studio.property.propose`; first behavior requires `studio.behavior.propose`. Proposal grants require explicit request opt-in and host policy. Signatures, types, and grants are checked for the whole program, including cold branches, before any callback. Programs cannot grant themselves permission.
 
@@ -123,6 +161,22 @@ Pure fill returns complete JSON, without a proposal/write. The target must be an
 
 The public reviewed proposal includes full source, new/scenario identities, type/path/revisions, and `changes`: `behavior.create` plus scene `relation.add`. Those are **two logical changes across three actual files**: new source, new registration, original scene registration. Explicit apply preserves scene source, TXT, animation, and unrelated registration content. Workspace, worker 4, author/runtime formats, and the boot-only 24-module/46-capability assembly stay unchanged. See [Original slice](test-results/scene-behavior-create-animation/README.md) and [0.3.2 release checks](test-results/release-0.3.2/README.md), at their recorded versions.
 
+## First-create menu catalogs and pure edits
+
+Read assembly IDs, then one assembly summary/member page and one member summary as needed. The host uses the existing saved scene/assembly/input reference service, validates every reference against the frozen World, and caches directories by scene and explicit assembly. No first assembly or member is selected implicitly. Paging avoids returning all names in a single scalar; oversized complete summaries fail without truncation.
+
+Both menu edits use the same [first-create helper](SCENE_BEHAVIORS.md#connect-menu-targets-during-first-creation). The complete parameters must already contain String `items_json` and `display_mode: "scene"`; target must be another saved member. `set_target` preserves existing command, label and retry values; `append` accepts only `scene`/`retry`, appends without reordering, and gives a new retry explicit empty values. Paused menus are outside this convenience operation.
+
+```leselang
+fn main(scene: string, assembly: string, parameters: string, target: string) =
+  studio.behavior.creation.menu.append(
+    scene_object_id: scene, assembly_object_id: assembly,
+    parameters: parameters, item_id: "start", label: "Start game",
+    command: "retry", target_scene_id: target)
+```
+
+The result is complete parameter JSON, never a proposal or author write. Both input/output have the existing 4096-byte bound; other raw source is retained. Callers may put the result in an explicit complete behavior declaration, then separately use the existing `behavior.propose_create` review/apply path. No new proposal capability, publisher, runtime/author format or engine tool is introduced. Missing reference ports report `behavior_references_unavailable` independently of runtime/proposal readiness. [Acceptance](test-results/scene-behavior-create-menu/README.md) distinguishes the real GUI author task, native VM and actual engine checks.
+
 <a id="运行提案与应用的边界"></a>
 ## Run, proposal, and apply boundaries
 
@@ -134,6 +188,8 @@ Source + string arguments + saved World revision
   → Clean worker exit + SDK single validation + saved-state recheck
   → Published proposal ID → explicit host apply → existing locks/rechecks/save
 ```
+
+In the working-tree backend, first-create menu inspection starts its creation-context and member-directory reads concurrently through the host-owned [saved-read group](WORLD_PROJECTION.md#backend-saved-read-ownership). Both results are checked against the frozen World; cancellation is checked before use and creation errors keep precedence. Completed captures are never reused by a later request. Native acceptance counts three physical captures for a one-directory menu run rather than four: entry, one shared domain capture and final verification. CLI also retains its independent expected-revision read. All twenty-two operation signatures/grants, both proposal publishers and explicit apply are unchanged. See [scoped evidence](test-results/world-snapshot-backend/README.md); this backend scheduling change introduces no Lese operation or runtime/worker upgrade.
 
 One program may prepare **one proposal total** across both types. A second proposal, later source failure, abnormal exit, invalid receipt/trailing output, cancellation, revoked permission, or revision change prevents publication. There is no program-callable `apply` operation.
 
@@ -178,6 +234,10 @@ CLI reads or proposes only. Exiting closes its service, so another process canno
 <a id="宿主模块与依赖"></a>
 ## Host interfaces and dependencies
 
+The working-tree GUI's [source-layout worker](ARCHITECTURE.md#asynchronous-source-worker) moves only existing stateless Rust source inspection/patching to a browser Worker. Lese continues to execute through its independent native Rust VM and existing saved-state/domain ports. All **22 operation signatures, grants and proposal publishers remain unchanged**: a computation's execution location creates no new semantic operation or permission. Source-layout editing remains an explicit unmapped GUI workflow; this slice does not expose DOM calls, add a generic RPC or map layout/Save through Lese. Execution and authoring verification belong in the separate [source-worker record](test-results/scene-source-worker/README.md); moving GUI computation alone establishes no additional VM capability.
+
+The working-tree [preview-image leases](ARCHITECTURE.md#scene-preview-image-ownership) likewise change resource ownership inside existing GUI handoffs. Preview, temporary handoff and editor share read-only drawables from one exact captured preview; lease identity conveys no author permission. No semantic command, job or author write is added, so all **22 signatures, grants and proposal publishers remain unchanged**. Existing saved/source/recipe layout editing remains explicitly unmapped through Lese. Real VM acceptance continues through the existing domain ports; [image-resource evidence](test-results/scene-preview-image-resources/README.md) does not imply new automation coverage.
+
 Local routes are `GET /api/leselang`, `POST /api/leselang/run`, and `POST /api/leselang/apply`, using existing session/authentication/request checks. Run includes source, string arguments, `expectedWorldId`, `expectedRevision`, and optional `allowProposals`. HTTP never exposes full worker paths or accepts an executable.
 
 Catalog retains SDK `operations`, `world`, `canPropose`, and budgets, and adds:
@@ -191,7 +251,7 @@ Catalog retains SDK `operations`, `world`, `canPropose`, and budgets, and adds:
 
 Carrier `runtime.protocolVersion` is optional; native uses 4. The compatibility top-level field copies it or is `null`. Worker4 is not a universal domain protocol. The separate [control manifest](../engine/leselang-control-manifest.mjs) uses schema 1, incremental coverage, saved-world snapshots, without adding fields to strict SDK operation signatures.
 
-Unavailable reasons may combine `runtime_unavailable`, `behavior_creation_unavailable`, `animation_directory_unavailable`, and `proposal_policy_denied`. Catalog availability describes host readiness at read time, not program grants. Dispatch still checks opt-in, permissions, revisions, and domain rules. Catalogs grant no model process/filesystem access.
+Unavailable reasons may combine `runtime_unavailable`, `behavior_creation_unavailable`, `animation_directory_unavailable`, `behavior_references_unavailable`, and `proposal_policy_denied`. Catalog availability describes host readiness at read time, not program grants. Dispatch still checks opt-in, permissions, revisions, and domain rules. Catalogs grant no model process/filesystem access.
 
 Boot-only `org.viento.leselang-control` supplies `workbench.leselang` and depends on document/World modules. Module enabled, host support, worker availability, and write policy are separate; there is no new dynamic-plugin/hot-unload mechanism.
 

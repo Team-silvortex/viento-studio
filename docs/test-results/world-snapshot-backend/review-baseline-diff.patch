@@ -1,0 +1,124 @@
+--- baseline/scripts/adapters/node-world-projection.mjs
++++ current/scripts/adapters/node-world-projection.mjs
+@@ -85,11 +85,12 @@
+   return (await readWorldSnapshot(root)).projection;
+ }
+ 
+-export function createWorldQueryService(root) {
++export function createWorldQueryService(root, { readSnapshot = readWorldSnapshot } = {}) {
++  if (typeof readSnapshot !== 'function') throw new TypeError('World queries require a trusted snapshot reader.');
+   let reading = null;
+   return async (query = {}) => {
+     validateWorldQuery(query);
+-    if (!reading) reading = readWorldProjection(root).finally(() => { reading = null; });
++    if (!reading) reading = Promise.resolve(readSnapshot(root)).then(observed => observed.projection).finally(() => { reading = null; });
+     return queryWorldProjection(await reading, query);
+   };
+ }
+--- baseline/scripts/lib/scene-behavior-creation-service.mjs
++++ current/scripts/lib/scene-behavior-creation-service.mjs
+@@ -13,13 +13,14 @@
+ const validText = value => typeof value === 'string' && !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value);
+ const fail = () => { throw createError(400, 'Invalid behavior creation context request.', {}, 'world_command_invalid'); };
+ 
+-export function createSceneBehaviorCreationService(root) {
++export function createSceneBehaviorCreationService(root, { readSnapshot = readWorldSnapshot } = {}) {
++  if (typeof readSnapshot !== 'function') throw new TypeError('Behavior creation requires a trusted snapshot reader.');
+   return Object.freeze({ async inspect(payload) {
+     if (!payload || typeof payload !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(payload))) fail();
+     const keys = Reflect.ownKeys(payload), property = Object.getOwnPropertyDescriptor(payload, 'sceneObjectId');
+     if (keys.length !== 1 || keys[0] !== 'sceneObjectId' || !property?.enumerable || !Object.hasOwn(property, 'value') || !uuid(property.value)) fail();
+     const sceneObjectId = property.value;
+-    const observed = await readWorldSnapshot(root);
++    const observed = await readSnapshot(root);
+     const { scene, instances } = inspectBehaviorCreateScene(observed.source, observed.projection, sceneObjectId);
+     const sourceObjects = new Map(observed.projection.objects.map(object => [object.id, object]));
+     const object = sourceObjects.get(sceneObjectId);
+--- baseline/scripts/lib/doc-api-service.mjs
++++ current/scripts/lib/doc-api-service.mjs
+@@ -11,8 +11,7 @@
+ import { createSceneCompositionCreateService } from './scene-composition-create-service.mjs';
+ import { createSceneBehaviorDirectoryService } from './scene-behavior-directory-service.mjs';
+ import { createSceneAudioCreationService } from './scene-audio-creation-service.mjs';
+-import { createSceneBehaviorCreationService } from './scene-behavior-creation-service.mjs';
+-import { createSceneBehaviorReferenceDirectoryService } from './scene-behavior-reference-directory-service.mjs';
++import { createStudioWorldReadServices } from './studio-world-read-services.mjs';
+ import { createSceneBehaviorAuthoringService } from './scene-behavior-authoring-service.mjs';
+ import {
+   EDIT_ROOT_PREFIXES,
+@@ -40,7 +39,6 @@
+ import { createDocumentStore } from '../../engine/document-store.mjs';
+ import { createError } from '../../engine/service-error.mjs';
+ import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
+-import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
+ import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
+ import { readTransactionStatus, readWorldFence, assertWorldFence } from './world-transaction-state.mjs';
+ import { createProjectBuildService } from './project-build-service.mjs';
+@@ -70,7 +68,7 @@
+   const sceneAudioCreation = createSceneAudioCreationService(PROJECT_ROOT);
+   const sceneAnimationDirectory = createSceneAnimationDirectoryService(PROJECT_ROOT);
+   const sceneAudioDirectory = createSceneAudioDirectoryService(PROJECT_ROOT);
+-  const sceneBehaviorReferenceDirectory = createSceneBehaviorReferenceDirectoryService({ PROJECT_ROOT });
++  const { queryWorld, behaviorCreation: sceneBehaviorCreation, behaviorReferences: sceneBehaviorReferenceDirectory } = createStudioWorldReadServices(PROJECT_ROOT);
+   const sceneAudioUsage = createSceneAudioUsageService(PROJECT_ROOT);
+   const sceneAnimationUsage = createSceneAnimationUsageService(PROJECT_ROOT);
+   const sceneAnimationTargets = createSceneAnimationTargetsService(PROJECT_ROOT);
+@@ -78,9 +76,7 @@
+   const scenePhysics2DTargets = createScenePhysics2DTargetsService(PROJECT_ROOT);
+   const scenePhysics2DCreation = createScenePhysics2DCreationService(PROJECT_ROOT);
+   const sceneAnimationCreation = createSceneAnimationCreationService(PROJECT_ROOT);
+-  const sceneBehaviorCreation = createSceneBehaviorCreationService(PROJECT_ROOT);
+   const sceneBehaviorDirectory = createSceneBehaviorDirectoryService(PROJECT_ROOT);
+-  const queryWorld = createWorldQueryService(PROJECT_ROOT);
+   const commandWorld = createWorldCommandService(PROJECT_ROOT);
+   const projectBuildEnabled = options.projectBuildEnabled ?? process.platform === 'linux';
+   const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...executionHostConfiguration(), onAuthorWrite: invalidateIndexCache, deliveryEnabled: true });
+--- baseline/scripts/leselang.mjs
++++ current/scripts/leselang.mjs
+@@ -4,11 +4,9 @@
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { parseArgs } from 'node:util';
+-import { createWorldQueryService } from './adapters/node-world-projection.mjs';
+ import { createWorldCommandService } from './adapters/node-world-commands.mjs';
+ import { createLeselangService } from './lib/leselang-service.mjs';
+-import { createSceneBehaviorCreationService } from './lib/scene-behavior-creation-service.mjs';
+-import { createSceneBehaviorReferenceDirectoryService } from './lib/scene-behavior-reference-directory-service.mjs';
++import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
+ import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
+ import { LESELANG_LIMITS } from '../engine/leselang-control.mjs';
+ 
+@@ -22,9 +20,8 @@
+   }
+   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
+   const root = await fs.realpath(path.resolve(values.root));
+-  const queryWorld = createWorldQueryService(root), executeWorldCommand = createWorldCommandService(root);
+-  const creation = createSceneBehaviorCreationService(root), animation = createSceneAnimationDirectoryService(root);
+-  const references = createSceneBehaviorReferenceDirectoryService({ PROJECT_ROOT: root });
++  const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);
++  const executeWorldCommand = createWorldCommandService(root), animation = createSceneAnimationDirectoryService(root);
+   const service = createLeselangService({ queryWorld, executeWorldCommand,
+     inspectBehaviorCreation: payload => creation.inspect(payload), inspectBehaviorReferences: payload => references.inspect(payload), inspectAnimationDirectory: payload => animation.inspect(payload) });
+   try {
+--- baseline/scripts/lib/leselang-service.mjs
++++ current/scripts/lib/leselang-service.mjs
+@@ -138,8 +138,17 @@
+           if (typeof inspectBehaviorReferences !== 'function') throw leselangError('leselang_domain_unavailable', 'Behavior reference inspection is unavailable.', 422);
+           const key = JSON.stringify([sceneId, assemblyId]);
+           if (!referenceReads.has(key)) referenceReads.set(key, (async () => {
+-            const origin = creationOrigin(await creation(sceneId));
+-            const raw = await inspectBehaviorReferences({ sceneObjectId: sceneId, assemblyObjectId: assemblyId }); checkSignal(signal);
++            // Both domains read the same saved state; the trusted backend may
++            // coalesce their concurrent capture. Observe both rejections, retain
++            // creation's error precedence, and keep cancellation consumer-local.
++            const [created, inspected] = await Promise.allSettled([
++              creation(sceneId),
++              Promise.resolve().then(() => inspectBehaviorReferences({ sceneObjectId: sceneId, assemblyObjectId: assemblyId })),
++            ]);
++            checkSignal(signal);
++            if (created.status === 'rejected') throw created.reason;
++            if (inspected.status === 'rejected') throw inspected.reason;
++            const origin = creationOrigin(created.value), raw = inspected.value;
+             domainScene(raw, sceneId, 'revision');
+             const catalog = captureSceneBehaviorCreateReferences(origin, raw);
+             if (assemblyId !== null && catalog.selectedAssembly?.objectId !== assemblyId

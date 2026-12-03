@@ -1,0 +1,105 @@
+{
+  "kind": "read-only-mainline-transport-audit",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "date": "2026-12-03",
+  "evidenceType": "source inspection only; no tests or benchmarks executed",
+  "recommendedPriority": "Useful next transport slice, but resource-reference ownership can be smaller than changing all build polling consumers. Do not combine a generic job RPC rewrite with resource work.",
+  "observedHotPath": [
+    {
+      "path": "web/modules/app-project-build.js",
+      "lines": [
+        1680,
+        1720,
+        1724
+      ],
+      "finding": "While running or checking a tool, normal GUI polls full PROJECT_BUILD_API_PATH every 1000 ms, or every 3000 ms following errors; request timeout 15000 ms. There is one in-flight refresh at a time."
+    },
+    {
+      "path": "scripts/lib/project-build-service.mjs",
+      "lines": [
+        358,
+        380,
+        382
+      ],
+      "finding": "status() returns cloned backend descriptor, all scene/preview catalogs, complete job, latest build, all project summaries, management metadata on every poll."
+    },
+    {
+      "path": "scripts/lib/project-build-service.mjs",
+      "lines": [
+        327,
+        329,
+        333,
+        346,
+        352
+      ],
+      "finding": "Normal status also refreshes World-backed scenes at most every three seconds; forced refresh always refreshes. Commands independently readScenes(refresh:true); do not replace command freshness with the polling cache."
+    },
+    {
+      "path": "scripts/lib/project-build-service.mjs",
+      "lines": [
+        430,
+        447,
+        521
+      ],
+      "finding": "Complete runtime/physics/pause/clock/frames/event-position/audio/animation/causal observation objects are cloned on progress and again by status(). Existing domain DTO retention and protocol validation are independent of raw-history retention."
+    },
+    {
+      "path": "web/modules/app-project-build.js",
+      "lines": [
+        1661,
+        1665,
+        1675
+      ],
+      "finding": "Every render replaces raw behavior-event list and reconstructs diagnostics/raw events/log text, even when raw detail is closed."
+    }
+  ],
+  "existingLimits": {
+    "jobs": "one current owned job; replaced by next admitted command; active capacity one per service; no job history ledger",
+    "logs": {
+      "limit": 32768,
+      "unit": "utf16-code-units",
+      "counter": "retention.logs.total/retained/dropped",
+      "surrogateBoundary": "if truncation bisects a pair both units are dropped"
+    },
+    "events": {
+      "limit": 128,
+      "unit": "records",
+      "counter": "retention.events.total/retained/dropped",
+      "suiteReset": "caseStarted clears ring while total remains monotonic, dropped is reset to total"
+    },
+    "diagnostics": 256,
+    "projectRetention": "three trusted automatically owned outputs, plus preserved/previous-session projects; catalog count is not asserted globally bounded here",
+    "runtimeDomain": "Project protocol 1 baseline, supported evolved versions through 11; max 64 visits, 4096 project frames, 131072-character input line; DTO bounds 8/16/24/32 MiB and later specializations are admission budgets, not measured expected transfer sizes",
+    "executionTimeout": "service 1..300000 ms; window run 300000 ms; CLI ordinary allowed timeout up to 3600000 ms; no increase proposed"
+  },
+  "smallestDeliverable": {
+    "scope": "Opt-in bounded raw-output read port for current exact job, retaining legacy full status unchanged; do not yet split every runtime observation/editor region.",
+    "portablePort": "readJobOutput({jobId, logAfter, eventAfter, logLimit, eventLimit}) with exact job UUID owner, absolute counters and explicit available start/end; return detached bounded chunks plus retention/gap metadata.",
+    "cursorSemantics": "UTF-16 log offsets and accepted raw-event sequence positions are separate; no byte/codepoint conflation. A cursor below dropped history returns explicit gap plus retained suffix, not replay-as-new. Future cursor is invalid; wrong/replaced job is missing, never silently another job. Cursor can be repeated idempotently without stateful host subscriber memory. Align returned log boundaries to full surrogate pairs and describe skipped units.",
+    "gui": "Transport raw history only when current raw/behavior display needs it; preserve status/diagnostics and all runtime observation consumers. GUI reconstructs bounded view using server gap metadata and deduplicated absolute ranges. Close/reopen/job/backend switch revokes pending response ownership. No separate unbounded browser ledger.",
+    "costMeasurement": "Compare exact JSON response byte sums and host returned-string lengths/allocation counters under a legal log-heavy job with unchanged polls and append-heavy polls. Existing saturated log alone retransmits at least 32768 ASCII bytes each poll; exact whole-response savings must be measured, not inferred as total performance gain.",
+    "followup": "After measured benefit, introduce lightweight job summary plus independently versioned detail sections. This needs atomic capture of section revisions, job/backend/build/snapshot ownership and catalog invalidation; generic ETag of full serialized payload saves network only and still repeats clone/stringify work."
+  },
+  "risks": [
+    "Raw ring is deliberately lossy. No API may claim missing/replayed-event-free across dropped history; explicit gaps are the correct observable contract.",
+    "Suite caseStarted clears raw ring within one job. Event total handles absolute positions, but a plain array index cursor is incorrect.",
+    "Output observed during cancellation/pipe drainage is admitted before aborted-phase check. Terminal/cancel state is not proof no later log/event append can be observed.",
+    "Tool replacement, source offline, catalog diagnostics and previous-session frozen artifacts already have special behavior; a lightweight poll must not silently change them.",
+    "A full status job payload is read-only, but POST includes author-document actions, cancel and execution; keep the new read port outside generic action dispatch and with current localhost/auth rules.",
+    "HTTP full GET currently accepts only optional refresh=1 and rejects unknown/repeated parameters. Opt-in query changes require strict validation/compatibility coverage.",
+    "No author source, runtime protocol, frozen plan or persisted record format needs to change for raw transport cursors."
+  ],
+  "controlCoverage": {
+    "cli": "scripts/project-build.mjs executes directly via adapters and does not connect to host-owned GUI jobs. It has no live status/output cursor handle. Do not pretend a new standalone CLI invocation can read another process’s in-memory job.",
+    "lese": "Current 22 operations have no assembly/build/task read/cancel/result mapping. docs/LESELANG_CONTROL.md line 21 explicitly records the gap. A source transport-only refactor does not require inventing an unrelated operation, but AGENTS requires checking and naming this existing gap; expanding task domain controls must add a narrow typed read with independent readiness/grants and real Rust VM acceptance.",
+    "minimumAcceptance": "GUI real browser + shared portable read-port unit/host/HTTP conformance; preserve existing CLI build/run/inspect regressions and actual native VM grant/cancellation/author-read path. If exposing Lese task reads, test exact job ownership, denial, missing/replaced job, gap/limit, cancellation and zero author writes in real VM. Keep output untrusted text."
+  },
+  "testsToExtend": [
+    "scripts/tests/project-build-retention.test.mjs: existing controlled fixture emits >limit output and 140 events with a deferred active job; ideal deterministic cursor oracle",
+    "scripts/tests/project-build-retention-ui.test.mjs: retention labels, 1200-event raw view, focused raw element preservation",
+    "scripts/tests/project-build-http.test.mjs: strict local/auth/query gates, cancel finality, observation query ownership",
+    "scripts/tests/project-build-service.test.mjs: current job replacement/close/busy behavior",
+    "scripts/tests/runtime-case-suite-host.test.mjs: case reset and receipt ownership",
+    "scripts/tests/project-build-smoke.mjs or scoped real-browser driver: raw output append/no-change, scroll/focus and late response revocation"
+  ]
+}

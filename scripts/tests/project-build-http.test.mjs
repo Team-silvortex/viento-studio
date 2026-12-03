@@ -218,7 +218,10 @@ test('build HTTP requires write auth and JSON, rejects untrusted origins and unk
     assert.equal(response.data.errorCode, 'build_request_invalid');
   }
   assert.equal((await h.request(undefined, { headers: authorized, rawBody: '{broken' })).status, 400);
-  for (const query of ['?root=/tmp', '?refresh=0', '?refresh=1&refresh=1']) {
+  for (const query of ['?root=/tmp', '?refresh=0', '?refresh=1&refresh=1', '?raw=1', '?raw=0&raw=0', '?output=0',
+    '?output=1', '?output=1&refresh=1', '?output=1&raw=0', '?output=1&output=1',
+    `?output=1&jobId=${sceneId}&logAfter=-1&eventAfter=0`, `?output=1&jobId=${sceneId}&logAfter=01&eventAfter=0`,
+    `?output=1&jobId=${sceneId}&logAfter=0&eventAfter=0&logLimit=1`, `?output=1&jobId=${sceneId}&logAfter=0&eventAfter=0&eventLimit=129`]) {
     assert.equal((await h.request(undefined, { pathname: route + query })).status, 400, query);
   }
   assert.equal((await h.request(undefined, { method: 'DELETE', headers: authorized })).status, 405);
@@ -236,6 +239,17 @@ test('build HTTP requires write auth and JSON, rejects untrusted origins and unk
   const complete = await h.settled(plan.data.job.id);
   assert.equal(complete.job.status, 'succeeded', JSON.stringify(complete));
   assert.match(complete.job.plan.snapshotId, /^sha256:/);
+  const light = await h.request(undefined, { pathname: route + '?raw=0' });
+  assert.equal(light.status, 200); assert.equal(Object.hasOwn(light.data.job, 'logs'), false); assert.equal(Object.hasOwn(light.data.job, 'events'), false);
+  assert.deepEqual(light.data.job.retention, complete.job.retention); assert.deepEqual(light.data.job.plan, complete.job.plan);
+  assert.deepEqual(light.data.job.output, { format: 'viento-project-job-output-reference', schemaVersion: 1 });
+  const outputQuery = `?output=1&jobId=${complete.job.id}&logAfter=0&eventAfter=0&logLimit=0&eventLimit=0`;
+  const raw = await h.request(undefined, { pathname: route + outputQuery });
+  assert.equal(raw.status, 200); assert.match(raw.headers.get('cache-control'), /no-store/); assert.equal(raw.data.jobId, complete.job.id);
+  assert.equal(raw.data.buildId, null); assert.equal(raw.data.snapshotId, null); assert.equal(raw.data.logs.next, 0); assert.deepEqual(raw.data.events.items, []);
+  assert.equal((await h.request(undefined, { pathname: route + outputQuery.replace(complete.job.id, sceneId) })).status, 404);
+  assert.equal((await h.request(undefined, { pathname: route + outputQuery.replace('logAfter=0', 'logAfter=1') })).status, 409);
+
   const missingTool = await h.request({ action: 'build', sceneId }, { headers: authorized });
   assert.equal(missingTool.status, 422); assert.equal(missingTool.data.errorCode, 'build_tool_required');
   assert.deepEqual(await files(h.cache), []);

@@ -31,7 +31,7 @@ async function fixture({ dirty = false, inherit = true, overrideValues = {} } = 
   const resolved = await resolveSceneCompositionPreview(observed, ids.scene, { digest: hash });
   assert.equal(resolved.ok, true, JSON.stringify(resolved.diagnostics));
   const plan = scene2DModelToPlan(resolved.model), baseSourceRevision = dirty ? `sha256:${'b'.repeat(64)}` : source.sourceRevision;
-  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId,
+  const model = { ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId, snapshotId: source.sourceRevision,
     scene: plan.scene, actors: plan.actors, composition: resolved.composition, sourceLocations: resolved.model.sourceLocations,
     sceneStructure: createSceneStructure(resolved.model), resources: [], diagnostics: [],
     ...(dirty ? { draft: { baseSourceRevision, sourceRevision: source.sourceRevision } } : {}) };

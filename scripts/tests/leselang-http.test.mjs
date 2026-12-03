@@ -199,3 +199,25 @@ test('real router preserves complete behavior creation review and unknown apply 
   const unknown = await f.request(LESELANG_API_PATHS.apply, { method: 'POST', headers: auth, payload: { proposalId } });
   assert.equal(unknown.status, 409); assert.equal(unknown.body.errorCode, 'leselang_apply_unknown'); assert.equal(unknown.body.outcome, 'unknown'); assert.equal(dispatches, 1);
 });
+
+
+test('host-task catalog uses only its exact read scope and task runs retain their strict body', async () => {
+  const f = fixture(), seen = [];
+  f.service.leselangControl.catalog = async (options, { signal } = {}) => {
+    seen.push({ options, signal }); return { supported: true, scope: 'host-task', available: true, operations: [], currentTask: null };
+  };
+  const catalog = await f.request(`${LESELANG_API_PATHS.catalog}?scope=host-task`);
+  assert.equal(catalog.status, 200); assert.equal(catalog.body.data.scope, 'host-task');
+  assert.deepEqual(seen[0].options, { scope: 'host-task' }); assert.ok(seen[0].signal instanceof AbortSignal);
+  assert.match(catalog.headers.get('cache-control'), /no-store/);
+  const task = { scope: 'host-task', source: 'fn main() = studio.task.current()', arguments: {}, expectedJobId: null };
+  const result = await f.request(LESELANG_API_PATHS.run, { method: 'POST', payload: task, headers: auth });
+  assert.equal(result.status, 200); assert.deepEqual(f.calls[0].input, task);
+  for (const query of ['scope=world', 'scope=host-task&scope=host-task', 'scope=host-task&root=/tmp', 'scope=host-task&runtime=wasm']) {
+    assert.equal((await f.request(`${LESELANG_API_PATHS.catalog}?${query}`)).status, 400);
+  }
+  for (const pathname of [LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply]) {
+    assert.equal((await f.request(`${pathname}?scope=host-task`, { method: 'POST', payload: task, headers: auth })).status, 400);
+  }
+  assert.equal(seen.length, 1); assert.equal(f.calls.length, 1);
+});

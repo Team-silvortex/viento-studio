@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T14:06:06.786726+00:00",
+  "sourceVersion": "0.3.3 working tree",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "Decoded preview-image ownership across four ordinary layout entry paths; rendering and all author/semantic contracts unchanged.",
+  "application": {
+    "status": "passed",
+    "version": "0.3.3 working tree",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "startedAt": "2026-12-03T13:55:38.284404+00:00",
+    "finishedAt": "2026-12-03T14:04:58.429166+00:00",
+    "durationSeconds": 560.145,
+    "exitCode": 0,
+    "counts": {
+      "tests": 10277,
+      "suites": 0,
+      "pass": 9577,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedFiles": 2448,
+    "changedInputs": [],
+    "nativeLeseWorkerConfigured": true,
+    "logSha256": "497a194fc12ccc54cc18e590deb77cf3c2b32ff295cc795f59ba2bd869aeb6b8"
+  },
+  "focused": {
+    "status": "passed",
+    "counts": {
+      "tests": 285,
+      "suites": 0,
+      "pass": 285,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "nativeLeseWorkerConfigured": true,
+    "files": 19,
+    "logSha256": "8c19109e562d92cbd41e76934ab36a5fde4f93b6a07eddbae7409a066b1d04b7",
+    "reporter": "Node spec reporter captured to file",
+    "reportExtraction": "Initial wrapper expected TAP # summary and raised IndexError after the completed runner. Counts extracted from the unchanged final Node spec summary; tests were not rerun."
+  },
+  "browser": {
+    "record": "browser/attempt-5/browser.json",
+    "assertions": 107,
+    "browser": "Chrome/158.0.8127.36",
+    "fixture": {
+      "decodedWidth": 2048,
+      "decodedHeight": 2048,
+      "actorSize": [
+        2048,
+        2048
+      ],
+      "imageId": "e714c3f8-a25a-4889-bc0d-1ff2bfac8150",
+      "encodedBytes": 72595,
+      "sha256": "ae9652fc3d70221a4776fdcb4afe0c7b85ae8dee96358508d1b291e18158360a",
+      "width": 4096,
+      "height": 4096,
+      "decodedPixels": 4194304,
+      "rgbaEstimateBytes": 16777216
+    },
+    "phaseCopyCounts": {
+      "saved-layout": 0,
+      "saved-child-after-parent-close": 0,
+      "source-layout": 0,
+      "composition-single-layout": 0,
+      "composition-batch-layout": 0,
+      "repeat-0": 0,
+      "repeat-1": 0,
+      "repeat-2": 0
+    },
+    "referencePixels": 4194304,
+    "sourcesExact": true,
+    "screenshots": 4
+  },
+  "review": {
+    "record": "review-final.json",
+    "resolvedFindings": 3,
+    "remainingFindings": [],
+    "originalFailureRecord": "review.json",
+    "scratchObservationBoundary": "Packaged unsuffixed/final scratch result pairs are duplicate post-fix observations; initial failure observations/pre-fix hashes remain in original review."
+  },
+  "documentation": {
+    "documents": 82,
+    "links": 1526,
+    "localLinks": 1511,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 324,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 216,
+    "implementations": 654,
+    "bindings": 869,
+    "cells": 3476,
+    "dependencyEdges": 685,
+    "workflows": 181,
+    "historicalChains": 50,
+    "referencedFiles": 3364
+  },
+  "initialApplication": {
+    "record": "earlier-attempts/application-initial-result.json",
+    "failed": 33,
+    "reason": "Seven historical recipe-preview fixtures omitted the real snapshotId; one-line fixture fixes close all33 names in a57-test rerun, with production admission unchanged."
+  },
+  "recipeFixtureRerun": {
+    "record": "recipe-preview-fixtures-summary.json",
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "skipped": 0
+  },
+  "preservation": "preservation.json",
+  "proofReview": "proof-review-final.json",
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "limitations": [
+    "Overlapping tests are not a coverage sum.",
+    "Actual Chrome local HTTP and software Canvas2D; no installed Tauri/Android/GPU/RSS/native Studio acceptance.",
+    "One actual legal2048\u00b2 decoded image/reference16MiB logical copy; synthetic4096\u00b264MiB harness is a separate carrier, not actual GUI capacity.",
+    "Only pixel lifetime/copies change; browser compressed loading, decode peak, resampling, tint caches and source worker/main mutable layout owners remain.",
+    "No new semantic/Lese operation, permission, format, protocol, product version, source release, commit, push or installation."
+  ]
+}

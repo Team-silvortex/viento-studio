@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: build HTTP local boundary uses the socket and exact local origin, never forwarded identities
+ok 1 - build HTTP local boundary uses the socket and exact local origin, never forwarded identities
+  ---
+  duration_ms: 0.887166
+  type: 'test'
+  ...
+# Subtest: build HTTP requires write auth and JSON, rejects untrusted origins and unknown inputs without starting jobs
+ok 2 - build HTTP requires write auth and JSON, rejects untrusted origins and unknown inputs without starting jobs
+  ---
+  duration_ms: 564.42543
+  type: 'test'
+  ...
+# Subtest: case document HTTP keeps author authentication, stable source conflicts and job ownership without a configured tool
+ok 3 - case document HTTP keeps author authentication, stable source conflicts and job ownership without a configured tool
+  ---
+  duration_ms: 512.465469
+  type: 'test'
+  ...
+# Subtest: suite HTTP preserves author authentication, exact source CAS and explicit members without engine task side effects
+ok 4 - suite HTTP preserves author authentication, exact source CAS and explicit members without engine task side effects
+  ---
+  duration_ms: 527.137116
+  type: 'test'
+  ...
+# Subtest: tool-check HTTP probes only an explicitly configured host executable and preserves completed plan state
+ok 5 - tool-check HTTP probes only an explicitly configured host executable and preserves completed plan state
+  ---
+  duration_ms: 420.859099
+  type: 'test'
+  ...
+# Subtest: browse service does not publish a build endpoint and a remote-bound edit host disables execution
+ok 6 - browse service does not publish a build endpoint and a remote-bound edit host disables execution
+  ---
+  duration_ms: 628.75296
+  type: 'test'
+  ...
+# Subtest: real Godot HTTP: authenticated member details retain assertion failures offline and reject changed receipts and stale ownership
+ok 7 - real Godot HTTP: authenticated member details retain assertion failures offline and reject changed receipts and stale ownership # SKIP Set VIENTO_GODOT_BIN on Linux to run report HTTP integration
+  ---
+  duration_ms: 0.170109
+  type: 'test'
+  ...
+# Subtest: real Godot HTTP: SIGTERM cancels and reaps an active runtime before the server exits
+ok 8 - real Godot HTTP: SIGTERM cancels and reaps an active runtime before the server exits # SKIP Set VIENTO_GODOT_BIN on Linux to run the real HTTP lifecycle integration
+  ---
+  duration_ms: 0.052151
+  type: 'test'
+  ...
+# Subtest: real Godot HTTP: owner EOF cancels and reaps an active runtime before the server exits
+ok 9 - real Godot HTTP: owner EOF cancels and reaps an active runtime before the server exits # SKIP Set VIENTO_GODOT_BIN on Linux to run the real HTTP lifecycle integration
+  ---
+  duration_ms: 0.058583
+  type: 'test'
+  ...
+# Subtest: host retention starts empty for each task and a tool check preserves the current task
+ok 10 - host retention starts empty for each task and a tool check preserves the current task
+  ---
+  duration_ms: 183.538035
+  type: 'test'
+  ...
+# Subtest: host log and event retention stays bounded while every admitted frame reaches observation
+ok 11 - host log and event retention stays bounded while every admitted frame reaches observation
+  ---
+  duration_ms: 112.910735
+  type: 'test'
+  ...
+# Subtest: host retention survives failed execution without stopping later observation at the history limit
+ok 12 - host retention survives failed execution without stopping later observation at the history limit
+  ---
+  duration_ms: 97.218563
+  type: 'test'
+  ...
+# Subtest: host retention includes output drained after cancel and keeps the complete admitted observation
+ok 13 - host retention includes output drained after cancel and keeps the complete admitted observation
+  ---
+  duration_ms: 114.490554
+  type: 'test'
+  ...
+# Subtest: suite retention counts cleared member history while the next member owns an empty event window
+ok 14 - suite retention counts cleared member history while the next member owns an empty event window
+  ---
+  duration_ms: 301.784479
+  type: 'test'
+  ...
+# Subtest: raw output reads use exact job cursors while light status retains every semantic observation
+ok 15 - raw output reads use exact job cursors while light status retains every semantic observation
+  ---
+  duration_ms: 127.983771
+  type: 'test'
+  ...
+# Subtest: editor build jobs: plans work without an engine and never write the project or cache
+ok 16 - editor build jobs: plans work without an engine and never write the project or cache
+  ---
+  duration_ms: 88.646994
+  type: 'test'
+  ...
+# Subtest: editor build jobs: strict requests, serial ownership, cancel identity and closing gate
+ok 17 - editor build jobs: strict requests, serial ownership, cancel identity and closing gate
+  ---
+  duration_ms: 38.706497
+  type: 'test'
+  ...
+# Subtest: editor build jobs: a checked snapshot cannot silently build newer source
+ok 18 - editor build jobs: a checked snapshot cannot silently build newer source
+  ---
+  duration_ms: 76.748479
+  type: 'test'
+  ...
+# Subtest: editor build jobs: disabled hosts do not discover or execute project inputs
+ok 19 - editor build jobs: disabled hosts do not discover or execute project inputs
+  ---
+  duration_ms: 6.258005
+  type: 'test'
+  ...
+# Subtest: editor build jobs: unavailable artifacts and incompatible tool are rejected without arbitrary paths
+ok 20 - editor build jobs: unavailable artifacts and incompatible tool are rejected without arbitrary paths
+  ---
+  duration_ms: 151.845905
+  type: 'test'
+  ...
+# Subtest: editor tool checks: discovery never identifies, checks are detached and replacement invalidates cached identity
+ok 21 - editor tool checks: discovery never identifies, checks are detached and replacement invalidates cached identity
+  ---
+  duration_ms: 54.550253
+  type: 'test'
+  ...
+# Subtest: editor tool checks: strict host-owned requests and incompatible versions fail early while plans remain available
+ok 22 - editor tool checks: strict host-owned requests and incompatible versions fail early while plans remain available
+  ---
+  duration_ms: 177.815814
+  type: 'test'
+  ...
+# Subtest: editor tool checks: probe owns the shared slot and shutdown aborts and awaits it without replacing the previous job
+ok 23 - editor tool checks: probe owns the shared slot and shutdown aborts and awaits it without replacing the previous job
+  ---
+  duration_ms: 37.750234
+  type: 'test'
+  ...
+# Subtest: editor tool checks: a binary changed during identification cannot publish a ready identity
+ok 24 - editor tool checks: a binary changed during identification cannot publish a ready identity
+  ---
+  duration_ms: 18.105258
+  type: 'test'
+  ...
+# Subtest: editor tool checks: checks preserve successful artifacts, recover after failure and never grant execution identity
+ok 25 - editor tool checks: checks preserve successful artifacts, recover after failure and never grant execution identity
+  ---
+  duration_ms: 152.039959
+  type: 'test'
+  ...
+# Subtest: editor frozen jobs remain observable and usable when author sources go offline, without allowing cached-source builds
+ok 26 - editor frozen jobs remain observable and usable when author sources go offline, without allowing cached-source builds
+  ---
+  duration_ms: 3269.598607
+  type: 'test'
+  ...
+# Subtest: editor catalog failures still reject first discovery and source-only sessions without owned frozen builds
+ok 27 - editor catalog failures still reject first discovery and source-only sessions without owned frozen builds
+  ---
+  duration_ms: 46.3095
+  type: 'test'
+  ...
+# Subtest: host compile budgets reach both build and run phases while HTTP cannot override them
+ok 28 - host compile budgets reach both build and run phases while HTTP cannot override them
+  ---
+  duration_ms: 168.132249
+  type: 'test'
+  ...
+# Subtest: host compile budgets reject invalid configuration before creating a build service
+ok 29 - host compile budgets reject invalid configuration before creating a build service
+  ---
+  duration_ms: 1.894755
+  type: 'test'
+  ...
+# Subtest: raw output requests are exact detached records with independent bounded or zero page limits
+ok 30 - raw output requests are exact detached records with independent bounded or zero page limits
+  ---
+  duration_ms: 2.395854
+  type: 'test'
+  ...
+# Subtest: empty and disabled streams retain absolute cursors and task heads never read raw buffers
+ok 31 - empty and disabled streams retain absolute cursors and task heads never read raw buffers
+  ---
+  duration_ms: 1.389999
+  type: 'test'
+  ...
+# Subtest: pages expose eviction gaps and detached selected rows without replaying unavailable records
+ok 32 - pages expose eviction gaps and detached selected rows without replaying unavailable records
+  ---
+  duration_ms: 0.403972
+  type: 'test'
+  ...
+# Subtest: log cursors preserve valid surrogate pairs at both page and arbitrary requested boundaries
+ok 33 - log cursors preserve valid surrogate pairs at both page and arbitrary requested boundaries
+  ---
+  duration_ms: 0.354315
+  type: 'test'
+  ...
+# Subtest: current job identity, counter arithmetic and ahead cursors fail closed
+ok 34 - current job identity, counter arithmetic and ahead cursors fail closed
+  ---
+  duration_ms: 0.392219
+  type: 'test'
+  ...
+# Subtest: raw event pages obey an inclusive UTF-8 response bound and never silently drop one oversized record
+ok 35 - raw event pages obey an inclusive UTF-8 response bound and never silently drop one oversized record
+  ---
+  duration_ms: 17.152096
+  type: 'test'
+  ...
+# Subtest: selected event JSON refuses getters, serializers, sparse rows and forged receipt metadata
+ok 36 - selected event JSON refuses getters, serializers, sparse rows and forged receipt metadata
+  ---
+  duration_ms: 0.874782
+  type: 'test'
+  ...
+# Subtest: the UTF-8 response ceiling includes the exact boundary and rejects the next byte
+ok 37 - the UTF-8 response ceiling includes the exact boundary and rejects the next byte
+  ---
+  duration_ms: 10.048295
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 4456.009335

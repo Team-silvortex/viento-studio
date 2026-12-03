@@ -1,0 +1,34 @@
+✔ verified port handoff shares pixels and releases only the last image owner (2.421867ms)
+✔ one consumer cannot change another consumer map membership (0.258556ms)
+✔ a mismatched or released provided port never falls back to canvas cloning (0.775529ms)
+✔ legacy direct callers keep independent canvas copies through explicit browser ports (0.506763ms)
+✔ a bad legacy image stays a placeholder while its partially initialized copy is released (0.18602ms)
+✔ legacy cleanup continues when an individual canvas disposal throws (0.176863ms)
+✔ legacy maps use intrinsic cross-realm iteration and never caller iterators (0.931573ms)
+✔ legacy map overflow releases earlier copies and never returns a partial owner (0.466968ms)
+✔ source provenance follows actual draft or saved revision and detects disagreement (0.321215ms)
+✔ provenance extraction reads only data descriptors without invoking model accessors (0.408869ms)
+✔ provenance extraction handles data-only models from another realm (0.694366ms)
+✔ canvas root disposal attempts both dimensions and all images after a host setter failure (0.21823ms)
+✔ root and retained image owners have independent lifetime and share opaque drawables (3.009973ms)
+✔ returned maps and the original map cannot mutate ownership membership (0.197121ms)
+✔ duplicate resource IDs sharing one opaque image dispose that image once (0.240823ms)
+✔ separate snapshot pools never reuse or release each other images (0.195507ms)
+✔ an active drawable cannot have two independent pool owners (0.311897ms)
+✔ release retires the whole pool before reentrant cleanup and survives throwing disposers (3.785221ms)
+✔ provenance is detached, frozen and compared across every field (0.566656ms)
+✔ provenance permits an explicit absent source revision without inventing a revision (0.186721ms)
+✔ invalid provenance accessors, serializers, symbols and malformed fields are rejected without invoking code (0.55233ms)
+✔ maps use intrinsic iteration, accept another realm and never invoke caller iterators (1.258428ms)
+✔ entry and reference budgets are bounded without invalidating an active owner (1.917858ms)
+✔ invalid maps, primitive drawables and overlong IDs do not acquire ownership (0.304743ms)
+✔ drawable fields remain opaque and metadata has no drawable references (0.177935ms)
+✔ only original lease objects carry ownership authority (0.177424ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.250922

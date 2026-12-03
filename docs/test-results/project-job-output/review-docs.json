@@ -1,0 +1,176 @@
+{
+  "kind": "read-only-documentation-and-proof-review",
+  "status": "passed-for-current-draft",
+  "repositoryEdits": false,
+  "testsRun": false,
+  "fullApplicationAcceptance": "Pending parent run; this review does not approve or report its outcome. Parent may append actual results later.",
+  "checkedFiles": {
+    "docs/ARCHITECTURE.md": "ec9a88df60b64a7349ac2a71c7c4150232c052892276252019401d3e54e124d2",
+    "docs/LESELANG_CONTROL.md": "d93f2315251ce54c75063ad81017f2e95012f7383a26146e1e48117b24ac4423",
+    "docs/STATUS.md": "b11647559d9e5c7fc0356548b280f0991ca36ba7e01d2b4226952db98dabe651",
+    "docs/ROADMAP.md": "02606d3fc3e66d8faf37af2f219c47c2c2b76cafc8f3c0d38073a2d5f2c14067",
+    "docs/STUDIO_MODULES.md": "9171f7a3980957cf147fd28d7ad0e84fbab908caa9978f2d7626d5717f3a989b",
+    "docs/PROJECT_WORKFLOW.md": "6e39060bec6c3f8e6e05a43e0cb67c24020a52a79bed0a474cb57443f249dd11",
+    "docs/README.md": "60f4c1ad4f8a6daec40f68a42d6fd0f7e6976fe00c4a9c0bd45e659bf4e0a163",
+    "engine/README.md": "3122d9271e9a59cfd036734cb4df094a4bf9d3cc2442dcd6d3059e324f7cf708"
+  },
+  "proofReadme": {
+    "path": "/tmp/viento-job-output/proof-README.md",
+    "sha256": "e8556c2ab35bd7432a67dcc59c75a6bcd6e389c127fdd5d509f62d5fbe453c60",
+    "relativeArtifactLinks": 30,
+    "missingArtifactLinks": []
+  },
+  "wordingFindings": [
+    {
+      "id": "architecture-22-operation-scope",
+      "status": "closed-after-root-fix",
+      "before": "Generic 22 working-tree typed operations could be read as a total including task scope.",
+      "after": "Explicit 22 saved-World typed operations plus separately granted three host-task reads."
+    },
+    {
+      "id": "status-automation-operation-scope",
+      "status": "closed-after-root-fix",
+      "before": "Creation-capabilities row described generic 22 working-tree Lese operations.",
+      "after": "Explicit 22 saved-World operations plus three separately granted host-task reads."
+    }
+  ],
+  "checks": {
+    "portableContract": "DTO including metadata only is <=1 MiB UTF-8 serialized JSON; proof carries exact 1,048,576 DTO versus 1,048,646 representative HTTP envelope measurement. No whole-wire or RSS cap claimed.",
+    "leseCoverage": "Separate host-task API/service/HTTP scope uses only studio.task.read, same owned service, entry/final exact identity and 256 UTF-16/4KiB scalar bounds. No World capture/proposal, job execute/cancel or raw event body authority. Existing GUI remains World-only and CLI has no cross-process task service. Existing 22 saved-World signatures/grants unchanged.",
+    "browser": {
+      "attempt": 3,
+      "assertions": 52,
+      "browser": "Chrome/158.0.8127.36",
+      "sourceCount": 10,
+      "beforeAfterCurrentExact": true,
+      "nineProductionSourcesAllThreeAttemptsUnchanged": true,
+      "sixDtoComparisons": [
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        },
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        },
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        },
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        },
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        },
+        {
+          "fullBytes": 49807,
+          "compactBytes": 4677
+        }
+      ],
+      "unchangedPolls": 3,
+      "cancelledEvents": {
+        "unit": "records",
+        "limit": 128,
+        "total": 144,
+        "retained": 128,
+        "dropped": 16
+      },
+      "earlierAttempts": "Attempt1 arithmetic expected143 vs actual144 retained; Attempt2 passed52 with upper-viewport screenshots; Attempt3 passed52 with scrolled output. Only driver changed."
+    },
+    "godot": {
+      "actualExecutableVersion": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "browser": "Chrome/158.0.8127.36",
+      "windowJobId": "9c76a6e9-6222-4243-a211-c8e508f9238d",
+      "windowStatus": "cancelled",
+      "readyEvent": true,
+      "waylandFallback": true,
+      "renderer": [
+        "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+      ],
+      "scope": "Actual source HTTP workflow with Godot plan/build/headless ready-state-state-finished, graphical ready/close-reopen/cancel, exact diagnostic pointer, 390px Japanese fit and draft/caret preservation. No installed Tauri/Android claim.",
+      "warnings": "X11 unavailable and EGL/libdecor warnings precede successful Wayland/OpenGL ready; evidence does not characterize that as a failed graphical run or hardware benchmark."
+    },
+    "counts": "Host37=34pass+3existing environment skips; UI111pass; Lese116pass; independent UI20pass; independent Lese36+1pass. Groups overlap and README explicitly forbids summing them.",
+    "reproduction": "Both browser commands use the actual driver environment variables and new empty evidence directories. Native test commands are valid focused subsets, not a command claiming to recreate all 116 tests. VIENTO_LESELANG_TEST_WORKER differs correctly from runtime VIENTO_LESELANG_WORKER. Actual Godot command requires an absolute trusted tool and graphical display.",
+    "scope": "English guides distinguish working-tree0.3.3/source release, installed0.2.0, JS/Node implementation, module registry24/capabilities46 and future native work. No version/protocol/installation/release or full-app acceptance claim added."
+  },
+  "screenshots": [
+    {
+      "path": "browser/attempt-3/raw-output.png",
+      "sha256": "d21ce2a01303feb693da396a79be4435dcd7e95c8111c2eb4aa82d1e0692592b",
+      "dimensions": [
+        1440,
+        957
+      ],
+      "visuallyInspected": true
+    },
+    {
+      "path": "browser/attempt-3/task-live-output.png",
+      "sha256": "819c0b2384de9bb81f9bf8dfb28eaeffb87d1fdd3cf3dd73a493292b07d4bbae",
+      "dimensions": [
+        1440,
+        957
+      ],
+      "visuallyInspected": true
+    },
+    {
+      "path": "godot-regression/diagnostic-narrow-ja.png",
+      "sha256": "2b22d74a24a40350e548bcb5517e45486567788df14288b1dd4f48396317ef4b",
+      "dimensions": [
+        390,
+        844
+      ],
+      "visuallyInspected": true
+    },
+    {
+      "path": "godot-regression/draft-guard-narrow-ja.png",
+      "sha256": "54c1b8778484d0c12e31bae302e482453be8ab916d710e9c9522871edc3b2cf8",
+      "dimensions": [
+        390,
+        844
+      ],
+      "visuallyInspected": true
+    },
+    {
+      "path": "godot-regression/plan-zh.png",
+      "sha256": "84392ef99186a855183244545ccc74171ec952212d4b463a4d9e64fbca015b2d",
+      "dimensions": [
+        1440,
+        957
+      ],
+      "visuallyInspected": false
+    },
+    {
+      "path": "godot-regression/running-en.png",
+      "sha256": "6c19171947c97469272b050f8b66525208ffe23031b831c867906ee934377228",
+      "dimensions": [
+        1440,
+        957
+      ],
+      "visuallyInspected": true
+    }
+  ],
+  "evidenceHashes": {
+    "browser/attempt-1/browser.json": "283acc306924bd5c893c979ac90091aa00e9b25201fce034ec678ed2ac176409",
+    "browser/attempt-2/browser.json": "a5647e567b0b11b5f36d5eceab436b32a13857d9a1a8e1438c9f183a86a31178",
+    "browser/attempt-3/browser.json": "61d157e845a7257d21032f101e49e23af940e0d0ff6b1abeefb58f204ff6243d",
+    "godot-regression/browser.json": "ac9adfde8cdfd43874ba0ba10bbb9c8459e881c0bb109a5bb1a51307520497b6",
+    "godot-regression.log": "306a4f0bb1dd683f8c643ed83ce9a888aa3c32be10039650328402c11d015c52",
+    "host-frozen.log": "cbc6a840753c58f150cd653d12729ca4b9de4a7c33fde4476c27c4ffd4483aae",
+    "host-reviewed-final.log": "090251f88b6fff30caf96c865e067cd86055398632ccb068c1e8160e09a8f165",
+    "ui-final.log": "26e2a26d8d06e6f809001b6ef536aa4b65360b6dc5a85f3b7155412665d758f3",
+    "lese-regression-final.log": "c6a35c3c5f5eb3352e09cbbc047ab0fdc7d96530f84da0da4f3ed7d2ecaccad2",
+    "review-ui.json": "b4fd217bed7fb01a5c965ac50e983d8301d6606cf2d1de9a6cd7033ebf4290f6",
+    "review-ui.log": "da888a00312ebde1ec8c6e822109910b2bdec9276ab0262f0d75c7478a3963ad",
+    "review-lese.json": "e257436f38964da4ff2c8d3867feea590705f1a74645abac59398605dd079238",
+    "review-lese-tests.log": "bc1c0f68bef4f5df4f0579c1bc98cb52c7577697bd2d7291b6c7f85e8af3390f",
+    "review-lese-host.log": "91632a5c70eb7a40d9d9bbffc0f5e86d5745e62573a0749bb2af54ed75decc2c",
+    "review-lese-manual.json": "3f3715e5a8fb1899123e4b5e1c41cdb66c874e0541cba4e69d5a236bcaa7a3ce",
+    "review-host.json": "4f88f4014e7a01a56ea6ab57051f720e21a450326a2f9ed25090dec27b9fc2c5",
+    "review-host-probes.json": "176a308c78ad5a5dc7f89c249695ba06ae059b9abad3d3b1394223c585bcfd3d"
+  },
+  "pendingFindings": 0
+}

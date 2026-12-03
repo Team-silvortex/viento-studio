@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-03T11:47:05.718999+00:00",
+  "status": "passed",
+  "checks": {
+    "chromeAuthoring": {
+      "sourceFiles": 38,
+      "unchangedDuringRunAndCurrent": true
+    },
+    "native-gui": {
+      "sourceFiles": 9,
+      "unchangedDuringRunAndCurrent": true,
+      "authorFiles": 22,
+      "generatedFiles": 57,
+      "retainedAuthorAndZipMatch": true
+    },
+    "native-lese": {
+      "sourceFiles": 9,
+      "unchangedDuringRunAndCurrent": true,
+      "authorFiles": 22,
+      "generatedFiles": 57,
+      "retainedAuthorAndZipMatch": true
+    },
+    "originalLeseBrowser": {
+      "sourceFiles": 5,
+      "unchangedDuringRunAndCurrent": true
+    },
+    "productionReview": {
+      "inputs": 14,
+      "allStillExact": true,
+      "findings": []
+    }
+  },
+  "historicalBaselineReport": "final-integrity-audit.json",
+  "note": "Generated ZIP content and retained author source are checked against the raw native-run hashes; runtime/import caches are not author source."
+}

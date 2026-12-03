@@ -1,0 +1,105 @@
+{
+  "scope": "Read-only audit for bounded host-owned project-job output and Lese synchronization. No repository edits or tests executed.",
+  "currentState": {
+    "operations": 22,
+    "worldRead": "studio.world.read",
+    "proposalGrants": ["studio.property.propose", "studio.behavior.propose"],
+    "vmProfile": "lese.operations",
+    "workerProtocol": 4,
+    "savedWorldCoupling": [
+      "scripts/lib/leselang-service.mjs catalog() unconditionally reads World alongside runtime.describe().",
+      "run() captures a saved World and checks mandatory expectedWorldId/expectedRevision before constructing the native host.",
+      "run() reads the World again after VM verification and rejects any revision change.",
+      "web/modules/app-leselang-control.js requires catalog.world to enable Run, and checks result.world against it."
+    ],
+    "hostJobComposition": {
+      "singleton": "scripts/lib/doc-api-service.mjs:82 creates the one projectBuild service for the HTTP editor.",
+      "leseInjection": "The same createDocumentService() composes Lese at line 112, so it can inject a closure over that exact projectBuild service.",
+      "existingHeavyRead": "projectBuild.status() reads project/scenes/tool discovery and JSON-clones the complete job. Do not implement a small Lese query by calling status().",
+      "ownership": "project-build-service.mjs holds one current in-memory job. Random job ID, backend, and admitted run/suite build/snapshot IDs belong to that service instance; another process cannot reconstruct them from the author workspace."
+    },
+    "cli": "scripts/leselang.mjs constructs saved-World/domain services only. It does not connect to the GUI host or own its projectBuild service. Task operations must advertise unavailable there, without creating a second empty projectBuild service."
+  },
+  "recommendedControlShape": {
+    "scope": "host-task",
+    "keepRuntimeProfile": "lese.operations",
+    "whyNotNewWorkerProfile": "The vendored createNodeOperationHost accepts only lese.operations or javascript.operations. A distinct application request scope avoids changing the worker/SDK or claiming a nonexistent runtime profile.",
+    "defaultWorldCompatibility": "Omitted scope preserves the exact existing World request fields, 22 operation registry entries, grants, snapshot admission/final verification and proposal ledger.",
+    "taskRunRequest": {
+      "scope": "host-task",
+      "source": "bounded existing 16KiB Lese source",
+      "arguments": "existing at-most-eight named string arguments",
+      "expectedJobId": "lowercase UUID or explicit null for an admitted no-current-job read"
+    },
+    "taskRunRejects": ["expectedWorldId", "expectedRevision", "allowProposals", "runtime", "executable", "command", "apply", "engine configuration"],
+    "catalog": "Allow exactly one GET scope=host-task query on the existing catalog path, passing catalog({scope:'host-task'}). Default no-query catalog remains unchanged. The task catalog uses native runtime discovery and the cheap host task-head query only; it never captures a World or starts/checks an execution engine.",
+    "taskRegistry": "Register only the new read-only task signatures in host-task scope. World and proposal operations are absent in that registry; never give a task program World/proposal authority through the default registry.",
+    "taskGrant": "studio.task.read",
+    "grantPolicy": "Require the injected read-only host task port plus a strict-true live task-read policy. Do not infer task-output access from studio.world.read or proposal grants. Missing port is unavailable, not a fabricated empty host job service.",
+    "sharedActiveSlot": "World and task runs must share the existing Lese active owner, cancellation and disposal slot, so adding a scope does not enable overlapping unbounded VM hosts.",
+    "response": "Verified scope-tagged read result, exact admitted task identity, native VM report and proposals:[]; never a World apply receipt or an author command."
+  },
+  "recommendedTypedOperations": [
+    {
+      "name": "studio.task.current",
+      "parameters": {},
+      "result": "optional_string",
+      "capability": "studio.task.read",
+      "meaning": "Small JSON head for the exact task admitted to this run, or null when no task was admitted. Do not silently follow a newly replaced job."
+    },
+    {
+      "name": "studio.task.summary",
+      "parameters": {"job_id": "string"},
+      "result": "string",
+      "capability": "studio.task.read",
+      "meaning": "Small typed JSON identity/status/phase/timing/retention-cursor head, with a bounded execution-result status/count summary only. No full plan, runtime snapshot, project directory or diagnostic array."
+    },
+    {
+      "name": "studio.task.logs",
+      "parameters": {"job_id": "string", "offset": "integer"},
+      "result": "string",
+      "capability": "studio.task.read",
+      "meaning": "A complete JSON cursor frame containing at most 256 UTF-16 code units of exact retained raw log text, requested/current/next offsets, retained range, total and explicit gap/hasMore metadata."
+    }
+  ],
+  "typedValueAndBudgetRules": [
+    "The existing SDK integer type is unsigned 64-bit BigInt. Validate offset <= Number.MAX_SAFE_INTEGER before converting to Number; reject invalid/future offsets rather than rounding/clamping.",
+    "Existing VM string and optional_string result values are limited to 4096 UTF-8 bytes. Keep the complete JSON envelope within that budget; do not truncate JSON or author/tool text to fit.",
+    "256 UTF-16 code units cost at most 1536 ASCII bytes under worst JSON control-character escaping, leaving room for fixed small identity/cursor fields. Bound metadata strings and field selection independently.",
+    "Never split a surrogate pair at log retention or page boundaries. Cursor units remain the shared HTTP/domain UTF-16 units, not UTF-8 bytes or displayed graphemes.",
+    "An old cursor before retainedStart returns an explicit gap and the actual starting/next cursor. Empty text alone cannot mean both caught-up and dropped history.",
+    "Do not map raw event bodies in this slice unless their complete record can fit the scalar contract. Task summaries may report event positions/counts; full raw-event/control coverage remains explicitly unmapped.",
+    "A cancelled execution job can still receive its final draining output. Read status and cursors as live observations; task-read cancellation must not cancel that execution job."
+  ],
+  "taskIdentityAndVerification": {
+    "captureAtEntry": ["jobId", "kind", "backendId", "buildId", "snapshotId"],
+    "optionalAdmittedIds": "Use only job's admitted top-level buildId/snapshotId, normalized to null for plan/build jobs. Run/suite already set these IDs at creation. Do not derive identity from mutable job.plan populated at completion.",
+    "everyQuery": "Use the same exact host read-only query service as GUI; require the explicit admitted job ID for summary/logs. Reject wrong, old, replaced or other-service IDs without reading or changing another job.",
+    "finalCheck": "After official VM execute/verify and cancellation checks, re-read the exact host-owned task head and compare admitted identity. Allow status/phase/output totals to advance, but reject replacement or host closure before publishing the result.",
+    "worldIndependence": "Task entry/final verification never calls queryWorld. Unrelated author edits, unavailable source catalogs and offline author files cannot invalidate an already owned task observation.",
+    "nullCase": "If no current job is admitted, current() returns null. A newly created task before final verification changes that admitted observation and must be handled explicitly rather than silently switching owners."
+  },
+  "hostPort": {
+    "recommended": "One injected trusted queryTaskOutput(request,{signal}) function over the existing projectBuild service. It may discriminate current/summary/logs, but has no command, execute, cancel, probe, tool-path, filesystem or generic RPC branch.",
+    "docApiWiring": "createLeselangService({... existing ports, queryTaskOutput:(request,options)=>projectBuild.<shared-read-method>(request,options), canReadTasks:()=>projectBuildEnabled===true}). Never construct a second projectBuild service.",
+    "lifecycle": "Service disposal revokes Lese query consumers and VM hosts. It does not call projectBuild.command(cancel), close the job service or consume/advance a shared reader cursor; cursors are caller-owned immutable request data.",
+    "discovery": "Expose per-operation taskOutput readiness and strict task-read policy denial separately from runtime availability. An available task-read port with no current job remains a usable current() operation."
+  },
+  "guiRequirements": [
+    "Add an explicit saved-World versus current-host-task scope selector and scope-specific examples/catalog display; changing scope revokes reports/proposals and aborts only the pending Lese run.",
+    "Task catalog and run enablement cannot require catalog.world. Bind displayed task scope to expectedJobId obtained from its current host catalog.",
+    "Task responses require scope/identity/native report validation and proposals:[]. Apply must remain hidden/disabled in task scope even when an old World proposal existed.",
+    "Include scope in the source/argument signature and epoch/session guards. A late result from another scope must not revive an earlier report or proposal.",
+    "Existing Stop this run aborts the Lese VM/query only; do not turn it into execution-job cancellation."
+  ],
+  "acceptanceRecommendations": [
+    "Shared domain/HTTP/GUI output tests: exact current job, wrong/replaced IDs, byte/code-unit boundaries, surrogate pairs, future cursors, explicit retained-history gaps, bounded chunks and terminal output drain.",
+    "Real Rust VM: task current/summary/logs execute through the exact injected host port, with zero World snapshot calls and zero author commands/files changed.",
+    "Real VM grant/registry denial: missing studio.task.read and World/proposal operations in task scope fail before operation callbacks; default World scope does not gain task-output authority.",
+    "Entry/final identity replacement, other host-service IDs, missing/closed ports, policy revoked during query, malformed receipt and oversized result fail closed without publishing stale results.",
+    "Consumer-local abort/disposal returns no late result and leaves the underlying execution job and ordinary GUI reader active. One Lese active slot remains enforced.",
+    "Manifest/catalog/HTTP/transport/UI distinguish independent task scope readiness and no-current-job from unsupported host task reading.",
+    "Standalone CLI discovery reports task output unavailable. It neither spawns a build service, starts an engine nor pretends to observe another process's current job.",
+    "Preserve the existing 22 World operation definitions, saved-World conflicts, explicit proposal application and real VM/menu regressions. New task reads are an incremental addition, not full task-control coverage."
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T11:49:38.684861+00:00",
+  "sourceVersion": "0.3.3 working tree",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "First behavior creation: explicit named menu targets and equivalent typed Lese read/pure edit; three-scene authoring and generated-project handoff.",
+  "application": {
+    "status": "passed",
+    "version": "0.3.3 working tree",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "startedAt": "2026-12-03T11:36:40.650920+00:00",
+    "finishedAt": "2026-12-03T11:46:53.330064+00:00",
+    "durationSeconds": 612.679,
+    "exitCode": 0,
+    "counts": {
+      "tests": 10093,
+      "suites": 0,
+      "pass": 9393,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedFiles": 2429,
+    "changedInputs": [],
+    "nativeLeseWorkerConfigured": true,
+    "logSha256": "a1bb225c27fc35d65c4d74d8a7a2d9162c5e1c33edf1cabd93fc0136a20907bd",
+    "record": "application-result.json",
+    "compressedLog": "application-check.log.gz",
+    "inputManifest": "application-inputs-before.json"
+  },
+  "focusedIntegration": {
+    "tests": 151,
+    "suites": 0,
+    "pass": 151,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "log": "focused-integration.tap"
+  },
+  "pureDomain": {
+    "tests": 43,
+    "suites": 0,
+    "pass": 43,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "log": "domain-focused.log"
+  },
+  "uiAdjacent": {
+    "tests": 172,
+    "suites": 0,
+    "pass": 172,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "log": "ui-adjacent.log"
+  },
+  "browser": {
+    "status": "passed",
+    "report": "browser/browser.json",
+    "languages": [
+      "en",
+      "ja",
+      "zh-CN"
+    ],
+    "width": 390,
+    "screenshots": 7,
+    "authorDocuments": 10,
+    "nativeVmUsesCopiedPreBehaviorWorkspace": true
+  },
+  "native": {
+    "status": "passed",
+    "reports": [
+      "native-gui/verification.json",
+      "native-lese/verification.json"
+    ],
+    "actualWindows": 4,
+    "each": {
+      "visits": 5,
+      "stages": 5,
+      "events": 17,
+      "screenshots": 5
+    },
+    "display": "isolated Xvfb/Mesa/XTest",
+    "offlineOriginalPathsUnavailable": true,
+    "generatedZipStillRequiresGodot": true
+  },
+  "originalLeseBrowser": {
+    "status": "passed",
+    "report": "legacy-lese-browser/browser.json"
+  },
+  "independentReview": {
+    "report": "review.json",
+    "findings": [],
+    "inputHashesStillExact": true
+  },
+  "documentation": {
+    "links": {
+      "documents": 77,
+      "links": 1380,
+      "localLinks": 1365,
+      "externalLinksNotChecked": 15,
+      "localAnchors": 297,
+      "errors": 0,
+      "changedInputs": 0
+    },
+    "report": "doc-links.json",
+    "review": "final-doc-review.json",
+    "resolvedFollowup": "final-doc-review-followup.json"
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 213,
+    "implementations": 646,
+    "bindings": 861,
+    "cells": 3444,
+    "dependencyEdges": 674,
+    "workflows": 178,
+    "historicalChains": 50,
+    "referencedFiles": 3335,
+    "report": "atlas-check.json"
+  },
+  "preservation": {
+    "report": "preservation.json",
+    "historicalIntegrity": "final-integrity-audit.json",
+    "finalFreeze": "final-freeze.json",
+    "protectedFilesUnchanged": 16364,
+    "originalCellsUnchanged": 3432,
+    "originalEvidenceUnchanged": 4031
+  },
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "preparationRecords": {
+    "browser": "earlier-attempts/",
+    "leseFixtureSummaries": "earlier-attempts/lese-fixture-iterations/",
+    "rawLeseFixtureStdoutRetained": false,
+    "linkOutputBootstrap": "earlier-attempts/doc-links-output-before-publication.json"
+  },
+  "limitations": [
+    "Overlapping unit/regression counts must not be summed.",
+    "Only the three-scene menu handoff, not complete Crystal Courtyard creation from blank.",
+    "No physical-device, installed-candidate, standalone-game, persistent-progress, sustained-play or Android acceptance.",
+    "No new release, commit, push, version, protocol, schema, SDK or author migration."
+  ]
+}

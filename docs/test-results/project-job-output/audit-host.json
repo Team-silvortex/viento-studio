@@ -1,0 +1,55 @@
+{
+  "mode": "read-only repository audit",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "current": {
+    "status": "scripts/lib/project-build-service.mjs:358 obtains catalogs/tool/scenes, then line383 unconditionally JSON clones the complete job, including logs/events.",
+    "rawRetention": "logs32768 UTF-16 code units; events128 records; existing cumulative total/retained/dropped counters at lines45-69.",
+    "suiteReset": "caseStarted lines421-424 clears events and advances dropped to cumulative total without resetting total; absolute event-count cursors need no new ledger/generation.",
+    "semanticOwnership": "progress lines426-440 captures admitted runtime, physics, pause, clocks, frames, positions, audio/animation requests and causal anchors independently of raw buffers; cancelled pipe drainage still contributes raw retention and admitted runtime.",
+    "http": "scripts/lib/doc-server-routes.mjs:835-843 GET currently admits only optional refresh=1, rejects duplicate/unknown keys; route has existing exact local origin/host and desktop session gates.",
+    "frameBudgets": "Existing scene readers bound runtime lines to65536 UTF-16 units, project reader131072; raw event rows may contain substantial actor/runtime payloads, so event page count must be bounded independently of retained128."
+  },
+  "recommendedFiles": {
+    "pure": "engine/project-job-output.mjs",
+    "host": "scripts/lib/project-build-service.mjs",
+    "http": "scripts/lib/doc-server-routes.mjs",
+    "tests": ["scripts/tests/project-job-output.test.mjs", "scripts/tests/project-build-retention.test.mjs", "scripts/tests/project-build-http.test.mjs"]
+  },
+  "recommendedApi": {
+    "host": "service.readOutput({jobId,logOffset,eventOffset,logLimit,eventLimit}) synchronously checks closed/current exact jobId and invokes pure capture without status/catalog/tool reads or IO.",
+    "http": "GET /api/project-build?output=1&jobId=UUID&logOffset=DECIMAL&eventOffset=DECIMAL with optional logLimit/eventLimit; mutually exclusive with refresh/raw; strict duplicate/unknown-key rejection.",
+    "summary": "Existing GET default remains full. Opt-in GET ?raw=0 (+optionalrefresh=1) omits only job.logs/events before cloning. Retention metadata and every semantic/domain observation remain unchanged.",
+    "request": "Plain exact data record, no getters/serializers/symbols/sparse arrays; lowercase job UUID; offsets nonnegative safe integers; optional page limits bounded and captured before any await. Zero limits must allow independent stream omission without cursor advancement.",
+    "cursor": "Absolute zero-based UTF-16 code-unit offset for logs, cumulative accepted raw-event count for events. Existing total-retained is the first retained offset, including suite reset. Reject ahead-of-total cursors rather than clamping. Return requested/from/next/total and explicit unavailable gap; end-exclusive next offset.",
+    "unicode": "Never split a valid surrogate pair at returned start/end. If a requested start is the low half of a retained pair, adjust forward explicitly and report alignment skip separately from lost-retention gap. Round page end backward at a pair. Positive logLimit should be>=2 to guarantee progress; zero means omitted/no advancement. Isolated surrogate units already present in raw host text are not reparsed or rewritten.",
+    "selection": "Slice and deep-detach only returned event rows and selected text; never JSON clone the complete raw ring to derive a light summary or a zero-event Lese read. Snapshot counters and selected slices synchronously.",
+    "results": "New read DTO with format/schemaVersion, exact jobId/status/phase, stream metadata/content; not author/runtime protocol migration. Raw gaps are unavailable display history, not missed semantic/domain events. A replacement job cannot serve an old job cursor.",
+    "errors": "Malformed query/request400; valid but noncurrent jobId404; cursor ahead409; closed service503. Existing local/session HTTP boundary retained."
+  },
+  "preserve": [
+    "No changes to raw ring limits, cumulative counters or suite reset behavior.",
+    "No history ledger, completed job retention, persistent cursor store, author writes, execution start/cancel semantics or backend protocols.",
+    "No omission of runtime/physics/audio/animation/state/event semantic observation fields from light status.",
+    "No generic RPC; Lese task read grants and mapping require their own synchronized contract.",
+    "Default status response remains compatible; opt-in omission is explicit and must not pretend omitted arrays are empty complete history."
+  ],
+  "existingEvidence": [
+    "project-build-retention.test.mjs:83 new-job counters/toolcheck preservation",
+    "project-build-retention.test.mjs:95 tail eviction, surrogate boundary, detached snapshots and complete admitted observation",
+    "project-build-retention.test.mjs:138 failed execution observation continues beyond raw history limit",
+    "project-build-retention.test.mjs:156 cancellation drains and complete admitted runtime",
+    "project-build-retention.test.mjs:187 suite member clears raw ring while cumulative total remains132 then264",
+    "project-build-http.test.mjs:181 strict GET query/local-origin/auth and no-author-write guards",
+    "project-build-service.test.mjs:232 owned frozen observations remain usable offline without admitting cached-source builds"
+  ],
+  "requiredNewChecks": [
+    "Empty streams and total offsets; incremental pages without duplicates; requested offset behind retained window explicit gap.",
+    "Ahead cursors, maximum/unsafe integers, invalid limits, getters, symbols, sparse event rows and malformed retention fail closed.",
+    "Zero-limit stream omission neither clones nor advances omitted stream; no full-raw clone for raw=0 summary.",
+    "Surrogate pair at page start/end and retention boundary; positive page progress.",
+    "Suite caseStarted clear creates gap through cumulative event offsets; no reset to zero or invented replay.",
+    "Detached selected results; mutate returned records without altering host raw ring or admitted semantic observations.",
+    "Exactjob missing/replaced/closed, cancelled pipe drainage, active-to-terminal transitions and read-only author/cache invariance.",
+    "Actual HTTP strict optional raw/output discriminators, duplicate/unknown/mixed keys, no-store and existing host/session boundaries."
+  ]
+}

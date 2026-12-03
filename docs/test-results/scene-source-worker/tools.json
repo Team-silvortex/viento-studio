@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-03T12:52:17.271272+00:00",
+  "nativeCore": {
+    "command": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "crates/viento-studio-core/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--bin",
+      "viento-core",
+      "--target-dir",
+      "/tmp/viento-source-worker/native-core"
+    ],
+    "binarySha256": "f7bf0b310b4b4296bdc2ff48ce20c306a741695fbca0893a20163965bcdce76f",
+    "artifactRetained": false,
+    "sourceUnchanged": true
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "node": "v24.21.0",
+  "browser": "Chrome/158.0.8127.36",
+  "wasmSha256DuringBrowserAndFinal": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+  "wasmPreTurnHashNotClaimed": true,
+  "actualNativeLeseWorker": {
+    "path": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  }
+}

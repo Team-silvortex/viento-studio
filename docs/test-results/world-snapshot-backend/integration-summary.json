@@ -1,0 +1,49 @@
+{
+  "kind": "focused-shared-world-read-integration",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node --test --test-reporter=tap scripts/tests/world-read-services.test.mjs",
+  "execSessionId": 8486,
+  "exitCode": 0,
+  "rawLog": "/tmp/viento-world-snapshot-backend/integration.log",
+  "rawLogSha256": "c0fa0728a40bf05ef59ecd55190715b35df8b11cc03a6b28116d36d910e27269",
+  "counts": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nativeVmOrCliCases": 6,
+  "ordinaryDomainCases": 2,
+  "assertedCaptureCounts": {
+    "ordinaryConcurrentWorldCreationReferences": 1,
+    "nativeMenuUnshared": 4,
+    "nativeMenuShared": 3
+  },
+  "checks": [
+    "Same domain outputs as independent ordinary readers; author bytes unchanged.",
+    "Completed capture is not cached; equal-length external source edit with restored mtime is observed.",
+    "Entry and final Lese World captures remain fresh.",
+    "Cancellation or disposal of Lese does not cancel independent ordinary consumers.",
+    "Both paired inspections start; creation failure retains precedence.",
+    "External edit after paired capture rejects final saved-world verification.",
+    "CLI uses shared trusted read group and retains native result parity with zero proposals."
+  ],
+  "sourcesSha256": {
+    "scripts/tests/world-read-services.test.mjs": "5336d1a06b6cfd5fc762bb8c2f2e5a6949a5c75568296f02993723fe51d43ef7",
+    "scripts/lib/studio-world-read-services.mjs": "252630307f983d4f6e2c5fe8de27b5b4158229a4dfcde676068d57d017367e0c",
+    "scripts/lib/world-snapshot-reader.mjs": "7806a85e95cf4dae8e08ac83b15c1275d9d247d9d8e29a8a226f87149040e1b0",
+    "scripts/adapters/node-world-projection.mjs": "93c1e5e03f116d20c20b6f331ed641ebb02969d5b05ead51a6cd0147fc63601b",
+    "scripts/lib/scene-behavior-creation-service.mjs": "955ad5611628cebd3d01d1bf4a0059c46948f569db4a19fa211d4b71506c131c",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/leselang-service.mjs": "5feb18fe8c56cd9c304f5550acc575fe197bb75ab2f015796ada5eaeaba2ec04",
+    "scripts/lib/doc-api-service.mjs": "03145da5ed0aa82de757cd26d3d7b3e781a78036ca263eee0cff737e8e3b6063",
+    "scripts/leselang.mjs": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8"
+  },
+  "worker": {
+    "path": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "scope": "Deterministic physical capture-count and behavioral integration assertions; no latency benchmark or protocol change claimed."
+}

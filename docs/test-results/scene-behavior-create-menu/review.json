@@ -1,0 +1,236 @@
+{
+  "reviewedAt": "2026-12-03T11:30:00.730Z",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "Read-only integrated production source audit; no runtime validation claimed.",
+  "inputs": {
+    "engine/scene-behavior-create-menu.mjs": "5c0f3a1e38a3586fadd38f2b6fbcf33fb456d4a15d004653eb07b9fedf6435f2",
+    "web/modules/app-scene-behavior-create-menu.js": "ac4850a6f5129095474f3bc92fc97364f0239b1dad93b78102bc4748d6885b11",
+    "web/modules/app-scene-behavior-create.js": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+    "engine/leselang-control.mjs": "de70ad63e379c1e890200392fdc6e22c606b81ff83c62942197e956daaa42b93",
+    "engine/leselang-control-manifest.mjs": "24af4af29596735336572ee56b0fce17a03f8969c1d1d2947d7de9b5ba43dd43",
+    "scripts/lib/leselang-service.mjs": "36cda24579307acf798fc08d206154d630788909fcb92388b6327344dc2b7350",
+    "scripts/lib/doc-api-service.mjs": "1e26e3a82ed2be1d93f4f3f0a0200ecc81cd4bedbe42587567421246934f3711",
+    "scripts/leselang.mjs": "35c858cda69384a6e31a1a58a8ff2c54198b6c29e8c0ea24b7df2e779664c0b0",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "engine/scene-behavior-reference-directory.mjs": "290e4c35c05081c1cd22c3e42b07a5a69a43af4ff9f1f74d3ecc59464dcbc904",
+    "engine/project-menu-item-edit.mjs": "e6129e9cbc28fcdd6e2e0abd4a8611cfe61a30b63899f5597c9e503aedd5fe0d",
+    "engine/scene-behavior-create-parameters.mjs": "0f6ab41ad0e0bd0eb5c803042fea721dfb78c1576b408633bd93806117fd524e",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/scene-behavior-creation-service.mjs": "e85f1279c27a8e48c423a9c465c4f1e9570a50e1f732a15d228ea20373355ef4"
+  },
+  "checks": {
+    "originalOperationCount": 16,
+    "currentOperationCount": 22,
+    "operationComparisons": [
+      {
+        "name": "studio.world.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.world.valid",
+        "identical": true
+      },
+      {
+        "name": "studio.objects.page",
+        "identical": true
+      },
+      {
+        "name": "studio.object.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.properties.page",
+        "identical": true
+      },
+      {
+        "name": "studio.property.read",
+        "identical": true
+      },
+      {
+        "name": "studio.property.propose_set",
+        "identical": true
+      },
+      {
+        "name": "studio.animation.clips.page",
+        "identical": true
+      },
+      {
+        "name": "studio.animation.clip.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.instances.page",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.instance.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.sources.page",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.source.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.animation.fill",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.propose_create",
+        "identical": true
+      }
+    ],
+    "policyComparisons": [
+      {
+        "name": "studio.world.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.world.valid",
+        "identical": true
+      },
+      {
+        "name": "studio.objects.page",
+        "identical": true
+      },
+      {
+        "name": "studio.object.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.properties.page",
+        "identical": true
+      },
+      {
+        "name": "studio.property.read",
+        "identical": true
+      },
+      {
+        "name": "studio.property.propose_set",
+        "identical": true
+      },
+      {
+        "name": "studio.animation.clips.page",
+        "identical": true
+      },
+      {
+        "name": "studio.animation.clip.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.instances.page",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.instance.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.sources.page",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.source.summary",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.creation.animation.fill",
+        "identical": true
+      },
+      {
+        "name": "studio.behavior.propose_create",
+        "identical": true
+      }
+    ],
+    "capabilityStringsIdentical": true,
+    "originalAvailabilityMetadataIdentical": true,
+    "proposalMetadataIdentical": true,
+    "applyMetadataIdentical": true,
+    "newOperations": [
+      {
+        "name": "studio.behavior.creation.menu.assemblies.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.assembly.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.members.page",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "offset": "integer"
+        },
+        "result": "string_list",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.member.summary",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "member_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.set_target",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "parameters": "string",
+          "item_id": "string",
+          "target_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      },
+      {
+        "name": "studio.behavior.creation.menu.append",
+        "parameters": {
+          "scene_object_id": "string",
+          "assembly_object_id": "string",
+          "parameters": "string",
+          "item_id": "string",
+          "label": "string",
+          "command": "string",
+          "target_scene_id": "string"
+        },
+        "result": "string",
+        "capability": "studio.world.read"
+      }
+    ],
+    "sourceReview": [
+      "Branded reference origin and selected-assembly membership remain strict; unbranded copies cannot enter pure menu editing.",
+      "UI rechecks full directory fingerprint before insertion and checks session, creation catalog, script revision/contract, selected binding/instance, epochs, raw parameter content, live parent nodes and helper selections.",
+      "Pending parent review, saved creation and script suspension prevent late helper insertion; parent editEpoch prevents observed field and binding ABA from reacquiring an old result.",
+      "Parent publisher replaces only selected parameter text and invalidates existing approval after a changed insertion; ordinary preview/apply/save remain authoritative.",
+      "Lese reference reads cross-check frozen world/scene and every directory dependency source; pure menu calls retain read capability and use no proposal dispatch.",
+      "HTTP and CLI inject the existing saved reference-directory service; no new directory, author format or runtime control is introduced."
+    ]
+  },
+  "findings": []
+}

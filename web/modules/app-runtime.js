@@ -1,3 +1,4 @@
+import { sceneSourceTasks } from './scene-source-tasks.js';
 import { createSceneScriptReturnHost } from './app-scene-script-return-host.js';
 import { inspectProjectInputMap } from '../../engine/project-input-map.mjs';
 import { createScriptUsageSourceHost } from './app-script-usage-source.js';
@@ -4349,24 +4350,26 @@ async function applyScene3DAuthoringDraft(proposal, { isCurrent = () => true } =
   } };
 }
 
-async function applySceneSourceLayoutDraft(proposal, { isCurrent = () => true } = {}) {
+async function applySceneSourceLayoutDraft(proposal, { isCurrent = () => true, signal } = {}) {
   const conflict = () => { throw Object.assign(new Error('The source editor no longer matches the reviewed scene draft.'), { errorCode: 'scene_source_layout_conflict' }); };
-  const doc = getActiveDoc(), sourcePath = proposal?.sourcePath;
+  const reviewed = JSON.parse(JSON.stringify(proposal));
+  const doc = getActiveDoc(), sourcePath = reviewed?.sourcePath;
   if (typeof sourcePath !== 'string' || canonicalizeSourcePath(sourcePath) !== sourcePath) conflict();
   const eligible = () => isEditModeActive() && state.isEditing && !state.isCreating && state.editInputMode === 'source'
     && state.editHasUnsavedChanges && !isEditorBusy() && getActiveDoc() === doc
     && state.activeEditPath === doc?.path && canonicalizeSourcePath(state.activeEditSource) === sourcePath;
   if (!eligible()) conflict();
-  const epoch = scenePreviewDraftEpoch, loadToken = editorLoadToken, version = editSessionVersion;
+  const epoch = scenePreviewDraftEpoch, loadToken = editorLoadToken, contentEpoch = sourceEditorContentEpoch, version = editSessionVersion;
   const baseline = editSessionBaselineContent, content = getCurrentEditContent();
-  const owns = () => eligible() && isCurrent()
-    && epoch === scenePreviewDraftEpoch && loadToken === editorLoadToken && version === editSessionVersion
+  const owns = () => !signal?.aborted && eligible() && isCurrent()
+    && epoch === scenePreviewDraftEpoch && loadToken === editorLoadToken && contentEpoch === sourceEditorContentEpoch && version === editSessionVersion
     && baseline === editSessionBaselineContent && content === getCurrentEditContent();
   if (!owns()) conflict();
   const digest = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
   const baseSourceRevision = `sha256:${await digest(baseline)}`;
   if (!owns() || version.startsWith('sha256:') && version !== baseSourceRevision) conflict();
-  const prepared = await prepareSceneSourceLayoutApply({ sourcePath, baseSourceRevision, content }, proposal, { digest });
+  const prepared = await prepareSceneSourceLayoutApply({ sourcePath, baseSourceRevision, content }, reviewed,
+    { digest, sourceTasks: sceneSourceTasks, signal });
   if (!owns()) conflict();
   // This is an in-memory source edit. Preserve the original save preconditions
   // and cached disk text so a later save must still detect external changes.

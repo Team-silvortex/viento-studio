@@ -1,3 +1,4 @@
+import { setupProjectJobOutput } from './app-project-job-output.js';
 import { validateProjectPauseObservation } from '../../engine/project-pause-observation.mjs';
 import { setupPhysicsReplayTargets } from './app-physics-replay-targets.js';
 import { setupProjectPhysicsObservation } from './app-project-physics-observation.js';
@@ -331,7 +332,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     <section id="projectBuildBehaviorEvents" hidden aria-labelledby="projectBuildBehaviorEventsTitle"><h3 id="projectBuildBehaviorEventsTitle" data-i18n="行为事件"></h3><ul id="projectBuildBehaviorEventList"></ul></section>
     <div class="build-raw"><p id="projectBuildLogRetention" class="build-hint" hidden></p>
     <p id="projectBuildEventRetention" class="build-hint" hidden></p>
-    <details id="projectBuildRaw"><summary data-i18n="原始细节与日志"></summary><pre id="projectBuildLogs" tabindex="0" aria-describedby="projectBuildLogRetention projectBuildEventRetention"></pre></details></div></section>`;
+    <p id="projectBuildOutputStatus" class="build-hint" role="status" aria-live="polite" hidden></p><button id="projectBuildOutputMore" type="button" class="doc-btn doc-btn-ghost" hidden></button><details id="projectBuildRaw"><summary data-i18n="原始细节与日志"></summary><pre id="projectBuildLogs" tabindex="0" aria-describedby="projectBuildLogRetention projectBuildEventRetention"></pre></details></div></section>`;
   document.body.append(dialog);
   const el = id => dialog.querySelector(`#${id}`);
   const released = () => ({ left: false, right: false, up: false, down: false });
@@ -827,6 +828,18 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   const backendSignature = backend => {
     try { return canonicalJson(backend ?? null); } catch { return ''; }
   };
+  let outputPulse = 0;
+  const jobOutput = setupProjectJobOutput({
+    elements: { logs: el('projectBuildLogs'), details: el('projectBuildRaw'), logRetention: el('projectBuildLogRetention'),
+      eventRetention: el('projectBuildEventRetention'), eventCount: el('projectBuildEvents'), behaviorSection: el('projectBuildBehaviorEvents'),
+      behaviorList: el('projectBuildBehaviorEventList'), status: el('projectBuildOutputStatus'), more: el('projectBuildOutputMore') },
+    getContext: () => ({ token: JSON.stringify([dialogSession, acceptedBackend, selected]), pulse: outputPulse,
+      visible: available && dialog.open && activeTab === 'build', job: data?.job, errorDetails }),
+    request: async (input, { signal }) => {
+      const query = Object.entries(input).map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`).join('&');
+      return (await fetchJsonApiRequest(`${PROJECT_BUILD_API_PATH}?output=1&${query}`, { cache: 'no-store', signal }, 15000, t('读取任务输出'))).payload;
+    }, onChange: () => render(), t,
+  });
   const backendUnchanged = () => acceptedBackend === backendSignature(data?.backend);
   const supportsExecution = operation => canExecuteBackend(data?.backend, operation, data?.platform);
   const sceneApplied = async result => {
@@ -1109,13 +1122,13 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   const sceneLayout = setupSceneLayout({
     getContext: () => ({ ...getContext(), canEditDraftLayout: canEditDraftLayout(), canEditScene: Boolean(updateSupported && liveScene() && !requestBusy && !running() && ready()) }),
     setBusy: value => { setBusy(value); render(); }, applied: sceneApplied,
-    applySourceDraft: async (proposal, { isCurrent = () => true } = {}) => {
+    applySourceDraft: async (proposal, { isCurrent = () => true, signal } = {}) => {
       const session = dialogSession, sceneId = selected;
       const owns = () => dialog.open && session === dialogSession && selected === sceneId && canEditDraftLayout()
         && data?.scenes?.some(scene => scene.id === sceneId && scene.id === proposal.sceneId && scene.sourcePath === proposal.sourcePath)
         && isCurrent();
       if (!owns()) throw Object.assign(new Error('The selected scene draft changed.'), { errorCode: 'scene_source_layout_conflict' });
-      return applySceneDraft(proposal, { isCurrent: owns });
+      return applySceneDraft(proposal, { isCurrent: owns, signal });
     },
     sourceApplied: () => scenePreview.refreshDraft(),
     reload: () => scenePreview.invalidate(),
@@ -1533,24 +1546,6 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
         sceneLabel: data.scenes.find(scene => scene.id === job.sceneId)?.title });
     } catch { problems.setSnapshot(null, { invalid: true }); }
   }
-  function renderRetention(job) {
-    const valid = (value, unit, limit, retained) => value && typeof value === 'object' && !Array.isArray(value)
-      && value.unit === unit && value.limit === limit
-      && ['total', 'retained', 'dropped'].every(key => Number.isSafeInteger(value[key]) && value[key] >= 0)
-      && value.retained === retained && value.retained <= limit && value.total >= value.retained
-      && value.dropped === value.total - value.retained;
-    const logs = job?.retention?.logs, events = job?.retention?.events;
-    const logLabel = el('projectBuildLogRetention'), eventLabel = el('projectBuildEventRetention');
-    logLabel.hidden = eventLabel.hidden = !job;
-    // The raw buffers are independent from validated project event ledgers.
-    // Missing or inconsistent host metadata must not imply complete observation.
-    logLabel.textContent = !job ? '' : valid(logs, 'utf16-code-units', 32768, typeof job.logs === 'string' ? job.logs.length : -1)
-      ? t('日志：保留 {0} / 共 {1} 个 UTF-16 代码单元，上限 {2}；较早部分已移出 {3} 个。', logs.retained, logs.total, logs.limit, logs.dropped)
-      : t('日志：留存信息不可用。');
-    eventLabel.textContent = !job ? '' : valid(events, 'records', 128, Array.isArray(job.events) ? job.events.length : -1)
-      ? t('原始事件摘要：保留 {0} / 共 {1} 条，上限 {2}；已移出 {3} 条。此处不是项目事件账本。', events.retained, events.total, events.limit, events.dropped)
-      : t('原始事件摘要：留存信息不可用。此处不是项目事件账本。');
-  }
   function render() {
     translatePage(dialog);
     const context = getContext(), job = data?.job;
@@ -1657,23 +1652,8 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     el('projectBuildBehaviorCounts').textContent = hasBehaviorCounts ? t('{0} 个行为绑定 · {1} 份行为源码', summary.behaviorBindingCount, summary.behaviorSourceCount) : '';
     el('projectBuildSnapshot').textContent = summary ? t('快照：{0}', summary.snapshotId) : '';
     renderProblems(job);
-    el('projectBuildEvents').hidden = !job?.events?.length;
-    el('projectBuildEvents').textContent = t('当前保留 {0} 条原始运行事件摘要；内容见原始细节。', job?.events?.length || 0);
-    renderRetention(job);
     renderRuntimeObjects();
-    const behaviorEvents = el('projectBuildBehaviorEventList'); behaviorEvents.replaceChildren();
-    for (const event of job?.events || []) {
-      // Display only the admitted scalar event DTO. Script text and parameters
-      // are data here; compilation and execution belong to the host backend.
-      if (event?.event !== 'behavior' || !['instanceId', 'bindingId', 'name'].every(key => typeof event[key] === 'string')
-        || !Array.isArray(event.arguments) || !event.arguments.every(value => value === null || typeof value === 'string'
-          || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value))) continue;
-      behaviorEvents.append(node('li', t('实例 {0} · 行为 {1} · 事件 {2} · 参数 {3}', event.instanceId, event.bindingId, event.name,
-        JSON.stringify(event.arguments)), 'build-monospace'));
-    }
-    el('projectBuildBehaviorEvents').hidden = !behaviorEvents.children.length;
-    el('projectBuildLogs').textContent = [errorDetails, ...(job?.diagnostics || []).map(item => JSON.stringify(item, null, 2)),
-      ...(job?.events || []).map(item => JSON.stringify(item)), job?.logs || ''].filter(Boolean).join('\n\n') || t('暂无日志。');
+    jobOutput.render(job, errorDetails);
   }
   function schedule() {
     clearTimeout(timer); timer = null;
@@ -1697,7 +1677,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       for (const id of [data?.latestBuild?.id, payload.latestBuild?.id]) if (id) invalidatedBuilds.add(id);
       plan = null; planScene = ''; planJob = ''; planBackend = '';
     }
-    acceptedBackend = nextBackend;
+    acceptedBackend = nextBackend; outputPulse++;
     const previous = selected; data = payload; selectDocument();
     if (activeTab === 'build' && previous !== selected) { plan = null; planScene = ''; }
     if (payload.job?.kind === 'plan') {
@@ -1721,7 +1701,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     if (!available || requestBusy) return;
     const epoch = ++requestEpoch; requestBusy = true; render();
     try {
-      const { payload } = await fetchJsonApiRequest(force ? `${PROJECT_BUILD_API_PATH}?refresh=1` : PROJECT_BUILD_API_PATH, { cache: 'no-store' }, 15000, t('读取构建状态'));
+      const { payload } = await fetchJsonApiRequest(force ? `${PROJECT_BUILD_API_PATH}?raw=0&refresh=1` : `${PROJECT_BUILD_API_PATH}?raw=0`, { cache: 'no-store' }, 15000, t('读取构建状态'));
       if (epoch !== requestEpoch) return;
       accept(payload); errorMessage = ''; errorDetails = '';
     } catch (error) { if (epoch === requestEpoch) fail(error); }
@@ -1941,6 +1921,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   dialog.addEventListener('close', () => {
     if (dialog.open || handledCloseSession === dialogSession) return;
     handledCloseSession = dialogSession;
+    jobOutput.closed();
     caseDocuments.closed();
     physicsDocuments?.closed();
     physicsCaseDocuments?.closed();
@@ -2108,7 +2089,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     sceneMaterializer.setAvailable(previewSupported && creationSupported);
     sceneLayout.setAvailable(previewSupported && updateSupported);
     sceneLayout.setSourceAvailable?.(previewSupported);
-    if (!available) { requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
+    if (!available) { jobOutput.closed(); requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
     render();
   } };
 }

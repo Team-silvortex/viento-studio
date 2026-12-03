@@ -1,0 +1,36 @@
+✔ worker task bootstraps one owned byte copy then reuses its instance and increasing ids (10.19757ms)
+✔ patch captures and freezes caller changes before loading or posting (1.065113ms)
+✔ request validation precedes worker creation and never executes accessors (0.55865ms)
+✔ one active task rejects overlap without cancelling or queueing its owner (0.753672ms)
+✔ abort before retires only its owning generation (0.397771ms)
+✔ abort loading retires only its owning generation (0.782226ms)
+✔ abort running retires only its owning generation (0.600257ms)
+✔ a completed task removes abort ownership before a later task starts (0.625204ms)
+✔ timeout retires the worker and fresh work can recreate it (20.880614ms)
+✔ error retires active worker and never accepts its late reply (0.782156ms)
+✔ messageerror retires active worker and never accepts its late reply (0.442885ms)
+✔ invalid reply fails closed: future (0.510591ms)
+✔ invalid reply fails closed: wrong-kind (0.353047ms)
+✔ invalid reply fails closed: bad-source (0.484922ms)
+✔ invalid reply fails closed: extra-field (0.572124ms)
+✔ invalid reply fails closed: accessor (0.348779ms)
+✔ invalid reply fails closed: bad-error (0.401578ms)
+✔ Rust domain errors preserve the live worker while unavailable core retires it (1.148758ms)
+✔ create failure is explicit and a subsequent fresh worker can start (0.231601ms)
+✔ load failure is explicit and a subsequent fresh worker can start (0.710011ms)
+✔ post failure is explicit and a subsequent fresh worker can start (0.41375ms)
+✔ dispose rejects active work, ignores delayed loader and permanently revokes future requests (0.376371ms)
+✔ browser core loader shares one bounded fetch but returns independently owned bytes (2.366245ms)
+✔ browser loader fails closed and caches failure: http (1.615196ms)
+✔ browser loader fails closed and caches failure: header-limit (0.838541ms)
+✔ browser loader fails closed and caches failure: stream-limit (0.696857ms)
+✔ browser loader fails closed and caches failure: no-reader (0.939238ms)
+✔ browser loader fails closed and caches failure: read-error (0.88672ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.914122

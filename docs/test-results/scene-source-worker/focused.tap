@@ -1,0 +1,1065 @@
+TAP version 13
+# Subtest: control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+ok 1 - control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+  ---
+  duration_ms: 5.263583
+  type: 'test'
+  ...
+# Subtest: missing host domains disable exactly the affected operations while saved-World reads remain available
+ok 2 - missing host domains disable exactly the affected operations while saved-World reads remain available
+  ---
+  duration_ms: 0.462675
+  type: 'test'
+  ...
+# Subtest: discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+ok 3 - discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+  ---
+  duration_ms: 0.496499
+  type: 'test'
+  ...
+# Subtest: program requests cannot select a runtime, executable or publication policy
+ok 4 - program requests cannot select a runtime, executable or publication policy
+  ---
+  duration_ms: 0.911324
+  type: 'test'
+  ...
+# Subtest: Leselang catalog declares twenty-two scalar operations and no publication callback
+ok 5 - Leselang catalog declares twenty-two scalar operations and no publication callback
+  ---
+  duration_ms: 1.918918
+  type: 'test'
+  ...
+# Subtest: Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+ok 6 - Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+  ---
+  duration_ms: 4.237806
+  type: 'test'
+  ...
+# Subtest: opaque apply accepts only its UUID, never replacement commands or values
+ok 7 - opaque apply accepts only its UUID, never replacement commands or values
+  ---
+  duration_ms: 0.589623
+  type: 'test'
+  ...
+# Subtest: pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+ok 8 - pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+  ---
+  duration_ms: 0.791921
+  type: 'test'
+  ...
+# Subtest: object summary stays within scalar bounds without leaking arbitrary properties or host paths
+ok 9 - object summary stays within scalar bounds without leaking arbitrary properties or host paths
+  ---
+  duration_ms: 0.692775
+  type: 'test'
+  ...
+# Subtest: creation summaries and author results reject oversized scalars without shortening content
+ok 10 - creation summaries and author results reject oversized scalars without shortening content
+  ---
+  duration_ms: 0.603078
+  type: 'test'
+  ...
+# Subtest: menu operations declare four bounded reads and two pure calls with no new proposal grant
+ok 11 - menu operations declare four bounded reads and two pure calls with no new proposal grant
+  ---
+  duration_ms: 0.961058
+  type: 'test'
+  ...
+# Subtest: native menu directory names distinguish identical member labels and summaries omit the complete assembly lists
+ok 12 - native menu directory names distinguish identical member labels and summaries omit the complete assembly lists
+  ---
+  duration_ms: 907.819516
+  type: 'test'
+  ...
+# Subtest: native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes
+ok 13 - native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes
+  ---
+  duration_ms: 517.938371
+  type: 'test'
+  ...
+# Subtest: native menu references are cached once per scene/assembly inside one saved-world run
+ok 14 - native menu references are cached once per scene/assembly inside one saved-world run
+  ---
+  duration_ms: 329.833835
+  type: 'test'
+  ...
+# Subtest: native menu directory refuses stale world, scene, member, assembly and input provenance and rejects final-world changes
+ok 15 - native menu directory refuses stale world, scene, member, assembly and input provenance and rejects final-world changes
+  ---
+  duration_ms: 1858.939422
+  type: 'test'
+  ...
+# Subtest: native menu readiness requires reference and creation ports independently of animation and proposal permissions
+ok 16 - native menu readiness requires reference and creation ports independently of animation and proposal permissions
+  ---
+  duration_ms: 557.85025
+  type: 'test'
+  ...
+# Subtest: native menu cancellation during saved directory inspection publishes no result and writes no author data
+ok 17 - native menu cancellation during saved directory inspection publishes no result and writes no author data
+  ---
+  duration_ms: 294.503151
+  type: 'test'
+  ...
+# Subtest: native menu pure operations reject self/foreign targets, paused mode and complete-output overflow
+ok 18 - native menu pure operations reject self/foreign targets, paused mode and complete-output overflow
+  ---
+  duration_ms: 431.968197
+  type: 'test'
+  ...
+# Subtest: native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in
+ok 19 - native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in
+  ---
+  duration_ms: 500.953855
+  type: 'test'
+  ...
+# Subtest: async schema 1 inspect/review/apply preserve exact Rust results and source bytes
+ok 20 - async schema 1 inspect/review/apply preserve exact Rust results and source bytes
+  ---
+  duration_ms: 20.089731
+  type: 'test'
+  ...
+# Subtest: async schema 2 inspect/review/apply preserve exact Rust results and source bytes
+ok 21 - async schema 2 inspect/review/apply preserve exact Rust results and source bytes
+  ---
+  duration_ms: 5.578763
+  type: 'test'
+  ...
+# Subtest: async schema 3 inspect/review/apply preserve exact Rust results and source bytes
+ok 22 - async schema 3 inspect/review/apply preserve exact Rust results and source bytes
+  ---
+  duration_ms: 7.008978
+  type: 'test'
+  ...
+# Subtest: default synchronous propose is retained while its additive async proposal has identical semantics
+ok 23 - default synchronous propose is retained while its additive async proposal has identical semantics
+  ---
+  duration_ms: 5.489186
+  type: 'test'
+  ...
+# Subtest: factory fixes source/model/provenance and bound task methods before delayed inspection
+ok 24 - factory fixes source/model/provenance and bound task methods before delayed inspection
+  ---
+  duration_ms: 2.329206
+  type: 'test'
+  ...
+# Subtest: invalid model/source/accessor data reject before any asynchronous task is dispatched
+ok 25 - invalid model/source/accessor data reject before any asynchronous task is dispatched
+  ---
+  duration_ms: 2.50821
+  type: 'test'
+  ...
+# Subtest: apply fixes proposal, changes, source and expected output before delayed patch and digest
+ok 26 - apply fixes proposal, changes, source and expected output before delayed patch and digest
+  ---
+  duration_ms: 3.344415
+  type: 'test'
+  ...
+# Subtest: async proposal rejects changed-then-restored geometry through set/undo/redo/reset generation
+ok 27 - async proposal rejects changed-then-restored geometry through set/undo/redo/reset generation
+  ---
+  duration_ms: 14.748432
+  type: 'test'
+  ...
+# Subtest: a failed atomic geometry batch and an exact no-op do not invalidate a pending proposal
+ok 28 - a failed atomic geometry batch and an exact no-op do not invalidate a pending proposal
+  ---
+  duration_ms: 4.581208
+  type: 'test'
+  ...
+# Subtest: disposal fences late asynchronous proposals and releases the Rust session for another draft
+ok 29 - disposal fences late asynchronous proposals and releases the Rust session for another draft
+  ---
+  duration_ms: 4.094728
+  type: 'test'
+  ...
+# Subtest: configured task failure never falls back to synchronous source operations and remains retryable
+ok 30 - configured task failure never falls back to synchronous source operations and remains retryable
+  ---
+  duration_ms: 3.929298
+  type: 'test'
+  ...
+# Subtest: pre-aborted inspect, proposal and apply never dispatch a task
+ok 31 - pre-aborted inspect, proposal and apply never dispatch a task
+  ---
+  duration_ms: 2.270827
+  type: 'test'
+  ...
+# Subtest: aborting an ignored inspect signal retires opening promptly without allocating a geometry session
+ok 32 - aborting an ignored inspect signal retires opening promptly without allocating a geometry session
+  ---
+  duration_ms: 3.206386
+  type: 'test'
+  ...
+# Subtest: one cancelled proposal cannot cancel a parallel consumer or poison the same geometry draft
+ok 33 - one cancelled proposal cannot cancel a parallel consumer or poison the same geometry draft
+  ---
+  duration_ms: 6.559617
+  type: 'test'
+  ...
+# Subtest: abort during patch or digest prevents returning a prepared editor replacement
+ok 34 - abort during patch or digest prevents returning a prepared editor replacement
+  ---
+  duration_ms: 3.96224
+  type: 'test'
+  ...
+# Subtest: opening cancellation during digest leaves no retained Rust geometry session
+ok 35 - opening cancellation during digest leaves no retained Rust geometry session
+  ---
+  duration_ms: 22.453902
+  type: 'test'
+  ...
+# Subtest: async port preserves actor/UTF8 byte/output growth budgets and maps request errors consistently
+ok 36 - async port preserves actor/UTF8 byte/output growth budgets and maps request errors consistently
+  ---
+  duration_ms: 67.155029
+  type: 'test'
+  ...
+# Subtest: incompatible asynchronous receipts and malformed ports fail closed without altering the draft
+ok 37 - incompatible asynchronous receipts and malformed ports fail closed without altering the draft
+  ---
+  duration_ms: 6.152547
+  type: 'test'
+  ...
+# Subtest: applying source layout edits only memory, preserves raw bytes, original save baseline and disk cache
+ok 38 - applying source layout edits only memory, preserves raw bytes, original save baseline and disk cache
+  ---
+  duration_ms: 44.548532
+  type: 'test'
+  ...
+# Subtest: stale content, changed baseline, foreign path and unreviewed afterContent cannot replace current text
+ok 39 - stale content, changed baseline, foreign path and unreviewed afterContent cannot replace current text
+  ---
+  duration_ms: 42.521421
+  type: 'test'
+  ...
+# Subtest: only an active source-mode draft can accept layout results
+ok 40 - only an active source-mode draft can accept layout results
+  ---
+  duration_ms: 47.426314
+  type: 'test'
+  ...
+# Subtest: text, path, mode or save baseline changes during the baseline digest reject delayed layout results
+ok 41 - text, path, mode or save baseline changes during the baseline digest reject delayed layout results
+  ---
+  duration_ms: 28.792376
+  type: 'test'
+  ...
+# Subtest: host rechecks editor ownership after portable patch preparation and before memory write
+ok 42 - host rechecks editor ownership after portable patch preparation and before memory write
+  ---
+  duration_ms: 5.200796
+  type: 'test'
+  ...
+# Subtest: language-only UI refresh keeps a pending source apply valid and replay of an old proposal is rejected
+ok 43 - language-only UI refresh keeps a pending source apply valid and replay of an old proposal is rejected
+  ---
+  duration_ms: 6.029777
+  type: 'test'
+  ...
+# Subtest: origin layout or preview owner is rechecked after each asynchronous preparation stage
+ok 44 - origin layout or preview owner is rechecked after each asynchronous preparation stage
+  ---
+  duration_ms: 9.797633
+  type: 'test'
+  ...
+# Subtest: returning coordinates to the exact baseline clears dirty state without writing the saved file
+ok 45 - returning coordinates to the exact baseline clears dirty state without writing the saved file
+  ---
+  duration_ms: 6.414105
+  type: 'test'
+  ...
+# Subtest: final editor preparation uses an async source patch with the UI owner signal and exact source
+ok 46 - final editor preparation uses an async source patch with the UI owner signal and exact source
+  ---
+  duration_ms: 7.369572
+  type: 'test'
+  ...
+# Subtest: owner cancellation retires the final worker patch and permits a new apply while the old port is still pending
+ok 47 - owner cancellation retires the final worker patch and permits a new apply while the old port is still pending
+  ---
+  duration_ms: 6.036649
+  type: 'test'
+  ...
+# Subtest: observed editor source ABA during the final worker patch cannot acquire its result
+ok 48 - observed editor source ABA during the final worker patch cannot acquire its result
+  ---
+  duration_ms: 14.933838
+  type: 'test'
+  ...
+# Subtest: worker patch failure leaves source and baseline available for ordinary Save
+ok 49 - worker patch failure leaves source and baseline available for ordinary Save
+  ---
+  duration_ms: 7.109687
+  type: 'test'
+  ...
+# Subtest: source layout reviews complete text and applies only to editor memory with no saved-scene capability
+ok 50 - source layout reviews complete text and applies only to editor memory with no saved-scene capability
+  ---
+  duration_ms: 88.595706
+  type: 'test'
+  ...
+# Subtest: source group selection, shared history and numeric input invalidate review without calling saved workflow
+ok 51 - source group selection, shared history and numeric input invalidate review without calling saved workflow
+  ---
+  duration_ms: 96.744536
+  type: 'test'
+  ...
+# Subtest: source Ctrl+S checks then applies to the draft, never writes the saved scene
+ok 52 - source Ctrl+S checks then applies to the draft, never writes the saved scene
+  ---
+  duration_ms: 28.431802
+  type: 'test'
+  ...
+# Subtest: cancel and Escape preserve original text, and source mode cannot invoke saved reload
+ok 53 - cancel and Escape preserve original text, and source mode cannot invoke saved reload
+  ---
+  duration_ms: 16.947554
+  type: 'test'
+  ...
+# Subtest: changed source tokens, paths and preview owners reject application and retain coordinates
+ok 54 - changed source tokens, paths and preview owners reject application and retain coordinates
+  ---
+  duration_ms: 66.003827
+  type: 'test'
+  ...
+# Subtest: pending local apply locks controls and a late host conflict never discards layout changes
+ok 55 - pending local apply locks controls and a late host conflict never discards layout changes
+  ---
+  duration_ms: 24.79503
+  type: 'test'
+  ...
+# Subtest: ambiguous host result is never treated as applied and does not refresh or close
+ok 56 - ambiguous host result is never treated as applied and does not refresh or close
+  ---
+  duration_ms: 141.040386
+  type: 'test'
+  ...
+# Subtest: late apply after a forced dialog close does not refresh or revive the disposed layout
+ok 57 - late apply after a forced dialog close does not refresh or revive the disposed layout
+  ---
+  duration_ms: 23.59165
+  type: 'test'
+  ...
+# Subtest: async source preparation discards stale instances and a later open wins without leaking images
+ok 58 - async source preparation discards stale instances and a later open wins without leaking images
+  ---
+  duration_ms: 12.176883
+  type: 'test'
+  ...
+# Subtest: closing local layout releases cloned images while leaving preview-owned images intact
+ok 59 - closing local layout releases cloned images while leaving preview-owned images intact
+  ---
+  duration_ms: 13.086694
+  type: 'test'
+  ...
+# Subtest: draft layout entry requires a fresh valid draft and preserves saved edit locks
+ok 60 - draft layout entry requires a fresh valid draft and preserves saved edit locks
+  ---
+  duration_ms: 30.893184
+  type: 'test'
+  ...
+# Subtest: invalid draft leaves its last valid picture read-only until public refreshDraft succeeds
+ok 61 - invalid draft leaves its last valid picture read-only until public refreshDraft succeeds
+  ---
+  duration_ms: 24.979225
+  type: 'test'
+  ...
+# Subtest: pending layout open is single flight and stale completion cannot change a new preview
+ok 62 - pending layout open is single flight and stale completion cannot change a new preview
+  ---
+  duration_ms: 27.166495
+  type: 'test'
+  ...
+# Subtest: source apply exposes a live owner guard to reject late host preparation before changing memory
+ok 63 - source apply exposes a live owner guard to reject late host preparation before changing memory
+  ---
+  duration_ms: 21.391836
+  type: 'test'
+  ...
+# Subtest: returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry
+ok 64 - returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry
+  ---
+  duration_ms: 24.717405
+  type: 'test'
+  ...
+# Subtest: source opening and review use the explicit async Rust task port and pass the same live owner signal
+ok 65 - source opening and review use the explicit async Rust task port and pass the same live owner signal
+  ---
+  duration_ms: 21.46887
+  type: 'test'
+  ...
+# Subtest: cancel retires a pending worker review, permits reopening and ignores its late result
+ok 66 - cancel retires a pending worker review, permits reopening and ignores its late result
+  ---
+  duration_ms: 29.065186
+  type: 'test'
+  ...
+# Subtest: observed source-token ABA cancels pending review permanently and retains local geometry
+ok 67 - observed source-token ABA cancels pending review permanently and retains local geometry
+  ---
+  duration_ms: 21.529263
+  type: 'test'
+  ...
+# Subtest: a later source open cancels pending initial worker inspection even when the old port ignores cancellation
+ok 68 - a later source open cancels pending initial worker inspection even when the old port ignores cancellation
+  ---
+  duration_ms: 11.236053
+  type: 'test'
+  ...
+# Subtest: an old close event cannot abort a newly opening source worker session
+ok 69 - an old close event cannot abort a newly opening source worker session
+  ---
+  duration_ms: 15.542046
+  type: 'test'
+  ...
+# Subtest: worker review failure retains the exact approved source and geometry, then permits retry
+ok 70 - worker review failure retains the exact approved source and geometry, then permits retry
+  ---
+  duration_ms: 29.692289
+  type: 'test'
+  ...
+# Subtest: failed worker apply preparation retains review and coordinates without saving or refreshing
+ok 71 - failed worker apply preparation retains review and coordinates without saving or refreshing
+  ---
+  duration_ms: 24.962324
+  type: 'test'
+  ...
+# Subtest: schema 1 source layout changes only coordinate tokens and has no persistence capability
+ok 72 - schema 1 source layout changes only coordinate tokens and has no persistence capability
+  ---
+  duration_ms: 17.759002
+  type: 'test'
+  ...
+# Subtest: schema 2 source layout changes only coordinate tokens and has no persistence capability
+ok 73 - schema 2 source layout changes only coordinate tokens and has no persistence capability
+  ---
+  duration_ms: 3.221765
+  type: 'test'
+  ...
+# Subtest: schema 3 source layout changes only coordinate tokens and has no persistence capability
+ok 74 - schema 3 source layout changes only coordinate tokens and has no persistence capability
+  ---
+  duration_ms: 8.58227
+  type: 'test'
+  ...
+# Subtest: duplicate definitions remain independent and grouped descendants use the existing Rust undo history
+ok 75 - duplicate definitions remain independent and grouped descendants use the existing Rust undo history
+  ---
+  duration_ms: 9.317315
+  type: 'test'
+  ...
+# Subtest: source patch handles scalar offsets after escaped keys and non-BMP text without normalizing untouched data
+ok 76 - source patch handles scalar offsets after escaped keys and non-BMP text without normalizing untouched data
+  ---
+  duration_ms: 1.248625
+  type: 'test'
+  ...
+# Subtest: source patch rejects duplicate keys, malformed declarations, identities and group topology
+ok 77 - source patch rejects duplicate keys, malformed declarations, identities and group topology
+  ---
+  duration_ms: 4.634317
+  type: 'test'
+  ...
+# Subtest: source patch validates the entire change batch before producing output
+ok 78 - source patch validates the entire change batch before producing output
+  ---
+  duration_ms: 5.689801
+  type: 'test'
+  ...
+# Subtest: source byte limits reject lone surrogates, multibyte overflow and coordinate growth across 128 KiB
+ok 79 - source byte limits reject lone surrogates, multibyte overflow and coordinate growth across 128 KiB
+  ---
+  duration_ms: 36.813306
+  type: 'test'
+  ...
+# Subtest: source factory refuses changed preview identities, schema, positions, grouping and saved editing provenance
+ok 80 - source factory refuses changed preview identities, schema, positions, grouping and saved editing provenance
+  ---
+  duration_ms: 8.256882
+  type: 'test'
+  ...
+# Subtest: apply rejects stale source/baseline/path and forged non-position or non-exact proposals
+ok 81 - apply rejects stale source/baseline/path and forged non-position or non-exact proposals
+  ---
+  duration_ms: 3.083096
+  type: 'test'
+  ...
+# Subtest: factory and apply detach mutable inputs before awaiting their injected digest
+ok 82 - factory and apply detach mutable inputs before awaiting their injected digest
+  ---
+  duration_ms: 1.918377
+  type: 'test'
+  ...
+# Subtest: source history rejects invalid batches atomically and shares bounded Rust history semantics
+ok 83 - source history rejects invalid batches atomically and shares bounded Rust history semantics
+  ---
+  duration_ms: 9.956831
+  type: 'test'
+  ...
+# Subtest: source and saved drafts keep separate histories and release all 32 Rust session slots
+ok 84 - source and saved drafts keep separate histories and release all 32 Rust session slots
+  ---
+  duration_ms: 38.070788
+  type: 'test'
+  ...
+# Subtest: source task accepts only exact existing inspect/patch requests and retains source bytes and numeric identity
+ok 85 - source task accepts only exact existing inspect/patch requests and retains source bytes and numeric identity
+  ---
+  duration_ms: 2.406661
+  type: 'test'
+  ...
+# Subtest: task carrier refuses extra operations, protocol changes and request authority fields
+ok 86 - task carrier refuses extra operations, protocol changes and request authority fields
+  ---
+  duration_ms: 0.959434
+  type: 'test'
+  ...
+# Subtest: request accessors and custom serializers never execute, including nested change and position fields
+ok 87 - request accessors and custom serializers never execute, including nested change and position fields
+  ---
+  duration_ms: 0.815335
+  type: 'test'
+  ...
+# Subtest: dense plain arrays and exact records reject symbols, sparse entries and hidden fields before serialization
+ok 88 - dense plain arrays and exact records reject symbols, sparse entries and hidden fields before serialization
+  ---
+  duration_ms: 0.498142
+  type: 'test'
+  ...
+# Subtest: transport bounds UTF-8 content and 128 changes without parsing or normalizing author JSON
+ok 89 - transport bounds UTF-8 content and 128 changes without parsing or normalizing author JSON
+  ---
+  duration_ms: 3.449371
+  type: 'test'
+  ...
+# Subtest: change identities and finite position shapes are bounded while scene membership and geometry remain Rust rules
+ok 90 - change identities and finite position shapes are bounded while scene membership and geometry remain Rust rules
+  ---
+  duration_ms: 1.411681
+  type: 'test'
+  ...
+# Subtest: inspection receipts are detached immutable shape-only results and reject mixed-domain payloads
+ok 91 - inspection receipts are detached immutable shape-only results and reject mixed-domain payloads
+  ---
+  duration_ms: 0.803392
+  type: 'test'
+  ...
+# Subtest: patch receipts enforce exact UTF-8 source and complete ordered coordinate paths without semantic reconstruction
+ok 92 - patch receipts enforce exact UTF-8 source and complete ordered coordinate paths without semantic reconstruction
+  ---
+  duration_ms: 2.08031
+  type: 'test'
+  ...
+# Subtest: receipt accessors, custom serializers, sparse arrays and symbolic fields never run or cross the boundary
+ok 93 - receipt accessors, custom serializers, sparse arrays and symbolic fields never run or cross the boundary
+  ---
+  duration_ms: 0.771273
+  type: 'test'
+  ...
+# Subtest: real Rust source patch passes shared receipt validation without changing canonical coordinate tokens
+ok 94 - real Rust source patch passes shared receipt validation without changing canonical coordinate tokens
+  ---
+  duration_ms: 4.936102
+  type: 'test'
+  ...
+# Subtest: valid legacy golden inspect and patch results are unchanged by capture and shared receipt validation
+    # Subtest: v1-identity-noop
+    ok 1 - v1-identity-noop
+      ---
+      duration_ms: 1.199262
+      type: 'test'
+      ...
+    # Subtest: v1-unicode-bom-crlf-token-patch
+    ok 2 - v1-unicode-bom-crlf-token-patch
+      ---
+      duration_ms: 0.920802
+      type: 'test'
+      ...
+    # Subtest: v1-empty-changes
+    ok 3 - v1-empty-changes
+      ---
+      duration_ms: 1.481481
+      type: 'test'
+      ...
+    # Subtest: v2-identity-noop
+    ok 4 - v2-identity-noop
+      ---
+      duration_ms: 0.666686
+      type: 'test'
+      ...
+    # Subtest: v2-unicode-bom-crlf-token-patch
+    ok 5 - v2-unicode-bom-crlf-token-patch
+      ---
+      duration_ms: 0.599732
+      type: 'test'
+      ...
+    # Subtest: v2-empty-changes
+    ok 6 - v2-empty-changes
+      ---
+      duration_ms: 0.418302
+      type: 'test'
+      ...
+    # Subtest: v3-identity-noop
+    ok 7 - v3-identity-noop
+      ---
+      duration_ms: 1.138078
+      type: 'test'
+      ...
+    # Subtest: v3-unicode-bom-crlf-token-patch
+    ok 8 - v3-unicode-bom-crlf-token-patch
+      ---
+      duration_ms: 0.759811
+      type: 'test'
+      ...
+    # Subtest: v3-empty-changes
+    ok 9 - v3-empty-changes
+      ---
+      duration_ms: 0.603519
+      type: 'test'
+      ...
+    # Subtest: escaped-high-surrogate
+    ok 10 - escaped-high-surrogate
+      ---
+      duration_ms: 3.842416
+      type: 'test'
+      ...
+    # Subtest: escaped-low-surrogate
+    ok 11 - escaped-low-surrogate
+      ---
+      duration_ms: 0.52402
+      type: 'test'
+      ...
+    # Subtest: escaped-surrogate-key
+    ok 12 - escaped-surrogate-key
+      ---
+      duration_ms: 0.520303
+      type: 'test'
+      ...
+    # Subtest: escaped-pair-key
+    ok 13 - escaped-pair-key
+      ---
+      duration_ms: 0.480219
+      type: 'test'
+      ...
+    # Subtest: huge-positive-exponent
+    ok 14 - huge-positive-exponent
+      ---
+      duration_ms: 0.725737
+      type: 'test'
+      ...
+    # Subtest: huge-negative-exponent
+    ok 15 - huge-negative-exponent
+      ---
+      duration_ms: 0.488173
+      type: 'test'
+      ...
+    # Subtest: huge-integer
+    ok 16 - huge-integer
+      ---
+      duration_ms: 0.446805
+      type: 'test'
+      ...
+    # Subtest: underflow-exponent
+    ok 17 - underflow-exponent
+      ---
+      duration_ms: 0.438009
+      type: 'test'
+      ...
+    # Subtest: nul-escaped-value
+    ok 18 - nul-escaped-value
+      ---
+      duration_ms: 0.446064
+      type: 'test'
+      ...
+    # Subtest: line-separators
+    ok 19 - line-separators
+      ---
+      duration_ms: 0.949827
+      type: 'test'
+      ...
+    # Subtest: nested-unknown-data
+    ok 20 - nested-unknown-data
+      ---
+      duration_ms: 1.84462
+      type: 'test'
+      ...
+    # Subtest: escaped-known-keys
+    ok 21 - escaped-known-keys
+      ---
+      duration_ms: 0.475439
+      type: 'test'
+      ...
+    # Subtest: numeric-schema-version
+    ok 22 - numeric-schema-version
+      ---
+      duration_ms: 0.381413
+      type: 'test'
+      ...
+    # Subtest: number-spelling-1e-7
+    ok 23 - number-spelling-1e-7
+      ---
+      duration_ms: 0.439782
+      type: 'test'
+      ...
+    # Subtest: number-spelling-0.000001
+    ok 24 - number-spelling-0.000001
+      ---
+      duration_ms: 0.376053
+      type: 'test'
+      ...
+    # Subtest: number-spelling-0.00001
+    ok 25 - number-spelling-0.00001
+      ---
+      duration_ms: 0.39526
+      type: 'test'
+      ...
+    # Subtest: number-spelling-0.00001
+    ok 26 - number-spelling-0.00001
+      ---
+      duration_ms: 0.378108
+      type: 'test'
+      ...
+    # Subtest: number-spelling-5e-324
+    ok 27 - number-spelling-5e-324
+      ---
+      duration_ms: 0.560267
+      type: 'test'
+      ...
+    # Subtest: number-spelling--5e-324
+    ok 28 - number-spelling--5e-324
+      ---
+      duration_ms: 0.408825
+      type: 'test'
+      ...
+    # Subtest: number-spelling-1.2345678901234567
+    ok 29 - number-spelling-1.2345678901234567
+      ---
+      duration_ms: 0.392153
+      type: 'test'
+      ...
+    # Subtest: number-spelling-0
+    ok 30 - number-spelling-0
+      ---
+      duration_ms: 0.377406
+      type: 'test'
+      ...
+    # Subtest: number-spelling-99999.99999999999
+    ok 31 - number-spelling-99999.99999999999
+      ---
+      duration_ms: 0.404186
+      type: 'test'
+      ...
+    # Subtest: group-name-160-utf16
+    ok 32 - group-name-160-utf16
+      ---
+      duration_ms: 0.494715
+      type: 'test'
+      ...
+    # Subtest: group-name-next-line
+    ok 33 - group-name-next-line
+      ---
+      duration_ms: 0.485328
+      type: 'test'
+      ...
+    # Subtest: group-name-escaped-surrogate
+    ok 34 - group-name-escaped-surrogate
+      ---
+      duration_ms: 0.44893
+      type: 'test'
+      ...
+    1..34
+ok 95 - valid legacy golden inspect and patch results are unchanged by capture and shared receipt validation
+  ---
+  duration_ms: 37.76192
+  type: 'test'
+  ...
+# Subtest: default synchronous source dispatch retains cross-realm ordinary JSON carriers and array subclasses
+ok 96 - default synchronous source dispatch retains cross-realm ordinary JSON carriers and array subclasses
+  ---
+  duration_ms: 3.493683
+  type: 'test'
+  ...
+# Subtest: worker task bootstraps one owned byte copy then reuses its instance and increasing ids
+ok 97 - worker task bootstraps one owned byte copy then reuses its instance and increasing ids
+  ---
+  duration_ms: 13.30886
+  type: 'test'
+  ...
+# Subtest: patch captures and freezes caller changes before loading or posting
+ok 98 - patch captures and freezes caller changes before loading or posting
+  ---
+  duration_ms: 2.363811
+  type: 'test'
+  ...
+# Subtest: request validation precedes worker creation and never executes accessors
+ok 99 - request validation precedes worker creation and never executes accessors
+  ---
+  duration_ms: 1.621532
+  type: 'test'
+  ...
+# Subtest: one active task rejects overlap without cancelling or queueing its owner
+ok 100 - one active task rejects overlap without cancelling or queueing its owner
+  ---
+  duration_ms: 2.843157
+  type: 'test'
+  ...
+# Subtest: abort before retires only its owning generation
+ok 101 - abort before retires only its owning generation
+  ---
+  duration_ms: 0.753109
+  type: 'test'
+  ...
+# Subtest: abort loading retires only its owning generation
+ok 102 - abort loading retires only its owning generation
+  ---
+  duration_ms: 2.394097
+  type: 'test'
+  ...
+# Subtest: abort running retires only its owning generation
+ok 103 - abort running retires only its owning generation
+  ---
+  duration_ms: 1.126567
+  type: 'test'
+  ...
+# Subtest: a completed task removes abort ownership before a later task starts
+ok 104 - a completed task removes abort ownership before a later task starts
+  ---
+  duration_ms: 1.244807
+  type: 'test'
+  ...
+# Subtest: timeout retires the worker and fresh work can recreate it
+ok 105 - timeout retires the worker and fresh work can recreate it
+  ---
+  duration_ms: 21.766847
+  type: 'test'
+  ...
+# Subtest: error retires active worker and never accepts its late reply
+ok 106 - error retires active worker and never accepts its late reply
+  ---
+  duration_ms: 1.091422
+  type: 'test'
+  ...
+# Subtest: messageerror retires active worker and never accepts its late reply
+ok 107 - messageerror retires active worker and never accepts its late reply
+  ---
+  duration_ms: 0.610993
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: future
+ok 108 - invalid reply fails closed: future
+  ---
+  duration_ms: 0.817188
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: wrong-kind
+ok 109 - invalid reply fails closed: wrong-kind
+  ---
+  duration_ms: 0.680423
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: bad-source
+ok 110 - invalid reply fails closed: bad-source
+  ---
+  duration_ms: 1.852134
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: extra-field
+ok 111 - invalid reply fails closed: extra-field
+  ---
+  duration_ms: 1.349094
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: accessor
+ok 112 - invalid reply fails closed: accessor
+  ---
+  duration_ms: 1.090629
+  type: 'test'
+  ...
+# Subtest: invalid reply fails closed: bad-error
+ok 113 - invalid reply fails closed: bad-error
+  ---
+  duration_ms: 1.110647
+  type: 'test'
+  ...
+# Subtest: Rust domain errors preserve the live worker while unavailable core retires it
+ok 114 - Rust domain errors preserve the live worker while unavailable core retires it
+  ---
+  duration_ms: 1.562943
+  type: 'test'
+  ...
+# Subtest: create failure is explicit and a subsequent fresh worker can start
+ok 115 - create failure is explicit and a subsequent fresh worker can start
+  ---
+  duration_ms: 0.621783
+  type: 'test'
+  ...
+# Subtest: load failure is explicit and a subsequent fresh worker can start
+ok 116 - load failure is explicit and a subsequent fresh worker can start
+  ---
+  duration_ms: 1.075271
+  type: 'test'
+  ...
+# Subtest: post failure is explicit and a subsequent fresh worker can start
+ok 117 - post failure is explicit and a subsequent fresh worker can start
+  ---
+  duration_ms: 0.663841
+  type: 'test'
+  ...
+# Subtest: dispose rejects active work, ignores delayed loader and permanently revokes future requests
+ok 118 - dispose rejects active work, ignores delayed loader and permanently revokes future requests
+  ---
+  duration_ms: 0.708205
+  type: 'test'
+  ...
+# Subtest: browser core loader shares one bounded fetch but returns independently owned bytes
+ok 119 - browser core loader shares one bounded fetch but returns independently owned bytes
+  ---
+  duration_ms: 3.944907
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: http
+ok 120 - browser loader fails closed and caches failure: http
+  ---
+  duration_ms: 3.493704
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: header-limit
+ok 121 - browser loader fails closed and caches failure: header-limit
+  ---
+  duration_ms: 2.437017
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: stream-limit
+ok 122 - browser loader fails closed and caches failure: stream-limit
+  ---
+  duration_ms: 1.358261
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: no-reader
+ok 123 - browser loader fails closed and caches failure: no-reader
+  ---
+  duration_ms: 2.434764
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: read-error
+ok 124 - browser loader fails closed and caches failure: read-error
+  ---
+  duration_ms: 2.750974
+  type: 'test'
+  ...
+# Subtest: source core is real standalone WASM with an explicit source feature version and no host I/O imports
+ok 125 - source core is real standalone WASM with an explicit source feature version and no host I/O imports
+  ---
+  duration_ms: 9.276999
+  type: 'test'
+  ...
+# Subtest: real WASM inspect and patch preserve 82 frozen pre-Rust source cases
+ok 126 - real WASM inspect and patch preserve 82 frozen pre-Rust source cases
+  ---
+  duration_ms: 25.973394
+  type: 'test'
+  ...
+# 164 frozen inspect/patch responses; Unicode, decoded duplicate keys, JSON number spellings, v1/v2/v3 and group constraints
+# Subtest: public JavaScript source patch retains the frozen legacy results and error codes
+ok 127 - public JavaScript source patch retains the frozen legacy results and error codes
+  ---
+  duration_ms: 13.120928
+  type: 'test'
+  ...
+# Subtest: WASM emits JavaScript canonical coordinate tokens across binary64 roundtrip and exponent thresholds
+ok 128 - WASM emits JavaScript canonical coordinate tokens across binary64 roundtrip and exponent thresholds
+  ---
+  duration_ms: 30.292361
+  type: 'test'
+  ...
+# 320 deterministic IEEE-754 samples; all untouched source bytes remain exact
+# Subtest: source parsing and patched output enforce UTF8, UTF16, actor, group and depth bounds without partial results
+ok 129 - source parsing and patched output enforce UTF8, UTF16, actor, group and depth bounds without partial results
+  ---
+  duration_ms: 14.305513
+  type: 'test'
+  ...
+# 16 boundary requests
+# Subtest: native and WASM return identical complete source responses for all legacy, binary64 and boundary requests
+ok 130 - native and WASM return identical complete source responses for all legacy, binary64 and boundary requests
+  ---
+  duration_ms: 184.010987
+  type: 'test'
+  ...
+# 500 identical native/WASM request-response samples; SHA256 01c0b8a322a799d6c3af43cbe4e1a604d2b2e7404e25d1d623f33a1868280c32
+# Subtest: missing or unsupported source feature blocks only source editing while old geometry remains available
+ok 131 - missing or unsupported source feature blocks only source editing while old geometry remains available
+  ---
+  duration_ms: 11.620042
+  type: 'test'
+  ...
+# Subtest: the source bridge rejects cross-domain and non-JSON requests without invoking user getters or damaging the core
+ok 132 - the source bridge rejects cross-domain and non-JSON requests without invoking user getters or damaging the core
+  ---
+  duration_ms: 0.531324
+  type: 'test'
+  ...
+# Subtest: the source bridge fails closed on malformed or mixed-domain source responses
+ok 133 - the source bridge fails closed on malformed or mixed-domain source responses
+  ---
+  duration_ms: 61.309487
+  type: 'test'
+  ...
+# Subtest: one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+ok 134 - one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+  ---
+  duration_ms: 318.904217
+  type: 'test'
+  ...
+# Subtest: a completed shared read is never retained and later equal-length external source edits are observed
+ok 135 - a completed shared read is never retained and later equal-length external source edits are observed
+  ---
+  duration_ms: 221.323998
+  type: 'test'
+  ...
+# Subtest: native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+ok 136 - native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+  ---
+  duration_ms: 291.3244
+  type: 'test'
+  ...
+# Subtest: native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 137 - native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 188.337323
+  type: 'test'
+  ...
+# Subtest: native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 138 - native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 184.560499
+  type: 'test'
+  ...
+# Subtest: native paired failures retain ordinary creation-error precedence after both inspection ports start
+ok 139 - native paired failures retain ordinary creation-error precedence after both inspection ports start
+  ---
+  duration_ms: 196.979364
+  type: 'test'
+  ...
+# Subtest: native final verification reads again and rejects an external edit after the shared directory capture
+ok 140 - native final verification reads again and rejects an external edit after the shared directory capture
+  ---
+  duration_ms: 188.904223
+  type: 'test'
+  ...
+# Subtest: CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+ok 141 - CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+  ---
+  duration_ms: 389.171561
+  type: 'test'
+  ...
+1..141
+# tests 175
+# suites 0
+# pass 175
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5632.725113

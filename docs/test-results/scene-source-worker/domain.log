@@ -1,0 +1,51 @@
+✔ async schema 1 inspect/review/apply preserve exact Rust results and source bytes (10.817092ms)
+✔ async schema 2 inspect/review/apply preserve exact Rust results and source bytes (2.368439ms)
+✔ async schema 3 inspect/review/apply preserve exact Rust results and source bytes (3.970193ms)
+✔ default synchronous propose is retained while its additive async proposal has identical semantics (2.771832ms)
+✔ factory fixes source/model/provenance and bound task methods before delayed inspection (1.411553ms)
+✔ invalid model/source/accessor data reject before any asynchronous task is dispatched (1.481934ms)
+✔ apply fixes proposal, changes, source and expected output before delayed patch and digest (2.177246ms)
+✔ async proposal rejects changed-then-restored geometry through set/undo/redo/reset generation (7.182428ms)
+✔ a failed atomic geometry batch and an exact no-op do not invalidate a pending proposal (1.796844ms)
+✔ disposal fences late asynchronous proposals and releases the Rust session for another draft (1.69178ms)
+✔ configured task failure never falls back to synchronous source operations and remains retryable (2.729865ms)
+✔ pre-aborted inspect, proposal and apply never dispatch a task (3.796462ms)
+✔ aborting an ignored inspect signal retires opening promptly without allocating a geometry session (1.628964ms)
+✔ one cancelled proposal cannot cancel a parallel consumer or poison the same geometry draft (1.826259ms)
+✔ abort during patch or digest prevents returning a prepared editor replacement (2.947286ms)
+✔ opening cancellation during digest leaves no retained Rust geometry session (12.795381ms)
+✔ async port preserves actor/UTF8 byte/output growth budgets and maps request errors consistently (44.290444ms)
+✔ incompatible asynchronous receipts and malformed ports fail closed without altering the draft (4.957284ms)
+✔ schema 1 source layout changes only coordinate tokens and has no persistence capability (10.204172ms)
+✔ schema 2 source layout changes only coordinate tokens and has no persistence capability (2.150396ms)
+✔ schema 3 source layout changes only coordinate tokens and has no persistence capability (3.585373ms)
+✔ duplicate definitions remain independent and grouped descendants use the existing Rust undo history (3.585414ms)
+✔ source patch handles scalar offsets after escaped keys and non-BMP text without normalizing untouched data (0.844587ms)
+✔ source patch rejects duplicate keys, malformed declarations, identities and group topology (3.025681ms)
+✔ source patch validates the entire change batch before producing output (1.733728ms)
+✔ source byte limits reject lone surrogates, multibyte overflow and coordinate growth across 128 KiB (25.123801ms)
+✔ source factory refuses changed preview identities, schema, positions, grouping and saved editing provenance (6.86878ms)
+✔ apply rejects stale source/baseline/path and forged non-position or non-exact proposals (2.773997ms)
+✔ factory and apply detach mutable inputs before awaiting their injected digest (1.575005ms)
+✔ source history rejects invalid batches atomically and shares bounded Rust history semantics (6.645347ms)
+✔ source and saved drafts keep separate histories and release all 32 Rust session slots (27.712616ms)
+✔ source core is real standalone WASM with an explicit source feature version and no host I/O imports (4.556504ms)
+✔ real WASM inspect and patch preserve 82 frozen pre-Rust source cases (14.184273ms)
+ℹ 164 frozen inspect/patch responses; Unicode, decoded duplicate keys, JSON number spellings, v1/v2/v3 and group constraints
+✔ public JavaScript source patch retains the frozen legacy results and error codes (11.442806ms)
+✔ WASM emits JavaScript canonical coordinate tokens across binary64 roundtrip and exponent thresholds (16.67126ms)
+ℹ 320 deterministic IEEE-754 samples; all untouched source bytes remain exact
+✔ source parsing and patched output enforce UTF8, UTF16, actor, group and depth bounds without partial results (7.291338ms)
+ℹ 16 boundary requests
+﹣ native and WASM return identical complete source responses for all legacy, binary64 and boundary requests (0.174663ms) # Native source parity requires VIENTO_STUDIO_CORE_BIN; real WASM and frozen legacy cases still run.
+✔ missing or unsupported source feature blocks only source editing while old geometry remains available (9.559332ms)
+✔ the source bridge rejects cross-domain and non-JSON requests without invoking user getters or damaging the core (0.518346ms)
+✔ the source bridge fails closed on malformed or mixed-domain source responses (59.17035ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 194.11735

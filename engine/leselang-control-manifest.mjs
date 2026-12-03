@@ -1,6 +1,6 @@
 // Discovery metadata is separate from the SDK's strict operation signatures.
 // This describes current host readiness; it never grants execution authority.
-import { LESELANG_OPERATIONS } from './leselang-control.mjs';
+import { LESELANG_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
 
 const policy = (name, effect, requirements = [], command) => Object.freeze({ name, effect,
   requirements: Object.freeze(requirements), ...(command ? { command } : {}) });
@@ -20,6 +20,12 @@ export const LESELANG_OPERATION_POLICIES = Object.freeze([
   policy('studio.behavior.creation.sources.page', 'read', ['behaviorCreation']),
   policy('studio.behavior.creation.source.summary', 'read', ['behaviorCreation']),
   policy('studio.behavior.creation.animation.fill', 'pure', ['behaviorCreation', 'animationDirectory']),
+  policy('studio.behavior.creation.menu.assemblies.page', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.assembly.summary', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.members.page', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.member.summary', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.set_target', 'pure', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.append', 'pure', ['behaviorCreation', 'behaviorReferences']),
   policy('studio.behavior.propose_create', 'propose', ['behaviorCreation'], 'behavior.create'),
 ]);
 const policies = new Map(LESELANG_OPERATION_POLICIES.map(item => [item.name, item]));
@@ -28,14 +34,16 @@ if (policies.size !== LESELANG_OPERATIONS.length || LESELANG_OPERATIONS.some(ite
 }
 
 export function describeLeselangControl({ runtimeAvailable = false, canPropose = false,
-  behaviorCreationAvailable = false, animationDirectoryAvailable = false } = {}) {
-  const readiness = { behaviorCreation: behaviorCreationAvailable === true, animationDirectory: animationDirectoryAvailable === true };
+  behaviorCreationAvailable = false, animationDirectoryAvailable = false, behaviorReferencesAvailable = false } = {}) {
+  const readiness = { behaviorCreation: behaviorCreationAvailable === true, animationDirectory: animationDirectoryAvailable === true,
+    behaviorReferences: behaviorReferencesAvailable === true };
   return {
     schemaVersion: 1, coverage: 'incremental', snapshot: 'saved-world',
     operations: LESELANG_OPERATIONS.map(({ name }) => {
       const item = policies.get(name), unavailableReasons = [];
       if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
       if (item.requirements.includes('behaviorCreation') && !readiness.behaviorCreation) unavailableReasons.push('behavior_creation_unavailable');
+      if (item.requirements.includes('behaviorReferences') && !readiness.behaviorReferences) unavailableReasons.push('behavior_references_unavailable');
       if (item.requirements.includes('animationDirectory') && !readiness.animationDirectory) unavailableReasons.push('animation_directory_unavailable');
       if (item.effect === 'propose' && canPropose !== true) unavailableReasons.push('proposal_policy_denied');
       return { name, effect: item.effect, ...(item.command ? { command: item.command } : {}),
@@ -44,5 +52,24 @@ export function describeLeselangControl({ runtimeAvailable = false, canPropose =
     proposals: { requestOptIn: true, maxPerRun: 1, programApply: false },
     apply: { action: 'apply', input: 'proposalId', explicit: true, singleDispatch: true,
       unknownOutcome: 'refresh-before-next-action' },
+  };
+}
+
+// Task observations have their own scope and grant. Discovery cannot turn this
+// read port into execution, cancellation or author publication authority.
+export const LESELANG_TASK_OPERATION_POLICIES = Object.freeze(LESELANG_TASK_OPERATIONS.map(({ name }) =>
+  policy(name, 'read', ['taskOutput'])));
+export function describeLeselangTaskControl({ runtimeAvailable = false, taskOutputAvailable = false, canReadTasks = false } = {}) {
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_TASK_SCOPE, snapshot: 'current-host-task',
+    operations: LESELANG_TASK_OPERATION_POLICIES.map(({ name, effect }) => {
+      const unavailableReasons = [];
+      if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      if (taskOutputAvailable !== true) unavailableReasons.push('task_output_unavailable');
+      if (canReadTasks !== true) unavailableReasons.push('task_read_policy_denied');
+      return { name, effect, available: unavailableReasons.length === 0, unavailableReasons };
+    }),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+    unmapped: ['raw-event-records', 'execution', 'job-cancellation', 'author-writes'],
   };
 }

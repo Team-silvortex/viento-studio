@@ -1,0 +1,212 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T12:48:58.709Z",
+  "mode": "read-only; protected snapshot before root final docs/atlas additions",
+  "baseline": {
+    "path": "/tmp/viento-source-worker/all-before.json",
+    "sha256": "3da06126f171f1f2a868d0147e630755e2990317c06ce2d9c7033de3eb978e31",
+    "files": 19012
+  },
+  "currentSnapshot": {
+    "path": "/tmp/viento-source-worker/integrity-current-snapshot.json",
+    "sha256": "4f2aeef8e2b90b009c886eebb41b580f09850bf7a516c05c013da96c31022b8f",
+    "files": 19012
+  },
+  "protected": {
+    "count": 18993,
+    "changed": [],
+    "sha256": "34a30e9afa2c3df11d8d21d6d6300b41120caa13d265ee3ed16037402e8812d4"
+  },
+  "changedExisting": [
+    "docs/ARCHITECTURE.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/SCENE_AUTHORING.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "engine/scene-source-layout.mjs",
+    "engine/studio-core.mjs",
+    "scripts/tests/scene-source-layout-host.test.mjs",
+    "scripts/tests/scene-source-layout-smoke.mjs",
+    "scripts/tests/scene-source-layout-ui.test.mjs",
+    "web/modules/app-runtime.js",
+    "web/modules/app-scene-layout.js",
+    "web/modules/app-studio-core.js"
+  ],
+  "expectedExistingSource": [
+    "engine/scene-source-layout.mjs",
+    "engine/studio-core.mjs",
+    "scripts/tests/scene-source-layout-host.test.mjs",
+    "scripts/tests/scene-source-layout-smoke.mjs",
+    "scripts/tests/scene-source-layout-ui.test.mjs",
+    "web/modules/app-runtime.js",
+    "web/modules/app-scene-layout.js",
+    "web/modules/app-studio-core.js"
+  ],
+  "expectedActiveDocs": [
+    "docs/ARCHITECTURE.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/SCENE_AUTHORING.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md"
+  ],
+  "pendingRootAtlas": [
+    "docs/FUNCTION_ATLAS.md",
+    "docs/function-atlas.json",
+    "docs/function-atlas.html",
+    "docs/function-atlas.mmd"
+  ],
+  "missing": [],
+  "unexpectedChanges": [],
+  "added": [
+    "engine/scene-source-task.mjs",
+    "scripts/tests/helpers/scene-source-tasks.mjs",
+    "scripts/tests/scene-source-layout-async.test.mjs",
+    "scripts/tests/scene-source-task.test.mjs",
+    "scripts/tests/scene-source-worker.test.mjs",
+    "scripts/tests/studio-core-loader.test.mjs",
+    "web/modules/scene-source-tasks.js",
+    "web/modules/scene-source-worker.js",
+    "web/modules/studio-core-loader.js"
+  ],
+  "unexpectedAdded": [],
+  "groups": {
+    "previousProofs": {
+      "count": 16252,
+      "changed": [],
+      "sha256": "6b03fa8c4cd72b81778bffdcd2d89ae0d1623ece631fec5ffba84fd5421cb2f2"
+    },
+    "historicalAndOtherDocs": {
+      "count": 16506,
+      "changed": [],
+      "sha256": "9684189b0da04a9b3602095fc2d825703c2a0bc88329fc8249e896ca1bc533a4"
+    },
+    "examplesAndAssets": {
+      "count": 178,
+      "changed": [],
+      "sha256": "642fb788b50c449400b5f46c966227d6e37b8669ddddbbd858b747676862d5b7"
+    },
+    "schemas": {
+      "count": 17,
+      "changed": [],
+      "sha256": "176a4bb83ea66350755e69c8e0b31cdfa39c94ba701b61e79ead998397276ce9"
+    },
+    "frozenTestFixtures": {
+      "count": 6,
+      "changed": [],
+      "sha256": "54984504f36eb18ce134d4d2d9885b3e8cc6fbef040b0e20463eef0795837be1"
+    },
+    "rustAndNativeHosts": {
+      "count": 269,
+      "changed": [],
+      "sha256": "5e737467b85b5e00cd93cc5a257a9a64813871b75a79f212370aa1b01e801259"
+    },
+    "versionFiles": {
+      "count": 9,
+      "changed": [],
+      "sha256": "a9d65aad6a6208eefa32e4f5fd74cefc3de286a6a0ee27843f3be7c676f40ed5"
+    },
+    "contractAndProtocolDefinitions": {
+      "count": 19,
+      "changed": [],
+      "sha256": "eae46a0df09e06fda6eed349c57957d7bf5a681f72827c57bde6d02acd8a3a95"
+    },
+    "wasm": {
+      "count": 1,
+      "path": "engine/studio-core.wasm",
+      "allBeforeBaselineAvailable": false,
+      "currentSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "browserBefore": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "browserAfter": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "stableDuringBrowser": true,
+      "preTurnBinaryComparison": "Not available in all-before.json; ignored generated WASM is not claimed as pre-turn baseline-verified."
+    }
+  },
+  "previousAtlas": {
+    "bindings": {
+      "before": 863,
+      "current": 866,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "cells": {
+      "before": 3452,
+      "current": 3464,
+      "added": 12,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "evidence": {
+      "before": 4054,
+      "current": 4066,
+      "added": 12,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "dependencies": {
+      "before": 678,
+      "current": 681,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "workflows": {
+      "before": 179,
+      "current": 180,
+      "added": 1,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "legacyCoverage": {
+      "before": 50,
+      "current": 50,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "priorities": {
+      "before": 8,
+      "current": 8,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.architecture": {
+      "before": 11,
+      "current": 11,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.function": {
+      "before": 214,
+      "current": 215,
+      "added": 1,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.implementation": {
+      "before": 648,
+      "current": 651,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.maturity": {
+      "before": 4,
+      "current": 4,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    }
+  },
+  "limitations": [
+    "This is a point-in-time protected snapshot. Root is still appending active docs and atlas, so their final state needs root final validation.",
+    "No repository file was changed by this integrity audit.",
+    "No author content, examples, asset, schema, external protocol/grant, version or Rust source change was observed. Ignored generated WASM is pinned unchanged during the real browser proof; all-before.json contains no pre-turn hash for that binary."
+  ]
+}

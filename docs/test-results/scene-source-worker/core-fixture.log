@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: studio core loads a real standalone Rust WASM module and exposes protocol metadata
+ok 1 - studio core loads a real standalone Rust WASM module and exposes protocol metadata
+  ---
+  duration_ms: 7.948999
+  type: 'test'
+  ...
+# Subtest: WASM group motion preserves input order, fractional spacing, anchor snapping, and caller data
+ok 2 - WASM group motion preserves input order, fractional spacing, anchor snapping, and caller data
+  ---
+  duration_ms: 2.881659
+  type: 'test'
+  ...
+# Subtest: WASM rounding follows JavaScript negative halfway behavior and accepts subnormal snap sizes
+ok 3 - WASM rounding follows JavaScript negative halfway behavior and accepts subnormal snap sizes
+  ---
+  duration_ms: 0.419919
+  type: 'test'
+  ...
+# Subtest: WASM boundary movement applies one bounded displacement without squeezing the group
+ok 4 - WASM boundary movement applies one bounded displacement without squeezing the group
+  ---
+  duration_ms: 0.299563
+  type: 'test'
+  ...
+# Subtest: WASM six-way alignment uses each full size and refuses the entire overflowing result
+ok 5 - WASM six-way alignment uses each full size and refuses the entire overflowing result
+  ---
+  duration_ms: 1.227744
+  type: 'test'
+  ...
+# Subtest: WASM rejects unsupported protocols and commands instead of silently selecting a fallback
+ok 6 - WASM rejects unsupported protocols and commands instead of silently selecting a fallback
+  ---
+  duration_ms: 0.385213
+  type: 'test'
+  ...
+# Subtest: WASM rejects malformed geometry and transport-only non-JSON values before they can become null or disappear
+ok 7 - WASM rejects malformed geometry and transport-only non-JSON values before they can become null or disappear
+  ---
+  duration_ms: 1.043559
+  type: 'test'
+  ...
+# Subtest: WASM input has a one MiB byte limit including multi-byte object identities
+ok 8 - WASM input has a one MiB byte limit including multi-byte object identities
+  ---
+  duration_ms: 3.181822
+  type: 'test'
+  ...
+# Subtest: WASM validates a complete position batch before publishing any change
+ok 9 - WASM validates a complete position batch before publishing any change
+  ---
+  duration_ms: 0.850035
+  type: 'test'
+  ...
+# Subtest: Rust-backed batch validation leaves the editor draft and redo history untouched on a later invalid actor
+ok 10 - Rust-backed batch validation leaves the editor draft and redo history untouched on a later invalid actor
+  ---
+  duration_ms: 2.960496
+  type: 'test'
+  ...
+# Subtest: native Rust and real WASM return identical results for fixed edge cases and seeded boundary samples
+ok 11 - native Rust and real WASM return identical results for fixed edge cases and seeded boundary samples # SKIP Native Rust parity requires VIENTO_STUDIO_CORE_BIN or an executable at /home/chiharukiryu/cdev/viento-studio/crates/viento-studio-core/target/debug/viento-core; WASM tests still run.
+  ---
+  duration_ms: 0.089949
+  type: 'test'
+  ...
+# Subtest: native JSON transport rejects corrupt documents and oversized UTF-8 inputs without partial results
+ok 12 - native JSON transport rejects corrupt documents and oversized UTF-8 inputs without partial results # SKIP Native Rust parity requires VIENTO_STUDIO_CORE_BIN or an executable at /home/chiharukiryu/cdev/viento-studio/crates/viento-studio-core/target/debug/viento-core; WASM tests still run.
+  ---
+  duration_ms: 0.067707
+  type: 'test'
+  ...
+# Subtest: real WASM ABI handles owned memory, invalid UTF-8 and allocation limits without replaying old commands
+ok 13 - real WASM ABI handles owned memory, invalid UTF-8 and allocation limits without replaying old commands
+  ---
+  duration_ms: 8.906967
+  type: 'test'
+  ...
+# Subtest: native JSON-lines transport recovers after invalid and oversized messages within one process
+ok 14 - native JSON-lines transport recovers after invalid and oversized messages within one process # SKIP Native Rust parity requires VIENTO_STUDIO_CORE_BIN or an executable at /home/chiharukiryu/cdev/viento-studio/crates/viento-studio-core/target/debug/viento-core; WASM tests still run.
+  ---
+  duration_ms: 0.116939
+  type: 'test'
+  ...
+# Subtest: the WASM bridge rejects serializers and accessors without executing caller code
+ok 15 - the WASM bridge rejects serializers and accessors without executing caller code
+  ---
+  duration_ms: 0.247635
+  type: 'test'
+  ...
+# Subtest: the actual Node adapter remains importable and fails closed when the shipped WASM is missing or corrupted
+ok 16 - the actual Node adapter remains importable and fails closed when the shipped WASM is missing or corrupted
+  ---
+  duration_ms: 12.178296
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 101.957779

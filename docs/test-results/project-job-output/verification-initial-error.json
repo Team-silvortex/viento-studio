@@ -1,0 +1,11 @@
+{
+  "status": "failed-helper-only",
+  "source": "Actual unified-exec session 15240 final verification result",
+  "error": "TypeError: object of type 'int' has no len()",
+  "location": "verify-final.py line 14",
+  "observedAssertionField": 52,
+  "cause": "Summary helper treated the already completed browser assertion count as a list.",
+  "correction": "Compare the integer count directly; no production or test changes or reruns.",
+  "originalHelper": "verify-final-initial.py",
+  "acceptedReportsWrittenBeforeError": false
+}

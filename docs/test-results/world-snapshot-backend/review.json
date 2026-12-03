@@ -1,0 +1,76 @@
+{
+  "reviewedAt": "2026-12-03T12:18:24.971011+00:00",
+  "scope": "Independent read-only review of the concurrent saved-World capture slice. No repository edits and no test executions; existing focused logs and their actual source hashes inspected. No native implementation or general performance claim inferred.",
+  "baseline": {
+    "path": "/tmp/viento-world-snapshot-backend/all-before.json",
+    "sha256": "49c545ec2ea4aa355071ca56c668b25c0f76b7ea00b0ba7bcd1962ff54addbe9",
+    "comparison": "Reconstructed the five immediately preceding source texts by reversing only this slice’s wiring substitutions; each reconstructed SHA-256 matched all-before.json exactly. Earlier uncommitted first-menu work was therefore excluded from this review delta.",
+    "verifiedBeforeHashes": {
+      "scripts/adapters/node-world-projection.mjs": "c98c4ac6eef138605102b9317583c83d416e1e414f9843407aab5ecf4297fa61",
+      "scripts/lib/scene-behavior-creation-service.mjs": "e85f1279c27a8e48c423a9c465c4f1e9570a50e1f732a15d228ea20373355ef4",
+      "scripts/lib/doc-api-service.mjs": "1e26e3a82ed2be1d93f4f3f0a0200ecc81cd4bedbe42587567421246934f3711",
+      "scripts/leselang.mjs": "35c858cda69384a6e31a1a58a8ff2c54198b6c29e8c0ea24b7df2e779664c0b0",
+      "scripts/lib/leselang-service.mjs": "36cda24579307acf798fc08d206154d630788909fcb92388b6327344dc2b7350"
+    },
+    "exactDelta": "/tmp/viento-world-snapshot-backend/review-baseline-diff.patch"
+  },
+  "inputs": {
+    "scripts/lib/world-snapshot-reader.mjs": "7806a85e95cf4dae8e08ac83b15c1275d9d247d9d8e29a8a226f87149040e1b0",
+    "scripts/lib/studio-world-read-services.mjs": "252630307f983d4f6e2c5fe8de27b5b4158229a4dfcde676068d57d017367e0c",
+    "scripts/adapters/node-world-projection.mjs": "93c1e5e03f116d20c20b6f331ed641ebb02969d5b05ead51a6cd0147fc63601b",
+    "scripts/lib/scene-behavior-creation-service.mjs": "955ad5611628cebd3d01d1bf4a0059c46948f569db4a19fa211d4b71506c131c",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/doc-api-service.mjs": "03145da5ed0aa82de757cd26d3d7b3e781a78036ca263eee0cff737e8e3b6063",
+    "scripts/lib/leselang-service.mjs": "5feb18fe8c56cd9c304f5550acc575fe197bb75ab2f015796ada5eaeaba2ec04",
+    "scripts/leselang.mjs": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8",
+    "scripts/tests/world-snapshot-reader.test.mjs": "6c361805e6473b3f51f3f31261e1970b4475e7bc97a0a98b256eb9fe8ceb1a1f",
+    "scripts/tests/world-read-services.test.mjs": "5336d1a06b6cfd5fc762bb8c2f2e5a6949a5c75568296f02993723fe51d43ef7",
+    "scripts/adapters/node-world-commands.mjs": "8bfe4fca4f2a5c20481bf69065584d98586b457ff48e2d8c85071d9abebea98e",
+    "scripts/lib/world-transactions.mjs": "f065c5cb55de0634bacbfd808d78fa8a1bd2067014e2358026549a902d5b3f3a",
+    "scripts/lib/world-transaction-state.mjs": "76ad888adecf5cc285e6f16d670aaf305608e3ed9a036ec309969493a74d31f9",
+    "scripts/lib/project-build-service.mjs": "b6c4e934ae603878ae137e3b05e3329fb068bff940a4a1731c7d0588d38ba0b3",
+    "engine/world-query.mjs": "f4e268d93a22721ae80f60b9d4c138cc47c71c803cbea3913504212aa6e22f97",
+    "scripts/vendor/leselang/operations/index.js": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24",
+    "scripts/vendor/leselang/node/operation-host.js": "42150c567706e7cb9c9c5f006682fd357c1ebe7ef5cf57c0c4bb670bac83ec33",
+    "scripts/vendor/leselang/node/transport.js": "898031f5167e9c9a526db63cdb7397ecd2cd1824399299a5b7e472f253b0843d"
+  },
+  "checks": {
+    "concurrentOnly": "One reader closure binds one host path and trusted capture policy. Only its active capture is shared; fulfillment/rejection clears the entry before caller continuations can request another observation. No completed cache, process-global cache, request signal or alternate root/policy is accepted.",
+    "freshnessAndRoots": "Each reader request resolves the fixed host path, and capture publication rechecks that canonical root. Original content hashes, inventory/registry/source rereads and transaction-fence assertions remain unchanged. Tests cover pending/completed fences, same-length/restored-timestamp edits, resource availability and root retargeting.",
+    "immutability": "Captured plain data is copied using data descriptors, then deeply frozen. Nested arrays, null-prototype objects, property spelling and capture-owned mutability remain separated. Accessors and mutable host objects are rejected.",
+    "policyAndCancellation": "Separate factory instances never share captures even for the same path/function. Existing Lese signal/lifetime/operation-scope checks prevent late publication; cancelling Lese leaves concurrent ordinary consumers intact. The capture coordinator does not claim physical I/O cancellation.",
+    "diagnostics": "Parallel Lese creation/reference inspections observe both rejections with allSettled, check cancellation, then preserve the prior creation-before-reference error precedence. Frozen saved-view/dependency provenance checks remain in the Lese path.",
+    "writerIsolation": "World command adapter, transaction state/publisher and project build service are byte-identical to the saved baseline. Their fresh readWorldSnapshot calls and existing lock/revision/fence behavior remain separate from the shared read group.",
+    "genuineLesePath": "HTTP host and CLI construct the trusted shared group. Existing real Rust worker integration logs contain eight passes with zero skipped, including six native VM/CLI cases. Assertions retain entry/final captures and compare shared three captures with unshared four; ordinary three-port concurrent inspection uses one physical capture.",
+    "evidenceBounds": "The profile measures one legal small fixture and reports warm-up/OS-cache/memory limitations. Source review establishes the read boundary and count reduction, not a native rewrite, generic RPC, broad capacity claim or UI responsiveness guarantee."
+  },
+  "unchangedBoundaryFiles": [
+    "scripts/lib/scene-behavior-reference-directory-service.mjs",
+    "scripts/adapters/node-world-commands.mjs",
+    "scripts/lib/world-transactions.mjs",
+    "scripts/lib/world-transaction-state.mjs",
+    "scripts/lib/project-build-service.mjs",
+    "engine/world-query.mjs",
+    "scripts/vendor/leselang/operations/index.js",
+    "scripts/vendor/leselang/node/operation-host.js",
+    "scripts/vendor/leselang/node/transport.js"
+  ],
+  "existingEvidence": {
+    "domainLog": {
+      "path": "/tmp/viento-world-snapshot-backend/domain.log",
+      "sha256": "5d9d6506f3f19ae32ad41825c00706f6ee91d8065a5c8454523b85deccda5982",
+      "reportedTests": 20,
+      "reportedPass": 20
+    },
+    "integrationLog": {
+      "path": "/tmp/viento-world-snapshot-backend/integration.log",
+      "sha256": "c0fa0728a40bf05ef59ecd55190715b35df8b11cc03a6b28116d36d910e27269",
+      "reportedTests": 8,
+      "reportedPass": 8,
+      "reportedSkipped": 0,
+      "nativeVmOrCliCases": 6
+    },
+    "integrationSourceHashesMatch": true
+  },
+  "findings": []
+}

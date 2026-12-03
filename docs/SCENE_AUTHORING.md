@@ -1,6 +1,6 @@
 # Scene authoring workflow boundaries
 
-English is the maintained documentation language. The [retained Chinese reference](SCENE_AUTHORING.zh-CN.md) preserves the exact preceding text. This guide describes composition-source editing; use [Scene composition](SCENE_COMPOSITION.md) for author operations and [Project build](PROJECT_BUILD.md) for ordinary Scene2D transactions and execution.
+English is the maintained documentation language. The [retained Chinese reference](SCENE_AUTHORING.zh-CN.md) preserves the exact preceding text. This guide describes composition-source editing and the source-layout handoff; use [Scene composition](SCENE_COMPOSITION.md) for author operations and [Project build](PROJECT_BUILD.md) for ordinary Scene2D transactions and execution.
 
 Nine independent composition editors share an authoring layer: instance properties, single-instance position, batch positions, shared fragment fields, one placement's offset, fragment actor structure, whole-placement management, organizational groups, and fragment definitions. Definition management includes renaming with synchronized placement references through its optional Rust capability. Each editor retains its own inputs, selection, approval, and local history.
 
@@ -51,6 +51,28 @@ A complete candidate first passes the preview service's definitions, projection,
 Structural edits may remove the selected actor or edit unplaced fragments. Unplaced fragments validate declarations and registered dependencies, not nonexistent rendered instances. Adding or copying an unplaced definition checks base registrations; its first placement validates effective projections and actual images. Removing earlier unused definitions rechecks the shifted source paths. Group validation checks real names, parents, and ordered membership in addition to IDs and contribution sources.
 
 Undo, review, and capability ownership remain per editor. There is no unified cross-editor undo, multi-file authoring transaction, or automatic save in this layer. Interaction changes should use the source, review, apply, and navigation interfaces, with separate keyboard, focus, layout, and device tests. A different renderer gains no additional save or execution permissions.
+
+## Asynchronous source-layout handoff
+
+The working-tree source-layout path uses the existing strict Rust source rules through a real Web Worker. Its operations are limited to source inspection and coordinate patching. Mutable geometry, selection/history and layout save state retain their existing main-thread Rust/WASM and view ownership; composition editors and broader scene/build semantics are not moved by this change.
+
+1. Preview the current unsaved Scene2D source, retaining its source path, exact source revision and saved baseline.
+2. Open draft layout. The async source port inspects that captured source before accepting its instance order and preview geometry.
+3. Adjust positions locally, then review the complete candidate. Patch preparation uses the same async port and retains unrelated source bytes.
+4. Apply to the text draft. The host recomputes the patch through the port and rechecks editor/document/source mode, owner, revisions and epochs after asynchronous preparation before one memory replacement.
+5. Use ordinary Save to persist. The editor retains its original baseline, cached saved text and external-conflict checks until then; layout apply alone writes no author file.
+
+One source task can run at a time, with no queue or synchronous fallback. Cancel/timeout terminates its worker and a later request can recreate it. Closing/replacing the layout session aborts its pending work; source edits, observed ABA and late receipts cannot acquire the old owner. Source-mode pending checks can be cancelled without losing the source editor's text. Operational worker failure retains local geometry and any still-valid, unchanged full-text review, so the author can retry or return to ordinary source editing/Save.
+
+The browser shares a bounded cache of the same WASM bytes, but the worker has a separate instance/memory and temporary copies still cost memory. This is an execution boundary for two pure operations, not an increase to authoring limits or a claim that the complete GUI/core is asynchronous or native. It adds no Lese operation or grant. See [architecture](ARCHITECTURE.md#asynchronous-source-worker) and [scoped evidence](test-results/scene-source-worker/README.md).
+
+## Preview image handoffs
+
+Saved and unsaved Scene2D layout, single-instance recipe layout and batch recipe layout share the exact preview's decoded images through independent resource leases. Opening an editor no longer needs another full copy of every image. Preview, temporary opening handoff and child editor each retain their own reference; asynchronous editors retain before source preparation begins. All leases bind the preview and snapshot IDs, scene identity and source revision.
+
+Refreshing or releasing the parent preview leaves a child's pixels available until that child closes. Cancelled, stale, failed or replaced openings release their references, and the last consumer clears the underlying browser canvases. Renderer cleanup errors cannot prevent resource release. Selection, local geometry/history, source checks, explicit review, draft application and ordinary Save keep their existing owners; sharing an image grants no authoring permission.
+
+This is reuse within one captured preview, not a cross-snapshot image cache. Browser decoding/resampling and per-view tint caches remain unchanged, and the source worker still handles only its existing source operations. Legacy direct callers with bare image Maps keep independent copies; a supplied invalid or released resource port is rejected. See [resource ownership](ARCHITECTURE.md#scene-preview-image-ownership) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
 
 <a id="工作流拆分的历史验证范围"></a>
 ## Verification scope

@@ -5,9 +5,9 @@ import { LESELANG_OPERATIONS, LESELANG_API_PATHS, captureLeselangRun, captureLes
 const revision = `sha256:${'a'.repeat(64)}`;
 const request = () => ({ source: 'fn main() = studio.world.valid()', arguments: {}, expectedWorldId: 'world:sample', expectedRevision: revision });
 
-test('Leselang catalog declares sixteen scalar operations and no publication callback', () => {
-  assert.equal(LESELANG_OPERATIONS.length, 16);
-  assert.equal(new Set(LESELANG_OPERATIONS.map(item => item.name)).size, 16);
+test('Leselang catalog declares twenty-two scalar operations and no publication callback', () => {
+  assert.equal(LESELANG_OPERATIONS.length, 22);
+  assert.equal(new Set(LESELANG_OPERATIONS.map(item => item.name)).size, 22);
   assert.ok(LESELANG_OPERATIONS.every(item => Object.isFrozen(item) && Object.isFrozen(item.parameters)));
   assert.deepEqual(LESELANG_OPERATIONS.find(item => item.name === 'studio.property.propose_set'), { name: 'studio.property.propose_set',
     parameters: { object_id: 'string', property_path: 'string', value: 'string' }, result: 'string', capability: 'studio.property.propose' });

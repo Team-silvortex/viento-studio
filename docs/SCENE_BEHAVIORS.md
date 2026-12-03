@@ -131,6 +131,16 @@ Prepare existing String keys manually or by explicit default fill. **Connect par
 
 Read, selection, same-value, and failed actions preserve input/review. A real change requires reviewing the complete list and relationships before the creation save. Switching binding/script/instance/backend/language/session or editing JSON during a request invalidates its reply. Refresh creation source explicitly after saved-state changes; no automatic baseline adoption. Existing complete reviews enforce whole-list budgets before fill; without one, ordinary review later checks other unfinished bindings. See [First-create reference evidence](test-results/scene-behavior-create-references/README.md).
 
+## Connect menu targets during first creation
+
+The post-0.3.3 working tree brings the existing scene-name menu helper into first behavior creation. Save the official Godot menu TXT and a project assembly containing the current scene first. Choose that script, prepare String parameters `items_json` and `display_mode: "scene"`, then **Read menu target catalog** and explicitly choose an assembly. Names, paths and full UUIDs distinguish same-name members; selection changes no text.
+
+Choose an existing navigation button and another member, then **Fill selected button target**; or enter a unique button ID, label, `scene`/`retry` command and target, then **Append navigation button**. The helper edits only the outer `items_json` String token, retaining other parameter text and every existing nested item/initial value. Appending preserves existing order; a new retry has `values: {}`. Set actual score/health defaults explicitly in JSON. It never infers resets or changes a finish/resume item into navigation.
+
+Reads, selection, same-target and failed edits preserve review. Actual changes revoke approval and require **Review new behavior → Save behavior and relationships**. Parameter or owner changes discard the helper's old directory; read it again. Each insertion rechecks saved dependencies. Source/session/binding/script/instance/backend changes, late responses, pending review/save and replaced controls cannot publish a stale edit. Paused mode, invalid/duplicate parameters and invalid menus remain manual; the shared eight-item and scalar budgets still apply.
+
+GUI and [Lese menu operations](LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits) share the same pure domain functions. Neither path creates a relation, runs a menu, or saves during fill; the ordinary first-behavior transaction remains the publisher. See [scoped acceptance](test-results/scene-behavior-create-menu/README.md); this slice is not complete game-from-blank or installed acceptance.
+
 <a id="首次创建时选择音轨"></a>
 ## Select tracks during first creation
 

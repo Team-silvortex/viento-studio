@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: recipe preview identifies its read-only origin and forbids all layout writes even with a forged editing grant
+ok 1 - recipe preview identifies its read-only origin and forbids all layout writes even with a forged editing grant
+  ---
+  duration_ms: 32.967925
+  type: 'test'
+  ...
+# Subtest: recipe actor inspector exposes separate exact override, offset and identity sources while inherited projection fields retain their own origin
+ok 2 - recipe actor inspector exposes separate exact override, offset and identity sources while inherited projection fields retain their own origin
+  ---
+  duration_ms: 21.76665
+  type: 'test'
+  ...
+# Subtest: scene and group recipe sources retain exact recipe locations and group composition identity
+ok 3 - scene and group recipe sources retain exact recipe locations and group composition identity
+  ---
+  duration_ms: 29.503696
+  type: 'test'
+  ...
+# Subtest: recipe drafts keep exact contributor navigation in the current text and cannot enter draft layout
+ok 4 - recipe drafts keep exact contributor navigation in the current text and cannot enter draft layout
+  ---
+  duration_ms: 19.707016
+  type: 'test'
+  ...
+# Subtest: invalid recipe drafts preserve the last valid contributor closures and label composition diagnostics
+ok 5 - invalid recipe drafts preserve the last valid contributor closures and label composition diagnostics
+  ---
+  duration_ms: 25.272947
+  type: 'test'
+  ...
+# Subtest: recipe draft responses from stale editor sessions are released without painting or granting edits
+ok 6 - recipe draft responses from stale editor sessions are released without painting or granting edits
+  ---
+  duration_ms: 16.672687
+  type: 'test'
+  ...
+# Subtest: untrusted recipe marker identity, revisions and composition budgets fail before rendering
+ok 7 - untrusted recipe marker identity, revisions and composition budgets fail before rendering
+  ---
+  duration_ms: 61.467842
+  type: 'test'
+  ...
+# Subtest: recipe-only projects offer current recipe previews and drafts while build selectors and jobs remain empty
+ok 8 - recipe-only projects offer current recipe previews and drafts while build selectors and jobs remain empty
+  ---
+  duration_ms: 465.197799
+  type: 'test'
+  ...
+# Subtest: mixed projects remember separate preview and build choices, filter forged picker values and preserve ordinary scene editing
+ok 9 - mixed projects remember separate preview and build choices, filter forged picker values and preserve ordinary scene editing
+  ---
+  duration_ms: 419.618319
+  type: 'test'
+  ...
+# Subtest: draft preview posts only the current scene source and stays read-only until a saved preview replaces it
+ok 10 - draft preview posts only the current scene source and stays read-only until a saved preview replaces it
+  ---
+  duration_ms: 51.807778
+  type: 'test'
+  ...
+# Subtest: invalid draft keeps saved canvas and outline while diagnostics navigate the failed draft revision
+ok 11 - invalid draft keeps saved canvas and outline while diagnostics navigate the failed draft revision
+  ---
+  duration_ms: 18.466912
+  type: 'test'
+  ...
+# Subtest: last valid draft source links keep their own hash, and saved projection links never carry the draft flag
+ok 12 - last valid draft source links keep their own hash, and saved projection links never carry the draft flag
+  ---
+  duration_ms: 42.101728
+  type: 'test'
+  ...
+# Subtest: source reads abandoned by an editor token change or scene switch never issue a draft request
+ok 13 - source reads abandoned by an editor token change or scene switch never issue a draft request
+  ---
+  duration_ms: 24.879137
+  type: 'test'
+  ...
+# Subtest: late draft responses after an unrendered token change are released and do not leave the UI loading
+ok 14 - late draft responses after an unrendered token change are released and do not leave the UI loading
+  ---
+  duration_ms: 15.216898
+  type: 'test'
+  ...
+# Subtest: draft context loss cancels immediately and releases a late preview without crossing editor sessions
+ok 15 - draft context loss cancels immediately and releases a late preview without crossing editor sessions
+  ---
+  duration_ms: 13.898208
+  type: 'test'
+  ...
+# Subtest: draft images decode beside the valid preview, then atomically replace and release its resources
+ok 16 - draft images decode beside the valid preview, then atomically replace and release its resources
+  ---
+  duration_ms: 17.541141
+  type: 'test'
+  ...
+# Subtest: token changes during image decoding discard candidate canvases and retain the valid scene
+ok 17 - token changes during image decoding discard candidate canvases and retain the valid scene
+  ---
+  duration_ms: 14.782271
+  type: 'test'
+  ...
+# Subtest: hiding while draft resources are pending releases both snapshots and forbids a late paint
+ok 18 - hiding while draft resources are pending releases both snapshots and forbids a late paint
+  ---
+  duration_ms: 14.933795
+  type: 'test'
+  ...
+# Subtest: unavailable or unreadable draft content preserves the last valid canvas and can be retried
+ok 19 - unavailable or unreadable draft content preserves the last valid canvas and can be retried
+  ---
+  duration_ms: 18.4225
+  type: 'test'
+  ...
+# Subtest: an invalid saved scene can be repaired in a draft without saving it first
+ok 20 - an invalid saved scene can be repaired in a draft without saving it first
+  ---
+  duration_ms: 14.650202
+  type: 'test'
+  ...
+# Subtest: untrusted draft responses cannot grant editing or omit the draft provenance
+ok 21 - untrusted draft responses cannot grant editing or omit the draft provenance
+  ---
+  duration_ms: 33.754173
+  type: 'test'
+  ...
+# Subtest: request limits and changed saved baselines explain why the draft could not be previewed
+ok 22 - request limits and changed saved baselines explain why the draft could not be previewed
+  ---
+  duration_ms: 18.014732
+  type: 'test'
+  ...
+# Subtest: creating, busy, unmatched and unavailable contexts guard draft actions even for synthetic clicks
+ok 23 - creating, busy, unmatched and unavailable contexts guard draft actions even for synthetic clicks
+  ---
+  duration_ms: 19.843102
+  type: 'test'
+  ...
+# Subtest: closing the draft preview permits natural source edits and reopening keeps the last valid snapshot on errors
+ok 24 - closing the draft preview permits natural source edits and reopening keeps the last valid snapshot on errors
+  ---
+  duration_ms: 26.822663
+  type: 'test'
+  ...
+# Subtest: a retained hidden draft is cleared when the selected scene changes
+ok 25 - a retained hidden draft is cleared when the selected scene changes
+  ---
+  duration_ms: 24.643442
+  type: 'test'
+  ...
+# Subtest: saved sprite preview charges and decodes the full grid once, then releases it on refresh
+ok 26 - saved sprite preview charges and decodes the full grid once, then releases it on refresh
+  ---
+  duration_ms: 20.107469
+  type: 'test'
+  ...
+# Subtest: oversized sprite grids become bounded missing-image placeholders without fetching or allocating canvases
+ok 27 - oversized sprite grids become bounded missing-image placeholders without fetching or allocating canvases
+  ---
+  duration_ms: 14.870576
+  type: 'test'
+  ...
+# Subtest: an oversized grid cannot poison the budget for an unrelated ordinary image
+ok 28 - an oversized grid cannot poison the budget for an unrelated ordinary image
+  ---
+  duration_ms: 13.571913
+  type: 'test'
+  ...
+# Subtest: failed image decoding releases its reservation before the next resource is admitted
+ok 29 - failed image decoding releases its reservation before the next resource is admitted
+  ---
+  duration_ms: 11.284841
+  type: 'test'
+  ...
+# Subtest: saved preview hands off one temporary owner and keeps a child image alive across parent reset
+ok 30 - saved preview hands off one temporary owner and keeps a child image alive across parent reset
+  ---
+  duration_ms: 32.206111
+  type: 'test'
+  ...
+# Subtest: synchronous refused and throwing saved handoffs release their temporary reference
+ok 31 - synchronous refused and throwing saved handoffs release their temporary reference
+  ---
+  duration_ms: 35.547317
+  type: 'test'
+  ...
+# Subtest: pending source/catalog handoff keeps pixels alive before await and releases on stale refusal
+ok 32 - pending source/catalog handoff keeps pixels alive before await and releases on stale refusal
+  ---
+  duration_ms: 31.359789
+  type: 'test'
+  ...
+# Subtest: rejected async source handoff retires its lease without clearing current preview pixels
+ok 33 - rejected async source handoff retires its lease without clearing current preview pixels
+  ---
+  duration_ms: 20.121566
+  type: 'test'
+  ...
+# Subtest: saved scene preview does not require a build or runtime and never submits a write
+ok 34 - saved scene preview does not require a build or runtime and never submits a write
+  ---
+  duration_ms: 39.182516
+  type: 'test'
+  ...
+# Subtest: source links resolve inherited fields, scene fields, actor and original OC
+ok 35 - source links resolve inherited fields, scene fields, actor and original OC
+  ---
+  duration_ms: 21.951167
+  type: 'test'
+  ...
+# Subtest: unsaved drafts remain visible as saved-state previews and edit guards are checked at click time
+ok 36 - unsaved drafts remain visible as saved-state previews and edit guards are checked at click time
+  ---
+  duration_ms: 16.444808
+  type: 'test'
+  ...
+# Subtest: late replies from replaced scenes are released without overwriting the latest scene
+ok 37 - late replies from replaced scenes are released without overwriting the latest scene
+  ---
+  duration_ms: 17.336046
+  type: 'test'
+  ...
+# Subtest: hide and destruction cancel pending work, release previews, and re-opening reads fresh saved state
+ok 38 - hide and destruction cancel pending work, release previews, and re-opening reads fresh saved state
+  ---
+  duration_ms: 16.443476
+  type: 'test'
+  ...
+# Subtest: invalid saved scenes show source diagnostics and remove stale canvas content
+ok 39 - invalid saved scenes show source diagnostics and remove stale canvas content
+  ---
+  duration_ms: 15.857954
+  type: 'test'
+  ...
+# Subtest: image requests cannot use foreign hosts or arbitrary local endpoints
+ok 40 - image requests cannot use foreign hosts or arbitrary local endpoints
+  ---
+  duration_ms: 23.941462
+  type: 'test'
+  ...
+# Subtest: changing scenes during asset reads never decodes or paints the abandoned image
+ok 41 - changing scenes during asset reads never decodes or paints the abandoned image
+  ---
+  duration_ms: 15.729473
+  type: 'test'
+  ...
+# Subtest: capability loss and an empty scene stop preview requests
+ok 42 - capability loss and an empty scene stop preview requests
+  ---
+  duration_ms: 16.38167
+  type: 'test'
+  ...
+# Subtest: view controls affect only the canvas and navigation failures keep the saved preview
+ok 43 - view controls affect only the canvas and navigation failures keep the saved preview
+  ---
+  duration_ms: 18.711863
+  type: 'test'
+  ...
+# Subtest: scene preview user messages have English and Japanese translations
+ok 44 - scene preview user messages have English and Japanese translations
+  ---
+  duration_ms: 1.064753
+  type: 'test'
+  ...
+# Subtest: fit, point conversion and focal zoom preserve scene coordinates
+ok 45 - fit, point conversion and focal zoom preserve scene coordinates
+  ---
+  duration_ms: 0.317568
+  type: 'test'
+  ...
+# Subtest: canvas hit testing uses actor centers and reverse draw order throughout the scene world
+ok 46 - canvas hit testing uses actor centers and reverse draw order throughout the scene world
+  ---
+  duration_ms: 0.187844
+  type: 'test'
+  ...
+# Subtest: texture tint multiplies all RGBA channels and preserves transparent pixels
+ok 47 - texture tint multiplies all RGBA channels and preserves transparent pixels
+  ---
+  duration_ms: 0.205777
+  type: 'test'
+  ...
+# Subtest: canvas draws center-based layout and gestures change only the view
+ok 48 - canvas draws center-based layout and gestures change only the view
+  ---
+  duration_ms: 1.49875
+  type: 'test'
+  ...
+# Subtest: repeated parent refreshes retain object and inspector keyboard focus
+ok 49 - repeated parent refreshes retain object and inspector keyboard focus
+  ---
+  duration_ms: 29.302108
+  type: 'test'
+  ...
+# Subtest: refreshing a scene preserves manual view zoom while a changed viewport fits again
+ok 50 - refreshing a scene preserves manual view zoom while a changed viewport fits again
+  ---
+  duration_ms: 0.577556
+  type: 'test'
+  ...
+# Subtest: source-aware preview links carry scene and definition revisions without mixing their files or aggregate dimensions
+ok 51 - source-aware preview links carry scene and definition revisions without mixing their files or aggregate dimensions
+  ---
+  duration_ms: 13.021378
+  type: 'test'
+  ...
+# Subtest: source sidecars also locate ordinary actors and a refreshed range replaces old inspector link closures
+ok 52 - source sidecars also locate ordinary actors and a refreshed range replaces old inspector link closures
+  ---
+  duration_ms: 18.608298
+  type: 'test'
+  ...
+# Subtest: v2 repeated definitions select and locate each instance independently after row reorder
+ok 53 - v2 repeated definitions select and locate each instance independently after row reorder
+  ---
+  duration_ms: 18.37514
+  type: 'test'
+  ...
+# Subtest: preview rejects unsupported versions and repeated or missing instance identities before rendering
+ok 54 - preview rejects unsupported versions and repeated or missing instance identities before rendering
+  ---
+  duration_ms: 40.752009
+  type: 'test'
+  ...
+# Subtest: grouped saved previews use the editor sidecar and open the exact group name source
+ok 55 - grouped saved previews use the editor sidecar and open the exact group name source
+  ---
+  duration_ms: 13.172712
+  type: 'test'
+  ...
+# Subtest: invalid scene structure sidecars never paint or expose a misleading group tree
+ok 56 - invalid scene structure sidecars never paint or expose a misleading group tree
+  ---
+  duration_ms: 35.243646
+  type: 'test'
+  ...
+# Subtest: invalid Unicode title in saved scene has a specific preview diagnostic and source link
+ok 57 - invalid Unicode title in saved scene has a specific preview diagnostic and source link
+  ---
+  duration_ms: 10.673561
+  type: 'test'
+  ...
+# Subtest: world framing and selected framing stay read-only and unavailable owners cannot invoke them
+ok 58 - world framing and selected framing stay read-only and unavailable owners cannot invoke them
+  ---
+  duration_ms: 14.81364
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1215.708161

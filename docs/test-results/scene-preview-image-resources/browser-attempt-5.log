@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "assertions": 107,
+  "steps": [
+    "Saved layout draws the same single decoded 2048² canvas without a resource clone. Parent refresh temporarily owns a replacement while child retains old pixels; parent close releases its replacement, child still renders old snapshot, and final child close zeros the last resource.",
+    "Dirty source opens shared-image layout, reviews a coordinate-only patch, applies to memory with original bytes preserved, then uses ordinary Save. Exactly one declared scene source file changes; fixture assets and registrations remain exact.",
+    "Saved composition source opens both single-instance and batch layout canvas editors. Both draw their original 2048² static decoded image with zero full-size resource copies; cancellation preserves exact recipe source and all author files.",
+    "Three further saved-preview/layout open-close cycles leave zero live 2048² decoded resources after both owners close."
+  ],
+  "output": "/tmp/viento-native-step4/browser/attempt-5"
+}

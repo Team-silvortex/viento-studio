@@ -1,0 +1,214 @@
+{
+  "scope": "Read-only comparison against this turn pre-change working tree; prior uncommitted work is preserved. Proof/atlas final report additions may continue after this audit.",
+  "repository": "/home/chiharukiryu/cdev/viento-studio",
+  "baseline": {
+    "files": 19085,
+    "manifestSha256": "d179b6f2678412dc3161fcecb3a9b430cbee727d4ea6423f49b7e17748454b26",
+    "atlasSha256": "f5081a9f5a1c0be590d727fc9cb2b9ba68d1d9e89bf3c3dbff1f4fb397f266e3",
+    "generatedManifestSha256": "0e3a5616a3a4e18b6dceca322ae54a11dd1bf33e97e44e4c89c3e78d9d9f3a1c"
+  },
+  "files": {
+    "before": 19085,
+    "currentVisible": 19129,
+    "unchanged": 19063,
+    "changed": 22,
+    "removed": 0,
+    "added": 44,
+    "changedPaths": [
+      "docs/ARCHITECTURE.md",
+      "docs/FUNCTION_ATLAS.md",
+      "docs/LESELANG_CONTROL.md",
+      "docs/README.md",
+      "docs/ROADMAP.md",
+      "docs/SCENE_AUTHORING.md",
+      "docs/STATUS.md",
+      "docs/STUDIO_MODULES.md",
+      "docs/function-atlas.html",
+      "docs/function-atlas.json",
+      "docs/function-atlas.mmd",
+      "engine/README.md",
+      "scripts/tests/dialog-harness.mjs",
+      "scripts/tests/scene-composition-batch-layout-ui.test.mjs",
+      "scripts/tests/scene-composition-layout-ui.test.mjs",
+      "scripts/tests/scene-composition-preview-ui.test.mjs",
+      "scripts/tests/scene-layout-ui.test.mjs",
+      "scripts/tests/scene-source-layout-ui.test.mjs",
+      "web/modules/app-scene-composition-batch-layout.js",
+      "web/modules/app-scene-composition-layout.js",
+      "web/modules/app-scene-layout.js",
+      "web/modules/app-scene-preview.js"
+    ],
+    "newCodePaths": [
+      "engine/scene-preview-image-resources.mjs",
+      "scripts/tests/scene-preview-image-resources-browser.test.mjs",
+      "scripts/tests/scene-preview-image-resources-smoke.mjs",
+      "scripts/tests/scene-preview-image-resources-ui.test.mjs",
+      "scripts/tests/scene-preview-image-resources.test.mjs",
+      "web/modules/scene-preview-image-resources.js"
+    ],
+    "newProofFileCount": 38,
+    "unexpected": {
+      "changed": [],
+      "removed": [],
+      "new": []
+    }
+  },
+  "protected": {
+    "previousProofs": {
+      "files": 16316,
+      "unchanged": 16316,
+      "differences": [],
+      "manifestSha256": "0679cd33d01ff612c10d6088af9e5f18dee62bcd863663e28fd6b15b31200b2e"
+    },
+    "rust": {
+      "files": 179,
+      "unchanged": 179,
+      "differences": [],
+      "manifestSha256": "5ae79479e92c5bba5d148c02b0526b324bc3f1bd1663802e4ff37c4e989b12d6"
+    },
+    "schemas": {
+      "files": 17,
+      "unchanged": 17,
+      "differences": [],
+      "manifestSha256": "176a4bb83ea66350755e69c8e0b31cdfa39c94ba701b61e79ead998397276ce9"
+    },
+    "examplesAndAssets": {
+      "files": 181,
+      "unchanged": 181,
+      "differences": [],
+      "manifestSha256": "42606b1da91d354c8b22db0f0371c3187c73d37a2bc47815fc8e9b2b656b19f0"
+    },
+    "historicalAndRetainedDocs": {
+      "files": 100,
+      "unchanged": 100,
+      "differences": [],
+      "manifestSha256": "4f5b5404ff164f59ada22c4b28001d44a22830e1b1c5225d90a115faeb3e5e77"
+    },
+    "versions": {
+      "files": 7,
+      "unchanged": 7,
+      "differences": [],
+      "manifestSha256": "f53be2b61bd7c07a712f91e335f63c30c07a9140f2369eb8d949d8d4b516e088"
+    },
+    "leseImplementationAndContracts": {
+      "files": 49,
+      "unchanged": 49,
+      "differences": [],
+      "manifestSha256": "ab7c8764ae1c0dc0ed53cecf5a8aa93c75dcac851a1294e5f3505dcba0ae0893"
+    }
+  },
+  "ignoredGenerated": [
+    {
+      "path": "engine/studio-core.wasm",
+      "beforeSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "afterSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "exact": true
+    },
+    {
+      "path": "engine/studio-core.build.json",
+      "beforeSha256": "35db5bdc5135deb2659a74efd4fae01ff6d02f8e598d7d20171ebbbc68f05a15",
+      "afterSha256": "35db5bdc5135deb2659a74efd4fae01ff6d02f8e598d7d20171ebbbc68f05a15",
+      "exact": true
+    }
+  ],
+  "atlas": {
+    "counts": {
+      "axes.architecture": {
+        "before": 11,
+        "after": 11,
+        "added": 0
+      },
+      "axes.function": {
+        "before": 215,
+        "after": 216,
+        "added": 1
+      },
+      "axes.implementation": {
+        "before": 651,
+        "after": 654,
+        "added": 3
+      },
+      "axes.maturity": {
+        "before": 4,
+        "after": 4,
+        "added": 0
+      },
+      "bindings": {
+        "before": 866,
+        "after": 869,
+        "added": 3
+      },
+      "cells": {
+        "before": 3464,
+        "after": 3476,
+        "added": 12
+      },
+      "evidence": {
+        "before": 4067,
+        "after": 4084,
+        "added": 17
+      },
+      "dependencies": {
+        "before": 681,
+        "after": 685,
+        "added": 4
+      },
+      "workflows": {
+        "before": 180,
+        "after": 181,
+        "added": 1
+      },
+      "legacyCoverage": {
+        "before": 50,
+        "after": 50,
+        "added": 0
+      },
+      "priorities": {
+        "before": 8,
+        "after": 8,
+        "added": 0
+      }
+    },
+    "priorObjectsExactExceptMetaScopeAndSourceSnapshot": true,
+    "differences": [],
+    "priorCellsExact": true,
+    "priorEvidenceExact": true,
+    "sourceSnapshotDelta": {
+      "before": 3355,
+      "after": 3364,
+      "added": [
+        "docs/test-results/scene-preview-image-resources/README.md",
+        "docs/test-results/scene-preview-image-resources/browser/attempt-4/browser.json",
+        "docs/test-results/scene-preview-image-resources/focused-result.json",
+        "docs/test-results/scene-preview-image-resources/review-final.json",
+        "engine/scene-preview-image-resources.mjs",
+        "scripts/tests/scene-preview-image-resources-browser.test.mjs",
+        "scripts/tests/scene-preview-image-resources-ui.test.mjs",
+        "scripts/tests/scene-preview-image-resources.test.mjs",
+        "web/modules/scene-preview-image-resources.js"
+      ],
+      "removed": [],
+      "changed": [
+        "docs/ARCHITECTURE.md",
+        "docs/LESELANG_CONTROL.md",
+        "docs/ROADMAP.md",
+        "docs/SCENE_AUTHORING.md",
+        "docs/STATUS.md",
+        "docs/STUDIO_MODULES.md",
+        "engine/README.md",
+        "scripts/tests/dialog-harness.mjs",
+        "scripts/tests/scene-composition-batch-layout-ui.test.mjs",
+        "scripts/tests/scene-composition-layout-ui.test.mjs",
+        "scripts/tests/scene-composition-preview-ui.test.mjs",
+        "scripts/tests/scene-layout-ui.test.mjs",
+        "scripts/tests/scene-source-layout-ui.test.mjs",
+        "web/modules/app-scene-composition-batch-layout.js",
+        "web/modules/app-scene-composition-layout.js",
+        "web/modules/app-scene-layout.js",
+        "web/modules/app-scene-preview.js"
+      ]
+    },
+    "sourceSnapshotSha256": "8f1e67c0b89398de5abb133220444605ed309456025419b6c8ced82e27586d9d"
+  },
+  "pass": true
+}

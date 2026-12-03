@@ -17,6 +17,16 @@ npm run world -- --root /absolute/workspace --command world.validate
 
 Direct node scripts/world.mjs emits JSON on stdout; errors use stderr and nonzero exit. An expected revision may reject world_revision_conflict. GET /api/world accepts only declared query parameters; default world.inspect returns objects/types/relations/resources/diagnostics/command descriptors. Projection and command support are separately declared capabilities.
 
+## Backend saved-read ownership
+
+The post-0.3.3 working tree gives the local document host and Lese CLI one `createStudioWorldReadServices` group for World queries, first-behavior creation context and saved member-reference inspection. Equivalent concurrent captures share one immutable observation; completed observations are discarded. The helper binds a trusted root/capture policy, checks the current canonical root on invocation and again before publication, and detaches/freezes source/projection data before sharing it. No HTTP caller selects a reader, root or capture policy.
+
+Full content hashes, inventory/registration checks, transaction fences and raw-source provenance still come from `readWorldSnapshot`. External equal-length edits with restored timestamps remain visible. Later queries capture again, including resource availability changes that may leave the semantic World revision unchanged. A failed read does not poison a later attempt. Cancellation belongs to each consumer; it does not cancel another consumer's shared I/O.
+
+Lese menu operations overlap creation/member inspection while preserving existing diagnostic priority and the frozen World contract. Run entry/final checks, review/apply and command/build validation remain separate fresh boundaries. GUI/CLI/Lese operations, grants, author formats, runtime protocol and adapter versions are unchanged. Other domain readers are outside this first group. This establishes backend ownership and reduces repeated work; it does not establish a persistent cache, whole-project capacity or native World implementation.
+
+The [acceptance record](test-results/world-snapshot-backend/README.md) separates deterministic capture counts, a small alternating-order profile, ordinary browser authoring, native VM/CLI, engine regression and full source checks.
+
 ## Change one existing property
 
 Select a registered object, modify a property, preview and explicitly apply. Unsaved document/create drafts block this path. Conflicts retain the property draft; refresh/reselect/review rather than forcing overwrite. Structural edits belong in the source editor.

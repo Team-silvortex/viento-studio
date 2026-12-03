@@ -1,0 +1,127 @@
+// Portable, data-only Leselang control contract. Host adapters own execution,
+// grants, saved snapshots and publication of ordinary World commands.
+import { createError } from './service-error.mjs';
+
+export const LESELANG_API_PATHS = Object.freeze({ catalog: '/api/leselang', run: '/api/leselang/run', apply: '/api/leselang/apply' });
+export const LESELANG_PROFILE = 'lese.operations';
+export const LESELANG_LIMITS = Object.freeze({ sourceBytes: 16384, argumentBytes: 4096,
+  argumentTotalBytes: 16384, arguments: 8, page: 64, scalarBytes: 4096, proposals: 16, proposalTtlMs: 300000 });
+export const LESELANG_READ_CAPABILITY = 'studio.world.read';
+export const LESELANG_PROPOSE_CAPABILITY = 'studio.property.propose';
+export const LESELANG_BEHAVIOR_PROPOSE_CAPABILITY = 'studio.behavior.propose';
+const operation = (name, parameters, result, capability = LESELANG_READ_CAPABILITY) =>
+  Object.freeze({ name, parameters: Object.freeze(parameters), result, capability });
+export const LESELANG_OPERATIONS = Object.freeze([
+  operation('studio.world.summary', {}, 'string'),
+  operation('studio.world.valid', {}, 'boolean'),
+  operation('studio.objects.page', { search: 'string', type_ref: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.object.summary', { object_id: 'string' }, 'string'),
+  operation('studio.properties.page', { object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.property.read', { object_id: 'string', property_path: 'string' }, 'optional_string'),
+  operation('studio.property.propose_set', { object_id: 'string', property_path: 'string', value: 'string' }, 'string', LESELANG_PROPOSE_CAPABILITY),
+  operation('studio.animation.clips.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.animation.clip.summary', { scene_object_id: 'string', clip_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.summary', { scene_object_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.instances.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.instance.summary', { scene_object_id: 'string', instance_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.sources.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.source.summary', { scene_object_id: 'string', source_object_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.animation.fill', { scene_object_id: 'string', parameters: 'string', parameter: 'string', clip_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.assemblies.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.menu.assembly.summary', { scene_object_id: 'string', assembly_object_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.members.page', { scene_object_id: 'string', assembly_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.menu.member.summary', { scene_object_id: 'string', assembly_object_id: 'string', member_scene_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.set_target', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', target_scene_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.append', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', label: 'string', command: 'string', target_scene_id: 'string' }, 'string'),
+  operation('studio.behavior.propose_create', { scene_object_id: 'string', document_type: 'string', source_path: 'string', content: 'string' }, 'string', LESELANG_BEHAVIOR_PROPOSE_CAPABILITY),
+]);
+export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
+const invalid = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };
+const encoder = new TextEncoder();
+export function captureLeselangRecord(value, required, optional = []) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) invalid();
+  const descriptors = Object.getOwnPropertyDescriptors(value), keys = Reflect.ownKeys(descriptors);
+  if (required.some(key => !Object.hasOwn(descriptors, key))
+    || keys.some(key => typeof key !== 'string' || ![...required, ...optional].includes(key))) invalid();
+  const result = {};
+  for (const key of keys) {
+    const descriptor = descriptors[key];
+    if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) invalid();
+    Object.defineProperty(result, key, { value: descriptor.value, enumerable: true });
+  }
+  return result;
+}
+export function leselangText(value, maximum = 4096, { nonempty = false } = {}) {
+  if (typeof value !== 'string' || value.length > maximum || value.includes('\0')
+    || nonempty && !value.trim() || /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value)
+    || encoder.encode(value).length > maximum) invalid();
+  return value;
+}
+export function captureLeselangRun(value) {
+  const data = captureLeselangRecord(value, ['source', 'arguments', 'expectedWorldId', 'expectedRevision'], ['allowProposals']);
+  const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
+  const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
+  if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
+  if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
+  const supplied = captureLeselangRecord(data.arguments, [], Object.keys(Object.getOwnPropertyDescriptors(data.arguments || {})));
+  if (Object.keys(supplied).length > LESELANG_LIMITS.arguments) invalid();
+  const arguments_ = Object.create(null); let bytes = 0;
+  for (const [name, input] of Object.entries(supplied)) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name) || name.startsWith('_lese_')
+      || ['fn', 'true', 'false', 'none', 'body', '__proto__', 'prototype', 'constructor'].includes(name)) invalid();
+    arguments_[name] = leselangText(input, LESELANG_LIMITS.argumentBytes);
+    if ((bytes += encoder.encode(arguments_[name]).length) > LESELANG_LIMITS.argumentTotalBytes) invalid();
+  }
+  return Object.freeze({ source, arguments: Object.freeze(arguments_), expectedWorldId,
+    expectedRevision: data.expectedRevision, allowProposals: data.allowProposals === true });
+}
+export function captureLeselangApply(value) {
+  const data = captureLeselangRecord(value, ['proposalId']);
+  if (typeof data.proposalId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.proposalId)) invalid();
+  return Object.freeze({ proposalId: data.proposalId });
+}
+export function leselangObject(snapshot, id) {
+  leselangText(id);
+  const object = snapshot.objects.find(item => item.id === id);
+  if (!object) throw leselangError('leselang_object_missing', 'The saved object is unavailable.', 404);
+  return object;
+}
+export function leselangPage(items, offset) {
+  if (typeof offset !== 'bigint' || offset < 0n || offset > 18446744073709551615n) invalid();
+  if (offset >= BigInt(items.length)) return [];
+  const result = []; let bytes = 0;
+  for (const value of items.slice(Number(offset), Number(offset) + LESELANG_LIMITS.page)) {
+    leselangText(value);
+    const length = encoder.encode(value).length;
+    if (bytes + length > LESELANG_LIMITS.scalarBytes) break;
+    bytes += length; result.push(value);
+  }
+  return result;
+}
+const clip = (value, maximum) => [...String(value ?? '')].slice(0, maximum).join('');
+export function leselangWorldSummary(snapshot) {
+  return JSON.stringify({ id: snapshot.worldId, revision: snapshot.revision, name: clip(snapshot.world?.name, 160),
+    objectCount: snapshot.objects.length, resourceCount: snapshot.resources?.length || 0,
+    diagnosticCount: snapshot.diagnostics?.length || 0 });
+}
+export function leselangObjectSummary(snapshot, id) {
+  const object = leselangObject(snapshot, id);
+  return leselangText(JSON.stringify({ id: object.id, name: clip(object.name, 160), typeRef: clip(object.typeRef, 200),
+    revision: object.revision, sourcePath: clip(object.documentRefs[0]?.sourcePath, 512),
+    sourceRevision: object.documentRefs[0]?.sourceRevision, propertyCount: Object.keys(object.properties).length }));
+}
+
+// Unlike presentation labels in World summaries, author content, names and
+// domain metadata are never shortened to make a scalar operation succeed.
+export function leselangJson(value) {
+  const encoded = JSON.stringify(value);
+  try { return leselangText(encoded, LESELANG_LIMITS.scalarBytes); }
+  catch { throw leselangError('leselang_scalar_limit', 'This result exceeds the 4096-byte operation budget; request a smaller directory entry.', 413); }
+}
+export function leselangCreationSummary(catalog) {
+  const { instances, ...scene } = catalog.scene;
+  return leselangJson({ worldId: catalog.worldId, baseRevision: catalog.baseRevision,
+    documentRoot: catalog.documentRoot, documentTypes: catalog.documentTypes, scene,
+    instanceCount: instances.length, sourceCount: catalog.sources.length });
+}

@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T12:06:51.099061+00:00",
+  "sourceVersion": "0.3.3 working tree",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "Documentation-only acceptance of progressive backend/native Studio ownership. Implementation and capacity acceptance remain pending.",
+  "decision": "docs/adr/0009-progressive-native-studio.md",
+  "updatedEnglishGuides": [
+    "docs/ARCHITECTURE.md",
+    "docs/ROADMAP.md",
+    "docs/STUDIO_MODULES.md",
+    "docs/README.md"
+  ],
+  "links": {
+    "documents": 79,
+    "links": 1399,
+    "localLinks": 1384,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 302,
+    "errors": 0,
+    "changedInputs": 0,
+    "report": "doc-links.json"
+  },
+  "review": {
+    "ok": true,
+    "findings": [],
+    "record": "review.json"
+  },
+  "preservation": {
+    "status": "passed",
+    "record": "preservation.json",
+    "baselineFiles": 18853,
+    "applicationInputsUnchanged": 2429,
+    "previousProofFilesUnchanged": 16098
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 213,
+    "implementations": 646,
+    "bindings": 861,
+    "cells": 3444,
+    "dependencyEdges": 674,
+    "workflows": 178,
+    "historicalChains": 50,
+    "referencedFiles": 3335,
+    "record": "atlas-check.json",
+    "maturityScoresChanged": false
+  },
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "applicationSuiteRerun": false,
+  "reason": "Only maintained documentation, a new ADR and generated atlas source fingerprints changed. The application source and preceding evidence are hash-identical.",
+  "capabilitiesImplemented": [],
+  "benchmarksRun": [],
+  "languageClaim": "Nuis proximity to Rust is a maintainer-provided design premise; no ABI, FFI, semantics, zero-copy or performance compatibility was inferred.",
+  "limitations": [
+    "No shared backend snapshot provider or persistent cache implemented.",
+    "No new worker/native operation, Nuis/ns-nova integration, protocol, schema or grants.",
+    "No release, installation, commit or push."
+  ]
+}

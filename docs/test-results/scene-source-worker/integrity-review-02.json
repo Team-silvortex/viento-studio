@@ -1,0 +1,285 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T13:04:30.573Z",
+  "supersedesForFinalInputCoverage": "/tmp/viento-source-worker/integrity-review.json",
+  "previousEvidencePreserved": true,
+  "baseline": {
+    "path": "/tmp/viento-source-worker/all-before.json",
+    "sha256": "3da06126f171f1f2a868d0147e630755e2990317c06ce2d9c7033de3eb978e31",
+    "files": 19012
+  },
+  "currentSnapshot": {
+    "path": "/tmp/viento-source-worker/integrity-current-snapshot-02.json",
+    "sha256": "f31be9248b8d429a6972c127925e9bed4beb8ce9b85c3916ed71baeedbaa58cb",
+    "files": 19012
+  },
+  "protected": {
+    "count": 18989,
+    "changed": [],
+    "sha256": "2345ea15f8c97dc8cb6ce04726823a80374753176980bc4af0bc123444f79d84"
+  },
+  "expectedExistingSource": [
+    "engine/scene-source-layout.mjs",
+    "engine/studio-core.mjs",
+    "scripts/tests/scene-source-layout-host.test.mjs",
+    "scripts/tests/scene-source-layout-smoke.mjs",
+    "scripts/tests/scene-source-layout-ui.test.mjs",
+    "web/modules/app-runtime.js",
+    "web/modules/app-scene-layout.js",
+    "web/modules/app-studio-core.js",
+    "web/modules/app-project-build.js",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/studio-core.test.mjs"
+  ],
+  "expectedActiveDocs": [
+    "docs/ARCHITECTURE.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/SCENE_AUTHORING.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "engine/README.md"
+  ],
+  "expectedAtlas": [
+    "docs/FUNCTION_ATLAS.md",
+    "docs/function-atlas.json",
+    "docs/function-atlas.html",
+    "docs/function-atlas.mmd"
+  ],
+  "changedExisting": [
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/SCENE_AUTHORING.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "engine/README.md",
+    "engine/scene-source-layout.mjs",
+    "engine/studio-core.mjs",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/scene-source-layout-host.test.mjs",
+    "scripts/tests/scene-source-layout-smoke.mjs",
+    "scripts/tests/scene-source-layout-ui.test.mjs",
+    "scripts/tests/studio-core.test.mjs",
+    "web/modules/app-project-build.js",
+    "web/modules/app-runtime.js",
+    "web/modules/app-scene-layout.js",
+    "web/modules/app-studio-core.js"
+  ],
+  "missing": [],
+  "unexpectedChanges": [],
+  "addedCount": 52,
+  "addedNewSourceAndTests": [
+    "engine/scene-source-task.mjs",
+    "scripts/tests/helpers/scene-source-tasks.mjs",
+    "scripts/tests/scene-source-layout-async.test.mjs",
+    "scripts/tests/scene-source-task.test.mjs",
+    "scripts/tests/scene-source-worker.test.mjs",
+    "scripts/tests/studio-core-loader.test.mjs",
+    "web/modules/scene-source-tasks.js",
+    "web/modules/scene-source-worker.js",
+    "web/modules/studio-core-loader.js"
+  ],
+  "newProofFiles": [
+    "docs/test-results/scene-source-worker/README.md",
+    "docs/test-results/scene-source-worker/atlas-check.json",
+    "docs/test-results/scene-source-worker/baseline-files.json.gz",
+    "docs/test-results/scene-source-worker/browser-summary.json",
+    "docs/test-results/scene-source-worker/browser.log",
+    "docs/test-results/scene-source-worker/browser/browser.json",
+    "docs/test-results/scene-source-worker/browser/source-layout-applied-preview-zh.png",
+    "docs/test-results/scene-source-worker/browser/source-layout-narrow-en.png",
+    "docs/test-results/scene-source-worker/browser/source-layout-narrow-ja.png",
+    "docs/test-results/scene-source-worker/browser/source-layout-review-zh.png",
+    "docs/test-results/scene-source-worker/browser/source-layout-save-conflict-zh.png",
+    "docs/test-results/scene-source-worker/contracts-native-summary.json",
+    "docs/test-results/scene-source-worker/contracts-native.log",
+    "docs/test-results/scene-source-worker/core-fixture-summary.json",
+    "docs/test-results/scene-source-worker/core-fixture.log",
+    "docs/test-results/scene-source-worker/doc-links.json",
+    "docs/test-results/scene-source-worker/domain-summary.json",
+    "docs/test-results/scene-source-worker/domain.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/application-initial-inputs.json",
+    "docs/test-results/scene-source-worker/earlier-attempts/application-initial-result.json",
+    "docs/test-results/scene-source-worker/earlier-attempts/application-initial.log.gz",
+    "docs/test-results/scene-source-worker/earlier-attempts/contracts-sync-compat-summary.json",
+    "docs/test-results/scene-source-worker/earlier-attempts/contracts-sync-compat.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/domain-initial.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/focused-initial.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/regression-initial.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/ui-fixture-fixed.log",
+    "docs/test-results/scene-source-worker/earlier-attempts/ui-initial.log",
+    "docs/test-results/scene-source-worker/focused.tap",
+    "docs/test-results/scene-source-worker/integrity-review.json",
+    "docs/test-results/scene-source-worker/inventory.json",
+    "docs/test-results/scene-source-worker/native-build.log",
+    "docs/test-results/scene-source-worker/preservation.json",
+    "docs/test-results/scene-source-worker/review/baseline-core.mjs",
+    "docs/test-results/scene-source-worker/review/final.json",
+    "docs/test-results/scene-source-worker/review/sync-cross-realm-fixed.log",
+    "docs/test-results/scene-source-worker/review/sync-cross-realm.log",
+    "docs/test-results/scene-source-worker/review/sync-cross-realm.mjs",
+    "docs/test-results/scene-source-worker/temporary-build-cleanup.json",
+    "docs/test-results/scene-source-worker/tools.json",
+    "docs/test-results/scene-source-worker/ui.log",
+    "docs/test-results/scene-source-worker/verification.json",
+    "docs/test-results/scene-source-worker/worker-loader.log"
+  ],
+  "unexpectedAdded": [],
+  "groups": {
+    "previousProofs": {
+      "count": 16252,
+      "changed": [],
+      "sha256": "6b03fa8c4cd72b81778bffdcd2d89ae0d1623ece631fec5ffba84fd5421cb2f2"
+    },
+    "historicalAndOtherDocs": {
+      "count": 16507,
+      "changed": [],
+      "sha256": "89169c7dc12391ec5b6fbf09e8bcefd858ba3140c34be82de5481d169c228240"
+    },
+    "examplesAndAssets": {
+      "count": 178,
+      "changed": [],
+      "sha256": "642fb788b50c449400b5f46c966227d6e37b8669ddddbbd858b747676862d5b7"
+    },
+    "schemas": {
+      "count": 17,
+      "changed": [],
+      "sha256": "176a4bb83ea66350755e69c8e0b31cdfa39c94ba701b61e79ead998397276ce9"
+    },
+    "rustAndNativeHosts": {
+      "count": 269,
+      "changed": [],
+      "sha256": "5e737467b85b5e00cd93cc5a257a9a64813871b75a79f212370aa1b01e801259"
+    },
+    "versionFiles": {
+      "count": 9,
+      "changed": [],
+      "sha256": "a9d65aad6a6208eefa32e4f5fd74cefc3de286a6a0ee27843f3be7c676f40ed5"
+    },
+    "contractAndProtocolDefinitions": {
+      "count": 19,
+      "changed": [],
+      "sha256": "eae46a0df09e06fda6eed349c57957d7bf5a681f72827c57bde6d02acd8a3a95"
+    }
+  },
+  "previousAtlas": {
+    "bindings": {
+      "before": 863,
+      "current": 866,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "cells": {
+      "before": 3452,
+      "current": 3464,
+      "added": 12,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "evidence": {
+      "before": 4054,
+      "current": 4067,
+      "added": 13,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "dependencies": {
+      "before": 678,
+      "current": 681,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "workflows": {
+      "before": 179,
+      "current": 180,
+      "added": 1,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "legacyCoverage": {
+      "before": 50,
+      "current": 50,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "priorities": {
+      "before": 8,
+      "current": 8,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.architecture": {
+      "before": 11,
+      "current": 11,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.function": {
+      "before": 214,
+      "current": 215,
+      "added": 1,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.implementation": {
+      "before": 648,
+      "current": 651,
+      "added": 3,
+      "previousExact": true,
+      "discrepancies": []
+    },
+    "axes.maturity": {
+      "before": 4,
+      "current": 4,
+      "added": 0,
+      "previousExact": true,
+      "discrepancies": []
+    }
+  },
+  "browser02Inputs": {
+    "report": "/tmp/viento-source-worker/browser-02/browser.json",
+    "beforeAfterExact": true,
+    "currentMatchesProof": true,
+    "hashes": {
+      "engine/scene-source-layout.mjs": "08b50cac5d24b08ba6c1b260cb6be39c4dc31d76aa0a72d39db32b03cde7b816",
+      "engine/scene-source-task.mjs": "f8a120019b54b8d0b2517779cc44e0715c6693e89aa79c680a578a96cec4a042",
+      "engine/studio-core.mjs": "45b60e384056ac4173887569246d44613e6dd2cd191b9a6bd12db0f5c1987cd1",
+      "engine/studio-core.wasm": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+      "web/modules/app-studio-core.js": "286ec389dd91ae6d71a354d80e541bbe639eaa427141ea3a55bf31f9788aedcf",
+      "web/modules/studio-core-loader.js": "87c2606802e1a3434ba76dc91cfcf1c63fc69d1bcd606ca8a0405d790c644f11",
+      "web/modules/scene-source-tasks.js": "dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4",
+      "web/modules/scene-source-worker.js": "3c54bbd7423e5675e01e5bd7ef21ddd3b6a03e1375468a64570b75cbd1f45841",
+      "web/modules/app-scene-layout.js": "b6180677c16efd46c732a66b3b5f1c0825b844be477860eb5625e264bd4c7585",
+      "web/modules/app-project-build.js": "7080c580b7ca52f670cce3cd8a5199e3c1ad01932c600f58182804790a8a3d0d",
+      "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+      "scripts/tests/scene-source-layout-smoke.mjs": "93b0f51e60223de2d77bc7edc3760aa6103d408f1050290749292f85f6c0dbb1"
+    }
+  },
+  "generatedWasm": {
+    "count": 1,
+    "path": "engine/studio-core.wasm",
+    "allBeforeBaselineAvailable": false,
+    "currentSha256": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "browserBefore": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "browserAfter": "46c7db77458f98623b9478df0f992fe8244802283581d40d28281e8a8ae031c1",
+    "stableDuringBrowser": true,
+    "preTurnBinaryComparison": "Not available in all-before.json; ignored generated WASM is not claimed as pre-turn baseline-verified."
+  },
+  "limitations": [
+    "Read-only point-in-time check after final signal-forwarding fix and browser-02; root final evidence copying may still append files only in its new proof directory.",
+    "All-before has no generated engine/studio-core.wasm baseline. The binary is pinned exact before/after actual browser-02, without a pre-turn binary-baseline claim.",
+    "Previous report, raw browser-01 and all failed iterations were preserved."
+  ]
+}

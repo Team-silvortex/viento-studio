@@ -1,0 +1,42 @@
+✔ applying source layout edits only memory, preserves raw bytes, original save baseline and disk cache (30.084348ms)
+✔ stale content, changed baseline, foreign path and unreviewed afterContent cannot replace current text (24.882098ms)
+✔ only an active source-mode draft can accept layout results (30.336004ms)
+✔ text, path, mode or save baseline changes during the baseline digest reject delayed layout results (19.417661ms)
+✔ host rechecks editor ownership after portable patch preparation and before memory write (5.565824ms)
+✔ language-only UI refresh keeps a pending source apply valid and replay of an old proposal is rejected (4.879866ms)
+✔ origin layout or preview owner is rechecked after each asynchronous preparation stage (7.602651ms)
+✔ returning coordinates to the exact baseline clears dirty state without writing the saved file (4.767327ms)
+✔ final editor preparation uses an async source patch with the UI owner signal and exact source (4.726241ms)
+✔ owner cancellation retires the final worker patch and permits a new apply while the old port is still pending (5.107656ms)
+✔ observed editor source ABA during the final worker patch cannot acquire its result (11.402308ms)
+✔ worker patch failure leaves source and baseline available for ordinary Save (4.743072ms)
+✔ source layout reviews complete text and applies only to editor memory with no saved-scene capability (55.53658ms)
+✔ source group selection, shared history and numeric input invalidate review without calling saved workflow (76.352089ms)
+✔ source Ctrl+S checks then applies to the draft, never writes the saved scene (21.166527ms)
+✔ cancel and Escape preserve original text, and source mode cannot invoke saved reload (14.47456ms)
+✔ changed source tokens, paths and preview owners reject application and retain coordinates (57.186766ms)
+✔ pending local apply locks controls and a late host conflict never discards layout changes (21.510513ms)
+✔ ambiguous host result is never treated as applied and does not refresh or close (121.826677ms)
+✔ late apply after a forced dialog close does not refresh or revive the disposed layout (19.856243ms)
+✔ async source preparation discards stale instances and a later open wins without leaking images (11.389524ms)
+✔ closing local layout releases cloned images while leaving preview-owned images intact (11.686865ms)
+✔ draft layout entry requires a fresh valid draft and preserves saved edit locks (23.660089ms)
+✔ invalid draft leaves its last valid picture read-only until public refreshDraft succeeds (23.038449ms)
+✔ pending layout open is single flight and stale completion cannot change a new preview (24.554042ms)
+✔ source apply exposes a live owner guard to reject late host preparation before changing memory (17.939269ms)
+✔ returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry (18.831789ms)
+✔ source opening and review use the explicit async Rust task port and pass the same live owner signal (20.431889ms)
+✔ cancel retires a pending worker review, permits reopening and ignores its late result (27.252533ms)
+✔ observed source-token ABA cancels pending review permanently and retains local geometry (20.510954ms)
+✔ a later source open cancels pending initial worker inspection even when the old port ignores cancellation (9.7375ms)
+✔ an old close event cannot abort a newly opening source worker session (14.689668ms)
+✔ worker review failure retains the exact approved source and geometry, then permits retry (26.127773ms)
+✔ failed worker apply preparation retains review and coordinates without saving or refreshing (23.609946ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 791.421766

@@ -1,0 +1,26 @@
+{
+  "scope": "Read-only review of seven requested maintained English/proof files; implementation and repository left unchanged.",
+  "findings": [
+    {
+      "priority": 2,
+      "file": "docs/SCENE_BEHAVIORS.md",
+      "line": 134,
+      "title": "Move the retained audio anchor back to the audio section",
+      "body": "The new menu section was inserted immediately after the existing 首次创建时选择音轨 anchor, so historical links to that audio anchor now land on menu instructions. Move that anchor immediately before “Select tracks during first creation”; the new menu section can retain its generated English heading anchor."
+    },
+    {
+      "priority": 2,
+      "file": "docs/LESELANG_CONTROL.md",
+      "line": 138,
+      "title": "Keep the retained run/apply anchor attached to its original section",
+      "body": "The existing 运行提案与应用的边界 anchor now precedes the inserted menu section and therefore routes old run/proposal/apply links to menu editing. Move it immediately before “Run, proposal, and apply boundaries”."
+    },
+    {
+      "priority": 3,
+      "file": "docs/test-results/scene-behavior-create-menu/README.md",
+      "line": 16,
+      "title": "Attribute the layout check to the Chrome evidence",
+      "body": "The twenty new isolated UI cases cover ownership, review, language/focus retention and parent integration, but do not measure layout or rendered widths. Replace “layout” with “language” in this test-count claim; the next Chrome evidence item and browser.json are the actual 390px layout checks."
+    }
+  ]
+}

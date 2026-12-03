@@ -1,0 +1,33 @@
+{
+  "format": "viento-scene-behaviors",
+  "schemaVersion": 1,
+  "sceneObjectId": "b2e575dd-630a-4884-88d4-fc57db622acd",
+  "bindings": [
+    {
+      "bindingId": "c22afabe-8282-427e-a43c-308343f5f492",
+      "instanceId": "8405c412-77c1-46d4-8476-8a1b4aebb282",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "62c13f96-35b4-4b8e-8ba3-200017c22b78"
+      },
+      "parameters": {
+  "ti\u0074le" : "Creation menu · メニュー",
+  "items_\u006ason" : "[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"},{\"id\":\"go\",\"label\":\"See result · 查看结果 · 結果へ\",\"command\":\"scene\",\"targetSceneId\":\"e2be1667-0ff9-4d00-98bf-ea78cda18895\"},{\"id\":\"retry\",\"label\":\"Retry game · 重试关卡 · ゲーム再試行\",\"command\":\"retry\",\"targetSceneId\":\"601fccc1-83f6-462a-888b-ac8f0003088a\",\"values\":{}}]",
+  "display_mode" : "scene"
+},
+      "events": []
+    },
+    {
+      "bindingId": "ddf784cd-47c5-4b2a-bf93-fe2b86cf0ac8",
+      "instanceId": "8405c412-77c1-46d4-8476-8a1b4aebb282",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "b2d21b70-3d1f-4e8a-b66b-d0033b6e798e"
+      },
+      "parameters": {},
+      "events": []
+    }
+  ]
+}

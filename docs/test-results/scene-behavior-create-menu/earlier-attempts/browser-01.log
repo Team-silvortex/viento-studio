@@ -1,0 +1,24 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ {}
+- {
+-   display_mode: 'scene',
+-   items_json: '[{"id":"finish","label":"Exit","command":"finish"},{"id":"go","label":"See result · 查看结果 · 結果へ","command":"scene","targetSceneId":"92b803cb-3e94-4c87-ac44-fae0309b6115"},{"id":"retry","label":"Retry game · 重试关卡 · ゲーム再試行","command":"retry","targetSceneId":"71d27bc2-cf39-4f3e-ba14-6891cd1da3de","values":{}}]',
+-   title: 'Creation menu · メニュー'
+- }
+
+    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-create-menu-smoke.mjs:201:416 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {},
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+{
+  "ok": false,
+  "output": "/tmp/viento-first-menu/browser-01",
+  "screenshots": 7,
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ {}\n- {\n-   display_mode: 'scene',\n-   items_json: '[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"},{\"id\":\"go\",\"label\":\"See result · 查看结果 · 結果へ\",\"command\":\"scene\",\"targetSceneId\":\"92b803cb-3e94-4c87-ac44-fae0309b6115\"},{\"id\":\"retry\",\"label\":\"Retry game · 重试关卡 · ゲーム再試行\",\"command\":\"retry\",\"targetSceneId\":\"71d27bc2-cf39-4f3e-ba14-6891cd1da3de\",\"values\":{}}]',\n-   title: 'Creation menu · メニュー'\n- }\n\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-create-menu-smoke.mjs:201:416"
+}

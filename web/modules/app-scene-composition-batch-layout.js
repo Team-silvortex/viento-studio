@@ -1,3 +1,4 @@
+import { retainScenePreviewImages } from './scene-preview-image-resources.js';
 import { createSceneCompositionBatchLayoutDraft } from '../../engine/scene-composition-batch-layout.mjs';
 import { getStudioCoreMetadata } from '../../engine/studio-core.mjs';
 import { sceneStructureActors } from '../../engine/scene-structure.mjs';
@@ -59,6 +60,7 @@ export function setupSceneCompositionBatchLayout({ getContext = () => ({}), vali
   let session = null, selection = [], openEpoch = 0, formEpoch = 0, disposed = false, opener = null, focusEpoch = 0;
   let pending = false, moving = true, inputPending = false, proposal = null, approved = null, approvedSignature = '';
   let message = '', details = '', diagnostics = [], images = new Map();
+  let imageCapture = null, openingImages = null;
   const current = () => {
     const c = getContext();
     return Boolean(session && !disposed && getStudioCoreMetadata().ready && c.compositionSourceWritable === true
@@ -156,12 +158,21 @@ export function setupSceneCompositionBatchLayout({ getContext = () => ({}), vali
     for (const issue of diagnostics) { const row = document.createElement('li'); row.textContent = `${issue.code || ''} ${issue.propertyPath || ''}`; el('Diagnostics').append(row); }
     view.setEditing(moving && valid && !pending && !unfinished);
   }
-  function releaseImages() { for (const image of images.values()) { image.width = 0; image.height = 0; } images = new Map(); view.setImages(images); }
+  function releaseOpeningImages() { const capture = openingImages; openingImages = null; capture?.release(); }
+  function releaseImages() {
+    const capture = imageCapture; imageCapture = null; images = new Map();
+    try { view.setImages(images); } finally { capture?.release(); }
+  }
   function reset() {
+    releaseOpeningImages();
     openEpoch++; formEpoch++;
     const old = session; session = null; selection = []; pending = false; inputPending = false; proposal = null; approved = null; details = ''; diagnostics = [];
     try { old?.draft.dispose(); } catch { /* Local teardown still completes after a core failure. */ }
-    view.setEditing(false); view.setMovableIds([]); view.setVisible(false); view.setScene(null); releaseImages(); outline.reset(); syncCoordinates();
+    // A failed renderer must not retain the image owner or prevent other teardown.
+    for (const clear of [() => view.setEditing(false), () => view.setMovableIds([]), () => view.setVisible(false),
+      () => view.setScene(null), releaseImages, () => outline.reset(), syncCoordinates]) {
+      try { clear(); } catch { /* Resource and draft teardown continue independently. */ }
+    }
     dialog.setAttribute('aria-busy', 'false'); dialog.dataset.dirty = 'false';
   }
   function close() {
@@ -270,8 +281,9 @@ export function setupSceneCompositionBatchLayout({ getContext = () => ({}), vali
   function destroy() { if (disposed) return; disposed = true; focusEpoch++; reset(); dialog.close(); view.destroy(); unsubscribe?.(); dialog.remove(); }
   return {
     refresh, close, destroy, dispose: destroy,
-    async open({ model, source, images: sourceImages = new Map(), actorId, isCurrent = () => false }) {
+    async open({ model, source, images: sourceImages = new Map(), imageResources, actorId, isCurrent = () => false }) {
       if (disposed || dialog.open) return false;
+      releaseOpeningImages();
       const epoch = ++openEpoch, token = getContext().sceneDraftToken;
       const eligible = () => {
         const c = getContext();
@@ -280,19 +292,19 @@ export function setupSceneCompositionBatchLayout({ getContext = () => ({}), vali
           && c.sceneDraftToken === token && c.sceneDraftPath === source?.sourcePath && isCurrent();
       };
       if (!eligible()) return false;
-      let candidate;
+      let candidate, capture;
       try {
+        capture = retainScenePreviewImages({ model, images: sourceImages, imageResources }, { createCanvas: () => document.createElement('canvas') });
+        openingImages = capture;
         const sourceModel = copy(model);
         candidate = await createSceneCompositionBatchLayoutDraft(sourceModel, source, { digest });
         if (!eligible()) { candidate.dispose(); return false; }
         session = { draft: candidate, model: sourceModel, sourcePath: source.sourcePath, token, isCurrent };
         selection = [sourceModel.actors.find(actor => actor.instanceId === actorId)?.instanceId || sourceModel.actors[0].instanceId];
         releaseImages();
-        for (const [id, image] of sourceImages) {
-          const cloned = document.createElement('canvas'); cloned.width = image.width; cloned.height = image.height;
-          try { cloned.getContext('2d').drawImage(image, 0, 0); images.set(id, cloned); }
-          catch { cloned.width = 0; cloned.height = 0; }
-        }
+        imageCapture = capture; images = capture.images;
+        if (openingImages === capture) openingImages = null;
+        capture = null;
         moving = true; inputPending = false; pending = false; proposal = null; approved = null; details = ''; diagnostics = []; formEpoch++;
         outline.reset(); el('Snap').checked = false; el('Grid').checked = true; view.setSnap(0); view.setGrid(true);
         view.setMovableIds(sourceModel.actors.map(actor => actor.instanceId));
@@ -301,9 +313,12 @@ export function setupSceneCompositionBatchLayout({ getContext = () => ({}), vali
         opener = document.activeElement; focusEpoch++; dialog.showModal(); view.setVisible(true); view.fit(); el('Canvas').focus(); return true;
       } catch (error) {
         if (candidate && session?.draft !== candidate) { try { candidate.dispose(); } catch { /* Preserve the original open error. */ } }
-        if (session?.draft === candidate) reset();
+        if (candidate && session?.draft === candidate) reset();
         if (epoch !== openEpoch || disposed || !isCurrent()) return false;
         report(error, '配方批次布局编辑暂不可用，请重新预览当前配方后重试。'); window.alert(t(message)); return false;
+      } finally {
+        if (openingImages === capture) openingImages = null;
+        capture?.release();
       }
     },
   };

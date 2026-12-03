@@ -1,0 +1,267 @@
+{
+  "checkedAt": "2026-12-03T13:50:26.455548+00:00",
+  "scope": "Read-only proof/README consistency and current source/hash audit; no new tests run. Full application is still owned by root and is not certified by this report.",
+  "proofRoot": "/home/chiharukiryu/cdev/viento-studio/docs/test-results/scene-preview-image-resources",
+  "readmeSha256": "108e8224b1d503394f2ec536d99cd6f4c6605bf122b6981ee6d47acab046f9dd",
+  "sourceHashChecks": {
+    "browser.sourceBefore": {
+      "count": 9,
+      "mismatches": []
+    },
+    "browser.sourceAfter": {
+      "count": 9,
+      "mismatches": []
+    },
+    "review-final.checkedFiles": {
+      "count": 18,
+      "mismatches": []
+    }
+  },
+  "browserSourceBeforeEqualsAfter": true,
+  "facts": {
+    "focused": {
+      "tests": 285,
+      "passed": 285,
+      "skipped": 0,
+      "files": 19,
+      "rawLogHashMatches": true,
+      "overlappingNamedSubsets": [
+        26,
+        61,
+        116
+      ],
+      "subsetsAreNotSummed": true
+    },
+    "actualChrome": {
+      "assertions": 107,
+      "errors": 0,
+      "routes": [
+        "saved-layout",
+        "source-layout",
+        "composition-single-layout",
+        "composition-batch-layout"
+      ],
+      "routeExtraResourceCopies": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "routeLiveDecodedImages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "allRetainedResourceCanvasesRetiredAtEnd": true,
+      "encodedPng": [
+        4096,
+        4096
+      ],
+      "actualPreviewCanvas": [
+        2048,
+        2048
+      ],
+      "pixelsPerAvoidedReferenceCopy": 4194304,
+      "logicalRgbaBytesPerReferenceCopy": 16777216,
+      "historicalDirectHarnessCanvas": [
+        4096,
+        4096
+      ],
+      "historicalLogicalRgbaBytes": 67108864,
+      "isRssOrGpuMemoryMeasurement": false
+    },
+    "authorSave": {
+      "onlyChangedFile": "documents/scenes/large.json",
+      "sha256": "4e0001e39cf315462ffaa71e185a60d696fd431749880d3875b9d830d66c79c5",
+      "position": [
+        2075,
+        2048
+      ]
+    },
+    "ownershipFaultsClosed": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "oldReviewHashMatches": true,
+    "sourceAndRuntimeLimitsRaised": false,
+    "newLeseOperationsOrGrants": false,
+    "guiLayoutAndBuildControlRemainUnmapped": true
+  },
+  "controlSourceHashChecks": {
+    "engine/leselang-control.mjs": {
+      "sha256": "de70ad63e379c1e890200392fdc6e22c606b81ff83c62942197e956daaa42b93",
+      "unchangedFromSliceBaseline": true
+    },
+    "engine/leselang-control-manifest.mjs": {
+      "sha256": "24af4af29596735336572ee56b0fce17a03f8969c1d1d2947d7de9b5ba43dd43",
+      "unchangedFromSliceBaseline": true
+    },
+    "scripts/lib/leselang-service.mjs": {
+      "sha256": "5feb18fe8c56cd9c304f5550acc575fe197bb75ab2f015796ada5eaeaba2ec04",
+      "unchangedFromSliceBaseline": true
+    },
+    "scripts/lib/leselang-runtime.mjs": {
+      "sha256": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+      "unchangedFromSliceBaseline": true
+    },
+    "scripts/lib/leselang-tool.mjs": {
+      "sha256": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7",
+      "unchangedFromSliceBaseline": true
+    }
+  },
+  "screenshotHashChecks": [
+    {
+      "path": "saved-layout-shared-image.png",
+      "matches": true
+    },
+    {
+      "path": "source-layout-applied-memory.png",
+      "matches": true
+    },
+    {
+      "path": "composition-single-shared-image.png",
+      "matches": true
+    },
+    {
+      "path": "composition-batch-shared-image.png",
+      "matches": true
+    }
+  ],
+  "earlierRawArtifactCopies": [
+    {
+      "path": "earlier-attempts/focused-initial.log",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/layout-consumers-final.log",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/layout-consumers.log",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/producer-final.log",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "earlier-attempts/producer-initial.log",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-1/browser.json",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-2/browser.json",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/browser.json",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/failure.png",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-3/saved-layout-shared-image.png",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/browser.json",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/composition-batch-shared-image.png",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/composition-single-shared-image.png",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/saved-layout-shared-image.png",
+      "sourcePresent": true,
+      "unchanged": true
+    },
+    {
+      "path": "browser/attempt-4/source-layout-applied-memory.png",
+      "sourcePresent": true,
+      "unchanged": true
+    }
+  ],
+  "correctedDocumentaryMismatch": {
+    "issue": "The initial README said scratch before/after reproductions were retained, but unsuffixed and -final scratch JSON pairs both contain post-fix observations because the driver reused its output names.",
+    "status": "corrected",
+    "currentDocumentation": "The original review retains initial observations and pre-fix source hashes; scratch drivers and duplicate post-fix results are described accurately.",
+    "originalReviewUnmodified": true
+  },
+  "nonblockingObservations": [
+    {
+      "path": "scripts/tests/scene-preview-image-resources-smoke.mjs:51",
+      "observation": "A leftover comment says the fixture decoded pixels reach the preview budget exactly. The PNG natural size is 4096² (16M pixels), while the actual target preview is 2048² (4M pixels); README and browser.json correctly record the latter. This is not a validated capacity limit.",
+      "action": "Leave frozen production/driver unchanged during full application execution; retain the explicit scope correction in proof text."
+    },
+    {
+      "observation": "Recorded POST /api/assets/insert calls use prepareMediaInsertion/readRegistry/prepareMediaDraft, which prepare editor content without writing author files. POST /api/rebuild refreshes derived artifacts; the driver checks exact author-file hashes separately."
+    }
+  ],
+  "outstandingFactualMismatches": [],
+  "fullApplicationStatus": "pending / not evaluated by this report",
+  "checkedProofFileHashes": {
+    "README.md": "108e8224b1d503394f2ec536d99cd6f4c6605bf122b6981ee6d47acab046f9dd",
+    "audits/audit-resource.json": "2358a84f22dcea7410c73a98195322785327a481a98db212aecacaad64d4da17",
+    "audits/audit-resource.mjs": "0d1d347010305c539f182c386166a367f8ae1528bb724313dc1d22962061f740",
+    "audits/audit-transport.json": "d53f4c9bdb5292566ba466cf686f047e42318a67e2b729f7b7486e7e433df69a",
+    "baseline-files.json.gz": "3bcdb1b2d1923fb2b4b82ea367369a321f74c56b869a54af838f86a2ee99c1dc",
+    "browser/attempt-1/browser.json": "993c2b81c0f9a61373b4489a77c1dcd74d29dbb9a14412d44da04012b92601ff",
+    "browser/attempt-2/browser.json": "71174588c3cb9e9b07f0195ce7b2f8c85b019373cd24cafba6bcbdc117952637",
+    "browser/attempt-3/browser.json": "a0b619badd438e3005cd827d81a3268db52a125ca218e0b5dbd96750b1215e32",
+    "browser/attempt-3/failure.png": "a9761c615fb7cfced2c263f07696caf3ff76fcd49eb4b8b7bd613029fee6e138",
+    "browser/attempt-3/saved-layout-shared-image.png": "9764c199540338effd814eb1cb3e16ead4a274d92e53c6d85b3b354282e2ea3a",
+    "browser/attempt-4/browser.json": "1e21f43bc8cff7f1f85c19058d7f8e4eb2ed3d88261c0eb44cedb29efee65e43",
+    "browser/attempt-4/composition-batch-shared-image.png": "99565379da668dcfac69eea68178c23c129d1d69461b3ddfc6339e308e274b88",
+    "browser/attempt-4/composition-single-shared-image.png": "350067e43657dbf414a2c72ba3df52bcaaa934a1f9f7b18b05dd9672882079a4",
+    "browser/attempt-4/saved-layout-shared-image.png": "ca89303e4afb8a13e220afa47c6b5cd11103fdd941bc4d021ca2dcb6fea3da17",
+    "browser/attempt-4/source-layout-applied-memory.png": "21cfe7b2051b3af3cd9783566f49bff15ab5f5fd70ee46ac8735abf75f2fcaf7",
+    "browser-attempt-1.log": "8f8d69da1b25c000041b8537400ece9b2e21e003202530d989b2af041bb2f6eb",
+    "browser-attempt-2.log": "b9d3e320592391a490774f9d9490a197b8c616a5f987afdf2c49df91a573aae0",
+    "browser-attempt-3.log": "1fe8f9a365137dcf39c6b75c1d0587f56d1320920ad98dae9d5825da88a18ddb",
+    "browser-attempt-4.log": "09906e7b3d9e2eaa0eb033236aaf3fbfbc79fc24d60158af794f36d421d8917c",
+    "earlier-attempts/focused-initial.log": "e34c5adc47afe563df6ab6e3a87696f7ba83eea1362760d5774fea81304409bc",
+    "earlier-attempts/layout-consumers-final.log": "c31cf1ba195dfa18192e6db5b7bbe084abbb48eb2f77f1de90920f9988576ea1",
+    "earlier-attempts/layout-consumers.log": "28d9599a01d3c1a762f0dac6eca3460aadc8e02f25cbe283c30468bbd5b29e79",
+    "earlier-attempts/producer-final.log": "38a6abc154b9a14d4bc03f956eda17880e6732033a9aa044ac8a2675dd6ea628",
+    "earlier-attempts/producer-initial.log": "4572f6ccd95cf5cbc435606706e6ae399f1ab88009690c58f4daa6caf4f18edd",
+    "focused-final.tap": "8c19109e562d92cbd41e76934ab36a5fde4f93b6a07eddbae7409a066b1d04b7",
+    "focused-result.json": "c50cd06083b2c5c55737a43e9405c7c5f2517e68aa21ada5c1beb55895bf13a6",
+    "generated-before.json": "0e3a5616a3a4e18b6dceca322ae54a11dd1bf33e97e44e4c89c3e78d9d9f3a1c",
+    "layout-consumers-reviewed.log": "13257d1276da6792c75e3b371dee617df2ec998783136bb40c1933a23641f964",
+    "producer-reviewed.log": "c38320a272755dd63bc9f0cbe91c2d24d6bc0d88bd83eed526678d24252a1a11",
+    "resources.log": "a2801633c87d6b251292d057ca35fa874d16d8269c599d6bd65f293c9c5fc6d8",
+    "review-consumer-repro-final.json": "1a847685df82d403eefdf525d45f8facf85bb1630f4b2dcf7a8498b77c899110",
+    "review-consumer-repro.json": "1a847685df82d403eefdf525d45f8facf85bb1630f4b2dcf7a8498b77c899110",
+    "review-consumer-repro.mjs": "349cefeb937ad858915ed14477605f9915e76360a7fad8ec77ce46fb3afa2da9",
+    "review-final.json": "aa0aa4e4440fe13b6175477465ed2d3a8e9b7f30f9528bf05f3094d7001f2bf8",
+    "review-repro-final.json": "0c65eb094d8b2f5097d12fbb1285f2888af8a453ca1cc97bdb50b7df124d7cef",
+    "review-repro.json": "0c65eb094d8b2f5097d12fbb1285f2888af8a453ca1cc97bdb50b7df124d7cef",
+    "review-repro.mjs": "95a66b9c3853f607853f4e439569db2e38ff4bc969ff26657184a014df05f8fa",
+    "review.json": "5abf603bc0971a85ac292f38995d13c205c82db98a7e72d18113935978edc6f8"
+  }
+}

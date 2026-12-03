@@ -1,0 +1,19 @@
+Error: The scene declaration is invalid
+    at createError (file:///home/chiharukiryu/cdev/viento-studio/engine/service-error.mjs:2:17)
+    at invalidScene (file:///home/chiharukiryu/cdev/viento-studio/engine/world-scene-create.mjs:9:45)
+    at prepareSceneCreate (file:///home/chiharukiryu/cdev/viento-studio/engine/world-scene-create.mjs:57:20)
+    at async prepare (file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:171:18)
+    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:209:23
+    at async create (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:75:5)
+    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:84:17 {
+  statusCode: 422,
+  payload: { diagnostics: [ [Object] ] },
+  errorCode: 'world_scene_invalid'
+}
+{
+  "ok": false,
+  "assertions": 0,
+  "steps": [],
+  "failure": "Error: The scene declaration is invalid\n    at createError (file:///home/chiharukiryu/cdev/viento-studio/engine/service-error.mjs:2:17)\n    at invalidScene (file:///home/chiharukiryu/cdev/viento-studio/engine/world-scene-create.mjs:9:45)\n    at prepareSceneCreate (file:///home/chiharukiryu/cdev/viento-studio/engine/world-scene-create.mjs:57:20)\n    at async prepare (file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:171:18)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:209:23\n    at async create (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:75:5)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:84:17",
+  "output": "/tmp/viento-native-step4/browser/attempt-1"
+}

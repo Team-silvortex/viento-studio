@@ -11,8 +11,7 @@ import { createSceneAudioDirectoryService } from './scene-audio-directory-servic
 import { createSceneCompositionCreateService } from './scene-composition-create-service.mjs';
 import { createSceneBehaviorDirectoryService } from './scene-behavior-directory-service.mjs';
 import { createSceneAudioCreationService } from './scene-audio-creation-service.mjs';
-import { createSceneBehaviorCreationService } from './scene-behavior-creation-service.mjs';
-import { createSceneBehaviorReferenceDirectoryService } from './scene-behavior-reference-directory-service.mjs';
+import { createStudioWorldReadServices } from './studio-world-read-services.mjs';
 import { createSceneBehaviorAuthoringService } from './scene-behavior-authoring-service.mjs';
 import {
   EDIT_ROOT_PREFIXES,
@@ -40,7 +39,6 @@ import { createApiMetrics } from './doc-api-metrics.mjs';
 import { createDocumentStore } from '../../engine/document-store.mjs';
 import { createError } from '../../engine/service-error.mjs';
 import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
-import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { readTransactionStatus, readWorldFence, assertWorldFence } from './world-transaction-state.mjs';
 import { createProjectBuildService } from './project-build-service.mjs';
@@ -70,7 +68,7 @@ function createDocumentService(options = {}) {
   const sceneAudioCreation = createSceneAudioCreationService(PROJECT_ROOT);
   const sceneAnimationDirectory = createSceneAnimationDirectoryService(PROJECT_ROOT);
   const sceneAudioDirectory = createSceneAudioDirectoryService(PROJECT_ROOT);
-  const sceneBehaviorReferenceDirectory = createSceneBehaviorReferenceDirectoryService({ PROJECT_ROOT });
+  const { queryWorld, behaviorCreation: sceneBehaviorCreation, behaviorReferences: sceneBehaviorReferenceDirectory } = createStudioWorldReadServices(PROJECT_ROOT);
   const sceneAudioUsage = createSceneAudioUsageService(PROJECT_ROOT);
   const sceneAnimationUsage = createSceneAnimationUsageService(PROJECT_ROOT);
   const sceneAnimationTargets = createSceneAnimationTargetsService(PROJECT_ROOT);
@@ -78,9 +76,7 @@ function createDocumentService(options = {}) {
   const scenePhysics2DTargets = createScenePhysics2DTargetsService(PROJECT_ROOT);
   const scenePhysics2DCreation = createScenePhysics2DCreationService(PROJECT_ROOT);
   const sceneAnimationCreation = createSceneAnimationCreationService(PROJECT_ROOT);
-  const sceneBehaviorCreation = createSceneBehaviorCreationService(PROJECT_ROOT);
   const sceneBehaviorDirectory = createSceneBehaviorDirectoryService(PROJECT_ROOT);
-  const queryWorld = createWorldQueryService(PROJECT_ROOT);
   const commandWorld = createWorldCommandService(PROJECT_ROOT);
   const projectBuildEnabled = options.projectBuildEnabled ?? process.platform === 'linux';
   const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...executionHostConfiguration(), onAuthorWrite: invalidateIndexCache, deliveryEnabled: true });
@@ -114,7 +110,15 @@ function createDocumentService(options = {}) {
     return result;
   }
   const leselangControl = createLeselangService({ queryWorld, executeWorldCommand,
+    queryTaskOutput: request => {
+      if (request.type === 'current') return projectBuild.currentTask();
+      if (request.type !== 'summary' && request.type !== 'logs') throw new TypeError('Invalid trusted task inspection.');
+      return projectBuild.readOutput({ jobId: request.jobId, logAfter: request.logAfter ?? 0, eventAfter: 0,
+        logLimit: request.type === 'logs' ? 256 : 0, eventLimit: 0 });
+    },
+    canReadTasks: () => projectBuildEnabled === true,
     inspectBehaviorCreation: payload => sceneBehaviorCreation.inspect(payload),
+    inspectBehaviorReferences: payload => sceneBehaviorReferenceDirectory.inspect(payload),
     inspectAnimationDirectory: payload => sceneAnimationDirectory.inspect(payload),
     canPropose: () => !state.rebuildInProgress });
 

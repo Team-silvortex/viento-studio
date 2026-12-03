@@ -1,0 +1,13 @@
+file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:6
+const fail = (code = 'invalid', statusCode = 400) => { throw Object.assign(new TypeError('Invalid project job output data.'), { errorCode: `project_job_output_${code}`, statusCode }); };
+                                                                           ^
+
+TypeError: Invalid project job output data.
+    at fail (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:6:76)
+    at captureProjectJobOutput (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:108:89)
+    at file:///tmp/viento-job-output/review-host-probes.mjs:17:14 {
+  errorCode: 'project_job_output_limit',
+  statusCode: 422
+}
+
+Node.js v24.21.0

@@ -1,3 +1,6 @@
+import { captureProjectJobOutputRequest, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
+import { createScenePreviewImageResources, modelProvenance, retainScenePreviewImages } from '../../web/modules/scene-preview-image-resources.js';
+import { setupSceneBehaviorCreateMenu } from '../../web/modules/app-scene-behavior-create-menu.js';
 import { setupSceneBehaviorCreateAnimation } from '../../web/modules/app-scene-behavior-create-animation.js';
 import { setupSceneBehaviorCreateAudio } from '../../web/modules/app-scene-behavior-create-audio.js';
 import { setupSceneBehaviorCreateReferences } from '../../web/modules/app-scene-behavior-create-references.js';
@@ -189,7 +192,11 @@ export async function dialogHarness(module, overrides = {}) {
   const timers = new Map();
   let timerId = 0;
   const runtime = vm.createContext({
-    document, window, URL, Blob, TextEncoder, SCENE_PREVIEW_API_PATH, WORLD_API_PATH, PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS,
+    document, window, URL, Blob, TextEncoder,
+    captureProjectJobOutputRequest: value => captureProjectJobOutputRequest(parameterData(value)),
+    validateProjectJobOutput: (value, input) => validateProjectJobOutput(parameterData(value), parameterData(input)), SCENE_PREVIEW_API_PATH, WORLD_API_PATH, PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS,
+    createScenePreviewImageResources, modelProvenance,
+    retainScenePreviewImages: input => retainScenePreviewImages(input, { createCanvas: () => document.createElement('canvas') }),
     setProjectPhysics2DInputReplayRange: (value, ...args) => setProjectPhysics2DInputReplayRange(JSON.parse(JSON.stringify(value)), ...args),
     validateProjectPauseObservation: value => validateProjectPauseObservation(JSON.parse(JSON.stringify(value))),
     validateProjectPhysics2DObservation: value => validateProjectPhysics2DObservation(JSON.parse(JSON.stringify(value))), projectRuntimeUuid, freezeProjectRuntimeData,
@@ -216,6 +223,15 @@ export async function dialogHarness(module, overrides = {}) {
     clearTimeout: (id) => timers.delete(id),
     proposeSceneBehaviorBindingCopy: value => proposeSceneBehaviorBindingCopy(JSON.parse(JSON.stringify(value))),
     setupSceneBehaviorMenuTargets,
+    setupSceneBehaviorCreateMenu: options => {
+      const sources = new WeakMap();
+      return setupSceneBehaviorCreateMenu({ ...options,
+        getContext: () => { const context = options.getContext(), source = context.source;
+          if (source && !sources.has(source)) sources.set(source, parameterData(source));
+          return { ...context, source: source ? sources.get(source) : source, origin: context.origin ? parameterData(context.origin) : context.origin }; },
+        ...(typeof options.getReferences === 'function' ? { getReferences: async payload => parameterData(await options.getReferences(payload)) } : {}),
+      });
+    },
     setupSceneBehaviorCreateParameters: parameterCreationFixture,
     setupSceneBehaviorCreateReferences: options => setupSceneBehaviorCreateReferences({ ...options,
       getContext: () => { const context = options.getContext(); return { ...context, origin: context.origin ? parameterData(context.origin) : context.origin }; },
@@ -303,6 +319,11 @@ export async function dialogHarness(module, overrides = {}) {
       const targets = (await fs.readFile(new URL('../../web/modules/app-physics-replay-targets.js', import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
       vm.runInContext(`(() => { ${targets}\nglobalThis.setupPhysicsReplayTargets = setupPhysicsReplayTargets; })()`, runtime);
     }
+  }
+  if (module === 'app-project-build') {
+    const outputController = (await fs.readFile(new URL('../../web/modules/app-project-job-output.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '').replace('t = translate', 't = globalThis.t');
+    vm.runInContext(`(() => { ${outputController}\nglobalThis.setupProjectJobOutput = setupProjectJobOutput; })()`, runtime);
   }
   if (module === 'app-project-build') {
     // Production modules share one browser realm. Run the actual strict helper

@@ -1,0 +1,55 @@
+✔ async schema 1 inspect/review/apply preserve exact Rust results and source bytes (10.700604ms)
+✔ async schema 2 inspect/review/apply preserve exact Rust results and source bytes (2.166838ms)
+✔ async schema 3 inspect/review/apply preserve exact Rust results and source bytes (3.542619ms)
+✔ default synchronous propose is retained while its additive async proposal has identical semantics (2.64055ms)
+✔ factory fixes source/model/provenance and bound task methods before delayed inspection (1.145197ms)
+✔ invalid model/source/accessor data reject before any asynchronous task is dispatched (1.357158ms)
+✔ apply fixes proposal, changes, source and expected output before delayed patch and digest (1.500181ms)
+✔ async proposal rejects changed-then-restored geometry through set/undo/redo/reset generation (6.897204ms)
+✔ a failed atomic geometry batch and an exact no-op do not invalidate a pending proposal (1.143705ms)
+✔ disposal fences late asynchronous proposals and releases the Rust session for another draft (1.507655ms)
+✔ configured task failure never falls back to synchronous source operations and remains retryable (2.279015ms)
+✔ pre-aborted inspect, proposal and apply never dispatch a task (1.007604ms)
+✔ aborting an ignored inspect signal retires opening promptly without allocating a geometry session (0.971367ms)
+✔ one cancelled proposal cannot cancel a parallel consumer or poison the same geometry draft (1.196712ms)
+✔ abort during patch or digest prevents returning a prepared editor replacement (1.448105ms)
+✔ opening cancellation during digest leaves no retained Rust geometry session (11.619865ms)
+✖ async port preserves actor/UTF8 byte/output growth budgets and maps request errors consistently (26.24381ms)
+✔ incompatible asynchronous receipts and malformed ports fail closed without altering the draft (3.890691ms)
+✔ schema 1 source layout changes only coordinate tokens and has no persistence capability (10.116328ms)
+✔ schema 2 source layout changes only coordinate tokens and has no persistence capability (1.936434ms)
+✔ schema 3 source layout changes only coordinate tokens and has no persistence capability (3.289063ms)
+✔ duplicate definitions remain independent and grouped descendants use the existing Rust undo history (3.445741ms)
+✔ source patch handles scalar offsets after escaped keys and non-BMP text without normalizing untouched data (0.826341ms)
+✔ source patch rejects duplicate keys, malformed declarations, identities and group topology (3.386423ms)
+✔ source patch validates the entire change batch before producing output (1.343382ms)
+✔ source byte limits reject lone surrogates, multibyte overflow and coordinate growth across 128 KiB (24.196011ms)
+✔ source factory refuses changed preview identities, schema, positions, grouping and saved editing provenance (6.15625ms)
+✔ apply rejects stale source/baseline/path and forged non-position or non-exact proposals (2.511582ms)
+✔ factory and apply detach mutable inputs before awaiting their injected digest (1.558539ms)
+✔ source history rejects invalid batches atomically and shares bounded Rust history semantics (6.223665ms)
+✔ source and saved drafts keep separate histories and release all 32 Rust session slots (27.261984ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.519797
+
+✖ failing tests:
+
+test at scripts/tests/scene-source-layout-async.test.mjs:204:1
+✖ async port preserves actor/UTF8 byte/output growth budgets and maps request errors consistently (26.24381ms)
+  TypeError: Invalid scene editor structure.
+      at invalid (file:///home/chiharukiryu/cdev/viento-studio/engine/scene-structure.mjs:7:45)
+      at sceneStructureActors (file:///home/chiharukiryu/cdev/viento-studio/engine/scene-structure.mjs:27:50)
+      at createSceneStructure (file:///home/chiharukiryu/cdev/viento-studio/engine/scene-structure.mjs:17:3)
+      at sourceFixture (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-async.test.mjs:35:65)
+      at fixture (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-async.test.mjs:26:10)
+      at TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-async.test.mjs:212:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errorCode: 'scene_structure_invalid'
+  }

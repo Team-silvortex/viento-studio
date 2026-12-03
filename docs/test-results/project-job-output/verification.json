@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T14:50:33.633523+00:00",
+  "scope": "Current working-tree job output/compact status and separate read-only Lese task scope; not an installed or native Studio acceptance.",
+  "application": {
+    "counts": {
+      "tests": 10329,
+      "suites": 0,
+      "pass": 9629,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedInputs": 2456,
+    "changedSinceRun": [],
+    "rawLogSha256": "f2f2a13ac04cb7406f6475158202fbe3429528d4c213f708660ee250601bcd47"
+  },
+  "actualBrowser": {
+    "assertions": 52,
+    "errors": [],
+    "guardedFiles": 10,
+    "frozenSources": true
+  },
+  "actualGodot": {
+    "ok": true,
+    "window": {
+      "ok": true,
+      "jobId": "9c76a6e9-6222-4243-a211-c8e508f9238d",
+      "renderer": [
+        "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+      ]
+    },
+    "scope": "Actual Godot headless lifecycle plus graphical Wayland ready/ordinary cancel; not an RSS/GPU benchmark."
+  },
+  "preservation": {
+    "previousProofFiles": 16378,
+    "changedPreviousProofs": [],
+    "reviewCodeChanges": {
+      "host-summary.json": [],
+      "lese-summary.json": [],
+      "review-host.json": [],
+      "review-lese.json": [],
+      "review-ui.json": []
+    },
+    "report": "preservation-review-final.json"
+  },
+  "atlas": {
+    "status": "passed",
+    "checkedAt": "2026-12-03T14:48:53.951542+00:00",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/function-atlas.mjs",
+      "--check"
+    ],
+    "exitCode": 0,
+    "summary": {
+      "ok": true,
+      "mode": "check",
+      "architectures": 11,
+      "functions": 218,
+      "implementations": 659,
+      "bindings": 874,
+      "cells": 3496,
+      "dependencyEdges": 690,
+      "workflows": 183,
+      "historicalChains": 50,
+      "referencedFiles": 3381
+    },
+    "inputSha256": {
+      "docs/function-atlas.json": "577915278598a4c13ed45dffd4634b96659a01956e050888b0dcaacafc440f00",
+      "docs/FUNCTION_ATLAS.md": "976016ca974ae07c01c011c91712378cf361d3154d34f5008d95eedc11b27272",
+      "docs/function-atlas.mmd": "ed63b279bf010a00b451583ae4c3bb5816108b886200a66f42640fd16a7757ec",
+      "docs/function-atlas.html": "a96272852c0070550c38c825c93b3bc9f404ef8e0c5df0a8ed4ea3fdf004da2f"
+    }
+  },
+  "documentation": {
+    "documents": 83,
+    "links": 1591,
+    "localLinks": 1576,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 333,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "records": {
+    "application-result.json": "d8210d34361f889f50b4b747140503598a32dd50eea3b2655dfe2495033cdda2",
+    "review-docs.json": "2b20ddd2ad6e7f4d3d0d0e44e13d5b393ec634816e68521e19044ee184d61ab4",
+    "preservation-review-final.json": "258efe62c8ecd55a1ca7099ccbed37d92132b51b315caf7bdf3f00de08137e10",
+    "doc-links.json": "0eefaf42df000d303c128f1a0ab0a1922e8ad615d78a05f902fd665eae8e113a",
+    "atlas-check.json": "d131acacbf89138b2e874a6be86e4f3ddbd0d9c8912066df45d50a3185f8fa5b"
+  },
+  "summaryExtractionCorrection": {
+    "record": "verification-initial-error.json",
+    "productionOrTestChanges": false
+  },
+  "inventoryMethod": "inventory.json lists SHA-256 and byte size for every proof artifact except itself; root verifies every entry after writing.",
+  "delivery": "Working tree only; no release/version/commit/push/install."
+}

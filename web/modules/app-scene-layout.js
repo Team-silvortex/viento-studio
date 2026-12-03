@@ -1,3 +1,5 @@
+import { retainScenePreviewImages } from './scene-preview-image-resources.js';
+import { sceneSourceTasks } from './scene-source-tasks.js';
 import { sceneStructureActors } from '../../engine/scene-structure.mjs';
 import { createSceneOutline } from './app-scene-outline.js';
 import { sceneActorIdentity } from '../../engine/scene-identity.mjs';
@@ -63,10 +65,16 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
   const el = id => dialog.querySelector(`#${id}`), copy = value => JSON.parse(JSON.stringify(value));
   let enabled = false, draft = null, model = null, selection = [], approved = null, operation = null;
   let inputPending = false, message = '', details = '', issues = [], opener = null, moving = true;
-  let images = new Map(), sourceEnabled = false, sourceSession = null, sourceStatus = null, openEpoch = 0;
+  let imageCapture = null, openingImages = null;
+  let images = new Map(), sourceEnabled = false, sourceSession = null, sourceStatus = null, openEpoch = 0, presentedEpoch = 0, sourceController = null;
   const sourceCurrent = () => {
     const c = getContext();
-    return Boolean(sourceSession && c.sceneDraftPath === sourceSession.sourcePath && c.sceneDraftToken === sourceSession.token && sourceSession.isCurrent());
+    if (!sourceSession || sourceSession.revoked) return false;
+    const current = sourceEnabled && c.editable === true && !c.creating && !c.busy && c.sceneDraftWritable === true
+      && !sourceSession.controller.signal.aborted && c.sceneDraftPath === sourceSession.sourcePath
+      && c.sceneDraftToken === sourceSession.token && sourceSession.isCurrent();
+    if (!current) { sourceSession.revoked = true; sourceSession.controller.abort(); }
+    return current;
   };
   const canWrite = () => {
     const c = getContext();
@@ -142,7 +150,7 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
     updateView(); update();
   }
   function update() {
-    if (sourceSession && !sourceStatus.pending && !sourceStatus.applied && !sourceCurrent()) {
+    if (sourceSession && !sourceStatus.applied && !sourceCurrent()) {
       sourceStatus.conflict = true; approved = null;
       message = '文本草稿或场景已变化。布局修改保留，请核对后重新预览当前草稿。';
     }
@@ -154,7 +162,7 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
     const state = draft?.state() || {}, save = saveState(), isBusy = busy(), isLocked = locked();
     dialog.dataset.dirty = String(dirty()); dialog.setAttribute('aria-busy', String(isBusy));
     el('sceneLayoutMessage').textContent = t(message);
-    el('sceneLayoutClose').disabled = isBusy; el('sceneLayoutCancel').disabled = isBusy;
+    el('sceneLayoutClose').disabled = isBusy && !sourceSession; el('sceneLayoutCancel').disabled = isBusy && !sourceSession;
     el('sceneLayoutCheck').disabled = isLocked || inputPending || !state.dirty;
     el('sceneLayoutSave').disabled = isLocked || inputPending || !save.reviewed || !approved;
     el('sceneLayoutVerify').hidden = !save.uncertain; el('sceneLayoutVerify').disabled = isBusy || !getStudioCoreMetadata().ready;
@@ -181,19 +189,28 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
     const list = el('sceneLayoutDiagnostics'); list.replaceChildren();
     for (const issue of issues) { const row = document.createElement('li'); row.textContent = `${issue.code || ''} ${issue.propertyPath || ''}`; list.append(row); }
   }
-  function releaseImages() { for (const image of images.values()) { image.width = 0; image.height = 0; } images = new Map(); view.setImages(images); }
+  function releaseOpeningImages() { const capture = openingImages; openingImages = null; capture?.release(); }
+  function releaseImages() {
+    const capture = imageCapture; imageCapture = null; images = new Map();
+    try { view.setImages(images); } finally { capture?.release(); }
+  }
   function releaseDraft() {
+    releaseOpeningImages();
+    sourceController?.abort(); sourceController = null;
     const previous = draft; draft = null;
     const abandoned = operation; operation = null;
     if (abandoned?.draft === previous && !sourceSession) setBusy(false);
     // A failed runtime cannot retain accessible drafts. Local teardown must
     // still finish so the user can return to the saved scene after a failure.
     try { previous?.dispose(); } catch {}
-    outline.reset(); model = null; approved = null; sourceSession = null; sourceStatus = null; inputPending = false; selection = [];
-    view.setVisible(false); view.setScene(null); releaseImages();
+    model = null; approved = null; sourceSession = null; sourceStatus = null; inputPending = false; selection = [];
+    // A failed renderer must not retain the image owner or prevent other teardown.
+    for (const clear of [() => outline.reset(), () => view.setVisible(false), () => view.setScene(null), releaseImages]) {
+      try { clear(); } catch { /* Resource and draft teardown continue independently. */ }
+    }
   }
   function close() {
-    if (busy() || dirty() && !window.confirm(t(sourceSession ? '有尚未应用的布局修改，确定丢弃这些布局修改？文本草稿不会改变。' : '有未保存的布局修改，确定丢弃？'))) return false;
+    if (busy() && !sourceSession || dirty() && !window.confirm(t(sourceSession ? '有尚未应用的布局修改，确定丢弃这些布局修改？文本草稿不会改变。' : '有未保存的布局修改，确定丢弃？'))) return false;
     releaseDraft(); update(); dialog.close(); return true;
   }
   function finishOperation(owner) {
@@ -252,18 +269,19 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
     if (!draft || !sourceSession || busy()) return;
     if (!sourceCurrent()) { sourceStatus.conflict = true; approved = null; message = '文本草稿或场景已变化。布局修改保留，请核对后重新预览当前草稿。'; update(); return; }
     if (locked() || inputPending || !draft.state().dirty || mode === 'apply' && !approved) return;
+    const reviewed = approved, signal = sourceSession.controller.signal;
     const owner = { draft }; operation = owner; sourceStatus.pending = true;
     message = mode === 'apply' ? '正在应用布局到文本草稿…' : '正在检查布局修改…'; details = ''; issues = []; update();
     try {
       if (mode === 'preview') {
-        const proposal = await owner.draft.propose();
+        const proposal = await owner.draft.proposeAsync({ signal });
         if (!owns(owner)) return;
         if (!sourceCurrent()) throw Object.assign(new Error('The source draft changed during layout review.'), { errorCode: 'scene_source_layout_conflict' });
         approved = { proposal }; message = '布局修改已检查，请确认完整内容后应用到文本草稿。'; el('sceneLayoutReview').open = true;
       } else {
         // The host rechecks source identity and bytes immediately before its
         // synchronous editor update. No world command or disk write is used.
-        const result = await applySourceDraft(copy(approved.proposal), { isCurrent: () => owns(owner) && sourceCurrent() });
+        const result = await applySourceDraft(copy(approved.proposal), { signal, isCurrent: () => owns(owner) && sourceCurrent() });
         if (!owns(owner)) return;
         if (result?.applied !== true) throw Object.assign(new Error('The source draft did not accept the layout.'), { errorCode: 'scene_source_layout_conflict' });
         sourceStatus.applied = true; sourceStatus.pending = false; operation = null;
@@ -274,8 +292,9 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
       }
     } catch (error) {
       if (!owns(owner)) return;
-      approved = null; details = error.message || '';
+      details = error.message || '';
       const conflict = error.errorCode === 'scene_source_layout_conflict' || !sourceCurrent();
+      approved = conflict ? null : reviewed;
       sourceStatus.conflict = conflict;
       message = conflict ? '文本草稿或场景已变化。布局修改保留，请核对后重新预览当前草稿。'
         : error.errorCode === 'scene_source_layout_content_limit' ? '调整后的文本草稿超过 128 KiB。布局修改保留，请缩减原文后重试。'
@@ -395,7 +414,7 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
   el('sceneLayoutClose').addEventListener('click', close); el('sceneLayoutCancel').addEventListener('click', close);
   el('sceneLayoutReload').addEventListener('click', () => { if (!sourceSession && close()) reload(); });
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-  dialog.addEventListener('close', () => { if (!dialog.open) { releaseDraft(); update(); opener?.focus(); } });
+  dialog.addEventListener('close', () => { if (!dialog.open && openEpoch === presentedEpoch) { releaseDraft(); update(); opener?.focus(); } });
   dialog.addEventListener('keydown', event => {
     event.stopPropagation();
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
@@ -404,15 +423,11 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
     else if (key === 'z' || key === 'y') { event.preventDefault(); history(key === 'y' || event.shiftKey ? 'redo' : 'undo'); }
   });
   onLanguageChange(() => { if (dialog.open) { update(); outline.refresh(); } });
-  function present(candidate, source, sourceImages) {
+  function present(candidate, source, capture) {
     opener = document.activeElement; draft = candidate; model = copy(source); selection = [sceneActorIdentity(draft.actors()[0])].filter(Boolean);
     approved = null; inputPending = false; details = ''; issues = []; moving = true;
     message = sourceSession ? '正在调整文本草稿的布局；应用前不会修改文本草稿。' : '正在编辑布局草稿，保存前不会修改场景。'; releaseImages();
-    for (const [id, image] of sourceImages) {
-      const cloned = document.createElement('canvas'); cloned.width = image.width; cloned.height = image.height;
-      try { cloned.getContext('2d').drawImage(image, 0, 0); images.set(id, cloned); }
-      catch { cloned.width = 0; cloned.height = 0; }
-    }
+    imageCapture = capture; images = capture.images;
     outline.setModel({ groups: model.sceneStructure?.groups || [], actors: sceneStructureActors(model.sceneStructure, draft.actors()) });
     el('sceneLayoutSnap').checked = false; el('sceneLayoutGrid').checked = true; view.setSnap(0); view.setGrid(true);
     updateView(); view.setImages(images); update();
@@ -424,39 +439,54 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
   }
   return {
     setAvailable(value) { enabled = value === true; if (dialog.open) update(); },
-    setSourceAvailable(value) { sourceEnabled = value === true; if (dialog.open) update(); },
-    open({ model: source, images: sourceImages = new Map() }) {
+    setSourceAvailable(value) { sourceEnabled = value === true; if (!sourceEnabled) sourceController?.abort(); if (dialog.open) update(); },
+    open({ model: source, images: sourceImages = new Map(), imageResources }) {
       if (dialog.open) return false;
-      openEpoch++;
+      releaseOpeningImages();
+      openEpoch++; sourceController?.abort(); sourceController = null;
       if (draft) releaseDraft();
       if (!canWrite()) return false;
       if (!getStudioCoreMetadata().ready) {
         window.alert(t('布局编辑组件未能加载，请刷新或重新安装应用。已保存场景仍可预览。'));
         return false;
       }
+      let capture;
       try {
+        capture = retainScenePreviewImages({ model: source, images: sourceImages, imageResources }, { createCanvas: () => document.createElement('canvas') });
         const candidate = createSceneLayoutDraft(source); if (!candidate) return false;
-        present(candidate, source, sourceImages); dialog.showModal(); view.setVisible(true); view.fit(); return true;
+        present(candidate, source, capture); capture = null;
+        presentedEpoch = openEpoch; dialog.showModal(); view.setVisible(true); view.fit(); return true;
       } catch (error) { return openFailure(error); }
+      finally { capture?.release(); }
     },
-    async openSource({ model: sourceModel, images: sourceImages = new Map(), source, isCurrent = () => false }) {
+    async openSource({ model: sourceModel, images: sourceImages = new Map(), imageResources, source, isCurrent = () => false }) {
       if (dialog.open) return false;
+      releaseOpeningImages();
       const epoch = ++openEpoch, token = getContext().sceneDraftToken;
+      if (draft) releaseDraft();
+      sourceController?.abort();
+      const controller = new AbortController(); sourceController = controller;
       const current = () => {
         const c = getContext();
-        return epoch === openEpoch && !dialog.open && sourceEnabled && c.editable && c.sceneDraftWritable === true
-          && !c.creating && !c.busy && c.sceneDraftPath === source?.sourcePath && c.sceneDraftToken === token && isCurrent();
+        const valid = epoch === openEpoch && sourceController === controller && !controller.signal.aborted && !dialog.open
+          && sourceEnabled && c.editable && c.sceneDraftWritable === true && !c.creating && !c.busy
+          && c.sceneDraftPath === source?.sourcePath && c.sceneDraftToken === token && isCurrent();
+        if (!valid) controller.abort();
+        return valid;
       };
       if (!current()) return false;
-      if (draft) releaseDraft();
-      let candidate;
+      let candidate, capture;
       try {
-        candidate = await createSceneSourceLayoutDraft(sourceModel, source, { digest: async content => (await sourceRevision(content)).slice(7) });
+        capture = retainScenePreviewImages({ model: sourceModel, images: sourceImages, imageResources }, { createCanvas: () => document.createElement('canvas') });
+        openingImages = capture;
+        candidate = await createSceneSourceLayoutDraft(sourceModel, source, { digest: async content => (await sourceRevision(content)).slice(7), sourceTasks: sceneSourceTasks, signal: controller.signal });
         if (!current()) { candidate.dispose(); return false; }
-        sourceSession = { sourcePath: source.sourcePath, token, isCurrent }; sourceStatus = { pending: false, applied: false, conflict: false };
-        present(candidate, sourceModel, sourceImages);
+        sourceSession = { sourcePath: source.sourcePath, token, isCurrent, controller, revoked: false }; sourceStatus = { pending: false, applied: false, conflict: false };
+        present(candidate, sourceModel, capture);
+        if (openingImages === capture) openingImages = null;
+        capture = null;
         if (!current()) { releaseDraft(); return false; }
-        dialog.showModal(); view.setVisible(true); view.fit(); return true;
+        presentedEpoch = epoch; dialog.showModal(); view.setVisible(true); view.fit(); return true;
       } catch (error) {
         try { if (candidate !== draft) candidate?.dispose(); } catch {}
         if (!current()) { if (candidate === draft) releaseDraft(); return false; }
@@ -464,6 +494,9 @@ export function setupSceneLayout({ getContext = () => ({}), setBusy = () => {}, 
           releaseDraft(); window.alert(t('当前文本草稿与预览不一致，请重新预览当前草稿后调整布局。')); return false;
         }
         return openFailure(error);
+      } finally {
+        if (openingImages === capture) openingImages = null;
+        capture?.release();
       }
     },
   };

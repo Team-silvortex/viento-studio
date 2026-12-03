@@ -29,6 +29,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Study an editable game with menus, pause, restart and outcomes | [Crystal Courtyard](../examples/topdown-collect/README.md), [combined-flow evidence](test-results/topdown-game-flow/README.md) |
 | Navigate the scene tools and their write boundaries | [Scene authoring](SCENE_AUTHORING.md), [function mapping](FUNCTION_MAPPING_2D.md) |
 | Inspect a plan, preview a draft, build, run and locate problems | [Build and run](PROJECT_BUILD.md) |
+| Adjust unsaved Scene2D positions through review and guarded text-draft application | [Source-layout handoff](SCENE_AUTHORING.md#asynchronous-source-layout-handoff) |
 | Author reusable fragments and generate an independent scene | [Scene composition](SCENE_COMPOSITION.md) |
 | Attach scripts, configure parameters/signals and pick named references | [Scene behaviors](SCENE_BEHAVIORS.md) |
 | Configure fixed/follow runtime framing and screen state | [Camera2D](SCENE_CAMERA2D.md), [HUD2D](SCENE_HUD2D.md) |
@@ -67,11 +68,15 @@ Generated source-project ZIPs require their engine tools. Persistent game saves,
 | Query saved state and explicitly review/apply supported proposals with Lese | [LeseLang control](LESELANG_CONTROL.md) |
 | Inspect schemas and extra runtime validation | [Schemas](../schemas/README.md) |
 
+Read-only live build-task inspection uses a [separate Lese task scope](LESELANG_CONTROL.md#host-task-read-scope) and [bounded output view](PROJECT_WORKFLOW.md#observe-build-task-output); its [scoped evidence](test-results/project-job-output/README.md) does not imply task execution/cancel control or a native Studio host.
+
 ## Development and verification
 
 | Topic | Guide |
 | --- | --- |
 | Current implemented layers and dependencies | [Architecture](ARCHITECTURE.md), [Studio modules](STUDIO_MODULES.md) |
+| Understand the bounded asynchronous source-layout execution path | [Source worker](ARCHITECTURE.md#asynchronous-source-worker), [scoped evidence](test-results/scene-source-worker/README.md) |
+| Understand shared scene-preview image lifetime across layout editors | [Image ownership](ARCHITECTURE.md#scene-preview-image-ownership), [handoffs](SCENE_AUTHORING.md#preview-image-handoffs), [scoped evidence](test-results/scene-preview-image-resources/README.md) |
 | Portable semantic APIs | [Engine](../engine/README.md) |
 | Local Node service and maintenance commands | [Scripts](../scripts/README.md) |
 | Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md) |
@@ -82,7 +87,7 @@ Generated source-project ZIPs require their engine tools. Persistent game saves,
 
 ## Design, examples and history
 
-The [long-term architecture](NEXT_ARCHITECTURE.zh-CN.md) is a design record. [ADRs](adr/0001-product-version-and-data-compatibility.md) document product/data compatibility, property authority, recoverable commands and the native Nuis direction; current implementation is described by the guides above.
+The [long-term architecture](NEXT_ARCHITECTURE.zh-CN.md) is a design record. [ADRs](adr/0001-product-version-and-data-compatibility.md) document product/data compatibility, property authority, recoverable commands and the native Nuis direction; current implementation is described by the guides above. [ADR 0009: progressive native Studio](adr/0009-progressive-native-studio.md) records the current backend/native migration decision and its staged acceptance; implementation order lives in the [roadmap](ROADMAP.md#progressive-backendnative-sequence).
 
 [Official content example](examples/README.md) · [Scene2D](../examples/scene2d/README.md) · [Composition](../examples/scene-composition/README.md) · [Animation](../examples/scene-animation/README.md) · [Audio](../examples/scene-audio/README.md) · [Behaviors](../examples/scene-behaviors/README.md) · [Scene3D](../examples/scene3d/README.md) · [Bevy](../examples/bevy-headless/README.md)
 

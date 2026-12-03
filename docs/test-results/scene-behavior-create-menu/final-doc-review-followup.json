@@ -1,0 +1,28 @@
+{
+  "scope": "Read-only verification of the three findings in final-doc-review.json; original review and repository unchanged.",
+  "originalReviewSha256": "c07c010d6374fbfb3a52825dcee1a3aee2ad8f141a8aa35fb8c4cbab85468d49",
+  "allResolved": true,
+  "checks": [
+    {
+      "file": "docs/SCENE_BEHAVIORS.md",
+      "line": 144,
+      "resolved": true,
+      "anchor": "<a id=\"首次创建时选择音轨\"></a>",
+      "nextNonemptyLine": "## Select tracks during first creation"
+    },
+    {
+      "file": "docs/LESELANG_CONTROL.md",
+      "line": 154,
+      "resolved": true,
+      "anchor": "<a id=\"运行提案与应用的边界\"></a>",
+      "nextNonemptyLine": "## Run, proposal, and apply boundaries"
+    },
+    {
+      "file": "docs/test-results/scene-behavior-create-menu/README.md",
+      "line": 16,
+      "resolved": true,
+      "claim": "- [UI and adjacent checks](ui-adjacent.tap): 172 passed, including twenty new ownership, review, language and parent-integration cases. Counts overlap other runs and are not summed into coverage."
+    }
+  ],
+  "findings": []
+}

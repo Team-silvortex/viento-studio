@@ -85,11 +85,12 @@ export async function readWorldProjection(root) {
   return (await readWorldSnapshot(root)).projection;
 }
 
-export function createWorldQueryService(root) {
+export function createWorldQueryService(root, { readSnapshot = readWorldSnapshot } = {}) {
+  if (typeof readSnapshot !== 'function') throw new TypeError('World queries require a trusted snapshot reader.');
   let reading = null;
   return async (query = {}) => {
     validateWorldQuery(query);
-    if (!reading) reading = readWorldProjection(root).finally(() => { reading = null; });
+    if (!reading) reading = Promise.resolve(readSnapshot(root)).then(observed => observed.projection).finally(() => { reading = null; });
     return queryWorldProjection(await reading, query);
   };
 }

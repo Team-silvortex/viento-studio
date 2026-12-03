@@ -1,3 +1,4 @@
+import { inProcessSceneSourceTasks } from './helpers/scene-source-tasks.mjs';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,13 +20,14 @@ function proposal(content = input) {
 }
 async function fixture(overrides = {}) {
   const reads = [], writes = [];
-  const h = await editorHarness({ prepareSceneSourceLayoutApply,
+  const tasks = overrides.sceneSourceTasks || inProcessSceneSourceTasks();
+  const h = await editorHarness({ prepareSceneSourceLayoutApply, sceneSourceTasks: tasks,
     readDocSource: async value => { reads.push(value); throw Error('Unexpected disk read'); },
     writeDoc: async value => { writes.push(value); throw Error('Unexpected disk write'); }, ...overrides });
   h.doc.sourcePath = sourcePath; h.doc._sourceCachedText = saved; h.runtime.rebuildDocPathCaches(h.state.docs);
   h.begin(saved, hash(saved)); h.state.activeEditSource = sourcePath; h.state.activeEditPath = h.doc.path;
   h.source.value = normalize(input); h.runtime.refreshEditSessionDirtyState();
-  return { ...h, reads, writes };
+  return { ...h, reads, writes, tasks };
 }
 const current = h => h.runtime.getSourceEditorContent();
 
@@ -130,4 +132,38 @@ test('returning coordinates to the exact baseline clears dirty state without wri
   assert.equal((await h.runtime.applySceneSourceLayoutDraft(request)).applied, true);
   assert.equal(h.state.editHasUnsavedChanges, false); assert.equal(current(h), next);
   assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+});
+
+test('final editor preparation uses an async source patch with the UI owner signal and exact source', async () => {
+  const h = await fixture(), controller = new AbortController(), request = proposal();
+  assert.equal((await h.runtime.applySceneSourceLayoutDraft(request, { signal: controller.signal })).applied, true);
+  assert.deepEqual(h.tasks.calls.map(call => call.operation), ['patch']); assert.equal(h.tasks.calls[0].signal, controller.signal); assert.equal(h.tasks.calls[0].content, input);
+  assert.equal(current(h), request.afterContent); assert.equal(h.doc._sourceCachedText, saved); assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+});
+
+test('owner cancellation retires the final worker patch and permits a new apply while the old port is still pending', async () => {
+  const reached = deferred(), waiting = deferred(); let patches = 0;
+  const tasks = inProcessSceneSourceTasks({ before: async call => { if (call.operation === 'patch' && ++patches === 1) { reached.resolve(); await waiting.promise; } } });
+  const h = await fixture({ sceneSourceTasks: tasks }), controller = new AbortController();
+  const pending = h.runtime.applySceneSourceLayoutDraft(proposal(), { signal: controller.signal }).then(value => ({ value }), error => ({ error }));
+  await reached.promise; controller.abort(); const outcome = await pending; assert.equal(outcome.error?.errorCode, 'scene_source_layout_cancelled'); assert.equal(current(h), input);
+  assert.equal((await h.runtime.applySceneSourceLayoutDraft(proposal(), { signal: new AbortController().signal })).applied, true); const applied = current(h);
+  waiting.resolve(); await Promise.resolve(); assert.equal(current(h), applied); assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+});
+
+test('observed editor source ABA during the final worker patch cannot acquire its result', async () => {
+  for (const mutate of [h => { h.runtime.setSourceEditorContent(input + ' '); h.runtime.setSourceEditorContent(input); },
+    h => { h.source.value += ' '; h.runtime.refreshEditSessionDirtyState(); h.source.value = normalize(input); h.runtime.refreshEditSessionDirtyState(); }]) {
+    const reached = deferred(), waiting = deferred(), tasks = inProcessSceneSourceTasks({ before: async call => { if (call.operation === 'patch') { reached.resolve(); await waiting.promise; } } });
+    const h = await fixture({ sceneSourceTasks: tasks }), pending = h.runtime.applySceneSourceLayoutDraft(proposal()); await reached.promise; mutate(h); waiting.resolve();
+    await assert.rejects(pending, { errorCode: 'scene_source_layout_conflict' }); assert.equal(current(h), input); assert.equal(h.doc._sourceCachedText, saved); assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+  }
+});
+
+test('worker patch failure leaves source and baseline available for ordinary Save', async () => {
+  const writes = [], tasks = inProcessSceneSourceTasks({ before: async () => { throw Object.assign(new Error('Worker unavailable'), { errorCode: 'studio_core_unavailable' }); } });
+  const h = await fixture({ sceneSourceTasks: tasks, writeDoc: async request => { writes.push(request); return { version: hash(request.content) }; } });
+  await assert.rejects(h.runtime.applySceneSourceLayoutDraft(proposal()), { errorCode: 'studio_core_unavailable' }); assert.equal(current(h), input); assert.equal(h.doc._sourceCachedText, saved); assert.equal(h.runtime.captureEditorDraft().expectedVersion, hash(saved));
+  h.runtime.isEditableSourcePath = value => value === sourcePath; h.runtime.rebuildIndexForDoc = async () => {};
+  await h.runtime.saveCurrentDoc(); assert.equal(writes.length, 1); assert.equal(writes[0].content, input); assert.equal(writes[0].expectedVersion, hash(saved)); assert.equal(h.state.editHasUnsavedChanges, false); assert.equal(h.doc._sourceCachedText, input); assert.equal(h.reads.length, 0);
 });

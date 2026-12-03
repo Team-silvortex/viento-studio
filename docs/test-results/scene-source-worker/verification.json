@@ -1,0 +1,183 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T13:12:54.440040+00:00",
+  "sourceVersion": "0.3.3 working tree",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "Stateless source inspection/patching off the browser UI thread, existing source-layout normal Save and unchanged native Lese control contracts.",
+  "application": {
+    "status": "passed",
+    "version": "0.3.3 working tree",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "startedAt": "2026-12-03T13:02:22.356103+00:00",
+    "finishedAt": "2026-12-03T13:11:49.395937+00:00",
+    "durationSeconds": 567.04,
+    "exitCode": 0,
+    "counts": {
+      "tests": 10225,
+      "suites": 0,
+      "pass": 9525,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedFiles": 2442,
+    "changedInputs": [],
+    "nativeLeseWorkerConfigured": true,
+    "logSha256": "c476b8c69dea873dc08c8ab9e0ff0d6c5193f9c352095f77b5eb6f304599914a",
+    "record": "application-result.json",
+    "compressedLog": "application-check.log.gz"
+  },
+  "focused": {
+    "tests": 175,
+    "pass": 175,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "focused.tap",
+    "actualNativeCoreAndLeseEnabled": true
+  },
+  "projectBuildSignalBridge": {
+    "tests": 35,
+    "pass": 35,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "build-signal-ui.log"
+  },
+  "sourceNativeComparison": {
+    "tests": 86,
+    "pass": 86,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "contracts-native.log",
+    "frozenGoldenSamples": 82
+  },
+  "workerLoader": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "worker-loader.log"
+  },
+  "guiHostUnit": {
+    "tests": 34,
+    "pass": 34,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "ui.log"
+  },
+  "coreLoadFixture": {
+    "tests": 16,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 3,
+    "log": "core-fixture.log",
+    "summary": "core-fixture-summary.json"
+  },
+  "initialApplicationAttempt": {
+    "status": "failed",
+    "record": "earlier-attempts/application-initial-result.json",
+    "failures": 1,
+    "cause": "Isolated missing/corrupted-WASM fixture omitted the newly extracted source-receipt dependency; one-line fixture copy repaired, production unchanged; final full check is separate."
+  },
+  "browser": {
+    "report": "browser/browser.json",
+    "summary": "browser-summary.json",
+    "browser": "Chrome/158.0.8127.36",
+    "assertions": 218,
+    "screenshots": 5,
+    "sourcesBeforeAfterExact": true,
+    "batch": {
+      "bytes": 122880,
+      "actors": 128,
+      "operations": 96,
+      "frames": 31,
+      "heartbeats": 235,
+      "elapsedMs": 989.4000000059605,
+      "state": {
+        "backend": "web-worker",
+        "scope": "sceneSource",
+        "capacity": 1,
+        "queued": 0,
+        "activeId": null,
+        "generation": 1,
+        "workerStarts": 1,
+        "submitted": 96,
+        "completed": 96,
+        "failed": 0,
+        "cancelled": 0,
+        "disposed": false
+      }
+    },
+    "uiTaskCounts": {
+      "backend": "web-worker",
+      "scope": "sceneSource",
+      "capacity": 1,
+      "queued": 0,
+      "activeId": null,
+      "generation": 3,
+      "workerStarts": 3,
+      "submitted": 20,
+      "completed": 18,
+      "failed": 0,
+      "cancelled": 2,
+      "disposed": false
+    },
+    "gatedRealReceipts": [
+      "preview-close late inspect",
+      "review cancellation",
+      "source A-to-B-to-A",
+      "final apply cancellation before receipt release"
+    ]
+  },
+  "review": {
+    "record": "review/final-02.json",
+    "unresolvedFindings": [],
+    "resolvedReviewFindings": 3
+  },
+  "documentation": {
+    "documents": 81,
+    "links": 1469,
+    "localLinks": 1454,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 315,
+    "errors": 0,
+    "changedInputs": 0,
+    "record": "doc-links.json"
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 215,
+    "implementations": 651,
+    "bindings": 866,
+    "cells": 3464,
+    "dependencyEdges": 681,
+    "workflows": 180,
+    "historicalChains": 50,
+    "referencedFiles": 3355,
+    "record": "atlas-check.json"
+  },
+  "preservation": "preservation.json",
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "limitations": [
+    "Tests overlap and are not a coverage sum.",
+    "ActualChrome HTTP authoring only, not packaged WebView/Tauri, Android or a new installed application.",
+    "Bounded128actor120KiB96task callback progress is not throughput, project capacity, controlled speedup or peak-memory acceptance.",
+    "Only source inspect/patch moves; provenance decoding, mutable layout/history and ordinary Save retain current owners.",
+    "No Rust domain/schema/ABI/runtime adapter/Lese operation or grant/product version/release/commit/push change."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Independent read-only host-task Lese scope; default 22 World operations unchanged",
+  "productionFrozen": true,
+  "testResult": {
+    "passed": 116,
+    "failed": 0,
+    "skipped": 0,
+    "log": "/tmp/viento-job-output/lese-regression-final.log",
+    "logSha256": "c6a35c3c5f5eb3352e09cbbc047ab0fdc7d96530f84da0da4f3ed7d2ecaccad2"
+  },
+  "worker": {
+    "path": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "profile": "lese.operations",
+    "protocol": 4
+  },
+  "taskOperations": [
+    "studio.task.current",
+    "studio.task.summary",
+    "studio.task.logs"
+  ],
+  "grant": "studio.task.read",
+  "limits": {
+    "logUtf16Units": 256,
+    "scalarUtf8Bytes": 4096
+  },
+  "coverage": [
+    "Real Rust VM with exact source bytes",
+    "Wrong, missing and replaced owner identities",
+    "Final owner recheck with live status/output permitted",
+    "No World snapshot access in task scope",
+    "Existing host build service shared with ordinary output reader",
+    "Author root offline during VM read; unchanged author hashes",
+    "Cancellation/disposal/policy revocation refuses late result without cancelling job",
+    "No execution, job cancellation, raw event bodies or author write authority"
+  ],
+  "gui": "Existing Lese editor remains World-only; host-task scope is API/service/HTTP only",
+  "checkedFiles": {
+    "engine/leselang-control.mjs": "5c7ade476801a74984483ae4440a1d698da02dffb12cd44667d0e050fc41bf01",
+    "engine/leselang-control-manifest.mjs": "820d885ebb0fb852aaf4bc31528ffcc7ecde57ee492873207e7450b9d75e2b3d",
+    "scripts/lib/leselang-service.mjs": "10848e399fcbf101196d5772347f32b876a060c4584437a128333ff285e7b711",
+    "scripts/lib/doc-api-service.mjs": "09713d13a221b99d208ee00cb9c9238e3176d806758a2df4fee7d6a76449a769",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "scripts/tests/leselang-http.test.mjs": "c3a0df46c6c5fdaa5c4755b380419164a0582d444a331e7a6883aecbd7089ace",
+    "scripts/tests/leselang-task-control.test.mjs": "7841b6d21abf19e0aae1fd5c45dc573674c89270f845b546407930bd1315cc53",
+    "scripts/tests/leselang-task-service.test.mjs": "3b08581d236ed5aa63ef867a8ac4638421176ec115f802363f07405bc0ab6726",
+    "scripts/tests/leselang-task-host.test.mjs": "00a44f23edc6e6b0fddc3ea3bd6bc55d30e7c22ee83bbf0477e36dc67586c280"
+  }
+}

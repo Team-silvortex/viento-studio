@@ -1,0 +1,26 @@
+✔ visible build reads event deltas while logs remain undemanded (6.087644ms)
+✔ appended output advances independent cursors without replaying event history (2.422664ms)
+✔ host retention floors evict local prefixes and preserve exact retained suffixes (5.518756ms)
+✔ suite reset clears a prior case even when the cumulative total does not change (6.147189ms)
+✔ an older packet cannot revive events evicted by a newer compact poll (5.438993ms)
+✔ late output is rejected after dialog ownership changes (0.799673ms)
+✔ late output is rejected after backend ownership changes (0.64795ms)
+✔ late output is rejected after job ownership changes (0.714228ms)
+✔ late output is rejected after selection ownership changes (0.751149ms)
+✔ closing or switching to preview aborts only output and releases cached fragments (1.291922ms)
+✔ closing raw details aborts a pending log read but keeps already verified event data (0.694349ms)
+✔ partial bounded pages wait for a later pulse or explicit read-more action (4.990939ms)
+✔ a failed read never consumes cursors, invokes a write or falls back to full status (2.684148ms)
+✔ foreign backend or build identity in an otherwise valid packet is rejected (0.892882ms)
+✔ malformed compact counters disable output requests instead of inventing complete empty history (1.696052ms)
+✔ integrated compact panel reads visible behavior events and formats logs only after details open (403.515152ms)
+✔ integrated preview tab and closed dialog stop output reads while main status polling remains (305.250805ms)
+✔ compact status errors are not retried as a full-raw request (167.114065ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1025.812603

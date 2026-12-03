@@ -1,0 +1,47 @@
+✔ equivalent concurrent readers share one capture and one detached immutable observation (7.154927ms)
+✔ settled captures are evicted before consumers can start another read (1.2453ms)
+✖ a shared rejection retains its error and evicts the failed capture for retry (1.689792ms)
+✔ synchronous capture exceptions are evicted without changing their error class (1.542333ms)
+✔ host factories, fixed roots and trusted capture policies never share a global cache (1.655937ms)
+✔ mutating any shared nested data is denied and capture-owned data remains independently mutable (1.008491ms)
+✔ plain null-prototype data and property spelling survive detachment without prototype setters (0.776551ms)
+✔ accessors and mutable host handles are rejected without executing getters or serializers (5.948421ms)
+✔ strict factory and read inputs cannot alter root, policy or cancellation through request options (0.993733ms)
+✔ one cancelled consumer does not cancel a shared capture or acquire its late result (0.790378ms)
+✔ real v1 World reads preserve direct results, bytes and diagnostic provenance (39.397881ms)
+✔ real v2 World reads preserve direct results, bytes and diagnostic provenance (22.51954ms)
+✔ real v3 World reads preserve direct results, bytes and diagnostic provenance (20.231865ms)
+✔ later reads detect same-size external edits with restored timestamps rather than reuse a completed revision (18.972929ms)
+✔ resource availability is refreshed even when saved World revision remains identical (15.860082ms)
+✔ concurrent captures keep the original same-size content recheck and recover after conflict (15.793085ms)
+✔ pending transaction fences block readers and do not leave a rejected observation cached (9.032545ms)
+✔ a transaction fence completed during capture is still rejected before publication (16.802177ms)
+✔ a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting (1.173784ms)
+✔ unavailable roots do not start a capture or prevent recovery when the host path returns (0.721207ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.268725
+
+✖ failing tests:
+
+test at scripts/tests/world-snapshot-reader.test.mjs:46:1
+✖ a shared rejection retains its error and evicts the failed capture for retry (1.689792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/world-snapshot-reader.test.mjs:51:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,154 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T12:27:49.236829+00:00",
+  "sourceVersion": "0.3.3 working tree",
+  "head": "c6a36fa40e2711981395ac1d16d29cdebb0953d5",
+  "scope": "First progressive backend slice: per-host active saved-World capture sharing for query/creation/member ports and concurrent read-only native Lese inspection.",
+  "application": {
+    "status": "passed",
+    "version": "0.3.3 working tree",
+    "command": [
+      "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "startedAt": "2026-12-03T12:16:26.580869+00:00",
+    "finishedAt": "2026-12-03T12:27:12.957695+00:00",
+    "durationSeconds": 646.377,
+    "exitCode": 0,
+    "counts": {
+      "tests": 10121,
+      "suites": 0,
+      "pass": 9421,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 700,
+      "todo": 0
+    },
+    "guardedFiles": 2433,
+    "changedInputs": [],
+    "nativeLeseWorkerConfigured": true,
+    "logSha256": "c892c09c045ce70092d8665e68f3265287248d4a1744b50345e7e9748a39f8de",
+    "record": "application-result.json",
+    "compressedLog": "application-check.log.gz"
+  },
+  "focused": {
+    "tests": 162,
+    "pass": 162,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "focused.tap"
+  },
+  "domain": {
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "domain.log"
+  },
+  "integration": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "integration.log",
+    "actualRustVmCliCases": 6
+  },
+  "workCounts": {
+    "concurrentOrdinaryReadPorts": 3,
+    "sharedPhysicalCaptures": 1,
+    "oneDirectoryNativeMenuUnshared": 4,
+    "oneDirectoryNativeMenuShared": 3,
+    "entryFinalFresh": true,
+    "completedCapturesCached": false
+  },
+  "profile": {
+    "record": "read-profile.json",
+    "summary": {
+      "unshared": {
+        "trials": 6,
+        "totalCaptures": 18,
+        "medianMs": 126.77581699999996,
+        "minMs": 115.88306499999999,
+        "maxMs": 143.71994500000005
+      },
+      "shared": {
+        "trials": 6,
+        "totalCaptures": 6,
+        "medianMs": 76.31232800000004,
+        "minMs": 66.69635399999993,
+        "maxMs": 93.137921
+      }
+    },
+    "controlledCapacityBenchmark": false
+  },
+  "browser": {
+    "record": "browser/browser.json",
+    "screenshots": 7,
+    "threeLanguagesAt390px": true,
+    "vmTwinUsesGuiPreBehaviorCopy": true
+  },
+  "native": {
+    "reports": [
+      "native-gui/verification.json",
+      "native-lese/verification.json"
+    ],
+    "actualWindows": 4,
+    "each": {
+      "visits": 5,
+      "stages": 5,
+      "events": 17,
+      "screenshots": 5
+    },
+    "originalOfflinePathsUnavailable": true,
+    "display": "isolated Linux Xvfb/Mesa/XTest",
+    "engineVersion": "4.7.2.stable.viento_audiofix1_ed1daf0bf"
+  },
+  "review": {
+    "record": "review.json",
+    "findings": [],
+    "pinnedInputsStillExact": true
+  },
+  "preservation": {
+    "record": "preservation.json",
+    "previousEvidenceUnchanged": true
+  },
+  "documentation": {
+    "documents": 80,
+    "links": 1427,
+    "localLinks": 1412,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 306,
+    "errors": 0,
+    "changedInputs": 0,
+    "record": "doc-links.json"
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 214,
+    "implementations": 648,
+    "bindings": 863,
+    "cells": 3452,
+    "dependencyEdges": 678,
+    "workflows": 179,
+    "historicalChains": 50,
+    "referencedFiles": 3345,
+    "record": "atlas-check.json"
+  },
+  "diffCheck": {
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "limitations": [
+    "Tests overlap; totals are not added into coverage.",
+    "Node backend ownership only; no Rust World rewrite, persistent cache, asynchronous WASM or Nuis/ns-nova integration.",
+    "Small shared-host profile is not a capacity, UI responsiveness, cold-storage or installed-host benchmark.",
+    "Three-scene engine regression is not complete game-from-blank, physical-device, Android, standalone-game or installed-app acceptance.",
+    "No new operation/grant/protocol/schema/adapter/product version, release, commit or push."
+  ]
+}

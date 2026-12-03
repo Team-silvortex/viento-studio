@@ -1,0 +1,43 @@
+✔ build UI checks a frozen plan, submits that snapshot, and waits for an explicit run (562.394342ms)
+✔ tool identity checks preserve approved plans, author drafts and control input through closing and reopening (475.877641ms)
+✔ tool failures disable execution, preserve plan checks and render only safe status text (396.929028ms)
+✔ external tool checks use read polling and cannot start build jobs or another probe (244.918501ms)
+✔ legacy hosts hide tool checking and malformed identities cannot replace accepted build state (413.163804ms)
+✔ a lost tool-check response is reconciled by reading status without repeating the process (320.151254ms)
+✔ offline author catalog blocks new plans and builds while preserving frozen execution, tools and runtime observations (392.569386ms)
+✔ scene switching cannot reuse another scene plan or artifact (474.022641ms)
+✔ saving a layout refreshes preview and invalidates the approved build plan without submitting a job (443.516621ms)
+✔ draft, creation, busy and browse guards prevent task submission even when context changed after rendering (504.048211ms)
+✔ closing a running task preserves it and polling, while dirty drafts still allow cancellation (420.379003ms)
+✔ a lost submission response is reconciled with GET without resubmitting the task (313.079666ms)
+✔ diagnostics retain exact source coordinates, protect declined navigation, and render details as text (191.10771ms)
+✔ preview and diagnostic navigation focus the source editor after the dialog closes, preserving legacy callbacks (600.682056ms)
+✔ late source navigation cannot close a reopened dialog or replace a newer navigation focus (475.404526ms)
+✔ queued dialog-close focus is discarded when the dialog is reopened before the close event (282.215063ms)
+✔ multiple queued close events focus the final closed session only once (287.282569ms)
+✔ snapshot conflicts invalidate the approved plan and preserve original error details (316.717959ms)
+✔ an unconfigured tool permits planning and blocks build/run; unsupported hosts hide the entry (288.918135ms)
+✔ all build dialog user messages have English and Japanese translations (4.518052ms)
+✔ asynchronous snapshot conflicts invalidate the plan after the job completes (439.436161ms)
+✔ editor build context resolves generated source paths without changing the active draft (31.760329ms)
+✔ source layout bridge uses the active draft, refreshes draft preview, and does not require a disk-write command (217.269329ms)
+✔ source layout bridge discards delayed opens after scene or dialog ownership changes (665.198486ms)
+✔ source apply propagates live origin ownership to the asynchronous editor host (985.923133ms)
+✔ source apply bridge forwards the exact owner signal so cancellation retires final worker preparation (232.158617ms)
+✔ problem rows belong to their task rather than the selected scene, and replaced rows cannot navigate (298.214304ms)
+✔ identical polling preserves problem navigation ownership while newer results revoke it (322.689068ms)
+✔ malformed or foreign backend problems clear navigation and show an explicit unavailable result (325.354389ms)
+✔ recipe materialization is offered only for a saved writable preview selection (401.263968ms)
+✔ materialized scene becomes the build selection and requires a fresh explicit plan (430.659823ms)
+✔ materialization host context reports session, selection and external busy state independently (425.155909ms)
+✔ successful plan displays input-action warning, keeps build available and navigates to the exact binding (170.066416ms)
+✔ successful legacy project plan shows the non-blocking missing-input-map warning in all languages (181.055933ms)
+✔ build diagnostics explain invalid Unicode titles and link to their source (183.95895ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12882.650894

@@ -577,9 +577,15 @@ async function handleLeselang(response, request, requestUrl, service, action, re
   const disconnected = () => { if (!response.writableEnded) abort(); };
   request.once('aborted', abort); response.once('close', disconnected);
   try {
-    if (requestUrl.search) throw Object.assign(new Error('Leselang requests do not accept query parameters.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+    const query = requestUrl.searchParams;
+    const taskCatalog = action === 'catalog' && query.get('scope') === 'host-task';
+    if (requestUrl.search && (!taskCatalog || [...query.keys()].length !== 1 || query.getAll('scope').length !== 1)) {
+      throw Object.assign(new Error('Invalid Leselang catalog scope.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+    }
     response.setHeader('Cache-Control', 'no-store');
-    const data = action === 'catalog' ? await service.leselangControl.catalog()
+    const data = action === 'catalog' ? taskCatalog
+      ? await service.leselangControl.catalog({ scope: 'host-task' }, { signal: controller.signal })
+      : await service.leselangControl.catalog()
       : await service.leselangControl[action](await readRequestJsonBody(request, { strictUtf8: true, signal: controller.signal }), { signal: controller.signal });
     if (!response.destroyed) sendApiResponse(response, data, requestId);
     return 200;
@@ -835,10 +841,21 @@ async function handleApiRequest({
     [PROJECT_BUILD_API_PATH]: {
       [API_METHODS.GET]: async () => {
         try {
-          if ([...requestUrl.searchParams.keys()].some(key => key !== 'refresh') || requestUrl.searchParams.getAll('refresh').length > 1
-            || requestUrl.searchParams.has('refresh') && requestUrl.searchParams.get('refresh') !== '1') throw Object.assign(new Error('Invalid build query'), { statusCode: 400, errorCode: 'build_request_invalid' });
+          const query = requestUrl.searchParams, keys = [...query.keys()];
+          const invalid = () => { throw Object.assign(new Error('Invalid build query'), { statusCode: 400, errorCode: 'build_request_invalid' }); };
+          if (new Set(keys).size !== keys.length) invalid();
           response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.projectBuild.status({ refresh: requestUrl.searchParams.get('refresh') === '1' }), requestId); return 200;
+          if (query.has('output')) {
+            if (query.get('output') !== '1' || keys.some(key => !['output', 'jobId', 'logAfter', 'eventAfter', 'logLimit', 'eventLimit'].includes(key))
+              || !['jobId', 'logAfter', 'eventAfter'].every(key => query.has(key))) invalid();
+            const number = key => { const text = query.get(key); if (!/^(0|[1-9][0-9]{0,15})$/.test(text)) invalid(); const value = Number(text); if (!Number.isSafeInteger(value)) invalid(); return value; };
+            const request = { jobId: query.get('jobId'), logAfter: number('logAfter'), eventAfter: number('eventAfter'),
+              ...(query.has('logLimit') ? { logLimit: number('logLimit') } : {}), ...(query.has('eventLimit') ? { eventLimit: number('eventLimit') } : {}) };
+            sendApiResponse(response, service.projectBuild.readOutput(request), requestId); return 200;
+          }
+          if (keys.some(key => !['refresh', 'raw'].includes(key)) || query.has('refresh') && query.get('refresh') !== '1'
+            || query.has('raw') && query.get('raw') !== '0') invalid();
+          sendApiResponse(response, await service.projectBuild.status({ refresh: query.get('refresh') === '1', raw: !query.has('raw') }), requestId); return 200;
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
       },
       [API_METHODS.POST]: async () => {

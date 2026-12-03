@@ -1,0 +1,28 @@
+✔ equivalent concurrent readers share one capture and one detached immutable observation (9.776493ms)
+✔ settled captures are evicted before consumers can start another read (1.795081ms)
+✔ a shared rejection retains its error and evicts the failed capture for retry (1.369284ms)
+✔ synchronous capture exceptions are evicted without changing their error class (1.380265ms)
+✔ host factories, fixed roots and trusted capture policies never share a global cache (1.869733ms)
+✔ mutating any shared nested data is denied and capture-owned data remains independently mutable (1.102979ms)
+✔ plain null-prototype data and property spelling survive detachment without prototype setters (0.969517ms)
+✔ accessors and mutable host handles are rejected without executing getters or serializers (3.014021ms)
+✔ strict factory and read inputs cannot alter root, policy or cancellation through request options (1.054778ms)
+✔ one cancelled consumer does not cancel a shared capture or acquire its late result (0.800717ms)
+✔ real v1 World reads preserve direct results, bytes and diagnostic provenance (34.98307ms)
+✔ real v2 World reads preserve direct results, bytes and diagnostic provenance (22.941446ms)
+✔ real v3 World reads preserve direct results, bytes and diagnostic provenance (22.093248ms)
+✔ later reads detect same-size external edits with restored timestamps rather than reuse a completed revision (20.722592ms)
+✔ resource availability is refreshed even when saved World revision remains identical (16.927872ms)
+✔ concurrent captures keep the original same-size content recheck and recover after conflict (15.054032ms)
+✔ pending transaction fences block readers and do not leave a rejected observation cached (11.140567ms)
+✔ a transaction fence completed during capture is still rejected before publication (18.522384ms)
+✔ a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting (1.29806ms)
+✔ unavailable roots do not start a capture or prevent recovery when the host path returns (0.761423ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.962601

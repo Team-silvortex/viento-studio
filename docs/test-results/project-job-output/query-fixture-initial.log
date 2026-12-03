@@ -1,0 +1,350 @@
+TAP version 13
+# Subtest: parent explicit activation changes the one frozen execution target used by existing headless run
+ok 1 - parent explicit activation changes the one frozen execution target used by existing headless run
+  ---
+  duration_ms: 404.057634
+  type: 'test'
+  ...
+# Subtest: readonly inspection of restored history cannot choose a new execution target
+ok 2 - readonly inspection of restored history cannot choose a new execution target
+  ---
+  duration_ms: 324.100037
+  type: 'test'
+  ...
+# Subtest: failed selection reconciles with GET only and does not repeat the mutation or lose prior run build
+ok 3 - failed selection reconciles with GET only and does not repeat the mutation or lose prior run build
+  ---
+  duration_ms: 384.682167
+  type: 'test'
+  ...
+# Subtest: lost select response reconciles a host-confirmed target by GET without a second select
+ok 4 - lost select response reconciles a host-confirmed target by GET without a second select
+  ---
+  duration_ms: 363.734872
+  type: 'test'
+  ...
+# Subtest: close/reopen and scene/tab changes discard selection completion from the previous parent owner
+ok 5 - close/reopen and scene/tab changes discard selection completion from the previous parent owner
+  ---
+  duration_ms: 892.112931
+  type: 'test'
+  ...
+# Subtest: descriptor or request epoch change invalidates pending select even when scene and IDs remain the same
+ok 6 - descriptor or request epoch change invalidates pending select even when scene and IDs remain the same
+  ---
+  duration_ms: 713.228326
+  type: 'test'
+  ...
+# Subtest: frozen-only scene permits explicit run selection and run while denying plan/build/edit/create from offline authors
+ok 7 - frozen-only scene permits explicit run selection and run while denying plan/build/edit/create from offline authors
+  ---
+  duration_ms: 364.634797
+  type: 'test'
+  ...
+# Subtest: frozen-only row blocks author plan even when another live scene keeps the author catalog available
+ok 8 - frozen-only row blocks author plan even when another live scene keeps the author catalog available
+  ---
+  duration_ms: 212.152676
+  type: 'test'
+  ...
+# Subtest: selected history updates existing control replay target and keeps the raw input intact
+ok 9 - selected history updates existing control replay target and keeps the raw input intact
+  ---
+  duration_ms: 325.781075
+  type: 'test'
+  ...
+# Subtest: draft data is preserved during runtime selection and existing unsaved-input execution gate remains active
+ok 10 - draft data is preserved during runtime selection and existing unsaved-input execution gate remains active
+  ---
+  duration_ms: 279.986275
+  type: 'test'
+  ...
+# Subtest: explicit status refresh bypasses host catalog cache and immediately reconciles offline gates or a removed target
+not ok 11 - explicit status refresh bypasses host catalog cache and immediately reconciles offline gates or a removed target
+  ---
+  duration_ms: 242.862401
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/backend-project-catalog-build-ui.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/backend-project-catalog-build-ui.test.mjs:134:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: visible build reads event deltas while logs remain undemanded
+ok 12 - visible build reads event deltas while logs remain undemanded
+  ---
+  duration_ms: 6.470183
+  type: 'test'
+  ...
+# Subtest: appended output advances independent cursors without replaying event history
+ok 13 - appended output advances independent cursors without replaying event history
+  ---
+  duration_ms: 2.83522
+  type: 'test'
+  ...
+# Subtest: host retention floors evict local prefixes and preserve exact retained suffixes
+ok 14 - host retention floors evict local prefixes and preserve exact retained suffixes
+  ---
+  duration_ms: 6.522733
+  type: 'test'
+  ...
+# Subtest: suite reset clears a prior case even when the cumulative total does not change
+ok 15 - suite reset clears a prior case even when the cumulative total does not change
+  ---
+  duration_ms: 3.084054
+  type: 'test'
+  ...
+# Subtest: an older packet cannot revive events evicted by a newer compact poll
+ok 16 - an older packet cannot revive events evicted by a newer compact poll
+  ---
+  duration_ms: 5.505465
+  type: 'test'
+  ...
+# Subtest: late output is rejected after dialog ownership changes
+ok 17 - late output is rejected after dialog ownership changes
+  ---
+  duration_ms: 1.685299
+  type: 'test'
+  ...
+# Subtest: late output is rejected after backend ownership changes
+ok 18 - late output is rejected after backend ownership changes
+  ---
+  duration_ms: 0.77169
+  type: 'test'
+  ...
+# Subtest: late output is rejected after job ownership changes
+ok 19 - late output is rejected after job ownership changes
+  ---
+  duration_ms: 0.786168
+  type: 'test'
+  ...
+# Subtest: late output is rejected after selection ownership changes
+ok 20 - late output is rejected after selection ownership changes
+  ---
+  duration_ms: 0.723938
+  type: 'test'
+  ...
+# Subtest: closing or switching to preview aborts only output and releases cached fragments
+ok 21 - closing or switching to preview aborts only output and releases cached fragments
+  ---
+  duration_ms: 0.644016
+  type: 'test'
+  ...
+# Subtest: closing raw details aborts a pending log read but keeps already verified event data
+ok 22 - closing raw details aborts a pending log read but keeps already verified event data
+  ---
+  duration_ms: 0.647613
+  type: 'test'
+  ...
+# Subtest: partial bounded pages wait for a later pulse or explicit read-more action
+ok 23 - partial bounded pages wait for a later pulse or explicit read-more action
+  ---
+  duration_ms: 8.471444
+  type: 'test'
+  ...
+# Subtest: a failed read never consumes cursors, invokes a write or falls back to full status
+ok 24 - a failed read never consumes cursors, invokes a write or falls back to full status
+  ---
+  duration_ms: 4.016971
+  type: 'test'
+  ...
+# Subtest: foreign backend or build identity in an otherwise valid packet is rejected
+ok 25 - foreign backend or build identity in an otherwise valid packet is rejected
+  ---
+  duration_ms: 1.096128
+  type: 'test'
+  ...
+# Subtest: malformed compact counters disable output requests instead of inventing complete empty history
+ok 26 - malformed compact counters disable output requests instead of inventing complete empty history
+  ---
+  duration_ms: 0.33639
+  type: 'test'
+  ...
+# Subtest: integrated compact panel reads visible behavior events and formats logs only after details open
+ok 27 - integrated compact panel reads visible behavior events and formats logs only after details open
+  ---
+  duration_ms: 424.051685
+  type: 'test'
+  ...
+# Subtest: integrated preview tab and closed dialog stop output reads while main status polling remains
+ok 28 - integrated preview tab and closed dialog stop output reads while main status polling remains
+  ---
+  duration_ms: 310.763677
+  type: 'test'
+  ...
+# Subtest: compact status errors are not retried as a full-raw request
+ok 29 - compact status errors are not retried as a full-raw request
+  ---
+  duration_ms: 171.641975
+  type: 'test'
+  ...
+# Subtest: a fresh ownership guard rejects a reply before an asynchronous close event runs
+ok 30 - a fresh ownership guard rejects a reply before an asynchronous close event runs
+  ---
+  duration_ms: 1.115464
+  type: 'test'
+  ...
+# Subtest: legacy full job DTOs never invoke the output port and keep existing raw presentation
+ok 31 - legacy full job DTOs never invoke the output port and keep existing raw presentation
+  ---
+  duration_ms: 0.55174
+  type: 'test'
+  ...
+# Subtest: author case registration is explicit and works without a configured build tool or artifact
+ok 32 - author case registration is explicit and works without a configured build tool or artifact
+  ---
+  duration_ms: 369.305816
+  type: 'test'
+  ...
+# Subtest: selecting never overwrites the case; declined load preserves text/caret and clean save preserves original BOM and CRLF bytes
+ok 33 - selecting never overwrites the case; declined load preserves text/caret and clean save preserves original BOM and CRLF bytes
+  ---
+  duration_ms: 480.037042
+  type: 'test'
+  ...
+# Subtest: HTTP document conflicts preserve local edits and the loaded revision; save-as creates a distinct registered source
+ok 34 - HTTP document conflicts preserve local edits and the loaded revision; save-as creates a distinct registered source
+  ---
+  duration_ms: 618.308005
+  type: 'test'
+  ...
+# Subtest: late loads cannot overwrite edits, another scene, a reopened dialog or a replacement selection
+ok 35 - late loads cannot overwrite edits, another scene, a reopened dialog or a replacement selection
+  ---
+  duration_ms: 1447.532571
+  type: 'test'
+  ...
+# Subtest: editing during save keeps the newer local draft and uses the committed revision on the next explicit save
+ok 36 - editing during save keeps the newer local draft and uses the committed revision on the next explicit save
+  ---
+  duration_ms: 458.78958
+  type: 'test'
+  ...
+# Subtest: closing an in-flight save immediately blocks duplicate writes until explicit loading reconciles it
+ok 37 - closing an in-flight save immediately blocks duplicate writes until explicit loading reconciles it
+  ---
+  duration_ms: 553.095467
+  type: 'test'
+  ...
+# Subtest: a lost save response is never retried by polling and a read-only close does not create save uncertainty
+ok 38 - a lost save response is never retried by polling and a read-only close does not create save uncertainty
+  ---
+  duration_ms: 789.342675
+  type: 'test'
+  ...
+# Subtest: source diagnostics stay specific in every language and ambiguous successful or server-error save responses require reconciliation
+ok 39 - source diagnostics stay specific in every language and ambiguous successful or server-error save responses require reconciliation
+  ---
+  duration_ms: 1529.223463
+  type: 'test'
+  ...
+# Subtest: scene-bound documents cannot execute or update after switching scenes until explicit new-case detachment
+ok 40 - scene-bound documents cannot execute or update after switching scenes until explicit new-case detachment
+  ---
+  duration_ms: 495.550433
+  type: 'test'
+  ...
+# Subtest: explicit generation from another scene uses its complete frozen samples and detaches the old saved document
+ok 41 - explicit generation from another scene uses its complete frozen samples and detaches the old saved document
+  ---
+  duration_ms: 535.413618
+  type: 'test'
+  ...
+# Subtest: author dirty, creation, busy and offline guards block writes while loaded frozen cases can run offline
+ok 42 - author dirty, creation, busy and offline guards block writes while loaded frozen cases can run offline
+  ---
+  duration_ms: 731.215289
+  type: 'test'
+  ...
+# Subtest: dependency-stale and invalid inner cases remain visible and can be explicitly loaded for repair without rewriting their source
+ok 43 - dependency-stale and invalid inner cases remain visible and can be explicitly loaded for repair without rewriting their source
+  ---
+  duration_ms: 363.05198
+  type: 'test'
+  ...
+# Subtest: polling, language changes, close and untrusted titles preserve local case text and expose three-language document controls as text
+ok 44 - polling, language changes, close and untrusted titles preserve local case text and expose three-language document controls as text
+  ---
+  duration_ms: 676.164817
+  type: 'test'
+  ...
+# Subtest: the author-document transport uses the existing API token in headers only and leaves envelope bytes intact
+ok 45 - the author-document transport uses the existing API token in headers only and leaves envelope bytes intact
+  ---
+  duration_ms: 1.93736
+  type: 'test'
+  ...
+# Subtest: project temporary editing preserves a loaded scene case and its saved revision
+ok 46 - project temporary editing preserves a loaded scene case and its saved revision
+  ---
+  duration_ms: 645.678202
+  type: 'test'
+  ...
+# Subtest: project entry documents save and load through scene identity and explicitly compare author revisions
+ok 47 - project entry documents save and load through scene identity and explicitly compare author revisions
+  ---
+  duration_ms: 650.24995
+  type: 'test'
+  ...
+# Subtest: same-entry project builds and projects isolate loaded revisions, draft text and late responses
+ok 48 - same-entry project builds and projects isolate loaded revisions, draft text and late responses
+  ---
+  duration_ms: 726.49357
+  type: 'test'
+  ...
+# Subtest: a late entry document load cannot overwrite a new build with the same entry
+ok 49 - a late entry document load cannot overwrite a new build with the same entry
+  ---
+  duration_ms: 413.58279
+  type: 'test'
+  ...
+# Subtest: project case preserves draft on author conflict and remains runnable when author catalog goes offline
+ok 50 - project case preserves draft on author conflict and remains runnable when author catalog goes offline
+  ---
+  duration_ms: 569.005723
+  type: 'test'
+  ...
+# Subtest: project revision notices and shared scene binding are translated in English and Japanese
+ok 51 - project revision notices and shared scene binding are translated in English and Japanese
+  ---
+  duration_ms: 345.217818
+  type: 'test'
+  ...
+# Subtest: in-flight save blocks reconciliation until settlement after a same-entry build round trip
+ok 52 - in-flight save blocks reconciliation until settlement after a same-entry build round trip
+  ---
+  duration_ms: 632.615227
+  type: 'test'
+  ...
+# Subtest: closing and reopening an in-flight save blocks reconciliation reads until it settles
+ok 53 - closing and reopening an in-flight save blocks reconciliation reads until it settles
+  ---
+  duration_ms: 531.707511
+  type: 'test'
+  ...
+# Subtest: project revision notice distinguishes loaded baseline from refreshed save-as revision
+ok 54 - project revision notice distinguishes loaded baseline from refreshed save-as revision
+  ---
+  duration_ms: 428.47077
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 53
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14132.128269

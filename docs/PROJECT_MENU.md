@@ -22,6 +22,8 @@ Existing String cap **4096 UTF-16**, menu JSON additionally **8192 UTF-8**. Titl
 <a id="按名称连接菜单按钮"></a>
 ## Connect buttons by scene name
 
+For a new behavior, the post-0.3.3 working tree offers this helper **before the first Save**, using the same [first-create menu workflow](SCENE_BEHAVIORS.md#connect-menu-targets-during-first-creation). Existing bindings retain the workflow below.
+
 Select an official menu binding, fill three String parameters, explicitly choose scene mode. **Connect menu buttons by scene name** uses saved scene/assembly catalog:
 
 1. **Read menu target catalog**, explicitly choose an assembly containing current scene; no automatic first selection.

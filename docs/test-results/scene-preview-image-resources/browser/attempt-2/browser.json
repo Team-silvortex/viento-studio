@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-03T13:34:44.802Z",
+  "assertions": 0,
+  "steps": [],
+  "errors": [],
+  "limitations": [
+    "Actual local HTTP editor and headless Chrome software canvas; no installed Tauri, Android, GPU, RSS or project-capacity acceptance.",
+    "One legal 4096 by 4096 PNG and four existing layout entry paths; a legal 2048² actor with a 2×2 sprite grid decodes the full atlas, while composition decodes a static 2048² image. Pixel-copy counters distinguish full-size canvas copies from required image decode and renderer drawing.",
+    "The historical clone loop is replayed once as an explicit reference operation on the same real decoded canvas; this is not a run of the entire old application."
+  ],
+  "sourceBefore": {
+    "engine/scene-preview-image-resources.mjs": "89de7403e48b2d670fd6cba8161c527c90f81ec348575ea49a6b777f31809c71",
+    "web/modules/scene-preview-image-resources.js": "aec8136d009ac2736c47fcb544b830b690d251bea6fb135934f7d308f63b8e61",
+    "web/modules/app-scene-preview.js": "68051452909706d2084bb126011686f53c510f2c7d5b38af79096559f708900a",
+    "web/modules/app-scene-layout.js": "83525c9a5f1a6f2eed134548897718cbbf0978ed0fcd213bc0bed1a2a38ad594",
+    "web/modules/app-scene-composition-layout.js": "1593f8f3a94587662d3aaf48917d9f5d5b19e11296e96731d06368bcd1dd9bc3",
+    "web/modules/app-scene-composition-batch-layout.js": "0430abb0de91ee275fc16736b83e5a8ad6cb89e411b4fc5fb60e051f01e6be91",
+    "web/modules/app-project-build.js": "7080c580b7ca52f670cce3cd8a5199e3c1ad01932c600f58182804790a8a3d0d",
+    "web/modules/app-scene-authoring.js": "791f84a9aa3a4b92d9c1bfc1a62b5754d3c75e6803298f7f45331ce3ac70da21",
+    "scripts/tests/scene-preview-image-resources-smoke.mjs": "02c4d9ffac188afdcf0ecfd1107cd581a17635517a7a00f1b0c6c73bfc46ff52"
+  },
+  "fixture": {
+    "staticCompositionDecodePixels": 4194304,
+    "spriteGrid": [
+      2,
+      2
+    ],
+    "actorSize": [
+      2048,
+      2048
+    ],
+    "imageId": "8a796590-a38a-4ee2-af2b-51d6f2a3b3ce",
+    "encodedBytes": 72595,
+    "sha256": "ae9652fc3d70221a4776fdcb4afe0c7b85ae8dee96358508d1b291e18158360a",
+    "width": 4096,
+    "height": 4096,
+    "decodedPixels": 16777216,
+    "rgbaEstimateBytes": 67108864
+  },
+  "ok": false,
+  "failure": "Error: The animation scene is invalid\n    at createError (file:///home/chiharukiryu/cdev/viento-studio/engine/service-error.mjs:2:17)\n    at invalid (file:///home/chiharukiryu/cdev/viento-studio/engine/world-animation-create.mjs:22:56)\n    at prepareAnimationCreate (file:///home/chiharukiryu/cdev/viento-studio/engine/world-animation-create.mjs:204:22)\n    at async prepare (file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:104:18)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-commands.mjs:209:23\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:86:3",
+  "finishedAt": "2026-12-03T13:34:45.128Z"
+}

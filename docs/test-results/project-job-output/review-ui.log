@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: visible build reads event deltas while logs remain undemanded
+ok 1 - visible build reads event deltas while logs remain undemanded
+  ---
+  duration_ms: 5.714157
+  type: 'test'
+  ...
+# Subtest: appended output advances independent cursors without replaying event history
+ok 2 - appended output advances independent cursors without replaying event history
+  ---
+  duration_ms: 2.620955
+  type: 'test'
+  ...
+# Subtest: host retention floors evict local prefixes and preserve exact retained suffixes
+ok 3 - host retention floors evict local prefixes and preserve exact retained suffixes
+  ---
+  duration_ms: 6.393021
+  type: 'test'
+  ...
+# Subtest: suite reset clears a prior case even when the cumulative total does not change
+ok 4 - suite reset clears a prior case even when the cumulative total does not change
+  ---
+  duration_ms: 2.868159
+  type: 'test'
+  ...
+# Subtest: an older packet cannot revive events evicted by a newer compact poll
+ok 5 - an older packet cannot revive events evicted by a newer compact poll
+  ---
+  duration_ms: 5.343776
+  type: 'test'
+  ...
+# Subtest: late output is rejected after dialog ownership changes
+ok 6 - late output is rejected after dialog ownership changes
+  ---
+  duration_ms: 0.908525
+  type: 'test'
+  ...
+# Subtest: late output is rejected after backend ownership changes
+ok 7 - late output is rejected after backend ownership changes
+  ---
+  duration_ms: 0.634149
+  type: 'test'
+  ...
+# Subtest: late output is rejected after job ownership changes
+ok 8 - late output is rejected after job ownership changes
+  ---
+  duration_ms: 0.73968
+  type: 'test'
+  ...
+# Subtest: late output is rejected after selection ownership changes
+ok 9 - late output is rejected after selection ownership changes
+  ---
+  duration_ms: 0.63
+  type: 'test'
+  ...
+# Subtest: closing or switching to preview aborts only output and releases cached fragments
+ok 10 - closing or switching to preview aborts only output and releases cached fragments
+  ---
+  duration_ms: 1.153275
+  type: 'test'
+  ...
+# Subtest: closing raw details aborts a pending log read but keeps already verified event data
+ok 11 - closing raw details aborts a pending log read but keeps already verified event data
+  ---
+  duration_ms: 0.649668
+  type: 'test'
+  ...
+# Subtest: partial bounded pages wait for a later pulse or explicit read-more action
+ok 12 - partial bounded pages wait for a later pulse or explicit read-more action
+  ---
+  duration_ms: 6.483846
+  type: 'test'
+  ...
+# Subtest: a failed read never consumes cursors, invokes a write or falls back to full status
+ok 13 - a failed read never consumes cursors, invokes a write or falls back to full status
+  ---
+  duration_ms: 1.324194
+  type: 'test'
+  ...
+# Subtest: foreign backend or build identity in an otherwise valid packet is rejected
+ok 14 - foreign backend or build identity in an otherwise valid packet is rejected
+  ---
+  duration_ms: 2.038055
+  type: 'test'
+  ...
+# Subtest: malformed compact counters disable output requests instead of inventing complete empty history
+ok 15 - malformed compact counters disable output requests instead of inventing complete empty history
+  ---
+  duration_ms: 0.446177
+  type: 'test'
+  ...
+# Subtest: integrated compact panel reads visible behavior events and formats logs only after details open
+ok 16 - integrated compact panel reads visible behavior events and formats logs only after details open
+  ---
+  duration_ms: 412.428654
+  type: 'test'
+  ...
+# Subtest: integrated preview tab and closed dialog stop output reads while main status polling remains
+ok 17 - integrated preview tab and closed dialog stop output reads while main status polling remains
+  ---
+  duration_ms: 313.507696
+  type: 'test'
+  ...
+# Subtest: compact status errors are not retried as a full-raw request
+ok 18 - compact status errors are not retried as a full-raw request
+  ---
+  duration_ms: 169.243079
+  type: 'test'
+  ...
+# Subtest: a fresh ownership guard rejects a reply before an asynchronous close event runs
+ok 19 - a fresh ownership guard rejects a reply before an asynchronous close event runs
+  ---
+  duration_ms: 0.690636
+  type: 'test'
+  ...
+# Subtest: legacy full job DTOs never invoke the output port and keep existing raw presentation
+ok 20 - legacy full job DTOs never invoke the output port and keep existing raw presentation
+  ---
+  duration_ms: 0.373277
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1047.279563

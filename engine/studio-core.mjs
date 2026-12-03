@@ -1,3 +1,5 @@
+import { validateSceneSourceReceipt } from './scene-source-task.mjs';
+
 // Hosts inject the Rust module bytes once. Missing or unsupported modules leave
 // reading available; operations fail explicitly instead of using JS rules.
 export const STUDIO_CORE_PROTOCOL_VERSION = 1;
@@ -238,26 +240,8 @@ export function dispatchStudioCoreSource(request) {
   if (!runtime || typeof runtime.viento_core_scene_source_version !== 'function'
     || runtime.viento_core_scene_source_version() !== 1) throw unavailable();
   return dispatch(request, SOURCE_OPERATIONS, (result, input) => {
-    const source = result.source;
     if (!record(result, ['protocolVersion', 'ok', 'source'])) throw new Error('Rust core returned an incompatible source response.');
-    if (input.operation === 'sceneSource.inspect') {
-      if (!record(source, ['schemaVersion', 'actorCount']) || ![1, 2, 3].includes(source.schemaVersion)
-        || !Number.isInteger(source.actorCount) || source.actorCount < 1 || source.actorCount > 128) throw new Error('Rust core returned malformed source inspection.');
-      return;
-    }
-    if (!record(source, ['afterContent', 'changedPaths']) || typeof source.afterContent !== 'string'
-      || encoder.encode(source.afterContent).length > 128 * 1024 || !Array.isArray(source.changedPaths)
-      || source.changedPaths.length > 256 || !Array.isArray(input.changes) || source.changedPaths.length > input.changes.length * 2
-      || source.changedPaths.some(value => typeof value !== 'string' || !/^\/actors\/(?:0|[1-9][0-9]{0,2})\/position\/[01]$/.test(value))) {
-      throw new Error('Rust core returned malformed source patch.');
-    }
-    let previous = -1;
-    for (const pointer of source.changedPaths) {
-      const parts = pointer.split('/'), actor = Number(parts[2]), index = actor * 2 + Number(parts[4]);
-      if (actor >= 128 || index <= previous) throw new Error('Rust core returned unordered or repeated coordinate paths.');
-      previous = index;
-    }
-    if ((source.changedPaths.length === 0) !== (source.afterContent === input.content)) throw new Error('Rust core returned inconsistent source patch state.');
+    validateSceneSourceReceipt(result.source, input);
   }).source;
 }
 

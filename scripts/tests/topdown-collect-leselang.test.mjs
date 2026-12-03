@@ -50,7 +50,7 @@ test('native Lese: complete reference-game controls remain discoverable and a re
   });
   t.after(() => service.dispose());
   const view = await query({ command: 'world.inspect' }), catalog = await service.catalog();
-  assert.equal(catalog.operations.length, 16); assert.equal(catalog.runtime.id, 'native-worker');
+  assert.equal(catalog.operations.length, 22); assert.equal(catalog.runtime.id, 'native-worker');
   const request = (source, arguments_ = {}, allowProposals = false) => ({ source, arguments: arguments_, allowProposals,
     expectedWorldId: view.worldId, expectedRevision: view.revision });
   for (const [identity, sourcePath] of [[116, 'menu'], [117, 'pause'], [118, 'restart']]) {

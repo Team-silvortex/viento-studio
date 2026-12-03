@@ -1,0 +1,69 @@
+{
+  "kind": "independent-read-only-host-output-review",
+  "author": "/root/resource_audit",
+  "reviewedOwner": "/root/native_domain_audit",
+  "scope": [
+    "portable output DTO and strict descriptor admission",
+    "currentTask/readOutput and compact status on the single closed-over host service",
+    "project-build GET route only; Lese route excluded from independent host review"
+  ],
+  "functionalFindings": [],
+  "documentaryFindings": [
+    {
+      "id": "dto-vs-http-envelope",
+      "status": "closed",
+      "observed": "Prior architecture text called the 1 MiB bound a response/envelope bound. The core measures only the serialized portable DTO; doc-server adds ok/data/requestId.",
+      "evidence": {
+        "dtoBytes": 1048576,
+        "httpJsonShapeBytes": 1048646,
+        "wrapperBytes": 70,
+        "requestId": "11111111-1111-4111-8111-111111111111",
+        "probe": "/tmp/viento-job-output/review-host-probes.json"
+      },
+      "resolution": "Current docs/ARCHITECTURE.md and engine/README.md explicitly limit the portable DTO including metadata and disclose additional HTTP envelope/header overhead. No production change was needed."
+    }
+  ],
+  "checks": {
+    "actualUtf8DtoBoundary": "7 exact 1 MiB boundaries, including event cursor digit carries; next-byte single event rejected",
+    "metadataAndLimits": "576 generated page/receipt round trips across zero/enabled limits, UTF-16 arbitrary boundaries, NUL/unicode/isolated surrogate text, dropped floors and large safe integer offsets",
+    "eventPrefix": "10 oversized aggregate records recovered in order across bounded prefix pages with exact cursor progress",
+    "unsafeGettersAndSerializers": "0 getter/toJSON callbacks; raw buffers untouched with both streams disabled; strict descriptor copying detaches selected event JSON",
+    "ownershipAndReentrance": "currentTask/readOutput are synchronous with no await or author/tool reads; exact job ID checked before capture; internal closure owner cannot be replaced by an async progress turn during capture; selected JSON serializers/accessors are rejected before invocation",
+    "compactStatus": "logs/events removed before JSON clone; remaining DTO fields retained; existing test instruments JSON.stringify and verifies no full raw job serialization",
+    "http": "duplicate/unknown/mixed queries rejected; decimal safe integers only; omitted defaults distinct from explicit invalid limits; legacy status remains default; output query calls readOutput directly without discovery/status; local-session gate and no-store retained"
+  },
+  "probe": {
+    "script": "/tmp/viento-job-output/review-host-probes.mjs",
+    "log": "/tmp/viento-job-output/review-host-probes.log",
+    "result": "/tmp/viento-job-output/review-host-probes.json",
+    "passed": true,
+    "sourceBeforeAfterEqual": true,
+    "developmentAttempts": [
+      "review-host-probes-initial.log: scratch boundary-padding formula omitted enabled-gap digit changes; corrected scratch only",
+      "review-host-probes-fixture-prototype.log: scratch __proto__ literal created a custom prototype; admission correctly refused; changed scratch fixture to an own data property",
+      "review-host-probes-prototype-comparison.log: scratch deepStrictEqual compared deliberate null-prototype result to plain wrapper; compare exact serialized JSON instead"
+    ]
+  },
+  "limitations": [
+    "No full application or additional Godot run was performed in this independent review. Parent owns full acceptance.",
+    "Whole HTTP wire response and process-memory caps are not claimed.",
+    "Arbitrary JavaScript Proxy trap execution is outside the JSON data-only transport contract; descriptor getters and serializer callbacks were specifically checked."
+  ],
+  "checkedFiles": {
+    "engine/project-job-output.mjs": "cc140e45410ac63b2888233b4912a5db72d89728c7fda224cfdae06efa061750",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "scripts/lib/doc-server.mjs": "4e689d59e0ab3386698a785c045c85d43c269c0b1468a65bcb6a5e9b92e88e8b",
+    "scripts/tests/project-job-output.test.mjs": "ccd44aec1ed6666e0e259271cf59c87560edf7e9d4086a54c97cbe88fc370eee",
+    "scripts/tests/project-build-retention.test.mjs": "75adaee33e1827ccb58cdf562e5b5792493619b3750b79cab3b7ad1911b0ba63",
+    "scripts/tests/project-build-http.test.mjs": "ac14951bf084f1a28422dd88c56fa9caf1755c56cb1da33241690482260cb56a",
+    "docs/ARCHITECTURE.md": "9ec33b9be94ae8c853ddedf0d639308caa2fba6f0f594b419cfe94ea47d2e47c",
+    "engine/README.md": "3122d9271e9a59cfd036734cb4df094a4bf9d3cc2442dcd6d3059e324f7cf708"
+  },
+  "artifacts": {
+    "review-host-probes.mjs": "bcfd079cef8f8548e73c1654201b2da815f5dbeaebeb714f98291309a5005f2c",
+    "review-host-probes.log": "8000e98eb378b1f1485d5ace5ef4757ae1a9635791d3a4ebb17da49e3fb9b9bb",
+    "review-host-probes.json": "176a308c78ad5a5dc7f89c249695ba06ae059b9abad3d3b1394223c585bcfd3d"
+  },
+  "pendingFindings": 0
+}

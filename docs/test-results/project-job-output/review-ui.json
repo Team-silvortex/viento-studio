@@ -1,0 +1,62 @@
+{
+  "review": "Independent read-only review of GUI output controller/integration; reviewer authored host/pure cursor modules but not GUI code.",
+  "outcome": "No actionable findings in the inspected frozen GUI source.",
+  "findings": [],
+  "sourceSha256": {
+    "web/modules/app-project-job-output.js": "aa988bd4008baa174d6efd00a699eda6390070ffc0ed53d9ebba8f06b5344fe6",
+    "web/modules/app-project-build.js": "f903da5bd5c8c9d01e4016a4cf12e115aaadd81f19564cd82e33b852cf994918",
+    "scripts/tests/project-job-output-ui.test.mjs": "7710b9f7985b49e7b1a55002e52024c952200e968cd939197cbe782adabe13e4",
+    "scripts/tests/dialog-harness.mjs": "547aa8e97900935953c21a962b0a35f2f53c306732b3d8f004d45ccf67df45f7",
+    "engine/project-job-output.mjs": "cc140e45410ac63b2888233b4912a5db72d89728c7fda224cfdae06efa061750"
+  },
+  "reviewed": [
+    {
+      "area": "Cursor merge",
+      "result": "Absolute next cursors advance only after validated receipt. Existing cached ranges are trimmed to monotonic maximum retained floors and totals; overlap is sliced away, gaps discard unavailable prefixes, and an older packet cannot revive an evicted raw record."
+    },
+    {
+      "area": "Suite case reset",
+      "result": "A compact poll with unchanged cumulative total but retained=0 advances floor to total and removes previous-case raw records without resetting absolute cursor. Later records append from the existing cumulative offset."
+    },
+    {
+      "area": "Request ownership",
+      "result": "One in-flight output read has owner/epoch/AbortController plus a fresh integration guard. Dialog, backend descriptor identity, selected scene, exact job UUID, build/snapshot/kind, visibility and log demand are rechecked before admission. Late ignored-abort replies cannot replace a new owner."
+    },
+    {
+      "area": "Metadata race",
+      "result": "Newer status metadata may precede an older raw reply; floor/total maxima and range filtering prevent old receipt data from reversing retention. BuildId promotion on the same job changes owner identity and retires obsolete requests."
+    },
+    {
+      "area": "Demand and cleanup",
+      "result": "Visible build behavior events use output reads while logs remain disabled until raw details open. Closing details, switching tab, closing dialog or losing availability retires the appropriate raw consumer without cancelling engine execution or touching author commands."
+    },
+    {
+      "area": "Failure and partial pages",
+      "result": "Invalid counters block reads. Failed/foreign/malformed replies do not consume cursors, trigger writes or fall back to full-raw polling. Partial byte-bounded pages expose explicit continuation and wait for a fresh pulse/read-more action rather than unbounded automatic draining."
+    },
+    {
+      "area": "Domain and compatibility",
+      "result": "Only logs/events presentation moved; existing semantic observers still consume compact status domain fields. Legacy full job DTOs retain their presentation path and invoke no new output route."
+    },
+    {
+      "area": "Cross-realm test admission",
+      "result": "The VM harness loads the GUI module in its realm and explicitly converts test DTOs for injected strict pure functions. Production descriptor/prototype checks remain unchanged; no renderer-specific admission exception was added."
+    },
+    {
+      "area": "Rendering",
+      "result": "Existing nodes and focus are retained; raw text is formatted only while demanded and rendered with textContent. Behavioral rows accept only admitted scalar DTO fields."
+    }
+  ],
+  "verification": {
+    "command": "Node v24.21.0 --test --test-reporter=tap scripts/tests/project-job-output-ui.test.mjs",
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skip": 0,
+    "log": "/tmp/viento-job-output/review-ui.log",
+    "logSha256": "da888a00312ebde1ec8c6e822109910b2bdec9276ab0262f0d75c7478a3963ad"
+  },
+  "limitations": [
+    "This review and Node GUI fixtures do not establish actual browser rendering, native engine execution, installer acceptance or a peak-memory measurement. Those require separately scoped evidence."
+  ]
+}

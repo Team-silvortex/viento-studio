@@ -24,6 +24,10 @@ let assertionCount = 0;
 const assert = new Proxy(strictAssert, { get(target, key) { const value = Reflect.get(target, key); return typeof value === 'function' ? (...args) => { assertionCount++; return Reflect.apply(value, target, args); } : value; } });
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
+const sourceInputs = ['engine/scene-source-layout.mjs', 'engine/scene-source-task.mjs', 'engine/studio-core.mjs', 'engine/studio-core.wasm',
+  'web/modules/app-studio-core.js', 'web/modules/studio-core-loader.js', 'web/modules/scene-source-tasks.js', 'web/modules/scene-source-worker.js',
+  'web/modules/app-scene-layout.js', 'web/modules/app-project-build.js', 'web/modules/app-runtime.js', 'scripts/tests/scene-source-layout-smoke.mjs'];
+const inputHashes = async () => Object.fromEntries(await Promise.all(sourceInputs.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 const output = path.resolve(process.env.VIENTO_SCENE_SOURCE_LAYOUT_OUTPUT || path.join(os.tmpdir(), `viento-scene-source-layout-evidence-${Date.now()}`));
 await fs.mkdir(output, { recursive: true });
 if ((await fs.readdir(output)).length) throw new Error('Choose an empty VIENTO_SCENE_SOURCE_LAYOUT_OUTPUT directory; prior evidence is immutable.');
@@ -49,6 +53,7 @@ async function sourceTree(root) {
   return result;
 }
 try {
+  report.sourcesBefore = await inputHashes();
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-scene-source-layout-browser-'));
   cleanups.push(() => fs.rm(temporary, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const root = path.join(temporary, 'workspace'), template = PROJECT_TEMPLATE_CATALOG.templates.find(item => item.packageId === 'org.viento.blank');
@@ -120,6 +125,43 @@ try {
   const screenshot = async name => { const value = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(value.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); (report.screenshots ||= []).push({path:name,bytes:bytes.length,sha256:buildHash(bytes)}); };
   captureFailure = async () => { await screenshot('failure.png'); report.pageFailure = await evaluate(`({ text: document.body.innerText, captures: window.__sceneCaptures, editor: document.querySelector('#docSourceEditor')?.value, state: (await import('/web/modules/app-state.js')).appState })`); report.serviceFailure = await buildState(); };
   await call('Runtime.enable'); await call('Page.enable'); await call('Network.enable'); report.browser = (await call('Browser.getVersion')).product;
+  // Test-only transport gate: every packet still executes in a native Chrome
+  // Worker with the real WASM. Only selected, already-produced replies wait.
+  await call('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+    const NativeWorker = window.Worker;
+    const probe = window.__sourceWorkerProbe = { workers: [], events: [], armed: null, held: [],
+      arm(operation) { if (this.armed || this.held.length) throw new Error('A source Worker gate is already active'); this.armed = operation; },
+      release() { const held = this.held.splice(0); for (const deliver of held) deliver(); return held.length; }
+    };
+    window.Worker = class extends EventTarget {
+      constructor(url, options) {
+        super(); this.native = new NativeWorker(url, options); this.operations = new Map();
+        this.observed = String(url).includes('/scene-source-worker.js');
+        this.record = { url: String(url), native: true, posted: 0, delivered: 0, held: 0, terminated: false };
+        if (this.observed) probe.workers.push(this.record);
+        this.native.addEventListener('message', event => {
+          const data = event.data, operation = this.operations.get(data?.id);
+          const deliver = () => { this.operations.delete(data?.id); if (this.observed) this.record.delivered++;
+            const forwarded = new MessageEvent('message', { data }); this.dispatchEvent(forwarded); this.onmessage?.(forwarded); };
+          if (this.observed && operation && probe.armed === operation) {
+            probe.armed = null; this.record.held++; probe.events.push({ kind: 'held-real-result', operation, id: data.id }); probe.held.push(deliver);
+          } else deliver();
+        });
+        for (const name of ['error', 'messageerror']) this.native.addEventListener(name, event => {
+          const forwarded = name === 'error' ? new ErrorEvent(name, { message: event.message, filename: event.filename, lineno: event.lineno, colno: event.colno }) : new MessageEvent(name, { data: event.data });
+          this.dispatchEvent(forwarded); this['on' + name]?.(forwarded);
+        });
+      }
+      postMessage(packet, transfer) {
+        if (this.observed && packet?.kind === 'sceneSource.run') {
+          this.operations.set(packet.id, packet.request.operation); this.record.posted++;
+          probe.events.push({ kind: 'posted-real-task', operation: packet.request.operation, id: packet.id });
+        }
+        this.native.postMessage(packet, transfer);
+      }
+      terminate() { this.record.terminated = true; this.native.terminate(); }
+    };
+  })()` });
   await call('Page.navigate', { url: `${base}/web/?mode=edit` });
   await wait(() => evaluate(`document.readyState === 'complete' && (await import('/web/modules/app-state.js')).appState.editBackendAvailable && document.querySelector('#projectBuildBtn')?.hidden === false`), 'preview-capable editor');
   await evaluate(`(() => { const original = window.fetch.bind(window); window.__sceneCaptures = []; window.__writeRequests = []; window.fetch = async (input, init) => {
@@ -128,6 +170,13 @@ try {
       const body = await response.clone().json(); window.__sceneCaptures.push({ request: JSON.parse(init.body), status: response.status, payload: body.data || body });
     } if (init?.method && !['GET','HEAD'].includes(init.method.toUpperCase())) window.__writeRequests.push({url,method:init.method,status:response.status}); return response;
   }; })()`);
+  const workerStats = () => evaluate("(await import('/web/modules/scene-source-tasks.js')).sceneSourceTasks.describe()");
+  report.worker = { baseline: await workerStats(), ui: [] };
+  assert.equal(report.worker.baseline.backend, 'web-worker'); assert.equal(report.worker.baseline.scope, 'sceneSource');
+  const workerStage = async (stage, before, delta = 1) => { const after = await workerStats();
+    assert.equal(after.submitted - before.submitted, delta, stage + ' uses only its expected source Worker task');
+    assert.equal(after.completed - before.completed, delta, stage + ' completes through the source Worker');
+    assert.equal(after.activeId, null); assert.equal(after.queued, 0); report.worker.ui.push({ stage, before, after }); return after; };
   const latest = () => evaluate('window.__sceneCaptures.at(-1)');
   const captureCount = () => evaluate('window.__sceneCaptures.length');
   const editorText = () => evaluate("document.querySelector('#docSourceEditor').value");
@@ -151,13 +200,17 @@ try {
     assert.deepEqual(writes.filter(item => item.url.includes('/api/world/commands') || /\/api\/doc(?:\?|$)/.test(item.url)), [], 'layout never invokes world or document write endpoints');
   };
   const openLayout = async () => {
+    const workerBefore = await workerStats();
     await enabled('#scenePreviewDraftLayoutEdit'); await click('#scenePreviewDraftLayoutEdit');
     await wait(() => evaluate("document.querySelector('#sceneLayoutDialog').open && document.querySelector('#sceneLayoutDialog').getAttribute('aria-busy') !== 'true'"), 'source layout dialog');
     await enabled('#sceneLayoutX');
+    await workerStage('open-inspect', workerBefore);
     assert.equal(await evaluate("document.querySelector('#sceneLayoutReload').hidden"), true, 'source mode cannot reload saved scene over text draft');
   };
   const checkedLayout = async () => {
+    const workerBefore = await workerStats();
     await enabled('#sceneLayoutCheck'); await click('#sceneLayoutCheck'); await enabled('#sceneLayoutSave');
+    await workerStage('review-patch', workerBefore);
     await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     await evaluate("document.querySelector('#sceneLayoutSource').scrollIntoView({block:'center'})");
     const metrics=await evaluate("(() => {const pre=document.querySelector('#sceneLayoutSource'),rect=pre.getBoundingClientRect(),css=getComputedStyle(pre);return {rect:{top:rect.top,left:rect.left,width:rect.width,height:rect.height},clientHeight:pre.clientHeight,scrollHeight:pre.scrollHeight,overflowY:css.overflowY,display:css.display,visibility:css.visibility,open:document.querySelector('#sceneLayoutReview').open};})()");
@@ -193,9 +246,11 @@ try {
   };
   const cancelLayout = async () => { confirmAccept=true; await click('#sceneLayoutCancel'); await wait(()=>evaluate("!document.querySelector('#sceneLayoutDialog').open"),'cancel layout'); confirmAccept=false; };
   const applyLayout = async expected => {
+    const workerBefore = await workerStats();
     const count=await captureCount(); await click('#sceneLayoutSave');
     await wait(()=>evaluate("!document.querySelector('#sceneLayoutDialog').open"),'layout applied to text');
     const result=await waitCapture(count); assert.equal(result.payload.ok,true); assert.equal(result.request.draft.content,expected);
+    await workerStage('apply-recomputed-patch', workerBefore);
     await assertText(expected); return result;
   };
   await openPreview(); await wait(async()=>(await latest())?.payload?.ok && !(await modalBusy()),'initial saved capture');
@@ -205,6 +260,28 @@ try {
   await openPreview(); const draft=await refreshDraft(); assert.equal(draft.request.draft.content,draftSource);
   assert.deepEqual(draft.payload.actors.map(actor=>actor.position),declaration.actors.map(actor=>actor.position));
   assert.equal(draft.payload.actors[0].objectId,draft.payload.actors[1].objectId,'separate instances share one definition');
+  report.worker.batch = await evaluate(`(async () => {
+    const { createSceneSourceWorkerTasks } = await import('/web/modules/scene-source-tasks.js');
+    const adapter = createSceneSourceWorkerTasks(), declaration = JSON.parse(${JSON.stringify(draftSource)}.replace(/^\uFEFF/, ''));
+    declaration.actors = Array.from({ length: 128 }, (_, index) => ({ ...declaration.actors[0], instanceId: crypto.randomUUID(), position: [index * 10, 100] }));
+    declaration.padding = ''; const encoder = new TextEncoder();
+    declaration.padding = 'x'.repeat(120 * 1024 - encoder.encode(JSON.stringify(declaration)).length);
+    const content = JSON.stringify(declaration), changes = [{ objectId: declaration.actors[0].instanceId, position: [1, 100] }];
+    let frames = 0, heartbeats = 0, running = true;
+    const frame = () => { if (running) { frames++; requestAnimationFrame(frame); } };
+    requestAnimationFrame(frame); const timer = setInterval(() => { heartbeats++; }, 4), start = performance.now();
+    try {
+      for (let index = 0; index < 48; index++) {
+        const inspected = await adapter.inspect(content); if (inspected.actorCount !== 128) throw Error('Actual Worker inspection lost actors');
+        const patched = await adapter.patch(content, changes); if (patched.changedPaths.join(',') !== '/actors/0/position/0') throw Error('Actual Worker patch lost its coordinate result');
+      }
+      return { bytes: encoder.encode(content).length, actors: 128, operations: 96, frames, heartbeats, elapsedMs: performance.now() - start, state: adapter.describe() };
+    } finally { running = false; clearInterval(timer); adapter.dispose(); }
+  })()`);
+  assert.equal(report.worker.batch.state.completed, 96); assert.equal(report.worker.batch.state.failed, 0);
+  assert.equal(report.worker.batch.state.cancelled, 0); assert.equal(report.worker.batch.state.capacity, 1); assert.equal(report.worker.batch.state.queued, 0);
+  assert.ok(report.worker.batch.frames > 0 && report.worker.batch.heartbeats > 0, 'RAF and a main-thread timer advance during actual Rust Worker tasks');
+  report.steps.push('A separate native Chrome Worker executes 96 real Rust inspect/patch operations on a bounded 120KiB/128-instance source; main-thread RAF and timer heartbeats advance while the asynchronous batch runs. This is a responsiveness regression probe, not a project-capacity benchmark.');
   await openLayout(); await click(`#sceneLayoutObjects button[data-group-id="${groupIds[0]}"]`);
   assert.deepEqual(await selectedIds(),instanceIds.slice(0,2).sort());
   await drag([160,200],36,24); const moved=await checkedLayout();
@@ -257,8 +334,67 @@ try {
   await fill('#docSourceEditor',toApply.text); await openPreview(); await refreshDraft(); await closePreview();
   report.steps.push('A dedicated race probe injects a newer main-editor input after layout review while the modal is open. Stale apply is rejected, the newer text is retained, the layout draft stays open, and disk/build capture are untouched. Normal interactions always type only in the visible, unblocked source textarea.');
 
+  // Deliberate task races use a test-only gate after the real Worker has
+  // completed. No synthetic Rust receipt, production hook or author write is used.
+  await openPreview(); await refreshDraft();
+  await evaluate("window.__sourceWorkerProbe.arm('sceneSource.inspect')");
+  const inspectBefore = await workerStats(); await enabled('#scenePreviewDraftLayoutEdit'); await click('#scenePreviewDraftLayoutEdit');
+  await wait(() => evaluate('window.__sourceWorkerProbe.held.length===1'), 'actual Worker inspect reply held');
+  await closePreview(); assert.equal(await evaluate("document.querySelector('#sceneLayoutDialog').open"), false);
+  assert.equal(await evaluate('window.__sourceWorkerProbe.release()'), 1);
+  await wait(async () => (await workerStats()).activeId === null, 'old inspect retired');
+  assert.equal(await evaluate("document.querySelector('#sceneLayoutDialog').open"), false, 'closed preview cannot be revived by an old inspect result');
+  await openPreview(); await refreshDraft(); await openLayout();
+  report.worker.closedInspect = { before: inspectBefore, after: await workerStats() };
+  await click(`#sceneLayoutObjects button[data-actor-id="${instanceIds[0]}"]`); await fill('#sceneLayoutX', '300', 'change');
+  await evaluate("window.__sourceWorkerProbe.arm('sceneSource.patch')");
+  const cancelBefore = await workerStats(); await click('#sceneLayoutCheck');
+  await wait(() => evaluate('window.__sourceWorkerProbe.held.length===1'), 'actual Worker review reply held for cancellation');
+  await cancelLayout(); await wait(async () => (await workerStats()).cancelled > cancelBefore.cancelled, 'pending source review cancelled');
+  assert.equal(await evaluate('window.__sourceWorkerProbe.release()'), 1);
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  assert.equal(await evaluate("document.querySelector('#sceneLayoutDialog').open"), false, 'cancelled Worker result cannot revive the closed layout');
+  await assertText(toApply.text); await savedUnchanged(); report.worker.cancelledReview = { before: cancelBefore, after: await workerStats() };
+  await openLayout(); await click(`#sceneLayoutObjects button[data-actor-id="${instanceIds[0]}"]`); await fill('#sceneLayoutX', '300', 'change');
+  await checkedLayout();
+  await evaluate("window.__sourceWorkerProbe.arm('sceneSource.patch')");
+  const applyCancelBefore = await workerStats(), applyWorkerIndex = await evaluate('window.__sourceWorkerProbe.workers.length-1');
+  await click('#sceneLayoutSave');
+  await wait(() => evaluate('window.__sourceWorkerProbe.held.length===1'), 'actual Worker final apply reply held for cancellation');
+  await cancelLayout();
+  await wait(async () => (await workerStats()).cancelled === applyCancelBefore.cancelled + 1, 'final apply signal reaches the Worker port');
+  const applyCancelAfter = await workerStats();
+  assert.equal(applyCancelAfter.activeId, null); assert.equal(applyCancelAfter.queued, 0);
+  assert.equal(await evaluate(`window.__sourceWorkerProbe.workers[${applyWorkerIndex}].terminated`), true, 'cancelling final apply retires its Worker before releasing the real receipt');
+  await assertText(toApply.text); await savedUnchanged();
+  assert.equal(await evaluate('window.__sourceWorkerProbe.release()'), 1);
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  assert.equal(await evaluate("document.querySelector('#sceneLayoutDialog').open"), false, 'late final apply cannot revive a cancelled layout');
+  await assertText(toApply.text); await savedUnchanged();
+  report.worker.cancelledFinalApply = { before: applyCancelBefore, after: applyCancelAfter, workerRetired: true, sourceUnchangedBeforeAndAfterLateReceipt: true };
+  await openLayout();
+  assert.ok((await workerStats()).workerStarts > applyCancelAfter.workerStarts, 'reopening after final apply cancellation starts a fresh Worker');
+  report.worker.cancelledFinalApply.reopened = true;
+  await click(`#sceneLayoutObjects button[data-actor-id="${instanceIds[0]}"]`); await fill('#sceneLayoutX', '300', 'change');
+  await evaluate("window.__sourceWorkerProbe.arm('sceneSource.patch')"); await click('#sceneLayoutCheck');
+  await wait(() => evaluate('window.__sourceWorkerProbe.held.length===1'), 'actual Worker review reply held for source ABA');
+  const abaBefore = await workerStats();
+  await evaluate(`(() => { const input = document.querySelector('#docSourceEditor'), original = input.value;
+    input.value = original + ' '; input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.value = original; input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  assert.equal(await evaluate('window.__sourceWorkerProbe.release()'), 1);
+  await wait(() => evaluate("document.querySelector('#sceneLayoutDialog').getAttribute('aria-busy')!=='true'"), 'source ABA retires old review');
+  assert.equal(await evaluate("document.querySelector('#sceneLayoutReview').hidden && document.querySelector('#sceneLayoutSave').disabled"), true, 'identical restored source bytes cannot approve an old review');
+  assert.equal((await coordinates())[0], 300, 'source ABA keeps local layout coordinates');
+  await assertText(toApply.text); await savedUnchanged(); report.worker.sourceABA = { before: abaBefore, after: await workerStats(), restoredExactText: true, retainedX: 300 };
+  await cancelLayout(); await closePreview();
+  report.steps.push('Test-only gates hold already-produced real Worker replies. Closing preview rejects a late inspect; cancelling pending review or final apply retires its task without a late revival or text replacement, and reopening starts a fresh Worker; source A→B→A input rejects the old review despite identical restored bytes and retains local layout coordinates. No author or generated build data changes.');
+
+  const workerBeforeSave = await workerStats();
   await enabled('#docSaveBtn'); await click('#docSaveBtn');
   await wait(async()=>await readScene()===toApply.text && !(await editorState()).dirty,'normal editor save');
+  await workerStage('ordinary-editor-save', workerBeforeSave, 0);
   const afterSave=await sourceTree(root);
   assert.deepEqual(Object.keys(afterSave).filter(file=>afterSave[file]!==initial[file]),[scene.sourcePath],'normal save changes only scene source');
   const savedCapture=await captureBuildSnapshot(root,scene.objectId);
@@ -295,6 +431,11 @@ try {
   report.created={sceneId:scene.objectId,instanceIds,groupIds}; report.authorFiles=await sourceTree(root);
   report.captures=await evaluate('window.__sceneCaptures'); report.requests=await evaluate('window.__writeRequests');
   assert.deepEqual(report.requests.filter(item=>item.url.includes('/api/world/commands')),[],'all source-layout operations bypass world write commands');
+  report.worker.final = await workerStats();
+  report.worker.nativeProbe = await evaluate("({workers:window.__sourceWorkerProbe.workers,events:window.__sourceWorkerProbe.events,held:window.__sourceWorkerProbe.held.length,armed:window.__sourceWorkerProbe.armed})");
+  assert.equal(report.worker.nativeProbe.held, 0); assert.equal(report.worker.nativeProbe.armed, null);
+  assert.ok(report.worker.nativeProbe.workers.every(item => item.native && item.url.endsWith('/scene-source-worker.js')));
+  report.sourcesAfter = await inputHashes(); assert.deepEqual(report.sourcesAfter, report.sourcesBefore, 'reviewed production and driver source bytes stay exact during the browser proof');
   report.ok=true;
 } catch(error) { report.ok=false; report.failure=error.stack; console.error(error); process.exitCode=1; try { await captureFailure?.(); } catch(e) { report.captureFailure=e.message; } }
 finally { socket?.close(); for(const cleanup of cleanups.reverse()) try { await cleanup(); } catch(error) { report.ok=false; report.errors.push({cleanup:error.message}); process.exitCode=1; }

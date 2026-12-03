@@ -1,3 +1,4 @@
+import { createScenePreviewImageResources, modelProvenance } from './scene-preview-image-resources.js';
 import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '../../engine/scene-animation-sprite-layout.mjs';
 import { setupScenePreviewAnimation } from './app-scene-preview-animation.js';
 import { sceneStructureActors } from '../../engine/scene-structure.mjs';
@@ -73,7 +74,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   const node = (tag, text, className = '') => { const value = document.createElement(tag); value.textContent = text; value.className = className; return value; };
   let animationAvailable = false;
   let available = false, visible = false, sceneId = '', requestEpoch = 0, controller = null, model = null, selected = null, disposed = false;
-  let state = 'empty', errorKey = '', diagnostics = [], imageErrors = [], images = new Map();
+  let state = 'empty', errorKey = '', diagnostics = [], imageErrors = [], images = new Map(), imageResources = null;
   let selectedGroup = null, compositionOverrideOpening = false, compositionLayoutOpening = false, compositionBatchOpening = false, compositionFragmentOpening = false, compositionPlacementOpening = false, compositionStructureOpening = false, compositionPlacementsOpening = false, compositionGroupsOpening = false, compositionDefinitionsOpening = false;
   const compositionOpening = () => compositionOverrideOpening || compositionLayoutOpening || compositionBatchOpening || compositionFragmentOpening || compositionPlacementOpening || compositionStructureOpening || compositionPlacementsOpening || compositionGroupsOpening || compositionDefinitionsOpening;
   let sceneSourceSignature = '';
@@ -134,21 +135,34 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   }) : { setAvailable() {}, setVisible() {}, setPreview() {}, reset() {}, stop() {}, isActive: () => false, destroy() {} };
   const release = id => {
     if (!previewUUID.test(id || '')) return;
-    void fetchJsonApiRequest(`${PREVIEW_API}?previewId=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' } }, 5000, t('释放场景预览')).catch(() => {});
+    try { void fetchJsonApiRequest(`${PREVIEW_API}?previewId=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' } }, 5000, t('释放场景预览')).catch(() => {}); }
+    catch { /* Local decoded ownership must retire even if host cleanup fails. */ }
   };
   function releaseModel() { if (!modelReleased && model) { release(model.previewId); modelReleased = true; } }
-  function disposeImages(values) { for (const image of values.values()) { image.width = 0; image.height = 0; } values.clear(); }
+  function disposeImages(values) {
+    const drawables = new Set(values.values()); values.clear();
+    for (const image of drawables) { try { image.width = 0; } catch {} try { image.height = 0; } catch {} }
+  }
   function disposePending() {
     if (!pendingPreview) return;
-    release(pendingPreview.payload.previewId); disposeImages(pendingPreview.images); pendingPreview = null;
+    release(pendingPreview.payload.previewId);
+    if (pendingPreview.imageResources) { pendingPreview.imageResources.release(); pendingPreview.images.clear(); }
+    else disposeImages(pendingPreview.images);
+    pendingPreview = null;
   }
   function cancelRequest() { requestEpoch++; controller?.abort(); controller = null; disposePending(); }
   function reset() {
-    animation.reset(); cancelRequest();
-    releaseModel(); outline.reset(); model = null; selected = null; selectedGroup = null; diagnostics = []; imageErrors = [];
-    canvas.setScene(null); canvas.setImages(new Map());
-    disposeImages(images);
-    images = new Map(); state = 'empty'; errorKey = ''; diagnosticsOrigin = null; inspectorSignature = '';
+    const previousModel = model, previousReleased = modelReleased, previousImages = images, previousResources = imageResources;
+    model = null; modelReleased = true; imageResources = null; images = new Map();
+    selected = null; selectedGroup = null; diagnostics = []; imageErrors = [];
+    state = 'empty'; errorKey = ''; diagnosticsOrigin = null; inspectorSignature = '';
+    // Cleanup is independent of a failed renderer. Revoke requests and all
+    // resource owners even when a view can no longer clear its display.
+    for (const cleanup of [cancelRequest, () => animation.reset(), () => { if (!previousReleased) release(previousModel?.previewId); },
+      () => outline.reset(), () => canvas.setScene(null), () => canvas.setImages(images),
+      () => { if (previousResources) { previousResources.release(); previousImages.clear(); } else disposeImages(previousImages); }]) {
+      try { cleanup(); } catch { /* Continue releasing independent owners. */ }
+    }
   }
   async function navigate(location, origin = modelOrigin()) {
     animation.stop();
@@ -403,12 +417,21 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       await Promise.all([worker(), worker()]);
       if (!ownsRequest()) return;
       assertDraftContext();
-      const previousModel = model, previousImages = images, previousReleased = modelReleased;
-      model = payload; modelDraftToken = kind === 'draft' ? draftToken : null; modelReleased = false; images = candidate.images; imageErrors = candidate.imageErrors; pendingPreview = null;
+      // Adopt decoded drawables once. Parent and child views retain separate
+      // handles; no consumer owns a second full-size pixel copy.
+      candidate.imageResources = createScenePreviewImageResources(payload, candidate.images);
+      const nextImages = candidate.imageResources.getImages();
+      const previousModel = model, previousImages = images, previousResources = imageResources, previousReleased = modelReleased;
+      model = payload; modelDraftToken = kind === 'draft' ? draftToken : null; modelReleased = false;
+      imageResources = candidate.imageResources; candidate.imageResources = null;
+      images = nextImages; candidate.images.clear(); imageErrors = candidate.imageErrors; pendingPreview = null;
       if (!model.actors.some(actor => sceneActorIdentity(actor) === selected)) selected = null;
       if (!model.sceneStructure?.groups?.some(group => group.groupId === selectedGroup)) selectedGroup = null;
-      canvas.setScene(model); canvas.setImages(images); canvas.select(selected); canvas.setVisible(true);
-      if (!previousReleased) release(previousModel?.previewId); disposeImages(previousImages);
+      try { canvas.setScene(model); canvas.setImages(images); canvas.select(selected); canvas.setVisible(true); }
+      finally {
+        if (!previousReleased) release(previousModel?.previewId);
+        if (previousResources) { previousResources.release(); previousImages.clear(); } else disposeImages(previousImages);
+      }
       state = 'ready'; animation.setPreview(payload); render();
     } catch (error) {
       if (!ownsRequest()) return;
@@ -442,10 +465,23 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   el('scenePreviewEdit').addEventListener('click', () => {
     const context = getContext(); if (!isComposition() && model && !model.draft && state !== 'loading' && context.editable && !context.dirty && !context.creating && !context.busy && context.canEditScene !== false) { animation.stop(); editScene(sceneId); }
   });
+  function withImageResources(action, input) {
+    // Acquire before calling the host: source/catalog preparation may await
+    // while a refresh or close releases this preview's own handle.
+    const handoff = imageResources.retain(modelProvenance(input.model));
+    const borrowedImages = handoff.getImages();
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; try { Map.prototype.clear.call(borrowedImages); } finally { handoff.release(); } };
+    try {
+      const result = action({ ...input, images: borrowedImages, imageResources: handoff });
+      if (result && typeof result.then === 'function') return Promise.resolve(result).finally(finish);
+      finish(); return result;
+    } catch (error) { finish(); throw error; }
+  }
   el('scenePreviewLayoutEdit').addEventListener('click', () => {
     const context = getContext();
     if (!animation.isActive() && !isComposition() && model?.sceneEditing && !model.draft && state === 'ready' && context.editable && !context.dirty && !context.creating && !context.busy && context.canEditScene !== false) {
-      if (editLayout({ model, images }) === false) { errorKey = '布局编辑暂不可用，请刷新场景预览重试。'; render(); }
+      if (withImageResources(editLayout, { model, images }) === false) { errorKey = '布局编辑暂不可用，请刷新场景预览重试。'; render(); }
     }
   });
   el('scenePreviewDraftLayoutEdit').addEventListener('click', async () => {
@@ -454,7 +490,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     const isCurrent = () => canEditDraftLayout() && model === openingModel && requestEpoch === epoch && getContext().sceneDraftToken === token;
     draftLayoutOpening = true; render();
     try {
-      const opened = await editDraftLayout({ model: openingModel, images, isCurrent });
+      const opened = await withImageResources(editDraftLayout, { model: openingModel, images, isCurrent });
       if (opened === false && isCurrent()) errorKey = '草稿布局编辑暂不可用，请重新预览当前草稿后重试。';
     } catch {
       if (isCurrent()) errorKey = '草稿布局编辑暂不可用，请重新预览当前草稿后重试。';
@@ -480,7 +516,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       && requestEpoch === epoch && getContext().sceneDraftToken === token;
     compositionLayoutOpening = true; render();
     try {
-      const opened = await editCompositionLayout({ model: openingModel, images, actorId, isCurrent });
+      const opened = await withImageResources(editCompositionLayout, { model: openingModel, images, actorId, isCurrent });
       if (opened === false && isCurrent()) errorKey = '实例布局调整暂不可用，请重新预览当前配方后重试。';
     } catch {
       if (isCurrent()) errorKey = '实例布局调整暂不可用，请重新预览当前配方后重试。';
@@ -548,7 +584,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       && requestEpoch === epoch && getContext().sceneDraftToken === token;
     compositionBatchOpening = true; render();
     try {
-      const opened = await editCompositionBatchLayout({ model: openingModel, images, actorId, isCurrent });
+      const opened = await withImageResources(editCompositionBatchLayout, { model: openingModel, images, actorId, isCurrent });
       if (opened === false && isCurrent()) errorKey = '配方批次布局暂不可用，请重新预览当前配方后重试。';
     } catch {
       if (isCurrent()) errorKey = '配方批次布局暂不可用，请重新预览当前配方后重试。';

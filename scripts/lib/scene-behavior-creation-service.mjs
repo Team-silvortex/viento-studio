@@ -13,13 +13,14 @@ const label = value => String(value).slice(0, 160).replace(/[\ud800-\udbff]$/, '
 const validText = value => typeof value === 'string' && !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value);
 const fail = () => { throw createError(400, 'Invalid behavior creation context request.', {}, 'world_command_invalid'); };
 
-export function createSceneBehaviorCreationService(root) {
+export function createSceneBehaviorCreationService(root, { readSnapshot = readWorldSnapshot } = {}) {
+  if (typeof readSnapshot !== 'function') throw new TypeError('Behavior creation requires a trusted snapshot reader.');
   return Object.freeze({ async inspect(payload) {
     if (!payload || typeof payload !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(payload))) fail();
     const keys = Reflect.ownKeys(payload), property = Object.getOwnPropertyDescriptor(payload, 'sceneObjectId');
     if (keys.length !== 1 || keys[0] !== 'sceneObjectId' || !property?.enumerable || !Object.hasOwn(property, 'value') || !uuid(property.value)) fail();
     const sceneObjectId = property.value;
-    const observed = await readWorldSnapshot(root);
+    const observed = await readSnapshot(root);
     const { scene, instances } = inspectBehaviorCreateScene(observed.source, observed.projection, sceneObjectId);
     const sourceObjects = new Map(observed.projection.objects.map(object => [object.id, object]));
     const object = sourceObjects.get(sceneObjectId);

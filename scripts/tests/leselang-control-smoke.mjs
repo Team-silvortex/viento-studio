@@ -1,3 +1,4 @@
+import { LESELANG_OPERATIONS } from '../../engine/leselang-control.mjs';
 // Actual Chrome -> Studio transport -> native Rust Lese worker -> saved World.
 // This smoke uses a disposable synthetic registered workspace, never a user's
 // project or installed application. Evidence output must be a new /tmp folder.
@@ -80,11 +81,11 @@ try {
   await wait(() => evaluate("document.querySelector('#leselangControlBtn')?.hidden === false && document.querySelector('#leselangControlBtn').checkVisibility()"), 'capability-gated Lese button');
   await click('#leselangControlBtn'); await enabled('#leselangControlRun');
   assert.match(await evaluate("document.querySelector('#leselangControlOperations').textContent"), /studio.property.propose_set/);
-  report.initialCatalog = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)"); assert.equal(report.initialCatalog.operations.length, 7);
+  report.initialCatalog = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)"); assert.deepEqual(report.initialCatalog.operations, LESELANG_OPERATIONS);
   await click('#leselangControlRun'); await enabled('#leselangControlRun');
   report.summary = await evaluate("JSON.parse(document.querySelector('#leselangControlResult').textContent)"); assert.equal(report.summary.profile, 'lese.operations'); assert.equal(report.summary.result.type, 'string');
   assert.equal(JSON.parse(report.summary.result.value).id, view.worldId); assert.ok(report.summary.fuel_remaining >= 0);
-  assert.deepEqual(await fingerprints(), before); report.steps.push('Actual module assembly exposes seven operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.');
+  assert.deepEqual(await fingerprints(), before); report.steps.push(`Actual module assembly exposes ${LESELANG_OPERATIONS.length} declared operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.`);
 
   await input('#leselangControlSource', 'fn main() = studio.unknown()'); await click('#leselangControlRun'); await enabled('#leselangControlRun');
   assert.equal(await evaluate("document.querySelector('#leselangControlReview').hidden"), true);

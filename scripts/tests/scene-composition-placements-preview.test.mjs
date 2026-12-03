@@ -21,7 +21,7 @@ async function harness(t) {
     editCompositionOverride: sibling('Override'), editCompositionLayout: sibling('Layout'), editCompositionBatchLayout: sibling('BatchLayout'),
     editCompositionFragment: sibling('Fragment'), editCompositionPlacement: sibling('Placement'), editCompositionStructure: sibling('Structure') });
   controller.setAvailable(true); controller.setScene(ids.scene); controller.setVisible(true);
-  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: value.model }); await flushDialogs();
+  calls.filter(call => call.request.method === 'POST').at(-1).resolve({ payload: { ...value.model, snapshotId: value.model.scene.sourceRevision } }); await flushDialogs();
   t.after(() => controller.destroy()); return { ...h, value, context, controller, container, opened, siblings, setResult: value => { result = value; } };
 }
 

@@ -1,0 +1,74 @@
+{
+  "provenance": "Summary transcribed from visible exec-session tool output, not a contemporaneous TAP or complete raw error log. All fixes below affected tests/fixtures only; no production fixes were needed between these runs.",
+  "runs": [
+    {
+      "execSessionId": 56692,
+      "sourceToolChunks": [
+        "70147e",
+        "f9903b"
+      ],
+      "result": {
+        "exitCode": 1,
+        "tests": 48,
+        "pass": 43,
+        "fail": 5,
+        "skipped": 0,
+        "duration_ms": 6407.474335
+      },
+      "failures": [
+        {
+          "test": "Leselang catalog declares sixteen scalar operations and no publication callback",
+          "reason": "A second uniqueness-count assertion still expected 16 after the catalog grew to 22.",
+          "fix": "Updated the stale uniqueness-count assertion and test title."
+        },
+        {
+          "test": "native menu directory names distinguish identical member labels and summaries omit the complete assembly lists",
+          "reason": "Fixture expected the JSON title to be the World name; actual names were file stems menu-1 and menu-2.",
+          "fix": "Used distinct directories with the same twin.json filename, proving equal names with distinct UUIDs and paths."
+        },
+        {
+          "test": "native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes",
+          "reason": "Fixture omitted explicit display_mode:scene, required by the shared helper.",
+          "fix": "Added explicit display_mode:scene to the parameter fragment."
+        },
+        {
+          "test": "native menu pure operations reject self/foreign targets, paused mode and complete-output overflow",
+          "reason": "Overflow fixture also omitted explicit display_mode:scene and failed earlier than the intended scalar-output bound.",
+          "fix": "Added explicit display_mode:scene to the overflow fragment."
+        },
+        {
+          "test": "native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in",
+          "reason": "CLI used the same fixture that omitted display_mode:scene.",
+          "fix": "Corrected the shared fragment."
+        }
+      ]
+    },
+    {
+      "execSessionId": 66397,
+      "sourceToolChunks": [
+        "1742ec",
+        "df98fc"
+      ],
+      "result": {
+        "exitCode": 1,
+        "tests": 49,
+        "pass": 47,
+        "fail": 2,
+        "skipped": 0,
+        "duration_ms": 6608.972186
+      },
+      "failures": [
+        {
+          "test": "native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes",
+          "reason": "Fixture included retry-only values on a scene command, rejected with project_menu_item_edit_invalid reason menu/menuReason fields.",
+          "fix": "Changed the fixture item command to retry, for which values is allowed; existing numeric lexeme preservation was retained."
+        },
+        {
+          "test": "native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in",
+          "reason": "CLI used the same scene-command fixture with retry-only values.",
+          "fix": "Corrected the shared fixture item command."
+        }
+      ]
+    }
+  ]
+}

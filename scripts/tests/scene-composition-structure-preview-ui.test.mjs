@@ -24,7 +24,7 @@ function preview({ draft = false, writable = false } = {}) {
   const actorDeclaration = composite([['/fragments/0/actors/0', 'template'], ['/placements/0/instanceIds/leader', 'identity']], hash);
   const groupDeclaration = composite([['/fragments/0/groups/1', 'template'], ['/placements/0/groupIds/children', 'identity']], hash);
   return {
-    ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId: draft ? draftPreviewId : previewId,
+    ok: true, format: 'viento-scene-preview', schemaVersion: 2, previewId: draft ? draftPreviewId : previewId, snapshotId: hash,
     scene: { objectId: recipeId, sourcePath, sourceRevision: hash, title: 'Party', viewport: [800, 480], background: '#123456' },
     composition: { format: 'viento-scene-composition-preview', schemaVersion: 1, recipeObjectId: recipeId, sourcePath, sourceRevision: hash, fragmentCount: 1, placementCount: 2 },
     actors: [{ instanceId, objectId: definitionId, name: 'Traveler', sourcePath: projectionPath, position: [240, 120], size: [64, 64], color: '#ffffff', speed: 320,

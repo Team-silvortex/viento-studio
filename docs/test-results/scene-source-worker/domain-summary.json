@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "node": "v24.21.0",
+  "command": "node --test scripts/tests/scene-source-layout-async.test.mjs scripts/tests/scene-source-layout.test.mjs scripts/tests/studio-core-source.test.mjs",
+  "tests": 40,
+  "passed": 39,
+  "failed": 0,
+  "skipped": 1,
+  "skipReason": "Native source parity binary unavailable without VIENTO_STUDIO_CORE_BIN; real WASM and 82 frozen source cases ran.",
+  "rawLog": "/tmp/viento-source-worker/domain.log",
+  "priorIterations": [
+    {
+      "log": "/tmp/viento-source-worker/domain-initial.log",
+      "tests": 31,
+      "passed": 30,
+      "failed": 1,
+      "reason": "129-actor v3 fixture failed in createSceneStructure before reaching domain; fixture corrected to schema 2 for domain overflow probe."
+    }
+  ],
+  "hashes": {
+    "engine/scene-source-layout.mjs": "08b50cac5d24b08ba6c1b260cb6be39c4dc31d76aa0a72d39db32b03cde7b816",
+    "scripts/tests/scene-source-layout-async.test.mjs": "1e0f463722f96bf26b0896bed809a1b19eb79dcde73d78d7b8e1c2d771629798"
+  },
+  "contract": {
+    "configuredPort": "inspect/patch only; no synchronous fallback",
+    "synchronousCompatibility": "default patch/propose unchanged; proposeAsync additive",
+    "signals": "factory signal for opening; proposeAsync per-operation signal; local cancellation retires pending result",
+    "geometry": "monotonic generation across actual changes/undo/redo/reset; disposal rejects pending completion",
+    "authority": "memory proposal/preparation only; no World command or Save authority"
+  }
+}

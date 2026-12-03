@@ -1,3 +1,4 @@
+import { createScenePreviewImageResources } from '../../web/modules/scene-preview-image-resources.js';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -486,4 +487,35 @@ test('world framing keeps layout history, author positions and an existing save 
   assert.ok(h.views.some(row => row.name === 'fitAll')); assert.ok(h.views.some(row => row.name === 'focusSelection'));
   h.element('sceneLayoutUndo').click(); assert.equal(h.element('sceneLayoutX').value, '100');
   assert.equal(h.element('sceneLayoutUndo').disabled, true);
+});
+
+
+test('saved layout borrows the captured preview image and releases it after the last consumer closes', async t => {
+  const h = await harness(t); h.element('sceneLayoutClose').click();
+  const capturedModel = { ...model(), previewId: '90000000-0000-4000-8000-000000000001', snapshotId: 'saved-image-snapshot' };
+  const imageId = '80000000-0000-4000-8000-000000000001', image = { width: 64, height: 32 };
+  const imageResources = createScenePreviewImageResources(capturedModel, new Map([[imageId, image]]));
+  const createElement = h.document.createElement, copies = [];
+  h.document.createElement = tag => { if (tag === 'canvas') copies.push(tag); return createElement(tag); };
+  assert.equal(h.controller.open({ model: capturedModel, imageResources }), true);
+  assert.equal(copies.length, 0);
+  assert.equal(h.views.filter(call => call.name === 'setImages').at(-1).args[0].get(imageId), image);
+  imageResources.release(); assert.equal(image.width, 64);
+  h.element('sceneLayoutClose').click(); assert.equal(image.width, 0); assert.equal(image.height, 0);
+  h.element('sceneLayoutClose').click(); assert.equal(image.width, 0);
+});
+
+test('saved layout does not clone after a mismatched or released image resource lease', async t => {
+  const h = await harness(t); h.element('sceneLayoutClose').click();
+  const first = { ...model(), previewId: '90000000-0000-4000-8000-000000000001', snapshotId: 'saved-image-snapshot' };
+  const other = { ...first, previewId: '90000000-0000-4000-8000-000000000002' };
+  const imageId = '80000000-0000-4000-8000-000000000001', image = { width: 64, height: 32 };
+  const imageResources = createScenePreviewImageResources(first, new Map([[imageId, image]]));
+  const createElement = h.document.createElement, copies = [];
+  h.document.createElement = tag => { if (tag === 'canvas') copies.push(tag); return createElement(tag); };
+  assert.equal(h.controller.open({ model: other, images: new Map([[imageId, image]]), imageResources }), false);
+  assert.equal(image.width, 64); assert.equal(copies.length, 0);
+  imageResources.release(); assert.equal(image.width, 0);
+  assert.equal(h.controller.open({ model: first, imageResources }), false);
+  assert.equal(copies.length, 0);
 });

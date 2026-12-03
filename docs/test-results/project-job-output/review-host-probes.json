@@ -1,0 +1,85 @@
+{
+  "kind": "read-only-independent-host-probes",
+  "sourceBefore": {
+    "engine/project-job-output.mjs": "cc140e45410ac63b2888233b4912a5db72d89728c7fda224cfdae06efa061750",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "scripts/lib/doc-server.mjs": "4e689d59e0ab3386698a785c045c85d43c269c0b1468a65bcb6a5e9b92e88e8b"
+  },
+  "sourceAfter": {
+    "engine/project-job-output.mjs": "cc140e45410ac63b2888233b4912a5db72d89728c7fda224cfdae06efa061750",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "scripts/lib/doc-server.mjs": "4e689d59e0ab3386698a785c045c85d43c269c0b1468a65bcb6a5e9b92e88e8b"
+  },
+  "observations": [
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 0,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 8,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 9,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 98,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 99,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 998,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    },
+    {
+      "kind": "exactBoundary",
+      "eventAfterDropped": 999,
+      "dtoBytes": 1048576,
+      "wireBodyBytes": 1048646,
+      "wrapperBytes": 70
+    }
+  ],
+  "pagesRoundTripped": 576,
+  "unsafeCallbacks": 0,
+  "prefixEntriesRecovered": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "limitations": [
+    "HTTP wrapper is measured by exactly reproducing the current sendApiResponse JSON shape, not by opening an additional server.",
+    "These probes validate portable output DTO bounds; they do not claim a whole HTTP wire cap or process-memory cap.",
+    "No repository files or execution-service state were mutated."
+  ]
+}

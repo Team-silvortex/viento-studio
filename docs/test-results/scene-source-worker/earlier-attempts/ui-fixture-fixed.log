@@ -1,0 +1,31 @@
+✔ applying source layout edits only memory, preserves raw bytes, original save baseline and disk cache (27.61263ms)
+✔ stale content, changed baseline, foreign path and unreviewed afterContent cannot replace current text (22.647704ms)
+✔ only an active source-mode draft can accept layout results (25.738832ms)
+✔ text, path, mode or save baseline changes during the baseline digest reject delayed layout results (15.369672ms)
+✔ host rechecks editor ownership after portable patch preparation and before memory write (5.257594ms)
+✔ language-only UI refresh keeps a pending source apply valid and replay of an old proposal is rejected (4.080729ms)
+✔ origin layout or preview owner is rechecked after each asynchronous preparation stage (7.019186ms)
+✔ returning coordinates to the exact baseline clears dirty state without writing the saved file (3.984141ms)
+✔ source layout reviews complete text and applies only to editor memory with no saved-scene capability (43.782434ms)
+✔ source group selection, shared history and numeric input invalidate review without calling saved workflow (69.182763ms)
+✔ source Ctrl+S checks then applies to the draft, never writes the saved scene (18.807909ms)
+✔ cancel and Escape preserve original text, and source mode cannot invoke saved reload (12.932087ms)
+✔ changed source tokens, paths and preview owners reject application and retain coordinates (52.569653ms)
+✔ pending local apply locks controls and a late host conflict never discards layout changes (19.170245ms)
+✔ ambiguous host result is never treated as applied and does not refresh or close (113.528353ms)
+✔ late apply after a forced dialog close does not refresh or revive the disposed layout (16.898755ms)
+✔ async source preparation discards stale instances and a later open wins without leaking images (10.322163ms)
+✔ closing local layout releases cloned images while leaving preview-owned images intact (9.994441ms)
+✔ draft layout entry requires a fresh valid draft and preserves saved edit locks (21.635441ms)
+✔ invalid draft leaves its last valid picture read-only until public refreshDraft succeeds (20.543522ms)
+✔ pending layout open is single flight and stale completion cannot change a new preview (22.840428ms)
+✔ source apply exposes a live owner guard to reject late host preparation before changing memory (17.257416ms)
+✔ returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry (16.668431ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 578.681911

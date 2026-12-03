@@ -1,0 +1,45 @@
+✔ visible build reads event deltas while logs remain undemanded (6.620898ms)
+✔ appended output advances independent cursors without replaying event history (2.559717ms)
+✔ host retention floors evict local prefixes and preserve exact retained suffixes (6.044042ms)
+✔ suite reset clears a prior case even when the cumulative total does not change (2.851101ms)
+✔ an older packet cannot revive events evicted by a newer compact poll (5.490142ms)
+✔ late output is rejected after dialog ownership changes (1.014491ms)
+✔ late output is rejected after backend ownership changes (0.671097ms)
+✔ late output is rejected after job ownership changes (0.766281ms)
+✔ late output is rejected after selection ownership changes (0.700053ms)
+✔ closing or switching to preview aborts only output and releases cached fragments (1.373185ms)
+✔ closing raw details aborts a pending log read but keeps already verified event data (0.686618ms)
+✔ partial bounded pages wait for a later pulse or explicit read-more action (5.326746ms)
+✔ a failed read never consumes cursors, invokes a write or falls back to full status (2.195293ms)
+✔ foreign backend or build identity in an otherwise valid packet is rejected (0.860182ms)
+✔ malformed compact counters disable output requests instead of inventing complete empty history (1.539015ms)
+✔ integrated compact panel reads visible behavior events and formats logs only after details open (402.199177ms)
+✖ integrated preview tab and closed dialog stop output reads while main status polling remains (229.847111ms)
+✔ compact status errors are not retried as a full-raw request (160.688016ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 947.015416
+
+✖ failing tests:
+
+test at scripts/tests/project-job-output-ui.test.mjs:165:1
+✖ integrated preview tab and closed dialog stop output reads while main status polling remains (229.847111ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-job-output-ui.test.mjs:169:145)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

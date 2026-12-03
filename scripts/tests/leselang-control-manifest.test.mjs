@@ -4,13 +4,13 @@ import { describeLeselangControl, LESELANG_OPERATION_POLICIES } from '../../engi
 import { LESELANG_OPERATIONS, captureLeselangRun } from '../../engine/leselang-control.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 
-const ready = { runtimeAvailable: true, canPropose: true, behaviorCreationAvailable: true, animationDirectoryAvailable: true };
+const ready = { runtimeAvailable: true, canPropose: true, behaviorCreationAvailable: true, animationDirectoryAvailable: true, behaviorReferencesAvailable: true };
 const operation = (manifest, name) => manifest.operations.find(item => item.name === name);
 
 test('control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures', () => {
   const manifest = describeLeselangControl(ready);
   const counts = manifest.operations.reduce((groups, item) => { (groups[item.effect] ||= []).push(item); return groups; }, {});
-  assert.equal(counts.read.length, 13); assert.equal(counts.pure.length, 1); assert.equal(counts.propose.length, 2);
+  assert.equal(counts.read.length, 17); assert.equal(counts.pure.length, 3); assert.equal(counts.propose.length, 2);
   assert.equal(manifest.coverage, 'incremental'); assert.equal(manifest.snapshot, 'saved-world');
   assert.ok(manifest.operations.every(item => item.available && item.unavailableReasons.length === 0));
   assert.deepEqual(manifest.operations.filter(item => item.command).map(item => item.command), ['property.set', 'behavior.create']);
@@ -27,6 +27,13 @@ test('missing host domains disable exactly the affected operations while saved-W
   assert.deepEqual(operation(manifest, 'studio.animation.clips.page').unavailableReasons, ['animation_directory_unavailable']);
   assert.deepEqual(operation(manifest, 'studio.behavior.creation.animation.fill').unavailableReasons,
     ['behavior_creation_unavailable', 'animation_directory_unavailable']);
+  assert.deepEqual(operation(manifest, 'studio.behavior.creation.menu.append').unavailableReasons,
+    ['behavior_creation_unavailable', 'behavior_references_unavailable']);
+  const referencesOnly = describeLeselangControl({ runtimeAvailable: true, behaviorReferencesAvailable: true });
+  assert.deepEqual(operation(referencesOnly, 'studio.behavior.creation.menu.members.page').unavailableReasons, ['behavior_creation_unavailable']);
+  const menuReady = describeLeselangControl({ runtimeAvailable: true, behaviorCreationAvailable: true, behaviorReferencesAvailable: true });
+  assert.equal(operation(menuReady, 'studio.behavior.creation.menu.set_target').available, true);
+  assert.equal(operation(menuReady, 'studio.behavior.creation.animation.fill').available, false);
   const animationOnly = describeLeselangControl({ runtimeAvailable: true, animationDirectoryAvailable: true });
   assert.equal(operation(animationOnly, 'studio.animation.clip.summary').available, true);
   assert.equal(operation(animationOnly, 'studio.behavior.creation.animation.fill').available, false);

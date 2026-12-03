@@ -1,3 +1,4 @@
+import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from '../../engine/project-job-output.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -355,7 +356,8 @@ export function createProjectBuildService(root, {
     await catalogRead;
   }
 
-  async function status({ refresh = false } = {}) {
+  async function status({ refresh = false, raw = true } = {}) {
+    if (typeof raw !== 'boolean') throw fail('build_request_invalid', 'Select a valid output mode.');
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
     await readProjectCatalog({ refresh });
     const tool = await toolState();
@@ -379,10 +381,24 @@ export function createProjectBuildService(root, {
     }
     return { ...tool, assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
       scenes: visibleScenes, previewDocuments: clone(previewDocuments), catalogDiagnostic: clone(catalogDiagnostic),
-      job: clone(job), latestBuild: clone(latestBuild), projects: publicProjects(),
+      job: raw || job === null ? clone(job) : clone({ ...Object.fromEntries(Object.entries(job).filter(([key]) => !['logs', 'events'].includes(key))),
+        output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } }), latestBuild: clone(latestBuild), projects: publicProjects(),
       projectManagement: { format: 'viento-backend-project-management', schemaVersion: 1, scope: 'host-catalog',
         retentionLimit: 3, preservedCount: [...projects.values()].filter(entry => entry.retention === 'preserved').length,
         previousSessions: 'explicit-verify', ...(enabled && deliveryEnabled ? { delivery: 'viento-build-delivery-v1' } : {}), catalogDiagnostic: clone(projectCatalogDiagnostic) } };
+  }
+
+  function currentTask() {
+    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
+    return captureProjectJobTask(job);
+  }
+  function readOutput(request) {
+    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
+    let input;
+    try { input = captureProjectJobOutputRequest(request); }
+    catch { throw fail('build_request_invalid', 'Invalid build output request.'); }
+    if (input.jobId !== job?.id) throw fail('build_job_missing', 'Build task is not available.', 404);
+    return captureProjectJobOutput(job, input);
   }
 
   async function checkTool() {
@@ -936,7 +952,7 @@ export function createProjectBuildService(root, {
     } catch (error) { dispose(); throw error; }
   }
 
-  const service = { status, command, deliveryPlan, close() {
+  const service = { status, currentTask, readOutput, command, deliveryPlan, close() {
     if (closePromise) return closePromise;
     closed = true;
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }

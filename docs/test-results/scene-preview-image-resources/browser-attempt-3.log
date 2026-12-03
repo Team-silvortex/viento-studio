@@ -1,0 +1,20 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at Proxy.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:24:186)
+    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:160:85 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+{
+  "ok": false,
+  "assertions": 19,
+  "steps": [],
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at Proxy.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:24:186)\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-preview-image-resources-smoke.mjs:160:85",
+  "output": "/tmp/viento-native-step4/browser/attempt-3"
+}

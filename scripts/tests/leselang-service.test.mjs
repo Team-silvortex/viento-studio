@@ -85,11 +85,11 @@ async function fixture(t, options = {}) {
 }
 const errorCode = code => error => error.errorCode === code;
 
-test('catalog reflects sixteen operations and tool availability without executing a worker or writing', async t => {
+test('catalog reflects twenty-two operations and tool availability without executing a worker or writing', async t => {
   const f = await fixture(t, { unavailable: true }), before = await fingerprints(f.root);
   const catalog = await f.service.catalog();
   assert.equal(catalog.supported, true); assert.equal(catalog.available, false); assert.equal(catalog.profile, 'lese.operations');
-  assert.equal(catalog.operations.length, 16); assert.deepEqual(catalog.world, { id: f.view.worldId, revision: f.view.revision });
+  assert.equal(catalog.operations.length, 22); assert.deepEqual(catalog.world, { id: f.view.worldId, revision: f.view.revision });
   assert.deepEqual(await fingerprints(f.root), before); assert.equal(f.calls.length, 0);
   await assert.rejects(f.service.run(f.input('summary')), errorCode('leselang_worker_unavailable'));
 });

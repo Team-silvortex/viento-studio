@@ -1,0 +1,188 @@
+{
+  "reviewedAt": "2026-12-03T12:05:39.548Z",
+  "scope": "Read-only review of the five requested architecture/roadmap docs and allowed-change integrity; no tests executed.",
+  "baseline": {
+    "path": "/tmp/viento-native-direction/all-before.json",
+    "sha256": "ab680a5ea5544a8ff3c9d7768fabaeee251f6dae9e1814b55f03b6f2d03b62d1",
+    "files": 18853
+  },
+  "inputs": {
+    "docs/adr/0009-progressive-native-studio.md": {
+      "sha256": "07745d96ec9802d0879a800dd1a66949295f53e6f5b829f3380b7aa34b1d1a88",
+      "bytes": 9262
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "b1f599a4dbc6d1f74d7421ba6f12b03a5421942a8fecef2f02b751ff272faf90",
+      "bytes": 56504
+    },
+    "docs/ROADMAP.md": {
+      "sha256": "8088f7203c5ffafaf78630c32c154a34fe6d263d2367fbb1ca3a8688d0478a3b",
+      "bytes": 13656
+    },
+    "docs/STUDIO_MODULES.md": {
+      "sha256": "1a91f6eb06edfbb959d3af3d995e3984a0883c14dcb8c0f8706303fdd501f31a",
+      "bytes": 16305
+    },
+    "docs/README.md": {
+      "sha256": "cb0aa01557e7006073e4c9031623fb8e9d104e53a644cc35ca14d8f18af2a8bd",
+      "bytes": 8099
+    }
+  },
+  "integrity": {
+    "unchanged": 18847,
+    "changed": [
+      {
+        "file": "docs/ARCHITECTURE.md",
+        "before": "a94e2cdaece07dfc3708f03aca4cdaceaed9bfb9d9cf9be2b61e4989ff80e9ee",
+        "after": "b1f599a4dbc6d1f74d7421ba6f12b03a5421942a8fecef2f02b751ff272faf90",
+        "allowed": true
+      },
+      {
+        "file": "docs/README.md",
+        "before": "747b8a8d34e426b5877a10593addf96f7289576734eee152439138733b3af309",
+        "after": "cb0aa01557e7006073e4c9031623fb8e9d104e53a644cc35ca14d8f18af2a8bd",
+        "allowed": true
+      },
+      {
+        "file": "docs/ROADMAP.md",
+        "before": "38d3e17506866bfdde359a7c0208d570c95df6ee9eb501cd3d8fa4166613fa7f",
+        "after": "8088f7203c5ffafaf78630c32c154a34fe6d263d2367fbb1ca3a8688d0478a3b",
+        "allowed": true
+      },
+      {
+        "file": "docs/STUDIO_MODULES.md",
+        "before": "03ed5bd707dc2b8232857f3690a82d3c7d1ec0c7a69b62c284d3e6559391c0f4",
+        "after": "1a91f6eb06edfbb959d3af3d995e3984a0883c14dcb8c0f8706303fdd501f31a",
+        "allowed": true
+      },
+      {
+        "file": "docs/function-atlas.html",
+        "before": "779bc9fb6d026566ac01e3b2dd7ae56eb69a44fa5612a5b66991e07cf062600c",
+        "after": "8c19d19b8076d3e2f152fef8424826ca285f33b54f68a5831f37dc03a6579d27",
+        "allowed": true
+      },
+      {
+        "file": "docs/function-atlas.json",
+        "before": "9effa00f08e56a68ad54341f249dd32831e657983e9bf84b15b0a9e26574f660",
+        "after": "51b9fe0ce35aa8ce21809ac04858012ef0a9eb8fc8feef13f85e526a99d72c46",
+        "allowed": true
+      }
+    ],
+    "missing": [],
+    "newPaths": [
+      {
+        "file": "docs/adr/0009-progressive-native-studio.md",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/README.md",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/doc-links.json",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/inventory.json",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/preservation.json",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/review.json",
+        "allowed": true
+      },
+      {
+        "file": "docs/test-results/native-direction-2026-12-03/verification.json",
+        "allowed": true
+      }
+    ],
+    "unexpectedChanges": [],
+    "unexpectedNewPaths": [],
+    "oldProofChanges": [],
+    "firstMenuProofFiles": 225,
+    "firstMenuProofChanges": []
+  },
+  "conclusions": [
+    "Accepted direction is distinguished from implementation; current Node JS orchestration and synchronous Rust/WASM are described accurately.",
+    "Nuis proximity to Rust is explicitly attributed to the user and does not imply ABI/FFI/zero-copy semantics or measured performance.",
+    "Concurrent capture coalescing retains independent consumer cancellation and result ownership; no completed capture cache is authorized by the ADR.",
+    "Hash, inventory, registration and transaction/package fences remain required; size/mtime/watchers are not admitted as source revisions.",
+    "Portable values, explicit errors, source offsets, author review/apply, unknown outcomes and resource/session lifetime remain separate from carriers and game runtime."
+  ],
+  "findings": [],
+  "initiallyReportedWordingIssue": {
+    "file": "docs/ARCHITECTURE.md",
+    "text": "request-scoped reuse is the first candidate",
+    "stillPresent": false
+  },
+  "ok": true,
+  "atlas": {
+    "baseline": "/tmp/viento-native-direction/atlas-before.json",
+    "semanticSections": [
+      {
+        "key": "schemaVersion",
+        "exact": true
+      },
+      {
+        "key": "meta",
+        "exact": true
+      },
+      {
+        "key": "axes",
+        "exact": true
+      },
+      {
+        "key": "bindings",
+        "exact": true
+      },
+      {
+        "key": "cells",
+        "exact": true
+      },
+      {
+        "key": "evidence",
+        "exact": true
+      },
+      {
+        "key": "dependencies",
+        "exact": true
+      },
+      {
+        "key": "workflows",
+        "exact": true
+      },
+      {
+        "key": "legacyCoverage",
+        "exact": true
+      },
+      {
+        "key": "priorities",
+        "exact": true
+      }
+    ],
+    "existingCellCount": 3444,
+    "currentCellCount": 3444,
+    "existingEvidenceCount": 4043,
+    "currentEvidenceCount": 4043,
+    "sourceFingerprintChanges": [
+      "docs/ARCHITECTURE.md",
+      "docs/ROADMAP.md",
+      "docs/STUDIO_MODULES.md"
+    ]
+  },
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "file": "docs/ARCHITECTURE.md",
+      "line": 92,
+      "title": "Align the first candidate with concurrent-only coalescing",
+      "body": "The saved-project-read table calls request-scoped reuse the first candidate, while ADR0009 and ROADMAP explicitly defer reuse of a completed capture to a separate freshness/cancellation contract. Prefer concurrent read coalescing to keep the initial scope precise.",
+      "resolved": true,
+      "followupReadAt": "2026-12-03T12:05:39.548Z",
+      "resolution": "Actual follow-up source read confirms the table now specifies equivalent concurrent read coalescing; completed-capture reuse remains deferred."
+    }
+  ]
+}

@@ -445,6 +445,28 @@ test('source apply propagates live origin ownership to the asynchronous editor h
   }
 });
 
+test('source apply bridge forwards the exact owner signal so cancellation retires final worker preparation', async () => {
+  let layout, received; const controller = new AbortController(), entered = deferred(), writes = [];
+  const h = await harness({ applySceneDraft: async (proposal, ownership) => {
+    received = ownership; entered.resolve();
+    assert.equal(ownership.signal, controller.signal);
+    assert.equal(ownership.isCurrent(), true);
+    await new Promise((resolve, reject) => ownership.signal.addEventListener('abort', () => {
+      reject(Object.assign(new Error('Final source task cancelled'), { name: 'AbortError', errorCode: 'scene_source_task_cancelled' }));
+    }, { once: true }));
+    writes.push(proposal); return { applied: true };
+  }, overrides: {
+    setupSceneLayout: options => { layout = options; return { setAvailable() {}, setSourceAvailable() {} }; },
+  } });
+  h.controller.setAvailable(true, [], { scenePreview: true });
+  Object.assign(h.current, { dirty: true, sceneDraftWritable: true, sceneDraftPath: scenes[0].sourcePath });
+  const proposal = { sceneId: scenes[0].id, sourcePath: scenes[0].sourcePath };
+  const pending = layout.applySourceDraft(proposal, { signal: controller.signal, isCurrent: () => true });
+  await entered.promise; assert.equal(received.signal, controller.signal); controller.abort();
+  await assert.rejects(pending, { name: 'AbortError', errorCode: 'scene_source_task_cancelled' });
+  assert.deepEqual(writes, []); assert.equal(h.calls.some(call => call.request.method === 'POST'), false);
+});
+
 test('problem rows belong to their task rather than the selected scene, and replaced rows cannot navigate', async () => {
   const diagnostic = { code: 'build_actor_value', sourcePath: scenes[0].sourcePath, propertyPath: '/actors/0/speed' };
   const first = job('plan', 'failed', { diagnostics: [diagnostic] });

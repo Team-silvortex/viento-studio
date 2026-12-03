@@ -1,0 +1,1109 @@
+TAP version 13
+# Subtest: a recipe batch starts with one chosen instance and exposes all stable identities without changing source
+ok 1 - a recipe batch starts with one chosen instance and exposes all stable identities without changing source
+  ---
+  duration_ms: 145.091173
+  type: 'test'
+  ...
+# Subtest: opening without a chosen identity defaults to the first instance; unknown initial identity grants no foreign target
+ok 2 - opening without a chosen identity defaults to the first instance; unknown initial identity grants no foreign target
+  ---
+  duration_ms: 124.440093
+  type: 'test'
+  ...
+# Subtest: outline search, descendant groups, checkbox toggles and selection actions are view state only
+ok 3 - outline search, descendant groups, checkbox toggles and selection actions are view state only
+  ---
+  duration_ms: 71.485082
+  type: 'test'
+  ...
+# Subtest: an entire gesture crosses different offsets in one history step and reviews only net changed targets
+ok 4 - an entire gesture crosses different offsets in one history step and reviews only net changed targets
+  ---
+  duration_ms: 87.243386
+  type: 'test'
+  ...
+# Subtest: all six alignments use resolved sizes and each can be undone as one batch
+ok 5 - all six alignments use resolved sizes and each can be undone as one batch
+  ---
+  duration_ms: 376.997939
+  type: 'test'
+  ...
+# Subtest: one locally out-of-range target rejects the whole gesture and preserves redo and every sibling position
+ok 6 - one locally out-of-range target rejects the whole gesture and preserves redo and every sibling position
+  ---
+  duration_ms: 50.362695
+  type: 'test'
+  ...
+# Subtest: selection changes retain reviewed geometry, while unknown or mismatched gesture targets cannot mutate it
+ok 7 - selection changes retain reviewed geometry, while unknown or mismatched gesture targets cannot mutate it
+  ---
+  duration_ms: 87.985213
+  type: 'test'
+  ...
+# Subtest: numeric edits move only the selected instance and a completed change invalidates prior approval
+ok 8 - numeric edits move only the selected instance and a completed change invalidates prior approval
+  ---
+  duration_ms: 61.74088
+  type: 'test'
+  ...
+# Subtest: unfinished and silently changed raw input cannot approve, select, align or apply a different position
+ok 9 - unfinished and silently changed raw input cannot approve, select, align or apply a different position
+  ---
+  duration_ms: 88.244791
+  type: 'test'
+  ...
+# Subtest: returning every moved instance to its opening position produces no empty override or approval
+ok 10 - returning every moved instance to its opening position produces no empty override or approval
+  ---
+  duration_ms: 64.47782
+  type: 'test'
+  ...
+# Subtest: pan, snap, grid and zoom controls keep independent history and source bytes
+ok 11 - pan, snap, grid and zoom controls keep independent history and source bytes
+  ---
+  duration_ms: 50.319594
+  type: 'test'
+  ...
+# Subtest: Ctrl+S checks then applies one batch and undo shortcuts remain local
+ok 12 - Ctrl+S checks then applies one batch and undo shortcuts remain local
+  ---
+  duration_ms: 65.062579
+  type: 'test'
+  ...
+# Subtest: cancel and Escape discard only the batch; declining retains selected instances and geometry history
+ok 13 - cancel and Escape discard only the batch; declining retains selected instances and geometry history
+  ---
+  duration_ms: 45.809079
+  type: 'test'
+  ...
+# Subtest: source, capability and originating preview changes invalidate approval while retaining all batch positions
+ok 14 - source, capability and originating preview changes invalidate approval while retaining all batch positions
+  ---
+  duration_ms: 261.791226
+  type: 'test'
+  ...
+# Subtest: dependency failure retains the complete candidate, target list and diagnostics without approving application
+ok 15 - dependency failure retains the complete candidate, target list and diagnostics without approving application
+  ---
+  duration_ms: 38.872378
+  type: 'test'
+  ...
+# Subtest: pending checks lock selection, movement and numeric input; stale validation cannot approve a changed source
+ok 16 - pending checks lock selection, movement and numeric input; stale validation cannot approve a changed source
+  ---
+  duration_ms: 39.126307
+  type: 'test'
+  ...
+# Subtest: a closed check cannot approve or paint over a reopened batch layout
+ok 17 - a closed check cannot approve or paint over a reopened batch layout
+  ---
+  duration_ms: 42.317189
+  type: 'test'
+  ...
+# Subtest: an ambiguous apply result never claims success or discards the editable batch
+ok 18 - an ambiguous apply result never claims success or discards the editable batch
+  ---
+  duration_ms: 283.990268
+  type: 'test'
+  ...
+# Subtest: forced close invalidates a pending apply guard before source memory can be replaced
+ok 19 - forced close invalidates a pending apply guard before source memory can be replaced
+  ---
+  duration_ms: 39.658899
+  type: 'test'
+  ...
+# Subtest: a stale asynchronous opening releases its Rust batch without replacing a newer layout
+ok 20 - a stale asynchronous opening releases its Rust batch without replacing a newer layout
+  ---
+  duration_ms: 27.565437
+  type: 'test'
+  ...
+# Subtest: an asynchronous opening failure loses its alert and cannot disturb a closed originating preview
+ok 21 - an asynchronous opening failure loses its alert and cannot disturb a closed originating preview
+  ---
+  duration_ms: 17.312088
+  type: 'test'
+  ...
+# Subtest: closing and destroying release only owned image copies and every Rust batch
+ok 22 - closing and destroying release only owned image copies and every Rust batch
+  ---
+  duration_ms: 30.504667
+  type: 'test'
+  ...
+# Subtest: a history core failure retains geometry and does not obstruct batch teardown
+ok 23 - a history core failure retains geometry and does not obstruct batch teardown
+  ---
+  duration_ms: 28.893185
+  type: 'test'
+  ...
+# Subtest: batch canvas and parent feedback messages are complete in English and Japanese
+ok 24 - batch canvas and parent feedback messages are complete in English and Japanese
+  ---
+  duration_ms: 0.809132
+  type: 'test'
+  ...
+# Subtest: batch layout retains the exact preview image without allocating a canvas and outlives parent release
+ok 25 - batch layout retains the exact preview image without allocating a canvas and outlives parent release
+  ---
+  duration_ms: 28.218176
+  type: 'test'
+  ...
+# Subtest: batch layout retains before hashing and releases a cancelled pending opening immediately
+ok 26 - batch layout retains before hashing and releases a cancelled pending opening immediately
+  ---
+  duration_ms: 18.541411
+  type: 'test'
+  ...
+# Subtest: batch layout reopening releases only the replaced pending image lease
+ok 27 - batch layout reopening releases only the replaced pending image lease
+  ---
+  duration_ms: 26.520773
+  type: 'test'
+  ...
+# Subtest: batch layout failed openings release their image lease and a provenance mismatch never clones
+ok 28 - batch layout failed openings release their image lease and a provenance mismatch never clones
+  ---
+  duration_ms: 17.231257
+  type: 'test'
+  ...
+# Subtest: a clean recipe shows the complete scene but grants movement only to its fixed instance
+ok 29 - a clean recipe shows the complete scene but grants movement only to its fixed instance
+  ---
+  duration_ms: 143.580542
+  type: 'test'
+  ...
+# Subtest: one world-space movement reviews a position-only exact recipe patch before guarded memory application
+ok 30 - one world-space movement reviews a position-only exact recipe patch before guarded memory application
+  ---
+  duration_ms: 83.532045
+  type: 'test'
+  ...
+# Subtest: one gesture is one history step; returning to the opening position makes the recipe a no-op
+ok 31 - one gesture is one history step; returning to the opening position makes the recipe a no-op
+  ---
+  duration_ms: 92.968657
+  type: 'test'
+  ...
+# Subtest: moving an inherited first-placement position adds only its local override and returning to origin adds none
+ok 32 - moving an inherited first-placement position adds only its local override and returning to origin adds none
+  ---
+  duration_ms: 61.845908
+  type: 'test'
+  ...
+# Subtest: world coordinates that produce an invalid local coordinate retain positions, history and unfinished input
+ok 33 - world coordinates that produce an invalid local coordinate retain positions, history and unfinished input
+  ---
+  duration_ms: 59.043526
+  type: 'test'
+  ...
+# Subtest: unfinished or silently changed coordinate input cannot authorize a reviewed position
+ok 34 - unfinished or silently changed coordinate input cannot authorize a reviewed position
+  ---
+  duration_ms: 77.490198
+  type: 'test'
+  ...
+# Subtest: pan, snap, grid and zoom controls preserve the source and independent position history
+ok 35 - pan, snap, grid and zoom controls preserve the source and independent position history
+  ---
+  duration_ms: 56.011673
+  type: 'test'
+  ...
+# Subtest: Ctrl+S reviews then applies to the source draft and layout undo shortcuts remain local
+ok 36 - Ctrl+S reviews then applies to the source draft and layout undo shortcuts remain local
+  ---
+  duration_ms: 70.995851
+  type: 'test'
+  ...
+# Subtest: cancel and Escape discard only the local instance layout; declining preserves its history
+ok 37 - cancel and Escape discard only the local instance layout; declining preserves its history
+  ---
+  duration_ms: 36.079244
+  type: 'test'
+  ...
+# Subtest: source, mode, capability and originating preview changes invalidate approval without discarding local positions
+ok 38 - source, mode, capability and originating preview changes invalidate approval without discarding local positions
+  ---
+  duration_ms: 259.690354
+  type: 'test'
+  ...
+# Subtest: dependency validation failure keeps the candidate and coordinates without approving application
+ok 39 - dependency validation failure keeps the candidate and coordinates without approving application
+  ---
+  duration_ms: 48.67995
+  type: 'test'
+  ...
+# Subtest: pending checks lock movement and late validation cannot restore approval for a changed source
+ok 40 - pending checks lock movement and late validation cannot restore approval for a changed source
+  ---
+  duration_ms: 42.371502
+  type: 'test'
+  ...
+# Subtest: a closed check cannot approve or paint over a reopened instance layout
+ok 41 - a closed check cannot approve or paint over a reopened instance layout
+  ---
+  duration_ms: 47.320422
+  type: 'test'
+  ...
+# Subtest: an ambiguous apply result never claims success or releases the editable layout
+ok 42 - an ambiguous apply result never claims success or releases the editable layout
+  ---
+  duration_ms: 223.219061
+  type: 'test'
+  ...
+# Subtest: a forced close invalidates a pending host guard before it can replace source memory
+ok 43 - a forced close invalidates a pending host guard before it can replace source memory
+  ---
+  duration_ms: 35.016204
+  type: 'test'
+  ...
+# Subtest: a stale asynchronous opening releases its Rust draft and cannot replace a newer layout
+ok 44 - a stale asynchronous opening releases its Rust draft and cannot replace a newer layout
+  ---
+  duration_ms: 26.508379
+  type: 'test'
+  ...
+# Subtest: closing and destroying release only cloned preview images and every owned Rust draft
+ok 45 - closing and destroying release only cloned preview images and every owned Rust draft
+  ---
+  duration_ms: 27.209989
+  type: 'test'
+  ...
+# Subtest: a history operation failure retains the last Rust geometry and cannot obstruct local teardown
+ok 46 - a history operation failure retains the last Rust geometry and cannot obstruct local teardown
+  ---
+  duration_ms: 26.408751
+  type: 'test'
+  ...
+# Subtest: the instance layout messages and new preview entry are complete in English and Japanese
+ok 47 - the instance layout messages and new preview entry are complete in English and Japanese
+  ---
+  duration_ms: 0.871409
+  type: 'test'
+  ...
+# Subtest: instance layout retains the exact preview image without allocating a canvas and outlives parent release
+ok 48 - instance layout retains the exact preview image without allocating a canvas and outlives parent release
+  ---
+  duration_ms: 21.982244
+  type: 'test'
+  ...
+# Subtest: instance layout retains before hashing and releases a cancelled pending opening immediately
+ok 49 - instance layout retains before hashing and releases a cancelled pending opening immediately
+  ---
+  duration_ms: 22.582022
+  type: 'test'
+  ...
+# Subtest: instance layout reopening releases only the replaced pending image lease
+ok 50 - instance layout reopening releases only the replaced pending image lease
+  ---
+  duration_ms: 26.100351
+  type: 'test'
+  ...
+# Subtest: instance layout failed openings release their image lease and a provenance mismatch never clones
+ok 51 - instance layout failed openings release their image lease and a provenance mismatch never clones
+  ---
+  duration_ms: 17.581235
+  type: 'test'
+  ...
+# Subtest: recipe preview identifies its read-only origin and forbids all layout writes even with a forged editing grant
+not ok 52 - recipe preview identifies its read-only origin and forbids all layout writes even with a forged editing grant
+  ---
+  duration_ms: 38.693693
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'error' !== 'ready'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ready'
+  actual: 'error'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:77:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: recipe actor inspector exposes separate exact override, offset and identity sources while inherited projection fields retain their own origin
+not ok 53 - recipe actor inspector exposes separate exact override, offset and identity sources while inherited projection fields retain their own origin
+  ---
+  duration_ms: 27.385068
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.selectActor (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:70:116)
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:92:68)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: scene and group recipe sources retain exact recipe locations and group composition identity
+not ok 54 - scene and group recipe sources retain exact recipe locations and group composition identity
+  ---
+  duration_ms: 27.594863
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading '1')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:110:94)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: recipe drafts keep exact contributor navigation in the current text and cannot enter draft layout
+not ok 55 - recipe drafts keep exact contributor navigation in the current text and cannot enter draft layout
+  ---
+  duration_ms: 30.184775
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:126:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.selectActor (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:70:116)
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:130:48)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: invalid recipe drafts preserve the last valid contributor closures and label composition diagnostics
+not ok 56 - invalid recipe drafts preserve the last valid contributor closures and label composition diagnostics
+  ---
+  duration_ms: 26.360972
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:140:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.selectActor (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:70:116)
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:142:117)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: recipe draft responses from stale editor sessions are released without painting or granting edits
+not ok 57 - recipe draft responses from stale editor sessions are released without painting or granting edits
+  ---
+  duration_ms: 37.709231
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:156:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'args')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-composition-preview-ui.test.mjs:161:88)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: untrusted recipe marker identity, revisions and composition budgets fail before rendering
+ok 58 - untrusted recipe marker identity, revisions and composition budgets fail before rendering
+  ---
+  duration_ms: 109.209651
+  type: 'test'
+  ...
+# Subtest: recipe-only projects offer current recipe previews and drafts while build selectors and jobs remain empty
+ok 59 - recipe-only projects offer current recipe previews and drafts while build selectors and jobs remain empty
+  ---
+  duration_ms: 669.043821
+  type: 'test'
+  ...
+# Subtest: mixed projects remember separate preview and build choices, filter forged picker values and preserve ordinary scene editing
+ok 60 - mixed projects remember separate preview and build choices, filter forged picker values and preserve ordinary scene editing
+  ---
+  duration_ms: 524.179675
+  type: 'test'
+  ...
+# Subtest: draft preview posts only the current scene source and stays read-only until a saved preview replaces it
+ok 61 - draft preview posts only the current scene source and stays read-only until a saved preview replaces it
+  ---
+  duration_ms: 81.524649
+  type: 'test'
+  ...
+# Subtest: invalid draft keeps saved canvas and outline while diagnostics navigate the failed draft revision
+ok 62 - invalid draft keeps saved canvas and outline while diagnostics navigate the failed draft revision
+  ---
+  duration_ms: 26.710349
+  type: 'test'
+  ...
+# Subtest: last valid draft source links keep their own hash, and saved projection links never carry the draft flag
+ok 63 - last valid draft source links keep their own hash, and saved projection links never carry the draft flag
+  ---
+  duration_ms: 40.339749
+  type: 'test'
+  ...
+# Subtest: source reads abandoned by an editor token change or scene switch never issue a draft request
+ok 64 - source reads abandoned by an editor token change or scene switch never issue a draft request
+  ---
+  duration_ms: 46.585049
+  type: 'test'
+  ...
+# Subtest: late draft responses after an unrendered token change are released and do not leave the UI loading
+ok 65 - late draft responses after an unrendered token change are released and do not leave the UI loading
+  ---
+  duration_ms: 18.924331
+  type: 'test'
+  ...
+# Subtest: draft context loss cancels immediately and releases a late preview without crossing editor sessions
+ok 66 - draft context loss cancels immediately and releases a late preview without crossing editor sessions
+  ---
+  duration_ms: 19.88058
+  type: 'test'
+  ...
+# Subtest: draft images decode beside the valid preview, then atomically replace and release its resources
+ok 67 - draft images decode beside the valid preview, then atomically replace and release its resources
+  ---
+  duration_ms: 27.824926
+  type: 'test'
+  ...
+# Subtest: token changes during image decoding discard candidate canvases and retain the valid scene
+ok 68 - token changes during image decoding discard candidate canvases and retain the valid scene
+  ---
+  duration_ms: 27.028046
+  type: 'test'
+  ...
+# Subtest: hiding while draft resources are pending releases both snapshots and forbids a late paint
+ok 69 - hiding while draft resources are pending releases both snapshots and forbids a late paint
+  ---
+  duration_ms: 21.922311
+  type: 'test'
+  ...
+# Subtest: unavailable or unreadable draft content preserves the last valid canvas and can be retried
+ok 70 - unavailable or unreadable draft content preserves the last valid canvas and can be retried
+  ---
+  duration_ms: 31.00066
+  type: 'test'
+  ...
+# Subtest: an invalid saved scene can be repaired in a draft without saving it first
+ok 71 - an invalid saved scene can be repaired in a draft without saving it first
+  ---
+  duration_ms: 37.833414
+  type: 'test'
+  ...
+# Subtest: untrusted draft responses cannot grant editing or omit the draft provenance
+ok 72 - untrusted draft responses cannot grant editing or omit the draft provenance
+  ---
+  duration_ms: 39.896295
+  type: 'test'
+  ...
+# Subtest: request limits and changed saved baselines explain why the draft could not be previewed
+ok 73 - request limits and changed saved baselines explain why the draft could not be previewed
+  ---
+  duration_ms: 24.150894
+  type: 'test'
+  ...
+# Subtest: creating, busy, unmatched and unavailable contexts guard draft actions even for synthetic clicks
+ok 74 - creating, busy, unmatched and unavailable contexts guard draft actions even for synthetic clicks
+  ---
+  duration_ms: 23.890303
+  type: 'test'
+  ...
+# Subtest: closing the draft preview permits natural source edits and reopening keeps the last valid snapshot on errors
+ok 75 - closing the draft preview permits natural source edits and reopening keeps the last valid snapshot on errors
+  ---
+  duration_ms: 48.347965
+  type: 'test'
+  ...
+# Subtest: a retained hidden draft is cleared when the selected scene changes
+ok 76 - a retained hidden draft is cleared when the selected scene changes
+  ---
+  duration_ms: 29.475
+  type: 'test'
+  ...
+# Subtest: saved sprite preview charges and decodes the full grid once, then releases it on refresh
+ok 77 - saved sprite preview charges and decodes the full grid once, then releases it on refresh
+  ---
+  duration_ms: 37.863621
+  type: 'test'
+  ...
+# Subtest: oversized sprite grids become bounded missing-image placeholders without fetching or allocating canvases
+ok 78 - oversized sprite grids become bounded missing-image placeholders without fetching or allocating canvases
+  ---
+  duration_ms: 27.5086
+  type: 'test'
+  ...
+# Subtest: an oversized grid cannot poison the budget for an unrelated ordinary image
+ok 79 - an oversized grid cannot poison the budget for an unrelated ordinary image
+  ---
+  duration_ms: 26.502578
+  type: 'test'
+  ...
+# Subtest: failed image decoding releases its reservation before the next resource is admitted
+ok 80 - failed image decoding releases its reservation before the next resource is admitted
+  ---
+  duration_ms: 25.776733
+  type: 'test'
+  ...
+# Subtest: layout moves remain a draft; review and save submit fixed source versions without expanding inheritance
+ok 81 - layout moves remain a draft; review and save submit fixed source versions without expanding inheritance
+  ---
+  duration_ms: 111.470193
+  type: 'test'
+  ...
+# Subtest: one move is one undo step and changing a reviewed draft disables its old approval
+ok 82 - one move is one undo step and changing a reviewed draft disables its old approval
+  ---
+  duration_ms: 47.606339
+  type: 'test'
+  ...
+# Subtest: invalid numeric input stays unsaved and cannot silently submit the previous coordinates
+ok 83 - invalid numeric input stays unsaved and cannot silently submit the previous coordinates
+  ---
+  duration_ms: 36.301673
+  type: 'test'
+  ...
+# Subtest: close, escape, and reload honor unsaved layout confirmation and busy protection
+ok 84 - close, escape, and reload honor unsaved layout confirmation and busy protection
+  ---
+  duration_ms: 26.964557
+  type: 'test'
+  ...
+# Subtest: source conflicts retain coordinates and do not silently rebase or overwrite
+ok 85 - source conflicts retain coordinates and do not silently rebase or overwrite
+  ---
+  duration_ms: 27.57233
+  type: 'test'
+  ...
+# Subtest: unknown apply is verified through read-only source comparison, never submitted twice
+ok 86 - unknown apply is verified through read-only source comparison, never submitted twice
+  ---
+  duration_ms: 35.394846
+  type: 'test'
+  ...
+# Subtest: unknown apply with different saved content preserves the draft and requires explicit reload
+ok 87 - unknown apply with different saved content preserves the draft and requires explicit reload
+  ---
+  duration_ms: 32.917656
+  type: 'test'
+  ...
+# Subtest: capability and document draft changes lock layout writes while preserving its draft
+ok 88 - capability and document draft changes lock layout writes while preserving its draft
+  ---
+  duration_ms: 16.843256
+  type: 'test'
+  ...
+# Subtest: malformed or mismatched successful preview responses never approve a different layout or enable saving
+ok 89 - malformed or mismatched successful preview responses never approve a different layout or enable saving
+  ---
+  duration_ms: 233.923831
+  type: 'test'
+  ...
+# Subtest: malformed or foreign apply success remains uncertain and requires verification without another mutation
+ok 90 - malformed or foreign apply success remains uncertain and requires verification without another mutation
+  ---
+  duration_ms: 267.916549
+  type: 'test'
+  ...
+# Subtest: unknown apply cannot be acknowledged by matching bytes at a removed or relocated scene path
+ok 91 - unknown apply cannot be acknowledged by matching bytes at a removed or relocated scene path
+  ---
+  duration_ms: 120.857423
+  type: 'test'
+  ...
+# Subtest: unknown apply rechecks identity after reading source and preserves the draft when registration changes mid-read
+ok 92 - unknown apply rechecks identity after reading source and preserves the draft when registration changes mid-read
+  ---
+  duration_ms: 107.333942
+  type: 'test'
+  ...
+# Subtest: failed verification reads retain the uncertain draft and allow a read-only retry
+ok 93 - failed verification reads retain the uncertain draft and allow a read-only retry
+  ---
+  duration_ms: 38.122688
+  type: 'test'
+  ...
+# Subtest: layout response validation accepts the real scene.update preview and commit including losslessly preserved source formatting
+ok 94 - layout response validation accepts the real scene.update preview and commit including losslessly preserved source formatting
+  ---
+  duration_ms: 175.007604
+  type: 'test'
+  ...
+# Subtest: layout messages have English and Japanese translations
+ok 95 - layout messages have English and Japanese translations
+  ---
+  duration_ms: 1.621761
+  type: 'test'
+  ...
+# Subtest: multi-selection remains view state; checkboxes, select all, and clear do not change the draft
+ok 96 - multi-selection remains view state; checkboxes, select all, and clear do not change the draft
+  ---
+  duration_ms: 25.81246
+  type: 'test'
+  ...
+# Subtest: one group gesture and one alignment each use one undo step and one reviewed scene update
+ok 97 - one group gesture and one alignment each use one undo step and one reviewed scene update
+  ---
+  duration_ms: 44.651801
+  type: 'test'
+  ...
+# Subtest: an invalid batch cannot partially move actors or silently discard an unfinished coordinate
+ok 98 - an invalid batch cannot partially move actors or silently discard an unfinished coordinate
+  ---
+  duration_ms: 20.522467
+  type: 'test'
+  ...
+# Subtest: conflicts freeze batch commands while keeping all selected positions and history
+ok 99 - conflicts freeze batch commands while keeping all selected positions and history
+  ---
+  duration_ms: 21.835939
+  type: 'test'
+  ...
+# Subtest: missing Rust core blocks layout edits with a translated message while retaining the saved model
+ok 100 - missing Rust core blocks layout edits with a translated message while retaining the saved model
+  ---
+  duration_ms: 10.670113
+  type: 'test'
+  ...
+# Subtest: close, cancel and reload release Rust drafts while declined discard retains the same history
+ok 101 - close, cancel and reload release Rust drafts while declined discard retains the same history
+  ---
+  duration_ms: 404.218668
+  type: 'test'
+  ...
+# Subtest: a failed dialog open disposes its Rust session and a legacy core error becomes a translated failure
+ok 102 - a failed dialog open disposes its Rust session and a legacy core error becomes a translated failure
+  ---
+  duration_ms: 152.429038
+  type: 'test'
+  ...
+# Subtest: history and coordinate core failures preserve the last Rust snapshot and unsaved close protection
+ok 103 - history and coordinate core failures preserve the last Rust snapshot and unsaved close protection
+  ---
+  duration_ms: 21.710613
+  type: 'test'
+  ...
+# Subtest: nested verification error codes enter Rust conflict state and cannot be retried as uncertain saves
+ok 104 - nested verification error codes enter Rust conflict state and cannot be retried as uncertain saves
+  ---
+  duration_ms: 68.880402
+  type: 'test'
+  ...
+# Subtest: refresh failure after an accepted apply stays saved, warns, and cannot submit the write again
+ok 105 - refresh failure after an accepted apply stays saved, warns, and cannot submit the write again
+  ---
+  duration_ms: 21.530375
+  type: 'test'
+  ...
+# Subtest: late preview responses and old close events cannot approve, unlock or replace another session
+ok 106 - late preview responses and old close events cannot approve, unlock or replace another session
+  ---
+  duration_ms: 20.743113
+  type: 'test'
+  ...
+# Subtest: late apply success after a programmatic close cannot acknowledge another session or trigger its refresh
+ok 107 - late apply success after a programmatic close cannot acknowledge another session or trigger its refresh
+  ---
+  duration_ms: 26.526112
+  type: 'test'
+  ...
+# Subtest: late verification reads stop before further reads or refresh when their session was closed
+ok 108 - late verification reads stop before further reads or refresh when their session was closed
+  ---
+  duration_ms: 30.476353
+  type: 'test'
+  ...
+# Subtest: a core failure after begin retains the last Rust phase but releases host busy state and allows confirmed close
+ok 109 - a core failure after begin retains the last Rust phase but releases host busy state and allows confirmed close
+  ---
+  duration_ms: 22.273612
+  type: 'test'
+  ...
+# Subtest: layout repeated-definition instances select, move, undo, align and serialize separately
+ok 110 - layout repeated-definition instances select, move, undo, align and serialize separately
+  ---
+  duration_ms: 27.93877
+  type: 'test'
+  ...
+# Subtest: nested group selection includes every descendant and one group alignment is one reversible layout command
+ok 111 - nested group selection includes every descendant and one group alignment is one reversible layout command
+  ---
+  duration_ms: 32.729833
+  type: 'test'
+  ...
+# Subtest: world framing keeps layout history, author positions and an existing save review intact
+ok 112 - world framing keeps layout history, author positions and an existing save review intact
+  ---
+  duration_ms: 22.211846
+  type: 'test'
+  ...
+# Subtest: saved layout borrows the captured preview image and releases it after the last consumer closes
+not ok 113 - saved layout borrows the captured preview image and releases it after the last consumer closes
+  ---
+  duration_ms: 7.433415
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-layout-ui.test.mjs:493:1'
+  failureType: 'testCodeFailure'
+  error: 'h.controller.close is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-layout-ui.test.mjs:494:44)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved layout does not clone after a mismatched or released image resource lease
+not ok 114 - saved layout does not clone after a mismatched or released image resource lease
+  ---
+  duration_ms: 9.287322
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-layout-ui.test.mjs:508:1'
+  failureType: 'testCodeFailure'
+  error: 'h.controller.close is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-layout-ui.test.mjs:509:44)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved scene preview does not require a build or runtime and never submits a write
+ok 115 - saved scene preview does not require a build or runtime and never submits a write
+  ---
+  duration_ms: 43.723485
+  type: 'test'
+  ...
+# Subtest: source links resolve inherited fields, scene fields, actor and original OC
+ok 116 - source links resolve inherited fields, scene fields, actor and original OC
+  ---
+  duration_ms: 31.538021
+  type: 'test'
+  ...
+# Subtest: unsaved drafts remain visible as saved-state previews and edit guards are checked at click time
+ok 117 - unsaved drafts remain visible as saved-state previews and edit guards are checked at click time
+  ---
+  duration_ms: 22.448882
+  type: 'test'
+  ...
+# Subtest: late replies from replaced scenes are released without overwriting the latest scene
+ok 118 - late replies from replaced scenes are released without overwriting the latest scene
+  ---
+  duration_ms: 26.468895
+  type: 'test'
+  ...
+# Subtest: hide and destruction cancel pending work, release previews, and re-opening reads fresh saved state
+ok 119 - hide and destruction cancel pending work, release previews, and re-opening reads fresh saved state
+  ---
+  duration_ms: 28.274913
+  type: 'test'
+  ...
+# Subtest: invalid saved scenes show source diagnostics and remove stale canvas content
+ok 120 - invalid saved scenes show source diagnostics and remove stale canvas content
+  ---
+  duration_ms: 33.643132
+  type: 'test'
+  ...
+# Subtest: image requests cannot use foreign hosts or arbitrary local endpoints
+ok 121 - image requests cannot use foreign hosts or arbitrary local endpoints
+  ---
+  duration_ms: 30.916832
+  type: 'test'
+  ...
+# Subtest: changing scenes during asset reads never decodes or paints the abandoned image
+ok 122 - changing scenes during asset reads never decodes or paints the abandoned image
+  ---
+  duration_ms: 31.355127
+  type: 'test'
+  ...
+# Subtest: capability loss and an empty scene stop preview requests
+ok 123 - capability loss and an empty scene stop preview requests
+  ---
+  duration_ms: 24.407637
+  type: 'test'
+  ...
+# Subtest: view controls affect only the canvas and navigation failures keep the saved preview
+ok 124 - view controls affect only the canvas and navigation failures keep the saved preview
+  ---
+  duration_ms: 25.990825
+  type: 'test'
+  ...
+# Subtest: scene preview user messages have English and Japanese translations
+ok 125 - scene preview user messages have English and Japanese translations
+  ---
+  duration_ms: 3.67274
+  type: 'test'
+  ...
+# Subtest: fit, point conversion and focal zoom preserve scene coordinates
+ok 126 - fit, point conversion and focal zoom preserve scene coordinates
+  ---
+  duration_ms: 0.690368
+  type: 'test'
+  ...
+# Subtest: canvas hit testing uses actor centers and reverse draw order throughout the scene world
+ok 127 - canvas hit testing uses actor centers and reverse draw order throughout the scene world
+  ---
+  duration_ms: 0.221987
+  type: 'test'
+  ...
+# Subtest: texture tint multiplies all RGBA channels and preserves transparent pixels
+ok 128 - texture tint multiplies all RGBA channels and preserves transparent pixels
+  ---
+  duration_ms: 0.343886
+  type: 'test'
+  ...
+# Subtest: canvas draws center-based layout and gestures change only the view
+ok 129 - canvas draws center-based layout and gestures change only the view
+  ---
+  duration_ms: 1.904302
+  type: 'test'
+  ...
+# Subtest: repeated parent refreshes retain object and inspector keyboard focus
+ok 130 - repeated parent refreshes retain object and inspector keyboard focus
+  ---
+  duration_ms: 53.667362
+  type: 'test'
+  ...
+# Subtest: refreshing a scene preserves manual view zoom while a changed viewport fits again
+ok 131 - refreshing a scene preserves manual view zoom while a changed viewport fits again
+  ---
+  duration_ms: 0.925381
+  type: 'test'
+  ...
+# Subtest: source-aware preview links carry scene and definition revisions without mixing their files or aggregate dimensions
+ok 132 - source-aware preview links carry scene and definition revisions without mixing their files or aggregate dimensions
+  ---
+  duration_ms: 23.725444
+  type: 'test'
+  ...
+# Subtest: source sidecars also locate ordinary actors and a refreshed range replaces old inspector link closures
+ok 133 - source sidecars also locate ordinary actors and a refreshed range replaces old inspector link closures
+  ---
+  duration_ms: 27.375721
+  type: 'test'
+  ...
+# Subtest: v2 repeated definitions select and locate each instance independently after row reorder
+ok 134 - v2 repeated definitions select and locate each instance independently after row reorder
+  ---
+  duration_ms: 26.866943
+  type: 'test'
+  ...
+# Subtest: preview rejects unsupported versions and repeated or missing instance identities before rendering
+ok 135 - preview rejects unsupported versions and repeated or missing instance identities before rendering
+  ---
+  duration_ms: 63.058238
+  type: 'test'
+  ...
+# Subtest: grouped saved previews use the editor sidecar and open the exact group name source
+ok 136 - grouped saved previews use the editor sidecar and open the exact group name source
+  ---
+  duration_ms: 23.191349
+  type: 'test'
+  ...
+# Subtest: invalid scene structure sidecars never paint or expose a misleading group tree
+ok 137 - invalid scene structure sidecars never paint or expose a misleading group tree
+  ---
+  duration_ms: 58.119697
+  type: 'test'
+  ...
+# Subtest: invalid Unicode title in saved scene has a specific preview diagnostic and source link
+ok 138 - invalid Unicode title in saved scene has a specific preview diagnostic and source link
+  ---
+  duration_ms: 24.846562
+  type: 'test'
+  ...
+# Subtest: world framing and selected framing stay read-only and unavailable owners cannot invoke them
+ok 139 - world framing and selected framing stay read-only and unavailable owners cannot invoke them
+  ---
+  duration_ms: 33.162127
+  type: 'test'
+  ...
+# Subtest: source layout reviews complete text and applies only to editor memory with no saved-scene capability
+ok 140 - source layout reviews complete text and applies only to editor memory with no saved-scene capability
+  ---
+  duration_ms: 80.945909
+  type: 'test'
+  ...
+# Subtest: source group selection, shared history and numeric input invalidate review without calling saved workflow
+ok 141 - source group selection, shared history and numeric input invalidate review without calling saved workflow
+  ---
+  duration_ms: 130.756546
+  type: 'test'
+  ...
+# Subtest: source Ctrl+S checks then applies to the draft, never writes the saved scene
+ok 142 - source Ctrl+S checks then applies to the draft, never writes the saved scene
+  ---
+  duration_ms: 30.616328
+  type: 'test'
+  ...
+# Subtest: cancel and Escape preserve original text, and source mode cannot invoke saved reload
+ok 143 - cancel and Escape preserve original text, and source mode cannot invoke saved reload
+  ---
+  duration_ms: 21.796255
+  type: 'test'
+  ...
+# Subtest: changed source tokens, paths and preview owners reject application and retain coordinates
+ok 144 - changed source tokens, paths and preview owners reject application and retain coordinates
+  ---
+  duration_ms: 114.626551
+  type: 'test'
+  ...
+# Subtest: pending local apply locks controls and a late host conflict never discards layout changes
+ok 145 - pending local apply locks controls and a late host conflict never discards layout changes
+  ---
+  duration_ms: 41.90843
+  type: 'test'
+  ...
+# Subtest: ambiguous host result is never treated as applied and does not refresh or close
+ok 146 - ambiguous host result is never treated as applied and does not refresh or close
+  ---
+  duration_ms: 228.462305
+  type: 'test'
+  ...
+# Subtest: late apply after a forced dialog close does not refresh or revive the disposed layout
+ok 147 - late apply after a forced dialog close does not refresh or revive the disposed layout
+  ---
+  duration_ms: 29.909116
+  type: 'test'
+  ...
+# Subtest: async source preparation discards stale instances and a later open wins without leaking images
+ok 148 - async source preparation discards stale instances and a later open wins without leaking images
+  ---
+  duration_ms: 22.002763
+  type: 'test'
+  ...
+# Subtest: closing local layout releases cloned images while leaving preview-owned images intact
+ok 149 - closing local layout releases cloned images while leaving preview-owned images intact
+  ---
+  duration_ms: 17.583108
+  type: 'test'
+  ...
+# Subtest: draft layout entry requires a fresh valid draft and preserves saved edit locks
+ok 150 - draft layout entry requires a fresh valid draft and preserves saved edit locks
+  ---
+  duration_ms: 32.008977
+  type: 'test'
+  ...
+# Subtest: invalid draft leaves its last valid picture read-only until public refreshDraft succeeds
+ok 151 - invalid draft leaves its last valid picture read-only until public refreshDraft succeeds
+  ---
+  duration_ms: 27.655207
+  type: 'test'
+  ...
+# Subtest: pending layout open is single flight and stale completion cannot change a new preview
+ok 152 - pending layout open is single flight and stale completion cannot change a new preview
+  ---
+  duration_ms: 27.562162
+  type: 'test'
+  ...
+# Subtest: source apply exposes a live owner guard to reject late host preparation before changing memory
+ok 153 - source apply exposes a live owner guard to reject late host preparation before changing memory
+  ---
+  duration_ms: 21.622077
+  type: 'test'
+  ...
+# Subtest: returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry
+ok 154 - returning a source draft to its saved baseline refreshes saved provenance instead of retaining stale draft geometry
+  ---
+  duration_ms: 20.560569
+  type: 'test'
+  ...
+# Subtest: source opening and review use the explicit async Rust task port and pass the same live owner signal
+ok 155 - source opening and review use the explicit async Rust task port and pass the same live owner signal
+  ---
+  duration_ms: 21.876966
+  type: 'test'
+  ...
+# Subtest: cancel retires a pending worker review, permits reopening and ignores its late result
+ok 156 - cancel retires a pending worker review, permits reopening and ignores its late result
+  ---
+  duration_ms: 32.611009
+  type: 'test'
+  ...
+# Subtest: observed source-token ABA cancels pending review permanently and retains local geometry
+ok 157 - observed source-token ABA cancels pending review permanently and retains local geometry
+  ---
+  duration_ms: 23.443604
+  type: 'test'
+  ...
+# Subtest: a later source open cancels pending initial worker inspection even when the old port ignores cancellation
+ok 158 - a later source open cancels pending initial worker inspection even when the old port ignores cancellation
+  ---
+  duration_ms: 12.241589
+  type: 'test'
+  ...
+# Subtest: an old close event cannot abort a newly opening source worker session
+ok 159 - an old close event cannot abort a newly opening source worker session
+  ---
+  duration_ms: 17.388542
+  type: 'test'
+  ...
+# Subtest: worker review failure retains the exact approved source and geometry, then permits retry
+ok 160 - worker review failure retains the exact approved source and geometry, then permits retry
+  ---
+  duration_ms: 31.590059
+  type: 'test'
+  ...
+# Subtest: failed worker apply preparation retains review and coordinates without saving or refreshing
+ok 161 - failed worker apply preparation retains review and coordinates without saving or refreshing
+  ---
+  duration_ms: 37.015686
+  type: 'test'
+  ...
+# Subtest: source layout retains the exact preview image without allocating a canvas and outlives parent release
+not ok 162 - source layout retains the exact preview image without allocating a canvas and outlives parent release
+  ---
+  duration_ms: 11.831148
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:314:1'
+  failureType: 'testCodeFailure'
+  error: 'h.controller.close is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:324:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: source layout retains before hashing and releases a cancelled pending opening immediately
+not ok 163 - source layout retains before hashing and releases a cancelled pending opening immediately
+  ---
+  duration_ms: 8.298652
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:329:1'
+  failureType: 'testCodeFailure'
+  error: 'h.controller.close is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:334:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: source layout reopening releases only the replaced pending image lease
+not ok 164 - source layout reopening releases only the replaced pending image lease
+  ---
+  duration_ms: 18.145025
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:340:1'
+  failureType: 'testCodeFailure'
+  error: 'h.controller.close is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-source-layout-ui.test.mjs:353:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: source layout failed openings release their image lease and a provenance mismatch never clones
+ok 165 - source layout failed openings release their image lease and a provenance mismatch never clones
+  ---
+  duration_ms: 9.349008
+  type: 'test'
+  ...
+1..165
+# tests 165
+# suites 0
+# pass 154
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2530.481588

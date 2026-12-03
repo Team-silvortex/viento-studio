@@ -48,7 +48,7 @@ async function view({ state = initial(), current = {}, forceState } = {}) {
     fetchJsonApiRequest: async (url, request) => {
       const pending = deferred(), body = request.body ? JSON.parse(request.body) : null;
       calls.push({ url, body, ...pending });
-      if (!request.method) pending.resolve({ payload: url.endsWith('?refresh=1') && forceState ? forceState : state });
+      if (!request.method) pending.resolve({ payload: new URL(url, 'http://localhost').searchParams.get('refresh') === '1' && forceState ? forceState : state });
       return pending.promise;
     },
   });
@@ -130,7 +130,7 @@ test('explicit status refresh bypasses host catalog cache and immediately reconc
   if(removed){fresh.projects=[];fresh.latestBuild=null;}
   const h=await view({state,forceState:fresh});assert.equal(h.element('projectBuildPlan').disabled,false);assert.equal(h.element('projectBuildHeadless').disabled,false);
   h.element('projectBuildRefresh').click();await flushDialogs();
-  assert.equal(h.calls.at(-1).url,`${PROJECT_BUILD_API_PATH}?refresh=1`);assert.equal(h.calls.at(-1).body,null);
+  assert.equal(h.calls.at(-1).url,`${PROJECT_BUILD_API_PATH}?raw=0&refresh=1`);assert.equal(h.calls.at(-1).body,null);
   assert.equal(h.element('projectBuildPlan').disabled,true);assert.equal(h.element('projectBuildGenerate').disabled,true);
   assert.equal(h.element('projectBuildHeadless').disabled,removed);
   if(removed){assert.match(h.element('backendProjectRuntime').textContent,/尚未设置/);assert.equal(h.element('backendProjectActivate').disabled,true);}

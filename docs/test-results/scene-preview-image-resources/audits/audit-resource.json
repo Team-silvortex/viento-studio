@@ -1,0 +1,68 @@
+{
+  "kind": "scene-layout-image-ownership-audit",
+  "method": "existing dialog harness with real scene-layout domain; count canvas copy operations (not a GPU/process-memory benchmark)",
+  "opened": true,
+  "resources": 1,
+  "sourcePixels": 16777216,
+  "copies": 1,
+  "copiedPixels": 16777216,
+  "copiedRGBABytes": 67108864,
+  "sameCanvas": false,
+  "sourceWidthAfterOpen": 4096,
+  "copyWidthAfterOpen": 4096,
+  "sourceWidthAfterClose": 4096,
+  "copyWidthAfterClose": 0,
+  "findings": [
+    {
+      "priority": "recommended-next-slice",
+      "topic": "Decoded-image ownership and deterministic release",
+      "callsites": [
+        "web/modules/app-scene-preview.js:140",
+        "web/modules/app-scene-preview.js:328",
+        "web/modules/app-scene-preview.js:399",
+        "web/modules/app-scene-preview.js:448",
+        "web/modules/app-scene-layout.js:190",
+        "web/modules/app-scene-layout.js:420",
+        "web/modules/app-scene-composition-layout.js:107",
+        "web/modules/app-scene-composition-layout.js:230",
+        "web/modules/app-scene-composition-batch-layout.js:159",
+        "web/modules/app-scene-composition-batch-layout.js:291"
+      ],
+      "evidence": "Each layout synchronously allocates and copies a full decoded image canvas solely to obtain independent release ownership. The logical per-set decoded target budget is 16M pixels; ownership copies can add another 64MiB RGBA allocation. The harness observation counts copy calls and dimensions, not GPU/process-memory usage.",
+      "minimalBoundary": "A DOM-independent bounded decoded-resource-set with acquire/release ownership; opaque drawables and renderer-specific release callback stay in the browser carrier. No global completed cache. Last live lease releases underlying drawables."
+    },
+    {
+      "priority": "handoff-lifecycle",
+      "topic": "Acquire before asynchronous handoff",
+      "callsites": [
+        "web/modules/app-scene-preview.js:451",
+        "web/modules/app-project-build.js:1097",
+        "engine/scene-authoring-workflow.mjs:80",
+        "web/modules/app-scene-layout.js:451",
+        "web/modules/app-scene-composition-layout.js:213",
+        "web/modules/app-scene-composition-batch-layout.js:273"
+      ],
+      "evidence": "Source and composition opening await source/catalog/domain validation before current canvas copy. Current source/model ownership guards reject stale opens. A lease-based replacement must acquire during initial handoff, retain through awaits, and release on all false/throw/stale branches; an editor forks its own accepted lease."
+    },
+    {
+      "priority": "later-independent-slice",
+      "topic": "Compressed resource streaming and decoded peak budget",
+      "callsites": [
+        "web/modules/app-scene-preview.js:311",
+        "web/modules/app-scene-preview.js:327",
+        "web/modules/app-scene-preview.js:394",
+        "scripts/lib/scene-preview-service.mjs:13",
+        "web/modules/app-scene-audio-media.js:27"
+      ],
+      "evidence": "Image reads call response.blob() before checking declared byte size; natural image 64M-pixel limit is checked after Image onload, while target-sized canvases have an independent aggregate 16M-pixel limit. Two decodes run concurrently. Existing server retains at most 128MiB compressed preview bytes and verifies source hashes. This is not a demonstrated arbitrary-host vulnerability; input byte and decode peak limits should not be confused. Audio reader already shows an independent bounded streaming+timeout port."
+    }
+  ],
+  "suggestedVerification": [
+    "Unit-test two lease owners, release order, idempotency, retirement, invalid/double-owned drawables, observer faults, bounded size, no post-release acquire.",
+    "Integrate saved layout, source draft layout, composition instance layout and batch layout. Assert zero extra drawImage image-copy calls while preview image identity and color output remain correct.",
+    "Refresh or hide/reset preview while layout owns images: preview old lease releases while layout keeps pixels; layout close then releases last owner.",
+    "Pending source/catalog/Worker open cancellation, close-reopen and A-B-A owner changes release temporary handoff leases and never invalidate newer images.",
+    "Keep source proposals, ordinary Save, World commands, Lese 22 operations/grants and protocol versions unchanged; test their existing contracts rather than introducing a UI image-control Lese operation.",
+    "Real Chromium image/animation screenshots and counted copy calls; report logical bytes avoided separately from process/GPU memory measurements."
+  ]
+}

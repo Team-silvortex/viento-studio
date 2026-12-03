@@ -1,0 +1,45 @@
+{
+  "scope": "Independent review of producer/handoff and three consumers; resource module author did not self-review module semantics as the independent reviewer. No repository changes.",
+  "checked": {
+    "web/modules/app-scene-preview.js": "8002c39935a5619d6c11cd0f085ae505df06ae45c40590c177d224d435d776c1",
+    "web/modules/app-scene-layout.js": "83525c9a5f1a6f2eed134548897718cbbf0978ed0fcd213bc0bed1a2a38ad594",
+    "web/modules/app-scene-composition-layout.js": "1593f8f3a94587662d3aaf48917d9f5d5b19e11296e96731d06368bcd1dd9bc3",
+    "web/modules/app-scene-composition-batch-layout.js": "0430abb0de91ee275fc16736b83e5a8ad6cb89e411b4fc5fb60e051f01e6be91",
+    "scripts/tests/dialog-harness.mjs": "74332dcf4a6310d37527abfcffc82a582b91e924f1415e4fc30b5e38397faf0b",
+    "engine/scene-preview-image-resources.mjs": "89de7403e48b2d670fd6cba8161c527c90f81ec348575ea49a6b777f31809c71",
+    "web/modules/scene-preview-image-resources.js": "aec8136d009ac2736c47fcb544b830b690d251bea6fb135934f7d308f63b8e61"
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "P2",
+      "file": "web/modules/app-scene-preview.js",
+      "line": 465,
+      "issue": "Handoff lease remains retained when the action result then getter throws outside the try/catch.",
+      "evidence": "review-repro.json thenable: before destroy references=2, after destroy references=1, disposed=false, drawableWidth=64",
+      "fix": "Include then detection / Promise wrapping within the cleanup try/catch and make finish idempotent."
+    },
+    {
+      "id": "R2",
+      "severity": "P2",
+      "file": "web/modules/app-scene-preview.js",
+      "line": 422,
+      "issue": "Renderer failure during preview replacement skips release of the previous root resource owner.",
+      "evidence": "review-repro.json renderer: old pool active references=1 after controller.destroy; old drawableWidth=64",
+      "fix": "Make old resource/root/server-preview retirement unconditional after adoption, or explicitly rollback ownership on rendering failure."
+    },
+    {
+      "id": "R3",
+      "severity": "P2",
+      "files": [
+        "web/modules/app-scene-layout.js:193",
+        "web/modules/app-scene-composition-layout.js:110",
+        "web/modules/app-scene-composition-batch-layout.js:162"
+      ],
+      "issue": "Clearing imageCapture before a throwing view.setImages loses the only active child owner; teardown renderer calls can also skip resource release.",
+      "evidence": "review-consumer-repro.json: root released, close throws, second successful close still references=1 and drawableWidth=64",
+      "fix": "Release captured lease in finally and ensure reset/releaseDraft cleanup cannot skip releaseImages when renderer callbacks throw."
+    }
+  ],
+  "noOtherFindings": "Read-through of ordinary success/false/stale/close/new-open ownership paths found no additional duplicate releases or new-epoch teardown. Broader application regression is owned by root."
+}

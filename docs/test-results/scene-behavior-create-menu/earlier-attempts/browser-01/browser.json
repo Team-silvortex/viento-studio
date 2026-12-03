@@ -1,0 +1,374 @@
+{
+  "startedAt": "2026-12-03T11:30:14.367Z",
+  "steps": [],
+  "screenshots": [
+    {
+      "name": "first-menu-en-390.png",
+      "bytes": 77356,
+      "sha256": "d82ea489d39c7982a7528d86dd1dd087857ef5d7740b9ffc7319882b74f3bd25"
+    },
+    {
+      "name": "first-menu-ja-390.png",
+      "bytes": 92143,
+      "sha256": "29af7a7e90446f8e01888ca901fdd3f9e4073d78cfab094562de93bb4f38a39c"
+    },
+    {
+      "name": "first-menu-zh-CN-390.png",
+      "bytes": 75625,
+      "sha256": "adb7a8a827e5edf9ee53fe19b8c2d394ed60a60d4b1231c9d2186926e4b2abe9"
+    },
+    {
+      "name": "first-start-review.png",
+      "bytes": 175702,
+      "sha256": "6b8d5cdbd3cb24dbff9ca8985513a3afc928c2b66d459667cc3f1c72a86fcab8"
+    },
+    {
+      "name": "first-game-review.png",
+      "bytes": 203778,
+      "sha256": "a406397ce8615ea33671d1dc079e9deaa61bac8132bdeaac3d6091b6b747d206"
+    },
+    {
+      "name": "first-result-review.png",
+      "bytes": 205451,
+      "sha256": "a7dc93b23e680522e0cc1622b875d7eba4defe5e1e7d05cb3cc0aeb47548691f"
+    },
+    {
+      "name": "failure.png",
+      "bytes": 247095,
+      "sha256": "b0425acc4cd47795736e81af479f809c246350ed72548c262208e75e36b3d812"
+    }
+  ],
+  "errors": [],
+  "dialogs": [
+    {
+      "type": "confirm",
+      "message": "丢弃本次行为创建设置？尚未提交的内容不会写入工程。",
+      "accepted": true
+    }
+  ],
+  "layout": {
+    "en": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "bdf6678d-9b38-4e3a-93b3-9407efda7148",
+      "title": "Connect menu buttons by scene name"
+    },
+    "ja": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "bdf6678d-9b38-4e3a-93b3-9407efda7148",
+      "title": "シーン名でメニューボタンを接続"
+    },
+    "zh-CN": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "bdf6678d-9b38-4e3a-93b3-9407efda7148",
+      "title": "按场景名称连接菜单按钮"
+    }
+  },
+  "stages": [
+    {
+      "name": "ordinary definition saved",
+      "changedPaths": [
+        "documents/definition.md",
+        "metadata/documents/757ca536-c6a5-4cb8-a2f2-13e3c353dc22.json"
+      ],
+      "hashes": {
+        "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+        "metadata/documents/757ca536-c6a5-4cb8-a2f2-13e3c353dc22.json": "0dbd3e032641603db183794eccb93f62d7b9d2b00a46d920dac96bae7a025f15"
+      }
+    },
+    {
+      "name": "scene Start · 开始 · 開始 saved",
+      "changedPaths": [
+        "documents/scenes/start.json",
+        "metadata/documents/a92c8981-a867-448f-a28b-80d489d2c8c6.json"
+      ],
+      "hashes": {
+        "documents/scenes/start.json": "b6427aebc75b50a6f66d6d7233c8913b1b6e4e7c6cdf6591b7432a0b19a4b0ba",
+        "metadata/documents/a92c8981-a867-448f-a28b-80d489d2c8c6.json": "f41aca29b05af7003446ce324b19a37639dd8b61d51dbfa7839e47b0801e030a"
+      }
+    },
+    {
+      "name": "scene Game · 关卡 · ゲーム saved",
+      "changedPaths": [
+        "documents/scenes/game.json",
+        "metadata/documents/71d27bc2-cf39-4f3e-ba14-6891cd1da3de.json"
+      ],
+      "hashes": {
+        "documents/scenes/game.json": "7c2d84bdddc6a628e25998aa70ca9ced2541809323f48f2577597eb173e16124",
+        "metadata/documents/71d27bc2-cf39-4f3e-ba14-6891cd1da3de.json": "373b1989e454925743d4fb5abbdd1b95ca03efff756b388b069e1333f5735253"
+      }
+    },
+    {
+      "name": "scene Game · 关卡 · ゲーム saved",
+      "changedPaths": [
+        "documents/scenes/result.json",
+        "metadata/documents/92b803cb-3e94-4c87-ac44-fae0309b6115.json"
+      ],
+      "hashes": {
+        "documents/scenes/result.json": "8973a8fc76c708db412ee000f2619e115edb6afd4d1c4f2fda3d2d18a3a32738",
+        "metadata/documents/92b803cb-3e94-4c87-ac44-fae0309b6115.json": "df08584b0b7a64bd518c123041fd796f1b3b2276c8cbf3c87e8121ea8ee2c0f7"
+      }
+    },
+    {
+      "name": "ordinary godot-project-menu script saved",
+      "changedPaths": [
+        "documents/scripts/menu.txt",
+        "metadata/documents/3b4f451e-b7b1-4051-b1cb-19c77257b3f6.json"
+      ],
+      "hashes": {
+        "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+        "metadata/documents/3b4f451e-b7b1-4051-b1cb-19c77257b3f6.json": "f04a8ec711e2a515fc6b23c3a98af53e94b199394c2748d3eae55312b37aaefb"
+      }
+    },
+    {
+      "name": "ordinary godot-signal script saved",
+      "changedPaths": [
+        "documents/scripts/sentinel.txt",
+        "metadata/documents/440a511d-a271-45fb-98de-3ee94ca88dcf.json"
+      ],
+      "hashes": {
+        "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+        "metadata/documents/440a511d-a271-45fb-98de-3ee94ca88dcf.json": "03a7e57824caa742b803360b6e509d6c4b06fbc3d55afeb494dd9b2a07f377ca"
+      }
+    },
+    {
+      "name": "three-member assembly saved",
+      "changedPaths": [
+        "documents/projects/trial.json",
+        "metadata/documents/bdf6678d-9b38-4e3a-93b3-9407efda7148.json"
+      ],
+      "hashes": {
+        "documents/projects/trial.json": "b4d1aacd64f8a6c231e60e01f27880b41f648848ddaffcdde089ab77c785c453",
+        "metadata/documents/bdf6678d-9b38-4e3a-93b3-9407efda7148.json": "5726cf4be2acdabd4f388b3307e5898aa8e7bf34189ccd1ab408f0669f19505e"
+      }
+    },
+    {
+      "name": "first start behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/start.json",
+        "metadata/documents/135831f0-01f5-406b-a50d-cf906199b6e3.json",
+        "metadata/documents/a92c8981-a867-448f-a28b-80d489d2c8c6.json"
+      ],
+      "hashes": {
+        "documents/behaviors/start.json": "4e766cc53fb698107dd2a2f712d70b1722941d1216f270636273d43cb9d1c2b5",
+        "metadata/documents/135831f0-01f5-406b-a50d-cf906199b6e3.json": "ab0622624017d6db5106bedf24ab1fd80a47d425f737fc8bd0a0914f6c73355e",
+        "metadata/documents/a92c8981-a867-448f-a28b-80d489d2c8c6.json": "0cbbe69920cbe095830568c0e59682fd5dc5f8c94c19be77d1fea1f9472c094b"
+      }
+    },
+    {
+      "name": "first game behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/game.json",
+        "metadata/documents/71d27bc2-cf39-4f3e-ba14-6891cd1da3de.json",
+        "metadata/documents/f001ae29-64bd-4528-b1df-8eab22114561.json"
+      ],
+      "hashes": {
+        "documents/behaviors/game.json": "97f808b7bca28bb6d644ba875f9da769e91e4757157c1834f0c061254b4ba6dc",
+        "metadata/documents/71d27bc2-cf39-4f3e-ba14-6891cd1da3de.json": "05aeccf6467cdbc8fba9390dd86e63719920afc0859170cbca75b70ae6945c1d",
+        "metadata/documents/f001ae29-64bd-4528-b1df-8eab22114561.json": "1c63a232e0b8d1df10b7a6ff926d099ded275357e83b87af91deabfa473466eb"
+      }
+    },
+    {
+      "name": "first result behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/result.json",
+        "metadata/documents/92b803cb-3e94-4c87-ac44-fae0309b6115.json",
+        "metadata/documents/fa10616c-c71f-4887-87c9-83bf7813c844.json"
+      ],
+      "hashes": {
+        "documents/behaviors/result.json": "eca91b959cc41706fd1fce3bdf1ad2f1d8fa874af22e815d1482351eae502187",
+        "metadata/documents/92b803cb-3e94-4c87-ac44-fae0309b6115.json": "40f49cbee74c2647c233491916776c5c1761695837ec4a347a7fe494b5b331f6",
+        "metadata/documents/fa10616c-c71f-4887-87c9-83bf7813c844.json": "0064dbeb9756e05ab127f828e3c5a000391de1a88b02c2acb77a7354f886195b"
+      }
+    }
+  ],
+  "limitations": [
+    "The harness initializes the official blank template layout with one generic document type and zero authored documents/assets/registrations. It does not automate desktop-library project creation, native folder pickers, installed Tauri or Android.",
+    "Every definition, three scenes, ordinary official menu and signal TXT sources, behavior bindings and assembly are created through actual Studio controls; no prepared scene/gameplay metadata is injected.",
+    "All menu targets are configured before first behavior Save. Directory reading/selection and pure fills have no write authority; first creation still requires full review and its ordinary transaction.",
+    "This three-scene authoring slice is not a complete game-from-blank, installed-app or device claim; actual mouse/keyboard and offline ZIP are separately verified against the retained author-final bytes."
+  ],
+  "sourcesBefore": {
+    "engine/project-menu-item-edit.mjs": "e6129e9cbc28fcdd6e2e0abd4a8611cfe61a30b63899f5597c9e503aedd5fe0d",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/godot-project-menu-parameters.mjs": "bdbd8da79c958d54b50c83dabbcac02efaeb7a9b144b0e457d08f272784e18e9",
+    "engine/script-authoring.mjs": "29a026c66253bc3338329fd26f688c33b5fa2ae43798ae34630260ad1e85509b",
+    "engine/script-parameter-interface.mjs": "a4468f0e3ade0b81a34459ca692258191bc1a6bcf746dae3387d83a836ccf11e",
+    "engine/script-parameter-discovery.mjs": "b49d5591fd368f3541a825e80111af422298c764867dcd163c529d0da0f8588c",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/scene-behaviors-edit.mjs": "b5d8cd3ebb04f77306a03a2931d6b00fbdee0428eb77ced98914e9b5d653d50c",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9",
+    "web/modules/app-scene-behavior-menu-targets.js": "055091edec17a8c417aed10998c3852bcde4f9ea1b130c1b2a1c1bc7ccdd73ef",
+    "web/modules/app-scene-behaviors.js": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1",
+    "web/modules/app-scene-behavior-parameters.js": "e66884f73c19124d1c8336577ea23e8ce766edda10df1918eeb9c344ce13333c",
+    "web/modules/app-scene-behavior-references.js": "02ac34e7374a2eb9b2c24a85f86f68ec8487adcab7fb21dbfd78af3bcccdb605",
+    "web/modules/app-script-create.js": "53c1040464c35efe980d90e990265c6a130f623cc65091512f38697b2a10a7d3",
+    "web/modules/app-scene-behavior-create.js": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+    "web/modules/app-project-build.js": "9c6d43d3b48f88f7e8b3e277f17f2f208b146f52ea1f29e23693fac98e6dd0d5",
+    "web/modules/app-project-assembly.js": "75af5b925651bed5852779ee6bb58de934db7705443957f9099ff759ba3a12d3",
+    "web/modules/app-scene-create.js": "65cd3b52f4d56d02e52ef8568aa95895c4f6ca4801541f658215ce8511989ff4",
+    "web/modules/app-runtime.js": "1a0d4310a311675c474ec04b7085650c96dc73fb1272dd26d4f145ebd95fcd34",
+    "web/modules/app-state.js": "333c23ac656ec433fe87e00189ff4f9babbd9e4a403bc23261c6c4f3c60ea3b1",
+    "web/modules/app-doc-service.js": "431b59307513b7ef8553eccffb07f992bc9e3c3afc76083b257da08c502df0c4",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/doc-api-service.mjs": "1e26e3a82ed2be1d93f4f3f0a0200ecc81cd4bedbe42587567421246934f3711",
+    "scripts/lib/doc-server-routes.mjs": "f6cf2330a522d19940e55d48f8c5b6fa164b1cb5d1e3b9ce84f860749043e7de",
+    "web/scene-behaviors.css": "970ce4241b77008e76d5bd02f79d002132618183eb708d748e509e6dfd773a90",
+    "web/scene-behavior-menu-targets.css": "a605af72dee676415e62ff99e6a5a226d667fbc66f7486bcfcff0f743963b6f7",
+    "web/i18n/en.js": "79ca920a10c2aca52358eae261df66edced86730afa2dd5aacbdec5e0b809f78",
+    "web/i18n/ja.js": "c1adfe242647de1b48f2255a0afed07128c013d7ff4972a69d6b0847dadb6617",
+    "engine/scene-behavior-create-menu.mjs": "5c0f3a1e38a3586fadd38f2b6fbcf33fb456d4a15d004653eb07b9fedf6435f2",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "web/modules/app-scene-behavior-create-menu.js": "ac4850a6f5129095474f3bc92fc97364f0239b1dad93b78102bc4748d6885b11",
+    "web/scene-behavior-create.css": "84bb9eedff9c6d27806c229c18f5b8906738b51665d65c625782f8ba28256952",
+    "engine/leselang-control.mjs": "de70ad63e379c1e890200392fdc6e22c606b81ff83c62942197e956daaa42b93",
+    "engine/leselang-control-manifest.mjs": "24af4af29596735336572ee56b0fce17a03f8969c1d1d2947d7de9b5ba43dd43",
+    "scripts/lib/leselang-service.mjs": "36cda24579307acf798fc08d206154d630788909fcb92388b6327344dc2b7350",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "2ec3b952c97f333811650103351831121e2fc7d89898e7ce6e596cc6baec23e4"
+  },
+  "driverSha256": "2ec3b952c97f333811650103351831121e2fc7d89898e7ce6e596cc6baec23e4",
+  "sampleBefore": {
+    "README.md": "77c581c9bda5c9df0aef3030eed516869a33d1c1f42948313df9fce880bcc000",
+    "README.zh-CN.md": "9aca73b5a9a51b5ac0f919943c938d70f7283eb0498c44d7c906d14f15cd265c",
+    "assets/crystal.svg": "e8c53a19d92a291ffd891359e6e0084d516d7fc19dea85cce616b3ada20911eb",
+    "assets/floor.svg": "11342c7c496d38fef81355e00fe10ad318c34d52a01d336b2bd3eea2e55dae4d",
+    "assets/gate.svg": "cbcb3347ae072dbf0c3e0c594c3d3326728e34730a9bb7bef045c773fceaa3dd",
+    "assets/hazard.svg": "9070d1722445ff617e1fbf37f5095b26688731055b3c1afedeca0e98e31dca8a",
+    "assets/hurt.wav": "972e2fd4c1226a457e26d33dd7246488d0547dbe726f1baec9743be94ef0ea2d",
+    "assets/pickup.wav": "a619f27f6fb9048a9f54288c27e9ed11444176babe7674846f81f09711e25056",
+    "assets/player.svg": "22a41fa4b1a6f23971dc68ae03dff2d3b45a68636d943f8d62fb70c63771a59b",
+    "assets/wall.svg": "dc7fa8d5ed9f9f95776b5947a8da6a9334752f44672e3dd7e50b9370dd175159",
+    "assets/win.wav": "9558ec4132740cf4e951a6df7ae9b2b15945b4b6edda173544ffa4b2b3d3364e",
+    "documents/animations/crystals.json": "be43c4186c00e0289ecafb3b61e23de7b44451dff51fb1421b41c3608a254db5",
+    "documents/audio/level.json": "5bd735725a0f3ff584d79f9a03112b00d7b8e99c845fccd62c07628a1d893f7e",
+    "documents/audio/win.json": "0e873a468da1a0164af21ec420917339c5e611d583d8f5fbc5863f796ed304cb",
+    "documents/behaviors/fail.json": "0edbc2b8a0f01a192e7aa27c9d4b1f4df0eefab0282843275a9550f9c7aff4fd",
+    "documents/behaviors/level.json": "805bf54f88eae2669fdaf57241e82402d86dfe8ddb31f38cd98940441660b74c",
+    "documents/behaviors/start.json": "d0defe54244f5c6d65aa4acc5ff0722985010fae899f6c6866842a783309649f",
+    "documents/behaviors/win.json": "053785a7ba760e7dd1d88f61a081e0687699c8e2460c165f8bc9240c2effda4f",
+    "documents/cameras/level.json": "0359250598e931ce75e38de9c26c214780877978ca2199996b687e58716127ed",
+    "documents/definitions/crystal.md": "bce83f46da64a7c1cf123f91af54d5c6826c3e386a7e4c86149d1ea71f940739",
+    "documents/definitions/exit.md": "fce0e1aabdf3ea1220e379fb94f2861dff72218ff29eabcb16021dc4b19c8db0",
+    "documents/definitions/gate.md": "0d80326449b6655c628167d1fbd7c4d6fe9cdfe85feede191d8fb250362189f3",
+    "documents/definitions/hazard.md": "d4d4e5ede8c42547fdff6964f2735416a09d58158b7434ce7829e057d4a3fdaf",
+    "documents/definitions/traveler.md": "352d8c6c638c45d9f609f2b4fe1b1606e2f6cb06b90ff137f8a036a9cdfd002b",
+    "documents/definitions/wall.md": "88471dc4397eed7e40c34c8a76a3fdae658cb251ba135a2bbab12cb06f789fac",
+    "documents/guide.md": "15e417105c8143715502a4f04efc24bb87ece8f9a437215a80645b35e0ffd03b",
+    "documents/hud/fail.json": "a6b123703380ee257ccdd336ddf6230aae68db789b0561a0fc7ebb6e6c828da0",
+    "documents/hud/level.json": "6cb202efd749c23d2dc340c3665ad518f6d3b2851c56f4c60be06b8ac03c17fb",
+    "documents/hud/start.json": "fba51214a59a2100919668c65c2c2c08bb0765a74d126673ae7bb28807fe32d1",
+    "documents/hud/win.json": "4e9d16f226a8db3dbd63474498abf19e727e8cc2cdfea2203bac27752e5d2ee9",
+    "documents/inputs/keyboard.json": "39b3880d57e05003bc1b036025ce6c5281eb8bc8db52fd724de50b3e04e6f3f6",
+    "documents/physics/level.json": "70f265324b91c9fa95b6fa49c57a919429bb2dba8ac8f97651a5f94b404476c2",
+    "documents/projections/traveler-game.json": "58a1fb190c5e3ff91fb89fbb6d93225c398b47e0402498bfd626003461f75e34",
+    "documents/projects/game.json": "a8ac7699670fecbaacd600929bd4aab1c7762921bb68a3dc022eaa5666a083ea",
+    "documents/scenes/fail.json": "acd85b07651bba87127d555126ea7df5aa44b62e8cdcecd3943ee655001d5fb9",
+    "documents/scenes/level.json": "17a4342467ff4f06dccfebfde38f5a132e1ca229d3e316c4a46e9aa5eccfb679",
+    "documents/scenes/start.json": "21a18f7edf4fafa4ddb111975d67d35bf49278bc0047717383ba73228920fc3e",
+    "documents/scenes/win.json": "bb484f3e9e75169d61e0f31e620c4c74cef7b1c29c90c7817cd97d3007b6dbae",
+    "documents/scripts/controller.txt": "595c8a28a1568ecf088a40fb2ac0415600832e03356c1f290e5c1f865dbae966",
+    "documents/scripts/door.txt": "2380709162c9582e6720da7ac65f2a2d6697d1805b06d0cab8cdc807e8ef4e57",
+    "documents/scripts/event-audio.txt": "7378f93fcc3c99ad50d6e08bc8b598ade3df7b0d88b02f1ef41d3c4d24a9da25",
+    "documents/scripts/event-navigation.txt": "82d23dd96321025c52f0934245fc689944fd84417dce16923e50007cf5a637be",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/pause.txt": "434db2ed14018929f7bd4955c9b4acefee7f61b207d289ae2be70af3c4816f6b",
+    "documents/scripts/restart.txt": "ac052ac621ef08d98bcda4296b0e00e11723c8906e2a96f7f454dead3db82b77",
+    "documents/scripts/retry.txt": "dc386e9486dc2d9d7d9eca79c4f83202e881cb8421e8ccee3392d2c9c6a5bf7b",
+    "documents/scripts/zone.txt": "57f3dabe8d17087f29b05c5c22c5e1637186b74f88f73d293c7f33dd106dd061",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000200.json": "96449545630715cb7683234916df8a98e127f843b16f146ebfa54eeca31800ba",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000201.json": "b0287832fd0e79dc345b240685002287f790b1b88cb2ca4a99caf479b03f8c2a",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000202.json": "2591a01a0271530a38139defb92b0754ca45d4df87a41d6a116f266604dcf4e4",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000203.json": "e73162796c65bfd8dcb2530f3cd4ecda68d4fb3ce3bd180a8d0d1b40732c5e8c",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000204.json": "d3c5ff9290bd413b61167da6aab31a7fbc2edf38417f89ec0579b6a8366ea87f",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000205.json": "1f1c4791cadb1db2a45e7ce5a5905fdfb4be7bfbe2da84d988280a7b052cef60",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000206.json": "b4fd4b0776d0a7d05b15a883e18d58f0ff97afd36d8c906adc4d8ce13d490981",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000207.json": "aef76edd1b37c1cad26c753f2d00148236772b39c2996883c7dae168f6d117dd",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000208.json": "16e128409965ee4e85ddeae6dd5e184aef9d184539935175e1145428a8ed6b03",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000002.json": "739caf64644343ab30294b64521fbda2e030e40d97cb160ade28b98443fe5c7b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000010.json": "5328729da1e3d0f11ddc9e8e1aa90376c438189b5fa19d19c4defb9b6aefe57c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000011.json": "7df9fd172eeec0da9f0356eae2fd02a20c7dd04d7e64f806c911ea5579b16b87",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000012.json": "69de52e9875bf26e2b758ceb98e3e3ee774630c5371aca2084ed2b4a2f71ce1c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000013.json": "9404b02b2eab9cb9415ae756b6b1ba4464de591a787fe15cd8557e678b5a9cb2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000014.json": "bd0718ae9bee22764adac758d0140114340b2bf3cab7551f1410d270ca5898d8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000015.json": "a4c6a62ca3e6dc920e5bdd3a5bf00c80bf7c3d0abfb0546618d3c1e64447d024",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000016.json": "a1773dd6fb5be5f66e3c2942f811de7f7f9946990080c1c2a69c22b9142e5c43",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000030.json": "4c2c0d8f4d389c45c21946a140464d50e100af3b6d24d850bf8e8ce8a9976077",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000031.json": "bede3fb025dfd602d3ce84f01398a724a3a702084083433f2c0332fd4811bff7",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000032.json": "61e3a49f411e3347b3f7f23d53dcd4802a36929a82a63fea027a3c8be7230bbb",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000033.json": "44c31c8ab19fb9d31c5dc9cb87a2b16069c3e89edcf772cd0e109d03f44e89e8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000040.json": "c1e85306c133d1ae466b6c75c78979974a98d24a0e11e479c1afa80ca9084972",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000041.json": "1e43343b26c17b3f062d5bd371515efd4ec2aed2e21a54823f79bc5b6a693a6a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000042.json": "1d46a3878c73b8e26dbecbb9a59b871c5ea35c2f5027b879a9d9d17bd9a31234",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000043.json": "4c2bad59596d3a41e13f4cf3f00323e861dc3d701b666a15818594cc4c828dd3",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000050.json": "b3c53b315861404c3d865d2bc264bdd117646a1f0b10af34613c23bded070ee6",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000060.json": "764dcba166d6023636cd1388e214ef3ab4d05197be78cc87f0f73ca15c4c3363",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000061.json": "6cfdf564abc1d07a837ee1f7726ad01227f43f14c178896632dd47229b8b30ae",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000062.json": "e944351f23587cc1345ee18813722812bef7ed71cd55f19a4719594c30c18420",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000063.json": "dd0235d6109870e1497c6eb325438a753c21bfc0a0e9b71670fb3b11e43eaed2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000070.json": "776712a0c581265e1e1536cdea4692a123e33a5f24892c50199ba2b51a827439",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000080.json": "4017cb1a6401df34eb7ee049ee2d384d989adf0136616c3916a2313cfe3df276",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000081.json": "230c2b60cb4104d281996d2976cfe9270c814499f8726d62696fda4feb50bbd1",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000090.json": "181c7e8770d72b400110534917088fe77b8e5e791480f417d8f430a35cf9b1b5",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000100.json": "ad75c982364ac8e19a76d410e26fdb4982ad32f401f577c4bc2135a70801567a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000101.json": "3087a1c3565e103811084d8647d87121309483986885f53f98598ba41756aebf",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000110.json": "6273f1fa3889f6defd4d5ea9e5424e32fa1036dee9deb8acae4315db9c981322",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000111.json": "904f3527866e21bbe80fdf74543a6f4c4de1169b5359ce90d3b58766fee5d494",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000112.json": "122e6b04eefc74ca37a18e683a6ca1cce86b9b7561f1b24f4f226ae9f3d955b0",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000113.json": "100130220494d5d55f01a2bf659c4ee54a4cd674617d4940ca81cba40c76ef2b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000114.json": "357a8cfe5e075da4ceb524986d642e8cf29301393fb7cbe5cbfccbf62dd61e11",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000115.json": "4767fde439f16bf34c4b07b193cfd062fd7217e0014586a0720f46f121019af2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000116.json": "d6949cff43e84f78a9d8cc46f4fd165c0fe9261a1081082dd1173c9b4f4cc724",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000117.json": "49e4a4d7b0b71212ec684d7bb0e4e7dff4fa2cae04397bceb4a09f4471d35459",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000118.json": "b80b444f1a99afdc83765d4b3b7d763fd408da5bc213abaf3e18144701385686",
+    "templates/animation.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/assembly.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/audio.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/behavior.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/camera.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/document.md": "b73c175c21f255bed15179080d7229b20cbfaa8b7e0455adc238442989523dd6",
+    "templates/hud.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/input.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/physics.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/projection.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/scene.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/script.txt": "006c373933f8e49903c974a70b81864df932f34b72076a11916696e4577e804a",
+    "workspace.json": "0628f043d70f1f6c9bb040fd4e164810bc74317733db3c25b82ed4a88c83a124"
+  },
+  "node": {
+    "version": "v24.21.0",
+    "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c"
+  },
+  "initialization": {
+    "kind": "harness-initialized-official-blank-template",
+    "templateId": "org.viento.blank",
+    "templateVersion": "1.0.0",
+    "authoredDocuments": 0,
+    "registeredDocuments": 0,
+    "assets": 0,
+    "documentTypes": [
+      "document"
+    ]
+  },
+  "emptyAuthorBefore": {
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "17d5527379b9c4d99a2f792e2e2e0c590f9a8db7d357336df06319fa3c4938e5"
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "ok": false,
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ {}\n- {\n-   display_mode: 'scene',\n-   items_json: '[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"},{\"id\":\"go\",\"label\":\"See result · 查看结果 · 結果へ\",\"command\":\"scene\",\"targetSceneId\":\"92b803cb-3e94-4c87-ac44-fae0309b6115\"},{\"id\":\"retry\",\"label\":\"Retry game · 重试关卡 · ゲーム再試行\",\"command\":\"retry\",\"targetSceneId\":\"71d27bc2-cf39-4f3e-ba14-6891cd1da3de\",\"values\":{}}]',\n-   title: 'Creation menu · メニュー'\n- }\n\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/scene-behavior-create-menu-smoke.mjs:201:416",
+  "pageFailure": {
+    "text": "收起目录\nV\nViento Studio\n0.3.3\n设置\n项目类型与模板\n世界与对象\nLese 控制\n构建与运行\n导出\n浏览\n编辑\n输入映射\n编辑场景行为\n3D预览\n编辑3D变换\n管理3D对象\n编辑3D环境\n编辑3D属性\n整体移动3D对象\n对齐3D位置\n等距分布3D位置\n批量复制3D对象\n批量移除3D对象\n×\n全部（10）\n文档（10）\n当前显示 10 个文档（共 10 个） （静态生成 2026/12/3 19:30:25）\n分类 文档（10）\n文档（10）\ndefinition\n文档 · 文档\n可编辑\ngame\n文档 · 文档\n可编辑\ngame\n文档 · 文档\n可编辑\nmenu\n文档 · 文档\n可编辑\nresult\n文档 · 文档\n可编辑\nresult\n文档 · 文档\n可编辑\nsentinel\n文档 · 文档\n可编辑\nstart\n文档 · 文档\n可编辑\nstart\n文档 · 文档\n可编辑\ntrial\n文档 · 文档\n可编辑\nstart\n源码编辑\n分段编辑\n字段编辑\n返回阅读\n插入素材\n保存修改\n新建场景配方\n新建脚本\n源文件：documents/behaviors/start.json\n查找与替换\n缩进单位\n制表符\n2 个空格\n4 个空格\n增加缩进\n减少缩进\n第 1 行，第 1 列 · 共 34 行\n跳转到行\n与文件一致\n1,064 字 · 34 行\nCtrl / ⌘ + S 保存\n编辑场景行为\n返回编辑器\n\n编辑当前绑定文档；场景、后端和语言保持固定。脚本须已登记并由本文档引用，不会自动添加关系或执行脚本。\n\ndocuments/behaviors/start.json\n\n场景：documents/scenes/start.json · 后端：org.viento.godot4 · 语言：gdscript\n\n当前行为绑定\n绑定 1\n绑定 2\n新增行为绑定\n移除此绑定\n复制到场景实例\n请选择复制目标实例\n实例 1 · Menu actor · 定义 757ca536-c6a5-4cb8-a2f2-13e3c353dc22 · 2a1cee7b-bd49-44ac-9857-8b76678f32a6\n复制当前绑定\n\n复制脚本、当前参数和信号到所选实例；只新建绑定身份，不改写参数中的引用。\n\n绑定身份：a55b4354-04de-488d-b9b1-cbffb8f12c62\n\n场景实例\nMenu actor · 2a1cee7b-bd49-44ac-9857-8b76678f32a6\n已关联脚本\nmenu.txt · documents/scripts/menu.txt\nsentinel.txt · documents/scripts/sentinel.txt\n新建脚本后返回\n\n暂存当前表单和原文草稿，保存脚本后明确返回；新脚本仍须显式关联，不会自动替换当前绑定。\n\n行为参数\n\n参数使用文本、数字或布尔值；名称须为ASCII标识符，具体脚本类型在构建与运行时检查。\n\n脚本参数接口\n\n接口提示不会自动修改或删除参数。补齐仅添加缺失的默认项，已有值保持；仍需检查、审阅并普通保存。\n\n声明参数：title · 文本 · 默认值：Menu\n声明参数：items_json · 文本 · 默认值：[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"}]\n声明参数：display_mode · 文本 · 默认值：scene\n\n缺失 0 · 未声明 0 · 类型不匹配 0 · 无效编号 0 · 重复名称 0\n\n补齐缺失参数\n读取场景音轨\n\n将已保存的音轨编号填入文本参数；不会识别参数用途、执行声音或保护后续引用。\n\n读取动画片段\n\n将已保存的动画片段编号填入文本参数；不会识别参数用途、执行动画或保护后续引用。\n\n按名称连接行为参数\n\n先选择参考项和文本参数，点击填入后仍需检查、审阅并普通保存。\n\n读取连接目录\n\n读取来源后再选择。\n\n用于参考的项目组装\n请选择组装（不自动选择）\n参考类型\n本场景实例\n组装成员场景\n组装输入动作\n参考项\n请选择参考项\n写入哪个文本参数\n请选择文本参数\n参数 1 · title\n参数 2 · items_json\n参数 3 · display_mode\n\n填入参数值\n按场景名称连接菜单按钮\n\n仅更新当前菜单的 items_json 文本；标题和模式保持原样。初始化值仍需在原JSON中明确填写。\n\n读取菜单目标目录\n用于菜单的项目组装\n请选择组装（不自动选择）\n修改哪个现有跳转按钮\n请选择现有按钮\n目标成员场景\n请选择目标场景\n新按钮标识\n新按钮文字\n新按钮操作\n请选择跳转操作\n切换场景（保留状态）\n重新尝试（默认空覆盖）\n填入所选按钮目标追加跳转按钮\n\n读取目录并明确选择项目组装；选择不会修改参数。\n\n参数名称\n参数类型\n文本\n数字\n布尔值\n参数值\n移除参数\n参数名称\n参数类型\n文本\n数字\n布尔值\n参数值\n移除参数\n参数名称\n参数类型\n文本\n数字\n布尔值\n参数值\n移除参数\n添加参数\n信号映射\n添加信号映射\n\n最多32条绑定、8份脚本；每条最多32个参数和8个信号。至少保留一条绑定。\n\n选择绑定并编辑；检查完整候选后应用到草稿。\n\n应用只更新原文草稿；仍需在编辑器保存。\n检查行为修改\n应用到原文草稿\n取消修改",
+    "source": "{\n  \"format\": \"viento-scene-behaviors\",\n  \"schemaVersion\": 1,\n  \"sceneObjectId\": \"a92c8981-a867-448f-a28b-80d489d2c8c6\",\n  \"bindings\": [\n    {\n      \"bindingId\": \"a55b4354-04de-488d-b9b1-cbffb8f12c62\",\n      \"instanceId\": \"2a1cee7b-bd49-44ac-9857-8b76678f32a6\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"3b4f451e-b7b1-4051-b1cb-19c77257b3f6\"\n      },\n      \"parameters\": {\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"go\\\",\\\"label\\\":\\\"See result · 查看结果 · 結果へ\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"92b803cb-3e94-4c87-ac44-fae0309b6115\\\"},{\\\"id\\\":\\\"retry\\\",\\\"label\\\":\\\"Retry game · 重试关卡 · ゲーム再試行\\\",\\\"command\\\":\\\"retry\\\",\\\"targetSceneId\\\":\\\"71d27bc2-cf39-4f3e-ba14-6891cd1da3de\\\",\\\"values\\\":{}}]\",\n  \"display_mode\" : \"scene\"\n},\n      \"events\": []\n    },\n    {\n      \"bindingId\": \"7a2daebf-aa63-409f-aa2c-a0be26dc4a47\",\n      \"instanceId\": \"2a1cee7b-bd49-44ac-9857-8b76678f32a6\",\n      \"implementation\": {\n        \"backendId\": \"org.viento.godot4\",\n        \"language\": \"gdscript\",\n        \"sourceObjectId\": \"440a511d-a271-45fb-98de-3ee94ca88dcf\"\n      },\n      \"parameters\": {},\n      \"events\": []\n    }\n  ]\n}\n"
+  },
+  "finishedAt": "2026-12-03T11:30:26.192Z"
+}

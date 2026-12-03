@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+144 !== 143
+
+    at check (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-job-output-smoke.mjs:20:46)
+    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-job-output-smoke.mjs:58:371 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 144,
+  expected: 143,
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

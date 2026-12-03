@@ -1,0 +1,27 @@
+✔ task scope adds three independently granted scalar reads while default World declarations stay exact (1.705705ms)
+✔ task run capture detaches named strings and admits only an explicit task owner or null (1.270083ms)
+✔ task catalog scope and run accessors reject without evaluating executable input (0.325238ms)
+✔ task manifest requires runtime, host output port and independent strict-true read policy (0.487492ms)
+✔ task discovery needs no World capture, worker launch or author publication (8.396077ms)
+✔ hosts without the shared task port advertise unavailable rather than a fabricated empty job (2.625461ms)
+✔ strict task-read policy denies discovery reads and run admission independently of World grants (3.850527ms)
+✔ native Rust VM: current summary logs read one exact host task and preserve complete author bytes (24.124275ms)
+✔ native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds (10.733231ms)
+✔ native logs never round a u64 cursor or split a surrogate pair at page edges (12.991964ms)
+✔ native no-job read returns none and a new owner before verification invalidates it (9.666741ms)
+✔ native wrong or replaced job IDs never read another output owner (5.844889ms)
+✔ native final verification binds job backend build snapshot and kind while allowing live state advancement (28.378141ms)
+✔ native task scope cannot execute World or proposal operations and World scope cannot gain task authority (15.783125ms)
+✔ native Rust compiler refuses a lost task grant before any operation callback (4.908281ms)
+✔ native pending task reads cancel only their VM consumer and do not cancel the execution job (9.492534ms)
+✔ native disposal and policy revocation during a read publish no late result (12.049583ms)
+✔ native malformed receipts and failed application verification do not publish a task report (10.316336ms)
+✔ native task summaries omit full plans raw event records and game/runtime state (10.027768ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.416412

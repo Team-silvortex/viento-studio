@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "completedAt": "2026-12-03T11:23:59.208Z",
+  "node": "v24.21.0",
+  "result": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "commands": [
+    "node --test scripts/tests/scene-behavior-create-menu.test.mjs",
+    "node --test --test-concurrency=2 scripts/tests/scene-behavior-create-menu.test.mjs scripts/tests/scene-behavior-create-references.test.mjs scripts/tests/project-menu-item-edit.test.mjs"
+  ],
+  "sources": {
+    "engine/scene-behavior-create-menu.mjs": "5c0f3a1e38a3586fadd38f2b6fbcf33fb456d4a15d004653eb07b9fedf6435f2",
+    "scripts/tests/scene-behavior-create-menu.test.mjs": "3a3cc6436af11928fe5b8ee93d0823806145055003a0484a5a00316bec64c2c5"
+  },
+  "logs": [
+    "domain-initial.tap",
+    "domain-focused.tap"
+  ]
+}

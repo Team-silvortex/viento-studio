@@ -9,6 +9,10 @@ export const LESELANG_LIMITS = Object.freeze({ sourceBytes: 16384, argumentBytes
 export const LESELANG_READ_CAPABILITY = 'studio.world.read';
 export const LESELANG_PROPOSE_CAPABILITY = 'studio.property.propose';
 export const LESELANG_BEHAVIOR_PROPOSE_CAPABILITY = 'studio.behavior.propose';
+// Independent application scope; the verified Rust VM carrier profile stays unchanged.
+export const LESELANG_TASK_SCOPE = 'host-task';
+export const LESELANG_TASK_READ_CAPABILITY = 'studio.task.read';
+export const LESELANG_TASK_LIMITS = Object.freeze({ logCodeUnits: 256, scalarBytes: 4096 });
 const operation = (name, parameters, result, capability = LESELANG_READ_CAPABILITY) =>
   Object.freeze({ name, parameters: Object.freeze(parameters), result, capability });
 export const LESELANG_OPERATIONS = Object.freeze([
@@ -27,7 +31,18 @@ export const LESELANG_OPERATIONS = Object.freeze([
   operation('studio.behavior.creation.sources.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
   operation('studio.behavior.creation.source.summary', { scene_object_id: 'string', source_object_id: 'string' }, 'string'),
   operation('studio.behavior.creation.animation.fill', { scene_object_id: 'string', parameters: 'string', parameter: 'string', clip_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.assemblies.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.menu.assembly.summary', { scene_object_id: 'string', assembly_object_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.members.page', { scene_object_id: 'string', assembly_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.menu.member.summary', { scene_object_id: 'string', assembly_object_id: 'string', member_scene_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.set_target', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', target_scene_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.append', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', label: 'string', command: 'string', target_scene_id: 'string' }, 'string'),
   operation('studio.behavior.propose_create', { scene_object_id: 'string', document_type: 'string', source_path: 'string', content: 'string' }, 'string', LESELANG_BEHAVIOR_PROPOSE_CAPABILITY),
+]);
+export const LESELANG_TASK_OPERATIONS = Object.freeze([
+  operation('studio.task.current', {}, 'optional_string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.summary', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.logs', { job_id: 'string', offset: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
 ]);
 export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
 const invalid = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };
@@ -52,13 +67,8 @@ export function leselangText(value, maximum = 4096, { nonempty = false } = {}) {
     || encoder.encode(value).length > maximum) invalid();
   return value;
 }
-export function captureLeselangRun(value) {
-  const data = captureLeselangRecord(value, ['source', 'arguments', 'expectedWorldId', 'expectedRevision'], ['allowProposals']);
-  const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
-  const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
-  if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
-  if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
-  const supplied = captureLeselangRecord(data.arguments, [], Object.keys(Object.getOwnPropertyDescriptors(data.arguments || {})));
+function captureArguments(input) {
+  const supplied = captureLeselangRecord(input, [], Object.keys(Object.getOwnPropertyDescriptors(input || {})));
   if (Object.keys(supplied).length > LESELANG_LIMITS.arguments) invalid();
   const arguments_ = Object.create(null); let bytes = 0;
   for (const [name, input] of Object.entries(supplied)) {
@@ -67,7 +77,29 @@ export function captureLeselangRun(value) {
     arguments_[name] = leselangText(input, LESELANG_LIMITS.argumentBytes);
     if ((bytes += encoder.encode(arguments_[name]).length) > LESELANG_LIMITS.argumentTotalBytes) invalid();
   }
-  return Object.freeze({ source, arguments: Object.freeze(arguments_), expectedWorldId,
+  return Object.freeze(arguments_);
+}
+export function captureLeselangCatalog(value = {}) {
+  const data = captureLeselangRecord(value, [], ['scope']);
+  if (!Object.hasOwn(data, 'scope')) return Object.freeze({});
+  if (data.scope !== LESELANG_TASK_SCOPE) invalid();
+  return Object.freeze({ scope: LESELANG_TASK_SCOPE });
+}
+export function captureLeselangRun(value) {
+  const scope = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'scope') : undefined;
+  if (scope) {
+    const data = captureLeselangRecord(value, ['scope', 'source', 'arguments', 'expectedJobId']);
+    if (data.scope !== LESELANG_TASK_SCOPE || data.expectedJobId !== null && (typeof data.expectedJobId !== 'string'
+      || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.expectedJobId))) invalid();
+    return Object.freeze({ scope: LESELANG_TASK_SCOPE, source: leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true }),
+      arguments: captureArguments(data.arguments), expectedJobId: data.expectedJobId });
+  }
+  const data = captureLeselangRecord(value, ['source', 'arguments', 'expectedWorldId', 'expectedRevision'], ['allowProposals']);
+  const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
+  const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
+  if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
+  if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
+  return Object.freeze({ source, arguments: captureArguments(data.arguments), expectedWorldId,
     expectedRevision: data.expectedRevision, allowProposals: data.allowProposals === true });
 }
 export function captureLeselangApply(value) {

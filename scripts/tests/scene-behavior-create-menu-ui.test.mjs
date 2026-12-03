@@ -1,0 +1,207 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { createHash, webcrypto } from 'node:crypto';
+import '../adapters/node-studio-core.mjs';
+import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
+import { setupSceneBehaviorCreateMenu } from '../../web/modules/app-scene-behavior-create-menu.js';
+import { discoverGodotProjectMenuParameterContract } from '../../engine/godot-project-menu-parameters.mjs';
+import { GODOT_PROJECT_MENU_SCRIPT } from '../../engine/godot-project-menu-script.mjs';
+import { createSceneBehaviorCreationDraft } from '../../engine/scene-behavior-create-plan.mjs';
+import { applySceneBehaviorCreateParameterSources } from '../../engine/scene-behavior-create-parameters.mjs';
+import { SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
+import en from '../../web/i18n/en.js';
+import ja from '../../web/i18n/ja.js';
+
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const revision = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
+const worldId = 'world:' + 'a'.repeat(64), copy = value => JSON.parse(JSON.stringify(value));
+const scene = () => ({ objectId: id(1), sourcePath: 'documents/scenes/menu.json', sourceRevision: revision('scene') });
+const origin = () => ({ worldId, baseRevision: revision('world'), scene: { ...scene(), objectRevision: revision('scene-record') } });
+const contract = () => copy(discoverGodotProjectMenuParameterContract(GODOT_PROJECT_MENU_SCRIPT));
+const named = (n, name, sourcePath) => ({ objectId: id(n), name, sourcePath, sourceRevision: revision(sourcePath) });
+const menu = target => '[\r\n { "id":"start", "label":"开始 <b>", "command":"scene", "targetSceneId":' + JSON.stringify(target || id(2)).replace('"0', '"\\u0030') + ' },\r\n {"id":"resume","label":"继续","command":"finish"}\r\n]';
+const parameters = target => '\uFEFF{\r\n "title":"Keep\\u0020title", "display_mode":"scene", "items_json" : ' + JSON.stringify(menu(target)) + ', "number":1e2,"zero":-0,"note":"😀\\r\\n\\u0061"\r\n}\r\n';
+function directory(assemblyObjectId = null) {
+  const assemblies = [named(20, 'Main <b>', 'documents/projects/main.json'), named(21, 'Practice', 'documents/projects/practice.json')];
+  return { format: 'viento-scene-behavior-reference-directory', schemaVersion: 1, worldId, revision: revision('world'), scene: scene(),
+    instances: [{ instanceId: id(8), ...named(11, 'Menu <b>', 'documents/definitions/menu.md') }], assemblies,
+    selectedAssembly: assemblyObjectId ? { ...assemblies.find(row => row.objectId === assemblyObjectId), members: [{ ...scene(), name: 'Current' }, named(2, 'Game <b>', 'documents/scenes/game.json'), named(3, 'Retry <b>', 'documents/scenes/retry.json')], inputMap: null, actions: [] } : null };
+}
+const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
+const settle = async () => { for (let index = 0; index < 3; index++) { await flushDialogs(); await new Promise(resolve => setTimeout(resolve, 2)); } };
+async function helperFixture(t, options = {}) {
+  const h = await dialogHarness('app-scene-behavior-create'), container = h.document.createElement('section'), control = h.document.createElement('textarea'); h.document.body.append(control, container); control.value = 'parameters';
+  const state = { available: true, current: true, pending: false, session: {}, catalog: {}, source: { objectId: id(9), sourcePath: 'documents/scripts/menu.txt', sourceRevision: revision('script'), parameterContract: contract() }, bindingId: id(40), instanceId: id(8),
+    backendId: 'org.viento.godot4', language: 'gdscript', epoch: 1, readEpoch: 1, editEpoch: 1, origin: origin(), content: parameters(), controls: [control], ...options.context };
+  let language = 'zh', reviewApproved = true; const reads = [], applied = [];
+  const controller = setupSceneBehaviorCreateMenu({ container, getContext: () => state,
+    ...(options.noPort ? {} : { getReferences: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(request.assemblyObjectId); } }),
+    translate: (key, ...args) => (({ en, ja }[language]?.[key] || key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? ''))),
+    onUse: (proposal, { isCurrent }) => { assert.equal(isCurrent(), true); applied.push(proposal); state.content = proposal.content; reviewApproved = false; controller.refresh(); } });
+  t.after(() => controller.dispose());
+  const el = suffix => container.querySelector('#sceneBehaviorCreateMenu' + suffix);
+  const select = (suffix, value) => { el(suffix).value = value; el(suffix).dispatch(['NewId', 'NewLabel'].includes(suffix) ? 'input' : 'change'); };
+  return { ...h, container, state, controller, reads, applied, el, select, control, approved: () => reviewApproved,
+    async load() { el('Load').click(); await settle(); }, async assembly(value = id(20)) { select('Assembly', value); await settle(); },
+    choose(target = id(3)) { select('Item', 'start'); select('Target', target); },
+    async use(append = false) { el(append ? 'Append' : 'Use').click(); await settle(); }, language(value) { language = value; controller.refresh(); } };
+}
+
+test('first menu is exact-capability and official-contract gated and never reads or edits at mount', async t => {
+  const modified = contract(); modified.parameters[0].defaultValue = 'custom';
+  for (const options of [{ noPort: true }, { context: { available: false } }, { context: { available: 1 } }, { context: { current: false } }, { context: { backendId: 'org.viento.bevy-rust' } }, { context: { language: 'rust' } }, { context: { source: {} } }, { context: { source: { parameterContract: modified } } }]) {
+    const h = await helperFixture(t, options); assert.equal(h.container.hidden, true); assert.equal(h.container.children.length, 0); assert.equal(h.reads.length, 0); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+});
+
+test('scene mode and existing unique String items_json are required without repairing manual JSON', async t => {
+  for (const content of ['{}', '{"items_json":"[]","display_mode":"overlay"}', '{"items_json":1,"display_mode":"scene"}', '{"items_json":"[]","display_mode":"scene","items_json":"[]"}', '{"items_json":"[]","display_mode":"scene","nested":{}}', '{"items_json":']) {
+    const h = await helperFixture(t, { context: { content } }); assert.equal(h.el('Load').disabled, true); h.el('Load').dispatch('click'); await settle(); assert.equal(h.reads.length, 0); assert.equal(h.state.content, content); assert.equal(h.approved(), true);
+  }
+});
+
+test('explicit reads show assembly and member names safely and never auto-select any field', async t => {
+  const h = await helperFixture(t), before = h.state.content; await h.load(); assert.equal(h.el('Assembly').value, ''); assert.equal(h.el('Target').children.length, 1);
+  await h.assembly(); assert.equal(h.el('Item').value, ''); assert.equal(h.el('Target').value, ''); assert.equal(h.el('Command').value, ''); assert.equal(h.el('NewId').value, ''); assert.equal(h.el('NewLabel').value, '');
+  assert.deepEqual(h.el('Target').children.slice(1).map(row => row.value), [id(2), id(3)]); assert.match(h.el('Target').children[1].textContent, /Game <b>.*documents\/scenes\/game\.json/); assert.equal(h.container.querySelector('b'), null);
+  assert.deepEqual(h.el('Item').children.slice(1).map(row => row.value), ['start']); assert.match(h.el('Source').textContent, /documents\/projects\/main\.json/);
+  assert.equal(h.reads.length, 2); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+});
+
+test('target insertion rechecks the exact assembly and preserves every outer parameter token', async t => {
+  const h = await helperFixture(t), before = h.state.content; await h.load(); await h.assembly(); h.choose(); await h.use();
+  assert.deepEqual(h.reads, [{ sceneObjectId: id(1), assemblyObjectId: null }, { sceneObjectId: id(1), assemblyObjectId: id(20) }, { sceneObjectId: id(1), assemblyObjectId: id(20) }]);
+  const inner = menu().replace(JSON.stringify(id(2)).replace('"0', '"\\u0030'), JSON.stringify(id(3)));
+  assert.equal(h.state.content, before.replace(JSON.stringify(menu()), JSON.stringify(inner))); assert.equal(h.applied.length, 1); assert.equal(h.approved(), false);
+});
+
+test('semantic no-op retains escaped target spelling and approved review', async t => {
+  const h = await helperFixture(t), before = h.state.content; await h.load(); await h.assembly(); h.choose(id(2)); await h.use(); assert.equal(h.reads.length, 3); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true); assert.match(h.el('Status').textContent, /目标未变化/);
+});
+
+test('appends only an explicitly named scene or retry item, with empty retry overrides', async t => {
+  for (const command of ['scene', 'retry']) {
+    const h = await helperFixture(t); await h.load(); await h.assembly(); h.select('Target', id(3)); h.select('NewId', 'try_again'); h.select('NewLabel', '重新开始 <b>'); h.select('Command', command); await h.use(true);
+    assert.equal(h.applied.length, 1); const outer = JSON.parse(h.state.content.replace(/^\uFEFF/, '')), items = JSON.parse(outer.items_json), last = items.at(-1);
+    assert.deepEqual(last, { id: 'try_again', label: '重新开始 <b>', command, targetSceneId: id(3), ...(command === 'retry' ? { values: {} } : {}) }); assert.equal(items[0].id, 'start'); assert.equal(items[1].command, 'finish'); assert.equal(outer.number, 100); assert.equal(Object.is(outer.zero, -0), true);
+  }
+});
+
+test('invalid full menu, forged item or target, self target and invalid command issue no insertion reads', async t => {
+  for (const [suffix, value] of [['Item', 'resume'], ['Item', 'missing'], ['Target', id(1)], ['Target', id(99)], ['Command', 'initialize']]) {
+    const h = await helperFixture(t), before = h.state.content; await h.load(); await h.assembly(); h.choose(); h.el(suffix).value = value; h.el(suffix === 'Command' ? 'Append' : 'Use').dispatch('click'); await settle(); assert.equal(h.reads.length, 2); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+  const content = parameters().replace(JSON.stringify(menu()), JSON.stringify('[{"id":"bad"}]')), h = await helperFixture(t, { context: { content } }); await h.load(); await h.assembly(); assert.equal(h.el('Use').disabled, true); assert.equal(h.el('Append').disabled, true); assert.equal(h.state.content, content);
+});
+
+test('fresh assembly dependency revisions, order, names and membership revoke insertion and preserve approval', async t => {
+  for (const mutate of [raw => { raw.selectedAssembly.sourceRevision = revision('new assembly'); }, raw => { raw.selectedAssembly.members[1].sourceRevision = revision('new member'); }, raw => { raw.selectedAssembly.members.reverse(); }, raw => { raw.selectedAssembly.members[1].name = 'Renamed'; }, raw => { raw.selectedAssembly.members.pop(); }]) {
+    const h = await helperFixture(t, { read: (request, count) => { const raw = directory(request.assemblyObjectId); if (count === 3) mutate(raw); return raw; } }), before = h.state.content;
+    await h.load(); await h.assembly(); h.choose(); await h.use(); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true); assert.equal(h.el('Use').disabled, true);
+  }
+});
+
+test('changed creation world or scene requests parent refresh without adopting another origin', async t => {
+  for (const mutate of [raw => { raw.worldId = 'world:' + 'b'.repeat(64); }, raw => { raw.revision = revision('world changed'); }, raw => { raw.scene.sourceRevision = revision('scene changed'); }, raw => { raw.scene.sourcePath = 'documents/scenes/other.json'; }]) {
+    const h = await helperFixture(t, { read: request => { const raw = directory(request.assemblyObjectId); mutate(raw); return raw; } }), before = h.state.content; await h.load(); assert.match(h.el('Status').textContent, /创建窗口重新读取工程/); assert.equal(h.state.content, before); assert.equal(h.approved(), true);
+  }
+});
+
+const ownerChanges = [h => { h.state.session = {}; }, h => { h.state.catalog = {}; }, h => { h.state.source = { ...h.state.source }; }, h => { h.state.source.sourceRevision = revision('other script'); }, h => { h.state.source.parameterContract = null; }, h => { h.state.bindingId = id(41); }, h => { h.state.instanceId = id(10); }, h => { h.state.backendId = 'org.viento.bevy-rust'; }, h => { h.state.language = 'rust'; }, h => { h.state.epoch++; }, h => { h.state.readEpoch++; }, h => { h.state.editEpoch++; }, h => { h.state.origin.scene.objectRevision = revision('new record'); }, h => { h.state.content += ' '; }, h => { h.control.value = 'replacement'; }, h => { h.control.remove(); }, h => { const next = h.document.createElement('textarea'); next.value = h.control.value; h.document.body.append(next); h.state.controls = [next]; }];
+test('owner and source mutations permanently revoke late reads and detached controls', async t => {
+  for (const change of ownerChanges) {
+    const pending = deferred(), h = await helperFixture(t, { read: () => pending.promise }), old = h.el('Load'), before = h.state.content; old.click(); await settle(); change(h); const current = h.state.content; h.controller.refresh(); pending.resolve(directory()); await settle(); old.dispatch('click'); await settle(); assert.equal(h.reads.length, 1); assert.equal(h.state.content, current); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true); if (current === before) assert.equal(h.state.content, before);
+  }
+});
+
+test('owner mutations during fresh insertion reject the late result', async t => {
+  for (const change of ownerChanges) {
+    const pending = deferred(), h = await helperFixture(t, { read: (request, count) => count === 3 ? pending.promise : directory(request.assemblyObjectId) }); await h.load(); await h.assembly(); h.choose(); const old = h.el('Use'); old.click(); await settle(); change(h); const before = h.state.content; h.controller.refresh(); pending.resolve(directory(id(20))); await settle(); old.dispatch('click'); await settle(); assert.equal(h.reads.length, 3); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+});
+
+test('observed ABA, pending review, capability withdrawal and resets cannot reacquire a late response', async t => {
+  for (const action of ['content', 'source', 'pending', 'current', 'available', 'reset', 'dispose']) {
+    const pending = deferred(), h = await helperFixture(t, { read: () => pending.promise }), old = h.el('Load'), before = h.state.content; old.click(); await settle();
+    if (action === 'reset' || action === 'dispose') h.controller[action]();
+    else { const key = action, original = h.state[key]; h.state[key] = key === 'pending' ? true : key === 'content' ? before + ' ' : key === 'source' ? { ...original } : false; h.controller.refresh(); h.state[key] = original; h.controller.refresh(); }
+    pending.resolve(directory()); await settle(); if (action !== 'pending') old.dispatch('click'); await settle(); assert.equal(h.reads.length, 1); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+});
+
+test('silent selector mutation, detached helper node and dispatched selector ABA cannot redirect insertion', async t => {
+  for (const mutate of [h => { h.el('Target').value = id(2); }, h => { h.el('Item').value = 'resume'; }, h => { h.el('NewLabel').value = 'silently changed'; }, h => { h.el('Target').remove(); }, h => { h.select('Target', id(2)); h.select('Target', id(3)); }]) {
+    const pending = deferred(), h = await helperFixture(t, { read: (request, count) => count === 3 ? pending.promise : directory(request.assemblyObjectId) }); await h.load(); await h.assembly(); h.choose(); h.el('Use').click(); await settle(); mutate(h); const before = h.state.content; pending.resolve(directory(id(20))); await settle(); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+});
+
+test('read failures and invalid append IDs retain review and raw JSON, then allow retry', async t => {
+  let fail = true; const h = await helperFixture(t, { read: (request, count) => { if (fail && count === 3) throw Error('offline'); return directory(request.assemblyObjectId); } }), before = h.state.content;
+  await h.load(); await h.assembly(); h.choose(); await h.use(); assert.equal(h.state.content, before); assert.equal(h.approved(), true); fail = false; await h.load(); await h.assembly();
+  h.select('Target', id(3)); h.select('NewId', 'start'); h.select('NewLabel', 'Duplicate'); h.select('Command', 'retry'); await h.use(true); assert.equal(h.state.content, before); assert.equal(h.approved(), true);
+  h.select('NewId', 'again'); await h.use(true); assert.equal(h.applied.length, 1); assert.equal(h.approved(), false);
+});
+
+test('all three languages retain explicit choices, focused nodes and raw parameters', async t => {
+  const h = await helperFixture(t), before = h.state.content; await h.load(); await h.assembly(); h.choose(); h.select('NewId', 'again'); h.select('NewLabel', 'Again'); h.select('Command', 'retry'); const focused = h.el('Target'); focused.focus();
+  for (const language of ['en', 'ja', 'zh']) { h.language(language); assert.equal(h.el('Assembly').value, id(20)); assert.equal(h.el('Item').value, 'start'); assert.equal(h.el('Target').value, id(3)); assert.equal(h.el('Command').value, 'retry'); assert.equal(h.el('NewLabel').value, 'Again'); assert.equal(h.document.activeElement, focused); assert.equal(h.state.content, before); }
+  assert.equal(h.approved(), true); assert.equal(h.reads.length, 2);
+});
+
+test('every fixed first-menu message has English and Japanese translations', async () => {
+  const source = await fs.readFile(new URL('../../web/modules/app-scene-behavior-create-menu.js', import.meta.url), 'utf8');
+  const keys = [...source.matchAll(/(?:translate\(|message\s*=\s*|hint\s*=\s*|changedOriginMessage\s*=\s*)'([^']+)'/g)].map(match => match[1]).filter(key => /[\u4e00-\u9fff]/.test(key));
+  for (const key of keys) { assert.ok(en[key], 'en: ' + key); assert.ok(ja[key], 'ja: ' + key); }
+});
+
+function transport(value) { if (!value || typeof value !== 'object') return value; if (Array.isArray(value)) return Array.from(value, transport); return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, transport(entry)])); }
+function creationCatalog() {
+  return { format: 'viento-behavior-creation-context', schemaVersion: 1, worldId, baseRevision: revision('world'), documentRoot: 'documents', documentTypes: [{ id: 'document', label: 'Notes' }],
+    scene: { ...origin().scene, instances: [8, 10].map(n => ({ instanceId: id(n), objectId: id(11), name: 'Menu' })) },
+    sources: [{ objectId: id(9), sourcePath: 'documents/scripts/menu.txt', sourceRevision: revision('script'), name: 'Menu', parameterContract: contract() }, { objectId: id(12), sourcePath: 'documents/scripts/other.txt', sourceRevision: revision('other'), name: 'Other' }] };
+}
+function receipt(request, data) {
+  const afterSourceRevision = revision(request.content), input = copy(request); delete input.mode;
+  const relations = [...new Set([request.sceneObjectId, ...JSON.parse(request.content).bindings.map(row => row.implementation.sourceObjectId)])].sort().map(targetId => ({ kind: 'references', targetId, slot: '' }));
+  return { status: request.mode === 'apply' ? 'applied' : 'preview', worldId: request.worldId, baseRevision: request.baseRevision, revision: revision('after'), proposal: { commands: [{ id: 'behavior.create', input }] }, object: { id: request.objectId, documentRefs: [{ sourcePath: request.sourcePath, sourceRevision: afterSourceRevision }] },
+    changes: [{ kind: 'behavior.create', objectId: request.objectId, sourcePath: request.sourcePath, beforeText: null, beforeSourceRevision: null, afterText: request.content, afterSourceRevision, recordPath: `metadata/documents/${request.objectId}.json`, record: { id: request.objectId, sourcePath: request.sourcePath, documentType: request.documentType, relations } },
+    { kind: 'relation.add', objectId: request.sceneObjectId, sourcePath: data.scene.sourcePath, targetObjectId: request.objectId, targetSourcePath: request.sourcePath, relation: { kind: 'behavior', targetId: request.objectId, slot: '' } }] };
+}
+async function parentFixture(t, options = {}) {
+  let serial = 50; const data = creationCatalog(), reads = [], commands = [], intents = [], context = { editable: true, dirty: false, creating: false, busy: false, visible: true, session: 'build:1', sceneId: id(1), sourceToken: 'scene:1', referencesAvailable: options.available ?? true };
+  const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)), crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
+  const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async () => copy(data), command: async request => { commands.push(copy(request)); return options.command ? options.command(request, data) : receipt(request, data); }, requestScriptCreation: async intent => { intents.push(intent); return false; }, ...(options.noPort ? {} : { getReferences: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(request.assemblyObjectId); } }) });
+  controller.setAvailable(true, ['behavior.create']); t.after(() => controller.dispose());
+  const el = suffix => h.element('sceneBehaviorCreate' + suffix), menu = suffix => h.element('sceneBehaviorCreateMenu' + suffix), set = (suffix, value, event = 'input') => { el(suffix).value = value; el(suffix).dispatch(event); }, select = (suffix, value) => { menu(suffix).value = value; menu(suffix).dispatch(['NewId', 'NewLabel'].includes(suffix) ? 'input' : 'change'); };
+  assert.equal(controller.open(context.sceneId), true); await settle(); set('Parameters', parameters());
+  return { ...h, controller, context, data, el, menu, set, select, reads, commands, intents, async click(suffix) { el(suffix).click(); await settle(); }, async load() { menu('Load').click(); await settle(); select('Assembly', id(20)); await settle(); }, choose(target = id(3)) { select('Item', 'start'); select('Target', target); }, async use() { menu('Use').click(); await settle(); } };
+}
+
+test('actual parent reads, selection and no-op preserve review; effective fill revokes it and saves only after new review', async t => {
+  const h = await parentFixture(t); await h.click('Check'); const reviewed = h.el('SourceText').textContent, before = h.el('Parameters').value; assert.equal(h.el('Save').disabled, false);
+  await h.load(); h.choose(id(2)); await h.use(); assert.equal(h.el('Save').disabled, false); assert.equal(h.el('SourceText').textContent, reviewed); assert.equal(h.el('Parameters').value, before); assert.equal(h.commands.length, 1);
+  h.choose(); await h.use(); assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Review').hidden, true); assert.equal(h.commands.length, 1); await h.click('Check'); assert.equal(h.el('Save').disabled, false); const next = h.commands[1].content; assert.notEqual(next, reviewed); await h.click('Save'); assert.equal(h.commands[2].content, next); assert.equal(h.commands[2].mode, 'apply');
+});
+
+test('actual parent Check and Save invalidate pending helper reads before insertion without losing review', async t => {
+  for (const action of ['Check', 'Save']) {
+    const pending = deferred(), h = await parentFixture(t, { read: (request, count) => count === 3 ? pending.promise : directory(request.assemblyObjectId) }); await h.click('Check'); const reviewed = h.el('SourceText').textContent, before = h.el('Parameters').value;
+    await h.load(); h.choose(); h.menu('Use').click(); await settle(); await h.click(action); pending.resolve(directory(id(20))); await settle(); assert.equal(h.el('Parameters').value, before); assert.equal(h.commands.length, 2); assert.equal(h.commands[1].content, reviewed); if (action === 'Check') assert.equal(h.el('Save').disabled, false);
+  }
+});
+
+test('actual parent isolates the selected binding and retains sibling raw source and identities', async t => {
+  const h = await parentFixture(t), first = h.el('BindingList').value, before = h.el('Parameters').value; await h.click('AddBinding'); const second = h.el('BindingList').value, sibling = '{"manual":"other","amount":1e2,"zero":-0}'; h.set('Parameters', sibling); h.set('BindingList', first, 'change');
+  await h.load(); h.choose(); await h.use(); const changed = h.el('Parameters').value; assert.notEqual(changed, before); h.set('BindingList', second, 'change'); assert.equal(h.el('Parameters').value, sibling); await h.click('Check'); const source = h.commands[0].content; assert.match(source, /"amount":1e2/); assert.match(source, /"zero":-0/); assert.deepEqual(JSON.parse(source).bindings.map(row => row.bindingId), [first, second]);
+});
+
+test('actual parent field ABA, selected binding changes and suspend/resume revoke late helper results', async t => {
+  for (const action of ['Parameters', 'Source', 'Instance', 'Profile', 'BindingList', 'suspend']) {
+    const pending = deferred(), h = await parentFixture(t, { read: (request, count) => count === 3 ? pending.promise : directory(request.assemblyObjectId) });
+    await h.click('AddBinding'); const second = h.el('BindingList').value; h.set('Parameters', parameters()); await h.load(); h.choose(); h.menu('Use').click(); await settle();
+    if (action === 'suspend') { await h.click('NewScript'); const ticket = h.controller.suspendForScript(h.intents.at(-1)); assert.ok(ticket); h.context.session = 'returned'; h.context.sourceToken = 'returned'; assert.equal(await h.controller.resumeFromScript(ticket), true); }
+    else { const previous = h.el(action).value; h.set(action, action === 'Parameters' ? previous + ' ' : action === 'Source' ? id(12) : action === 'Instance' ? id(8) : action === 'Profile' ? 'bevy-rust' : h.el('BindingList').children[0].value, action === 'Parameters' ? 'input' : 'change'); h.set(action, previous, action === 'Parameters' ? 'input' : 'change'); }
+    const before = h.el('Parameters').value; pending.resolve(directory(id(20))); await settle(); assert.equal(h.el('Parameters').value, before); assert.equal(h.commands.length, 0); assert.equal(h.el('BindingList').value, second);
+  }
+});

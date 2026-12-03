@@ -1,0 +1,16 @@
+file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:6
+const fail = (code = 'invalid', statusCode = 400) => { throw Object.assign(new TypeError('Invalid project job output data.'), { errorCode: `project_job_output_${code}`, statusCode }); };
+                                                                           ^
+
+TypeError: Invalid project job output data.
+    at fail (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:6:76)
+    at copy (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:50:103)
+    at copy (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:58:51)
+    at copyJson (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:62:10)
+    at captureProjectJobOutput (file:///home/chiharukiryu/cdev/viento-studio/engine/project-job-output.mjs:106:20)
+    at file:///tmp/viento-job-output/review-host-probes.mjs:24:88 {
+  errorCode: 'project_job_output_invalid',
+  statusCode: 400
+}
+
+Node.js v24.21.0

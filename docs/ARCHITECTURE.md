@@ -5,7 +5,7 @@ Viento Studio connects **definitions → projections → scene implementation �
 
 Source is **0.3.3**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. The locally verified **0.2.0 Linux** installation does not establish installation of newer features. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
 
-The current priority is a usable end-to-end creation paradigm. A future ns-nova native Studio replaces JS/Node/Web/Tauri implementations. What survives is author meaning, stable identity, command effects, provenance/revision, build/session/delivery contracts, and acceptance fixtures—not DOM state, implementation language, or HTTP routes. Maintaining two permanent GUIs or a permanent JS platform is not the goal. See [native direction](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎) and [ADR 0008](adr/0008-native-nuis-and-bootstrap-runtime.md).
+The current priority is a usable end-to-end creation paradigm. A future ns-nova native Studio replaces JS/Node/Web/Tauri implementations. What survives is author meaning, stable identity, command effects, provenance/revision, build/session/delivery contracts, and acceptance fixtures—not DOM state, implementation language, or HTTP routes. Maintaining two permanent GUIs or a permanent JS platform is not the goal. See [progressive native ownership](#progressive-native-ownership) and [ADR 0009](adr/0009-progressive-native-studio.md) for the current migration decision; [ADR 0008](adr/0008-native-nuis-and-bootstrap-runtime.md) and the [long-term design](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎) retain the original direction.
 
 <a id="阅读与扩展入口"></a>
 ## Reading and extension map
@@ -41,7 +41,7 @@ Generated-project delivery consumes only a successful registered manifest. `back
 | `web/` | Documents/source/section/field drafts, World/objects/projections, media/export, preview/layout, build panels, English/Chinese/Japanese UI | Host ports; no direct executor launch or output-path selection |
 | `engine/` | Parsing/layout/project model, lossless edits, document workflow, World queries/command plans, resource closure, scenes/plans, layout proposals, pure support and runtime observation | No DOM, Node, HTTP, Tauri, concrete engine, filesystem/process operations |
 | `scripts/adapters/` | Node storage, World IO/commands, frozen inputs, trusted registry and generic orchestration | Paths/revisions/locks/bytes/identity/inventory; engine commands remain concrete |
-| `crates/viento-studio-core/` | Rust layout/history/save, source patches, composition, 3D/audio/animation/state-table/physics rules | Shared native/CLI/WASM; no author IO, DOM, Tauri, Godot; GUI currently calls WASM synchronously |
+| `crates/viento-studio-core/` | Rust layout/history/save, source patches, composition, 3D/audio/animation/state-table/physics rules | Shared native/CLI/WASM; no author IO, DOM, Tauri, Godot; mutable GUI domains use synchronous WASM, source-layout inspect/patch use a Web Worker |
 | `crates/viento-bevy-runtime/` | Pinned Bevy 0.19.1 trusted headless ECS tool; global/instance finite replay | Separate from editor core; no author Rust compilation, images/render plugins; local tool binary |
 | `scripts/backends/` | Godot, Bevy data, Bevy Rust generation/phases/arguments/environment/tool identity/diagnostics/cleanup | Engine nodes/entities never replace author identity; language/media support is explicit |
 | `scripts/lib/`, `scripts/ops/` | HTTP, templates/index/media/export, recovery, task/start orchestration | Routes delegate to domains/adapters |
@@ -80,9 +80,48 @@ flowchart TB
   Observation --> Web
 ```
 
-The editor's Rust branch is WASM; native CLI is a validation entry, not a new native GUI transport. Bevy is an independent runtime tool. Android adapts requests inside WebView into Tauri native commands. Engine execution/build is currently connected only to the Linux local editor service.
+The editor's Rust branch is WASM, with source-layout inspect/patch in a separate Web Worker and mutable domains still on the UI thread; native CLI is a validation entry, not a new native GUI transport. Bevy is an independent runtime tool. Android adapts requests inside WebView into Tauri native commands. Engine execution/build is currently connected only to the Linux local editor service.
+
+## Progressive native ownership
+
+The accepted direction is to make Studio's domains, project services and execution progressively backend-owned and native, with Nuis/ns-nova as the eventual carrier. This is a migration decision, not a claim that the current GUI or World/build planner already runs natively. New substantial domain computation should have one reusable implementation in the shared Rust core where its boundary fits; existing JS domains move in measured slices while the 2D authoring pipeline remains usable. [ADR 0009](adr/0009-progressive-native-studio.md) defines the sequence and acceptance.
+
+| Concern | Ownership to preserve or establish | Current boundary |
+| --- | --- | --- |
+| Domain rules and state transitions | Typed values, explicit errors, stable identities and bounded operations reusable from native/CLI/WASM | Selected domains already use Rust; World, inheritance and much build planning remain JS |
+| Saved project reads and indexes | A backend service captures coherent source/revisions and returns bounded query results | Node still reads/hashes full sources; the working-tree host shares only active World/creation/member captures and discards settled results |
+| Tasks, storage and resources | Host owns jobs, cancellation/outcomes, transactions, file/device handles and resource lifetime | Existing Node/Rust/backend services remain authoritative; UI receives scoped results and references |
+| Views and interaction | Drawing, hit testing, IME, focus, selection and unsubmitted control text | Web/Tauri remains the current carrier; reusable semantic drafts/history belong in their owning domains |
+
+The first working-tree backend slice is `createStudioWorldReadServices`: one host-owned saved-state reader supplies ordinary World queries, first-behavior context and member-reference inspection, including Lese and its CLI. Only equivalent captures that are still in flight share a detached, deeply frozen observation. Every invocation resolves the bound host path; publication rechecks its canonical target. A changed root, failed capture or completed read cannot leave a reusable cached result. Consumer cancellation remains local and grants no late result or author write.
+
+Lese starts creation/member inspection concurrently and preserves creation-error precedence; entry/final World checks and proposal application still obtain fresh evidence. Commands, frozen builds, animation/audio directories and unrelated editors retain their own reads. This is Node backend ownership, not a Rust World rewrite or asynchronous WASM implementation. See [saved-read contracts](WORLD_PROJECTION.md#backend-saved-read-ownership) and [scoped evidence](test-results/world-snapshot-backend/README.md).
+
+The working tree moves the source-layout path's two stateless Rust operations, `sceneSource.inspect` and `sceneSource.patch`, through an asynchronous Web Worker port. This removes those calls from the UI thread; mutable layout sessions, geometry/history/save state and other existing synchronous WASM domains keep their current execution location. Request/source/session identity, cancellation and late-result rejection remain mandatory. The [source worker boundary](#asynchronous-source-worker) is a bounded implementation slice, not a native World/build rewrite or complete GUI migration.
+
+Portable contracts preserve declared values/effects, revisions, source coordinates, review/apply and unknown-outcome behavior. JS object brands, closures, DOM nodes, route names and WASM memory pointers are carrier details. A future host may use scoped handles internally; an arbitrary serialized handle or DTO never becomes write authority. Lese, GUI and CLI continue to use the same domain services and publishers. Backend movement alone adds no Lese grant; semantic changes require synchronized typed operations and tests.
+
+## Scene preview image ownership
+
+The working tree separates decoded preview-image ownership from layout rendering. `engine/scene-preview-image-resources.mjs` owns opaque drawables through independent leases and an injected disposer; it imports no DOM, image decoder, filesystem or execution backend. `web/modules/scene-preview-image-resources.js` binds those leases to the exact `previewId`, `snapshotId`, scene UUID and source revision, and supplies browser canvas cleanup. Missing source revision is represented explicitly as `null`; conflicting available revisions are rejected.
+
+A preview adopts its decoded images once. Opening a layout retains a temporary handoff lease before any asynchronous source acquisition, and the receiving editor retains its own lease before its first await. Saved Scene2D layout, unsaved-source layout, single-instance recipe layout and batch recipe layout all use this boundary. Each consumer receives an independent shallow Map containing the same drawables and treats their pixels as read-only. Releasing or replacing the parent, a handoff or one editor cannot clear another live consumer's pixels. The final release disposes each distinct drawable once; cancellation, stale openings, failed creation and renderer cleanup failures still release owned resources.
+
+The owner bounds metadata to **128 image entries and 256 active references**. These are ownership limits, not increased scene or texture limits. `describe()` returns bounded lifecycle/provenance metadata without pixels or source text. The current WeakSet brand is a carrier-local identity check, not a portable permission or serializable authority. No completed image cache or cross-snapshot reuse is introduced. Direct callers without a resource port retain the old independent-copy behavior through one browser adapter; a supplied invalid, mismatched or released port fails instead of falling back to copying.
+
+Image fetching, browser decoding, resampling and Canvas2D rendering retain their existing owners. The decoded target budget remains **16M pixels**, with the existing **32MiB per-canvas tint cache**. This slice removes redundant layout-image cloning; it does not move decoding or tinting into Rust or the source worker, establish a peak-memory reduction, or demonstrate native GPU execution. Author files, resource UUIDs, source revisions, Save and Lese contracts are unchanged. See [author handoffs](SCENE_AUTHORING.md#preview-image-handoffs) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
 
 <a id="数据权威与生命周期"></a>
+## Task output transport and read-only control
+
+The working tree separates raw build-task output from the status DTO. The existing `/api/project-build` status remains unchanged by default; `?raw=0` removes only `job.logs` and `job.events` before cloning and adds an explicit output-reference marker. Catalogs, diagnostics, tool state and complete domain observations retain their current contracts. This is not a complete job-summary or runtime-observation delta protocol.
+
+`engine/project-job-output.mjs` captures a synchronous, detached page from the host's current exact job. `GET /api/project-build?output=1&jobId=...&logAfter=...&eventAfter=...` uses absolute UTF-16 log offsets and accepted raw-event counts. It preserves the existing 32,768-code-unit / 128-record tails and reports retention gaps explicitly, including suite member resets. An enabled log page accepts 2–32,768 code units, or zero to disable that stream; event pages accept 0–128 records. Disabled streams do not advance their cursors. Each portable output DTO, including its metadata, fits 1 MiB when serialized as UTF-8 JSON, returning an event prefix when needed. The HTTP success envelope and headers add transport overhead; this is not a bound on the complete wire response or process memory. Future cursors, a missing/replaced job and an oversized individual event fail explicitly. Repeated cursors are stateless reads.
+
+The browser output controller owns one in-flight read and bounded display buffers, independently of execution controls. Build-tab visibility requests event deltas for the existing behavior list; logs are requested only while raw details are open. Same-owner ranges merge without duplicates. New retention floors evict old view data; dialog, backend, target and job changes retire late results. Unchanged data keeps existing log/behavior nodes. Legacy full status payloads remain supported without silently retrying a failed compact request as a full read.
+
+A separate Lese `host-task` request scope exposes three typed reads under `studio.task.read`: current task, task summary and at most 256 UTF-16 log units per call. It uses the same host-owned job service, with entry/final admission identity checks and no World snapshot reads. Status and output may advance during a verified run; replacing the job invalidates it. The default saved-World scope keeps its 22 operations and grants. The native worker/profile, author/runtime formats, existing command/cancel publishers and Save remain unchanged. See [control](LESELANG_CONTROL.md#host-task-read-scope), [workflow](PROJECT_WORKFLOW.md#observe-build-task-output) and [scoped evidence](test-results/project-job-output/README.md).
+
 ## Data authority and lifecycle
 
 New v3 projects declare types/layout in `workspace.json`, normally `documents/`, `templates/`, `metadata/`, `assets/`. v1/v2 read/save compatibility does not automatically rename or rearrange content.
@@ -143,7 +182,7 @@ See [World](WORLD_PROJECTION.md), [transactions](WORLD_TRANSACTIONS.md), [object
 <a id="leselang-控制-studio"></a>
 ## LeseLang controls Studio
 
-`engine/leselang-control.mjs` declares **16 typed operations** and opaque proposal IDs. The control manifest classifies **13 reads, one pure calculation, two proposals**, recording effects/unavailability. `leselang-service.mjs` owns frozen saved state, callbacks, grants, expiring proposals; catalog `runtime`/`control` are discovery, never dispatch authority.
+`engine/leselang-control.mjs` declares **22 working-tree saved-World typed operations** and opaque proposal IDs: **17 reads, three pure parameter edits and two proposals**. A separately granted host-task scope adds the three read operations described above. Source 0.3.3 retains its sixteen-operation release scope. The control manifest records effects/unavailability; the source-worker execution change adds no operation or grant. `leselang-service.mjs` owns frozen saved state, callbacks, grants, expiring proposals; catalog `runtime`/`control` are discovery, never dispatch authority.
 
 Trusted `runtime.describe()`/`createHost(options)` separate execution from domains. Default `leselang-runtime.mjs` checks local absolute executable/worker v4 before official Node SDK use. Current profile `lese.operations` follows `poll → authorize → dispatch → accept`. Requests cannot inject runtime/executable paths. Generic descriptions need no carrier-protocol number; worker v4 is the native adapter's constraint. Service still uses Node and is not browser portable. Web owns program/review only, no model or Lese WASM execution.
 
@@ -205,7 +244,17 @@ Generator0.34 envelopes original DTOs at actual output. Pure `project-execution-
 
 `sceneSource.inspect/patch` rescan strict JSON, decoded duplicate keys/stable IDs/positions/groups. Change only changed numeric tokens, preserving BOM/newlines/unrelated spelling. Before/after **128 KiB UTF-8**, **64 depth /100000 nodes**, **1–128 instances**, v3 **0–128 groups /16 depth**. Navigation is BOM-inclusive UTF-16; patching uses UTF-8 bytes.
 
-Source layout drafts bind preview/digest/save baseline/instance order, recompute complete candidates. After await the host rechecks document/scene/source mode/session before memory apply. Normal Save detects disk conflicts. No World/save port or cross-view unified undo is granted.
+Source layout drafts bind preview/digest/save baseline/instance order and recompute complete candidates. The working-tree GUI routes initial inspection, review patching and final apply preparation through the asynchronous port below. After every await the owner rechecks document/scene/source mode/session before memory apply. Normal Save detects disk conflicts. No World/save port or cross-view unified undo is granted.
+
+### Asynchronous source worker
+
+`scene-source-tasks.js` owns one reusable module Worker and exposes only `inspect(content,{signal})` and `patch(content,changes,{signal})`. `scene-source-worker.js` initializes the same Rust WASM binary and dispatches the existing stateless source operations. Request/result guards preserve the 128 KiB source bound and existing coordinate semantics; the port owns no mutable layout session, file, World command or normal-save authority. Worker unavailability fails explicitly; this GUI path has no synchronous fallback.
+
+The singleton admits **one active task and no queue**. A competing request is rejected as busy. Request/worker identity rejects stale receipts. Cancellation and the default **15-second** timeout terminate the worker, including a synchronous WASM call already executing there; a later admitted request can create a fresh worker. Closing or replacing a source-layout session aborts its own work. These are source-task lifecycle rules, separate from the native Lese worker and engine-run tasks.
+
+The browser loader shares one cached byte snapshot of the core, bounded at **4 MiB**, with the main-thread core and source worker. Caller-owned copies are transferred without detaching that cache. The worker has its own WASM instance and memory; module loading, temporary byte/source/result copies and the retained cache add memory costs. The byte bound is not a bound on total process or WASM memory. No zero-copy, capacity or general responsiveness result follows from the execution move alone.
+
+Source preview → layout → full-text review → guarded editor-memory apply → ordinary Save retains the original source revisions, save baseline, raw-source fidelity and external-conflict checks. Source/session edits, observed ABA and closure cannot authorize a late apply; operational worker failure retains the local geometry and an unchanged valid review. The same twenty-two Lese signatures/grants and existing publishers remain. [Scoped source-worker evidence](test-results/scene-source-worker/README.md) records verification separately from this implementation boundary.
 
 <a id="配方创作区与宿主接口"></a>
 ### Authoring ports
