@@ -1,10 +1,11 @@
 import { captureSceneBehaviorCreateReferences, isSceneBehaviorCreateReferences, sceneBehaviorCreateReferencesMatchOrigin,
   listSceneBehaviorCreateStringParameters } from '../../engine/scene-behavior-create-references.mjs';
-import { inspectSceneBehaviorCreateMenu, proposeSceneBehaviorCreateMenuTarget, proposeSceneBehaviorCreateMenuAppend } from '../../engine/scene-behavior-create-menu.mjs';
+import { inspectSceneBehaviorCreateMenu, proposeSceneBehaviorCreateMenuTarget, proposeSceneBehaviorCreateMenuAppend, proposeSceneBehaviorCreateMenuValues } from '../../engine/scene-behavior-create-menu.mjs';
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
 import { discoverGodotProjectMenuParameterContract } from '../../engine/godot-project-menu-parameters.mjs';
 import { GODOT_PROJECT_MENU_SCRIPT } from '../../engine/godot-project-menu-script.mjs';
 import { t } from '../i18n/index.js';
+import { setupProjectMenuStateValues } from './app-project-menu-state-values.js';
 
 const official = JSON.stringify(discoverGodotProjectMenuParameterContract(GODOT_PROJECT_MENU_SCRIPT));
 // Saved names contribute only to the selected binding's local items_json String.
@@ -17,6 +18,7 @@ export function setupSceneBehaviorCreateMenu({ container, getContext = () => ({}
   const contract = value => { try { return JSON.stringify(captureScriptParameterContract(value)); } catch { return ''; } };
   const sourceSignature = context => JSON.stringify([context.source?.objectId, context.source?.sourcePath, context.source?.sourceRevision, contract(context.source?.parameterContract)]);
   const sameOrigin = (a, b) => Boolean(a && b && a.worldId === b.worldId && a.baseRevision === b.baseRevision && a.scene && b.scene && sceneKeys.every(key => a.scene[key] === b.scene[key]));
+  let valuesEditor = null;
   let disposed = false, owner = null, view = null, catalog = null, generation = 0, loading = false;
   let assembly = '', item = '', target = '', newId = '', newLabel = '', command = '', message = '';
   const eligible = context => !disposed && context.available === true && context.current === true && typeof getReferences === 'function'
@@ -46,7 +48,7 @@ export function setupSceneBehaviorCreateMenu({ container, getContext = () => ({}
     select.value = values.some(([value]) => value === selected) ? selected : '';
   }
   function clearDirectory() { catalog = null; assembly = ''; item = ''; target = ''; }
-  function reset() { generation++; loading = false; owner = null; view = null; clearDirectory(); newId = ''; newLabel = ''; command = ''; message = ''; container.replaceChildren(); container.setAttribute('aria-busy', 'false'); }
+  function reset() { valuesEditor?.dispose(); valuesEditor = null; generation++; loading = false; owner = null; view = null; clearDirectory(); newId = ''; newLabel = ''; command = ''; message = ''; container.replaceChildren(); container.setAttribute('aria-busy', 'false'); }
   function invalidatePending() { generation++; loading = false; clearDirectory(); message = '菜单连接已失效；输入与审阅保持不变，请重试。'; }
   function createView(token) {
     const title = node('h4'), note = node('p'), load = node('button'), status = node('p'), source = node('p'), fields = node('div'), use = node('button'), append = node('button');
@@ -56,7 +58,10 @@ export function setupSceneBehaviorCreateMenu({ container, getContext = () => ({}
     for (const button of [load, use, append]) { button.type = 'button'; button.className = 'doc-btn doc-btn-ghost'; }
     const result = { title, note, load, status, source, fields, use, append, assembly: field('Assembly'), item: field('Item'), target: field('Target'), newId: field('NewId', 'input'), newLabel: field('NewLabel', 'input'), command: field('Command') };
     result.newId.input.type = result.newLabel.input.type = 'text'; result.newId.input.spellcheck = result.newLabel.input.spellcheck = false; result.newId.input.maxLength = 48; result.newLabel.input.maxLength = 320;
-    container.append(title, note, load, source, fields, use, append, status);
+    const values = node('section'); container.append(title, note, load, source, fields, use, append, status, values);
+    valuesEditor = setupProjectMenuStateValues({ container: values, prefix: 'sceneBehaviorCreateMenuValues', translate,
+      getContext: () => ({ items: shape()?.items || [], enabled: mutable(token) && Boolean(assembly && shape()) }),
+      onUse: (input, guard) => insertValues(token, input, guard) });
     const changed = action => { if (loading && sameOwner(token)) { invalidatePending(); refresh(); return; } if (mutable(token)) action(); };
     load.addEventListener('click', () => { if (mutable(token)) void read(token, ''); });
     result.assembly.input.addEventListener('change', () => changed(() => { if (!usable(getContext())) return; const value = result.assembly.input.value; if (value && !catalog.assemblies.some(row => row.objectId === value)) { refresh(); return; } if (value !== assembly) void read(token, value); }));
@@ -94,7 +99,7 @@ export function setupSceneBehaviorCreateMenu({ container, getContext = () => ({}
       : !ready ? '读取目录并明确选择项目组装；选择不会修改参数。' : !catalog.selectedAssembly ? '请明确选择菜单所属的项目组装。'
         : !checked ? '当前菜单JSON或成员引用无效，请在原参数中检查；不会自动修复。' : !members.length ? '当前组装没有其他成员场景；文本参数仍可手动编辑。'
           : !checked.canAppend ? '菜单已满8个按钮；仍可修改现有跳转目标。' : '选择不会修改参数；点击填入或追加后，仍需审阅新行为并保存。';
-    view.status.textContent = translate(message || hint); view.status.dataset.status = container.dataset.status;
+    view.status.textContent = translate(message || hint); view.status.dataset.status = container.dataset.status; valuesEditor?.refresh();
   }
   const changedOriginMessage = '菜单目录与创建来源不一致；请在创建窗口重新读取工程，参数与审阅保持不变。';
   function captureDirectory(raw, context, assemblyId) {
@@ -129,6 +134,23 @@ export function setupSceneBehaviorCreateMenu({ container, getContext = () => ({}
       else message = '目标未变化；参数与审阅保持不变。';
       return true;
     } catch (error) { if (owns()) { if (error && typeof error === 'object' && Object.getOwnPropertyDescriptor(error, 'uiKey')?.value === changedOriginMessage) { clearDirectory(); message = changedOriginMessage; } else message = '菜单修改未填入；请检查条目、目标和文本长度，原参数与审阅保持不变。'; } return false; }
+    finally { if (request === generation && !disposed) { loading = false; refresh(); } }
+  }
+  async function insertValues(token, input, guard) {
+    if (!mutable(token) || !usable(getContext()) || !assembly || !shape() || !selectionCurrent() || !guard.isCurrent()) return false;
+    const original = catalog, fingerprint = JSON.stringify(catalog), before = getContext().content, selectedAssembly = assembly, request = ++generation;
+    const owns = () => request === generation && sameOwner(token) && !getContext().pending && catalog === original && assembly === selectedAssembly && selectionCurrent() && guard.isCurrent();
+    loading = true; message = '正在核对菜单成员来源…'; refresh();
+    try {
+      const raw = await getReferences({ sceneObjectId: token.origin.scene.objectId, assemblyObjectId: selectedAssembly }); if (!owns()) return false;
+      const current = captureDirectory(raw, getContext(), selectedAssembly);
+      if (current.revision !== original.revision || JSON.stringify(current) !== fingerprint) { clearDirectory(); message = '菜单目标目录已变化，请重新读取；参数与审阅保持不变。'; return false; }
+      const proposal = proposeSceneBehaviorCreateMenuValues({ content: before, catalog: current, origin: getContext().origin, ...input });
+      if (!owns()) return false; loading = false;
+      if (proposal.changed) { message = '已填入菜单文本；仍需审阅新行为并保存。'; onUse(proposal, { isCurrent: owns }); }
+      else message = '状态值未变化；参数与审阅保持不变。';
+      return true;
+    } catch { if (owns()) message = '状态值未填入；原参数与审阅保持不变。'; return false; }
     finally { if (request === generation && !disposed) { loading = false; refresh(); } }
   }
   refresh(); return Object.freeze({ refresh, reset, dispose() { if (disposed) return; reset(); disposed = true; container.hidden = true; } });

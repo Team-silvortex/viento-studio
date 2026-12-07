@@ -14,7 +14,7 @@ import { resolveScene2DModel } from '../../engine/scene-model.mjs';
 import { inspectProjectAssembly } from '../../engine/project-assembly.mjs';
 import { createProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
 import { preflightProjectAnimationStates } from '../../engine/project-animation-preflight.mjs';
-import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
+import { attachSavedDiagnosticLocations } from '../../engine/diagnostic-source-locations.mjs';
 import { resolveSceneCompositionPreview } from '../../engine/scene-composition-preview.mjs';
 import { canonicalJson } from '../../engine/world-projection.mjs';
 import { resolveAssetRoot } from '../lib/workspace.mjs';
@@ -92,7 +92,7 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
       await assertWorldFence(root, fence);
       signal?.throwIfAborted();
     }
-    return { ...result, ...previewMeta };
+    return { ...result, ...(!draft && !compositionPreview ? { diagnostics: attachSavedDiagnosticLocations(result.diagnostics, observed.source.documents) } : {}), ...previewMeta };
   };
   const resolved = composition?.recognized ? composition : resolveScene2DModel(effective, sceneRef);
   let planned = { ok: resolved.ok, plan: resolved.model ? scene2DModelToPlan(resolved.model) : null, diagnostics: resolved.diagnostics };
@@ -166,20 +166,12 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
 // member. It does not call scene capture repeatedly or mix workspace revisions.
 async function captureAssembly(root, targetRef, observed, fence, signal) {
   const planned = createProjectAssemblyPlan(observed, targetRef);
-  if (!planned.ok) return planned;
+  if (!planned.ok) return { ...planned, diagnostics: attachSavedDiagnosticLocations(planned.diagnostics, observed.source.documents) };
   // Fresh saved-author checks precede resources, backend selection and tools.
   // Frozen restore deliberately keeps its historical plan/runtime contract.
   const diagnostics = preflightProjectAnimationStates(planned.plan);
   if (diagnostics.length) {
-    const parsed = new Map();
-    return { ok: false, plan: planned.plan, diagnostics: diagnostics.map(item => {
-      const document = observed.source.documents.find(document => document.record?.id === item.objectId
-        && document.sourcePath === item.sourcePath && document.sourceRevision === item.sourceRevision);
-      if (!document || typeof document.content !== 'string') return item;
-      if (!parsed.has(document)) parsed.set(document, parseJsonSource(document.content));
-      const sourceRange = locateJsonSource(parsed.get(document), item.propertyPath, { nearest: true });
-      return sourceRange ? { ...item, sourceRange } : item;
-    }) };
+    return { ok: false, plan: planned.plan, diagnostics: attachSavedDiagnosticLocations(diagnostics, observed.source.documents) };
   }
   const resources = new Map(), assetRoot = resolveAssetRoot(root);
   const boundary = assetRoot === path.join(root, 'assets') ? root : assetRoot;

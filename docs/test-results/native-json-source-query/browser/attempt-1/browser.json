@@ -1,0 +1,554 @@
+{
+  "startedAt": "2026-12-07T01:02:27.121Z",
+  "assertions": 60,
+  "errors": [],
+  "steps": [
+    "HTTP, ordinary World CLI, HTTP-hosted real Lese VM and Lese CLI return the same saved-source revision and UTF-16 token range. Absent fields return an explicitly approximate nearest-container range; stale revisions and malformed pointers are refused."
+  ],
+  "screenshots": [
+    {
+      "path": "plan-source-diagnostic.png",
+      "sha256": "7f3373ebad10a5c1dd25a2427f09b6bf99436fcf2b077f0f2866964314ab4d6b"
+    },
+    {
+      "path": "exact-original-token-selection.png",
+      "sha256": "4cf15c8106607d35ded9ba3391c344ccc116cd9a4a1b3fcb2478d9b469bd2c34"
+    },
+    {
+      "path": "failure.png",
+      "sha256": "079565996bbb6fbec349c1b1a2698cde1df7e086785d25834e1a8fc3dba9e0e1"
+    }
+  ],
+  "limitations": [
+    "Actual local HTTP editor and Chrome, with the actual native Lese compiler/VM. Installed Tauri IPC, Android, native Studio rendering and GPU performance are outside this check.",
+    "The ordinary author action exercised here is a saved-source Plan diagnostic and exact original-token navigation. No build/runtime execution is claimed by this driver.",
+    "The fixture includes BOM, CRLF, CJK, emoji, escaped JSON Pointer keys and a large integer token. Read-only source lookup does not interpret or rewrite that numeric token."
+  ],
+  "sourceBefore": {
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/diagnostic-source-locations.mjs": "d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-source-query.mjs": "cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80",
+    "engine/world-query.mjs": "de80eee9db3ca667c701aefce688feba0c47be4d4734fc576ce3599f8b4c87a8",
+    "engine/leselang-control.mjs": "ebad358030581eb5fcb3ed3684167c3fb31b026acad8271b4d1ec2e319778f5f",
+    "engine/leselang-control-manifest.mjs": "2d73e3b81ec2e81a6a668a286fdf736d11b162b460832328f84fd34ae99c6e40",
+    "scripts/adapters/node-world-projection.mjs": "db2f650bf0c502baa9a9be88c7a947397af0dd4d4fd172cba006483cea8e951d",
+    "scripts/lib/leselang-service.mjs": "189d8e1d5705ce8bb202dcaf2e4ead7b52a6115fcdc38cc74780b71f98c08103",
+    "scripts/world.mjs": "773112cfaa7d13b592b53f89f39f429200ff31e3caac13c911de19957460a90c",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-execution-backends.mjs": "5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/tests/json-source-query-smoke.mjs": "63c9d5156e2eaee723f12e46167d555e18bfbed22dee85b3517adec50b26cd6d",
+    "web/modules/app-source-location.js": "c1a9259fa014621d8566d8df715505f245d0b93f581a6796955b31ed47c8cb70",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd"
+  },
+  "worker": {
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "http": [
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/actors/0/speed",
+      "location": {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+      "location": {
+        "start": 584,
+        "end": 607,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/huge",
+      "location": {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    }
+  ],
+  "missing": {
+    "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+    "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+    "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+    "sourcePath": "documents/scenes/demo.json",
+    "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "propertyPath": "/sourceProbe/does-not-exist",
+    "location": {
+      "start": 551,
+      "end": 678,
+      "encoding": "utf-16",
+      "propertyPath": "/sourceProbe",
+      "exact": false
+    }
+  },
+  "stale": {
+    "status": 409,
+    "data": {
+      "ok": false,
+      "error": "World projection changed; refresh before querying this revision",
+      "currentRevision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "errorCode": "world_revision_conflict",
+      "requestId": "1796605347702-6"
+    }
+  },
+  "malformed": {
+    "status": 400,
+    "data": {
+      "ok": false,
+      "error": "Invalid world query",
+      "errorCode": "world_query_invalid",
+      "requestId": "1796605347713-7"
+    }
+  },
+  "cli": [
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/actors/0/speed",
+      "location": {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/huge",
+      "location": {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    }
+  ],
+  "vm": [
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/actors/0/speed\",\"location\":{\"start\":396,\"end\":424,\"encoding\":\"utf-16\",\"propertyPath\":\"/actors/0/speed\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/a~1b~0c/文字😀\",\"location\":{\"start\":584,\"end\":607,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/a~1b~0c/文字😀\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/huge\",\"location\":{\"start\":629,\"end\":673,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/huge\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    }
+  ],
+  "vmCli": {
+    "status": "verified",
+    "world": {
+      "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+    },
+    "report": {
+      "effects": 1,
+      "fuel_remaining": 9992,
+      "kind": "operation_task_run",
+      "profile": "lese.operations",
+      "result": {
+        "type": "string",
+        "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/huge\",\"location\":{\"start\":629,\"end\":673,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/huge\",\"exact\":true}}"
+      },
+      "schema_version": 1
+    },
+    "proposals": []
+  },
+  "selectedBackend": {
+    "backend": "rust-wasm",
+    "locations": [
+      {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      },
+      {
+        "start": 584,
+        "end": 607,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+        "exact": true
+      },
+      {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    ]
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "diagnostic": {
+    "severity": "error",
+    "code": "build_actor_value",
+    "message": "Speed must be from 0 to 2000.",
+    "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "sourcePath": "documents/scenes/demo.json",
+    "propertyPath": "/actors/0/speed",
+    "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "sourceRange": {
+      "start": 396,
+      "end": 424,
+      "encoding": "utf-16",
+      "propertyPath": "/actors/0/speed",
+      "exact": true
+    }
+  },
+  "selection": {
+    "start": 375,
+    "end": 403,
+    "selected": "\"invalid speed · 速度 · 速さ 😀\"",
+    "dirty": false,
+    "activePath": "docs-standard/documents/scenes/demo.json",
+    "focused": true,
+    "originalSourceBytes": 725,
+    "originalSourceSha256": "aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "textareaUtf16": 650,
+    "normalizedNewlinesOnly": true
+  },
+  "ok": false,
+  "failure": {
+    "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     method: 'POST',\n+     path: '/api/assets/insert'\n+   }\n+ ]\n- []\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     method: 'POST',\n+     path: '/api/assets/insert'\n+   }\n+ ]\n- []\n\n    at check (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query-smoke.mjs:30:53)\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query-smoke.mjs:158:125"
+  },
+  "pageFailure": {
+    "text": "收起目录\nV\nViento Studio\n0.3.3\n设置\n项目类型与模板\n世界与对象\nLese 控制\n构建与运行\n导出\n浏览\n编辑\n输入映射\n3D预览\n编辑3D变换\n管理3D对象\n编辑3D环境\n编辑3D属性\n整体移动3D对象\n对齐3D位置\n等距分布3D位置\n批量复制3D对象\n批量移除3D对象\n×\n全部（2）\n角色 / ACTOR（1）\n场景 / SCENE（1）\n当前显示 2 个文档（共 2 个） （静态生成 2026/12/7 09:02:27）\n分类 角色 / ACTOR（1）\n角色 / ACTOR（1）\ntraveler\n角色 / Actor · 角色 / Actor\n可编辑\n分类 场景 / SCENE（1）\n场景 / SCENE（1）\ndemo\n场景 / Scene · 场景 / Scene\n可编辑\ndemo\n源码编辑\n分段编辑\n字段编辑\n返回阅读\n插入素材\n保存修改\n新建场景配方\n新建脚本\n源文件：documents/scenes/demo.json\n查找与替换\n缩进单位\n制表符\n2 个空格\n4 个空格\n增加缩进\n减少缩进\n第 22 行，第 44 列 · 共 34 行\n跳转到行\n原文诊断：错误\n关闭诊断\n\n角色字段的值不符合要求，请检查标出的位置。\n\ndocuments/scenes/demo.json · /actors/0/speed · 第 22 行，第 16 列\n\n此位置来自已核对的原文；修改后请重新检查。\n\n诊断详情\n与文件一致\n已定位来源字段：/actors/0/speed\n439 字 · 34 行\nCtrl / ⌘ + S 保存",
+    "source": "﻿{\n  \"format\": \"viento-scene2d\",\n  \"schemaVersion\": 1,\n  \"title\": \"來源 · source · 原文 😀\",\n  \"viewport\": [\n    800,\n    480\n  ],\n  \"background\": \"#0d1829\",\n  \"actors\": [\n    {\n      \"objectId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\n      \"position\": [\n        200,\n        220\n      ],\n      \"size\": [\n        80,\n        80\n      ],\n      \"color\": \"#ffffff\",\n      \"speed\": \"invalid speed · 速度 · 速さ 😀\",\n      \"controls\": \"arrows\",\n      \"imageResourceId\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\"\n    }\n  ],\n  \"sourceProbe\": {\n    \"a/b~c\": {\n      \"文字😀\": \"保留 / preserve / 保存 🙂\"\n    },\n    \"huge\": 18446744073709551616000009999910000123456789\n  }\n}\n",
+    "requests": [
+      {
+        "path": "/api/capabilities",
+        "method": "GET"
+      },
+      {
+        "path": "/api/doc",
+        "method": "GET"
+      },
+      {
+        "path": "/api/project-build",
+        "method": "GET"
+      },
+      {
+        "path": "/api/project-build",
+        "method": "POST"
+      },
+      {
+        "path": "/api/project-build",
+        "method": "GET"
+      },
+      {
+        "path": "/api/doc",
+        "method": "GET"
+      },
+      {
+        "path": "/api/assets/insert",
+        "method": "POST"
+      }
+    ]
+  },
+  "serviceFailure": {
+    "status": 200,
+    "data": {
+      "supported": true,
+      "available": false,
+      "reason": "tool_missing",
+      "toolStatus": {
+        "format": "viento-execution-tool-status",
+        "schemaVersion": 1,
+        "backendId": "org.viento.godot4",
+        "status": "unchecked",
+        "reason": null,
+        "identity": null
+      },
+      "assemblyDocuments": true,
+      "platform": "linux",
+      "backend": {
+        "format": "viento-execution-backend",
+        "schemaVersion": 1,
+        "id": "org.viento.godot4",
+        "label": "Godot 4",
+        "version": "0.49.0",
+        "platforms": [
+          "linux"
+        ],
+        "plans": [
+          {
+            "kind": "scene2d",
+            "schemaVersion": 1,
+            "runtimeProtocolVersion": 1
+          },
+          {
+            "kind": "scene2d",
+            "schemaVersion": 2,
+            "runtimeProtocolVersion": 2
+          },
+          {
+            "kind": "scene2d",
+            "schemaVersion": 3,
+            "runtimeProtocolVersion": 3
+          },
+          {
+            "kind": "project",
+            "schemaVersion": 1,
+            "runtimeProtocolVersion": 11
+          },
+          {
+            "kind": "project",
+            "schemaVersion": 2,
+            "runtimeProtocolVersion": 11
+          }
+        ],
+        "capabilities": [
+          "project.menu",
+          "project.pause",
+          "project.scene-restart",
+          "project.scene-retry",
+          "scene.hud2d",
+          "scene.camera2d",
+          "scene.camera2d.limits2d",
+          "physics.input-replay-instances2d",
+          "physics.planar-intent2d",
+          "physics.platform-control2d",
+          "physics.platform-vertical2d",
+          "project.input-map",
+          "physics.character-intent2d",
+          "runtime.audio-requests",
+          "runtime.animation-requests",
+          "runtime.execution-frames",
+          "runtime.execution-clock",
+          "physics.platform-events2d",
+          "physics.platform-motion2d",
+          "physics.character-drop-through2d",
+          "physics.character-contacts2d",
+          "physics.one-way-platform2d",
+          "physics.character-events2d",
+          "physics.character-motion2d",
+          "physics.observe2d",
+          "physics.bodies2d",
+          "physics.character2d",
+          "physics.sensors2d",
+          "physics.character-slide2d",
+          "scene2d",
+          "input.arrows",
+          "state.movement",
+          "image",
+          "behavior.bindings",
+          "behavior.gdscript",
+          "runtime.control-replay",
+          "runtime.control-replay.instances",
+          "audio.nonspatial",
+          "audio.timeline",
+          "project.scenes",
+          "project.scene-switching",
+          "project.shared-state",
+          "project.events",
+          "project.audio-control",
+          "project.animation-control",
+          "project.animation-completion",
+          "project.animation-state-snapshots",
+          "project.animation-state-entries",
+          "project.animation-state-entry-triggers",
+          "animation.visual2d",
+          "animation.sprite2d",
+          "animation.clips2d",
+          "animation.instances2d"
+        ],
+        "execution": {
+          "build": true,
+          "headlessLogic": true,
+          "windowPreview": true,
+          "windowCapture": true,
+          "offscreenRender": false,
+          "embeddedViewport": false,
+          "gpuCompute": false
+        },
+        "extensions": []
+      },
+      "scenes": [
+        {
+          "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "sourcePath": "documents/scenes/demo.json",
+          "title": "來源 · source · 原文 😀"
+        }
+      ],
+      "previewDocuments": [
+        {
+          "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "sourcePath": "documents/scenes/demo.json",
+          "title": "來源 · source · 原文 😀",
+          "kind": "scene"
+        }
+      ],
+      "catalogDiagnostic": null,
+      "job": {
+        "id": "1fc455f0-a926-4258-becb-f286fd693abd",
+        "kind": "plan",
+        "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "backendId": "org.viento.godot4",
+        "status": "failed",
+        "phase": "completed",
+        "createdAt": "2026-12-07T01:02:29.620Z",
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "build_feature_unsupported",
+            "message": "Unsupported scene field: sourceProbe",
+            "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+            "sourcePath": "documents/scenes/demo.json",
+            "propertyPath": "/sourceProbe",
+            "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+            "sourceRange": {
+              "start": 551,
+              "end": 678,
+              "encoding": "utf-16",
+              "propertyPath": "/sourceProbe",
+              "exact": true
+            }
+          },
+          {
+            "severity": "error",
+            "code": "build_actor_value",
+            "message": "Speed must be from 0 to 2000.",
+            "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+            "sourcePath": "documents/scenes/demo.json",
+            "propertyPath": "/actors/0/speed",
+            "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+            "sourceRange": {
+              "start": 396,
+              "end": 424,
+              "encoding": "utf-16",
+              "propertyPath": "/actors/0/speed",
+              "exact": true
+            }
+          }
+        ],
+        "events": [],
+        "logs": "",
+        "retention": {
+          "logs": {
+            "unit": "utf16-code-units",
+            "limit": 32768,
+            "total": 0,
+            "retained": 0,
+            "dropped": 0
+          },
+          "events": {
+            "unit": "records",
+            "limit": 128,
+            "total": 0,
+            "retained": 0,
+            "dropped": 0
+          }
+        },
+        "plan": null,
+        "runtime": null,
+        "finishedAt": "2026-12-07T01:02:29.637Z"
+      },
+      "latestBuild": null,
+      "projects": [],
+      "projectManagement": {
+        "format": "viento-backend-project-management",
+        "schemaVersion": 1,
+        "scope": "host-catalog",
+        "retentionLimit": 3,
+        "preservedCount": 0,
+        "previousSessions": "explicit-verify",
+        "delivery": "viento-build-delivery-v1",
+        "catalogDiagnostic": null
+      }
+    }
+  },
+  "finishedAt": "2026-12-07T01:02:31.857Z"
+}

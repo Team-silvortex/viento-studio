@@ -1,0 +1,18 @@
+.scene-behavior-create-scalars { border: 1px solid var(--line, #345369); border-radius: 8px; padding: 12px; margin-block: 12px; min-width: 0; }
+.scene-behavior-create-scalars h4 { margin: 0 0 8px; }
+.scene-behavior-create-scalars-tools, .scene-behavior-create-scalars-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.scene-behavior-create-scalars-tools > label { flex: 1 1 200px; }
+.scene-behavior-create-scalars label { display: grid; gap: 5px; min-width: 0; }
+.scene-behavior-create-scalars fieldset { min-width: 0; margin: 12px 0 0; padding: 10px; border: 1px solid var(--line, #345369); border-radius: 6px; }
+.scene-behavior-create-scalars-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.scene-behavior-create-scalars-value { grid-column: 1 / -1; }
+.scene-behavior-create-scalars :is(input, select, textarea, button) { box-sizing: border-box; max-width: 100%; min-width: 0; }
+.scene-behavior-create-scalars :is(input, select, textarea) { width: 100%; }
+.scene-behavior-create-scalars textarea { resize: vertical; }
+.scene-behavior-create-scalars :is(button, p) { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .scene-behavior-create-scalars { padding: 9px; }
+  .scene-behavior-create-scalars-fields { grid-template-columns: minmax(0, 1fr); }
+  .scene-behavior-create-scalars-tools > label { flex-basis: 100%; }
+  .scene-behavior-create-scalars-actions > button { flex: 1 1 130px; white-space: normal; }
+}

@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](SCENE_BEHAVIORS.zh-CN.md) preserves the exact preceding guide; earlier iteration notes remain in [history](history/scene-behaviors-2026-10-25.md).
 
-The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.3; local installation remains 0.2.0. See [Status](STATUS.md).
+The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.5; local installation remains 0.2.0. See [Status](STATUS.md).
 
 Behavior declarations are independent registered JSON; source is ordinary registered TXT. Neither is embedded in OC definitions or Scene2D actors. Explicit behaviors in Scene2D v2/v3 use plan/runtime 3; behavior-free scenes retain plan/runtime 1/2. Godot/GDScript and Bevy/Rust share declaration editing but use distinct execution adapters. Selecting a declaration backend never switches the host or translates code.
 
@@ -107,7 +107,7 @@ Only local stable track UUIDs are offered, with source metadata. It does not inf
 
 1. Save a Scene2D v2/v3 and registered TXT sources. In **Build & Run → Add scene behavior**, choose new JSON path/type and Godot/GDScript or Bevy/Rust matching the source.
 2. Assign each binding a stable scene instance and TXT. Add/remove 1–32 bindings with at most eight distinct source documents. One script may serve many instances, and one instance may have several behaviors. Switching bindings/language retains identities and inputs.
-3. Fill per-binding parameter JSON or explicit recognized defaults/helpers below. Initial event mappings are empty; edit signals after creation in the behavior editor.
+3. Fill per-binding parameters with the typed scalar form, raw JSON or explicit recognized defaults/helpers below. Initial event mappings are empty; edit signals after creation in the behavior editor.
 4. **Review new behavior** checks all binding/source identities and budgets, complete source, and deduplicated scene/script dependencies. Correct any invalid member before proceeding.
 5. **Save behavior and relations** commits new source, its registration, and the original scene registration's `behavior` relation in one recoverable three-file transaction. Scene/TXT source and unrelated metadata remain unchanged.
 
@@ -120,22 +120,28 @@ The portable `scene-behavior-create-plan.mjs` plans already assigned identities,
 
 Each binding has its own raw **Parameters JSON**, initially `{}`. Only strings, finite numbers, and booleans are allowed; for example `{"action_name":"pause","enabled":false,"speed":0}`. Existing name/string/32-parameter/32-KiB limits apply. Binding switches, language changes, and script round trips retain raw inputs, escapes, numeric spelling, and identities.
 
-Recognized official retry/restart/pause/menu or supported generated-state sources show a **Script parameter interface**. Only **Fill missing parameters** appends missing defaults; selection/read does not fill anything, and existing values/types/unknown keys remain. Custom/modified/future sources remain manually editable. Defaults do not create maps, select navigation targets, or initialize state. Actual changes invalidate review; unchanged/failed fills preserve it.
+Recognized official retry/restart/pause/menu or supported generated-state sources show a **Script parameter interface**. Only **Fill missing parameters** appends missing defaults; selection/read does not fill anything, and existing values/types/unknown keys remain. Custom/modified/future sources remain editable with the generic typed form or raw JSON. Defaults do not create maps, select navigation targets, or initialize state. Actual changes invalidate review; unchanged/failed fills preserve it.
+
+The **Typed behavior parameters** form also works with custom TXT sources that have no recognized interface. Choose **New parameter**, enter a name, select Text/Number/Boolean and a value, then **Insert parameter draft**. To change or remove an existing parameter, select it and **Load selected parameter** first. Loading does not edit JSON. Numeric input is text until it is a complete finite JSON number; an unfinished `1e-` is retained locally.
+
+Only explicit insertion/removal changes the current binding's JSON. Other keys, escapes and numeric spelling are retained; same-value edits preserve review. Changed fragments revoke review, so review again before Save. Incomplete typed edits block Review, Save, directory refresh and the script round trip until inserted or explicitly discarded. Switching binding/script or language retains local typed inputs. **Discard current parameter form** leaves JSON unchanged; the separate discard-all action also releases drafts for removed bindings. Closing the whole creator confirms discarding unsaved input. These are in-memory forms, not crash recovery.
+
+GUI and the two [generic Lese scalar operations](LESELANG_CONTROL.md#first-create-generic-scalar-parameters) use the same pure functions. Lese changes one complete fragment, independently of any form, and still needs the existing proposal/review/apply route to publish. See [typed scalar acceptance](test-results/behavior-scalar-authoring/README.md) for the custom-source first-Save route, actual VM equality and separate native retry/HUD check; this does not establish full game-from-blank creation.
 
 Review all source/dependencies, then save through the same creation transaction. Unfinished numbers, duplicates, nested structures, reserved names, or excess content are not rewritten by helpers. Browser textareas display entered line endings as LF; do not claim raw CRLF entry fidelity from that behavior. See [First-create parameters](test-results/scene-behavior-create-parameters/README.md).
 
 <a id="首次创建时按名称连接参数"></a>
 ## Connect named references during first creation
 
-Prepare existing String keys manually or by explicit default fill. **Connect parameters by name → Read connection catalog** provides local instances, or saved assembly members/actions after explicit assembly selection. Choose which existing String receives the reference, then fill. The helper rechecks saved scope/source and changes one literal value only.
+Prepare existing String keys with the generic typed form, manually or by explicit default fill. **Connect parameters by name → Read connection catalog** provides local instances, or saved assembly members/actions after explicit assembly selection. Choose which existing String receives the reference, then fill. The helper rechecks saved scope/source and changes one literal value only.
 
 Read, selection, same-value, and failed actions preserve input/review. A real change requires reviewing the complete list and relationships before the creation save. Switching binding/script/instance/backend/language/session or editing JSON during a request invalidates its reply. Refresh creation source explicitly after saved-state changes; no automatic baseline adoption. Existing complete reviews enforce whole-list budgets before fill; without one, ordinary review later checks other unfinished bindings. See [First-create reference evidence](test-results/scene-behavior-create-references/README.md).
 
 ## Connect menu targets during first creation
 
-The post-0.3.3 working tree brings the existing scene-name menu helper into first behavior creation. Save the official Godot menu TXT and a project assembly containing the current scene first. Choose that script, prepare String parameters `items_json` and `display_mode: "scene"`, then **Read menu target catalog** and explicitly choose an assembly. Names, paths and full UUIDs distinguish same-name members; selection changes no text.
+Source 0.3.5 includes the scene-name menu helper in first behavior creation. Save the official Godot menu TXT and a project assembly containing the current scene first. Choose that script, prepare String parameters `items_json` and `display_mode: "scene"`, then **Read menu target catalog** and explicitly choose an assembly. Names, paths and full UUIDs distinguish same-name members; selection changes no text.
 
-Choose an existing navigation button and another member, then **Fill selected button target**; or enter a unique button ID, label, `scene`/`retry` command and target, then **Append navigation button**. The helper edits only the outer `items_json` String token, retaining other parameter text and every existing nested item/initial value. Appending preserves existing order; a new retry has `values: {}`. Set actual score/health defaults explicitly in JSON. It never infers resets or changes a finish/resume item into navigation.
+Choose an existing navigation button and another member, then **Fill selected button target**; or enter a unique button ID, label, `scene`/`retry` command and target, then **Append navigation button**. The helper edits only the outer `items_json` String token, retaining other parameter text and every existing nested item/initial value. Appending preserves existing order; a new retry has `values: {}`. Use the typed [menu state-value editor](PROJECT_MENU.md#edit-retry-and-restart-state-values) to enter explicit score/health overrides before the first Save; it also supports an existing restart item. It never infers resets or changes a finish/resume item into navigation.
 
 Reads, selection, same-target and failed edits preserve review. Actual changes revoke approval and require **Review new behavior → Save behavior and relationships**. Parameter or owner changes discard the helper's old directory; read it again. Each insertion rechecks saved dependencies. Source/session/binding/script/instance/backend changes, late responses, pending review/save and replaced controls cannot publish a stale edit. Paused mode, invalid/duplicate parameters and invalid menus remain manual; the shared eight-item and scalar budgets still apply.
 
@@ -375,7 +381,7 @@ Official menu TXT explicitly fills `title`, `items_json`, and `display_mode`, pr
 <a id="按名称连接菜单按钮"></a>
 ## Connect menu buttons by member name
 
-For official menu `scene` mode with the three Strings, read the saved reference catalog, explicitly choose an assembly/member, and replace a `scene`/`retry` target or append a button. New retry `values:{}` resets nothing; author real initial values in JSON. Only current `items_json` changes; other entries/raw bindings remain. Review/apply/save as usual. See [Menu helper](PROJECT_MENU.md#按名称连接菜单按钮) and [evidence](test-results/menu-target-authoring/README.md).
+For official menu `scene` mode with the three Strings, read the saved reference catalog, explicitly choose an assembly/member, and replace a `scene`/`retry` target or append a button. New retry `values:{}` resets nothing. Explicitly choose a retry/restart in the typed state-value editor, load existing overrides and add boolean/number/text rows; Fill changes only that button’s values after saved-source revalidation. Only current `items_json` changes; other entries/raw bindings remain. Review/apply/save as usual. See [Menu helper](PROJECT_MENU.md#按名称连接菜单按钮) and [evidence](test-results/menu-target-authoring/README.md).
 
 <a id="创建脚本后返回场景"></a>
 ## Create a script and return to first behavior setup

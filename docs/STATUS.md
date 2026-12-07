@@ -2,40 +2,50 @@
 
 [Retained Chinese reference](STATUS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Reviewed **2026-12-03**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
+Reviewed **2026-12-07**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
 
 ## Versions and delivery
 
 | Layer | Current scope |
 | --- | --- |
-| Source release | **0.3.3**: Lese runner/control-manifest separation; menu/pause/restart combined in Crystal Courtyard; existing dirty-behavior script return; English-primary maintained guides |
-| Working-tree increment | First-create menu targets and six read/pure Lese additions, for 22 saved-World operations; three separate host-task reads; host-owned concurrent World/creation/member captures; asynchronous Worker source-layout inspect/patch; shared preview-image leases across layout editors; bounded raw task-output cursors and compact status. Source 0.3.3 retains its sixteen-operation release scope |
-| Studio control scope | Runtime discovery keeps effects/readiness separate from grants and dispatch authority; existing proposal publishers and explicit application remain unchanged |
+| Source release | **0.3.5**: multi-body first physics, typed first-create parameters/menu state, input-map return, native JSON source locations, saved capability queries, shared backend/worker/resource boundaries and expanded Lese control |
+| Current authoring and backend scope | First-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; 32 saved-World operations and three separate task reads; host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
+| Studio control scope | 23 reads, six pure parameter edits and three proposal operations; separate task read scope; runtime/readiness discovery grants no authority, and author application stays explicit and single-dispatch |
 | Last locally accepted Linux installation | **0.2.0**; later source changes are not implied to be installed |
 | Godot adapter | **0.49.0**, separate from Studio product and author-format versions |
 | Lese execution | Explicitly prepared native Rust worker, carrier protocol 4; no enabled official WASM/JSPI integration or AI chat assistant |
 
-The [0.3.3 release notes](RELEASE_0.3.3.md) and [release verification](test-results/release-0.3.3/README.md) describe this source delivery. The [0.3.2 release](RELEASE_0.3.2.md) and [its verification](test-results/release-0.3.2/README.md) retain their original execution scope. This release does not update the locally installed application.
+The [0.3.5 release notes](RELEASE_0.3.5.md) and [release verification](test-results/release-0.3.5/README.md) describe this source delivery. The [0.3.3 notes](RELEASE_0.3.3.md) and [verification](test-results/release-0.3.3/README.md) retain their actual prior scope. The preceding commit titled 0.3.4 left application metadata at 0.3.3; this release synchronizes all nine version carriers to 0.3.5 without rewriting that history. This release does not update the locally installed application.
 
 The [first backend ownership slice](test-results/world-snapshot-backend/README.md) shares only active saved captures, preserving fresh later reads, cancellation ownership and source/transaction checks. It remains a Node implementation; that saved-read slice does not implement a native World rewrite, asynchronous core or persistent cache.
 
 ## Asynchronous source-layout boundary
 
-The working tree routes initial source-layout inspection, review patching and final apply preparation through a real Web Worker running the same Rust WASM source operations. The source-task port admits one active request and no queue; unavailable Worker support fails explicitly. Cancel/timeout terminates the worker and allows a later request to recreate it. This preserves guarded source preview → layout → review → editor-memory apply → ordinary Save; source/owner changes and observed ABA cannot authorize a stale apply.
+Source 0.3.5 routes initial source-layout inspection, review patching and final apply preparation through a real Web Worker running the same Rust WASM source operations. The source-task port admits one active request and no queue; unavailable Worker support fails explicitly. Cancel/timeout terminates the worker and allows a later request to recreate it. This preserves guarded source preview → layout → review → editor-memory apply → ordinary Save; source/owner changes and observed ABA cannot authorize a stale apply.
 
-The bounded cached module bytes and separate worker/WASM instance add memory costs. Mutable geometry/history/save state and other synchronous core calls remain on the UI thread, and World/build orchestration remains in Node/JavaScript. This changes execution location for two stateless operations, not the whole project's native implementation, installed scope or Lese's **22 signatures/grants**. Implementation details and verification scope are separated in [architecture](ARCHITECTURE.md#asynchronous-source-worker) and [source-worker evidence](test-results/scene-source-worker/README.md).
+The bounded cached module bytes and separate worker/WASM instance add memory costs. Mutable geometry/history/save state and other synchronous core calls remain on the UI thread, and World/build orchestration remains in Node/JavaScript. This changes execution location for two stateless operations, not the whole project's native implementation, installed scope or Lese's preceding signatures/grants. Implementation details and verification scope are separated in [architecture](ARCHITECTURE.md#asynchronous-source-worker) and [source-worker evidence](test-results/scene-source-worker/README.md).
 
 ## Preview image ownership
 
-The working tree shares decoded preview images with saved/source Scene2D layout and single/batch recipe layout through separate parent, temporary handoff and editor leases. An editor retains before asynchronous opening; replacement, cancellation, failure and closure release only that owner. Final release clears each distinct drawable, including when renderer cleanup fails. Exact preview/snapshot/scene/source provenance prevents a lease from being used for a different capture.
+Source 0.3.5 shares decoded preview images with saved/source Scene2D layout and single/batch recipe layout through separate parent, temporary handoff and editor leases. An editor retains before asynchronous opening; replacement, cancellation, failure and closure release only that owner. Final release clears each distinct drawable, including when renderer cleanup fails. Exact preview/snapshot/scene/source provenance prevents a lease from being used for a different capture.
 
-The portable owner handles opaque resources and bounded metadata; the browser adapter still owns canvas disposal. Browser fetching, decoding/resampling, the 16M target-pixel budget and per-view 32MiB tint caches remain. This removes layout-image copies without claiming native image processing, GPU execution, a cross-snapshot cache or a measured peak-memory reduction. Author formats, Save, module/capability counts and Lese's **22 operations/grants** remain unchanged. See [architecture](ARCHITECTURE.md#scene-preview-image-ownership) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
+The portable owner handles opaque resources and bounded metadata; the browser adapter still owns canvas disposal. Browser fetching, decoding/resampling, the 16M target-pixel budget and per-view 32MiB tint caches remain. This removes layout-image copies without claiming native image processing, GPU execution, a cross-snapshot cache or a measured peak-memory reduction. Author formats, Save, module/capability counts and Lese's preceding operations/grants remain unchanged. See [architecture](ARCHITECTURE.md#scene-preview-image-ownership) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
 
 ## Bounded task output and Lese reads
 
 Compact build status omits only raw logs/events before cloning; domain observations and catalogs remain complete. An exact-job, bounded cursor port returns detached log/event pages with explicit dropped-history gaps. The browser owns its in-flight read and bounded view, reading logs only when raw details are open. Closing or replacing an owner retires late responses. These are display tails, not the validated runtime event ledger.
 
-Lese adds three independently granted `host-task` reads beside the unchanged 22 saved-World operations. Its catalog and entry/final checks use the same owned task slot without reading author World; task identity is fixed while status/output may advance. No start/cancel execution, author write or proposal authority is added. The graphical Lese console remains World-only; CLI does not access another process's in-memory job. [Evidence](test-results/project-job-output/README.md) separates real HTTP/Chrome controlled-output checks, native VM control and real-engine regression. Broader summary/section deltas, native GUI and peak-process-memory acceptance remain open.
+Lese adds three independently granted `host-task` reads beside the saved-World scope; the task slice left its 22 operations unchanged, and the later source-location slice adds a 23rd. Its catalog and entry/final checks use the same owned task slot without reading author World; task identity is fixed while status/output may advance. No start/cancel execution, author write or proposal authority is added. The graphical Lese console remains World-only; CLI does not access another process's in-memory job. [Evidence](test-results/project-job-output/README.md) separates real HTTP/Chrome controlled-output checks, native VM control and real-engine regression. Broader summary/section deltas, native GUI and peak-process-memory acceptance remain open.
+
+## Native saved-source query
+
+Source 0.3.5 adds shared Rust JSON Pointer batch lookup, using the same implementation in the native core and release WASM. A narrow saved-World `object.locate` query serves HTTP/CLI and the 23rd Lese World operation, `studio.object.source_location`. It binds World/object/source revisions, returns original UTF-16 token ranges, and preserves source bytes. Saved plan/backend diagnostics use the bounded document-batch adapter; other semantic parsers and large-source indexing stay on their existing paths.
+
+This is a synchronous domain computation, not native Studio ownership of the full World/build service. Twelve local profile cases all showed a slower warm WASM bridge than generic JS; no speedup or memory/capacity claim is made. The [scoped record](test-results/native-json-source-query/README.md) includes the ordinary browser source jump, native/WASM conformance, real VM reads, malformed-input correction and source preservation. Author/runtime formats, old 22 operation signatures, the three independent task reads and publishers remain unchanged.
+
+## Saved project capability requirements
+
+The source `project.capabilities` query uses the same saved World snapshot for project declarations and registered-module planning. Project settings display the read-only requirements lazily; CLI and three new Lese World reads share the service. The previous 23 World signatures and three independent task reads remain intact. Required/optional, missing providers, unsupported API versions and absent/invalid profiles remain distinct. Registered support does not establish engine/tool or actual view readiness, and grants no write/execution authority. [Usage and acceptance](PROJECT_CAPABILITIES.md) describe the current Node/browser/native-VM source scope. The six starter packages and author schemas are unchanged; general workload packages, robotics and native-host execution remain future work.
 
 ## Creation capabilities
 
@@ -46,7 +56,7 @@ Lese adds three independently granted `host-task` reads beside the unchanged 22 
 | World and projections | Read-only World view, property changes, recoverable commands, explicit relations/resources, multiple purpose-specific OC projections | Not an automatic conversion of arbitrary stories into executable games |
 | 2D scene authoring | Instances/groups/layout, composition recipes, behavior bindings, sound, animation, physics, camera and HUD editors | Each editor has its own draft/revision boundary; organizational groups are not transform hierarchy |
 | Project execution | Assembly, input mapping, session state, events, scene switching, retry/restart, optional pause and keyboard/mouse menus | Finite preview sessions and cumulative execution budgets remain |
-| Studio automation | 22 saved-World operations plus three separately granted host-task reads in the working tree; shared domain services and reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
+| Studio automation | 32 saved-World operations plus three separately granted host-task reads in source 0.3.5; shared domain services and reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
 | Film | Characters, outlines, script scenes, shots, locations, props and production planning | No editing timeline, camera execution or finished-film render |
 | 3D | Independent Scene3D blocks, camera/light/environment/fog/particles, preview and Godot source project | Not part of 2D project assembly; no general imported-model pipeline |
 | Bevy | Data and Rust headless channels, limited data-project execution and source delivery | No graphics/audio/animation/physics parity; Rust channel lacks project assembly |
@@ -59,13 +69,31 @@ The [combined-flow report](test-results/topdown-game-flow/README.md) records rea
 
 This verifies an existing editable reference project, not a full from-blank creation task, a cross-launch save, thirty-minute play, standalone distribution or acceptance in a current installed candidate. The original [gameplay report](test-results/topdown-collect/README.md) remains an earlier independent record.
 
+## Typed first-create behavior parameters
+
+The source generic Text/Number/Boolean form fills or removes individual parameters before the first behavior Save, including for custom scripts without recognized defaults. Unfinished values stay local and block review/save until inserted or discarded. GUI and two new pure Lese operations share lossless edits; the original proposal and transaction remain the save owner. [Scoped acceptance](test-results/behavior-scalar-authoring/README.md) separates focused checks, actual Chrome creation/save/reopen, exact Rust VM fragments and real Godot retry/HUD execution. This bounded two-scene route does not prove a complete moving/collecting game from blank, installed acceptance or delivery.
+
+## Moving collection from a blank template
+
+A [bounded author task](FIRST_2D_COLLECTION.md) now joins definition, scene, ordinary TXT, input-map, assembly, HUD, physics and first-behavior editors. It produces a Player that moves into a real collectible sensor, increments the live score once and consumes the collectible. Explicitly reused reference TXT is entered through the ordinary source editor; no prepared scene or registration is seeded.
+
+[Scoped acceptance](test-results/from-blank-collect/README.md) separates actual Chrome creation/reopen, real Rust VM pure-result parity and a separately built Godot keyboard run. That earlier record kept 29 saved-World operations and three task reads unchanged. The subsequent [multi-body creation slice](test-results/scene-physics2d-multibody-creation/README.md) removes the first-physics Save/Open/append interruption, verifies one two-body first Save and adds three physics Lese operations (32 saved-World total). Full Crystal Courtyard creation, victory/loss, standalone/offline delivery and current installed acceptance remain open.
+
 ## Existing behavior script handoff
 
 The existing behavior editor now retains dirty raw JSON and local multi-binding edits while creating an ordinary TXT script, then explicitly returns after source/dependency checks. Previous approval is revoked; normal review, draft application and Save remain required. No script is selected or linked automatically. Its [separate acceptance](test-results/scene-existing-script-return/README.md) records 126 focused passes, 8 new Chrome screenshots and the original three-case/17-screenshot regression with one real Godot run. The continuation is in-memory, GUI-only and does not add a persisted format or Lese operation.
 
 ## First-create menu handoff
 
-The working-tree [menu slice](test-results/scene-behavior-create-menu/README.md) lets an author select saved assembly/member names and edit nested menu targets before first behavior Save. It uses the existing directory and pure menu rules; the six new read/pure Lese operations add no write capability. Its three-scene blank-template authoring pilot remains a bounded handoff task, not complete Crystal Courtyard creation, persistent progress, installed or standalone acceptance.
+The source [menu slice](test-results/scene-behavior-create-menu/README.md) lets an author select saved assembly/member names and edit nested menu targets before first behavior Save. It uses the existing directory and pure menu rules; the six new read/pure Lese operations add no write capability. Its three-scene blank-template authoring pilot remains a bounded handoff task, not complete Crystal Courtyard creation, persistent progress, installed or standalone acceptance.
+
+The source [menu state-value slice](test-results/menu-state-values-authoring/README.md) adds explicit boolean/number/text overrides for retry/restart buttons to first-create and existing-menu forms. It preserves unrelated source and normal review/save ownership; one pure Lese operation uses the same rule. It does not add a game-state format, persistent save, runtime protocol or native computation, and does not complete the whole game-from-blank gate.
+
+## Assembly input-map continuation
+
+The source [assembly/input-map handoff](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) retains an unsaved assembly while creating an input map through its existing form and ordinary source Save. Explicit return rereads the catalog, restores the old draft and map choice, and revokes the earlier review. The author still selects a map and reviews/saves the assembly separately. Failed return retains the pending settings; this is in-memory coordination, not persistent multi-document recovery or an atomic combined save.
+
+This continuation retained its then-current 27 saved-World and three task Lese operations. The later generic scalar form independently adds two pure operations. Real VM validation can read the new saved map's identity, revision and exact `/actions` location; it does not create the map or publish the assembly. Those write mappings remain gaps. The [scoped evidence](test-results/assembly-input-map-return/README.md) records actual checks separately; this handoff does not complete the full from-blank game, installed-candidate or standalone-delivery gates.
 
 ## Platform scope
 

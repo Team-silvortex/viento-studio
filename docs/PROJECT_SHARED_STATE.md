@@ -3,7 +3,7 @@
 
 Godot assembly behaviors share small scalar values during one project run: keys, score, progress, dialogue branches. Scene exit preserves them; a new run, a restarted exported project, or a recovered frozen build run starts **empty**. This is runtime state, not an author document or persistent game save. Local session reports are observations and are never restored as the next game's state.
 
-The capability entered source 0.1.4; this guide describes current source **0.3.3**, not a new protocol/version. The locally verified installation remains **0.2.0**. See [Status](STATUS.md), exact [retained Chinese reference](PROJECT_SHARED_STATE.zh-CN.md), [assembly/navigation](PROJECT_ASSEMBLY.md#运行中切换场景), [events](PROJECT_EVENTS.md), and [audio controls](PROJECT_AUDIO_CONTROLS.md). Cross-launch persistence/event replay/live debug mutation remain separate work.
+The capability entered source 0.1.4; this guide describes current source **0.3.5**, not a new protocol/version. The locally verified installation remains **0.2.0**. See [Status](STATUS.md), exact [retained Chinese reference](PROJECT_SHARED_STATE.zh-CN.md), [assembly/navigation](PROJECT_ASSEMBLY.md#运行中切换场景), [events](PROJECT_EVENTS.md), and [audio controls](PROJECT_AUDIO_CONTROLS.md). Cross-launch persistence/event replay/live debug mutation remain separate work.
 
 <a id="在-studio-中使用"></a>
 ## Use in Studio

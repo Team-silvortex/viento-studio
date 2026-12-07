@@ -118,6 +118,7 @@ function createDocumentService(options = {}) {
     },
     canReadTasks: () => projectBuildEnabled === true,
     inspectBehaviorCreation: payload => sceneBehaviorCreation.inspect(payload),
+    inspectPhysics2DCreation: payload => scenePhysics2DCreation.inspect(payload),
     inspectBehaviorReferences: payload => sceneBehaviorReferenceDirectory.inspect(payload),
     inspectAnimationDirectory: payload => sceneAnimationDirectory.inspect(payload),
     canPropose: () => !state.rebuildInProgress });

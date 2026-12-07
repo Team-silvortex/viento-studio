@@ -1,0 +1,88 @@
+{
+  "format": "viento.release-atlas-audit",
+  "schemaVersion": 1,
+  "status": "passed",
+  "release": "0.3.5",
+  "baselineSha256": "d2c08d7b6e22caf19e2bedb59cd87c472969c0168ce7ecb409766812e6b316a1",
+  "currentJsonSha256": "a291617010374d5ceccf6d02ecff47eeced4f596ef3a11409c79a230f449a3d7",
+  "preserved": {
+    "allAxes": true,
+    "allFunctionObjects": 221,
+    "allImplementationObjects": 668,
+    "allBindingsExceptAppendedEvidence": 883,
+    "allMaturityCellsAndScoresAndReasons": 3532,
+    "allDependencies": 701,
+    "allWorkflows": 191,
+    "exactPreviousEvidencePrefix": 4210,
+    "priorities": true,
+    "legacyCoverage": true,
+    "historicalSnapshotDigests": true,
+    "previousMetaScopePrefix": true
+  },
+  "changes": {
+    "newEvidence": [
+      "e4211",
+      "e4212"
+    ],
+    "appendedReferencesOnBindings": [
+      "b080",
+      "b082"
+    ],
+    "newEvidencePaths": [
+      "docs/RELEASE_0.3.5.md",
+      "docs/test-results/release-0.3.5/README.md"
+    ],
+    "evidenceTotal": 4212,
+    "newFunctions": 0,
+    "newImplementations": 0,
+    "newBindings": 0,
+    "newCells": 0,
+    "newDependencies": 0,
+    "newWorkflows": 0,
+    "maturityScoreOrReasonChanges": 0
+  },
+  "currentSourceFingerprints": {
+    "allCurrent": true,
+    "previousCount": 3449,
+    "currentCount": 3451,
+    "changedExistingSourceCount": 25,
+    "newPaths": [
+      "docs/RELEASE_0.3.5.md",
+      "docs/test-results/release-0.3.5/README.md"
+    ]
+  },
+  "frozenReleaseDocuments": {
+    "docs/RELEASE_0.3.5.md": "ca9fb501f0ca0556a356ac82fba2d73ca97a12830397563ff07e68c8142200cd",
+    "docs/test-results/release-0.3.5/README.md": "4d0a20ce8e5ff674768dcab8d9e7afc2d229f7cece147e4bbb885703aacece2d"
+  },
+  "atlasCheck": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencyEdges": 701,
+    "workflows": 191,
+    "historicalChains": 50,
+    "referencedFiles": 3451
+  },
+  "regression": {
+    "command": "node --test --test-reporter=tap --test-concurrency=2 scripts/tests/function-atlas.test.mjs scripts/tests/function-atlas-view.test.mjs",
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "sha256": "8a242282d2df19714bce57d6dafbb583612589bc4b727c8a110d12e8d91369a2"
+  },
+  "outputHashes": {
+    "docs/function-atlas.json": "a291617010374d5ceccf6d02ecff47eeced4f596ef3a11409c79a230f449a3d7",
+    "docs/FUNCTION_ATLAS.md": "af54890d541e21e63309bc16fd048b16331c0e513fd16b31b42c0bea7ae9a787",
+    "docs/function-atlas.html": "c241b8a393aa27858db1fcc77cbf0ab3e2133510a30b682e2b0f8b93eb1ebabb",
+    "docs/function-atlas.mmd": "87181a94160f84c845f243a3c6df6491c2de8e728516e4a34421c564d7e698b2"
+  },
+  "scope": "Source release evidence and source-fingerprint/view refresh only. No installed application, device, standalone game, full-game gate, author/runtime format or performance acceptance is added. All pre-existing delivery assignments and maturity scores remain conservative and unchanged."
+}

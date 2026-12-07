@@ -1,0 +1,83 @@
+{
+  "status": "reviewed",
+  "reviewedAt": "2026-12-07T01:55:11.558584+00:00",
+  "reviewer": "workload_ui_audit",
+  "scope": "Independent read-only review of the three added project capability Lese operations. The reviewer authored the GUI, not this Lese implementation.",
+  "pendingFindings": [],
+  "sourceHashes": {
+    "engine/leselang-control.mjs": "3c1c0f9fc69e128cba6d87fb527a2dd62d7d77b6269c6f5ba45480db132db953",
+    "engine/leselang-control-manifest.mjs": "f6e4d99ca8af5235071b5be5691e67109570a4b5131ac3fdc9f542bb9b8b1b33",
+    "scripts/lib/leselang-service.mjs": "87bb0f2e3143598d66a3fe173c85f99395153df5c64cd535b3439fe58567aeaf",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "eba3d6276150d0b8aa31bf338c6a00d96c164b32eb669ae1ae514f47c16a7419",
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e"
+  },
+  "verified": [
+    "New operations append after the prior 23 World signatures, require only studio.world.read and have explicit read policies. Independent task declarations retain their pinned hash.",
+    "One per-run Promise coalesces project.capabilities reads, using the entry World revision and strict capture against World ID, revision, project ID, registered-only scope and recomputed registry plan. Subsequent runs recapture.",
+    "The paged directory is the sorted deduplicated union of registered and requested capabilities, so unknown requirements remain discoverable. Requests are globally unique in the strict profile. The narrower 16-entry page preserves the existing exact u64 offset validation.",
+    "ASCII capability identifiers are bounded at 192 bytes, so 16 maximum-length IDs plus JSON framing remain below 4096 bytes. The old 64-entry helper may scan more entries before .slice(0,16), but this does not skip any requested result or truncate individual identifiers.",
+    "Summaries and single entries use leselangJson for complete 4KiB scalar admission; no new clipping or partial diagnostic publication is present. A single capability has at most one request and matching diagnostic in a validated plan.",
+    "Existing callback entry cancellation checks, SDK per-operation grants and service post-execute/post-verify/fresh-World checks remain intact. A held first directory read checks cancellation after completion; cached reads cannot publish after the unchanged final cancellation checks.",
+    "New read handlers cannot stage proposals, invoke executeWorldCommand, execute backend tasks or publish author data. Original preview, proposal, application, verification and final fresh-World sections are byte-for-byte unchanged against Git HEAD.",
+    "New tests exercise actual Rust VM grants, maximum profile paging, absent/null/future distinction, per-run coalescing, stale and final revisions, forged provenance/providers, executable getters, cancellation and ordinary saved author-byte preservation."
+  ],
+  "publisherPreservation": {
+    "publicProposal": {
+      "unchangedAgainstHead": true,
+      "sha256": "de4facd7d204a415ab4c529dd6c9d5ec23ce73e67d17d40be22fe9418139ba8a",
+      "bytes": 944
+    },
+    "proposalEntry": {
+      "unchangedAgainstHead": true,
+      "sha256": "69992ad61d9bd7f730bfdaf4d921dfaac52f9ce51fb2f5bf963ba9cd7ab772ae",
+      "bytes": 451
+    },
+    "prepareProposal": {
+      "unchangedAgainstHead": true,
+      "sha256": "8e52f48ecceab5dafaa049d99742417152d0b5688286196994e79d614c5ae5bb",
+      "bytes": 1861
+    },
+    "verificationAndPublication": {
+      "unchangedAgainstHead": true,
+      "sha256": "c267b458de8bfc8bd45f3c89ff03185fc9d5a6a4997eed6146d3aa5d211505cf",
+      "bytes": 3400
+    },
+    "applyDisposeTail": {
+      "unchangedAgainstHead": true,
+      "sha256": "3d206a8c820cd9d078ddd7b461c3112986fd97693ed54eeaeb66520b3e336cc2",
+      "bytes": 2609
+    }
+  },
+  "independentProbe": {
+    "status": "passed",
+    "script": "review-lese-probe.mjs",
+    "result": "review-lese-probe.json",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "probes": [
+      {
+        "probe": "complete summary at maximum admitted identity lengths",
+        "bytes": 760,
+        "count": 302
+      },
+      {
+        "probe": "16 exact maximum-length 192-byte capability IDs",
+        "offset": 13,
+        "bytes": 3121,
+        "length": 16
+      },
+      {
+        "probe": "unshortened single unknown optional capability diagnostic with apiVersion 65535",
+        "bytes": 1750,
+        "diagnosticCount": 1
+      }
+    ],
+    "writes": 0,
+    "sourceHashesUnchanged": true
+  },
+  "limitations": [
+    "This review does not rerun the author’s 145-test Lese regression suite; it reads those test paths and runs three additional real-VM maximum-length probes.",
+    "Git HEAD comparisons cover old publisher and verification regions only; prior uncommitted source-location additions are outside the new capability slice.",
+    "Registered support remains declarative and does not prove host tools, engine execution or current GUI readiness."
+  ]
+}

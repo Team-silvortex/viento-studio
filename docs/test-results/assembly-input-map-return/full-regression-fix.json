@@ -1,0 +1,42 @@
+{
+  "status": "verified-no-additional-code-change",
+  "finding": "The sole old full-regression failure used the pre-fix unconditional requestInputMapCreation port shape. The final source injects that optional property only for actual functions, so the existing strict four-key test remains valid and was not weakened.",
+  "sourceHashes": {
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "scripts/tests/project-assembly-build-ui.test.mjs": "9ee7c0ed008e8b9e80d95cf7f646afafaa6acce55790342408d57fda993b23d5",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs": "8703eab6fd372ef5b421f5be7e81b9a4ac7482c1fbec8165006968ab218440c7"
+  },
+  "originalRun": {
+    "log": "app-check.log",
+    "failureLine": 14028,
+    "test": "assembly author port separates its own busy ownership, refreshes indexes and selects only saved project targets",
+    "testLocation": "scripts/tests/project-assembly-build-ui.test.mjs:12",
+    "failedSubtestNumber": 2326,
+    "observedActualExtraPort": "requestInputMapCreation",
+    "summary": {
+      "tests": 10474,
+      "passed": 9807,
+      "failed": 1,
+      "skipped": 666
+    },
+    "interpretation": "The long application run started before the optional-port fix and crossed a production source change. It is retained as a failed historical run, not final-source all-green acceptance."
+  },
+  "existingFix": {
+    "file": "web/modules/app-project-build.js",
+    "line": 869,
+    "behavior": "Only typeof requestInputMapCreation === function receives the optional property; absent/nonfunction continuation preserves the original four-key parent contract.",
+    "previouslyAuthorizedByParent": true
+  },
+  "independentFinalSourceRetest": {
+    "command": "node --test scripts/tests/project-assembly-build-ui.test.mjs scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "log": "full-regression-fix.log",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 4556.793643,
+    "scope": "All eight preceding assembly/build tests plus six real-controller return/optional-port regressions."
+  },
+  "repositoryEditsThisTurn": [],
+  "pendingFindings": [],
+  "remainingVerification": "Parent will rerun the complete application suite against the final frozen inputs. This focused result does not replace that full run."
+}

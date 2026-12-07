@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T04:13:58.614639+00:00",
+  "status": "passed",
+  "sourceFrozen": true,
+  "scope": "Two additive pure saved-World scalar-parameter operations for first behavior authoring. This author owns the three Lese production modules, one new real-VM test file, and minimal existing test catalog-count/prefix adaptations. Shared pure domain and GUI are authored and verified separately. No domain/GUI/docs/runtime/schema/native/Rust/publication/proof edits by this author.",
+  "sourceHashes": {
+    "engine/leselang-control.mjs": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+    "engine/leselang-control-manifest.mjs": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921",
+    "scripts/lib/leselang-service.mjs": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc",
+    "scripts/tests/leselang-control.test.mjs": "9dfc49b9cd5ece7e1441308e12e03bb9ae64d389bf48e20ea79aae55b58b6a8c",
+    "scripts/tests/leselang-control-manifest.test.mjs": "de10e0f2be1acc8d9ae8539673f6565b259a63599357eaa9c7587e58fecec7dc",
+    "scripts/tests/leselang-service.test.mjs": "15c27c15efe4cd742968793fbef34b00897a96de11f50eb0787a4f779b59982a",
+    "scripts/tests/leselang-menu.test.mjs": "76e05d81c91ea52839a73ac4a7b3fd1a67ddb0eb083ca03016608ecaab328125",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "1de47c76f13c76cc51ca52f45f7c06a2c932cbd85b6822b9aed2a862c475a87d",
+    "scripts/tests/leselang-source-location.test.mjs": "94276dc56c246e517b9fe778cd5d3b0d30ef9fcfca7f10a0e6efb00369928f96",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "2dd5d97c8f8603f10d0852d08fc6bbbabe397df050fa70c729b4deec9c5f2974",
+    "scripts/tests/leselang-task-control.test.mjs": "7fedd881b75876a3be2970344701e3e589ff88b9dc47f56ec470b128986b7567",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "3e037dec0dd62d7ee71cfad167014ce2cfebcd399ee5fb79b93209a826a10719",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "97c3b9c1bbf955ed544e52cff4d9b11adbaa40d9e396730b7df239332250adba",
+    "scripts/tests/leselang-scalar-parameters.test.mjs": "215a8042cd3185f471b9336e9f2a6eb82fdfe371ea7aaffc3ac6926a8ed9c0df",
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a"
+  },
+  "productionPaths": [
+    "engine/leselang-control.mjs",
+    "engine/leselang-control-manifest.mjs",
+    "scripts/lib/leselang-service.mjs"
+  ],
+  "newTest": "scripts/tests/leselang-scalar-parameters.test.mjs",
+  "existingTestChanges": {
+    "paths": [
+      "scripts/tests/leselang-control.test.mjs",
+      "scripts/tests/leselang-control-manifest.test.mjs",
+      "scripts/tests/leselang-service.test.mjs",
+      "scripts/tests/leselang-menu.test.mjs",
+      "scripts/tests/leselang-menu-state-values.test.mjs",
+      "scripts/tests/leselang-source-location.test.mjs",
+      "scripts/tests/leselang-project-capabilities.test.mjs",
+      "scripts/tests/leselang-task-control.test.mjs",
+      "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+      "scripts/tests/topdown-collect-leselang.test.mjs"
+    ],
+    "scope": "Affected total counts27->29 and pure4->6; preserve historical prefix hashes (assembly continuation now explicitly checks slice(0,27)); add manifest readiness checks. No existing behavioral assertions removed."
+  },
+  "runtime": {
+    "node": "v24.21.0",
+    "worker": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "upstreamRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "nativeWorkerProtocol": 4,
+    "profile": "lese.operations",
+    "core": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+    "coreSha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43",
+    "builtThisTask": false
+  },
+  "contract": {
+    "savedWorldOperationsBefore": 27,
+    "savedWorldOperationsAfter": 29,
+    "previous27SignatureGrantSha256": "6e4435e1ad509406fa301b88b2e5ab473ddb03eb75971582c535df8c72fd3ffc",
+    "taskReadOperations": 3,
+    "taskSignatureGrantSha256": "f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db",
+    "effects": {
+      "read": 21,
+      "pure": 6,
+      "propose": 2
+    },
+    "newOperations": [
+      {
+        "name": "studio.behavior.creation.parameters.set",
+        "arguments": [
+          "scene_object_id",
+          "parameters",
+          "parameter",
+          "value_type",
+          "value"
+        ]
+      },
+      {
+        "name": "studio.behavior.creation.parameters.remove",
+        "arguments": [
+          "scene_object_id",
+          "parameters",
+          "parameter"
+        ]
+      }
+    ],
+    "allArguments": "string",
+    "result": "complete parameter fragment String <=4096 UTF-8 bytes; reject overflow rather than truncate",
+    "grant": "studio.world.read",
+    "requirements": [
+      "behaviorCreation"
+    ],
+    "authorPublishers": [
+      "property.set",
+      "behavior.create"
+    ],
+    "newAuthorPublishers": 0,
+    "registryCapacity": 32,
+    "registryRemaining": 3
+  },
+  "tests": [
+    {
+      "log": "lese/scalar-first.log",
+      "sha256": "69dcebd47921dffd7d7265d3d229797a5656173b3f77ae53a06301be3b3d4e6c",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    {
+      "log": "lese/regression.log",
+      "sha256": "5150d38ddb1425f34af54f6030eae3f4a6194ab9198199b785015dcc2b7423e2",
+      "tests": 175,
+      "pass": 175,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    }
+  ],
+  "actualNewCaseClassification": {
+    "total": 13,
+    "staticContract": 1,
+    "actualNativeVmService": 11,
+    "actualNativeVmCli": 1,
+    "allNativeEnabled": true,
+    "noSkippedNativeCases": true
+  },
+  "regressionClassification": "175/175 includes the13 new cases plus existing static/fake-carrier/native-VM/HTTP/UI/runtime/task/CLI cases. These counts overlap and are not175 independent native programs.",
+  "checks": [
+    "Pure set maps parameters/parameter/value_type/value directly to the shared domain and remove uses the same token-preserving implementation; string/boolean/finite safe numbers retain explicit types.",
+    "creation(sceneId) is required before both transforms, binding current saved first-create scene identity/source/object/World; existing behavior relation rejects.",
+    "Read grant only, independent of proposal policy, animation and menu-reference ports; no pure handler can dispatch World author commands.",
+    "Unicode/empty text, boolean false, numeric0/-0/exponent; add/update/remove; semantic no-op preserves BOM/CRLF, escaped Unicode, exponent and negative-zero source spelling.",
+    "Malformed/root/decoded-duplicate/nested/null/unpaired Unicode/unsafe numbers/reserved names reject;32-key limit allows replacement/removal but rejects33rd key.",
+    "Entry and final World revision conflicts plus forged scene source/object/base revisions reject results.",
+    "Cancellation retires held callback, no late result/final snapshot, subsequent run succeeds; revoked read authority rejects edited output.",
+    "Complete4096-byte outer no-op accepted; added value causing outer overflow rejects unchanged source, oversized input rejects and next valid run succeeds.",
+    "Existing two publishers and independent task scope pass regressions; native profile/tool/SDK/CLI and all prior service source outside declared additions remain exact."
+  ],
+  "conservation": {
+    "report": "lese/conservation.json",
+    "sha256": "58d2129e54d2d031c62dc8377f63bc85c02c35ee874161b8bd850ac76b5d58ce",
+    "protectedRuntimeToolSdkCliFiles": 34,
+    "oldTaskDeclarationExact": true,
+    "oldPublishersExact": {
+      "publicProposal": true,
+      "previewPublisher": true,
+      "applyPublisher": true
+    },
+    "previousServiceExactRemovingOnlyDeclaredPureWiring": true
+  },
+  "testCommands": [
+    {
+      "cwd": "/home/chiharukiryu/cdev/viento-studio",
+      "environment": {
+        "VIENTO_STUDIO_CORE_BIN": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+        "VIENTO_LESELANG_TEST_WORKER": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker"
+      },
+      "command": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node --test scripts/tests/leselang-scalar-parameters.test.mjs"
+    },
+    {
+      "cwd": "/home/chiharukiryu/cdev/viento-studio",
+      "environment": {
+        "VIENTO_STUDIO_CORE_BIN": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+        "VIENTO_LESELANG_WORKER": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+        "VIENTO_LESELANG_TEST_WORKER": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker"
+      },
+      "command": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node --test scripts/tests/leselang-*.test.mjs scripts/tests/topdown-collect-leselang.test.mjs"
+    }
+  ],
+  "limitations": [
+    "This is first-behavior scalar draft authoring, not existing-behavior editing, script-schema inference or in-game script execution.",
+    "Read grant authorizes the pure transform, not source saving; the current two World publishers and all explicit review/application policies remain unchanged.",
+    "The domain may accept larger fragments; this Lese bridge still requires each input and complete output within4096 bytes.",
+    "No browser/Godot/installed-app/Android/Bevy/WASM or complete blank-to-game acceptance is claimed by this receipt.",
+    "No new build or upstream/vendor update performed.",
+    "Domain final hash confirmed by its author unchanged since both successful runs; no redundant rerun performed."
+  ],
+  "openFindings": []
+}

@@ -1,0 +1,223 @@
+{
+  "status": "passed",
+  "passed": true,
+  "checkedAt": "2026-12-07T02:26:28.315328+00:00",
+  "scope": "Complete SHA-256 comparison to the captured maintenance working-tree baseline, including both accepted uncommitted native/capability slices. Generated products, dist and all Git object identities are verified separately. No full process no-use claim is made.",
+  "errors": [],
+  "baselineFiles": 19419,
+  "currentRepositoryFiles": 19449,
+  "removedBaselinePaths": [],
+  "allowedChangedPaths": [
+    "desktop/README.md",
+    "desktop/clean.mjs",
+    "desktop/package-source.py",
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/WORKSPACE_LAYOUT.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "scripts/tests/source-archive.test.mjs"
+  ],
+  "changedBaselinePaths": [
+    "desktop/README.md",
+    "desktop/clean.mjs",
+    "desktop/package-source.py",
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/WORKSPACE_LAYOUT.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "scripts/tests/source-archive.test.mjs"
+  ],
+  "newSourcePaths": [
+    "scripts/adapters/node-build-cleanup.mjs",
+    "scripts/lib/build-output-layout.json",
+    "scripts/lib/build-output-policy.mjs",
+    "scripts/tests/build-cleanup-policy.test.mjs"
+  ],
+  "unexpectedChanged": [],
+  "unexpectedAdded": [],
+  "preservedCategories": {
+    "allPrecedingProof": {
+      "files": 16619,
+      "byteExact": true,
+      "changed": []
+    },
+    "precedingProjectCapabilitiesProof": {
+      "files": 67,
+      "byteExact": true,
+      "changed": []
+    },
+    "precedingNativeJsonProof": {
+      "files": 92,
+      "byteExact": true,
+      "changed": []
+    },
+    "allEngineSource": {
+      "files": 261,
+      "byteExact": true,
+      "changed": []
+    },
+    "allWebSource": {
+      "files": 216,
+      "byteExact": true,
+      "changed": []
+    },
+    "allCratesRustAndCargo": {
+      "files": 48,
+      "byteExact": true,
+      "changed": []
+    },
+    "allDesktopAndAndroidSource": {
+      "files": 194,
+      "byteExact": true,
+      "changed": []
+    },
+    "schemas": {
+      "files": 17,
+      "byteExact": true,
+      "changed": []
+    },
+    "authoredExamples": {
+      "files": 178,
+      "byteExact": true,
+      "changed": []
+    },
+    "authoredAssetAndTemplatePaths": {
+      "files": 50,
+      "byteExact": true,
+      "changed": []
+    },
+    "versionsManifestsLocksAndVendor": {
+      "files": 44,
+      "byteExact": true,
+      "changed": []
+    },
+    "originalCleanupRegression": {
+      "files": 1,
+      "byteExact": true,
+      "changed": []
+    }
+  },
+  "atlas": {
+    "delta": {
+      "function": 0,
+      "implementation": 0,
+      "bindings": 0,
+      "cells": 0,
+      "evidence": 6,
+      "dependencies": 0,
+      "workflows": 0
+    },
+    "oldScoresExact": true,
+    "allowedExplanatoryFields": [
+      "axes.implementation.i066.paths",
+      "bindings.b083.evidence",
+      "axes.function.delivery.generated-cleanup.boundary",
+      "sourceSnapshot"
+    ],
+    "sourceSnapshotCurrent": true,
+    "counts": {
+      "functions": 221,
+      "implementations": 668,
+      "bindings": 883,
+      "cells": 3532,
+      "evidence": 4172,
+      "dependencies": 701,
+      "workflows": 186,
+      "referencedFiles": 3422
+    }
+  },
+  "generated": {
+    "receiptSha256": "97c62c7834bc3cda6810437adb901c8a2d8f16ef06ae2302b66c2c1c64c97cdf",
+    "files": 1758,
+    "symlinks": 5,
+    "allBytesAndInventoriesExact": true,
+    "distFiles": 306,
+    "distRetainedExact": true,
+    "nativeExecutable": {
+      "path": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+      "sha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43",
+      "bytes": 19269768,
+      "unchanged": true
+    },
+    "rustTargetStateBefore": {
+      "crates/viento-studio-core/target": false,
+      "crates/viento-bevy-runtime/target": false,
+      "scripts/backends/bevy-rust/target": false,
+      "src-tauri/target": true
+    },
+    "rustTargetExistsAfter": {
+      "crates/viento-studio-core/target": false,
+      "crates/viento-bevy-runtime/target": false,
+      "scripts/backends/bevy-rust/target": false,
+      "src-tauri/target": false
+    },
+    "obsoleteReleaseTargetRemoved": true,
+    "coreSourceMetadataCurrent": true
+  },
+  "git": {
+    "objects": 33460,
+    "baselineObjects": 33460,
+    "allObjectIdsExact": true,
+    "refs": 14,
+    "allRefsExact": true,
+    "objectSetSha256": "a229499287356ea362e6d2c5f5692672c1f7c60ff9cefac44622453b825113de",
+    "refSetSha256": "497bb2251b0fe359acc5995ac06c93be58e39a7379a8ea45225a5899f4721d7a",
+    "historyRewriteOrObjectDeletionClaimed": false
+  },
+  "newProofObserved": {
+    "files": 26,
+    "bytes": 117288,
+    "largest": [
+      [
+        "docs/test-results/architecture-disk-maintenance/distribution-audit.json",
+        25446
+      ],
+      [
+        "docs/test-results/architecture-disk-maintenance/preservation-audit.py",
+        16068
+      ],
+      [
+        "docs/test-results/architecture-disk-maintenance/disk-audit.json",
+        15537
+      ],
+      [
+        "docs/test-results/architecture-disk-maintenance/disk-audit-initial.json",
+        12292
+      ],
+      [
+        "docs/test-results/architecture-disk-maintenance/focused-final.log",
+        7839
+      ]
+    ],
+    "compiledBinaryFiles": [],
+    "finalInventoryGeneratedSeparately": true
+  },
+  "sourceHashes": {
+    "desktop/README.md": "efaf1ad95bd1edcf9e6c9745fbc3b1622599719b50e890a9793ff81baca1edda",
+    "desktop/clean.mjs": "f39681e29817feda7932a373a2ea31d97eb70cfec89f4482da092b66d58c3663",
+    "desktop/package-source.py": "99397bcb1787b82cdc0061e43122d8051bee985784933d5ded54566301786eca",
+    "docs/ARCHITECTURE.md": "f3e7d0a2e077174aaf78ef9faefeaeaaebcdee5bd6aadc370f503f7529515d73",
+    "docs/FUNCTION_ATLAS.md": "d8ac5576a3ed7ed02bd454eef36ecc93c03e85ab49dd67f7e3fe0721a84540ad",
+    "docs/WORKSPACE_LAYOUT.md": "877d78d8c3902182512c72e3f7bb646b63a9003f9eaeac8724362ff85f7ae87e",
+    "docs/function-atlas.html": "3345ca079fd4ab8e6e185c52c647fe29ea372fde67d181e0ad8524e65aa4a923",
+    "docs/function-atlas.json": "329cdb1706bd528db7e8253c5583f14cd474c0d13098f10fa85ea44bd61fdbe2",
+    "scripts/adapters/node-build-cleanup.mjs": "eaa80f5ac93c1cea06422e87e1acf99c8c3a8dbe4022d2a1e3e930b84dc86716",
+    "scripts/lib/build-output-layout.json": "c3eadcb1084497e911b7e5bbc195bad6933a83f88dd04a41324b3af4a1391f58",
+    "scripts/lib/build-output-policy.mjs": "bcf22480dd7446b40e4e06c43803255bc34239c607b7ad40917373d6a3574bb6",
+    "scripts/tests/build-cleanup-policy.test.mjs": "2e64fb7a6ef54883e5740ba54e229d6636187f1886f210fca452f304f74df37f",
+    "scripts/tests/source-archive.test.mjs": "c91af2a8f087bf8fac60dd408bdc1f4b733dfa23b8e10801ea1b3f43edb4d4b6"
+  },
+  "inputRecords": {
+    "baseline.json": "e316420f7bc27f31795fc39e81b419397168024180b338ee918e2730fb24dfb8",
+    "atlas-before.json": "69b0228a0a0969bed38962976062fba9d01f3195ede929a046c703020b3297a2",
+    "generated-preserved-before.json": "97c62c7834bc3cda6810437adb901c8a2d8f16ef06ae2302b66c2c1c64c97cdf",
+    "git-objects-before.txt": "a229499287356ea362e6d2c5f5692672c1f7c60ff9cefac44622453b825113de",
+    "refs-before.txt": "df04d7b4fa9aee1b5e3a36d401b56a19bbfb8f739cf4445255fb72d0e442c977",
+    "preservation-config.json": "317b72d5500b7058f2ae1d4820f7ba6389101ff7cfbdf83ada4a63404a5110d0"
+  },
+  "auditScriptSha256": "e480975dd42b6d0c224775aad2b088d03b2c07211fcf3cb5546ed6dc2f1ab25a",
+  "seconds": 6.097781658172607
+}

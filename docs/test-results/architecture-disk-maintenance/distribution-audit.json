@@ -1,0 +1,687 @@
+{
+  "status": "reviewed",
+  "reviewedAt": "2026-12-07T02:13:22.594772+00:00",
+  "scope": "Read-only source/evidence/distribution footprint audit. No source, proof, installer or generated artifact was changed or deleted. Logical file bytes differ from du allocated blocks; no packed-Git size claim.",
+  "sourceHashes": {
+    "desktop/prepare.mjs": "bba6f34bdf89e718bc21275cf0681890d52451bfcce2ec178696edb1ef56d390",
+    "desktop/package-source.py": "e773e4d0fc66bb3a8c0d412db19c21461c55efbbd8d532e9bb1d602ff64ba468",
+    "desktop/clean.mjs": "8fb5a65f1c2d94566622388bbbd9c8bae95a00ca9604ce85d0ae83b2eafe61bf",
+    "mobile/prepare.mjs": "f223d33e55a5623d728d04ea7d15ced551fac3b223c095f034f5a47274974a3f",
+    "src-tauri/tauri.conf.json": "6380d6739c93d76ef3b84dd58fafa4b390fac22d1f972a29fc92522c01b135e4",
+    "src-tauri/tauri.android.conf.json": "b2f81083f5ecc86039861fc1f1dc87cb4b9d6733afeade3e5d9d0209ebc572b7",
+    "scripts/tests/source-archive.test.mjs": "db882e4fe1922a65fc5c0fa620584015bc59e4969db5baf02bcfe9e46a92a68c",
+    "scripts/tests/build-cleanup.test.mjs": "799e3697848d4abbfe0f429de4ccf40f1870f965fdeef3764e14e52934a360a5",
+    "scripts/check-project.mjs": "c539eb0d24c20e5edcea00a8eefe851325083566c2c6699453184d1cb683fcec",
+    "scripts/lib/doc-server-static-routes.mjs": "a5b6b35796680ac7865b6da28123a4a112a699df4c378b449d6af1c64f82d01b",
+    ".gitattributes": "34af3adc0f4e8c61fc0c702420ac630f32c6915685264413398a34717aab805e",
+    ".gitignore": "956c682d05e32b1bf3d62cf3215bb75424e55c0d222ac13d65effef6e8373129"
+  },
+  "footprints": [
+    {
+      "path": "docs",
+      "files": 16885,
+      "logicalBytes": 1409345010,
+      "trackingBytes": {
+        "tracked": 1398370763,
+        "untracked-or-ignored": 10974247
+      },
+      "extensionBytes": {
+        ".json": 553714407,
+        ".png": 553048648,
+        ".log": 230723417,
+        ".gz": 34995413,
+        ".zip": 10348649,
+        ".mjs": 7025775,
+        ".md": 5792610,
+        ".html": 3821912,
+        ".wasm": 2740762,
+        ".diff": 2123358,
+        ".py": 1903898,
+        ".tap": 824768,
+        ".txt": 763931,
+        ".gd": 414086,
+        ".jpg": 384295
+      },
+      "largest": [
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/audio/terminal-retention/request-updates.json",
+          "bytes": 36456331
+        },
+        {
+          "path": "docs/test-results/scene-composition-definition-authoring/browser-final/browser.json",
+          "bytes": 19975931
+        },
+        {
+          "path": "docs/test-results/scene-composition-fragment-rename/browser-final/browser.json",
+          "bytes": 16616425
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-second/browser.json",
+          "bytes": 16443976
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-confirmed/browser.json",
+          "bytes": 15519113
+        },
+        {
+          "path": "docs/test-results/scene-composition-placement-structure/browser-confirmed/browser.json",
+          "bytes": 12508739
+        },
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/audio/queue-capacity-rejection/request-updates.json",
+          "bytes": 9494537
+        },
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/events/settled-retention/position-updates.json",
+          "bytes": 7083435
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-initial/browser.json",
+          "bytes": 7024379
+        },
+        {
+          "path": "docs/test-results/scene-hud2d/preservation.json",
+          "bytes": 5650058
+        },
+        {
+          "path": "docs/test-results/scene-composition-fragment-rename/browser-fourth/browser.json",
+          "bytes": 5390139
+        },
+        {
+          "path": "docs/function-atlas.json",
+          "bytes": 4185063
+        }
+      ]
+    },
+    {
+      "path": "docs/test-results",
+      "files": 16619,
+      "logicalBytes": 1395904307,
+      "trackingBytes": {
+        "tracked": 1384935846,
+        "untracked-or-ignored": 10968461
+      },
+      "extensionBytes": {
+        ".png": 553048648,
+        ".json": 548933329,
+        ".log": 230723417,
+        ".gz": 34995413,
+        ".zip": 10348649,
+        ".mjs": 7025775,
+        ".wasm": 2740762,
+        ".diff": 2123358,
+        ".py": 1903898,
+        ".md": 980580,
+        ".tap": 824768,
+        ".txt": 763931,
+        ".gd": 414086,
+        ".jpg": 384295,
+        ".wav": 149720
+      },
+      "largest": [
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/audio/terminal-retention/request-updates.json",
+          "bytes": 36456331
+        },
+        {
+          "path": "docs/test-results/scene-composition-definition-authoring/browser-final/browser.json",
+          "bytes": 19975931
+        },
+        {
+          "path": "docs/test-results/scene-composition-fragment-rename/browser-final/browser.json",
+          "bytes": 16616425
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-second/browser.json",
+          "bytes": 16443976
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-confirmed/browser.json",
+          "bytes": 15519113
+        },
+        {
+          "path": "docs/test-results/scene-composition-placement-structure/browser-confirmed/browser.json",
+          "bytes": 12508739
+        },
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/audio/queue-capacity-rejection/request-updates.json",
+          "bytes": 9494537
+        },
+        {
+          "path": "docs/test-results/scene-retry/native-compat-initial/events/settled-retention/position-updates.json",
+          "bytes": 7083435
+        },
+        {
+          "path": "docs/test-results/scene-composition-group-authoring/browser-initial/browser.json",
+          "bytes": 7024379
+        },
+        {
+          "path": "docs/test-results/scene-hud2d/preservation.json",
+          "bytes": 5650058
+        },
+        {
+          "path": "docs/test-results/scene-composition-fragment-rename/browser-fourth/browser.json",
+          "bytes": 5390139
+        },
+        {
+          "path": "docs/test-results/scene-behavior-binding-copy/native-final/evidence/final/keyboard/keyboard.json",
+          "bytes": 3712149
+        }
+      ]
+    },
+    {
+      "path": "dist",
+      "files": 309,
+      "logicalBytes": 227655069,
+      "trackingBytes": {
+        "untracked-or-ignored": 227655069
+      },
+      "extensionBytes": {
+        ".apk": 136465620,
+        ".deb": 57506272,
+        ".gz": 19487628,
+        ".png": 7349022,
+        "": 4409828,
+        ".log": 1330220,
+        ".patch": 485589,
+        ".b64": 402637,
+        ".json": 121553,
+        ".3": 55456,
+        ".mjs": 31901,
+        ".txt": 6519,
+        ".md": 1930,
+        ".svg": 540,
+        ".sh": 253
+      },
+      "largest": [
+        {
+          "path": "dist/current/Viento-Studio_0.0.1_android-arm64-debug.apk",
+          "bytes": 136465620
+        },
+        {
+          "path": "dist/archives/installers/Viento-Studio_0.2.6_amd64.deb",
+          "bytes": 56861776
+        },
+        {
+          "path": "dist/current/Viento-Studio_0.0.1_source.tar.gz",
+          "bytes": 19465890
+        },
+        {
+          "path": "dist/handoff-0.0.1/tools/bin/tauri-driver",
+          "bytes": 2278608
+        },
+        {
+          "path": "dist/handoff-0.0.1/tools/webkit/usr/bin/WebKitWebDriver",
+          "bytes": 1735024
+        },
+        {
+          "path": "dist/handoff-0.0.1/tools/webkit2gtk-driver_2.52.6-0ubuntu0.24.04.1_amd64.deb",
+          "bytes": 562152
+        },
+        {
+          "path": "dist/release-0.0.3/staged.patch",
+          "bytes": 485589
+        },
+        {
+          "path": "dist/handoff-0.0.1/tools/webkit/usr/share/doc/webkit2gtk-driver/copyright",
+          "bytes": 273584
+        },
+        {
+          "path": "dist/handoff-0.0.1/native-appimage/desktop-media-editor.png",
+          "bytes": 194870
+        },
+        {
+          "path": "dist/handoff-0.0.1/native-appimage/desktop-oc-ownership.png",
+          "bytes": 181148
+        },
+        {
+          "path": "dist/handoff-0.0.1/native-appimage/desktop-oc-character.png",
+          "bytes": 181014
+        },
+        {
+          "path": "dist/release-0.0.4/native/desktop-generic-species.png",
+          "bytes": 179017
+        }
+      ]
+    },
+    {
+      "path": "desktop/resources",
+      "files": 904,
+      "logicalBytes": 11397066,
+      "trackingBytes": {
+        "untracked-or-ignored": 11397066
+      },
+      "extensionBytes": {
+        ".js": 3973961,
+        ".mjs": 2862551,
+        ".ico": 2755080,
+        ".wasm": 745886,
+        ".css": 229938,
+        ".gd": 201345,
+        ".md": 163015,
+        "": 162671,
+        ".ts": 95654,
+        ".json": 62196,
+        ".rs": 46883,
+        ".lock": 43310,
+        ".html": 22633,
+        ".txt": 16887,
+        ".py": 6622
+      },
+      "largest": [
+        {
+          "path": "desktop/resources/web/favicon.ico",
+          "bytes": 1377540
+        },
+        {
+          "path": "desktop/resources/favicon.ico",
+          "bytes": 1377540
+        },
+        {
+          "path": "desktop/resources/engine/studio-core.wasm",
+          "bytes": 745886
+        },
+        {
+          "path": "desktop/resources/web/i18n/ja.js",
+          "bytes": 508532
+        },
+        {
+          "path": "desktop/resources/web/i18n/en.js",
+          "bytes": 413298
+        },
+        {
+          "path": "desktop/resources/web/modules/app-runtime.js",
+          "bytes": 257125
+        },
+        {
+          "path": "desktop/resources/engine/studio-core.mjs",
+          "bytes": 194888
+        },
+        {
+          "path": "desktop/resources/NODE-LICENSE",
+          "bytes": 157609
+        },
+        {
+          "path": "desktop/resources/web/modules/app-project-build.js",
+          "bytes": 120737
+        },
+        {
+          "path": "desktop/resources/engine/README.md",
+          "bytes": 63150
+        },
+        {
+          "path": "desktop/resources/scripts/lib/project-build-service.mjs",
+          "bytes": 56458
+        },
+        {
+          "path": "desktop/resources/node_modules/yauzl/README.md",
+          "bytes": 56006
+        }
+      ]
+    },
+    {
+      "path": "mobile/dist",
+      "files": 531,
+      "logicalBytes": 9595438,
+      "trackingBytes": {
+        "untracked-or-ignored": 9595438
+      },
+      "extensionBytes": {
+        ".js": 3948822,
+        ".ico": 2755080,
+        ".mjs": 1849911,
+        ".wasm": 746428,
+        ".css": 243178,
+        ".html": 47088,
+        ".json": 4193,
+        "": 738
+      },
+      "largest": [
+        {
+          "path": "mobile/dist/web/favicon.ico",
+          "bytes": 1377540
+        },
+        {
+          "path": "mobile/dist/favicon.ico",
+          "bytes": 1377540
+        },
+        {
+          "path": "mobile/dist/engine/studio-core.wasm",
+          "bytes": 746428
+        },
+        {
+          "path": "mobile/dist/web/i18n/ja.js",
+          "bytes": 576593
+        },
+        {
+          "path": "mobile/dist/web/i18n/en.js",
+          "bytes": 469284
+        },
+        {
+          "path": "mobile/dist/web/modules/app-runtime.js",
+          "bytes": 260540
+        },
+        {
+          "path": "mobile/dist/engine/studio-core.mjs",
+          "bytes": 195595
+        },
+        {
+          "path": "mobile/dist/web/modules/app-project-build.js",
+          "bytes": 177244
+        },
+        {
+          "path": "mobile/dist/web/modules/app-scene-physics2d.js",
+          "bytes": 57523
+        },
+        {
+          "path": "mobile/dist/web/modules/app-scene-preview.js",
+          "bytes": 54227
+        },
+        {
+          "path": "mobile/dist/web/modules/app-scene-audio.js",
+          "bytes": 53238
+        },
+        {
+          "path": "mobile/dist/web/modules/app-world-browser.js",
+          "bytes": 50393
+        }
+      ]
+    }
+  ],
+  "sourceArchiveCurrentPlan": {
+    "source": "desktop/package-source.py explicit INPUTS and source_files filter, enumeration only; no archive created",
+    "files": 19418,
+    "inputBytes": 1443160354,
+    "historicalProofFiles": 16619,
+    "historicalProofInputBytes": 1395904307,
+    "inputBytesWithoutProof": 47256047,
+    "notAccidentalRuntimeInclusion": "This is an explicitly full source/test/docs archive. Desktop and Android runtime preparation do not copy the docs tree."
+  },
+  "proofReadDependencies": [
+    {
+      "path": "docs/test-results/scene3d-alignment-authoring/previous-studio-core.wasm",
+      "bytes": 528651,
+      "sha256": "ac40eb3d9a8ffcb4d079745c2b71492323fbabb1cdf3acda923e3497cbaaaad5"
+    },
+    {
+      "path": "docs/test-results/scene3d-copy-authoring/previous-studio-core.wasm",
+      "bytes": 564571,
+      "sha256": "50dbbacdf4519291eb3d1196ee11a221c16cd10f37d68638098a6b56ec420b2e"
+    },
+    {
+      "path": "docs/test-results/scene3d-distribution-authoring/previous-studio-core.wasm",
+      "bytes": 543107,
+      "sha256": "84038b6fa464aa86f9edd337b477c03683b60a4b96d1816cf5f5bb16c3f289d1"
+    },
+    {
+      "path": "docs/test-results/scene3d-removal-authoring/previous-studio-core.wasm",
+      "bytes": 589027,
+      "sha256": "a9512e9ffca7029c75440daac4627b2e29a55758af4fee248b2789863926ed57"
+    },
+    {
+      "path": "docs/test-results/scene3d-translation-authoring/previous-studio-core.wasm",
+      "bytes": 515406,
+      "sha256": "0e6f4cd70f28d7b00b1c50e3e5f7e52d1b680a55a377eda1a1d160a4e908879a"
+    }
+  ],
+  "proofReadDependencyNotes": [
+    "Five previous-studio-core.wasm fixtures total 2740762 bytes are directly read by studio-core-scene3d-{translation,alignment,distribution,copy,removal}.test.mjs; json-source-query.test.mjs reuses the distribution fixture.",
+    "scripts/function-atlas.mjs --check validates all referenced historical evidence paths and stored sourceSnapshot hashes. A light source package would need an explicit partial-evidence contract; do not silently drop proof and still claim full atlas verification.",
+    "Normal application tests use synthetic function-atlas fixture repositories; npm run check -- --app-only still reads the five real predecessor WASM fixtures.",
+    "Numerous optional native/smoke drivers constrain evidence output under docs/test-results; they are not all proof input dependencies."
+  ],
+  "exactDuplicatesOver64KiB": {
+    "groups": 367,
+    "extraLogicalBytes": 61399871,
+    "largest": [
+      {
+        "bytesEach": 2265292,
+        "copies": 2,
+        "extraLogicalBytes": 2265292,
+        "sha256": "56cfed74e1125e4d4eb15e420d6a1deaec9faa7fdcfe3392c1d9b2afbae6e782",
+        "paths": [
+          "docs/test-results/runtime-execution-frames/native-regression-viento_causal_anchors_evidence/instance-watermark-tail/anchor-updates.json",
+          "docs/test-results/runtime-causal-anchors/native-final/instance-watermark-tail/anchor-updates.json"
+        ]
+      },
+      {
+        "bytesEach": 2156993,
+        "copies": 2,
+        "extraLogicalBytes": 2156993,
+        "sha256": "0e6d1b1883c59919b7d72f5718633b06d3656a36c95b64832aaebdce52dcbf83",
+        "paths": [
+          "docs/test-results/scene-physics2d-platform-control/native.json",
+          "docs/test-results/release-0.2.8/godot.json"
+        ]
+      },
+      {
+        "bytesEach": 945166,
+        "copies": 2,
+        "extraLogicalBytes": 945166,
+        "sha256": "1c1c1ca56bc9aa90e205e6d3cc4bbee5a1a4ddbd177daf95460035ece8462c34",
+        "paths": [
+          "docs/test-results/runtime-execution-frames/native-regression-viento_causal_anchors_evidence/cancelled-pending-tail/anchor-updates.json",
+          "docs/test-results/runtime-causal-anchors/native-final/cancelled-pending-tail/anchor-updates.json"
+        ]
+      },
+      {
+        "bytesEach": 274952,
+        "copies": 4,
+        "extraLogicalBytes": 824856,
+        "sha256": "cee03aac22547449657a9cf89fbf4b29fcc7daac0c75523e54e17d2be621e9dc",
+        "paths": [
+          "docs/test-results/project-menu/checks/application-sources-after.json",
+          "docs/test-results/project-menu/checks/legacy-sources-after.json",
+          "docs/test-results/project-menu/checks/legacy-sources-before.json",
+          "docs/test-results/project-menu/checks/application-sources-before.json"
+        ]
+      },
+      {
+        "bytesEach": 390091,
+        "copies": 3,
+        "extraLogicalBytes": 780182,
+        "sha256": "cc23d8bdd4a6acc0c471a8ddda553c776b293ba6493313bcca8265bda2b3a86c",
+        "paths": [
+          "docs/test-results/runtime-execution-frames/native-regression-viento_causal_anchors_evidence/state-chain-tail/anchor-updates.json.gz",
+          "docs/test-results/runtime-animation-requests/native-final-viento_causal_anchors_evidence/state-chain-tail/anchor-updates.json.gz",
+          "docs/test-results/runtime-causal-anchors/native-final/state-chain-tail/anchor-updates.json.gz"
+        ]
+      },
+      {
+        "bytesEach": 325878,
+        "copies": 3,
+        "extraLogicalBytes": 651756,
+        "sha256": "a964d732ff728a7724a1a893e46be9079947e2dcb9994f60564caf0a5cfe779b",
+        "paths": [
+          "docs/test-results/runtime-audio-requests/native-final-sources.json",
+          "docs/test-results/runtime-audio-requests/native-audio-compat-sources.json",
+          "docs/test-results/runtime-audio-requests/native-animation-final-sources.json"
+        ]
+      },
+      {
+        "bytesEach": 106769,
+        "copies": 6,
+        "extraLogicalBytes": 533845,
+        "sha256": "d1c7e0c3c6a6dea3d18860ba08772b00787b19707b51ec3d8a9eb2db341632a4",
+        "paths": [
+          "docs/test-results/runtime-execution-budget/native/recursive-limit/observed-events.json",
+          "docs/test-results/runtime-execution-frames/native-regression-viento_execution_clock_evidence/recursive-limit/observed-events.json",
+          "docs/test-results/runtime-animation-requests/native-final-viento_execution_clock_evidence/recursive-limit/observed-events.json",
+          "docs/test-results/runtime-execution-clock/native/recursive-limit/observed-events.json",
+          "docs/test-results/runtime-execution-clock/initial-native-evidence/recursive-limit/observed-events.json",
+          "docs/test-results/runtime-execution-clock/native-revalidated/matrix/recursive-limit/observed-events.json"
+        ]
+      },
+      {
+        "bytesEach": 93263,
+        "copies": 6,
+        "extraLogicalBytes": 466315,
+        "sha256": "bdabaefb4b45925e86d8c071fe5f354e9de48ff90a7fa7635a50b9f7379d345d",
+        "paths": [
+          "docs/test-results/scene-authoring-workflow/browser-batch/batch-narrow-ja.png",
+          "docs/test-results/scene-composition-fragment-inheritance/batch-regression/batch-narrow-ja.png",
+          "docs/test-results/scene-composition-placement-offset/batch-regression/batch-narrow-ja.png",
+          "docs/test-results/scene-composition-structure/batch-regression/batch-narrow-ja.png",
+          "docs/test-results/scene-composition-batch-canvas/browser/batch-narrow-ja.png",
+          "docs/test-results/scene-composition-fragment-editor/batch-regression/batch-narrow-ja.png"
+        ]
+      },
+      {
+        "bytesEach": 460730,
+        "copies": 2,
+        "extraLogicalBytes": 460730,
+        "sha256": "1802b1432bf34dda84951124472bd4141e16eadcf73548a59b41a6a13bb66b6a",
+        "paths": [
+          "docs/test-results/scene-physics2d-platform-events/native-final-stdout.log",
+          "docs/test-results/scene-physics2d-platform-events/pre-control-fix-native-final-stdout.log"
+        ]
+      },
+      {
+        "bytesEach": 459329,
+        "copies": 2,
+        "extraLogicalBytes": 459329,
+        "sha256": "5e92499bcd45e4411039c94cfc9c6bd05022a14353512f811f1ff840c0224c96",
+        "paths": [
+          "docs/test-results/project-animation-target-review/browser-1792821220904/target-review-a-second-binding-source.png",
+          "docs/test-results/project-animation-target-review/browser-1792821220904/target-review-b-binding-source.png"
+        ]
+      }
+    ],
+    "action": "Keep immutable old evidence. Exact equality is not deletion authority; paths are linked and hashed. Do not hard-link tracked mutable files or rewrite history for this saving."
+  },
+  "retainedAndroidArtifact": {
+    "path": "dist/current/Viento-Studio_0.0.1_android-arm64-debug.apk",
+    "bytes": 136465620,
+    "proofEntries": 0,
+    "libraryBytes": 129450448,
+    "libraryCompressedBytes": 129450448,
+    "debugSectionBytes": 104642262,
+    "symbolTableBytes": 8711139,
+    "largestSections": [
+      {
+        "name": ".debug_info",
+        "bytes": 48811961,
+        "allocated": false
+      },
+      {
+        "name": ".debug_str",
+        "bytes": 34148215,
+        "allocated": false
+      },
+      {
+        "name": ".debug_line",
+        "bytes": 11049812,
+        "allocated": false
+      },
+      {
+        "name": ".text",
+        "bytes": 9282008,
+        "allocated": true
+      },
+      {
+        "name": ".debug_ranges",
+        "bytes": 7028528,
+        "allocated": false
+      },
+      {
+        "name": ".strtab",
+        "bytes": 4938987,
+        "allocated": false
+      },
+      {
+        "name": ".symtab",
+        "bytes": 3772152,
+        "allocated": false
+      },
+      {
+        "name": ".rodata",
+        "bytes": 2727448,
+        "allocated": true
+      },
+      {
+        "name": ".eh_frame",
+        "bytes": 1690836,
+        "allocated": true
+      },
+      {
+        "name": ".debug_aranges",
+        "bytes": 1580976,
+        "allocated": false
+      },
+      {
+        "name": ".debug_loc",
+        "bytes": 1411863,
+        "allocated": false
+      },
+      {
+        "name": ".gcc_except_table",
+        "bytes": 742852,
+        "allocated": true
+      }
+    ]
+  },
+  "runtimeDistribution": {
+    "desktop": {
+      "entry": "desktop/prepare.mjs -> desktop/resources -> tauri.conf.json bundle.resources runtime/",
+      "includes": [
+        "engine",
+        "scripts excluding tests and Bevy target",
+        "web excluding generated data",
+        "schemas",
+        "production lock dependencies",
+        "VERSION/package metadata/Node license/root favicon"
+      ],
+      "excludes": [
+        "docs",
+        "Git history",
+        "personal works",
+        "scripts/tests",
+        "web/data",
+        "scripts/backends/bevy-rust/target"
+      ]
+    },
+    "android": {
+      "entry": "mobile/prepare.mjs -> mobile/dist -> tauri.android.conf.json frontendDist",
+      "includes": [
+        "web and engine excluding Markdown/generated web/data",
+        "yaml browser vendor",
+        "three required scripts/lib browser contracts",
+        "mobile adapter and canonical favicon"
+      ],
+      "excludes": [
+        "docs",
+        "Node runtime",
+        "desktop external binaries",
+        "full scripts/test tree"
+      ]
+    },
+    "faviconDuplicate": {
+      "paths": [
+        "favicon.ico",
+        "web/favicon.ico"
+      ],
+      "bytesEach": 1377540,
+      "sameSha256": true,
+      "boundedCandidate": "Generated copies could retain one canonical icon if desktop/mobile aliases remain valid. Current web/index.html uses /favicon.ico; Node static routing explicitly accepts both /favicon.ico and /web/favicon.ico. Do not remove source assets or silently break mobile static paths."
+    }
+  },
+  "distributionCleanupPolicy": {
+    "distCurrent": "README explicitly preserves the unique early 0.0.1 APK and historical source archive. Existing SHA256SUMS/verification records remain provenance, not evidence of current installation.",
+    "distArchives": "0.2.6 amd64 deb 56861776 bytes is a completed deliverable, not a cache. Keep unless a verified equivalent or explicit retention decision exists.",
+    "androidOptimization": "Future release APKs and separate native symbols can avoid over 104MB of old debug sections, but do not modify or resign the existing unique historical APK."
+  },
+  "boundedRecommendedImplementation": {
+    "scope": "Shared generated-output ownership catalog used by cleanup and source packaging; preserve full source export semantics and all old evidence.",
+    "criticalSeparation": [
+      "cleanup-owned generated paths must not be the union of all packaging exclusions",
+      "Android local.properties/key.properties/keystore.properties/.idea and keystore suffix filters remain packaging-only protection; never add them to automatic cleanup merely because Python currently labels the set GENERATED",
+      "keep example local-state exclusions, symlink rejection, generated staging prefix exclusions and case-safe containment checks separate from author data ownership"
+    ],
+    "validation": [
+      "Focused build-cleanup.test.mjs: dry-run no mutation, workspace/asset overlap refusal, symlink-parent rejection, exact old allowlist preservation",
+      "Focused source-archive.test.mjs: full actual synthetic archive manifest/hash verification, both Rust crates, complete examples, no local configs/credentials or generated outputs",
+      "Compare pre/post Python selected input set in this real checkout without packaging 1.4GB or changing source; differences must be intentional and explained",
+      "Preserve all recorded proof SHA256 values and existing dist deliverables; a cache cleanup report must name actual generated targets and reclaimed allocated bytes separately"
+    ]
+  }
+}

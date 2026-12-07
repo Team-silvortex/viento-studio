@@ -27,6 +27,10 @@ Lese menu operations overlap creation/member inspection while preserving existin
 
 The [acceptance record](test-results/world-snapshot-backend/README.md) separates deterministic capture counts, a small alternating-order profile, ordinary browser authoring, native VM/CLI, engine regression and full source checks.
 
+## Project capability requirements
+
+`--command project.capabilities` and the equivalent GET return the existing saved `studioProfile` requirement plan with World/project identity and revision. The result explicitly uses `scope: "registered-studio-requirements"` and `hostAvailabilityVerified: false`; registered support does not verify tools or authorize execution. Project settings and Lese consume the same directory. See [usage, bounds and control](PROJECT_CAPABILITIES.md) for absent/invalid profiles, required/optional gaps, pagination and source-preservation evidence.
+
 ## Change one existing property
 
 Select a registered object, modify a property, preview and explicitly apply. Unsaved document/create drafts block this path. Conflicts retain the property draft; refresh/reselect/review rather than forcing overwrite. Structural edits belong in the source editor.
@@ -34,6 +38,22 @@ Select a registered object, modify a property, preview and explicitly apply. Uns
 property.set uses worldId/baseRevision, objectId/objectRevision, sourceRevision, propertyPath and a **string** value from one saved-state query. This preserves large numbers. actorRef is provenance, not authentication. Preview writes nothing and returns exact before/after text plus a proposed change. Apply rechecks every condition and reports applied or unchanged. An optional inverse command requires fresh revisions and is not unconditional undo.
 
 GUI, CLI JSON requests and POST /api/world/commands share planner/executor/auth/request limits. Missing revisions, extra fields, unknown types and unsafe changes fail. world_read_conflict/revision_conflict mean changed inputs; world_write_busy means a held writer lock. GUI refreshes indexes after durable save; CLI does not automatically rebuild them.
+
+## Saved JSON source locations
+
+Use the ordinary World service for a revision-bound location without copying the complete source into a control result:
+
+```sh
+npm run world -- --root /absolute/workspace --command object.locate \
+  --object <registered-object-id> --property-path /actors/0/speed \
+  --revision sha256:<current-world-digest>
+```
+
+The equivalent local GET is `/api/world?command=object.locate&objectId=…&propertyPath=…&expectedRevision=…`. Root uses the empty Pointer; escape a key's `~` as `~0` and `/` as `~1`. Queries return World, object and source identities/revisions plus `location: {start,end,encoding:"utf-16",propertyPath,exact}` or `null`. Offsets refer to the original source, including BOM and CRLF. A missing leaf returns the nearest existing container with `exact:false`; callers must not present that as an exact field match.
+
+The shared Rust source domain handles saved `.json` documents up to 128 KiB UTF-8, not the whole World projection or the generic 8 Mi UTF-16 source parser. Invalid JSON, duplicate decoded keys, missing/non-JSON source, oversized content and missing native capability fail explicitly. No author text is returned, canonicalized or changed; large numeric lexemes remain untouched. A later request rechecks file content and transaction fences. This is a saved observation, not authority to edit a draft or bypass normal Save.
+
+The same query powers the [Lese source-location read](LESELANG_CONTROL.md#saved-source-locations) and range enrichment for saved build diagnostics. [Acceptance](test-results/native-json-source-query/README.md) distinguishes actual native/WASM agreement, normal editor navigation and negative local timing results.
 
 ## Boundaries
 

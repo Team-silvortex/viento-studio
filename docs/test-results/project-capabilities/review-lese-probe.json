@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "probes": [
+    {
+      "probe": "complete summary at maximum admitted identity lengths",
+      "bytes": 760,
+      "count": 302
+    },
+    {
+      "probe": "16 exact maximum-length 192-byte capability IDs",
+      "offset": 13,
+      "bytes": 3121,
+      "length": 16
+    },
+    {
+      "probe": "unshortened single unknown optional capability diagnostic with apiVersion 65535",
+      "bytes": 1750,
+      "diagnosticCount": 1
+    }
+  ],
+  "calls": 9,
+  "writes": 0,
+  "originalWorldPrefixSha256": "233c56583f963f4845060b3ea5d2fd0c8cf8b9a69fdd3003de89f51729587745",
+  "taskOperationsSha256": "f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db",
+  "sourceBefore": {
+    "engine/leselang-control.mjs": "3c1c0f9fc69e128cba6d87fb527a2dd62d7d77b6269c6f5ba45480db132db953",
+    "engine/leselang-control-manifest.mjs": "f6e4d99ca8af5235071b5be5691e67109570a4b5131ac3fdc9f542bb9b8b1b33",
+    "scripts/lib/leselang-service.mjs": "87bb0f2e3143598d66a3fe173c85f99395153df5c64cd535b3439fe58567aeaf",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "eba3d6276150d0b8aa31bf338c6a00d96c164b32eb669ae1ae514f47c16a7419",
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e"
+  },
+  "sourceAfter": {
+    "engine/leselang-control.mjs": "3c1c0f9fc69e128cba6d87fb527a2dd62d7d77b6269c6f5ba45480db132db953",
+    "engine/leselang-control-manifest.mjs": "f6e4d99ca8af5235071b5be5691e67109570a4b5131ac3fdc9f542bb9b8b1b33",
+    "scripts/lib/leselang-service.mjs": "87bb0f2e3143598d66a3fe173c85f99395153df5c64cd535b3439fe58567aeaf",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "eba3d6276150d0b8aa31bf338c6a00d96c164b32eb669ae1ae514f47c16a7419",
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e"
+  }
+}

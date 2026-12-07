@@ -23,7 +23,16 @@ export function setupInputMap({ getContext, applyDraft }) {
   if (!document.querySelector('link[data-project-assembly]')) { const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/web/project-assembly.css'; style.dataset.projectAssembly = 'true'; (document.head || document.body).append(style); }
   const el = id => dialog.querySelector('#inputMap' + id), copy = value => JSON.parse(JSON.stringify(value));
   let session = null, actions = [], selected = 0, baseline = '', review = null, error = '', message = '', opener = null, disposed = false, composing = false;
-  const current = () => { const now = getContext(); return Boolean(session && dialog.open && !disposed && now.mode === session.mode && now.token === session.token); };
+  const contextFor = forcedCreate => forcedCreate ? getContext({ create: true }) : getContext();
+  const current = () => {
+    if (!session || !dialog.open || disposed) return false;
+    const now = contextFor(session.forcedCreate), valid = now.mode === session.mode && now.token === session.token;
+    if (session.forcedCreate && !valid) session.invalidated = true;
+    return valid && !session.invalidated;
+  };
+  // Notification is not a save receipt. Revoke the session before invoking it;
+  // a host callback failure cannot undo an already accepted ordinary draft.
+  const notify = (callback, receipt) => { try { if (typeof callback === 'function') void Promise.resolve(callback(receipt)).catch(() => {}); } catch {} };
   const rawActions = () => actions.map((action, index) => index === selected ? { ...action, name: el('Name').value } : action);
   const sig = () => JSON.stringify({ actions: rawActions(), path: el('Path').value, type: el('Type').value });
   const dirty = () => session && sig() !== baseline;
@@ -47,19 +56,22 @@ export function setupInputMap({ getContext, applyDraft }) {
     dialog.dataset.dirty = String(Boolean(dirty()));
   }
   function changed() { review = null; error = ''; message = '检查后审阅原文，再应用到草稿。'; render(); }
-  function open() {
-    const context = getContext(); if (disposed || dialog.open || !context.mode) return false;
+  function openSession(forcedCreate = false, continuation = null) {
+    const context = contextFor(forcedCreate); if (disposed || dialog.open || !context.mode || forcedCreate && context.mode !== 'create') return false;
     try {
       const model = context.mode === 'edit' ? inspectProjectInputMap(context.content) : validateProjectInputMap({ format: 'viento-input-map', schemaVersion: 1, actions: [{ name: 'move_left', keys: ['KeyA'] }] });
-      session = { ...context, documentTypes: copy(context.documentTypes || []) }; actions = copy(model.actions); selected = 0; opener = document.activeElement;
+      session = { ...context, forcedCreate, continuation, invalidated: false, documentTypes: copy(context.documentTypes || []) }; actions = copy(model.actions); selected = 0; opener = document.activeElement;
       el('Path').value = context.mode === 'create' ? `${context.documentRoot}/input/input-map.json` : context.path;
       session.type = context.documentTypes?.find(type => type.id === 'document')?.id || context.documentTypes?.[0]?.id || ''; el('Type').value = session.type;
       el('Name').value = actions[selected].name; review = null; error = ''; message = '检查后审阅原文，再应用到草稿。'; dialog.showModal(); render(); baseline = sig(); render(); return true;
     } catch { return false; }
   }
-  function close(force = false) {
+  const open = () => openSession();
+  const openCreate = ({ onCreated, onCancel } = {}) => openSession(true, { onCreated, onCancel });
+  function close(force = false, cancel = true) {
     if (!force && dirty() && !window.confirm(t('丢弃未应用的输入映射修改？'))) return false;
-    session = null; actions = []; review = null; composing = false; dialog.dataset.dirty = 'false'; if (dialog.open) dialog.close(); render(); opener?.focus?.(); return true;
+    const callback = cancel ? session?.continuation?.onCancel : null;
+    session = null; actions = []; review = null; composing = false; dialog.dataset.dirty = 'false'; if (dialog.open) dialog.close(); render(); opener?.focus?.(); notify(callback); return true;
   }
   function check() {
     if (!current()) return false; review = null; error = '';
@@ -73,11 +85,22 @@ export function setupInputMap({ getContext, applyDraft }) {
   }
   function apply() {
     if (!current() || !review || review.signature !== sig()) return false;
-    try { const result = applyDraft({ mode: session.mode, token: session.token, before: review.before, content: review.after,
-      sourcePath: session.mode === 'create' ? el('Path').value : session.path, documentType: session.mode === 'create' ? el('Type').value : '' }, { isCurrent: () => current() && review?.signature === sig() });
-      if (!result?.applied || result.content !== review.after) throw Error('unconfirmed');
-      close(true); result.focus?.(); return true;
-    } catch { error = '未能应用输入映射，当前修改已保留。'; review = null; render(); return false; }
+    const owner = session, checked = review;
+    const isCurrent = () => session === owner && review === checked && current() && checked.signature === sig();
+    let result;
+    try {
+      result = applyDraft({ mode: owner.mode, token: owner.token, before: checked.before, content: checked.after,
+        sourcePath: owner.mode === 'create' ? el('Path').value : owner.path, documentType: owner.mode === 'create' ? el('Type').value : '' }, { isCurrent });
+      if (!result?.applied || result.content !== checked.after) throw Error('unconfirmed');
+    } catch {
+      if (session === owner) { error = '未能应用输入映射，当前修改已保留。'; review = null; render(); }
+      return false;
+    }
+    if (session !== owner || review !== checked) return false;
+    const callback = owner.continuation?.onCreated;
+    close(true, false);
+    try { result.focus?.(); } catch {}
+    notify(callback, result); return true;
   }
   el('Actions').addEventListener('change', () => { if (!current()) return; const index = Number(el('Actions').value); if (Number.isInteger(index) && actions[index]) { selected = index; render(); } });
   el('Name').addEventListener('input', () => { if (current()) { actions[selected].name = el('Name').value; changed(); } });
@@ -102,6 +125,6 @@ export function setupInputMap({ getContext, applyDraft }) {
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); if (!composing && !event.isComposing && !event.repeat) close(); });
   const unsubscribe = onLanguageChange(() => { if (!disposed) render(); });
-  function dispose() { if (disposed) return; close(true); disposed = true; unsubscribe?.(); button.remove(); dialog.remove(); }
-  render(); return Object.freeze({ open, refresh: render, dispose });
+  function dispose() { if (disposed) return; close(true, false); disposed = true; unsubscribe?.(); button.remove(); dialog.remove(); }
+  render(); return Object.freeze({ open, openCreate, refresh: render, dispose });
 }

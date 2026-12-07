@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const file='/home/chiharukiryu/cdev/viento-studio/scripts/lib/leselang-service.mjs';
+const source=await fs.readFile(file,'utf8');
+const line=source.split('\n').find(value=>value.includes('const pointer = value =>'));
+const predicate=new Function(line.trim()+';return pointer;')();
+const cases=['/'.repeat(1022)+'~2','/'.repeat(1000)+'~','/good~0key/~1','', '/bad~escape'];
+const results=cases.map(value=>{const start=performance.now();const accepted=predicate(value);return{length:value.length,sha256:createHash('sha256').update(value).digest('hex'),accepted,elapsedMs:performance.now()-start};});
+assert.deepEqual(results.map(value=>value.accepted),[false,false,true,true,false]);
+await fs.writeFile('/tmp/viento-json-source-query/acceptance/review-pointer-linear-final.json',JSON.stringify({sourceSha256:createHash('sha256').update(source).digest('hex'),predicate:line.trim(),results,ok:true},null,2)+'\n');

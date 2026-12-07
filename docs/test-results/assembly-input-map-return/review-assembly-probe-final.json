@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "case": "loaded assembly documentType metadata changed at same source hash",
+      "returned": false,
+      "typeShown": "",
+      "liveType": "other",
+      "reviewRevoked": true
+    }
+  ],
+  "additional": [
+    {
+      "case": "available false-to-true ABA during suspended catalog read",
+      "first": false,
+      "busyReleased": true,
+      "retainedRetry": true
+    },
+    {
+      "case": "selected build scene outside draft members still pins original source",
+      "returned": false,
+      "heldCloseGuard": "true",
+      "guardAppliesToClosedDialogs": true
+    },
+    {
+      "case": "throwing external return guard keeps private draft retryable",
+      "returned": false,
+      "busyReleased": true,
+      "retry": true
+    }
+  ]
+}

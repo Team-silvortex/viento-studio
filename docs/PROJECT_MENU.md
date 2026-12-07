@@ -28,10 +28,18 @@ Select an official menu binding, fill three String parameters, explicitly choose
 
 1. **Read menu target catalog**, explicitly choose an assembly containing current scene; no automatic first selection.
 2. For an existing scene/retry item choose item and a different target member, **Fill selected button target**. Preserve command/label/values.
-3. To append, enter unique ID/label, scene or retry, target; **Append navigation button**. New retry explicitly has values:{}; author fills actual score/health defaults, no guessing.
+3. To append, enter unique ID/label, scene or retry, target; **Append navigation button**. New retry explicitly has values:{}; use the typed state-value editor below to enter actual score/health overrides, with no inferred defaults.
 4. Only items_json input changes; Check → full Review → Apply draft → normal Save. Read/select/cancel does not modify parameters/review, changed value requires review again.
 
 Before fill reread/check current scene source and complete catalog. Interface recognition uses current session; final behavior check revalidates all script dependencies. Changed source/binding/parameter/assembly/revision preserves input and requires reread. Invalid JSON/missing-duplicate parameters/paused mode stay manual, no automatic repairs. Target edit changes exactly one String token; append preserves every existing byte, escapes/number spelling/newlines/initial values. All item/String/byte limits still apply. No new execution grant/host action/protocol; generic String-reference helper stays independent. See [target-authoring evidence](test-results/menu-target-authoring/README.md).
+
+## Edit retry and restart state values
+
+The working tree adds **Menu state initialization values** to both first behavior creation and the existing menu helper. Read/select the saved assembly as above, explicitly choose a retry or restart button, then **Load current button values**. Add rows with a key, boolean/number/text type and an explicit value. False, zero and empty text remain actual values. The editor never guesses score, health or other gameplay defaults.
+
+Local row edits preserve the menu parameters and existing review. **Fill button state values** rechecks the saved directory and contributes only the selected item's values to the ordinary parameter draft. A changed result requires fresh review; a semantically identical result preserves original literals and review. First creation uses its explicit save; existing behavior uses Check → Review → Apply to source draft → ordinary Save. Remove/clear affects only the local rows until Fill, including an explicit empty object that removes all overrides from that button.
+
+Only retry/restart entries in scene mode accept this helper. The existing limits remain: at most 16 keys, finite numeric/boolean/valid Unicode text scalars, no menu control characters and 4096 neutral payload bytes, plus the enclosing menu/String budgets. Other items, target IDs, labels and commands remain intact. Decoded menu source outside the selected values token stays intact; the enclosing parameter fragment changes only its `items_json` String token. Lese's pure [set_values](LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits) uses the same rule and returns complete parameters without saving. See [scoped acceptance](test-results/menu-state-values-authoring/README.md).
 
 <a id="菜单项与命令"></a>
 ## Items and commands

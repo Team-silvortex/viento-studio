@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { dialogHarness, flushDialogs } from '/home/chiharukiryu/cdev/viento-studio/scripts/tests/dialog-harness.mjs';
+import { setupProjectMenuStateValues } from '/home/chiharukiryu/cdev/viento-studio/web/modules/app-project-menu-state-values.js';
+import en from '/home/chiharukiryu/cdev/viento-studio/web/i18n/en.js';
+import ja from '/home/chiharukiryu/cdev/viento-studio/web/i18n/ja.js';
+const h=await dialogHarness('app-scene-behavior-references'), container=h.document.createElement('section'); h.document.body.append(container);
+const context={enabled:true,items:[{id:'reset',label:'<img onerror=unsafe()>',command:'restart',values:{score:0,enabled:false}}]};
+let language='zh', fail=true,calls=[];
+const editor=setupProjectMenuStateValues({container,prefix:'auditValues',getContext:()=>context,translate:key=>({en,ja}[language]?.[key]||key),onUse:async(input,guard)=>{if(fail)throw Error('expected host failure');if(guard.isCurrent())calls.push(input);}});
+const el=suffix=>container.querySelector('#auditValues'+suffix),set=(suffix,value,event='input')=>{el(suffix).value=value;el(suffix).dispatch(event);};
+const flush=async()=>{await flushDialogs();await flushDialogs();};
+const probe=[];
+assert.equal(el('Load').disabled,true);set('Select','reset','change');assert.equal(el('Apply').disabled,true);el('Load').click();await flush();assert.equal(calls.length,0);assert.equal(container.querySelector('img'),null);
+el('Apply').click();await flush();assert.equal(calls.length,0);assert.equal(el('Row0Value').value,'0');assert.equal(el('Row1Value').value,'false');assert.equal(el('Apply').disabled,false);assert.match(el('Status').textContent,/原参数与审阅保持不变/);
+fail=false;el('Apply').click();await flush();assert.deepEqual(calls,[{itemId:'reset',valuesJson:'{"score":0,"enabled":false}'}]);
+probe.push('An asynchronous parent rejection preserves typed rows and re-enables retry; only a later explicit successful Apply returns the complete typed overlay.');
+const focused=el('Row0Value');focused.focus();set('Row0Value','1e-');
+for(const value of ['en','ja','zh']){language=value;editor.refresh();assert.equal(el('Row0Value'),focused);assert.equal(el('Row0Value').value,'1e-');assert.equal(h.document.activeElement,focused);assert.equal(el('Apply').disabled,true);}
+probe.push('English/Japanese/Chinese refresh retains focused invalid number text and node identity without dispatching.');
+el('Clear').click();await flush();assert.equal(calls.length,1);assert.equal(el('Row0Value'),null);el('Apply').click();await flush();assert.equal(calls[1].valuesJson,'{}');
+probe.push('Clear remains local and dispatches the empty override only after explicit Apply.');
+const firstCss=await fs.readFile('/home/chiharukiryu/cdev/viento-studio/web/scene-behavior-create.css','utf8'),sharedCss=await fs.readFile('/home/chiharukiryu/cdev/viento-studio/web/scene-behavior-menu-targets.css','utf8');
+assert.ok(firstCss.startsWith('@import url("./scene-behavior-menu-targets.css");'));assert.match(sharedCss,/@media\(max-width:640px\)\s*\{\s*\.project-menu-state-row\s*\{\s*grid-template-columns:minmax\(0,1fr\)/);assert.match(sharedCss,/\.project-menu-state-values input,\.project-menu-state-values select\s*\{[^}]*min-width:0/);
+probe.push('Both author contexts load the shared responsive styles; state rows collapse to one column at 640px and form fields can shrink. This is static CSS verification, not rendered layout acceptance.');
+const old=el('Apply');editor.dispose();old.dispatch('click');await flush();assert.equal(calls.length,2);
+probe.push('Disposed detached controls cannot dispatch again.');
+console.log(JSON.stringify({status:'passed',groups:probe.length,probes:probe},null,2));

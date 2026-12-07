@@ -35,7 +35,7 @@ function fixture(options = {}) {
     createStudioModuleRegistry: () => ({ plan: (requested, planned) => registry.plan(copy(requested), copy(planned)) }),
     async setupSettings(injected) { events.push('settings-start'); calls.set('settings', [injected]);
       if (options.settingsReady) await options.settingsReady; events.push('settings-complete'); },
-    ...factories,
+    ...factories, ...options.factories,
   });
   vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
   return { events, calls, controllers, worldAvailability, buildAvailability, exports, mediaRefreshes,
@@ -302,4 +302,28 @@ test('Leselang mounts through independent frozen ports and live module plus host
   assert.equal(disabled.calls.has('leselang'), false);
   assert.equal(base.snapshot().plan.modules.find(item => item.id === 'org.viento.leselang-control').active, false);
   assert.equal(disabled.calls.has('world'), true);
+});
+
+
+test('assembly input-map return is composed only through declared local ports and never exposes sibling controllers', async () => {
+  let inputPorts, navigation, buildPorts; const calls = [], ticket = Object.freeze({});
+  const input = { openCreate(request) { calls.push(['create', request]); return true; }, refresh() {} };
+  const build = { setAvailable() {}, suspendAssemblyForInputMap() { calls.push(['suspend']); return ticket; },
+    resumeAssemblyFromInputMap(received, request) { calls.push(['resume', received, request]); return true; },
+    discardAssemblyInputMap(received) { calls.push(['discard', received]); return true; } };
+  const getContext = () => ({ workspaceId: 'fixture' }), h = fixture({ controllers: { build }, factories: {
+    setupInputMap(ports) { inputPorts = ports; return input; },
+    setupAssemblyInputMapReturn(ports) { navigation = ports; return { request() { calls.push(['request']); return true; }, refresh() {} }; },
+  } });
+  await h.setup({ ports: { inputMap: { marker: 'input', getContext, assemblyReturn: { getContext } }, build: { requestInputMapCreation() { assert.fail('Untrusted sibling callback'); } } } });
+  buildPorts = h.calls.get('build')[0]; assert.equal(inputPorts.getContext, getContext); assert.equal(Object.hasOwn(inputPorts, 'assemblyReturn'), false);
+  assert.equal(buildPorts.requestInputMapCreation(), true); assert.equal(navigation.openInputMap({ marker: 'explicit' }), true);
+  assert.equal(navigation.suspendAssembly(), ticket); assert.equal(navigation.resumeAssembly(ticket, { marker: 'guard' }), true); assert.equal(navigation.discardAssembly(ticket), true);
+  assert.deepEqual(calls.map(row => row[0]), ['request', 'create', 'suspend', 'resume', 'discard']);
+  assert.equal(Object.hasOwn(inputPorts, 'build'), false); assert.equal(Object.hasOwn(navigation, 'controllers'), false);
+});
+
+test('without the input-map return host the build receives no caller-forged navigation callback', async () => {
+  const h = fixture(); await h.setup({ ports: { build: { requestInputMapCreation() { assert.fail('Undeclared navigation'); } } } });
+  assert.equal(Object.hasOwn(h.calls.get('build')[0], 'requestInputMapCreation'), false);
 });

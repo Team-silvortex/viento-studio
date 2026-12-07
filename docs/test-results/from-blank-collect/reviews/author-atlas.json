@@ -1,0 +1,77 @@
+{
+  "kind": "bounded-atlas-append-review",
+  "ok": true,
+  "oldObjectsPreserved": {
+    "functionObjects": 221,
+    "implementationsOtherThanAdditiveI596Paths": 667,
+    "bindingsOtherThanAdditiveB810Evidence": 882,
+    "allMaturityCellsIncludingScoresAndReasons": 3532,
+    "dependencies": 701,
+    "priorEvidencePrefix": 4191,
+    "priorWorkflowPrefix": 189,
+    "legacyCoverage": true,
+    "priorities": true,
+    "otherAxes": true,
+    "historicalHashes": true
+  },
+  "changes": {
+    "implementation": "i596",
+    "implementationPathsAdded": 3,
+    "binding": "b810",
+    "bindingEvidenceAdded": 5,
+    "newEvidence": 5,
+    "newWorkflow": "from-blank-one-collection",
+    "newWorkflowCount": 1,
+    "scoresChanged": 0,
+    "featuresAdded": 0,
+    "implementationsAdded": 0,
+    "bindingsAdded": 0,
+    "cellsAdded": 0,
+    "dependenciesAdded": 0
+  },
+  "counts": {
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "maturityCells": 3532,
+    "dependencies": 701,
+    "evidence": 4196,
+    "workflows": 190,
+    "referencedFiles": 3446
+  },
+  "newSourceSnapshotKeys": [
+    "docs/FIRST_2D_COLLECTION.md",
+    "docs/test-results/from-blank-collect/README.md",
+    "scripts/tests/from-blank-collect-native-smoke.mjs",
+    "scripts/tests/from-blank-collect-smoke.mjs",
+    "scripts/tests/helpers/from-blank-collect-keyboard.py"
+  ],
+  "updatedExistingSourceSnapshotKeys": [
+    "docs/ARCHITECTURE.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/ROADMAP.md",
+    "docs/STATUS.md"
+  ],
+  "allSourceSnapshotFilesCurrent": true,
+  "atlasCheck": "passed",
+  "finalAtlasRegressions": {
+    "tests": 28,
+    "passed": 28,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "earlierTestAttempt": {
+    "path": "logs/atlas-tests-restricted.log",
+    "scope": "restricted invocation emitted only two file-level test units, one failed without case diagnostics; rerun with authorized child-process execution passed all28 actual cases. No production source changed for the rerun."
+  },
+  "reviewedGuideLocalLinks": 315,
+  "brokenGuideLocalLinks": 0,
+  "viewHashes": {
+    "docs/function-atlas.json": "72a50f8ca0b9f9d4092b6c415290fb0859900c9a60279fb4d0f36065bbf7b9c6",
+    "docs/FUNCTION_ATLAS.md": "1ee924c33e890b4c781d3a55b2587562c4ca3429e391cdb9017c0740c6b48096",
+    "docs/function-atlas.html": "262e472a6f2b5e8ae17c7e502910b6cce47ebff02b9bd79bdf64e2a285925013",
+    "docs/function-atlas.mmd": "87181a94160f84c845f243a3c6df6491c2de8e728516e4a34421c564d7e698b2"
+  },
+  "note": "Only evidence and workflow navigation are extended; maturity scores and full-game/release/installed gates are not advanced."
+}

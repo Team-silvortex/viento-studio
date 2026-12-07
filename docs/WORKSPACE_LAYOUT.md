@@ -98,7 +98,9 @@ Binding updates only the main location in `.viento/local.json`, preserves other 
 
 ## Safe cleanup
 
-`npm run clean -- --dry-run` lists declared desktop/core/Bevy build caches. It preserves dependencies, custom external targets, author roots, backups, Git history and `dist/`. Generated sidecars/resources may be rebuildable but can be needed for packaging; inspect ownership before deletion. `dist/current/` may be an active deliverable.
+`npm run clean -- --dry-run --scope rust --json` previews only the four default Cargo target directories, with file-size estimates. Apply with `npm run clean -- --scope rust` to retain prepared WASM, sidecars and resources. The `prepared` and `downloads` groups have separate lifecycles; omitting `--scope` retains the existing full-clean behavior. Stop builds/tests first.
+
+Cleanup and source packaging share one fixed [build-output declaration](../scripts/lib/build-output-layout.json). The Node adapter validates selected and recent workspace roots, their external asset bindings and linked parents before deleting anything. Distribution-only exclusions such as local Android settings/signing references do not become cleanup targets. Dependencies, custom external targets, author roots, recovery, backups, Git history, historical evidence and `dist/` are preserved. Generated resources may be needed for packaging, and `dist/current/` may be the only retained deliverable. See [developer cleanup](../desktop/README.md#source-delivery-and-cleanup).
 
 See [Export](EXPORT.md), [Templates](PROJECT_TEMPLATES.md), [Schemas](../schemas/README.md) and the retained reference for detailed compatibility/verification procedures.
 

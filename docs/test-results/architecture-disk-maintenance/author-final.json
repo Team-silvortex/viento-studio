@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "scope": "Development output cleanup architecture consolidation and selective dry-run/apply; no application author, GUI, CLI world or Lese contract change. Actual repository cleanup is delegated to root and has not run in this agent.",
+  "ownedFiles": [
+    "desktop/clean.mjs",
+    "desktop/package-source.py",
+    "scripts/lib/build-output-layout.json",
+    "scripts/lib/build-output-policy.mjs",
+    "scripts/adapters/node-build-cleanup.mjs",
+    "scripts/tests/build-cleanup-policy.test.mjs",
+    "scripts/tests/source-archive.test.mjs"
+  ],
+  "sourceHashes": {
+    "desktop/clean.mjs": "f39681e29817feda7932a373a2ea31d97eb70cfec89f4482da092b66d58c3663",
+    "desktop/package-source.py": "99397bcb1787b82cdc0061e43122d8051bee985784933d5ded54566301786eca",
+    "scripts/lib/build-output-layout.json": "c3eadcb1084497e911b7e5bbc195bad6933a83f88dd04a41324b3af4a1391f58",
+    "scripts/lib/build-output-policy.mjs": "bcf22480dd7446b40e4e06c43803255bc34239c607b7ad40917373d6a3574bb6",
+    "scripts/adapters/node-build-cleanup.mjs": "eaa80f5ac93c1cea06422e87e1acf99c8c3a8dbe4022d2a1e3e930b84dc86716",
+    "scripts/tests/build-cleanup-policy.test.mjs": "2e64fb7a6ef54883e5740ba54e229d6636187f1886f210fca452f304f74df37f",
+    "scripts/tests/source-archive.test.mjs": "c91af2a8f087bf8fac60dd408bdc1f4b733dfa23b8e10801ea1b3f43edb4d4b6"
+  },
+  "preserved": {
+    "historicalCleanupPaths": 26,
+    "exactPathOrder": true,
+    "defaultScope": "all",
+    "cleanBuildsReturn": "relative path array",
+    "sourceArchiveExclusionSet": 31,
+    "sourceArchiveOnlyExclusions": [
+      "src-tauri/gen/android/.idea",
+      "src-tauri/gen/android/key.properties",
+      "src-tauri/gen/android/keystore.properties",
+      "src-tauri/gen/android/local.properties",
+      "web/data"
+    ],
+    "existingCleanupRegressionFileByteExact": true,
+    "authorAndRuntimeFormats": "not touched",
+    "Lese": "not touched; maintenance CLI does not expose a Studio domain or grant"
+  },
+  "scopeCounts": {
+    "rust": 4,
+    "prepared": 21,
+    "downloads": 1
+  },
+  "tests": {
+    "final": {
+      "total": 31,
+      "pass": 31,
+      "skip": 0,
+      "fail": 0
+    },
+    "existingInitial": {
+      "total": 20,
+      "pass": 20,
+      "skip": 0,
+      "fail": 0
+    },
+    "newInitial": {
+      "total": 11,
+      "pass": 11,
+      "skip": 0,
+      "fail": 0
+    }
+  },
+  "validation": [
+    "Pure detached layout/scope validation with no author or absolute target inputs",
+    "Fixed catalog order hash and Python shared exclusion-set equivalence",
+    "Rust scope preserves WASM, prepared resources, Node sidecars, downloads, dist and author files",
+    "Recent workspace and external assets protected; malformed declared local state rejects before deletes",
+    "Full plan rechecked after byte inspection and parent/target identities rechecked on apply",
+    "Byte totals are lstat estimates, deduplicate dev:ino and do not traverse static directory symlinks",
+    "CLI tests run an isolated copied application; deletion tests use disposable fixtures only"
+  ],
+  "limitations": [
+    "Measurements are estimates over a changing filesystem, not a release/capacity or actual freed-byte guarantee",
+    "Path rechecks address ordinary changes; no cross-user transactional filesystem lock is introduced",
+    "downloads scope is the existing desktop/.cache preparation/download cache, which may contain historical development cache entries",
+    "Custom external Cargo targets, global SDK/tool caches, author workspaces, backups, dist and historical proof are outside the fixed cleanup scope"
+  ],
+  "logs": {
+    "focused-existing-initial.log": "2243b0b887c1fb74cd2d55b80b0d70aa589962b43afa420b6a357e9e1e3759b1",
+    "focused-new-initial.log": "44af34cf073e6528a33c8efdb1d367ee46a79769f6e386935c6d02fb14b5c50e",
+    "focused-before-optional-python.log": "8b4fbdb548df413809c0cd9974c2f87d5befcbc4ec8f830d93e3300d21d99e07",
+    "focused-final.log": "bf86647ae2127a84c339d0032d0c330d0faa19976270f1ff91381a31423b8876",
+    "optional-python-missing.log": "281047b12c05e752d352a2b4c731e19d5631f0cb2b345e4f7a8eb7b508ea237e"
+  },
+  "optionalPython": {
+    "missingExecutableOnly": "ENOENT skips the source archive probe; other failures still reject",
+    "actualMissingPathProbe": {
+      "selected": 1,
+      "skip": 1,
+      "pass": 0,
+      "fail": 0
+    },
+    "log": "optional-python-missing.log"
+  }
+}

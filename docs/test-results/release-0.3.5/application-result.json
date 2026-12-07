@@ -1,0 +1,34 @@
+{
+  "startedAt": "2026-12-07T05:43:08.274410+00:00",
+  "finishedAt": "2026-12-07T05:53:16.925256+00:00",
+  "command": [
+    "node",
+    "scripts/check-project.mjs",
+    "--app-only"
+  ],
+  "status": "passed",
+  "exitCode": 0,
+  "counts": {
+    "tests": 10563,
+    "pass": 9897,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 666,
+    "todo": 0
+  },
+  "inputs": 2558,
+  "changedInputs": [],
+  "nativeLeseWorker": {
+    "path": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "nativeCore": {
+    "path": "/tmp/viento-release-0.3.5/core-target/debug/viento-core",
+    "sha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43"
+  },
+  "node": {
+    "path": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+    "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c"
+  },
+  "logSha256": "b8c351eb5bc86f5640dcdff7712c363c8451da9d6f1194e57406f89f370ff1f7"
+}

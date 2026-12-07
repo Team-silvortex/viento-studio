@@ -44,6 +44,7 @@ test('source archives retain both Rust crates and official examples while exclud
     }
   }
   await write('desktop/package-source.py', await fs.readFile(archiveScript));
+  await write('scripts/lib/build-output-layout.json', await fs.readFile(path.join(application, 'scripts/lib/build-output-layout.json')));
   const crates = ['crates/viento-studio-core', 'crates/viento-bevy-runtime'];
   const required = new Map();
   async function retain(name) {

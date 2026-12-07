@@ -1,0 +1,44 @@
+{
+  "status": "reviewed-with-minor-corrections-requested",
+  "guideCount": 7,
+  "proofCount": 1,
+  "sourceHashes": {
+    "docs/ARCHITECTURE.md": "49b534dab5e21006d74a3ebc35a03672d1f70858523595fb253ac0847effd3a6",
+    "docs/LESELANG_CONTROL.md": "f330b93785b437bcf3706533b3ef5f1ab20a366d823d22d3876e21557b13d1dd",
+    "docs/WORLD_PROJECTION.md": "c76cccf6221235638219f91c94bc2b2073627b5431e38afad8b44681d82a2d5c",
+    "docs/STATUS.md": "97fea2c6550c801860130baa80623ff2939cf73a6bf66f70dde3383f73b8a552",
+    "docs/ROADMAP.md": "cd197a63248196c53326698081cfb7b20c18bc2cc55c99bb18c15845bd9f3db8",
+    "docs/README.md": "4c4a82bc63173b1ce095e19bb2b3b55663cab113b09723b78673f8cd346d1122",
+    "engine/README.md": "ec3f22ed9fbee14c0c0d3fff34650dbfd3fe1468903e3ef2dcd7f7d4661cd73d",
+    "docs/test-results/native-json-source-query/README.md": "fb47f37e7b52db4c8cd3fec9d2dea4924a78dc19b5df40a899ecf2db7bda2886"
+  },
+  "facts": "review-docs-facts.json",
+  "checks": [
+    "Scope distinguishes a new shared stateless Rust source-query domain from the synchronous Node/WASM host, and leaves generic/large-file/dirty-source/recipe behavior explicit.",
+    "Bounds, UTF16 offsets, nearest containers, null, scalar limits and independent ABI/capability probing agree with production contracts.",
+    "23 saved-World operations, 18 reads/3 pure/2 proposals, unchanged preceding22 signatures, separate three-task scope, no author writes/profile/protocol/version migration are accurate.",
+    "All twelve profile cases are result-equivalent and slower through the warm WASM bridge; native debug versus release WASM and local measurement limits are disclosed.",
+    "Proof distinguishes 63 assertions in final browser attempt3 from earlier attempts, validates 17 frozen input hashes, and limits negative external-edit/unsupported claims to focused host/VM evidence.",
+    "Actual Godot evidence records both headless and real graphical run/cancel/close/reopen; GPU text is identified as device observation rather than a benchmark.",
+    "13 Node,425 Rust,120 host(118+2 conditional skip),42 final Lese,133 earlier-stage Lese and independent probe groups are explicitly overlapping and not summed.",
+    "The interrupted application run is preserved and not reported as a full pass; final run is pending at this review.",
+    "All local file links currently present in the new proof README resolve; future full-result artifacts are not yet claimed."
+  ],
+  "pendingFindings": [
+    {
+      "severity": "minor",
+      "file": "docs/test-results/native-json-source-query/README.md",
+      "finding": "Profile source-size prose lists target2/8/64/128KiB as near actual source sizes; real sourceBytes are1258/7399/64753/130276.",
+      "requestedCorrection": "Use the exact sourceBytes or approximately1.23/7.23/63.24/127.22KiB and distinguish nominal targets."
+    }
+  ],
+  "optionalNavigationCorrection": {
+    "file": "docs/ARCHITECTURE.md",
+    "finding": "Legacy 数据权威与生命周期 anchor precedes the newly inserted Native source section rather than its Data authority heading.",
+    "requestedCorrection": "Move anchor immediately before the intended Data authority heading."
+  },
+  "limits": [
+    "Read-only documentation/evidence review; no source/tests/guides were edited.",
+    "The final full application result, future atlas additions, final proof append and link/inventory closure require later final records; this report does not pre-approve facts not yet produced."
+  ]
+}

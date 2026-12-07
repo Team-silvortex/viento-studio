@@ -16,7 +16,7 @@ async function harness(options={}) {
  const h=await dialogHarness('app-project-assembly',{crypto:webcrypto,inspectProjectAssembly,validateProjectAssembly:value=>validateProjectAssembly(copy(value)),getCreatePathError,onLanguageChange:fn=>languages.push(fn)});
  if(options.t)h.runtime.t=options.t;
  const persist=(payload)=>{const documentId=payload.documentId||id(90),value=JSON.parse(payload.content.replace(/^\uFEFF/,'')),row={worldId:catalog.worldId,baseRevision:sha('next'),id:documentId,path:payload.sourcePath||documents.get(documentId)?.path,documentType:payload.documentType||'document',title:value.title,version:sha(payload.content),valid:true,diagnostics:[],content:payload.content,definition:value};documents.set(documentId,row);catalog.baseRevision=row.baseRevision;catalog.documents=[copy(row)];return copy(row);};
- const controller=h.runtime.setupProjectAssembly({getContext:()=>context,setBusy:value=>busy.push(value),request:async payload=>{calls.push(copy(payload));if(options.request)return options.request(payload);if(payload.action==='assembly-list')return copy(catalog);if(payload.action==='assembly-load')return copy(documents.get(payload.documentId));saveGate=deferred();return saveGate.promise;},applied:async value=>{applied.push(copy(value));await options.applied?.(value);}});
+ const controller=h.runtime.setupProjectAssembly({getContext:()=>context,requestInputMapCreation:options.requestInputMapCreation,setBusy:value=>busy.push(value),request:async payload=>{calls.push(copy(payload));if(options.request)return options.request(payload);if(payload.action==='assembly-list')return copy(catalog);if(payload.action==='assembly-load')return copy(documents.get(payload.documentId));saveGate=deferred();return saveGate.promise;},applied:async value=>{applied.push(copy(value));await options.applied?.(value);}});
  controller.setAvailable(true);const el=name=>h.element('projectAssembly'+name),click=name=>el(name).click(),set=(name,value,event='input')=>{el(name).value=value;el(name).dispatch(event);};
  return{...h,controller,context,el,click,set,calls,applied,busy,persist,gate:()=>saveGate,open:async id=>{await controller.open(id);await settle();},catalog:()=>catalog,documents,languages,add:n=>{set('Candidate',id(n),'change');click('Add');},review:()=>click('Check')};
 }
@@ -163,4 +163,125 @@ test('missing map review message follows language changes and a restored catalog
  h.catalog().inputMaps=[map]; h.click('Refresh'); await settle(); h.review();
  assert.equal(h.el('Error').hidden,true); assert.equal(h.el('Save').disabled,false); assert.equal(h.el('Source').textContent,content);
  assert.equal(h.calls.filter(row=>row.action==='assembly-save').length,0);
+});
+
+const mapRow = n => ({ id: id(n), path: `documents/input/map-${n}.json`, title: `Map ${n}`, version: sha('map' + n) });
+const currentReturn = () => ({ isCurrent: () => true });
+async function returnFixture(options = {}) {
+ const h = await harness(options); h.catalog().inputMaps = [mapRow(50)];
+ await h.controller.openForScene(id(1)); h.set('Name', 'Keep assembly 😀'); h.set('Path', 'documents/projects/keep.json');
+ h.add(2); h.click('Up'); h.set('Entry', id(1), 'change'); h.set('InputMap', id(50), 'change'); h.review();
+ return h;
+}
+
+test('input-map creation is an optional explicit port and cannot dispatch from an unwritable or detached assembly', async () => {
+ const noPort = await harness(); await noPort.open(); assert.equal(noPort.el('CreateInputMap').hidden, true); noPort.el('CreateInputMap').dispatch('click'); assert.equal(noPort.calls.length, 1);
+ let calls = 0; const h = await harness({ requestInputMapCreation() { calls++; return false; } }); await h.open(); h.add(1); h.review(); const before = h.el('Source').textContent;
+ assert.equal(h.el('CreateInputMap').hidden, false); assert.equal(h.el('CreateInputMap').disabled, false);
+ h.click('CreateInputMap'); await settle(); assert.equal(calls, 1); assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Source').textContent, before); assert.equal(h.el('Save').disabled, false); assert.equal(h.calls.length, 1);
+ h.context.dirty = true; h.controller.refresh(); h.el('CreateInputMap').dispatch('click'); assert.equal(calls, 1); h.context.dirty = false;
+ const old = h.el('CreateInputMap'), ticket = h.controller.suspendForInputMap(); assert.ok(ticket); old.dispatch('click'); assert.equal(calls, 1); assert.equal(h.controller.discardSuspended(ticket), true);
+});
+
+test('a suspended new assembly retains title path type order entry selection baseline and old map while exposing new saved maps only as choices', async () => {
+ const h = await returnFixture(), reviewed = h.el('Source').textContent; let prompts = 0;
+ h.runtime.window.confirm = () => { prompts++; return true; };
+ const ticket = h.controller.suspendForInputMap(); assert.ok(ticket); assert.deepEqual(Object.keys(ticket), []); assert.equal(h.el('Dialog').open, false); assert.equal(prompts, 0); assert.equal(h.el('Dialog').dataset.dirty, 'true');
+ assert.equal(await h.controller.open(), false); assert.equal(await h.controller.openForScene(id(1)), false); h.el('Cancel').dispatch('click'); assert.equal(prompts, 0);
+ h.context.session = 'returned-build'; h.context.sourceToken = 'saved-map'; h.catalog().baseRevision = sha('new map saved'); h.catalog().inputMaps.push(mapRow(51));
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true);
+ assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Name').value, 'Keep assembly 😀'); assert.equal(h.el('Path').value, 'documents/projects/keep.json'); assert.equal(h.el('Type').value, 'document');
+ assert.deepEqual(h.el('Members').children.map(row => row.value), [id(2), id(1)]); assert.equal(h.el('Members').value, id(2)); assert.equal(h.el('Entry').value, id(1)); assert.equal(h.el('InputMap').value, id(50));
+ assert.ok(h.el('InputMap').children.some(row => row.value === id(51))); assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Dialog').dataset.dirty, 'true');
+ h.review(); assert.equal(h.el('Source').textContent, reviewed); assert.equal(h.el('Save').disabled, false); assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0);
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), false);
+});
+
+test('returning from a cancelled map creation still requires fresh review and never assigns any new map automatically', async () => {
+ const h = await harness(); await h.open(); h.add(1); h.review(); const before = h.el('Source').textContent, ticket = h.controller.suspendForInputMap();
+ h.catalog().inputMaps = [mapRow(51)]; assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true);
+ assert.equal(h.el('InputMap').value, ''); assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Review').hidden, true); h.review(); assert.equal(h.el('Source').textContent, before); assert.equal(JSON.parse(before).schemaVersion, 1);
+ h.set('InputMap', id(51), 'change'); assert.equal(h.el('Save').disabled, true); h.review(); assert.equal(JSON.parse(h.el('Source').textContent).inputMapId, id(51));
+ assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0);
+});
+
+test('loaded dirty assembly returns with the same stable identity and original expected source revision after map creation', async () => {
+ const h = await harness(); h.catalog().inputMaps = [mapRow(50)];
+ const original = '\uFEFF' + JSON.stringify({ format: 'viento-project-assembly', schemaVersion: 2, title: 'Original', sceneIds: [id(1), id(2)], entrySceneId: id(1), inputMapId: id(50) }, null, 4) + '\r\n';
+ h.persist({ sourcePath: 'documents/projects/original.json', documentType: 'document', content: original }); await h.open(id(90));
+ h.set('Name', 'Dirty loaded'); h.set('Entry', id(2), 'change'); h.set('Members', id(2), 'change'); h.click('Up'); h.review(); const before = h.el('Source').textContent;
+ const ticket = h.controller.suspendForInputMap(); h.catalog().inputMaps.push(mapRow(51)); h.catalog().baseRevision = sha('after map');
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true); assert.equal(h.el('Path').disabled, true); assert.equal(h.el('Type').disabled, true); assert.equal(h.el('Documents').value, id(90));
+ assert.equal(h.el('Name').value, 'Dirty loaded'); assert.equal(h.el('Entry').value, id(2)); assert.equal(h.el('Members').value, id(2)); assert.equal(h.el('InputMap').value, id(50)); assert.equal(h.el('Dialog').dataset.dirty, 'true');
+ h.review(); assert.equal(h.el('Source').textContent, before); h.click('Save'); await settle(); const request = h.calls.at(-1);
+ assert.equal(request.documentId, id(90)); assert.equal(request.expectedVersion, sha(original)); assert.equal(request.baseRevision, sha('after map')); assert.equal(Object.hasOwn(request, 'sourcePath'), false);
+ h.gate().resolve(h.persist(request)); await settle(); assert.equal(h.applied.length, 1);
+});
+
+test('an unchanged loaded source keeps its original BOM CRLF bytes and clean baseline across suspension', async () => {
+ const h = await harness(), original = '\uFEFF' + JSON.stringify({ format: 'viento-project-assembly', schemaVersion: 1, title: 'Original', sceneIds: [id(1)], entrySceneId: id(1) }, null, 4) + '\r\n';
+ h.persist({ sourcePath: 'documents/projects/original.json', documentType: 'document', content: original }); await h.open(id(90)); h.review(); assert.equal(h.el('Source').textContent, original);
+ const ticket = h.controller.suspendForInputMap(); h.catalog().inputMaps = [mapRow(51)]; h.catalog().baseRevision = sha('map-added');
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true); assert.equal(h.el('Dialog').dataset.dirty, 'false'); assert.equal(h.el('Save').disabled, true);
+ h.review(); assert.equal(h.el('Source').textContent, original); assert.equal(h.el('Dialog').dataset.dirty, 'false');
+});
+
+test('changed original World root type selected scene or old map prevents returning and retains the private draft for retry', async () => {
+ const changes = [c => { c.worldId = 'world:' + 'b'.repeat(64); }, c => { c.defaults.documentsPath = 'other'; },
+  c => { c.defaults.documentType = 'other'; }, c => { c.defaults.documentTypes = [{ id: 'other', label: 'Other' }]; },
+  c => { c.scenes[1].path = 'documents/scenes/moved.json'; }, c => { c.scenes[1].version = sha('external'); }, c => { c.scenes.pop(); },
+  c => { c.inputMaps[0].path = 'documents/input/moved.json'; }, c => { c.inputMaps[0].version = sha('external'); }, c => { c.inputMaps = []; }];
+ for (const mutate of changes) {
+  const h = await returnFixture(), original = copy(h.catalog()), ticket = h.controller.suspendForInputMap(); mutate(h.catalog());
+  assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), false); assert.equal(h.el('Dialog').open, false); assert.equal(await h.controller.open(), false);
+  for (const key of Object.keys(h.catalog())) delete h.catalog()[key]; Object.assign(h.catalog(), original);
+  assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true); assert.equal(h.el('Name').value, 'Keep assembly 😀'); assert.equal(h.el('InputMap').value, id(50));
+ }
+});
+
+test('loaded assembly source identity changes cannot rebase the retained draft onto a foreign version', async () => {
+ for (const mutate of [c => { c.documents[0].version = sha('foreign'); }, c => { c.documents[0].path = 'documents/projects/moved.json'; }, c => { c.documents[0].id = id(91); }, c => { c.documents[0].documentType = 'other'; }, c => { c.documents = []; }]) {
+  const h = await harness(), raw = JSON.stringify({ format: 'viento-project-assembly', schemaVersion: 1, title: 'Loaded', sceneIds: [id(1)], entrySceneId: id(1) });
+  h.persist({ sourcePath: 'documents/projects/loaded.json', documentType: 'document', content: raw }); await h.open(id(90)); h.set('Name', 'Keep loaded'); const ticket = h.controller.suspendForInputMap(); mutate(h.catalog());
+  assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), false); assert.equal(h.el('Dialog').open, false); assert.equal(h.controller.discardSuspended(ticket), true); assert.equal(h.controller.discardSuspended(ticket), false); assert.equal(h.el('Dialog').dataset.dirty, 'false');
+ }
+});
+
+test('resume pins the current clean author context and permanently retires observed same-object ABA during catalog reads', async () => {
+ for (const change of [{ session: 'other' }, { sourceToken: 'other' }, { sceneId: id(2) }, { visible: false }, { editable: false }, { dirty: true }, { creating: true }, { busy: true }]) {
+  let h, read = 0; const pending = deferred(); h = await harness({ request: () => ++read === 2 ? pending.promise : copy(h.catalog()) }); await h.open(); h.add(1); h.set('Name', 'ABA retained');
+  const ticket = h.controller.suspendForInputMap(), origin = { ...h.context }, returning = h.controller.resumeFromInputMap(ticket, currentReturn());
+  Object.assign(h.context, change); h.controller.refresh(); Object.assign(h.context, origin); h.controller.refresh(); pending.resolve(copy(h.catalog()));
+  assert.equal(await returning, false); assert.equal(h.el('Dialog').open, false); assert.equal(h.controller.isBusy(), false);
+  assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true); assert.equal(h.el('Name').value, 'ABA retained');
+ }
+});
+
+test('invalid return tokens revoked caller guards and concurrent resumes cannot expose a retained draft', async () => {
+ let h, read = 0; const pending = deferred(); h = await harness({ request: () => ++read === 2 ? pending.promise : copy(h.catalog()) }); await h.open(); h.add(1);
+ const ticket = h.controller.suspendForInputMap(); assert.equal(await h.controller.resumeFromInputMap({}, currentReturn()), false);
+ let invoked = 0; const accessor = Object.defineProperty({}, 'isCurrent', { enumerable: true, get() { invoked++; return () => true; } });
+ assert.equal(await h.controller.resumeFromInputMap(ticket, accessor), false); assert.equal(invoked, 0);
+ let current = true; const returning = h.controller.resumeFromInputMap(ticket, { isCurrent: () => current });
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), false); current = false; pending.resolve(copy(h.catalog()));
+ assert.equal(await returning, false); assert.equal(h.el('Dialog').open, false); assert.equal(h.calls.length, 2);
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true);
+});
+
+test('failed reads and discarded or disposed pending returns cannot open or overwrite a newer assembly', async () => {
+ let h, read = 0; h = await harness({ request: () => { if (++read === 2) throw Error('offline'); return copy(h.catalog()); } }); await h.open(); h.add(1); h.set('Name', 'Retry me'); const ticket = h.controller.suspendForInputMap();
+ assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), false); assert.equal(h.controller.isBusy(), false); assert.equal(h.el('Dialog').open, false); assert.equal(await h.controller.resumeFromInputMap(ticket, currentReturn()), true); assert.equal(h.el('Name').value, 'Retry me');
+ for (const dispose of [false, true]) {
+  let other, count = 0; const pending = deferred(); other = await harness({ request: () => ++count === 2 ? pending.promise : copy(other.catalog()) }); await other.open(); other.add(1);
+  const oldTicket = other.controller.suspendForInputMap(), returning = other.controller.resumeFromInputMap(oldTicket, currentReturn());
+  if (dispose) other.controller.dispose(); else { assert.equal(other.controller.discardSuspended(oldTicket), true); await other.open(); other.set('Name', 'Replacement'); }
+  pending.resolve(copy(other.catalog())); assert.equal(await returning, false); assert.equal(other.controller.isBusy(), false);
+  if (!dispose) { assert.equal(other.el('Dialog').open, true); assert.equal(other.el('Name').value, 'Replacement'); assert.equal(await other.controller.resumeFromInputMap(oldTicket, currentReturn()), false); }
+  assert.equal(other.applied.length, 0);
+ }
+});
+
+test('input-map suspension never interrupts an active or uncertain assembly save', async () => {
+ const h = await returnFixture(); h.click('Save'); await settle(); assert.equal(h.controller.suspendForInputMap(), false);
+ h.gate().reject(Error('lost reply')); await settle(); assert.equal(h.controller.suspendForInputMap(), false); assert.equal(h.el('Save').disabled, true);
 });

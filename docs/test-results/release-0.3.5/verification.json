@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "at": "2026-12-07T05:54:04.880245+00:00",
+  "version": "0.3.5",
+  "baselineCommit": "2d329e65acb51a126099b1a409e63422a629dfa2",
+  "previousCommitSubject": "0.3.4",
+  "previousProductMetadata": "0.3.3",
+  "installationNotUpdated": true,
+  "application": {
+    "status": "passed",
+    "counts": {
+      "tests": 10563,
+      "pass": 9897,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 666,
+      "todo": 0
+    },
+    "suiteFiles": 951,
+    "syntaxFiles": 1883,
+    "inputs": 2558,
+    "inputsUnchanged": true,
+    "versionAndApiPreflight": true,
+    "result": "application-result.json",
+    "log": "application-check.log.gz",
+    "nativeLeseEnabled": true,
+    "nativeCoreEnabled": true
+  },
+  "rustCore": {
+    "passed": 425,
+    "failed": 0,
+    "ignored": 0,
+    "result": "core-tests-result.json",
+    "provenance": "Original offline locked Cargo log; post-run captures compared to independently frozen earlier sources and version-after receipt, not an immediate runner-before sample."
+  },
+  "versionPreflight": {
+    "status": "passed",
+    "release": {
+      "version": "0.3.5",
+      "buildVersion": "0.3.5"
+    },
+    "installer": {
+      "androidVersionCode": 1003005,
+      "macOSBundleVersion": "1.3.5"
+    },
+    "next": "0.3.6"
+  },
+  "protection": {
+    "status": "passed",
+    "protectedFiles": 17380,
+    "allPresent": true,
+    "allSha256Unchanged": true,
+    "scope": "Pre-existing evidence/history, examples, retained Chinese companions and older release notes; current release files excluded.",
+    "manifest": "protected-before.json.gz",
+    "srcTauriTargetAbsent": true
+  },
+  "documentation": {
+    "audit": "doc-links.json",
+    "metadata": "docs-audit.json",
+    "independent": "release-content-audit.json",
+    "status": "passed",
+    "documents": 127,
+    "localLinks": 1852,
+    "failures": 0
+  },
+  "atlas": {
+    "sourceFiles": 3451,
+    "evidence": 4212,
+    "workflows": 191,
+    "oldScoresAxesDependenciesWorkflowsAndEvidencePreserved": true,
+    "audit": "atlas-audit.json"
+  },
+  "counting": "One full application run; separate Rust/version/atlas/feature/browser/native scopes are not summed into coverage.",
+  "scope": "Source commit/push only; no installer/device/fullgame/nativehost claim."
+}

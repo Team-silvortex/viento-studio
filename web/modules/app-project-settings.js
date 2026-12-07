@@ -4,6 +4,7 @@ import { requestProject } from './app-doc-service.js';
 import { renderDocumentLayout } from './app-document-layout.js';
 import { serializeSourceDraft } from './app-editor-draft.js';
 import { isComposingInput } from './app-keyboard.js';
+import { setupProjectCapabilities } from './app-project-capabilities.js';
 
 export function setupProjectSettings({ getContext, applied, setBusy }) {
   const dialog = document.createElement('dialog');
@@ -12,6 +13,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   dialog.innerHTML = `<header><div><h2 id="projectSettingsTitle" data-i18n="项目类型与模板"></h2><p id="projectSettingsName"></p></div><button type="button" id="projectSettingsClose" data-i18n="返回编辑器"></button></header>
     <p id="projectSettingsMessage" role="status" aria-live="polite"></p>
     <div class="project-settings-body"><p data-i18n="先定义文档类型与模板，再新建内容、关联故事和素材，最后导出整个项目。"></p>
+    <div id="projectCapabilitiesContainer"></div>
     <div class="project-settings-grid"><aside><label for="projectTypeList" data-i18n="文档类型"></label><select id="projectTypeList" size="9"></select><button type="button" id="projectTypeAdd" data-i18n="新增类型"></button></aside>
     <form id="projectTypeForm"><fieldset id="projectTypeFields">
       <div class="project-type-properties"><label><span data-i18n="类型名称"></span><input id="projectTypeLabel" maxlength="120" required></label><label><span data-i18n="类型标识"></span><input id="projectTypeId" pattern="[a-z][a-z0-9_-]{0,63}" maxlength="64" required placeholder="species"></label>
@@ -31,6 +33,9 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   document.body.appendChild(dialog);
   const el = (id) => dialog.querySelector(`#${id}`);
   const message = el('projectSettingsMessage');
+  const capabilities = setupProjectCapabilities({ container: el('projectCapabilitiesContainer'),
+    getContext: () => ({ ...getContext(), open: dialog.open }) });
+  dialog.addEventListener('close', () => capabilities.closed());
   let configuration, selected = '', returnType = '', original = '', busy = false, changed = false;
   const lines = (id) => el(id).value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const payload = () => {
@@ -109,7 +114,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
     const context = getContext();
     if (!context.editable || !context.workspace?.configurable) { window.alert(t('请在已登记项目的编辑模式下管理模板。')); return; }
     if (context.dirty || context.creating || context.busy) { window.alert(t('请先保存或结束当前文档草稿，再调整项目模板。')); return; }
-    configuration = undefined; selected = ''; returnType = ''; changed = false; updateActions(); dialog.showModal();
+    configuration = undefined; selected = ''; returnType = ''; changed = false; updateActions(); dialog.showModal(); capabilities.opened(context.workspace);
     await run(async () => {
       configuration = await requestProject(); changed = false; list(); choose(configuration.entries[0]?.type.id || '');
       const warnings = configuration.warnings.map((warning, index) => diagnosticMessage(configuration.warningMessages?.[index], warning));
@@ -118,7 +123,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   }
   async function close() {
     if (busy || !canDiscard()) return;
-    const finish = () => { configuration = undefined; dialog.dataset.dirty = 'false'; dialog.close(); };
+    const finish = () => { capabilities.closed(); configuration = undefined; dialog.dataset.dirty = 'false'; dialog.close(); };
     if (changed) await run(async () => { await applied(); changed = false; finish(); });
     else finish();
   }
@@ -155,7 +160,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
     void run(async () => {
       const value = payload();
       configuration = await requestProject('save', value); changed = true;
-      list(); choose(value.type.id); showPreview(configuration.preview);
+      list(); choose(value.type.id); showPreview(configuration.preview); capabilities.refresh();
       message.textContent = configuration.indexWarning ? translateDiagnostic(configuration.indexWarningMessage, configuration.indexWarning) : t('已保存。新建文档将使用这份模板。');
     });
   });

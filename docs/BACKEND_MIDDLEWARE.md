@@ -1,7 +1,7 @@
 <a id="执行后端中间层"></a>
 # Execution backend middleware
 
-The boundary is **portable data/plan contracts → trusted host orchestration → concrete execution adapter**. Source **0.3.3** has three limited Linux adapters: Godot 4, Bevy data, and Bevy Rust. Application releases, the locally verified **0.2.0** installation, and development evidence are separate in [Status](STATUS.md). Earlier integration narratives remain in the [history](history/backend-middleware-2026-10-25.md) and exact [retained Chinese reference](BACKEND_MIDDLEWARE.zh-CN.md).
+The boundary is **portable data/plan contracts → trusted host orchestration → concrete execution adapter**. Source **0.3.5** has three limited Linux adapters: Godot 4, Bevy data, and Bevy Rust. Application releases, the locally verified **0.2.0** installation, and development evidence are separate in [Status](STATUS.md). Earlier integration narratives remain in the [history](history/backend-middleware-2026-10-25.md) and exact [retained Chinese reference](BACKEND_MIDDLEWARE.zh-CN.md).
 
 The current Godot descriptor is **0.49.0**, Bevy data **0.3.0**, Bevy Rust **0.2.0**. These adapter identities are not application, author-format, runtime-wire, or content-selected generator versions. No native ns-nova/yalivia/Nuis execution, offscreen render, embedded runtime viewport, GPU compute interface, or frozen public plugin ABI is implemented.
 

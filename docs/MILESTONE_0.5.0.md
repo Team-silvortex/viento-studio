@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](MILESTONE_0.5.0.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-These are acceptance gates, not a claim that the work is complete or a promised release date. Reviewed 2026-12-03: source 0.3.3, last locally accepted Linux installation 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
+These are acceptance gates, not a claim that the work is complete or a promised release date. Reviewed 2026-12-07: source 0.3.5, last locally accepted Linux installation 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
 
 ## Two reference games
 
@@ -16,7 +16,7 @@ Both must be created mainly in Studio. Writing GDScript or other supported behav
 | Gate | Required result | Current boundary |
 | --- | --- | --- |
 | Definitions and reuse | Clear provenance for OC, projection, instance and resource; reusable objects/fragments with identifiable edit targets/order | Existing definitions/projections/recipes still need complete level-authoring acceptance |
-| 2D scene and camera | Off-viewport editing, correct player framing and combined collision/trigger/animation/audio/HUD | Individual tools exist; both complete games must prove composition |
+| 2D scene and camera | Off-viewport editing, correct player framing and combined collision/trigger/animation/audio/HUD | A blank-template movement/collection pilot exists; both complete games must prove full composition |
 | Game flow | Start→play→win/loss→restart, same-scene restart, pause/resume, keyboard/mouse menus and clear focus/resize behavior | Combined Crystal Courtyard works in real and relocated windows; from-blank and candidate acceptance remain |
 | Persistent progress | At least one progress item survives exit/relaunch; missing/corrupt/foreign/incompatible/interrupted writes have defined outcomes | Shared state is session-only; independent save identity/version/storage/recovery is still required |
 | Sustained execution | Each game actually played for at least thirty minutes, beyond old 128-event/1024-state cumulative thresholds; bounded memory and ledgers, runaway logic blocked | Current previews and cumulative semantic budgets remain finite; short smoke tests or longer timeouts do not qualify |

@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.3; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.5; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
 

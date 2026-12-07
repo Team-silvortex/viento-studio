@@ -3815,7 +3815,7 @@ async function handleWorldApplied(result) {
 }
 
 let inputMapObservation = null, inputMapGeneration = 0;
-function inputMapContext() {
+function inputMapContext({ create = false } = {}) {
   const doc = getActiveDoc(), creating = documentCreateContext();
   const path = state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '';
   const content = state.isEditing && !state.isCreating ? getCurrentEditContent() : '';
@@ -3824,22 +3824,22 @@ function inputMapContext() {
   const canEdit = valid && isEditModeActive() && state.isEditing && state.editInputMode === 'source'
     && state.activeEditPath === doc?.path && !isEditorBusy();
   const canCreate = creating.editable && !creating.busy && !creating.dirty && !creating.creating;
-  const mode = canEdit ? 'edit' : canCreate ? 'create' : '';
-  const observed = [mode, doc, path, content, state.activeEditPath, state.editInputMode, editorLoadToken,
+  const mode = create ? canCreate ? 'create' : '' : canEdit ? 'edit' : canCreate ? 'create' : '';
+  const observed = [canEdit, canCreate, doc, path, content, state.activeEditPath, state.editInputMode, editorLoadToken,
     editSessionBaselineContent, editSessionVersion, creating.sourceToken];
   if (!inputMapObservation || observed.some((value, index) => value !== inputMapObservation[index])) { inputMapObservation = observed; inputMapGeneration++; }
   return { mode, token: `input-map:${inputMapGeneration}`, path, content, documentRoot: creating.documentRoot, documentTypes: creating.documentTypes };
 }
 function applyInputMapDraft(proposal, { isCurrent = () => true } = {}) {
   const conflict = () => { throw Object.assign(new Error('Input map no longer owns this editor session.'), { errorCode: 'input_map_authoring_conflict' }); };
-  const owner = inputMapContext();
+  const owner = inputMapContext({ create: proposal?.mode === 'create' });
   if (!proposal || typeof isCurrent !== 'function' || !isCurrent() || !owner.mode || proposal.mode !== owner.mode || proposal.token !== owner.token) conflict();
   inspectProjectInputMap(proposal.content);
   if (owner.mode === 'create') {
     if (proposal.before !== '' || typeof proposal.sourcePath !== 'string' || !proposal.sourcePath.startsWith(owner.documentRoot + '/')
       || !/\.json$/i.test(proposal.sourcePath) || getCreatePathError(proposal.sourcePath)
       || !owner.documentTypes.some(item => item.id === proposal.documentType)) conflict();
-    if (!isCurrent() || inputMapContext().token !== owner.token) conflict();
+    if (!isCurrent() || inputMapContext({ create: true }).token !== owner.token) conflict();
     return applyPreparedDocumentDraft({ sourcePath: proposal.sourcePath, documentType: proposal.documentType, content: proposal.content },
       t('输入映射草稿已准备好；保存后才会登记到工程。'));
   }
@@ -3847,6 +3847,14 @@ function applyInputMapDraft(proposal, { isCurrent = () => true } = {}) {
   setSourceEditorContent(proposal.content); refreshEditSessionDirtyState(); refreshEditButtons();
   setEditorStatus(t('输入映射修改已应用到原文草稿；尚未保存。'));
   return Object.freeze({ applied: true, sourcePath: owner.path, content: proposal.content, focus() { editEditorEl?.focus?.({ preventScroll: true }); } });
+}
+
+function assemblyInputMapReturnContext() {
+  const context = documentCreateContext();
+  return { editable: context.editable, busy: context.busy, dirty: context.dirty, creating: context.creating,
+    nonWorldBusy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
+    workspaceId: state.workspace?.id || '', sourceToken: `${editorLoadToken}:${sourceEditorContentEpoch}:${scenePreviewDraftEpoch}`,
+    sourcePath: state.isCreating ? getCreateInputPath() : canonicalizeSourcePath(state.activeEditSource || getSourcePath(getActiveDoc())), content: getCurrentEditContent() };
 }
 
 function sceneScriptReturnContext() {
@@ -6117,7 +6125,7 @@ async function initApp(options = {}) {
     settings: options.settings,
     features: options.features,
     ports: {
-      inputMap: { getContext: inputMapContext, applyDraft: applyInputMapDraft },
+      inputMap: { getContext: inputMapContext, applyDraft: applyInputMapDraft, assemblyReturn: { getContext: assemblyInputMapReturnContext } },
       scripts: { getContext: scriptCreateContext, createDraft: createScriptDraft, editStateTable: animationStateScriptSourceHost, usage: scriptUsageSourceHost, sceneReturn: { host: sceneScriptReturnHost, inspect: inspectSceneBehaviorCreation, existing: {
         inspect: inspectSceneBehaviorDirectory, prepare: (request, options) => prepareExistingBehaviorScript(request, behaviorSourceHost, options),
         restore: restoreExistingBehaviorScript, release: releaseExistingBehaviorScript } } },

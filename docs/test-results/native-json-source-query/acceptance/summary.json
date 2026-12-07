@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "browser": {
+    "report": "browser/attempt-3/browser.json",
+    "assertions": 63,
+    "errors": 0,
+    "sourceInputs": 17,
+    "frozen": true,
+    "selection": {
+      "start": 375,
+      "end": 403,
+      "selected": "\"invalid speed · 速度 · 速さ 😀\"",
+      "dirty": false,
+      "activePath": "docs-standard/documents/scenes/demo.json",
+      "focused": true,
+      "originalSourceBytes": 725,
+      "originalSourceSha256": "aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "textareaUtf16": 650,
+      "normalizedNewlinesOnly": true
+    },
+    "selectedBackend": "rust-wasm"
+  },
+  "godot": {
+    "report": "godot-regression/browser.json",
+    "ok": true,
+    "window": {
+      "ok": true,
+      "jobId": "bd00ffc5-bf8e-4e74-b837-520ce2aa7a31",
+      "renderer": [
+        "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+      ]
+    },
+    "steps": [
+      "Real browser plan → Godot build → headless runtime: ready, moving, idle, finished.",
+      "Real graphical preview reaches ready; close/reopen panel retains the active task; Cancel stops the owned runtime.",
+      "Invalid actor speed reports source JSON pointer; Japanese 390px dialog fits; diagnostic opens scene source document.",
+      "Unsaved draft blocks planning/build/runs; returning preserves every character and caret; all authoring files remain unchanged."
+    ]
+  },
+  "profile": {
+    "report": "profile/attempt-1/profile.json",
+    "notes": "acceptance/profile-notes.json",
+    "nativeBuildProfile": "debug",
+    "wasmBuildProfile": "release",
+    "result": "All 12 cases exactly equivalent; warm WASM end-to-end was slower than generic JS for every generated case. No speedup claim."
+  },
+  "independentReview": {
+    "report": "acceptance/review-host-final.json",
+    "findingsReported": 1,
+    "openFindings": 0
+  },
+  "preservedEarlierAttempts": [
+    "browser/attempt-1/browser.json",
+    "browser/attempt-2/browser.json",
+    "acceptance/review-host-initial.json",
+    "acceptance/review-pointer-pattern.log"
+  ],
+  "driverFrozen": true
+}

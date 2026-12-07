@@ -1,0 +1,243 @@
+{
+  "ok": true,
+  "at": "2026-12-07T03:41:46.953077+00:00",
+  "baseline": {
+    "kind": "Pre-task dirty working tree, including prior native/capability/disk/menu work",
+    "files": 19578,
+    "manifestSha256": "7b11b15cf297cbc2c511c9f5464894153852bcb1c527b771baacff21c94febbb"
+  },
+  "unchangedOriginalFiles": 19556,
+  "changedOriginalFiles": [
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "before": "739619f9e29a5b25217cb5181946c1ea95aa6263945503be9d833bcdbbe73784",
+      "after": "30535da957604f947323459c96cd645e14b04f1080c87087411fb97eb128bce8"
+    },
+    {
+      "path": "docs/FUNCTION_ATLAS.md",
+      "before": "908ad8ad027b8cf152443cc67deb24115c19c1de11addaea14627e0f35bae27e",
+      "after": "3d418687a65822df65bbac8f4313637256468af8f5a1a3bce97aea1c97bb8a9e"
+    },
+    {
+      "path": "docs/LESELANG_CONTROL.md",
+      "before": "d8ba727e5f5c535ad8b10d7cc69fc682dae5b979ba4e3ca1399dfd48bfe13cb2",
+      "after": "dc9652a9732111fc0d601d64f4dfbd22d37e8ed706c065aef27872c675139895"
+    },
+    {
+      "path": "docs/PROJECT_ASSEMBLY.md",
+      "before": "24632f6a3ba062f19d06e89e253e5b5193cf55abe5c4d98b5ff2c915f8ddf4b7",
+      "after": "70a71cf6dacf87f3498f3c7d279e5d99b8759b76d681730cc830b2e52932ed47"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "before": "7b1a7763ebc43771d8bce9118575c655021ab58a964a0d8d9ab112ee304e49ac",
+      "after": "4fbd1ba8c9760aa814fd32e053ba5e0214c6c13c5ec038fd8dc18ed7b43740cf"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "before": "fe913fb8e44a1896fa172676d1af15745590340ee5f87ad5a3134ae95a8bda58",
+      "after": "18385dd196652bd797955feb7bdd51e20ceab9b9b530a4d7f1343097ecdade58"
+    },
+    {
+      "path": "docs/function-atlas.html",
+      "before": "bb9f1b455b25568a49950f0e25cca951be54e672b397b28e0a04c5a93da2bb08",
+      "after": "d7f325785bd20d7ca3d35bfd779cad56ec39deb994d3e69b13e27ec8e84752f5"
+    },
+    {
+      "path": "docs/function-atlas.json",
+      "before": "dc4b36833bef3864992da8ec9e2a120fe27abc0e15b15cdfe4d4307195372e17",
+      "after": "68a92a7d07bea81aca4b8148ec68276bc866ad7ae40fad103ab64c934aa6ff60"
+    },
+    {
+      "path": "scripts/tests/helpers/menu-targets-keyboard.py",
+      "before": "f6e7e2811365d3e5bcea7a76cd05b538fad08032d9c03a6b697c35280e07d8fb",
+      "after": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af"
+    },
+    {
+      "path": "scripts/tests/helpers/menu-targets-observer.gd",
+      "before": "cc5771b6bafd9b9793cd37d9fbb18bc9c2ddf08f65ef5fd1b8140db265893fbb",
+      "after": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a"
+    },
+    {
+      "path": "scripts/tests/menu-target-authoring-native-smoke.mjs",
+      "before": "98b85858b17587b697e1e1651ebc44d00dcaff26f42d75856325150dc579edb0",
+      "after": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960"
+    },
+    {
+      "path": "scripts/tests/project-assembly-ui.test.mjs",
+      "before": "51dcf2423406a2e79c47fa0534dd9e0764be4355bf6d1571f8d0453eca157358",
+      "after": "d5d1fd7dc918704b70d4d984212ea5dc56df17c4396de66cfbbe74db800f8a84"
+    },
+    {
+      "path": "scripts/tests/project-input-map-ui.test.mjs",
+      "before": "01583767e5ac54b7bdfcdeed7d7d30fab7308d573624b9d7d4903a1a8055780d",
+      "after": "da785a85dd300f287b582b5a849c370d62e7b9fb4264746c20e8868353b7d3fd"
+    },
+    {
+      "path": "scripts/tests/scene-behavior-create-menu-smoke.mjs",
+      "before": "21cd2df76135cb27f11f9ec2e5916472b5195c42ff48277c53d4b8460a5245c1",
+      "after": "aa868eaea413a4f1f1700a29d2ea75a68763ffb7acbc77b394a76f56b491aa84"
+    },
+    {
+      "path": "scripts/tests/studio-system-ui.test.mjs",
+      "before": "831195d1af4492a59176cfd6bb24e41ab258af314b2d9048721c98d1db3544bc",
+      "after": "46a4d419e97805e0162142458050c918e61b76f76d44488249475edf067f9a4c"
+    },
+    {
+      "path": "web/i18n/en.js",
+      "before": "881da99e7e7f6c8dc7dbd605ccbed64aa5d1a2802f719ad127e0d3b00fb54939",
+      "after": "91bbdbd0f9a6c3f0d122db3193801cda4f7b8b68fc4e50c929f1842de743164a"
+    },
+    {
+      "path": "web/i18n/ja.js",
+      "before": "d74163fa751f539307bb2326af2a03d5914e2e780dd32429a9831dbe527fb596",
+      "after": "99753aa64ec6b859f13a0840ae31dde603c4af1bab2dc8043ba287b58e5f6e8f"
+    },
+    {
+      "path": "web/modules/app-input-map.js",
+      "before": "91c0f3b31a1006cf8394a9cb45147a49c504920ed327b63dbd404dd18bbcaef0",
+      "after": "1fa44c1b84044bca68614e37ddc9f2e49a27cbf394de1b5306fb001f4a9c3433"
+    },
+    {
+      "path": "web/modules/app-project-assembly.js",
+      "before": "75af5b925651bed5852779ee6bb58de934db7705443957f9099ff759ba3a12d3",
+      "after": "4e46ff430d4a76a44dc305f6e123bffb9abcb679e75b8aa9bfb190fdc483268b"
+    },
+    {
+      "path": "web/modules/app-project-build.js",
+      "before": "f903da5bd5c8c9d01e4016a4cf12e115aaadd81f19564cd82e33b852cf994918",
+      "after": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc"
+    },
+    {
+      "path": "web/modules/app-runtime.js",
+      "before": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+      "after": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a"
+    },
+    {
+      "path": "web/modules/app-studio-system.js",
+      "before": "8f1dcebca1892444a3c0d4c2122e906908b1c9a005095c7bf4d0f38d3f2f8b32",
+      "after": "b6215ad20a70d6fc029073091d57fd5293feab3dfad01741487e0ee4d215244b"
+    }
+  ],
+  "missingOriginalFiles": [],
+  "unexpectedChanges": [],
+  "newSourceFiles": [
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "web/modules/app-assembly-input-map-return.js"
+  ],
+  "protectedBaselinePrefixes": {
+    "docs/test-results/": {
+      "files": 16770,
+      "allBytesPreserved": true
+    },
+    "examples/": {
+      "files": 178,
+      "allBytesPreserved": true
+    },
+    "assets/": {
+      "files": 0,
+      "allBytesPreserved": true
+    },
+    "templates/": {
+      "files": 0,
+      "allBytesPreserved": true
+    },
+    "schemas/": {
+      "files": 17,
+      "allBytesPreserved": true
+    },
+    "crates/": {
+      "files": 48,
+      "allBytesPreserved": true
+    },
+    "src-tauri/": {
+      "files": 194,
+      "allBytesPreserved": true
+    },
+    "engine/": {
+      "files": 261,
+      "allBytesPreserved": true
+    },
+    "scripts/lib/": {
+      "files": 95,
+      "allBytesPreserved": true
+    },
+    "scripts/adapters/": {
+      "files": 16,
+      "allBytesPreserved": true
+    }
+  },
+  "frozenReviewedSourceHashes": {
+    "web/modules/app-project-assembly.js": "4e46ff430d4a76a44dc305f6e123bffb9abcb679e75b8aa9bfb190fdc483268b",
+    "scripts/tests/project-assembly-ui.test.mjs": "d5d1fd7dc918704b70d4d984212ea5dc56df17c4396de66cfbbe74db800f8a84",
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "scripts/tests/project-assembly-build-ui.test.mjs": "9ee7c0ed008e8b9e80d95cf7f646afafaa6acce55790342408d57fda993b23d5",
+    "scripts/tests/dialog-harness.mjs": "cf1ac8e0f9712835bcb20e29a3137705ecb1014cf3656c2b8230264d3ab8b1b4",
+    "scripts/tests/editor-harness.mjs": "0283a94655141766697d2121af852cf9a55861a0e1f21091c49bae862a7af598",
+    "engine/project-assembly.mjs": "752602128cefd3091babef7aabdd9f9166181d1f860e6066c0bec24120ac0710",
+    "scripts/lib/project-assembly-documents.mjs": "9dbfd279d42a21708998366690535ed2fb2ba418e9ce7f23c812be408396c964",
+    "web/modules/app-input-map.js": "1fa44c1b84044bca68614e37ddc9f2e49a27cbf394de1b5306fb001f4a9c3433",
+    "web/modules/app-assembly-input-map-return.js": "f749b0e9bd65076fc3ccff26efe12454f581b8e9b1fd06ac33118f08ff81a6a4",
+    "web/modules/app-studio-system.js": "b6215ad20a70d6fc029073091d57fd5293feab3dfad01741487e0ee4d215244b",
+    "scripts/tests/project-input-map-ui.test.mjs": "da785a85dd300f287b582b5a849c370d62e7b9fb4264746c20e8868353b7d3fd",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "bd32f13e3ee2e49d4db87989b0efb55dd7fbaa08bcbf3addbc92c8b863bf2725",
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "engine/project-input-map.mjs": "516307e5aa03cc4a3673b745291b5721a8ca7536076637949dd03784da61705c",
+    "engine/document-store.mjs": "b67d62b4f94e2fb48fa7e3546108a56776df57eb7dc65811aff4e53b5939dd46",
+    "scripts/adapters/node-document-storage.mjs": "74c2c13ede6919cbc70bbd7eae2d1931f05b1bb709450b4181330af1dadb994e",
+    "scripts/tests/helpers/world-behavior-create-fixture.mjs": "d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+    "docs/PROJECT_ASSEMBLY.md": "70a71cf6dacf87f3498f3c7d279e5d99b8759b76d681730cc830b2e52932ed47",
+    "docs/LESELANG_CONTROL.md": "dc9652a9732111fc0d601d64f4dfbd22d37e8ed706c065aef27872c675139895",
+    "docs/ARCHITECTURE.md": "30535da957604f947323459c96cd645e14b04f1080c87087411fb97eb128bce8",
+    "docs/STATUS.md": "18385dd196652bd797955feb7bdd51e20ceab9b9b530a4d7f1343097ecdade58",
+    "docs/ROADMAP.md": "4fbd1ba8c9760aa814fd32e053ba5e0214c6c13c5ec038fd8dc18ed7b43740cf",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs": "8703eab6fd372ef5b421f5be7e81b9a4ac7482c1fbec8165006968ab218440c7",
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "aa868eaea413a4f1f1700a29d2ea75a68763ffb7acbc77b394a76f56b491aa84",
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+    "scripts/leselang.mjs": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8"
+  },
+  "retainedReviewedInputHashes": {
+    "review-assembly-tests-final.log.gz": {
+      "uncompressedSha256": "38c45986d3e14c547ba53c68e7da45ddc0c63b922ba9ced131e47dab8c72d749"
+    },
+    "review-assembly-probe.json": "1fe53cbfd458062b3b7340b7228613e92e4a1543b0aaa53fc9833cb424c82f14",
+    "review-assembly-probe-final.mjs.gz": {
+      "uncompressedSha256": "2013eb162963217fdebef1fbb5cc7cfb8d8edfc9c228fdb7409b3daa629632ed"
+    },
+    "review-assembly-probe-final.json": "88abd98ef0ca7be7effbc05012dfca44ee626ea747ebf61039f5a290b1857ea2",
+    "browser/browser.json": "e1672eacc579fcee441937ebf1acef219f6f5d9f5ed1602f19e26fbbe57bd097",
+    "native/verification.json": "a2f17241c546ad46bdd08a7f5ef10a4717f0b9eb3d33eb86a1fcef8fe2ca774b",
+    "native/original/keyboard.json": "7afcb823d1e9971f9ba1f8ee959d8d9a4e92f15c7da03a5d3b3a9e83de925299",
+    "native/offline/keyboard.json": "504fec7a3fddf5cb25ecc2d589d994c81bca621e9bd4a46bdecfa3b568ac4814",
+    "native/original/verification.json": "6225ff8bf2784831132cabe949e4ea477df8192db2fcc06dda5cde0d570b52ed",
+    "native/offline/verification.json": "26bcadceb3872e1286f77de048d8432a36f84aba2254c6d4f40eff38c8cadda0"
+  },
+  "notRetainedScratchCrossReferences": {
+    "native-final/observer.gd": {
+      "sha256": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+      "boundary": "No duplicate artifact retained; current repository helper bytes or verified delivery receipt hashes cross-checked."
+    },
+    "native-final/keyboard-driver.py": {
+      "sha256": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+      "boundary": "No duplicate artifact retained; current repository helper bytes or verified delivery receipt hashes cross-checked."
+    },
+    "native-final/menu-targets.viento-build.zip": {
+      "sha256": "adccc0ec6d3a9ad28990953c473d87d276d4652a9c05de0ecb395352c5139060",
+      "boundary": "No duplicate artifact retained; current repository helper bytes or verified delivery receipt hashes cross-checked."
+    }
+  },
+  "browserAuthor24FilesAnd11DocumentsExact": true,
+  "twoNativeWindowsEachFourInputEdgesFiveVisitsAnd21Events": true,
+  "nativeInputBoundary": "Custom InputMap press/release only; independent existing menu retry tested, not gameplay pause/restart controllers.",
+  "rustBuildCacheAbsent": true,
+  "localDocumentationLinksChecked": 203,
+  "diskBoundary": "Existing native core, Lese worker and Godot reused; compressed logs, one GUI author fixture and two selected retry frames retained. No build cache or duplicate delivery ZIP added."
+}

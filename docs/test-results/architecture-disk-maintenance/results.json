@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "scope": "Development ownership consolidation and actual fixed-cache cleanup; no product version/commit/push/install or new author/GUI/World/Lese operation.",
+  "architecture": {
+    "fixedOutputPaths": 26,
+    "archiveExclusions": 31,
+    "sharedOwnershipDeclaration": true,
+    "purePolicyAndNodeIoSeparated": true,
+    "defaultApiAndPathsPreserved": true,
+    "scopeGroups": [
+      "rust",
+      "prepared",
+      "downloads",
+      "all"
+    ]
+  },
+  "tests": {
+    "beforeCleanup": {
+      "tests": 107,
+      "pass": 107,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "afterCleanup": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "groupsOverlapAndAreNotSummed": true,
+    "fullApplicationSuiteRerun": false,
+    "installedHostAcceptance": false
+  },
+  "disk": {
+    "method": "du -sx -B1 for same repository root; observation before final summary/inventory/link-audit files, whose small size does not affect rounded GiB figures. Other filesystem activity is not attributed to this cleanup.",
+    "repositoryAllocatedBefore": 10835644416,
+    "repositoryAllocatedAtClosure": 4766142464,
+    "repositoryReductionAtClosure": 6069501952,
+    "beforeGiB": 10.0915,
+    "afterGiB": 4.4388,
+    "reductionGiB": 5.6527,
+    "obsoleteTmpTargetAllocatedBytesRemoved": 499118080,
+    "tmpSavingsAreSeparateMemoryFilesystem": true
+  },
+  "preservation": {
+    "baselineFiles": 19419,
+    "removedBaselinePaths": [],
+    "oldProofFiles": 16619,
+    "retainedGeneratedFiles": 1758,
+    "retainedSymlinks": 5,
+    "allGitObjects": 33460,
+    "allGitRefs": 14,
+    "allChecksPassed": true
+  },
+  "records": {
+    "preservation-final.json": "bdf5536956a0bc98aa4a5ea7b263a2736f2526341e83e3c2ad550247ecd5e23a",
+    "atlas-check.json": "544923e7cf51e7d2ea03e3eabe08245a9972c56d3573e52b63262cb04d5caf33",
+    "review-cleanup.json": "b12815addb44390738f66adba75b2fb74627a785f86a6d443c81e8074f1f0dd0",
+    "review-docs.json": "7e128c31c6aa0a06bdb70592a3b3693d9f4cfed768d54d9865bb8a7a39225da9",
+    "doc-links.json": "e26bf0f7c20733f71ca52fc4fc342fb669eb2f249818b09da80ca69ac9dc6d61"
+  },
+  "limitations": [
+    "Discarded default Cargo targets must be rebuilt for later Rust compilation.",
+    "Process references were only partially observable; no complete-host no-use or cross-user filesystem-lock claim.",
+    "Historical evidence and retained installers remain; no full source archive was generated."
+  ],
+  "documentation": {
+    "documents": 87,
+    "links": 1736,
+    "localLinks": 1720,
+    "externalLinksNotChecked": 16,
+    "localAnchors": 344,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "verifiedAt": "2026-12-07T02:28:24.352121+00:00"
+}

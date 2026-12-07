@@ -1,0 +1,50 @@
+{
+  "status": "reviewed",
+  "actionableFindings": [],
+  "scope": [
+    "engine/project-capabilities.mjs",
+    "engine/world-query.mjs project.capabilities descriptor and dispatch",
+    "scripts/adapters/node-world-projection.mjs saved query dispatch"
+  ],
+  "checks": {
+    "independentProbeGroups": 12,
+    "projectCapabilitiesTests": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "maximumLegalProfile": {
+      "required": 128,
+      "optional": 128,
+      "tokenLength": 192,
+      "requests": 256,
+      "diagnostics": 256,
+      "receiptBytes": 288531
+    },
+    "accessorsInvoked": 0
+  },
+  "inputHashes": {
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/world-query.mjs": "61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded",
+    "engine/studio-modules.mjs": "ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62",
+    "engine/canonical-json.mjs": "44604f12be2a7619783e5928641e5d573cfde7ff0b5bdf30428e632966b72831",
+    "engine/world-projection.mjs": "81630357629d2665a7cd52a99ae970801aca5d02897a80373695939cc638542d",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/tests/project-capabilities.test.mjs": "6c6a6b89dc6295b5eb2f17529096f94b69597e457b22392918eea39871705e14"
+  },
+  "reviewEvidence": {
+    "review-domain-probe.mjs": "7ee143f3c2b168c0f4596a6b02b8bc3e0598d16bb532efc166a5aa9d61657fa2",
+    "review-domain-probe.json": "6623a1a4803fb9e2d1eb91d9fb2b4ebd94f40ee62e37cc973d8732a17ebd0f5c",
+    "review-domain-probe.log": "6623a1a4803fb9e2d1eb91d9fb2b4ebd94f40ee62e37cc973d8732a17ebd0f5c",
+    "review-domain-tests.log": "6f7566c6f33cdf00d148cdb1ab754a146c113944d5273dd3a7baa69698991762"
+  },
+  "notes": [
+    "Saved workspace is included in World revision and expectedRevision is checked before receipt construction.",
+    "An absent declaration remains absent. Explicit null/undefined/future/malformed declarations produce invalid state and do not leak unvalidated payload.",
+    "The plan is deterministically recomputed from strict detached profile data. Module active and capability supported refer to registered Studio declarations only, with hostAvailabilityVerified false and no effects.",
+    "All 24 modules and 46 capabilities are declared active under the default registry configuration, not host permission or runtime/tool readiness.",
+    "The initial independent probe tried mutating the already frozen constructed receipt; the probe was corrected to clone before mutating. Initial error log is retained. No production files were changed by this review.",
+    "Near-budget plain JSON data cases rejected within the 2 second per-case guard. These timings are bounded-behavior evidence, not a throughput benchmark."
+  ]
+}

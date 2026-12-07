@@ -1,0 +1,497 @@
+{
+  "scope": "maintained English documentation for source 0.3.5",
+  "retained": {
+    "installedLinuxVersion": "0.2.0",
+    "historicalReleasesAndProofs": "unchanged; version references remain actual original scope",
+    "runtimeAndAuthorProtocols": "not upgraded by release documentation"
+  },
+  "files": [
+    {
+      "path": "docs/GETTING_STARTED.md",
+      "beforeSha256": "45141cb3117b2a766641afe4e57518bee640db08a3e9c8cc21dd454b8cb0ec2b",
+      "afterSha256": "e75a64ef170f7dc17c12c56f34ad2a3396f912a84bebdeda1bc40517c7f11e9f",
+      "changes": [
+        {
+          "from": "Current source is **0.3.3**;",
+          "to": "Current source is **0.3.5**;"
+        },
+        {
+          "from": "Copy an entire example outside the repository before editing it.",
+          "to": "For a small authoring exercise, follow [Your first 2D collection scene](FIRST_2D_COLLECTION.md): create a moving player and collectible from the blank package, then verify real engine collection. This is a bounded pilot, not a complete-game or standalone-delivery acceptance.\n\nCopy an entire example outside the repository before editing it."
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_WORKFLOW.md",
+      "beforeSha256": "6e39060bec6c3f8e6e05a43e0cb67c24020a52a79bed0a474cb57443f249dd11",
+      "afterSha256": "678b36293126cdb06a52a534ccdf71f362e389413bb626de31d957508942a323",
+      "changes": [
+        {
+          "from": "Current source is 0.3.3. The local installed application remains 0.2.0.",
+          "to": "Current source is 0.3.5. The local installed application remains 0.2.0."
+        },
+        {
+          "from": "The working-tree first-create menu helper",
+          "to": "The first-create menu helper in 0.3.5"
+        },
+        {
+          "from": "In the working-tree local build panel,",
+          "to": "In the local build panel,"
+        }
+      ]
+    },
+    {
+      "path": "docs/FUNCTION_MAPPING_2D.md",
+      "beforeSha256": "6e42a55d750dc8cbd9ecb582b9ee53204b365b4c89d682f119a5123abd1e8668",
+      "afterSha256": "4b332d591a74556d7c62a08276357146a478caeb3f84f60898c9ae1cce3ebdb4",
+      "changes": [
+        {
+          "from": "It describes current 0.3.3 source, including the reference-game composition;",
+          "to": "It describes current 0.3.5 source, including the reference-game composition and bounded from-blank collection workflow;"
+        },
+        {
+          "from": "|16 operations,13 reads/one pure/two proposals; no AI/WASM/build control yet |",
+          "to": "|32 saved-World operations: 23 reads/six pure/three proposals; three separate task reads; no AI/WASM/build control yet |"
+        },
+        {
+          "from": "Per-binding raw JSON → explicit recognized defaults/name/track/clip fill → review",
+          "to": "Per-binding JSON or typed scalars → explicit recognized defaults/name/track/clip fill → review"
+        },
+        {
+          "from": "Saved scene → bodies/sensors/character/platform form → review/save",
+          "to": "Saved scene → multi-body first creation or existing body editor → review/save"
+        },
+        {
+          "from": "Full blank-to-game GUI reconstruction, cross-launch saves, prolonged play, and standalone distribution remain incomplete.",
+          "to": "The [blank-template collection pilot](FIRST_2D_COLLECTION.md) proves moving collection with one first-physics transaction, not the full game. Full blank-to-game GUI reconstruction, cross-launch saves, prolonged play, and standalone distribution remain incomplete."
+        }
+      ]
+    },
+    {
+      "path": "docs/BACKEND_MIDDLEWARE.md",
+      "beforeSha256": "a408e4e45b1f51c7a15f17959a8eda15a3463fd2175c744abacb1d0a1a7f5ce5",
+      "afterSha256": "969fbbf18fd1185846acf80792a03d4f2873c8e9f37bde18a9bdc078bcf8580b",
+      "changes": [
+        {
+          "from": "Source **0.3.3** has three limited Linux adapters:",
+          "to": "Source **0.3.5** has three limited Linux adapters:"
+        }
+      ]
+    },
+    {
+      "path": "docs/BACKEND_PROJECTS.md",
+      "beforeSha256": "307f9c1f308f7f47746eab6468465580b1c3194b5a2944bbdf3b8a4d01353472",
+      "afterSha256": "08603f76a603756a387f121c2a495f119c514b40d7528783b48ceca7d16864d7",
+      "changes": [
+        {
+          "from": "This is current source **0.3.3** documentation.",
+          "to": "This is current source **0.3.5** documentation."
+        }
+      ]
+    },
+    {
+      "path": "docs/BEVY_BACKEND.md",
+      "beforeSha256": "9c4baf39eec23f18b09e6f4ac5450b70a3fde308b17775d4e13802122de89923",
+      "afterSha256": "8e0e087d906a5e2a76532083b9410067f2691fda976205dbc667cbe3e33b7efc",
+      "changes": [
+        {
+          "from": "Source **0.3.3** provides two separate Linux headless channels:",
+          "to": "Source **0.3.5** provides two separate Linux headless channels:"
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_BUILD.md",
+      "beforeSha256": "09761c4c507e83a76dbd0c8c351f92477afc4eaab148978cfa70f5da6361368f",
+      "afterSha256": "aa2a4791e7d0e38664614da230990312e26ecbcd7781958c87522837b40052f0",
+      "changes": [
+        {
+          "from": "Current source is 0.3.3; installed 0.2.0 is separate.",
+          "to": "Current source is 0.3.5; installed 0.2.0 is separate."
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_EVENTS.md",
+      "beforeSha256": "4e9f3cf7dd6d73b877cd1bed61fd9b42850a01ad2e7d79a2936aa7211555f9ae",
+      "afterSha256": "eed29a2426647808e35b21f6715bcf0cbd799f5f59ef21d0f643afa911514ad7",
+      "changes": [
+        {
+          "from": "This guide describes source **0.3.3**;",
+          "to": "This guide describes source **0.3.5**;"
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_SHARED_STATE.md",
+      "beforeSha256": "4ef4a5ea3901cb93f4f87af27b0e9423f81efcfb644d474c5e55eb8cc7ff45a3",
+      "afterSha256": "0e5076f9375d7e3ad699b331ebffe5d4097f6c19e3de3ce8b920b8ef366ecb92",
+      "changes": [
+        {
+          "from": "this guide describes current source **0.3.3**, not a new protocol/version.",
+          "to": "this guide describes current source **0.3.5**, not a new protocol/version."
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_AUDIO_CONTROLS.md",
+      "beforeSha256": "867f5dbc1c35aa8a98a4bf161596233b350ce5c605d2184cbde3708cd1112d94",
+      "afterSha256": "7d36aa798e625ad899b3a6aea70fcef1fa62ff418bc8181360daa64276ea8dda",
+      "changes": [
+        {
+          "from": "Current source is **0.3.3**;",
+          "to": "Current source is **0.3.5**;"
+        }
+      ]
+    },
+    {
+      "path": "docs/PROJECT_PAUSE.md",
+      "beforeSha256": "719441aab689710bed4e4c6de2350358b636bfc2ad569ca8951af8189349c8b1",
+      "afterSha256": "b947ae04644c68f42f571de51ec6865a1f76e380fae0084445c1ffeccb7f5dda",
+      "changes": [
+        {
+          "from": "this guide follows source **0.3.3**.",
+          "to": "this guide follows source **0.3.5**."
+        }
+      ]
+    },
+    {
+      "path": "docs/SCENE_NAVIGATION.md",
+      "beforeSha256": "be121e5ef88c71352312691cc4f1219eaa8893e9db9dd95c79a497116803c003",
+      "afterSha256": "eb208cb2f431a1ccb5a094cd4099c1512b4249a52499ee0d0ab63119dbe1e7e1",
+      "changes": [
+        {
+          "from": "This guide follows source **0.3.3**,",
+          "to": "This guide follows source **0.3.5**,"
+        }
+      ]
+    },
+    {
+      "path": "docs/SCENE_RETRY.md",
+      "beforeSha256": "caaaef7f22ca8b1372dbffe3944ed0adb7c3467314b17d9151ba4ad6865e1892",
+      "afterSha256": "91f3739058068fab951a6c6fc6831b289b64872cc86b313237b370f72610b99e",
+      "changes": [
+        {
+          "from": "This guide follows current source **0.3.3**;",
+          "to": "This guide follows current source **0.3.5**;"
+        }
+      ]
+    },
+    {
+      "path": "docs/SCENE_RESTART.md",
+      "beforeSha256": "b34f63e06651da6d5aec92c3614832fb2b3cd7e4c16fc49d8053556bc1fc833e",
+      "afterSha256": "d9fe3e59e1bff7466fe9bdad74804de7a5fe745c7028dd5e3fc59acb4f41c027",
+      "changes": [
+        {
+          "from": "Current source **0.3.3** is separate",
+          "to": "Current source **0.3.5** is separate"
+        }
+      ]
+    },
+    {
+      "path": "docs/SCENE_BEHAVIORS.md",
+      "beforeSha256": "ae6fee5678315713d8b49049f98b50614c99a11f6bbaf9a5354ee67160d15ca1",
+      "afterSha256": "c6c69f191e8ee0a3e6c53ff53d34e07beb9cf4f3c7e4de54d1ad64cd48338ec1",
+      "changes": [
+        {
+          "from": "Current source is 0.3.3; local installation remains 0.2.0.",
+          "to": "Current source is 0.3.5; local installation remains 0.2.0."
+        },
+        {
+          "from": "The working-tree **Typed behavior parameters** form",
+          "to": "The **Typed behavior parameters** form"
+        },
+        {
+          "from": "The post-0.3.3 working tree brings the existing scene-name menu helper into first behavior creation.",
+          "to": "Source 0.3.5 includes the scene-name menu helper in first behavior creation."
+        }
+      ]
+    },
+    {
+      "path": "docs/MILESTONE_0.5.0.md",
+      "beforeSha256": "c36274a5beafa932dc883abb59621d152db9eb7fc81cc33ebd2d3e7d7a82fc0b",
+      "afterSha256": "c7aa2c79722b080284af558b1faae6e826b0dd31e81b7e0c20efc65b30c548ef",
+      "changes": [
+        {
+          "from": "Reviewed 2026-12-03: source 0.3.3,",
+          "to": "Reviewed 2026-12-07: source 0.3.5,"
+        },
+        {
+          "from": "| Individual tools exist; both complete games must prove composition |",
+          "to": "| A blank-template movement/collection pilot exists; both complete games must prove full composition |"
+        }
+      ]
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "beforeSha256": "97dec13d878b49fd8489c32e3efd34a4efa1f916d146432e741ffed56b7073fa",
+      "afterSha256": "6881057ab4dfae7ed4188997825653bb754b0f88226bcc293a6843a8741beb0a",
+      "changes": [
+        {
+          "from": "Source is **0.3.3**, with",
+          "to": "Source is **0.3.5**, with"
+        },
+        {
+          "from": "The working-tree [saved capability requirements]",
+          "to": "The [saved capability requirements]"
+        },
+        {
+          "from": "the working-tree host shares only active World/creation/member captures",
+          "to": "the host shares only active World/creation/member captures"
+        },
+        {
+          "from": "The first working-tree backend slice is",
+          "to": "The first bounded backend slice is"
+        },
+        {
+          "from": "The working tree moves the source-layout path's two stateless Rust operations,",
+          "to": "The source-layout path runs its two stateless Rust operations,"
+        },
+        {
+          "from": "The working tree separates decoded preview-image ownership",
+          "to": "The portable image-resource owner separates decoded preview-image ownership"
+        },
+        {
+          "from": "The working tree separates raw build-task output",
+          "to": "The task-output service separates raw build-task output"
+        },
+        {
+          "from": "**32 working-tree saved-World typed operations**",
+          "to": "**32 saved-World typed operations**"
+        },
+        {
+          "from": "Source 0.3.3 retains its sixteen-operation release scope.",
+          "to": "The historical 0.3.3 release retained its sixteen-operation scope."
+        },
+        {
+          "from": "The working-tree GUI routes initial inspection,",
+          "to": "The GUI routes initial inspection,"
+        },
+        {
+          "from": "and the later generic scalar edits bring that scope to 29.",
+          "to": "the generic scalar edits bring that scope to 29, and first-physics creation brings it to 32."
+        },
+        {
+          "from": "The same twenty-two Lese signatures/grants and existing publishers remain.",
+          "to": "That source-worker slice preserved the then-current twenty-two Lese signatures/grants and existing publishers."
+        },
+        {
+          "from": "Original 27 signatures/grants, independent task scope, native worker/profile, author formats and runtime protocols remain.",
+          "to": "That scalar slice preserved its preceding 27 signatures/grants, independent task scope, native worker/profile, author formats and runtime protocols."
+        }
+      ]
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "beforeSha256": "da5ff1c5b15cb2449faba4577cb0139fce78acd3314df79804343ff8e5adf221",
+      "afterSha256": "9c0cd1cbd79a51f21a06db86b1cc1499c83161c843a084dd441b6e91f0d4b524",
+      "changes": [
+        {
+          "from": "The current source is 0.3.3;",
+          "to": "The current source is 0.3.5;"
+        },
+        {
+          "from": "The working-tree [first-create menu helper]",
+          "to": "The [first-create menu helper]"
+        },
+        {
+          "from": "The working-tree typed menu state-value helper",
+          "to": "The typed menu state-value helper"
+        },
+        {
+          "from": "The working-tree [assembly/input-map continuation]",
+          "to": "The [assembly/input-map continuation]"
+        },
+        {
+          "from": "The working-tree [generic scalar form]",
+          "to": "The [generic scalar form]"
+        },
+        {
+          "from": "The first bounded backend slice is now present in the working tree:",
+          "to": "The first bounded backend slice is included in source 0.3.5:"
+        },
+        {
+          "from": "The next bounded slice is present in the working tree:",
+          "to": "The next bounded slice is included in source 0.3.5:"
+        },
+        {
+          "from": "The image-resource slice is now present in the working tree:",
+          "to": "The image-resource slice is included in source 0.3.5:"
+        },
+        {
+          "from": "The working tree removes the moving-collection pilot's required first-physics Save/Open/append detour.",
+          "to": "Source 0.3.5 removes the moving-collection pilot's required first-physics Save/Open/append detour."
+        },
+        {
+          "from": "| 0.3: first complete playable game |",
+          "to": "| [0.3.5 source release](RELEASE_0.3.5.md) | Bounded backend/native services, saved requirements and reviewed authoring helpers; blank-template moving collection and multi-body first creation | Scoped browser/VM/Godot and regression evidence; full-game, installation and standalone gates remain open |\n| 0.3: first complete playable game |"
+        },
+        {
+          "from": "full Crystal Courtyard creation, movement/collection, persistent progress and delivery remain separate work.",
+          "to": "full Crystal Courtyard creation, persistent progress and delivery remain separate work; the later pilot below separately verifies movement/collection."
+        }
+      ]
+    },
+    {
+      "path": "docs/STUDIO_MODULES.md",
+      "beforeSha256": "5a57aaa5c486a9790a64cda2a98eb8eeb86c2493d73d26371b983d84e1cecb8f",
+      "afterSha256": "b642e790f9b1f2f079398075ba1604aa10cc3cb9156c8abc44a2db48ed6f8d2c",
+      "changes": [
+        {
+          "from": "Source **0.3.3** registers",
+          "to": "Source **0.3.5** registers"
+        },
+        {
+          "from": "queries and property/first-behavior proposals through an external Rust VM;",
+          "to": "queries and property/first-behavior/first-physics proposals through an external Rust VM;"
+        },
+        {
+          "from": "The working-tree source-layout editor uses",
+          "to": "The source-layout editor uses"
+        },
+        {
+          "from": "Lese's twenty-two operation signatures and grants are unchanged.",
+          "to": "That worker slice preserved its then-current twenty-two Lese operation signatures and grants; the current catalog has 32 saved-World operations and three independent task reads."
+        }
+      ]
+    },
+    {
+      "path": "desktop/README.md",
+      "beforeSha256": "efaf1ad95bd1edcf9e6c9745fbc3b1622599719b50e890a9793ff81baca1edda",
+      "afterSha256": "baaa0f2e80b9e379151a05497e2cb7257b119d68e9661bee1975cbb89de84a2b",
+      "changes": [
+        {
+          "from": "Current source is **0.3.3**;",
+          "to": "Current source is **0.3.5**;"
+        }
+      ]
+    },
+    {
+      "path": "engine/README.md",
+      "beforeSha256": "1ce397f42383b97375e44f6ebc985a4b31ce94147f20f9f43615c2cf354a9e52",
+      "afterSha256": "13abf3bb86d8c48529ee24e35f6905eac7d5f03391eddb9216181344c6b71fcd",
+      "changes": [
+        {
+          "from": "This index describes source **0.3.3**, including the separated Lese runtime/control catalog, reference-game composition and existing-behavior script-return continuation.",
+          "to": "This index describes source **0.3.5**, including the separated Lese runtime/control catalog, bounded backend/native services, saved capability requirements and reviewed authoring helpers."
+        },
+        {
+          "from": "The original 22 saved-World operations/profile are unchanged;",
+          "to": "That task-output slice preserved its then-current 22 saved-World operations/profile;"
+        },
+        {
+          "from": "Lese exposes it under the original World read grant, making 23 World operations plus the unchanged three independent host-task reads.",
+          "to": "The source-query slice exposed it under the original World read grant, then bringing the catalog to 23 World operations plus three independent host-task reads; later slices extend saved-World coverage to 32."
+        },
+        {
+          "from": "Project settings, CLI and three new Lese reads share the service; the working tree has 26 World operations plus the unchanged three independent task reads.",
+          "to": "Project settings, CLI and three Lese reads share the service. That capability slice brought the catalog to 26 World operations; source 0.3.5 has 32 saved-World operations (23 reads, six pure edits and three proposals), plus three independent host-task reads."
+        }
+      ]
+    },
+    {
+      "path": "docs/SCENE_PHYSICS2D.md",
+      "beforeSha256": "98759e356b01b0d3c4e8217da03e92278c2d63e235c0aaec19756849cfd7516b",
+      "afterSha256": "ce7cf976c43c74ef77f28d8f5426548486fba6d49a67b7031804c5ec8d43b3b4",
+      "changes": [
+        {
+          "from": "Physics is an independent declaration linked to a saved Scene2D scene.",
+          "to": "This guide describes source **0.3.5**; the last locally accepted Linux installation remains **0.2.0**.\n\nPhysics is an independent declaration linked to a saved Scene2D scene."
+        }
+      ]
+    },
+    {
+      "path": "docs/README.md",
+      "beforeSha256": "51fb2cac5d05801ebf0b763c0129263612f870ca490278dd9ca8e2a2612cb296",
+      "afterSha256": "43405252d8bfbc013f8f9639f4cbd5325ae1541888bdb903869ec69f5652aa00",
+      "changes": [
+        {
+          "from": "The [0.3.3 source release](RELEASE_0.3.3.md), its [verification](test-results/release-0.3.3/README.md) and the last locally accepted **0.2.0** installation are distinguished in Status.",
+          "to": "The [0.3.5 source release](RELEASE_0.3.5.md), its verification scope and the last locally accepted **0.2.0** installation are distinguished in Status. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history."
+        }
+      ]
+    },
+    {
+      "path": "docs/LESELANG_CONTROL.md",
+      "beforeSha256": "f68ab23775c58eeb0129331da191daa6eab9d1156c752e4c14b2c60c70d44cdf",
+      "afterSha256": "f18b638c6db14837d54a1056e69ba322f73194dd8a9ddd2b50cb8deba329cedb",
+      "changes": [
+        {
+          "from": "Source 0.3.3 separates the runtime adapter and exposes operation effects/readiness;",
+          "to": "Source 0.3.3 introduced the separated runtime adapter and operation effects/readiness; source 0.3.5 includes the expanded controls below;"
+        },
+        {
+          "from": "The post-0.3.3 working tree has **32 saved-World VM operations:",
+          "to": "Source **0.3.5** has **32 saved-World VM operations:"
+        },
+        {
+          "from": "Three working-tree reads share",
+          "to": "Three reads share"
+        },
+        {
+          "from": "The working tree adds a separate **three-operation** task scope",
+          "to": "Source 0.3.5 includes a separate **three-operation** task scope"
+        },
+        {
+          "from": "The working tree adds the following operations, all under `studio.world.read`:",
+          "to": "The additional menu and scalar operations use `studio.world.read`:"
+        },
+        {
+          "from": "The working-tree `studio.behavior.creation.parameters.set`",
+          "to": "The `studio.behavior.creation.parameters.set`"
+        },
+        {
+          "from": "The working-tree `set_values` operation",
+          "to": "The `set_values` operation"
+        },
+        {
+          "from": "The working tree appends three operations without changing",
+          "to": "The first-physics slice appends three operations without changing"
+        },
+        {
+          "from": "In the working-tree backend,",
+          "to": "In the saved-read backend,"
+        },
+        {
+          "from": "All twenty-two operation signatures/grants, both proposal publishers and explicit apply are unchanged.",
+          "to": "That backend scheduling slice preserved its then-current twenty-two operation signatures/grants, both proposal publishers and explicit apply."
+        },
+        {
+          "from": "The working-tree GUI's [source-layout worker]",
+          "to": "The GUI's [source-layout worker]"
+        },
+        {
+          "from": "All **22 operation signatures, grants and proposal publishers remain unchanged**:",
+          "to": "That slice preserved its then-current **22 operation signatures, grants and proposal publishers**:"
+        },
+        {
+          "from": "The working-tree [preview-image leases]",
+          "to": "The [preview-image leases]"
+        },
+        {
+          "from": "so all **22 signatures, grants and proposal publishers remain unchanged**.",
+          "to": "so that slice preserved its then-current **22 signatures, grants and proposal publishers**."
+        },
+        {
+          "from": "source 0.3.5 includes the expanded controls below; there is still no AI dialog",
+          "to": "source 0.3.5 includes the expanded controls below. There is still no AI dialog"
+        },
+        {
+          "from": "The original 27 operations, two publishers, three independent task reads, worker/profile and formats are unchanged. That historical slice used 29 of 32 slots;",
+          "to": "That scalar slice preserved its preceding 27 operations, two publishers, three independent task reads, worker/profile and formats. It used 29 of 32 slots;"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "diffCheck": "passed",
+    "currentSavedWorldOperations": 32,
+    "effectCounts": {
+      "read": 23,
+      "pure": 6,
+      "propose": 3
+    },
+    "independentHostTaskReads": 3,
+    "noEvidenceOrHistoricalCompanionChanges": true
+  }
+}

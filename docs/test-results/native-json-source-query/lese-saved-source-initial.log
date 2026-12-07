@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: source location appends one read while all 22 old signatures and three task operations remain exact
+ok 1 - source location appends one read while all 22 old signatures and three task operations remain exact
+  ---
+  duration_ms: 1.751871
+  type: 'test'
+  ...
+# Subtest: real Rust VM returns the complete same-port location under only World read, with no proposals or writes
+ok 2 - real Rust VM returns the complete same-port location under only World read, with no proposals or writes
+  ---
+  duration_ms: 15.321924
+  type: 'test'
+  ...
+# Subtest: real Rust VM preserves null and a nearest canonical ancestor rather than inventing an exact field range
+ok 3 - real Rust VM preserves null and a nearest canonical ancestor rather than inventing an exact field range
+  ---
+  duration_ms: 11.776495
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects forged location identity, malformed offsets and executable result accessors
+ok 4 - real Rust VM rejects forged location identity, malformed offsets and executable result accessors
+  ---
+  duration_ms: 80.271454
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects an oversized complete JSON scalar instead of shortening identities or location metadata
+ok 5 - real Rust VM rejects an oversized complete JSON scalar instead of shortening identities or location metadata
+  ---
+  duration_ms: 5.399788
+  type: 'test'
+  ...
+# Subtest: real Rust VM denies missing World read grant, unknown objects and malformed JSON Pointers before locate dispatch
+ok 6 - real Rust VM denies missing World read grant, unknown objects and malformed JSON Pointers before locate dispatch
+  ---
+  duration_ms: 21.017574
+  type: 'test'
+  ...
+# Subtest: real Rust VM cancellation retires a held locate result without publication or author dispatch
+ok 7 - real Rust VM cancellation retires a held locate result without publication or author dispatch
+  ---
+  duration_ms: 25.677686
+  type: 'test'
+  ...
+# Subtest: real Rust VM locates exact UTF-16 ranges in BOM/CRLF/non-BMP saved JSON through the ordinary World service
+ok 8 - real Rust VM locates exact UTF-16 ranges in BOM/CRLF/non-BMP saved JSON through the ordinary World service
+  ---
+  duration_ms: 246.656199
+  type: 'test'
+  ...
+# Subtest: real Rust VM refuses equal-byte external edits even with restored timestamps and the old frozen source context
+ok 9 - real Rust VM refuses equal-byte external edits even with restored timestamps and the old frozen source context
+  ---
+  duration_ms: 47.427221
+  type: 'test'
+  ...
+# Subtest: real Rust VM diagnoses missing or unsupported saved sources without author command dispatch
+ok 10 - real Rust VM diagnoses missing or unsupported saved sources without author command dispatch
+  ---
+  duration_ms: 45.644023
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 581.677415

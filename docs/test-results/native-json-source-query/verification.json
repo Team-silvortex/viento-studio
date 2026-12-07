@@ -1,0 +1,191 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-07T01:31:36.427699+00:00",
+  "scope": "Working-tree native/WASM source domain, saved-source service and actual source HTTP editor/control; not installed Tauri/Android or a full native Studio host.",
+  "application": {
+    "counts": {
+      "tests": 10362,
+      "suites": 0,
+      "pass": 9696,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 666,
+      "todo": 0
+    },
+    "guardedInputs": 2466,
+    "changedSinceRun": [],
+    "nativeStudioCore": true,
+    "nativeLeseVM": true
+  },
+  "core": {
+    "rust": {
+      "unit": 376,
+      "integration": 49,
+      "pass": 425,
+      "fail": 0,
+      "skipped": 0
+    },
+    "node": {
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "allSourceGeneratedHashesCurrent": true,
+    "nativeBinarySha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43"
+  },
+  "browser": {
+    "assertions": 63,
+    "sourceFiles": 17,
+    "errors": [],
+    "frozen": true
+  },
+  "realGodot": {
+    "ok": true,
+    "window": {
+      "ok": true,
+      "jobId": "bd00ffc5-bf8e-4e74-b837-520ce2aa7a31",
+      "renderer": [
+        "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+      ]
+    },
+    "scope": "Source HTTP editor plus real headless and graphical Godot; renderer identity is not a performance acceptance."
+  },
+  "performance": {
+    "equivalentCases": 12,
+    "warmWasmSlowerCases": 12,
+    "meanRatioRange": [
+      1.5067160738005514,
+      19.559927474715803
+    ],
+    "nativeProfile": "debug binary, pipe/startup inclusive; not release-native throughput",
+    "speedupClaim": false
+  },
+  "preservation": {
+    "passed": true,
+    "oldProofsUnchanged": {
+      "oldProof": {
+        "files": 16460,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "exampleAuthorData": {
+        "files": 178,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "assetsAndMedia": {
+        "files": 4182,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "schemas": {
+        "files": 17,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "versionAndPackageManifests": {
+        "files": 5,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "cargoManifestsAndLocks": {
+        "files": 11,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "nativeCarrier": {
+        "files": 222,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "leseVendor": {
+        "files": 30,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "leseCarrier": {
+        "files": 3,
+        "byteExact": true,
+        "mismatches": []
+      },
+      "otherRustSources": {
+        "files": 173,
+        "byteExact": true,
+        "mismatches": []
+      }
+    },
+    "compiledCore": {
+      "sourceHashesFrozen": true,
+      "metadataSources": 39,
+      "metadataSourcesCurrent": true,
+      "metadataSourceHash": "4bc1dfde30a293a2359fc1ac6f9ceb2cf43afd2c0ec236f2cd0023c66c6a3513",
+      "wasmBytes": 774079,
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424",
+      "metadataSha256": "b2f30352fa4b61ddff534a2bc394a668dcce96b642fd9befdc8314aabcf2a3d9",
+      "nativeBinaryNotCopied": true,
+      "coreProtocolVersion": 1
+    }
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 220,
+    "implementations": 664,
+    "bindings": 879,
+    "cells": 3516,
+    "dependencyEdges": 697,
+    "workflows": 185,
+    "historicalChains": 50,
+    "referencedFiles": 3401
+  },
+  "documentation": {
+    "documents": 84,
+    "links": 1656,
+    "localLinks": 1641,
+    "externalLinksNotChecked": 15,
+    "localAnchors": 341,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "reviews": {
+    "coreOpen": 0,
+    "hostOpen": 0,
+    "docsOpen": 0,
+    "leseReDoS": "fixed and independently reverified; final 42 focused plus final full suite"
+  },
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "log": "diff-check-final.log"
+  },
+  "initialFullRun": {
+    "status": "failed",
+    "counts": {
+      "tests": 10362,
+      "suites": 0,
+      "pass": 9695,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 666,
+      "todo": 0
+    },
+    "fixtureFocusedPass": 35,
+    "rawLogHashVerified": true
+  },
+  "records": {
+    "application-result.json": "132cf32c3175760f5541de611fd6d0ae72952b17650065b75005d483efc197a2",
+    "core-final.json": "cb2ff537ece614257593ec87e30b7fdb2a7b95378f0351d792d7f9e41c8d488c",
+    "preservation-final.json": "a08ecdc4b3c991ea362b36315ed0c8e5786682604648523c1f18e2bf019da8c6",
+    "atlas-check-final.json": "743b95c9f004aed50eb3a718bf9b879af889d1c6564ec5663d19286dc94ee03b",
+    "doc-links.json": "9717372345946437ea22e7c0375582c38aa7fa4a09702471a416ff63fb381bd8",
+    "review-core.json": "0195ae15a88ac2aa3ff0e363b3125483f8bc9e087099f0ed9e388f76d2b47e2b",
+    "review-docs.json": "d397198baade1bf2b1e121689fb23a85eac46ba1dbfed7043b52e475ea5126fe",
+    "acceptance/review-host-final.json": "00fe04d724cb171d9ea44531894e2457b3bb4c3fdbca394ebf1de8b3be7620df"
+  },
+  "delivery": "Working tree only; no version bump/commit/push/install."
+}

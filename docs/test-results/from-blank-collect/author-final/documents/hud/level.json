@@ -1,0 +1,51 @@
+{
+  "format": "viento-scene-hud2d",
+  "schemaVersion": 1,
+  "sceneObjectId": "297f3e15-df5c-441a-9d1c-2abece9a738c",
+  "elements": [
+    {
+      "id": "07003587-c414-4f60-b9d3-852380dd2e4c",
+      "kind": "label",
+      "anchor": "top-left",
+      "offset": [
+        40,
+        48
+      ],
+      "size": [
+        400,
+        48
+      ],
+      "fontSize": 32,
+      "color": "#ffffff",
+      "content": {
+        "kind": "state",
+        "key": "score",
+        "prefix": "Score: ",
+        "suffix": "",
+        "missing": "not initialized"
+      }
+    },
+    {
+      "id": "aff0cccc-15b9-4068-853d-c24a12290a52",
+      "kind": "label",
+      "anchor": "top-left",
+      "offset": [
+        40,
+        104
+      ],
+      "size": [
+        400,
+        48
+      ],
+      "fontSize": 32,
+      "color": "#ffffff",
+      "content": {
+        "kind": "state",
+        "key": "health",
+        "prefix": "Health: ",
+        "suffix": "",
+        "missing": "not initialized"
+      }
+    }
+  ]
+}

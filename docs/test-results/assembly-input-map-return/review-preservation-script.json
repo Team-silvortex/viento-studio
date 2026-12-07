@@ -1,0 +1,68 @@
+{
+  "status": "passed-after-revisions",
+  "scope": "Independent read-only review of final-audit.py preservation logic. Full audit was not executed and no repository file was written.",
+  "inputHashes": {
+    "/tmp/viento-assembly-input-map-return-20261207/final-audit.py": "1d7c0841d98d2da640f5e712e41c7cda4a745bb5bc71e62834912af02237b705",
+    "/tmp/viento-assembly-input-map-return-20261207/package-proof.py": "e6046bd8aaf8ddea7692ccf8ee2862fbb4ddd8ef042c0300e348aca72d5688b4",
+    "/tmp/viento-assembly-input-map-return-20261207/baseline.json": "7b11b15cf297cbc2c511c9f5464894153852bcb1c527b771baacff21c94febbb",
+    "/tmp/viento-assembly-input-map-return-20261207/atlas-before.json": "dc4b36833bef3864992da8ec9e2a120fe27abc0e15b15cdfe4d4307195372e17",
+    "/tmp/viento-assembly-input-map-return-20261207/function-atlas-proposed.json": "09a86dcd98c3075cc6f260dfbeccc8674dd7eb616727895816c1a5a7c55e6931",
+    "/tmp/viento-assembly-input-map-return-20261207/atlas-proposal-report.json": "f8152c52db6856bfb45aa409cf19f941c144c4ecc629d911fa34c0cb099cb817",
+    "/tmp/viento-assembly-input-map-return-20261207/review-preservation-script-probes.json": "d33ecc93255760b221bc4a4b2289a7a6c20f640308d3fb2d6e7713d6265c0a5f",
+    "/tmp/viento-assembly-input-map-return-20261207/review-assembly.json": "3d4e6dfbb5098d1ab0f0e532c4a7b27c013eba6f39022f6c6a90c574cb93695f",
+    "/tmp/viento-assembly-input-map-return-20261207/review-input-vm-docs.json": "8713b0011c2224550b99c75b424b2f861d92782415330de9c4cffc49a18f4dd5",
+    "/tmp/viento-assembly-input-map-return-20261207/review-root-wiring.json": "52aeaf550add7069967765e68a9ab67d4b8d9c9ee8d44d51a14de7d826bac093",
+    "/tmp/viento-assembly-input-map-return-20261207/review-integration.json": "5e9bc58fda9ea365e4fad6c511fc04121c95084346f82a37c46bf3adfd99f643",
+    "/tmp/viento-assembly-input-map-return-20261207/lese-author.json": "affd6e8338f0a68e133338d47dbd1fc28dec78e92aa8afbb52cf58aad351f22e"
+  },
+  "baselineAssessment": {
+    "files": 19578,
+    "allowedOriginalPaths": 23,
+    "currentChangedOriginalPathsBeforeAtlasPublication": 19,
+    "currentMissingOriginalFiles": 0,
+    "currentUnexpectedOriginalChanges": 0,
+    "newSourcePaths": 4,
+    "note": "Read-only file hashes and git ls-files confirm only the approved production/tests/docs changes so far. Final atlas/proof publication will add its planned derived outputs and new evidence under the one approved proof prefix."
+  },
+  "checks": [
+    "Baseline loop visits every pre-task tracked/nonignored file, requires it still exists, hashes current bytes and rejects modifications outside the explicit23-path set. New nongitignored files must be exactly one of four approved source/test additions or belong to the new proof directory.",
+    "All historical test-results/example/assets/templates/schemas/crates/src-tauri/engine/scripts-lib/adapters baseline files are checked byte-exact after publication; pre-existing dirty native/capability/disk/menu work is included in the19578-file baseline rather than reverted to HEAD.",
+    "Frozen report dictionaries support repository-relative paths, scratch-relative probes/logs and absolute scratch evidence. Repository source entries are compared with current bytes. The final retained-review mapping translates browser-attempt-2 to browser and native-final to native and hashes the retained raw bytes or decompressed gzip payload.",
+    "Only the explicitly omitted observer/keyboard helper copies and delivery ZIP may lack retained proof copies. Helpers are cross-checked with current repository sources; delivery SHA is cross-checked with the retained verified native receipt. They are labelled not-retained scratch cross references, not retained evidence.",
+    "Browser/native structure assertions match the actual final receipt shapes: browser ok/errors/source/sample equality, retained author24-file hashes/11documents, empty-project no-write return, explicit map selection, unchanged native author, current source hashes, unavailable original offline paths, two named native runs and exact P/R action-edge observations plus retry state/scene.",
+    "Native input assertions intentionally cover action pressed/released at visit1 with empty shared state; receipt explicitly separates those from gameplay pause/restart. Existing menu retry/navigation remains the source of five visits/21events per window.",
+    "Latest atlas checks require top-level/axis/meta/binding keysets, schemaVersion and non-scope metadata unchanged; old scope is a prefix. Exact equality with the independently generated append is required except refreshed sourceSnapshot. Existing cells/dependencies/legacyCoverage/priorities and historical4178evidence/187workflows remain exact; only bounded boundary/paths/evidence references append and final totals4183/188 apply.",
+    "Application receipt requires zero fail/cancel/todo,945 starting test files and tests=pass+skipped; it does not count skipped cases as passes. Inventory hashes every retained file except inventory.json and records bytes without recursive self-hashing."
+  ],
+  "resolvedFindings": [
+    {
+      "issue": "Initial path resolver hashed original scratch evidence without binding retained proof copies to independently reviewed bytes.",
+      "resolution": "Root added explicit retained raw/gzip mapping and three named omitted cross-reference boundaries. Isolated current resolver accepted the prepared temporary proof fixture and rejected a retained browser whitespace mutation while the scratch source was unchanged."
+    },
+    {
+      "issue": "Initial atlas block did not protect schemaVersion/meta or keysets on old bindings, so in-memory destructive candidates passed.",
+      "resolution": "Root added schema/meta/keyset checks and exact comparison to independent proposed append except sourceSnapshot. Isolated current atlas assertions reject schema replacement, historical metadata/scope loss, extra old-binding fields and changed old cells, while allowing the exact proposal and sourceSnapshot refresh."
+    }
+  ],
+  "probeSummary": {
+    "passed": 9,
+    "failed": 0,
+    "receipt": "review-preservation-script-probes.json",
+    "method": "Only selected pure AST assertion/loop nodes were evaluated against in-memory atlas and a temporary proof fixture under scratch; full audit and write calls were excluded."
+  },
+  "limits": [
+    "Final README, generated atlas refresh, final proof copy, final application receipt and actual preservation/inventory outputs were not yet published by this reviewer. This report approves audit logic, not a completed final audit.",
+    "Baseline records regular-file contents through filesystem reads, not Git history/permission-mode or ignored-cache inventories.",
+    "No application/browser/native tests were rerun for this script review."
+  ],
+  "openFindings": [],
+  "linkGenerationOrderAddendum": {
+    "status": "passed",
+    "priorScriptSha256": "b65e8ca045e0d761735f85be0ced1dbc2ee2a5b410d0737daed6260c5f9a6a62",
+    "currentScriptSha256": "1d7c0841d98d2da640f5e712e41c7cda4a745bb5bc71e62834912af02237b705",
+    "review": "Reconstructed the previous exact script bytes by moving the final link assertion back into the collection loop; its SHA256 equals the independently reviewed prior script. The only script change is moving exists assertions until after preservation.json and inventory.json have been created. Link collection/filtering/target resolution and count remain equivalent; every final link is still asserted before successful final print/exit.",
+    "scope": "No full audit or write() was executed by this reviewer. Root is running the final audit separately; partial intermediate receipts alone are not a successful final audit.",
+    "previousReviewSha256": "341df0a9b764f528772e6b7cb4866e676673ca371ee12e20d30b1491643daf02",
+    "contextualHashes": "Other inputHashes and nine isolated probe results describe the preceding reviewed candidate and are retained as original review context; this addendum refreshes only the audit script for the generation-order change."
+  }
+}

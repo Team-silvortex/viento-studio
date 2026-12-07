@@ -1,0 +1,250 @@
+{
+  "status": "audited-read-only",
+  "observedAt": "2026-12-07T02:13:24.544308+00:00",
+  "scope": "Exact project repository paths and named Viento /tmp task artifacts. No repository edits or deletions performed by the auditor. No general HOME/global-cache cleanup scan.",
+  "baselineDisk": {
+    "repositoryApprox": "11 GiB",
+    "srcTauriApprox": "5.8 GiB",
+    "srcTauriTargetBytes": 6015197184,
+    "gitApprox": "2.7 GiB",
+    "docsApprox": "1.4 GiB",
+    "distApprox": "219 MiB",
+    "vientoTmpAllocatedKiB": 1493232,
+    "note": "Initial pre-cleanup measurements; later Git packing or root-owned cleanup can change these values."
+  },
+  "rootSelectedCleanup": {
+    "scope": "rust",
+    "fixedAllowlist": [
+      {
+        "relative": "crates/viento-studio-core/target",
+        "path": "/home/chiharukiryu/cdev/viento-studio/crates/viento-studio-core/target",
+        "exists": false,
+        "allocatedBytes": 0,
+        "rebuildSource": "crates/viento-studio-core/Cargo.toml + Cargo.lock",
+        "risk": "Discarded generated Rust build cache; next compilation is slower. Source, locks, installed apps and accepted proof stay intact."
+      },
+      {
+        "relative": "crates/viento-bevy-runtime/target",
+        "path": "/home/chiharukiryu/cdev/viento-studio/crates/viento-bevy-runtime/target",
+        "exists": false,
+        "allocatedBytes": 0,
+        "rebuildSource": "crates/viento-bevy-runtime/Cargo.toml + Cargo.lock",
+        "risk": "Discarded generated Rust build cache; next compilation is slower. Source, locks, installed apps and accepted proof stay intact."
+      },
+      {
+        "relative": "scripts/backends/bevy-rust/target",
+        "path": "/home/chiharukiryu/cdev/viento-studio/scripts/backends/bevy-rust/target",
+        "exists": false,
+        "allocatedBytes": 0,
+        "rebuildSource": "scripts/backends/bevy-rust/Cargo.toml + Cargo.lock",
+        "risk": "Discarded generated Rust build cache; next compilation is slower. Source, locks, installed apps and accepted proof stay intact."
+      },
+      {
+        "relative": "src-tauri/target",
+        "path": "/home/chiharukiryu/cdev/viento-studio/src-tauri/target",
+        "exists": true,
+        "allocatedBytes": 6015197184,
+        "rebuildSource": "src-tauri/Cargo.toml + Cargo.lock",
+        "risk": "Discarded generated Rust build cache; next compilation is slower. Source, locks, installed apps and accepted proof stay intact."
+      }
+    ],
+    "currentlyReclaimableBytes": 6015197184,
+    "currentlyReclaimableGiB": 5.602088928222656,
+    "preserve": [
+      "engine/studio-core.wasm",
+      "engine/studio-core.build.json",
+      "src-tauri/binaries",
+      "src-tauri/gen/schemas",
+      "desktop/resources",
+      "desktop/.cache",
+      "desktop/ui/i18n",
+      "mobile/dist",
+      "dist",
+      "docs/test-results",
+      "all author workspaces/assets/templates",
+      "both uncommitted implementation slices"
+    ]
+  },
+  "obsoleteTemporaryBuildCandidate": {
+    "path": "/tmp/viento-release-0.3.3/core-target",
+    "allocatedBytes": 499118080,
+    "kind": "stale task build target",
+    "rebuild": "Cargo sources and lockfile under crates/viento-studio-core; historical sources are in repository history",
+    "risk": "Old 0.3.3 task build only; raw task logs/version audit receipts outside core-target must remain.",
+    "retainedLogs": {
+      "core-tests-result.json": {
+        "scratchSha256": "1faaf16522926900b1b0d9f5bb3f45b471a6941b6d9b7b3d027da9af0708e07f",
+        "proofPath": "docs/test-results/release-0.3.3/core-tests-result.json",
+        "proofSha256": "1faaf16522926900b1b0d9f5bb3f45b471a6941b6d9b7b3d027da9af0708e07f",
+        "byteExact": true
+      },
+      "core-tests.log": {
+        "scratchSha256": "2c1aa3212016d8de48cc14b99cb24d11dba415c999c8cbdba4dec6ba0173e6d9",
+        "proofPath": "docs/test-results/release-0.3.3/core-tests.log",
+        "proofSha256": "2c1aa3212016d8de48cc14b99cb24d11dba415c999c8cbdba4dec6ba0173e6d9",
+        "byteExact": true
+      }
+    },
+    "safeWhen": "Root has ended the obsolete release task and rechecks no active /proc use. Delete only core-target, not the surrounding receipts or audit/task directory."
+  },
+  "currentTemporaryBuildPolicy": {
+    "keepNativeExecutable": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+    "nativeExecutableSha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43",
+    "nativeExecutableBytes": 19269768,
+    "keepPreparedVm": "/tmp/viento-leselang-prepared-worker",
+    "notSelectedForThisCleanup": [
+      "/tmp/viento-json-source-query/core-target",
+      "/tmp/viento-leselang-upstream/target"
+    ],
+    "reason": "Current acceptance/test runners explicitly use the prepared core and VM. Root selected only stale release0.3.3 target outside repo."
+  },
+  "otherGeneratedInventoryNotSelected": [
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/desktop/.cache",
+      "allocatedBytes": 32006144,
+      "kind": "verified runtime download cache",
+      "rebuild": "npm run desktop:prepare downloads pinned Node runtime and license using desktop/node-runtime.json digests",
+      "risk": "Network needed to redownload; keeping this 31MiB archive permits offline sidecar re-preparation."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/src-tauri/binaries",
+      "allocatedBytes": 126468096,
+      "kind": "prepared Node sidecar",
+      "rebuild": "npm run desktop:prepare recreates from pinned cached Node runtime",
+      "risk": "120.6MiB generated sidecar; desktop dev/build needs prepare again. Existing installed app is separate."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/desktop/resources",
+      "allocatedBytes": 13705216,
+      "kind": "prepared resource copy",
+      "rebuild": "npm run desktop:prepare",
+      "risk": "Generated app-resource copy; desktop build needs prepare again."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/mobile/dist",
+      "allocatedBytes": 10862592,
+      "kind": "prepared mobile web copy",
+      "rebuild": "npm run mobile:prepare",
+      "risk": "Android dev/build needs prepare again; versioned Android sources untouched."
+    }
+  ],
+  "retainedData": [
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/.git",
+      "allocatedBytes": 2866794496,
+      "kind": "preserve history",
+      "rebuild": "Not disposable",
+      "risk": "Already packed 2.50GiB plus 166MiB loose; do not manually delete packs or rewrite/prune history. Any later repack must preserve all refs/reflogs and have temporary free space."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/docs/test-results",
+      "allocatedBytes": 1442336768,
+      "kind": "preserve accepted proof",
+      "rebuild": "Not disposable",
+      "risk": "Includes accepted uncommitted native/capability proofs and historical source-identified evidence. Do not treat tracked or untracked proof as build cache."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/dist",
+      "allocatedBytes": 228999168,
+      "kind": "retained deliverables; decision needed",
+      "rebuild": "Current source can rebuild a different version, not necessarily identical old APK/deb/source archive",
+      "risk": "219MiB includes 0.0.1 Android debug APK/source archive, 0.2.6 deb, screenshots and handoff material. Ignored does not mean redundant; retain absent archive-specific decision."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/engine/studio-core.wasm",
+      "allocatedBytes": 774144,
+      "kind": "preserve immediately usable accepted core",
+      "rebuild": "npm run core:build reconstructs from current Rust/lock/source hash",
+      "risk": "774079-byte generated WASM is part of current accepted implementation fingerprint; generic npm clean removes it."
+    },
+    {
+      "path": "/home/chiharukiryu/cdev/viento-studio/engine/studio-core.build.json",
+      "allocatedBytes": 8192,
+      "kind": "preserve accepted metadata",
+      "rebuild": "npm run core:build",
+      "risk": "Current accepted build provenance; generic npm clean removes it."
+    },
+    {
+      "path": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+      "allocatedBytes": 19222528,
+      "kind": "preserve current native test binary",
+      "rebuild": "Locked native Cargo build",
+      "risk": "Current application/core acceptance runner points here; preserve even if sibling compilation caches are removed."
+    },
+    {
+      "path": "/tmp/viento-leselang-prepared-worker",
+      "allocatedBytes": 6074368,
+      "kind": "preserve prepared real VM",
+      "rebuild": "scripts/prepare-leselang.mjs plus pinned source",
+      "risk": "Used by current focused/full application tests and real-browser Lese console."
+    }
+  ],
+  "hostProcessProbe": {
+    "file": "viento-disk-open-usage.json",
+    "checkedRoots": [
+      "/home/chiharukiryu/cdev/viento-studio/src-tauri/target",
+      "/home/chiharukiryu/cdev/viento-studio/src-tauri/binaries",
+      "/tmp/viento-release-0.3.3/core-target",
+      "/tmp/viento-json-source-query/core-target",
+      "/tmp/viento-leselang-upstream/target"
+    ],
+    "openUsage": [],
+    "permissionDenied": 0,
+    "method": "Read-only host /proc cwd/exe/maps/fd target matching. No environment variables or process argument content recorded. Observation is a point-in-time check, not a filesystem lock."
+  },
+  "gitAssessment": {
+    "initialLooseObjects": 4795,
+    "initialLooseAllocatedMiB": 166.04,
+    "initialPackedObjects": 28665,
+    "initialPacks": 2,
+    "initialPackGiB": 2.5,
+    "allInitialObjectIds": 33460,
+    "benefit": "Incremental loose-only repacking can save some of the 166.04MiB loose storage; exact savings are measured after completion, not predicted. It does not reduce the 2.50GiB existing packed history substantially. Rust target cleanup has much larger immediate benefit.",
+    "rootOwnedActiveOperation": {
+      "command": [
+        "git",
+        "repack",
+        "-d"
+      ],
+      "session": 99407,
+      "authorization": "Root reports this controlled incremental operation is running. Auditor did not launch it.",
+      "temporaryPack": "The observed .git/objects/pack/tmp_pack_VxojXD belongs to this operation, not an abandoned deletion candidate.",
+      "preservationContract": "Root will compare all 33,460 object IDs and all 14 refs before/after; preserve recovery objects. No full repack (-a), git gc, unreachable-object pruning, reflog expiry or history rewrite. git repack -d may remove redundant loose/pack copies through git-prune-packed while preserving their packed objects."
+    },
+    "auditorGitProbe": "viento-disk-git-usage.json",
+    "note": "The later point-in-time process scan found no matching process; root ownership notice still controls the temporary pack classification. Never delete Git pack files manually."
+  },
+  "existingCleanupMechanism": {
+    "path": "desktop/clean.mjs",
+    "dryRun": "node desktop/clean.mjs --dry-run",
+    "observedTargets": [
+      "engine/studio-core.wasm",
+      "engine/studio-core.build.json",
+      "src-tauri/target",
+      "src-tauri/binaries",
+      "src-tauri/gen/schemas",
+      "desktop/resources",
+      "desktop/.cache",
+      "desktop/ui/i18n",
+      "mobile/dist"
+    ],
+    "guards": [
+      "realpath and no linked parent traversal",
+      "protect configured author workspace and external asset stores",
+      "prevalidate complete plan before deletion"
+    ],
+    "limitations": [
+      "No byte totals/differential target selection or active-process check.",
+      "Generic clean also removes the accepted reusable WASM/build receipt; avoid full clean if retaining immediate runnable native/source-query state.",
+      "Excludes dist, custom target dirs and project-specific /tmp build caches."
+    ]
+  },
+  "auditInputs": {
+    "desktop/clean.mjs": "8fb5a65f1c2d94566622388bbbd9c8bae95a00ca9604ce85d0ae83b2eafe61bf",
+    "desktop/prepare.mjs": "bba6f34bdf89e718bc21275cf0681890d52451bfcce2ec178696edb1ef56d390",
+    "desktop/node-runtime.json": "4650b7f0509ddf0d6bb42ea490ec60dde8e7ae5b1dddab960ede51c028cc6174",
+    "scripts/build-studio-core.mjs": "a6356c18fd5ba25fd46f67cad17fa7c441dc8b780d37c9d51fa3437512f67452"
+  },
+  "deletionsByAuditor": [],
+  "repositoryMutationsByAuditor": []
+}

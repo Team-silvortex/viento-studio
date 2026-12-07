@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-07T04:30:43.563769+00:00",
+  "status": "passed",
+  "scope": "Independent final README and retained-evidence check after the final atlas refresh; read-only, no application/browser/Godot rerun. Reviewer authored the pure scalar domain and atlas evidence extension, not the root documentation, browser/native driver or Lese wiring.",
+  "inputHashes": {
+    "docs/test-results/behavior-scalar-authoring/README.md": "38be3e3a57bfb0da7ac5551ad3e8cdc1240ad686d07ddc7b16dc18536081b4cc",
+    "docs/test-results/behavior-scalar-authoring/verification.json": "ea41627b2d6eba2b986caec26a0f7da3c4d1eb566bc433c3ef875e6b4dd0b478",
+    "docs/test-results/behavior-scalar-authoring/browser/browser.json.gz": "1ff7ba855ec5d99a206fbcc52825c48c673a7d7cbe240eb49fb4413defa4ca5c",
+    "docs/test-results/behavior-scalar-authoring/native/verification.json": "1af01a05f502b7c638b21971af2d321527e4f7abd33393b0dbb96069b3d27a90",
+    "docs/test-results/behavior-scalar-authoring/native/keyboard.json.gz": "6097d9d9cf730d838cfafa2b4d16e6e688fcf96fc6b6f08de66234f5168ae9ef",
+    "docs/test-results/behavior-scalar-authoring/native/frames/visit-02-state-0002-frame-000193.png": "e2612cf6e4ba5d0bbf90e3e33ea562716c2d8530dd2b9985c23ad8e425c2d7f0",
+    "docs/test-results/behavior-scalar-authoring/logs/app-check.log.gz": "d778db76a3ccd8ecb08ac654267f4eac28f6c82171b03ade7b0943f35adc72de",
+    "docs/test-results/behavior-scalar-authoring/reviews/author-atlas.json": "c35f162682c8568970c1a66b162166d2f8ed1f42848efd5a0e6950fe0a094469",
+    "docs/test-results/behavior-scalar-authoring/logs/atlas-check.log": "57133418cdea8120936d9550c2dc3fec56cf9613b69c0044f05be9d81126a332",
+    "docs/test-results/behavior-scalar-authoring/reviews/reviewer-parent-driver.json": "2735d30d67273eb210950ee3be3bbc5ba029a042c3e5ee36c537ee0de0226764",
+    "docs/test-results/behavior-scalar-authoring/reviews/reviewer-lese.json": "0b6b85bc0b1abacd5a4ad3e4a9a7ab820a19fec64f49b9bc22825f39ef99c7e6",
+    "docs/test-results/behavior-scalar-authoring/reviews/reviewer-domain.json": "8c51c908368753b6d375906eb4479ffe201c591da29ec8fa0934661d51fe7683",
+    "docs/test-results/behavior-scalar-authoring/reviews/reviewer-integration.json": "63b5311e756f2887835d99e6cdf466abe0cf5d770a0e7bfa62152bc1f307923c"
+  },
+  "checks": {
+    "applicationCountsParsedFromRetainedLog": {
+      "tests": 10533,
+      "pass": 9867,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 666
+    },
+    "readmeDoesNotClaimAll10533Passed": true,
+    "focusedAndRerunCountsExplicitlyOverlap": true,
+    "readmeRelativeLinksAndAnchorsAllResolve": 34,
+    "browserScreenshots": 5,
+    "browserErrors": 0,
+    "capturedApplicationSourcesFreshCurrent": 41,
+    "pureVmCallsExactGuiFragment": 9,
+    "independentVmAuthorTwinNotClaimed": true,
+    "ordinaryFirstSaveApplyCount": 1,
+    "firstSaveChangedAuthorPaths": 3,
+    "retainedAuthorFileHashesExact": 18,
+    "nativeGeneratedOutputHashesChecked": 43,
+    "nativeSceneVisits": 2,
+    "nativeEvents": 10,
+    "nativeHudImageVisuallyInspected": true,
+    "nativeHudTexts": {
+      "Score: 0": true,
+      "Health: 3": true
+    },
+    "noMovementCollectionOfflineOrInstalledAcceptanceClaim": true,
+    "allBaselineFilesRehashed": 19673,
+    "baselineDeletions": 0,
+    "scopedExistingChangesCurrentAndExact": 25,
+    "atlasAllCurrentHashesAndPreservedScoresReceiptVerified": true
+  },
+  "resolvedDuringFinalization": [
+    "The final atlas regeneration changed three stored preservation hashes. Root refreshed verification.json afterward; all25declared changedExistingFiles now exactly match an independent rehash of all19673baseline files. README bytes remained stable."
+  ],
+  "limitations": [
+    "Runtime evidence is one generated actual Godot window with two static scenes, retry navigation and initialized HUD under Xvfb/Mesa/XTest. It does not establish player movement, collection, complete from-blank game, offline relocation, standalone distribution, installation or sustained sessions.",
+    "The same saved-context native VM comparison has nine pure calls and no publication; ordinary first Save/reopen belongs to the GUI route.",
+    "This final review is added after the current evidence manifest. Root will append the report and refresh that manifest; the report does not include a manifest hash to avoid a self-referential update."
+  ],
+  "openFindings": []
+}

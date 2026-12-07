@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "browser": "browser-attempt-6/browser.json",
+  "native": "native-final/verification.json",
+  "sameAuthorRootAndBytes": true,
+  "authorFiles": 28,
+  "generatedFiles": 59,
+  "events": 22,
+  "stages": [
+    {
+      "label": "start",
+      "state": {},
+      "playerPosition": null
+    },
+    {
+      "label": "level-initialized",
+      "state": {
+        "door_open": false,
+        "health": 3.0,
+        "score": 0
+      },
+      "playerPosition": [
+        120.0,
+        260.0
+      ]
+    },
+    {
+      "label": "collected-crossed-right",
+      "state": {
+        "door_open": true,
+        "health": 3.0,
+        "score": 1
+      },
+      "playerPosition": [
+        389.3330383300781,
+        260.0
+      ]
+    },
+    {
+      "label": "returned-left",
+      "state": {
+        "door_open": true,
+        "health": 3.0,
+        "score": 1
+      },
+      "playerPosition": [
+        117.33332061767578,
+        260.0
+      ]
+    },
+    {
+      "label": "crossed-consumed-again",
+      "state": {
+        "door_open": true,
+        "health": 3.0,
+        "score": 1
+      },
+      "playerPosition": [
+        389.3330383300781,
+        260.0
+      ]
+    }
+  ],
+  "captures": 3,
+  "ordinaryScriptSourceBytes": {
+    "controller": {
+      "path": "documents/scripts/controller.txt",
+      "sha256": "595c8a28a1568ecf088a40fb2ac0415600832e03356c1f290e5c1f865dbae966",
+      "equalsPublicReference": true
+    },
+    "zone": {
+      "path": "documents/scripts/zone.txt",
+      "sha256": "57f3dabe8d17087f29b05c5c22c5e1637186b74f88f73d293c7f33dd106dd061",
+      "equalsPublicReference": true
+    }
+  },
+  "ownedFiles": {
+    "scripts/tests/from-blank-collect-native-smoke.mjs": "62d931535efecbb7f209013c6be8283f45d6a0552c6220a25859ec064800774f",
+    "scripts/tests/helpers/from-blank-collect-keyboard.py": "3f56a3388b1783e3e1a981086ff9513dbff20eaf9dce62b44bcd0d277212d93d"
+  },
+  "syntax": {
+    "node": "passed",
+    "pythonAst": "passed"
+  },
+  "driverPreflight": "native-author-preflight.json (reduced reference fixture; excluded from final acceptance)",
+  "earlierNative": "native-attempt-1 (browser-attempt-4; excluded from final acceptance)"
+}

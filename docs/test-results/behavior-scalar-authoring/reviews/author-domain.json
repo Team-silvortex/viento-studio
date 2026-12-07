@@ -1,0 +1,83 @@
+{
+  "status": "frozen",
+  "scope": "pure typed scalar edits for a first-behavior parameter fragment; only two new owned files",
+  "sourceHashes": {
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+    "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs": "458b8e761699bbbab4da6ba9e18e636a119ae7fbebad71a38c483948aa292e8c",
+    "engine/scene-behavior-create-parameters.mjs": "0f6ab41ad0e0bd0eb5c803042fea721dfb78c1576b408633bd93806117fd524e",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "ownedFiles": [
+    "engine/scene-behavior-create-scalar-parameters.mjs",
+    "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs"
+  ],
+  "authorityDependenciesUnchangedFromBaseline": [
+    "engine/scene-behavior-create-parameters.mjs",
+    "engine/scene-behaviors.mjs",
+    "engine/json-source.mjs"
+  ],
+  "api": {
+    "inspectSceneBehaviorCreateScalarParameters": "Exact own-data {content}; frozen {parameters:[{name,type,value}],limit:32}. All displayed values are strings; numbers retain original JSON lexemes.",
+    "proposeSceneBehaviorCreateScalarSet": "Exact own-data {content,name,type,value}; scalar type string|number|boolean and String value; frozen {content,changed,operation:set,name}.",
+    "proposeSceneBehaviorCreateScalarRemove": "Exact own-data {content,name}; frozen {content,changed,operation:remove,name}; absent names retain exact source."
+  },
+  "semantics": [
+    "Existing applySceneBehaviorCreateParameterSources validates each current fragment and each complete candidate through inspectSceneBehaviors; no new author format or persistence authority.",
+    "Decoded-equal values of the same type are exact source no-ops. Numeric 0 and -0 compare equal: an existing spelling is retained; newly created or changed-to -0 retains the supplied token.",
+    "Number editing requires complete JSON numeric syntax, a finite parsed value, and safe integer values whenever parsed as an integer; strings are decoded text and booleans are exact true/false text.",
+    "Selected scalar replacements edit only that value range; insertions/deletions retain untouched sibling token spelling, original BOM, existing line endings, escaped names, and source suffix.",
+    "Strict input records reject inherited prototypes, extra or hidden fields, symbols and accessors before accessing field values; tests observe zero getter and coercion calls.",
+    "Full-match parameter identifiers are validated for both requests and already present fragment rows, including ASCII and Unicode trailing line-separator rejection."
+  ],
+  "verification": {
+    "focused": {
+      "command": "node scripts/tests/scene-behavior-create-scalar-parameters.test.mjs",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0,
+      "log": "domain-first.log",
+      "sha256": "0d66c88a5fc3d3dee039dca9646b2cb87ec6ac4dbec98ad4be650982c4dd8bae"
+    },
+    "related": {
+      "command": "node --test --test-reporter=spec scripts/tests/scene-behavior-create-scalar-parameters.test.mjs scripts/tests/scene-behavior-create-parameter-sources.test.mjs scripts/tests/script-parameter-interface.test.mjs scripts/tests/scene-behavior-create-plan.test.mjs",
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skip": 0,
+      "includesFocused15": true,
+      "log": "domain-related.log",
+      "sha256": "2f9e85cb2ddfee5e564845f3fcb28243a8cd4acd58e28e95f2c29f221d21a55b"
+    },
+    "whitespace": "Both new files have no trailing spaces and exactly one terminal newline; git diff --check reports no tracked-file whitespace issue.",
+    "coverage": [
+      "deep freeze and original order/number lexemes",
+      "BOM CRLF escaped names and exact sibling token preservation",
+      "semantic no-op including numeric -0/0",
+      "typed replacement and appending",
+      "first/middle/last/only deletion and absent no-op",
+      "full JSON numeric grammar and finite/safe bounds",
+      "exact Boolean text",
+      "name bounds and trailing ASCII/Unicode separator rejection",
+      "decoded duplicate keys and unsupported nested/null values",
+      "strict record/getter/coercion admission",
+      "32-parameter count limit",
+      "4096-string scalar, valid Unicode, UTF-8 whole-manifest budget",
+      "successive edits accepted by actual existing author fragment publication authority"
+    ]
+  },
+  "limitationsAndFollowUps": [
+    {
+      "kind": "pre-existing-validator-name-admission",
+      "file": "engine/scene-behaviors.mjs",
+      "description": "Existing shared author identifier regex uses JavaScript $ and can admit a terminal line break. The new helper rejects full-match failures in request names and existing fragment rows without rewriting such input. Parent approved this bounded guard; the global author validator remains unchanged and needs a separate follow-up.",
+      "status": "guarded-in-new-helper-not-global-fix"
+    },
+    {
+      "kind": "scope",
+      "description": "No GUI/CLI/Lese host integration, saved author write, runtime execution, new schema/protocol, installation, or native performance claim is made by these domain tests."
+    }
+  ],
+  "openFindings": []
+}

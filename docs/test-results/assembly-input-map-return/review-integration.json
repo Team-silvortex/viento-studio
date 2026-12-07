@@ -1,0 +1,127 @@
+{
+  "status": "passed",
+  "scope": "Independent read-only integration receipt and current driver-increment review; no test rerun or repository mutation.",
+  "inputHashes": {
+    "/tmp/viento-assembly-input-map-return-20261207/browser-attempt-2/browser.json": "e1672eacc579fcee441937ebf1acef219f6f5d9f5ed1602f19e26fbbe57bd097",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/verification.json": "a2f17241c546ad46bdd08a7f5ef10a4717f0b9eb3d33eb86a1fcef8fe2ca774b",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/original/keyboard.json": "7afcb823d1e9971f9ba1f8ee959d8d9a4e92f15c7da03a5d3b3a9e83de925299",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/offline/keyboard.json": "504fec7a3fddf5cb25ecc2d589d994c81bca621e9bd4a46bdecfa3b568ac4814",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/original/verification.json": "6225ff8bf2784831132cabe949e4ea477df8192db2fcc06dda5cde0d570b52ed",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/offline/verification.json": "26bcadceb3872e1286f77de048d8432a36f84aba2254c6d4f40eff38c8cadda0",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/keyboard-driver.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "/tmp/viento-assembly-input-map-return-20261207/native-final/menu-targets.viento-build.zip": "adccc0ec6d3a9ad28990953c473d87d276d4652a9c05de0ecb395352c5139060"
+  },
+  "driverInputHashes": {
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "aa868eaea413a4f1f1700a29d2ea75a68763ffb7acbc77b394a76f56b491aa84",
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a"
+  },
+  "sourceSnapshotChecks": [
+    {
+      "receipt": "browser",
+      "inputs": 42,
+      "beforeAfterCurrentExact": true
+    },
+    {
+      "receipt": "native",
+      "inputs": 9,
+      "beforeAfterCurrentExact": true
+    }
+  ],
+  "retainedAuthor": {
+    "guiFileCount": 24,
+    "registeredDocuments": 11,
+    "registeredAssets": 0,
+    "guiAllHashesMatch": true,
+    "nativeBeforeAfterMatchGui": true,
+    "leseTwinAllHashesMatch": true
+  },
+  "browserChecks": [
+    "Official blank initialized with zero registered/authored documents; empty assembly -> new map cancel -> explicit return writes no document and cannot save the incomplete assembly.",
+    "Three subsequent configured-assembly cycles cover cancel/return, new map Apply plus ordinary document Save/return, and forced new map from an active saved map followed by cancel/return. Their title/path/type/member order/entry/member selection/old map choice checks are in the current driver.",
+    "Apply leaves the author tree unchanged and Return disabled while the ordinary source is creating/dirty. The driver explicitly clicks docSaveBtn and waits for registered ordinary-save idle before returning. No callback is treated as Save acknowledgement.",
+    "Fresh return preserves the original empty map choice, exposes the new saved map as one catalog option and retires old review. Only an explicit dropdown change and fresh assembly review precede its separate assembly-save click.",
+    "New map receipt, actual retained source hash, registered UUID/type, exact Lese /actions slice and saved assembly inputMapId agree. Lese saved lookup is a read through the real configured worker in the console, not a map publisher.",
+    "English/Japanese/Chinese input-map receipts at viewport390 retain name/path and record no horizontal page/dialog overflow. Browser errors are empty.",
+    "The retained GUI author has exactly 11 registered documents (24 author/template/metadata files), including the independently saved input map; the Lese twin retains matching map bytes while old reviewed behavior publishers operate separately."
+  ],
+  "nativeChecks": [
+    {
+      "window": "original",
+      "inputActionEdges": [
+        {
+          "action": "pause",
+          "physicalKey": "p",
+          "pressed": true
+        },
+        {
+          "action": "pause",
+          "physicalKey": "p",
+          "pressed": false
+        },
+        {
+          "action": "restart_game",
+          "physicalKey": "r",
+          "pressed": true
+        },
+        {
+          "action": "restart_game",
+          "physicalKey": "r",
+          "pressed": false
+        }
+      ],
+      "stageCount": 5,
+      "sceneVisits": 5,
+      "runtimeEvents": 21,
+      "screenshots": 5,
+      "retryStateExact": true
+    },
+    {
+      "window": "offline",
+      "inputActionEdges": [
+        {
+          "action": "pause",
+          "physicalKey": "p",
+          "pressed": true
+        },
+        {
+          "action": "pause",
+          "physicalKey": "p",
+          "pressed": false
+        },
+        {
+          "action": "restart_game",
+          "physicalKey": "r",
+          "pressed": true
+        },
+        {
+          "action": "restart_game",
+          "physicalKey": "r",
+          "pressed": false
+        }
+      ],
+      "stageCount": 5,
+      "sceneVisits": 5,
+      "runtimeEvents": 21,
+      "screenshots": 5,
+      "retryStateExact": true
+    }
+  ],
+  "observerReview": [
+    "Independent observer extends generated project runtime, calls inherited _ready exactly once for ordinary startup, then adds its own always-processing input/sample child.",
+    "Sampling reads Input.is_action_pressed, observed key/mouse edges, menu geometry/focus, scene/visit and a duplicated shared_state. It does not call gameplay control ports, perform navigation, mutate shared state or advance the project clock.",
+    "XTest driver sends physical P/R key edges to the actual focused Godot window and observes each action true/false. These four observations per window establish custom InputMap binding/release only: shared state stays empty and scene visit stays1. They do not test gameplay pause/resume or restart triggered by P/R.",
+    "The separate existing mouse/Tab/Enter menu sequence navigates start/result/start/game/start, including explicit menu Retry state overrides, then Finish. It yields five scene visits and21 accepted runtime events in each of original and relocated offline windows.",
+    "Native driver verifies every originally generated file remains byte-exact after each observed window. Observer addons are temporary, removed before delivery inspection. Retained observer and XTest driver copies match current source.",
+    "Offline ZIP hash matches receipt; source/build paths are unavailable before relocated import/script-check and run. Delivery project contains both input action names and byte-identical author menu/sentinel script copies."
+  ],
+  "acceptanceLimits": [
+    "Two Godot windows for this GUI author fixture, not four independent input-map runs.",
+    "P/R InputMap action observation is distinct from gameplay pause/restart behavior; runtime retry coverage comes from the separate existing menu action.",
+    "The Lese twin source-location read and existing behavior pure/proposal work do not establish input-map or assembly Lese publication.",
+    "No installed app, physical device, complete game-from-blank, standalone executable or native performance result is claimed."
+  ],
+  "openFindings": []
+}

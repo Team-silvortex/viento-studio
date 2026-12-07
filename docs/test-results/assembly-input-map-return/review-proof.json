@@ -1,0 +1,100 @@
+{
+  "status": "reviewed-pending-final-run",
+  "reviewedAt": "2026-12-07T03:33:12.801282+00:00",
+  "scope": "Read-only review of Root packager code and its pending English README template against already available focused/browser/native/integration receipts. The packager was not executed and no repository/proof files were modified. This is not a full-suite acceptance report.",
+  "inputHashes": {
+    "package-proof.py": "e6046bd8aaf8ddea7692ccf8ee2862fbb4ddd8ef042c0300e348aca72d5688b4",
+    "review-integration.json": "5e9bc58fda9ea365e4fad6c511fc04121c95084346f82a37c46bf3adfd99f643",
+    "full-regression-fix.json": "f95008e08c452307b97790c88ec0d0edca5765f1c6197bbf7d9e6634f88f7614",
+    "full-regression-fix.log": "c035390eaf2b9a302202be1649d1148b8f3da84854df2550b864085885d97e3a",
+    "final-focused.log": "83781f24939602ae5d81a6b4c37d9ecf72f57c464bb33bab5d360b08388f5087",
+    "review-assembly.json": "3d4e6dfbb5098d1ab0f0e532c4a7b27c013eba6f39022f6c6a90c574cb93695f",
+    "review-input-vm-docs.json": "8713b0011c2224550b99c75b424b2f861d92782415330de9c4cffc49a18f4dd5",
+    "review-root-wiring.json": "52aeaf550add7069967765e68a9ab67d4b8d9c9ee8d44d51a14de7d826bac093",
+    "review-runtime-intent-probe.json": "3431e6b31c11c848c7738bdf1dce6754c443b51d5bc0ddd8f9cdceaa271153d7",
+    "lese-author.json": "affd6e8338f0a68e133338d47dbd1fc28dec78e92aa8afbb52cf58aad351f22e",
+    "app-check.log": "276b76dd90ea39bd6f626c9fe9754f3e6cafe508926d6966cd3419152dfba2e9",
+    "app-check-final.log": "a4ee112be56650e5a4f4dcf47af299b3c7cf4943306920b625a71a08cf9a8e60",
+    "app-check-initial-exit.json": "b54f4f177410dfeca112491de99f79cf6a55271a4eedcef2efafdd62b7a47e0f",
+    "review-proof-staging-probe.json": "f7f8eb20edc6607670651ac8253538427082a2af1d35d62def0e02c27b1d643a",
+    "review-proof-staging-fixed-probe.json": "48926a32b52040e05f3ecf0fbbaa5fee9292776afd7613ae04455d67cd33754b"
+  },
+  "templateSha256": "2f0430e35803cffbd2caa6e32ea89166b51eedc0eda52fc4847e4ceb590f4daf",
+  "mutableInputs": [
+    "app-check-final.log"
+  ],
+  "currentRunState": {
+    "initialFullRun": {
+      "tests": 10474,
+      "pass": 9807,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 666,
+      "todo": 0
+    },
+    "finalSummaryAtReview": {
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "cancelled": null,
+      "skipped": null,
+      "todo": null
+    },
+    "finalLogBytesAtReview": 1135862,
+    "finalLogLastObservedSubtest": "4269",
+    "finalExitReceiptExists": false,
+    "interpretation": "Final full-suite acceptance remains pending in this review; no final complete-run success is claimed."
+  },
+  "verifiedStatements": [
+    "Final counts are read exclusively from app-check-final.log and guarded by zero fail/cancel/todo, total=pass+skip, exitCode0 and an exact skip-reason total. The old app-check.log is retained and explicitly described as a failed run across a source fix.",
+    "The historical full-run numbers in the template match the available old log:10474 tests,9807 pass,1fail,666skip. The strict legacy four-key port assertion was not weakened; independent focused rerun evidence is14/14.",
+    "The template focused101/101,assembly33/33,input-map13/13,Lese6 new cases and related67/67 agree with their available receipts/logs. Overlapping focused/full and host assertion counts are not added together.",
+    "P/R observations are limited to true/false custom InputMap action edges in Xvfb/Mesa; the template expressly distinguishes them from gameplay pause/restart controllers. Independent integration observes unchanged initial state/visit for those edges.",
+    "Existing mouse/Tab/Enter menu retry is separate evidence:each original/offline native path has five scene visits and21 events, with exact explicit retry state values. This does not prove P/R gameplay controllers.",
+    "The template preserves the 27 saved-World signatures+3 task reads and both existing publishers, and explicitly leaves input-map/assembly publication unmapped. No VM navigation operation, new writer or automated full author task is claimed.",
+    "The final browser fixture is a harness-initialized official blank layout followed by a scoped static three-scene authoring task with11 registered documents and0assets; complete Crystal Courtyard, installed/native GUI and standalone acceptance remain excluded.",
+    "Final browser/native receipts are separated from compact pre-fix browser1/native-gui receipts. The input-map/create notification is described as draft acceptance rather than Save acknowledgement.",
+    "Native original/build path renames, read-only observer limits, exact generated-file checks and reuse of existing tools are consistent with the independent integration receipt. Only one retry frame per path is retained, without claiming all screenshot binaries are packaged.",
+    "All required evidence is assembled and validated under proof_stage before final publication. A separate loop stage cannot delete that staging tree. The directly cited historical-failure independent rerun log and initial failed exit receipt are now preserved."
+  ],
+  "pendingVerification": [
+    "Final full application completion, final TAP counts and successful app-check-exit.json remain pending; rerun this review/update its mutable-input hash after completion if it is used as a final-input receipt.",
+    "The generated README, preservation.json,atlas-audit.json and inventory.json do not yet form completed proof in this review. Root owns their final creation/hash/link checks."
+  ],
+  "resolvedFindings": [
+    {
+      "priority": 3,
+      "file": "/tmp/viento-assembly-input-map-return-20261207/package-proof.py",
+      "start": 14,
+      "end": 17,
+      "title": "Validate required evidence before creating the final proof directory",
+      "issue": "The script creates the final repository proof directory before checking required copies, the completed final TAP summary and the final exit receipt. A missing input or early invocation leaves a partial final proof tree; the next invocation then fails its assert-not-exists precondition.",
+      "recommendation": "Preflight every required input and completed final-run summary/exit receipt before mkdir, or build in a scratch staging directory and publish only after validation. This should not require deleting/replacing older proof.",
+      "status": "resolved-by-root",
+      "resolution": "All input copies, final summary/exit assertions and README construction now occur in a separately named scratch TemporaryDirectory before final copytree."
+    },
+    {
+      "priority": 3,
+      "file": "/tmp/viento-assembly-input-map-return-20261207/package-proof.py",
+      "start": 23,
+      "end": 26,
+      "title": "Retain the independently cited full-regression-fix rerun log",
+      "issue": "full-regression-fix.json is copied and cited to explain the failed historical full run, but its independentFinalSourceRetest.log is full-regression-fix.log and that existing 1.8KB log is absent from the copy/compression list. The packaged report will name evidence that disappears when task scratch is later cleaned.",
+      "recommendation": "Pack full-regression-fix.log and document the compressed filename (or adjust the packaged report reference to the retained .gz copy).",
+      "status": "resolved-by-root",
+      "resolution": "full-regression-fix.log is now compressed into the proof, the README names its .gz filename, and the initial failed full-run exit receipt is also retained."
+    },
+    {
+      "priority": 2,
+      "file": "/tmp/viento-assembly-input-map-return-20261207/package-proof.py",
+      "title": "Keep the staging TemporaryDirectory owner distinct from stage loop strings",
+      "initialPackagerSha256": "0bb22e4e45de77c8ca3392f72d7fdcc56e09ab3aa17eead2b49bbc35a3102999",
+      "issue": "The first staging fix reused stage as a loop variable; CPython disposed the TemporaryDirectory and removed prepared evidence, and later stage.cleanup would fail on a string after repository copying.",
+      "initialProbe": "review-proof-staging-probe.json",
+      "status": "resolved-by-root",
+      "resolution": "The TemporaryDirectory owner is now proof_stage in construction, path capture and cleanup. stage loop strings remain independent.",
+      "verification": "Final AST/control-order checks plus scratch fixed probe retain the evidence across both loop stages and clean up successfully."
+    }
+  ],
+  "openFindings": []
+}

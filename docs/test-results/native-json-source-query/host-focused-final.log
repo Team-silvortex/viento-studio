@@ -1,0 +1,730 @@
+TAP version 13
+# Subtest: backend descriptors detach and recursively freeze every admitted field
+ok 1 - backend descriptors detach and recursively freeze every admitted field
+  ---
+  duration_ms: 2.801163
+  type: 'test'
+  ...
+# Subtest: descriptor schema rejects unknown, missing and host implementation fields
+ok 2 - descriptor schema rejects unknown, missing and host implementation fields
+  ---
+  duration_ms: 0.796526
+  type: 'test'
+  ...
+# Subtest: identities, versions and lists remain bounded unique descriptor data
+ok 3 - identities, versions and lists remain bounded unique descriptor data
+  ---
+  duration_ms: 0.984711
+  type: 'test'
+  ...
+# Subtest: plan schemas and runtime protocol schemas are explicit separate declarations
+ok 4 - plan schemas and runtime protocol schemas are explicit separate declarations
+  ---
+  duration_ms: 1.384362
+  type: 'test'
+  ...
+# Subtest: project plans admit explicit runtime protocols one through eleven without changing author schema
+ok 5 - project plans admit explicit runtime protocols one through eleven without changing author schema
+  ---
+  duration_ms: 0.848225
+  type: 'test'
+  ...
+# Subtest: execution operations require seven explicit booleans without support inference
+ok 6 - execution operations require seven explicit booleans without support inference
+  ---
+  duration_ms: 2.627186
+  type: 'test'
+  ...
+# Subtest: namespaced native extension metadata never implies runtime or GPU support
+ok 7 - namespaced native extension metadata never implies runtime or GPU support
+  ---
+  duration_ms: 0.598796
+  type: 'test'
+  ...
+# Subtest: descriptor admission refuses accessors and inherited authority before getters run
+ok 8 - descriptor admission refuses accessors and inherited authority before getters run
+  ---
+  duration_ms: 0.327608
+  type: 'test'
+  ...
+# Subtest: nonserializable, cyclic, sparse, overdeep and oversized DTOs fail closed
+ok 9 - nonserializable, cyclic, sparse, overdeep and oversized DTOs fail closed
+  ---
+  duration_ms: 0.651518
+  type: 'test'
+  ...
+# Subtest: support checks admit known plans and platforms with or without optional plan data
+ok 10 - support checks admit known plans and platforms with or without optional plan data
+  ---
+  duration_ms: 0.623462
+  type: 'test'
+  ...
+# Subtest: unsupported plan format, kind and schema diagnose source without choosing a fallback
+ok 11 - unsupported plan format, kind and schema diagnose source without choosing a fallback
+  ---
+  duration_ms: 0.495298
+  type: 'test'
+  ...
+# Subtest: missing feature diagnostics retain the scene source and original capability order
+ok 12 - missing feature diagnostics retain the scene source and original capability order
+  ---
+  duration_ms: 0.261702
+  type: 'test'
+  ...
+# Subtest: all execution, platform, plan and capability rejections remain independently visible
+ok 13 - all execution, platform, plan and capability rejections remain independently visible
+  ---
+  duration_ms: 0.239863
+  type: 'test'
+  ...
+# Subtest: malformed support requests and plan DTOs cannot bypass validation
+ok 14 - malformed support requests and plan DTOs cannot bypass validation
+  ---
+  duration_ms: 1.832986
+  type: 'test'
+  ...
+# Subtest: UI support convenience is explicit, operation-specific and fail closed
+ok 15 - UI support convenience is explicit, operation-specific and fail closed
+  ---
+  duration_ms: 0.549083
+  type: 'test'
+  ...
+# Subtest: portable middleware executes in an isolated JavaScript realm without host globals
+ok 16 - portable middleware executes in an isolated JavaScript realm without host globals
+  ---
+  duration_ms: 14.438835
+  type: 'test'
+  ...
+# Subtest: host registry captures implementations once and only exposes detached transport data
+ok 17 - host registry captures implementations once and only exposes detached transport data
+  ---
+  duration_ms: 2.257435
+  type: 'test'
+  ...
+# Subtest: non-Godot adapter runs through production build and frozen runtime without engine-specific conventions
+ok 18 - non-Godot adapter runs through production build and frozen runtime without engine-specific conventions
+  ---
+  duration_ms: 123.486087
+  type: 'test'
+  ...
+# Subtest: missing build capability or unsupported plan refuses before tool probes and output publication
+ok 19 - missing build capability or unsupported plan refuses before tool probes and output publication
+  ---
+  duration_ms: 81.60015
+  type: 'test'
+  ...
+# Subtest: unsupported runtime modes, foreign backend and changed adapter refuse before tool identification or session creation
+ok 20 - unsupported runtime modes, foreign backend and changed adapter refuse before tool identification or session creation
+  ---
+  duration_ms: 55.840052
+  type: 'test'
+  ...
+# Subtest: new adapters require their execution fingerprint; stored entry/kind/tool declarations never redirect execution
+ok 21 - new adapters require their execution fingerprint; stored entry/kind/tool declarations never redirect execution
+  ---
+  duration_ms: 60.313791
+  type: 'test'
+  ...
+# Subtest: malformed generated file/resource maps are refused before any output is created
+ok 22 - malformed generated file/resource maps are refused before any output is created
+  ---
+  duration_ms: 152.567893
+  type: 'test'
+  ...
+# Subtest: validated generated buffers, maps and metadata are detached before asynchronous publication
+ok 23 - validated generated buffers, maps and metadata are detached before asynchronous publication
+  ---
+  duration_ms: 22.769957
+  type: 'test'
+  ...
+# Subtest: generic phase failure cannot become success when a backend omits failure diagnostics
+ok 24 - generic phase failure cannot become success when a backend omits failure diagnostics
+  ---
+  duration_ms: 0.451779
+  type: 'test'
+  ...
+# Subtest: editor service publishes capabilities and drives the host-selected adapter while rejecting execution options from transport
+ok 25 - editor service publishes capabilities and drives the host-selected adapter while rejecting execution options from transport
+  ---
+  duration_ms: 168.255506
+  type: 'test'
+  ...
+# Subtest: historical Godot build records without the new execution fingerprint still run with unchanged generated bytes
+ok 26 - historical Godot build records without the new execution fingerprint still run with unchanged generated bytes # SKIP Set VIENTO_GODOT_BIN for actual historical Godot compatibility.
+  ---
+  duration_ms: 0.191312
+  type: 'test'
+  ...
+# Subtest: build UI checks a frozen plan, submits that snapshot, and waits for an explicit run
+ok 27 - build UI checks a frozen plan, submits that snapshot, and waits for an explicit run
+  ---
+  duration_ms: 531.235237
+  type: 'test'
+  ...
+# Subtest: tool identity checks preserve approved plans, author drafts and control input through closing and reopening
+ok 28 - tool identity checks preserve approved plans, author drafts and control input through closing and reopening
+  ---
+  duration_ms: 451.181774
+  type: 'test'
+  ...
+# Subtest: tool failures disable execution, preserve plan checks and render only safe status text
+ok 29 - tool failures disable execution, preserve plan checks and render only safe status text
+  ---
+  duration_ms: 382.400826
+  type: 'test'
+  ...
+# Subtest: external tool checks use read polling and cannot start build jobs or another probe
+ok 30 - external tool checks use read polling and cannot start build jobs or another probe
+  ---
+  duration_ms: 226.00193
+  type: 'test'
+  ...
+# Subtest: legacy hosts hide tool checking and malformed identities cannot replace accepted build state
+ok 31 - legacy hosts hide tool checking and malformed identities cannot replace accepted build state
+  ---
+  duration_ms: 367.161302
+  type: 'test'
+  ...
+# Subtest: a lost tool-check response is reconciled by reading status without repeating the process
+ok 32 - a lost tool-check response is reconciled by reading status without repeating the process
+  ---
+  duration_ms: 296.15047
+  type: 'test'
+  ...
+# Subtest: offline author catalog blocks new plans and builds while preserving frozen execution, tools and runtime observations
+ok 33 - offline author catalog blocks new plans and builds while preserving frozen execution, tools and runtime observations
+  ---
+  duration_ms: 369.5151
+  type: 'test'
+  ...
+# Subtest: scene switching cannot reuse another scene plan or artifact
+ok 34 - scene switching cannot reuse another scene plan or artifact
+  ---
+  duration_ms: 441.030557
+  type: 'test'
+  ...
+# Subtest: saving a layout refreshes preview and invalidates the approved build plan without submitting a job
+ok 35 - saving a layout refreshes preview and invalidates the approved build plan without submitting a job
+  ---
+  duration_ms: 452.803701
+  type: 'test'
+  ...
+# Subtest: draft, creation, busy and browse guards prevent task submission even when context changed after rendering
+ok 36 - draft, creation, busy and browse guards prevent task submission even when context changed after rendering
+  ---
+  duration_ms: 472.659732
+  type: 'test'
+  ...
+# Subtest: closing a running task preserves it and polling, while dirty drafts still allow cancellation
+ok 37 - closing a running task preserves it and polling, while dirty drafts still allow cancellation
+  ---
+  duration_ms: 401.159534
+  type: 'test'
+  ...
+# Subtest: a lost submission response is reconciled with GET without resubmitting the task
+ok 38 - a lost submission response is reconciled with GET without resubmitting the task
+  ---
+  duration_ms: 301.519326
+  type: 'test'
+  ...
+# Subtest: diagnostics retain exact source coordinates, protect declined navigation, and render details as text
+ok 39 - diagnostics retain exact source coordinates, protect declined navigation, and render details as text
+  ---
+  duration_ms: 167.981523
+  type: 'test'
+  ...
+# Subtest: preview and diagnostic navigation focus the source editor after the dialog closes, preserving legacy callbacks
+ok 40 - preview and diagnostic navigation focus the source editor after the dialog closes, preserving legacy callbacks
+  ---
+  duration_ms: 603.133525
+  type: 'test'
+  ...
+# Subtest: late source navigation cannot close a reopened dialog or replace a newer navigation focus
+ok 41 - late source navigation cannot close a reopened dialog or replace a newer navigation focus
+  ---
+  duration_ms: 468.298238
+  type: 'test'
+  ...
+# Subtest: queued dialog-close focus is discarded when the dialog is reopened before the close event
+ok 42 - queued dialog-close focus is discarded when the dialog is reopened before the close event
+  ---
+  duration_ms: 369.467745
+  type: 'test'
+  ...
+# Subtest: multiple queued close events focus the final closed session only once
+ok 43 - multiple queued close events focus the final closed session only once
+  ---
+  duration_ms: 356.074328
+  type: 'test'
+  ...
+# Subtest: snapshot conflicts invalidate the approved plan and preserve original error details
+ok 44 - snapshot conflicts invalidate the approved plan and preserve original error details
+  ---
+  duration_ms: 315.594322
+  type: 'test'
+  ...
+# Subtest: an unconfigured tool permits planning and blocks build/run; unsupported hosts hide the entry
+ok 45 - an unconfigured tool permits planning and blocks build/run; unsupported hosts hide the entry
+  ---
+  duration_ms: 265.210856
+  type: 'test'
+  ...
+# Subtest: all build dialog user messages have English and Japanese translations
+ok 46 - all build dialog user messages have English and Japanese translations
+  ---
+  duration_ms: 4.197201
+  type: 'test'
+  ...
+# Subtest: asynchronous snapshot conflicts invalidate the plan after the job completes
+ok 47 - asynchronous snapshot conflicts invalidate the plan after the job completes
+  ---
+  duration_ms: 401.079294
+  type: 'test'
+  ...
+# Subtest: editor build context resolves generated source paths without changing the active draft
+ok 48 - editor build context resolves generated source paths without changing the active draft
+  ---
+  duration_ms: 18.736478
+  type: 'test'
+  ...
+# Subtest: source layout bridge uses the active draft, refreshes draft preview, and does not require a disk-write command
+ok 49 - source layout bridge uses the active draft, refreshes draft preview, and does not require a disk-write command
+  ---
+  duration_ms: 191.183406
+  type: 'test'
+  ...
+# Subtest: source layout bridge discards delayed opens after scene or dialog ownership changes
+ok 50 - source layout bridge discards delayed opens after scene or dialog ownership changes
+  ---
+  duration_ms: 623.157099
+  type: 'test'
+  ...
+# Subtest: source apply propagates live origin ownership to the asynchronous editor host
+ok 51 - source apply propagates live origin ownership to the asynchronous editor host
+  ---
+  duration_ms: 938.426279
+  type: 'test'
+  ...
+# Subtest: source apply bridge forwards the exact owner signal so cancellation retires final worker preparation
+ok 52 - source apply bridge forwards the exact owner signal so cancellation retires final worker preparation
+  ---
+  duration_ms: 189.136592
+  type: 'test'
+  ...
+# Subtest: problem rows belong to their task rather than the selected scene, and replaced rows cannot navigate
+ok 53 - problem rows belong to their task rather than the selected scene, and replaced rows cannot navigate
+  ---
+  duration_ms: 259.15443
+  type: 'test'
+  ...
+# Subtest: identical polling preserves problem navigation ownership while newer results revoke it
+ok 54 - identical polling preserves problem navigation ownership while newer results revoke it
+  ---
+  duration_ms: 294.6927
+  type: 'test'
+  ...
+# Subtest: malformed or foreign backend problems clear navigation and show an explicit unavailable result
+ok 55 - malformed or foreign backend problems clear navigation and show an explicit unavailable result
+  ---
+  duration_ms: 301.700385
+  type: 'test'
+  ...
+# Subtest: recipe materialization is offered only for a saved writable preview selection
+ok 56 - recipe materialization is offered only for a saved writable preview selection
+  ---
+  duration_ms: 375.730599
+  type: 'test'
+  ...
+# Subtest: materialized scene becomes the build selection and requires a fresh explicit plan
+ok 57 - materialized scene becomes the build selection and requires a fresh explicit plan
+  ---
+  duration_ms: 397.690942
+  type: 'test'
+  ...
+# Subtest: materialization host context reports session, selection and external busy state independently
+ok 58 - materialization host context reports session, selection and external busy state independently
+  ---
+  duration_ms: 401.784931
+  type: 'test'
+  ...
+# Subtest: successful plan displays input-action warning, keeps build available and navigates to the exact binding
+ok 59 - successful plan displays input-action warning, keeps build available and navigates to the exact binding
+  ---
+  duration_ms: 159.181721
+  type: 'test'
+  ...
+# Subtest: successful legacy project plan shows the non-blocking missing-input-map warning in all languages
+ok 60 - successful legacy project plan shows the non-blocking missing-input-map warning in all languages
+  ---
+  duration_ms: 166.188167
+  type: 'test'
+  ...
+# Subtest: build diagnostics explain invalid Unicode titles and link to their source
+ok 61 - build diagnostics explain invalid Unicode titles and link to their source
+  ---
+  duration_ms: 175.909443
+  type: 'test'
+  ...
+# Subtest: scene build: deterministic, movable, frozen bytes; portable planner has no host globals
+ok 62 - scene build: deterministic, movable, frozen bytes; portable planner has no host globals
+  ---
+  duration_ms: 125.837026
+  type: 'test'
+  ...
+# Subtest: scene build: rejects unknown features, missing references, invalid values and unbound resources at source fields
+ok 63 - scene build: rejects unknown features, missing references, invalid values and unbound resources at source fields
+  ---
+  duration_ms: 61.671395
+  type: 'test'
+  ...
+# Subtest: scene snapshot rejects links, missing images and unfinished source transactions without writes
+ok 64 - scene snapshot rejects links, missing images and unfinished source transactions without writes
+  ---
+  duration_ms: 47.271117
+  type: 'test'
+  ...
+# Subtest: scene snapshot detects an author edit during image capture
+ok 65 - scene snapshot detects an author edit during image capture
+  ---
+  duration_ms: 24.392229
+  type: 'test'
+  ...
+# Subtest: process lifecycle: missing tool, nonzero exit, bounded logs, timeout, cancellation and descendant cleanup
+ok 66 - process lifecycle: missing tool, nonzero exit, bounded logs, timeout, cancellation and descendant cleanup
+  ---
+  duration_ms: 569.251317
+  type: 'test'
+  ...
+# Subtest: build request validation and a missing engine never create an output or modify source
+ok 67 - build request validation and a missing engine never create an output or modify source
+  ---
+  duration_ms: 29.025071
+  type: 'test'
+  ...
+# Subtest: real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup
+ok 68 - real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup # SKIP Set VIENTO_GODOT_BIN to run the real Godot integration
+  ---
+  duration_ms: 0.225452
+  type: 'test'
+  ...
+# Subtest: project snapshot: generated template revision belongs to the displayed manifest
+ok 69 - project snapshot: generated template revision belongs to the displayed manifest
+  ---
+  duration_ms: 242.24243
+  type: 'test'
+  ...
+# Subtest: project snapshot: stale generated form cannot undo a concurrent rule change
+ok 70 - project snapshot: stale generated form cannot undo a concurrent rule change
+  ---
+  duration_ms: 252.761531
+  type: 'test'
+  ...
+# Subtest: project snapshot: file-backed template revision belongs to the displayed manifest
+ok 71 - project snapshot: file-backed template revision belongs to the displayed manifest
+  ---
+  duration_ms: 221.613157
+  type: 'test'
+  ...
+# Subtest: project snapshot: stale file-backed form cannot undo a concurrent rule change
+ok 72 - project snapshot: stale file-backed form cannot undo a concurrent rule change
+  ---
+  duration_ms: 227.580591
+  type: 'test'
+  ...
+# Subtest: project snapshot: reopening and editing only a label keeps template bytes and explicit parser rules
+ok 73 - project snapshot: reopening and editing only a label keeps template bytes and explicit parser rules
+  ---
+  duration_ms: 170.425004
+  type: 'test'
+  ...
+# Subtest: World v1: source authority, schema, deterministic identity and zero writes
+ok 74 - World v1: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 63.985186
+  type: 'test'
+  ...
+# Subtest: World v2: source authority, schema, deterministic identity and zero writes
+ok 75 - World v2: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 35.86437
+  type: 'test'
+  ...
+# Subtest: World v3: source authority, schema, deterministic identity and zero writes
+ok 76 - World v3: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 31.654853
+  type: 'test'
+  ...
+# Subtest: queries and CLI preserve exact numeric text and reject a stale source revision
+ok 77 - queries and CLI preserve exact numeric text and reject a stale source revision
+  ---
+  duration_ms: 41.113338
+  type: 'test'
+  ...
+# Subtest: missing, unknown and unparsed sources remain visible, with no guessed writable fields
+ok 78 - missing, unknown and unparsed sources remain visible, with no guessed writable fields
+  ---
+  duration_ms: 11.972263
+  type: 'test'
+  ...
+# Subtest: resource availability is an observation, never a verified content digest or design revision
+ok 79 - resource availability is an observation, never a verified content digest or design revision
+  ---
+  duration_ms: 16.90606
+  type: 'test'
+  ...
+# Subtest: queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+ok 80 - queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+  ---
+  duration_ms: 7.616838
+  type: 'test'
+  ...
+# Subtest: schemas describe actual read commands and only proposed ChangeSets
+ok 81 - schemas describe actual read commands and only proposed ChangeSets
+  ---
+  duration_ms: 12.191107
+  type: 'test'
+  ...
+# Subtest: the same portable projection executes with browser globals and preserves input records
+ok 82 - the same portable projection executes with browser globals and preserves input records
+  ---
+  duration_ms: 82.431304
+  type: 'test'
+  ...
+# Subtest: HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+ok 83 - HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+  ---
+  duration_ms: 481.031292
+  type: 'test'
+  ...
+# Subtest: one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+ok 84 - one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+  ---
+  duration_ms: 240.433332
+  type: 'test'
+  ...
+# Subtest: a completed shared read is never retained and later equal-length external source edits are observed
+ok 85 - a completed shared read is never retained and later equal-length external source edits are observed
+  ---
+  duration_ms: 173.902146
+  type: 'test'
+  ...
+# Subtest: native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+ok 86 - native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+  ---
+  duration_ms: 247.7024
+  type: 'test'
+  ...
+# Subtest: native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 87 - native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 173.506614
+  type: 'test'
+  ...
+# Subtest: native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 88 - native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+  ---
+  duration_ms: 185.855964
+  type: 'test'
+  ...
+# Subtest: native paired failures retain ordinary creation-error precedence after both inspection ports start
+ok 89 - native paired failures retain ordinary creation-error precedence after both inspection ports start
+  ---
+  duration_ms: 212.033606
+  type: 'test'
+  ...
+# Subtest: native final verification reads again and rejects an external edit after the shared directory capture
+ok 90 - native final verification reads again and rejects an external edit after the shared directory capture
+  ---
+  duration_ms: 217.008779
+  type: 'test'
+  ...
+# Subtest: CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+ok 91 - CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+  ---
+  duration_ms: 388.103925
+  type: 'test'
+  ...
+# Subtest: equivalent concurrent readers share one capture and one detached immutable observation
+ok 92 - equivalent concurrent readers share one capture and one detached immutable observation
+  ---
+  duration_ms: 9.908197
+  type: 'test'
+  ...
+# Subtest: settled captures are evicted before consumers can start another read
+ok 93 - settled captures are evicted before consumers can start another read
+  ---
+  duration_ms: 1.656948
+  type: 'test'
+  ...
+# Subtest: a shared rejection retains its error and evicts the failed capture for retry
+ok 94 - a shared rejection retains its error and evicts the failed capture for retry
+  ---
+  duration_ms: 1.15551
+  type: 'test'
+  ...
+# Subtest: synchronous capture exceptions are evicted without changing their error class
+ok 95 - synchronous capture exceptions are evicted without changing their error class
+  ---
+  duration_ms: 1.123525
+  type: 'test'
+  ...
+# Subtest: host factories, fixed roots and trusted capture policies never share a global cache
+ok 96 - host factories, fixed roots and trusted capture policies never share a global cache
+  ---
+  duration_ms: 1.585759
+  type: 'test'
+  ...
+# Subtest: mutating any shared nested data is denied and capture-owned data remains independently mutable
+ok 97 - mutating any shared nested data is denied and capture-owned data remains independently mutable
+  ---
+  duration_ms: 1.02356
+  type: 'test'
+  ...
+# Subtest: plain null-prototype data and property spelling survive detachment without prototype setters
+ok 98 - plain null-prototype data and property spelling survive detachment without prototype setters
+  ---
+  duration_ms: 0.954468
+  type: 'test'
+  ...
+# Subtest: accessors and mutable host handles are rejected without executing getters or serializers
+ok 99 - accessors and mutable host handles are rejected without executing getters or serializers
+  ---
+  duration_ms: 2.798842
+  type: 'test'
+  ...
+# Subtest: strict factory and read inputs cannot alter root, policy or cancellation through request options
+ok 100 - strict factory and read inputs cannot alter root, policy or cancellation through request options
+  ---
+  duration_ms: 0.920057
+  type: 'test'
+  ...
+# Subtest: one cancelled consumer does not cancel a shared capture or acquire its late result
+ok 101 - one cancelled consumer does not cancel a shared capture or acquire its late result
+  ---
+  duration_ms: 0.795315
+  type: 'test'
+  ...
+# Subtest: real v1 World reads preserve direct results, bytes and diagnostic provenance
+ok 102 - real v1 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 33.832026
+  type: 'test'
+  ...
+# Subtest: real v2 World reads preserve direct results, bytes and diagnostic provenance
+ok 103 - real v2 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 25.557205
+  type: 'test'
+  ...
+# Subtest: real v3 World reads preserve direct results, bytes and diagnostic provenance
+ok 104 - real v3 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 23.736584
+  type: 'test'
+  ...
+# Subtest: later reads detect same-size external edits with restored timestamps rather than reuse a completed revision
+ok 105 - later reads detect same-size external edits with restored timestamps rather than reuse a completed revision
+  ---
+  duration_ms: 29.709018
+  type: 'test'
+  ...
+# Subtest: resource availability is refreshed even when saved World revision remains identical
+ok 106 - resource availability is refreshed even when saved World revision remains identical
+  ---
+  duration_ms: 31.088541
+  type: 'test'
+  ...
+# Subtest: concurrent captures keep the original same-size content recheck and recover after conflict
+ok 107 - concurrent captures keep the original same-size content recheck and recover after conflict
+  ---
+  duration_ms: 29.850523
+  type: 'test'
+  ...
+# Subtest: pending transaction fences block readers and do not leave a rejected observation cached
+ok 108 - pending transaction fences block readers and do not leave a rejected observation cached
+  ---
+  duration_ms: 19.113853
+  type: 'test'
+  ...
+# Subtest: a transaction fence completed during capture is still rejected before publication
+ok 109 - a transaction fence completed during capture is still rejected before publication
+  ---
+  duration_ms: 34.587537
+  type: 'test'
+  ...
+# Subtest: a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting
+ok 110 - a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting
+  ---
+  duration_ms: 2.066482
+  type: 'test'
+  ...
+# Subtest: unavailable roots do not start a capture or prevent recovery when the host path returns
+ok 111 - unavailable roots do not start a capture or prevent recovery when the host path returns
+  ---
+  duration_ms: 1.73739
+  type: 'test'
+  ...
+# Subtest: source query rejects malformed pointers and missing fields before reading a workspace
+ok 112 - source query rejects malformed pointers and missing fields before reading a workspace
+  ---
+  duration_ms: 3.596694
+  type: 'test'
+  ...
+# Subtest: saved source and CLI share native UTF16 ranges without changing author files or lexical values
+ok 113 - saved source and CLI share native UTF16 ranges without changing author files or lexical values
+  ---
+  duration_ms: 96.991769
+  type: 'test'
+  ...
+# Subtest: nearest-container and scalar root semantics agree with the existing source locator
+ok 114 - nearest-container and scalar root semantics agree with the existing source locator
+  ---
+  duration_ms: 158.993823
+  type: 'test'
+  ...
+# Subtest: equal-length external edits with restored timestamps invalidate the old World revision
+ok 115 - equal-length external edits with restored timestamps invalidate the old World revision
+  ---
+  duration_ms: 35.424799
+  type: 'test'
+  ...
+# Subtest: missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+ok 116 - missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+  ---
+  duration_ms: 84.532142
+  type: 'test'
+  ...
+# Subtest: pending author recovery fence remains mandatory for source observation
+ok 117 - pending author recovery fence remains mandatory for source observation
+  ---
+  duration_ms: 8.448435
+  type: 'test'
+  ...
+# Subtest: diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+ok 118 - diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+  ---
+  duration_ms: 9.997247
+  type: 'test'
+  ...
+# Subtest: diagnostic source identities are not rebound to a mismatched revision or frozen object set
+ok 119 - diagnostic source identities are not rebound to a mismatched revision or frozen object set
+  ---
+  duration_ms: 0.621302
+  type: 'test'
+  ...
+# Subtest: ordinary saved plan diagnostics return the native source range without publishing source
+ok 120 - ordinary saved plan diagnostics return the native source range without publishing source
+  ---
+  duration_ms: 26.520258
+  type: 'test'
+  ...
+1..120
+# tests 120
+# suites 0
+# pass 118
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 12368.171386

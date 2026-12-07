@@ -1,0 +1,2890 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "checkedAt": "2026-12-07T05:42:21.937220+00:00",
+  "executionOwner": "/root/release_version_audit; original run completed before stop coordination reached it",
+  "commandReportedByExecutionOwner": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "crates/viento-studio-core/Cargo.toml",
+    "--target-dir",
+    "/tmp/viento-release-0.3.5/core-target"
+  ],
+  "commandExitCodeReportedByExecutionOwner": 0,
+  "logTestResults": [
+    {
+      "status": "ok",
+      "passed": 376,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    },
+    {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0
+    }
+  ],
+  "counts": {
+    "passed": 425,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 0
+  },
+  "toolsObservedAtFinalization": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  },
+  "log": {
+    "path": "/tmp/viento-release-0.3.5/core-tests.log",
+    "bytes": 47475,
+    "sha256": "c252007cb7f8c85851153658747202f7adef4b43e05317f48a8a664e54aedaf6"
+  },
+  "preservation": {
+    "method": "No immediate pre-run hash capture was retained by the original runner. Independently compare all seven lockfiles and all Rust/core source against the earlier frozen mainline baseline, with package-lock.json and src-tauri/Cargo.lock explicitly substituted by the pre-test release version-after receipt. Also compare two post-run exact captures. Do not read this as runner-captured before/after.",
+    "earlierFrozenBaseline": {
+      "path": "/tmp/viento-physics2d-multibody-20261207/baseline.json",
+      "sha256": "a14608980fed761229b1a987e07b4ccc39aaca2a35760fafc36ef6f7de90ccc8",
+      "fileCount": 19814
+    },
+    "releaseVersionAfterReceipt": {
+      "path": "/tmp/viento-release-0.3.5/version-audit.json",
+      "sha256": "fe66ad9fb7eac88acb09e09e6ddb60936a70d2a2e26eba992cbefa283b0c1bb2"
+    },
+    "expected": {
+      "locks": {
+        "crates/viento-bevy-runtime/Cargo.lock": {
+          "sha256": "020a9107ef3963bff994b8519f8cdc40e794bc6f8a4a05f6822c2f000328fce1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/Cargo.lock": {
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/Cargo.lock": {
+          "sha256": "b6e445a85161e11570c918b25bee60b966be4c1c35338433932296efb4258b81",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/project-menu/browser/native-import-Cargo.lock": {
+          "sha256": "b337700dd211c8196fa5c55996f9741555ede9d6127b592e4c9e42fc1fdc6e7e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "package-lock.json": {
+          "sha256": "3c4b1ae121216b9c8ee050df7ad534a1984cc37420a09d3d03af505922dd445d",
+          "source": "explicit-release-version-after-receipt"
+        },
+        "scripts/backends/bevy-rust/Cargo.lock": {
+          "sha256": "6e10bacff1b1e21af9e72a4026edfc7edf06ba5e28dc4e7eb32358e015c7e25f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/Cargo.lock": {
+          "sha256": "757098d9a077f21a10363a54c3e9e6c37ccea7ab7a31c857decbc576d6ee37ac",
+          "source": "explicit-release-version-after-receipt"
+        }
+      },
+      "core": {
+        "crates/viento-studio-core/Cargo.lock": {
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/Cargo.toml": {
+          "sha256": "c6678822a9daa9f9292dd0153ac881292f5784f836333e43bfb55a72539a6095",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72",
+          "source": "earlier-mainline-frozen-baseline"
+        }
+      },
+      "allRust": {
+        "crates/viento-bevy-runtime/src/main.rs": {
+          "sha256": "1e3d6950563a26e64ab625c341e8809dcdb67b19af13db01059e03e4760b6417",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-bevy-runtime/tests/cli.rs": {
+          "sha256": "bf4b6c7599e7bd2174855cfddc75f8c2c2c233539c2ff0e4d42960c52275dd99",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/mobile-storage.rs": {
+          "sha256": "8639c91d80d139dac2f8950ab51e45779b0a971bf60929bac1d4ed237aa6afad",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/workspace-archive.rs": {
+          "sha256": "a0da33912aae19f58b6cd6c38d577534b2defb4b038f5566d154a0cf482c56e5",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/project-menu/browser/native-import-wrapper.rs": {
+          "sha256": "f1cb58a06ebf1a20b84687ca9b22b2ce66bfd16cc1c73cbbfe2c7a3f6fb9dcfd",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "docs/test-results/scene3d-distribution-authoring/initial-producer/scene3d_distribution_patch.rs": {
+          "sha256": "bd3df24603d1191c76e1e978605c08111bb2745aca9c9fb27dbddb4829b11805",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "scripts/backends/bevy-rust/src/behavior_sources.rs": {
+          "sha256": "fef1cd4536fc497f780d65435640f4d5d9fd14d29d6da034e06e42303595fdaf",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "scripts/backends/bevy-rust/src/main.rs": {
+          "sha256": "59c64d0ff86ee7d5e8adae1b431919cc2107577dc6122fa66c4b6b460de69379",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "scripts/backends/bevy-rust/src/runtime.rs": {
+          "sha256": "566e585520914e36850eca9318170993db38b4aa7379879eae32f0a2e91f6f7b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/build.rs": {
+          "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/examples/mobile-storage.rs": {
+          "sha256": "cb4ae7fe6f0df6ca91f80c0b632b4b6b451938e00af42c3895886930edb3fa96",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/examples/workspace-archive.rs": {
+          "sha256": "d10b0a82925eebd0659fc762e663b32c84708a6e3234fc5447b28a4b1add6682",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/close_state.rs": {
+          "sha256": "06f5639c1f9f9e086ee73de9b81e1a3a9a09a4b2436980826c4b5c92c891c11b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/desktop_host.rs": {
+          "sha256": "cf5ef9448848178d8084782712545ed9aa3017e6a9bf16d14112495f8b6bd5e8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/export.rs": {
+          "sha256": "f050442c347327ec0cab6c1cd6f871eb5765d801783216d28376b88f7d46e96e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/lib.rs": {
+          "sha256": "895e72d93535ddead16d8d78cf87a6be3304c2ba6042f0324ba15940256be6ae",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/main.rs": {
+          "sha256": "6ab31a3804436e59450c40b705df1040d671a25e9d402f94a56ca211c5b4c13f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/media_runtime.rs": {
+          "sha256": "b655040d5e2073b892985787d89d59ed0d6e07291fea6eda6b0e1e7817bdf93a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/mobile_archive.rs": {
+          "sha256": "580e5e757e5c0aa9c9e197c2593f604aab3d86425bdd63b503e08fdb995f20cf",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/mobile_host.rs": {
+          "sha256": "c67f0605e004c3aa7e3f4b50ac7f808803e4f8c4825f88596f7153ef60f4c072",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/mobile_storage.rs": {
+          "sha256": "a22f2b25771a34396d720189f0cc2cdb0540fcafe72c3391bdc9696bc12cb643",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/mobile_transfer.rs": {
+          "sha256": "f407ced01f4c77d927163c737b73ad6d5bea2e7d27aa0e16a5dc3c4f1978be84",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/preferences.rs": {
+          "sha256": "21cd709cf08108333dbd039507fc23a802e7d221309937bb4416a753b0eeba8e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/project_templates.rs": {
+          "sha256": "efd68fbd807b76ef8b912cc5b941b93f88bf9c3ae30c37e1648f6708e10102ae",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/src/workspace.rs": {
+          "sha256": "388f1b0f9905ee561ba7a4cafe7b91d3b341635832dff757c5368eebbbeff880",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/tests/glib_variant_iter.rs": {
+          "sha256": "5ff1e921944fd3bf73354d483ef732f28da1f4f6f1bb1310c0a5d8e0204ba48f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/benches/gstring.rs": {
+          "sha256": "17387e7dab0bd4002cc8b4bac315e60a171a271b152acaebe709551f4d494589",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/alias.rs": {
+          "sha256": "55c23867766bc1f570c9d51dd165eb0f96ba606eae6ee4c15d9f3c7a8ccd19e5",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/checksum.rs": {
+          "sha256": "2c7f7d139aff5a28ba1672f633e0f76a79e4527e5abed0d9d588d823a3002646",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/constants.rs": {
+          "sha256": "c2fa5757279dcc2a357daa56cef643c622b2c387ddc48f88024f67bb72a4cd00",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/date_time.rs": {
+          "sha256": "fc05d7c90e522d5ef1cb7cef6d41de49b8357a8349c48745dff3f769b42d0fda",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/enums.rs": {
+          "sha256": "70685084d7462df9cf4f9a1a5254b298f0de8ea587cbd7f8ff28e468c306386a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/flags.rs": {
+          "sha256": "c2f77a0bdeeea8af3d0a39d7afeb2b75affae58905522b5fa65922d460052d4e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/functions.rs": {
+          "sha256": "e9b0cd6ddde7a2fcb157221e712d9f33f419aeae1aa3d206987ebce526152e7e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/key_file.rs": {
+          "sha256": "263c41a0df370671ef65dbf77f4a1311c349ebbb2a7b6d0a4a19525d57788e9d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/main_context.rs": {
+          "sha256": "6c8d3b897b821e73e1653aeff2ddfcffcfd7dd3805bb1d850656c1b8100cab84",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/main_loop.rs": {
+          "sha256": "79d3273a2e8357b7d1cf2e3d53ed98e85f3260ae9780a7a559234c0d2d797b57",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/markup_parse_context.rs": {
+          "sha256": "979a1e49c8cd5cbca751d40cb37defe20c2f0a72dd9e4b65838c527d0ae0d291",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/mod.rs": {
+          "sha256": "74aa2e241ebca146a4843974b2c83087bc93fb71e70d86d2011172cbc5616ce4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/source.rs": {
+          "sha256": "b2360784363f49c9a2e63e2e7873bc478d93eb09dda22f0018ee69b84a5f92b8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/time_zone.rs": {
+          "sha256": "62a86aac66665ec0843bb0ad0d202d72b03224b4b072895034c7daf1f09aba81",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/auto/uri.rs": {
+          "sha256": "dd30e5981df044c95a3900c983da28c06fd8fa399b03c76acb45ec2f6c59fcae",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/boxed.rs": {
+          "sha256": "1bb1a003c82fc5903b398aef6f07d8f828446eff0a793e4aa94abbadff79f3fa",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/boxed_any_object.rs": {
+          "sha256": "bd11c46e03dea925ae9b15ba6c2c70f38e207aa70530f30c4a1e7b7322f19404",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/boxed_inline.rs": {
+          "sha256": "9dd644d5be6a11e8a56dbb16f70c1570affdeceaaf2622f88d661fa5769b487d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/bridged_logging.rs": {
+          "sha256": "a74ff5afc558ac072d083703d234bb79d77362d56c6a2b50934c49a7abfe0eb1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/byte_array.rs": {
+          "sha256": "b859699a50b69878cbf4d7d83c25a3e34402147bc7febe481e92c6d01e31898c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/bytes.rs": {
+          "sha256": "2c4d37050af422a475380fdc05dda58a5179b7a54ac67d14e8ab1131833f5619",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/char.rs": {
+          "sha256": "edb208444ce0760c6b52a86e90db0fe2b18472c2436f75b2d241acfaeb89c3f6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/checksum.rs": {
+          "sha256": "fc98c34788d878d2461a394b442a4d8797602b3d380d96260c71160c552faa6f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/clone.rs": {
+          "sha256": "87ff5bf8fca591fb8236d61c8b1bee0db54c645b0af1c1f97dd36298c4f0f79b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/closure.rs": {
+          "sha256": "2008243add8ac242fad14e79626ba4fcf3eac2eed72666ae9f9936bad163714a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/list.rs": {
+          "sha256": "53887e634a8dc22fd79ad7d38f9e914d06a013061831f5e4bd2ba9095c668220",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/mod.rs": {
+          "sha256": "0a6967d4d9f22bcfa6dcc35b2ce4f26ce1cc82f83111812ab0815f4b33e2c81f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/ptr_slice.rs": {
+          "sha256": "6fcb10ac7d9b4ba58cdbed9dc0ad40a4f4d4f608a3572403f8a7c77fc99c2221",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/slice.rs": {
+          "sha256": "64d450ea2799db681a2d8d505bcac94c9f3a9ab0e52deb8c7ad0eada7d9b15a8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/slist.rs": {
+          "sha256": "15b7ae76a09001e2df9c43feed8f28e06385d6032d53010358e58eb4a693e54b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/collections/strv.rs": {
+          "sha256": "e519528d5006592cf682be0ddca09a7eb2b5997115df28184b19e81881c03f03",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/control_flow.rs": {
+          "sha256": "9610f16228f2f57a426fbb0c8a9513cb22631d0dc52fa65dfdc5f5372757a40e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/convert.rs": {
+          "sha256": "78fb8fa4fcc6d4c42be9eacb782f456daa35fdab20698dbcc1b67c11e66cb05a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/date.rs": {
+          "sha256": "bed49f44abb204d94c062f137f7a39e3ad722adf90b11b833aaae12733871650",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/date_time.rs": {
+          "sha256": "99cff4cd4e19d57bf81187bc6e74fe7f6936cbb6575728027bfe16595ec478d4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/enums.rs": {
+          "sha256": "a436d253d4f03bffacb488a890784304f231297607460c49ceab64bef21e5338",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/error.rs": {
+          "sha256": "7350aca6f26e415d3fe653c6ec94e1e6b735d3f2cefbdae7131cb1342762b29a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/exit_code.rs": {
+          "sha256": "a3de4048a143860c2d38dd1067b91bc52da9c3994491d5f8ca5187100739ff48",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/future_with_timeout.rs": {
+          "sha256": "59c508f47dd247b680ed4a31f05124ae753845a5416c8fec0e31f6218849972c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding.rs": {
+          "sha256": "9fcf34d5a4e30234890ecf00af8c7b73362597d12007483d630c6fa94099106b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding_group.rs": {
+          "sha256": "fa4186b216f273ad2d7d531018d60a4b2a68243e1c1526f20d11bc10dc45b662",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/flags.rs": {
+          "sha256": "9a900bdfccfa61f6b222df9cc2bd1859438f72fc17cbe807a268a17079599af3",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/mod.rs": {
+          "sha256": "71208f4ba80a250bd47ea5216e17da250b344f6e5c8cbd2fc154771bab0f1124",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/signal_group.rs": {
+          "sha256": "5ccbc1ee15564464d8107baf2631daa5dd426f8649d9710679f49f1407797a2b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding.rs": {
+          "sha256": "ff7537c94681056aba4cdb603653e1d781ae2d2c6728d55fc5b8b9786b13758a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding_group.rs": {
+          "sha256": "79705410a96508115ab8a601e13251a27a62507e93b1c88f9c90c590ed6f302b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/flags.rs": {
+          "sha256": "6c2bb2afff339f54225ebbe9d4ab7ef06e8f783612e1e079bc18a3be6ef0ba1d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/mod.rs": {
+          "sha256": "ad5a8530e2bb7e3a4e49d9d78f66451b0aa8c5b16b88e7185c4a8759d5aa3329",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gobject/signal_group.rs": {
+          "sha256": "17eb4995d8f13d37d25d3a0465ca135d69fc4e548db712c2bd80c5419d8812e6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gstring.rs": {
+          "sha256": "f3fe8d70bd1e58b070d4ed9d34cdd3e39f511f341424a632b9d8acdf2aec8741",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/gstring_builder.rs": {
+          "sha256": "bfb1b131433531af2efa8765853ef35bbe02dc86120a04b55e6ec97e60cc8fac",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/key_file.rs": {
+          "sha256": "018b398bc1bd50fd0f9925408d6898d2974c7f510d79575cb655dad7e17243de",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/lib.rs": {
+          "sha256": "70abc92bf0d02f3c4989034501065cdf64d70901e511f6720d8cd65fcbb662e1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/log.rs": {
+          "sha256": "d5458fa20083efdd1f46bc1464d46fcd32fb1af926f3151881f0c0ec37e330e1",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/main_context.rs": {
+          "sha256": "a1dc45489f318659f0c4a94d3143807270e6cce6a8d127afa25944838ce66b25",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/main_context_channel.rs": {
+          "sha256": "e619173fc993bb1ffa350ef692b50b3b268ed5b294208caede8271ae742d80e8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/main_context_futures.rs": {
+          "sha256": "49a56a433d4f57929d7ced0d438b8dcdbe05b78d097e28d27ead09821cb802be",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/manual_functions.rs": {
+          "sha256": "8e9bea0686535b5a464c82fe8b0356734e82c6aafe8bec9c717d208a6fb76059",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/object.rs": {
+          "sha256": "61304201fc2dd2ec7d0e8db7343bc62db6e9c81be07b2b16ad3f530a8972f017",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/param_spec.rs": {
+          "sha256": "3ffc0efc67226b180ae4f625d6579749c1d74e58fc8790d4ad837697a65ea3ff",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/prelude.rs": {
+          "sha256": "75479bc1c16d719f472d44f08450b6972af5b4b18a77bcba381fa34428b0a567",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/property.rs": {
+          "sha256": "c35ba9d518b0866f4bd07de5b2433fd70ef0ed38a1fb68839d2e481ab77bd887",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/quark.rs": {
+          "sha256": "edfba293a1a4fcce1d057f961a182fd6aa5bfe142ecf03a692593d6951a1af5c",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/shared.rs": {
+          "sha256": "24678285b9553298767c5a866aa9005dd84e0b3dae4760fcbbc6d3bf32adab8a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/signal.rs": {
+          "sha256": "09af50bf7e406b7c36f0fcbcfdb2855d6db259ca14fd4922c25c13b62db45b1d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/source.rs": {
+          "sha256": "2b5ed41c030a532be71b8525f73e6097d43380899e352dc2b1db07e4ff2d4cc5",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/source_futures.rs": {
+          "sha256": "7d2fde280f9830916e3392eb7cdb69e1dd731084089699a2ad1bc0ddcb7dbcd6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/basic.rs": {
+          "sha256": "e671bd06f057c34b0b0b1dbb8c2b49c1d088b8697a0143d592969162744601ae",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/boxed.rs": {
+          "sha256": "77825d5f8f7c6a2c78e10a696bbcd379984c1174ab9e3ce5a67d0942c38c4d16",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/interface.rs": {
+          "sha256": "7ce87736717fdba007b649501e6cd4121c69e18a6cf0bcaf79a5512b4864ca53",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/mod.rs": {
+          "sha256": "c3b6cb807d4e5ba7bd88153fedff76de11bcd53797905fc94d1dfadc51caa3c9",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/object.rs": {
+          "sha256": "77da557b5e346ae3cde5ddfe525eeba22054b5beeb8335ae4a54a95cafab8701",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/object_impl_ref.rs": {
+          "sha256": "7395e7e9bd5f8e6221883daaf2918758171bd75a002c5ec45b3099449a088c5d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/shared.rs": {
+          "sha256": "d60b0164b5d71412d9e7ef7a405cf730eecc3825dea2889810512124f50aae80",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/signal.rs": {
+          "sha256": "006c9ad5a763fa2922b933f18b19b253d771f4a89e3115acca9c445c26c361b2",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/subclass/types.rs": {
+          "sha256": "a2ad0aa5a551d95e73eb31d0339007bc615ebcbdf72953a92ddcc66ba09f4e4e",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/thread_guard.rs": {
+          "sha256": "33995f6ba5bb78698ce049be3129579b9d7cc7d101b64bc8252e2d46150369a8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/thread_pool.rs": {
+          "sha256": "82766026df3d2f06fc4917eab56c4c205d95eaebd46b06f3c53ec4b406b2b050",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/time_span.rs": {
+          "sha256": "7c0ca119e080a460d2e2f4d92d0e4b2909e215b52126351a74d2c4f2a0d94857",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/time_zone.rs": {
+          "sha256": "8f54373db83b228a3459d71c18b3229fe37646fe3deeba23ad5592f6f5aad9d9",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/translate.rs": {
+          "sha256": "f7b8c4b8a778e02d9ab18a1e018c27504e79e77b78353805bce156c694a0e85f",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/types.rs": {
+          "sha256": "37137fe328dd321ceb4c9bfb439b40c630204711d4b24cc78c31800f539be4af",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/unichar.rs": {
+          "sha256": "b489b849e3d7fbfd6563f43526d07647c5344e25f3a0a27803294f2695b7b9ce",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/unicollate.rs": {
+          "sha256": "0bf8fe3d5aca3dc7f9ebba97984b775f0bcbf3b158cdfac03fc71c5b2a11f77d",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/utils.rs": {
+          "sha256": "3c05a182c7e19409198d560e04de9136d3dbbb6beba166def08a76c181be75df",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/value.rs": {
+          "sha256": "37eb2396c22f6eec372da9561d2c1651e4a9aff1f5fc634ac6db78f885f8be80",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/value_array.rs": {
+          "sha256": "61b40654fe0771b5fafde9b54f2fba8db9c81cb27f114376024b66b775a785e7",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/variant.rs": {
+          "sha256": "b48295eca732e862b2c5347ee431c2f800c7b0c6b30f6a0f0879cd16fe13eb9b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/variant_dict.rs": {
+          "sha256": "7b22eeb2804a2ec07d32612b712374559f23ed1e2cc59f0d05b7f28e168d706b",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/variant_iter.rs": {
+          "sha256": "a0f5ee8acb8faa089bcdfbc9a57372609fce7654026ccef7d9a224d05a654ccc",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/variant_type.rs": {
+          "sha256": "3e0ed2dd6119876bac19599b3aa729d5252d5449fe7f40329fb702c8f224c6b8",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/win32.rs": {
+          "sha256": "a221643d9be5f9cee911fad60890d3727fdd700f70da6dcf947b2631be2fcee6",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/src/wrapper.rs": {
+          "sha256": "1356b5423ac469b1778a6f06d3855251f5f8f5246bbbe05812502deeadadca54",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/check_gir.rs": {
+          "sha256": "8984c8e380221bb61475e329b6206eaa5702efe7e3501ec14e56e0e7773e0101",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/clone.rs": {
+          "sha256": "2aee80da279e7072e853bcf15088e56748aebad3c9e15d1c3c62db0c0541f3d5",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/derive.rs": {
+          "sha256": "59ec971ff0de81728ddd8c528f590e962090a0eadda276b75951745b0aaf6b40",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/log.rs": {
+          "sha256": "04bb3d80acd39e8f58660ec590087e8a3f414794be97fcbe86535f6356182204",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/print.rs": {
+          "sha256": "07baf16c95976c35723a9e0ba4fe1b5d1916f22887a358a76b1010ade6aa4d87",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/structured_log.rs": {
+          "sha256": "023503c632375ce1f3196fa1249e1b7a79aedfa28b458036657ea0b389064b05",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/01-auto-send-sync.rs": {
+          "sha256": "8ff975b8f4b5c94c4cb823f27668446e3f8da5c0cf359e1bd8ac6a86334d1aa4",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/02-no-auto-send-sync.rs": {
+          "sha256": "39d1a1dd156bc2eaaf6a5ca57525b1f9c5b069ac6ee70ecea9455138c2eebe13",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/03-object-no-auto-send-sync.rs": {
+          "sha256": "f7d3ae563cbb02b07253b396bb9af5fa31394e4d64ee9b6d4ffa1641e1a50b52",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/04-auto-send-sync-with-send-sync-parent.rs": {
+          "sha256": "6832dc8851d0fdabc906acc1af8234d8ae1143a1fe8f7d7f2134e706538b6dbe",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/05-no-auto-send-sync-with-non-send-sync-parent.rs": {
+          "sha256": "2b05fad36e3311bd1f6bef737431b96bbbb579b3071aef685debaaa16b95cbda",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/06-no-auto-send-sync-with-non-send-sync-ffi-parent.rs": {
+          "sha256": "a37119bff708de5c84e8a82affa6cc9abe73595b08c9e0539d9cbe33af5e9f7a",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest.rs": {
+          "sha256": "06fd13974d96c0a21ce9a906010f82db1fdf1b17c192716510cc93ed2ef79547",
+          "source": "earlier-mainline-frozen-baseline"
+        },
+        "src-tauri/vendor/glib/tests/value.rs": {
+          "sha256": "c796ea2b30559e9c8ab6ebbb6c59c575d365a27b461c20f9ca0b1989dbe01d79",
+          "source": "earlier-mainline-frozen-baseline"
+        }
+      }
+    },
+    "postRunCapture1": {
+      "locks": {
+        "crates/viento-bevy-runtime/Cargo.lock": {
+          "bytes": 43308,
+          "sha256": "020a9107ef3963bff994b8519f8cdc40e794bc6f8a4a05f6822c2f000328fce1"
+        },
+        "crates/viento-studio-core/Cargo.lock": {
+          "bytes": 2675,
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/Cargo.lock": {
+          "bytes": 14909,
+          "sha256": "b6e445a85161e11570c918b25bee60b966be4c1c35338433932296efb4258b81"
+        },
+        "docs/test-results/project-menu/browser/native-import-Cargo.lock": {
+          "bytes": 14919,
+          "sha256": "b337700dd211c8196fa5c55996f9741555ede9d6127b592e4c9e42fc1fdc6e7e"
+        },
+        "package-lock.json": {
+          "bytes": 11303,
+          "sha256": "3c4b1ae121216b9c8ee050df7ad534a1984cc37420a09d3d03af505922dd445d"
+        },
+        "scripts/backends/bevy-rust/Cargo.lock": {
+          "bytes": 43310,
+          "sha256": "6e10bacff1b1e21af9e72a4026edfc7edf06ba5e28dc4e7eb32358e015c7e25f"
+        },
+        "src-tauri/Cargo.lock": {
+          "bytes": 130112,
+          "sha256": "757098d9a077f21a10363a54c3e9e6c37ccea7ab7a31c857decbc576d6ee37ac"
+        }
+      },
+      "core": {
+        "crates/viento-studio-core/Cargo.lock": {
+          "bytes": 2675,
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396"
+        },
+        "crates/viento-studio-core/Cargo.toml": {
+          "bytes": 503,
+          "sha256": "c6678822a9daa9f9292dd0153ac881292f5784f836333e43bfb55a72539a6095"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "bytes": 11487,
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "bytes": 11664,
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "bytes": 16489,
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "bytes": 10478,
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "bytes": 15542,
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "bytes": 12878,
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "bytes": 14944,
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "bytes": 7087,
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "bytes": 35963,
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "bytes": 1457,
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "bytes": 21254,
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "bytes": 19037,
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "bytes": 22413,
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "bytes": 21950,
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "bytes": 29474,
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "bytes": 21395,
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "bytes": 14119,
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "bytes": 17487,
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "bytes": 15552,
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "bytes": 15274,
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "bytes": 17326,
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "bytes": 77350,
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "bytes": 16446,
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "bytes": 41180,
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "bytes": 11729,
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "bytes": 29514,
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "bytes": 15503,
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "bytes": 27739,
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "bytes": 63746,
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "bytes": 3893,
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "bytes": 18769,
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "bytes": 18303,
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "bytes": 8646,
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "bytes": 42080,
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "bytes": 44000,
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "bytes": 6591,
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "bytes": 3470,
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "bytes": 11979,
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "bytes": 11875,
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "bytes": 11157,
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "bytes": 9947,
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "bytes": 16530,
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72"
+        }
+      },
+      "allRust": {
+        "crates/viento-bevy-runtime/src/main.rs": {
+          "bytes": 49469,
+          "sha256": "1e3d6950563a26e64ab625c341e8809dcdb67b19af13db01059e03e4760b6417"
+        },
+        "crates/viento-bevy-runtime/tests/cli.rs": {
+          "bytes": 17987,
+          "sha256": "bf4b6c7599e7bd2174855cfddc75f8c2c2c233539c2ff0e4d42960c52275dd99"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "bytes": 11487,
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "bytes": 11664,
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "bytes": 16489,
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "bytes": 10478,
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "bytes": 15542,
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "bytes": 12878,
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "bytes": 14944,
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "bytes": 7087,
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "bytes": 35963,
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "bytes": 1457,
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "bytes": 21254,
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "bytes": 19037,
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "bytes": 22413,
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "bytes": 21950,
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "bytes": 29474,
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "bytes": 21395,
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "bytes": 14119,
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "bytes": 17487,
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "bytes": 15552,
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "bytes": 15274,
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "bytes": 17326,
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "bytes": 77350,
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "bytes": 16446,
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "bytes": 41180,
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "bytes": 11729,
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "bytes": 29514,
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "bytes": 15503,
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "bytes": 27739,
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "bytes": 63746,
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "bytes": 3893,
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "bytes": 18769,
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "bytes": 18303,
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "bytes": 8646,
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "bytes": 42080,
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "bytes": 44000,
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "bytes": 6591,
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "bytes": 3470,
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "bytes": 11979,
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "bytes": 11875,
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "bytes": 11157,
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "bytes": 9947,
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "bytes": 16530,
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/mobile-storage.rs": {
+          "bytes": 2344,
+          "sha256": "8639c91d80d139dac2f8950ab51e45779b0a971bf60929bac1d4ed237aa6afad"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/workspace-archive.rs": {
+          "bytes": 2215,
+          "sha256": "a0da33912aae19f58b6cd6c38d577534b2defb4b038f5566d154a0cf482c56e5"
+        },
+        "docs/test-results/project-menu/browser/native-import-wrapper.rs": {
+          "bytes": 479,
+          "sha256": "f1cb58a06ebf1a20b84687ca9b22b2ce66bfd16cc1c73cbbfe2c7a3f6fb9dcfd"
+        },
+        "docs/test-results/scene3d-distribution-authoring/initial-producer/scene3d_distribution_patch.rs": {
+          "bytes": 21323,
+          "sha256": "bd3df24603d1191c76e1e978605c08111bb2745aca9c9fb27dbddb4829b11805"
+        },
+        "scripts/backends/bevy-rust/src/behavior_sources.rs": {
+          "bytes": 303,
+          "sha256": "fef1cd4536fc497f780d65435640f4d5d9fd14d29d6da034e06e42303595fdaf"
+        },
+        "scripts/backends/bevy-rust/src/main.rs": {
+          "bytes": 284,
+          "sha256": "59c64d0ff86ee7d5e8adae1b431919cc2107577dc6122fa66c4b6b460de69379"
+        },
+        "scripts/backends/bevy-rust/src/runtime.rs": {
+          "bytes": 46296,
+          "sha256": "566e585520914e36850eca9318170993db38b4aa7379879eae32f0a2e91f6f7b"
+        },
+        "src-tauri/build.rs": {
+          "bytes": 39,
+          "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f"
+        },
+        "src-tauri/examples/mobile-storage.rs": {
+          "bytes": 2254,
+          "sha256": "cb4ae7fe6f0df6ca91f80c0b632b4b6b451938e00af42c3895886930edb3fa96"
+        },
+        "src-tauri/examples/workspace-archive.rs": {
+          "bytes": 2133,
+          "sha256": "d10b0a82925eebd0659fc762e663b32c84708a6e3234fc5447b28a4b1add6682"
+        },
+        "src-tauri/src/close_state.rs": {
+          "bytes": 2723,
+          "sha256": "06f5639c1f9f9e086ee73de9b81e1a3a9a09a4b2436980826c4b5c92c891c11b"
+        },
+        "src-tauri/src/desktop_host.rs": {
+          "bytes": 40294,
+          "sha256": "cf5ef9448848178d8084782712545ed9aa3017e6a9bf16d14112495f8b6bd5e8"
+        },
+        "src-tauri/src/export.rs": {
+          "bytes": 9021,
+          "sha256": "f050442c347327ec0cab6c1cd6f871eb5765d801783216d28376b88f7d46e96e"
+        },
+        "src-tauri/src/lib.rs": {
+          "bytes": 449,
+          "sha256": "895e72d93535ddead16d8d78cf87a6be3304c2ba6042f0324ba15940256be6ae"
+        },
+        "src-tauri/src/main.rs": {
+          "bytes": 233,
+          "sha256": "6ab31a3804436e59450c40b705df1040d671a25e9d402f94a56ca211c5b4c13f"
+        },
+        "src-tauri/src/media_runtime.rs": {
+          "bytes": 2421,
+          "sha256": "b655040d5e2073b892985787d89d59ed0d6e07291fea6eda6b0e1e7817bdf93a"
+        },
+        "src-tauri/src/mobile_archive.rs": {
+          "bytes": 20058,
+          "sha256": "580e5e757e5c0aa9c9e197c2593f604aab3d86425bdd63b503e08fdb995f20cf"
+        },
+        "src-tauri/src/mobile_host.rs": {
+          "bytes": 2936,
+          "sha256": "c67f0605e004c3aa7e3f4b50ac7f808803e4f8c4825f88596f7153ef60f4c072"
+        },
+        "src-tauri/src/mobile_storage.rs": {
+          "bytes": 29907,
+          "sha256": "a22f2b25771a34396d720189f0cc2cdb0540fcafe72c3391bdc9696bc12cb643"
+        },
+        "src-tauri/src/mobile_transfer.rs": {
+          "bytes": 4665,
+          "sha256": "f407ced01f4c77d927163c737b73ad6d5bea2e7d27aa0e16a5dc3c4f1978be84"
+        },
+        "src-tauri/src/preferences.rs": {
+          "bytes": 2845,
+          "sha256": "21cd709cf08108333dbd039507fc23a802e7d221309937bb4416a753b0eeba8e"
+        },
+        "src-tauri/src/project_templates.rs": {
+          "bytes": 14513,
+          "sha256": "efd68fbd807b76ef8b912cc5b941b93f88bf9c3ae30c37e1648f6708e10102ae"
+        },
+        "src-tauri/src/workspace.rs": {
+          "bytes": 99201,
+          "sha256": "388f1b0f9905ee561ba7a4cafe7b91d3b341635832dff757c5368eebbbeff880"
+        },
+        "src-tauri/tests/glib_variant_iter.rs": {
+          "bytes": 2534,
+          "sha256": "5ff1e921944fd3bf73354d483ef732f28da1f4f6f1bb1310c0a5d8e0204ba48f"
+        },
+        "src-tauri/vendor/glib/benches/gstring.rs": {
+          "bytes": 1164,
+          "sha256": "17387e7dab0bd4002cc8b4bac315e60a171a271b152acaebe709551f4d494589"
+        },
+        "src-tauri/vendor/glib/src/auto/alias.rs": {
+          "bytes": 332,
+          "sha256": "55c23867766bc1f570c9d51dd165eb0f96ba606eae6ee4c15d9f3c7a8ccd19e5"
+        },
+        "src-tauri/vendor/glib/src/auto/checksum.rs": {
+          "bytes": 1368,
+          "sha256": "2c7f7d139aff5a28ba1672f633e0f76a79e4527e5abed0d9d588d823a3002646"
+        },
+        "src-tauri/vendor/glib/src/auto/constants.rs": {
+          "bytes": 6264,
+          "sha256": "c2fa5757279dcc2a357daa56cef643c622b2c387ddc48f88024f67bb72a4cd00"
+        },
+        "src-tauri/vendor/glib/src/auto/date_time.rs": {
+          "bytes": 16318,
+          "sha256": "fc05d7c90e522d5ef1cb7cef6d41de49b8357a8349c48745dff3f769b42d0fda"
+        },
+        "src-tauri/vendor/glib/src/auto/enums.rs": {
+          "bytes": 102752,
+          "sha256": "70685084d7462df9cf4f9a1a5254b298f0de8ea587cbd7f8ff28e468c306386a"
+        },
+        "src-tauri/vendor/glib/src/auto/flags.rs": {
+          "bytes": 19925,
+          "sha256": "c2f77a0bdeeea8af3d0a39d7afeb2b75affae58905522b5fa65922d460052d4e"
+        },
+        "src-tauri/vendor/glib/src/auto/functions.rs": {
+          "bytes": 26604,
+          "sha256": "e9b0cd6ddde7a2fcb157221e712d9f33f419aeae1aa3d206987ebce526152e7e"
+        },
+        "src-tauri/vendor/glib/src/auto/key_file.rs": {
+          "bytes": 15314,
+          "sha256": "263c41a0df370671ef65dbf77f4a1311c349ebbb2a7b6d0a4a19525d57788e9d"
+        },
+        "src-tauri/vendor/glib/src/auto/main_context.rs": {
+          "bytes": 4947,
+          "sha256": "6c8d3b897b821e73e1653aeff2ddfcffcfd7dd3805bb1d850656c1b8100cab84"
+        },
+        "src-tauri/vendor/glib/src/auto/main_loop.rs": {
+          "bytes": 1557,
+          "sha256": "79d3273a2e8357b7d1cf2e3d53ed98e85f3260ae9780a7a559234c0d2d797b57"
+        },
+        "src-tauri/vendor/glib/src/auto/markup_parse_context.rs": {
+          "bytes": 3567,
+          "sha256": "979a1e49c8cd5cbca751d40cb37defe20c2f0a72dd9e4b65838c527d0ae0d291"
+        },
+        "src-tauri/vendor/glib/src/auto/mod.rs": {
+          "bytes": 4239,
+          "sha256": "74aa2e241ebca146a4843974b2c83087bc93fb71e70d86d2011172cbc5616ce4"
+        },
+        "src-tauri/vendor/glib/src/auto/source.rs": {
+          "bytes": 4434,
+          "sha256": "b2360784363f49c9a2e63e2e7873bc478d93eb09dda22f0018ee69b84a5f92b8"
+        },
+        "src-tauri/vendor/glib/src/auto/time_zone.rs": {
+          "bytes": 3092,
+          "sha256": "62a86aac66665ec0843bb0ad0d202d72b03224b4b072895034c7daf1f09aba81"
+        },
+        "src-tauri/vendor/glib/src/auto/uri.rs": {
+          "bytes": 16960,
+          "sha256": "dd30e5981df044c95a3900c983da28c06fd8fa399b03c76acb45ec2f6c59fcae"
+        },
+        "src-tauri/vendor/glib/src/boxed.rs": {
+          "bytes": 24430,
+          "sha256": "1bb1a003c82fc5903b398aef6f07d8f828446eff0a793e4aa94abbadff79f3fa"
+        },
+        "src-tauri/vendor/glib/src/boxed_any_object.rs": {
+          "bytes": 6519,
+          "sha256": "bd11c46e03dea925ae9b15ba6c2c70f38e207aa70530f30c4a1e7b7322f19404"
+        },
+        "src-tauri/vendor/glib/src/boxed_inline.rs": {
+          "bytes": 29709,
+          "sha256": "9dd644d5be6a11e8a56dbb16f70c1570affdeceaaf2622f88d661fa5769b487d"
+        },
+        "src-tauri/vendor/glib/src/bridged_logging.rs": {
+          "bytes": 13937,
+          "sha256": "a74ff5afc558ac072d083703d234bb79d77362d56c6a2b50934c49a7abfe0eb1"
+        },
+        "src-tauri/vendor/glib/src/byte_array.rs": {
+          "bytes": 3991,
+          "sha256": "b859699a50b69878cbf4d7d83c25a3e34402147bc7febe481e92c6d01e31898c"
+        },
+        "src-tauri/vendor/glib/src/bytes.rs": {
+          "bytes": 7205,
+          "sha256": "2c4d37050af422a475380fdc05dda58a5179b7a54ac67d14e8ab1131833f5619"
+        },
+        "src-tauri/vendor/glib/src/char.rs": {
+          "bytes": 5624,
+          "sha256": "edb208444ce0760c6b52a86e90db0fe2b18472c2436f75b2d241acfaeb89c3f6"
+        },
+        "src-tauri/vendor/glib/src/checksum.rs": {
+          "bytes": 1987,
+          "sha256": "fc98c34788d878d2461a394b442a4d8797602b3d380d96260c71160c552faa6f"
+        },
+        "src-tauri/vendor/glib/src/clone.rs": {
+          "bytes": 2073,
+          "sha256": "87ff5bf8fca591fb8236d61c8b1bee0db54c645b0af1c1f97dd36298c4f0f79b"
+        },
+        "src-tauri/vendor/glib/src/closure.rs": {
+          "bytes": 14750,
+          "sha256": "2008243add8ac242fad14e79626ba4fcf3eac2eed72666ae9f9936bad163714a"
+        },
+        "src-tauri/vendor/glib/src/collections/list.rs": {
+          "bytes": 27224,
+          "sha256": "53887e634a8dc22fd79ad7d38f9e914d06a013061831f5e4bd2ba9095c668220"
+        },
+        "src-tauri/vendor/glib/src/collections/mod.rs": {
+          "bytes": 275,
+          "sha256": "0a6967d4d9f22bcfa6dcc35b2ce4f26ce1cc82f83111812ab0815f4b33e2c81f"
+        },
+        "src-tauri/vendor/glib/src/collections/ptr_slice.rs": {
+          "bytes": 41267,
+          "sha256": "6fcb10ac7d9b4ba58cdbed9dc0ad40a4f4d4f608a3572403f8a7c77fc99c2221"
+        },
+        "src-tauri/vendor/glib/src/collections/slice.rs": {
+          "bytes": 27475,
+          "sha256": "64d450ea2799db681a2d8d505bcac94c9f3a9ab0e52deb8c7ad0eada7d9b15a8"
+        },
+        "src-tauri/vendor/glib/src/collections/slist.rs": {
+          "bytes": 27177,
+          "sha256": "15b7ae76a09001e2df9c43feed8f28e06385d6032d53010358e58eb4a693e54b"
+        },
+        "src-tauri/vendor/glib/src/collections/strv.rs": {
+          "bytes": 44165,
+          "sha256": "e519528d5006592cf682be0ddca09a7eb2b5997115df28184b19e81881c03f03"
+        },
+        "src-tauri/vendor/glib/src/control_flow.rs": {
+          "bytes": 2480,
+          "sha256": "9610f16228f2f57a426fbb0c8a9513cb22631d0dc52fa65dfdc5f5372757a40e"
+        },
+        "src-tauri/vendor/glib/src/convert.rs": {
+          "bytes": 13755,
+          "sha256": "78fb8fa4fcc6d4c42be9eacb782f456daa35fdab20698dbcc1b67c11e66cb05a"
+        },
+        "src-tauri/vendor/glib/src/date.rs": {
+          "bytes": 13749,
+          "sha256": "bed49f44abb204d94c062f137f7a39e3ad722adf90b11b833aaae12733871650"
+        },
+        "src-tauri/vendor/glib/src/date_time.rs": {
+          "bytes": 366,
+          "sha256": "99cff4cd4e19d57bf81187bc6e74fe7f6936cbb6575728027bfe16595ec478d4"
+        },
+        "src-tauri/vendor/glib/src/enums.rs": {
+          "bytes": 30879,
+          "sha256": "a436d253d4f03bffacb488a890784304f231297607460c49ceab64bef21e5338"
+        },
+        "src-tauri/vendor/glib/src/error.rs": {
+          "bytes": 9227,
+          "sha256": "7350aca6f26e415d3fe653c6ec94e1e6b735d3f2cefbdae7131cb1342762b29a"
+        },
+        "src-tauri/vendor/glib/src/exit_code.rs": {
+          "bytes": 680,
+          "sha256": "a3de4048a143860c2d38dd1067b91bc52da9c3994491d5f8ca5187100739ff48"
+        },
+        "src-tauri/vendor/glib/src/future_with_timeout.rs": {
+          "bytes": 2950,
+          "sha256": "59c508f47dd247b680ed4a31f05124ae753845a5416c8fec0e31f6218849972c"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding.rs": {
+          "bytes": 1579,
+          "sha256": "9fcf34d5a4e30234890ecf00af8c7b73362597d12007483d630c6fa94099106b"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding_group.rs": {
+          "bytes": 2647,
+          "sha256": "fa4186b216f273ad2d7d531018d60a4b2a68243e1c1526f20d11bc10dc45b662"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/flags.rs": {
+          "bytes": 4598,
+          "sha256": "9a900bdfccfa61f6b222df9cc2bd1859438f72fc17cbe807a268a17079599af3"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/mod.rs": {
+          "bytes": 687,
+          "sha256": "71208f4ba80a250bd47ea5216e17da250b344f6e5c8cbd2fc154771bab0f1124"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/signal_group.rs": {
+          "bytes": 2045,
+          "sha256": "5ccbc1ee15564464d8107baf2631daa5dd426f8649d9710679f49f1407797a2b"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding.rs": {
+          "bytes": 9508,
+          "sha256": "ff7537c94681056aba4cdb603653e1d781ae2d2c6728d55fc5b8b9786b13758a"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding_group.rs": {
+          "bytes": 16670,
+          "sha256": "79705410a96508115ab8a601e13251a27a62507e93b1c88f9c90c590ed6f302b"
+        },
+        "src-tauri/vendor/glib/src/gobject/flags.rs": {
+          "bytes": 1909,
+          "sha256": "6c2bb2afff339f54225ebbe9d4ab7ef06e8f783612e1e079bc18a3be6ef0ba1d"
+        },
+        "src-tauri/vendor/glib/src/gobject/mod.rs": {
+          "bytes": 573,
+          "sha256": "ad5a8530e2bb7e3a4e49d9d78f66451b0aa8c5b16b88e7185c4a8759d5aa3329"
+        },
+        "src-tauri/vendor/glib/src/gobject/signal_group.rs": {
+          "bytes": 8181,
+          "sha256": "17eb4995d8f13d37d25d3a0465ca135d69fc4e548db712c2bd80c5419d8812e6"
+        },
+        "src-tauri/vendor/glib/src/gstring.rs": {
+          "bytes": 73945,
+          "sha256": "f3fe8d70bd1e58b070d4ed9d34cdd3e39f511f341424a632b9d8acdf2aec8741"
+        },
+        "src-tauri/vendor/glib/src/gstring_builder.rs": {
+          "bytes": 9407,
+          "sha256": "bfb1b131433531af2efa8765853ef35bbe02dc86120a04b55e6ec97e60cc8fac"
+        },
+        "src-tauri/vendor/glib/src/key_file.rs": {
+          "bytes": 9335,
+          "sha256": "018b398bc1bd50fd0f9925408d6898d2974c7f510d79575cb655dad7e17243de"
+        },
+        "src-tauri/vendor/glib/src/lib.rs": {
+          "bytes": 6621,
+          "sha256": "70abc92bf0d02f3c4989034501065cdf64d70901e511f6720d8cd65fcbb662e1"
+        },
+        "src-tauri/vendor/glib/src/log.rs": {
+          "bytes": 34213,
+          "sha256": "d5458fa20083efdd1f46bc1464d46fcd32fb1af926f3151881f0c0ec37e330e1"
+        },
+        "src-tauri/vendor/glib/src/main_context.rs": {
+          "bytes": 9513,
+          "sha256": "a1dc45489f318659f0c4a94d3143807270e6cce6a8d127afa25944838ce66b25"
+        },
+        "src-tauri/vendor/glib/src/main_context_channel.rs": {
+          "bytes": 30419,
+          "sha256": "e619173fc993bb1ffa350ef692b50b3b268ed5b294208caede8271ae742d80e8"
+        },
+        "src-tauri/vendor/glib/src/main_context_futures.rs": {
+          "bytes": 26537,
+          "sha256": "49a56a433d4f57929d7ced0d438b8dcdbe05b78d097e28d27ead09821cb802be"
+        },
+        "src-tauri/vendor/glib/src/manual_functions.rs": {
+          "bytes": 9914,
+          "sha256": "8e9bea0686535b5a464c82fe8b0356734e82c6aafe8bec9c717d208a6fb76059"
+        },
+        "src-tauri/vendor/glib/src/object.rs": {
+          "bytes": 160705,
+          "sha256": "61304201fc2dd2ec7d0e8db7343bc62db6e9c81be07b2b16ad3f530a8972f017"
+        },
+        "src-tauri/vendor/glib/src/param_spec.rs": {
+          "bytes": 69707,
+          "sha256": "3ffc0efc67226b180ae4f625d6579749c1d74e58fc8790d4ad837697a65ea3ff"
+        },
+        "src-tauri/vendor/glib/src/prelude.rs": {
+          "bytes": 374,
+          "sha256": "75479bc1c16d719f472d44f08450b6972af5b4b18a77bcba381fa34428b0a567"
+        },
+        "src-tauri/vendor/glib/src/property.rs": {
+          "bytes": 8863,
+          "sha256": "c35ba9d518b0866f4bd07de5b2433fd70ef0ed38a1fb68839d2e481ab77bd887"
+        },
+        "src-tauri/vendor/glib/src/quark.rs": {
+          "bytes": 2514,
+          "sha256": "edfba293a1a4fcce1d057f961a182fd6aa5bfe142ecf03a692593d6951a1af5c"
+        },
+        "src-tauri/vendor/glib/src/shared.rs": {
+          "bytes": 23665,
+          "sha256": "24678285b9553298767c5a866aa9005dd84e0b3dae4760fcbbc6d3bf32adab8a"
+        },
+        "src-tauri/vendor/glib/src/signal.rs": {
+          "bytes": 5933,
+          "sha256": "09af50bf7e406b7c36f0fcbcfdb2855d6db259ca14fd4922c25c13b62db45b1d"
+        },
+        "src-tauri/vendor/glib/src/source.rs": {
+          "bytes": 40158,
+          "sha256": "2b5ed41c030a532be71b8525f73e6097d43380899e352dc2b1db07e4ff2d4cc5"
+        },
+        "src-tauri/vendor/glib/src/source_futures.rs": {
+          "bytes": 15661,
+          "sha256": "7d2fde280f9830916e3392eb7cdb69e1dd731084089699a2ad1bc0ddcb7dbcd6"
+        },
+        "src-tauri/vendor/glib/src/subclass/basic.rs": {
+          "bytes": 2092,
+          "sha256": "e671bd06f057c34b0b0b1dbb8c2b49c1d088b8697a0143d592969162744601ae"
+        },
+        "src-tauri/vendor/glib/src/subclass/boxed.rs": {
+          "bytes": 3346,
+          "sha256": "77825d5f8f7c6a2c78e10a696bbcd379984c1174ab9e3ce5a67d0942c38c4d16"
+        },
+        "src-tauri/vendor/glib/src/subclass/interface.rs": {
+          "bytes": 7121,
+          "sha256": "7ce87736717fdba007b649501e6cd4121c69e18a6cf0bcaf79a5512b4864ca53"
+        },
+        "src-tauri/vendor/glib/src/subclass/mod.rs": {
+          "bytes": 9355,
+          "sha256": "c3b6cb807d4e5ba7bd88153fedff76de11bcd53797905fc94d1dfadc51caa3c9"
+        },
+        "src-tauri/vendor/glib/src/subclass/object.rs": {
+          "bytes": 24414,
+          "sha256": "77da557b5e346ae3cde5ddfe525eeba22054b5beeb8335ae4a54a95cafab8701"
+        },
+        "src-tauri/vendor/glib/src/subclass/object_impl_ref.rs": {
+          "bytes": 4279,
+          "sha256": "7395e7e9bd5f8e6221883daaf2918758171bd75a002c5ec45b3099449a088c5d"
+        },
+        "src-tauri/vendor/glib/src/subclass/shared.rs": {
+          "bytes": 9284,
+          "sha256": "d60b0164b5d71412d9e7ef7a405cf730eecc3825dea2889810512124f50aae80"
+        },
+        "src-tauri/vendor/glib/src/subclass/signal.rs": {
+          "bytes": 21430,
+          "sha256": "006c9ad5a763fa2922b933f18b19b253d771f4a89e3115acca9c445c26c361b2"
+        },
+        "src-tauri/vendor/glib/src/subclass/types.rs": {
+          "bytes": 38914,
+          "sha256": "a2ad0aa5a551d95e73eb31d0339007bc615ebcbdf72953a92ddcc66ba09f4e4e"
+        },
+        "src-tauri/vendor/glib/src/thread_guard.rs": {
+          "bytes": 3336,
+          "sha256": "33995f6ba5bb78698ce049be3129579b9d7cc7d101b64bc8252e2d46150369a8"
+        },
+        "src-tauri/vendor/glib/src/thread_pool.rs": {
+          "bytes": 7750,
+          "sha256": "82766026df3d2f06fc4917eab56c4c205d95eaebd46b06f3c53ec4b406b2b050"
+        },
+        "src-tauri/vendor/glib/src/time_span.rs": {
+          "bytes": 2734,
+          "sha256": "7c0ca119e080a460d2e2f4d92d0e4b2909e215b52126351a74d2c4f2a0d94857"
+        },
+        "src-tauri/vendor/glib/src/time_zone.rs": {
+          "bytes": 460,
+          "sha256": "8f54373db83b228a3459d71c18b3229fe37646fe3deeba23ad5592f6f5aad9d9"
+        },
+        "src-tauri/vendor/glib/src/translate.rs": {
+          "bytes": 94681,
+          "sha256": "f7b8c4b8a778e02d9ab18a1e018c27504e79e77b78353805bce156c694a0e85f"
+        },
+        "src-tauri/vendor/glib/src/types.rs": {
+          "bytes": 18400,
+          "sha256": "37137fe328dd321ceb4c9bfb439b40c630204711d4b24cc78c31800f539be4af"
+        },
+        "src-tauri/vendor/glib/src/unichar.rs": {
+          "bytes": 7864,
+          "sha256": "b489b849e3d7fbfd6563f43526d07647c5344e25f3a0a27803294f2695b7b9ce"
+        },
+        "src-tauri/vendor/glib/src/unicollate.rs": {
+          "bytes": 2752,
+          "sha256": "0bf8fe3d5aca3dc7f9ebba97984b775f0bcbf3b158cdfac03fc71c5b2a11f77d"
+        },
+        "src-tauri/vendor/glib/src/utils.rs": {
+          "bytes": 8574,
+          "sha256": "3c05a182c7e19409198d560e04de9136d3dbbb6beba166def08a76c181be75df"
+        },
+        "src-tauri/vendor/glib/src/value.rs": {
+          "bytes": 45287,
+          "sha256": "37eb2396c22f6eec372da9561d2c1651e4a9aff1f5fc634ac6db78f885f8be80"
+        },
+        "src-tauri/vendor/glib/src/value_array.rs": {
+          "bytes": 7064,
+          "sha256": "61b40654fe0771b5fafde9b54f2fba8db9c81cb27f114376024b66b775a785e7"
+        },
+        "src-tauri/vendor/glib/src/variant.rs": {
+          "bytes": 77401,
+          "sha256": "b48295eca732e862b2c5347ee431c2f800c7b0c6b30f6a0f0879cd16fe13eb9b"
+        },
+        "src-tauri/vendor/glib/src/variant_dict.rs": {
+          "bytes": 10269,
+          "sha256": "7b22eeb2804a2ec07d32612b712374559f23ed1e2cc59f0d05b7f28e168d706b"
+        },
+        "src-tauri/vendor/glib/src/variant_iter.rs": {
+          "bytes": 9882,
+          "sha256": "a0f5ee8acb8faa089bcdfbc9a57372609fce7654026ccef7d9a224d05a654ccc"
+        },
+        "src-tauri/vendor/glib/src/variant_type.rs": {
+          "bytes": 33192,
+          "sha256": "3e0ed2dd6119876bac19599b3aa729d5252d5449fe7f40329fb702c8f224c6b8"
+        },
+        "src-tauri/vendor/glib/src/win32.rs": {
+          "bytes": 3385,
+          "sha256": "a221643d9be5f9cee911fad60890d3727fdd700f70da6dcf947b2631be2fcee6"
+        },
+        "src-tauri/vendor/glib/src/wrapper.rs": {
+          "bytes": 14934,
+          "sha256": "1356b5423ac469b1778a6f06d3855251f5f8f5246bbbe05812502deeadadca54"
+        },
+        "src-tauri/vendor/glib/tests/check_gir.rs": {
+          "bytes": 230,
+          "sha256": "8984c8e380221bb61475e329b6206eaa5702efe7e3501ec14e56e0e7773e0101"
+        },
+        "src-tauri/vendor/glib/tests/clone.rs": {
+          "bytes": 19802,
+          "sha256": "2aee80da279e7072e853bcf15088e56748aebad3c9e15d1c3c62db0c0541f3d5"
+        },
+        "src-tauri/vendor/glib/tests/derive.rs": {
+          "bytes": 679,
+          "sha256": "59ec971ff0de81728ddd8c528f590e962090a0eadda276b75951745b0aaf6b40"
+        },
+        "src-tauri/vendor/glib/tests/log.rs": {
+          "bytes": 3681,
+          "sha256": "04bb3d80acd39e8f58660ec590087e8a3f414794be97fcbe86535f6356182204"
+        },
+        "src-tauri/vendor/glib/tests/print.rs": {
+          "bytes": 1713,
+          "sha256": "07baf16c95976c35723a9e0ba4fe1b5d1916f22887a358a76b1010ade6aa4d87"
+        },
+        "src-tauri/vendor/glib/tests/structured_log.rs": {
+          "bytes": 4485,
+          "sha256": "023503c632375ce1f3196fa1249e1b7a79aedfa28b458036657ea0b389064b05"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/01-auto-send-sync.rs": {
+          "bytes": 615,
+          "sha256": "8ff975b8f4b5c94c4cb823f27668446e3f8da5c0cf359e1bd8ac6a86334d1aa4"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/02-no-auto-send-sync.rs": {
+          "bytes": 645,
+          "sha256": "39d1a1dd156bc2eaaf6a5ca57525b1f9c5b069ac6ee70ecea9455138c2eebe13"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/03-object-no-auto-send-sync.rs": {
+          "bytes": 125,
+          "sha256": "f7d3ae563cbb02b07253b396bb9af5fa31394e4d64ee9b6d4ffa1641e1a50b52"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/04-auto-send-sync-with-send-sync-parent.rs": {
+          "bytes": 1489,
+          "sha256": "6832dc8851d0fdabc906acc1af8234d8ae1143a1fe8f7d7f2134e706538b6dbe"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/05-no-auto-send-sync-with-non-send-sync-parent.rs": {
+          "bytes": 1457,
+          "sha256": "2b05fad36e3311bd1f6bef737431b96bbbb579b3071aef685debaaa16b95cbda"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/06-no-auto-send-sync-with-non-send-sync-ffi-parent.rs": {
+          "bytes": 1218,
+          "sha256": "a37119bff708de5c84e8a82affa6cc9abe73595b08c9e0539d9cbe33af5e9f7a"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest.rs": {
+          "bytes": 590,
+          "sha256": "06fd13974d96c0a21ce9a906010f82db1fdf1b17c192716510cc93ed2ef79547"
+        },
+        "src-tauri/vendor/glib/tests/value.rs": {
+          "bytes": 1707,
+          "sha256": "c796ea2b30559e9c8ab6ebbb6c59c575d365a27b461c20f9ca0b1989dbe01d79"
+        }
+      }
+    },
+    "postRunCapture2": {
+      "locks": {
+        "crates/viento-bevy-runtime/Cargo.lock": {
+          "bytes": 43308,
+          "sha256": "020a9107ef3963bff994b8519f8cdc40e794bc6f8a4a05f6822c2f000328fce1"
+        },
+        "crates/viento-studio-core/Cargo.lock": {
+          "bytes": 2675,
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/Cargo.lock": {
+          "bytes": 14909,
+          "sha256": "b6e445a85161e11570c918b25bee60b966be4c1c35338433932296efb4258b81"
+        },
+        "docs/test-results/project-menu/browser/native-import-Cargo.lock": {
+          "bytes": 14919,
+          "sha256": "b337700dd211c8196fa5c55996f9741555ede9d6127b592e4c9e42fc1fdc6e7e"
+        },
+        "package-lock.json": {
+          "bytes": 11303,
+          "sha256": "3c4b1ae121216b9c8ee050df7ad534a1984cc37420a09d3d03af505922dd445d"
+        },
+        "scripts/backends/bevy-rust/Cargo.lock": {
+          "bytes": 43310,
+          "sha256": "6e10bacff1b1e21af9e72a4026edfc7edf06ba5e28dc4e7eb32358e015c7e25f"
+        },
+        "src-tauri/Cargo.lock": {
+          "bytes": 130112,
+          "sha256": "757098d9a077f21a10363a54c3e9e6c37ccea7ab7a31c857decbc576d6ee37ac"
+        }
+      },
+      "core": {
+        "crates/viento-studio-core/Cargo.lock": {
+          "bytes": 2675,
+          "sha256": "1e20cad8bf8ad24bd85a25432fa739f1357894b7e6d87a5ec6ec1f0de6436396"
+        },
+        "crates/viento-studio-core/Cargo.toml": {
+          "bytes": 503,
+          "sha256": "c6678822a9daa9f9292dd0153ac881292f5784f836333e43bfb55a72539a6095"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "bytes": 11487,
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "bytes": 11664,
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "bytes": 16489,
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "bytes": 10478,
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "bytes": 15542,
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "bytes": 12878,
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "bytes": 14944,
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "bytes": 7087,
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "bytes": 35963,
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "bytes": 1457,
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "bytes": 21254,
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "bytes": 19037,
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "bytes": 22413,
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "bytes": 21950,
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "bytes": 29474,
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "bytes": 21395,
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "bytes": 14119,
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "bytes": 17487,
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "bytes": 15552,
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "bytes": 15274,
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "bytes": 17326,
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "bytes": 77350,
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "bytes": 16446,
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "bytes": 41180,
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "bytes": 11729,
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "bytes": 29514,
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "bytes": 15503,
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "bytes": 27739,
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "bytes": 63746,
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "bytes": 3893,
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "bytes": 18769,
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "bytes": 18303,
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "bytes": 8646,
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "bytes": 42080,
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "bytes": 44000,
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "bytes": 6591,
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "bytes": 3470,
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "bytes": 11979,
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "bytes": 11875,
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "bytes": 11157,
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "bytes": 9947,
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "bytes": 16530,
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72"
+        }
+      },
+      "allRust": {
+        "crates/viento-bevy-runtime/src/main.rs": {
+          "bytes": 49469,
+          "sha256": "1e3d6950563a26e64ab625c341e8809dcdb67b19af13db01059e03e4760b6417"
+        },
+        "crates/viento-bevy-runtime/tests/cli.rs": {
+          "bytes": 17987,
+          "sha256": "bf4b6c7599e7bd2174855cfddc75f8c2c2c233539c2ff0e4d42960c52275dd99"
+        },
+        "crates/viento-studio-core/src/animation_state_branches.rs": {
+          "bytes": 11487,
+          "sha256": "53fbe14b75ea6577cfb3af05a5dc15e6ea8058ee20d5be04232e50cb8401b1e8"
+        },
+        "crates/viento-studio-core/src/animation_state_combinations.rs": {
+          "bytes": 11664,
+          "sha256": "96ba0b1f5eabc0fbbf62dbd0f676258f9cf3803e58a45ca61f1101b7c15ae4ec"
+        },
+        "crates/viento-studio-core/src/animation_state_conditions.rs": {
+          "bytes": 16489,
+          "sha256": "6bf32a564efd380e3c68dcddf55bd32a6e5cf54b00069ce25aede004c41e7a18"
+        },
+        "crates/viento-studio-core/src/animation_state_selectors.rs": {
+          "bytes": 10478,
+          "sha256": "f679ac956a60ad44b4a1044d964e46d4453f76efcf5ea033db9c86727c0b8938"
+        },
+        "crates/viento-studio-core/src/animation_state_table.rs": {
+          "bytes": 15542,
+          "sha256": "2327e9ebe9014f0a0c96eccfbbc528b90a7fe06aaf974bda4733024ec34e88a9"
+        },
+        "crates/viento-studio-core/src/json_source_query.rs": {
+          "bytes": 12878,
+          "sha256": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d"
+        },
+        "crates/viento-studio-core/src/layout_draft.rs": {
+          "bytes": 14944,
+          "sha256": "dfb72651a8787fed4410eb3e24dd4c82741fee3c18aca315530e304c436cb9aa"
+        },
+        "crates/viento-studio-core/src/layout_save.rs": {
+          "bytes": 7087,
+          "sha256": "8ebbc7c48366381c527031e1a12e35f13fc89f156c3d7162499489f1d5a0156c"
+        },
+        "crates/viento-studio-core/src/lib.rs": {
+          "bytes": 35963,
+          "sha256": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00"
+        },
+        "crates/viento-studio-core/src/main.rs": {
+          "bytes": 1457,
+          "sha256": "f83f78f6d29d557f30d110e4da08ed756d0ef1d58258103d7b53f35544268178"
+        },
+        "crates/viento-studio-core/src/scene3d.rs": {
+          "bytes": 21254,
+          "sha256": "e73ebf4c3a56d60c55155b608364d29c88608985b96330f83d9f308b0c9445ab"
+        },
+        "crates/viento-studio-core/src/scene3d_alignment_patch.rs": {
+          "bytes": 19037,
+          "sha256": "8ffd4c71fe9f5d213003c142a31b17d87248676583b51addff71899b1e104863"
+        },
+        "crates/viento-studio-core/src/scene3d_copy_patch.rs": {
+          "bytes": 22413,
+          "sha256": "feec560aac8c150e1f7c2f41e096cc421bf714b52e90e71e08c673d73d894705"
+        },
+        "crates/viento-studio-core/src/scene3d_distribution_patch.rs": {
+          "bytes": 21950,
+          "sha256": "e8fcc42bc5c5a96ea3a4afc20b3cc8f6820013fb565f5f9ee52e164f165912d4"
+        },
+        "crates/viento-studio-core/src/scene3d_environment_patch.rs": {
+          "bytes": 29474,
+          "sha256": "068c3f95c8b32ae738b736375dd065f5f83d1fcb89587b136b9df0afb4898f16"
+        },
+        "crates/viento-studio-core/src/scene3d_objects_patch.rs": {
+          "bytes": 21395,
+          "sha256": "e3a38afc5b6370e35a52845762461c748fff02627867492f92df4431883f8eb4"
+        },
+        "crates/viento-studio-core/src/scene3d_particles.rs": {
+          "bytes": 14119,
+          "sha256": "8832befa6e7d2e07104653549e26cc19a986fbb5dd027a2694e9b9fa0f2f3abb"
+        },
+        "crates/viento-studio-core/src/scene3d_patch.rs": {
+          "bytes": 17487,
+          "sha256": "31f6d0278e0bcaa203efcc1da80725fe8ae601ae0a2eb3dedf3bc7a14dc09465"
+        },
+        "crates/viento-studio-core/src/scene3d_properties_patch.rs": {
+          "bytes": 15552,
+          "sha256": "bad11b0d71a45d9b06468908ddccab1b49611608ac2cec555448b58d048d9aca"
+        },
+        "crates/viento-studio-core/src/scene3d_removal_patch.rs": {
+          "bytes": 15274,
+          "sha256": "c6b67a5be9c973841b0c1d35a6bc64e90baba2a08db656199bef1f0764c7c2c6"
+        },
+        "crates/viento-studio-core/src/scene3d_translation_patch.rs": {
+          "bytes": 17326,
+          "sha256": "4c794b6c41b03ce99b15bedd471c1e5b197faac6288a126079b9990f97c8254c"
+        },
+        "crates/viento-studio-core/src/scene_animation.rs": {
+          "bytes": 77350,
+          "sha256": "79253d1901fe42fe4d40ce98d6d4282e07243bc84e1c7250bc350c06a9ea36b3"
+        },
+        "crates/viento-studio-core/src/scene_audio.rs": {
+          "bytes": 16446,
+          "sha256": "aec9be52b48f183674cf32c138390add7759df02b7f8c4464244ee7f2634a6b8"
+        },
+        "crates/viento-studio-core/src/scene_composition.rs": {
+          "bytes": 41180,
+          "sha256": "1ca6bcf535886103af8ee2111b808c2ec974362ceeab8fe5924f55ef16a9dfab"
+        },
+        "crates/viento-studio-core/src/scene_composition_definition_rename.rs": {
+          "bytes": 11729,
+          "sha256": "2b4cad0dc8502a31d7c7d40b22758b6daa5c6835a1cc5671521cacd8be6aad4c"
+        },
+        "crates/viento-studio-core/src/scene_composition_definitions_patch.rs": {
+          "bytes": 29514,
+          "sha256": "29c84ddd6eb6779e0477351abf42dc5f5dcaf8a1a1ea2daaf67f8f7411aa81de"
+        },
+        "crates/viento-studio-core/src/scene_composition_fragment_patch.rs": {
+          "bytes": 15503,
+          "sha256": "fe7421ca1ba86992a018042169d5bc0f5a652c72d2f9e4ac802b1bcf766eeeb1"
+        },
+        "crates/viento-studio-core/src/scene_composition_groups_patch.rs": {
+          "bytes": 27739,
+          "sha256": "c6fd8690fc2a0c5b59ba984a18a3e10d7aa00f9c60393dac94b9768e945e19d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_patch.rs": {
+          "bytes": 63746,
+          "sha256": "be5702bae8133271c1703a134966549df906949577c87bab78e926e05db46162"
+        },
+        "crates/viento-studio-core/src/scene_composition_placement_patch.rs": {
+          "bytes": 3893,
+          "sha256": "4717c99c5bcf8cd0f957de16e17702d84e06b53cbdde2d3a9e8fa4eb434183d2"
+        },
+        "crates/viento-studio-core/src/scene_composition_placements_patch.rs": {
+          "bytes": 18769,
+          "sha256": "b287796d5c8a57657ad89c1524b9de9961943650fcd45e044ea8a35e87097152"
+        },
+        "crates/viento-studio-core/src/scene_composition_structure_patch.rs": {
+          "bytes": 18303,
+          "sha256": "538b7b2ef74624453a6986d3f6064e604d379c8892eb5a71304a6b07d7b91fb0"
+        },
+        "crates/viento-studio-core/src/scene_layout.rs": {
+          "bytes": 8646,
+          "sha256": "b7bc1be799e29192c2035d6539f41f7f54024ff8f626c26c2355bf5fd610d987"
+        },
+        "crates/viento-studio-core/src/scene_physics2d.rs": {
+          "bytes": 42080,
+          "sha256": "0614f65c94bab9c634485c97e04fb568275531a7885272f3a4e22b5e8d68b3e1"
+        },
+        "crates/viento-studio-core/src/scene_source.rs": {
+          "bytes": 44000,
+          "sha256": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639"
+        },
+        "crates/viento-studio-core/src/wasm.rs": {
+          "bytes": 6591,
+          "sha256": "30eff24e802dff307f655de3dbf4fad4a75974769025df2e713f66108f1cf0b6"
+        },
+        "crates/viento-studio-core/tests/cli.rs": {
+          "bytes": 3470,
+          "sha256": "c0d41788917d27bfbf5e7cca74bb4128e4eddf72fae25675eb21094361d06b55"
+        },
+        "crates/viento-studio-core/tests/draft.rs": {
+          "bytes": 11979,
+          "sha256": "1d4444ba9c36e235e5b769f51134d4fd8e010f14b445940fc6c3f4ef20067e17"
+        },
+        "crates/viento-studio-core/tests/fragment_inheritance.rs": {
+          "bytes": 11875,
+          "sha256": "59d75cb075c068a39c79e1c12668de323ed4aca5481a23a1d58f4ac7e6c3bd04"
+        },
+        "crates/viento-studio-core/tests/layout.rs": {
+          "bytes": 11157,
+          "sha256": "b8a5be8c8bedd619375134ec365f3e294c77a3332e97a4b23d1ab1cbe3740dd4"
+        },
+        "crates/viento-studio-core/tests/placement_offset.rs": {
+          "bytes": 9947,
+          "sha256": "a55f710f5d0dd7006af2a9b63e51c6b96520cbfaf7e3d9f35fd305fbf27746fa"
+        },
+        "crates/viento-studio-core/tests/save.rs": {
+          "bytes": 16530,
+          "sha256": "ec2aa2bb5958b709c33954f1d0f9b4a6a7a5fa4b47ba0f7c9803a12082ff8e72"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/mobile-storage.rs": {
+          "bytes": 2344,
+          "sha256": "8639c91d80d139dac2f8950ab51e45779b0a971bf60929bac1d4ed237aa6afad"
+        },
+        "docs/test-results/film-template/checks/native-wrapper/src/bin/workspace-archive.rs": {
+          "bytes": 2215,
+          "sha256": "a0da33912aae19f58b6cd6c38d577534b2defb4b038f5566d154a0cf482c56e5"
+        },
+        "docs/test-results/project-menu/browser/native-import-wrapper.rs": {
+          "bytes": 479,
+          "sha256": "f1cb58a06ebf1a20b84687ca9b22b2ce66bfd16cc1c73cbbfe2c7a3f6fb9dcfd"
+        },
+        "docs/test-results/scene3d-distribution-authoring/initial-producer/scene3d_distribution_patch.rs": {
+          "bytes": 21323,
+          "sha256": "bd3df24603d1191c76e1e978605c08111bb2745aca9c9fb27dbddb4829b11805"
+        },
+        "scripts/backends/bevy-rust/src/behavior_sources.rs": {
+          "bytes": 303,
+          "sha256": "fef1cd4536fc497f780d65435640f4d5d9fd14d29d6da034e06e42303595fdaf"
+        },
+        "scripts/backends/bevy-rust/src/main.rs": {
+          "bytes": 284,
+          "sha256": "59c64d0ff86ee7d5e8adae1b431919cc2107577dc6122fa66c4b6b460de69379"
+        },
+        "scripts/backends/bevy-rust/src/runtime.rs": {
+          "bytes": 46296,
+          "sha256": "566e585520914e36850eca9318170993db38b4aa7379879eae32f0a2e91f6f7b"
+        },
+        "src-tauri/build.rs": {
+          "bytes": 39,
+          "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f"
+        },
+        "src-tauri/examples/mobile-storage.rs": {
+          "bytes": 2254,
+          "sha256": "cb4ae7fe6f0df6ca91f80c0b632b4b6b451938e00af42c3895886930edb3fa96"
+        },
+        "src-tauri/examples/workspace-archive.rs": {
+          "bytes": 2133,
+          "sha256": "d10b0a82925eebd0659fc762e663b32c84708a6e3234fc5447b28a4b1add6682"
+        },
+        "src-tauri/src/close_state.rs": {
+          "bytes": 2723,
+          "sha256": "06f5639c1f9f9e086ee73de9b81e1a3a9a09a4b2436980826c4b5c92c891c11b"
+        },
+        "src-tauri/src/desktop_host.rs": {
+          "bytes": 40294,
+          "sha256": "cf5ef9448848178d8084782712545ed9aa3017e6a9bf16d14112495f8b6bd5e8"
+        },
+        "src-tauri/src/export.rs": {
+          "bytes": 9021,
+          "sha256": "f050442c347327ec0cab6c1cd6f871eb5765d801783216d28376b88f7d46e96e"
+        },
+        "src-tauri/src/lib.rs": {
+          "bytes": 449,
+          "sha256": "895e72d93535ddead16d8d78cf87a6be3304c2ba6042f0324ba15940256be6ae"
+        },
+        "src-tauri/src/main.rs": {
+          "bytes": 233,
+          "sha256": "6ab31a3804436e59450c40b705df1040d671a25e9d402f94a56ca211c5b4c13f"
+        },
+        "src-tauri/src/media_runtime.rs": {
+          "bytes": 2421,
+          "sha256": "b655040d5e2073b892985787d89d59ed0d6e07291fea6eda6b0e1e7817bdf93a"
+        },
+        "src-tauri/src/mobile_archive.rs": {
+          "bytes": 20058,
+          "sha256": "580e5e757e5c0aa9c9e197c2593f604aab3d86425bdd63b503e08fdb995f20cf"
+        },
+        "src-tauri/src/mobile_host.rs": {
+          "bytes": 2936,
+          "sha256": "c67f0605e004c3aa7e3f4b50ac7f808803e4f8c4825f88596f7153ef60f4c072"
+        },
+        "src-tauri/src/mobile_storage.rs": {
+          "bytes": 29907,
+          "sha256": "a22f2b25771a34396d720189f0cc2cdb0540fcafe72c3391bdc9696bc12cb643"
+        },
+        "src-tauri/src/mobile_transfer.rs": {
+          "bytes": 4665,
+          "sha256": "f407ced01f4c77d927163c737b73ad6d5bea2e7d27aa0e16a5dc3c4f1978be84"
+        },
+        "src-tauri/src/preferences.rs": {
+          "bytes": 2845,
+          "sha256": "21cd709cf08108333dbd039507fc23a802e7d221309937bb4416a753b0eeba8e"
+        },
+        "src-tauri/src/project_templates.rs": {
+          "bytes": 14513,
+          "sha256": "efd68fbd807b76ef8b912cc5b941b93f88bf9c3ae30c37e1648f6708e10102ae"
+        },
+        "src-tauri/src/workspace.rs": {
+          "bytes": 99201,
+          "sha256": "388f1b0f9905ee561ba7a4cafe7b91d3b341635832dff757c5368eebbbeff880"
+        },
+        "src-tauri/tests/glib_variant_iter.rs": {
+          "bytes": 2534,
+          "sha256": "5ff1e921944fd3bf73354d483ef732f28da1f4f6f1bb1310c0a5d8e0204ba48f"
+        },
+        "src-tauri/vendor/glib/benches/gstring.rs": {
+          "bytes": 1164,
+          "sha256": "17387e7dab0bd4002cc8b4bac315e60a171a271b152acaebe709551f4d494589"
+        },
+        "src-tauri/vendor/glib/src/auto/alias.rs": {
+          "bytes": 332,
+          "sha256": "55c23867766bc1f570c9d51dd165eb0f96ba606eae6ee4c15d9f3c7a8ccd19e5"
+        },
+        "src-tauri/vendor/glib/src/auto/checksum.rs": {
+          "bytes": 1368,
+          "sha256": "2c7f7d139aff5a28ba1672f633e0f76a79e4527e5abed0d9d588d823a3002646"
+        },
+        "src-tauri/vendor/glib/src/auto/constants.rs": {
+          "bytes": 6264,
+          "sha256": "c2fa5757279dcc2a357daa56cef643c622b2c387ddc48f88024f67bb72a4cd00"
+        },
+        "src-tauri/vendor/glib/src/auto/date_time.rs": {
+          "bytes": 16318,
+          "sha256": "fc05d7c90e522d5ef1cb7cef6d41de49b8357a8349c48745dff3f769b42d0fda"
+        },
+        "src-tauri/vendor/glib/src/auto/enums.rs": {
+          "bytes": 102752,
+          "sha256": "70685084d7462df9cf4f9a1a5254b298f0de8ea587cbd7f8ff28e468c306386a"
+        },
+        "src-tauri/vendor/glib/src/auto/flags.rs": {
+          "bytes": 19925,
+          "sha256": "c2f77a0bdeeea8af3d0a39d7afeb2b75affae58905522b5fa65922d460052d4e"
+        },
+        "src-tauri/vendor/glib/src/auto/functions.rs": {
+          "bytes": 26604,
+          "sha256": "e9b0cd6ddde7a2fcb157221e712d9f33f419aeae1aa3d206987ebce526152e7e"
+        },
+        "src-tauri/vendor/glib/src/auto/key_file.rs": {
+          "bytes": 15314,
+          "sha256": "263c41a0df370671ef65dbf77f4a1311c349ebbb2a7b6d0a4a19525d57788e9d"
+        },
+        "src-tauri/vendor/glib/src/auto/main_context.rs": {
+          "bytes": 4947,
+          "sha256": "6c8d3b897b821e73e1653aeff2ddfcffcfd7dd3805bb1d850656c1b8100cab84"
+        },
+        "src-tauri/vendor/glib/src/auto/main_loop.rs": {
+          "bytes": 1557,
+          "sha256": "79d3273a2e8357b7d1cf2e3d53ed98e85f3260ae9780a7a559234c0d2d797b57"
+        },
+        "src-tauri/vendor/glib/src/auto/markup_parse_context.rs": {
+          "bytes": 3567,
+          "sha256": "979a1e49c8cd5cbca751d40cb37defe20c2f0a72dd9e4b65838c527d0ae0d291"
+        },
+        "src-tauri/vendor/glib/src/auto/mod.rs": {
+          "bytes": 4239,
+          "sha256": "74aa2e241ebca146a4843974b2c83087bc93fb71e70d86d2011172cbc5616ce4"
+        },
+        "src-tauri/vendor/glib/src/auto/source.rs": {
+          "bytes": 4434,
+          "sha256": "b2360784363f49c9a2e63e2e7873bc478d93eb09dda22f0018ee69b84a5f92b8"
+        },
+        "src-tauri/vendor/glib/src/auto/time_zone.rs": {
+          "bytes": 3092,
+          "sha256": "62a86aac66665ec0843bb0ad0d202d72b03224b4b072895034c7daf1f09aba81"
+        },
+        "src-tauri/vendor/glib/src/auto/uri.rs": {
+          "bytes": 16960,
+          "sha256": "dd30e5981df044c95a3900c983da28c06fd8fa399b03c76acb45ec2f6c59fcae"
+        },
+        "src-tauri/vendor/glib/src/boxed.rs": {
+          "bytes": 24430,
+          "sha256": "1bb1a003c82fc5903b398aef6f07d8f828446eff0a793e4aa94abbadff79f3fa"
+        },
+        "src-tauri/vendor/glib/src/boxed_any_object.rs": {
+          "bytes": 6519,
+          "sha256": "bd11c46e03dea925ae9b15ba6c2c70f38e207aa70530f30c4a1e7b7322f19404"
+        },
+        "src-tauri/vendor/glib/src/boxed_inline.rs": {
+          "bytes": 29709,
+          "sha256": "9dd644d5be6a11e8a56dbb16f70c1570affdeceaaf2622f88d661fa5769b487d"
+        },
+        "src-tauri/vendor/glib/src/bridged_logging.rs": {
+          "bytes": 13937,
+          "sha256": "a74ff5afc558ac072d083703d234bb79d77362d56c6a2b50934c49a7abfe0eb1"
+        },
+        "src-tauri/vendor/glib/src/byte_array.rs": {
+          "bytes": 3991,
+          "sha256": "b859699a50b69878cbf4d7d83c25a3e34402147bc7febe481e92c6d01e31898c"
+        },
+        "src-tauri/vendor/glib/src/bytes.rs": {
+          "bytes": 7205,
+          "sha256": "2c4d37050af422a475380fdc05dda58a5179b7a54ac67d14e8ab1131833f5619"
+        },
+        "src-tauri/vendor/glib/src/char.rs": {
+          "bytes": 5624,
+          "sha256": "edb208444ce0760c6b52a86e90db0fe2b18472c2436f75b2d241acfaeb89c3f6"
+        },
+        "src-tauri/vendor/glib/src/checksum.rs": {
+          "bytes": 1987,
+          "sha256": "fc98c34788d878d2461a394b442a4d8797602b3d380d96260c71160c552faa6f"
+        },
+        "src-tauri/vendor/glib/src/clone.rs": {
+          "bytes": 2073,
+          "sha256": "87ff5bf8fca591fb8236d61c8b1bee0db54c645b0af1c1f97dd36298c4f0f79b"
+        },
+        "src-tauri/vendor/glib/src/closure.rs": {
+          "bytes": 14750,
+          "sha256": "2008243add8ac242fad14e79626ba4fcf3eac2eed72666ae9f9936bad163714a"
+        },
+        "src-tauri/vendor/glib/src/collections/list.rs": {
+          "bytes": 27224,
+          "sha256": "53887e634a8dc22fd79ad7d38f9e914d06a013061831f5e4bd2ba9095c668220"
+        },
+        "src-tauri/vendor/glib/src/collections/mod.rs": {
+          "bytes": 275,
+          "sha256": "0a6967d4d9f22bcfa6dcc35b2ce4f26ce1cc82f83111812ab0815f4b33e2c81f"
+        },
+        "src-tauri/vendor/glib/src/collections/ptr_slice.rs": {
+          "bytes": 41267,
+          "sha256": "6fcb10ac7d9b4ba58cdbed9dc0ad40a4f4d4f608a3572403f8a7c77fc99c2221"
+        },
+        "src-tauri/vendor/glib/src/collections/slice.rs": {
+          "bytes": 27475,
+          "sha256": "64d450ea2799db681a2d8d505bcac94c9f3a9ab0e52deb8c7ad0eada7d9b15a8"
+        },
+        "src-tauri/vendor/glib/src/collections/slist.rs": {
+          "bytes": 27177,
+          "sha256": "15b7ae76a09001e2df9c43feed8f28e06385d6032d53010358e58eb4a693e54b"
+        },
+        "src-tauri/vendor/glib/src/collections/strv.rs": {
+          "bytes": 44165,
+          "sha256": "e519528d5006592cf682be0ddca09a7eb2b5997115df28184b19e81881c03f03"
+        },
+        "src-tauri/vendor/glib/src/control_flow.rs": {
+          "bytes": 2480,
+          "sha256": "9610f16228f2f57a426fbb0c8a9513cb22631d0dc52fa65dfdc5f5372757a40e"
+        },
+        "src-tauri/vendor/glib/src/convert.rs": {
+          "bytes": 13755,
+          "sha256": "78fb8fa4fcc6d4c42be9eacb782f456daa35fdab20698dbcc1b67c11e66cb05a"
+        },
+        "src-tauri/vendor/glib/src/date.rs": {
+          "bytes": 13749,
+          "sha256": "bed49f44abb204d94c062f137f7a39e3ad722adf90b11b833aaae12733871650"
+        },
+        "src-tauri/vendor/glib/src/date_time.rs": {
+          "bytes": 366,
+          "sha256": "99cff4cd4e19d57bf81187bc6e74fe7f6936cbb6575728027bfe16595ec478d4"
+        },
+        "src-tauri/vendor/glib/src/enums.rs": {
+          "bytes": 30879,
+          "sha256": "a436d253d4f03bffacb488a890784304f231297607460c49ceab64bef21e5338"
+        },
+        "src-tauri/vendor/glib/src/error.rs": {
+          "bytes": 9227,
+          "sha256": "7350aca6f26e415d3fe653c6ec94e1e6b735d3f2cefbdae7131cb1342762b29a"
+        },
+        "src-tauri/vendor/glib/src/exit_code.rs": {
+          "bytes": 680,
+          "sha256": "a3de4048a143860c2d38dd1067b91bc52da9c3994491d5f8ca5187100739ff48"
+        },
+        "src-tauri/vendor/glib/src/future_with_timeout.rs": {
+          "bytes": 2950,
+          "sha256": "59c508f47dd247b680ed4a31f05124ae753845a5416c8fec0e31f6218849972c"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding.rs": {
+          "bytes": 1579,
+          "sha256": "9fcf34d5a4e30234890ecf00af8c7b73362597d12007483d630c6fa94099106b"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/binding_group.rs": {
+          "bytes": 2647,
+          "sha256": "fa4186b216f273ad2d7d531018d60a4b2a68243e1c1526f20d11bc10dc45b662"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/flags.rs": {
+          "bytes": 4598,
+          "sha256": "9a900bdfccfa61f6b222df9cc2bd1859438f72fc17cbe807a268a17079599af3"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/mod.rs": {
+          "bytes": 687,
+          "sha256": "71208f4ba80a250bd47ea5216e17da250b344f6e5c8cbd2fc154771bab0f1124"
+        },
+        "src-tauri/vendor/glib/src/gobject/auto/signal_group.rs": {
+          "bytes": 2045,
+          "sha256": "5ccbc1ee15564464d8107baf2631daa5dd426f8649d9710679f49f1407797a2b"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding.rs": {
+          "bytes": 9508,
+          "sha256": "ff7537c94681056aba4cdb603653e1d781ae2d2c6728d55fc5b8b9786b13758a"
+        },
+        "src-tauri/vendor/glib/src/gobject/binding_group.rs": {
+          "bytes": 16670,
+          "sha256": "79705410a96508115ab8a601e13251a27a62507e93b1c88f9c90c590ed6f302b"
+        },
+        "src-tauri/vendor/glib/src/gobject/flags.rs": {
+          "bytes": 1909,
+          "sha256": "6c2bb2afff339f54225ebbe9d4ab7ef06e8f783612e1e079bc18a3be6ef0ba1d"
+        },
+        "src-tauri/vendor/glib/src/gobject/mod.rs": {
+          "bytes": 573,
+          "sha256": "ad5a8530e2bb7e3a4e49d9d78f66451b0aa8c5b16b88e7185c4a8759d5aa3329"
+        },
+        "src-tauri/vendor/glib/src/gobject/signal_group.rs": {
+          "bytes": 8181,
+          "sha256": "17eb4995d8f13d37d25d3a0465ca135d69fc4e548db712c2bd80c5419d8812e6"
+        },
+        "src-tauri/vendor/glib/src/gstring.rs": {
+          "bytes": 73945,
+          "sha256": "f3fe8d70bd1e58b070d4ed9d34cdd3e39f511f341424a632b9d8acdf2aec8741"
+        },
+        "src-tauri/vendor/glib/src/gstring_builder.rs": {
+          "bytes": 9407,
+          "sha256": "bfb1b131433531af2efa8765853ef35bbe02dc86120a04b55e6ec97e60cc8fac"
+        },
+        "src-tauri/vendor/glib/src/key_file.rs": {
+          "bytes": 9335,
+          "sha256": "018b398bc1bd50fd0f9925408d6898d2974c7f510d79575cb655dad7e17243de"
+        },
+        "src-tauri/vendor/glib/src/lib.rs": {
+          "bytes": 6621,
+          "sha256": "70abc92bf0d02f3c4989034501065cdf64d70901e511f6720d8cd65fcbb662e1"
+        },
+        "src-tauri/vendor/glib/src/log.rs": {
+          "bytes": 34213,
+          "sha256": "d5458fa20083efdd1f46bc1464d46fcd32fb1af926f3151881f0c0ec37e330e1"
+        },
+        "src-tauri/vendor/glib/src/main_context.rs": {
+          "bytes": 9513,
+          "sha256": "a1dc45489f318659f0c4a94d3143807270e6cce6a8d127afa25944838ce66b25"
+        },
+        "src-tauri/vendor/glib/src/main_context_channel.rs": {
+          "bytes": 30419,
+          "sha256": "e619173fc993bb1ffa350ef692b50b3b268ed5b294208caede8271ae742d80e8"
+        },
+        "src-tauri/vendor/glib/src/main_context_futures.rs": {
+          "bytes": 26537,
+          "sha256": "49a56a433d4f57929d7ced0d438b8dcdbe05b78d097e28d27ead09821cb802be"
+        },
+        "src-tauri/vendor/glib/src/manual_functions.rs": {
+          "bytes": 9914,
+          "sha256": "8e9bea0686535b5a464c82fe8b0356734e82c6aafe8bec9c717d208a6fb76059"
+        },
+        "src-tauri/vendor/glib/src/object.rs": {
+          "bytes": 160705,
+          "sha256": "61304201fc2dd2ec7d0e8db7343bc62db6e9c81be07b2b16ad3f530a8972f017"
+        },
+        "src-tauri/vendor/glib/src/param_spec.rs": {
+          "bytes": 69707,
+          "sha256": "3ffc0efc67226b180ae4f625d6579749c1d74e58fc8790d4ad837697a65ea3ff"
+        },
+        "src-tauri/vendor/glib/src/prelude.rs": {
+          "bytes": 374,
+          "sha256": "75479bc1c16d719f472d44f08450b6972af5b4b18a77bcba381fa34428b0a567"
+        },
+        "src-tauri/vendor/glib/src/property.rs": {
+          "bytes": 8863,
+          "sha256": "c35ba9d518b0866f4bd07de5b2433fd70ef0ed38a1fb68839d2e481ab77bd887"
+        },
+        "src-tauri/vendor/glib/src/quark.rs": {
+          "bytes": 2514,
+          "sha256": "edfba293a1a4fcce1d057f961a182fd6aa5bfe142ecf03a692593d6951a1af5c"
+        },
+        "src-tauri/vendor/glib/src/shared.rs": {
+          "bytes": 23665,
+          "sha256": "24678285b9553298767c5a866aa9005dd84e0b3dae4760fcbbc6d3bf32adab8a"
+        },
+        "src-tauri/vendor/glib/src/signal.rs": {
+          "bytes": 5933,
+          "sha256": "09af50bf7e406b7c36f0fcbcfdb2855d6db259ca14fd4922c25c13b62db45b1d"
+        },
+        "src-tauri/vendor/glib/src/source.rs": {
+          "bytes": 40158,
+          "sha256": "2b5ed41c030a532be71b8525f73e6097d43380899e352dc2b1db07e4ff2d4cc5"
+        },
+        "src-tauri/vendor/glib/src/source_futures.rs": {
+          "bytes": 15661,
+          "sha256": "7d2fde280f9830916e3392eb7cdb69e1dd731084089699a2ad1bc0ddcb7dbcd6"
+        },
+        "src-tauri/vendor/glib/src/subclass/basic.rs": {
+          "bytes": 2092,
+          "sha256": "e671bd06f057c34b0b0b1dbb8c2b49c1d088b8697a0143d592969162744601ae"
+        },
+        "src-tauri/vendor/glib/src/subclass/boxed.rs": {
+          "bytes": 3346,
+          "sha256": "77825d5f8f7c6a2c78e10a696bbcd379984c1174ab9e3ce5a67d0942c38c4d16"
+        },
+        "src-tauri/vendor/glib/src/subclass/interface.rs": {
+          "bytes": 7121,
+          "sha256": "7ce87736717fdba007b649501e6cd4121c69e18a6cf0bcaf79a5512b4864ca53"
+        },
+        "src-tauri/vendor/glib/src/subclass/mod.rs": {
+          "bytes": 9355,
+          "sha256": "c3b6cb807d4e5ba7bd88153fedff76de11bcd53797905fc94d1dfadc51caa3c9"
+        },
+        "src-tauri/vendor/glib/src/subclass/object.rs": {
+          "bytes": 24414,
+          "sha256": "77da557b5e346ae3cde5ddfe525eeba22054b5beeb8335ae4a54a95cafab8701"
+        },
+        "src-tauri/vendor/glib/src/subclass/object_impl_ref.rs": {
+          "bytes": 4279,
+          "sha256": "7395e7e9bd5f8e6221883daaf2918758171bd75a002c5ec45b3099449a088c5d"
+        },
+        "src-tauri/vendor/glib/src/subclass/shared.rs": {
+          "bytes": 9284,
+          "sha256": "d60b0164b5d71412d9e7ef7a405cf730eecc3825dea2889810512124f50aae80"
+        },
+        "src-tauri/vendor/glib/src/subclass/signal.rs": {
+          "bytes": 21430,
+          "sha256": "006c9ad5a763fa2922b933f18b19b253d771f4a89e3115acca9c445c26c361b2"
+        },
+        "src-tauri/vendor/glib/src/subclass/types.rs": {
+          "bytes": 38914,
+          "sha256": "a2ad0aa5a551d95e73eb31d0339007bc615ebcbdf72953a92ddcc66ba09f4e4e"
+        },
+        "src-tauri/vendor/glib/src/thread_guard.rs": {
+          "bytes": 3336,
+          "sha256": "33995f6ba5bb78698ce049be3129579b9d7cc7d101b64bc8252e2d46150369a8"
+        },
+        "src-tauri/vendor/glib/src/thread_pool.rs": {
+          "bytes": 7750,
+          "sha256": "82766026df3d2f06fc4917eab56c4c205d95eaebd46b06f3c53ec4b406b2b050"
+        },
+        "src-tauri/vendor/glib/src/time_span.rs": {
+          "bytes": 2734,
+          "sha256": "7c0ca119e080a460d2e2f4d92d0e4b2909e215b52126351a74d2c4f2a0d94857"
+        },
+        "src-tauri/vendor/glib/src/time_zone.rs": {
+          "bytes": 460,
+          "sha256": "8f54373db83b228a3459d71c18b3229fe37646fe3deeba23ad5592f6f5aad9d9"
+        },
+        "src-tauri/vendor/glib/src/translate.rs": {
+          "bytes": 94681,
+          "sha256": "f7b8c4b8a778e02d9ab18a1e018c27504e79e77b78353805bce156c694a0e85f"
+        },
+        "src-tauri/vendor/glib/src/types.rs": {
+          "bytes": 18400,
+          "sha256": "37137fe328dd321ceb4c9bfb439b40c630204711d4b24cc78c31800f539be4af"
+        },
+        "src-tauri/vendor/glib/src/unichar.rs": {
+          "bytes": 7864,
+          "sha256": "b489b849e3d7fbfd6563f43526d07647c5344e25f3a0a27803294f2695b7b9ce"
+        },
+        "src-tauri/vendor/glib/src/unicollate.rs": {
+          "bytes": 2752,
+          "sha256": "0bf8fe3d5aca3dc7f9ebba97984b775f0bcbf3b158cdfac03fc71c5b2a11f77d"
+        },
+        "src-tauri/vendor/glib/src/utils.rs": {
+          "bytes": 8574,
+          "sha256": "3c05a182c7e19409198d560e04de9136d3dbbb6beba166def08a76c181be75df"
+        },
+        "src-tauri/vendor/glib/src/value.rs": {
+          "bytes": 45287,
+          "sha256": "37eb2396c22f6eec372da9561d2c1651e4a9aff1f5fc634ac6db78f885f8be80"
+        },
+        "src-tauri/vendor/glib/src/value_array.rs": {
+          "bytes": 7064,
+          "sha256": "61b40654fe0771b5fafde9b54f2fba8db9c81cb27f114376024b66b775a785e7"
+        },
+        "src-tauri/vendor/glib/src/variant.rs": {
+          "bytes": 77401,
+          "sha256": "b48295eca732e862b2c5347ee431c2f800c7b0c6b30f6a0f0879cd16fe13eb9b"
+        },
+        "src-tauri/vendor/glib/src/variant_dict.rs": {
+          "bytes": 10269,
+          "sha256": "7b22eeb2804a2ec07d32612b712374559f23ed1e2cc59f0d05b7f28e168d706b"
+        },
+        "src-tauri/vendor/glib/src/variant_iter.rs": {
+          "bytes": 9882,
+          "sha256": "a0f5ee8acb8faa089bcdfbc9a57372609fce7654026ccef7d9a224d05a654ccc"
+        },
+        "src-tauri/vendor/glib/src/variant_type.rs": {
+          "bytes": 33192,
+          "sha256": "3e0ed2dd6119876bac19599b3aa729d5252d5449fe7f40329fb702c8f224c6b8"
+        },
+        "src-tauri/vendor/glib/src/win32.rs": {
+          "bytes": 3385,
+          "sha256": "a221643d9be5f9cee911fad60890d3727fdd700f70da6dcf947b2631be2fcee6"
+        },
+        "src-tauri/vendor/glib/src/wrapper.rs": {
+          "bytes": 14934,
+          "sha256": "1356b5423ac469b1778a6f06d3855251f5f8f5246bbbe05812502deeadadca54"
+        },
+        "src-tauri/vendor/glib/tests/check_gir.rs": {
+          "bytes": 230,
+          "sha256": "8984c8e380221bb61475e329b6206eaa5702efe7e3501ec14e56e0e7773e0101"
+        },
+        "src-tauri/vendor/glib/tests/clone.rs": {
+          "bytes": 19802,
+          "sha256": "2aee80da279e7072e853bcf15088e56748aebad3c9e15d1c3c62db0c0541f3d5"
+        },
+        "src-tauri/vendor/glib/tests/derive.rs": {
+          "bytes": 679,
+          "sha256": "59ec971ff0de81728ddd8c528f590e962090a0eadda276b75951745b0aaf6b40"
+        },
+        "src-tauri/vendor/glib/tests/log.rs": {
+          "bytes": 3681,
+          "sha256": "04bb3d80acd39e8f58660ec590087e8a3f414794be97fcbe86535f6356182204"
+        },
+        "src-tauri/vendor/glib/tests/print.rs": {
+          "bytes": 1713,
+          "sha256": "07baf16c95976c35723a9e0ba4fe1b5d1916f22887a358a76b1010ade6aa4d87"
+        },
+        "src-tauri/vendor/glib/tests/structured_log.rs": {
+          "bytes": 4485,
+          "sha256": "023503c632375ce1f3196fa1249e1b7a79aedfa28b458036657ea0b389064b05"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/01-auto-send-sync.rs": {
+          "bytes": 615,
+          "sha256": "8ff975b8f4b5c94c4cb823f27668446e3f8da5c0cf359e1bd8ac6a86334d1aa4"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/02-no-auto-send-sync.rs": {
+          "bytes": 645,
+          "sha256": "39d1a1dd156bc2eaaf6a5ca57525b1f9c5b069ac6ee70ecea9455138c2eebe13"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/03-object-no-auto-send-sync.rs": {
+          "bytes": 125,
+          "sha256": "f7d3ae563cbb02b07253b396bb9af5fa31394e4d64ee9b6d4ffa1641e1a50b52"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/04-auto-send-sync-with-send-sync-parent.rs": {
+          "bytes": 1489,
+          "sha256": "6832dc8851d0fdabc906acc1af8234d8ae1143a1fe8f7d7f2134e706538b6dbe"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/05-no-auto-send-sync-with-non-send-sync-parent.rs": {
+          "bytes": 1457,
+          "sha256": "2b05fad36e3311bd1f6bef737431b96bbbb579b3071aef685debaaa16b95cbda"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest/06-no-auto-send-sync-with-non-send-sync-ffi-parent.rs": {
+          "bytes": 1218,
+          "sha256": "a37119bff708de5c84e8a82affa6cc9abe73595b08c9e0539d9cbe33af5e9f7a"
+        },
+        "src-tauri/vendor/glib/tests/subclass_compiletest.rs": {
+          "bytes": 590,
+          "sha256": "06fd13974d96c0a21ce9a906010f82db1fdf1b17c192716510cc93ed2ef79547"
+        },
+        "src-tauri/vendor/glib/tests/value.rs": {
+          "bytes": 1707,
+          "sha256": "c796ea2b30559e9c8ab6ebbb6c59c575d365a27b461c20f9ca0b1989dbe01d79"
+        }
+      }
+    },
+    "allExpectedHashesCurrent": true,
+    "postRunCapturesEqual": true,
+    "mismatches": {
+      "locks": [],
+      "core": [],
+      "allRust": []
+    },
+    "lockFiles": 7,
+    "coreFiles": 44,
+    "allRustSources": 176
+  },
+  "scope": {
+    "offlineLocked": true,
+    "downloadsRequested": false,
+    "desktopTargetAbsent": true,
+    "target": "/tmp/viento-release-0.3.5/core-target",
+    "secondRunnerSafetyStop": "Scope-audit runner stopped before invoking Cargo because the target already existed; no second cargo test, no log overwrite.",
+    "nativeBinaryRetainedForRootAcceptance": {
+      "path": "/tmp/viento-release-0.3.5/core-target/debug/viento-core",
+      "bytes": 19269768,
+      "sha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43"
+    },
+    "cleanup": "Root owns final removal of this newly generated /tmp/core-target after native acceptance; no repository target created."
+  }
+}

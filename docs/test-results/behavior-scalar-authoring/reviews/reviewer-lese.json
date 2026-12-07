@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-07T04:15:42.563305+00:00",
+  "status": "passed",
+  "independentOfLeseAuthor": true,
+  "scope": "Read-only review of the two new Lese scalar operations, their control policies, saved-World host wiring and new real Rust-VM tests. Reviewer authored the shared pure scalar domain, not this Lese wiring.",
+  "inputHashes": {
+    "engine/leselang-control.mjs": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+    "engine/leselang-control-manifest.mjs": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921",
+    "scripts/lib/leselang-service.mjs": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc",
+    "scripts/tests/leselang-control.test.mjs": "9dfc49b9cd5ece7e1441308e12e03bb9ae64d389bf48e20ea79aae55b58b6a8c",
+    "scripts/tests/leselang-control-manifest.test.mjs": "de10e0f2be1acc8d9ae8539673f6565b259a63599357eaa9c7587e58fecec7dc",
+    "scripts/tests/leselang-service.test.mjs": "15c27c15efe4cd742968793fbef34b00897a96de11f50eb0787a4f779b59982a",
+    "scripts/tests/leselang-menu.test.mjs": "76e05d81c91ea52839a73ac4a7b3fd1a67ddb0eb083ca03016608ecaab328125",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "1de47c76f13c76cc51ca52f45f7c06a2c932cbd85b6822b9aed2a862c475a87d",
+    "scripts/tests/leselang-source-location.test.mjs": "94276dc56c246e517b9fe778cd5d3b0d30ef9fcfca7f10a0e6efb00369928f96",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "2dd5d97c8f8603f10d0852d08fc6bbbabe397df050fa70c729b4deec9c5f2974",
+    "scripts/tests/leselang-task-control.test.mjs": "7fedd881b75876a3be2970344701e3e589ff88b9dc47f56ec470b128986b7567",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "3e037dec0dd62d7ee71cfad167014ce2cfebcd399ee5fb79b93209a826a10719",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "97c3b9c1bbf955ed544e52cff4d9b11adbaa40d9e396730b7df239332250adba",
+    "scripts/tests/leselang-scalar-parameters.test.mjs": "215a8042cd3185f471b9336e9f2a6eb82fdfe371ea7aaffc3ac6926a8ed9c0df",
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+    "author-lese.json": "5b3e953424cc1f8b3c72bdea18b5a3a2a36570597f51a6aa6c857572f220a882",
+    "lese/regression.log": "5150d38ddb1425f34af54f6030eae3f4a6194ab9198199b785015dcc2b7423e2",
+    "lese/conservation.json": "58d2129e54d2d031c62dc8377f63bc85c02c35ee874161b8bd850ac76b5d58ce",
+    "reviewer-lese-focused.log": "237060310c33dd1da9baed40347a03ea00ac528e16e69e061e624b8beaf778f9",
+    "/tmp/viento-leselang-prepared-worker/leselang-agent-worker": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "baselineAnchoredPreviousHashes": {
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/tests/leselang-control.test.mjs": "51be16293b2c99b8d9badbf9bdefafa24aed1e7b0a086c5f22da35e854740b7b",
+    "scripts/tests/leselang-control-manifest.test.mjs": "b64c54502500f35c2c45e78ca0369cbccec92b8b152ce7fd8c5ad3eb8ceb8055",
+    "scripts/tests/leselang-service.test.mjs": "92ed79858f657d6892de2ac835418ff96f30e88ccbcf1768be83b4922652cc46",
+    "scripts/tests/leselang-menu.test.mjs": "bb96a990a064a655425948591031dd9da9cc61c4ca58af5407efe0382ae5e748",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "2f2b2af2ff88496ba111585854b3f758c80339a01d1854e0ef123d4bb339b8a7",
+    "scripts/tests/leselang-source-location.test.mjs": "467d7551b1b5ae31c071f37170310da604cab53c7e2f57d9137fea9dabed27fe",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "0d358dd7a6f9371d877354b29ed76e91ddbb21c84db0c53ec858f2bfe3868280",
+    "scripts/tests/leselang-task-control.test.mjs": "f4b46794a7332fe1bafe5f6dd03f19cc782bda98e555e2773d4641efedd081b0",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "bd32f13e3ee2e49d4db87989b0efb55dd7fbaa08bcbf3addbc92c8b863bf2725",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "2406d8a186b62667e7f1b08847cce8b09004e5966e4bbd69f5bdfaf8e45eab25"
+  },
+  "preservation": {
+    "old27DeclarationsExactAfterRemoving2Additions": true,
+    "oldPolicyPrefixExactAfterRemoving2Additions": true,
+    "entirePreviousServiceExactAfterRemovingOnlyImportHelperAnd2Handlers": true,
+    "independentTask3Unchanged": true,
+    "oldPublishersAndGrantsByteExact": true,
+    "runtimeToolSdkCliFilesUnchangedFromBaseline": 34,
+    "existingTests": "Inspected all 10 baseline-relative diffs: catalog/effect totals, preservation-prefix adaptation and added scalar readiness assertions only; no old behavioral assertions removed."
+  },
+  "checks": [
+    "29 saved-World operations contain all prior27 exact signatures/grants; new set5String/remove3String signatures return a complete String. Independent task3 remains a separate registry/scope. Counts21read/6pure/2propose; no added writer.",
+    "Both pure policies require only behaviorCreation readiness and studio.world.read; proposal opt-in/grants, animation and menu-reference ports are not required or implicitly granted.",
+    "Both handlers await the existing run-local creation(sceneId) capture and its saved World/scene/source/object provenance checks before passing explicit String fields to the exact shared pure domain.",
+    "Existing registry captures exact typed args and checks live read authority before and after the asynchronous handler. Existing cancellation/host lifetime checks prevent held or late callbacks from publishing a result; subsequent runs use a fresh owner.",
+    "Run entry uses expected World ID/revision; creation reads coalesce only inside one run. Host verification is followed by an uncached final world.inspect and revision match before returning edited text.",
+    "Result admission calls leselangText on complete content with the current SDK/host4096UTF8 scalar boundary. Overflow is explicit leselang_scalar_limit413, never clipping. Existing per-argument4096UTF8/aggregate16384/8argument budget remains unchanged.",
+    "The new VM tests exercise shared-domain equivalence, decoded text/empty strings, exact booleans, finite/safe numbers, number lexemes/-0, semantic no-ops, all removal positions, invalid and duplicate/nested input,32names, denial/unavailable ports, forged source revisions, final stale World, coalescing, cancellation and revoked grants,4096-byte output and overflow, and the actual CLI.",
+    "Pure handlers contain no executeWorldCommand path. Native tests guard against any command dispatch and fingerprint temporary author trees before/after. This verifies draft transformation and saved-context admission, not source saving or game execution."
+  ],
+  "verification": {
+    "independentRun": {
+      "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node scripts/tests/leselang-scalar-parameters.test.mjs",
+      "node": "v24.21.0",
+      "actualWorkerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+      "tests": 13,
+      "pass": 13,
+      "skip": 0,
+      "fail": 0,
+      "classification": {
+        "static": 1,
+        "realVmService": 11,
+        "realVmCli": 1
+      },
+      "log": "reviewer-lese-focused.log"
+    },
+    "authorRegressionInspectedNotRerun": {
+      "tests": 175,
+      "pass": 175,
+      "skip": 0,
+      "fail": 0,
+      "log": "lese/regression.log",
+      "includesNew13": true
+    }
+  },
+  "limitations": [
+    "No GUI/browser/Godot/installed app acceptance or native performance claim from this review.",
+    "The shared domain permits larger author fragments, while this existing scalar bridge intentionally requires complete4096-byte input/output; no budget or runtime/profile change."
+  ],
+  "openFindings": []
+}

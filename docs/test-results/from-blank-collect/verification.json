@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "at": "2026-12-07T04:58:38.373945+00:00",
+  "sourceRelease": "0.3.3",
+  "scope": "A blank-template moving-player/one-collectible ordinary-author task and separate real Godot keyboard acceptance. No production domain/GUI/API/runtime changes; no full reference-game, offline, standalone or installed claim.",
+  "focusedRegression": {
+    "testFiles": 11,
+    "tests": 144,
+    "pass": 144,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "logSha256": "8b9c635934249995feffbce4bd4a20f44d1b92628db566334c94e6c471fd60da",
+    "fullApplicationSuiteRepeated": false,
+    "command": "VIENTO_LESELANG_TEST_WORKER=<cached pinned worker> node --test --test-reporter=spec --test-concurrency=2 scripts/tests/scene-create-ui.test.mjs scripts/tests/scene-physics2d-create-ui.test.mjs scripts/tests/scene-physics2d-create-plan.test.mjs scripts/tests/scene-physics2d-source-host.test.mjs scripts/tests/scene-physics2d-targets-source.test.mjs scripts/tests/scene-behavior-create-scalars-host.test.mjs scripts/tests/scene-behavior-create-scalars-ui.test.mjs scripts/tests/scene-behavior-create-references-ui.test.mjs scripts/tests/leselang-scalar-parameters.test.mjs scripts/tests/topdown-collect.test.mjs scripts/tests/topdown-collect-leselang.test.mjs"
+  },
+  "browser": {
+    "ok": true,
+    "stages": 14,
+    "documents": 13,
+    "authorFiles": 28,
+    "assets": 0,
+    "screenshots": 6,
+    "pageErrors": 0,
+    "capturedSources": 835,
+    "sourcesBeforeAfterCurrentExact": true,
+    "sampleBeforeAfterExact": true,
+    "realVmRuns": 22,
+    "pureParameterSets": 8,
+    "instanceReads": 1,
+    "savedObjectReads": 13,
+    "worldOperations": 29,
+    "proposals": 0,
+    "leseAuthorWrites": 0,
+    "firstBehaviorApplyCount": 2,
+    "eachFirstBehaviorChangesExactlyThreePaths": true,
+    "initialization": "Only official blank workspace/type/template boilerplate, zero author documents/registrations/assets. All later source and metadata created through ordinary UI. Controller/zone source explicitly reused in ordinary source editor."
+  },
+  "native": {
+    "ok": true,
+    "sameAuthorAsBrowser": true,
+    "authorFilesBeforeAfterExact": 28,
+    "generatedFilesBeforeAfterExact": 59,
+    "sceneVisits": 2,
+    "stages": 5,
+    "admittedEvents": 22,
+    "renderedCaptures": 3,
+    "playerX": [
+      120.0,
+      389.3330383300781,
+      117.33332061767578,
+      389.3330383300781
+    ],
+    "initialState": {
+      "score": 0,
+      "health": 3,
+      "door_open": false
+    },
+    "collectedState": {
+      "score": 1,
+      "health": 3,
+      "door_open": true
+    },
+    "collectPublications": 1,
+    "cleanExit": true,
+    "tool": {
+      "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "preservation": {
+    "baselineFiles": 19741,
+    "baselineMapSha256": "e7ef15c63efab4b453c6cabdf2998f6035f944ebdff5eb93a334d8027ba055f4",
+    "deleted": [],
+    "changedExistingFiles": {
+      "docs/ARCHITECTURE.md": {
+        "before": "c7e452b95a023744e9fed1f9db89291d7c037f89d850f409f81d60d1a8dfe12a",
+        "after": "2b11c1264d7a51f7544359fb52488055e4d6a4281a8e2a3bc2e64fc395074551"
+      },
+      "docs/FUNCTION_ATLAS.md": {
+        "before": "b4a7ccec89d265383ea82a0055cf7d90e4d0ffa29158c365d421b85725c4439d",
+        "after": "1ee924c33e890b4c781d3a55b2587562c4ca3429e391cdb9017c0740c6b48096"
+      },
+      "docs/LESELANG_CONTROL.md": {
+        "before": "3a0148b7b10e4fed91fc6d0e3ad8e37cee3f7d89edfe36d8fe5bf54cc6d08d47",
+        "after": "abec765165bc56ce150c6db229ebdd86141f0a2adaa7e891bb08cd9a9cb6530c"
+      },
+      "docs/README.md": {
+        "before": "b7f48d9a236eba7271ac26c3ba59ba5d7b445c6002778810e69c67770a19e7e1",
+        "after": "45e1700bec9641b1171a157c3e90b123a80f4883926e1f95b3d29db92165df2f"
+      },
+      "docs/ROADMAP.md": {
+        "before": "81c62d4a1e201dfad95e54399347d8301d2f42676a15c5efa43cf02db1240691",
+        "after": "fda308320936dfadc83428e70453059102dcbd43e5a877910b3cd5078704ec3b"
+      },
+      "docs/STATUS.md": {
+        "before": "cba06a73b20c0171d1a1d79c186109b44fd09ae39b5390e377f7097db42fedf4",
+        "after": "5c08d3d0c2f7237a16e4aa88940a007a5360c97a798293b32e307cac1476328c"
+      },
+      "docs/function-atlas.html": {
+        "before": "3bc46da28d1b17d71417b3f7f4ed94a6cc050dd186f10a6dbbe0c5fafa78d984",
+        "after": "262e472a6f2b5e8ae17c7e502910b6cce47ebff02b9bd79bdf64e2a285925013"
+      },
+      "docs/function-atlas.json": {
+        "before": "b11656df57f6a2424bc966975e647006cdbd47677e11792b4e39382fc4ef2b1a",
+        "after": "72a50f8ca0b9f9d4092b6c415290fb0859900c9a60279fb4d0f36065bbf7b9c6"
+      }
+    },
+    "addedDriverAndGuidePaths": {
+      "docs/FIRST_2D_COLLECTION.md": "c92cdc3bfc161cc17b3320cafd284bb103a34fad99f9ce736e085a170f1008ba",
+      "scripts/tests/from-blank-collect-native-smoke.mjs": "62d931535efecbb7f209013c6be8283f45d6a0552c6220a25859ec064800774f",
+      "scripts/tests/from-blank-collect-smoke.mjs": "f5cf4426196dfd21c4bf5664adb7026e232e54197db1dee2fefe475fdab3e80e",
+      "scripts/tests/helpers/from-blank-collect-keyboard.py": "3f56a3388b1783e3e1a981086ff9513dbff20eaf9dce62b44bcd0d277212d93d"
+    },
+    "allOtherBaselineBytesExact": true,
+    "oldReportsReferenceAndProductionBytesExact": true,
+    "srcTauriTargetAbsent": true
+  },
+  "driverHashes": {
+    "scripts/tests/from-blank-collect-native-smoke.mjs": "62d931535efecbb7f209013c6be8283f45d6a0552c6220a25859ec064800774f",
+    "scripts/tests/from-blank-collect-smoke.mjs": "f5cf4426196dfd21c4bf5664adb7026e232e54197db1dee2fefe475fdab3e80e",
+    "scripts/tests/helpers/from-blank-collect-keyboard.py": "3f56a3388b1783e3e1a981086ff9513dbff20eaf9dce62b44bcd0d277212d93d"
+  },
+  "reviews": {
+    "independent-static-route-audit.json": "38aea7aa58e45f480f45ff7268fb8474554e66388f9029260a8ed2028db6a207",
+    "link-check.json": "815c3227aa6788c2558295edebabb3c6e3022fbd16f96bc54d1754a6055e3a91",
+    "author-atlas.json": "c935d9258b4b1c590a990666ee35812efa9339361d6861deefb23c7ba4152f71",
+    "independent-browser-result-review.json": "043c147fc0184939b0e988a5404a57ddc7a0ac8664fffd1daadedab39fe1b5b7",
+    "independent-joined-result-review.json": "4e39043a2bff59ed72ba3071c5320ec9e9eed432ea6d551e9759ac8580a67856",
+    "author-browser.json": "f508c381b6c6e817bf2ac1141a1c6ee8fb6376795307d9df06eb19900cca51c4",
+    "author-native-final.json": "d80560cab61504379ea0e8c67c1be60c310f6e130695aff916dd44c6a4896b72"
+  },
+  "atlas": {
+    "status": "passed",
+    "sourceSnapshotCurrent": true,
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencies": 701,
+    "workflows": 190,
+    "evidence": 4196,
+    "referencedFiles": 3446,
+    "oldMaturityScoresAndPrefixesUnchanged": true,
+    "report": "reviews/author-atlas.json",
+    "log": "logs/atlas-check.log"
+  },
+  "counting": "Focused, VM, browser and native phases overlap and are not summed. Earlier failures/preflight/intermediate successes excluded.",
+  "remaining": [
+    "Full reference-game blank-template authoring including gate/damage/outcomes/menu/restart/pause/resources.",
+    "First physics multi-body creation/handoff ergonomics.",
+    "Physics/input-map/assembly and wider scene Lese publication mapping.",
+    "Persistent progress, sustained execution, offline/standalone delivery and current installed acceptance."
+  ],
+  "documentation": {
+    "status": "passed",
+    "linksChecked": 324,
+    "failedLinks": 0,
+    "report": "reviews/link-check.json"
+  }
+}

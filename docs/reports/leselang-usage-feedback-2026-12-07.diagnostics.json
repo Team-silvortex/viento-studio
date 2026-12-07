@@ -1,0 +1,191 @@
+{
+  "kind": "Pinned LeseLang native operations integration feedback; bounded diagnostic probes",
+  "date": "2026-12-07",
+  "profile": "lese.operations",
+  "workerProtocol": 4,
+  "sourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "scope": "Five real native worker requests through the current Viento service, with an immutable synthetic saved-World query port. No author directory or author-write capability. These are compiler/VM/host diagnostic probes, not a GUI, full project, WASM or performance acceptance run.",
+  "counts": {
+    "workerRequests": 5,
+    "verifiedPrograms": 3,
+    "expectedRejections": 2,
+    "worldSnapshotReads": 8,
+    "authorWrites": 0
+  },
+  "effectsMeaning": "Successful host-operation deliveries, including reads and pure transformations; not author-write count.",
+  "timingCaveat": "Raw elapsedMs values are retained only as single-request observations. Tiny synthetic inputs, no controlled repetitions, no throughput/memory/startup benchmark or comparison.",
+  "results": [
+    {
+      "name": "normal-read",
+      "source": "fn main() = studio.world.summary()",
+      "status": "verified",
+      "value": {
+        "status": "verified",
+        "world": {
+          "id": "world:leselang-feedback-synthetic",
+          "revision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9998,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"id\":\"world:leselang-feedback-synthetic\",\"revision\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"Read-only diagnostic fixture\",\"objectCount\":0,\"resourceCount\":0,\"diagnosticCount\":0}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      },
+      "elapsedMs": 15.071106
+    },
+    {
+      "name": "unknown-operation",
+      "source": "fn main() = studio.world.summry()",
+      "status": "rejected",
+      "error": {
+        "name": "Error",
+        "errorCode": "leselang_execution_failed",
+        "message": "Leselang did not complete and verify; no proposal was published.",
+        "payload": {
+          "diagnostics": [
+            {
+              "code": "leselang_worker_failed",
+              "message": "node_worker_failed: catalog expression operation signature rejected"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 6.4331009999999935
+    },
+    {
+      "name": "wrong-argument-type",
+      "source": "fn main() = studio.objects.page(search: \"\", type_ref: \"\", offset: \"0\")",
+      "status": "rejected",
+      "error": {
+        "name": "Error",
+        "errorCode": "leselang_execution_failed",
+        "message": "Leselang did not complete and verify; no proposal was published.",
+        "payload": {
+          "diagnostics": [
+            {
+              "code": "leselang_worker_failed",
+              "message": "node_worker_failed: catalog expression control source rejected"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 5.514167999999998
+    },
+    {
+      "name": "helper-function-and-main",
+      "source": "fn summary() = studio.world.summary()\nfn main() = summary()",
+      "status": "verified",
+      "value": {
+        "status": "verified",
+        "world": {
+          "id": "world:leselang-feedback-synthetic",
+          "revision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9998,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"id\":\"world:leselang-feedback-synthetic\",\"revision\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"Read-only diagnostic fixture\",\"objectCount\":0,\"resourceCount\":0,\"diagnosticCount\":0}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      },
+      "elapsedMs": 13.003058000000003
+    },
+    {
+      "name": "bind-composition",
+      "source": "fn main() = bind(first: studio.world.summary(), body: studio.world.summary())",
+      "status": "verified",
+      "value": {
+        "status": "verified",
+        "world": {
+          "id": "world:leselang-feedback-synthetic",
+          "revision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "report": {
+          "effects": 2,
+          "fuel_remaining": 9995,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"id\":\"world:leselang-feedback-synthetic\",\"revision\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"Read-only diagnostic fixture\",\"objectCount\":0,\"resourceCount\":0,\"diagnosticCount\":0}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      },
+      "elapsedMs": 5.941644999999994
+    }
+  ],
+  "sourceReceipts": {
+    "diagnostic-probe.json": "189f171d1c58ee0a9772ceeeb0605600429a8bcaf6a701a6b07147818faff8f8",
+    "diagnostic-composition.json": "0f8ffe6f3758175f682eda2fc5f6a47e3d3dd66a0e9335353b18b8c235795a84"
+  },
+  "implementationTrace": {
+    "repository": "https://github.com/Team-silvortex/leselang",
+    "revision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "trackedAndUntrackedCheckoutCleanAtReview": true,
+    "files": [
+      {
+        "path": "hosts/registered/src/worker/operations.rs",
+        "start": 198,
+        "end": 201,
+        "sha256": "ff1b3ec5e6f6222c210ea291d5537c70b0f2c8d13a6d7eb0c2ea80046bf46b9d",
+        "observation": "compile_task converts CompileError to a String instead of retaining structured diagnostics.",
+        "excerpt": "    let host = builder.build();\n    let program = host\n        .compile_task(&start.source, \"main\", &grants)\n        .map_err(|error| error.to_string())?;"
+      },
+      {
+        "path": "crates/leselang-vm/src/embedding.rs",
+        "start": 858,
+        "end": 873,
+        "sha256": "692dbd38ea6271b3a058f82697e761c5ee310396889542de2e4a7c1fe967eaf9",
+        "observation": "CompileError retains syntax diagnostics or the native source error tree; Display can summarize them.",
+        "excerpt": "/// Syntax diagnostics retain source spans; compiler failures retain the native tree.\n#[derive(Debug)]\npub enum CompileError {\n    SourceLimit,\n    Syntax(Vec<Diagnostic>),\n    Source(CatalogSourceError<Error>),\n}\nimpl fmt::Display for CompileError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self {\n            Self::SourceLimit => f.write_str(\"source byte limit exceeded\"),\n            Self::Syntax(_) => f.write_str(\"source syntax rejected (see diagnostics)\"),\n            Self::Source(error) => error.fmt(f),\n        }\n    }\n}"
+      },
+      {
+        "path": "crates/leselang-hir-core/src/catalog_source.rs",
+        "start": 112,
+        "end": 121,
+        "sha256": "485d2897c3272ba974fe49b2d6e34dcf6370f09817525942240e31f3d59ffa0f",
+        "observation": "Display emits generic catalog-expression categories, matching the observed worker messages.",
+        "excerpt": "impl<Error> fmt::Display for CatalogSourceError<Error> {\n    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {\n        formatter.write_str(match self {\n            Self::Control(_) => \"catalog expression control source rejected\",\n            Self::Scalar { .. } => \"catalog expression scalar source rejected\",\n            Self::Call { .. } => \"catalog expression operation signature rejected\",\n            Self::Projection(_) => \"catalog expression bound projection rejected\",\n            Self::ComputedProjection(_) => \"catalog expression computed projection rejected\",\n            Self::Mapping { .. } => \"catalog expression native operation mapping failed\",\n            Self::OperationIdentity { .. } => {"
+      },
+      {
+        "path": "crates/leselang-vm/src/embedding/diagnostics.rs",
+        "start": 158,
+        "end": 170,
+        "sha256": "0b2904a796ec355b083d8574eb3d67c65c5c0b565b3abb83bfe1fb9b3bcc3066",
+        "observation": "The pinned source already exposes a structured diagnostics::compile converter.",
+        "excerpt": "pub fn compile(error: &CompileError) -> Vec<Diagnostic> {\n    match error {\n        CompileError::Syntax(diagnostics) => diagnostics\n            .iter()\n            .map(|diagnostic| {\n                Note::new(&diagnostic.message, Some(diagnostic.span))\n                    .kind(DiagnosticKind::Syntax)\n                    .diagnostic(&diagnostic.code)\n            })\n            .collect(),\n        CompileError::Source(error) => vec![catalog(error, 0).diagnostic(\"LSC0001\")],\n        CompileError::SourceLimit => vec![Note::new(error, None).diagnostic(\"LSC0001\")],\n    }"
+      }
+    ]
+  },
+  "staticChecks": {
+    "registryMaxDeclarations": 32,
+    "savedWorldOperations": 27,
+    "independentTaskOperations": 3,
+    "remainingSavedWorldSlots": 5,
+    "scalarStringBytes": 4096,
+    "sample": {
+      "path": "examples/topdown-collect/documents/behaviors/level.json",
+      "rawUtf8Bytes": 6557,
+      "compactUtf8Bytes": 4937,
+      "note": "Measured source/compact byte sizes only; no new large behavior proposal was executed."
+    }
+  },
+  "referencedRepositoryInputs": {},
+  "reportSha256": "b47f2a143836692eb12f80843555c4223e3afa09ae0646dafea74470c7e5df9c"
+}

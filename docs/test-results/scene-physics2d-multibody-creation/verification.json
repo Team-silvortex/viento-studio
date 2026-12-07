@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "at": "2026-12-07T05:33:52.777225+00:00",
+  "sourceRelease": "0.3.3 working tree",
+  "scope": "First multi-body physics creation, bounded Lese first-create proposal and real moving collection; no release/install/fullgame claim.",
+  "focusedRegression": {
+    "tests": 357,
+    "pass": 357,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "files": [
+      "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+      "scripts/tests/leselang-control-manifest.test.mjs",
+      "scripts/tests/leselang-control-ui.test.mjs",
+      "scripts/tests/leselang-control.test.mjs",
+      "scripts/tests/leselang-http.test.mjs",
+      "scripts/tests/leselang-menu-state-values.test.mjs",
+      "scripts/tests/leselang-menu.test.mjs",
+      "scripts/tests/leselang-physics2d-create.test.mjs",
+      "scripts/tests/leselang-project-capabilities.test.mjs",
+      "scripts/tests/leselang-runtime.test.mjs",
+      "scripts/tests/leselang-scalar-parameters.test.mjs",
+      "scripts/tests/leselang-service.test.mjs",
+      "scripts/tests/leselang-source-location.test.mjs",
+      "scripts/tests/leselang-task-control.test.mjs",
+      "scripts/tests/leselang-task-host.test.mjs",
+      "scripts/tests/leselang-task-service.test.mjs",
+      "scripts/tests/leselang-tool.test.mjs",
+      "scripts/tests/leselang-transport.test.mjs",
+      "scripts/tests/scene-physics2d-core.test.mjs",
+      "scripts/tests/scene-physics2d-create-plan.test.mjs",
+      "scripts/tests/scene-physics2d-create-system-ports.test.mjs",
+      "scripts/tests/scene-physics2d-create-transport.test.mjs",
+      "scripts/tests/scene-physics2d-create-ui.test.mjs",
+      "scripts/tests/scene-physics2d-creation-contract.test.mjs",
+      "scripts/tests/scene-physics2d-creation-http.test.mjs",
+      "scripts/tests/scene-physics2d-multibody-create-plan.test.mjs",
+      "scripts/tests/scene-physics2d-response-create-plan.test.mjs",
+      "scripts/tests/scene-physics2d-response-create-ui.test.mjs",
+      "scripts/tests/topdown-collect-leselang.test.mjs",
+      "scripts/tests/world-physics2d-create-pure.test.mjs",
+      "scripts/tests/world-physics2d-create-service.test.mjs",
+      "scripts/tests/world-physics2d-create-transaction.test.mjs",
+      "scripts/tests/world-read-services.test.mjs",
+      "scripts/tests/world-transactions.test.mjs"
+    ],
+    "log": "logs/focused-final.log.gz",
+    "counting": "One final deduplicated application run; earlier overlapping runs, VM invocations, atlas checks and events are not added."
+  },
+  "browser": {
+    "report": "browser/browser.json.gz",
+    "uncompressedSha256": "a4c8af0ba7fe1d7b5e233eb9da4a5b055735f57d69b4d83b1c17efb563bb6e4d",
+    "capturedInputsCurrent": 835,
+    "authorDocuments": 13,
+    "authorFiles": 28,
+    "assets": 0,
+    "stages": 13,
+    "firstPhysicsBodies": 2,
+    "firstPhysicsApplyCount": 1,
+    "physicsChangedPaths": [
+      "documents/physics/level.json",
+      "metadata/documents/3d19e6eb-8799-447f-8d9e-18401fc96441.json",
+      "metadata/documents/c75f695c-322f-4b01-a207-207a4848e32b.json"
+    ],
+    "sourceEditorHandoff": false,
+    "actualVmRuns": 24,
+    "newPhysicsReads": 2,
+    "screenshots": 10
+  },
+  "native": {
+    "report": "native/verification.json",
+    "sha256": "25b5e9ddf8c65802b785c513a5427c75e57d7af30dae2402d39c704c6616d03f",
+    "sameAuthor": true,
+    "visits": 2,
+    "stages": 5,
+    "admittedEvents": 22,
+    "captures": 3,
+    "generatedFilesUnchanged": 59,
+    "authorFilesUnchanged": 28
+  },
+  "lese": {
+    "worldOperations": 32,
+    "effects": {
+      "read": 23,
+      "pure": 6,
+      "propose": 3
+    },
+    "taskOperations": 3,
+    "runtimeProtocol": 4,
+    "prior29SignatureSha256": "730796969384586c9a2b1590107f71f8ea319110f2994987303c1b065fa08723",
+    "newGrant": "studio.physics2d.propose",
+    "sourceStringBytes": 4096,
+    "fullSdkSlots": true,
+    "closedReceiptFinding": "reviews/review.json"
+  },
+  "preservation": {
+    "baselineFiles": 19814,
+    "deleted": 0,
+    "changedExistingFiles": {
+      "docs/ARCHITECTURE.md": {
+        "before": "2b11c1264d7a51f7544359fb52488055e4d6a4281a8e2a3bc2e64fc395074551",
+        "after": "97dec13d878b49fd8489c32e3efd34a4efa1f916d146432e741ffed56b7073fa"
+      },
+      "docs/FIRST_2D_COLLECTION.md": {
+        "before": "c92cdc3bfc161cc17b3320cafd284bb103a34fad99f9ce736e085a170f1008ba",
+        "after": "28e4a91877bac52389a657d3fc0fbd554ac6bc816817cab8b5d0c3369a8ec2c8"
+      },
+      "docs/FUNCTION_ATLAS.md": {
+        "before": "1ee924c33e890b4c781d3a55b2587562c4ca3429e391cdb9017c0740c6b48096",
+        "after": "b518833d79a433a48286117eacd3528eb56566e4a1a20ac915f74a1d9805b7a6"
+      },
+      "docs/LESELANG_CONTROL.md": {
+        "before": "abec765165bc56ce150c6db229ebdd86141f0a2adaa7e891bb08cd9a9cb6530c",
+        "after": "f68ab23775c58eeb0129331da191daa6eab9d1156c752e4c14b2c60c70d44cdf"
+      },
+      "docs/README.md": {
+        "before": "45e1700bec9641b1171a157c3e90b123a80f4883926e1f95b3d29db92165df2f",
+        "after": "51fb2cac5d05801ebf0b763c0129263612f870ca490278dd9ca8e2a2612cb296"
+      },
+      "docs/ROADMAP.md": {
+        "before": "fda308320936dfadc83428e70453059102dcbd43e5a877910b3cd5078704ec3b",
+        "after": "da5ff1c5b15cb2449faba4577cb0139fce78acd3314df79804343ff8e5adf221"
+      },
+      "docs/SCENE_PHYSICS2D.md": {
+        "before": "c6860211313a2a192deabd3135c9af97ff402357bca872fee3608df2f94cdaf3",
+        "after": "98759e356b01b0d3c4e8217da03e92278c2d63e235c0aaec19756849cfd7516b"
+      },
+      "docs/STATUS.md": {
+        "before": "5c08d3d0c2f7237a16e4aa88940a007a5360c97a798293b32e307cac1476328c",
+        "after": "8c9e49bada674f787b67d8a0a97059c892eacdea526f48b43cb41809e266398c"
+      },
+      "docs/function-atlas.html": {
+        "before": "262e472a6f2b5e8ae17c7e502910b6cce47ebff02b9bd79bdf64e2a285925013",
+        "after": "91caff3e9f9cfe75e8a074308c2cfb7683099e2d563d95be4c4d03f36541c361"
+      },
+      "docs/function-atlas.json": {
+        "before": "72a50f8ca0b9f9d4092b6c415290fb0859900c9a60279fb4d0f36065bbf7b9c6",
+        "after": "d2c08d7b6e22caf19e2bedb59cd87c472969c0168ce7ecb409766812e6b316a1"
+      },
+      "engine/leselang-control-manifest.mjs": {
+        "before": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921",
+        "after": "9e016e1d41546bfa29966631d13612003f23ebf3509a361f508ddbeda17e9949"
+      },
+      "engine/leselang-control.mjs": {
+        "before": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+        "after": "6815e12c43fa3b228bd948d80e5b8543ef3baa06870841e305592d513d81770c"
+      },
+      "engine/scene-physics2d-create-plan.mjs": {
+        "before": "cb3bf5257d699723ccbd042c3b22c803905c2cf1e1b2ba50354f44e082e986c4",
+        "after": "667d4a84f940c4a9107810a88c2b733507fbae7bc435567b7fabdccb669b12ca"
+      },
+      "engine/scene-physics2d-creation-contract.mjs": {
+        "before": "c6e386f9bf21f2c96e9cd67db913aa8773ae153d7596d2a45cb422e2865c4b3c",
+        "after": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9"
+      },
+      "scripts/leselang.mjs": {
+        "before": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8",
+        "after": "526994ff53b96e777ce4d92455dadbf3fb22da69f10b7d778e909a9e006fd0c9"
+      },
+      "scripts/lib/doc-api-service.mjs": {
+        "before": "09713d13a221b99d208ee00cb9c9238e3176d806758a2df4fee7d6a76449a769",
+        "after": "a9ac94eeb93cf0a31675c245d9144c2640f6faa23c7f6641b4ab9ee58c2e6c5d"
+      },
+      "scripts/lib/leselang-service.mjs": {
+        "before": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc",
+        "after": "2f23f6ad81412ad17bf11463e16562f450d1f99947696b25d915742756bbbccc"
+      },
+      "scripts/tests/from-blank-collect-smoke.mjs": {
+        "before": "f5cf4426196dfd21c4bf5664adb7026e232e54197db1dee2fefe475fdab3e80e",
+        "after": "3b215facc623c6a689d78094b805342e7c4fe3571ffe78f937d938941735d1e8"
+      },
+      "scripts/tests/leselang-assembly-input-map-return.test.mjs": {
+        "before": "3e037dec0dd62d7ee71cfad167014ce2cfebcd399ee5fb79b93209a826a10719",
+        "after": "a4bf76cab48975c217a321e9115312a76acde4d7a9bd1fb09253f774fc353a39"
+      },
+      "scripts/tests/leselang-control-manifest.test.mjs": {
+        "before": "de10e0f2be1acc8d9ae8539673f6565b259a63599357eaa9c7587e58fecec7dc",
+        "after": "c6e7b8beacd6f89df6cd4aa4fedddaca4ad02acfeb42e46fa442ce2eb1a0350e"
+      },
+      "scripts/tests/leselang-control-ui.test.mjs": {
+        "before": "2cc40e21ad9356fa1d08e0869325de6691bc6a524531b6a8cf6433bdc954158b",
+        "after": "e7a0c322883a0fec24eec36bcf4c6079eb06cc62abbeaed85b627d2321610d4c"
+      },
+      "scripts/tests/leselang-control.test.mjs": {
+        "before": "9dfc49b9cd5ece7e1441308e12e03bb9ae64d389bf48e20ea79aae55b58b6a8c",
+        "after": "25a1b7d9987b418dd28b1524a96652f69ad5dd1aa7002d52d4d51ea23d2081e5"
+      },
+      "scripts/tests/leselang-menu-state-values.test.mjs": {
+        "before": "1de47c76f13c76cc51ca52f45f7c06a2c932cbd85b6822b9aed2a862c475a87d",
+        "after": "677fe8980ff25d6d3229cf3402af8fd71fe94c42c60f993fff4901d07f2d38ba"
+      },
+      "scripts/tests/leselang-menu.test.mjs": {
+        "before": "76e05d81c91ea52839a73ac4a7b3fd1a67ddb0eb083ca03016608ecaab328125",
+        "after": "4e917dd90f9a9526eb8e6d789b82e55628a0fa47b829cdb44cd05aa31f7a0300"
+      },
+      "scripts/tests/leselang-project-capabilities.test.mjs": {
+        "before": "2dd5d97c8f8603f10d0852d08fc6bbbabe397df050fa70c729b4deec9c5f2974",
+        "after": "8f2704cb903946f0513dc59aed229afc428f8982cd7f85ebdf1d6a9458e30fd3"
+      },
+      "scripts/tests/leselang-scalar-parameters.test.mjs": {
+        "before": "215a8042cd3185f471b9336e9f2a6eb82fdfe371ea7aaffc3ac6926a8ed9c0df",
+        "after": "1a8d5bf04adf6e66b812143e88c9aa6aff9aadce2df52990ab396cb76b02c314"
+      },
+      "scripts/tests/leselang-service.test.mjs": {
+        "before": "15c27c15efe4cd742968793fbef34b00897a96de11f50eb0787a4f779b59982a",
+        "after": "1323dff88ed0407629877242b04a27d758249f52ed67f782715ada661f4591e8"
+      },
+      "scripts/tests/leselang-source-location.test.mjs": {
+        "before": "94276dc56c246e517b9fe778cd5d3b0d30ef9fcfca7f10a0e6efb00369928f96",
+        "after": "9f9cbeca772eddab28542d28ebe8bdc4958c5e63942ca10f1a36f4feb0c915f1"
+      },
+      "scripts/tests/leselang-task-control.test.mjs": {
+        "before": "7fedd881b75876a3be2970344701e3e589ff88b9dc47f56ec470b128986b7567",
+        "after": "0a8cc802e20888cd4e702e78890110adf59f50471f8897f9d7f602029616ed7f"
+      },
+      "scripts/tests/scene-physics2d-create-ui.test.mjs": {
+        "before": "b337229ef8a83663c9267451c71235b4ff0a6d94a05be84a8010d3c92f1a76b2",
+        "after": "7a8829200eb20619911243a4530f31df42c875d24b8853099a4a5b861e236962"
+      },
+      "scripts/tests/scene-physics2d-response-create-ui.test.mjs": {
+        "before": "a34db9358f0a2b35943293ac7651dc4fd309d34c19d288ed6ea5564ada8a7b6f",
+        "after": "38658fc5f1f8b4998267b092f7f743356a355f19683f09f5e7049fd75f2334a2"
+      },
+      "scripts/tests/topdown-collect-leselang.test.mjs": {
+        "before": "97c3b9c1bbf955ed544e52cff4d9b11adbaa40d9e396730b7df239332250adba",
+        "after": "e6443b22241a5c4a99e1fdc9f68f8f3bf28367727d6ad0f2e056fb6213f48994"
+      },
+      "web/i18n/en.js": {
+        "before": "3c5616e470e5ccfaec2271031cfd64eadeaef51c1d94e2b5b8e33f47b2ad894e",
+        "after": "d4c9d0faa9530091e40050a49b2c1783fce709b69c83f61d49c9baca54ae007c"
+      },
+      "web/i18n/ja.js": {
+        "before": "c3905bb035e388c8052c7e37a2d7c8aa3b2dc530077da583b7c93704bea3ad7b",
+        "after": "746308acfa42d86061606dea525da91764f490a8abeec552bcf979093781bb10"
+      },
+      "web/modules/app-leselang-control.js": {
+        "before": "7f31a1f4d49e553483af3cffb81a03f85504313779058586b317020c01a7de2f",
+        "after": "38d85c4fdb2468f154d4d1f6cd781c11b2199736b3660ad2ce432873866e2505"
+      },
+      "web/modules/app-scene-physics2d-create.js": {
+        "before": "111b86c21b362db37ff78e6316c53bb6d76b5b290665e7aca2d0d1ffc1bc1460",
+        "after": "1d20508fa91b3483f670ca994fdb26c18e31c23f67a9cc0f0386d0e51cd05558"
+      },
+      "web/scene-physics2d-create.css": {
+        "before": "ec19579ba09560a23c8110929f7e8fb75a22cb0ad1fe0ef9caff23456a0a1bce",
+        "after": "351ee231048d9278eb3934671c96c5abfe1a704bd6e3d6c11fcce56bc7e7f380"
+      }
+    },
+    "historicalEvidenceUnchanged": true,
+    "authorExampleDataUnchanged": true,
+    "allBaselineFilesPresent": true,
+    "newFilesConfinedToTwoTestsAndThisProof": true
+  },
+  "reviews": {
+    "code": "reviews/review.json",
+    "pair": "reviews/author-acceptance.json",
+    "lese": "reviews/lese-final.json"
+  },
+  "remaining": [
+    "Full from-blank gate/damage/outcomes/menu/restart/pause",
+    "Sustained play and persisted progress",
+    "Imported media closure and relocation/standalone delivery",
+    "Current installed Studio acceptance",
+    "Existing physics edits and structured advanced-motion Lese helpers"
+  ],
+  "atlas": {
+    "status": "passed",
+    "allSourceFingerprintsCurrent": true,
+    "referencedFiles": 3449,
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencies": 701,
+    "evidence": 4210,
+    "workflows": 191,
+    "oldScoresDependenciesAndPrefixesUnchanged": true,
+    "report": "reviews/atlas-review.json",
+    "checks": "logs/atlas-check.log",
+    "regressionLog": "logs/atlas-tests.log"
+  },
+  "documentation": {
+    "status": "passed",
+    "files": [
+      "docs/FIRST_2D_COLLECTION.md",
+      "docs/SCENE_PHYSICS2D.md",
+      "docs/LESELANG_CONTROL.md",
+      "docs/STATUS.md",
+      "docs/ARCHITECTURE.md",
+      "docs/ROADMAP.md",
+      "docs/README.md",
+      "docs/test-results/scene-physics2d-multibody-creation/README.md"
+    ],
+    "checked": 354,
+    "failures": []
+  },
+  "reviewHashes": {
+    "lese-final.json": "c9c3caa658b7f8aa36beeb3edcad7ca19d67652b1a920060f5503dd6c7d0e3ef",
+    "links.json": "c92332b84a63cddacb0eff7694aab28713ff67da21a066ad9d7653a096282a1d",
+    "gui-independent-review.json": "4939c53c7cf738b5f6c97f6a9070e7a8242ce0d90e2784192b175ff62b6c33d0",
+    "atlas-review.json": "a5f009d56e1a85bd7ff8fa4c2d9daccf81c2a2de08bdff542b20517c040d736c",
+    "author-acceptance.json": "dc40eeb97525e33a8d29749b19829296b75c1949880f1ff52e9dd893c59db11b",
+    "review.json": "4cc35bf0c114a059f9bda461363c65552475fd79f13763ad154a79ea2eadf640"
+  }
+}

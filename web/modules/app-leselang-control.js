@@ -59,19 +59,22 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
   };
   function validateProposal(p, world) {
     const nonempty = value => typeof value === 'string' && value.length > 0;
-    if (!p || !['property.set', 'behavior.create'].includes(p.command) || !['id', 'objectId', 'sourcePath'].every(key => nonempty(p[key]))
+    if (!p || !['property.set', 'behavior.create', 'physics2d.create'].includes(p.command) || !['id', 'objectId', 'sourcePath'].every(key => nonempty(p[key]))
       || p.baseRevision !== world.revision || !(typeof p.expiresAt === 'number' && Number.isFinite(p.expiresAt) && p.expiresAt > 0 || nonempty(p.expiresAt))) throw Error('Invalid Lese control proposal.');
     if (p.command === 'property.set') {
       if (!['propertyPath', 'objectRevision', 'sourceRevision'].every(key => nonempty(p[key])) || !Object.hasOwn(p, 'beforeValue') || !Object.hasOwn(p, 'afterValue')) throw Error('Invalid Lese property proposal.');
       return;
     }
-    if (!['sceneObjectId', 'documentType', 'content', 'sceneObjectRevision', 'sceneSourceRevision'].every(key => nonempty(p[key])) || !Array.isArray(p.changes) || p.changes.length !== 2) throw Error('Invalid Lese behavior proposal.');
+    if (!['sceneObjectId', 'documentType', 'content', 'sceneObjectRevision', 'sceneSourceRevision'].every(key => nonempty(p[key])) || !Array.isArray(p.changes) || p.changes.length !== 2) throw Error('Invalid Lese creation proposal.');
     const [creation, relation] = p.changes;
-    if (creation?.kind !== 'behavior.create' || creation.objectId !== p.objectId || creation.sourcePath !== p.sourcePath || creation.beforeText !== null || creation.beforeSourceRevision !== null
+    if (creation?.kind !== p.command || creation.objectId !== p.objectId || creation.sourcePath !== p.sourcePath || creation.beforeText !== null || creation.beforeSourceRevision !== null
       || creation.afterText !== p.content || !nonempty(creation.afterSourceRevision) || !nonempty(creation.recordPath) || creation.record?.id !== p.objectId
       || creation.record.sourcePath !== p.sourcePath || creation.record.documentType !== p.documentType || !Array.isArray(creation.record.relations)
       || relation?.kind !== 'relation.add' || relation.objectId !== p.sceneObjectId || !nonempty(relation.sourcePath) || relation.targetObjectId !== p.objectId || relation.targetSourcePath !== p.sourcePath
-      || relation.relation?.kind !== 'behavior' || relation.relation.targetId !== p.objectId) throw Error('Incomplete Lese behavior changes.');
+      || relation.relation?.kind !== (p.command === 'physics2d.create' ? 'references' : 'behavior') || relation.relation.targetId !== p.objectId) throw Error('Incomplete Lese creation changes.');
+    if (p.command === 'physics2d.create' && (relation.relation.slot !== 'physics2d' || creation.record.relations.length !== 1
+      || creation.record.relations[0]?.kind !== 'references' || creation.record.relations[0].targetId !== p.sceneObjectId || creation.record.relations[0].slot !== ''
+      || !Array.isArray(creation.record.assetBindings) || creation.record.assetBindings.length !== 0)) throw Error('Incomplete Lese physics relationships.');
   }
   function revoke(message = '输入已变化，旧提案已撤销。') {
     review = null; report = null;
@@ -96,14 +99,15 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     el('Operations').textContent = catalog ? stringify({ profile: catalog.profile, protocolVersion: catalog.protocolVersion, runtime: catalog.runtime, control: catalog.control, operations: catalog.operations, limits: catalog.limits }) : '';
     el('Report').hidden = !report; el('Result').textContent = report ? stringify(report) : '';
     el('Review').hidden = !approved(); el('Proposal').replaceChildren();
-    const behavior = approved() && review.proposal.command === 'behavior.create';
-    el('ReviewTitle').textContent = t(behavior ? '新行为创建提案审阅' : '字段修改提案审阅');
-    el('ReviewHint').textContent = t(behavior ? '请核对场景、文档身份、路径、完整原文和全部登记变更。应用会创建行为正文、文档登记及场景关系。' : '请核对对象、字段、修改前后值和来源修订。仅点击应用提案才会保存。');
-    el('ProposalContentSection').hidden = !behavior; el('ProposalContent').textContent = behavior ? review.proposal.content : ''; el('ProposalChanges').textContent = behavior ? stringify(review.proposal.changes) : '';
+    const physics = approved() && review.proposal.command === 'physics2d.create';
+    const behavior = approved() && review.proposal.command === 'behavior.create', creation = behavior || physics;
+    el('ReviewTitle').textContent = t(physics ? '新二维物理文档审阅' : behavior ? '新行为创建提案审阅' : '字段修改提案审阅');
+    el('ReviewHint').textContent = t(physics ? '保存会新建二维物理正文和登记，并更新场景的 physics2d 关系；场景正文和素材字节保持。' : behavior ? '请核对场景、文档身份、路径、完整原文和全部登记变更。应用会创建行为正文、文档登记及场景关系。' : '请核对对象、字段、修改前后值和来源修订。仅点击应用提案才会保存。');
+    el('ProposalContentSection').hidden = !creation; el('ProposalContent').textContent = creation ? review.proposal.content : ''; el('ProposalChanges').textContent = creation ? stringify(review.proposal.changes) : '';
     if (approved()) {
       const p = review.proposal;
-      const values = behavior
-        ? [['新行为文档编号', p.objectId], ['所属场景编号', p.sceneObjectId], ['文档类型', p.documentType], ['原文路径', p.sourcePath], ['场景原文路径', p.changes[1].sourcePath], ['World 来源修订', p.baseRevision], ['场景对象来源修订', p.sceneObjectRevision], ['场景原文来源修订', p.sceneSourceRevision], ['提案有效期', p.expiresAt]]
+      const values = creation
+        ? [[physics ? '对象编号' : '新行为文档编号', p.objectId], ['所属场景编号', p.sceneObjectId], ['文档类型', p.documentType], ['原文路径', p.sourcePath], ['场景原文路径', p.changes[1].sourcePath], ['World 来源修订', p.baseRevision], ['场景对象来源修订', p.sceneObjectRevision], ['场景原文来源修订', p.sceneSourceRevision], ['提案有效期', p.expiresAt]]
         : [['对象编号', p.objectId], ['字段名称', p.label], ['字段路径', p.propertyPath], ['原文路径', p.sourcePath], ['修改前', p.beforeValue], ['修改后', p.afterValue], ['World 来源修订', p.baseRevision], ['对象来源修订', p.objectRevision], ['原文来源修订', p.sourceRevision], ['提案有效期', p.expiresAt]];
       for (const [key, value] of values) {
         const term = document.createElement('dt'), definition = document.createElement('dd'); term.textContent = t(key); definition.textContent = key === '提案有效期' && typeof value === 'number' && Number.isFinite(value) ? new Date(value).toISOString() : typeof value === 'string' ? value : stringify(value); el('Proposal').append(term, definition);

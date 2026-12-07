@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "scope": "Lese read-only saved-source-location control; no publication, task runtime or worker protocol changes",
+  "newOperation": {
+    "name": "studio.object.source_location",
+    "parameters": {
+      "object_id": "string",
+      "property_path": "string"
+    },
+    "result": "string",
+    "capability": "studio.world.read"
+  },
+  "counts": {
+    "savedWorld": 23,
+    "reads": 18,
+    "pure": 3,
+    "proposals": 2,
+    "independentHostTask": 3
+  },
+  "newTests": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0
+  },
+  "regression": {
+    "tests": 133,
+    "pass": 133,
+    "fail": 0,
+    "skipped": 0
+  },
+  "contractRegression": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0,
+    "skipped": 0
+  },
+  "logs": [
+    "lese-initial.log",
+    "lese-controlled.log",
+    "lese-saved-source-initial.log",
+    "lese-contract-regression.log",
+    "lese-regression.log"
+  ],
+  "initialAttempt": "Initial static import encountered the in-progress missing json-source-query facade. Saved-workspace test now imports its host adapter inside its fixture, allowing independent control-contract runs. No acceptance rule was relaxed.",
+  "preservation": {
+    "old22OperationSourceExactAfterRemovingAppendedLine": true,
+    "threeTaskOperationSourceByteExact": true,
+    "oldWorldSignaturePrefixSha256": "0cdda8805d555944acb0305abf44d409711b98e126edbd207bb112ffcd442579",
+    "hostTaskSignatureSha256": "f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db"
+  },
+  "files": {
+    "engine/leselang-control.mjs": "ebad358030581eb5fcb3ed3684167c3fb31b026acad8271b4d1ec2e319778f5f",
+    "engine/leselang-control-manifest.mjs": "2d73e3b81ec2e81a6a668a286fdf736d11b162b460832328f84fd34ae99c6e40",
+    "scripts/lib/leselang-service.mjs": "189d8e1d5705ce8bb202dcaf2e4ead7b52a6115fcdc38cc74780b71f98c08103",
+    "scripts/tests/leselang-source-location.test.mjs": "024117a082fc0503cb77b1826557115e3059fa4532948ca07b9703fe77c2e11d",
+    "scripts/tests/leselang-control.test.mjs": "e4676829333427a0df1203c46e32e13ecfed083ca22644e7af1ba23338c6b13b",
+    "scripts/tests/leselang-control-manifest.test.mjs": "ab51480bde4b2b99a5c563535c28f13c0f079e8cbbd937a9f129f0fa155c7ee2",
+    "scripts/tests/leselang-service.test.mjs": "f0ff291297b5975e12cf3828754c333c79460c86499278bc20e2f821677bf037",
+    "scripts/tests/leselang-task-control.test.mjs": "fff25c0bf3cf83d3cdeabdeefc1239b69e0d5d6157fa078d0950cd4d7f69e0f7",
+    "scripts/tests/leselang-menu.test.mjs": "a217d99d9d6965e51044d83e813420c92a279f0fcb83d22f359065d57088b9b0",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "20cd804431f1de3b470a34a178288c48160562b676f340a3236315eb32ebce16"
+  },
+  "unchangedSmoke": "leselang-control-smoke.mjs already compares/labels LESELANG_OPERATIONS dynamically; no count assertion edit was necessary.",
+  "notes": [
+    "Focused groups overlap the 133-test regression and must not be summed.",
+    "Real Rust compiler/VM used prepared worker carrier protocol 4 under existing lese.operations profile.",
+    "Actual ordinary World service tests cover BOM/CRLF/non-BMP UTF-16 locations, escaped pointer, unrounded integer source text, nearest/root, equal-byte restored-mtime external edit rejection and unsupported Markdown.",
+    "Malformed trusted receipt tests use controlled queryWorld data with the actual VM; their separate malformed/denied/null cases are not Rust JSON parser acceptance tests.",
+    "No browser/installed/Tauri/Android or throughput claim is made here."
+  ],
+  "commands": [
+    "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker /home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node --test --test-reporter=tap scripts/tests/leselang-source-location.test.mjs",
+    "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker /home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node --test --test-reporter=tap --test-concurrency=2 scripts/tests/leselang*.test.mjs scripts/tests/topdown-collect-leselang.test.mjs"
+  ]
+}

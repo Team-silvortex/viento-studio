@@ -1,0 +1,26 @@
+{
+  "status": "reviewed",
+  "openFindings": [],
+  "scope": "Independent read-only review of the new development-output ownership architecture section and updated developer/workspace cleanup instructions, against the frozen seven-file implementation. This review does not certify actual disk cleanup or installed application acceptance.",
+  "sourceHashes": {
+    "docs/ARCHITECTURE.md": "f3e7d0a2e077174aaf78ef9faefeaeaaebcdee5bd6aadc370f503f7529515d73",
+    "docs/WORKSPACE_LAYOUT.md": "877d78d8c3902182512c72e3f7bb646b63a9003f9eaeac8724362ff85f7ae87e",
+    "desktop/README.md": "efaf1ad95bd1edcf9e6c9745fbc3b1622599719b50e890a9793ff81baca1edda"
+  },
+  "frozenImplementationHashesMatched": true,
+  "checks": [
+    "Three layers correctly separate fixed declarations, pure validation/group selection and Node filesystem inspection/application; CLI/export facade remains compatible.",
+    "Scopes match catalog exactly: rust4 default Cargo targets; prepared21 WASM/receipt/sidecar/resources/declared Android outputs; downloads1 existing desktop/.cache preparation/download root; all remains default.",
+    "Examples explicitly preview with --dry-run; --json alone is clearly documented as non-read-only. cleanBuilds default relative-path-array API remains intact.",
+    "JSON lstat logical/allocated totals are labeled estimates, do not traverse static symlinks and do not claim reclaimed blocks or savings for externally shared hardlinks.",
+    "Selected/recent workspace roots and their external bindings are protected; malformed declared local state rejects before mutation; full plan and apply parents/identities are rechecked. Stop-competing-build instructions state the lifecycle prerequisite.",
+    "Python archive-only machine/signing exclusions remain separate from cleanup authority; custom external targets, source/dependencies, author/recovery data, backups, dist and historical evidence are outside the fixed declaration.",
+    "Developer maintenance adds no Studio author command, GUI/HTTP/World/Lese permission, native computation or runtime schema; docs distinguish future native ownership from current Node implementation."
+  ],
+  "localFileLinksChecked": 92,
+  "reviewedSections": {
+    "docs/ARCHITECTURE.md": "Development output ownership",
+    "docs/WORKSPACE_LAYOUT.md": "Safe cleanup",
+    "desktop/README.md": "Source delivery and cleanup"
+  }
+}

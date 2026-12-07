@@ -1,9 +1,10 @@
-import { inspectProjectMenuTargets, editProjectMenuItemTarget, appendProjectMenuNavigationItem } from '../../engine/project-menu-item-edit.mjs';
+import { inspectProjectMenuTargets, editProjectMenuItemTarget, appendProjectMenuNavigationItem, editProjectMenuItemValues } from '../../engine/project-menu-item-edit.mjs';
 import { isSceneBehaviorReferences, sceneBehaviorReferencesMatchSource } from '../../engine/scene-behavior-reference-directory.mjs';
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
 import { discoverGodotProjectMenuParameterContract } from '../../engine/godot-project-menu-parameters.mjs';
 import { GODOT_PROJECT_MENU_SCRIPT } from '../../engine/godot-project-menu-script.mjs';
 import { t } from '../i18n/index.js';
+import { setupProjectMenuStateValues } from './app-project-menu-state-values.js';
 
 const official = JSON.stringify(discoverGodotProjectMenuParameterContract(GODOT_PROJECT_MENU_SCRIPT));
 // A local contribution to one existing String row. The ordinary editor retains
@@ -15,6 +16,7 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
   const sceneKeys = ['objectId', 'sourcePath', 'sourceRevision'];
   const scalar = row => row.value.value === row.displayValue && typeof row.rawValue === 'string' ? row.rawValue : row.value.value;
   const contract = value => { try { return JSON.stringify(captureScriptParameterContract(value)); } catch { return ''; } };
+  let valuesEditor = null;
   let disposed = false, epoch = 0, owner = null, loading = false, catalog = null, assembly = '', item = '', target = '', message = '', view = null;
   const rows = context => (context.rows || []).filter(row => row.bindingId === context.bindingId && row.wrapper?.contains(row.key)
     && row.wrapper.contains(row.type) && row.wrapper.contains(row.value) && document.body.contains(row.wrapper));
@@ -50,7 +52,7 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
     if (select.__menuOptions !== key) { select.replaceChildren(); for (const [value, text] of entries) { const option = node('option', text); option.value = value; select.append(option); } select.__menuOptions = key; }
     select.value = entries.some(([value]) => value === selected) ? selected : '';
   }
-  function reset() { epoch++; owner = null; loading = false; catalog = null; assembly = ''; item = ''; target = ''; message = ''; view = null; container.replaceChildren(); container.setAttribute('aria-busy', 'false'); }
+  function reset() { valuesEditor?.dispose(); valuesEditor = null; epoch++; owner = null; loading = false; catalog = null; assembly = ''; item = ''; target = ''; message = ''; view = null; container.replaceChildren(); container.setAttribute('aria-busy', 'false'); }
   function create(token) {
     const title = node('h4'), note = node('p'), load = node('button'), status = node('p'), fields = node('div'), use = node('button'), append = node('button');
     const field = (suffix, tag = 'select') => { const label = node('label'), caption = node('span'), input = node(tag); input.id = 'sceneBehaviorsMenuTargets' + suffix; label.append(caption, input); fields.append(label); return { label, caption, input }; };
@@ -61,7 +63,10 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
     const result = { title, note, load, status, fields, use, append, assembly: field('Assembly'), item: field('Item'), target: field('Target'), newId: field('NewId', 'input'), newLabel: field('NewLabel', 'input'), command: field('Command') };
     for (const input of [result.newId.input, result.newLabel.input]) { input.type = 'text'; input.spellcheck = false; input.addEventListener('input', () => { if (mutable(token)) refresh(); }); }
     result.newId.input.maxLength = 48; result.newLabel.input.maxLength = 320;
-    container.append(title, note, load, fields, use, append, status);
+    const values = node('section'); container.append(title, note, load, fields, use, append, status, values);
+    valuesEditor = setupProjectMenuStateValues({ container: values, prefix: 'sceneBehaviorMenuValues', translate,
+      getContext: () => ({ items: shape()?.items || [], enabled: mutable(token) && Boolean(assembly && shape()) }),
+      onUse: (input, guard) => insertValues(token, input, guard) });
     load.addEventListener('click', () => { if (mutable(token)) void read(token, ''); });
     result.assembly.input.addEventListener('change', () => { if (!mutable(token) || !ready()) return; const value = result.assembly.input.value; if (value && !catalog.assemblies.some(row => row.objectId === value)) return; if (value !== assembly) void read(token, value); });
     for (const [name, set] of [['item', value => { item = value; }], ['target', value => { target = value; }]]) result[name].input.addEventListener('change', () => { if (!mutable(token) || !ready()) return; set(result[name].input.value); refresh(); });
@@ -87,7 +92,7 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
     if (!checked?.targets.some(row => row.id === item)) item = '';
     if (!members.some(row => row.objectId === target)) target = '';
     view.title.textContent = translate('按场景名称连接菜单按钮');
-    view.note.textContent = translate('仅更新当前菜单的 items_json 文本；标题和模式保持原样。初始化值仍需在原JSON中明确填写。');
+    view.note.textContent = translate('仅更新当前菜单的 items_json 文本；标题和模式保持原样。状态初始化值可在下方明确编辑。');
     view.load.textContent = translate('读取菜单目标目录'); view.load.disabled = locked;
     view.assembly.caption.textContent = translate('用于菜单的项目组装');
     options(view.assembly.input, [['', translate('请选择组装（不自动选择）')], ...(catalog?.assemblies || []).map(row => [row.objectId, `${row.name} · ${row.sourcePath} · ${row.objectId}`])], assembly);
@@ -106,7 +111,7 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
       : !usable ? '读取目录并明确选择项目组装；选择不会修改参数。' : !catalog.selectedAssembly ? '请明确选择菜单所属的项目组装。'
         : !checked ? '当前菜单JSON或成员引用无效，请在原参数中检查；不会自动修复。' : !members.length ? '当前组装没有其他成员场景；文本参数仍可手动编辑。'
           : !checked.canAppend ? '菜单已满8个按钮；仍可修改现有跳转目标。' : '点击填入或追加后，仍需检查、审阅并普通保存。';
-    view.status.textContent = translate(message || hint);
+    view.status.textContent = translate(message || hint); valuesEditor?.refresh();
   }
   async function read(token, selected) {
     if (!mutable(token)) return false;
@@ -141,6 +146,25 @@ export function setupSceneBehaviorMenuTargets({ container, getContext = () => ({
       // No await separates ownership validation and the single-row callback.
       message = '已更新菜单文本；仍需检查、审阅并普通保存。'; onUse(row, next); return true;
     } catch { if (current()) message = '菜单修改未填入；请检查条目、目标和文本长度，原参数与审阅保持不变。'; return false; }
+    finally { if (request === epoch && !disposed) { loading = false; refresh(); } }
+  }
+  async function insertValues(token, input, guard) {
+    if (!mutable(token) || !ready() || !assembly || !shape() || !guard.isCurrent()) return false;
+    const context = getContext(), row = gate(context), original = catalog, originalJson = scalar(row), fingerprint = JSON.stringify(original), selectedAssembly = assembly, ui = selections(), request = ++epoch;
+    const current = () => request === epoch && owns(token) && !getContext().pending && catalog === original && assembly === selectedAssembly
+      && selections() === ui && gate(getContext()) === row && scalar(row) === originalJson && guard.isCurrent();
+    loading = true; message = '正在核对菜单成员来源…'; refresh();
+    try {
+      const checked = await getReferences(context.source, { assemblyObjectId: selectedAssembly }); if (!current()) return false;
+      if (!branded(checked, getContext(), selectedAssembly) || checked.revision !== original.revision || JSON.stringify(checked) !== fingerprint) {
+        catalog = null; assembly = ''; item = ''; target = ''; message = '菜单目标目录已变化，请重新读取；参数与审阅保持不变。'; return false;
+      }
+      const next = editProjectMenuItemValues(originalJson, { ...input, sceneIds: Array.from(checked.selectedAssembly.members, row => row.objectId), currentSceneId: getContext().scene.objectId });
+      if (!current()) return false; loading = false;
+      if (next === originalJson) message = '状态值未变化；参数与审阅保持不变。';
+      else { message = '已更新菜单文本；仍需检查、审阅并普通保存。'; onUse(row, next); }
+      return true;
+    } catch { if (current()) message = '状态值未填入；原参数与审阅保持不变。'; return false; }
     finally { if (request === epoch && !disposed) { loading = false; refresh(); } }
   }
   refresh(); return Object.freeze({ refresh, reset, dispose() { if (disposed) return; reset(); disposed = true; container.hidden = true; } });

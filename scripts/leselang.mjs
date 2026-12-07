@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createWorldCommandService } from './adapters/node-world-commands.mjs';
 import { createLeselangService } from './lib/leselang-service.mjs';
+import { createScenePhysics2DCreationService } from './lib/scene-physics2d-creation-service.mjs';
 import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
 import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
 import { LESELANG_LIMITS } from '../engine/leselang-control.mjs';
@@ -21,8 +22,9 @@ export async function runLeselang(argv, { signal } = {}) {
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
   const root = await fs.realpath(path.resolve(values.root));
   const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);
-  const executeWorldCommand = createWorldCommandService(root), animation = createSceneAnimationDirectoryService(root);
+  const executeWorldCommand = createWorldCommandService(root), animation = createSceneAnimationDirectoryService(root), physics = createScenePhysics2DCreationService(root);
   const service = createLeselangService({ queryWorld, executeWorldCommand,
+    inspectPhysics2DCreation: payload => physics.inspect(payload),
     inspectBehaviorCreation: payload => creation.inspect(payload), inspectBehaviorReferences: payload => references.inspect(payload), inspectAnimationDirectory: payload => animation.inspect(payload) });
   try {
     if (values.catalog) return await service.catalog();

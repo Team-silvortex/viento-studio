@@ -5,7 +5,7 @@ import { webcrypto } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
 import { physics2dPureFixture, id, revision } from './helpers/world-physics2d-create-pure-fixture.mjs';
-import { createScenePhysics2DCreationDraft } from '../../engine/scene-physics2d-create-plan.mjs';
+import { createScenePhysics2DCreationBodiesDraft } from '../../engine/scene-physics2d-create-plan.mjs';
 import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult, confirmScenePhysics2DCreation } from '../../engine/scene-physics2d-creation-contract.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
@@ -16,8 +16,8 @@ async function harness(options = {}) {
   const fixture = await physics2dPureFixture(); let catalog = copy(options.catalog || fixture.context), locale = 'zh-CN', uuidCount = 0;
   const context = { editable:true, dirty:false, creating:false, busy:false, visible:true, sceneId:fixture.context.scene.objectId, session:'one', sourceToken:'source-one', ...options.context };
   const requests = [], reads = [], applied = [], opened = [], busy = [], languages = [];
-  const h = await dialogHarness('app-scene-physics2d-create', { crypto: { subtle:webcrypto.subtle, randomUUID:() => { uuidCount++; return id(100 + uuidCount); } },
-    createScenePhysics2DCreationDraft:bridge(createScenePhysics2DCreationDraft), captureScenePhysics2DCreationContext:bridge(captureScenePhysics2DCreationContext),
+  const h = await dialogHarness('app-scene-physics2d-create', { crypto: { subtle:webcrypto.subtle, randomUUID:() => { uuidCount++; return options.uuid ? options.uuid(uuidCount) : id(100 + uuidCount); } },
+    createScenePhysics2DCreationBodiesDraft:bridge(createScenePhysics2DCreationBodiesDraft), captureScenePhysics2DCreationContext:bridge(captureScenePhysics2DCreationContext),
     createScenePhysics2DCreationRequest:bridge(createScenePhysics2DCreationRequest), validateScenePhysics2DCreationResult:bridge(validateScenePhysics2DCreationResult), confirmScenePhysics2DCreation:bridge(confirmScenePhysics2DCreation),
     t:(key,...args) => (locale === 'en' ? en[key] || key : locale === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_,i) => String(args[i])), onLanguageChange:fn => languages.push(fn) });
   const controller = h.runtime.setupScenePhysics2DCreate({ getContext:() => context, setBusy:value => busy.push(value),
@@ -175,4 +175,88 @@ test('closing an uncertain save then reopening a confirmed commit offers navigat
  assert.match(h.el('Status').textContent,/尚未确认/);h.click('Cancel');assert.equal(h.el('Dialog').open,false);const allocated=h.uuidCount();await h.markCreated(pending.request);
  await h.open();assert.equal(h.uuidCount(),allocated);assert.equal(h.requests.length,2);assert.equal(h.el('Fields').hidden,true);assert.equal(h.el('Open').disabled,false);
  h.click('Open');await settle();assert.equal(h.opened[0][0],pending.request.sourcePath);assert.equal(h.requests.length,2);assert.equal(h.el('Dialog').open,false);
+});
+
+
+test('initial body collection reviews and saves one complete document with stable per-instance identities', async () => {
+  const h = await harness(); await h.open(); const first = h.el('Bodies').value;
+  h.set('Path', 'documents/physics/both.json'); h.set('Width', '40'); h.set('Height', '30'); h.set('OffsetX', '2');
+  h.click('Add'); const second = h.el('Bodies').value;
+  assert.notEqual(first, second); assert.equal(h.uuidCount(), 3); assert.equal(h.el('Instance').value, h.fixture.context.targets[1].instanceId);
+  assert.equal(h.el('Add').disabled, true); assert.equal(h.el('Path').value, 'documents/physics/both.json');
+  h.set('Kind', 'sensor', 'change'); h.set('Shape', 'circle', 'change'); h.set('Radius', '12'); h.set('Layer', '2');
+  h.set('Bodies', first, 'change'); assert.equal(h.el('Width').value, '40'); assert.equal(h.el('Height').value, '30'); assert.equal(h.el('OffsetX').value, '2');
+  assert.equal(h.el('Instance').querySelectorAll('option').length, 1); assert.equal(h.requests.length, 0);
+  await h.review(); const request = h.requests[0].request, bodies = JSON.parse(request.content).bodies;
+  assert.deepEqual(bodies, [
+    { id:first, instanceId:h.fixture.context.targets[0].instanceId, kind:'character', shape:{kind:'box',size:[40,30]}, offset:[2,0], layer:1, mask:1 },
+    { id:second, instanceId:h.fixture.context.targets[1].instanceId, kind:'sensor', shape:{kind:'circle',radius:12}, offset:[0,0], layer:2, mask:1 },
+  ]);
+  h.set('Bodies', second, 'change'); assert.equal(h.el('Save').disabled, false); assert.equal(h.el('SourceText').textContent, request.content);
+  h.click('Save'); await settle(); assert.equal(h.requests.length, 2); const write = h.requests[1]; assert.equal(write.request.content, request.content);
+  write.resolve(await h.markCreated(write.request)); await settle(); assert.equal(h.applied.length, 1); assert.equal(h.el('Open').disabled, false);
+  assert.equal(h.getCatalog().manifest.bodyCount, 2); assert.equal(h.uuidCount(), 3);
+});
+
+test('inactive body drafts retain incomplete and hidden inputs through selection and three language changes', async () => {
+  const h = await harness(); await h.open(); const first = h.el('Bodies').value;
+  h.set('Width', '1e'); h.set('OffsetX', '-'); h.set('Radius', '27'); h.click('Add'); const second = h.el('Bodies').value;
+  h.set('Kind', 'sensor', 'change'); h.set('Shape', 'circle', 'change'); h.set('Radius', '13'); h.set('Width', '77');
+  const radius = h.el('Radius'); radius.focus();
+  for (const language of ['en','ja','zh-CN']) { h.language(language); assert.equal(h.el('Radius'), radius); assert.equal(h.document.activeElement, radius); assert.equal(radius.value, '13'); }
+  h.click('Check'); await settle(); assert.equal(h.requests.length, 0, 'An invalid inactive body blocks the whole document.');
+  h.set('Bodies', first, 'change'); assert.equal(h.el('Width').value, '1e'); assert.equal(h.el('OffsetX').value, '-'); assert.equal(h.el('Radius').value, '27');
+  h.set('Width', '32'); h.set('OffsetX', '0'); await h.review(); assert.equal(h.el('Save').disabled, false);
+  h.set('Bodies', second, 'change'); assert.equal(h.el('Width').value, '77'); assert.equal(h.el('Shape').value, 'circle'); assert.equal(h.el('Radius').value, '13');
+  assert.equal(h.el('Save').disabled, false, 'Selecting a body does not change the reviewed collection.');
+  h.el('Radius').value = '14'; h.click('Save'); await settle(); assert.equal(h.requests.length, 1, 'Even a silent input change revokes the reviewed request.');
+  assert.equal(h.el('Save').disabled, true);
+});
+
+test('empty and duplicate instance collections cannot review, and removed body identities are never reused', async () => {
+  const h = await harness(); await h.open(); const first = h.el('Bodies').value; h.click('Add'); const second = h.el('Bodies').value;
+  h.set('Instance', h.fixture.context.targets[0].instanceId, 'change'); h.click('Check'); await settle(); assert.equal(h.requests.length, 0);
+  h.set('Instance', h.fixture.context.targets[1].instanceId, 'change'); h.click('Remove'); assert.equal(h.el('Bodies').value, first);
+  h.click('Remove'); assert.equal(h.el('Bodies').querySelectorAll('option').filter(option => option.value).length, 0); assert.equal(h.el('Check').disabled, true);
+  assert.equal(h.el('Width').disabled, true); assert.equal(h.el('Remove').disabled, true); h.click('Check'); assert.equal(h.requests.length, 0);
+  h.click('Add'); assert.notEqual(h.el('Bodies').value, first); assert.notEqual(h.el('Bodies').value, second); assert.equal(h.uuidCount(), 4);
+  await h.review(); assert.equal(JSON.parse(h.requests[0].request.content).bodies.length, 1);
+});
+
+test('refresh preserves all body identities and rejects an inactive disappeared instance without reassignment', async () => {
+  const h = await harness(); await h.open(); const first = h.el('Bodies').value; h.click('Add'); const second = h.el('Bodies').value;
+  h.set('Kind', 'sensor', 'change'); h.set('Radius', '29'); h.set('Bodies', first, 'change');
+  const catalog = h.getCatalog(); catalog.targets = catalog.targets.slice(0,1); h.setCatalog(catalog); h.click('Refresh'); await settle();
+  assert.equal(h.uuidCount(), 3); assert.equal(h.el('Bodies').querySelectorAll('option').length, 2); h.click('Check'); await settle(); assert.equal(h.requests.length, 0);
+  h.set('Bodies', second, 'change'); assert.equal(h.el('Instance').value, h.fixture.context.targets[1].instanceId); assert.equal(h.el('Radius').value, '29');
+  h.setCatalog(h.fixture.context); h.click('Refresh'); await settle(); await h.review(); assert.equal(JSON.parse(h.requests[0].request.content).bodies[1].id, second);
+});
+
+test('unknown collection save disables every collection mutation and reconciles exact reviewed bytes without resending', async () => {
+  const h = await harness(); await h.open(); h.click('Add'); h.set('Kind', 'sensor', 'change'); await h.review(); h.click('Save'); await settle();
+  const pending = h.requests[1]; assert.equal(JSON.parse(pending.request.content).bodies.length, 2);
+  for (const field of ['Bodies','Add','Remove','Instance','Path']) assert.equal(h.el(field).disabled, true, field);
+  pending.reject(Error('lost committed collection reply')); await settle();
+  for (const field of ['Bodies','Add','Remove','Save']) assert.equal(h.el(field).disabled, true, field);
+  h.click('Add'); h.click('Remove'); h.click('Save'); assert.equal(h.requests.length, 2); assert.equal(h.uuidCount(), 3);
+  await h.markCreated(pending.request); h.click('Refresh'); await settle(); assert.equal(h.applied.length, 1); assert.equal(h.requests.length, 2);
+  assert.equal(h.el('Dialog').dataset.dirty, 'false'); assert.equal(h.el('Open').disabled, false);
+});
+
+test('initial creation adds at most 128 distinct saved instance bodies and never allocates beyond availability', async () => {
+  const h = await harness(), catalog = h.getCatalog(), target = catalog.targets[0];
+  catalog.targets = Array.from({length:128}, (_,index) => ({...target, instanceId:id(2000+index)})); h.setCatalog(catalog); await h.open();
+  for (let index = 1; index < 128; index++) { assert.equal(h.el('Add').disabled, false); h.click('Add'); }
+  assert.equal(h.el('Bodies').querySelectorAll('option').length, 128); assert.equal(h.uuidCount(), 129); assert.equal(h.el('Add').disabled, true);
+  h.click('Add'); assert.equal(h.uuidCount(), 129); assert.equal(h.requests.length, 0);
+  h.click('Remove'); h.click('Add'); assert.equal(h.el('Bodies').querySelectorAll('option').length, 128); assert.equal(h.uuidCount(), 130);
+});
+
+test('allocated row identities reject collisions with the document, targets and removed rows without losing other settings', async () => {
+  for (const collision of [id(101), id(1), id(5), id(102)]) {
+    const h = await harness({uuid:count => count === 3 ? collision : id(100+count)}); await h.open(); h.set('Width', '43');
+    if (collision === id(102)) h.click('Remove'); h.click('Add');
+    assert.match(h.el('Status').textContent, /无法分配/); assert.equal(h.requests.length, 0);
+    if (collision !== id(102)) assert.equal(h.el('Width').value, '43');
+  }
 });

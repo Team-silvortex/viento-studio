@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "oldWorldSignatures": "23 exact prefix and source addition removal byte exact",
+  "oldTaskSignatures": "source module exact after removing only three appended declarations",
+  "oldManifest": "byte exact after removing only three appended policies",
+  "oldService": "byte exact after removing only new import, helper block and three handlers",
+  "newOperations": 3,
+  "focused": {
+    "tests": 11,
+    "pass": 11,
+    "skip": 0,
+    "fail": 0
+  },
+  "regression": {
+    "tests": 145,
+    "pass": 145,
+    "skip": 0,
+    "fail": 0
+  },
+  "sourceHashes": {
+    "engine/leselang-control.mjs": "3c1c0f9fc69e128cba6d87fb527a2dd62d7d77b6269c6f5ba45480db132db953",
+    "engine/leselang-control-manifest.mjs": "f6e4d99ca8af5235071b5be5691e67109570a4b5131ac3fdc9f542bb9b8b1b33",
+    "scripts/lib/leselang-service.mjs": "87bb0f2e3143598d66a3fe173c85f99395153df5c64cd535b3439fe58567aeaf",
+    "scripts/tests/leselang-control.test.mjs": "5e18c4679e5ff17ccd042a3150473f862bc9bed1035e2db9475c4c04d6fb8834",
+    "scripts/tests/leselang-control-manifest.test.mjs": "04194a59ed58707a625cd801f472c14c5ba893849d23e4ea7433f646f6e312c6",
+    "scripts/tests/leselang-service.test.mjs": "185c51112571a4b7a070c666d132fa507c73493b27056a50438c0d8dca9bc060",
+    "scripts/tests/leselang-task-control.test.mjs": "ede7f9ab318bab9512ec47a2e364a5a8483a6abe1624d01e8c88e8487c172997",
+    "scripts/tests/leselang-menu.test.mjs": "1d055ac62b198467735992950f8fcd8a6a8f51377ed377ca7e80ce9a12b6515a",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "38f8a9da2ea1e4a5555e805763b29402426b9ef4c2c704410515ba5c36247c02",
+    "scripts/tests/leselang-source-location.test.mjs": "854cf3daa913b9e6fdcbf910ec6b45326e2d32462f9ed604c2653583e7f83a4d",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "eba3d6276150d0b8aa31bf338c6a00d96c164b32eb669ae1ae514f47c16a7419"
+  },
+  "logs": {
+    "focused-initial.log": "8db7d53e28f1f82627c6806ced1ed0bfaf5760be61d7fd1e0a05d65ae6674748",
+    "focused-final.log": "cbabfb67a3c2295580d43d3ff5f170452916f823560ccff34e87be2a3ddc6bfb",
+    "regression-initial.log": "d50de1a0da72c57fea3e14866936f0a72a85e5a77b6d702025ed84c809421e18"
+  },
+  "initialFailure": "One test used multiple fn declarations that the existing catalog worker rejects; corrected test to existing bind syntax, no production change for that failure."
+}

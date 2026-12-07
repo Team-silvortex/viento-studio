@@ -3,7 +3,7 @@
 
 **Godot / Retry level by action** is ordinary author TXT, introduced in source0.2.10. Start→level or failure→level recreates a different assembly member and atomically applies explicit initial values before target behaviors become ready. Unlisted session state stays; author files/assets do not change.
 
-This guide follows current source **0.3.3**; locally verified install remains **0.2.0**. [Same-scene restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), and [menus](PROJECT_MENU.md) are now separate implemented interfaces. New session/cross-launch saves/standalone release remain [0.5.0](MILESTONE_0.5.0.md) work. Exact prior wording is in [Chinese](SCENE_RETRY.zh-CN.md); [Status](STATUS.md) defines current scope.
+This guide follows current source **0.3.5**; locally verified install remains **0.2.0**. [Same-scene restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), and [menus](PROJECT_MENU.md) are now separate implemented interfaces. New session/cross-launch saves/standalone release remain [0.5.0](MILESTONE_0.5.0.md) work. Exact prior wording is in [Chinese](SCENE_RETRY.zh-CN.md); [Status](STATUS.md) defines current scope.
 
 <a id="在内置编辑器中配置"></a>
 ## Configure in the built-in editor

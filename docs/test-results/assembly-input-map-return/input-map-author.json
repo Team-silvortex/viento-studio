@@ -1,0 +1,22 @@
+{
+  "status": "frozen",
+  "sourceHashes": {
+    "web/modules/app-input-map.js": "1fa44c1b84044bca68614e37ddc9f2e49a27cbf394de1b5306fb001f4a9c3433",
+    "scripts/tests/project-input-map-ui.test.mjs": "da785a85dd300f287b582b5a849c370d62e7b9fb4264746c20e8868353b7d3fd"
+  },
+  "verification": {
+    "command": "node --test scripts/tests/project-input-map-ui.test.mjs",
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "diffCheck": "passed"
+  },
+  "contract": {
+    "method": "openCreate({onCreated,onCancel}={})",
+    "context": "getContext({create:true}) for opening and current ownership; host mode must be create",
+    "created": "Original accepted applyDraft receipt, delivered once only after dialog closes; no save acknowledgement, Save or automatic assembly selection",
+    "cancel": "Delivered once only after confirmed ordinary close/cancel; dispose drops callbacks",
+    "failures": "Observed forced context token/mode change revokes ownership permanently; callback throws/rejects cannot undo accepted ordinary draft; old apply guard cannot reacquire reopened equal session"
+  },
+  "newI18nKeys": []
+}

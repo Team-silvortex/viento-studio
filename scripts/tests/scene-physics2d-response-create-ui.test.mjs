@@ -5,7 +5,7 @@ import { webcrypto } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
 import { physics2dPureFixture, id, revision } from './helpers/world-physics2d-create-pure-fixture.mjs';
-import { createScenePhysics2DCreationDraft } from '../../engine/scene-physics2d-create-plan.mjs';
+import { createScenePhysics2DCreationBodiesDraft } from '../../engine/scene-physics2d-create-plan.mjs';
 import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult, confirmScenePhysics2DCreation } from '../../engine/scene-physics2d-creation-contract.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
@@ -18,7 +18,7 @@ async function harness(options = {}) {
   const requests = [], reads = [], applied = [], opened = [], busy = [], languages = [];
   const h = await dialogHarness('app-scene-physics2d-create', { crypto: { subtle:options.subtle || webcrypto.subtle, randomUUID:() => { uuidCount++; return id(100 + uuidCount); } },
     supportsStudioCoreScenePhysics2DResponse:() => capability,
-    createScenePhysics2DCreationDraft:bridge(createScenePhysics2DCreationDraft), captureScenePhysics2DCreationContext:bridge(captureScenePhysics2DCreationContext),
+    createScenePhysics2DCreationBodiesDraft:bridge(createScenePhysics2DCreationBodiesDraft), captureScenePhysics2DCreationContext:bridge(captureScenePhysics2DCreationContext),
     createScenePhysics2DCreationRequest:bridge(createScenePhysics2DCreationRequest), validateScenePhysics2DCreationResult:bridge(validateScenePhysics2DCreationResult), confirmScenePhysics2DCreation:bridge(confirmScenePhysics2DCreation),
     t:(key,...args) => (locale === 'en' ? en[key] || key : locale === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_,i) => String(args[i])), onLanguageChange:fn => languages.push(fn) });
   const controller = h.runtime.setupScenePhysics2DCreate({ getContext:() => context, setBusy:value => busy.push(value),
@@ -107,4 +107,14 @@ test('a published slide write is still confirmed after optional capability loss 
   h.click('Save'); await settle(); assert.equal(h.requests.length, 2); const pending = h.requests[1]; h.capability(false);
   pending.resolve(await h.markCreated(pending.request)); await settle(); assert.equal(h.applied.length, 1); assert.equal(h.requests.length, 2);
   assert.equal(h.el('Open').disabled, false); assert.equal(h.el('Dialog').dataset.dirty, 'false');
+});
+
+
+test('inactive slide bodies require response capability for the entire collection before command dispatch', async t => {
+  let block = false; const gate = deferred();
+  const h = await harness({ subtle:{async digest(...args) { if (block) await gate.promise; return webcrypto.subtle.digest(...args); }} });
+  t.after(() => h.controller.dispose()); await h.open(); h.set('Response', 'slide', 'change'); h.click('Add'); h.set('Kind', 'sensor', 'change');
+  assert.equal(h.el('ResponseField').hidden, true); await h.review(); assert.equal(JSON.parse(h.requests[0].request.content).schemaVersion, 2);
+  const count = h.requests.length; block = true; h.click('Save'); await settle(); h.capability(false); gate.resolve(); await settle();
+  assert.equal(h.requests.length, count); assert.equal(h.el('Save').disabled, true); assert.match(h.el('Status').textContent, /不支持角色滑动/);
 });

@@ -4,16 +4,16 @@ import { describeLeselangControl, LESELANG_OPERATION_POLICIES } from '../../engi
 import { LESELANG_OPERATIONS, captureLeselangRun } from '../../engine/leselang-control.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 
-const ready = { runtimeAvailable: true, canPropose: true, behaviorCreationAvailable: true, animationDirectoryAvailable: true, behaviorReferencesAvailable: true };
+const ready = { runtimeAvailable: true, canPropose: true, behaviorCreationAvailable: true, animationDirectoryAvailable: true, behaviorReferencesAvailable: true, physics2DCreationAvailable: true };
 const operation = (manifest, name) => manifest.operations.find(item => item.name === name);
 
 test('control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures', () => {
   const manifest = describeLeselangControl(ready);
   const counts = manifest.operations.reduce((groups, item) => { (groups[item.effect] ||= []).push(item); return groups; }, {});
-  assert.equal(counts.read.length, 17); assert.equal(counts.pure.length, 3); assert.equal(counts.propose.length, 2);
+  assert.equal(counts.read.length, 23); assert.equal(counts.pure.length, 6); assert.equal(counts.propose.length, 3);
   assert.equal(manifest.coverage, 'incremental'); assert.equal(manifest.snapshot, 'saved-world');
   assert.ok(manifest.operations.every(item => item.available && item.unavailableReasons.length === 0));
-  assert.deepEqual(manifest.operations.filter(item => item.command).map(item => item.command), ['property.set', 'behavior.create']);
+  assert.deepEqual(manifest.operations.filter(item => item.command).map(item => item.command), ['property.set', 'behavior.create', 'physics2d.create']);
   const registry = createOperationRegistry(LESELANG_OPERATIONS.map(item => ({ ...item, handle: () => undefined })));
   assert.deepEqual(JSON.parse(JSON.stringify(registry.describe())), LESELANG_OPERATIONS);
   assert.ok(LESELANG_OPERATION_POLICIES.every(item => Object.isFrozen(item) && Object.isFrozen(item.requirements)));
@@ -24,6 +24,11 @@ test('missing host domains disable exactly the affected operations while saved-W
   assert.equal(operation(manifest, 'studio.world.summary').available, true);
   assert.equal(operation(manifest, 'studio.property.propose_set').available, true);
   assert.deepEqual(operation(manifest, 'studio.behavior.propose_create').unavailableReasons, ['behavior_creation_unavailable']);
+  for (const name of ['studio.behavior.creation.parameters.set', 'studio.behavior.creation.parameters.remove']) {
+    assert.deepEqual(operation(manifest, name).unavailableReasons, ['behavior_creation_unavailable']);
+    const scalarReady = describeLeselangControl({ runtimeAvailable: true, behaviorCreationAvailable: true });
+    assert.deepEqual(operation(scalarReady, name), { name, effect: 'pure', available: true, unavailableReasons: [] });
+  }
   assert.deepEqual(operation(manifest, 'studio.animation.clips.page').unavailableReasons, ['animation_directory_unavailable']);
   assert.deepEqual(operation(manifest, 'studio.behavior.creation.animation.fill').unavailableReasons,
     ['behavior_creation_unavailable', 'animation_directory_unavailable']);

@@ -1,0 +1,80 @@
+{
+  "status": "reviewed",
+  "reviewedAt": "2026-12-07T02:54:25.743171+00:00",
+  "scope": "Six English-primary guide increments against the current task working-tree baseline, reviewed against frozen domain/Lese/GUI contracts. Source release remains0.3.3 and installed0.2.0. This is a documentation-content review, not new browser/game acceptance.",
+  "openFindings": [],
+  "pendingFindings": [],
+  "resolvedFindings": [
+    {
+      "priority": 3,
+      "file": "docs/PROJECT_MENU.md",
+      "line": 42,
+      "issue": "The initial new paragraph could imply that raw bytes outside the nested values token remain unchanged even in the encoded outer parameter token.",
+      "clarification": "Decoded menu source keeps all bytes outside selected values; the first-create wrapper changes only the enclosing items_json String token. Other enclosing parameter tokens remain untouched.",
+      "status": "resolved",
+      "verification": "Read current corrected paragraph and compared with the frozen editProjectMenuItemValues/proposeSceneBehaviorCreateMenuValues implementation. No functional rerun required for the wording-only correction."
+    }
+  ],
+  "inputHashes": {
+    "docs/PROJECT_MENU.md": "41bd599dd34c84f7d6193fc431944ebffd6d27a20476bdb04bcb34d15886d067",
+    "docs/SCENE_BEHAVIORS.md": "51ecdcebcf8fc5b51bb180cbd36fa81f4b612bcc2b4df99740a5f0d18922fcc2",
+    "docs/LESELANG_CONTROL.md": "d8ba727e5f5c535ad8b10d7cc69fc682dae5b979ba4e3ca1399dfd48bfe13cb2",
+    "docs/ARCHITECTURE.md": "739619f9e29a5b25217cb5181946c1ea95aa6263945503be9d833bcdbbe73784",
+    "docs/STATUS.md": "fe913fb8e44a1896fa172676d1af15745590340ee5f87ad5a3134ae95a8bda58",
+    "docs/ROADMAP.md": "7b1a7763ebc43771d8bce9118575c655021ab58a964a0d8d9ab112ee304e49ac"
+  },
+  "baselineHashes": {
+    "docs/PROJECT_MENU.md": "86d6d611757780ff1fb8408def98945329d0dc95bba31f2c7e42a17ad536f781",
+    "docs/SCENE_BEHAVIORS.md": "05a814a152878d33e84a4eefe62a7edec9c566830b9d4de5ebf19c58d84a38de",
+    "docs/LESELANG_CONTROL.md": "3c9801a678f100c72240a39d810996e81d5b2b6766fc6d412a314392cca7299f",
+    "docs/ARCHITECTURE.md": "f3e7d0a2e077174aaf78ef9faefeaeaaebcdee5bd6aadc370f503f7529515d73",
+    "docs/STATUS.md": "8f5b9d422388e521e830f9a2775882422200905db0e72d1b57b90af64788e5de",
+    "docs/ROADMAP.md": "6dee364f7233af3fd7ebe31fb6a2f97e87caa7468c62e4dc24d9e9e7c9411d19"
+  },
+  "baselineRelativeChangedGuides": [
+    "docs/PROJECT_MENU.md",
+    "docs/SCENE_BEHAVIORS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/ARCHITECTURE.md",
+    "docs/STATUS.md",
+    "docs/ROADMAP.md"
+  ],
+  "contractHashes": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "web/modules/app-project-menu-state-values.js": "29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7",
+    "web/modules/app-scene-behavior-create-menu.js": "7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f",
+    "web/modules/app-scene-behavior-menu-targets.js": "c9959ca70e04eb7e6256de2e43a57b9b5ae9d88084bc8559380f1fa3ec6d7d87"
+  },
+  "checks": [
+    "All current saved-World counts agree with the frozen contract:27 total,21reads,4pure,2propose; independent task scope stays3reads and no new grant.",
+    "First-create and existing helpers are explicitly scene-mode retry/restart only. No paused/finish/resume editing or automatic defaults are promised.",
+    "Boolean/finite-number/valid text scalar entry,16keys and4096neutral payload bytes are described as existing bounded rules; enclosing menu/String and complete4KiB Lese result budgets remain distinct.",
+    "Local row edits, loading and selection do not change parameters/review. Fill rechecks saved provenance; actual changes require fresh review, then existing ordinary application/save authority.",
+    "Empty overlay removes configured overrides from that button; no implicit gameplay-key deletion/defaults or persistent saves are promised. Semantic no-ops preserve original source spelling.",
+    "Corrected text distinguishes decoded menu token preservation from re-encoding the enclosing items_json String token.",
+    "STATUS and ROADMAP keep the complete Crystal Courtyard from-blank gate open; no installed Tauri, native computation, new runtime protocol, persistent progress or full-game completion is claimed."
+  ],
+  "evidenceBoundaries": [
+    "The new scoped proof link is expected to be created/finalized by Root; final local links belong to the later dedicated link audit.",
+    "The actual new browser report had not completed at review time. These guides describe implemented source behavior without inventing browser counts/outcomes.",
+    "Current ordinary browser driver is scripts/tests/scene-behavior-create-menu-smoke.mjs; its harness-initialized blank-template pilot is not complete homepage-to-game creation.",
+    "This reviewer authored the pure domain and independently reviewed Lese integration; this document review checks factual consistency and does not relabel own-domain tests as an independent domain review.",
+    "A later separate read-only integration audit has now verified the retained actual browser and four original/offline Godot runs; this does not broaden these six guides to a complete from-blank game or installed release claim. See scratch review-integration.json; final proof links and application acceptance remain Root-owned."
+  ],
+  "finalWordingRefresh": {
+    "files": [
+      "docs/LESELANG_CONTROL.md",
+      "docs/ARCHITECTURE.md"
+    ],
+    "previousInputHashes": {
+      "docs/LESELANG_CONTROL.md": "2f0eea71ded743814f20831b939f211b60490f43713b164473659f770efc3c23",
+      "docs/ARCHITECTURE.md": "1fbbf6a33644d5c81d24f7799505028bb09158272363541c1dd655907436f9b2"
+    },
+    "result": "Reviewed both final wording-only increments against the unchanged frozen domain, shared GUI controller and Lese contract. The decoded-menu/enclosing-String distinction is accurate; no new capability, native implementation or acceptance claim was added.",
+    "openFindings": []
+  }
+}

@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-Current source is **0.3.3**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
+Current source is **0.3.5**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
 
 ## Host and data
 
@@ -37,12 +37,30 @@ Installers, application source archives, author archives and generated game proj
 
 ```sh
 python3 desktop/package-source.py
-npm run clean -- --dry-run
+npm run clean -- --dry-run --scope rust --json
 ```
 
 Source packaging includes current uncommitted source, tests/docs/config/locks, vendor security sources, versioned Android customization and declared synthetic examples; it excludes .git, personal works, dependencies, local devices/keys and generated targets. It rereads/validates content before replacing a previous archive. Do not infer success from an archive that has not been generated/checked.
 
-clean removes only declared desktop/mobile/core/Bevy build outputs, sidecars/prepared resources and generated Android resources/config; it preserves versioned Android source, dist, author data, settings, node_modules and Git history. Custom CARGO_TARGET_DIR and global SDK/Gradle/Cargo caches are outside its scope. Inspect clean.mjs and stop test/build processes first. Linked parent/author overlap protections remain active.
+The fixed [build-output declaration](../scripts/lib/build-output-layout.json) is shared by cleanup and source packaging. Policy selects a named group; the Node adapter owns filesystem inspection and deletion, and `clean.mjs` remains the command/export facade. Archive-only exclusions for local Android settings/signing references stay separate and are never added to deletion authority.
+
+| Scope | Owned outputs | Recreate with |
+| --- | --- | --- |
+| `rust` | Four default Cargo targets: Studio core, trusted Bevy runtime, Bevy author template and Tauri | The corresponding core/desktop/backend build or test |
+| `prepared` | Generated WASM/receipt, Node sidecar, desktop/mobile resources and declared Android generated files | Core/desktop/mobile preparation or platform build |
+| `downloads` | `desktop/.cache`, including verified runtime downloads and other preparation cache | Desktop preparation; a missing download may require network access |
+| `all` (default) | All three groups, preserving the existing command behavior | Relevant preparation/build steps |
+
+Preview first, then apply a specific group:
+
+```sh
+npm run clean -- --dry-run --scope rust --json
+npm run clean -- --scope rust
+```
+
+`--json` reports a structured plan/result and file-size estimates; it does not make the operation read-only, so include `--dry-run` for inspection. Byte estimates do not establish reclaimed filesystem space or shared-link savings. Stop test/build processes first. The complete plan is validated before removal; linked parents, invalid local declarations and overlaps with selected/recent works or their external assets fail without deleting earlier targets.
+
+Cleanup preserves source, versioned Android customization, `dist/`, historical evidence, author/recovery data, settings, `node_modules` and Git history. Custom `CARGO_TARGET_DIR`, temporary external builds and global SDK/Gradle/Cargo caches remain outside its scope. For space-limited local Rust work, opt into `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` for a build; this trades incremental rebuilds and debug symbols for lower output size without changing the project's normal development profile.
 
 ## Archive CLI
 

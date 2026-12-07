@@ -1,0 +1,320 @@
+{
+  "status": "passed",
+  "reviewedAt": "2026-12-07T03:41:10.627546+00:00",
+  "scope": "Read-only final packaged-evidence audit after the full application run completed. No tests/builds were rerun and no repository files were modified. Root is separately finalizing atlas and preservation.",
+  "inputHashes": {
+    "docs/test-results/assembly-input-map-return/README.md": "4bcf43121d0df8bf2ea78260c807433e6780901c43016046e7c2b9fe110b62fb",
+    "docs/test-results/assembly-input-map-return/app-check.json": "bde8145120d6447f27a085e393c2718adfc747ce7a2cfd4cfd948edc34cd3a7b",
+    "docs/test-results/assembly-input-map-return/app-check-initial-exit.json": "b54f4f177410dfeca112491de99f79cf6a55271a4eedcef2efafdd62b7a47e0f",
+    "docs/test-results/assembly-input-map-return/app-check-final.log.gz": "a35fbb4ae4fce22fffb2a0092d4a854f47dba1825d450916d265b42a92008e55",
+    "docs/test-results/assembly-input-map-return/app-check.log.gz": "54a9a2b8b0dceb824cdfbdf16ef4c1b44068e290e47c14091edd1b9795b9fb00",
+    "docs/test-results/assembly-input-map-return/full-regression-fix.json": "f95008e08c452307b97790c88ec0d0edca5765f1c6197bbf7d9e6634f88f7614",
+    "docs/test-results/assembly-input-map-return/full-regression-fix.log.gz": "9f6720ab846c901cf9c8c378bf2629bfc61e638307f6f9c1a9efde4c73ee763c",
+    "docs/test-results/assembly-input-map-return/browser/browser.json": "e1672eacc579fcee441937ebf1acef219f6f5d9f5ed1602f19e26fbbe57bd097",
+    "docs/test-results/assembly-input-map-return/native/verification.json": "a2f17241c546ad46bdd08a7f5ef10a4717f0b9eb3d33eb86a1fcef8fe2ca774b",
+    "docs/test-results/assembly-input-map-return/native/original/keyboard.json": "7afcb823d1e9971f9ba1f8ee959d8d9a4e92f15c7da03a5d3b3a9e83de925299",
+    "docs/test-results/assembly-input-map-return/native/offline/keyboard.json": "504fec7a3fddf5cb25ecc2d589d994c81bca621e9bd4a46bdecfa3b568ac4814",
+    "docs/test-results/assembly-input-map-return/review-proof.json": "3266ef38eb6a4d7a7f59b010e9751b6cf7f6e6b8384b07c935559d140d3cb240",
+    "docs/test-results/assembly-input-map-return/review-integration.json": "5e9bc58fda9ea365e4fad6c511fc04121c95084346f82a37c46bf3adfd99f643"
+  },
+  "openFindings": [],
+  "checks": [
+    {
+      "name": "Root-fixed final README SHA",
+      "passed": true
+    },
+    {
+      "name": "Final counts match10480/9814/666/0",
+      "passed": true
+    },
+    {
+      "name": "Final receipt matches decompressed TAP counts",
+      "passed": true
+    },
+    {
+      "name": "Final log hash/bytes match receipt and scratch",
+      "passed": true
+    },
+    {
+      "name": "Final exit receipt is0 and names final log",
+      "passed": true
+    },
+    {
+      "name": "Final receipt count identity",
+      "passed": true
+    },
+    {
+      "name": "All666 skip reasons are retained exactly",
+      "passed": true
+    },
+    {
+      "name": "Old failed cross-fix run remains distinct",
+      "passed": true
+    },
+    {
+      "name": "Independent rerun log retained with14pass0skipfail",
+      "passed": true
+    },
+    {
+      "name": "Historical rerun report agrees with retained14-case log",
+      "passed": true
+    },
+    {
+      "name": "Every retained compressed artifact decompresses byte-exact to its source",
+      "passed": true
+    },
+    {
+      "name": "Retained GUI author matches all24 recorded files",
+      "passed": true
+    },
+    {
+      "name": "Native final author before/after is exactly retained GUI author",
+      "passed": true
+    },
+    {
+      "name": "original native receipt keeps5visits21events",
+      "passed": true
+    },
+    {
+      "name": "original saved P/R action true+false edges are observed at unchanged initial visit/state",
+      "passed": true
+    },
+    {
+      "name": "original retry state remains separate and exact",
+      "passed": true
+    },
+    {
+      "name": "offline native receipt keeps5visits21events",
+      "passed": true
+    },
+    {
+      "name": "offline saved P/R action true+false edges are observed at unchanged initial visit/state",
+      "passed": true
+    },
+    {
+      "name": "offline retry state remains separate and exact",
+      "passed": true
+    },
+    {
+      "name": "README separates P/R mappings from gameplay controllers",
+      "passed": true
+    },
+    {
+      "name": "README retains27+3 and publication gaps",
+      "passed": true
+    },
+    {
+      "name": "README keeps full-game/installed/native/standalone scope limits",
+      "passed": true
+    },
+    {
+      "name": "README does not sum overlapping focused cases",
+      "passed": true
+    }
+  ],
+  "finalApplication": {
+    "tests": 10480,
+    "pass": 9814,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 666,
+    "todo": 0,
+    "exitCode": 0,
+    "logSha256": "fdd947640f8670b740ca32e70919e80df6bab3f055b96b51d40faa8de285a39b",
+    "syntaxFilesAtStart": 1873,
+    "testFilesAtStart": 945,
+    "skipReasonTotal": 666
+  },
+  "historicalApplication": {
+    "tests": 10474,
+    "pass": 9807,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 666,
+    "todo": 0,
+    "exitCode": 1,
+    "logSha256": "276b76dd90ea39bd6f626c9fe9754f3e6cafe508926d6966cd3419152dfba2e9",
+    "acceptedAsFinal": false
+  },
+  "retainedIndependentRerun": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "rawLogSha256": "c035390eaf2b9a302202be1649d1148b8f3da84854df2550b864085885d97e3a"
+  },
+  "compressedArtifacts": [
+    {
+      "path": "app-check-final.log.gz",
+      "rawSha256": "fdd947640f8670b740ca32e70919e80df6bab3f055b96b51d40faa8de285a39b",
+      "rawBytes": 2758184,
+      "scratchByteExact": true
+    },
+    {
+      "path": "app-check.log.gz",
+      "rawSha256": "276b76dd90ea39bd6f626c9fe9754f3e6cafe508926d6966cd3419152dfba2e9",
+      "rawBytes": 2757543,
+      "scratchByteExact": true
+    },
+    {
+      "path": "browser-attempt-1-pre-fix.json.gz",
+      "rawSha256": "8935e37c686276e075b176351e0602d5a13ff44c678053f869094d68fd95d505",
+      "rawBytes": 62573,
+      "scratchByteExact": true
+    },
+    {
+      "path": "browser-attempt-1.log.gz",
+      "rawSha256": "81718692d20c0ffdc5c8efb55d3ecd33ac0772c9e5497c7a72bd8fffd12fcda7",
+      "rawBytes": 117,
+      "scratchByteExact": true
+    },
+    {
+      "path": "browser-attempt-2.log.gz",
+      "rawSha256": "01f4c6bcf749ef0339658fc65d613b111f4f5b4bc9f1c51abd5ea4f39fa63309",
+      "rawBytes": 117,
+      "scratchByteExact": true
+    },
+    {
+      "path": "final-focused.log.gz",
+      "rawSha256": "83781f24939602ae5d81a6b4c37d9ecf72f57c464bb33bab5d360b08388f5087",
+      "rawBytes": 26221,
+      "scratchByteExact": true
+    },
+    {
+      "path": "full-regression-fix.log.gz",
+      "rawSha256": "c035390eaf2b9a302202be1649d1148b8f3da84854df2550b864085885d97e3a",
+      "rawBytes": 1814,
+      "scratchByteExact": true
+    },
+    {
+      "path": "lese-first.log.gz",
+      "rawSha256": "26e856afd7a6d472717e287ff10edaa7226a366a0492d272719293142b8fdb34",
+      "rawBytes": 890,
+      "scratchByteExact": true
+    },
+    {
+      "path": "lese-regression.log.gz",
+      "rawSha256": "c3cb0c9372d20521cb7c85d1271a928d388bcb68b12ce5d1a7d2c89e8391cc4b",
+      "rawBytes": 8150,
+      "scratchByteExact": true
+    },
+    {
+      "path": "native/offline/window-output.log.gz",
+      "rawSha256": "3e458e4ed50bd9902a7b45893614d4e58d9ae5319d82b4ec8718ca4c1e01063d",
+      "rawBytes": 74084,
+      "scratchByteExact": true
+    },
+    {
+      "path": "native/original/window-output.log.gz",
+      "rawSha256": "06237e4c70665b6fa7e90f0a71715059f5428cff454ccae2591c627b52540ff2",
+      "rawBytes": 71581,
+      "scratchByteExact": true
+    },
+    {
+      "path": "native-final.log.gz",
+      "rawSha256": "1eddf2292d7df63d7059a683c661f22dd39d171ad18b40af7211b2098f7becde",
+      "rawBytes": 254,
+      "scratchByteExact": true
+    },
+    {
+      "path": "native-gui-pre-fix.json.gz",
+      "rawSha256": "8d207eecf4c9382c819aa90d47597db9bede9ef14029f8dab2cf72039bb4eaf6",
+      "rawBytes": 48872,
+      "scratchByteExact": true
+    },
+    {
+      "path": "native-gui.log.gz",
+      "rawSha256": "f2e25f6a09d7af075b3e8dd52034dc1cd8135076df60dc2e08068aab351b4b03",
+      "rawBytes": 252,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-assembly-probe-final.mjs.gz",
+      "rawSha256": "2013eb162963217fdebef1fbb5cc7cfb8d8edfc9c228fdb7409b3daa629632ed",
+      "rawBytes": 6401,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-assembly-probe.mjs.gz",
+      "rawSha256": "9bfa681a8db172d2ac5099ac1ced978587d7fdd4f27a1bb0c5dc1f4d3f9a70e0",
+      "rawBytes": 5868,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-assembly-tests-final.log.gz",
+      "rawSha256": "38c45986d3e14c547ba53c68e7da45ddc0c63b922ba9ced131e47dab8c72d749",
+      "rawBytes": 3862,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-build-fix-tests.log.gz",
+      "rawSha256": "eb833c1a68dad490602d5d3d14900dc5ef2d3c74cb57cb63561ebada56f90588",
+      "rawBytes": 1814,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-empty-target-probe.mjs.gz",
+      "rawSha256": "74a397b02f26dbd08f190be53694b1ad5a0110215ba2d2a82293e41872630baa",
+      "rawBytes": 2276,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-input-ui.log.gz",
+      "rawSha256": "c1ab83c60692c36d44f8309fe49105d91f08cc3b902e2d6163fdc838b11215f0",
+      "rawBytes": 1496,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-input-vm.log.gz",
+      "rawSha256": "5269f590b6e706756941abcaa1af91594fe59df8a2d23d588b9229c3a57d8643",
+      "rawBytes": 890,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-root-tests.log.gz",
+      "rawSha256": "10725fff0b7bbb739485ae6372e5200abf873920990f7a54fff08cfbfa03101d",
+      "rawBytes": 8370,
+      "scratchByteExact": true
+    },
+    {
+      "path": "review-runtime-intent-probe.mjs.gz",
+      "rawSha256": "5e6b4bd70349569224aece1c522851fec5d897ac404deb4e529c5d998be23af6",
+      "rawBytes": 2450,
+      "scratchByteExact": true
+    },
+    {
+      "path": "root-ui-initial.log.gz",
+      "rawSha256": "4a757cd2dff73618e74364b9206ce57f95af041172e6678946d3f8a6d7a17548",
+      "rawBytes": 10634,
+      "scratchByteExact": true
+    }
+  ],
+  "retainedAuthor": {
+    "files": 24,
+    "registeredDocuments": 11,
+    "registeredAssets": 0,
+    "nativeHashBindingExact": true
+  },
+  "nativeWindows": [
+    {
+      "stage": "original",
+      "visits": 5,
+      "events": 21,
+      "inputActionBindingOnly": true
+    },
+    {
+      "stage": "offline",
+      "visits": 5,
+      "events": 21,
+      "inputActionBindingOnly": true
+    }
+  ],
+  "packagingNotes": [
+    "The initial published pack contained80files, as independently enumerated before Root atlas/preservation finalization. This report does not freeze a later total while Root appends final audit/inventory records.",
+    "The packaged review-proof.json intentionally records its earlier pending-full-run review state. This later report independently confirms the now-complete final log and exit receipt rather than rewriting the historical review.",
+    "README preservation.json,atlas-audit.json and inventory.json links belong to Root finalization and were not declared completed by this pack review.",
+    "P/R observations establish custom InputMap binding/release only. Existing menu retry is separate; no gameplay P/R pause/restart, complete game, installed-host or new native-performance claim is accepted."
+  ]
+}

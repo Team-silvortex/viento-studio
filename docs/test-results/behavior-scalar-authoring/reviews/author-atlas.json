@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T04:28:14.155593+00:00",
+  "status": "passed",
+  "frozenAtlasObjectChanges": true,
+  "scope": "Only docs/function-atlas.json and the three existing generated views; sourceSnapshot refresh tracks referenced current sources/evidence. No application, language, format or scoring change.",
+  "inputHashes": {
+    "atlas-before.json": "68a92a7d07bea81aca4b8148ec68276bc866ad7ae40fad103ab64c934aa6ff60",
+    "function-atlas-proposed.json": "25a1e6a7c6873b6923c3d762bd6a3dca5457226eefb4204304ebb65b180e0815",
+    "docs/test-results/behavior-scalar-authoring/README.md": "38be3e3a57bfb0da7ac5551ad3e8cdc1240ad686d07ddc7b16dc18536081b4cc"
+  },
+  "outputHashes": {
+    "docs/function-atlas.json": "b11656df57f6a2424bc966975e647006cdbd47677e11792b4e39382fc4ef2b1a",
+    "docs/FUNCTION_ATLAS.md": "b4a7ccec89d265383ea82a0055cf7d90e4d0ffa29158c365d421b85725c4439d",
+    "docs/function-atlas.html": "3bc46da28d1b17d71417b3f7f4ed94a6cc050dd186f10a6dbbe0c5fafa78d984",
+    "docs/function-atlas.mmd": "87181a94160f84c845f243a3c6df6491c2de8e728516e4a34421c564d7e698b2"
+  },
+  "preservation": {
+    "topLevelKeysSchemaAxesMetaKeysExact": true,
+    "all221FeatureObjectsExact": true,
+    "architectureAndMaturityAxesExact": true,
+    "old668ImplementationIdsAndAllNonPathFieldsExact": true,
+    "old883BindingIdsAndAllNonEvidenceFieldsExact": true,
+    "all3532MaturityCellsScoresAndReasonsExact": true,
+    "all701DependenciesExact": true,
+    "all4183PriorEvidenceObjectsExactPrefix": true,
+    "all188PriorWorkflowsExactPrefix": true,
+    "legacyCoverageAndPrioritiesExact": true,
+    "metaOnlyScopeAppend": true,
+    "all4HistoricalSnapshotsSha256Exact": true,
+    "newScores": 0,
+    "changedScores": 0,
+    "onlyAdditivePathsAndEvidence": true,
+    "allObjectsEqualIndependentlyPreparedProposalExceptRefreshedSourceSnapshot": true
+  },
+  "extensions": {
+    "implementationPaths": {
+      "i623": [
+        "engine/scene-behavior-create-scalar-parameters.mjs",
+        "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs"
+      ],
+      "i625": [
+        "web/modules/app-scene-behavior-create-scalars.js",
+        "web/scene-behavior-create-scalars.css",
+        "scripts/tests/scene-behavior-create-scalars-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-scalars-host.test.mjs",
+        "scripts/tests/scene-behavior-create-parameters-smoke.mjs",
+        "scripts/tests/scene-retry-parameters-native-smoke.mjs"
+      ],
+      "i639": [
+        "engine/leselang-control-manifest.mjs"
+      ],
+      "i640": [
+        "engine/scene-behavior-create-scalar-parameters.mjs",
+        "scripts/tests/leselang-scalar-parameters.test.mjs"
+      ]
+    },
+    "bindingEvidence": {
+      "b839": [
+        "e4184",
+        "e4187",
+        "e4191"
+      ],
+      "b841": [
+        "e4185",
+        "e4186",
+        "e4188",
+        "e4189",
+        "e3719",
+        "e4191"
+      ],
+      "b855": [
+        "e4190",
+        "e4191"
+      ],
+      "b856": [
+        "e4184",
+        "e4190",
+        "e3903",
+        "e3719",
+        "e4191"
+      ]
+    },
+    "newEvidence": [
+      {
+        "id": "e4184",
+        "kind": "source",
+        "path": "engine/scene-behavior-create-scalar-parameters.mjs",
+        "note": "Current working-tree pure inspect/set/remove for one typed first-behavior parameter fragment. Existing author admission owns scalar/count/UTF-8 budgets; token edits preserve untouched source and semantic no-ops. No host I/O or new format authority."
+      },
+      {
+        "id": "e4185",
+        "kind": "source",
+        "path": "web/modules/app-scene-behavior-create-scalars.js",
+        "note": "Independent local typed scalar form for first behavior creation, including custom scripts without a parameter interface. Explicit new/load/set/remove/discard updates only the owning raw fragment; ordinary review and Save keep publication authority."
+      },
+      {
+        "id": "e4186",
+        "kind": "source",
+        "path": "web/scene-behavior-create-scalars.css",
+        "note": "Dedicated typed scalar layout used by the current first-create view; visual evidence and supported viewport/language scope belong to the current receipt."
+      },
+      {
+        "id": "e4187",
+        "kind": "test",
+        "path": "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs",
+        "note": "Meaningful pure tests cover exact numbers and semantic no-op spelling, all removal positions, BOM/line endings/escaped names, strict own-data fields, decoded duplicates and existing scalar/count/UTF-8 budgets."
+      },
+      {
+        "id": "e4188",
+        "kind": "test",
+        "path": "scripts/tests/scene-behavior-create-scalars-ui.test.mjs",
+        "note": "Independent form tests cover custom-script typed input, explicit editing, duplicate names, unfinished/invalid values, cross-binding drafts, source changes, IME, DOM/late-callback guards and translated controls without author writes."
+      },
+      {
+        "id": "e4189",
+        "kind": "test",
+        "path": "scripts/tests/scene-behavior-create-scalars-host.test.mjs",
+        "note": "Actual first-create parent tests keep review/Save and sibling editing blocked while a local scalar draft is unfilled; effective source changes require new full review and only the existing ordinary first-create publisher saves."
+      },
+      {
+        "id": "e4190",
+        "kind": "test",
+        "path": "scripts/tests/leselang-scalar-parameters.test.mjs",
+        "note": "Configured actual Rust VM and CLI exercise two appended pure scalar transforms, exact complete fragments, old27/task3/grants/publishers, saved-source provenance, cancellation and bounded output. The suite includes one static contract case and is not runtime gameplay evidence."
+      },
+      {
+        "id": "e4191",
+        "kind": "report",
+        "path": "docs/test-results/behavior-scalar-authoring/README.md",
+        "note": "Current working-tree typed first-behavior parameter acceptance: pure and UI/parent regressions, actual Rust VM comparison, explicit ordinary first Save/reopen, and scoped generated Godot delivery. Exact pass/skip counts and retry/HUD coverage belong to this receipt; not a complete from-blank game, installed release or native-performance claim."
+      }
+    ],
+    "newWorkflows": [
+      {
+        "id": "behavior-scalar-authoring",
+        "label": "Custom-script typed parameters → explicit named targets → exact native VM result → reviewed first Save/reopen → scoped retry and HUD",
+        "steps": [
+          "script.authoring",
+          "behavior.creation_parameters",
+          "behavior.creation_references",
+          "studio.leselang_behavior_creation",
+          "behavior.creation",
+          "authoring.scene_retry",
+          "scene.hud2d",
+          "backend.project_delivery"
+        ],
+        "gaps": [],
+        "boundary": "One bounded first-behavior authoring route supports explicit String/number/boolean additions, replacements and removals without requiring a discovered script interface. Typed drafts must be explicitly filled into their owning raw fragment before complete review and ordinary Save; saved named targets are chosen through the existing reference helper. Two new pure Lese operations run against the same saved pre-Save context and return an exactly equal complete parameter fragment through the actual Rust VM. The ordinary first Save/reopen in this route is performed by the GUI using the existing reviewed first-create publisher; this is a pure-result comparison, not a separately published VM author twin. The existing scene-behavior-create-parameters-smoke.mjs driver selects this round with VIENTO_CREATE_PARAMETERS_SCALARS, and scene-retry-parameters-native-smoke.mjs owns the generated Godot retry/HUD route. The current receipt scopes ordinary first Save/reopen and that runtime verification; the ordered steps do not imply automatic navigation, complete Crystal Courtyard or any complete game from blank, sustained play, persistent progress, Bevy parity, a new protocol, installed acceptance or native Studio performance."
+      }
+    ],
+    "reusedCurrentDriverEvidence": {
+      "e3903": "scripts/tests/scene-behavior-create-parameters-smoke.mjs with VIENTO_CREATE_PARAMETERS_SCALARS",
+      "e3719": "scripts/tests/scene-retry-parameters-native-smoke.mjs"
+    },
+    "noDuplicateOldEvidenceCopies": true
+  },
+  "totals": {
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencies": 701,
+    "evidence": 4191,
+    "workflows": 189,
+    "referencedFiles": 3441
+  },
+  "verification": {
+    "writeLog": {
+      "path": "atlas-write.log",
+      "sha256": "c81828f57559caff80eb761c99c1ff43b4b5dd71cb6d0bc2c8df62c9926b39fa"
+    },
+    "checkLog": {
+      "path": "atlas-check.log",
+      "sha256": "57133418cdea8120936d9550c2dc3fec56cf9613b69c0044f05be9d81126a332"
+    },
+    "sourceSnapshotCurrentAtReceipt": true
+  },
+  "limits": [
+    "Old mature cells retain their original assessment scope; appended working-tree evidence does not raise any maturity score.",
+    "VM pure-result parity is over the same saved pre-Save context. This workflow does not claim a separately published VM author twin, a complete game from blank, installed delivery or native Studio speed.",
+    "If root subsequently edits a referenced final proof or guide, rerun the ordinary --write --refresh-sources and --check; this receipt retains the exact input/output hashes at its review point."
+  ],
+  "openFindings": []
+}

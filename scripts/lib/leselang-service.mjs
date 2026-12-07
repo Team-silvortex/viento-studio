@@ -1,18 +1,21 @@
 // Declared scalar operations control a saved World or observe one host task.
 // Only the default World scope can prepare proposals; only apply() writes.
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
+import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { captureSceneAnimationClipDirectory, captureSceneBehaviorCreateAnimation, proposeSceneBehaviorCreateAnimation } from '../../engine/scene-behavior-create-animation.mjs';
 import { captureSceneBehaviorCreateReferences } from '../../engine/scene-behavior-create-references.mjs';
-import { proposeSceneBehaviorCreateMenuTarget, proposeSceneBehaviorCreateMenuAppend } from '../../engine/scene-behavior-create-menu.mjs';
+import { proposeSceneBehaviorCreateMenuTarget, proposeSceneBehaviorCreateMenuAppend, proposeSceneBehaviorCreateMenuValues } from '../../engine/scene-behavior-create-menu.mjs';
 import { inspectSceneBehaviors } from '../../engine/scene-behaviors.mjs';
+import { proposeSceneBehaviorCreateScalarSet, proposeSceneBehaviorCreateScalarRemove } from '../../engine/scene-behavior-create-scalar-parameters.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
 import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
+import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { describeLeselangControl, describeLeselangTaskControl } from '../../engine/leselang-control-manifest.mjs';
 import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_OPERATIONS, LESELANG_READ_CAPABILITY,
   LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_TASK_READ_CAPABILITY, LESELANG_TASK_LIMITS, captureLeselangCatalog, captureLeselangRecord,
-  LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, captureLeselangRun, captureLeselangApply, leselangError,
+  LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, LESELANG_PHYSICS2D_PROPOSE_CAPABILITY, captureLeselangRun, captureLeselangApply, leselangError,
   leselangText, leselangObject, leselangPage, leselangWorldSummary, leselangObjectSummary, leselangJson, leselangCreationSummary } from '../../engine/leselang-control.mjs';
 
 const freeze = value => { if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -24,14 +27,14 @@ const checkSignal = signal => { if (signal.aborted) throw cancelled(); };
 const diagnostic = error => ({ code: typeof error?.errorCode === 'string' && error.errorCode ? error.errorCode : 'leselang_worker_failed',
   message: String(error?.message || 'The Leselang worker failed.').slice(0, 1024) });
 
-export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, canPropose = () => true,
+export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, inspectPhysics2DCreation, canPropose = () => true,
   queryTaskOutput, canReadTasks = () => false,
   runtime = createNodeLeselangRuntime(), now = Date.now, timeoutMs = 15000 } = {}) {
   if ([queryWorld, executeWorldCommand, canPropose, canReadTasks, now].some(value => typeof value !== 'function')
     || !runtime || typeof runtime.describe !== 'function' || typeof runtime.createHost !== 'function') {
     throw new TypeError('Leselang requires trusted saved-World host ports.');
   }
-  if ([inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, queryTaskOutput].some(value => value !== undefined && typeof value !== 'function')) {
+  if ([inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, inspectPhysics2DCreation, queryTaskOutput].some(value => value !== undefined && typeof value !== 'function')) {
     throw new TypeError('Leselang domain inspection ports must be trusted functions.');
   }
   const lifetime = new AbortController(), proposals = new Map();
@@ -49,7 +52,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
   const sameWorld = (view, id, revision) => { if (view.worldId !== id || view.revision !== revision) throw conflict(); };
   const publicProposal = entry => {
     const { command, preview, id, expiresAt } = entry;
-    if (command.command === 'behavior.create') return { id, expiresAt, command: 'behavior.create',
+    if (['behavior.create', 'physics2d.create'].includes(command.command)) return { id, expiresAt, command: command.command,
       objectId: command.objectId, sceneObjectId: command.sceneObjectId, documentType: command.documentType,
       sourcePath: command.sourcePath, content: command.content, baseRevision: command.baseRevision,
       sceneObjectRevision: command.sceneObjectRevision, sceneSourceRevision: command.sceneSourceRevision, changes: copy(preview.changes) };
@@ -194,6 +197,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_OPERATIONS),
         control: describeLeselangControl({ runtimeAvailable: execution.available, canPropose,
           behaviorCreationAvailable: typeof inspectBehaviorCreation === 'function',
+          physics2DCreationAvailable: typeof inspectPhysics2DCreation === 'function',
           behaviorReferencesAvailable: typeof inspectBehaviorReferences === 'function',
           animationDirectoryAvailable: typeof inspectAnimationDirectory === 'function' }),
         world: { id: view.worldId, revision: view.revision }, canPropose, limits: { ...LESELANG_LIMITS } };
@@ -215,7 +219,26 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         checkSignal(signal);
         if (!execution.available) throw leselangError('leselang_worker_unavailable', 'The trusted Leselang execution runtime is unavailable.', 422);
         const grantProposal = () => request.allowProposals && allowed();
-        const creationReads = new Map(), animationReads = new Map(), referenceReads = new Map();
+        const creationReads = new Map(), animationReads = new Map(), referenceReads = new Map(), physicsCreationReads = new Map();
+        // This run owns one captured requirement plan. It does not cache a
+        // completed World read or replace the fresh final revision check.
+        let capabilityRead;
+        async function projectCapabilities() {
+          if (!capabilityRead) capabilityRead = (async () => {
+            const raw = await queryWorld({ command: 'project.capabilities', expectedRevision: view.revision });
+            checkSignal(signal);
+            try {
+              if (typeof view.world?.projectId !== 'string' || !view.world.projectId) throw new TypeError('Missing project identity.');
+              return captureProjectCapabilities(raw, { worldId: view.worldId, revision: view.revision,
+                projectId: view.world.projectId });
+            } catch { throw leselangError('leselang_project_capabilities_invalid', 'The trusted project capability receipt is invalid.', 422); }
+          })();
+          return capabilityRead;
+        }
+        const capabilityOrigin = value => ({ worldId: value.worldId, revision: value.revision, projectId: value.projectId,
+          scope: value.scope, hostAvailabilityVerified: value.hostAvailabilityVerified, profileState: value.profileState });
+        const capabilityIds = value => [...new Set([...value.plan.capabilities.map(row => row.capability),
+          ...value.plan.requests.map(row => row.capability)])].sort();
         const domainScene = (raw, sceneId, revisionKey) => {
           sameWorld({ worldId: raw?.worldId, revision: raw?.[revisionKey] }, view.worldId, view.revision);
           const object = leselangObject(view, sceneId), ref = object.documentRefs[0];
@@ -240,6 +263,24 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             return freeze(copy(raw));
           })());
           return creationReads.get(sceneId);
+        }
+        async function physicsCreation(sceneId) {
+          leselangText(sceneId);
+          if (typeof inspectPhysics2DCreation !== 'function') throw leselangError('leselang_domain_unavailable', 'Physics2D creation inspection is unavailable.', 422);
+          if (!physicsCreationReads.has(sceneId)) physicsCreationReads.set(sceneId, (async () => {
+            const raw = await inspectPhysics2DCreation({ sceneObjectId: sceneId }); checkSignal(signal);
+            domainScene(raw, sceneId, 'baseRevision');
+            let catalog;
+            try { catalog = captureScenePhysics2DCreationContext(raw, sceneId); }
+            catch { throw leselangError('leselang_domain_invalid', 'The Physics2D creation directory is invalid.', 422); }
+            for (const entry of [...catalog.targets, ...(catalog.manifest ? [catalog.manifest] : [])]) {
+              const object = leselangObject(view, entry.objectId), ref = object.documentRefs[0];
+              if (entry.sourcePath !== ref?.sourcePath || entry.sourceRevision !== undefined && entry.sourceRevision !== ref.sourceRevision
+                || entry.objectRevision !== undefined && entry.objectRevision !== object.revision) throw conflict();
+            }
+            return catalog;
+          })());
+          return physicsCreationReads.get(sceneId);
         }
         async function animation(sceneId) {
           leselangText(sceneId);
@@ -292,12 +333,16 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           try { return leselangText(value.content, LESELANG_LIMITS.scalarBytes); }
           catch { throw leselangError('leselang_scalar_limit', 'The complete menu parameter fragment exceeds the 4096-byte operation budget.', 413); }
         };
+        const scalarParametersContent = value => {
+          try { return leselangText(value.content, LESELANG_LIMITS.scalarBytes); }
+          catch { throw leselangError('leselang_scalar_limit', 'The complete parameter fragment exceeds the 4096-byte operation budget.', 413); }
+        };
         const selected = (rows, key, id) => {
           const value = rows.find(item => item[key] === id);
           if (!value) throw leselangError('leselang_directory_entry_missing', 'The saved directory entry is unavailable.', 404);
           return value;
         };
-        const prepareProposal = async (command, context) => {
+        const prepareProposal = async (command, context, validatePreview) => {
           if (!grantProposal()) throw leselangError('leselang_proposal_forbidden', 'World proposals are not granted.', 403);
           if (staged) throw leselangError('leselang_proposal_limit', 'A program may prepare only one World proposal.', 422);
           const preview = await executeWorldCommand(copy(command)); checkSignal(context.signal);
@@ -306,13 +351,19 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           if (preview?.status !== 'preview' || preview.baseRevision !== view.revision
             || preview.worldId !== view.worldId
             || command.command === 'property.set' && !preview.change
-            || command.command === 'behavior.create' && (!Array.isArray(preview.changes) || preview.changes.length !== 2
-              || preview.changes[0].kind !== 'behavior.create' || preview.changes[0].objectId !== command.objectId
+            || ['behavior.create', 'physics2d.create'].includes(command.command) && (!Array.isArray(preview.changes) || preview.changes.length !== 2
+              || preview.changes[0].kind !== command.command || preview.changes[0].objectId !== command.objectId
               || preview.changes[0].afterText !== command.content || preview.changes[0].sourcePath !== command.sourcePath
               || preview.changes[1].kind !== 'relation.add' || preview.changes[1].objectId !== command.sceneObjectId
               || preview.changes[1].targetObjectId !== command.objectId
+              || command.command === 'physics2d.create' && (preview.changes[1].relation?.kind !== 'references' || preview.changes[1].relation.slot !== 'physics2d'
+                || preview.changes[1].relation.targetId !== command.objectId)
               || !isDeepStrictEqual(preview.proposal?.commands, [{ id: command.command, input }]))) {
             throw leselangError('leselang_preview_invalid', 'The World command preview was not accepted.', 422);
+          }
+          if (validatePreview) {
+            try { validatePreview(preview); }
+            catch { throw leselangError('leselang_preview_invalid', 'The complete World command preview was not accepted.', 422); }
           }
           return context.commit(() => {
             if (staged) throw leselangError('leselang_proposal_limit', 'A program may prepare only one World proposal.', 422);
@@ -321,6 +372,28 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         };
         const handlers = {
           'studio.world.summary': () => leselangWorldSummary(view),
+          'studio.project.capabilities.summary': async () => {
+            const value = await projectCapabilities();
+            return leselangJson({ ...capabilityOrigin(value), satisfied: value.plan.satisfied,
+              moduleCount: value.plan.modules.length, registeredCapabilityCount: value.plan.capabilities.length,
+              requestedCapabilityCount: value.plan.requests.length, availableDirectoryCount: capabilityIds(value).length,
+              diagnosticCount: value.plan.diagnostics.length });
+          },
+          'studio.project.capabilities.page': async ({ offset }) => {
+            const value = await projectCapabilities();
+            // This directory has a narrower count bound than existing World
+            // pages while retaining their unsigned offset and UTF-8 budget.
+            return leselangPage(capabilityIds(value), offset).slice(0, 16);
+          },
+          'studio.project.capability.summary': async ({ capability }) => {
+            leselangText(capability, 192, { nonempty: true });
+            const value = await projectCapabilities(), provider = value.plan.capabilities.find(row => row.capability === capability),
+              requests = value.plan.requests.filter(row => row.capability === capability);
+            if (!provider && !requests.length) throw leselangError('leselang_capability_missing', 'The project capability directory entry is unavailable.', 404);
+            return leselangJson({ ...capabilityOrigin(value), capability, registered: Boolean(provider),
+              provider: provider ? { moduleId: provider.moduleId, apiVersion: provider.apiVersion, domain: provider.domain, active: provider.active } : null,
+              requests, diagnostics: value.plan.diagnostics.filter(row => row.capability === capability) });
+          },
           'studio.world.valid': () => !(view.diagnostics || []).some(item => item.severity === 'error'),
           'studio.objects.page': ({ search, type_ref, offset }) => {
             const needle = search.toLowerCase();
@@ -329,6 +402,37 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
                 .some(value => value.toLowerCase().includes(needle)))).map(object => object.id), offset);
           },
           'studio.object.summary': ({ object_id }) => leselangObjectSummary(view, object_id),
+          'studio.object.source_location': async ({ object_id, property_path }, context) => {
+            const object = leselangObject(view, object_id), ref = object.documentRefs[0];
+            leselangText(property_path);
+            const pointer = value => typeof value === 'string' && (value === '' || value.startsWith('/')) && !/~(?:[^01]|$)/.test(value);
+            if (property_path.length > 1024 || !pointer(property_path)) throw leselangError('leselang_request_invalid', 'Use a valid JSON Pointer for source location.');
+            if (!ref || typeof ref.sourcePath !== 'string' || typeof ref.sourceRevision !== 'string') {
+              throw leselangError('leselang_source_unavailable', 'The saved object has no readable source identity.', 422);
+            }
+            const raw = await queryWorld({ command: 'object.locate', objectId: object.id,
+              propertyPath: property_path, expectedRevision: view.revision });
+            checkSignal(context.signal);
+            let data, location;
+            try {
+              data = captureLeselangRecord(raw, ['worldId', 'revision', 'objectId', 'objectRevision',
+                'sourcePath', 'sourceRevision', 'propertyPath', 'location']);
+              location = data.location === null ? null : captureLeselangRecord(data.location,
+                ['start', 'end', 'encoding', 'propertyPath', 'exact']);
+              if (location && (!Number.isSafeInteger(location.start) || location.start < 0
+                || !Number.isSafeInteger(location.end) || location.end <= location.start
+                || location.end > 131072 || location.encoding !== 'utf-16' || !pointer(location.propertyPath)
+                || typeof location.exact !== 'boolean' || location.exact !== (location.propertyPath === property_path)
+                || location.propertyPath !== property_path && !property_path.startsWith(location.propertyPath + '/'))) {
+                throw new TypeError('Invalid source location.');
+              }
+            } catch { throw leselangError('leselang_source_location_invalid', 'The trusted source location receipt is invalid.', 422); }
+            sameWorld(data, view.worldId, view.revision);
+            if (data.objectId !== object.id || data.objectRevision !== object.revision
+              || data.sourcePath !== ref.sourcePath || data.sourceRevision !== ref.sourceRevision
+              || data.propertyPath !== property_path) throw conflict();
+            return leselangJson({ ...data, location });
+          },
           'studio.properties.page': ({ object_id, offset }) =>
             leselangPage(Object.keys(leselangObject(view, object_id).properties).map(key => `/properties/${key}`), offset),
           'studio.property.read': ({ object_id, property_path }) => {
@@ -392,6 +496,40 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             return menuContent(proposeSceneBehaviorCreateMenuAppend({ content: parameters, catalog, origin,
               id: item_id, label, command, targetSceneId: target_scene_id }));
           },
+          'studio.behavior.creation.menu.set_values': async ({ scene_object_id, assembly_object_id, parameters, item_id, values_json }) => {
+            const { catalog, origin } = await references(scene_object_id, assembly_object_id);
+            return menuContent(proposeSceneBehaviorCreateMenuValues({ content: parameters, catalog, origin,
+              itemId: item_id, valuesJson: values_json }));
+          },
+          'studio.behavior.creation.parameters.set': async ({ scene_object_id, parameters, parameter, value_type, value }) => {
+            await creation(scene_object_id);
+            return scalarParametersContent(proposeSceneBehaviorCreateScalarSet({ content: parameters, name: parameter, type: value_type, value }));
+          },
+          'studio.behavior.creation.parameters.remove': async ({ scene_object_id, parameters, parameter }) => {
+            await creation(scene_object_id);
+            return scalarParametersContent(proposeSceneBehaviorCreateScalarRemove({ content: parameters, name: parameter }));
+          },
+          'studio.physics2d.creation.summary': async ({ scene_object_id }) => {
+            const catalog = await physicsCreation(scene_object_id), manifest = catalog.manifest;
+            return leselangJson({ worldId: catalog.worldId, baseRevision: catalog.baseRevision, status: catalog.status,
+              documentRoot: catalog.documentRoot, documentTypes: catalog.documentTypes, scene: catalog.scene, targetCount: catalog.targets.length,
+              manifest: manifest ? Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision', 'documentType', 'parserProfile', 'bodyCount'].map(key => [key, manifest[key]])) : null });
+          },
+          'studio.physics2d.creation.targets.page': async ({ scene_object_id, offset }) =>
+            leselangPage((await physicsCreation(scene_object_id)).targets.map(target => JSON.stringify(target)), offset),
+          'studio.physics2d.propose_create': async ({ scene_object_id, document_type, source_path, content }, context) => {
+            if (!grantProposal()) throw leselangError('leselang_proposal_forbidden', 'World proposals are not granted.', 403);
+            if (staged) throw leselangError('leselang_proposal_limit', 'A program may prepare only one World proposal.', 422);
+            leselangText(content, LESELANG_LIMITS.scalarBytes, { nonempty: true });
+            const catalog = await physicsCreation(scene_object_id);
+            let command;
+            try { command = createScenePhysics2DCreationRequest(catalog, { objectId: randomUUID(), documentType: document_type, sourcePath: source_path, content }); }
+            catch { throw leselangError('leselang_physics2d_create_invalid', 'Physics2D content must use this saved creation directory and explicit body/instance IDs.', 422); }
+            const actorRef = { kind: 'tool', id: 'viento-leselang' }, requested = freeze({ ...command, actorRef });
+            const sourceRevision = `sha256:${createHash('sha256').update(content).digest('hex')}`;
+            return prepareProposal(requested, context, preview => validateScenePhysics2DCreationResult(
+              preview, requested, catalog, sourceRevision, { actorRef }));
+          },
           'studio.behavior.propose_create': async ({ scene_object_id, document_type, source_path, content }, context) => {
             if (!grantProposal()) throw leselangError('leselang_proposal_forbidden', 'World proposals are not granted.', 403);
             if (staged) throw leselangError('leselang_proposal_limit', 'A program may prepare only one World proposal.', 422);
@@ -419,7 +557,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         const host = await runtime.createHost({ profile: LESELANG_PROFILE, registry, timeoutMs, signal,
           grants: () => signal.aborted || disposed ? [] : [LESELANG_READ_CAPABILITY,
             ...(grantProposal() ? [LESELANG_PROPOSE_CAPABILITY,
-              ...(inspectBehaviorCreation ? [LESELANG_BEHAVIOR_PROPOSE_CAPABILITY] : [])] : [])],
+              ...(inspectBehaviorCreation ? [LESELANG_BEHAVIOR_PROPOSE_CAPABILITY] : []),
+              ...(inspectPhysics2DCreation ? [LESELANG_PHYSICS2D_PROPOSE_CAPABILITY] : [])] : [])],
           observe: () => ({ worldId: view.worldId, revision: view.revision, proposals: staged ? 1 : 0 }),
           verify: ({ report, before, after, signal: verificationSignal }) => !verificationSignal.aborted
             && report.profile === LESELANG_PROFILE && report.effects === calls

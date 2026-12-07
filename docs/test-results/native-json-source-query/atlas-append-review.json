@@ -1,0 +1,162 @@
+{
+  "status": "passed",
+  "reviewer": "native_next_audit",
+  "scope": "Append-only reviewed native JSON source computation and saved World/Lese/diagnostic source location slice. No legacy record, historical metadata, old score, dependency, workflow, mapping or priority changed.",
+  "baselineCounts": {
+    "functions": 218,
+    "implementations": 659,
+    "bindings": 874,
+    "cells": 3496,
+    "evidence": 4112,
+    "dependencies": 690,
+    "workflows": 183
+  },
+  "counts": {
+    "functions": 220,
+    "implementations": 664,
+    "bindings": 879,
+    "cells": 3516,
+    "evidence": 4143,
+    "dependencies": 697,
+    "workflows": 185,
+    "referencedFiles": 3401
+  },
+  "preservation": {
+    "bindings": {
+      "baseline": 874,
+      "after": 879,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "cells": {
+      "baseline": 3496,
+      "after": 3516,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "evidence": {
+      "baseline": 4112,
+      "after": 4143,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "dependencies": {
+      "baseline": 690,
+      "after": 697,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "workflows": {
+      "baseline": 183,
+      "after": 185,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "legacyCoverage": {
+      "baseline": 50,
+      "after": 50,
+      "oldPrefixExact": true,
+      "wholeArrayExact": true
+    },
+    "priorities": {
+      "baseline": 8,
+      "after": 8,
+      "oldPrefixExact": true,
+      "wholeArrayExact": true
+    },
+    "axes.architecture": {
+      "baseline": 11,
+      "after": 11,
+      "oldPrefixExact": true,
+      "wholeArrayExact": true
+    },
+    "axes.function": {
+      "baseline": 218,
+      "after": 220,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "axes.implementation": {
+      "baseline": 659,
+      "after": 664,
+      "oldPrefixExact": true,
+      "wholeArrayExact": false
+    },
+    "axes.maturity": {
+      "baseline": 4,
+      "after": 4,
+      "oldPrefixExact": true,
+      "wholeArrayExact": true
+    }
+  },
+  "metaExceptAppendedScopeExact": true,
+  "metaDateVersionCommitExact": true,
+  "sourceSnapshotRefreshed": true,
+  "newFeatures": [
+    "studio.native_json_source_locations",
+    "world.saved_source_locations"
+  ],
+  "newImplementations": [
+    "i660",
+    "i661",
+    "i662",
+    "i663",
+    "i664"
+  ],
+  "newBindings": [
+    "b876",
+    "b877",
+    "b878",
+    "b879",
+    "b880"
+  ],
+  "newEvidence": [
+    "e4113",
+    "e4114",
+    "e4115",
+    "e4116",
+    "e4117",
+    "e4118",
+    "e4119",
+    "e4120",
+    "e4121",
+    "e4122",
+    "e4123",
+    "e4124",
+    "e4125",
+    "e4126",
+    "e4127",
+    "e4128",
+    "e4129",
+    "e4130",
+    "e4131",
+    "e4132",
+    "e4133",
+    "e4134",
+    "e4135",
+    "e4136",
+    "e4137",
+    "e4138",
+    "e4139",
+    "e4140",
+    "e4141",
+    "e4142",
+    "e4143"
+  ],
+  "scores": {
+    "implementation": 4,
+    "verification": 4,
+    "decoupling": 3,
+    "delivery": 2
+  },
+  "performanceScope": "All12measured warm WASM facade batches are1.5\u201319.6times slower than genericJS; debug native measurements are not release performance. No speedup claimed.",
+  "hashes": {
+    "docs/function-atlas.json": "987903e753923fb9a5b93449fd1a3faab7adb01885d09dcf86b95fa5c32ccba4",
+    "docs/function-atlas.html": "473c9665b9bfc6b0fcc18cb49f90753e4c9290c1e432b13f5702864bf5836c00",
+    "docs/function-atlas.mmd": "746388eed7df6d270a35e2d9aca248ef3bd73092e1ef35ca9b0f86a34ba1dbd5",
+    "docs/FUNCTION_ATLAS.md": "98869ba94ddd66afb59f11d66aa0213e2b4adc056fb45c281ac06abcc98c8417"
+  },
+  "validationLog": "atlas-check.log",
+  "writeLog": "atlas-write.log",
+  "finalRefreshRequiredAfterREADMEChanges": true
+}

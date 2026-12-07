@@ -6,6 +6,7 @@ mod animation_state_combinations;
 mod animation_state_conditions;
 mod animation_state_selectors;
 mod animation_state_table;
+mod json_source_query;
 mod layout_draft;
 mod layout_save;
 mod scene3d;
@@ -56,6 +57,12 @@ pub use wasm::{
 
 pub const PROTOCOL_VERSION: u32 = 1;
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
+
+/// Independent bounded JSON source query; existing protocol-1 domains stay valid.
+#[no_mangle]
+pub extern "C" fn viento_core_json_source_query_version() -> u32 {
+    1
+}
 
 /// Optional feature probe. Protocol-1 cores without this export still support
 /// their existing layout operations; hosts gate only source operations on it.
@@ -376,6 +383,13 @@ impl CoreError {
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum CoreResponse {
+    JsonSourceQuerySuccess {
+        #[serde(rename = "protocolVersion")]
+        protocol_version: u32,
+        ok: bool,
+        #[serde(rename = "jsonSourceQuery")]
+        json_source_query: json_source_query::JsonSourceQueryResponse,
+    },
     Success {
         #[serde(rename = "protocolVersion")]
         protocol_version: u32,
@@ -551,6 +565,13 @@ impl CoreResponse {
 }
 
 fn dispatch_value(value: &Value) -> Result<CoreResponse, CoreError> {
+    if value["operation"].as_str() == Some("jsonSource.locate") {
+        return Ok(CoreResponse::JsonSourceQuerySuccess {
+            protocol_version: PROTOCOL_VERSION,
+            ok: true,
+            json_source_query: json_source_query::dispatch(value)?,
+        });
+    }
     if value["operation"].as_str() == Some("animationStateTable.inspectCombined") {
         return Ok(CoreResponse::AnimationStateTableSuccess {
             protocol_version: PROTOCOL_VERSION,
@@ -905,6 +926,9 @@ pub fn dispatch(input: &[u8]) -> CoreResponse {
         serde_json::from_slice::<Value>(input)
             .map_err(|_| CoreError::request())
             .and_then(|value| {
+                if value["operation"].as_str() == Some("jsonSource.locate") {
+                    json_source_query::validate_request_bytes(input)?;
+                }
                 if matches!(
                     value["operation"].as_str(),
                     Some(

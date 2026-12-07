@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "reviewer": "native_next_audit",
+  "reviewScope": "Independent read-only review of root saved-source query, CLI and diagnostic location wiring. Reviewer authored the Rust core, not these host changes.",
+  "findings": [],
+  "sourceHashes": {
+    "engine/world-source-query.mjs": "cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80",
+    "engine/world-query.mjs": "de80eee9db3ca667c701aefce688feba0c47be4d4734fc576ce3599f8b4c87a8",
+    "engine/diagnostic-source-locations.mjs": "d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61",
+    "scripts/adapters/node-world-projection.mjs": "db2f650bf0c502baa9a9be88c7a947397af0dd4d4fd172cba006483cea8e951d",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-execution-backends.mjs": "5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d",
+    "scripts/world.mjs": "773112cfaa7d13b592b53f89f39f429200ff31e3caac13c911de19957460a90c",
+    "scripts/tests/world-source-query.test.mjs": "25dcfd1de89af39e135487c2fa871738f1589487be130dbef545e2355fc14161"
+  },
+  "testCounts": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "skipped": 0
+  },
+  "testLog": "review-host-core-regression.log",
+  "checks": [
+    "World source match requires object source path, registered identity where available and matching SHA256 source revision.",
+    "object.locate uses captured World revision and existing source inventory, hash and transaction fences; ordinary query carrier remains unchanged.",
+    "New source-locate explicitly rejects invalid, missing, nonJSON and oversized sources.",
+    "Diagnostic large-source and raw isolated-surrogate compatibility is explicit legacy-JS routing before native execution. Native carrier errors never fall back silently.",
+    "Frozen adapter navigation stays restricted to frozen author object IDs and original source identity; mismatch is never rebound.",
+    "GUI ordinary diagnostic ranges remain UTF16 including BOM/CRLF; source text and author files remain unchanged."
+  ]
+}

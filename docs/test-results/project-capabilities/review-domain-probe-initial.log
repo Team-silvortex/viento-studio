@@ -1,0 +1,10 @@
+file:///tmp/viento-project-capabilities/review-domain-probe.mjs:28
+record('receipt is immutable and detached at all graph edges',()=>{const x=receipt({studioProfile:profile}),c=captureProjectCapabilities(x);x.plan.modules[0].active=false;x.profile.required[0].capability='changed';assert.notEqual(c.profile.required[0].capability,'changed');assert.equal(c.plan.modules[0].active,true);assert.ok(Object.isFrozen(c));assert.ok(Object.isFrozen(c.plan.requests));assert.ok(Object.isFrozen(c.profile.optional[127]));});
+                                                                                                                                                                    ^
+
+TypeError: Cannot assign to read only property 'active' of object '#<Object>'
+    at file:///tmp/viento-project-capabilities/review-domain-probe.mjs:28:165
+    at record (file:///tmp/viento-project-capabilities/review-domain-probe.mjs:13:61)
+    at file:///tmp/viento-project-capabilities/review-domain-probe.mjs:28:1
+
+Node.js v24.21.0

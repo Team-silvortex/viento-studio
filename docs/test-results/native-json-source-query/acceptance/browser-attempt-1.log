@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "assertions": 60,
+  "output": "/tmp/viento-json-source-query/browser/attempt-1",
+  "failure": {
+    "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     method: 'POST',\n+     path: '/api/assets/insert'\n+   }\n+ ]\n- []\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     method: 'POST',\n+     path: '/api/assets/insert'\n+   }\n+ ]\n- []\n\n    at check (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query-smoke.mjs:30:53)\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query-smoke.mjs:158:125"
+  }
+}

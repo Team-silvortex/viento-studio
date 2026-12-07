@@ -1,0 +1,206 @@
+TAP version 13
+# Subtest: JSON source accepts object, array and primitive roots without rebuilding semantic values
+ok 1 - JSON source accepts object, array and primitive roots without rebuilding semantic values
+  ---
+  duration_ms: 2.75051
+  type: 'test'
+  ...
+# Subtest: ranges are original UTF-16 offsets including BOM and CRLF around Chinese, emoji and escapes
+ok 2 - ranges are original UTF-16 offsets including BOM and CRLF around Chinese, emoji and escapes
+  ---
+  duration_ms: 0.330564
+  type: 'test'
+  ...
+# Subtest: JSON pointers handle empty and escaped keys without prototype pollution or array coercion
+ok 3 - JSON pointers handle empty and escaped keys without prototype pollution or array coercion
+  ---
+  duration_ms: 0.263872
+  type: 'test'
+  ...
+# Subtest: nearest fallback uses an existing container and reports its actual pointer
+ok 4 - nearest fallback uses an existing container and reports its actual pointer
+  ---
+  duration_ms: 0.21503
+  type: 'test'
+  ...
+# Subtest: duplicate decoded keys are rejected at every depth and compatibility mode never invents a range
+ok 5 - duplicate decoded keys are rejected at every depth and compatibility mode never invents a range
+  ---
+  duration_ms: 0.420298
+  type: 'test'
+  ...
+# Subtest: numeric spellings and explicit null image suppression remain exact original tokens
+ok 6 - numeric spellings and explicit null image suppression remain exact original tokens
+  ---
+  duration_ms: 0.192007
+  type: 'test'
+  ...
+# Subtest: only complete strict JSON passes syntax validation despite YAML accepting more forms
+ok 7 - only complete strict JSON passes syntax validation despite YAML accepting more forms
+  ---
+  duration_ms: 0.295043
+  type: 'test'
+  ...
+# Subtest: character, depth and node limits include overwritten duplicate values before source indexing
+ok 8 - character, depth and node limits include overwritten duplicate values before source indexing
+  ---
+  duration_ms: 191.25102
+  type: 'test'
+  ...
+# Subtest: source indexing works without Node DOM or any library globals
+ok 9 - source indexing works without Node DOM or any library globals
+  ---
+  duration_ms: 6.132208
+  type: 'test'
+  ...
+# Subtest: returned spans are detached and foreign or serialized results cannot supply a forged index
+ok 10 - returned spans are detached and foreign or serialized results cannot supply a forged index
+  ---
+  duration_ms: 0.291375
+  type: 'test'
+  ...
+# Subtest: escaped delimiters Unicode keys and empty containers keep exact token ranges across mixed nesting
+ok 11 - escaped delimiters Unicode keys and empty containers keep exact token ranges across mixed nesting
+  ---
+  duration_ms: 0.44766
+  type: 'test'
+  ...
+# Subtest: decoded surrogate keys and nested overwritten containers reject ambiguously without any usable index
+ok 12 - decoded surrogate keys and nested overwritten containers reject ambiguously without any usable index
+  ---
+  duration_ms: 0.227538
+  type: 'test'
+  ...
+# Subtest: very long numeric tokens are indexed as original text and edits preserve every untouched source byte
+ok 13 - very long numeric tokens are indexed as original text and edits preserve every untouched source byte
+  ---
+  duration_ms: 1.168333
+  type: 'test'
+  ...
+# Subtest: JSON.parse remains the sole value gate and string decoding is confined to original object keys
+ok 14 - JSON.parse remains the sole value gate and string decoding is confined to original object keys
+  ---
+  duration_ms: 1.784718
+  type: 'test'
+  ...
+# Subtest: source core is real standalone WASM with an explicit source feature version and no host I/O imports
+ok 15 - source core is real standalone WASM with an explicit source feature version and no host I/O imports
+  ---
+  duration_ms: 4.401824
+  type: 'test'
+  ...
+# Subtest: real WASM inspect and patch preserve 82 frozen pre-Rust source cases
+ok 16 - real WASM inspect and patch preserve 82 frozen pre-Rust source cases
+  ---
+  duration_ms: 13.675224
+  type: 'test'
+  ...
+# 164 frozen inspect/patch responses; Unicode, decoded duplicate keys, JSON number spellings, v1/v2/v3 and group constraints
+# Subtest: public JavaScript source patch retains the frozen legacy results and error codes
+ok 17 - public JavaScript source patch retains the frozen legacy results and error codes
+  ---
+  duration_ms: 9.131065
+  type: 'test'
+  ...
+# Subtest: WASM emits JavaScript canonical coordinate tokens across binary64 roundtrip and exponent thresholds
+ok 18 - WASM emits JavaScript canonical coordinate tokens across binary64 roundtrip and exponent thresholds
+  ---
+  duration_ms: 14.401279
+  type: 'test'
+  ...
+# 320 deterministic IEEE-754 samples; all untouched source bytes remain exact
+# Subtest: source parsing and patched output enforce UTF8, UTF16, actor, group and depth bounds without partial results
+ok 19 - source parsing and patched output enforce UTF8, UTF16, actor, group and depth bounds without partial results
+  ---
+  duration_ms: 7.680098
+  type: 'test'
+  ...
+# 16 boundary requests
+# Subtest: native and WASM return identical complete source responses for all legacy, binary64 and boundary requests
+ok 20 - native and WASM return identical complete source responses for all legacy, binary64 and boundary requests
+  ---
+  duration_ms: 118.806397
+  type: 'test'
+  ...
+# 500 identical native/WASM request-response samples; SHA256 01c0b8a322a799d6c3af43cbe4e1a604d2b2e7404e25d1d623f33a1868280c32
+# Subtest: missing or unsupported source feature blocks only source editing while old geometry remains available
+ok 21 - missing or unsupported source feature blocks only source editing while old geometry remains available
+  ---
+  duration_ms: 10.390757
+  type: 'test'
+  ...
+# Subtest: the source bridge rejects cross-domain and non-JSON requests without invoking user getters or damaging the core
+ok 22 - the source bridge rejects cross-domain and non-JSON requests without invoking user getters or damaging the core
+  ---
+  duration_ms: 0.605631
+  type: 'test'
+  ...
+# Subtest: the source bridge fails closed on malformed or mixed-domain source responses
+ok 23 - the source bridge fails closed on malformed or mixed-domain source responses
+  ---
+  duration_ms: 54.130364
+  type: 'test'
+  ...
+# Subtest: source query rejects malformed pointers and missing fields before reading a workspace
+ok 24 - source query rejects malformed pointers and missing fields before reading a workspace
+  ---
+  duration_ms: 2.762227
+  type: 'test'
+  ...
+# Subtest: saved source and CLI share native UTF16 ranges without changing author files or lexical values
+ok 25 - saved source and CLI share native UTF16 ranges without changing author files or lexical values
+  ---
+  duration_ms: 70.669466
+  type: 'test'
+  ...
+# Subtest: nearest-container and scalar root semantics agree with the existing source locator
+ok 26 - nearest-container and scalar root semantics agree with the existing source locator
+  ---
+  duration_ms: 103.723315
+  type: 'test'
+  ...
+# Subtest: equal-length external edits with restored timestamps invalidate the old World revision
+ok 27 - equal-length external edits with restored timestamps invalidate the old World revision
+  ---
+  duration_ms: 26.621656
+  type: 'test'
+  ...
+# Subtest: missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+ok 28 - missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+  ---
+  duration_ms: 61.995354
+  type: 'test'
+  ...
+# Subtest: pending author recovery fence remains mandatory for source observation
+ok 29 - pending author recovery fence remains mandatory for source observation
+  ---
+  duration_ms: 7.571019
+  type: 'test'
+  ...
+# Subtest: diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+ok 30 - diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+  ---
+  duration_ms: 9.863729
+  type: 'test'
+  ...
+# Subtest: diagnostic source identities are not rebound to a mismatched revision or frozen object set
+ok 31 - diagnostic source identities are not rebound to a mismatched revision or frozen object set
+  ---
+  duration_ms: 0.547647
+  type: 'test'
+  ...
+# Subtest: ordinary saved plan diagnostics return the native source range without publishing source
+ok 32 - ordinary saved plan diagnostics return the native source range without publishing source
+  ---
+  duration_ms: 22.615012
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 437.37728

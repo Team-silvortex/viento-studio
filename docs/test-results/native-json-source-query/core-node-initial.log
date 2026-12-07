@@ -1,0 +1,99 @@
+TAP version 13
+# Subtest: independent source-query capability leaves existing protocol and metadata unchanged
+ok 1 - independent source-query capability leaves existing protocol and metadata unchanged
+  ---
+  duration_ms: 1.235733
+  type: 'test'
+  ...
+# Subtest: real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+ok 2 - real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+  ---
+  duration_ms: 9.560496
+  type: 'test'
+  ...
+# Subtest: source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+ok 3 - source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+  ---
+  duration_ms: 0.450328
+  type: 'test'
+  ...
+# Subtest: bounded complete batches preserve order duplicate query requests root scalars and no-match results
+ok 4 - bounded complete batches preserve order duplicate query requests root scalars and no-match results
+  ---
+  duration_ms: 3.507289
+  type: 'test'
+  ...
+# Subtest: syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+ok 5 - syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+  ---
+  duration_ms: 2.424419
+  type: 'test'
+  ...
+# Subtest: source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+ok 6 - source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+  ---
+  duration_ms: 2.121921
+  type: 'test'
+  ...
+# Subtest: scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+ok 7 - scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+  ---
+  duration_ms: 1.477799
+  type: 'test'
+  ...
+# Subtest: pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+ok 8 - pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+  ---
+  duration_ms: 3.170749
+  type: 'test'
+  ...
+# Subtest: data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+ok 9 - data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+  ---
+  duration_ms: 0.381693
+  type: 'test'
+  ...
+# Subtest: capture detaches caller unit arrays before crossing the core boundary
+ok 10 - capture detaches caller unit arrays before crossing the core boundary
+  ---
+  duration_ms: 3.469878
+  type: 'test'
+  ...
+# Subtest: receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+ok 11 - receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+  ---
+  duration_ms: 0.584121
+  type: 'test'
+  ...
+# Subtest: fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+ok 12 - fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+  ---
+  duration_ms: 11.657611
+  type: 'test'
+  ...
+# Subtest: a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+not ok 13 - a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+  ---
+  duration_ms: 9.197394
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query.test.mjs:157:1'
+  failureType: 'testCodeFailure'
+  error: 'A scene actor requires two finite coordinates from -100000 to 100000.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    fail (file:///home/chiharukiryu/cdev/viento-studio/engine/studio-core.mjs?json-source-legacy-probe:65:59)
+    dispatch (file:///home/chiharukiryu/cdev/viento-studio/engine/studio-core.mjs?json-source-legacy-probe:162:25)
+    Module.dispatchStudioCore (file:///home/chiharukiryu/cdev/viento-studio/engine/studio-core.mjs?json-source-legacy-probe:179:10)
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/json-source-query.test.mjs:164:27)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.406858

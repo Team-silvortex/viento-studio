@@ -1,7 +1,7 @@
 <a id="项目暂停与恢复"></a>
 # Project pause and resume
 
-Pause entered source **0.3.0**; this guide follows source **0.3.3**. The locally verified installation remains **0.2.0**. Godot assembly pause keeps the same visit/nodes/progress, freezing character/physics/ordinary behavior/animation/audio/game time, then resumes them. Enable through ordinary TXT/behavior save; existing author/generated projects are not rewritten.
+Pause entered source **0.3.0**; this guide follows source **0.3.5**. The locally verified installation remains **0.2.0**. Godot assembly pause keeps the same visit/nodes/progress, freezing character/physics/ordinary behavior/animation/audio/game time, then resumes them. Enable through ordinary TXT/behavior save; existing author/generated projects are not rewritten.
 
 See [Status](STATUS.md), [menu](PROJECT_MENU.md), [pause evidence](test-results/project-pause/README.md), and exact [retained Chinese reference](PROJECT_PAUSE.zh-CN.md). Browser authoring, native/offline, application regression, releases, and installed/device acceptance are separate. The topic's original counts remain historical; current [reference-game composition](test-results/topdown-game-flow/README.md) additionally combines P pause/resume with menus/restart without upgrading the contracts.
 

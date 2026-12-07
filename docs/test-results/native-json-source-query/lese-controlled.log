@@ -1,0 +1,15 @@
+✔ source location appends one read while all 22 old signatures and three task operations remain exact (2.009992ms)
+✔ real Rust VM returns the complete same-port location under only World read, with no proposals or writes (24.794343ms)
+✔ real Rust VM preserves null and a nearest canonical ancestor rather than inventing an exact field range (15.717995ms)
+✔ real Rust VM rejects forged location identity, malformed offsets and executable result accessors (105.862941ms)
+✔ real Rust VM rejects an oversized complete JSON scalar instead of shortening identities or location metadata (8.991052ms)
+✔ real Rust VM denies missing World read grant, unknown objects and malformed JSON Pointers before locate dispatch (21.988142ms)
+✔ real Rust VM cancellation retires a held locate result without publication or author dispatch (27.498517ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.581255

@@ -1,0 +1,43 @@
+{
+  "status": "frozen",
+  "sourceHashes": {
+    "web/modules/app-project-menu-state-values.js": "29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7",
+    "web/modules/app-scene-behavior-create-menu.js": "7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f",
+    "web/modules/app-scene-behavior-menu-targets.js": "c9959ca70e04eb7e6256de2e43a57b9b5ae9d88084bc8559380f1fa3ec6d7d87",
+    "web/i18n/en.js": "881da99e7e7f6c8dc7dbd605ccbed64aa5d1a2802f719ad127e0d3b00fb54939",
+    "web/i18n/ja.js": "d74163fa751f539307bb2326af2a03d5914e2e780dd32429a9831dbe527fb596",
+    "web/scene-behavior-create.css": "e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00",
+    "web/scene-behavior-menu-targets.css": "4b578e96fac3ff92a85bfbc86467f9bc6fa9e54035df64d16d85bef481a0291d",
+    "scripts/tests/scene-behavior-create-menu-ui.test.mjs": "74c8687aea7df520af54fd69e0f90d236d7f12118cfcb8a19f3309f47ac2b2be",
+    "scripts/tests/scene-behavior-menu-targets-ui.test.mjs": "c174f929520689fbbde50fb273278e94838669a694c6c3ded0c4437af58e5af7",
+    "scripts/tests/project-menu-state-values-ui.test.mjs": "ee48ffd144377d9469837c22fe15e51eacd9dde8285f1384456acf87bd130628"
+  },
+  "verification": {
+    "node": "24.21.0",
+    "command": "node --test scripts/tests/scene-behavior-create-menu-ui.test.mjs scripts/tests/scene-behavior-menu-targets-ui.test.mjs scripts/tests/project-menu-state-values-ui.test.mjs",
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "diffCheck": "passed"
+  },
+  "ui": {
+    "firstPrefix": "sceneBehaviorCreateMenuValues",
+    "existingPrefix": "sceneBehaviorMenuValues",
+    "controls": [
+      "Select",
+      "Load",
+      "Add",
+      "Clear",
+      "Apply",
+      "Status"
+    ],
+    "rowControls": "Row{stable-incrementing-index}Key/Type/Value/Remove",
+    "types": [
+      "boolean",
+      "number",
+      "string"
+    ],
+    "flow": "Load saved menu directory; explicitly select Assembly; ValuesSelect retry/restart item; ValuesLoad; ValuesAdd or edit loaded rows; ValuesApply; ordinary review and Save."
+  },
+  "scope": "Local typed scalar drafts only; parents fresh-revalidate catalog and own review/apply/save; no authored source is written directly by child controls."
+}

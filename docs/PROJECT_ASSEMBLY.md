@@ -75,6 +75,17 @@ Assembly preflight recognizes only exact official character-intent, planar-inten
 
 The plan freezes the map's ID, path, revision, and validated declaration. Assembly resource-package dependency closure includes it; import rechecks it. Delivery includes generated engine configuration, while editable declarations use author backup/packages. Invalid, missing, or unsaved maps prevent an effective assembly build. Unmapped assemblies need no migration. Godot implements project maps; Bevy data accepts project plan 1 and rejects mapped plan 2, and Bevy Rust rejects project plans. Changed adapter fingerprints require an explicit rebuild of old frozen output.
 
+### Create an input map and return to an assembly draft
+
+From the assembly editor, start a new input map without discarding the current assembly settings. The continuation retains the draft title, location/type, ordered members, entry scene and previous input-map choice. It opens the existing input-map authoring form in **new-map mode**, even when the main editor currently shows another map.
+
+Check the mapping, review its complete JSON and apply it to an ordinary source draft. **Save that document normally**, then explicitly return to the assembly. Returning rereads the saved catalog and restores the retained draft; it does not select the new map or change the previous choice. Any earlier assembly review is revoked. Select the saved map yourself, review the complete assembly again and save it separately.
+
+Canceling the new map also permits an explicit return, without creating a map or navigating to a different main-editor document. A stale source, changed workspace/session, unavailable catalog or failed restore keeps the pending assembly settings for retry or explicit discard. A map already saved remains an independent author document if the continuation is discarded; discarding assembly settings does not delete it.
+
+This is a single in-memory GUI continuation, not persisted recovery across reloads or a transaction combining the two saves. It adds no runtime behavior, automatic dependency choice or Lese navigation operation. Input-map and assembly publication remain [explicit Lese control gaps](LESELANG_CONTROL.md#coverage-and-control-gaps). See the [scoped workflow evidence](test-results/assembly-input-map-return/README.md).
+
+
 <a id="构建和运行边界"></a>
 ## Build and runtime boundaries
 

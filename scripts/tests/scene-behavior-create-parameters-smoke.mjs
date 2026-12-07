@@ -18,6 +18,7 @@ import { GODOT_ACTION_SCENE_RETRY_SCRIPT } from '../../engine/godot-scene-retry-
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
+const scalarTrial = process.env.VIENTO_CREATE_PARAMETERS_SCALARS === '1';
 const source = path.resolve(process.env.VIENTO_CREATE_PARAMETERS_SAMPLE_SOURCE || path.join(appRoot, 'examples/topdown-collect'));
 const output = path.resolve(process.env.VIENTO_CREATE_PARAMETERS_OUTPUT || `/tmp/viento-create-parameters-browser-${Date.now()}`);
 if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence only beneath /tmp.');
@@ -28,6 +29,7 @@ const sourceNames = ['engine/scene-behavior-create-parameters.mjs', 'engine/scen
   'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/scene-behaviors.css',
   'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/lib/scene-behavior-authoring-service.mjs',
   'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'engine/godot-scene-retry-parameters.mjs', 'engine/script-parameter-discovery.mjs', 'engine/script-parameter-interface.mjs', 'web/modules/app-scene-behavior-parameters.js', 'web/modules/app-script-create.js', 'web/modules/app-scene-create.js', 'web/modules/app-project-assembly.js', 'web/modules/app-input-map.js', 'web/modules/app-scene-hud2d.js', 'engine/godot-scene-retry-script.mjs'];
+sourceNames.push('engine/scene-behavior-create-scalar-parameters.mjs', 'web/modules/app-scene-behavior-create-scalars.js', 'web/scene-behavior-create-scalars.css', 'engine/leselang-control.mjs', 'engine/leselang-control-manifest.mjs', 'scripts/lib/leselang-service.mjs', 'scripts/lib/leselang-runtime.mjs', 'scripts/tests/scene-behavior-create-parameters-smoke.mjs');
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};
@@ -89,15 +91,15 @@ try {
   const fill = (selector, value, event = 'input') => evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));})()`);
   const value = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).value`);
   const enabled = selector => wait(() => evaluate(`document.querySelector(${JSON.stringify(selector)})?.disabled===false&&!document.querySelector(${JSON.stringify(selector)}).hidden`), selector + ' enabled');
-  const screenshot = async name => { const image = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(image.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); report.screenshots.push({ name, bytes: bytes.length, sha256: hash(bytes) }); };
-  const openDocument = async record => {
+  const screenshot = async name => { if (scalarTrial && !['scalar-en-390.png','scalar-ja-390.png','scalar-zh-CN-390.png','first-parameterized-behavior-reviewed-desktop.png','parameterized-first-save-reopened-desktop.png','failure.png'].includes(name)) return; const image = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(image.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); report.screenshots.push({ name, bytes: bytes.length, sha256: hash(bytes) }); };
+  const openDocument = async (record, { behavior = true } = {}) => {
     await wait(() => evaluate(`(()=>{const s=window.__referenceState;return !s.isSaving&&!s.isRebuilding&&!s.isLoadingSource&&s.docs.some(row=>row.id===${JSON.stringify(record.id)})})()`), 'registered document ready');
     const indexPath = await evaluate(`window.__referenceState.docs.find(row=>row.id===${JSON.stringify(record.id)}).path`);
     await wait(() => evaluate(`Array.from(document.querySelectorAll('#docList button[data-path]')).some(row=>row.dataset.path===${JSON.stringify(indexPath)})`), 'sidebar document ready');
     await evaluate(`Array.from(document.querySelectorAll('#docList button[data-path]')).find(row=>row.dataset.path===${JSON.stringify(indexPath)}).click()`);
     await wait(() => evaluate(`window.__referenceState.activePath===${JSON.stringify(indexPath)}&&!window.__referenceState.isLoadingSource`), 'document selected');
     await wait(async () => { const s = await evaluate(`({editing:window.__referenceState.isEditing,source:window.__referenceState.activeEditSource,canEdit:document.querySelector('#docEditBtn')?.disabled===false})`); if (s.editing && (s.source === record.sourcePath || s.source.endsWith('/' + record.sourcePath))) return true; if (!s.editing && s.canEdit) await click('#docEditBtn'); return false; }, 'source edit ready');
-    await enabled('#docEditSourceModeBtn'); await click('#docEditSourceModeBtn'); await enabled('#sceneBehaviorsBtn');
+    await enabled('#docEditSourceModeBtn'); await click('#docEditSourceModeBtn'); if (behavior) await enabled('#sceneBehaviorsBtn');
   };
   captureFailure = async () => { await screenshot('failure.png'); report.pageFailure = await evaluate(`({text:document.body.innerText,source:document.querySelector('#docSourceEditor')?.value,state:window.__referenceState,creationStatus:document.querySelector('#sceneBehaviorCreateStatus')?.textContent,parameterError:document.querySelector('#sceneBehaviorCreateParameterError')?.textContent,requests:window.__creationParameterRequests})`); };
   await call('Runtime.enable'); await call('Page.enable'); report.browser = (await call('Browser.getVersion')).product;
@@ -180,7 +182,7 @@ try {
   const creatorIdle = () => wait(() => evaluate(`document.querySelector('#sceneBehaviorCreateDialog').getAttribute('aria-busy')==='false'`), 'creation request complete');
   const reviewCreation = async () => { await enabled('#sceneBehaviorCreateCheck'); await click('#sceneBehaviorCreateCheck'); await enabled('#sceneBehaviorCreateSave'); await creatorIdle(); };
   const addMissing = async () => { await enabled('#sceneBehaviorCreateAddMissingParameters'); await click('#sceneBehaviorCreateAddMissingParameters'); };
-  const beforeBehavior = await authorTree(author);
+  let beforeBehavior = await authorTree(author);
   await openCreator(); assert.equal(await params(), '{}');
   await fill('#sceneBehaviorCreateSource', '', 'change'); assert.equal(await params(), '{}'); await fill('#sceneBehaviorCreateSource', scriptRecord.id, 'change'); assert.equal(await params(), '{}');
   assert.equal(await evaluate(`document.querySelector('#sceneBehaviorCreateParameterInterface').dataset.status`), 'ready');
@@ -215,9 +217,95 @@ try {
   await click('#sceneBehaviorCreateCancel'); await wait(() => evaluate(`!document.querySelector('#sceneBehaviorCreateDialog').open`), 'unsaved parameter creation cancelled'); assert.deepEqual(await authorTree(author), beforeBehavior);
   report.steps.push('Before the first behavior Save, actual JSON controls retain unfinished/duplicate input; switching bindings and three languages retain complete raw fragments. Review preserves 1e2, -0 and escaped CRLF; explicit Add missing revokes review, changes only that binding and Cancel writes nothing. Outer textarea CRLF normalization is recorded, not treated as lossless paste.');
 
+  if (scalarTrial) {
+    await closeBuild(); await openDocument(scriptRecord, { behavior: false });
+    const customText = '# Custom author source; generic parameters have no starter declaration.\n' + GODOT_ACTION_SCENE_RETRY_SCRIPT.replace('extends Node\n', 'extends Node\n\n@export var score_goal: int = 1\n@export var enabled: bool = true\n@export var caption: String = \"\"\n');
+    await fill('#docSourceEditor', customText); await enabled('#docSaveBtn'); await click('#docSaveBtn');
+    await wait(async () => (await fs.readFile(path.join(author, scriptRecord.sourcePath), 'utf8')) === customText, 'ordinary custom TXT saved');
+    await wait(() => evaluate(`!window.__referenceState.isSaving&&!window.__referenceState.isRebuilding&&!window.__referenceState.editHasUnsavedChanges`), 'custom source save idle');
+    await stage('ordinary script customization before first behavior Save');
+    beforeBehavior = await authorTree(author);
+  }
   await openCreator(); assert.equal(await params(), '{}');
   const initialValues = ['{"score":0,"health":3}'];
   const rawRows = [], savedIds = [];
+  const scalarEvents = [];
+  const genericScalars = { action_name: 'start_retry', target_scene_id: '', state_values_json: '{"score":0,"health":3}',
+    score_goal: 1, enabled: false, caption: 'Courtyard · 中庭 · 庭院 🎮' };
+  async function putScalar(name, type, text) {
+    await enabled('#sceneBehaviorCreateScalarsNew'); await click('#sceneBehaviorCreateScalarsNew');
+    await fill('#sceneBehaviorCreateScalarsName', name); await fill('#sceneBehaviorCreateScalarsType', type, 'change');
+    await fill('#sceneBehaviorCreateScalarsValue', text, type === 'boolean' ? 'change' : 'input');
+    assert.equal(await evaluate(`document.querySelector('#sceneBehaviorCreateCheck').disabled`), true, 'unapplied form blocks parent review');
+    await enabled('#sceneBehaviorCreateScalarsUse'); await click('#sceneBehaviorCreateScalarsUse');
+    await wait(async () => Object.hasOwn(JSON.parse(await params()), name), 'typed scalar inserted: ' + name);
+    const found = JSON.parse(await params())[name]; assert.equal(typeof found, type);
+    assert.equal(found, type === 'string' ? text : type === 'boolean' ? text === 'true' : Number(text));
+    scalarEvents.push({ operation: 'set', name, type, value: text });
+  }
+  if (scalarTrial) {
+    assert.notEqual(await evaluate(`document.querySelector('#sceneBehaviorCreateParameterInterface').dataset.status`), 'ready', 'modified custom source has no recognized advisory defaults');
+    const pureBefore = await authorTree(author);
+    for (const [name, item] of Object.entries(genericScalars)) await putScalar(name, typeof item, String(item));
+    await putScalar('temporary', 'string', 'explicitly removed before Save');
+    await fill('#sceneBehaviorCreateScalarsSelect', 'temporary', 'change'); await enabled('#sceneBehaviorCreateScalarsLoad'); await click('#sceneBehaviorCreateScalarsLoad');
+    await enabled('#sceneBehaviorCreateScalarsRemove'); await click('#sceneBehaviorCreateScalarsRemove');
+    await wait(async () => !Object.hasOwn(JSON.parse(await params()), 'temporary'), 'typed remove retained only the intended siblings');
+    scalarEvents.push({ operation: 'remove', name: 'temporary' });
+
+    // The new scalar form creates the missing String, then the existing named
+    // directory fills that same slot without any manual UUID in source JSON.
+    await enabled('#sceneBehaviorCreateReferencesLoad'); await click('#sceneBehaviorCreateReferencesLoad');
+    await enabled('#sceneBehaviorCreateReferencesAssembly'); await fill('#sceneBehaviorCreateReferencesAssembly', assembly.id, 'change');
+    await enabled('#sceneBehaviorCreateReferencesKind'); await fill('#sceneBehaviorCreateReferencesKind', 'scene', 'change');
+    await fill('#sceneBehaviorCreateReferencesParameter', 'target_scene_id', 'change');
+    await enabled('#sceneBehaviorCreateReferencesChoice'); await fill('#sceneBehaviorCreateReferencesChoice', levelScene.id, 'change');
+    await enabled('#sceneBehaviorCreateReferencesUse'); await click('#sceneBehaviorCreateReferencesUse');
+    await wait(async () => JSON.parse(await params()).target_scene_id === levelScene.id, 'named target fills the newly created String slot');
+    const typedRaw = await params();
+
+    // A partial numeric input stays local, blocks accidental parent Save and
+    // survives language/viewport changes; explicit Discard restores the raw draft.
+    await reviewCreation(); await click('#sceneBehaviorCreateScalarsNew'); await fill('#sceneBehaviorCreateScalarsName', 'unfinished');
+    await fill('#sceneBehaviorCreateScalarsType', 'number', 'change'); await fill('#sceneBehaviorCreateScalarsValue', '1e-');
+    assert.equal(await evaluate(`document.querySelector('#sceneBehaviorCreateSave').disabled`), true);
+    for (const language of ['en', 'ja', 'zh-CN']) {
+      await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+      await evaluate(`(await import('/web/i18n/index.js')).applyLanguage(${JSON.stringify(language)})`);
+      await evaluate(`document.querySelector('#sceneBehaviorCreateScalars').scrollIntoView({block:'center'})`);
+      const measured = await evaluate(`(()=>{const d=document.querySelector('#sceneBehaviorCreateDialog');return{page:document.documentElement.scrollWidth,width:innerWidth,client:d.clientWidth,scroll:d.scrollWidth,name:document.querySelector('#sceneBehaviorCreateScalarsName').value,value:document.querySelector('#sceneBehaviorCreateScalarsValue').value,discardAll:document.querySelector('#sceneBehaviorCreateScalarsDiscardAll').textContent}})()`);
+      assert.ok(measured.page <= 391 && measured.scroll <= measured.client + 1, JSON.stringify(measured));
+      assert.equal(measured.name, 'unfinished'); assert.equal(measured.value, '1e-'); assert.equal(await params(), typedRaw);
+      assert.equal(measured.discardAll, { en: 'Discard all uninserted parameter forms', ja: '未挿入のパラメーター入力をすべて破棄', 'zh-CN': '放弃全部未填入参数表单' }[language]);
+      report.layout['scalar-' + language] = measured; await screenshot('scalar-' + language + '-390.png');
+    }
+    await call('Emulation.clearDeviceMetricsOverride');
+    await enabled('#sceneBehaviorCreateScalarsDiscard'); await click('#sceneBehaviorCreateScalarsDiscard');
+    assert.equal(await params(), typedRaw); await enabled('#sceneBehaviorCreateCheck');
+    assert.deepEqual(await authorTree(author), pureBefore, 'typed forms, named selection and preview dispatch no author writes');
+
+    const responseData = async response => { const value = await response.json(); assert.equal(response.ok, true, JSON.stringify(value)); return value.data || value; };
+    const control = await responseData(await fetch(base + '/api/leselang'));
+    let vmRaw = '{}'; const vmRuns = [];
+    async function scalarRun(action) {
+      const set = action.operation === 'set';
+      const program = set
+        ? 'fn main(scene: string, parameters: string, parameter: string, value_type: string, value: string) = studio.behavior.creation.parameters.set(scene_object_id: scene, parameters: parameters, parameter: parameter, value_type: value_type, value: value)'
+        : 'fn main(scene: string, parameters: string, parameter: string) = studio.behavior.creation.parameters.remove(scene_object_id: scene, parameters: parameters, parameter: parameter)';
+      const result = await responseData(await fetch(base + '/api/leselang/run', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: program, arguments: { scene: retryScene.id, parameters: vmRaw, parameter: action.name,
+          ...(set ? { value_type: action.type, value: action.value } : {}) }, expectedWorldId: control.world.id, expectedRevision: control.world.revision, allowProposals: false }) }));
+      assert.equal(result.status, 'verified'); assert.deepEqual(result.proposals, []); vmRaw = result.report.result.value;
+      vmRuns.push({ action, report: result.report });
+    }
+    for (const action of scalarEvents) await scalarRun(action);
+    await scalarRun({ operation: 'set', name: 'target_scene_id', type: 'string', value: levelScene.id });
+    assert.equal(vmRaw, typedRaw, 'actual Rust VM and GUI share exact fragment transformation');
+    assert.deepEqual(await authorTree(author), pureBefore);
+    report.scalarParameters = { ok: true, unrecognizedScriptContract: true, typedRaw, events: scalarEvents, vmRuns,
+      noWriteBeforeExplicitSave: true, invalidTypedInputRetained: true, pendingFormBlocksParentSave: true, namedTargetSelected: true };
+    rawRows.push(typedRaw); savedIds.push(await currentBinding());
+  } else {
   for (let index = 0; index < 1; index++) {
     savedIds.push(await currentBinding());
     const partial = '{\n  "action_name":"start_retry",\n  "state_values_json":' + JSON.stringify(initialValues[index]) + '\n}';
@@ -225,10 +313,11 @@ try {
     const finalRaw = (await params()).replace(/("target_scene_id"\s*:\s*)""/, '$1' + JSON.stringify(levelScene.id)); assert.notEqual(finalRaw, await params()); await fill('#sceneBehaviorCreateParameters', finalRaw); rawRows.push(await params());
     assert.equal(await evaluate(`document.querySelector('#sceneBehaviorCreateAddMissingParameters').disabled`), true);
   }
+  }
   await chooseBinding(savedIds[0]); assert.equal(await params(), rawRows[0]);
   await reviewCreation(); const candidate = await evaluate(`document.querySelector('#sceneBehaviorCreateSourceText').textContent`), planned = JSON.parse(candidate);
   assert.equal(planned.bindings.length, 1); assert.deepEqual(planned.bindings.map(row => row.bindingId), savedIds); assert.ok(rawRows.every(raw => candidate.includes(raw)));
-  for (let index = 0; index < 1; index++) { assert.deepEqual(planned.bindings[index].parameters, { action_name: 'start_retry', target_scene_id: levelScene.id, state_values_json: initialValues[index] }); }
+  for (let index = 0; index < 1; index++) { assert.deepEqual(planned.bindings[index].parameters, { ...(scalarTrial ? genericScalars : {}), action_name: 'start_retry', target_scene_id: levelScene.id, state_values_json: initialValues[index] }); }
   assert.deepEqual(await authorTree(author), beforeBehavior); await screenshot('first-parameterized-behavior-reviewed-desktop.png');
   await click('#sceneBehaviorCreateSave'); await enabled('#sceneBehaviorCreateOpen'); await creatorIdle(); behaviorRecord = await record(behaviorPath);
   assert.equal(await fs.readFile(path.join(author, behaviorPath), 'utf8'), candidate); const saved = await authorTree(author), changes = [...new Set([...Object.keys(beforeBehavior), ...Object.keys(saved)])].filter(name => beforeBehavior[name] !== saved[name]).sort();
@@ -243,7 +332,7 @@ try {
   const observedRequests = [...requestsBeforeReload, ...await evaluate('window.__creationParameterRequests')]; report.requests = observedRequests;
   const applied = observedRequests.filter(row => row.url.includes('/api/world/commands') && row.body?.command === 'behavior.create' && row.body.mode === 'apply');
   assert.equal(applied.length, 1); assert.equal(applied[0].body.content, candidate); assert.equal(applied[0].status, 200);
-  report.steps.push('The final first behavior transaction contains one configured retry binding at creation time. Only manifest source, its registration and the scene behavior relation change; the reviewed raw fragment is saved exactly, ordinary reload retains them, and exactly one behavior.create apply is observed. No empty-parameter manifest is saved and later patched.');
+  report.steps.push('The final first behavior transaction contains one configured retry binding at creation time; the optional scalar trial builds its custom-source parameters through typed controls and the same real VM pure operations. Only manifest source, its registration and the scene behavior relation change; the reviewed raw fragment is saved exactly, ordinary reload retains them, and exactly one behavior.create apply is observed. No empty-parameter manifest is saved and later patched.');
   const finalRegistry = await readRegistry(author); assert.equal(finalRegistry.documents.length, 8); assert.equal(finalRegistry.assets.length, 0);
   const captured = await captureBuildSnapshot(author, assembly.id); assert.equal(captured.ok, true, JSON.stringify(captured.diagnostics)); assert.equal(captured.plan.scenes.length, 2); assert.equal(captured.plan.entrySceneId, retryScene.id);
   const plannedRetry = captured.plan.scenes.find(row => row.scene.objectId === retryScene.id); assert.equal(plannedRetry.behaviors.bindings.length, 1); assert.deepEqual(plannedRetry.behaviors.bindings.map(row => row.parameters), planned.bindings.map(row => row.parameters));

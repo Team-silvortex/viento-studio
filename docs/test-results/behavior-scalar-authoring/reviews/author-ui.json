@@ -1,0 +1,126 @@
+{
+  "status": "frozen",
+  "sourceHashes": {
+    "web/modules/app-scene-behavior-create-scalars.js": "b76d5eb625965deb924a39502bf1578a7b44dedfaae89e57bdfe5ed5cd8e3fe2",
+    "web/scene-behavior-create-scalars.css": "0ccc5d32d131b1a2a124b315d9db5a9270161c3e96c2d526fae8b4ca9a9e6535",
+    "scripts/tests/scene-behavior-create-scalars-ui.test.mjs": "645ae95cc936dd5af256dcdb50332a32dfe5fe241bb51790cf44d2e10dec1026",
+    "scripts/tests/scene-behavior-create-scalars-host.test.mjs": "6eebe5d97223895f7e0855925f15660be1d2044744b15b32fca53ad2cc65d3f9"
+  },
+  "ownedFiles": [
+    "web/modules/app-scene-behavior-create-scalars.js",
+    "web/scene-behavior-create-scalars.css",
+    "scripts/tests/scene-behavior-create-scalars-ui.test.mjs",
+    "scripts/tests/scene-behavior-create-scalars-host.test.mjs"
+  ],
+  "pendingFindings": [],
+  "implementation": "Standalone local typed scalar form; no script-parameter-contract requirement, host IO, writer or implicit review. Explicit new/load/set/remove/discard; complete scalar transforms come from the shared domain helper.",
+  "tests": {
+    "newComponent": 19,
+    "newRealParentIntegration": 6,
+    "focusedAggregate": 79,
+    "passed": 79,
+    "failed": 0,
+    "skipped": 0,
+    "log": "/tmp/viento-behavior-scalar-authoring-20261207/ui-focused.log",
+    "command": "node --test scripts/tests/scene-behavior-create-scalars-host.test.mjs scripts/tests/scene-behavior-create-scalars-ui.test.mjs scripts/tests/scene-behavior-create-ui.test.mjs scripts/tests/scene-behavior-create-parameters-ui.test.mjs"
+  },
+  "verification": [
+    "Custom script without parameterContract; explicit new/load selection; Unicode String, Boolean false, numeric exponent/-0 lexemes; duplicate-name new rejects overwrite; existing-value semantic no-op preserves review and source spelling.",
+    "Invalid/incomplete/nonfinite/unsafe number refusal retains the exact typed value; 32-item limit still permits existing edits/removal.",
+    "Independent binding/source local caches and aggregated dirty; pending/hidden pauses preserve input; IME blocks dispatch and three-language refresh preserves the same input node/caret; Boolean labels retranslate in place.",
+    "Original decoded String CR/CRLF survive browser textarea normalization on load/no-op/remove; replaced value controls, detached DOM, silent DOM edits and stale callbacks have no authority.",
+    "Failed callback retains local dirty input; a callback throwing after successful raw handoff cannot undo or misreport completion.",
+    "Actual parent blocks review/Save/refresh/NewScript while any local typed form is dirty, including direct synthetic button events; explicit fill retires prior approval and requires new complete review; reviewed source alone reaches the single Save command.",
+    "Actual parent binding switches preserve independent drafts; explicit close rejection retains input; confirmed close/reset discards; deleted-binding orphaned cache can be explicitly discarded without touching raw."
+  ],
+  "translationKeys": [
+    "假",
+    "其他绑定或脚本仍有 {0} 份未填入参数草稿。",
+    "参数 JSON 尚未有效，辅助不会修改原文；请继续手工编辑。",
+    "参数 JSON 已变化；类型化输入已保留。请重新读取或新建参数后再填入。",
+    "参数值",
+    "参数名称",
+    "参数未填入；类型化输入已保留，请检查来源后重试。",
+    "参数类型",
+    "同名参数已存在；请选择并读取该参数后编辑，不会覆盖已有值。",
+    "填入参数草稿",
+    "已从参数草稿移除此项；仍需审阅新行为并保存。",
+    "已填入参数草稿；仍需审阅新行为并保存。",
+    "已放弃当前参数表单；原参数 JSON 保持不变。",
+    "已有参数",
+    "布尔值",
+    "所选值与当前参数相同，参数与审阅保持不变。",
+    "放弃全部未填入参数表单",
+    "放弃当前参数表单",
+    "数字",
+    "文字输入尚未结束；完成输入后可填入。",
+    "文本",
+    "新参数表单",
+    "新建参数",
+    "真",
+    "移除此参数",
+    "类型化参数尚未填入；原参数 JSON 与审阅保持不变。",
+    "类型化行为参数",
+    "编辑已读取参数",
+    "请检查参数名称、类型和完整有限数值；最多32项，输入保持不变。",
+    "请选择参数",
+    "请选择参数类型",
+    "请选择布尔值",
+    "读取所选参数",
+    "适用于自定义脚本。先新建或读取参数，明确填入才修改参数 JSON；仍需审阅和保存。",
+    "选择或读取参数不会修改原文。"
+  ],
+  "additionalKeyAfterInitialList": "放弃全部未填入参数表单",
+  "controls": {
+    "prefix": "sceneBehaviorCreateScalars",
+    "stableSuffixes": [
+      "Select",
+      "Load",
+      "New",
+      "Name",
+      "Type",
+      "Value",
+      "Use",
+      "Remove",
+      "Discard",
+      "DiscardAll",
+      "Status",
+      "Validation"
+    ],
+    "typeValues": [
+      "",
+      "string",
+      "number",
+      "boolean"
+    ],
+    "booleanValues": [
+      "",
+      "true",
+      "false"
+    ],
+    "usage": "New → Name/Type/Value → Use; existing Select → Load → edit Type/Value → Use or Remove. Select alone does not load. Value keeps one stable ID but switches between textarea and Boolean select only on explicit type/load/new actions."
+  },
+  "parentContract": {
+    "setup": "setupSceneBehaviorCreateScalars({container,getContext,onUse,onDirtyChange,translate})",
+    "lifecycle": [
+      "refresh",
+      "reset",
+      "dispose",
+      "isDirty"
+    ],
+    "dirty": "Aggregates every cached binding/script unfinished form; notifies only Boolean dirty transitions, so parent may synchronously refresh safely. Parent must reset on explicit discard/close/new session. DiscardAll is explicit local-only recovery for deleted binding/source drafts.",
+    "handoff": "onUse(proposed,{isCurrent}) returns only a domain-approved complete local parameter JSON fragment. Parent rechecks guard and complete candidate, applies the fragment, retires review and separately owns review/Save. No-op skips callback to retain approval.",
+    "lateSafety": "Each owner activation creates fresh DOM/guard identity; identity, source revision, raw fragment, visible local form and active binding must still match. Once a guard sees invalidation it never recovers through ABA.",
+    "sourceChanges": "Invalid/raw-source changes retain typed text but mark it stale; explicit load/new/discard is required. Pending/current=false hides/locks without clearing the same session draft."
+  },
+  "parentReview": {
+    "path": "web/modules/app-scene-behavior-create.js",
+    "observedSha256": "ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04",
+    "result": "Five requested real-controller concerns plus orphan recovery covered by six tests; no pending parent wiring finding."
+  },
+  "limitations": [
+    "No browser/layout/native execution by this author; root owns actual Chrome/Godot/VM integration acceptance.",
+    "Typed top-level scalar parameters do not remove a script-defined nested JSON String such as independent restart state_values_json.",
+    "Arbitrary source exports are not discovered or interpreted. Raw JSON remains the advanced author input and existing source-preserving domain validators remain authoritative."
+  ]
+}

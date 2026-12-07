@@ -1,0 +1,828 @@
+{
+  "ok": true,
+  "tool": {
+    "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+    "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+    "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "results": [
+    {
+      "name": "original",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    },
+    {
+      "name": "offline",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    }
+  ],
+  "flow": {
+    "assemblyTitle": "Menu targets trial",
+    "start": "d94437ce-f793-4f17-8396-46186573bcc5",
+    "game": "b15f0e5a-5968-428b-9021-3d2f2ce67d17",
+    "result": "2ce27128-1d6a-49ab-9fef-d9430cb1abfe",
+    "retryValues": {
+      "score": 0,
+      "health": 5,
+      "door_open": false,
+      "chapter": "Reopened · 再開 · 继续 🎮"
+    },
+    "inputActions": {
+      "pause": "p",
+      "restart_game": "r"
+    }
+  },
+  "browserDirectory": "/tmp/viento-assembly-input-map-return-20261207/browser-attempt-2",
+  "authorBefore": {
+    "documents/behaviors/game.json": "538ecf1d73cd5bc1fc8a97f569fb4ae52a9a5ec3e00d3a655cf7015a54b71d4d",
+    "documents/behaviors/result.json": "525c462e38958f15d263799307d28a05b6c3c571a552e47922f5c21e86a291da",
+    "documents/behaviors/start.json": "d2b92ef35cbb5c9fb6e906c834675998550fe7887123f3578733c844a33c7d84",
+    "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+    "documents/input/pause-and-restart.json": "691b5e7ec23383f82068b3b6f88f0d3beaad8796d6a1f5ca0ce9c17f8dcc0b74",
+    "documents/projects/trial.json": "cc57d01334d4a867fd5ce36ed474a9c4de0c1c703ab299136a1f2b1be9c04700",
+    "documents/scenes/game.json": "c934db409e09600207c7283efc0b9ede4e2f8936270e6782f2423db6c707138e",
+    "documents/scenes/result.json": "a4e7312d7255dccb4b4d02bd491c0c68e1c0436d23c6f0d562aec5efd281048e",
+    "documents/scenes/start.json": "86366446865f9357ffabe769358b1e50de6b603f56d52af902dd59b4288d2a2f",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+    "metadata/documents/278d8b36-3167-4692-8ab9-7d3d5fc8da0f.json": "8de36de7b9194aa95f765417d34b31c543de9620bbc0831b6ebffad6e111490b",
+    "metadata/documents/28614304-a021-4d98-8c3f-39a6d0a24ac1.json": "d35298375324e082cc49b48bc95dcacd045b5ee89c57e3a8ecd301d9fc375ebd",
+    "metadata/documents/2ce27128-1d6a-49ab-9fef-d9430cb1abfe.json": "45f8e98640560b217a35eed8db5124faf7c07da82749c820dd01a8f3058c1ad3",
+    "metadata/documents/61ce070c-f80d-430e-83d2-8fdf113c2f36.json": "a1e6824d9c9121fcd041a1ae01d6acae843b613a00f03c2dfee40316b0039ad4",
+    "metadata/documents/6dd72395-dbbe-4162-bbb5-df17d466bfff.json": "a658788e0ed0fefb646d6c8a411d2d6c3a83547352b22fb4ef1e3bc0099a49af",
+    "metadata/documents/935b9153-5568-471d-a139-321fc4645c29.json": "afd40483f56b3d4a798aa44d947417dac7e5ad396224077ac0ba2395d96b98c3",
+    "metadata/documents/a3ab11bf-81b8-4157-9194-e9bf1c387cc5.json": "744067452891ed88ec986985a87905eb3587359561f1ff1aa1fed9a881cadd30",
+    "metadata/documents/b15f0e5a-5968-428b-9021-3d2f2ce67d17.json": "922df934521fb59a432870bc3ea7d2e95fcd59737baeee8b3f42af56bffe7d2f",
+    "metadata/documents/d94437ce-f793-4f17-8396-46186573bcc5.json": "5ccdd0a9505c827e21a743cf79a852ac47012c537ae4b530e9abc44b0bd9c527",
+    "metadata/documents/f1b4f813-79e2-4e41-8fce-61c64065d610.json": "6337a4f67cbbac3700aaf710ba1d7079c9f38ade7c12e006fd14d8d928f243ac",
+    "metadata/documents/fa1d960f-5462-4002-936e-46eaff2e7576.json": "9d0adb11eedf44244dbfd5a3cdf292813f2f30ab294cc0ccbf9b71a6fd91c7fd",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "b8ccbe9107122c83b6c46416cffecae48f6e62818dd76af1ad934a8fbf5a2623"
+  },
+  "authorAfter": {
+    "documents/behaviors/game.json": "538ecf1d73cd5bc1fc8a97f569fb4ae52a9a5ec3e00d3a655cf7015a54b71d4d",
+    "documents/behaviors/result.json": "525c462e38958f15d263799307d28a05b6c3c571a552e47922f5c21e86a291da",
+    "documents/behaviors/start.json": "d2b92ef35cbb5c9fb6e906c834675998550fe7887123f3578733c844a33c7d84",
+    "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+    "documents/input/pause-and-restart.json": "691b5e7ec23383f82068b3b6f88f0d3beaad8796d6a1f5ca0ce9c17f8dcc0b74",
+    "documents/projects/trial.json": "cc57d01334d4a867fd5ce36ed474a9c4de0c1c703ab299136a1f2b1be9c04700",
+    "documents/scenes/game.json": "c934db409e09600207c7283efc0b9ede4e2f8936270e6782f2423db6c707138e",
+    "documents/scenes/result.json": "a4e7312d7255dccb4b4d02bd491c0c68e1c0436d23c6f0d562aec5efd281048e",
+    "documents/scenes/start.json": "86366446865f9357ffabe769358b1e50de6b603f56d52af902dd59b4288d2a2f",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+    "metadata/documents/278d8b36-3167-4692-8ab9-7d3d5fc8da0f.json": "8de36de7b9194aa95f765417d34b31c543de9620bbc0831b6ebffad6e111490b",
+    "metadata/documents/28614304-a021-4d98-8c3f-39a6d0a24ac1.json": "d35298375324e082cc49b48bc95dcacd045b5ee89c57e3a8ecd301d9fc375ebd",
+    "metadata/documents/2ce27128-1d6a-49ab-9fef-d9430cb1abfe.json": "45f8e98640560b217a35eed8db5124faf7c07da82749c820dd01a8f3058c1ad3",
+    "metadata/documents/61ce070c-f80d-430e-83d2-8fdf113c2f36.json": "a1e6824d9c9121fcd041a1ae01d6acae843b613a00f03c2dfee40316b0039ad4",
+    "metadata/documents/6dd72395-dbbe-4162-bbb5-df17d466bfff.json": "a658788e0ed0fefb646d6c8a411d2d6c3a83547352b22fb4ef1e3bc0099a49af",
+    "metadata/documents/935b9153-5568-471d-a139-321fc4645c29.json": "afd40483f56b3d4a798aa44d947417dac7e5ad396224077ac0ba2395d96b98c3",
+    "metadata/documents/a3ab11bf-81b8-4157-9194-e9bf1c387cc5.json": "744067452891ed88ec986985a87905eb3587359561f1ff1aa1fed9a881cadd30",
+    "metadata/documents/b15f0e5a-5968-428b-9021-3d2f2ce67d17.json": "922df934521fb59a432870bc3ea7d2e95fcd59737baeee8b3f42af56bffe7d2f",
+    "metadata/documents/d94437ce-f793-4f17-8396-46186573bcc5.json": "5ccdd0a9505c827e21a743cf79a852ac47012c537ae4b530e9abc44b0bd9c527",
+    "metadata/documents/f1b4f813-79e2-4e41-8fce-61c64065d610.json": "6337a4f67cbbac3700aaf710ba1d7079c9f38ade7c12e006fd14d8d928f243ac",
+    "metadata/documents/fa1d960f-5462-4002-936e-46eaff2e7576.json": "9d0adb11eedf44244dbfd5a3cdf292813f2f30ab294cc0ccbf9b71a6fd91c7fd",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "b8ccbe9107122c83b6c46416cffecae48f6e62818dd76af1ad934a8fbf5a2623"
+  },
+  "generatedFiles": {
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/main.tscn": "bf59e120da7f8eff0ad1ebb74b4e10999fcf3708cb294052a9abc968ed4936ed",
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/runtime.gd": "f1ff7c03eb65a636a43732c5369a656865d2d505232cadd53a98cd69939d2a0a",
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/scene.json": "e28b429dffea2a2d02308410d39e596a802a8534e96d30459eeb021257827a92",
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/behavior-runtime.gd": "b8635d035177df5ff957117e3a7b0d5edbceaf236fb7f280c081be9277d1f57a",
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/behaviors.json": "efc86444821b312a06dcf29af902db69e8bb637ae549dec02773844f46e3a6a2",
+    "behaviors/935b9153-5568-471d-a139-321fc4645c29.gd": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+    "behaviors/fa1d960f-5462-4002-936e-46eaff2e7576.gd": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "scenes/d94437ce-f793-4f17-8396-46186573bcc5/project-scene.gd": "d8efd371408db3269ef651a59e358bde5c618504377776e3508b851b6269a75d",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/main.tscn": "4ccfa85721a76f7787256bef3770c15a45ba392ec01da873690b864955be8e67",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/runtime.gd": "d1113e03bf54498de6934e2ae3cab987f377d2891c68e0275cec75c1725c32b0",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/scene.json": "8d9bcdf892e845a40ee93b3d8731c531f85ef32a526ade7a7039dd18b3b3ca1f",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/behavior-runtime.gd": "34a2f26ff08a7514f223ddc28415f018207db0a02a9ab060e4c98ae5d9417e80",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/behaviors.json": "f33fc9b16256221851bf3538cc0f22f182c3b7c94b1fd26e6b408c8ffd1f1680",
+    "scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/project-scene.gd": "421d4690a07c64a62215ab64fe53f795ec43db30460c8cc4c5482dd305f8cc3c",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/main.tscn": "77de2b7d4cdd4c5c119efef3143572f4cd7a32e5d653d6304f3ee937b25ef754",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/runtime.gd": "133bd814475fa41feaa41e72c9c19f5a8f86fc8ff0e2ac4eeb0ac4c897105c20",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/scene.json": "f479a028146d83e186506a20124daffb22f27361a2e63982d384aaa3270fd5fb",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/behavior-runtime.gd": "2507d38a85f912a7d026282bf9bd554f4425538605319c55b30a207fb8fb0d53",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/behaviors.json": "b2b000f40b070511973bff9f3b26e65f99e7aa469e5b08295c7caa37d0c17a17",
+    "scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/project-scene.gd": "af246f48aa81f4ecd652f901524a3d20d104522abc85109b9f3b7324aa235c01",
+    "project.godot": "1d5500fca2cd32508cb18801537b62a8fa6356be81ef5b0ab4b89e9bcfa36e03",
+    "project-runtime.gd": "9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d",
+    "project-events.gd": "37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9",
+    "project-audio.gd": "76a6b15bb20bb4510bfb3b6631776eaf6e9f640df15cd23dbe03eaf751583c51",
+    "project.tscn": "1e499fff878b733b73177288df203c903f2a064d75da2543bebd8e1d780624c0",
+    "assembly.json": "640da1ed4d031105aa17a3525d631220b3ccbc2730b823f513a16e00c2f7c1e0",
+    "project-execution-budget.gd": "69985e28c2f2a8cf2d4d011974fb5c1af5c0eaa215c24f9264a940ce080ac413",
+    "execution-budget.json": "3ecc5bef0b101ee67eccf976bca4ca4a7a90cf0d7f0f196bcdd91d8518d3ec47",
+    "execution-clock-original.godot": "5c405d6043dfff27678da1e562d614876f85b7531f59be79f35dbc374d93354c",
+    "execution-clock.json": "9b40bae2b48c01321792425ad435b6106233bceb749443b0460ca6e4b4730911",
+    "execution-clock-host.gd": "56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031",
+    "execution-clock-budget.gd": "000a6ac20cc4c2255f25e608c2e18222d3d6b414c08d0a6d92312d356f76c341",
+    "execution-frames-original-project-runtime.gd.txt": "74ba65fda2c3274b9d315dc92b3251daa26167b27ffb1ef79bfef0f0bd30e317",
+    "execution-frame-emitter.gd": "5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0",
+    "execution-frames.json": "5e5daebc4325f4d2c8029b5bf22312e829e98a43885d7a4955935f8c20ed374d",
+    "retry-project.json": "f4943e5d6140b6fd5884e079eeee3478ac806a07fa34732e2e970f57c79d7748",
+    "retry-original.godot": "5a82f66ad3a430361ee8b60cc1878a7048031ff4c08f6c250395b592b45e1665",
+    "retry-original-clock.godot": "75455b649620c7f54df3c82b1db6c0cf666740e26352e0685741921e5f8a1ffc",
+    "retry-project-runtime.gd": "a39005e7f6fd9dcb971a3d3f5975be785d5461961d2a4d36b57b69550dd528ac",
+    "retry-project.tscn": "e9db2995fd7f643f54a3b123fb9d5e2b80b59ca49560e5933731e71e96ac4811",
+    "restart-project.json": "f5dc1488b4eee4e418ff5712ac334c9c813336350b554487a9ccbc5c3a33291e",
+    "restart-original.godot": "a7165bbae8031a377f42429380064fbda0678167c37bbcf3251336bc647a942d",
+    "restart-original-clock.godot": "60c1ead56629a1f079646016b58a4ddec63ad5427ec0c224788987bddf3d87a8",
+    "restart-project-runtime.gd": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+    "restart-project.tscn": "8bd61a9a9f4d694322dbbc70de4c10f05c81ab4691dcca257aca5561ca3436c7",
+    "project-pause.json": "be40ddc1418789a671a4d2e9ce520b4a094b98b6b29f78a49a50879696ef6383",
+    "project-pause-original.godot": "df4760447576c380a20a6d46df3076d3ff3095254257be0e58d952a02a9a3694",
+    "project-pause-original-clock.godot": "01a80930222ccdb81a60ffc76e5351b5ae9c8fa3a756ebe514c77f40d7bf18c4",
+    "project-pause-runtime.gd": "ff963b6e79807366dcdbde31cc03136c0fd9e374dca857e5e8b5db527de055be",
+    "project-pause-input.gd": "f68bdf435b84b0ef65b2d7161185f238340b7b0631ab0d479b45ffcbf310c3e0",
+    "project-pause.tscn": "6b487cefca0097e41c1b1ee6553f3f2550140a3e341fadc3f1c29ebf344ddb44",
+    "project-menu.json": "9b8ebc97b42600e01de96535178e11885d9daad21f9efcd8970b4e51fad22ec2",
+    "project-menu-original.godot": "c6d95d2c0de543510b02aa55e042c105efa64a4fa841dc509db0789ce90a6f9e",
+    "project-menu-original-clock.godot": "b01498c09316d888ba84b7f8fe5f24bf2d18cef44ba88b7b4a121c7f148bbd76",
+    "project-menu-runtime.gd": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "project-menu-input.gd": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+    "project-menu.tscn": "514b46ccb1213da28b1b9b599940d8b97787c91bd0a9be7c955718c3d6ba24af"
+  },
+  "sourcesBefore": {
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+    "scripts/backends/godot4-adapter.mjs": "c0af4e0ed31eee462c10b10c1a13263cf3b897cd2cc208ed3503aeb8010ab7dc",
+    "scripts/backends/godot4/project-menu-runtime.gd": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "scripts/backends/godot4/project-menu-input.gd": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c"
+  },
+  "sourcesAfter": {
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+    "scripts/backends/godot4-adapter.mjs": "c0af4e0ed31eee462c10b10c1a13263cf3b897cd2cc208ed3503aeb8010ab7dc",
+    "scripts/backends/godot4/project-menu-runtime.gd": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "scripts/backends/godot4/project-menu-input.gd": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c"
+  },
+  "offline": {
+    "originalPathsUnavailable": true,
+    "zip": {
+      "bytes": 144354,
+      "sha256": "adccc0ec6d3a9ad28990953c473d87d276d4652a9c05de0ecb395352c5139060",
+      "verified": {
+        "delivery": {
+          "format": "viento-build-delivery-review",
+          "schemaVersion": 1,
+          "manifestSha256": "584eef7f3ff5b52eef1dcfb074ab1fd1cc3cabb7804481ab8d738b323ae85429",
+          "fileName": "viento-80ffc5d2-fbbf-4d1f-b6ef-aaf6f596dd43.viento-build.zip",
+          "project": {
+            "format": "viento-backend-project",
+            "schemaVersion": 2,
+            "buildId": "80ffc5d2-fbbf-4d1f-b6ef-aaf6f596dd43",
+            "snapshotId": "sha256:d1caecf0ddccdb1e1f5b9f0145aa843e3b416d2717ee3202c77cd52349c2ca72",
+            "source": {
+              "workspaceId": "95ab7d17-c293-410d-96d6-5efbe11a62a4",
+              "assemblyId": "6dd72395-dbbe-4162-bbb5-df17d466bfff",
+              "sourcePath": "documents/projects/trial.json",
+              "sourceRevision": "sha256:cc57d01334d4a867fd5ce36ed474a9c4de0c1c703ab299136a1f2b1be9c04700",
+              "planKind": "project",
+              "planSchemaVersion": 2,
+              "entrySceneId": "d94437ce-f793-4f17-8396-46186573bcc5",
+              "scenes": [
+                {
+                  "sceneId": "d94437ce-f793-4f17-8396-46186573bcc5",
+                  "sourcePath": "documents/scenes/start.json",
+                  "sourceRevision": "sha256:86366446865f9357ffabe769358b1e50de6b603f56d52af902dd59b4288d2a2f"
+                },
+                {
+                  "sceneId": "b15f0e5a-5968-428b-9021-3d2f2ce67d17",
+                  "sourcePath": "documents/scenes/game.json",
+                  "sourceRevision": "sha256:c934db409e09600207c7283efc0b9ede4e2f8936270e6782f2423db6c707138e"
+                },
+                {
+                  "sceneId": "2ce27128-1d6a-49ab-9fef-d9430cb1abfe",
+                  "sourcePath": "documents/scenes/result.json",
+                  "sourceRevision": "sha256:a4e7312d7255dccb4b4d02bd491c0c68e1c0436d23c6f0d562aec5efd281048e"
+                }
+              ]
+            },
+            "backend": {
+              "id": "org.viento.godot4",
+              "version": "0.49.0",
+              "protocolVersion": 4,
+              "sha256": "68b39a7dcc4586d61f23f87a267d7f1d1abf7eb4882359995cd71b737dacee58"
+            },
+            "executionAdapter": {
+              "id": "org.viento.godot4",
+              "contractVersion": 1,
+              "sha256": "d96c9834cc8b976b9bfe9b14edd7939ea5cfd7293aeda4e2ea543004c5d18aed"
+            },
+            "tool": {
+              "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+              "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+              "platform": "linux",
+              "arch": "x64"
+            },
+            "project": {
+              "kind": "godot-project",
+              "root": "project",
+              "entry": "project/project.godot",
+              "requiresTool": true
+            },
+            "files": [
+              {
+                "path": "project/assembly.json",
+                "size": 1861,
+                "sha256": "640da1ed4d031105aa17a3525d631220b3ccbc2730b823f513a16e00c2f7c1e0",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/behaviors/935b9153-5568-471d-a139-321fc4645c29.gd",
+                "size": 194,
+                "sha256": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+                "role": "author-source-copy",
+                "resourceId": null,
+                "sourceObjectId": "935b9153-5568-471d-a139-321fc4645c29"
+              },
+              {
+                "path": "project/behaviors/fa1d960f-5462-4002-936e-46eaff2e7576.gd",
+                "size": 844,
+                "sha256": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+                "role": "author-source-copy",
+                "resourceId": null,
+                "sourceObjectId": "fa1d960f-5462-4002-936e-46eaff2e7576"
+              },
+              {
+                "path": "project/execution-budget.json",
+                "size": 424,
+                "sha256": "3ecc5bef0b101ee67eccf976bca4ca4a7a90cf0d7f0f196bcdd91d8518d3ec47",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-clock-budget.gd",
+                "size": 1996,
+                "sha256": "000a6ac20cc4c2255f25e608c2e18222d3d6b414c08d0a6d92312d356f76c341",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-clock-host.gd",
+                "size": 955,
+                "sha256": "56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-clock-original.godot",
+                "size": 446,
+                "sha256": "5c405d6043dfff27678da1e562d614876f85b7531f59be79f35dbc374d93354c",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-clock.json",
+                "size": 281,
+                "sha256": "9b40bae2b48c01321792425ad435b6106233bceb749443b0460ca6e4b4730911",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-frame-emitter.gd",
+                "size": 499,
+                "sha256": "5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-frames-original-project-runtime.gd.txt",
+                "size": 13108,
+                "sha256": "74ba65fda2c3274b9d315dc92b3251daa26167b27ffb1ef79bfef0f0bd30e317",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/execution-frames.json",
+                "size": 605,
+                "sha256": "5e5daebc4325f4d2c8029b5bf22312e829e98a43885d7a4955935f8c20ed374d",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-audio.gd",
+                "size": 2346,
+                "sha256": "76a6b15bb20bb4510bfb3b6631776eaf6e9f640df15cd23dbe03eaf751583c51",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-events.gd",
+                "size": 7340,
+                "sha256": "37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-execution-budget.gd",
+                "size": 1939,
+                "sha256": "69985e28c2f2a8cf2d4d011974fb5c1af5c0eaa215c24f9264a940ce080ac413",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu-input.gd",
+                "size": 9200,
+                "sha256": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu-original-clock.godot",
+                "size": 447,
+                "sha256": "b01498c09316d888ba84b7f8fe5f24bf2d18cef44ba88b7b4a121c7f148bbd76",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu-original.godot",
+                "size": 514,
+                "sha256": "c6d95d2c0de543510b02aa55e042c105efa64a4fa841dc509db0789ce90a6f9e",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu-runtime.gd",
+                "size": 13033,
+                "sha256": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu.json",
+                "size": 343,
+                "sha256": "9b8ebc97b42600e01de96535178e11885d9daad21f9efcd8970b4e51fad22ec2",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-menu.tscn",
+                "size": 176,
+                "sha256": "514b46ccb1213da28b1b9b599940d8b97787c91bd0a9be7c955718c3d6ba24af",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause-input.gd",
+                "size": 7175,
+                "sha256": "f68bdf435b84b0ef65b2d7161185f238340b7b0631ab0d479b45ffcbf310c3e0",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause-original-clock.godot",
+                "size": 449,
+                "sha256": "01a80930222ccdb81a60ffc76e5351b5ae9c8fa3a756ebe514c77f40d7bf18c4",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause-original.godot",
+                "size": 516,
+                "sha256": "df4760447576c380a20a6d46df3076d3ff3095254257be0e58d952a02a9a3694",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause-runtime.gd",
+                "size": 7449,
+                "sha256": "ff963b6e79807366dcdbde31cc03136c0fd9e374dca857e5e8b5db527de055be",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause.json",
+                "size": 348,
+                "sha256": "be40ddc1418789a671a4d2e9ce520b4a094b98b6b29f78a49a50879696ef6383",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-pause.tscn",
+                "size": 177,
+                "sha256": "6b487cefca0097e41c1b1ee6553f3f2550140a3e341fadc3f1c29ebf344ddb44",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project-runtime.gd",
+                "size": 13105,
+                "sha256": "9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project.godot",
+                "size": 513,
+                "sha256": "1d5500fca2cd32508cb18801537b62a8fa6356be81ef5b0ab4b89e9bcfa36e03",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/project.tscn",
+                "size": 171,
+                "sha256": "1e499fff878b733b73177288df203c903f2a064d75da2543bebd8e1d780624c0",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/restart-original-clock.godot",
+                "size": 447,
+                "sha256": "60c1ead56629a1f079646016b58a4ddec63ad5427ec0c224788987bddf3d87a8",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/restart-original.godot",
+                "size": 514,
+                "sha256": "a7165bbae8031a377f42429380064fbda0678167c37bbcf3251336bc647a942d",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/restart-project-runtime.gd",
+                "size": 2802,
+                "sha256": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/restart-project.json",
+                "size": 382,
+                "sha256": "f5dc1488b4eee4e418ff5712ac334c9c813336350b554487a9ccbc5c3a33291e",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/restart-project.tscn",
+                "size": 179,
+                "sha256": "8bd61a9a9f4d694322dbbc70de4c10f05c81ab4691dcca257aca5561ca3436c7",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/retry-original-clock.godot",
+                "size": 441,
+                "sha256": "75455b649620c7f54df3c82b1db6c0cf666740e26352e0685741921e5f8a1ffc",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/retry-original.godot",
+                "size": 508,
+                "sha256": "5a82f66ad3a430361ee8b60cc1878a7048031ff4c08f6c250395b592b45e1665",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/retry-project-runtime.gd",
+                "size": 4470,
+                "sha256": "a39005e7f6fd9dcb971a3d3f5975be785d5461961d2a4d36b57b69550dd528ac",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/retry-project.json",
+                "size": 368,
+                "sha256": "f4943e5d6140b6fd5884e079eeee3478ac806a07fa34732e2e970f57c79d7748",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/retry-project.tscn",
+                "size": 177,
+                "sha256": "e9db2995fd7f643f54a3b123fb9d5e2b80b59ca49560e5933731e71e96ac4811",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/behavior-runtime.gd",
+                "size": 6339,
+                "sha256": "2507d38a85f912a7d026282bf9bd554f4425538605319c55b30a207fb8fb0d53",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/behaviors.json",
+                "size": 962,
+                "sha256": "b2b000f40b070511973bff9f3b26e65f99e7aa469e5b08295c7caa37d0c17a17",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/main.tscn",
+                "size": 211,
+                "sha256": "77de2b7d4cdd4c5c119efef3143572f4cd7a32e5d653d6304f3ee937b25ef754",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/project-scene.gd",
+                "size": 1639,
+                "sha256": "af246f48aa81f4ecd652f901524a3d20d104522abc85109b9f3b7324aa235c01",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/runtime.gd",
+                "size": 4448,
+                "sha256": "133bd814475fa41feaa41e72c9c19f5a8f86fc8ff0e2ac4eeb0ac4c897105c20",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/2ce27128-1d6a-49ab-9fef-d9430cb1abfe/scene.json",
+                "size": 1005,
+                "sha256": "f479a028146d83e186506a20124daffb22f27361a2e63982d384aaa3270fd5fb",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/behavior-runtime.gd",
+                "size": 6339,
+                "sha256": "34a2f26ff08a7514f223ddc28415f018207db0a02a9ab060e4c98ae5d9417e80",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/behaviors.json",
+                "size": 962,
+                "sha256": "f33fc9b16256221851bf3538cc0f22f182c3b7c94b1fd26e6b408c8ffd1f1680",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/main.tscn",
+                "size": 211,
+                "sha256": "4ccfa85721a76f7787256bef3770c15a45ba392ec01da873690b864955be8e67",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/project-scene.gd",
+                "size": 1639,
+                "sha256": "421d4690a07c64a62215ab64fe53f795ec43db30460c8cc4c5482dd305f8cc3c",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/runtime.gd",
+                "size": 4448,
+                "sha256": "d1113e03bf54498de6934e2ae3cab987f377d2891c68e0275cec75c1725c32b0",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/b15f0e5a-5968-428b-9021-3d2f2ce67d17/scene.json",
+                "size": 1001,
+                "sha256": "8d9bcdf892e845a40ee93b3d8731c531f85ef32a526ade7a7039dd18b3b3ca1f",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/behavior-runtime.gd",
+                "size": 6339,
+                "sha256": "b8635d035177df5ff957117e3a7b0d5edbceaf236fb7f280c081be9277d1f57a",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/behaviors.json",
+                "size": 1790,
+                "sha256": "efc86444821b312a06dcf29af902db69e8bb637ae549dec02773844f46e3a6a2",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/main.tscn",
+                "size": 211,
+                "sha256": "bf59e120da7f8eff0ad1ebb74b4e10999fcf3708cb294052a9abc968ed4936ed",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/project-scene.gd",
+                "size": 1639,
+                "sha256": "d8efd371408db3269ef651a59e358bde5c618504377776e3508b851b6269a75d",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/runtime.gd",
+                "size": 4448,
+                "sha256": "f1ff7c03eb65a636a43732c5369a656865d2d505232cadd53a98cd69939d2a0a",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              },
+              {
+                "path": "project/scenes/d94437ce-f793-4f17-8396-46186573bcc5/scene.json",
+                "size": 1001,
+                "sha256": "e28b429dffea2a2d02308410d39e596a802a8534e96d30459eeb021257827a92",
+                "role": "generated",
+                "resourceId": null,
+                "sourceObjectId": null
+              }
+            ],
+            "resources": [],
+            "dependencies": [
+              {
+                "objectId": "a3ab11bf-81b8-4157-9194-e9bf1c387cc5",
+                "sourcePath": "documents/behaviors/game.json",
+                "sourceRevision": "sha256:538ecf1d73cd5bc1fc8a97f569fb4ae52a9a5ec3e00d3a655cf7015a54b71d4d",
+                "role": "author-document"
+              },
+              {
+                "objectId": "278d8b36-3167-4692-8ab9-7d3d5fc8da0f",
+                "sourcePath": "documents/behaviors/result.json",
+                "sourceRevision": "sha256:525c462e38958f15d263799307d28a05b6c3c571a552e47922f5c21e86a291da",
+                "role": "author-document"
+              },
+              {
+                "objectId": "28614304-a021-4d98-8c3f-39a6d0a24ac1",
+                "sourcePath": "documents/behaviors/start.json",
+                "sourceRevision": "sha256:d2b92ef35cbb5c9fb6e906c834675998550fe7887123f3578733c844a33c7d84",
+                "role": "author-document"
+              },
+              {
+                "objectId": "f1b4f813-79e2-4e41-8fce-61c64065d610",
+                "sourcePath": "documents/definition.md",
+                "sourceRevision": "sha256:b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+                "role": "author-document"
+              },
+              {
+                "objectId": "61ce070c-f80d-430e-83d2-8fdf113c2f36",
+                "sourcePath": "documents/input/pause-and-restart.json",
+                "sourceRevision": "sha256:691b5e7ec23383f82068b3b6f88f0d3beaad8796d6a1f5ca0ce9c17f8dcc0b74",
+                "role": "author-document"
+              },
+              {
+                "objectId": "6dd72395-dbbe-4162-bbb5-df17d466bfff",
+                "sourcePath": "documents/projects/trial.json",
+                "sourceRevision": "sha256:cc57d01334d4a867fd5ce36ed474a9c4de0c1c703ab299136a1f2b1be9c04700",
+                "role": "assembly"
+              },
+              {
+                "objectId": "b15f0e5a-5968-428b-9021-3d2f2ce67d17",
+                "sourcePath": "documents/scenes/game.json",
+                "sourceRevision": "sha256:c934db409e09600207c7283efc0b9ede4e2f8936270e6782f2423db6c707138e",
+                "role": "scene"
+              },
+              {
+                "objectId": "2ce27128-1d6a-49ab-9fef-d9430cb1abfe",
+                "sourcePath": "documents/scenes/result.json",
+                "sourceRevision": "sha256:a4e7312d7255dccb4b4d02bd491c0c68e1c0436d23c6f0d562aec5efd281048e",
+                "role": "scene"
+              },
+              {
+                "objectId": "d94437ce-f793-4f17-8396-46186573bcc5",
+                "sourcePath": "documents/scenes/start.json",
+                "sourceRevision": "sha256:86366446865f9357ffabe769358b1e50de6b603f56d52af902dd59b4288d2a2f",
+                "role": "scene"
+              },
+              {
+                "objectId": "fa1d960f-5462-4002-936e-46eaff2e7576",
+                "sourcePath": "documents/scripts/menu.txt",
+                "sourceRevision": "sha256:fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+                "role": "behavior-source"
+              },
+              {
+                "objectId": "935b9153-5568-471d-a139-321fc4645c29",
+                "sourcePath": "documents/scripts/sentinel.txt",
+                "sourceRevision": "sha256:fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+                "role": "behavior-source"
+              }
+            ],
+            "evidence": [
+              {
+                "path": "build.json",
+                "size": 17724,
+                "sha256": "0ed97c3d71240126400aa45432c7f5aa628229b47fbface2ccaf8823f79dd2fe"
+              },
+              {
+                "path": "snapshot.json",
+                "size": 40942,
+                "sha256": "5039fe43301fae9bb5836d460bd3ab3c9c7668049e5408ff25db25b7b066a3d4"
+              },
+              {
+                "path": "source-map.json",
+                "size": 12016,
+                "sha256": "7bf62242da8de0b7366d4b620135677f387dd6dba85ad7b9b3d46c95d755760b"
+              }
+            ],
+            "lifecycle": {
+              "authority": "author-workspace",
+              "generatedProject": "derived-read-only",
+              "resources": "copies",
+              "rebuild": "saved-author-inputs",
+              "runtimeCopies": "temporary",
+              "persistence": "until-owner-cleanup"
+            }
+          }
+        },
+        "fileCount": 58,
+        "assetCount": 0,
+        "bytes": 144354
+      }
+    },
+    "phases": [
+      {
+        "phase": "import",
+        "status": "succeeded",
+        "exitCode": 0,
+        "exitSignal": null,
+        "stdout": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | Started Registering global classes... (24 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[   4% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[   8% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  12% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  20% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  24% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  28% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  32% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  36% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  40% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  44% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  48% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  52% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  56% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  60% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  64% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  68% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  72% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  76% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  80% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  84% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  88% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n[  92% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | \u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mupdate_scripts_classes\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n",
+        "stderr": "",
+        "durationMs": 5318
+      },
+      {
+        "phase": "script-check",
+        "status": "succeeded",
+        "exitCode": 0,
+        "exitSignal": null,
+        "stdout": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n",
+        "stderr": "",
+        "durationMs": 8655
+      }
+    ]
+  },
+  "limitations": [
+    "Xvfb/Mesa with XTest mouse and keyboard, not physical-device or installed-app validation.",
+    "The new read-only observer assumes no optional animation/audio/HUD controller, calls the inherited ready once, and adds an independent input/snapshot child. It never calls gameplay ports or advances the project clock. Generated runtime and author source remain unchanged.",
+    "Three-scene authoring slice; not a complete game-from-blank claim."
+  ]
+}

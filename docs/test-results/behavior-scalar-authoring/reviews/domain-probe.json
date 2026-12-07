@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "sourceHash": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+  "transforms": 513,
+  "exactNoops": 34,
+  "rejected": 18,
+  "accessorCalls": 0,
+  "checks": [
+    "Independent fixture-construction offsets validate exact replacement range, including Unicode before target and escaped identifier spelling.",
+    "All deletion positions checked by JSON.parse semantics plus preserved sibling raw key/colon/value chunks and exterior source.",
+    "All insertions preserve sibling chunks and outer whitespace across three distinct BOM/LF/CRLF/compact styles.",
+    "Equal numeric0/-0/exponent and decoded Unicode are exact no-ops; frozen inputs accepted without mutation.",
+    "Hidden authority rejected before getters; line-separator names, decoded duplicate keys, invalid scalars and near-budget growth fail closed."
+  ],
+  "limits": [
+    "Pure domain probe only; not VM, browser, writer or engine acceptance. No repository or author files written."
+  ]
+}

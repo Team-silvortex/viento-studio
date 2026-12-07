@@ -1,0 +1,82 @@
+{
+  "status": "passed-frozen",
+  "scope": "One pure menu retry/restart state-values transform; no publisher, runtime/author format, task scope or grant-format change.",
+  "operation": {
+    "name": "studio.behavior.creation.menu.set_values",
+    "effect": "pure",
+    "capability": "studio.world.read",
+    "parameters": [
+      "scene_object_id",
+      "assembly_object_id",
+      "parameters",
+      "item_id",
+      "values_json"
+    ],
+    "result": "Complete updated outer parameters String, never shortened"
+  },
+  "defaultOperationCounts": {
+    "total": 27,
+    "read": 21,
+    "pure": 4,
+    "propose": 2,
+    "independentTaskReads": 3
+  },
+  "compatibility": {
+    "previous26SignatureHash": "1d17ba56d8d91648db2ece4e0f9fef59c5b8b9d5e49694c8e081837281014486",
+    "taskSignatureHash": "f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db",
+    "allThreeProductionSourcesExactAfterRemovingOnlyNewAddition": true,
+    "existingTestEdits": "Operation-count expectations and bounded historical capability signature/policy slice only."
+  },
+  "focused": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "skip": 0,
+    "actualRustWorker": true
+  },
+  "regression": {
+    "tests": 156,
+    "pass": 156,
+    "fail": 0,
+    "skip": 0,
+    "previousTests": 145,
+    "newTests": 11
+  },
+  "acceptance": [
+    "Shared-domain equality for retry and restart",
+    "Complete BOM/CRLF/Unicode outer parameters and unselected item preservation",
+    "Semantic no-op and absent empty-overlay byte preservation",
+    "Same-run reference coalescing with mandatory fresh final World read",
+    "World read grant only; zero author commands/proposals or author byte changes",
+    "Invalid scalar keys/values, duplicate decoded keys, malformed and invalid sibling menus fail closed",
+    "Complete output overflow rejects rather than truncates",
+    "Creation/references readiness and grant denial",
+    "Stale entry/postcallback World, forged source/member/assembly provenance and nested accessor rejection",
+    "Cancellation retires held receipt without late output",
+    "Existing real Rust CLI port mapping with no proposal opt-in"
+  ],
+  "sourceHashes": {
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/tests/leselang-control.test.mjs": "51be16293b2c99b8d9badbf9bdefafa24aed1e7b0a086c5f22da35e854740b7b",
+    "scripts/tests/leselang-control-manifest.test.mjs": "b64c54502500f35c2c45e78ca0369cbccec92b8b152ce7fd8c5ad3eb8ceb8055",
+    "scripts/tests/leselang-service.test.mjs": "92ed79858f657d6892de2ac835418ff96f30e88ccbcf1768be83b4922652cc46",
+    "scripts/tests/leselang-menu.test.mjs": "bb96a990a064a655425948591031dd9da9cc61c4ca58af5407efe0382ae5e748",
+    "scripts/tests/leselang-source-location.test.mjs": "467d7551b1b5ae31c071f37170310da604cab53c7e2f57d9137fea9dabed27fe",
+    "scripts/tests/leselang-task-control.test.mjs": "f4b46794a7332fe1bafe5f6dd03f19cc782bda98e555e2773d4641efedd081b0",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "0d358dd7a6f9371d877354b29ed76e91ddbb21c84db0c53ec858f2bfe3868280",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "2406d8a186b62667e7f1b08847cce8b09004e5966e4bbd69f5bdfaf8e45eab25",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "2f2b2af2ff88496ba111585854b3f758c80339a01d1854e0ef123d4bb339b8a7"
+  },
+  "domainDependencyHashes": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0"
+  },
+  "logs": {
+    "focused-final.log": "756f9d54ac83c1c9776f7c277b148bce50f544daae3736be4c8f4e4041b3109a",
+    "regression-final.log": "410024b5e2089cdef16e7b0a547b43c62326a9c6fa5def8ee72f88e1fc9c95d0",
+    "source-conservation.json": "8549bf5cefd24c7b8f13f1d81a7a5babbe53cef18cb6c17bc984520ff12d029e"
+  },
+  "initialTestRepair": "The first negative-receipt fixture tried to modify frozen trusted data. Detached it before intentional provenance mutation; no production change was needed."
+}

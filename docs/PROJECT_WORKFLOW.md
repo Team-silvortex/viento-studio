@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 The game-creation path is **setting → projection → scene implementation → assembly and packaging → project delivery**. Documents, fields, projections, and scene forms edit author data; engines consume saved declarations. Registered Scene2D is the executable mainline. Saved compositions can create independent Scene2D documents; Scene3D has separate authoring/export. Literature, drama, film planning, and reference projects can stop at sharing or migration without a game build.
 
-Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.3. The local installed application remains 0.2.0.
+Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.5. The local installed application remains 0.2.0.
 
 <a id="日常工作流"></a>
 ## Everyday authoring
@@ -105,7 +105,7 @@ Execution currently targets saved Scene2D in the **Linux local editing host**. A
 
 Each editor retains its own unsaved input. Existing forms generally use **Check → review full source → Apply to source draft → ordinary Save**. First creation explicitly saves source, registration, and required links through the relevant transaction. Preview, sampling, and catalog reads never implicitly save. Rebuild after source changes.
 
-First behavior creation supports per-binding JSON parameters, explicit missing-default filling for recognized scripts, and name-based selection of instances, members, actions, tracks, and animation clips. Existing binding editing also supports explicit configuration copying to another instance. The working-tree first-create menu helper can also replace or append an explicitly selected nested button target before saving; it preserves other menu values and uses the existing assembly directory. Selection alone does not insert defaults, change IDs inside parameter strings, or bind a script. See [Behavior workflow](SCENE_BEHAVIORS.md).
+First behavior creation supports per-binding JSON parameters, explicit missing-default filling for recognized scripts, and name-based selection of instances, members, actions, tracks, and animation clips. Existing binding editing also supports explicit configuration copying to another instance. The first-create menu helper in 0.3.5 can also replace or append an explicitly selected nested button target before saving; it preserves other menu values and uses the existing assembly directory. Selection alone does not insert defaults, change IDs inside parameter strings, or bind a script. See [Behavior workflow](SCENE_BEHAVIORS.md).
 
 Reusable layouts use [composition recipes](SCENE_COMPOSITION.md): create actors/placements, save, then **Scene preview → Create scene from composition**, review, and save an independent Scene2D. Its instance identities and inheritance are preserved; subsequent edits do not synchronize the two sources.
 
@@ -142,7 +142,7 @@ External IDE/LSP integration is still planned: document URI, language, version, 
 <a id="工程起始模板包"></a>
 ## Observe build task output
 
-In the working-tree local build panel, normal status polls keep domain results and omit repeated raw logs/event tails. The behavior list reads retained event pages while the build tab is visible. Expand **Raw details and logs** to read log pages; close the section to stop requesting logs. Missing retained history is reported as a gap rather than reconstructed. A bounded page may need **Continue reading output**. Refresh/reopen can retry a failed read; it does not start another build.
+In the local build panel, normal status polls keep domain results and omit repeated raw logs/event tails. The behavior list reads retained event pages while the build tab is visible. Expand **Raw details and logs** to read log pages; close the section to stop requesting logs. Missing retained history is reported as a gap rather than reconstructed. A bounded page may need **Continue reading output**. Refresh/reopen can retry a failed read; it does not start another build.
 
 Execution cancellation still uses the ordinary Cancel action. Output drained during cancellation remains observable, and closing the panel stops its read without canceling the execution job. Old task responses cannot replace a new task's output. These raw tails are separate from validated runtime events, diagnostics and source navigation. The independently granted [Lese task read scope](LESELANG_CONTROL.md#host-task-read-scope) uses the same job owner through the local API, while the graphical Lese source dialog remains a saved-World editor. See [scoped verification](test-results/project-job-output/README.md).
 

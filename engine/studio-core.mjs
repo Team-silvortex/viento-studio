@@ -1,4 +1,5 @@
 import { validateSceneSourceReceipt } from './scene-source-task.mjs';
+import { captureJsonSourceQueryRequest, validateJsonSourceQueryReceipt } from './json-source-query-contract.mjs';
 
 // Hosts inject the Rust module bytes once. Missing or unsupported modules leave
 // reading available; operations fail explicitly instead of using JS rules.
@@ -10,6 +11,7 @@ let runtime = null, loadError = null, dispatching = false, initialization = null
 const GEOMETRY_OPERATIONS = new Set(['move', 'align', 'validateBatch']);
 const DRAFT_OPERATIONS = new Set(['create', 'setPositions', 'undo', 'redo', 'reset', 'read', 'close'].map(name => `layoutDraft.${name}`));
 const SOURCE_OPERATIONS = new Set(['sceneSource.inspect', 'sceneSource.patch']);
+const JSON_SOURCE_QUERY_OPERATIONS = new Set(['jsonSource.locate']);
 const COMPOSITION_OPERATIONS = new Set(['sceneComposition.expand']);
 const COMPOSITION_PATCH_OPERATIONS = new Set(['sceneComposition.patchOverrides', 'sceneComposition.editOverrides']);
 const COMPOSITION_POSITION_OPERATIONS = new Set(['sceneComposition.patchPositions']);
@@ -243,6 +245,23 @@ export function dispatchStudioCoreSource(request) {
     if (!record(result, ['protocolVersion', 'ok', 'source'])) throw new Error('Rust core returned an incompatible source response.');
     validateSceneSourceReceipt(result.source, input);
   }).source;
+}
+
+// Independent capability: loading an older protocol-1 core does not disable its
+// existing domains. Missing source-query support fails only this new interface.
+export function getStudioCoreJsonSourceQueryMetadata() {
+  const ready = Boolean(runtime && typeof runtime.viento_core_json_source_query_version === 'function'
+    && runtime.viento_core_json_source_query_version() === 1);
+  return Object.freeze({ schemaVersion: 1, backend: 'rust-wasm', ready,
+    ...(ready ? {} : { errorCode: 'studio_core_unavailable' }) });
+}
+export function dispatchStudioCoreJsonSourceQuery(request) {
+  const captured = captureJsonSourceQueryRequest(request);
+  if (!getStudioCoreJsonSourceQueryMetadata().ready) throw unavailable();
+  return dispatch(captured, JSON_SOURCE_QUERY_OPERATIONS, (result, input) => {
+    if (!record(result, ['protocolVersion', 'ok', 'jsonSourceQuery'])) throw new Error('Rust core returned an incompatible JSON source query response.');
+    validateJsonSourceQueryReceipt(result.jsonSourceQuery, input);
+  }).jsonSourceQuery;
 }
 
 // Experimental composition returns an ordinary v3 scene and separate recipe

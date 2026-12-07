@@ -205,3 +205,39 @@ test('actual parent field ABA, selected binding changes and suspend/resume revok
     const before = h.el('Parameters').value; pending.resolve(directory(id(20))); await settle(); assert.equal(h.el('Parameters').value, before); assert.equal(h.commands.length, 0); assert.equal(h.el('BindingList').value, second);
   }
 });
+
+const stateMenu = () => '[\r\n {"id":"again","label":"Retry","command":"retry","targetSceneId":"' + id(3) + '","values":{"score":0e0,"health":3}},\r\n {"id":"restart","label":"Restart","command":"restart","values":{"door_open":false,"note":"雪😀"}}\r\n]';
+const stateParameters = () => parameters().replace(JSON.stringify(menu()), JSON.stringify(stateMenu()));
+const stateSelect = (h, value) => { h.el('ValuesSelect').value = value; h.el('ValuesSelect').dispatch('change'); };
+const stateInput = (h, suffix, value, event = 'input') => { h.el('Values' + suffix).value = value; h.el('Values' + suffix).dispatch(event); };
+async function stateLoad(h, item = 'again') { await h.load(); await h.assembly(); stateSelect(h, item); h.el('ValuesLoad').click(); await settle(); }
+
+test('first-menu typed retry and restart state values require explicit apply and preserve every outer token and semantic no-op review', async t => {
+  for (const item of ['again', 'restart']) {
+    const h = await helperFixture(t, { context: { content: stateParameters() } }), before = h.state.content; await stateLoad(h, item); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+    h.el('ValuesApply').click(); await settle(); assert.equal(h.state.content, before); assert.equal(h.approved(), true); assert.match(h.el('Status').textContent, /状态值未变化/);
+    h.el('ValuesAdd').click(); stateInput(h, 'Row2Key', 'author_note'); stateInput(h, 'Row2Type', 'string', 'change'); stateInput(h, 'Row2Value', '明示 😀 <b>'); assert.equal(h.state.content, before);
+    h.el('ValuesApply').click(); await settle(); assert.equal(h.applied.length, 1); assert.equal(h.approved(), false); const after = JSON.parse(h.state.content.replace(/^\uFEFF/, '')), inner = JSON.parse(after.items_json);
+    assert.equal(inner.find(row => row.id === item).values.author_note, '明示 😀 <b>'); assert.equal(h.state.content, before.replace(JSON.stringify(stateMenu()), JSON.stringify(after.items_json))); assert.match(h.state.content, /"number":1e2/); assert.match(h.state.content, /"zero":-0/);
+  }
+});
+
+test('first-menu invalid state drafts survive refresh and issue no reads; explicit Clear then Apply removes only the selected overlay', async t => {
+  const h = await helperFixture(t, { context: { content: stateParameters() } }), before = h.state.content; await stateLoad(h); stateInput(h, 'Row0Value', '1e-');
+  for (const language of ['en', 'ja', 'zh']) { h.language(language); assert.equal(h.el('ValuesRow0Value').value, '1e-'); assert.equal(h.el('ValuesApply').disabled, true); }
+  h.el('ValuesApply').dispatch('click'); await settle(); assert.equal(h.reads.length, 2); assert.equal(h.state.content, before); assert.equal(h.approved(), true);
+  h.el('ValuesClear').click(); assert.equal(h.state.content, before); h.el('ValuesApply').click(); await settle(); const items = JSON.parse(JSON.parse(h.state.content.replace(/^\uFEFF/, '')).items_json); assert.deepEqual(items[0].values, {}); assert.deepEqual(items[1].values, { door_open: false, note: '雪😀' });
+});
+
+test('first-menu state fill rejects changed sources, pending review, typed-row ABA and detached controls during saved-directory revalidation', async t => {
+  for (const mutate of [h => { h.state.pending = true; h.controller.refresh(); h.state.pending = false; h.controller.refresh(); }, h => { h.state.content += ' '; h.controller.refresh(); }, h => { stateInput(h, 'Row0Value', '4'); stateInput(h, 'Row0Value', '0'); }, h => h.el('ValuesRow0Value').remove(), h => h.controller.reset()]) {
+    const pending = deferred(), h = await helperFixture(t, { context: { content: stateParameters() }, read: (request, count) => count === 3 ? pending.promise : directory(request.assemblyObjectId) }); await stateLoad(h); stateInput(h, 'Row1Value', '9'); h.el('ValuesApply').click(); await settle(); mutate(h); const before = h.state.content; pending.resolve(directory(id(20))); await settle(); assert.equal(h.state.content, before); assert.equal(h.applied.length, 0); assert.equal(h.approved(), true);
+  }
+});
+
+test('actual first-create parent revokes review only after effective typed state insertion and ordinary Check and Save use that proposal', async t => {
+  const h = await parentFixture(t); h.set('Parameters', stateParameters()); await h.click('Check'); const before = h.el('Parameters').value; await h.load();
+  const value = suffix => h.element('sceneBehaviorCreateMenuValues' + suffix); value('Select').value = 'again'; value('Select').dispatch('change'); value('Load').click(); await settle(); assert.equal(h.el('Save').disabled, false);
+  value('Row1Value').value = '5'; value('Row1Value').dispatch('input'); assert.equal(h.el('Parameters').value, before); assert.equal(h.el('Save').disabled, false); value('Apply').click(); await settle(); assert.equal(h.el('Save').disabled, true); const changed = h.el('Parameters').value; assert.notEqual(changed, before);
+  await h.click('Check'); assert.equal(h.el('Save').disabled, false); await h.click('Save'); assert.equal(h.commands.at(-1).mode, 'apply'); assert.equal(JSON.parse(JSON.parse(h.commands.at(-1).content).bindings[0].parameters.items_json)[0].values.health, 5);
+});

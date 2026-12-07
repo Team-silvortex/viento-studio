@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "node": "v24.21.0",
+  "sourcesBefore": {
+    "crates/viento-studio-core/src/json_source_query.rs": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+    "crates/viento-studio-core/src/scene_source.rs": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+    "crates/viento-studio-core/src/lib.rs": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "assertions": 308,
+  "sourceCases": 89,
+  "queries": 630,
+  "rawNativeCases": 101,
+  "observations": [
+    "The unchanged 128 KiB source cap dominates the 100000 value-node cap for dense legal scalar arrays; no independent 100000-node acceptance claim is made."
+  ],
+  "sourcesAfter": {
+    "crates/viento-studio-core/src/json_source_query.rs": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+    "crates/viento-studio-core/src/scene_source.rs": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+    "crates/viento-studio-core/src/lib.rs": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "binarySha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43",
+  "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+}

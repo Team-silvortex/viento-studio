@@ -14,7 +14,7 @@ import { validateProjectAssemblyPlan } from '../../engine/project-assembly-plan-
 import { sceneRestartCapabilities, SCENE_RESTART_CAPABILITY } from '../../engine/scene-restart-capability.mjs';
 import { buildTargetIdentity } from '../../engine/build-target.mjs';
 import { buildError } from './node-build-snapshot.mjs';
-import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
+import { attachSavedDiagnosticLocations } from '../../engine/diagnostic-source-locations.mjs';
 
 export const DEFAULT_EXECUTION_BACKEND = 'org.viento.godot4';
 const methods = ['availability', 'identify', 'generate', 'fingerprint', 'executePhase', 'diagnostics', 'createEventReader', 'cleanupProject'];
@@ -85,18 +85,7 @@ export function executionPhaseDiagnostics(adapter, result, plan) {
 // Resolve navigation against frozen author data, never executable output paths.
 // Adapters supply semantic pointers; JSON editor details stay in this layer.
 export function attachFrozenDiagnosticSources(diagnostics, documents, objectIds) {
-  const eligible = new Set(objectIds), parsed = new Map();
-  return diagnostics.map(item => {
-    if (!eligible.has(item.objectId)) return item;
-    const document = documents.find(document => document.record?.id === item.objectId && document.sourcePath === item.sourcePath);
-    if (!document || typeof document.content !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(document.sourceRevision)) return item;
-    let sourceRange = item.sourceRange;
-    if (document.sourcePath.toLowerCase().endsWith('.json') && typeof item.propertyPath === 'string') {
-      if (!parsed.has(document)) parsed.set(document, parseJsonSource(document.content));
-      sourceRange = locateJsonSource(parsed.get(document), item.propertyPath, { nearest: true }) || sourceRange;
-    }
-    return { ...item, sourceRevision: document.sourceRevision, ...(sourceRange ? { sourceRange: { ...sourceRange } } : {}) };
-  });
+  return attachSavedDiagnosticLocations(diagnostics, documents, objectIds);
 }
 
 function relativePath(value) {

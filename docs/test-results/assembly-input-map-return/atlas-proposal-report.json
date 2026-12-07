@@ -1,0 +1,69 @@
+{
+  "status": "applied",
+  "output": "/home/chiharukiryu/cdev/viento-studio/docs/function-atlas.json",
+  "baselineSha256": "dc4b36833bef3864992da8ec9e2a120fe27abc0e15b15cdfe4d4307195372e17",
+  "outputSha256": "09a86dcd98c3075cc6f260dfbeccc8674dd7eb616727895816c1a5a7c55e6931",
+  "acceptancePath": "docs/test-results/assembly-input-map-return/README.md",
+  "acceptanceSha256": "4bcf43121d0df8bf2ea78260c807433e6780901c43016046e7c2b9fe110b62fb",
+  "modifiedExistingFeatures": [
+    "build.project_assembly"
+  ],
+  "modifiedExistingImplementations": [
+    "i328"
+  ],
+  "modifiedExistingBindings": [
+    "b502"
+  ],
+  "appendedPaths": [
+    "web/modules/app-assembly-input-map-return.js",
+    "web/modules/app-input-map.js",
+    "web/modules/app-studio-system.js",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs"
+  ],
+  "appendedEvidence": [
+    "e4179",
+    "e4180",
+    "e4181",
+    "e4182",
+    "e4183"
+  ],
+  "appendedWorkflow": "assembly-input-map-return",
+  "verifiedExistingWorkflowAxisIds": [
+    "build.project_assembly",
+    "authoring.document-edit",
+    "world.query",
+    "studio.leselang_control",
+    "build.snapshot_plan",
+    "backend.project_delivery"
+  ],
+  "counts": {
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencies": 701,
+    "evidence": 4183,
+    "workflows": 188
+  },
+  "deltas": {
+    "functions": 0,
+    "implementations": 0,
+    "bindings": 0,
+    "cells": 0,
+    "dependencies": 0,
+    "evidence": 5,
+    "workflows": 1,
+    "implementationPaths": 6,
+    "bindingEvidenceReferences": 5,
+    "featureBoundaryEntries": 2
+  },
+  "historicalEvidencePrefixExact": true,
+  "historicalWorkflowPrefixExact": true,
+  "historicalPathsAndReferencesPrefixExact": true,
+  "allScoresAndReasonsExact": true,
+  "allOldNextValuesExact": true,
+  "sourceSnapshotUntouched": true,
+  "next": "Root may apply only after final README exists with an explicit accepted hash, then run scripts/function-atlas.mjs --write --refresh-sources and the read-only atlas check. This updater generates no views and claims no new feature score."
+}

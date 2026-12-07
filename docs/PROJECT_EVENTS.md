@@ -3,7 +3,7 @@
 
 Godot project behaviors publish one scalar payload to explicit subscribers in the current scene. For example, item.collected updates [shared state](PROJECT_SHARED_STATE.md) then requests another [assembly member](PROJECT_ASSEMBLY.md#运行中切换场景). Events belong to a session, subscriptions to a visit. Switching preserves history/revokes old subscribers; a new scene receives no past events. Persist cross-scene results explicitly in state. This is not a save, network message, or durable task queue.
 
-This guide describes source **0.3.3**; [Status](STATUS.md) separates the locally verified **0.2.0** installation. Earlier conditions remain in [history](history/runtime-guides-2026-10-25.md#项目事件) and the exact [Chinese reference](PROJECT_EVENTS.zh-CN.md). [Protocol selection](PROJECT_BUILD.md#当前项目协议选择) depends on frozen content. Animation [playback scope](SCENE_ANIMATION.md#为正式运行选择播放范围) is saved explicitly, never inferred from names/messages.
+This guide describes source **0.3.5**; [Status](STATUS.md) separates the locally verified **0.2.0** installation. Earlier conditions remain in [history](history/runtime-guides-2026-10-25.md#项目事件) and the exact [Chinese reference](PROJECT_EVENTS.zh-CN.md). [Protocol selection](PROJECT_BUILD.md#当前项目协议选择) depends on frozen content. Animation [playback scope](SCENE_ANIMATION.md#为正式运行选择播放范围) is saved explicitly, never inferred from names/messages.
 
 <a id="编辑器路径"></a>
 ## Editor workflow

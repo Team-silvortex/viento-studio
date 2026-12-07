@@ -3,7 +3,7 @@
 
 Studio manages generated backend projects separately from author projects: registration, inspection, explicit run selection, inventory review, generated-project delivery, and protected cleanup. Godot and Bevy share management ports; [Backend middleware](BACKEND_MIDDLEWARE.md) defines each generator/executor and [Bevy](BEVY_BACKEND.md) distinguishes its two channels.
 
-This is current source **0.3.3** documentation. The reference-game composition included in 0.3.3 uses these existing contracts; the locally verified installation remains **0.2.0**. See [Status](STATUS.md), [Roadmap](ROADMAP.md), and the exact [retained Chinese reference](BACKEND_PROJECTS.zh-CN.md). Generated-project ZIPs still require recipient tools and are not standalone game releases.
+This is current source **0.3.5** documentation. The reference-game composition included in 0.3.3 uses these existing contracts; the locally verified installation remains **0.2.0**. See [Status](STATUS.md), [Roadmap](ROADMAP.md), and the exact [retained Chinese reference](BACKEND_PROJECTS.zh-CN.md). Generated-project ZIPs still require recipient tools and are not standalone game releases.
 
 <a id="作者内容与生成工程"></a>
 ## Author content and generated projects

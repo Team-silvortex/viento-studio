@@ -1,0 +1,9 @@
+{
+  "file": "scripts/tests/studio-core.test.mjs",
+  "onlyAddedLine": "      await fs.copyFile(new URL('../../engine/json-source-query-contract.mjs', import.meta.url), path.join(engineDirectory, 'json-source-query-contract.mjs'));",
+  "wholeOriginalSourceReconstructedExactly": true,
+  "purpose": "The isolated loader fixture copies studio-core.mjs into a temporary engine folder; its new sibling import must be copied too. Existing missing/corrupt WASM checks and assertions are unchanged.",
+  "oldSha256": "5df42fb54d775c9ee101ecce3c6d973d8aff0df2f32449711d1bb35e985ef63f",
+  "newSha256": "263fdfe70b67821155c158c0a4aef77a4d1194a42161bdb58329cd1361bf586a",
+  "testsRerun": false
+}

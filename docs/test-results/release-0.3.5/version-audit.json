@@ -1,0 +1,116 @@
+{
+  "format": "viento.release-version-audit",
+  "version": 1,
+  "status": "passed",
+  "fromProductVersion": "0.3.3",
+  "newProductVersion": "0.3.5",
+  "priorHead": "2d329e65acb51a126099b1a409e63422a629dfa2",
+  "priorHeadSubject": "0.3.4",
+  "priorHeadMetadataVersion": "0.3.3",
+  "reason": "Do not reuse the already pushed 0.3.4 commit identity; numeric metadata had remained 0.3.3. No history rewrite.",
+  "androidVersionCode": 1003005,
+  "macOSBundleVersion": "1.3.5",
+  "files": [
+    {
+      "path": "VERSION",
+      "beforeSha256": "a0dc8325e2fbe558e09bf7d61260ca378151b0a3f875dd8b46ecd3693e34c10b",
+      "afterSha256": "d5d1d767be9218f02ebda081a83a2b2fede85055e910e5a94a09329966486fcc",
+      "beforeBytes": 6,
+      "afterBytes": 6
+    },
+    {
+      "path": "package.json",
+      "beforeSha256": "59ccf17d3f9e0d696309208f081043b14ac13c015e7f3d827a2f12b7e1e71584",
+      "afterSha256": "e8a4bd4caec25e2036ab99d64aa84ac0c6304bd7e07c9fc501ba87d9184bdeb7",
+      "beforeBytes": 2160,
+      "afterBytes": 2160
+    },
+    {
+      "path": "package-lock.json",
+      "beforeSha256": "f3e528f5dfe2eeea0a6a84d56af9f303453ef2de5cca7ef44b7d5baa5ab08e4f",
+      "afterSha256": "3c4b1ae121216b9c8ee050df7ad534a1984cc37420a09d3d03af505922dd445d",
+      "beforeBytes": 11303,
+      "afterBytes": 11303
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "beforeSha256": "6380d6739c93d76ef3b84dd58fafa4b390fac22d1f972a29fc92522c01b135e4",
+      "afterSha256": "ef48fe5c24823c75d8488448dc5faf23e8135441573ca6d6722eb9b1759a3a79",
+      "beforeBytes": 1728,
+      "afterBytes": 1728
+    },
+    {
+      "path": "src-tauri/tauri.android.conf.json",
+      "beforeSha256": "b2f81083f5ecc86039861fc1f1dc87cb4b9d6733afeade3e5d9d0209ebc572b7",
+      "afterSha256": "f8db4fe9f247594c6a19a7c8d2ef0ecfa0beffcd0d7f8072c298502713ecabe4",
+      "beforeBytes": 802,
+      "afterBytes": 802
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "beforeSha256": "b0d7901ef05078abf4eebaa44563aa77a75d065b9f38f9ae64cff2916627cb62",
+      "afterSha256": "3d5b290f3ae4f3eefbf2c76c131107b92551769f6fab4951aec2ee936cc716a7",
+      "beforeBytes": 1447,
+      "afterBytes": 1447
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "beforeSha256": "67c376717147e39f3ec431b92bd144d4591b9f00ea6a915df22907b36dfecfe3",
+      "afterSha256": "757098d9a077f21a10363a54c3e9e6c37ccea7ab7a31c857decbc576d6ee37ac",
+      "beforeBytes": 130112,
+      "afterBytes": 130112
+    },
+    {
+      "path": "web/index.html",
+      "beforeSha256": "89721d6b002f782f215eff88cdc71f051b28212d151c7255c5706d5f6f10221a",
+      "afterSha256": "c4d42248c4ba47b16b7a39cccb95195430fea8708cb82061244478b4c16fb12d",
+      "beforeBytes": 22633,
+      "afterBytes": 22633
+    },
+    {
+      "path": "desktop/ui/index.html",
+      "beforeSha256": "e3c93f7ce6883a9229a29ac39d3a475686bc96277d41dababd74bf1f6903acf4",
+      "afterSha256": "7092508a0375a099774476b9d549ec517966dd5d62866cdf20ff384bece7fdfd",
+      "beforeBytes": 3747,
+      "afterBytes": 3747
+    }
+  ],
+  "unrelatedJsonFieldsAndDependencyVersionsPreserved": true,
+  "trailingNewlinePreserved": true,
+  "tagCreated": false,
+  "versionTests": {
+    "command": "node --test --test-reporter=tap scripts/tests/version.test.mjs",
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "skipped": 0,
+    "log": "version-tests.tap",
+    "sha256": "a2ac9855da7dbf3f7984a05af1f64f3bc84abed373af123f5fc8cce1b77cfa30"
+  },
+  "preflight": {
+    "status": "passed",
+    "release": {
+      "version": "0.3.5",
+      "buildVersion": "0.3.5"
+    },
+    "installer": {
+      "androidVersionCode": 1003005,
+      "macOSBundleVersion": "1.3.5"
+    },
+    "next": "0.3.6"
+  },
+  "remoteCheckReportedByRoot": {
+    "main": "2d329e65acb51a126099b1a409e63422a629dfa2",
+    "queriedTags": [
+      "0.3.4",
+      "v0.3.4",
+      "0.3.5",
+      "v0.3.5"
+    ],
+    "matchingTags": []
+  },
+  "reproCommands": [
+    "node --test --test-reporter=tap scripts/tests/version.test.mjs",
+    "node --input-type=module -e \"import {verifyReleaseVersions} from './desktop/version.mjs'; console.log(await verifyReleaseVersions())\""
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "probes": [
+    {
+      "probe": "invalid scope and nonboolean dryRun reject without deletion",
+      "passed": true
+    },
+    {
+      "probe": "later selected parent symlink rejects complete plan before an earlier cache can be removed",
+      "passed": true
+    },
+    {
+      "probe": "recent workspace external asset binding inside an earlier Rust target blocks deletion",
+      "passed": true
+    },
+    {
+      "probe": "malformed recent library paths fail closed before deleting caches",
+      "passed": true
+    },
+    {
+      "probe": "dry run is read-only; Rust apply unlinks nested symlink without traversing it and keeps all prepared/download scopes",
+      "passed": true,
+      "plan": {
+        "logicalBytes": 138,
+        "allocatedBytes": 4096,
+        "files": 1,
+        "directories": 1,
+        "symlinks": 1
+      }
+    },
+    {
+      "probe": "legacy cleanBuilds returns the same relative path array for scoped dry runs",
+      "passed": true
+    }
+  ],
+  "fixtureScope": "Only newly created temporary roots were passed to apply. The actual repository was never passed to cleanup."
+}

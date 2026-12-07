@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T04:12:33.421498+00:00",
+  "status": "passed",
+  "production": {
+    "engine/leselang-control.mjs": {
+      "beforeSha256": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+      "afterSha256": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+      "exactlyDeclaredAdditions": true
+    },
+    "engine/leselang-control-manifest.mjs": {
+      "beforeSha256": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+      "afterSha256": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921",
+      "exactlyDeclaredAdditions": true
+    },
+    "scripts/lib/leselang-service.mjs": {
+      "beforeSha256": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+      "afterSha256": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc",
+      "exactlyDeclaredAdditions": true
+    }
+  },
+  "oldTaskDeclarationExact": true,
+  "oldPublishersExact": {
+    "publicProposal": true,
+    "previewPublisher": true,
+    "applyPublisher": true
+  },
+  "allPreviousServiceSourceExactAfterRemovingOnlyDeclaredPureWiring": true,
+  "previousSdkRuntimeToolAndCliBaselineExact": {
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/lib/leselang-tool.mjs": "39b7f47f2eb7b6e9feb7888f95054ae0b7bb6da627e7058d7a3add60edb1add7",
+    "scripts/prepare-leselang.mjs": "6f1695f0b12de925450680b5961d7688d22b463468705cfccc7d743bfc7b6135",
+    "scripts/leselang.mjs": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8",
+    "scripts/vendor/leselang/LICENSE": "2b8d458c11298b97994297056d41b07644b5a17644c42387e9bea1d083e3360e",
+    "scripts/vendor/leselang/README.md": "e510d67fea5dc972493c5cbed0ed80bf90993549a2a57f3144ddc9a7655250a5",
+    "scripts/vendor/leselang/agent/data.js": "170fe4da4c70a689ccd86ac9f365daf836359ae512026cce5ac3001994fae0f4",
+    "scripts/vendor/leselang/agent/registered-application.js": "04d91f7bbc1c847a84e4348ce8394131360bab2f8b79b023f8be2d26a42b3339",
+    "scripts/vendor/leselang/agent/registered-evidence.js": "c7e2f2e0120a3a68e682289218590a336886b408171d311b8e284ac164d7c622",
+    "scripts/vendor/leselang/agent/registered-host.js": "20cadb523e2503ab3c654bd3c381bafdb2bd1263005b30132185d2aa52da726b",
+    "scripts/vendor/leselang/agent/session.js": "c224aebc739aadce0fea5ceea82e8f72dded1eb0089f3374fd91173a4b219510",
+    "scripts/vendor/leselang/agent/workflow-bindings.js": "3b6d5ffd84e1b2b4257e6eccd5abb11bea50622841c10cdbcb9018f5aeed56fc",
+    "scripts/vendor/leselang/agent/workflow.js": "dab0cfc21852d990591db91ff5db5fcb8333512093c48a6b0166ea34ef23a96f",
+    "scripts/vendor/leselang/bridge.js": "9c78fba4c4baaf851743dc94ba97af2f9b8ab0f6233db3f3908b23825130b523",
+    "scripts/vendor/leselang/dom/controls.js": "a0ee098ac281034bed053a246dee079926a351450ccf9814ea989ccba3ee0ec6",
+    "scripts/vendor/leselang/dom/index.js": "828f057533bb241645e9f47be4d5b92e2cbab856e428ad3a701025b8cc3d59fd",
+    "scripts/vendor/leselang/index.js": "6abafbe595108a57cd0542d3018918c76c6d620b72c569ba778d4f9b1c9854bb",
+    "scripts/vendor/leselang/node/index.js": "0a3d5dd030e10a90c861e182f08a43832cf8cd4717c6c63e347e5244ffc6a40a",
+    "scripts/vendor/leselang/node/operation-host.js": "42150c567706e7cb9c9c5f006682fd357c1ebe7ef5cf57c0c4bb670bac83ec33",
+    "scripts/vendor/leselang/node/transport.js": "898031f5167e9c9a526db63cdb7397ecd2cd1824399299a5b7e472f253b0843d",
+    "scripts/vendor/leselang/node/worker-profile.js": "d285eccb690e6e6f477d8e76c0325e68e9360683d05e3b2058a580530d307db9",
+    "scripts/vendor/leselang/operations/index.js": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24",
+    "scripts/vendor/leselang/provenance.json": "db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e",
+    "scripts/vendor/leselang/providers/model.js": "c59fe9dbd1eedaa57f7f535f75a4343f99af27eb18d39b678af09d7bdd6c4ae1",
+    "scripts/vendor/leselang/providers/semantic.js": "d9bb52910774a795dc867dc3ca2bc5e8c35c156d43c3d4d7f97f98782e7164db",
+    "scripts/vendor/leselang/semantics/authoring.js": "5c46566dd04750575b07ca7f0a09a50b94d8523ec19d01490e9d66ac29c35606",
+    "scripts/vendor/leselang/semantics/catalog.js": "f069eb742f197be385551ed507d11a3ecf711c564e4d53e2d2eef7599ba83799",
+    "scripts/vendor/leselang/semantics/declarations.js": "8bceb14d6b321a35f0a185a5e61626a52f1c16d21d6fd625f432ef381322dee9",
+    "scripts/vendor/leselang/semantics/index.js": "6e3d57c76ec489442fe97cb4f998088f09ea36d8f92c0c38afd71c977a4b817d",
+    "scripts/vendor/leselang/semantics/json.js": "9ab9dbd85a71c9abc71fc517cbe17b38bbdab873b594cab00ed0e74cfefc82b6",
+    "scripts/vendor/leselang/semantics/registered-task.js": "82acd0b4eedaa5104763f2e5b83b3ceee22901a0b82d27a52c95f95e56080b5e",
+    "scripts/vendor/leselang/semantics/report.js": "493cb77aa937fe4c182565a882544c32a99798f078bf95b386ef67ab1215433b",
+    "scripts/vendor/leselang/semantics/source.js": "648123e2034837b7d03ab2647cd700fb7815d56c9204f9944786725875197655",
+    "scripts/vendor/leselang/verification.js": "024ef8b35e9a8b1ddce3467f6c27d2e376af2225200d1af484b6f165f3a45714"
+  },
+  "protectedFileCount": 34,
+  "scope": "Baseline-relative exact source preservation; no old proof, schema, runtime, publisher, vendor or CLI edits. The new source is two declaration/policy rows, one import, one output-budget helper and two handlers only."
+}

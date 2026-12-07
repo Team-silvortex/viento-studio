@@ -1,0 +1,333 @@
+{
+  "startedAt": "2026-12-07T01:07:59.087Z",
+  "browser": "Chrome/158.0.8127.36",
+  "steps": [
+    "Real browser plan → Godot build → headless runtime: ready, moving, idle, finished.",
+    "Real graphical preview reaches ready; close/reopen panel retains the active task; Cancel stops the owned runtime.",
+    "Invalid actor speed reports source JSON pointer; Japanese 390px dialog fits; diagnostic opens scene source document.",
+    "Unsaved draft blocks planning/build/runs; returning preserves every character and caret; all authoring files remain unchanged."
+  ],
+  "jobs": [
+    {
+      "id": "5ccd7882-f856-4d77-b1e5-eff84210f531",
+      "kind": "plan",
+      "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "backendId": "org.viento.godot4",
+      "status": "succeeded",
+      "phase": "completed",
+      "createdAt": "2026-12-07T01:08:00.384Z",
+      "diagnostics": [],
+      "events": [],
+      "logs": "",
+      "retention": {
+        "logs": {
+          "unit": "utf16-code-units",
+          "limit": 32768,
+          "total": 0,
+          "retained": 0,
+          "dropped": 0
+        },
+        "events": {
+          "unit": "records",
+          "limit": 128,
+          "total": 0,
+          "retained": 0,
+          "dropped": 0
+        }
+      },
+      "plan": {
+        "snapshotId": "sha256:d94db377cf2059d868ff6c323d833ab907b1454fce225703550768941ed85737",
+        "title": "Viento Scene2D",
+        "actorCount": 1,
+        "resourceCount": 1
+      },
+      "runtime": null,
+      "finishedAt": "2026-12-07T01:08:00.407Z"
+    },
+    {
+      "id": "2409bb77-17de-4d54-bdba-2e5ec14e295c",
+      "kind": "build",
+      "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "backendId": "org.viento.godot4",
+      "status": "succeeded",
+      "phase": "completed",
+      "createdAt": "2026-12-07T01:08:01.866Z",
+      "diagnostics": [],
+      "events": [],
+      "logs": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Preparing files to reimport...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing pre-reimport operations...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | cccccccc-cccc-4ccc-8ccc-cccccccccccc.svg\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mreimport\u001b[22m | Finalizing Asset Import...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing post-reimport operations...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n",
+      "retention": {
+        "logs": {
+          "unit": "utf16-code-units",
+          "limit": 32768,
+          "total": 1743,
+          "retained": 1743,
+          "dropped": 0
+        },
+        "events": {
+          "unit": "records",
+          "limit": 128,
+          "total": 0,
+          "retained": 0,
+          "dropped": 0
+        }
+      },
+      "plan": null,
+      "runtime": null,
+      "buildId": "3d054f7a-df14-4e02-b735-b5888e2937f8",
+      "finishedAt": "2026-12-07T01:08:05.853Z"
+    },
+    {
+      "id": "a1ff6791-320b-4973-a3b1-4b9fdceb9982",
+      "kind": "run",
+      "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "backendId": "org.viento.godot4",
+      "buildId": "3d054f7a-df14-4e02-b735-b5888e2937f8",
+      "snapshotId": "sha256:d94db377cf2059d868ff6c323d833ab907b1454fce225703550768941ed85737",
+      "status": "succeeded",
+      "phase": "completed",
+      "createdAt": "2026-12-07T01:08:05.988Z",
+      "diagnostics": [],
+      "events": [
+        {
+          "actors": [
+            {
+              "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "position": [
+                200,
+                220
+              ],
+              "state": "idle"
+            }
+          ],
+          "event": "ready",
+          "protocol": 1,
+          "sceneObjectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+        },
+        {
+          "event": "state",
+          "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "protocol": 1,
+          "state": "moving"
+        },
+        {
+          "event": "state",
+          "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "protocol": 1,
+          "state": "idle"
+        },
+        {
+          "actors": [
+            {
+              "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "position": [
+                240,
+                220
+              ],
+              "state": "idle"
+            }
+          ],
+          "event": "finished",
+          "fixedDelta": 0.25,
+          "protocol": 1
+        }
+      ],
+      "logs": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Preparing files to reimport...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing pre-reimport operations...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | cccccccc-cccc-4ccc-8ccc-cccccccccccc.svg\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mreimport\u001b[22m | Finalizing Asset Import...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing post-reimport operations...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\nVIENTO_RUNTIME:{\"actors\":[{\"objectId\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"position\":[200.0,220.0],\"state\":\"idle\"}],\"event\":\"ready\",\"protocol\":1,\"sceneObjectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}\nVIENTO_RUNTIME:{\"event\":\"state\",\"objectId\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"protocol\":1,\"state\":\"moving\"}\nVIENTO_RUNTIME:{\"event\":\"state\",\"objectId\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"protocol\":1,\"state\":\"idle\"}\nVIENTO_RUNTIME:{\"actors\":[{\"objectId\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"position\":[240.0,220.0],\"state\":\"idle\"}],\"event\":\"finished\",\"fixedDelta\":0.25,\"protocol\":1}\n",
+      "retention": {
+        "logs": {
+          "unit": "utf16-code-units",
+          "limit": 32768,
+          "total": 2341,
+          "retained": 2341,
+          "dropped": 0
+        },
+        "events": {
+          "unit": "records",
+          "limit": 128,
+          "total": 4,
+          "retained": 4,
+          "dropped": 0
+        }
+      },
+      "plan": null,
+      "runtime": {
+        "format": "viento-runtime-observation",
+        "schemaVersion": 1,
+        "sceneObjectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "protocolVersion": 1,
+        "phase": "finished",
+        "sequence": 4,
+        "actors": [
+          {
+            "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "name": "Traveler / 旅人 / 旅人",
+            "position": [
+              240,
+              220
+            ],
+            "state": "idle",
+            "positionSample": "finished",
+            "positionCurrent": true,
+            "source": {
+              "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "sourcePath": "documents/scenes/demo.json",
+              "propertyPath": "/actors/0",
+              "sourceRevision": "sha256:795d2158efb32d59c090cbbe04f578aa4416271a1104b5732d3e79d6c2fa10ef"
+            }
+          }
+        ]
+      },
+      "finishedAt": "2026-12-07T01:08:10.866Z"
+    },
+    {
+      "id": "bd00ffc5-bf8e-4e74-b837-520ce2aa7a31",
+      "kind": "run",
+      "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "backendId": "org.viento.godot4",
+      "buildId": "3d054f7a-df14-4e02-b735-b5888e2937f8",
+      "snapshotId": "sha256:d94db377cf2059d868ff6c323d833ab907b1454fce225703550768941ed85737",
+      "status": "cancelled",
+      "phase": "completed",
+      "createdAt": "2026-12-07T01:08:11.218Z",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "build_process_cancelled",
+          "message": "Godot process cancelled.",
+          "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "sourcePath": "documents/scenes/demo.json",
+          "propertyPath": ""
+        }
+      ],
+      "events": [
+        {
+          "actors": [
+            {
+              "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "position": [
+                200,
+                220
+              ],
+              "state": "idle"
+            }
+          ],
+          "event": "ready",
+          "protocol": 1,
+          "sceneObjectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+        }
+      ],
+      "logs": "Godot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\n\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Started Project initialization (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Scanning file structure...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Loading global class names...\u001b[39m\u001b[0m\n[  33% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Verifying GDExtensions...\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Creating autoload scripts...\u001b[39m\u001b[0m\n[  66% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Initializing plugins...\u001b[39m\u001b[0m\n[  83% ] \u001b[90m\u001b[1mfirst_scan_filesystem\u001b[22m | Starting file scan...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mfirst_scan_filesystem\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Preparing files to reimport...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing pre-reimport operations...\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | cccccccc-cccc-4ccc-8ccc-cccccccccccc.svg\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mreimport\u001b[22m | Finalizing Asset Import...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started (Re)Importing Assets (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Executing post-reimport operations...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started Loading editor (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading editor layout...\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Loading docks...\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\nGodot Engine v4.7.2.stable.viento_audiofix1_ed1daf0bf - https://godotengine.org\npci id for fd 12: 10de:28e1, driver (null)\npci id for fd 13: 10de:28e1, driver (null)\npci id for fd 14: 10de:28e1, driver (null)\nglx: failed to create dri3 screen\nfailed to load driver: nvidia-drm\nOpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)\n\nVIENTO_RUNTIME:{\"actors\":[{\"objectId\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"position\":[200.0,220.0],\"state\":\"idle\"}],\"event\":\"ready\",\"protocol\":1,\"sceneObjectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}\n",
+      "retention": {
+        "logs": {
+          "unit": "utf16-code-units",
+          "limit": 32768,
+          "total": 2306,
+          "retained": 2306,
+          "dropped": 0
+        },
+        "events": {
+          "unit": "records",
+          "limit": 128,
+          "total": 1,
+          "retained": 1,
+          "dropped": 0
+        }
+      },
+      "plan": null,
+      "runtime": {
+        "format": "viento-runtime-observation",
+        "schemaVersion": 1,
+        "sceneObjectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "protocolVersion": 1,
+        "phase": "ready",
+        "sequence": 1,
+        "actors": [
+          {
+            "objectId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "name": "Traveler / 旅人 / 旅人",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle",
+            "positionSample": "ready",
+            "positionCurrent": true,
+            "source": {
+              "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "sourcePath": "documents/scenes/demo.json",
+              "propertyPath": "/actors/0",
+              "sourceRevision": "sha256:795d2158efb32d59c090cbbe04f578aa4416271a1104b5732d3e79d6c2fa10ef"
+            }
+          }
+        ]
+      },
+      "finishedAt": "2026-12-07T01:08:19.550Z"
+    },
+    {
+      "id": "2fb1b527-f141-4a5f-86ba-1ff3f3bc36f0",
+      "kind": "plan",
+      "sceneId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "backendId": "org.viento.godot4",
+      "status": "failed",
+      "phase": "completed",
+      "createdAt": "2026-12-07T01:08:20.660Z",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "build_actor_value",
+          "message": "Speed must be from 0 to 2000.",
+          "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          "sourcePath": "documents/scenes/demo.json",
+          "propertyPath": "/actors/0/speed",
+          "sourceRevision": "sha256:19094bcdad62b891789b7ddf656b3e31ba56a0b252202406238028b5f2fb9b3b",
+          "sourceRange": {
+            "start": 369,
+            "end": 384,
+            "encoding": "utf-16",
+            "propertyPath": "/actors/0/speed",
+            "exact": true
+          }
+        }
+      ],
+      "events": [],
+      "logs": "",
+      "retention": {
+        "logs": {
+          "unit": "utf16-code-units",
+          "limit": 32768,
+          "total": 0,
+          "retained": 0,
+          "dropped": 0
+        },
+        "events": {
+          "unit": "records",
+          "limit": 128,
+          "total": 0,
+          "retained": 0,
+          "dropped": 0
+        }
+      },
+      "plan": null,
+      "runtime": null,
+      "finishedAt": "2026-12-07T01:08:20.677Z"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Source editor served over real HTTP; packaged Tauri IPC and Android were not exercised.",
+    "Headless checks validate runtime logic only. Window preview evidence is recorded separately."
+  ],
+  "window": {
+    "ok": true,
+    "jobId": "bd00ffc5-bf8e-4e74-b837-520ce2aa7a31",
+    "renderer": [
+      "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+    ]
+  },
+  "labels": {
+    "title": "ビルドと実行",
+    "close": "エディターに戻る",
+    "diagnostic": "エラーbuild_actor_valueアクターのフィールド値が無効です。表示された位置を確認してください。原文を開く · documents/scenes/demo.json/actors/0/speed問題の位置情報{\n  \"index\": 0,\n  \"code\": \"build_actor_value\",\n  \"severity\": \"error\",\n  \"messageKey\": \"角色字段的值不符合要求，请检查标出的位置。\",\n  \"detail\": \"Speed must be from 0 to 2000.\",\n  \"sourcePath\": \"documents/scenes/demo.json\",\n  \"propertyPath\": \"/actors/0/speed\",\n  \"sourceRevision\": \"sha256:19094bcdad62b891789b7ddf656b3e31ba56a0b252202406238028b5f2fb9b3b\",\n  \"sourceRange\": {\n    \"start\": 369,\n    \"end\": 384,\n    \"encoding\": \"utf-16\",\n    \"propertyPath\": \"/actors/0/speed\",\n    \"exact\": true\n  }\n}"
+  },
+  "ok": true,
+  "finishedAt": "2026-12-07T01:08:23.013Z"
+}

@@ -3,7 +3,7 @@
 
 Two ordinary Godot author starters, introduced source0.2.10, connect start→play→result through existing scene requests, input maps, events, source review/save: **Switch scene by action** and **Switch scene by event**. They do not turn HUD into buttons or decide win/lose. [Menus](PROJECT_MENU.md), [pause](PROJECT_PAUSE.md), [retry](SCENE_RETRY.md), and [restart](SCENE_RESTART.md) now provide separate facilities.
 
-This guide follows source **0.3.3**, not the locally verified **0.2.0** installation. [Status](STATUS.md) separates evidence. The exact preceding document remains in [Chinese](SCENE_NAVIGATION.zh-CN.md); earlier version/boundary wording is historical.
+This guide follows source **0.3.5**, not the locally verified **0.2.0** installation. [Status](STATUS.md) separates evidence. The exact preceding document remains in [Chinese](SCENE_NAVIGATION.zh-CN.md); earlier version/boundary wording is historical.
 
 <a id="在内置编辑器中设置三个场景"></a>
 ## Configure start, play, and result

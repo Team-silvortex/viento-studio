@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "checks": [
+    "Exact 4096-byte complete outer scalar no-op retains -0 / escaped Unicode and is accepted by actual VM.",
+    "Individually bounded Unicode input values cause complete UTF-8 outer overflow; actual VM rejects with scalar_limit, never truncates.",
+    "A failed overflow retires its run; next pure run succeeds with explicit empty values and no retained proposal.",
+    "All runs use only World-read grant, dispatch zero author commands, and preserve every disposable-author byte."
+  ],
+  "actualRustVM": true,
+  "worker": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+  "writerCalls": 0,
+  "sourceHashesBefore": {
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "2f2b2af2ff88496ba111585854b3f758c80339a01d1854e0ef123d4bb339b8a7"
+  },
+  "sourceHashesAfter": {
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "scripts/tests/leselang-menu-state-values.test.mjs": "2f2b2af2ff88496ba111585854b3f758c80339a01d1854e0ef123d4bb339b8a7"
+  },
+  "fixtureAuthorUnchanged": true
+}

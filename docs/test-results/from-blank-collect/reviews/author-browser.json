@@ -1,0 +1,44 @@
+{
+  "owner": "mainline_pipeline_audit",
+  "files": {
+    "scripts/tests/from-blank-collect-smoke.mjs": "f5cf4426196dfd21c4bf5664adb7026e232e54197db1dee2fefe475fdab3e80e"
+  },
+  "finalAttempt": "/tmp/viento-from-blank-collect-20261207/browser-attempt-6",
+  "browserSha256": "75038da568617b830e84db1a8203a69b3159f4d885bcf080cb8e1d1e72b1bc1d",
+  "sourcesBeforeAfterCurrent": true,
+  "sampleBeforeAfter": true,
+  "productionSources": 835,
+  "screenshots": 6,
+  "stages": 14,
+  "vmRuns": 22,
+  "failures": [
+    "attempt1/2 ordinary document button sequence",
+    "attempt3 asynchronous reference directory sequence",
+    "attempt5 explicit input map default removal required"
+  ],
+  "intermediateSuccess": "attempt4 was superseded after stricter source/input assertions; no current-source claim",
+  "vmCounts": {
+    "pureParameterSets": 8,
+    "instanceSummary": 1,
+    "savedObjectSummary": 13,
+    "total": 22
+  },
+  "authorFiles": 28,
+  "registeredDocuments": 13,
+  "currentWorldOperations": 29,
+  "runtimeProtocol": 4,
+  "currentEffectCounts": {
+    "read": 21,
+    "pure": 6,
+    "propose": 2
+  },
+  "finalInputActions": [
+    {
+      "name": "start_retry",
+      "keys": [
+        "Enter"
+      ]
+    }
+  ],
+  "scope": "From initialized official blank template, ordinary GUI authoring with explicitly reused reference TXT; one moving player/one collectible/two scenes, no native gameplay claim within browser report."
+}

@@ -1,0 +1,134 @@
+TAP version 13
+# Subtest: saved capability controller binds both GET reads and captures the complete receipt against one World and project
+not ok 1 - saved capability controller binds both GET reads and captures the complete receipt against one World and project
+  ---
+  duration_ms: 2.598129
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'world.inspect'
+    - 'project.capabilities'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'project.capabilities'
+  actual: 'world.inspect'
+  operator: 'strictEqual'
+  stack: |-
+    reachCapabilities (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:33:10)
+    async TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:37:48)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a newer refresh aborts the previous read and ignores its delayed success or error
+ok 2 - a newer refresh aborts the previous read and ignores its delayed success or error
+  ---
+  duration_ms: 2.393931
+  type: 'test'
+  ...
+# Subtest: closing and reopening prevent an old capability response from being published into a new settings session
+not ok 3 - closing and reopening prevent an old capability response from being published into a new settings session
+  ---
+  duration_ms: 1.142195
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'world.inspect'
+    - 'project.capabilities'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'project.capabilities'
+  actual: 'world.inspect'
+  operator: 'strictEqual'
+  stack: |-
+    reachCapabilities (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:33:10)
+    async TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:51:48)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: workspace replacement, including another object with the same ID, invalidates late responses and clears loading
+not ok 4 - workspace replacement, including another object with the same ID, invalidates late responses and clears loading
+  ---
+  duration_ms: 0.843271
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'world.inspect'
+    - 'project.capabilities'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'project.capabilities'
+  actual: 'world.inspect'
+  operator: 'strictEqual'
+  stack: |-
+    reachCapabilities (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:33:10)
+    async TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:58:50)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: World conflicts and forged source identities fail locally without keeping the prior result
+not ok 5 - World conflicts and forged source identities fail locally without keeping the prior result
+  ---
+  duration_ms: 0.846167
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'world.inspect'
+    - 'project.capabilities'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'project.capabilities'
+  actual: 'world.inspect'
+  operator: 'strictEqual'
+  stack: |-
+    reachCapabilities (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:33:10)
+    async TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities-ui.test.mjs:66:50)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the real settings controller keeps capability reads outside template selection, dirty state and busy ownership
+ok 6 - the real settings controller keeps capability reads outside template selection, dirty state and busy ownership
+  ---
+  duration_ms: 29.902156
+  type: 'test'
+  ...
+# Subtest: capability read failures leave ordinary template editing and retry available
+ok 7 - capability read failures leave ordinary template editing and retry available
+  ---
+  duration_ms: 15.364594
+  type: 'test'
+  ...
+# Subtest: all capability view messages have explicit English and Japanese translations
+ok 8 - all capability view messages have explicit English and Japanese translations
+  ---
+  duration_ms: 0.381877
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 4
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171.306878

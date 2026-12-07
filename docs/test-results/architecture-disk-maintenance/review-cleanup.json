@@ -1,0 +1,79 @@
+{
+  "status": "reviewed",
+  "reviewedAt": "2026-12-07T02:22:25.949753+00:00",
+  "reviewer": "workload_ui_audit",
+  "sourceHashes": {
+    "desktop/clean.mjs": "f39681e29817feda7932a373a2ea31d97eb70cfec89f4482da092b66d58c3663",
+    "desktop/package-source.py": "99397bcb1787b82cdc0061e43122d8051bee985784933d5ded54566301786eca",
+    "scripts/lib/build-output-layout.json": "c3eadcb1084497e911b7e5bbc195bad6933a83f88dd04a41324b3af4a1391f58",
+    "scripts/lib/build-output-policy.mjs": "bcf22480dd7446b40e4e06c43803255bc34239c607b7ad40917373d6a3574bb6",
+    "scripts/adapters/node-build-cleanup.mjs": "eaa80f5ac93c1cea06422e87e1acf99c8c3a8dbe4022d2a1e3e930b84dc86716",
+    "scripts/tests/build-cleanup-policy.test.mjs": "2e64fb7a6ef54883e5740ba54e229d6636187f1886f210fca452f304f74df37f",
+    "scripts/tests/source-archive.test.mjs": "c91af2a8f087bf8fac60dd408bdc1f4b733dfa23b8e10801ea1b3f43edb4d4b6"
+  },
+  "pendingFindings": [],
+  "scope": "Independent review of the seven frozen cleanup/packaging files; no actual repository cleanup was executed by this reviewer.",
+  "verified": [
+    "Fixed shared catalog retains the old 26 cleanup paths and order; cleanup selects only this in-process catalog and no caller-supplied report/manifest can grant deletion. Default scope remains all and old cleanBuilds returns relative paths.",
+    "Invalid scope and non-boolean dryRun are rejected before realpath/protected-data reads or mutations. CLI parsing rejects unknown options and positional targets.",
+    "The adapter resolves selected and recent workspaces, explicit environment selection, config/data roots and local external asset bindings, rejects malformed declared state and validates every selected parent before byte inspection.",
+    "The complete target set and fresh protections are rechecked after inspection and before the first deletion. Each selected parent and root target inode/device are checked again before removal. Direct and nested directory symlinks are never intentionally traversed for recursive deletion.",
+    "Python uses the fixed JSON catalog plus exactly five packaging-only exclusions; its total 31-path exclusion set equals Git HEAD. Example local-state, Android signing suffix and staging-directory pattern exclusions remain unchanged.",
+    "Source archive test fixture now includes the shared catalog, preserving full source archive manifest/hash verification. The new optional Python test skips only executable ENOENT; real assertion/tool failures still reject.",
+    "Logical/allocated totals are explicitly estimates. They deduplicate inode/device bytes across targets and do not promise actual free space with hardlinks, filesystem compression, or concurrent writers."
+  ],
+  "independentProbes": {
+    "status": "passed",
+    "probes": [
+      {
+        "probe": "invalid scope and nonboolean dryRun reject without deletion",
+        "passed": true
+      },
+      {
+        "probe": "later selected parent symlink rejects complete plan before an earlier cache can be removed",
+        "passed": true
+      },
+      {
+        "probe": "recent workspace external asset binding inside an earlier Rust target blocks deletion",
+        "passed": true
+      },
+      {
+        "probe": "malformed recent library paths fail closed before deleting caches",
+        "passed": true
+      },
+      {
+        "probe": "dry run is read-only; Rust apply unlinks nested symlink without traversing it and keeps all prepared/download scopes",
+        "passed": true,
+        "plan": {
+          "logicalBytes": 138,
+          "allocatedBytes": 4096,
+          "files": 1,
+          "directories": 1,
+          "symlinks": 1
+        }
+      },
+      {
+        "probe": "legacy cleanBuilds returns the same relative path array for scoped dry runs",
+        "passed": true
+      }
+    ],
+    "fixtureScope": "Only newly created temporary roots were passed to apply. The actual repository was never passed to cleanup."
+  },
+  "sourceArchiveExclusionEquivalence": {
+    "oldCount": 31,
+    "newCount": 31,
+    "exact": true,
+    "packageOnlyNotCleanup": [
+      "web/data",
+      "src-tauri/gen/android/.idea",
+      "src-tauri/gen/android/local.properties",
+      "src-tauri/gen/android/key.properties",
+      "src-tauri/gen/android/keystore.properties"
+    ]
+  },
+  "limitations": [
+    "No cross-user filesystem transaction or global Cargo lock is added; the per-path rechecks reduce ordinary changes but are not an adversarial race-proof filesystem primitive.",
+    "This report permits root to make its own scoped cleanup decision; the review does not declare every output obsolete or delete releases, workspaces, proofs, external Cargo targets or global SDK caches.",
+    "The reviewer inspected but did not rerun the author’s 31-test or root’s 107-test suites. Six independent disposable-fixture probes passed."
+  ]
+}

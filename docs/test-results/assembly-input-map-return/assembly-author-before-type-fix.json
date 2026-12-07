@@ -1,0 +1,70 @@
+{
+  "status": "frozen",
+  "scope": "Assembly parent only: local transient input-map continuation. No author/save/schema/runtime/Lese/previous proof changes.",
+  "api": {
+    "setupOptional": "requestInputMapCreation(): any; called only from an explicit writable CreateInputMap button",
+    "suspendForInputMap": "()->opaque ticket|false",
+    "resumeFromInputMap": "(ticket,{isCurrent})->Promise<boolean>; requires current clean visible author, preserves private draft, refreshes saved catalog and always revokes old review",
+    "discardSuspended": "(ticket)->boolean; clears only this local suspended form"
+  },
+  "preserved": [
+    "All draft title/path/type/member order/entry/old inputMapId fields and selected member",
+    "Loaded stable id/path/version and exact original source bytes",
+    "Original baseline and clean-versus-dirty semantics after return",
+    "Old existing API open/openForScene/refresh/isBusy/setAvailable/dispose",
+    "Input map persistence remains ordinary editor Save, assembly save remains separate"
+  ],
+  "guards": [
+    "Single opaque held ticket and single resume",
+    "Fresh same World/document root/type catalog plus id/path/version of every selected scene, original build-selected scene, loaded assembly and old selected map",
+    "New maps and World baseRevision may appear, never auto-selected",
+    "Resume-call context session/sourceToken/scene and strict clean/visible ownership checked before and after await",
+    "Observed same-object ABA permanently revokes the individual pending receipt",
+    "Late/discarded/disposed/foreign replies cannot reopen or overwrite a replacement form",
+    "Held dirty marker retains the application close warning; discard clears it",
+    "No suspend while active or uncertain assembly Save"
+  ],
+  "counts": {
+    "focused": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "related": {
+      "tests": 24,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1
+    }
+  },
+  "newFocusedGroups": 11,
+  "sourceHashes": {
+    "web/modules/app-project-assembly.js": "b70d5e6c7f83a8671c81fb37193628889b59897b3019e7dd4274b9fd707a6255",
+    "scripts/tests/project-assembly-ui.test.mjs": "0636b9f0c14a310bab3746ec5681d85805234a3d77d7cd430723a28121aa66ef"
+  },
+  "baselineHashes": {
+    "web/modules/app-project-assembly.js": "75af5b925651bed5852779ee6bb58de934db7705443957f9099ff759ba3a12d3",
+    "scripts/tests/project-assembly-ui.test.mjs": "51dcf2423406a2e79c47fa0534dd9e0764be4355bf6d1571f8d0453eca157358"
+  },
+  "logHashes": {
+    "focused-first.log": "3f73a99512792c38f89d3c6aa59d42fa01eb43ef5b75ff91cd1b77af5d76d58b",
+    "focused-final.log": "d19aa8b21aba1a6083d3e7a7982725c0609c3940558d8eec2a24c3f4d799b0dd",
+    "related-regression-final.log": "e29c5d42219ef077aaa2913f2e81b14f9f38864fc2d3fa1ee7da435fd28ae7e3"
+  },
+  "newTranslationKeys": [
+    "创建输入映射并返回组装",
+    "组装草稿已恢复；请明确选择已保存的输入映射并重新审阅。"
+  ],
+  "verificationLimits": [
+    "Related regression includes one opt-in actual Godot test skipped because its tool environment was not enabled. No new native or installed acceptance claim.",
+    "Observed ABA protection cannot detect a state change never exposed to any controller observation; the composition-root workspace/return lease remains an independent guard.",
+    "Only the assigned two repository files were edited by this agent in this slice."
+  ],
+  "initialRepairs": [
+    "Before final freeze, self-review found the global app-close guard observes dirty closed dialogs; the held draft now retains dirty=true and has focused assertions.",
+    "An initial related-test command included a nonexistent test glob; the final related-regression log uses exactly the three named existing test files."
+  ]
+}

@@ -27,6 +27,16 @@ export const LESELANG_OPERATION_POLICIES = Object.freeze([
   policy('studio.behavior.creation.menu.set_target', 'pure', ['behaviorCreation', 'behaviorReferences']),
   policy('studio.behavior.creation.menu.append', 'pure', ['behaviorCreation', 'behaviorReferences']),
   policy('studio.behavior.propose_create', 'propose', ['behaviorCreation'], 'behavior.create'),
+  policy('studio.object.source_location', 'read'),
+  policy('studio.project.capabilities.summary', 'read'),
+  policy('studio.project.capabilities.page', 'read'),
+  policy('studio.project.capability.summary', 'read'),
+  policy('studio.behavior.creation.menu.set_values', 'pure', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.parameters.set', 'pure', ['behaviorCreation']),
+  policy('studio.behavior.creation.parameters.remove', 'pure', ['behaviorCreation']),
+  policy('studio.physics2d.creation.summary', 'read', ['physics2DCreation']),
+  policy('studio.physics2d.creation.targets.page', 'read', ['physics2DCreation']),
+  policy('studio.physics2d.propose_create', 'propose', ['physics2DCreation'], 'physics2d.create'),
 ]);
 const policies = new Map(LESELANG_OPERATION_POLICIES.map(item => [item.name, item]));
 if (policies.size !== LESELANG_OPERATIONS.length || LESELANG_OPERATIONS.some(item => !policies.has(item.name))) {
@@ -34,14 +44,15 @@ if (policies.size !== LESELANG_OPERATIONS.length || LESELANG_OPERATIONS.some(ite
 }
 
 export function describeLeselangControl({ runtimeAvailable = false, canPropose = false,
-  behaviorCreationAvailable = false, animationDirectoryAvailable = false, behaviorReferencesAvailable = false } = {}) {
+  behaviorCreationAvailable = false, animationDirectoryAvailable = false, behaviorReferencesAvailable = false, physics2DCreationAvailable = false } = {}) {
   const readiness = { behaviorCreation: behaviorCreationAvailable === true, animationDirectory: animationDirectoryAvailable === true,
-    behaviorReferences: behaviorReferencesAvailable === true };
+    behaviorReferences: behaviorReferencesAvailable === true, physics2DCreation: physics2DCreationAvailable === true };
   return {
     schemaVersion: 1, coverage: 'incremental', snapshot: 'saved-world',
     operations: LESELANG_OPERATIONS.map(({ name }) => {
       const item = policies.get(name), unavailableReasons = [];
       if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      if (item.requirements.includes('physics2DCreation') && !readiness.physics2DCreation) unavailableReasons.push('physics2d_creation_unavailable');
       if (item.requirements.includes('behaviorCreation') && !readiness.behaviorCreation) unavailableReasons.push('behavior_creation_unavailable');
       if (item.requirements.includes('behaviorReferences') && !readiness.behaviorReferences) unavailableReasons.push('behavior_references_unavailable');
       if (item.requirements.includes('animationDirectory') && !readiness.animationDirectory) unavailableReasons.push('animation_directory_unavailable');

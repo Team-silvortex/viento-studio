@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-07T04:21:31.737078+00:00",
+  "status": "passed",
+  "scope": "Read-only independent review of root-owned first-create parent integration and optional scalar browser route. Reviewer authored the scalar domain but not these parent/driver changes; no browser or Godot run is claimed by this review.",
+  "inputHashes": {
+    "web/modules/app-scene-behavior-create.js": "ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04",
+    "scripts/tests/scene-behavior-create-scalars-host.test.mjs": "6eebe5d97223895f7e0855925f15660be1d2044744b15b32fca53ad2cc65d3f9",
+    "scripts/tests/scene-behavior-create-parameters-smoke.mjs": "e150e5a7127b632014de0c508b757ee8a1867a969d7e97209064a612e6f65f37",
+    "scripts/tests/scene-retry-parameters-native-smoke.mjs": "081babc373df32972a0b06b0f2ea57679dbd61a6a4a6b7b1e7da5abba650007c",
+    "scripts/tests/helpers/retry-parameters-keyboard.py": "01fbaa38f9b46eb2e2b0d45b5a45db0053ec4e498c64e805e7b2efe0ea5971e5",
+    "scripts/tests/helpers/topdown-observer.gd": "3b8d13217e189563de2d433e6e8d9be1dd27cc6482dc2870d92d1ba578f1ad4d",
+    "engine/godot-scene-retry-script.mjs": "58a7c101915f646e6ea1a3c9d81ffbc68d9f2beccfc150b209b4cc1ebbbd79c4",
+    "web/modules/app-scene-behavior-create-scalars.js": "b76d5eb625965deb924a39502bf1578a7b44dedfaae89e57bdfe5ed5cd8e3fe2"
+  },
+  "checks": [
+    "Parent uses the new independent scalar controller without requiring script parameterContract; explicit domain proposals enter the existing owner-checked applyChosenString path.",
+    "Aggregate local typed dirtiness marks the dialog dirty and is checked by actual run/read/scriptIntent methods as well as disabled buttons. Unfilled forms across another or deleted binding cannot be silently ignored by Check/Save, refresh or script navigation.",
+    "A semantic no-op does not invalidate the existing review. A changed complete raw fragment captures the owning binding and invalidates the preview; Save still sends only the fully reviewed ordinary behavior.create request.",
+    "Close rejection retains unfilled input; confirmed close, suspended discard, new open and dispose reset controller lifecycle. Source edits and binding selection retain independent local drafts and stale input cannot publish into another owner.",
+    "Browser scalar flag customizes the official retry TXT through actual source Save, adding explicit int/bool/String exports so all generic scalar parameters are valid at Godot execution. Unrecognized advisory contract is asserted; the generic form does not infer that contract.",
+    "Browser route explicitly creates each typed scalar, removes temporary text, creates target_scene_id as String, then uses the existing named saved-scene helper. Incomplete1e- survives en/ja/zh-CN390px refresh, blocks parent Save and is explicitly discarded.",
+    "New Lese pure operations run over the same saved pre-Save World context and must produce byte-exact GUI raw fragments. This is pure-result parity, not a second separately saved Lese author project; no proposal is requested and author fingerprints remain unchanged until GUI Save.",
+    "Browser first Save asserts the exact reviewed manifest on disk, exactly three changed author paths, exactly one behavior.create apply, normal source open/reload retention, unchanged source sample and source hashes, valid project capture and exact retained author-final hashes.",
+    "Existing native driver uses ordinary project generation and retry keyboard/HUD observations. Its observer only changes two observer hook names and adds capture files; it does not replace generated gameplay or authored scripts and checks generated/author bytes afterward. Godot/ZIP execution receipts remain root-owned acceptance, not newly rerun here."
+  ],
+  "verification": {
+    "independentParentTests": {
+      "command": "node scripts/tests/scene-behavior-create-scalars-host.test.mjs",
+      "tests": 6,
+      "pass": 6,
+      "skip": 0,
+      "fail": 0,
+      "log": "reviewer-parent.log",
+      "sha256": "f53ff9feb1bda3bf428f224359af590d7ee47cd227da52ae4750aa0071c24772",
+      "classification": "actual parent module and actual new scalar controller under isolated DOM/host fixtures; not real-browser execution"
+    }
+  },
+  "clarifications": [
+    "An earlier browser fixture lacked the three newly authored custom exports; current reviewed driver explicitly adds all three. This was a test-fixture completion, not a domain/engine/VM language defect.",
+    "Atlas workflow was narrowed before freeze to pure-result equality plus GUI ordinary Save/reopen, avoiding an unsupported independent VM author-twin claim."
+  ],
+  "openFindings": []
+}

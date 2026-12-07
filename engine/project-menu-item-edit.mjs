@@ -2,6 +2,7 @@
 // identities, current form rows, review, ordinary Save and runtime admission.
 import { parseProjectMenuItems, projectMenuTextValid, PROJECT_MENU_LIMITS } from './project-menu.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
+import { canonicalJson } from './canonical-json.mjs';
 
 export const PROJECT_MENU_ITEM_EDIT_LIMITS = Object.freeze({ parameterCharacters: 4096 });
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -101,4 +102,37 @@ export function appendProjectMenuNavigationItem(itemsJson, input) {
     ...(value.command === 'retry' ? { values: {} } : {}) };
   const range = location(itemsJson, `/${items.length - 1}`), addition = ',' + JSON.stringify(item);
   return result(itemsJson.slice(0, range.end) + addition + itemsJson.slice(range.end), options);
+}
+
+/** Replace only one retry/restart overlay. Equal scalar values retain every
+ * original literal and key spelling, including an omitted empty overlay. */
+export function editProjectMenuItemValues(itemsJson, input) {
+  const value = record(input, ['itemId', 'valuesJson', 'sceneIds', 'currentSceneId']), options = context(value);
+  const items = parse(itemsJson, options);
+  if (!full(ID, value.itemId)) invalid('item');
+  const index = items.findIndex(item => item.id === value.itemId), item = items[index];
+  if (!item || !['retry', 'restart'].includes(item.command)) invalid('item');
+  // Bound the lexical input before scanning it. The complete result below must
+  // also satisfy the existing menu bytes, scalar overlay and String budgets.
+  if (typeof value.valuesJson !== 'string' || value.valuesJson.length > PROJECT_MENU_LIMITS.bytes
+    || new TextEncoder().encode(value.valuesJson).length > PROJECT_MENU_LIMITS.bytes) invalid('values');
+  const parsed = parseJsonSource(value.valuesJson);
+  if (!parsed.ok || !parsed.value || typeof parsed.value !== 'object' || Array.isArray(parsed.value)) invalid('values');
+  const supplied = locateJsonSource(parsed, '');
+  if (!supplied?.exact || supplied.encoding !== 'utf-16') invalid('values');
+  const token = value.valuesJson.slice(supplied.start, supplied.end);
+  let candidate;
+  if (Object.hasOwn(item, 'values')) {
+    const range = location(itemsJson, `/${index}/values`);
+    candidate = itemsJson.slice(0, range.start) + token + itemsJson.slice(range.end);
+  } else {
+    const range = location(itemsJson, `/${index}`), end = range.end - 1;
+    if (itemsJson[end] !== '}') invalid('menu');
+    candidate = itemsJson.slice(0, end) + ',"values":' + token + itemsJson.slice(end);
+  }
+  // Parsing the whole candidate uses the same strict key/scalar/byte rules as
+  // runtime admission. Equality is independent of key order and JSON spelling;
+  // a no-op does not spend the String budget on text that will not be published.
+  const next = parse(candidate, options)[index].values || {};
+  return canonicalJson(item.values || {}) === canonicalJson(next) ? result(itemsJson, options) : result(candidate, options);
 }

@@ -1,0 +1,123 @@
+{
+  "reviewer": "physics_multibody_review",
+  "reviewedAt": "2026-12-07T05:33:08.639858+00:00",
+  "status": "passed-with-one-closed-finding",
+  "independence": {
+    "implemented": [
+      "web/modules/app-scene-physics2d-create.js",
+      "web/scene-physics2d-create.css",
+      "scripts/tests/scene-physics2d-create-ui.test.mjs",
+      "scripts/tests/scene-physics2d-response-create-ui.test.mjs",
+      "web/i18n/en.js",
+      "web/i18n/ja.js"
+    ],
+    "independentlyReviewed": [
+      "root plural first-physics pure helper",
+      "root Lese proposal GUI extension",
+      "other-agent typed Lese signatures, grants, ports, full receipt validation and actual VM regressions"
+    ],
+    "excluded": [
+      "A reviewer who implemented the ordinary physics GUI does not constitute an independent audit of that same implementation.",
+      "Current source/author hashes and final images were independently checked against retained final browser/native reports; the acceptance drivers themselves were implemented and run by another agent."
+    ]
+  },
+  "findings": [
+    {
+      "id": "physics-preview-reverse-closure",
+      "severity": "bounded receipt correctness",
+      "status": "closed",
+      "before": "An injected trusted preview with changes[0].record.relations=[] was exposed as a verified Lese proposal. The real default publisher was correct and no author bytes changed in the reproduction.",
+      "fix": "Lese first-physics staging invokes the same complete creation receipt validator with exact SHA-256 source revision and the fixed trusted tool actor. The descriptor-safe actor option keeps the default GUI actor unchanged.",
+      "after": "The independently rerun real Rust VM reproduction rejects leselang_preview_invalid, publishes no proposal and leaves all author bytes unchanged."
+    }
+  ],
+  "checks": {
+    "pluralDraft": "Strict exact data descriptors; 1–128 bodies; native whole-document body/instance uniqueness and geometry validation; schema 1 unless a character explicitly slides; single-body wrapper preserves exact results.",
+    "newControl": "32 fixed saved-World operation slots: 23 read, 6 pure, 3 propose. Existing 29 signatures/grants and independent 3 task signatures remain exact prefixes. Dedicated studio.physics2d.propose, explicit opt-in, frozen saved context, one proposal per run and ID-only single-dispatch apply.",
+    "receiptActor": "Expected actor comes from a fixed trusted host option, not author-supplied request data. Default GUI actor rejects a tool request; exact tool actor explicitly admitted; getters and extra options rejected without invocation.",
+    "console": "Complete physics source plus two logical creation/relation changes displayed inertly before explicit apply; expected forward purpose/reverse empty-slot references and no asset bindings checked.",
+    "scope": "No author format, transaction, worker/profile, backend adapter or runtime-protocol upgrade. First-create collection has no implicit author write; existing-body edits and actual gameplay remain separate services.",
+    "visual": "Inspected desktop and English 390px first-create physics captures: both bodies, selected Token, Add/Remove controls and persistent Review/Save/Cancel footer visible; no horizontal overflow or footer clipping observed. Authored Document label remains Chinese by design."
+  },
+  "localVerification": {
+    "uiRegressions": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "skip": 0,
+      "log": "/tmp/viento-multibody-ui-tests.log"
+    },
+    "independentFindingReproduction": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "log": "/tmp/viento-physics-proposal-audit.log",
+      "purpose": "Before-fix reproduction intentionally confirms the defect, not final acceptance."
+    },
+    "independentFixVerification": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "log": "/tmp/viento-physics-proposal-audit-fixed.log",
+      "purpose": "Actual cached native Rust compiler/VM rejects the malformed preview after the fix."
+    }
+  },
+  "sourceSha256": {
+    "engine/scene-physics2d-create-plan.mjs": "667d4a84f940c4a9107810a88c2b733507fbae7bc435567b7fabdccb669b12ca",
+    "engine/scene-physics2d-creation-contract.mjs": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+    "engine/leselang-control.mjs": "6815e12c43fa3b228bd948d80e5b8543ef3baa06870841e305592d513d81770c",
+    "engine/leselang-control-manifest.mjs": "9e016e1d41546bfa29966631d13612003f23ebf3509a361f508ddbeda17e9949",
+    "scripts/lib/leselang-service.mjs": "2f23f6ad81412ad17bf11463e16562f450d1f99947696b25d915742756bbbccc",
+    "scripts/lib/doc-api-service.mjs": "a9ac94eeb93cf0a31675c245d9144c2640f6faa23c7f6641b4ab9ee58c2e6c5d",
+    "scripts/leselang.mjs": "526994ff53b96e777ce4d92455dadbf3fb22da69f10b7d778e909a9e006fd0c9",
+    "web/modules/app-leselang-control.js": "38d85c4fdb2468f154d4d1f6cd781c11b2199736b3660ad2ce432873866e2505",
+    "web/modules/app-scene-physics2d-create.js": "1d20508fa91b3483f670ca994fdb26c18e31c23f67a9cc0f0386d0e51cd05558",
+    "web/scene-physics2d-create.css": "351ee231048d9278eb3934671c96c5abfe1a704bd6e3d6c11fcce56bc7e7f380",
+    "web/i18n/en.js": "d4c9d0faa9530091e40050a49b2c1783fce709b69c83f61d49c9baca54ae007c",
+    "web/i18n/ja.js": "746308acfa42d86061606dea525da91764f490a8abeec552bcf979093781bb10",
+    "scripts/tests/scene-physics2d-multibody-create-plan.test.mjs": "588d4ee09e601a61d96c4e643659dfc86aad7bab68e72f458d0ba0e696cc45f5",
+    "scripts/tests/leselang-physics2d-create.test.mjs": "6787ff1d8fd54d2fd655f1d244f69867423782772b845b01562939f9acabbf63",
+    "scripts/tests/scene-physics2d-create-ui.test.mjs": "7a8829200eb20619911243a4530f31df42c875d24b8853099a4a5b861e236962",
+    "scripts/tests/scene-physics2d-response-create-ui.test.mjs": "38658fc5f1f8b4998267b092f7f743356a355f19683f09f5e7049fd75f2334a2"
+  },
+  "localEvidenceSha256": {
+    "/tmp/viento-multibody-ui-tests.log": "dba084d82a10bf8f38a35365444d41735b86ecd94c5940388a3b7b5e7bdc988e",
+    "/tmp/viento-physics-proposal-audit.log": "949e14dfd3eb4ddeb891cc253c456b31e89237a998cb07f4e1f5bae5c1060bdf",
+    "/tmp/viento-physics-proposal-audit-fixed.log": "dc3e85f67b6d0f27e55d50dfcdfc850c618ef991130403b11c34a829aad23363",
+    "/tmp/viento-physics2d-multibody-20261207/browser-attempt-1/physics-two-bodies-first-create-en-390.png": "6b756587630ace962de7692d989592469eec42c6fa5d3b2140d7ce61aef6e9de",
+    "/tmp/viento-physics2d-multibody-20261207/browser-attempt-1/physics-two-bodies-first-create-reviewed-desktop.png": "ab11a9a7e7231f8650e76ea9017719ee7b05ebe3745dadf1d9225245e8fd7d94"
+  },
+  "docReviewAdvice": [
+    "Use actual Add initial body / Remove selected body UI labels.",
+    "State 32 saved-World operations and dedicated physics publisher; identify earlier 29-operation proof as historical.",
+    "The 4096-byte VM String budget may admit fewer than 128 bodies; raw complete JSON uses existing native format admission, while advanced motion helper/acceptance is not introduced.",
+    "Keep historical evidence immutable and link the new bounded proof separately."
+  ],
+  "prior16SourceBoundariesStillExact": true,
+  "finalPairIndependentRecheck": {
+    "ok": true,
+    "browserReportSha256": "a4c8af0ba7fe1d7b5e233eb9da4a5b055735f57d69b4d83b1c17efb563bb6e4d",
+    "nativeReportSha256": "25b5e9ddf8c65802b785c513a5427c75e57d7af30dae2402d39c704c6616d03f",
+    "capturedBrowserInputsBeforeAfterCurrentExact": 835,
+    "nativeDriverInputsBeforeAfterCurrentExact": 3,
+    "sameAuthorFilesBeforeAfterRetainedProofExact": 28,
+    "actualVmRuns": 24,
+    "admittedNativeEvents": 22,
+    "firstPhysicsBodyCount": 2,
+    "firstPhysicsChangedPaths": 3,
+    "singlePhysicsSave": true,
+    "sourceEditorHandoff": false,
+    "inspectedFinalImages": {
+      "/tmp/viento-physics2d-multibody-20261207/browser-final/physics-two-bodies-first-create-ja-390.png": "83fd6f6c8a8d253b2fc7b119c2aea238f1ce3dde13f66afdb11cb92d04ebfb08",
+      "/tmp/viento-physics2d-multibody-20261207/native-final/frames/visit-02-state-0005-frame-001611.png": "3674331abf74376be59cc4e377acd4d97d6f5cffb326776900d0a2e0eed7e02f"
+    },
+    "visualConclusion": "Japanese390px body list displays2rows and selectedToken with translatedAdd/Remove/Review/Save/Cancel; realGodot collected frame visiblyshowsScore1Health3PlayerandnoToken. This does not verify installedStudio/physicalGPU/fullgame."
+  },
+  "maintainedDocsAudit": {
+    "status": "passed",
+    "localLinks": 354,
+    "sameScope": "Actual Add initial body / Remove selected body labels, historical29-operation proof, current32saved-World/3task scope, separate physics grant, raw native JSON admission and4KiBVMlimit are clear. Earlier proof remains immutable; no fullgame/release/installedclaim."
+  }
+}

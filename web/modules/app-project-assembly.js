@@ -4,7 +4,7 @@ import { getCreatePathError } from '../../engine/document-contract.mjs';
 
 // This author controller owns only a JSON draft. It has no engine, polling,
 // scene-editor, media or build-snapshot access.
-export function setupProjectAssembly({ getContext, setBusy = () => {}, request, applied = async () => {} }) {
+export function setupProjectAssembly({ getContext, setBusy = () => {}, request, applied = async () => {}, requestInputMapCreation }) {
   const dialog = document.createElement('dialog'); dialog.id = 'projectAssemblyDialog'; dialog.className = 'project-assembly';
   dialog.setAttribute('aria-labelledby', 'projectAssemblyTitle'); dialog.dataset.vientoCloseGuard = 'true';
   dialog.innerHTML = `<header><h2 id="projectAssemblyTitle" data-i18n="项目组装"></h2><button id="projectAssemblyClose" type="button" class="doc-btn" data-i18n="返回构建"></button></header>
@@ -14,7 +14,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     <div class="project-assembly-members"><section><label for="projectAssemblyCandidate" data-i18n="可添加场景"></label><select id="projectAssemblyCandidate"></select><button id="projectAssemblyAdd" type="button" class="doc-btn" data-i18n="加入项目"></button></section>
     <section><label for="projectAssemblyMembers" data-i18n="有序场景成员"></label><select id="projectAssemblyMembers" size="8"></select><div class="project-assembly-actions"><button id="projectAssemblyUp" type="button" class="doc-btn" data-i18n="上移"></button><button id="projectAssemblyDown" type="button" class="doc-btn" data-i18n="下移"></button><button id="projectAssemblyRemove" type="button" class="doc-btn" data-i18n="移除成员"></button></div></section></div>
     <label for="projectAssemblyEntry" data-i18n="启动场景"></label><select id="projectAssemblyEntry"></select><p id="projectAssemblyCount"></p>
-    <label for="projectAssemblyInputMap" data-i18n="项目输入映射"></label><select id="projectAssemblyInputMap" aria-describedby="projectAssemblyInputMapHint"></select><p id="projectAssemblyInputMapHint" data-i18n="选择已保存的输入映射文档；保存组装后重新构建才会生效。无映射时保留原输入设置。"></p></fieldset>
+    <label for="projectAssemblyInputMap" data-i18n="项目输入映射"></label><select id="projectAssemblyInputMap" aria-describedby="projectAssemblyInputMapHint"></select><button id="projectAssemblyCreateInputMap" type="button" class="doc-btn" data-i18n="创建输入映射并返回组装"></button><p id="projectAssemblyInputMapHint" data-i18n="选择已保存的输入映射文档；保存组装后重新构建才会生效。无映射时保留原输入设置。"></p></fieldset>
     <details id="projectAssemblyReview" hidden open><summary data-i18n="待保存组装原文"></summary><pre id="projectAssemblySource"></pre></details></div>
     <p id="projectAssemblyStatus" role="status" aria-live="polite"></p><p id="projectAssemblyError" role="alert" hidden></p>
     <footer><button id="projectAssemblyCheck" type="button" class="doc-btn" data-i18n="审阅组装"></button><button id="projectAssemblySave" type="button" class="doc-btn" data-i18n="保存组装"></button><button id="projectAssemblyCancel" type="button" class="doc-btn" data-i18n="取消"></button></footer>`;
@@ -25,9 +25,10 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   const version = value => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
   const identity = value => JSON.stringify([value.session, value.sourceToken]);
   let available = false, disposed = false, owner = '', epoch = 0, busy = false, seedSceneId = '', sceneOwner = '', catalog = null, loaded = null, draft = null, baseline = '', preview = null, pending = null, needsRefresh = false, selectedMember = '', error = '', message = '', opener;
+  let suspended = null, resuming = null;
   const owns = token => !disposed && dialog.open && available && (token === undefined || token === epoch) && getContext().visible === true && identity(getContext()) === owner && (!sceneOwner || getContext().sceneId === sceneOwner);
   const writable = () => owns() && !busy && !pending && !needsRefresh && catalog && draft && getContext().editable === true && !getContext().dirty && !getContext().creating && !getContext().busy;
-  const signature = () => JSON.stringify(draft), dirty = () => Boolean(pending || draft && signature() !== baseline);
+  const signature = () => JSON.stringify(draft), dirty = () => Boolean(suspended || pending || draft && signature() !== baseline);
   const notifyBusy = value => { busy = value; setBusy(value); };
   function fields() { if (draft) { draft.title = el('Name').value; draft.path = el('Path').value; draft.type = el('Type').value; draft.entrySceneId = el('Entry').value; draft.inputMapId = el('InputMap').value; } }
   function options(select, rows, selected, placeholder = '') {
@@ -42,7 +43,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     options(el('Documents'), (catalog?.documents || []).map(item => [item.id, `${item.title}${item.valid ? '' : ' · ' + t('需要修复')}`]), selected, '选择组装文档');
   }
   function render() {
-    if (disposed) return; translatePage(dialog);
+    if (disposed) return; observeResumeContext(); translatePage(dialog);
     renderDocuments();
     options(el('Type'), (catalog?.defaults.documentTypes || []).map(item => [item.id, t(item.label)]), draft?.type || '');
     options(el('Candidate'), (catalog?.scenes || []).filter(item => !draft?.sceneIds.includes(item.id)).map(item => [item.id, `${item.title} · ${item.path}`]), el('Candidate').value || (catalog?.scenes || []).find(item => !draft?.sceneIds.includes(item.id))?.id || '');
@@ -55,6 +56,8 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     el('InputMap').disabled = !Array.isArray(catalog?.inputMaps) || lockedInputMap();
     el('Name').value = draft?.title || ''; el('Path').value = draft?.path || '';
     const can = writable(), locked = busy || Boolean(pending) || !owns();
+    el('CreateInputMap').hidden = typeof requestInputMapCreation !== 'function';
+    el('CreateInputMap').disabled = !can || typeof requestInputMapCreation !== 'function';
     el('Fields').disabled = locked || !draft; el('Path').disabled = locked || Boolean(loaded); el('Type').disabled = locked || Boolean(loaded);
     el('Documents').disabled = locked; el('Load').disabled = locked || !el('Documents').value;
     el('New').disabled = locked || !catalog; el('Refresh').disabled = busy || !owns();
@@ -89,7 +92,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     // A confirmed save/load must be selectable immediately; waiting for a
     // later catalog refresh leaves newly created documents without an option.
     if (catalog) {
-      const row = { id: loaded.id, path: loaded.path, version: loaded.version,
+      const row = { id: loaded.id, path: loaded.path, version: loaded.version, documentType: loaded.documentType,
         title: checked.definition.title, valid: loaded.valid === true };
       const index = catalog.documents.findIndex(item => item.id === row.id);
       if (index < 0) catalog.documents.push(row); else catalog.documents[index] = row;
@@ -187,15 +190,98 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     } finally { if (token === epoch && !disposed) { notifyBusy(false); render(); } }
   }
   function close() {
-    if (busy || dirty() && !window.confirm(t('丢弃当前未保存的组装设置？'))) return false;
+    if (suspended || busy || dirty() && !window.confirm(t('丢弃当前未保存的组装设置？'))) return false;
     epoch++; owner = ''; seedSceneId = ''; sceneOwner = ''; catalog = loaded = draft = preview = pending = null; dialog.dataset.dirty = 'false'; dialog.close(); opener?.focus?.(); return true;
   }
   async function openDraft(documentId = '', sceneId = '') {
-    const context = getContext(); if (!available || disposed || dialog.open || !context.visible || !context.editable || context.dirty || context.creating || context.busy || sceneId && context.sceneId !== sceneId) return false;
+    const context = getContext(); if (!available || disposed || suspended || dialog.open || !context.visible || !context.editable || context.dirty || context.creating || context.busy || sceneId && context.sceneId !== sceneId) return false;
     owner = identity(context); epoch++; seedSceneId = sceneId; sceneOwner = sceneId; opener = document.activeElement; message = ''; error = ''; dialog.showModal(); render();
     const refreshed = await refresh();
     if (refreshed && documentId) await load(documentId);
     return sceneId ? refreshed && owns() && Boolean(draft) : true;
+  }
+  // A transient handoff retains this form's own author draft. The composition
+  // root owns navigation and the ordinary editor owns input-map publication.
+  const idleContext = context => available && context.visible === true && context.editable === true
+    && !context.dirty && !context.creating && !context.busy;
+  const returnContext = context => JSON.stringify([context.session, context.sourceToken, context.sceneId || '',
+    context.visible, context.editable, context.dirty, context.creating, context.busy]);
+  function observeResumeContext() {
+    const entry = resuming; if (!entry || entry.revoked) return;
+    try {
+      const context = getContext();
+      if (disposed || suspended !== entry.held || epoch !== entry.epoch || !idleContext(context)
+        || returnContext(context) !== entry.context || (context.sceneId || '') !== entry.held.selectedSceneId
+        || dialog.open && !entry.opening) entry.revoked = true;
+    } catch { entry.revoked = true; }
+  }
+  function currentResume(entry) {
+    observeResumeContext();
+    if (resuming !== entry || entry.revoked || suspended !== entry.held) return false;
+    try { if (entry.isCurrent() !== true) entry.revoked = true; } catch { entry.revoked = true; }
+    observeResumeContext();
+    return resuming === entry && !entry.revoked && suspended === entry.held;
+  }
+  function sameReturnDependencies(held, next) {
+    const before = held.catalog;
+    if (next.worldId !== before.worldId || next.defaults.documentsPath !== before.defaults.documentsPath
+      || next.defaults.documentType !== before.defaults.documentType
+      || JSON.stringify(next.defaults.documentTypes) !== JSON.stringify(before.defaults.documentTypes)
+      || !next.defaults.documentTypes.some(type => type.id === held.draft.type)) return false;
+    const same = (old, value) => Boolean(old && value && ['id', 'path', 'version'].every(key => old[key] === value[key]));
+    for (const sceneId of new Set([...held.draft.sceneIds, ...(held.selectedSceneId ? [held.selectedSceneId] : [])])) {
+      if (!same(before.scenes.find(row => row.id === sceneId), next.scenes.find(row => row.id === sceneId))) return false;
+    }
+    if (held.loaded) {
+      const row = next.documents.find(row => row.id === held.loaded.id);
+      if (!same(held.loaded, row) || held.loaded.documentType !== row.documentType) return false;
+    }
+    if (held.draft.inputMapId && !same((before.inputMaps || []).find(row => row.id === held.draft.inputMapId),
+      (next.inputMaps || []).find(row => row.id === held.draft.inputMapId))) return false;
+    return true;
+  }
+  function suspendForInputMap() {
+    if (suspended || resuming || !writable()) return false;
+    fields();
+    const held = { ticket: Object.freeze({}), catalog: copy(catalog), loaded: loaded && copy(loaded), draft: copy(draft),
+      baseline, selectedMember, sceneOwner, seedSceneId, selectedSceneId: getContext().sceneId || '', opener };
+    if (!sameReturnDependencies(held, held.catalog)) return false;
+    suspended = held; epoch++; owner = ''; catalog = loaded = draft = preview = pending = null;
+    baseline = ''; selectedMember = sceneOwner = seedSceneId = ''; needsRefresh = false; error = ''; message = '';
+    dialog.dataset.dirty = 'false'; dialog.close(); render(); return held.ticket;
+  }
+  async function resumeFromInputMap(ticket, options) {
+    const held = suspended;
+    if (disposed || !held || held.ticket !== ticket || resuming || dialog.open) return false;
+    const descriptor = options && typeof options === 'object' && Object.getOwnPropertyDescriptor(options, 'isCurrent');
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') return false;
+    const context = getContext();
+    if (!idleContext(context) || (context.sceneId || '') !== held.selectedSceneId) return false;
+    const entry = { held, epoch: ++epoch, context: returnContext(context), isCurrent: descriptor.value, revoked: false, opening: false };
+    resuming = entry;
+    if (!currentResume(entry)) { resuming = null; return false; }
+    notifyBusy(true);
+    try {
+      const next = checkedCatalog(await request({ action: 'assembly-list' }));
+      if (!currentResume(entry) || !sameReturnDependencies(held, next)) return false;
+      // A new saved map may advance World revision. Keep all old draft/source
+      // identity and baseline bytes; never select a new map or reuse old review.
+      catalog = next; loaded = held.loaded && copy(held.loaded); draft = copy(held.draft); baseline = held.baseline;
+      selectedMember = held.selectedMember; sceneOwner = held.sceneOwner; seedSceneId = held.seedSceneId; opener = held.opener;
+      owner = identity(getContext()); preview = pending = null; needsRefresh = false; error = '';
+      message = '组装草稿已恢复；请明确选择已保存的输入映射并重新审阅。';
+      entry.opening = true; dialog.showModal();
+      if (!currentResume(entry)) { dialog.close(); return false; }
+      suspended = null; return true;
+    } catch { return false; }
+    finally { if (resuming === entry) { resuming = null; notifyBusy(false); if (!disposed) render(); } }
+  }
+  function discardSuspended(ticket) {
+    if (!suspended || suspended.ticket !== ticket) return false;
+    suspended = null; epoch++;
+    if (resuming) { resuming.revoked = true; resuming = null; if (busy) notifyBusy(false); }
+    owner = ''; catalog = loaded = draft = preview = pending = null; baseline = ''; selectedMember = sceneOwner = seedSceneId = '';
+    needsRefresh = false; error = ''; message = ''; if (dialog.open) dialog.close(); render(); return true;
   }
   const open = (documentId = '') => openDraft(documentId);
   const openForScene = sceneId => uuid(sceneId) ? openDraft('', sceneId) : Promise.resolve(false);
@@ -208,9 +294,13 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   el('Remove').addEventListener('click', () => { if (!writable()) return; draft.sceneIds = draft.sceneIds.filter(id => id !== selectedMember); if (!draft.sceneIds.includes(draft.entrySceneId)) draft.entrySceneId = ''; selectedMember = draft.sceneIds[0] || ''; preview = null; render(); });
   for (const [name, offset] of [['Up', -1], ['Down', 1]]) el(name).addEventListener('click', () => { if (!writable()) return; const index = draft.sceneIds.indexOf(selectedMember), next = index + offset; if (index < 0 || next < 0 || next >= draft.sceneIds.length) return; [draft.sceneIds[index], draft.sceneIds[next]] = [draft.sceneIds[next], draft.sceneIds[index]]; preview = null; render(); });
   el('New').addEventListener('click', () => { if (owns() && !busy && !pending && catalog && (!dirty() || window.confirm(t('丢弃当前未保存的组装设置？')))) { newDraft(); render(); } });
+  el('CreateInputMap').addEventListener('click', () => {
+    if (!writable() || typeof requestInputMapCreation !== 'function') return;
+    try { Promise.resolve(requestInputMapCreation()).catch(() => {}); } catch {}
+  });
   el('Load').addEventListener('click', () => void load()); el('Refresh').addEventListener('click', () => void refresh()); el('Check').addEventListener('click', review); el('Save').addEventListener('click', () => void save());
   el('Close').addEventListener('click', close); el('Cancel').addEventListener('click', close); dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('keydown', event => { event.stopPropagation(); if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault(); });
   const unsubscribe = onLanguageChange(render);
-  return Object.freeze({ open, openForScene, refresh: render, isBusy: () => busy, setAvailable(value) { available = value === true; render(); }, dispose() { epoch++; disposed = true; if (busy) notifyBusy(false); if (typeof unsubscribe === 'function') unsubscribe(); dialog.remove(); } });
+  return Object.freeze({ open, openForScene, suspendForInputMap, resumeFromInputMap, discardSuspended, refresh: render, isBusy: () => busy, setAvailable(value) { available = value === true; render(); }, dispose() { epoch++; disposed = true; suspended = null; if (resuming) resuming.revoked = true; resuming = null; if (busy) notifyBusy(false); if (typeof unsubscribe === 'function') unsubscribe(); dialog.remove(); } });
 }

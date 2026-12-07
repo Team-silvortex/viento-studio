@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "sourceFrozen": {
+    "crates/viento-studio-core/src/json_source_query.rs": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+    "crates/viento-studio-core/src/lib.rs": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+    "crates/viento-studio-core/src/scene_source.rs": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "scripts/tests/json-source-query.test.mjs": "b30e3de7fba2704a1b1dc3d0421e7486c26c030e686ea5c82d3329a9c3fbd932",
+    "engine/studio-core.wasm": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424",
+    "engine/studio-core.build.json": "b2f30352fa4b61ddff534a2bc394a668dcce96b642fd9befdc8314aabcf2a3d9"
+  },
+  "rustTests": {
+    "unit": 376,
+    "integration": 49,
+    "pass": 425,
+    "fail": 0,
+    "skipped": 0
+  },
+  "nodeTests": {
+    "pass": 13,
+    "fail": 0,
+    "skipped": 0
+  },
+  "wasmBytes": 774079,
+  "binary": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+  "logs": [
+    "core-focused-initial.log",
+    "core-native-build.log",
+    "core-wasm-build.log",
+    "core-node-initial.log",
+    "core-node-final.log",
+    "core-all-final.log"
+  ],
+  "failedAttempt": {
+    "log": "core-node-initial.log",
+    "reason": "Predecessor geometry move fixture omitted required size; corrected test fixture only, production unchanged."
+  }
+}

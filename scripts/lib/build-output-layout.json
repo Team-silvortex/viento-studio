@@ -1,0 +1,110 @@
+{
+  "format": "viento-build-output-layout",
+  "schemaVersion": 1,
+  "outputs": [
+    {
+      "path": "crates/viento-studio-core/target",
+      "scope": "rust"
+    },
+    {
+      "path": "crates/viento-bevy-runtime/target",
+      "scope": "rust"
+    },
+    {
+      "path": "scripts/backends/bevy-rust/target",
+      "scope": "rust"
+    },
+    {
+      "path": "engine/studio-core.wasm",
+      "scope": "prepared"
+    },
+    {
+      "path": "engine/studio-core.build.json",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/target",
+      "scope": "rust"
+    },
+    {
+      "path": "src-tauri/binaries",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/schemas",
+      "scope": "prepared"
+    },
+    {
+      "path": "desktop/resources",
+      "scope": "prepared"
+    },
+    {
+      "path": "desktop/.cache",
+      "scope": "downloads"
+    },
+    {
+      "path": "desktop/ui/i18n",
+      "scope": "prepared"
+    },
+    {
+      "path": "mobile/dist",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/.gradle",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/.kotlin",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/build",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/build",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/buildSrc/build",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/buildSrc/.gradle",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/src/main/jniLibs",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/.tauri",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/src/main/java/io/viento/studio/generated",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/src/main/assets/tauri.conf.json",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/proguard-tauri.pro",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/tauri.build.gradle.kts",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/app/tauri.properties",
+      "scope": "prepared"
+    },
+    {
+      "path": "src-tauri/gen/android/tauri.settings.gradle",
+      "scope": "prepared"
+    }
+  ]
+}

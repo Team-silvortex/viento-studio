@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "exitCode": 0,
+  "files": [
+    "build-cleanup.test.mjs",
+    "build-cleanup-policy.test.mjs",
+    "app-storage.test.mjs",
+    "source-archive.test.mjs",
+    "version.test.mjs",
+    "json-source-query.test.mjs",
+    "world-source-query.test.mjs",
+    "project-capabilities.test.mjs",
+    "leselang-project-capabilities.test.mjs",
+    "studio-modules.test.mjs",
+    "browser-module-graph.test.mjs",
+    "studio-core.test.mjs"
+  ],
+  "counts": {
+    "tests": 107,
+    "pass": 107,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "seconds": 2.3528566360473633,
+  "changedInputs": [],
+  "sourceHashes": {
+    "desktop/clean.mjs": "f39681e29817feda7932a373a2ea31d97eb70cfec89f4482da092b66d58c3663",
+    "desktop/package-source.py": "99397bcb1787b82cdc0061e43122d8051bee985784933d5ded54566301786eca",
+    "scripts/lib/build-output-layout.json": "c3eadcb1084497e911b7e5bbc195bad6933a83f88dd04a41324b3af4a1391f58",
+    "scripts/lib/build-output-policy.mjs": "bcf22480dd7446b40e4e06c43803255bc34239c607b7ad40917373d6a3574bb6",
+    "scripts/adapters/node-build-cleanup.mjs": "eaa80f5ac93c1cea06422e87e1acf99c8c3a8dbe4022d2a1e3e930b84dc86716",
+    "scripts/tests/build-cleanup-policy.test.mjs": "2e64fb7a6ef54883e5740ba54e229d6636187f1886f210fca452f304f74df37f",
+    "scripts/tests/source-archive.test.mjs": "c91af2a8f087bf8fac60dd408bdc1f4b733dfa23b8e10801ea1b3f43edb4d4b6"
+  },
+  "nativeCoreConfigured": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+  "actualRustVmConfigured": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+  "logSha256": "35d1d3c953a2a879c03367d7044c7ec7f68ee0eeb41972600d00b0d2da10f669",
+  "scope": "Targeted cleanup/archive and unchanged native/source-query/project-capability/real Lese contracts; not full application or installed-host acceptance."
+}

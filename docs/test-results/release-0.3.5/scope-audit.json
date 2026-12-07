@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-12-07T05:40:37.172963+00:00",
+  "scope": "Read-only pending release scope/artifact hygiene audit; no product edits or test reruns. Not an exhaustive credential detector. Historical evidence inventories retain their original acceptance scopes.",
+  "proofs": {
+    "architecture-disk-maintenance": {
+      "inventory": "docs/test-results/architecture-disk-maintenance/inventory.json",
+      "listedFiles": 29,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "assembly-input-map-return": {
+      "inventory": "docs/test-results/assembly-input-map-return/inventory.json",
+      "listedFiles": 88,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "behavior-scalar-authoring": {
+      "inventory": "docs/test-results/behavior-scalar-authoring/manifest.json",
+      "listedFiles": 60,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "from-blank-collect": {
+      "inventory": "docs/test-results/from-blank-collect/manifest.json",
+      "listedFiles": 68,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "menu-state-values-authoring": {
+      "inventory": "docs/test-results/menu-state-values-authoring/inventory.json",
+      "listedFiles": 120,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "native-json-source-query": {
+      "inventory": "docs/test-results/native-json-source-query/inventory.json",
+      "listedFiles": 91,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "project-capabilities": {
+      "inventory": "docs/test-results/project-capabilities/inventory.json",
+      "listedFiles": 66,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    },
+    "scene-physics2d-multibody-creation": {
+      "inventory": "docs/test-results/scene-physics2d-multibody-creation/manifest.json",
+      "listedFiles": 74,
+      "hashErrors": [],
+      "unlisted": [],
+      "missing": []
+    }
+  },
+  "proofListedFileCount": 596,
+  "proofReadmeLinks": {
+    "checked": 216,
+    "bad": []
+  },
+  "untracked": {
+    "files": 648,
+    "bytes": 20183013,
+    "symlinks": [],
+    "executables": [],
+    "suspiciousNames": []
+  },
+  "commonSecretPatternFindings": [],
+  "binaryMagicFindings": [],
+  "trackedHistoricalProofChanges": [],
+  "trackedDeletes": [],
+  "lese": {
+    "savedWorldOperations": 32,
+    "effects": {
+      "read": 23,
+      "pure": 6,
+      "propose": 3
+    },
+    "independentTaskReads": 3,
+    "newGrant": "studio.physics2d.propose",
+    "verifiedBy": "Imported engine/leselang-control.mjs and engine/leselang-control-manifest.mjs; no VM run in scope audit."
+  },
+  "scopeAssessment": "Coherent: shared native saved-JSON query, registered capabilities, narrow cleanup boundary, typed scalar/menu authoring, assembly/input-map return, blank creation tutorial, multi-body physics. Existing explicit publishers remain; no format/worker upgrade. Source guides distinguish working tree from installed 0.2.0 and historical proof. Root independently owns release version metadata.",
+  "releaseBlockers": [],
+  "suggestedSummary": "Improve the 2D first-create workflow with multi-body physics, typed behavior/menu parameters and assembly input-map return; expose source locations and registered project capabilities through shared services and Lese, constrain build cleanup ownership, and document/test blank-template moving collection.",
+  "counting": "Do not sum overlapping historical focused/application/browser/native test counts or claim full-game/installed/offline delivery acceptance.",
+  "status": "passed"
+}

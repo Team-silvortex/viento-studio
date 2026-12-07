@@ -1,0 +1,90 @@
+{
+  "status": "passed-test-contract-docs-ready",
+  "createdAt": "2026-12-07T03:11:45.292334+00:00",
+  "scope": "Six new saved-data/control contract cases and five English-guide increments for a GUI-only transient assembly/input-map continuation. No production Lese/domain API edits. GUI/browser implementation and final proof acceptance remain Root-owned.",
+  "sourceFrozen": true,
+  "testSourceHashes": {
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "bd32f13e3ee2e49d4db87989b0efb55dd7fbaa08bcbf3addbc92c8b863bf2725"
+  },
+  "documentationHashes": {
+    "docs/LESELANG_CONTROL.md": "dc9652a9732111fc0d601d64f4dfbd22d37e8ed706c065aef27872c675139895",
+    "docs/PROJECT_ASSEMBLY.md": "70a71cf6dacf87f3498f3c7d279e5d99b8759b76d681730cc830b2e52932ed47",
+    "docs/ROADMAP.md": "4fbd1ba8c9760aa814fd32e053ba5e0214c6c13c5ec038fd8dc18ed7b43740cf",
+    "docs/ARCHITECTURE.md": "8bc3b5fc6f31a32f6d6bd8698b03abc66136cbb38fead5169d2f1ddb6fd545ed",
+    "docs/STATUS.md": "18385dd196652bd797955feb7bdd51e20ceab9b9b530a4d7f1343097ecdade58"
+  },
+  "baselineDocumentationHashes": {
+    "docs/LESELANG_CONTROL.md": "d8ba727e5f5c535ad8b10d7cc69fc682dae5b979ba4e3ca1399dfd48bfe13cb2",
+    "docs/PROJECT_ASSEMBLY.md": "24632f6a3ba062f19d06e89e253e5b5193cf55abe5c4d98b5ff2c915f8ddf4b7",
+    "docs/ROADMAP.md": "7b1a7763ebc43771d8bce9118575c655021ab58a964a0d8d9ab112ee304e49ac",
+    "docs/ARCHITECTURE.md": "739619f9e29a5b25217cb5181946c1ea95aa6263945503be9d833bcdbbe73784",
+    "docs/STATUS.md": "fe913fb8e44a1896fa172676d1af15745590340ee5f87ad5a3134ae95a8bda58"
+  },
+  "protectedProductionHashes": {
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/leselang.mjs": "5fced55c7c1ca115b36d635dc080b04e0e81bbf454af3d1963857cfdda49aef8",
+    "engine/project-input-map.mjs": "516307e5aa03cc4a3673b745291b5721a8ca7536076637949dd03784da61705c",
+    "engine/project-assembly.mjs": "752602128cefd3091babef7aabdd9f9166181d1f860e6066c0bec24120ac0710",
+    "engine/document-store.mjs": "b67d62b4f94e2fb48fa7e3546108a56776df57eb7dc65811aff4e53b5939dd46",
+    "scripts/adapters/node-document-storage.mjs": "74c2c13ede6919cbc70bbd7eae2d1931f05b1bb709450b4181330af1dadb994e",
+    "scripts/lib/project-assembly-documents.mjs": "9dbfd279d42a21708998366690535ed2fb2ba418e9ce7f23c812be408396c964"
+  },
+  "protectedProductionBaselineExact": true,
+  "tests": [
+    {
+      "log": "lese-first.log",
+      "sha256": "26e856afd7a6d472717e287ff10edaa7226a366a0492d272719293142b8fdb34",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "actualRustVM": true,
+      "note": "One static contract case and five real Rust VM cases with ordinary disposable document saves."
+    },
+    {
+      "log": "lese-regression.log",
+      "sha256": "c3cb0c9372d20521cb7c85d1271a928d388bcb68b12ce5d1a7d2c89e8391cc4b",
+      "tests": 67,
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "actualRustVM": "Includes real Rust VM cases plus existing controlled/fake-carrier and static tests; not 67 independent native cases.",
+      "files": [
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/leselang-source-location.test.mjs",
+        "scripts/tests/leselang-menu-state-values.test.mjs"
+      ]
+    }
+  ],
+  "runtime": {
+    "node": "v24.21.0",
+    "worker": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "nativeWorkerProtocol": 4,
+    "savedWorldOperations": 27,
+    "taskReadOperations": 3,
+    "newOperations": 0,
+    "newPublishers": 0
+  },
+  "checks": [
+    "Ordinary DocumentStore Save registers the new input map independently of the retained assembly and its original map choice.",
+    "Actual Rust VM searches the saved Unicode path and returns its registered UUID, object/source revisions and exact UTF-16 /actions range despite a decoded escaped property name, BOM and CRLF source.",
+    "A pre-Save World and an equal-size external edit with restored mtime are rejected; a fresh observation returns the new actual content hash and range.",
+    "Read-grant denial and cancellation publish no proposal, author command or late result; a fresh read succeeds afterward.",
+    "The existing menu state-values pure operation remains usable after the new map Save without changing input-map or assembly author bytes.",
+    "All 27+3 typed signatures/grants and the two existing proposal publishers remain unchanged; no DOM navigation operation or protocol upgrade."
+  ],
+  "documentationBoundaries": [
+    "PROJECT_INPUT_MAP.md does not exist; current input-map instructions are maintained in PROJECT_ASSEMBLY.md. No duplicate guide was created.",
+    "New proof links point to Root-owned docs/test-results/assembly-input-map-return/README.md, expected to be created during final packaging.",
+    "No fabricated browser/native-game/installed/full-from-blank result counts; complete author-game gates and input-map/assembly Lese publication remain open.",
+    "Docs describe the requested continuation contract; Root independently reviews them against the final GUI implementation."
+  ],
+  "openFindings": []
+}

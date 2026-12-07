@@ -3,6 +3,8 @@
 
 English is the canonical guide. [简体中文：preserved original](SCENE_PHYSICS2D.zh-CN.md). See [Status](STATUS.md) for source/installed/platform acceptance, and [Build protocol selection](PROJECT_BUILD.md#当前项目协议选择) for the current adapter. Historical reports retain their original versions.
 
+This guide describes source **0.3.5**; the last locally accepted Linux installation remains **0.2.0**.
+
 Physics is an independent declaration linked to a saved Scene2D scene. Rust validates it, the neutral plan pins identities/capabilities, and Godot maps it to native physics nodes. Static obstacles, characters, sensors, stop/slide, gravity/jump, one-way/drop-through, horizontal/vertical moving platforms, per-character intent ports and gameplay event bridges are supported. Both Bevy channels explicitly reject these physics capabilities.
 
 Existing declarations follow **edit → Check physics changes → complete before/after review → Apply to source draft → ordinary Save → recheck the project plan**. Spatial gestures do not skip review/Save. First creation has its own explicit source-and-relations transaction. Static preview, runtime observations, author input replay and assertion cases are separate facilities.
@@ -11,8 +13,8 @@ Existing declarations follow **edit → Check physics changes → complete befor
 ## Start with an existing scene
 
 1. Save/register Scene2D schema 2/3 with stable instance UUIDs. Characters may use `controls: "arrows"` and scene `speed`; static/sensor instances must effectively have `controls: "none"`, `speed: 0`.
-2. Choose **Build and run → Scene physics**. Select an instance, existing document type, unused JSON path, body kind, shape, offset and layer/mask. Defaults are a character, 32×32 box, zero offset and layer/mask 1.
-3. Review full JSON and both relations, then **Save physics and relations**. It atomically creates the physics source/registration and updates the scene registration, preserving scene source/resources.
+2. Choose **Build and run → Scene physics**. Select an instance, existing document type, unused JSON path, body kind, shape, offset and layer/mask. Defaults are a character, 32×32 box, zero offset and layer/mask 1. Use **Add initial body** for another unbound saved instance; switch the initial-body list to edit its own settings. **Remove selected body** affects only this unsaved collection. Review requires 1–128 bodies with unique body and instance IDs.
+3. Review the full collection JSON and both relations, then **Save physics and relations** once. It atomically creates the physics source/registration and updates the scene registration, preserving scene source/resources.
 4. Open the physics source and **Edit 2 D physics** to add/remove bodies or edit fields. Existing edits apply only to the ordinary draft until Save.
 5. Add the scene to a [project assembly](PROJECT_ASSEMBLY.md), check/build and run. The build canvas is static; the physics spatial view displays geometry without solving physics.
 
@@ -21,7 +23,14 @@ Existing declarations follow **edit → Check physics changes → complete befor
 
 Creation needs registered Scene2D schema 2/3, stable instances and definitions, not an installed engine or pre-existing audio/animation/behaviors. Preview/cancel writes nothing. An existing declaration provides navigation, not duplicate creation. Uncertain replies require **Reload project** and checking the same identity, exact source and relations before another write.
 
-The recoverable three-file transaction checks declaration and saved/World revisions. Effective static/sensor motion requirements remain a full build preflight responsibility; the helper does not modify scene controls. Manual JSON plus two separately saved World relations remains possible, but lacks that transaction. Scene→physics has `physics2d` purpose, and physics references its scene. [Creation evidence](test-results/scene-physics2d-creation/README.md).
+The recoverable three-file transaction checks declaration and saved/World revisions. Effective static/sensor motion requirements remain a full build preflight responsibility; the helper does not modify scene controls. Manual JSON plus two separately saved World relations remains possible, but lacks that transaction. Scene→physics has `physics2d` purpose, and physics references its scene. [Creation evidence](test-results/scene-physics2d-creation/README.md). The [multi-body creation record](test-results/scene-physics2d-multibody-creation/README.md) verifies a Player and sensor in one first Save, then actual collection. The earlier single-body record remains historical. The strict pure multi-body draft helper reuses Rust whole-document validation; document, command, transaction and runtime versions are unchanged. Unfinished/inactive rows and disappeared targets cannot be skipped during review.
+
+
+### Lese first creation
+
+`studio.physics2d.creation.summary` and `studio.physics2d.creation.targets.page` inspect the same saved directory. Target pages contain complete JSON strings with instance/definition IDs, names and source paths. `studio.physics2d.propose_create` takes explicit scene identity, document type, source path and complete physics JSON. It needs `studio.physics2d.propose`, request opt-in and host proposal policy; it never applies during VM execution. Review source, identity and both registration changes in **Lese control**, then explicitly apply the proposal ID. See [control contract](LESELANG_CONTROL.md#first-physics-creation).
+
+The existing 4 KiB String/aggregate budgets remain, so this control path does not promise the GUI's 128-body maximum. Existing-body edits and advanced motion authoring are not newly mapped. Full static/sensor motion validation remains a build check.
 
 <a id="编辑已有物理声明"></a>
 ## Edit an existing declaration

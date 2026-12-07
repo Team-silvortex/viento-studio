@@ -2,11 +2,11 @@
 
 English is the maintained documentation language. The [retained Chinese reference](FUNCTION_MAPPING_2D.zh-CN.md) preserves the exact preceding table; release-by-release notes remain in [history](history/function-mapping-2d-2026-10-25.md).
 
-This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes current 0.3.3 source, including the reference-game composition; the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
+This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes current 0.3.5 source, including the reference-game composition and bounded from-blank collection workflow; the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
 
 Task entry: [Project workflow](PROJECT_WORKFLOW.md), [Build guide](PROJECT_BUILD.md). Interactive routes: [OC to runtime](function-atlas.html#workflow=oc-projection-composition-runtime), [Author to delivery](function-atlas.html#workflow=author-to-delivery), [Composition to delivery](function-atlas.html#workflow=composition-to-delivery), [Bevy data](function-atlas.html#workflow=bevy-data-delivery), [Bevy Rust](function-atlas.html#workflow=bevy-rust-fixed-step-delivery).
 
-[Crystal Courtyard](../examples/topdown-collect/README.md) combines setting/projection, four scenes, collectible/damage physics, a physical gate, win/lose/retry, camera/HUD/animation/audio. Menu/pause/restart composition included in 0.3.3 has separate [ordinary author/Lese/native/offline evidence](test-results/topdown-game-flow/README.md). Initial [gameplay/migration evidence](test-results/topdown-collect/README.md) retains its original scope. Full blank-to-game GUI reconstruction, cross-launch saves, prolonged play, and standalone distribution remain incomplete.
+[Crystal Courtyard](../examples/topdown-collect/README.md) combines setting/projection, four scenes, collectible/damage physics, a physical gate, win/lose/retry, camera/HUD/animation/audio. Menu/pause/restart composition included in 0.3.3 has separate [ordinary author/Lese/native/offline evidence](test-results/topdown-game-flow/README.md). Initial [gameplay/migration evidence](test-results/topdown-collect/README.md) retains its original scope. The [blank-template collection pilot](FIRST_2D_COLLECTION.md) proves moving collection with one first-physics transaction, not the full game. Full blank-to-game GUI reconstruction, cross-launch saves, prolonged play, and standalone distribution remain incomplete.
 
 <a id="从入口到实现"></a>
 ## Authoring handoffs
@@ -22,14 +22,14 @@ These are optional business paths, not a mandatory API sequence or one transacti
 | Composition editors | Nine independent views → full candidate → source draft → ordinary save | Separate geometry/patch/candidate/workflow/browser/host layers; no cross-view save authority |
 | Source scripts | New TXT starter → review → draft → ordinary save/register | No execution, type-template mutation, or automatic binding |
 | First behavior | Instance/TXT/backend →1–32 bindings,≤8 scripts → full review → three-file save | Neutral `behavior.create`, exact identities/dependencies; host backend does not switch |
-| First parameters | Per-binding raw JSON → explicit recognized defaults/name/track/clip fill → review | Scalars/32-key/32-KiB budgets; no arbitrary export inference or implicit links |
+| First parameters | Per-binding JSON or typed scalars → explicit recognized defaults/name/track/clip fill → review | Scalars/32-key/32-KiB budgets; no arbitrary export inference or implicit links |
 | Existing behavior | Typed parameters/signals/bindings → check/review → draft → save | Lossless source patches; source/session/dependency guards |
 | Script references | Saved TXT → inspect usage → explicit `relation.add` | Registration only; removing/migrating references still separate |
 | Copy binding | Current form → explicit target instance → independent binding ID → review/save | Literal parameter UUIDs remain; no hidden retargeting |
 | Name helpers | Saved local instance or explicitly selected assembly/member/action → existing String | Independent catalogs/revisions; no inferred semantics/deletion protection |
 | Script usage | Saved registered references → exact captured source → guarded navigation | No dynamic-code scan or automatic migration |
 | Parameter repair | Recognized state-table/official source → explicit missing defaults or rename-preserve | Current binding only; no arbitrary language service |
-| Physics | Saved scene → bodies/sensors/character/platform form → review/save | [Physics guide](SCENE_PHYSICS2D.md); separate author and solver contracts |
+| Physics | Saved scene → multi-body first creation or existing body editor → review/save | [Physics guide](SCENE_PHYSICS2D.md); separate author and solver contracts |
 | Physics diagrams | Actual observed step → requested/actual endpoints/contact normals | Pure model/SVG; no inferred swept path, author geometry, or expected-data substitution |
 | Physics acceptance source | Failed/passed assertion → exact task/visit/instance/step sample → physics source | Read-only frozen provenance; stale UI actions revoked |
 | Animation | Tracks/keyframes/clips → review/save → saved-state preview | Logical position/physics shape unaffected by visual transforms |
@@ -56,7 +56,7 @@ These are optional business paths, not a mandatory API sequence or one transacti
 | Runtime animation observation | Commands/completions/entry/snapshots → controller/target provenance | No full failed-condition log, active-state highlighting, or debugger |
 | Backend project management | Persistent catalog → inventory/details → explicit run selection | Generated output/cache never writes back to author data |
 | Generated delivery | Successful inventory → prepare → save/download ZIP | Tool/runtime remains a recipient requirement; editable migration is separate |
-| Lese control | Saved catalogs → bounded typed operations → one proposal → explicit host apply |16 operations,13 reads/one pure/two proposals; no AI/WASM/build control yet |
+| Lese control | Saved catalogs → bounded typed operations → one proposal → explicit host apply |32 saved-World operations: 23 reads/six pure/three proposals; three separate task reads; no AI/WASM/build control yet |
 
 <a id="当前后端映射"></a>
 ## Backend support

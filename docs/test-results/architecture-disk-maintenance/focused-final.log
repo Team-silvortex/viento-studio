@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: application storage matches native platform paths and ignores relative XDG locations
+ok 1 - application storage matches native platform paths and ignores relative XDG locations
+  ---
+  duration_ms: 1.787587
+  type: 'test'
+  ...
+# Subtest: local selection and native recent workspaces resolve outside application source
+ok 2 - local selection and native recent workspaces resolve outside application source
+  ---
+  duration_ms: 9.053938
+  type: 'test'
+  ...
+# Subtest: explicit workspace and workspace cwd take precedence over damaged default settings
+ok 3 - explicit workspace and workspace cwd take precedence over damaged default settings
+  ---
+  duration_ms: 3.537375
+  type: 'test'
+  ...
+# Subtest: legacy explicit source selectors remain usable but fresh installs never default to the application directory
+ok 4 - legacy explicit source selectors remain usable but fresh installs never default to the application directory
+  ---
+  duration_ms: 1.759586
+  type: 'test'
+  ...
+# Subtest: cleanup protects local selections and application data placed beneath build directories
+ok 5 - cleanup protects local selections and application data placed beneath build directories
+  ---
+  duration_ms: 7.644078
+  type: 'test'
+  ...
+# Subtest: one frozen fixed catalog preserves all 26 historical default paths and exact order across all scopes
+ok 6 - one frozen fixed catalog preserves all 26 historical default paths and exact order across all scopes
+  ---
+  duration_ms: 2.662672
+  type: 'test'
+  ...
+# Subtest: pure policy rejects malformed, executable, escaping, overlapping and ambiguous catalogs without calling accessors
+ok 7 - pure policy rejects malformed, executable, escaping, overlapping and ambiguous catalogs without calling accessors
+  ---
+  duration_ms: 1.966503
+  type: 'test'
+  ...
+# Subtest: rust-only cleanup keeps usable WASM, prepared resources, Node sidecars, downloads, deliverables and author data
+ok 8 - rust-only cleanup keeps usable WASM, prepared resources, Node sidecars, downloads, deliverables and author data
+  ---
+  duration_ms: 27.359202
+  type: 'test'
+  ...
+# Subtest: byte estimates deduplicate hardlinks and never traverse nested or top-level directory symlinks
+ok 9 - byte estimates deduplicate hardlinks and never traverse nested or top-level directory symlinks
+  ---
+  duration_ms: 17.392141
+  type: 'test'
+  ...
+# Subtest: every recent library workspace prevents deletion before any earlier output is removed
+ok 10 - every recent library workspace prevents deletion before any earlier output is removed
+  ---
+  duration_ms: 5.660725
+  type: 'test'
+  ...
+# Subtest: every recent library external-assets prevents deletion before any earlier output is removed
+ok 11 - every recent library external-assets prevents deletion before any earlier output is removed
+  ---
+  duration_ms: 6.709054
+  type: 'test'
+  ...
+# Subtest: malformed recent library and explicit local binding data fail before any deletion
+ok 12 - malformed recent library and explicit local binding data fail before any deletion
+  ---
+  duration_ms: 10.687534
+  type: 'test'
+  ...
+# Subtest: a newly registered workspace during inspection is rechecked before all mutations
+ok 13 - a newly registered workspace during inspection is rechecked before all mutations
+  ---
+  duration_ms: 4.315774
+  type: 'test'
+  ...
+# Subtest: a parent replaced by a link during byte inspection cannot be followed on apply or delete any earlier item
+ok 14 - a parent replaced by a link during byte inspection cannot be followed on apply or delete any earlier item
+  ---
+  duration_ms: 4.696548
+  type: 'test'
+  ...
+# Subtest: source packaging shares exactly the cleanup declaration while local/signing exclusions remain archive-only
+ok 15 - source packaging shares exactly the cleanup declaration while local/signing exclusions remain archive-only
+  ---
+  duration_ms: 171.965997
+  type: 'test'
+  ...
+# Subtest: CLI preserves default text while strict scopes and JSON expose only inspected fixed targets
+ok 16 - CLI preserves default text while strict scopes and JSON expose only inspected fixed targets
+  ---
+  duration_ms: 212.273622
+  type: 'test'
+  ...
+# Subtest: build cleanup preserves source, releases and every workspace state file
+ok 17 - build cleanup preserves source, releases and every workspace state file
+  ---
+  duration_ms: 51.30791
+  type: 'test'
+  ...
+# Subtest: build cleanup does not follow symlinks into other data
+ok 18 - build cleanup does not follow symlinks into other data
+  ---
+  duration_ms: 14.819634
+  type: 'test'
+  ...
+# Subtest: build cleanup refuses a configured workspace or asset store inside generated directories
+ok 19 - build cleanup refuses a configured workspace or asset store inside generated directories
+  ---
+  duration_ms: 5.894711
+  type: 'test'
+  ...
+# Subtest: build cleanup refuses linked parents of crates/viento-bevy-runtime/target before removing any output
+ok 20 - build cleanup refuses linked parents of crates/viento-bevy-runtime/target before removing any output
+  ---
+  duration_ms: 4.834349
+  type: 'test'
+  ...
+# Subtest: build cleanup protects workspace and external assets inside crates/viento-bevy-runtime/target
+ok 21 - build cleanup protects workspace and external assets inside crates/viento-bevy-runtime/target
+  ---
+  duration_ms: 7.103894
+  type: 'test'
+  ...
+# Subtest: build cleanup refuses linked parents of scripts/backends/bevy-rust/target before removing any output
+ok 22 - build cleanup refuses linked parents of scripts/backends/bevy-rust/target before removing any output
+  ---
+  duration_ms: 4.281672
+  type: 'test'
+  ...
+# Subtest: build cleanup protects workspace and external assets inside scripts/backends/bevy-rust/target
+ok 23 - build cleanup protects workspace and external assets inside scripts/backends/bevy-rust/target
+  ---
+  duration_ms: 7.160858
+  type: 'test'
+  ...
+# Subtest: source archives retain both Rust crates and official examples while excluding local state and build caches
+ok 24 - source archives retain both Rust crates and official examples while excluding local state and build caches
+  ---
+  duration_ms: 474.714116
+  type: 'test'
+  ...
+# Subtest: beta release digits map below the first stable installer version
+ok 25 - beta release digits map below the first stable installer version
+  ---
+  duration_ms: 1.796103
+  type: 'test'
+  ...
+# Subtest: release numbers reject extra patches, non-digit beta parts and invalid stable numbers
+ok 26 - release numbers reject extra patches, non-digit beta parts and invalid stable numbers
+  ---
+  duration_ms: 0.687693
+  type: 'test'
+  ...
+# Subtest: all beta versions advance one digit and b.9.9 becomes 1.0.0
+ok 27 - all beta versions advance one digit and b.9.9 becomes 1.0.0
+  ---
+  duration_ms: 0.886506
+  type: 'test'
+  ...
+# Subtest: numeric releases advance the patch without imposing the historical beta digit rollover
+ok 28 - numeric releases advance the patch without imposing the historical beta digit rollover
+  ---
+  duration_ms: 0.237142
+  type: 'test'
+  ...
+# Subtest: new installer counters advance beyond the predecessor without changing the product version
+ok 29 - new installer counters advance beyond the predecessor without changing the product version
+  ---
+  duration_ms: 0.501925
+  type: 'test'
+  ...
+# Subtest: source packaging accepts the same numeric and historical version grammar
+ok 30 - source packaging accepts the same numeric and historical version grammar
+  ---
+  duration_ms: 53.304358
+  type: 'test'
+  ...
+# Subtest: release preflight rejects stale names, install counters and a changed data identity
+ok 31 - release preflight rejects stale names, install counters and a changed data identity
+  ---
+  duration_ms: 16.863437
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 543.773002

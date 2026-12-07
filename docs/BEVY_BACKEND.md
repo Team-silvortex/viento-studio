@@ -1,7 +1,7 @@
 <a id="bevy-执行后端"></a>
 # Bevy execution backends
 
-Source **0.3.3** provides two separate Linux headless channels: `org.viento.bevy` executes data projects; `org.viento.bevy-rust` compiles registered author Rust behaviors. Each has its own tool identity, capabilities, and artifacts. They do not substitute for one another. Godot remains the default backend. The locally verified Studio installation is **0.2.0**; see [Status](STATUS.md). Earlier integration claims remain in the [historical snapshot](history/bevy-backend-2026-10-25.md) and exact [retained Chinese reference](BEVY_BACKEND.zh-CN.md).
+Source **0.3.5** provides two separate Linux headless channels: `org.viento.bevy` executes data projects; `org.viento.bevy-rust` compiles registered author Rust behaviors. Each has its own tool identity, capabilities, and artifacts. They do not substitute for one another. Godot remains the default backend. The locally verified Studio installation is **0.2.0**; see [Status](STATUS.md). Earlier integration claims remain in the [historical snapshot](history/bevy-backend-2026-10-25.md) and exact [retained Chinese reference](BEVY_BACKEND.zh-CN.md).
 
 | Goal | Entry |
 | --- | --- |

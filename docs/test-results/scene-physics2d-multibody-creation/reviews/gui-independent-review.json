@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-07T05:32:02.625977+00:00",
+  "reviewer": "/root/physics_multibody_acceptance",
+  "scope": "Independent source and document review of GUI multi-body controller and shared pure helper. This reviewer authored only the acceptance driver, not the GUI, helper, contracts, docs or atlas.",
+  "checks": [
+    "Each added row captures the active raw form before allocation and selects an unused saved instance; stable body UUIDs are reserved for the dialog session, including removed rows.",
+    "Selection preserves each body form, inactive dimensions and incomplete text. Complete collection signature includes all rows and the live active form, so a silent input change cannot reuse reviewed bytes.",
+    "Add/remove invalidate review; zero bodies, unavailable/repeated instances, invalid inactive rows and more than 128 bodies cannot publish. Shared helper captures strict descriptor-safe plain data and Rust validates the complete document/schema.",
+    "Refresh preserves all raw rows and allocated identities, drops old approval and validates every row against the new saved target directory rather than silently retargeting missing instances.",
+    "A pending/unknown apply disables row mutations and Save. It retains the exact reviewed request; Refresh confirms identity/source/relations read-only and does not resend. Existing session/epoch/source-token guards remain around delayed reads, digest, apply and navigation.",
+    "English labels in maintained guides agree with Add initial body, Remove selected body, Reload project, Review 2D physics, Save physics and relations and Open 2D physics source UI strings.",
+    "Viewed final English/Japanese/Chinese 390 px captures and desktop creator: both rows and selected Token shown, authored Document label retained, no visible horizontal overflow or clipped footer action. Viewed final native collected capture: Score 1/Health 3 and consumed Token absent.",
+    "Proof counts 357 tests / 34 distinct files agree with retained focused log/filelist; actual positions 386.666 right / 122.666 left and one-time score1 agree with native keyboard samples.",
+    "Final browser/native retained pair is still frozen and current: 835 captured inputs exact; same 28 author files; proof compressed browser and native verification bytes exactlymatch their final source receipts."
+  ],
+  "findings": [],
+  "resolvedObservations": [
+    {
+      "kind": "documentation",
+      "path": "docs/FIRST_2D_COLLECTION.md",
+      "issue": "Run/inspect verification link pointed to immutable earlier single-body record after tutorial adopted multi-body first creation.",
+      "resolution": "Root changed Run/inspect link to current scene-physics2d-multibody-creation record; checked final bytes."
+    }
+  ],
+  "sourceHashes": {
+    "web/modules/app-scene-physics2d-create.js": "1d20508fa91b3483f670ca994fdb26c18e31c23f67a9cc0f0386d0e51cd05558",
+    "web/scene-physics2d-create.css": "351ee231048d9278eb3934671c96c5abfe1a704bd6e3d6c11fcce56bc7e7f380",
+    "engine/scene-physics2d-create-plan.mjs": "667d4a84f940c4a9107810a88c2b733507fbae7bc435567b7fabdccb669b12ca",
+    "engine/scene-physics2d-creation-contract.mjs": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+    "web/i18n/en.js": "d4c9d0faa9530091e40050a49b2c1783fce709b69c83f61d49c9baca54ae007c",
+    "web/i18n/ja.js": "746308acfa42d86061606dea525da91764f490a8abeec552bcf979093781bb10",
+    "docs/FIRST_2D_COLLECTION.md": "28e4a91877bac52389a657d3fc0fbd554ac6bc816817cab8b5d0c3369a8ec2c8",
+    "docs/SCENE_PHYSICS2D.md": "98759e356b01b0d3c4e8217da03e92278c2d63e235c0aaec19756849cfd7516b",
+    "docs/test-results/scene-physics2d-multibody-creation/README.md": "7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9",
+    "scripts/tests/scene-physics2d-create-ui.test.mjs": "7a8829200eb20619911243a4530f31df42c875d24b8853099a4a5b861e236962",
+    "scripts/tests/scene-physics2d-multibody-create-plan.test.mjs": "588d4ee09e601a61d96c4e643659dfc86aad7bab68e72f458d0ba0e696cc45f5"
+  },
+  "viewedCaptureHashes": {
+    "browser-final/physics-two-bodies-first-create-reviewed-desktop.png": "86fb9d585ca05bb8a6a652c6c0dfe8df66efe3856a5ef5bd1cd5001a5933f0d5",
+    "browser-final/physics-two-bodies-first-create-en-390.png": "f74ba382fa88d6420a886bf73e5d94d91111e41bacdd307de4242bdee8a336b0",
+    "browser-final/physics-two-bodies-first-create-ja-390.png": "83fd6f6c8a8d253b2fc7b119c2aea238f1ce3dde13f66afdb11cb92d04ebfb08",
+    "browser-final/physics-two-bodies-first-create-zh-CN-390.png": "fb94e8f39ebd1a0d68a41142dc4bcf32a5448fd8c46df99a37ff16e2b16af725",
+    "native-final/frames/visit-02-state-0005-frame-001611.png": "3674331abf74376be59cc4e377acd4d97d6f5cffb326776900d0a2e0eed7e02f"
+  },
+  "finalAuthorPair": {
+    "browserReportSha256": "a4c8af0ba7fe1d7b5e233eb9da4a5b055735f57d69b4d83b1c17efb563bb6e4d",
+    "nativeReportSha256": "25b5e9ddf8c65802b785c513a5427c75e57d7af30dae2402d39c704c6616d03f",
+    "authorAcceptanceReceiptSha256": "dc40eeb97525e33a8d29749b19829296b75c1949880f1ff52e9dd893c59db11b",
+    "currentCapturedInputCount": 835,
+    "authorFileCount": 28,
+    "proofCopiesMatch": true
+  },
+  "limitations": [
+    "This independent source/document review is not a separate full application suite rerun.",
+    "No installed app, physical GPU/device, full game or independently autonomous Lese authoring claim."
+  ],
+  "mutations": "Only this scoped /tmp review record was written; no production, docs, historical evidence or atlas edits."
+}

@@ -238,3 +238,39 @@ test('operation directory displays runtime and control readiness as inert discov
   assert.deepEqual(h.calls.map(call => call.payload), [{ action: 'catalog' }]);
   assert.equal(h.el('Apply').disabled, true);
 });
+
+
+const physicsProposal = () => {
+  const p=behaviorProposal();p.id='physics-proposal-one';p.command='physics2d.create';p.objectId='physics-one';p.documentType='document';p.sourcePath='documents/physics/level.json';
+  p.content='\ufeff{\r\n "format":"viento-scene-physics2d","schemaVersion":1,"sceneObjectId":"scene-one","bodies":[{"id":"body-one","instanceId":"player"},{"id":"body-two","instanceId":"token"}]\r\n}\r\n';
+  const [creation,relation]=p.changes;Object.assign(creation,{kind:p.command,objectId:p.objectId,sourcePath:p.sourcePath,afterText:p.content,recordPath:'metadata/documents/physics-one.json'});
+  Object.assign(creation.record,{id:p.objectId,sourcePath:p.sourcePath,documentType:p.documentType,relations:[{kind:'references',targetId:p.sceneObjectId,slot:''}],assetBindings:[]});
+  Object.assign(relation,{targetObjectId:p.objectId,targetSourcePath:p.sourcePath,relation:{kind:'references',targetId:p.objectId,slot:'physics2d'}});return p;
+};
+
+test('physics creation exposes both bodies, complete source and two relationship changes before one explicit apply',async t=>{
+ const p=physicsProposal(),response={status:'applied',proposalId:p.id,result:{status:'applied',changes:p.changes,revision:'sha256:created'}};
+ const h=await harness(t,{result:runResult([p]),receipt:response});await h.open();await h.run();
+ assert.equal(h.el('ReviewTitle').textContent,'新二维物理文档审阅');assert.equal(h.el('ProposalContentSection').hidden,false);
+ assert.equal(h.el('ProposalContent').textContent,p.content);assert.deepEqual(JSON.parse(h.el('ProposalChanges').textContent),p.changes);
+ for(const value of [p.objectId,p.sceneObjectId,p.sourcePath,p.documentType,p.sceneObjectRevision,p.sceneSourceRevision])assert.ok(h.el('Proposal').textContent.includes(value));
+ assert.equal(h.calls.length,2);assert.equal(h.notifications.length,0);assert.equal(h.el('Apply').disabled,false);
+ for(const language of ['en','ja','zh-CN']){h.language(language);assert.equal(h.el('ProposalContent').textContent,p.content);assert.equal(h.el('Apply').disabled,false);}
+ await h.apply();assert.deepEqual(h.calls[2].payload,{action:'apply',proposalId:p.id});assert.deepEqual(h.notifications[0],response.result);
+ h.click('Apply');await settle();assert.equal(h.calls.length,3);
+});
+
+test('physics proposals reject incomplete source, wrong command or missing purpose and reverse relationship',async t=>{
+ for(const mutate of [p=>{p.changes[0].kind='behavior.create';},p=>{p.changes[0].afterText+=' ';},p=>{p.changes[1].relation.kind='behavior';},
+   p=>{p.changes[1].relation.slot='';},p=>{p.changes[0].record.relations=[];},p=>{p.changes[0].record.relations[0].targetId='another';},
+   p=>{p.changes[0].record.relations[0].slot='other';},p=>{p.changes[0].record.assetBindings=['unexpected'];},p=>{p.changes[1].targetObjectId='another';}]){
+  const p=physicsProposal();mutate(p);const h=await harness(t,{result:runResult([p])});await h.open();await h.run();assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+  h.click('Apply');await settle();assert.equal(h.calls.length,2);
+ }
+});
+
+test('physics source edits revoke review and an unknown apply consumes approval instead of resending',async t=>{
+ const p=physicsProposal(),h=await harness(t,{result:runResult([p])});await h.open();await h.run();h.input('Arguments','{"changed":"yes"}');h.click('Apply');await settle();assert.equal(h.calls.length,2);assert.equal(h.el('Apply').disabled,true);
+ const n=await harness(t,{request:input=>{if(input.action==='catalog')return catalog();if(input.action==='run')return runResult([p]);throw Error('lost apply response');}});
+ await n.open();await n.run();await n.apply();assert.equal(n.el('Apply').disabled,true);n.click('Apply');await settle();assert.equal(n.calls.length,3);assert.match(n.el('Status').textContent,/重新读取/);
+});

@@ -1,5 +1,6 @@
 import { setupSceneScriptReturn } from './app-scene-script-return.js';
 import { setupInputMap } from './app-input-map.js';
+import { setupAssemblyInputMapReturn } from './app-assembly-input-map-return.js';
 import { setupScriptUsage } from './app-script-usage.js';
 import { setupAnimationStateScriptEdit } from './app-animation-state-script-edit.js';
 import { setupScenePhysics2D } from './app-scene-physics2d.js';
@@ -56,7 +57,7 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   let hostCapabilities = { leselangControl: false, semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false };
   const controllers = new Map(), initialized = [IDS.document];
   const active = id => plan.modules.some(module => module.id === id && module.active);
-  const injectedPorts = Object.fromEntries(['leselang', 'scenePhysics2D', 'sceneAnimation', 'compositionCreate', 'scripts', 'sceneBehaviors', 'sceneAudio', 'world', 'build', 'project', 'export', 'media', 'scene3d', 'scene3dTransforms', 'scene3dObjects', 'scene3dEnvironment', 'scene3dProperties', 'scene3dTranslation', 'scene3dAlignment', 'scene3dDistribution', 'scene3dCopy', 'scene3dRemoval']
+  const injectedPorts = Object.fromEntries(['inputMap', 'leselang', 'scenePhysics2D', 'sceneAnimation', 'compositionCreate', 'scripts', 'sceneBehaviors', 'sceneAudio', 'world', 'build', 'project', 'export', 'media', 'scene3d', 'scene3dTransforms', 'scene3dObjects', 'scene3dEnvironment', 'scene3dProperties', 'scene3dTranslation', 'scene3dAlignment', 'scene3dDistribution', 'scene3dCopy', 'scene3dRemoval']
     .map(name => [name, Object.freeze({ ...(ports[name] || {}) })]));
   const options = name => injectedPorts[name];
   function mount(id, setup, injected) {
@@ -65,9 +66,21 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   }
   // Language preferences must finish before any localized domain view mounts.
   if (active(IDS.settings)) { await setupSettings(settings ?? ports.settings ?? {}); initialized.push(IDS.settings); }
-  if (ports.inputMap && typeof setupInputMap === 'function') controllers.set(IDS.document, setupInputMap(Object.freeze({ ...ports.inputMap })));
+  let inputMapCreation = null;
+  const inputMapPorts = options('inputMap');
+  if (ports.inputMap && typeof setupInputMap === 'function') {
+    const { assemblyReturn, ...viewPorts } = inputMapPorts;
+    inputMapCreation = setupInputMap(Object.freeze(viewPorts)); controllers.set(IDS.document, inputMapCreation);
+  }
   if (typeof setupSceneCompositionCreate === 'function') mount(IDS.compositionCreate, setupSceneCompositionCreate, options('compositionCreate'));
   let scriptCreation = null, behaviorBuild = null, behaviorEditor = null;
+  const mapReturnPorts = inputMapPorts.assemblyReturn;
+  const assemblyInputMapReturn = active(IDS.build) && inputMapCreation && typeof mapReturnPorts?.getContext === 'function' && typeof setupAssemblyInputMapReturn === 'function' ? setupAssemblyInputMapReturn({
+    getContext: mapReturnPorts.getContext, openInputMap: request => inputMapCreation.openCreate?.(request) === true,
+    suspendAssembly: () => behaviorBuild?.suspendAssemblyForInputMap?.() || false,
+    resumeAssembly: (ticket, request) => behaviorBuild?.resumeAssemblyFromInputMap?.(ticket, request) || false,
+    discardAssembly: ticket => behaviorBuild?.discardAssemblyInputMap?.(ticket) === true,
+  }) : null;
   const returnPorts = options('scripts').sceneReturn;
   const scriptReturn = active(IDS.scripts) && active(IDS.build) && returnPorts?.host && typeof setupSceneScriptReturn === 'function' ? setupSceneScriptReturn({
     host: returnPorts.host, inspect: returnPorts.inspect, existing: returnPorts.existing,
@@ -106,7 +119,8 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
       getContext: () => { const context = ownPorts.getContext?.() || {};
         return { ...context, available: context.available === true && active(IDS.leselang) && hostCapabilities.leselangControl }; } }));
   }
-  const buildPorts = { ...options('build') }; delete buildPorts.requestScriptCreation;
+  const buildPorts = { ...options('build') }; delete buildPorts.requestScriptCreation; delete buildPorts.requestInputMapCreation;
+  if (assemblyInputMapReturn) buildPorts.requestInputMapCreation = () => assemblyInputMapReturn.request();
   if (scriptReturn) buildPorts.requestScriptCreation = intent => scriptReturn.request(intent);
   behaviorBuild = mount(IDS.build, setupProjectBuild, Object.freeze(buildPorts));
   mount(IDS.project, setupProjectSettings, options('project'));
@@ -158,7 +172,7 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   }
   function refreshMedia() {
     controllers.get(IDS.leselang)?.refresh?.();
-    scriptReturn?.refresh();
+    scriptReturn?.refresh(); assemblyInputMapReturn?.refresh();
     controllers.get(IDS.document)?.refresh?.();
     controllers.get(IDS.compositionCreate)?.refresh?.();
     controllers.get(IDS.scripts)?.refresh?.();

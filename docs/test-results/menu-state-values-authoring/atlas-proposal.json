@@ -1,0 +1,45 @@
+{
+  "status": "applied",
+  "output": "/home/chiharukiryu/cdev/viento-studio/docs/function-atlas.json",
+  "baselineSha256": "329cdb1706bd528db7e8253c5583f14cd474c0d13098f10fa85ea44bd61fdbe2",
+  "modifiedExistingFeatures": [
+    "behavior.menu_target_authoring",
+    "behavior.creation_menu_targets"
+  ],
+  "modifiedExistingImplementations": [
+    "i619",
+    "i620",
+    "i644",
+    "i645",
+    "i646"
+  ],
+  "modifiedExistingBindings": [
+    "b835",
+    "b836",
+    "b860",
+    "b861",
+    "b862"
+  ],
+  "counts": {
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencies": 701,
+    "evidence": 4178,
+    "workflows": 187
+  },
+  "appendedEvidence": [
+    "e4173",
+    "e4174",
+    "e4175",
+    "e4176",
+    "e4177",
+    "e4178"
+  ],
+  "appendedWorkflow": "menu-state-values-authoring",
+  "historicalEvidencePrefixExact": true,
+  "historicalWorkflowPrefixExact": true,
+  "allScoresAndReasonsExact": true,
+  "next": "After all final evidence and docs exist, run scripts/function-atlas.mjs --write --refresh-sources, then the atlas read-only check/tests. This updater does not refresh source snapshots or generate any view."
+}

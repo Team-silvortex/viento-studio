@@ -226,3 +226,32 @@ test('every fixed menu helper message has English and Japanese text', async () =
   const text = await fs.readFile(new URL('../../web/modules/app-scene-behavior-menu-targets.js', import.meta.url), 'utf8');
   for (const match of text.matchAll(/'([^'\n]*[\u3400-\u9fff][^'\n]*)'/g)) { assert.equal(typeof en[match[1]], 'string', 'English: ' + match[1]); assert.equal(typeof ja[match[1]], 'string', 'Japanese: ' + match[1]); }
 });
+
+const valueNode = (h, suffix) => h.container.querySelector('#sceneBehaviorMenuValues' + suffix);
+const valueSet = (h, suffix, value, event = 'input') => { valueNode(h, suffix).value = value; valueNode(h, suffix).dispatch(event); };
+async function loadValues(h, item = 'again') { await h.ready(); valueSet(h, 'Select', item, 'change'); valueNode(h, 'Load').click(); await h.settle(); }
+
+test('existing typed state values load without edits; semantic no-op preserves raw numeric spelling and all ordinary rows', async t => {
+  const h = await fixture(t), before = h.values(); await loadValues(h); assert.deepEqual(h.values(), before); assert.equal(h.applied.length, 0); assert.equal(valueNode(h, 'Row0Value').value, '0');
+  valueNode(h, 'Apply').click(); await h.settle(); assert.equal(h.reads.length, 3); assert.equal(h.applied.length, 0); assert.deepEqual(h.values(), before); assert.match(h.el('Status').textContent, /状态值未变化/);
+  valueSet(h, 'Row1Value', '5'); valueNode(h, 'Add').click(); valueSet(h, 'Row2Key', 'door_open'); valueSet(h, 'Row2Type', 'boolean', 'change'); valueSet(h, 'Row2Value', 'false', 'change'); assert.deepEqual(h.values(), before);
+  valueNode(h, 'Apply').click(); await h.settle(); assert.equal(h.applied.length, 1); assert.equal(h.applied[0].target, h.state.rows[1]); assert.deepEqual(JSON.parse(h.state.rows[1].rawValue)[1].values, { progress: 0, health: 5, door_open: false }); assert.deepEqual(h.values().filter((_, i) => i !== 1), before.filter((_, i) => i !== 1));
+});
+
+test('existing restart buttons accept Unicode text and explicit Clear without requiring a navigation target', async t => {
+  const items = '[{"id":"restart","label":"Restart","command":"restart","values":{"keep":"雪😀"}},{"id":"exit","label":"Exit","command":"finish"}]', h = await fixture(t, { items }); await loadValues(h, 'restart'); assert.equal(h.el('Target').value, '');
+  valueSet(h, 'Row0Value', '音楽 😀'); valueNode(h, 'Apply').click(); await h.settle(); assert.equal(JSON.parse(h.state.rows[1].rawValue)[0].values.keep, '音楽 😀'); await loadValues(h, 'restart'); valueNode(h, 'Clear').click(); assert.equal(JSON.parse(h.state.rows[1].rawValue)[0].values.keep, '音楽 😀'); valueNode(h, 'Apply').click(); await h.settle(); assert.deepEqual(JSON.parse(h.state.rows[1].rawValue)[0].values, {});
+});
+
+test('existing typed invalid drafts preserve focused input and raw menu through all languages and cannot dispatch', async t => {
+  const h = await fixture(t), before = h.values(); await loadValues(h); valueSet(h, 'Row0Value', '1e-'); const focused = valueNode(h, 'Row0Value'); focused.focus();
+  for (const language of ['en', 'ja', 'zh']) { h.language(language); assert.equal(valueNode(h, 'Row0Value'), focused); assert.equal(focused.value, '1e-'); assert.equal(h.document.activeElement, focused); }
+  valueNode(h, 'Apply').dispatch('click'); await h.settle(); assert.equal(h.reads.length, 2); assert.equal(h.applied.length, 0); assert.deepEqual(h.values(), before);
+});
+
+test('existing state insertion rechecks saved membership and rejects typed ABA, owner replacement, pending review and detached nodes', async t => {
+  for (const mutate of [h => { valueSet(h, 'Row0Value', '4'); valueSet(h, 'Row0Value', '0'); }, h => { h.state.source = { ...h.state.source }; h.controller.refresh(); }, h => { h.state.pending = true; h.controller.refresh(); h.state.pending = false; h.controller.refresh(); }, h => valueNode(h, 'Row0Value').remove(), h => h.controller.dispose()]) {
+    const pending = deferred(), h = await fixture(t, { read: (source, request, count) => count === 3 ? pending.promise : directory(source, request.assemblyObjectId) }); await loadValues(h); valueSet(h, 'Row1Value', '9'); const before = h.values(); valueNode(h, 'Apply').click(); await h.settle(); mutate(h); pending.resolve(directory(h.state.source, id(20))); await h.settle(); assert.deepEqual(h.values(), before); assert.equal(h.applied.length, 0);
+  }
+  const h = await fixture(t, { read: (source, request, count) => directory(source, request.assemblyObjectId, raw => { if (count === 3) raw.selectedAssembly.members[1].sourceRevision = revision('changed'); }) }); await loadValues(h); valueSet(h, 'Row1Value', '9'); const before = h.values(); valueNode(h, 'Apply').click(); await h.settle(); assert.deepEqual(h.values(), before); assert.equal(h.applied.length, 0);
+});

@@ -1,0 +1,722 @@
+{
+  "startedAt": "2026-12-07T02:44:21.510Z",
+  "steps": [
+    "First-create typed state rows set number/boolean/Unicode String values before Save; read/local edits preserve parameters and review, explicit fill revokes old review.",
+    "Saved existing menu edits typed state values, checks/reviews/applies then ordinary Save; reopened values and unrelated binding raw bytes remain exact.",
+    "Official blank initialization → definition, three scenes, two exact scripts and assembly through actual Studio controls; three menu declarations configured by saved names BEFORE first Save. No manual member UUID insertion or existing behavior editor configuration detour.",
+    "Cancel/read/selection/fresh review/pure no-op do not save. Explicit first-creation saves source/registration/scene relation. A twin copied before behavior creation runs real Rust directory+pure menu fill, then existing reviewed single-dispatch behavior.create; duplicate apply refused."
+  ],
+  "screenshots": [
+    {
+      "name": "first-menu-en-390.png",
+      "bytes": 56576,
+      "sha256": "08b5c8acb6bc96cf047a80d481e6b17485b787391c22b6c854605611a629be93"
+    },
+    {
+      "name": "first-menu-ja-390.png",
+      "bytes": 58429,
+      "sha256": "7a12ea7184615b42a552e678da257c60bdcd199ed7729da69905057b468a2079"
+    },
+    {
+      "name": "first-menu-zh-CN-390.png",
+      "bytes": 51438,
+      "sha256": "08a6e14cc1e1db89f9ac36f24db8aac2c1335f7f938799b124949f5a10b56e1d"
+    },
+    {
+      "name": "existing-menu-values.png",
+      "bytes": 202668,
+      "sha256": "7063c8aca076e7574242848d93760f4cbd625bd46d3d65fec22c9e243241710d"
+    },
+    {
+      "name": "lese-first-menu-review.png",
+      "bytes": 209488,
+      "sha256": "28e1fb4b2244ae3d88657f75284d47b4a7f9b9d0f7e03aa515677b94743f4043"
+    }
+  ],
+  "errors": [],
+  "dialogs": [
+    {
+      "type": "confirm",
+      "message": "丢弃本次行为创建设置？尚未提交的内容不会写入工程。",
+      "accepted": true
+    }
+  ],
+  "layout": {
+    "en": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+      "title": "Connect menu buttons by scene name"
+    },
+    "ja": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+      "title": "シーン名でメニューボタンを接続"
+    },
+    "zh-CN": {
+      "page": 390,
+      "width": 390,
+      "client": 364,
+      "scroll": 364,
+      "assembly": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+      "title": "按场景名称连接菜单按钮"
+    }
+  },
+  "stages": [
+    {
+      "name": "ordinary definition saved",
+      "changedPaths": [
+        "documents/definition.md",
+        "metadata/documents/9cb49773-3210-4370-8fc0-1359da1e41eb.json"
+      ],
+      "hashes": {
+        "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+        "metadata/documents/9cb49773-3210-4370-8fc0-1359da1e41eb.json": "b81a6c3037de3c4efa46c4cae1d2a2d26f66574de3b0a6c6443c7700653060b4"
+      }
+    },
+    {
+      "name": "scene Start · 开始 · 開始 saved",
+      "changedPaths": [
+        "documents/scenes/start.json",
+        "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json"
+      ],
+      "hashes": {
+        "documents/scenes/start.json": "b594e83a6697cad6a47e2ad45afe29627b76097e30cf94ff5ef788ccae06c113",
+        "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json": "4f926044f4ed7228e43efa0c11d94da2fd37ed61172bdee997172969b99b7ab6"
+      }
+    },
+    {
+      "name": "scene Game · 关卡 · ゲーム saved",
+      "changedPaths": [
+        "documents/scenes/game.json",
+        "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json"
+      ],
+      "hashes": {
+        "documents/scenes/game.json": "b3ea2d9ba0049a7215f145999b0d480251c1739e00f641aacb0f4f28414c3c1f",
+        "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json": "154dc6ee0d228b585b4d9a90122708121fc968757a36148c8b37131f6814ed39"
+      }
+    },
+    {
+      "name": "scene Game · 关卡 · ゲーム saved",
+      "changedPaths": [
+        "documents/scenes/result.json",
+        "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json"
+      ],
+      "hashes": {
+        "documents/scenes/result.json": "5bb33eec336981c87cbf0f0527aa455f30de29246f2e64a3d955b7bfce30f1df",
+        "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json": "c88b97d483e9dd4d928b91e318ebfe8483ad577e3a1b6f8fb0cd54654aca60e1"
+      }
+    },
+    {
+      "name": "ordinary godot-project-menu script saved",
+      "changedPaths": [
+        "documents/scripts/menu.txt",
+        "metadata/documents/8587355e-c635-4663-8180-4a70c5cb4fbd.json"
+      ],
+      "hashes": {
+        "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+        "metadata/documents/8587355e-c635-4663-8180-4a70c5cb4fbd.json": "eeaa4a81eb28cd9907535615b9048e94d236721f0e362fc384e262de3d002926"
+      }
+    },
+    {
+      "name": "ordinary godot-signal script saved",
+      "changedPaths": [
+        "documents/scripts/sentinel.txt",
+        "metadata/documents/4e34c4ab-a95f-449d-ae03-4f1319485da1.json"
+      ],
+      "hashes": {
+        "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+        "metadata/documents/4e34c4ab-a95f-449d-ae03-4f1319485da1.json": "bf3d50c15b3b4a818e1ef5a780dfffb3513b90b47202899e9a6d131c2fbc2980"
+      }
+    },
+    {
+      "name": "three-member assembly saved",
+      "changedPaths": [
+        "documents/projects/trial.json",
+        "metadata/documents/5a29f931-c8ed-4278-96d0-c9e3deaaa91f.json"
+      ],
+      "hashes": {
+        "documents/projects/trial.json": "fa655642bca60707380d0ed8e06e9ca10fe3f7480c5cda81892668ee4ae47b4a",
+        "metadata/documents/5a29f931-c8ed-4278-96d0-c9e3deaaa91f.json": "60ca50327e6924d31603611ac794697063b2ebda21414e4474edd72bbe2bf042"
+      }
+    },
+    {
+      "name": "first start behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/start.json",
+        "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json",
+        "metadata/documents/6a7b608f-bb2c-4f1b-b1c6-4a1454a7019a.json"
+      ],
+      "hashes": {
+        "documents/behaviors/start.json": "d7757daed51f9e7c858fdcd25ec6e74c4adbabf23e96a0b15b14e5c69e0bfe83",
+        "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json": "8f72c1a0560fe146d8440097110590519b08ae1bc0c433a5621bb3b77b096953",
+        "metadata/documents/6a7b608f-bb2c-4f1b-b1c6-4a1454a7019a.json": "afebc3ed9d7e1f8ba0f9eb1b2ceaa7d185df79b0819e4e5bd52c64d07ef0a6dc"
+      }
+    },
+    {
+      "name": "first game behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/game.json",
+        "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json",
+        "metadata/documents/8944b213-22f9-4bec-9add-349653b043df.json"
+      ],
+      "hashes": {
+        "documents/behaviors/game.json": "16a991356e583472d3d6706bb9f8743556555da20ef42bb43073795292856b19",
+        "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json": "0f150124243068a2324da770fea8f751f833cf4fcf86aabe0912e4956e53de23",
+        "metadata/documents/8944b213-22f9-4bec-9add-349653b043df.json": "9e0c7afa86e2fd35893962b1652aa9ef9ddba5ad5f847ef03c14f1a03efb5a7a"
+      }
+    },
+    {
+      "name": "first result behavior saved without existing-editor detour",
+      "changedPaths": [
+        "documents/behaviors/result.json",
+        "metadata/documents/1452ea0d-5064-4faa-b9eb-bdd1b985f0c7.json",
+        "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json"
+      ],
+      "hashes": {
+        "documents/behaviors/result.json": "fdabfb0112630c5ee0c0322ff0925da275fcbbd9112b722f4011ffc6fe569fb9",
+        "metadata/documents/1452ea0d-5064-4faa-b9eb-bdd1b985f0c7.json": "20e5aa7cde61a7307fdc8fd278b64d825649a45122c817880f1082aba0e25d3b",
+        "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json": "9ba4052b89066c6e960c02ea90199c4051ffb6af2c485bdbcc7fafefe3a8d641"
+      }
+    }
+  ],
+  "limitations": [
+    "The harness initializes the official blank template layout with one generic document type and zero authored documents/assets/registrations. It does not automate desktop-library project creation, native folder pickers, installed Tauri or Android.",
+    "Every definition, three scenes, ordinary official menu and signal TXT sources, behavior bindings and assembly are created through actual Studio controls; no prepared scene/gameplay metadata is injected.",
+    "All menu targets are configured before first behavior Save. Directory reading/selection and pure fills have no write authority; first creation still requires full review and its ordinary transaction.",
+    "This three-scene authoring slice is not a complete game-from-blank, installed-app or device claim; actual mouse/keyboard and offline ZIP are separately verified against the retained author-final bytes."
+  ],
+  "sourcesBefore": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/godot-project-menu-parameters.mjs": "bdbd8da79c958d54b50c83dabbcac02efaeb7a9b144b0e457d08f272784e18e9",
+    "engine/script-authoring.mjs": "29a026c66253bc3338329fd26f688c33b5fa2ae43798ae34630260ad1e85509b",
+    "engine/script-parameter-interface.mjs": "a4468f0e3ade0b81a34459ca692258191bc1a6bcf746dae3387d83a836ccf11e",
+    "engine/script-parameter-discovery.mjs": "b49d5591fd368f3541a825e80111af422298c764867dcd163c529d0da0f8588c",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/scene-behaviors-edit.mjs": "b5d8cd3ebb04f77306a03a2931d6b00fbdee0428eb77ced98914e9b5d653d50c",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9",
+    "web/modules/app-scene-behavior-menu-targets.js": "c9959ca70e04eb7e6256de2e43a57b9b5ae9d88084bc8559380f1fa3ec6d7d87",
+    "web/modules/app-scene-behaviors.js": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1",
+    "web/modules/app-scene-behavior-parameters.js": "e66884f73c19124d1c8336577ea23e8ce766edda10df1918eeb9c344ce13333c",
+    "web/modules/app-scene-behavior-references.js": "02ac34e7374a2eb9b2c24a85f86f68ec8487adcab7fb21dbfd78af3bcccdb605",
+    "web/modules/app-script-create.js": "53c1040464c35efe980d90e990265c6a130f623cc65091512f38697b2a10a7d3",
+    "web/modules/app-scene-behavior-create.js": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+    "web/modules/app-project-build.js": "f903da5bd5c8c9d01e4016a4cf12e115aaadd81f19564cd82e33b852cf994918",
+    "web/modules/app-project-assembly.js": "75af5b925651bed5852779ee6bb58de934db7705443957f9099ff759ba3a12d3",
+    "web/modules/app-scene-create.js": "65cd3b52f4d56d02e52ef8568aa95895c4f6ca4801541f658215ce8511989ff4",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+    "web/modules/app-state.js": "333c23ac656ec433fe87e00189ff4f9babbd9e4a403bc23261c6c4f3c60ea3b1",
+    "web/modules/app-doc-service.js": "431b59307513b7ef8553eccffb07f992bc9e3c3afc76083b257da08c502df0c4",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/doc-api-service.mjs": "09713d13a221b99d208ee00cb9c9238e3176d806758a2df4fee7d6a76449a769",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "web/scene-behaviors.css": "970ce4241b77008e76d5bd02f79d002132618183eb708d748e509e6dfd773a90",
+    "web/scene-behavior-menu-targets.css": "4b578e96fac3ff92a85bfbc86467f9bc6fa9e54035df64d16d85bef481a0291d",
+    "web/i18n/en.js": "881da99e7e7f6c8dc7dbd605ccbed64aa5d1a2802f719ad127e0d3b00fb54939",
+    "web/i18n/ja.js": "d74163fa751f539307bb2326af2a03d5914e2e780dd32429a9831dbe527fb596",
+    "web/modules/app-project-menu-state-values.js": "29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "web/modules/app-scene-behavior-create-menu.js": "7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f",
+    "web/scene-behavior-create.css": "e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00",
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "21cd2df76135cb27f11f9ec2e5916472b5195c42ff48277c53d4b8460a5245c1"
+  },
+  "driverSha256": "21cd2df76135cb27f11f9ec2e5916472b5195c42ff48277c53d4b8460a5245c1",
+  "sampleBefore": {
+    "README.md": "77c581c9bda5c9df0aef3030eed516869a33d1c1f42948313df9fce880bcc000",
+    "README.zh-CN.md": "9aca73b5a9a51b5ac0f919943c938d70f7283eb0498c44d7c906d14f15cd265c",
+    "assets/crystal.svg": "e8c53a19d92a291ffd891359e6e0084d516d7fc19dea85cce616b3ada20911eb",
+    "assets/floor.svg": "11342c7c496d38fef81355e00fe10ad318c34d52a01d336b2bd3eea2e55dae4d",
+    "assets/gate.svg": "cbcb3347ae072dbf0c3e0c594c3d3326728e34730a9bb7bef045c773fceaa3dd",
+    "assets/hazard.svg": "9070d1722445ff617e1fbf37f5095b26688731055b3c1afedeca0e98e31dca8a",
+    "assets/hurt.wav": "972e2fd4c1226a457e26d33dd7246488d0547dbe726f1baec9743be94ef0ea2d",
+    "assets/pickup.wav": "a619f27f6fb9048a9f54288c27e9ed11444176babe7674846f81f09711e25056",
+    "assets/player.svg": "22a41fa4b1a6f23971dc68ae03dff2d3b45a68636d943f8d62fb70c63771a59b",
+    "assets/wall.svg": "dc7fa8d5ed9f9f95776b5947a8da6a9334752f44672e3dd7e50b9370dd175159",
+    "assets/win.wav": "9558ec4132740cf4e951a6df7ae9b2b15945b4b6edda173544ffa4b2b3d3364e",
+    "documents/animations/crystals.json": "be43c4186c00e0289ecafb3b61e23de7b44451dff51fb1421b41c3608a254db5",
+    "documents/audio/level.json": "5bd735725a0f3ff584d79f9a03112b00d7b8e99c845fccd62c07628a1d893f7e",
+    "documents/audio/win.json": "0e873a468da1a0164af21ec420917339c5e611d583d8f5fbc5863f796ed304cb",
+    "documents/behaviors/fail.json": "0edbc2b8a0f01a192e7aa27c9d4b1f4df0eefab0282843275a9550f9c7aff4fd",
+    "documents/behaviors/level.json": "805bf54f88eae2669fdaf57241e82402d86dfe8ddb31f38cd98940441660b74c",
+    "documents/behaviors/start.json": "d0defe54244f5c6d65aa4acc5ff0722985010fae899f6c6866842a783309649f",
+    "documents/behaviors/win.json": "053785a7ba760e7dd1d88f61a081e0687699c8e2460c165f8bc9240c2effda4f",
+    "documents/cameras/level.json": "0359250598e931ce75e38de9c26c214780877978ca2199996b687e58716127ed",
+    "documents/definitions/crystal.md": "bce83f46da64a7c1cf123f91af54d5c6826c3e386a7e4c86149d1ea71f940739",
+    "documents/definitions/exit.md": "fce0e1aabdf3ea1220e379fb94f2861dff72218ff29eabcb16021dc4b19c8db0",
+    "documents/definitions/gate.md": "0d80326449b6655c628167d1fbd7c4d6fe9cdfe85feede191d8fb250362189f3",
+    "documents/definitions/hazard.md": "d4d4e5ede8c42547fdff6964f2735416a09d58158b7434ce7829e057d4a3fdaf",
+    "documents/definitions/traveler.md": "352d8c6c638c45d9f609f2b4fe1b1606e2f6cb06b90ff137f8a036a9cdfd002b",
+    "documents/definitions/wall.md": "88471dc4397eed7e40c34c8a76a3fdae658cb251ba135a2bbab12cb06f789fac",
+    "documents/guide.md": "15e417105c8143715502a4f04efc24bb87ece8f9a437215a80645b35e0ffd03b",
+    "documents/hud/fail.json": "a6b123703380ee257ccdd336ddf6230aae68db789b0561a0fc7ebb6e6c828da0",
+    "documents/hud/level.json": "6cb202efd749c23d2dc340c3665ad518f6d3b2851c56f4c60be06b8ac03c17fb",
+    "documents/hud/start.json": "fba51214a59a2100919668c65c2c2c08bb0765a74d126673ae7bb28807fe32d1",
+    "documents/hud/win.json": "4e9d16f226a8db3dbd63474498abf19e727e8cc2cdfea2203bac27752e5d2ee9",
+    "documents/inputs/keyboard.json": "39b3880d57e05003bc1b036025ce6c5281eb8bc8db52fd724de50b3e04e6f3f6",
+    "documents/physics/level.json": "70f265324b91c9fa95b6fa49c57a919429bb2dba8ac8f97651a5f94b404476c2",
+    "documents/projections/traveler-game.json": "58a1fb190c5e3ff91fb89fbb6d93225c398b47e0402498bfd626003461f75e34",
+    "documents/projects/game.json": "a8ac7699670fecbaacd600929bd4aab1c7762921bb68a3dc022eaa5666a083ea",
+    "documents/scenes/fail.json": "acd85b07651bba87127d555126ea7df5aa44b62e8cdcecd3943ee655001d5fb9",
+    "documents/scenes/level.json": "17a4342467ff4f06dccfebfde38f5a132e1ca229d3e316c4a46e9aa5eccfb679",
+    "documents/scenes/start.json": "21a18f7edf4fafa4ddb111975d67d35bf49278bc0047717383ba73228920fc3e",
+    "documents/scenes/win.json": "bb484f3e9e75169d61e0f31e620c4c74cef7b1c29c90c7817cd97d3007b6dbae",
+    "documents/scripts/controller.txt": "595c8a28a1568ecf088a40fb2ac0415600832e03356c1f290e5c1f865dbae966",
+    "documents/scripts/door.txt": "2380709162c9582e6720da7ac65f2a2d6697d1805b06d0cab8cdc807e8ef4e57",
+    "documents/scripts/event-audio.txt": "7378f93fcc3c99ad50d6e08bc8b598ade3df7b0d88b02f1ef41d3c4d24a9da25",
+    "documents/scripts/event-navigation.txt": "82d23dd96321025c52f0934245fc689944fd84417dce16923e50007cf5a637be",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/pause.txt": "434db2ed14018929f7bd4955c9b4acefee7f61b207d289ae2be70af3c4816f6b",
+    "documents/scripts/restart.txt": "ac052ac621ef08d98bcda4296b0e00e11723c8906e2a96f7f454dead3db82b77",
+    "documents/scripts/retry.txt": "dc386e9486dc2d9d7d9eca79c4f83202e881cb8421e8ccee3392d2c9c6a5bf7b",
+    "documents/scripts/zone.txt": "57f3dabe8d17087f29b05c5c22c5e1637186b74f88f73d293c7f33dd106dd061",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000200.json": "96449545630715cb7683234916df8a98e127f843b16f146ebfa54eeca31800ba",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000201.json": "b0287832fd0e79dc345b240685002287f790b1b88cb2ca4a99caf479b03f8c2a",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000202.json": "2591a01a0271530a38139defb92b0754ca45d4df87a41d6a116f266604dcf4e4",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000203.json": "e73162796c65bfd8dcb2530f3cd4ecda68d4fb3ce3bd180a8d0d1b40732c5e8c",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000204.json": "d3c5ff9290bd413b61167da6aab31a7fbc2edf38417f89ec0579b6a8366ea87f",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000205.json": "1f1c4791cadb1db2a45e7ce5a5905fdfb4be7bfbe2da84d988280a7b052cef60",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000206.json": "b4fd4b0776d0a7d05b15a883e18d58f0ff97afd36d8c906adc4d8ce13d490981",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000207.json": "aef76edd1b37c1cad26c753f2d00148236772b39c2996883c7dae168f6d117dd",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000208.json": "16e128409965ee4e85ddeae6dd5e184aef9d184539935175e1145428a8ed6b03",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000002.json": "739caf64644343ab30294b64521fbda2e030e40d97cb160ade28b98443fe5c7b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000010.json": "5328729da1e3d0f11ddc9e8e1aa90376c438189b5fa19d19c4defb9b6aefe57c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000011.json": "7df9fd172eeec0da9f0356eae2fd02a20c7dd04d7e64f806c911ea5579b16b87",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000012.json": "69de52e9875bf26e2b758ceb98e3e3ee774630c5371aca2084ed2b4a2f71ce1c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000013.json": "9404b02b2eab9cb9415ae756b6b1ba4464de591a787fe15cd8557e678b5a9cb2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000014.json": "bd0718ae9bee22764adac758d0140114340b2bf3cab7551f1410d270ca5898d8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000015.json": "a4c6a62ca3e6dc920e5bdd3a5bf00c80bf7c3d0abfb0546618d3c1e64447d024",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000016.json": "a1773dd6fb5be5f66e3c2942f811de7f7f9946990080c1c2a69c22b9142e5c43",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000030.json": "4c2c0d8f4d389c45c21946a140464d50e100af3b6d24d850bf8e8ce8a9976077",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000031.json": "bede3fb025dfd602d3ce84f01398a724a3a702084083433f2c0332fd4811bff7",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000032.json": "61e3a49f411e3347b3f7f23d53dcd4802a36929a82a63fea027a3c8be7230bbb",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000033.json": "44c31c8ab19fb9d31c5dc9cb87a2b16069c3e89edcf772cd0e109d03f44e89e8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000040.json": "c1e85306c133d1ae466b6c75c78979974a98d24a0e11e479c1afa80ca9084972",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000041.json": "1e43343b26c17b3f062d5bd371515efd4ec2aed2e21a54823f79bc5b6a693a6a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000042.json": "1d46a3878c73b8e26dbecbb9a59b871c5ea35c2f5027b879a9d9d17bd9a31234",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000043.json": "4c2bad59596d3a41e13f4cf3f00323e861dc3d701b666a15818594cc4c828dd3",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000050.json": "b3c53b315861404c3d865d2bc264bdd117646a1f0b10af34613c23bded070ee6",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000060.json": "764dcba166d6023636cd1388e214ef3ab4d05197be78cc87f0f73ca15c4c3363",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000061.json": "6cfdf564abc1d07a837ee1f7726ad01227f43f14c178896632dd47229b8b30ae",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000062.json": "e944351f23587cc1345ee18813722812bef7ed71cd55f19a4719594c30c18420",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000063.json": "dd0235d6109870e1497c6eb325438a753c21bfc0a0e9b71670fb3b11e43eaed2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000070.json": "776712a0c581265e1e1536cdea4692a123e33a5f24892c50199ba2b51a827439",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000080.json": "4017cb1a6401df34eb7ee049ee2d384d989adf0136616c3916a2313cfe3df276",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000081.json": "230c2b60cb4104d281996d2976cfe9270c814499f8726d62696fda4feb50bbd1",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000090.json": "181c7e8770d72b400110534917088fe77b8e5e791480f417d8f430a35cf9b1b5",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000100.json": "ad75c982364ac8e19a76d410e26fdb4982ad32f401f577c4bc2135a70801567a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000101.json": "3087a1c3565e103811084d8647d87121309483986885f53f98598ba41756aebf",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000110.json": "6273f1fa3889f6defd4d5ea9e5424e32fa1036dee9deb8acae4315db9c981322",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000111.json": "904f3527866e21bbe80fdf74543a6f4c4de1169b5359ce90d3b58766fee5d494",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000112.json": "122e6b04eefc74ca37a18e683a6ca1cce86b9b7561f1b24f4f226ae9f3d955b0",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000113.json": "100130220494d5d55f01a2bf659c4ee54a4cd674617d4940ca81cba40c76ef2b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000114.json": "357a8cfe5e075da4ceb524986d642e8cf29301393fb7cbe5cbfccbf62dd61e11",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000115.json": "4767fde439f16bf34c4b07b193cfd062fd7217e0014586a0720f46f121019af2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000116.json": "d6949cff43e84f78a9d8cc46f4fd165c0fe9261a1081082dd1173c9b4f4cc724",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000117.json": "49e4a4d7b0b71212ec684d7bb0e4e7dff4fa2cae04397bceb4a09f4471d35459",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000118.json": "b80b444f1a99afdc83765d4b3b7d763fd408da5bc213abaf3e18144701385686",
+    "templates/animation.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/assembly.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/audio.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/behavior.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/camera.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/document.md": "b73c175c21f255bed15179080d7229b20cbfaa8b7e0455adc238442989523dd6",
+    "templates/hud.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/input.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/physics.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/projection.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/scene.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/script.txt": "006c373933f8e49903c974a70b81864df932f34b72076a11916696e4577e804a",
+    "workspace.json": "0628f043d70f1f6c9bb040fd4e164810bc74317733db3c25b82ed4a88c83a124"
+  },
+  "node": {
+    "version": "v24.21.0",
+    "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c"
+  },
+  "initialization": {
+    "kind": "harness-initialized-official-blank-template",
+    "templateId": "org.viento.blank",
+    "templateVersion": "1.0.0",
+    "authoredDocuments": 0,
+    "registeredDocuments": 0,
+    "assets": 0,
+    "documentTypes": [
+      "document"
+    ]
+  },
+  "emptyAuthorBefore": {
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "97d018c5738092e8600720590fd753fbe8b95f356d77e6ec9213946f822d25e2"
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "identities": {
+    "definition": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+    "startScene": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+    "gameScene": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+    "resultScene": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+    "menuScript": "8587355e-c635-4663-8180-4a70c5cb4fbd",
+    "sentinelScript": "4e34c4ab-a95f-449d-ae03-4f1319485da1",
+    "assembly": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f"
+  },
+  "plan": {
+    "ok": true,
+    "snapshotId": "sha256:81062fc9c76a0a16889fe24a26f0af5504ee598dfd9842e12f594414f5c12e8e",
+    "assemblyId": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+    "title": "Menu targets trial",
+    "sceneCount": 3
+  },
+  "authorFinal": {
+    "path": "/tmp/viento-menu-state-authoring-20261207/browser-attempt-1/author-final",
+    "hashes": {
+      "documents/behaviors/game.json": "16a991356e583472d3d6706bb9f8743556555da20ef42bb43073795292856b19",
+      "documents/behaviors/result.json": "fdabfb0112630c5ee0c0322ff0925da275fcbbd9112b722f4011ffc6fe569fb9",
+      "documents/behaviors/start.json": "d9b0e5d89872e715562d3678df285af2149370ed3711c3a17c6ee53751bfb2ea",
+      "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+      "documents/projects/trial.json": "fa655642bca60707380d0ed8e06e9ca10fe3f7480c5cda81892668ee4ae47b4a",
+      "documents/scenes/game.json": "b3ea2d9ba0049a7215f145999b0d480251c1739e00f641aacb0f4f28414c3c1f",
+      "documents/scenes/result.json": "5bb33eec336981c87cbf0f0527aa455f30de29246f2e64a3d955b7bfce30f1df",
+      "documents/scenes/start.json": "b594e83a6697cad6a47e2ad45afe29627b76097e30cf94ff5ef788ccae06c113",
+      "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+      "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+      "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json": "8f72c1a0560fe146d8440097110590519b08ae1bc0c433a5621bb3b77b096953",
+      "metadata/documents/1452ea0d-5064-4faa-b9eb-bdd1b985f0c7.json": "20e5aa7cde61a7307fdc8fd278b64d825649a45122c817880f1082aba0e25d3b",
+      "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json": "0f150124243068a2324da770fea8f751f833cf4fcf86aabe0912e4956e53de23",
+      "metadata/documents/4e34c4ab-a95f-449d-ae03-4f1319485da1.json": "bf3d50c15b3b4a818e1ef5a780dfffb3513b90b47202899e9a6d131c2fbc2980",
+      "metadata/documents/5a29f931-c8ed-4278-96d0-c9e3deaaa91f.json": "60ca50327e6924d31603611ac794697063b2ebda21414e4474edd72bbe2bf042",
+      "metadata/documents/6a7b608f-bb2c-4f1b-b1c6-4a1454a7019a.json": "afebc3ed9d7e1f8ba0f9eb1b2ceaa7d185df79b0819e4e5bd52c64d07ef0a6dc",
+      "metadata/documents/8587355e-c635-4663-8180-4a70c5cb4fbd.json": "eeaa4a81eb28cd9907535615b9048e94d236721f0e362fc384e262de3d002926",
+      "metadata/documents/8944b213-22f9-4bec-9add-349653b043df.json": "9e0c7afa86e2fd35893962b1652aa9ef9ddba5ad5f847ef03c14f1a03efb5a7a",
+      "metadata/documents/9cb49773-3210-4370-8fc0-1359da1e41eb.json": "b81a6c3037de3c4efa46c4cae1d2a2d26f66574de3b0a6c6443c7700653060b4",
+      "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json": "9ba4052b89066c6e960c02ea90199c4051ffb6af2c485bdbcc7fafefe3a8d641",
+      "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+      "workspace.json": "97d018c5738092e8600720590fd753fbe8b95f356d77e6ec9213946f822d25e2"
+    },
+    "registeredDocuments": 10,
+    "registeredAssets": 0
+  },
+  "lese": {
+    "worker": {
+      "executable": "/tmp/viento-leselang-prepared-worker/leselang-agent-worker",
+      "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+    },
+    "copiedPreBehaviorWorkspace": true,
+    "runs": [
+      {
+        "name": "start",
+        "kind": "append",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9973,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"go\\\",\\\"label\\\":\\\"See result · 查看结果 · 結果へ\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"2a421091-7408-4c5e-997a-8a95dc1fc484\\\"}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      },
+      {
+        "name": "start",
+        "kind": "retarget",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9975,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"go\\\",\\\"label\\\":\\\"See result · 查看结果 · 結果へ\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"eaef8bfa-6405-4087-b83b-c388d5ac3b47\\\"}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      },
+      {
+        "name": "start",
+        "kind": "append",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9969,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"go\\\",\\\"label\\\":\\\"See result · 查看结果 · 結果へ\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"eaef8bfa-6405-4087-b83b-c388d5ac3b47\\\"},{\\\"id\\\":\\\"retry\\\",\\\"label\\\":\\\"Retry game · 重试关卡 · ゲーム再試行\\\",\\\"command\\\":\\\"retry\\\",\\\"targetSceneId\\\":\\\"2a421091-7408-4c5e-997a-8a95dc1fc484\\\",\\\"values\\\":{}}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      },
+      {
+        "name": "start",
+        "kind": "set_values",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9967,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"go\\\",\\\"label\\\":\\\"See result · 查看结果 · 結果へ\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"eaef8bfa-6405-4087-b83b-c388d5ac3b47\\\"},{\\\"id\\\":\\\"retry\\\",\\\"label\\\":\\\"Retry game · 重试关卡 · ゲーム再試行\\\",\\\"command\\\":\\\"retry\\\",\\\"targetSceneId\\\":\\\"2a421091-7408-4c5e-997a-8a95dc1fc484\\\",\\\"values\\\":{\\\"score\\\":0,\\\"health\\\":5,\\\"door_open\\\":false,\\\"chapter\\\":\\\"Reopened · 再開 · 继续 🎮\\\"}}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      },
+      {
+        "name": "game",
+        "kind": "append",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9973,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"back\\\",\\\"label\\\":\\\"Back · 返回 · 戻る\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"12cb9e49-ba90-4e6f-ac61-1c37e437270c\\\"}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      },
+      {
+        "name": "result",
+        "kind": "append",
+        "result": {
+          "effects": 1,
+          "fuel_remaining": 9973,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\n  \"ti\\u0074le\" : \"Creation menu · メニュー\",\n  \"items_\\u006ason\" : \"[{\\\"id\\\":\\\"finish\\\",\\\"label\\\":\\\"Exit\\\",\\\"command\\\":\\\"finish\\\"},{\\\"id\\\":\\\"back\\\",\\\"label\\\":\\\"Back · 返回 · 戻る\\\",\\\"command\\\":\\\"scene\\\",\\\"targetSceneId\\\":\\\"12cb9e49-ba90-4e6f-ac61-1c37e437270c\\\"}]\",\n  \"display_mode\" : \"scene\"\n}"
+          },
+          "schema_version": 1
+        }
+      }
+    ],
+    "authorFinal": {
+      "documents/behaviors/game.json": "16a991356e583472d3d6706bb9f8743556555da20ef42bb43073795292856b19",
+      "documents/behaviors/result.json": "fdabfb0112630c5ee0c0322ff0925da275fcbbd9112b722f4011ffc6fe569fb9",
+      "documents/behaviors/start.json": "d9b0e5d89872e715562d3678df285af2149370ed3711c3a17c6ee53751bfb2ea",
+      "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+      "documents/projects/trial.json": "fa655642bca60707380d0ed8e06e9ca10fe3f7480c5cda81892668ee4ae47b4a",
+      "documents/scenes/game.json": "b3ea2d9ba0049a7215f145999b0d480251c1739e00f641aacb0f4f28414c3c1f",
+      "documents/scenes/result.json": "5bb33eec336981c87cbf0f0527aa455f30de29246f2e64a3d955b7bfce30f1df",
+      "documents/scenes/start.json": "b594e83a6697cad6a47e2ad45afe29627b76097e30cf94ff5ef788ccae06c113",
+      "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+      "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+      "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json": "735c1ddc67492d3d65e25fe227a10d3307a8a1a854ef1ddbdcb41640624a1013",
+      "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json": "2c76c2bf4cf277c2514902aaf877729fdfbfd09c08135c192a5386eb83380f21",
+      "metadata/documents/4e34c4ab-a95f-449d-ae03-4f1319485da1.json": "bf3d50c15b3b4a818e1ef5a780dfffb3513b90b47202899e9a6d131c2fbc2980",
+      "metadata/documents/5a29f931-c8ed-4278-96d0-c9e3deaaa91f.json": "60ca50327e6924d31603611ac794697063b2ebda21414e4474edd72bbe2bf042",
+      "metadata/documents/71951fa7-b357-4380-a67a-d28c6440f7f6.json": "68a743917d6228ed6595fb89b9ec8867c29a6f468d1442e5a22389f60c6bb05f",
+      "metadata/documents/8587355e-c635-4663-8180-4a70c5cb4fbd.json": "eeaa4a81eb28cd9907535615b9048e94d236721f0e362fc384e262de3d002926",
+      "metadata/documents/9cb49773-3210-4370-8fc0-1359da1e41eb.json": "b81a6c3037de3c4efa46c4cae1d2a2d26f66574de3b0a6c6443c7700653060b4",
+      "metadata/documents/b9bae7c7-ee1b-4e0c-8420-4516bf75abcb.json": "84e1f95c2f913a75c894882086ccddead641ff741aec4dd788587e31a025b6a7",
+      "metadata/documents/c43d2321-b855-4ad9-8fa5-8b5a43adac06.json": "937cfe8b402cc71403bd324791637c6fc1f3d891d11f2c31c05eaf2f13077f3f",
+      "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json": "45d0b0276e01c50bb61a9b2b1f0c45e7bef631d52f67ea11164e2900e0d8cc21",
+      "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+      "workspace.json": "97d018c5738092e8600720590fd753fbe8b95f356d77e6ec9213946f822d25e2"
+    }
+  },
+  "menu": {
+    "parameters": {
+      "title": "Creation menu · メニュー",
+      "items_json": "[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"},{\"id\":\"go\",\"label\":\"See result · 查看结果 · 結果へ\",\"command\":\"scene\",\"targetSceneId\":\"eaef8bfa-6405-4087-b83b-c388d5ac3b47\"},{\"id\":\"retry\",\"label\":\"Retry game · 重试关卡 · ゲーム再試行\",\"command\":\"retry\",\"targetSceneId\":\"2a421091-7408-4c5e-997a-8a95dc1fc484\",\"values\":{\"score\":0,\"health\":5,\"door_open\":false,\"chapter\":\"Reopened · 再開 · 继续 🎮\"}}]",
+      "display_mode": "scene"
+    },
+    "cancelPreserved": true,
+    "reopened": true,
+    "firstCreationAndExistingValues": true,
+    "expectedRetryValues": {
+      "score": 0,
+      "health": 5,
+      "door_open": false,
+      "chapter": "Reopened · 再開 · 继续 🎮"
+    },
+    "firstRetryValues": {
+      "score": 0,
+      "health": 3,
+      "door_open": false,
+      "chapter": "Courtyard · 庭院 · 中庭 🎮"
+    },
+    "sentinelBindingPreserved": true
+  },
+  "beforeBehavior": {
+    "documents/definition.md": "b4f881a34d83dcd258957a5c16fe939704622f234abc4333b572a8fe136fe815",
+    "documents/projects/trial.json": "fa655642bca60707380d0ed8e06e9ca10fe3f7480c5cda81892668ee4ae47b4a",
+    "documents/scenes/game.json": "b3ea2d9ba0049a7215f145999b0d480251c1739e00f641aacb0f4f28414c3c1f",
+    "documents/scenes/result.json": "5bb33eec336981c87cbf0f0527aa455f30de29246f2e64a3d955b7bfce30f1df",
+    "documents/scenes/start.json": "b594e83a6697cad6a47e2ad45afe29627b76097e30cf94ff5ef788ccae06c113",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/sentinel.txt": "fb87d8684a6c23058575d1d0b5032dbfb3f610d6e489024d52fddb1e0dbd2f42",
+    "metadata/documents/12cb9e49-ba90-4e6f-ac61-1c37e437270c.json": "4f926044f4ed7228e43efa0c11d94da2fd37ed61172bdee997172969b99b7ab6",
+    "metadata/documents/2a421091-7408-4c5e-997a-8a95dc1fc484.json": "154dc6ee0d228b585b4d9a90122708121fc968757a36148c8b37131f6814ed39",
+    "metadata/documents/4e34c4ab-a95f-449d-ae03-4f1319485da1.json": "bf3d50c15b3b4a818e1ef5a780dfffb3513b90b47202899e9a6d131c2fbc2980",
+    "metadata/documents/5a29f931-c8ed-4278-96d0-c9e3deaaa91f.json": "60ca50327e6924d31603611ac794697063b2ebda21414e4474edd72bbe2bf042",
+    "metadata/documents/8587355e-c635-4663-8180-4a70c5cb4fbd.json": "eeaa4a81eb28cd9907535615b9048e94d236721f0e362fc384e262de3d002926",
+    "metadata/documents/9cb49773-3210-4370-8fc0-1359da1e41eb.json": "b81a6c3037de3c4efa46c4cae1d2a2d26f66574de3b0a6c6443c7700653060b4",
+    "metadata/documents/eaef8bfa-6405-4087-b83b-c388d5ac3b47.json": "c88b97d483e9dd4d928b91e318ebfe8483ad577e3a1b6f8fb0cd54654aca60e1",
+    "templates/document.md": "4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "workspace.json": "97d018c5738092e8600720590fd753fbe8b95f356d77e6ec9213946f822d25e2"
+  },
+  "sampleAfter": {
+    "README.md": "77c581c9bda5c9df0aef3030eed516869a33d1c1f42948313df9fce880bcc000",
+    "README.zh-CN.md": "9aca73b5a9a51b5ac0f919943c938d70f7283eb0498c44d7c906d14f15cd265c",
+    "assets/crystal.svg": "e8c53a19d92a291ffd891359e6e0084d516d7fc19dea85cce616b3ada20911eb",
+    "assets/floor.svg": "11342c7c496d38fef81355e00fe10ad318c34d52a01d336b2bd3eea2e55dae4d",
+    "assets/gate.svg": "cbcb3347ae072dbf0c3e0c594c3d3326728e34730a9bb7bef045c773fceaa3dd",
+    "assets/hazard.svg": "9070d1722445ff617e1fbf37f5095b26688731055b3c1afedeca0e98e31dca8a",
+    "assets/hurt.wav": "972e2fd4c1226a457e26d33dd7246488d0547dbe726f1baec9743be94ef0ea2d",
+    "assets/pickup.wav": "a619f27f6fb9048a9f54288c27e9ed11444176babe7674846f81f09711e25056",
+    "assets/player.svg": "22a41fa4b1a6f23971dc68ae03dff2d3b45a68636d943f8d62fb70c63771a59b",
+    "assets/wall.svg": "dc7fa8d5ed9f9f95776b5947a8da6a9334752f44672e3dd7e50b9370dd175159",
+    "assets/win.wav": "9558ec4132740cf4e951a6df7ae9b2b15945b4b6edda173544ffa4b2b3d3364e",
+    "documents/animations/crystals.json": "be43c4186c00e0289ecafb3b61e23de7b44451dff51fb1421b41c3608a254db5",
+    "documents/audio/level.json": "5bd735725a0f3ff584d79f9a03112b00d7b8e99c845fccd62c07628a1d893f7e",
+    "documents/audio/win.json": "0e873a468da1a0164af21ec420917339c5e611d583d8f5fbc5863f796ed304cb",
+    "documents/behaviors/fail.json": "0edbc2b8a0f01a192e7aa27c9d4b1f4df0eefab0282843275a9550f9c7aff4fd",
+    "documents/behaviors/level.json": "805bf54f88eae2669fdaf57241e82402d86dfe8ddb31f38cd98940441660b74c",
+    "documents/behaviors/start.json": "d0defe54244f5c6d65aa4acc5ff0722985010fae899f6c6866842a783309649f",
+    "documents/behaviors/win.json": "053785a7ba760e7dd1d88f61a081e0687699c8e2460c165f8bc9240c2effda4f",
+    "documents/cameras/level.json": "0359250598e931ce75e38de9c26c214780877978ca2199996b687e58716127ed",
+    "documents/definitions/crystal.md": "bce83f46da64a7c1cf123f91af54d5c6826c3e386a7e4c86149d1ea71f940739",
+    "documents/definitions/exit.md": "fce0e1aabdf3ea1220e379fb94f2861dff72218ff29eabcb16021dc4b19c8db0",
+    "documents/definitions/gate.md": "0d80326449b6655c628167d1fbd7c4d6fe9cdfe85feede191d8fb250362189f3",
+    "documents/definitions/hazard.md": "d4d4e5ede8c42547fdff6964f2735416a09d58158b7434ce7829e057d4a3fdaf",
+    "documents/definitions/traveler.md": "352d8c6c638c45d9f609f2b4fe1b1606e2f6cb06b90ff137f8a036a9cdfd002b",
+    "documents/definitions/wall.md": "88471dc4397eed7e40c34c8a76a3fdae658cb251ba135a2bbab12cb06f789fac",
+    "documents/guide.md": "15e417105c8143715502a4f04efc24bb87ece8f9a437215a80645b35e0ffd03b",
+    "documents/hud/fail.json": "a6b123703380ee257ccdd336ddf6230aae68db789b0561a0fc7ebb6e6c828da0",
+    "documents/hud/level.json": "6cb202efd749c23d2dc340c3665ad518f6d3b2851c56f4c60be06b8ac03c17fb",
+    "documents/hud/start.json": "fba51214a59a2100919668c65c2c2c08bb0765a74d126673ae7bb28807fe32d1",
+    "documents/hud/win.json": "4e9d16f226a8db3dbd63474498abf19e727e8cc2cdfea2203bac27752e5d2ee9",
+    "documents/inputs/keyboard.json": "39b3880d57e05003bc1b036025ce6c5281eb8bc8db52fd724de50b3e04e6f3f6",
+    "documents/physics/level.json": "70f265324b91c9fa95b6fa49c57a919429bb2dba8ac8f97651a5f94b404476c2",
+    "documents/projections/traveler-game.json": "58a1fb190c5e3ff91fb89fbb6d93225c398b47e0402498bfd626003461f75e34",
+    "documents/projects/game.json": "a8ac7699670fecbaacd600929bd4aab1c7762921bb68a3dc022eaa5666a083ea",
+    "documents/scenes/fail.json": "acd85b07651bba87127d555126ea7df5aa44b62e8cdcecd3943ee655001d5fb9",
+    "documents/scenes/level.json": "17a4342467ff4f06dccfebfde38f5a132e1ca229d3e316c4a46e9aa5eccfb679",
+    "documents/scenes/start.json": "21a18f7edf4fafa4ddb111975d67d35bf49278bc0047717383ba73228920fc3e",
+    "documents/scenes/win.json": "bb484f3e9e75169d61e0f31e620c4c74cef7b1c29c90c7817cd97d3007b6dbae",
+    "documents/scripts/controller.txt": "595c8a28a1568ecf088a40fb2ac0415600832e03356c1f290e5c1f865dbae966",
+    "documents/scripts/door.txt": "2380709162c9582e6720da7ac65f2a2d6697d1805b06d0cab8cdc807e8ef4e57",
+    "documents/scripts/event-audio.txt": "7378f93fcc3c99ad50d6e08bc8b598ade3df7b0d88b02f1ef41d3c4d24a9da25",
+    "documents/scripts/event-navigation.txt": "82d23dd96321025c52f0934245fc689944fd84417dce16923e50007cf5a637be",
+    "documents/scripts/menu.txt": "fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/pause.txt": "434db2ed14018929f7bd4955c9b4acefee7f61b207d289ae2be70af3c4816f6b",
+    "documents/scripts/restart.txt": "ac052ac621ef08d98bcda4296b0e00e11723c8906e2a96f7f454dead3db82b77",
+    "documents/scripts/retry.txt": "dc386e9486dc2d9d7d9eca79c4f83202e881cb8421e8ccee3392d2c9c6a5bf7b",
+    "documents/scripts/zone.txt": "57f3dabe8d17087f29b05c5c22c5e1637186b74f88f73d293c7f33dd106dd061",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000200.json": "96449545630715cb7683234916df8a98e127f843b16f146ebfa54eeca31800ba",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000201.json": "b0287832fd0e79dc345b240685002287f790b1b88cb2ca4a99caf479b03f8c2a",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000202.json": "2591a01a0271530a38139defb92b0754ca45d4df87a41d6a116f266604dcf4e4",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000203.json": "e73162796c65bfd8dcb2530f3cd4ecda68d4fb3ce3bd180a8d0d1b40732c5e8c",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000204.json": "d3c5ff9290bd413b61167da6aab31a7fbc2edf38417f89ec0579b6a8366ea87f",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000205.json": "1f1c4791cadb1db2a45e7ce5a5905fdfb4be7bfbe2da84d988280a7b052cef60",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000206.json": "b4fd4b0776d0a7d05b15a883e18d58f0ff97afd36d8c906adc4d8ce13d490981",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000207.json": "aef76edd1b37c1cad26c753f2d00148236772b39c2996883c7dae168f6d117dd",
+    "metadata/assets/c011ec70-2026-4113-8113-000000000208.json": "16e128409965ee4e85ddeae6dd5e184aef9d184539935175e1145428a8ed6b03",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000002.json": "739caf64644343ab30294b64521fbda2e030e40d97cb160ade28b98443fe5c7b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000010.json": "5328729da1e3d0f11ddc9e8e1aa90376c438189b5fa19d19c4defb9b6aefe57c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000011.json": "7df9fd172eeec0da9f0356eae2fd02a20c7dd04d7e64f806c911ea5579b16b87",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000012.json": "69de52e9875bf26e2b758ceb98e3e3ee774630c5371aca2084ed2b4a2f71ce1c",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000013.json": "9404b02b2eab9cb9415ae756b6b1ba4464de591a787fe15cd8557e678b5a9cb2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000014.json": "bd0718ae9bee22764adac758d0140114340b2bf3cab7551f1410d270ca5898d8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000015.json": "a4c6a62ca3e6dc920e5bdd3a5bf00c80bf7c3d0abfb0546618d3c1e64447d024",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000016.json": "a1773dd6fb5be5f66e3c2942f811de7f7f9946990080c1c2a69c22b9142e5c43",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000030.json": "4c2c0d8f4d389c45c21946a140464d50e100af3b6d24d850bf8e8ce8a9976077",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000031.json": "bede3fb025dfd602d3ce84f01398a724a3a702084083433f2c0332fd4811bff7",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000032.json": "61e3a49f411e3347b3f7f23d53dcd4802a36929a82a63fea027a3c8be7230bbb",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000033.json": "44c31c8ab19fb9d31c5dc9cb87a2b16069c3e89edcf772cd0e109d03f44e89e8",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000040.json": "c1e85306c133d1ae466b6c75c78979974a98d24a0e11e479c1afa80ca9084972",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000041.json": "1e43343b26c17b3f062d5bd371515efd4ec2aed2e21a54823f79bc5b6a693a6a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000042.json": "1d46a3878c73b8e26dbecbb9a59b871c5ea35c2f5027b879a9d9d17bd9a31234",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000043.json": "4c2bad59596d3a41e13f4cf3f00323e861dc3d701b666a15818594cc4c828dd3",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000050.json": "b3c53b315861404c3d865d2bc264bdd117646a1f0b10af34613c23bded070ee6",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000060.json": "764dcba166d6023636cd1388e214ef3ab4d05197be78cc87f0f73ca15c4c3363",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000061.json": "6cfdf564abc1d07a837ee1f7726ad01227f43f14c178896632dd47229b8b30ae",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000062.json": "e944351f23587cc1345ee18813722812bef7ed71cd55f19a4719594c30c18420",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000063.json": "dd0235d6109870e1497c6eb325438a753c21bfc0a0e9b71670fb3b11e43eaed2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000070.json": "776712a0c581265e1e1536cdea4692a123e33a5f24892c50199ba2b51a827439",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000080.json": "4017cb1a6401df34eb7ee049ee2d384d989adf0136616c3916a2313cfe3df276",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000081.json": "230c2b60cb4104d281996d2976cfe9270c814499f8726d62696fda4feb50bbd1",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000090.json": "181c7e8770d72b400110534917088fe77b8e5e791480f417d8f430a35cf9b1b5",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000100.json": "ad75c982364ac8e19a76d410e26fdb4982ad32f401f577c4bc2135a70801567a",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000101.json": "3087a1c3565e103811084d8647d87121309483986885f53f98598ba41756aebf",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000110.json": "6273f1fa3889f6defd4d5ea9e5424e32fa1036dee9deb8acae4315db9c981322",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000111.json": "904f3527866e21bbe80fdf74543a6f4c4de1169b5359ce90d3b58766fee5d494",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000112.json": "122e6b04eefc74ca37a18e683a6ca1cce86b9b7561f1b24f4f226ae9f3d955b0",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000113.json": "100130220494d5d55f01a2bf659c4ee54a4cd674617d4940ca81cba40c76ef2b",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000114.json": "357a8cfe5e075da4ceb524986d642e8cf29301393fb7cbe5cbfccbf62dd61e11",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000115.json": "4767fde439f16bf34c4b07b193cfd062fd7217e0014586a0720f46f121019af2",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000116.json": "d6949cff43e84f78a9d8cc46f4fd165c0fe9261a1081082dd1173c9b4f4cc724",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000117.json": "49e4a4d7b0b71212ec684d7bb0e4e7dff4fa2cae04397bceb4a09f4471d35459",
+    "metadata/documents/c011ec70-2026-4113-8113-000000000118.json": "b80b444f1a99afdc83765d4b3b7d763fd408da5bc213abaf3e18144701385686",
+    "templates/animation.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/assembly.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/audio.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/behavior.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/camera.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/document.md": "b73c175c21f255bed15179080d7229b20cbfaa8b7e0455adc238442989523dd6",
+    "templates/hud.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/input.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/physics.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/projection.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/scene.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "templates/script.txt": "006c373933f8e49903c974a70b81864df932f34b72076a11916696e4577e804a",
+    "workspace.json": "0628f043d70f1f6c9bb040fd4e164810bc74317733db3c25b82ed4a88c83a124"
+  },
+  "sourcesAfter": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/godot-project-menu-parameters.mjs": "bdbd8da79c958d54b50c83dabbcac02efaeb7a9b144b0e457d08f272784e18e9",
+    "engine/script-authoring.mjs": "29a026c66253bc3338329fd26f688c33b5fa2ae43798ae34630260ad1e85509b",
+    "engine/script-parameter-interface.mjs": "a4468f0e3ade0b81a34459ca692258191bc1a6bcf746dae3387d83a836ccf11e",
+    "engine/script-parameter-discovery.mjs": "b49d5591fd368f3541a825e80111af422298c764867dcd163c529d0da0f8588c",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/scene-behaviors-edit.mjs": "b5d8cd3ebb04f77306a03a2931d6b00fbdee0428eb77ced98914e9b5d653d50c",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9",
+    "web/modules/app-scene-behavior-menu-targets.js": "c9959ca70e04eb7e6256de2e43a57b9b5ae9d88084bc8559380f1fa3ec6d7d87",
+    "web/modules/app-scene-behaviors.js": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1",
+    "web/modules/app-scene-behavior-parameters.js": "e66884f73c19124d1c8336577ea23e8ce766edda10df1918eeb9c344ce13333c",
+    "web/modules/app-scene-behavior-references.js": "02ac34e7374a2eb9b2c24a85f86f68ec8487adcab7fb21dbfd78af3bcccdb605",
+    "web/modules/app-script-create.js": "53c1040464c35efe980d90e990265c6a130f623cc65091512f38697b2a10a7d3",
+    "web/modules/app-scene-behavior-create.js": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+    "web/modules/app-project-build.js": "f903da5bd5c8c9d01e4016a4cf12e115aaadd81f19564cd82e33b852cf994918",
+    "web/modules/app-project-assembly.js": "75af5b925651bed5852779ee6bb58de934db7705443957f9099ff759ba3a12d3",
+    "web/modules/app-scene-create.js": "65cd3b52f4d56d02e52ef8568aa95895c4f6ca4801541f658215ce8511989ff4",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+    "web/modules/app-state.js": "333c23ac656ec433fe87e00189ff4f9babbd9e4a403bc23261c6c4f3c60ea3b1",
+    "web/modules/app-doc-service.js": "431b59307513b7ef8553eccffb07f992bc9e3c3afc76083b257da08c502df0c4",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "scripts/lib/doc-api-service.mjs": "09713d13a221b99d208ee00cb9c9238e3176d806758a2df4fee7d6a76449a769",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "web/scene-behaviors.css": "970ce4241b77008e76d5bd02f79d002132618183eb708d748e509e6dfd773a90",
+    "web/scene-behavior-menu-targets.css": "4b578e96fac3ff92a85bfbc86467f9bc6fa9e54035df64d16d85bef481a0291d",
+    "web/i18n/en.js": "881da99e7e7f6c8dc7dbd605ccbed64aa5d1a2802f719ad127e0d3b00fb54939",
+    "web/i18n/ja.js": "d74163fa751f539307bb2326af2a03d5914e2e780dd32429a9831dbe527fb596",
+    "web/modules/app-project-menu-state-values.js": "29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "engine/scene-behavior-create-references.mjs": "aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be",
+    "web/modules/app-scene-behavior-create-menu.js": "7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f",
+    "web/scene-behavior-create.css": "e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00",
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "21cd2df76135cb27f11f9ec2e5916472b5195c42ff48277c53d4b8460a5245c1"
+  },
+  "ok": true,
+  "finishedAt": "2026-12-07T02:44:45.408Z"
+}

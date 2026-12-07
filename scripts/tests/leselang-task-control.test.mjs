@@ -8,7 +8,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const input = () => ({ scope: LESELANG_TASK_SCOPE, source: 'fn main() = studio.task.current()', arguments: {}, expectedJobId: id });
 
 test('task scope adds three independently granted scalar reads while default World declarations stay exact', () => {
-  assert.equal(LESELANG_OPERATIONS.length, 22); assert.ok(LESELANG_OPERATIONS.every(op => !op.name.startsWith('studio.task.')));
+  assert.equal(LESELANG_OPERATIONS.length, 32); assert.ok(LESELANG_OPERATIONS.every(op => !op.name.startsWith('studio.task.')));
   assert.deepEqual(LESELANG_TASK_OPERATIONS.map(op => [op.name, op.parameters, op.result, op.capability]), [
     ['studio.task.current', {}, 'optional_string', 'studio.task.read'],
     ['studio.task.summary', { job_id: 'string' }, 'string', 'studio.task.read'],
@@ -54,5 +54,5 @@ test('task manifest requires runtime, host output port and independent strict-tr
     for (const value of [false, 1, 'true']) assert.ok(describeLeselangTaskControl({ ...ready, [key]: value }).operations.every(op => !op.available && op.unavailableReasons.includes(reason)));
   }
   assert.ok(LESELANG_TASK_OPERATION_POLICIES.every(op => Object.isFrozen(op) && Object.isFrozen(op.requirements)));
-  assert.equal(describeLeselangControl({ runtimeAvailable: true }).operations.length, 22); assert.equal(describeLeselangControl().snapshot, 'saved-world');
+  assert.equal(describeLeselangControl({ runtimeAvailable: true }).operations.length, 32); assert.equal(describeLeselangControl().snapshot, 'saved-world');
 });

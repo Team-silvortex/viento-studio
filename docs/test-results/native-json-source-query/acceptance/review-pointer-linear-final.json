@@ -1,0 +1,37 @@
+{
+  "sourceSha256": "2c19864f79e69a4d86b8d9a0871e596fb8ea6a3077325c4972e4a199ddaca00b",
+  "predicate": "const pointer = value => typeof value === 'string' && (value === '' || value.startsWith('/')) && !/~(?:[^01]|$)/.test(value);",
+  "results": [
+    {
+      "length": 1024,
+      "sha256": "ee302362ed23fdbd1dacfbe8ca2a84a8de216e75788134e18a014f117be96c15",
+      "accepted": false,
+      "elapsedMs": 0.3871179999999974
+    },
+    {
+      "length": 1001,
+      "sha256": "770a979636dcb20a2938cdcea45487af6aaca742fe1d28e2a71a26a8fd335285",
+      "accepted": false,
+      "elapsedMs": 0.01452899999999957
+    },
+    {
+      "length": 13,
+      "sha256": "3134db4ec03f7fb320a448a759f91d9803fc7d95a9cc2c6bde087964868da39b",
+      "accepted": true,
+      "elapsedMs": 0.005891999999999342
+    },
+    {
+      "length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "accepted": true,
+      "elapsedMs": 0.007574999999999221
+    },
+    {
+      "length": 11,
+      "sha256": "d2acec05e2bdbb177a0d05494f5439bcf93301c874f56ab89d096ccb8d722990",
+      "accepted": false,
+      "elapsedMs": 0.0053909999999994795
+    }
+  ],
+  "ok": true
+}

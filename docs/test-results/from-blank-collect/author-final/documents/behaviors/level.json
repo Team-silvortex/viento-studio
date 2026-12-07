@@ -1,0 +1,29 @@
+{
+  "format": "viento-scene-behaviors",
+  "schemaVersion": 1,
+  "sceneObjectId": "297f3e15-df5c-441a-9d1c-2abece9a738c",
+  "bindings": [
+    {
+      "bindingId": "0fb9b3ba-eef7-4cea-9e61-51a1a727c0f0",
+      "instanceId": "b4495588-40c7-4e8a-995e-9b1e28bc0273",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "91b360dc-292c-42cf-b635-ac9d29a29f46"
+      },
+      "parameters": { "score_goal": 1},
+      "events": []
+    },
+    {
+      "bindingId": "ac0558e5-3d02-475b-9112-ecaf9f725cd2",
+      "instanceId": "2f74df99-776b-4198-9e69-a9a954a73935",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "17b506bc-610d-4b92-b034-0b29d3afd5dc"
+      },
+      "parameters": { "kind": "collect", "player_instance_id": "b4495588-40c7-4e8a-995e-9b1e28bc0273"},
+      "events": []
+    }
+  ]
+}

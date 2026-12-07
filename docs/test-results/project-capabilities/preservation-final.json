@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "status": "passed",
+  "errors": [],
+  "scope": "Read-only SHA-256 preservation relative to the captured current working tree, including the preceding uncommitted native slice. New proof inventory is generated separately after this audit.",
+  "baselineFiles": 19345,
+  "currentRepositoryFiles": 19419,
+  "removed": [],
+  "allowedChangedPaths": [
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "docs/WORLD_PROJECTION.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "engine/README.md",
+    "engine/leselang-control-manifest.mjs",
+    "engine/leselang-control.mjs",
+    "engine/world-query.mjs",
+    "scripts/adapters/node-world-projection.mjs",
+    "scripts/lib/leselang-service.mjs",
+    "scripts/tests/dialog-harness.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-menu.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-source-location.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/topdown-collect-leselang.test.mjs",
+    "scripts/world.mjs",
+    "web/editor-layout.css",
+    "web/i18n/en.js",
+    "web/i18n/ja.js",
+    "web/modules/app-project-settings.js"
+  ],
+  "changedBaselinePaths": [
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/FUNCTION_ATLAS.md",
+    "docs/LESELANG_CONTROL.md",
+    "docs/README.md",
+    "docs/ROADMAP.md",
+    "docs/STATUS.md",
+    "docs/STUDIO_MODULES.md",
+    "docs/WORLD_PROJECTION.md",
+    "docs/function-atlas.html",
+    "docs/function-atlas.json",
+    "docs/function-atlas.mmd",
+    "engine/README.md",
+    "engine/leselang-control-manifest.mjs",
+    "engine/leselang-control.mjs",
+    "engine/world-query.mjs",
+    "scripts/adapters/node-world-projection.mjs",
+    "scripts/lib/leselang-service.mjs",
+    "scripts/tests/dialog-harness.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-menu.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-source-location.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/topdown-collect-leselang.test.mjs",
+    "scripts/world.mjs",
+    "web/editor-layout.css",
+    "web/i18n/en.js",
+    "web/i18n/ja.js",
+    "web/modules/app-project-settings.js"
+  ],
+  "addedSourceAndGuidePaths": [
+    "docs/PROJECT_CAPABILITIES.md",
+    "engine/project-capabilities.mjs",
+    "scripts/tests/leselang-project-capabilities.test.mjs",
+    "scripts/tests/project-capabilities-smoke.mjs",
+    "scripts/tests/project-capabilities-ui.test.mjs",
+    "scripts/tests/project-capabilities.test.mjs",
+    "web/modules/app-project-capabilities.js"
+  ],
+  "newProofFilesObserved": 67,
+  "unexpectedChanged": [],
+  "unexpectedAdded": [],
+  "preservedCategories": {
+    "priorProofs": {
+      "files": 16552,
+      "byteExact": true,
+      "changed": []
+    },
+    "precedingNativeJsonProof": {
+      "files": 92,
+      "byteExact": true,
+      "changed": []
+    },
+    "examples": {
+      "files": 178,
+      "byteExact": true,
+      "changed": []
+    },
+    "authoredAssetAndTemplatePaths": {
+      "files": 50,
+      "byteExact": true,
+      "changed": []
+    },
+    "schemas": {
+      "files": 17,
+      "byteExact": true,
+      "changed": []
+    },
+    "desktopAndAndroidHost": {
+      "files": 194,
+      "byteExact": true,
+      "changed": []
+    },
+    "rustSourcesAndCargo": {
+      "files": 48,
+      "byteExact": true,
+      "changed": []
+    },
+    "vendoredLese": {
+      "files": 30,
+      "byteExact": true,
+      "changed": []
+    },
+    "versionsManifestsAndLocks": {
+      "files": 14,
+      "byteExact": true,
+      "changed": []
+    },
+    "previousNativeAndSourceQueryModules": {
+      "files": 14,
+      "byteExact": true,
+      "changed": []
+    }
+  },
+  "atlas": {
+    "oldObjectsExact": true,
+    "delta": {
+      "function": 1,
+      "implementation": 4,
+      "bindings": 4,
+      "cells": 16,
+      "evidence": 23,
+      "dependencies": 4,
+      "workflows": 1
+    },
+    "counts": {
+      "functions": 221,
+      "implementations": 668,
+      "bindings": 883,
+      "cells": 3532,
+      "evidence": 4166,
+      "dependencies": 701,
+      "workflows": 186,
+      "referencedFiles": 3416
+    },
+    "sourceSnapshotCurrent": true,
+    "generatedHashes": {
+      "docs/FUNCTION_ATLAS.md": "b1181a6ca509003d57376249eaa4788f948a72ae4a6db98048a02fc10f35d4a3",
+      "docs/function-atlas.json": "69b0228a0a0969bed38962976062fba9d01f3195ede929a046c703020b3297a2",
+      "docs/function-atlas.mmd": "87181a94160f84c845f243a3c6df6491c2de8e728516e4a34421c564d7e698b2",
+      "docs/function-atlas.html": "144a7ea4472b7a1b716b8205a42ad0b36e06e76f2d21fcc1a619e12767efea9d"
+    }
+  },
+  "compiledCore": {
+    "reusedUnchanged": true,
+    "metadataSha256": "b2f30352fa4b61ddff534a2bc394a668dcce96b642fd9befdc8314aabcf2a3d9",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424",
+    "wasmBytes": 774079,
+    "metadataSourcesCurrent": true,
+    "sourceFiles": 39,
+    "nativeTestsRerunClaimed": false
+  },
+  "lese": {
+    "oldWorldOperations": 23,
+    "worldOperations": 26,
+    "oldWorldPrefixExact": true,
+    "taskOperations": 3,
+    "taskDeclarationsExact": true,
+    "oldServiceByteExactAfterOnlyAdditionsRemoved": true,
+    "authorEvidenceCurrent": true,
+    "authorReport": "/tmp/viento-project-capabilities-lese/author-final.json",
+    "authorReportSha256": "53d96e69b16f55ab3ff55ac092e3b3d0ab9164a86b81982f7368f9ff74ed5988"
+  },
+  "sourceHashes": {
+    "README.md": "b893d24671eaae1a9871fa2ac248a4fd519a4dd285ec852ece6b0a21e12155ae",
+    "docs/ARCHITECTURE.md": "9422186bd80fb650dc64737a1c011667758c3da1a283eb58aa1a42f273819d54",
+    "docs/FUNCTION_ATLAS.md": "b1181a6ca509003d57376249eaa4788f948a72ae4a6db98048a02fc10f35d4a3",
+    "docs/LESELANG_CONTROL.md": "3c9801a678f100c72240a39d810996e81d5b2b6766fc6d412a314392cca7299f",
+    "docs/PROJECT_CAPABILITIES.md": "0f42efff4ebb1796f1105ab943bfea9ca3eb8a35e6b44099c27e2d7d078b86fc",
+    "docs/README.md": "5ba79ae187631309ee7e20d1da15c1411df52508b780ac5b8aefe582c666544b",
+    "docs/ROADMAP.md": "6dee364f7233af3fd7ebe31fb6a2f97e87caa7468c62e4dc24d9e9e7c9411d19",
+    "docs/STATUS.md": "8f5b9d422388e521e830f9a2775882422200905db0e72d1b57b90af64788e5de",
+    "docs/STUDIO_MODULES.md": "5a57aaa5c486a9790a64cda2a98eb8eeb86c2493d73d26371b983d84e1cecb8f",
+    "docs/WORLD_PROJECTION.md": "6903eb443caf68cab3a317a61108e51ec1aebf53d6f5e2229e890332d59a9951",
+    "docs/function-atlas.html": "144a7ea4472b7a1b716b8205a42ad0b36e06e76f2d21fcc1a619e12767efea9d",
+    "docs/function-atlas.json": "69b0228a0a0969bed38962976062fba9d01f3195ede929a046c703020b3297a2",
+    "docs/function-atlas.mmd": "87181a94160f84c845f243a3c6df6491c2de8e728516e4a34421c564d7e698b2",
+    "engine/README.md": "1ce397f42383b97375e44f6ebc985a4b31ce94147f20f9f43615c2cf354a9e52",
+    "engine/leselang-control-manifest.mjs": "f6e4d99ca8af5235071b5be5691e67109570a4b5131ac3fdc9f542bb9b8b1b33",
+    "engine/leselang-control.mjs": "3c1c0f9fc69e128cba6d87fb527a2dd62d7d77b6269c6f5ba45480db132db953",
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/world-query.mjs": "61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/lib/leselang-service.mjs": "87bb0f2e3143598d66a3fe173c85f99395153df5c64cd535b3439fe58567aeaf",
+    "scripts/tests/dialog-harness.mjs": "cf1ac8e0f9712835bcb20e29a3137705ecb1014cf3656c2b8230264d3ab8b1b4",
+    "scripts/tests/leselang-control-manifest.test.mjs": "04194a59ed58707a625cd801f472c14c5ba893849d23e4ea7433f646f6e312c6",
+    "scripts/tests/leselang-control.test.mjs": "5e18c4679e5ff17ccd042a3150473f862bc9bed1035e2db9475c4c04d6fb8834",
+    "scripts/tests/leselang-menu.test.mjs": "1d055ac62b198467735992950f8fcd8a6a8f51377ed377ca7e80ce9a12b6515a",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "eba3d6276150d0b8aa31bf338c6a00d96c164b32eb669ae1ae514f47c16a7419",
+    "scripts/tests/leselang-service.test.mjs": "185c51112571a4b7a070c666d132fa507c73493b27056a50438c0d8dca9bc060",
+    "scripts/tests/leselang-source-location.test.mjs": "854cf3daa913b9e6fdcbf910ec6b45326e2d32462f9ed604c2653583e7f83a4d",
+    "scripts/tests/leselang-task-control.test.mjs": "ede7f9ab318bab9512ec47a2e364a5a8483a6abe1624d01e8c88e8487c172997",
+    "scripts/tests/project-capabilities-smoke.mjs": "1def9abb8a31f7d56f7b2d23ae4019aedc0526784918e179deb04ac25ab7a58d",
+    "scripts/tests/project-capabilities-ui.test.mjs": "a8216b5b10b92d59a3351c7806f9e06663a7eb37a7e76e0d4f162b1747c243b3",
+    "scripts/tests/project-capabilities.test.mjs": "6c6a6b89dc6295b5eb2f17529096f94b69597e457b22392918eea39871705e14",
+    "scripts/tests/topdown-collect-leselang.test.mjs": "38f8a9da2ea1e4a5555e805763b29402426b9ef4c2c704410515ba5c36247c02",
+    "scripts/world.mjs": "d073a37b87adbd6bdb2cd6ca4eaeaa8776ad1cc5f93daa3173581b63bf544c04",
+    "web/editor-layout.css": "aa9cb05205bd5652b8bed6a2e439cff68cbe7a5543297c43ccbf7293e109b74c",
+    "web/i18n/en.js": "86f192ed36ceabed26aff1a493fae27effc23b4a7e764b42443806180c812b10",
+    "web/i18n/ja.js": "415a26264c622146f91960c819e83249f194a03cf3661c27c0f1bcf9fdf243e3",
+    "web/modules/app-project-capabilities.js": "3c8bed96469fff86a1f69c6ffa4eb12b338bb37e0f370cc598cb8a39571ad066",
+    "web/modules/app-project-settings.js": "f901701f50280cc38e1dfaf422a6ead5fe2ab00a48d37020731c02cca3495794"
+  },
+  "auditConfigSha256": "15b2a356320114da95f0fa938eca2810dc6c2b61ed50dbacdd8a05f5d09a0afe",
+  "auditScriptSha256": "5e266ce4ad50eda704d90e5de0e6107f9cb6fe550de623c4be70ceab485d5db6",
+  "seconds": 2.9502596855163574
+}

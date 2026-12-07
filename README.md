@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](docs/DOCUMENTATION.md)
 
-Viento is an experimental, design-first IDE for original worlds, stories, and games. Its creation pipeline is **definitions → projections → scenes → assembly and build → project delivery**. Each workspace owns its document types, templates, source, metadata, and assets. Built-in editors share semantic contracts with the command-line and Studio control interfaces.
+Viento is an experimental, design-first IDE evolving toward general workloads, with original worlds, stories, and games as its first application area. Its creation pipeline is **definitions → projections → scenes → assembly and build → project delivery**. Each workspace owns its document types, templates, source, metadata, and assets. Built-in editors share semantic contracts with the command-line and Studio control interfaces.
 
 The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current Web/Tauri host uses Godot 4 to validate playable 2D workflows and Bevy headless channels to test backend boundaries. Native execution and the native GUI remain future work.
 
@@ -10,7 +10,7 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 
 ## What works today
 
-The source version is **0.3.3**. This release separates the Lese runner from its control manifest, combines existing menus, pause/resume and restart in the Crystal Courtyard reference game, preserves dirty behavior drafts across explicit script-creation round trips, and makes English the primary language of maintained guides. See the [release notes](docs/RELEASE_0.3.3.md) and [release verification](docs/test-results/release-0.3.3/README.md). The last locally accepted Linux installation remains **0.2.0**; source, installed and platform evidence are recorded separately in [Status](docs/STATUS.md).
+The source version is **0.3.5**. This release improves first-create physics, typed behavior/menu parameters and cross-editor input-map handoffs, adds saved project capability and native JSON source-location queries, and expands Lese control to 32 saved-World operations plus three independent task reads. The [first collection tutorial](docs/FIRST_2D_COLLECTION.md) joins a blank workspace to actual movement, one-time collection and a live HUD. See the [release notes](docs/RELEASE_0.3.5.md) and [release verification](docs/test-results/release-0.3.5/README.md). The last locally accepted Linux installation remains **0.2.0**; source, installed and platform evidence are recorded separately in [Status](docs/STATUS.md).
 
 | Area | Available workflow |
 | --- | --- |
@@ -19,7 +19,7 @@ The source version is **0.3.3**. This release separates the Lese runner from its
 | 2D authoring | Instances, groups, layout drafts, composition recipes, behavior bindings, audio, animation, physics, runtime camera and HUD |
 | Project execution | Godot scene assembly, input mapping, shared session state, events, navigation, retry, restart, pause/resume and keyboard/mouse menus |
 | Reference game | [Crystal Courtyard](examples/topdown-collect/README.md): real collection, score, gate, damage, win/loss, menus and retry; editable and portable author project |
-| Studio control | [LeseLang](docs/LESELANG_CONTROL.md): 16 typed saved-state queries, pure parameter filling and reviewed field/first-behavior proposals, using an explicitly prepared native Rust worker |
+| Studio control | [LeseLang](docs/LESELANG_CONTROL.md): 32 typed saved-World operations plus three separate task reads; pure parameter edits and reviewed field/first-behavior/first-physics proposals, using an explicitly prepared native Rust worker |
 | Delivery | Author archives, selective resource packages, individual original media and inventoried backend source-project archives |
 | Other experiments | Film planning templates, independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
 

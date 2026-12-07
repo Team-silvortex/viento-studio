@@ -1,0 +1,24 @@
+{
+  "status": "frozen",
+  "scope": "Independent P2 loaded assembly registration type correction only; original two owned files",
+  "sourceHashes": {
+    "web/modules/app-project-assembly.js": "4e46ff430d4a76a44dc305f6e123bffb9abcb679e75b8aa9bfb190fdc483268b",
+    "scripts/tests/project-assembly-ui.test.mjs": "d5d1fd7dc918704b70d4d984212ea5dc56df17c4396de66cfbbe74db800f8a84"
+  },
+  "changes": [
+    "takeDocument retains verified loaded.documentType in the cached catalog row so suspend self-check remains valid",
+    "resume dependency comparison requires original loaded.documentType to match fresh catalog registration in addition to id/path/source version",
+    "Existing loaded identity mutation matrix now includes unchanged-source registration documentType change"
+  ],
+  "verification": {
+    "log": "/tmp/viento-assembly-input-map-parent-20261207/fix-document-type.log",
+    "logSha256": "17b8e4c18febc6e3ad9a842be971241588edc991cd79e1cc8ce32b6c54366bd4",
+    "tests": 33,
+    "passed": 33,
+    "skipped": 0,
+    "failed": 0,
+    "note": "One distinct metadata mutation added within the existing test matrix; test case count remains 33",
+    "diffCheck": "passed"
+  },
+  "openFindings": []
+}

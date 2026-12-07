@@ -274,6 +274,7 @@ test('the actual Node adapter remains importable and fails closed when the shipp
       const loaderPath = path.join(engineDirectory, 'studio-core.mjs'), adapterPath = path.join(adapterDirectory, 'node-studio-core.mjs');
       await fs.copyFile(new URL('../../engine/studio-core.mjs', import.meta.url), loaderPath);
       await fs.copyFile(new URL('../../engine/scene-source-task.mjs', import.meta.url), path.join(engineDirectory, 'scene-source-task.mjs'));
+      await fs.copyFile(new URL('../../engine/json-source-query-contract.mjs', import.meta.url), path.join(engineDirectory, 'json-source-query-contract.mjs'));
       await fs.copyFile(new URL('../adapters/node-studio-core.mjs', import.meta.url), adapterPath);
       if (mode === 'corrupted') await fs.writeFile(path.join(engineDirectory, 'studio-core.wasm'), corrupted);
       // Preserve the production engine/adapter paths and execute their actual

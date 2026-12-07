@@ -15,7 +15,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-Current source is **0.3.3**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
+Current source is **0.3.5**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
 
 ## Start the desktop host
 
@@ -56,6 +56,8 @@ Use `npm run workspace -- paths` to inspect local defaults. Environment selectio
 Mode changes and conflicts protect the draft. Exports read saved content. A successful source save followed by an index-refresh error is reported separately; retry the refresh instead of blindly saving again.
 
 ## Try 2D creation and execution
+
+For a small authoring exercise, follow [Your first 2D collection scene](FIRST_2D_COLLECTION.md): create a moving player and collectible from the blank package, then verify real engine collection. This is a bounded pilot, not a complete-game or standalone-delivery acceptance.
 
 Copy an entire example outside the repository before editing it. [Scene2D](../examples/scene2d/README.md) is a small introduction; [Crystal Courtyard](../examples/topdown-collect/README.md) is an editable game reference with collection, damage, menus, pause and restart.
 

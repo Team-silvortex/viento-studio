@@ -1,7 +1,7 @@
 // Source-bound menu proposals for one first-behavior parameter fragment. Saved
 // reference capture owns membership; ordinary behavior creation owns publication.
 import { sceneBehaviorCreateReferencesMatchOrigin, listSceneBehaviorCreateStringParameters } from './scene-behavior-create-references.mjs';
-import { inspectProjectMenuTargets, editProjectMenuItemTarget, appendProjectMenuNavigationItem } from './project-menu-item-edit.mjs';
+import { inspectProjectMenuTargets, editProjectMenuItemTarget, appendProjectMenuNavigationItem, editProjectMenuItemValues } from './project-menu-item-edit.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
 
 const invalid = () => { throw Object.assign(new TypeError('Expected first-behavior scene menu parameters and an explicit saved assembly.'), {
@@ -46,5 +46,11 @@ export function proposeSceneBehaviorCreateMenuTarget(input) {
 export function proposeSceneBehaviorCreateMenuAppend(input) {
   const value = record(input, ['content', 'catalog', 'origin', 'id', 'label', 'command', 'targetSceneId']), { itemsJson, options } = capture(value);
   const next = appendProjectMenuNavigationItem(itemsJson, { id: value.id, label: value.label, command: value.command, targetSceneId: value.targetSceneId, ...options });
+  return proposal(value.content, itemsJson, next);
+}
+
+export function proposeSceneBehaviorCreateMenuValues(input) {
+  const value = record(input, ['content', 'catalog', 'origin', 'itemId', 'valuesJson']), { itemsJson, options } = capture(value);
+  const next = editProjectMenuItemValues(itemsJson, { itemId: value.itemId, valuesJson: value.valuesJson, ...options });
   return proposal(value.content, itemsJson, next);
 }

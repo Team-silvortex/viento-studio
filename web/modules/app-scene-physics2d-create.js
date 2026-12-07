@@ -1,10 +1,10 @@
 import { supportsStudioCoreScenePhysics2DResponse } from '../../engine/studio-core.mjs';
-import { createScenePhysics2DCreationDraft } from '../../engine/scene-physics2d-create-plan.mjs';
+import { createScenePhysics2DCreationBodiesDraft } from '../../engine/scene-physics2d-create-plan.mjs';
 import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult, confirmScenePhysics2DCreation } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 
-// This controller owns one reviewed initial physics body. Scene validation, atomic
+// This controller owns a reviewed collection of initial physics bodies. Scene validation, atomic
 // writes, source navigation and later body editing remain separate host ports.
 export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = () => {}, inspect = async () => null,
   command = async () => null, applied = async () => {}, openSource = async () => false } = {}) {
@@ -15,13 +15,15 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   const dialog = document.createElement('dialog'); dialog.id = 'scenePhysics2DCreateDialog'; dialog.className = 'scene-physics2d-create-dialog';
   dialog.setAttribute('aria-labelledby', 'scenePhysics2DCreateTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
   dialog.innerHTML = `<header class="scene-physics2d-create-header"><h2 id="scenePhysics2DCreateTitle" data-i18n="场景二维物理"></h2><button id="scenePhysics2DCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
-    <div class="scene-physics2d-create-body"><p data-i18n="为已保存的二维场景创建第一个物理体。选择场景实例和形状，审阅完整原文与关系后保存。保存后可继续使用二维物理字段编辑器。"></p>
+    <div class="scene-physics2d-create-body"><p data-i18n="为已保存的二维场景创建物理体。可逐个添加角色、静态体和传感器，统一审阅完整原文与关系后保存。"></p>
     <p id="scenePhysics2DCreateScene" class="scene-physics2d-create-note"></p><button id="scenePhysics2DCreateRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <section id="scenePhysics2DCreateExisting" hidden><h3 data-i18n="场景已有关联二维物理"></h3><p id="scenePhysics2DCreateManifest"></p><p data-i18n="已有二维物理文档不会重复创建。打开原文后，可使用独立物理字段编辑器。"></p></section>
     <p id="scenePhysics2DCreateEmpty" data-i18n="场景暂无可绑定物理体的实例。请先保存场景实例，再重新读取工程。" hidden></p>
     <fieldset id="scenePhysics2DCreateFields" hidden><legend data-i18n="新二维物理文档"></legend><div class="scene-physics2d-create-grid">
       <label><span data-i18n="文档类型"></span><select id="scenePhysics2DCreateType"></select></label>
       <label><span data-i18n="原文路径"></span><input id="scenePhysics2DCreatePath" type="text" maxlength="1024" spellcheck="false" /></label>
+      <div class="scene-physics2d-create-wide scene-physics2d-create-bodies"><label><span id="scenePhysics2DCreateBodiesLabel"></span><select id="scenePhysics2DCreateBodies" size="4" aria-labelledby="scenePhysics2DCreateBodiesLabel"></select></label><div class="scene-physics2d-create-body-actions"><button id="scenePhysics2DCreateAdd" type="button" class="doc-btn doc-btn-ghost" data-i18n="添加初始物理体"></button><button id="scenePhysics2DCreateRemove" type="button" class="doc-btn doc-btn-ghost" data-i18n="移除所选物理体"></button></div></div>
+      <p class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="每个场景实例最多绑定一个物理体；添加与移除仅修改本次草稿，统一审阅后保存。"></p>
       <label class="scene-physics2d-create-wide"><span data-i18n="按场景实例名称选择"></span><select id="scenePhysics2DCreateInstance"></select></label>
       <p id="scenePhysics2DCreateTargetIdentity" class="scene-physics2d-create-wide scene-physics2d-create-note"></p>
       <label><span data-i18n="物理体类型"></span><select id="scenePhysics2DCreateKind"></select></label>
@@ -49,21 +51,48 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   const digest = async value => 'sha256:' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(v => v.toString(16).padStart(2, '0')).join('');
   const fail = key => { throw Object.assign(new Error(t(key)), { uiKey: key }); };
   let enabled = false, disposed = false, epoch = 0, owner = null, catalog = null, draft = null, baseline = '', preview = null;
+  let activeBodyId = '', allocatedBodyIds = new Set();
   let phase = '', pendingWrite = null, needsRefresh = false, busyOwned = false, message = '', details = '', opener = null;
   const fields = ['Type', 'Path', 'Instance', 'Kind', 'Response', 'Shape', 'Width', 'Height', 'Radius', 'OffsetX', 'OffsetY', 'Layer', 'Mask'];
   const kindLabels = { character: '角色物理体', static: '静态物理体', sensor: '传感器物理体' };
   const responseAvailable = () => typeof supportsStudioCoreScenePhysics2DResponse === 'function' && supportsStudioCoreScenePhysics2DResponse();
+  const bodyFields = fields.filter(name => !['Type', 'Path'].includes(name));
+  const activeBody = () => draft?.bodies.find(body => body.bodyId === activeBodyId);
   const circle = () => el('Shape').value === 'circle';
   const raw = () => Object.fromEntries(fields.map(name => [name, el(name).value]));
-  const signature = () => { const { Response, ...value } = raw(); return JSON.stringify({ ...value, ...(value.Kind === 'character' ? { Response } : {}) }); };
+  const signature = () => {
+    const value = raw(), bodyValues = Object.fromEntries(bodyFields.map(name => [name, value[name]]));
+    return JSON.stringify({ Type: value.Type, Path: value.Path, bodies: (draft?.bodies || []).map(body => {
+      const { Response, ...captured } = body.bodyId === activeBodyId ? { ...body, ...bodyValues } : body;
+      return { ...captured, ...(captured.Kind === 'character' ? { Response } : {}) };
+    }) });
+  };
   const eligible = () => { const c = getContext(); return Boolean(!disposed && enabled && c.editable && !c.dirty && !c.creating && !c.busy && c.visible === true && uuid(c.sceneId) && typeof c.session === 'string'); };
   const owns = (generation = epoch, acceptToken = false) => { const c = getContext(); return Boolean(generation === epoch && dialog.open && owner && !owner.invalidated && eligible()
     && c.sceneId === owner.sceneId && c.session === owner.session && (acceptToken || c.sourceToken === owner.sourceToken)); };
   const canEdit = () => Boolean(!phase && !pendingWrite && !needsRefresh && catalog?.status === 'empty' && draft && owns());
-  const approval = () => preview && preview.catalog === catalog && preview.signature === signature() && (responseAvailable() || draft.Kind !== 'character' || draft.Response === 'stop');
+  const approval = () => preview && preview.catalog === catalog && preview.signature === signature() && (responseAvailable() || !draft.bodies.some(body => body.Kind === 'character' && body.Response !== 'stop'));
   const dirty = () => Boolean(pendingWrite || preview || draft && catalog?.status !== 'ready' && signature() !== baseline);
   const hostBusy = value => { if (busyOwned !== value) { busyOwned = value; setBusy(value); } };
-  function capture() { if (draft) Object.assign(draft, raw()); }
+  function capture() {
+    if (!draft) return;
+    const value = raw(); draft.Type = value.Type; draft.Path = value.Path;
+    const body = activeBody(); if (body) Object.assign(body, Object.fromEntries(bodyFields.map(name => [name, value[name]])));
+  }
+  function nextTarget() { return catalog?.targets.find(target => !draft?.bodies.some(body => body.Instance === target.instanceId)); }
+  function allocateBody(instanceId) {
+    const bodyId = crypto.randomUUID(), used = new Set([draft?.objectId, catalog.scene.objectId, ...catalog.targets.flatMap(target => [target.instanceId, target.objectId]), ...allocatedBodyIds]);
+    if (!uuid(bodyId) || used.has(bodyId)) throw Error('Invalid stable physics body identity.');
+    allocatedBodyIds.add(bodyId);
+    return { bodyId, Instance: instanceId, Kind: 'character', Response: 'stop', Shape: 'box', Width: '32', Height: '32', Radius: '16', OffsetX: '0', OffsetY: '0', Layer: '1', Mask: '1' };
+  }
+  function renderBodies() {
+    options(el('Bodies'), draft.bodies.map((body, index) => {
+      const target = catalog.targets.find(target => target.instanceId === body.Instance);
+      return [body.bodyId, t('{0} · {1} · {2}', index + 1, target?.name || body.Instance, t(kindLabels[body.Kind] || '物理体类型'))];
+    }), activeBodyId);
+    el('BodiesLabel').textContent = t('初始物理体（{0}/128）', draft.bodies.length);
+  }
   function invalidate() { preview = null; message = '二维物理尚未保存，请先审阅原文和双向关系。'; details = ''; }
   function options(select, values, value) {
     select.replaceChildren();
@@ -74,28 +103,35 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   function renderFields() {
     if (!draft || catalog?.status !== 'empty') return;
     options(el('Type'), catalog.documentTypes.map(item => [item.id, item.label]), draft.Type);
-    options(el('Instance'), catalog.targets.map(target => [target.instanceId, t('{0} · 实例 {1}', target.name, target.instanceId)]), draft.Instance);
-    options(el('Kind'), Object.entries(kindLabels).map(([id, label]) => [id, t(label)]), draft.Kind);
-    options(el('Shape'), [['box', t('矩形')], ['circle', t('圆形')]], draft.Shape);
-    for (const name of ['Path', 'Response', 'Width', 'Height', 'Radius', 'OffsetX', 'OffsetY', 'Layer', 'Mask']) if (el(name).value !== draft[name]) el(name).value = draft[name];
+    if (el('Path').value !== draft.Path) el('Path').value = draft.Path;
+    renderBodies(); const body = activeBody();
+    options(el('Instance'), catalog.targets.filter(target => target.instanceId === body?.Instance || !draft.bodies.some(other => other.bodyId !== activeBodyId && other.Instance === target.instanceId))
+      .map(target => [target.instanceId, t('{0} · 实例 {1}', target.name, target.instanceId)]), body?.Instance || '');
+    options(el('Kind'), Object.entries(kindLabels).map(([id, label]) => [id, t(label)]), body?.Kind || '');
+    options(el('Shape'), [['box', t('矩形')], ['circle', t('圆形')]], body?.Shape || '');
+    for (const name of ['Response', 'Width', 'Height', 'Radius', 'OffsetX', 'OffsetY', 'Layer', 'Mask']) if (el(name).value !== (body?.[name] || '')) el(name).value = body?.[name] || '';
   }
   function update() {
     if (disposed) return;
     translatePage(dialog); dialog.dataset.dirty = String(dirty()); dialog.setAttribute('aria-busy', String(Boolean(phase)));
     const existing = catalog?.status === 'ready';
     el('Fields').hidden = catalog?.status !== 'empty' || !draft; el('Fields').disabled = !canEdit();
-    fields.forEach(name => { el(name).disabled = !canEdit(); });
+    const body = activeBody(), canEditBody = canEdit() && Boolean(body);
+    fields.forEach(name => { el(name).disabled = !canEdit() || bodyFields.includes(name) && !body; });
+    el('Bodies').disabled = !canEdit() || !draft?.bodies.length;
+    el('Add').disabled = !canEdit() || draft.bodies.length >= 128 || !nextTarget();
+    el('Remove').disabled = !canEditBody;
     const character = el('Kind').value === 'character';
     el('ResponseField').hidden = !character; el('ResponseHint').hidden = !character; el('ResponseUnavailable').hidden = !character || responseAvailable();
-    el('Response').disabled = !canEdit() || !character || !responseAvailable();
+    el('Response').disabled = !canEditBody || !character || !responseAvailable();
     el('WidthField').hidden = circle(); el('HeightField').hidden = circle(); el('RadiusField').hidden = !circle();
-    el('Width').disabled = !canEdit() || circle(); el('Height').disabled = !canEdit() || circle(); el('Radius').disabled = !canEdit() || !circle();
-    el('TargetIdentity').textContent = draft ? t('场景实例：{0}', draft.Instance) : '';
+    el('Width').disabled = !canEditBody || circle(); el('Height').disabled = !canEditBody || circle(); el('Radius').disabled = !canEditBody || !circle();
+    el('TargetIdentity').textContent = body ? t('场景实例：{0}', body.Instance) : '';
     el('Existing').hidden = !existing; el('Manifest').textContent = existing ? `${catalog.manifest.sourcePath} · ${catalog.manifest.objectId}` : '';
     el('Empty').hidden = catalog?.status !== 'empty' || catalog.targets.length > 0;
     el('Scene').textContent = catalog ? t('场景：{0} · {1}', catalog.scene.sourcePath, catalog.scene.objectId) : '';
-    el('Identity').textContent = draft ? t('新文档身份：{0} · 物理体身份：{1}', draft.objectId, draft.bodyId) : '';
-    el('Check').hidden = existing; el('Save').hidden = existing; el('Check').disabled = !canEdit() || !catalog.targets.length; el('Save').disabled = !canEdit() || !approval();
+    el('Identity').textContent = draft ? t('新文档身份：{0} · 物理体身份：{1}', draft.objectId, body?.bodyId || '—') : '';
+    el('Check').hidden = existing; el('Save').hidden = existing; el('Check').disabled = !canEdit() || !catalog.targets.length || !draft.bodies.length; el('Save').disabled = !canEdit() || !approval();
     el('Open').hidden = !existing; el('Open').disabled = Boolean(phase || pendingWrite || needsRefresh) || !existing || !owns();
     el('Refresh').disabled = Boolean(phase) || !owns(); el('Close').disabled = phase === 'apply'; el('Cancel').disabled = phase === 'apply';
     el('Review').hidden = !approval(); el('SourceText').textContent = approval() ? preview.request.content : ''; el('Relations').replaceChildren();
@@ -131,14 +167,14 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     else if (next.status === 'ready') { draft = null; message = '此场景已有二维物理文档，可打开原文继续编辑。'; }
     else {
       if (!draft) {
-        const objectId = crypto.randomUUID(), bodyId = crypto.randomUUID(), used = new Set([next.scene.objectId, ...next.targets.flatMap(target => [target.instanceId, target.objectId])]);
-        if (!uuid(objectId) || !uuid(bodyId) || objectId === bodyId || used.has(objectId) || used.has(bodyId)) throw Error('Invalid stable physics body identity.');
+        const objectId = crypto.randomUUID(), used = new Set([next.scene.objectId, ...next.targets.flatMap(target => [target.instanceId, target.objectId])]);
+        if (!uuid(objectId) || used.has(objectId)) throw Error('Invalid stable physics document identity.');
         const type = next.documentTypes.find(item => item.id === 'physics2d') || next.documentTypes.find(item => item.id === 'physics') || next.documentTypes.find(item => item.id === 'document') || next.documentTypes[0];
-        draft = { objectId, bodyId, Type: type.id, Path: `${next.documentRoot}/physics/new-physics2d.json`,
-          Instance: next.targets[0]?.instanceId || '', Kind: 'character', Response: 'stop', Shape: 'box', Width: '32', Height: '32', Radius: '16', OffsetX: '0', OffsetY: '0', Layer: '1', Mask: '1' };
+        draft = { objectId, Type: type.id, Path: `${next.documentRoot}/physics/new-physics2d.json`, bodies: [] };
+        const body = allocateBody(next.targets[0].instanceId); draft.bodies.push(body); activeBodyId = body.bodyId;
         renderFields(); baseline = signature();
       } else renderFields();
-      message = '选择场景实例与物理体设置，审阅后保存二维物理文档。';
+      message = '添加并设置初始物理体，统一审阅后保存二维物理文档。';
     }
   }
   async function read() {
@@ -153,13 +189,19 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   }
   function request() {
     capture();
-    if (!catalog.documentTypes.some(type => type.id === draft.Type) || !catalog.targets.some(target => target.instanceId === draft.Instance)) fail('请选择当前工程中的文档类型和场景实例。');
+    if (!catalog.documentTypes.some(type => type.id === draft.Type) || !draft.bodies.length || draft.bodies.length > 128
+      || draft.bodies.some(body => !catalog.targets.some(target => target.instanceId === body.Instance))
+      || new Set(draft.bodies.map(body => body.Instance)).size !== draft.bodies.length) fail('请选择当前工程中的文档类型和不重复的场景实例，至少保留一个物理体。');
     if (!draft.Path.startsWith(catalog.documentRoot + '/') || !/\.json$/.test(draft.Path) || getCreatePathError(draft.Path)) fail('请使用正文目录内可迁移的 JSON 文件路径。');
-    if (!['character', 'static', 'sensor'].includes(draft.Kind) || !['box', 'circle'].includes(draft.Shape)) fail('请选择有效的物理体类型和碰撞形状。');
-    if (draft.Kind === 'character' && draft.Response !== 'stop' && !responseAvailable()) fail('当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。');
-    const planned = createScenePhysics2DCreationDraft({ sceneObjectId: catalog.scene.objectId, bodyId: draft.bodyId, instanceId: draft.Instance,
-      kind: draft.Kind, ...(draft.Kind === 'character' && draft.Response !== 'stop' ? { collisionResponse: draft.Response } : {}), shape: circle() ? { kind: 'circle', radius: number(draft.Radius) } : { kind: 'box', size: [number(draft.Width), number(draft.Height)] },
-      offset: [number(draft.OffsetX), number(draft.OffsetY)], layer: number(draft.Layer), mask: number(draft.Mask) });
+    const bodies = draft.bodies.map(body => {
+      if (!['character', 'static', 'sensor'].includes(body.Kind) || !['box', 'circle'].includes(body.Shape)) fail('请选择有效的物理体类型和碰撞形状。');
+      if (body.Kind === 'character' && body.Response !== 'stop' && !responseAvailable()) fail('当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。');
+      return { bodyId: body.bodyId, instanceId: body.Instance, kind: body.Kind,
+        ...(body.Kind === 'character' && body.Response !== 'stop' ? { collisionResponse: body.Response } : {}),
+        shape: body.Shape === 'circle' ? { kind: 'circle', radius: number(body.Radius) } : { kind: 'box', size: [number(body.Width), number(body.Height)] },
+        offset: [number(body.OffsetX), number(body.OffsetY)], layer: number(body.Layer), mask: number(body.Mask) };
+    });
+    const planned = createScenePhysics2DCreationBodiesDraft({ sceneObjectId: catalog.scene.objectId, bodies });
     if (!planned.ok) fail('物理设置无效，请检查形状尺寸、偏移、层和检测掩码。');
     return createScenePhysics2DCreationRequest(catalog, { objectId: draft.objectId, documentType: draft.Type, sourcePath: draft.Path, content: planned.content });
   }
@@ -167,7 +209,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     if (!canEdit() || mode === 'apply' && !approval()) { if (!phase && preview && !approval()) { invalidate(); update(); } return; }
     let requested; try { requested = mode === 'apply' ? { ...copy(preview.request), mode } : request(); }
     catch (error) { preview = null; message = error.uiKey || '物理设置无效，请检查形状尺寸、偏移、层和检测掩码。'; details = error.message || ''; update(); return; }
-    const generation = epoch, inputSignature = signature(), snapshot = catalog, responseRequired = draft.Kind === 'character' && draft.Response === 'slide'; phase = mode; hostBusy(true); details = ''; message = mode === 'apply' ? '正在保存二维物理文档与关系…' : '正在审阅二维物理文档与关系…'; update();
+    const generation = epoch, inputSignature = signature(), snapshot = catalog, responseRequired = draft.bodies.some(body => body.Kind === 'character' && body.Response === 'slide'); phase = mode; hostBusy(true); details = ''; message = mode === 'apply' ? '正在保存二维物理文档与关系…' : '正在审阅二维物理文档与关系…'; update();
     try {
       const sourceRevision = await digest(requested.content); if (!owns(generation) || signature() !== inputSignature || catalog !== snapshot) return;
       // Hashing yields to other work. Recheck the optional rule capability before
@@ -192,7 +234,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   function close(restoreFocus = true) {
     if (phase === 'apply') return false;
     if (dirty() && !window.confirm(t('丢弃本次二维物理创建设置？已保存的物理与关系会保留。'))) return false;
-    epoch++; phase = ''; hostBusy(false); owner = null; catalog = null; draft = null; pendingWrite = null; preview = null; dialog.dataset.dirty = 'false'; dialog.close(); if (restoreFocus) opener?.focus(); return true;
+    epoch++; phase = ''; hostBusy(false); owner = null; catalog = null; draft = null; activeBodyId = ''; allocatedBodyIds.clear(); pendingWrite = null; preview = null; dialog.dataset.dirty = 'false'; dialog.close(); if (restoreFocus) opener?.focus(); return true;
   }
   async function navigate() {
     if (phase || pendingWrite || needsRefresh || catalog?.status !== 'ready' || !owns()) return;
@@ -216,8 +258,28 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   fields.forEach(name => { for (const event of ['input', 'change']) el(name).addEventListener(event, () => {
     if (!canEdit()) return;
     capture();
-    invalidate(); update();
+    invalidate(); renderBodies(); update();
   }); });
+  el('Bodies').addEventListener('change', () => {
+    if (!canEdit()) return;
+    capture(); const selected = el('Bodies').value;
+    if (!draft.bodies.some(body => body.bodyId === selected)) { renderBodies(); return; }
+    activeBodyId = selected; renderFields(); update();
+  });
+  el('Add').addEventListener('click', () => {
+    if (!canEdit()) return;
+    capture(); const target = nextTarget(); if (!target || draft.bodies.length >= 128) return;
+    try {
+      const body = allocateBody(target.instanceId); draft.bodies.push(body); activeBodyId = body.bodyId;
+      invalidate(); renderFields(); update();
+    } catch (error) { preview = null; message = '无法分配物理体身份；设置已保留，请关闭后重试。'; details = error.message || ''; update(); }
+  });
+  el('Remove').addEventListener('click', () => {
+    if (!canEdit() || !activeBody()) return;
+    capture(); const index = draft.bodies.findIndex(body => body.bodyId === activeBodyId); draft.bodies.splice(index, 1);
+    activeBodyId = draft.bodies[Math.min(index, draft.bodies.length - 1)]?.bodyId || '';
+    invalidate(); renderFields(); update();
+  });
   el('Check').addEventListener('click', () => void run('preview')); el('Save').addEventListener('click', () => void run('apply')); el('Refresh').addEventListener('click', () => void read()); el('Open').addEventListener('click', () => void navigate());
   el('Close').addEventListener('click', () => close()); el('Cancel').addEventListener('click', () => close());
   dialog.addEventListener('cancel', event => { event.preventDefault(); if (!event.isComposing && !event.repeat) close(); });
@@ -227,7 +289,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     open(sceneId) {
       if (dialog.open || !eligible() || getContext().sceneId !== sceneId) return false;
       epoch++; const context = getContext(); owner = { session: context.session, sceneId, sourceToken: context.sourceToken }; opener = document.activeElement;
-      catalog = null; draft = null; baseline = ''; preview = null; pendingWrite = null; needsRefresh = false; message = ''; details = ''; phase = '';
+      catalog = null; draft = null; activeBodyId = ''; allocatedBodyIds = new Set(); baseline = ''; preview = null; pendingWrite = null; needsRefresh = false; message = ''; details = ''; phase = '';
       dialog.showModal(); update(); void read(); return true;
     },
     setAvailable(value, commands = []) { enabled = value === true && Array.isArray(commands) && commands.includes('physics2d.create'); if (dialog.open) { if (!enabled && owner) owner.invalidated = true; update(); } },

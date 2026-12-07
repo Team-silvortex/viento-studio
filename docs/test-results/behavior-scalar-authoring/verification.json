@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "at": "2026-12-07T04:29:29.427719+00:00",
+  "sourceRelease": "0.3.3",
+  "scope": "Generic typed first-behavior scalar parameters shared with two pure saved-World Lese operations. Same saved-context pure-result parity, GUI first Save/reopen, separate two-static-scene native retry/HUD. No complete-game, offline-delivery, installation or release claim.",
+  "application": {
+    "command": "VIENTO_STUDIO_CORE_BIN=<prepared> VIENTO_LESELANG_TEST_WORKER=<prepared> node scripts/check-project.mjs --app-only",
+    "exitCode": 0,
+    "syntaxFiles": 1879,
+    "testFiles": 949,
+    "tests": 10533,
+    "pass": 9867,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 666,
+    "todo": 0,
+    "logSha256": "c441fd73b8d6a8cb5728bfbf723d973e65254d2d5b705daa4c3294d5da023219",
+    "preparedCoreAndTestWorkerOnly": true,
+    "optionalGodotBevyFullSuiteNotEnabled": true
+  },
+  "counting": "Focused/independent reruns/probe/browser/native phases overlap and are not added to the full application test total.",
+  "browser": {
+    "ok": true,
+    "screenshots": 5,
+    "pageErrors": 0,
+    "actualNativeVmPureCalls": 9,
+    "exactCompleteVmGuiFragment": true,
+    "applicationSources": 41,
+    "sourcesStableBeforeAfterAndAtPackaging": true,
+    "authorSourceInput": "browser-final2/author-final",
+    "retainedAuthorFiles": 18,
+    "reviewedContentExactlyOnFirstSave": true,
+    "firstSaveChangedPaths": [
+      "documents/behaviors/retry.json",
+      "metadata/documents/574b44c9-0949-48fc-bb49-e7941df51fc3.json",
+      "metadata/documents/dbb977a3-6fa0-4c00-abfb-484cf98fc2f1.json"
+    ],
+    "sampleUnchanged": true
+  },
+  "native": {
+    "ok": true,
+    "windowExitCode": 0,
+    "sceneVisits": 2,
+    "events": 10,
+    "generatedFilesCheckedUnchanged": 43,
+    "authorFilesCheckedUnchanged": 18,
+    "observedState": {
+      "health": 3.0,
+      "score": 0
+    },
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "tool": {
+      "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "scope": "Xvfb/Mesa real Godot window and synthetic Enter/Escape; no movement, collection, offline relocation, standalone distribution or installed app claim."
+  },
+  "preservation": {
+    "baselineFiles": 19673,
+    "baselineMapSha256": "cc89866770984cbe75f618cba27e2ae34292dd296cd154de26b5e91d519cf060",
+    "deleted": [],
+    "changedExistingFiles": {
+      "docs/ARCHITECTURE.md": {
+        "before": "30535da957604f947323459c96cd645e14b04f1080c87087411fb97eb128bce8",
+        "after": "c7e452b95a023744e9fed1f9db89291d7c037f89d850f409f81d60d1a8dfe12a"
+      },
+      "docs/FUNCTION_ATLAS.md": {
+        "before": "3d418687a65822df65bbac8f4313637256468af8f5a1a3bce97aea1c97bb8a9e",
+        "after": "b4a7ccec89d265383ea82a0055cf7d90e4d0ffa29158c365d421b85725c4439d"
+      },
+      "docs/LESELANG_CONTROL.md": {
+        "before": "dc9652a9732111fc0d601d64f4dfbd22d37e8ed706c065aef27872c675139895",
+        "after": "3a0148b7b10e4fed91fc6d0e3ad8e37cee3f7d89edfe36d8fe5bf54cc6d08d47"
+      },
+      "docs/ROADMAP.md": {
+        "before": "4fbd1ba8c9760aa814fd32e053ba5e0214c6c13c5ec038fd8dc18ed7b43740cf",
+        "after": "81c62d4a1e201dfad95e54399347d8301d2f42676a15c5efa43cf02db1240691"
+      },
+      "docs/SCENE_BEHAVIORS.md": {
+        "before": "51ecdcebcf8fc5b51bb180cbd36fa81f4b612bcc2b4df99740a5f0d18922fcc2",
+        "after": "ae6fee5678315713d8b49049f98b50614c99a11f6bbaf9a5354ee67160d15ca1"
+      },
+      "docs/STATUS.md": {
+        "before": "18385dd196652bd797955feb7bdd51e20ceab9b9b530a4d7f1343097ecdade58",
+        "after": "cba06a73b20c0171d1a1d79c186109b44fd09ae39b5390e377f7097db42fedf4"
+      },
+      "docs/function-atlas.html": {
+        "before": "d7f325785bd20d7ca3d35bfd779cad56ec39deb994d3e69b13e27ec8e84752f5",
+        "after": "3bc46da28d1b17d71417b3f7f4ed94a6cc050dd186f10a6dbbe0c5fafa78d984"
+      },
+      "docs/function-atlas.json": {
+        "before": "68a92a7d07bea81aca4b8148ec68276bc866ad7ae40fad103ab64c934aa6ff60",
+        "after": "b11656df57f6a2424bc966975e647006cdbd47677e11792b4e39382fc4ef2b1a"
+      },
+      "engine/leselang-control-manifest.mjs": {
+        "before": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+        "after": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921"
+      },
+      "engine/leselang-control.mjs": {
+        "before": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+        "after": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d"
+      },
+      "scripts/lib/leselang-service.mjs": {
+        "before": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+        "after": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc"
+      },
+      "scripts/tests/leselang-assembly-input-map-return.test.mjs": {
+        "before": "bd32f13e3ee2e49d4db87989b0efb55dd7fbaa08bcbf3addbc92c8b863bf2725",
+        "after": "3e037dec0dd62d7ee71cfad167014ce2cfebcd399ee5fb79b93209a826a10719"
+      },
+      "scripts/tests/leselang-control-manifest.test.mjs": {
+        "before": "b64c54502500f35c2c45e78ca0369cbccec92b8b152ce7fd8c5ad3eb8ceb8055",
+        "after": "de10e0f2be1acc8d9ae8539673f6565b259a63599357eaa9c7587e58fecec7dc"
+      },
+      "scripts/tests/leselang-control.test.mjs": {
+        "before": "51be16293b2c99b8d9badbf9bdefafa24aed1e7b0a086c5f22da35e854740b7b",
+        "after": "9dfc49b9cd5ece7e1441308e12e03bb9ae64d389bf48e20ea79aae55b58b6a8c"
+      },
+      "scripts/tests/leselang-menu-state-values.test.mjs": {
+        "before": "2f2b2af2ff88496ba111585854b3f758c80339a01d1854e0ef123d4bb339b8a7",
+        "after": "1de47c76f13c76cc51ca52f45f7c06a2c932cbd85b6822b9aed2a862c475a87d"
+      },
+      "scripts/tests/leselang-menu.test.mjs": {
+        "before": "bb96a990a064a655425948591031dd9da9cc61c4ca58af5407efe0382ae5e748",
+        "after": "76e05d81c91ea52839a73ac4a7b3fd1a67ddb0eb083ca03016608ecaab328125"
+      },
+      "scripts/tests/leselang-project-capabilities.test.mjs": {
+        "before": "0d358dd7a6f9371d877354b29ed76e91ddbb21c84db0c53ec858f2bfe3868280",
+        "after": "2dd5d97c8f8603f10d0852d08fc6bbbabe397df050fa70c729b4deec9c5f2974"
+      },
+      "scripts/tests/leselang-service.test.mjs": {
+        "before": "92ed79858f657d6892de2ac835418ff96f30e88ccbcf1768be83b4922652cc46",
+        "after": "15c27c15efe4cd742968793fbef34b00897a96de11f50eb0787a4f779b59982a"
+      },
+      "scripts/tests/leselang-source-location.test.mjs": {
+        "before": "467d7551b1b5ae31c071f37170310da604cab53c7e2f57d9137fea9dabed27fe",
+        "after": "94276dc56c246e517b9fe778cd5d3b0d30ef9fcfca7f10a0e6efb00369928f96"
+      },
+      "scripts/tests/leselang-task-control.test.mjs": {
+        "before": "f4b46794a7332fe1bafe5f6dd03f19cc782bda98e555e2773d4641efedd081b0",
+        "after": "7fedd881b75876a3be2970344701e3e589ff88b9dc47f56ec470b128986b7567"
+      },
+      "scripts/tests/scene-behavior-create-parameters-smoke.mjs": {
+        "before": "daa598b59652d3daabcfc77acd01f02986b438fa409a9d42794a16c693f3c7a7",
+        "after": "e150e5a7127b632014de0c508b757ee8a1867a969d7e97209064a612e6f65f37"
+      },
+      "scripts/tests/topdown-collect-leselang.test.mjs": {
+        "before": "2406d8a186b62667e7f1b08847cce8b09004e5966e4bbd69f5bdfaf8e45eab25",
+        "after": "97c3b9c1bbf955ed544e52cff4d9b11adbaa40d9e396730b7df239332250adba"
+      },
+      "web/i18n/en.js": {
+        "before": "91bbdbd0f9a6c3f0d122db3193801cda4f7b8b68fc4e50c929f1842de743164a",
+        "after": "3c5616e470e5ccfaec2271031cfd64eadeaef51c1d94e2b5b8e33f47b2ad894e"
+      },
+      "web/i18n/ja.js": {
+        "before": "99753aa64ec6b859f13a0840ae31dde603c4af1bab2dc8043ba287b58e5f6e8f",
+        "after": "c3905bb035e388c8052c7e37a2d7c8aa3b2dc530077da583b7c93704bea3ad7b"
+      },
+      "web/modules/app-scene-behavior-create.js": {
+        "before": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+        "after": "ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04"
+      }
+    },
+    "addedProductionAndTestPaths": [
+      "engine/scene-behavior-create-scalar-parameters.mjs",
+      "scripts/tests/leselang-scalar-parameters.test.mjs",
+      "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs",
+      "scripts/tests/scene-behavior-create-scalars-host.test.mjs",
+      "scripts/tests/scene-behavior-create-scalars-ui.test.mjs",
+      "web/modules/app-scene-behavior-create-scalars.js",
+      "web/scene-behavior-create-scalars.css"
+    ],
+    "allOtherBaselineBytesUnchanged": true,
+    "oldReportsAndSampleSourceUnchanged": true,
+    "srcTauriTargetAbsent": true,
+    "authorReceiptSourcesFrozen": true
+  },
+  "sourceHashes": {
+    "engine/scene-behavior-create-parameters.mjs": "0f6ab41ad0e0bd0eb5c803042fea721dfb78c1576b408633bd93806117fd524e",
+    "engine/scene-behavior-create-plan.mjs": "6f626880fa77ee318e913fb9ed6716aa32505ff03c6aa11389ebd4feea8049be",
+    "engine/world-behavior-create.mjs": "cc26e688ddbfc3cd14fd60bad657e8990e8ce7e6ec9a3467c491fa2e07424c37",
+    "web/modules/app-scene-behavior-create.js": "ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04",
+    "web/modules/app-scene-behavior-create-parameters.js": "f911bca54f18b99499e4e053109a19579cb4b2a667249540f8a28810595ca85f",
+    "scripts/lib/scene-behavior-creation-service.mjs": "955ad5611628cebd3d01d1bf4a0059c46948f569db4a19fa211d4b71506c131c",
+    "web/scene-behavior-create.css": "e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00",
+    "engine/scene-behavior-reference-directory.mjs": "290e4c35c05081c1cd22c3e42b07a5a69a43af4ff9f1f74d3ecc59464dcbc904",
+    "scripts/lib/scene-behavior-reference-directory-service.mjs": "3d8a46da54cec6d580a333a34fc7525cad19fa56728644087ac9d4708128b4f8",
+    "web/modules/app-scene-behavior-references.js": "02ac34e7374a2eb9b2c24a85f86f68ec8487adcab7fb21dbfd78af3bcccdb605",
+    "web/modules/app-scene-behaviors.js": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1",
+    "web/modules/app-behavior-source.js": "6c68d1b59bcaf8898a0b6cd6e49c08fbe19fbc5ec7008b3646e4a432216e34c7",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "web/modules/app-state.js": "333c23ac656ec433fe87e00189ff4f9babbd9e4a403bc23261c6c4f3c60ea3b1",
+    "web/modules/app-doc-service.js": "431b59307513b7ef8553eccffb07f992bc9e3c3afc76083b257da08c502df0c4",
+    "web/scene-behaviors.css": "970ce4241b77008e76d5bd02f79d002132618183eb708d748e509e6dfd773a90",
+    "scripts/lib/doc-api-service.mjs": "09713d13a221b99d208ee00cb9c9238e3176d806758a2df4fee7d6a76449a769",
+    "scripts/lib/doc-server-routes.mjs": "23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c",
+    "scripts/lib/scene-behavior-authoring-service.mjs": "58afc603d96b5f9487739a3a9f8cbb54787f9795d3eef3f37e4b35f8b0712afb",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/scene-behaviors-edit.mjs": "b5d8cd3ebb04f77306a03a2931d6b00fbdee0428eb77ced98914e9b5d653d50c",
+    "web/i18n/en.js": "3c5616e470e5ccfaec2271031cfd64eadeaef51c1d94e2b5b8e33f47b2ad894e",
+    "web/i18n/ja.js": "c3905bb035e388c8052c7e37a2d7c8aa3b2dc530077da583b7c93704bea3ad7b",
+    "engine/godot-scene-retry-parameters.mjs": "1af40810b7984811405870d961eef766c370025039726940c2d724ad95e1162f",
+    "engine/script-parameter-discovery.mjs": "b49d5591fd368f3541a825e80111af422298c764867dcd163c529d0da0f8588c",
+    "engine/script-parameter-interface.mjs": "a4468f0e3ade0b81a34459ca692258191bc1a6bcf746dae3387d83a836ccf11e",
+    "web/modules/app-scene-behavior-parameters.js": "e66884f73c19124d1c8336577ea23e8ce766edda10df1918eeb9c344ce13333c",
+    "web/modules/app-script-create.js": "53c1040464c35efe980d90e990265c6a130f623cc65091512f38697b2a10a7d3",
+    "web/modules/app-scene-create.js": "65cd3b52f4d56d02e52ef8568aa95895c4f6ca4801541f658215ce8511989ff4",
+    "web/modules/app-project-assembly.js": "4e46ff430d4a76a44dc305f6e123bffb9abcb679e75b8aa9bfb190fdc483268b",
+    "web/modules/app-input-map.js": "1fa44c1b84044bca68614e37ddc9f2e49a27cbf394de1b5306fb001f4a9c3433",
+    "web/modules/app-scene-hud2d.js": "101757bd71821a6cb2ca88774fc9c713c44c114c478999d4f3f333b3fac5507e",
+    "engine/godot-scene-retry-script.mjs": "58a7c101915f646e6ea1a3c9d81ffbc68d9f2beccfc150b209b4cc1ebbbd79c4",
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+    "web/modules/app-scene-behavior-create-scalars.js": "b76d5eb625965deb924a39502bf1578a7b44dedfaae89e57bdfe5ed5cd8e3fe2",
+    "web/scene-behavior-create-scalars.css": "0ccc5d32d131b1a2a124b315d9db5a9270161c3e96c2d526fae8b4ca9a9e6535",
+    "engine/leselang-control.mjs": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+    "engine/leselang-control-manifest.mjs": "1cc0205eca135e4e018170d3800bc8648a272c21b0a25572d2803875e28a6921",
+    "scripts/lib/leselang-service.mjs": "7bec8873e2c20e024a2a4241878eefcab8255a9d7d7bb094577913ce15239ebc",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/tests/scene-behavior-create-parameters-smoke.mjs": "e150e5a7127b632014de0c508b757ee8a1867a969d7e97209064a612e6f65f37"
+  },
+  "newSourceHashes": {
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+    "scripts/tests/leselang-scalar-parameters.test.mjs": "215a8042cd3185f471b9336e9f2a6eb82fdfe371ea7aaffc3ac6926a8ed9c0df",
+    "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs": "458b8e761699bbbab4da6ba9e18e636a119ae7fbebad71a38c483948aa292e8c",
+    "scripts/tests/scene-behavior-create-scalars-host.test.mjs": "6eebe5d97223895f7e0855925f15660be1d2044744b15b32fca53ad2cc65d3f9",
+    "scripts/tests/scene-behavior-create-scalars-ui.test.mjs": "645ae95cc936dd5af256dcdb50332a32dfe5fe241bb51790cf44d2e10dec1026",
+    "web/modules/app-scene-behavior-create-scalars.js": "b76d5eb625965deb924a39502bf1578a7b44dedfaae89e57bdfe5ed5cd8e3fe2",
+    "web/scene-behavior-create-scalars.css": "0ccc5d32d131b1a2a124b315d9db5a9270161c3e96c2d526fae8b4ca9a9e6535"
+  },
+  "authorReceipts": {
+    "author-domain.json": "7d54c74aa08f2f9282eeebad9624c87cb9be7508a541925db7787b93cbf60b0a",
+    "author-ui.json": "23747b8bdfd9d39c20a1597c48fa6ac56a93982d56f80483adfb601b16c78d8b",
+    "author-lese.json": "5b3e953424cc1f8b3c72bdea18b5a3a2a36570597f51a6aa6c857572f220a882"
+  },
+  "independentReviews": {
+    "reviewer-domain.json": "8c51c908368753b6d375906eb4479ffe201c591da29ec8fa0934661d51fe7683",
+    "reviewer-lese.json": "0b6b85bc0b1abacd5a4ad3e4a9a7ab820a19fec64f49b9bc22825f39ef99c7e6",
+    "reviewer-parent-driver.json": "2735d30d67273eb210950ee3be3bbc5ba029a042c3e5ee36c537ee0de0226764",
+    "reviewer-integration.json": "63b5311e756f2887835d99e6cdf466abe0cf5d770a0e7bfa62152bc1f307923c"
+  },
+  "atlas": {
+    "status": "passed",
+    "totals": {
+      "functions": 221,
+      "implementations": 668,
+      "bindings": 883,
+      "cells": 3532,
+      "dependencies": 701,
+      "evidence": 4191,
+      "workflows": 189,
+      "referencedFiles": 3441
+    },
+    "allPreviousMaturityScoresAndCellsExact": true,
+    "existingEvidenceAndWorkflowObjectsExactPrefixes": true,
+    "sourceSnapshotCurrent": true,
+    "report": "reviews/author-atlas.json",
+    "checkLog": "logs/atlas-check.log"
+  },
+  "remaining": [
+    "Full Crystal Courtyard creation from blank.",
+    "Input-map/assembly Lese publication and wider domain-control mapping.",
+    "Script-defined nested JSON String helpers and arbitrary export discovery.",
+    "Global author-validator terminal-line-break admission.",
+    "Persistent progress, sustained sessions, offline/standalone delivery and current installed acceptance.",
+    "Future expansion beyond 29/32 saved-World operation slots."
+  ],
+  "documentation": {
+    "linksChecked": 321,
+    "failedLinks": 0,
+    "maintainedGuides": 5,
+    "report": "reviews/link-check.json"
+  },
+  "toolsUnchangedAtFinalization": {
+    "core": true,
+    "nativeLeseWorker": true,
+    "noNewBuildCache": true
+  }
+}

@@ -61,6 +61,30 @@ enum Kind {
     Other,
 }
 impl Node {
+    /// Read-only JSON query access; keep domain validation and scanner budgets private.
+    pub(crate) fn query_container(&self) -> bool {
+        matches!(self.kind, Kind::Object(_) | Kind::Array(_))
+    }
+
+    pub(crate) fn query_child(&self, units: &[u16]) -> Option<&Node> {
+        match &self.kind {
+            Kind::Object(entries) => entries.iter().find(|(key, _)| key == units).map(|(_, node)| node),
+            Kind::Array(entries) => {
+                if units.is_empty() || units.len() > 1 && units[0] == 48 {
+                    return None;
+                }
+                let mut index = 0usize;
+                for unit in units {
+                    if !(48..=57).contains(unit) {
+                        return None;
+                    }
+                    index = index.checked_mul(10)?.checked_add(usize::from(*unit - 48))?;
+                }
+                entries.get(index)
+            }
+            _ => None,
+        }
+    }
     pub(crate) fn object(&self) -> Result<&[(Vec<u16>, Node)], CoreError> {
         if let Kind::Object(value) = &self.kind {
             Ok(value)

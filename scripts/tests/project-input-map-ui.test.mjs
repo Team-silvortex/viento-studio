@@ -6,12 +6,13 @@ import { PROJECT_INPUT_MAP_KEYS, validateProjectInputMap, inspectProjectInputMap
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 const copy = value => JSON.parse(JSON.stringify(value));
-async function harness(mode = 'create') {
- const context = { mode, token:'one', path:'documents/input/map.json', content:JSON.stringify({format:'viento-input-map',schemaVersion:1,actions:[{name:'jump',keys:['Space']}]}), documentRoot:'documents', documentTypes:[{id:'document',label:'文档'}] }, writes=[], languages=[];
- const h=await dialogHarness('app-input-map',{PROJECT_INPUT_MAP_KEYS,inspectProjectInputMap,validateProjectInputMap:value=>validateProjectInputMap(copy(value)),onLanguageChange:fn=>languages.push(fn)});
- const controller=h.runtime.setupInputMap({getContext:()=>context,applyDraft:(proposal,{isCurrent})=>{assert.equal(isCurrent(),true);writes.push(copy(proposal));return {applied:true,content:proposal.content};}});
+async function harness(mode = 'create', settings = {}) {
+ const context = { mode, token:'one', path:'documents/input/map.json', content:JSON.stringify({format:'viento-input-map',schemaVersion:1,actions:[{name:'jump',keys:['Space']}]}), documentRoot:'documents', documentTypes:[{id:'document',label:'文档'}] }, writes=[], languages=[], contextRequests=[], receipts=[];
+ const h=await dialogHarness('app-input-map',{PROJECT_INPUT_MAP_KEYS,inspectProjectInputMap,validateProjectInputMap:value=>validateProjectInputMap(copy(value)),onLanguageChange:fn=>{languages.push(fn);return()=>languages.splice(languages.indexOf(fn),1);}});
+ const getContext = request => { contextRequests.push(request); return settings.getContext ? settings.getContext(request,context) : request?.create === true ? {...context,mode:'create',token:'create:'+context.token} : context; };
+ const controller=h.runtime.setupInputMap({getContext,applyDraft:(proposal,guard)=>{assert.equal(guard.isCurrent(),true);if(settings.applyDraft)return settings.applyDraft(proposal,guard);writes.push(copy(proposal));const receipt={applied:true,content:proposal.content,sourcePath:proposal.sourcePath,documentType:proposal.documentType,focus(){}};receipts.push(receipt);return receipt;}});
  const el=id=>h.element('inputMap'+id), click=id=>el(id).click(), set=(id,value,event='input')=>{el(id).value=value;el(id).dispatch(event);};
- return {...h,context,controller,el,click,set,writes,languages};
+ return {...h,context,controller,el,click,set,writes,languages,contextRequests,receipts};
 }
 test('new input map uses a reviewed draft and requires ordinary document save',async()=>{
  const h=await harness();assert.equal(h.controller.open(),true); assert.equal(h.el('Path').value,'documents/input/input-map.json');
@@ -57,4 +58,61 @@ test('modal isolates save shortcuts and protects IME composition from Escape',as
  }
  h.el('Path').dispatch('keydown',{bubbles:true,key:'Escape'});assert.equal(prompts,1);assert.equal(h.el('Dialog').open,true);assert.equal(h.el('Path').value,'documents/input/中文.json');
  h.runtime.window.confirm=()=>true;h.el('Path').dispatch('keydown',{bubbles:true,key:'Escape'});assert.equal(h.el('Dialog').open,false);assert.equal(h.writes.length,0);
+});
+
+
+test('explicit create uses create context even when the current ordinary document is an editable input map',async()=>{
+ const h=await harness('edit'),created=[],cancelled=[];
+ assert.equal(h.controller.openCreate({onCreated:receipt=>{assert.equal(h.el('Dialog').open,false);created.push(receipt);},onCancel:()=>cancelled.push(true)}),true);
+ assert.equal(h.el('Name').value,'move_left');assert.equal(h.el('Path').value,'documents/input/input-map.json');assert.equal(h.el('CreateFields').hidden,false);
+ h.set('Name','pause');h.set('Path','documents/input/new-map.json');h.click('Check');assert.equal(h.el('Before').textContent,'');assert.equal(h.writes.length,0);
+ h.click('Apply');assert.equal(h.writes.length,1);assert.equal(h.writes[0].mode,'create');assert.equal(h.writes[0].token,'create:one');assert.equal(h.writes[0].before,'');assert.equal(h.writes[0].sourcePath,'documents/input/new-map.json');assert.equal(h.writes[0].documentType,'document');
+ assert.equal(created.length,1);assert.equal(created[0],h.receipts[0]);assert.equal(typeof created[0].focus,'function');assert.equal(cancelled.length,0);h.el('Apply').dispatch('click');h.el('Cancel').dispatch('click');assert.equal(created.length,1);assert.equal(cancelled.length,0);
+ assert.ok(h.contextRequests.some(request=>request?.create===true));assert.equal(h.context.content.includes('jump'),true);assert.equal(h.context.path,'documents/input/map.json');
+});
+
+test('ordinary open and toolbar continue editing the current map without forced-create requests or callbacks',async()=>{
+ const h=await harness('edit');assert.equal(h.controller.open(),true);assert.equal(h.el('Name').value,'jump');assert.equal(h.el('CreateFields').hidden,true);h.set('Name','leap');h.click('Check');h.click('Apply');assert.equal(h.writes[0].mode,'edit');assert.equal(h.writes[0].sourcePath,h.context.path);
+ assert.equal(h.contextRequests.every(request=>request===undefined),true);h.el('Btn').click();assert.equal(h.el('Name').value,'jump');assert.equal(h.el('CreateFields').hidden,true);h.click('Cancel');
+});
+
+test('explicit create never silently falls back to edit when the host rejects create ownership',async()=>{
+ const h=await harness('edit',{getContext:(_request,context)=>context}),created=[],cancelled=[];
+ assert.equal(h.controller.openCreate({onCreated:value=>created.push(value),onCancel:()=>cancelled.push(true)}),false);assert.equal(h.el('Dialog').open,false);assert.equal(h.writes.length,0);assert.equal(created.length,0);assert.equal(cancelled.length,0);
+ assert.equal(h.controller.open(),true);assert.equal(h.el('Name').value,'jump');h.click('Cancel');assert.equal(cancelled.length,0);
+});
+
+test('cancel continuation fires exactly once only after confirmed close and is replaced on reopen',async()=>{
+ const h=await harness('edit');let cancelled=0,created=0,nextCancelled=0;
+ assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.set('Name','pause');h.runtime.window.confirm=()=>false;h.click('Cancel');assert.equal(h.el('Dialog').open,true);assert.equal(cancelled,0);
+ h.runtime.window.confirm=()=>true;h.click('Close');assert.equal(h.el('Dialog').open,false);assert.equal(cancelled,1);h.el('Dialog').dispatch('cancel');h.el('Cancel').dispatch('click');assert.equal(cancelled,1);
+ assert.equal(h.controller.openCreate({onCancel:()=>nextCancelled++}),true);h.click('Cancel');assert.equal(nextCancelled,1);assert.equal(cancelled,1);assert.equal(created,0);assert.equal(h.writes.length,0);
+});
+
+test('forced-create ownership changes permanently revoke review even after observed token or mode ABA',async()=>{
+ for(const field of ['token','mode']){
+  let forceMode='create';const h=await harness('edit',{getContext:(request,context)=>request?.create?{...context,mode:forceMode,token:'forced:'+context.token}:context});let created=0,cancelled=0;
+  assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.set('Name','restart_game');h.click('Check');assert.equal(h.el('Apply').disabled,false);
+  if(field==='token')h.context.token='other';else forceMode='edit';h.controller.refresh();assert.equal(h.el('Apply').disabled,true);
+  if(field==='token')h.context.token='one';else forceMode='create';h.controller.refresh();h.el('Apply').dispatch('click');h.el('Check').dispatch('click');assert.equal(h.writes.length,0);assert.equal(created,0);assert.equal(h.el('Name').value,'restart_game');assert.equal(h.el('Apply').disabled,true);h.click('Cancel');assert.equal(cancelled,1);
+ }
+});
+
+test('accepted draft survives throwing continuation callbacks and still requires ordinary Save',async()=>{
+ for(const callback of [()=>{throw Error('callback failed');},async()=>{throw Error('async callback failed');}]){
+  const h=await harness('edit');assert.equal(h.controller.openCreate({onCreated:callback,onCancel:()=>assert.fail('successful creation is not cancellation')}),true);h.set('Name','pause');h.click('Check');const after=h.el('After').textContent;h.click('Apply');await Promise.resolve();await Promise.resolve();assert.equal(h.writes.length,1);assert.equal(h.writes[0].content,after);assert.equal(h.el('Dialog').open,false);assert.equal(h.el('Error').textContent,'');
+  assert.equal(h.controller.open(),true);assert.equal(h.el('Name').value,'jump');h.click('Cancel');
+ }
+});
+
+test('dispose drops continuations and old source guards cannot reacquire an equal reopened session',async()=>{
+ let held;const h=await harness('edit',{applyDraft:(proposal,guard)=>{held=guard.isCurrent;return{applied:true,content:proposal.content};}});let created=0,cancelled=0;
+ assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.click('Check');assert.equal(h.el('Apply').disabled,false);h.click('Apply');assert.equal(created,1);assert.equal(held(),false);
+ assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.click('Check');assert.equal(held(),false);const oldApply=h.el('Apply'),oldCancel=h.el('Cancel');h.controller.dispose();oldApply.dispatch('click');oldCancel.dispatch('click');assert.equal(created,1);assert.equal(cancelled,0);assert.equal(h.controller.openCreate({onCancel:()=>cancelled++}),false);
+});
+
+test('declined draft retains typed input and can be checked again without notifying the continuation',async()=>{
+ let accept=false;const h=await harness('edit',{applyDraft:proposal=>accept?{applied:true,content:proposal.content,sourcePath:proposal.sourcePath}:{applied:false}});let created=0,cancelled=0;
+ assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.set('Name','pause');h.click('Check');h.click('Apply');assert.equal(created,0);assert.equal(cancelled,0);assert.equal(h.el('Dialog').open,true);assert.equal(h.el('Name').value,'pause');assert.equal(h.el('Apply').disabled,true);
+ accept=true;h.click('Check');h.click('Apply');assert.equal(created,1);assert.equal(cancelled,0);assert.equal(h.el('Dialog').open,false);
 });

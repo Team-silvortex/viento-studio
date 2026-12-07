@@ -1,0 +1,32 @@
+{
+  "kind": "independent-browser-result-review",
+  "ok": true,
+  "actionableFindings": [],
+  "reportPath": "/tmp/viento-from-blank-collect-20261207/browser-attempt-6/browser.json",
+  "reportSha256": "75038da568617b830e84db1a8203a69b3159f4d885bcf080cb8e1d1e72b1bc1d",
+  "driverSha256": "f5cf4426196dfd21c4bf5664adb7026e232e54197db1dee2fefe475fdab3e80e",
+  "counts": {
+    "authorFiles": 28,
+    "registeredDocuments": 13,
+    "assets": 0,
+    "actualVmRuns": 22,
+    "pureSets": 8,
+    "savedInstanceSummaryReads": 1,
+    "savedObjectSummaryReads": 13,
+    "behaviorApplyRequests": 2,
+    "screenshots": 6
+  },
+  "sameWorldId": "world:18e57c2286981e08c039aad23c23075d5b7d9402ff859e7632835016882745f7",
+  "sourceAndReferenceHashesCurrent": true,
+  "sourceAndReferenceHashesUnchanged": true,
+  "allAuthorSourcesAndRegistrationsRetained": true,
+  "referenceControllerAndZoneExactSavedBytes": true,
+  "inputMapOnlyEnter": true,
+  "behaviorFirstSavesEachThreePathsExact": true,
+  "vmFragmentsEqualGui": true,
+  "vmSamePreSaveContextPerFragment": true,
+  "expectedScope": "GUI writes; real Rust VM pure parameter parity and saved reads. No second VM author writer. Initialized blank, not actual desktop project picker.",
+  "pending": [
+    "Final native.authorBefore must equal these28 final author hashes; true moving/collection is still the separate native proof."
+  ]
+}

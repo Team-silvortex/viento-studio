@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-07T02:07:48.117469+00:00",
+  "scope": "Working-tree saved registered-module requirements in shared HTTP/CLI service, project-settings browser view and real native Lese VM. No engine run, Rust-domain addition, installed Tauri or Android acceptance.",
+  "application": {
+    "counts": {
+      "tests": 10389,
+      "suites": 0,
+      "pass": 9723,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 666,
+      "todo": 0
+    },
+    "guardedInputs": 2472,
+    "allInputsCurrent": true
+  },
+  "browser": {
+    "checks": 32,
+    "sourceFiles": 13,
+    "authorFiles": 11,
+    "allAcceptedInputsCurrent": true,
+    "noAuthorWrites": true,
+    "actualRustVMConsole": true
+  },
+  "independentReviews": {
+    "domainProbeGroups": 12,
+    "openFindings": 0,
+    "rootCoreGUI": true,
+    "lese": true,
+    "guides": true
+  },
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencyEdges": 701,
+    "workflows": 186,
+    "historicalChains": 50,
+    "referencedFiles": 3416
+  },
+  "documentation": {
+    "documents": 86,
+    "links": 1704,
+    "localLinks": 1688,
+    "externalLinksNotChecked": 16,
+    "localAnchors": 342,
+    "errors": 0,
+    "changedInputs": 0
+  },
+  "preservation": {
+    "passed": true,
+    "noDeletions": true,
+    "priorWorkingTreeSlicePreserved": true,
+    "coreUnchanged": true
+  },
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "log": "diff-check-final.log"
+  },
+  "records": {
+    "application-result.json": "f61d03d29ae517a99dc617d75bc44c2d84577ea003904cc2d8f7661bf4fffe4c",
+    "preservation-final.json": "10d158bc5dcb6bb9cdff7ac4f5dd7a7a3cfbec027f652da0bd740938c82101e4",
+    "atlas-check-final.json": "720988ff14d30aef79f173df6043c3057440360d12c482f1ed5a763ecd7d14ab",
+    "doc-links.json": "ea6312d42a9aab73a3c1dcf840aad6ca207cc2db1c43f32ad56d277b0c640bbf",
+    "review-domain.json": "424c5856c24b084f1e4c1bbb91a7ef2b34d311d7b773c634dc14758826ad2e44",
+    "review-core-ui.json": "b12b8a7e47a597e225d8b840a2d83cc23a298d5d9d4ad82156dbb62ba4982b65",
+    "review-docs.json": "4e18d13820ef127373c75ab9ee253162d8afe3518b1285dfac04b4a14544f6c3",
+    "review-lese.json": "19cf1208e662807cd89933ddda6fc0a1cc9ab52994bd07946ca4b76ed4e0b97f"
+  },
+  "delivery": "Working tree only; no version bump/commit/push/install."
+}

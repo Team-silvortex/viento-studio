@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: desktop close reports document and template drafts and busy operations without discarding input
+ok 1 - desktop close reports document and template drafts and busy operations without discarding input
+  ---
+  duration_ms: 166.722171
+  type: 'test'
+  ...
+# Subtest: browser unload protects materialization settings and pending creation while clean dialogs may close
+ok 2 - browser unload protects materialization settings and pending creation while clean dialogs may close
+  ---
+  duration_ms: 26.361138
+  type: 'test'
+  ...
+# Subtest: desktop close protects behavior-link selections and in-flight metadata work until both are settled
+ok 3 - desktop close protects behavior-link selections and in-flight metadata work until both are settled
+  ---
+  duration_ms: 42.400545
+  type: 'test'
+  ...
+# Subtest: browser unload protects behavior-link selection or work without blocking a clean completed dialog
+ok 4 - browser unload protects behavior-link selection or work without blocking a clean completed dialog
+  ---
+  duration_ms: 39.660025
+  type: 'test'
+  ...
+# Subtest: an incomplete editor or an unavailable bridge cannot report that it is safe to close
+ok 5 - an incomplete editor or an unavailable bridge cannot report that it is safe to close
+  ---
+  duration_ms: 21.610541
+  type: 'test'
+  ...
+# Subtest: desktop close bridge requires a request identity and strictly typed editor state
+ok 6 - desktop close bridge requires a request identity and strictly typed editor state
+  ---
+  duration_ms: 35.090715
+  type: 'test'
+  ...
+# Subtest: desktop and browser protect opt-in editor drafts and operations, including closed uncertain dialogs
+ok 7 - desktop and browser protect opt-in editor drafts and operations, including closed uncertain dialogs
+  ---
+  duration_ms: 267.787613
+  type: 'test'
+  ...
+# Subtest: unrelated dirty dialogs do not silently opt into whole-window close protection
+ok 8 - unrelated dirty dialogs do not silently opt into whole-window close protection
+  ---
+  duration_ms: 8.132572
+  type: 'test'
+  ...
+# Subtest: browser unload retains a parked raw behavior draft until explicit restoration or discard
+ok 9 - browser unload retains a parked raw behavior draft until explicit restoration or discard
+  ---
+  duration_ms: 8.220054
+  type: 'test'
+  ...
+# Subtest: reopening an aborted export ignores its late failure and allows a fresh export
+ok 10 - reopening an aborted export ignores its late failure and allows a fresh export
+  ---
+  duration_ms: 24.755618
+  type: 'test'
+  ...
+# Subtest: an aborted export arriving after reopen is released without blocking the new dialog
+ok 11 - an aborted export arriving after reopen is released without blocking the new dialog
+  ---
+  duration_ms: 21.657398
+  type: 'test'
+  ...
+# Subtest: opening export during a save cannot leave a permanently busy snapshot
+ok 12 - opening export during a save cannot leave a permanently busy snapshot
+  ---
+  duration_ms: 9.869365
+  type: 'test'
+  ...
+# Subtest: an expired native export can be regenerated in the same dialog after cancelling its save picker
+ok 13 - an expired native export can be regenerated in the same dialog after cancelling its save picker
+  ---
+  duration_ms: 27.819595
+  type: 'test'
+  ...
+# Subtest: native save failures retain a retryable package and keep close/options guarded only while the picker is pending
+ok 14 - native save failures retain a retryable package and keep close/options guarded only while the picker is pending
+  ---
+  duration_ms: 15.65729
+  type: 'test'
+  ...
+# Subtest: cancelling media import during structured insertion keeps the draft and uploaded assets
+ok 15 - cancelling media import during structured insertion keeps the draft and uploaded assets
+  ---
+  duration_ms: 8.294021
+  type: 'test'
+  ...
+# Subtest: late media preparation cannot overwrite a draft whose content changed
+ok 16 - late media preparation cannot overwrite a draft whose content changed
+  ---
+  duration_ms: 5.728175
+  type: 'test'
+  ...
+# Subtest: existing media still inserts into an unchanged structured draft and releases the editor
+ok 17 - existing media still inserts into an unchanged structured draft and releases the editor
+  ---
+  duration_ms: 6.209134
+  type: 'test'
+  ...
+# Subtest: media preview loads immediately after reading a document without requiring another input event
+ok 18 - media preview loads immediately after reading a document without requiring another input event
+  ---
+  duration_ms: 36.657202
+  type: 'test'
+  ...
+# Subtest: media preview stops when switching to browse: existing document
+ok 19 - media preview stops when switching to browse: existing document
+  ---
+  duration_ms: 19.602918
+  type: 'test'
+  ...
+# Subtest: media preview stops when switching to browse: first unsaved document
+ok 20 - media preview stops when switching to browse: first unsaved document
+  ---
+  duration_ms: 22.313982
+  type: 'test'
+  ...
+# Subtest: media preview clears the previous template immediately while a different type is loading
+ok 21 - media preview clears the previous template immediately while a different type is loading
+  ---
+  duration_ms: 22.678977
+  type: 'test'
+  ...
+# Subtest: media preview clears when types share a source path and ignores the old pending response
+ok 22 - media preview clears when types share a source path and ignores the old pending response
+  ---
+  duration_ms: 17.297013
+  type: 'test'
+  ...
+# Subtest: media preview and a first dirty draft survive a cancelled mode switch, then close together after confirmation
+ok 23 - media preview and a first dirty draft survive a cancelled mode switch, then close together after confirmation
+  ---
+  duration_ms: 16.346605
+  type: 'test'
+  ...
+# Subtest: media preview keeps unchanged playback through source/block switches and saving without altering source bytes
+ok 24 - media preview keeps unchanged playback through source/block switches and saving without altering source bytes
+  ---
+  duration_ms: 17.520796
+  type: 'test'
+  ...
+# Subtest: media preview discards a late result after removing media or leaving and reopening the editor
+ok 25 - media preview discards a late result after removing media or leaving and reopening the editor
+  ---
+  duration_ms: 17.957224
+  type: 'test'
+  ...
+# Subtest: template loading: changing a new draft extension refreshes media parsing and ignores the previous path response
+ok 26 - template loading: changing a new draft extension refreshes media parsing and ignores the previous path response
+  ---
+  duration_ms: 17.850657
+  type: 'test'
+  ...
+# Subtest: IME: template shortcuts leave candidate selection and the unsaved template alone
+ok 27 - IME: template shortcuts leave candidate selection and the unsaved template alone
+  ---
+  duration_ms: 15.259865
+  type: 'test'
+  ...
+# Subtest: type settings distinguish creation from editing and retain a rejected new draft for retry or cancel
+ok 28 - type settings distinguish creation from editing and retain a rejected new draft for retry or cancel
+  ---
+  duration_ms: 29.157971
+  type: 'test'
+  ...
+# Subtest: template preview and save retain original BOM and line endings when only its label changes
+ok 29 - template preview and save retain original BOM and line endings when only its label changes
+  ---
+  duration_ms: 20.02581
+  type: 'test'
+  ...
+# Subtest: returning from saved project settings keeps editing locked until the new index applies
+ok 30 - returning from saved project settings keeps editing locked until the new index applies
+  ---
+  duration_ms: 13.025322
+  type: 'test'
+  ...
+# Subtest: discarding edits after a template save cannot leave a closed dialog marked dirty
+ok 31 - discarding edits after a template save cannot leave a closed dialog marked dirty
+  ---
+  duration_ms: 17.940994
+  type: 'test'
+  ...
+# Subtest: a failed project index application keeps the settings available for retry without another save
+ok 32 - a failed project index application keeps the settings available for retry without another save
+  ---
+  duration_ms: 16.488647
+  type: 'test'
+  ...
+# Subtest: nested interface diagnostics switch language while paths, punctuation and UI-like authored names stay literal
+ok 33 - nested interface diagnostics switch language while paths, punctuation and UI-like authored names stay literal
+  ---
+  duration_ms: 1.517356
+  type: 'test'
+  ...
+# Subtest: message tracking does not confuse fullwidth or whitespace-distinct authored filenames
+ok 34 - message tracking does not confuse fullwidth or whitespace-distinct authored filenames
+  ---
+  duration_ms: 0.799919
+  type: 'test'
+  ...
+# Subtest: invalid or unknown diagnostic descriptors fall back to literal diagnostics without interpreting parameters
+ok 35 - invalid or unknown diagnostic descriptors fall back to literal diagnostics without interpreting parameters
+  ---
+  duration_ms: 0.30287
+  type: 'test'
+  ...
+# Subtest: HTTP template, field and export failures provide translated reasons without changing project data
+ok 36 - HTTP template, field and export failures provide translated reasons without changing project data
+  ---
+  duration_ms: 525.161163
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 765.424537

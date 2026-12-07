@@ -204,7 +204,7 @@ const toolReasonLabels = { platform_unsupported: errorLabels.build_platform_unsu
   tool_failed: '构建工具身份检查失败，请检查宿主工具配置。', tool_output_limit: '工具返回内容超出限制，检查已停止。',
   tool_cancelled: '工具检查已取消。', tool_changed: '构建工具已变化，请重新检查。' };
 
-export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
+export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
   const button = document.getElementById('projectBuildBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
@@ -866,6 +866,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     },
   });
   const assemblyEditor = typeof setupProjectAssembly === 'function' ? setupProjectAssembly({
+    ...(typeof requestInputMapCreation === 'function' ? { requestInputMapCreation } : {}),
     getContext: () => { const context = getContext(); return { ...context,
       busy: (assemblyBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
       session: String(dialogSession), visible: dialog.open && activeTab === 'build', sceneId: !projectTarget() && liveScene() ? selected : '', sourceToken: context.sceneDraftToken }; },
@@ -965,6 +966,38 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       scenePreview.invalidate(); await refresh(true); if (failure) throw failure;
     },
   }) : { open() {}, setAvailable() {} };
+
+  let suspendedAssemblyInputMap = null;
+  function suspendAssemblyForInputMap() {
+    if (suspendedAssemblyInputMap || suspendedBehaviorCreation || !dialog.open || requestBusy || running() || checkingTool() || !ready()) return false;
+    const ticket = assemblyEditor.suspendForInputMap?.(); if (!ticket) return false;
+    const capsule = Object.freeze({}); suspendedAssemblyInputMap = { capsule, ticket, selected };
+    pendingSourceFocus = null; sourceNavigationEpoch++; dialog.close(); return capsule;
+  }
+  async function resumeAssemblyFromInputMap(capsule, { isCurrent = () => true } = {}) {
+    const suspended = suspendedAssemblyInputMap;
+    if (!suspended || suspended.capsule !== capsule || dialog.open || !isCurrent() || !ready() || requestBusy || running() || checkingTool()) return false;
+    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    const session = dialogSession;
+    const owns = () => suspendedAssemblyInputMap === suspended && dialogSession === session && dialog.open && isCurrent();
+    let restored = false;
+    try {
+      activeTab = 'build'; selected = suspended.selected; selections.build = selected;
+      dialog.showModal(); render(); await refresh(true);
+      if (!owns() || !ready() || errorMessage || suspended.selected && !data?.scenes.some(row => row.id === suspended.selected && row.frozenOnly !== true)) return false;
+      selected = suspended.selected; selections.build = selected; render();
+      restored = await assemblyEditor.resumeFromInputMap?.(suspended.ticket, { isCurrent: owns }) === true;
+      if (restored && owns()) suspendedAssemblyInputMap = null;
+      return restored;
+    } finally {
+      if (!restored && suspendedAssemblyInputMap === suspended && dialogSession === session && dialog.open) dialog.close();
+    }
+  }
+  function discardAssemblyInputMap(capsule) {
+    const suspended = suspendedAssemblyInputMap;
+    if (!suspended || suspended.capsule !== capsule || assemblyEditor.discardSuspended?.(suspended.ticket) !== true) return false;
+    suspendedAssemblyInputMap = null; return true;
+  }
 
   let suspendedBehaviorCreation = null;
   function suspendBehaviorCreation(intent) {
@@ -1947,7 +1980,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     sourceNavigationEpoch++;
     scenePreview.setVisible(false);
     if (current) pending.focus();
-    else if (!suspendedBehaviorCreation) button.focus();
+    else if (!suspendedBehaviorCreation && !suspendedAssemblyInputMap) button.focus();
   });
   const tabs = ['projectBuildTabPreview', 'projectBuildTabBuild'];
   function selectTab(index, focus = false) {
@@ -2071,7 +2104,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   el('projectBuildCancel').addEventListener('click', () => void submit('cancel'));
   el('projectBuildRuntimeSearch').addEventListener('input', () => { runtimeSearch = el('projectBuildRuntimeSearch').value; renderRuntimeObjects(); });
   onLanguageChange(render);
-  return { suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, setAvailable(value, commands = [], capabilities = {}) {
+  return { suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, suspendAssemblyForInputMap, resumeAssemblyFromInputMap, discardAssemblyInputMap, setAvailable(value, commands = [], capabilities = {}) {
     creationSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update'); sceneCreator.setAvailable(value === true && (creationSupported || updateSupported), commands);
     audioCreationSupported = value === true && commands.includes('audio.create'); audioCreator.setAvailable(audioCreationSupported, commands);
     animationCreationSupported = value === true && commands.includes('animation.create'); animationCreator.setAvailable(animationCreationSupported, commands);

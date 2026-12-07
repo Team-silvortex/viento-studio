@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "suiteFiles": [
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-menu-state-values.test.mjs",
+    "scripts/tests/leselang-menu.test.mjs",
+    "scripts/tests/leselang-physics2d-create.test.mjs",
+    "scripts/tests/leselang-project-capabilities.test.mjs",
+    "scripts/tests/leselang-runtime.test.mjs",
+    "scripts/tests/leselang-scalar-parameters.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-source-location.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/leselang-tool.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/topdown-collect-leselang.test.mjs",
+    "scripts/tests/world-read-services.test.mjs"
+  ],
+  "productionFreeze": {
+    "engine/leselang-control.mjs": "6815e12c43fa3b228bd948d80e5b8543ef3baa06870841e305592d513d81770c",
+    "engine/leselang-control-manifest.mjs": "9e016e1d41546bfa29966631d13612003f23ebf3509a361f508ddbeda17e9949",
+    "engine/scene-physics2d-creation-contract.mjs": "06b792d093cc48d47011f49950dbe855cec61a8ecf67d8aed73dff7f4b50a7a9",
+    "scripts/lib/leselang-service.mjs": "2f23f6ad81412ad17bf11463e16562f450d1f99947696b25d915742756bbbccc",
+    "scripts/lib/doc-api-service.mjs": "a9ac94eeb93cf0a31675c245d9144c2640f6faa23c7f6641b4ab9ee58c2e6c5d",
+    "scripts/leselang.mjs": "526994ff53b96e777ce4d92455dadbf3fb22da69f10b7d778e909a9e006fd0c9"
+  },
+  "tests": 198,
+  "failures": 0,
+  "skips": 0,
+  "log": "/tmp/viento-lese-physics-final-regression.log",
+  "sdkProtocolVersion": 4,
+  "worldOperations": 32,
+  "effects": {
+    "read": 23,
+    "pure": 6,
+    "propose": 3
+  },
+  "prior29SignatureSha256": "730796969384586c9a2b1590107f71f8ea319110f2994987303c1b065fa08723"
+}

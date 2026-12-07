@@ -9,6 +9,7 @@ export const LESELANG_LIMITS = Object.freeze({ sourceBytes: 16384, argumentBytes
 export const LESELANG_READ_CAPABILITY = 'studio.world.read';
 export const LESELANG_PROPOSE_CAPABILITY = 'studio.property.propose';
 export const LESELANG_BEHAVIOR_PROPOSE_CAPABILITY = 'studio.behavior.propose';
+export const LESELANG_PHYSICS2D_PROPOSE_CAPABILITY = 'studio.physics2d.propose';
 // Independent application scope; the verified Rust VM carrier profile stays unchanged.
 export const LESELANG_TASK_SCOPE = 'host-task';
 export const LESELANG_TASK_READ_CAPABILITY = 'studio.task.read';
@@ -38,6 +39,16 @@ export const LESELANG_OPERATIONS = Object.freeze([
   operation('studio.behavior.creation.menu.set_target', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', target_scene_id: 'string' }, 'string'),
   operation('studio.behavior.creation.menu.append', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', label: 'string', command: 'string', target_scene_id: 'string' }, 'string'),
   operation('studio.behavior.propose_create', { scene_object_id: 'string', document_type: 'string', source_path: 'string', content: 'string' }, 'string', LESELANG_BEHAVIOR_PROPOSE_CAPABILITY),
+  operation('studio.object.source_location', { object_id: 'string', property_path: 'string' }, 'string'),
+  operation('studio.project.capabilities.summary', {}, 'string'),
+  operation('studio.project.capabilities.page', { offset: 'integer' }, 'string_list'),
+  operation('studio.project.capability.summary', { capability: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.set_values', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', values_json: 'string' }, 'string'),
+  operation('studio.behavior.creation.parameters.set', { scene_object_id: 'string', parameters: 'string', parameter: 'string', value_type: 'string', value: 'string' }, 'string'),
+  operation('studio.behavior.creation.parameters.remove', { scene_object_id: 'string', parameters: 'string', parameter: 'string' }, 'string'),
+  operation('studio.physics2d.creation.summary', { scene_object_id: 'string' }, 'string'),
+  operation('studio.physics2d.creation.targets.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.physics2d.propose_create', { scene_object_id: 'string', document_type: 'string', source_path: 'string', content: 'string' }, 'string', LESELANG_PHYSICS2D_PROPOSE_CAPABILITY),
 ]);
 export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.current', {}, 'optional_string', LESELANG_TASK_READ_CAPABILITY),

@@ -1,0 +1,63 @@
+{
+  "status": "reviewed",
+  "reviewedAt": "2026-12-07T03:20:50.047368+00:00",
+  "scope": "Independent read-only review of the parent assembly-controller increment and its 33 tests. Reviewer did not author this production module or these tests. This reviewer separately authored the new saved-data Lese regression and English-guide increments, which are not independently reviewed here.",
+  "inputHashes": {
+    "web/modules/app-project-assembly.js": "4e46ff430d4a76a44dc305f6e123bffb9abcb679e75b8aa9bfb190fdc483268b",
+    "scripts/tests/project-assembly-ui.test.mjs": "d5d1fd7dc918704b70d4d984212ea5dc56df17c4396de66cfbbe74db800f8a84",
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "scripts/tests/project-assembly-build-ui.test.mjs": "9ee7c0ed008e8b9e80d95cf7f646afafaa6acce55790342408d57fda993b23d5",
+    "scripts/tests/dialog-harness.mjs": "cf1ac8e0f9712835bcb20e29a3137705ecb1014cf3656c2b8230264d3ab8b1b4",
+    "scripts/tests/editor-harness.mjs": "0283a94655141766697d2121af852cf9a55861a0e1f21091c49bae862a7af598",
+    "engine/project-assembly.mjs": "752602128cefd3091babef7aabdd9f9166181d1f860e6066c0bec24120ac0710",
+    "scripts/lib/project-assembly-documents.mjs": "9dbfd279d42a21708998366690535ed2fb2ba418e9ce7f23c812be408396c964",
+    "review-assembly-tests-final.log": "38c45986d3e14c547ba53c68e7da45ddc0c63b922ba9ced131e47dab8c72d749",
+    "review-assembly-probe.json": "1fe53cbfd458062b3b7340b7228613e92e4a1543b0aaa53fc9833cb424c82f14",
+    "review-assembly-probe-final.mjs": "2013eb162963217fdebef1fbb5cc7cfb8d8edfc9c228fdb7409b3daa629632ed",
+    "review-assembly-probe-final.json": "88abd98ef0ca7be7effbc05012dfca44ee626ea747ebf61039f5a290b1857ea2"
+  },
+  "openFindings": [],
+  "resolvedFindings": [
+    {
+      "priority": 2,
+      "file": "web/modules/app-project-assembly.js",
+      "line": 235,
+      "title": "Reject loaded assembly registration type changes before returning",
+      "originalSourceSha256": "b70d5e6c7f83a8671c81fb37193628889b59897b3019e7dd4274b9fd707a6255",
+      "initialProbe": "review-assembly-probe.json",
+      "issue": "The initial loaded-row comparison accepted a changed documentType at an unchanged source hash, restored the old locked type and could make the ordinary subsequent save commit under a new type but appear unconfirmed to the form.",
+      "status": "resolved-by-original-author",
+      "resolution": "The loaded-assembly branch now compares documentType as well as id/path/version, and the existing loaded identity mutation matrix includes a type-only metadata change.",
+      "verification": "Independent final probe rejects this return; all 33 guarded assembly UI tests pass at the bound final source/test hashes."
+    }
+  ],
+  "verification": {
+    "existingUiTests": {
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "log": "review-assembly-tests-final.log"
+    },
+    "independentProbeCases": 4,
+    "probe": "review-assembly-probe-final.json",
+    "repositoryMutationsByReviewer": false
+  },
+  "checks": [
+    "Opaque frozen empty tickets are held privately, compared by object identity and consumed once; forged/replayed/concurrent tickets cannot restore a draft.",
+    "Suspension retains loaded raw content and expected source revision, form baseline, title/path/type, ordered scenes, entry, selected member, original inputMapId and seed scene ownership. A clean loaded source still reviews using its original BOM/CRLF text.",
+    "Return captures one current clean visible author context and fresh catalog. Expected new-map World advancement is admitted while original World identity/root/type catalog, every draft member, selected build scene, loaded assembly and old map source identities remain pinned. Loaded registration documentType is now pinned too.",
+    "New input maps remain unselected candidates. Return restores the previous map choice, clears preview and requires fresh explicit review before any Save; no assembly-save is sent by suspend/return/read.",
+    "Permanent in-flight revocation covers observed session/source/scene/visibility/editability/dirty/creating/busy ABA; availability false-to-true ABA was additionally probed. External isCurrent is tested before/after reads and opening.",
+    "Fresh-read failure, revoked/throwing guards, discard and dispose reject late restoration and release owned busy state; retained tickets support an explicit retry without an automatic write or redispatch.",
+    "An original selected build scene remains pinned even when the author removed it from draft membership; independent probe rejects its source change.",
+    "Suspended closed assembly dialog retains data-dirty=true and data-viento-close-guard=true. The existing app-runtime close predicate selects such dirty dialogs without requiring open, so pending form intent remains covered by the existing close warning.",
+    "Composition-root assembly getContext excludes its own assemblyBusy state and retains nonWorldBusy, so owned rereads do not reject themselves while unrelated author activity remains disallowed."
+  ],
+  "limits": [
+    "Full application and final real browser/native acceptance are Root-owned and were not rerun or claimed by this review. Root is rerunning browser acceptance after the resolved production change; earlier browser attempt1 is historical, not a final-source result.",
+    "The close-warning conclusion combines the bound controller data attribute and existing application predicate; no installed-native window close was exercised here.",
+    "Return validates catalog-exposed stable source identities and loaded document type; it does not claim new metadata hashes, persistent navigation tickets, transaction atomicity across map/assembly saves or a full game-from-blank."
+  ]
+}

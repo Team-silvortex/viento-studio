@@ -1,0 +1,357 @@
+{
+  "startedAt": "2026-12-07T01:03:43.664Z",
+  "assertions": 63,
+  "errors": [],
+  "steps": [
+    "HTTP, ordinary World CLI, HTTP-hosted real Lese VM and Lese CLI return the same saved-source revision and UTF-16 token range. Absent fields return an explicitly approximate nearest-container range; stale revisions and malformed pointers are refused.",
+    "An ordinary built-in Plan reports the invalid actor speed with a native exact range. Clicking its problem row opens the real original source editor, selects precisely the invalid JSON string token after BOM/CRLF normalization, and leaves the author tree byte-identical with no save request or dirty draft."
+  ],
+  "screenshots": [
+    {
+      "path": "plan-source-diagnostic.png",
+      "sha256": "4222dfc8415f38b7aa5bb45d0c8d01de5c7ad0c5bb1cf28da04f0f6166e8291c"
+    },
+    {
+      "path": "exact-original-token-selection.png",
+      "sha256": "470a2884227ce3d002a4aebea0a8dac1f302dbbe8a84a7bac746b493d8710f68"
+    }
+  ],
+  "limitations": [
+    "Actual local HTTP editor and Chrome, with the actual native Lese compiler/VM. Installed Tauri IPC, Android, native Studio rendering and GPU performance are outside this check.",
+    "The ordinary author action exercised here is a saved-source Plan diagnostic and exact original-token navigation. No build/runtime execution is claimed by this driver.",
+    "The fixture includes BOM, CRLF, CJK, emoji, escaped JSON Pointer keys and a large integer token. Read-only source lookup does not interpret or rewrite that numeric token."
+  ],
+  "sourceBefore": {
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/diagnostic-source-locations.mjs": "d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-source-query.mjs": "cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80",
+    "engine/world-query.mjs": "de80eee9db3ca667c701aefce688feba0c47be4d4734fc576ce3599f8b4c87a8",
+    "engine/leselang-control.mjs": "ebad358030581eb5fcb3ed3684167c3fb31b026acad8271b4d1ec2e319778f5f",
+    "engine/leselang-control-manifest.mjs": "2d73e3b81ec2e81a6a668a286fdf736d11b162b460832328f84fd34ae99c6e40",
+    "scripts/adapters/node-world-projection.mjs": "db2f650bf0c502baa9a9be88c7a947397af0dd4d4fd172cba006483cea8e951d",
+    "scripts/lib/leselang-service.mjs": "189d8e1d5705ce8bb202dcaf2e4ead7b52a6115fcdc38cc74780b71f98c08103",
+    "scripts/world.mjs": "773112cfaa7d13b592b53f89f39f429200ff31e3caac13c911de19957460a90c",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-execution-backends.mjs": "5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/tests/json-source-query-smoke.mjs": "11507427427aad5c869225772822569cbcb87a1735c9d27cb16b2e50de734660",
+    "web/modules/app-source-location.js": "c1a9259fa014621d8566d8df715505f245d0b93f581a6796955b31ed47c8cb70",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd"
+  },
+  "worker": {
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "http": [
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/actors/0/speed",
+      "location": {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+      "location": {
+        "start": 584,
+        "end": 607,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/huge",
+      "location": {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    }
+  ],
+  "missing": {
+    "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+    "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+    "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+    "sourcePath": "documents/scenes/demo.json",
+    "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "propertyPath": "/sourceProbe/does-not-exist",
+    "location": {
+      "start": 551,
+      "end": 678,
+      "encoding": "utf-16",
+      "propertyPath": "/sourceProbe",
+      "exact": false
+    }
+  },
+  "stale": {
+    "status": 409,
+    "data": {
+      "ok": false,
+      "error": "World projection changed; refresh before querying this revision",
+      "currentRevision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "errorCode": "world_revision_conflict",
+      "requestId": "1796605424163-6"
+    }
+  },
+  "malformed": {
+    "status": 400,
+    "data": {
+      "ok": false,
+      "error": "Invalid world query",
+      "errorCode": "world_query_invalid",
+      "requestId": "1796605424172-7"
+    }
+  },
+  "cli": [
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/actors/0/speed",
+      "location": {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      }
+    },
+    {
+      "worldId": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272",
+      "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "objectRevision": "sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f",
+      "sourcePath": "documents/scenes/demo.json",
+      "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+      "propertyPath": "/sourceProbe/huge",
+      "location": {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    }
+  ],
+  "vm": [
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/actors/0/speed\",\"location\":{\"start\":396,\"end\":424,\"encoding\":\"utf-16\",\"propertyPath\":\"/actors/0/speed\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/a~1b~0c/文字😀\",\"location\":{\"start\":584,\"end\":607,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/a~1b~0c/文字😀\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "world": {
+        "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+        "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9992,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/huge\",\"location\":{\"start\":629,\"end\":673,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/huge\",\"exact\":true}}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    }
+  ],
+  "vmCli": {
+    "status": "verified",
+    "world": {
+      "id": "world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644",
+      "revision": "sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272"
+    },
+    "report": {
+      "effects": 1,
+      "fuel_remaining": 9992,
+      "kind": "operation_task_run",
+      "profile": "lese.operations",
+      "result": {
+        "type": "string",
+        "value": "{\"worldId\":\"world:cae336a2fc6d277dbbc789a66cda78a5e4da56e1ea6b12f4d8d775ca6f957644\",\"revision\":\"sha256:5bd23ae5ad7d32a96e0be85575aa6cb7a70f3167de09f18bec2a5dda4898a272\",\"objectId\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"objectRevision\":\"sha256:b6c93a8492e1019b6d9c03c46484ae30f9c461c4cb5f7536ae5eb6a201c58c8f\",\"sourcePath\":\"documents/scenes/demo.json\",\"sourceRevision\":\"sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b\",\"propertyPath\":\"/sourceProbe/huge\",\"location\":{\"start\":629,\"end\":673,\"encoding\":\"utf-16\",\"propertyPath\":\"/sourceProbe/huge\",\"exact\":true}}"
+      },
+      "schema_version": 1
+    },
+    "proposals": []
+  },
+  "selectedBackend": {
+    "backend": "rust-wasm",
+    "locations": [
+      {
+        "start": 396,
+        "end": 424,
+        "encoding": "utf-16",
+        "propertyPath": "/actors/0/speed",
+        "exact": true
+      },
+      {
+        "start": 584,
+        "end": 607,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/a~1b~0c/文字😀",
+        "exact": true
+      },
+      {
+        "start": 629,
+        "end": 673,
+        "encoding": "utf-16",
+        "propertyPath": "/sourceProbe/huge",
+        "exact": true
+      }
+    ]
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "diagnostic": {
+    "severity": "error",
+    "code": "build_actor_value",
+    "message": "Speed must be from 0 to 2000.",
+    "objectId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "sourcePath": "documents/scenes/demo.json",
+    "propertyPath": "/actors/0/speed",
+    "sourceRevision": "sha256:aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "sourceRange": {
+      "start": 396,
+      "end": 424,
+      "encoding": "utf-16",
+      "propertyPath": "/actors/0/speed",
+      "exact": true
+    }
+  },
+  "selection": {
+    "start": 375,
+    "end": 403,
+    "selected": "\"invalid speed · 速度 · 速さ 😀\"",
+    "dirty": false,
+    "activePath": "docs-standard/documents/scenes/demo.json",
+    "focused": true,
+    "originalSourceBytes": 725,
+    "originalSourceSha256": "aeb4874012a67776ac46dd5404a29fb196c03a82f1281bd9c418c17ddedd7a0b",
+    "textareaUtf16": 650,
+    "normalizedNewlinesOnly": true
+  },
+  "requests": [
+    {
+      "path": "/api/capabilities",
+      "method": "GET",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/project-build",
+      "method": "GET",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/doc",
+      "method": "GET",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/project-build",
+      "method": "POST",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/project-build",
+      "method": "GET",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/doc",
+      "method": "GET",
+      "readonlyMediaPreview": false
+    },
+    {
+      "path": "/api/assets/insert",
+      "method": "POST",
+      "readonlyMediaPreview": true
+    }
+  ],
+  "sourceAfter": {
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/diagnostic-source-locations.mjs": "d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-source-query.mjs": "cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80",
+    "engine/world-query.mjs": "de80eee9db3ca667c701aefce688feba0c47be4d4734fc576ce3599f8b4c87a8",
+    "engine/leselang-control.mjs": "ebad358030581eb5fcb3ed3684167c3fb31b026acad8271b4d1ec2e319778f5f",
+    "engine/leselang-control-manifest.mjs": "2d73e3b81ec2e81a6a668a286fdf736d11b162b460832328f84fd34ae99c6e40",
+    "scripts/adapters/node-world-projection.mjs": "db2f650bf0c502baa9a9be88c7a947397af0dd4d4fd172cba006483cea8e951d",
+    "scripts/lib/leselang-service.mjs": "189d8e1d5705ce8bb202dcaf2e4ead7b52a6115fcdc38cc74780b71f98c08103",
+    "scripts/world.mjs": "773112cfaa7d13b592b53f89f39f429200ff31e3caac13c911de19957460a90c",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-execution-backends.mjs": "5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/tests/json-source-query-smoke.mjs": "11507427427aad5c869225772822569cbcb87a1735c9d27cb16b2e50de734660",
+    "web/modules/app-source-location.js": "c1a9259fa014621d8566d8df715505f245d0b93f581a6796955b31ed47c8cb70",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd"
+  },
+  "ok": true,
+  "finishedAt": "2026-12-07T01:03:47.268Z"
+}

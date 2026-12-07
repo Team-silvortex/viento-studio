@@ -172,6 +172,14 @@ try:
     wait(lambda: samples and last()['focused'], 'project focused')
     stage('start-menu', flow['start'], 1)
     assert last()['state'] == {}, last()['state']
+    for action_name, symbol in flow.get('inputActions', {}).items():
+        assert symbol in ('p', 'r')
+        key(ord(symbol), 1)
+        wait(lambda: last().get('inputActions', {}).get(action_name) is True, 'physical key activates '+action_name)
+        actions.append({'inputAction': action_name, 'physicalKey': symbol, 'pressed': True, 'sample': last()})
+        key(ord(symbol), 0)
+        wait(lambda: last().get('inputActions', {}).get(action_name) is False, 'physical key releases '+action_name)
+        actions.append({'inputAction': action_name, 'physicalKey': symbol, 'pressed': False, 'sample': last()})
     click_button('go', hold_seconds=.35, expected_visit=1)
     stage('mouse-navigate-result', flow['result'], 2)
     assert last()['state'] == {}
@@ -179,14 +187,14 @@ try:
     stage('keyboard-back-start', flow['start'], 3)
     keyboard_button('retry', hold_seconds=.35, expected_visit=3)
     stage('keyboard-retry-game', flow['game'], 4)
-    assert last()['state'] == {}, 'retry values:{} must not invent state'
+    assert last()['state'] == flow.get('retryValues', {}), 'retry must use exactly the explicitly authored state overrides'
     click_button('back', hold_seconds=.35, expected_visit=4)
     stage('mouse-back-start', flow['start'], 5)
     click_button('finish', exiting=True)
     assert p.wait(timeout=12) == 0
     thread.join(timeout=2)
     assert not any('SCRIPT ERROR:' in line or 'ERROR:' in line for line in lines), '\n'.join(lines)
-    result = {'ok':True, 'scope':'Real generated Godot menu GUI, XTest mouse/Tab/Enter in Xvfb/Mesa; unmodified read-only observer, no author or gameplay port invocation.',
+    result = {'ok':True, 'scope':'Real generated Godot menu GUI, XTest mouse/Tab/Enter in Xvfb/Mesa; read-only observer, no author or gameplay port invocation.',
               'stages':stages, 'samples':samples, 'actions':actions, 'exitCode':p.returncode, 'flow':flow}
     (out/'keyboard.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({'ok':True,'stages':len(stages),'visits':5,'samples':len(samples),'screenshots':len(list((out/'frames').glob('*.png')))}))

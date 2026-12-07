@@ -1,0 +1,193 @@
+{
+  "status": "passed",
+  "reviewedAt": "2026-12-07T05:33:08.640166+00:00",
+  "baselineAtlasSha256": "72a50f8ca0b9f9d4092b6c415290fb0859900c9a60279fb4d0f36065bbf7b9c6",
+  "baselineMatchesRootBaseline": true,
+  "unchanged": {
+    "functionObjects": 221,
+    "implementationObjectsExceptAppendedPaths": 668,
+    "bindingObjectsExceptAppendedEvidence": 883,
+    "maturityCellsValuesAndReasons": 3532,
+    "dependencyObjects": 701,
+    "oldEvidenceExactPrefix": 4196,
+    "oldWorkflowsExactPrefix": 190,
+    "architectureAxis": true,
+    "maturityAxis": true,
+    "legacyCoverage": true,
+    "priorities": true,
+    "metaExceptScopeAppend": true,
+    "historicalHashesCurrent": true
+  },
+  "appendedImplementationPaths": [
+    {
+      "id": "i475",
+      "appendedPaths": [
+        "scripts/tests/scene-physics2d-multibody-create-plan.test.mjs"
+      ]
+    },
+    {
+      "id": "i478",
+      "appendedPaths": [
+        "scripts/tests/scene-physics2d-create-ui.test.mjs",
+        "scripts/tests/scene-physics2d-response-create-ui.test.mjs"
+      ]
+    },
+    {
+      "id": "i633",
+      "appendedPaths": [
+        "scripts/lib/scene-physics2d-creation-service.mjs",
+        "engine/scene-physics2d-creation-contract.mjs",
+        "scripts/tests/leselang-physics2d-create.test.mjs"
+      ]
+    },
+    {
+      "id": "i634",
+      "appendedPaths": [
+        "scripts/tests/leselang-control-ui.test.mjs"
+      ]
+    }
+  ],
+  "appendedBindingEvidence": [
+    {
+      "id": "b686",
+      "appendedEvidence": [
+        "e4197",
+        "e4198",
+        "e4199",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b687",
+      "appendedEvidence": [
+        "e4204",
+        "e4205",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b688",
+      "appendedEvidence": [
+        "e4210"
+      ]
+    },
+    {
+      "id": "b689",
+      "appendedEvidence": [
+        "e4200",
+        "e4201",
+        "e4209",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b810",
+      "appendedEvidence": [
+        "e4208",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b848",
+      "appendedEvidence": [
+        "e4202",
+        "e4203",
+        "e4205",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b849",
+      "appendedEvidence": [
+        "e4204",
+        "e4199",
+        "e4205",
+        "e4210"
+      ]
+    },
+    {
+      "id": "b850",
+      "appendedEvidence": [
+        "e4206",
+        "e4207",
+        "e4210"
+      ]
+    }
+  ],
+  "addedEvidence": 14,
+  "addedWorkflows": [
+    {
+      "id": "physics2d-multibody-first-create",
+      "label": "Initial body collection → one reviewed three-file Save → separately granted real-VM physics proposal → one-time native collection",
+      "steps": [
+        "authoring.physics2d_creation",
+        "studio.leselang_control",
+        "scene.physics2d",
+        "workflow.topdown_collect"
+      ],
+      "gaps": [],
+      "boundary": "The ordinary form authors one complete collection of explicitly identified bodies before a single physics2d.create transaction; per-row input, inactive fields, stable session-reserved UUIDs and whole-source review remain local until Save. The independently tested Lese route reads the same saved directory, prepares one complete-source proposal under studio.physics2d.propose and requires separate explicit host application; this is not an autonomous replacement of every authoring form. The saved-World registry reaches32operations with the prior29signatures/grants preserved and3independent task reads unchanged; the4KiBString bound can admit fewer than128bodies. Full preview closure includes source hashes, forward/reverse registration, no-assets declaration, provenance and preconditions using the fixed trusted actor; unknown apply never redispatches automatically. The final ordinary blank-template Player/Token author closure is rebuilt into a real Godot window, crosses the physical sensor and updates Score0to1 once across repeated crossings. Existing physics format, World command, three-file journal, worker4, runtime protocols and backend adapter versions remain unchanged. This bounded route does not establish advanced-motion helpers, existing-physics VM editing, full victory/loss/gate/restart/menu authoring, imported resource closure, persistent progress, sustained play, Bevy parity, relocation/standalone delivery, installed Studio, a release or native Studio performance."
+    }
+  ],
+  "totals": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 221,
+    "implementations": 668,
+    "bindings": 883,
+    "cells": 3532,
+    "dependencyEdges": 701,
+    "workflows": 191,
+    "historicalChains": 50,
+    "referencedFiles": 3449,
+    "evidence": 4210
+  },
+  "sourceSnapshotAllCurrent": true,
+  "atlasRegression": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "skip": 0,
+    "logSha256": "d93d618f7c295787d7cdcba8d3c72625f6f0a95d58311ba83fd119fcd3d03225"
+  },
+  "links": {
+    "checked": 354,
+    "failures": 0,
+    "reportSha256": "c92332b84a63cddacb0eff7694aab28713ff67da21a066ad9d7653a096282a1d"
+  },
+  "maintainedDocsSha256": {
+    "docs/FIRST_2D_COLLECTION.md": "28e4a91877bac52389a657d3fc0fbd554ac6bc816817cab8b5d0c3369a8ec2c8",
+    "docs/SCENE_PHYSICS2D.md": "98759e356b01b0d3c4e8217da03e92278c2d63e235c0aaec19756849cfd7516b",
+    "docs/LESELANG_CONTROL.md": "f68ab23775c58eeb0129331da191daa6eab9d1156c752e4c14b2c60c70d44cdf",
+    "docs/STATUS.md": "8c9e49bada674f787b67d8a0a97059c892eacdea526f48b43cb41809e266398c",
+    "docs/ARCHITECTURE.md": "97dec13d878b49fd8489c32e3efd34a4efa1f916d146432e741ffed56b7073fa",
+    "docs/ROADMAP.md": "da5ff1c5b15cb2449faba4577cb0139fce78acd3314df79804343ff8e5adf221",
+    "docs/README.md": "51fb2cac5d05801ebf0b763c0129263612f870ca490278dd9ca8e2a2612cb296",
+    "docs/test-results/scene-physics2d-multibody-creation/README.md": "7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9"
+  },
+  "finalPairIndependentRecheck": {
+    "ok": true,
+    "browserReportSha256": "a4c8af0ba7fe1d7b5e233eb9da4a5b055735f57d69b4d83b1c17efb563bb6e4d",
+    "nativeReportSha256": "25b5e9ddf8c65802b785c513a5427c75e57d7af30dae2402d39c704c6616d03f",
+    "capturedBrowserInputsBeforeAfterCurrentExact": 835,
+    "nativeDriverInputsBeforeAfterCurrentExact": 3,
+    "sameAuthorFilesBeforeAfterRetainedProofExact": 28,
+    "actualVmRuns": 24,
+    "admittedNativeEvents": 22,
+    "firstPhysicsBodyCount": 2,
+    "firstPhysicsChangedPaths": 3,
+    "singlePhysicsSave": true,
+    "sourceEditorHandoff": false,
+    "inspectedFinalImages": {
+      "/tmp/viento-physics2d-multibody-20261207/browser-final/physics-two-bodies-first-create-ja-390.png": "83fd6f6c8a8d253b2fc7b119c2aea238f1ce3dde13f66afdb11cb92d04ebfb08",
+      "/tmp/viento-physics2d-multibody-20261207/native-final/frames/visit-02-state-0005-frame-001611.png": "3674331abf74376be59cc4e377acd4d97d6f5cffb326776900d0a2e0eed7e02f"
+    },
+    "visualConclusion": "Japanese390px body list displays2rows and selectedToken with translatedAdd/Remove/Review/Save/Cancel; realGodot collected frame visiblyshowsScore1Health3PlayerandnoToken. This does not verify installedStudio/physicalGPU/fullgame."
+  },
+  "limits": [
+    "No existing maturity score or readiness gate was raised.",
+    "The appended workflow is one bounded author/control/runtime route, not complete from-blank game or installed/delivery acceptance.",
+    "README,verification.json andmanifest.json were not edited by this atlas/review finalization."
+  ]
+}

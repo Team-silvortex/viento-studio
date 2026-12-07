@@ -1,0 +1,194 @@
+{
+  "failures": [
+    {
+      "attempt": 1,
+      "ok": false,
+      "failure": "Error: Timed out: #docCreateBtn enabled\n    at wait (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:56:167)\n    at async createDefinition (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:131:5)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:136:21",
+      "steps": [],
+      "stages": [
+        {
+          "name": "UI ordinary definition Save: documents/player.md",
+          "changedPaths": [
+            "documents/player.md",
+            "metadata/documents/8f27bad7-8385-4c29-b4b2-1aecb229e0f6.json"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "ok": false,
+      "failure": "Error: Timed out: #docCancelBtn enabled\n    at wait (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:56:167)\n    at async createDefinition (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:130:64)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:137:21",
+      "steps": [],
+      "stages": [
+        {
+          "name": "UI ordinary definition Save: documents/player.md",
+          "changedPaths": [
+            "documents/player.md",
+            "metadata/documents/b3e2492b-f320-4da8-9277-b4691511ab86.json"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "ok": false,
+      "failure": "Error: Timed out: #sceneBehaviorCreateReferencesChoice enabled\n    at wait (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:56:167)\n    at async fillNamed (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:241:147)\n    at async file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:268:3",
+      "steps": [
+        "Create and ordinarily save Player and Token definitions from the empty generic template.",
+        "Create empty Node TXT drafts and use the built-in source editor/ordinary Save for the explicitly reused public controller and zone sources; save the official retry starter separately.",
+        "First physics creation saves one character. Open its saved source, use the existing named-instance physics editor to append the Token sensor, review/apply only to the draft, then ordinary Save. This records the current required cross-editor interruption."
+      ],
+      "stages": [
+        {
+          "name": "UI ordinary definition Save: documents/player.md",
+          "changedPaths": [
+            "documents/player.md",
+            "metadata/documents/8ff3f7f9-bae5-44cd-8828-5e717402d450.json"
+          ]
+        },
+        {
+          "name": "UI ordinary definition Save: documents/token.md",
+          "changedPaths": [
+            "documents/token.md",
+            "metadata/documents/fa3ad0de-d03c-4549-a82e-7d86bae16fa7.json"
+          ]
+        },
+        {
+          "name": "UI scene creation: Start collection",
+          "changedPaths": [
+            "documents/scenes/start.json",
+            "metadata/documents/8af21e37-2d27-4e17-a511-d1983f403d10.json"
+          ]
+        },
+        {
+          "name": "UI scene creation: Collect one token",
+          "changedPaths": [
+            "documents/scenes/level.json",
+            "metadata/documents/0b7710fb-3f16-4fd5-b6af-8d28d3d5a520.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: controller",
+          "changedPaths": [
+            "documents/scripts/controller.txt",
+            "metadata/documents/a35bd9ab-91b1-4282-a8da-1117848128aa.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: zone",
+          "changedPaths": [
+            "documents/scripts/zone.txt",
+            "metadata/documents/7c7d2cf4-f8c1-40b9-b053-c861983ad120.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: retry",
+          "changedPaths": [
+            "documents/scripts/retry.txt",
+            "metadata/documents/e6470651-b904-4dc0-87a5-3d982c25c44c.json"
+          ]
+        },
+        {
+          "name": "UI custom Enter action Save",
+          "changedPaths": [
+            "documents/input/keyboard.json",
+            "metadata/documents/38fc7e59-16f3-49c5-a3ee-bceea46429f8.json"
+          ]
+        },
+        {
+          "name": "UI two-scene assembly Save",
+          "changedPaths": [
+            "documents/projects/collect.json",
+            "metadata/documents/0b2409fd-b540-47a0-8749-4251a73e6a33.json"
+          ]
+        },
+        {
+          "name": "UI score and health HUD Save",
+          "changedPaths": [
+            "documents/hud/level.json",
+            "metadata/documents/0b7710fb-3f16-4fd5-b6af-8d28d3d5a520.json",
+            "metadata/documents/804d0522-50fe-4b42-a1b2-cac4b40ff413.json"
+          ]
+        },
+        {
+          "name": "UI first character physics transaction",
+          "changedPaths": [
+            "documents/physics/level.json",
+            "metadata/documents/0b7710fb-3f16-4fd5-b6af-8d28d3d5a520.json",
+            "metadata/documents/70d19105-850e-48d5-9273-8d65fa3a4417.json"
+          ]
+        },
+        {
+          "name": "UI sensor field edit and ordinary Save",
+          "changedPaths": [
+            "documents/physics/level.json"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 5,
+      "ok": false,
+      "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      keys: [\n+       'KeyA',\n        'Enter'\n      ],\n      name: 'start_retry'\n    }\n  ]\n\n    at file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/from-blank-collect-smoke.mjs:183:177",
+      "steps": [
+        "Create and ordinarily save Player and Token definitions from the empty generic template.",
+        "Create empty Node TXT drafts and use the built-in source editor/ordinary Save for the explicitly reused public controller and zone sources; save the official retry starter separately."
+      ],
+      "stages": [
+        {
+          "name": "UI ordinary definition Save: documents/player.md",
+          "changedPaths": [
+            "documents/player.md",
+            "metadata/documents/074657d3-c788-4d29-a95f-69b55f7eac7b.json"
+          ]
+        },
+        {
+          "name": "UI ordinary definition Save: documents/token.md",
+          "changedPaths": [
+            "documents/token.md",
+            "metadata/documents/98e788e1-860d-451d-8dfe-c7a84485058e.json"
+          ]
+        },
+        {
+          "name": "UI scene creation: Start collection",
+          "changedPaths": [
+            "documents/scenes/start.json",
+            "metadata/documents/f9b22b88-c5d1-4f61-873a-a80812beb5bf.json"
+          ]
+        },
+        {
+          "name": "UI scene creation: Collect one token",
+          "changedPaths": [
+            "documents/scenes/level.json",
+            "metadata/documents/db0d6122-3bc9-4b9a-83a3-311a3327453e.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: controller",
+          "changedPaths": [
+            "documents/scripts/controller.txt",
+            "metadata/documents/223d0d21-d768-422f-a87b-824e3618b9e4.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: zone",
+          "changedPaths": [
+            "documents/scripts/zone.txt",
+            "metadata/documents/eee8c40d-f299-409b-b09d-f1afe87a5853.json"
+          ]
+        },
+        {
+          "name": "UI ordinary TXT Save: retry",
+          "changedPaths": [
+            "documents/scripts/retry.txt",
+            "metadata/documents/d751177d-409b-47cc-a152-f98888e1d887.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Earlier harness/configuration corrections, excluded from successful acceptance. Final browser6/native-final are the sole accepted pair.",
+  "supersededSuccess": "browser4/native1 demonstrated movement but precede the exact single-Enter oracle and final driver freeze; their duplicate author workspaces are not retained.",
+  "preflight": "A separate cropped-reference native fixture was used to debug the keyboard driver only. It is not a blank-template author result and is excluded."
+}

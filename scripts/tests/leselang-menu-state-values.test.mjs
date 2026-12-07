@@ -1,0 +1,215 @@
+// The real Rust VM uses the same pure, source-preserving menu state-values
+// domain as author controls. No new publication command or runtime is involved.
+import '../adapters/node-studio-core.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
+import { createLeselangService } from '../lib/leselang-service.mjs';
+import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
+import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
+import { createSceneBehaviorCreationService } from '../lib/scene-behavior-creation-service.mjs';
+import { createSceneBehaviorReferenceDirectoryService } from '../lib/scene-behavior-reference-directory-service.mjs';
+import { behaviorFixture, fingerprint, sceneId } from './helpers/world-behavior-create-fixture.mjs';
+import { captureSceneBehaviorCreateReferences } from '../../engine/scene-behavior-create-references.mjs';
+import { proposeSceneBehaviorCreateMenuValues } from '../../engine/scene-behavior-create-menu.mjs';
+import { LESELANG_OPERATIONS, LESELANG_TASK_OPERATIONS } from '../../engine/leselang-control.mjs';
+import { describeLeselangControl } from '../../engine/leselang-control-manifest.mjs';
+
+const worker = process.env.VIENTO_LESELANG_TEST_WORKER;
+const available = typeof worker === 'string' && path.isAbsolute(worker)
+  && await fs.access(worker, fs.constants.X_OK).then(() => true, () => false);
+const native = { skip: !available ? 'Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.' : false };
+const name = 'studio.behavior.creation.menu.set_values';
+const targetId = '00000000-0000-4000-8000-000000000071', assemblyId = '00000000-0000-4000-8000-000000000080';
+const revision = `sha256:${'f'.repeat(64)}`;
+const hash = value => createHash('sha256').update(value).digest('hex');
+const gate = () => { let resolve; return { promise: new Promise(done => { resolve = done; }), resolve }; };
+const diagnostic = code => error => error.errorCode === code || error.payload?.diagnostics?.some(item => item.code === code);
+const fragment = () => '\uFEFF{\r\n "title":"Menu 😀", "display_mode":"scene", "probe":1e2,"zero":-0,\r\n "items_json" : '
+  + JSON.stringify('[\r\n {"id":"retry","label":"再試行","command":"retry","targetSceneId":"' + targetId
+    + '","values":{"n":1.0,"zero":-0,"text":"\\u754c"}},\r\n {"id":"restart","label":"Start over","command":"restart"},\r\n {"id":"finish","label":"Exit","command":"finish"}\r\n]')
+  + ', "note":"\\u754c"\r\n}\r\n';
+const decode = text => JSON.parse(text.replace(/^\uFEFF/, ''));
+const items = text => JSON.parse(decode(text).items_json);
+const program = 'fn main(scene_object_id: string, assembly_object_id: string, parameters: string, item_id: string, values_json: string) = '
+  + name + '(scene_object_id: scene_object_id, assembly_object_id: assembly_object_id, parameters: parameters, item_id: item_id, values_json: values_json)';
+async function fixture(t, options = {}) {
+  const f = await behaviorFixture(t), query = createWorldQueryService(f.root);
+  const scene = JSON.parse(await fs.readFile(path.join(f.root, f.scenePath), 'utf8'));
+  async function create(objectId, sourcePath, value, command = 'object.create') {
+    const view = await query({ command: 'world.inspect' });
+    await f.execute({ command, mode: 'apply', worldId: view.worldId, baseRevision: view.revision,
+      objectId, documentType: 'scene', sourcePath, content: JSON.stringify(value), actorRef: { kind: 'tool', id: 'menu-state-fixture' } });
+  }
+  await create(targetId, 'documents/scenes/menu-state-target.json', { ...scene, title: 'Play' }, 'scene.create');
+  await create(assemblyId, 'documents/projects/menu-state.json', { format: 'viento-project-assembly', schemaVersion: 1,
+    title: 'Menu state values', entrySceneId: sceneId, sceneIds: [sceneId, targetId] });
+  const creation = createSceneBehaviorCreationService(f.root), references = createSceneBehaviorReferenceDirectoryService({ PROJECT_ROOT: f.root });
+  const view = await query({ command: 'world.inspect' }), reads = { world: 0, creation: 0, references: 0 }, calls = [], grants = [];
+  const service = createLeselangService({
+    queryWorld: async payload => { reads.world++; const value = await query(payload); return options.query ? options.query(value, reads.world) : value; },
+    executeWorldCommand: request => { calls.push(request); assert.fail('Pure menu values cannot dispatch an author command.'); },
+    inspectBehaviorCreation: options.noCreation ? undefined : async payload => { reads.creation++; return creation.inspect(payload); },
+    inspectBehaviorReferences: options.noReferences ? undefined : async payload => {
+      reads.references++; const raw = await references.inspect(payload); return options.references ? options.references(structuredClone(raw)) : raw;
+    },
+    canPropose: () => false,
+    runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }),
+      createHost: host => createNodeOperationHost({ ...host, grants: () => {
+        const list = options.grants === undefined ? host.grants() : options.grants; grants.push(list); return list;
+      } }) }),
+  });
+  t.after(() => service.dispose());
+  const request = (parameters = fragment(), item_id = 'retry', values_json = '{"health":3}') => ({ source: program,
+    arguments: { scene_object_id: sceneId, assembly_object_id: assemblyId, parameters, item_id, values_json },
+    expectedWorldId: view.worldId, expectedRevision: view.revision, allowProposals: false });
+  const run = async (...args) => { const value = await service.run(request(...args));
+    assert.equal(value.status, 'verified'); assert.deepEqual(value.proposals, []); return value.report.result.value; };
+  const domain = async (parameters, itemId, valuesJson) => {
+    const created = await creation.inspect({ sceneObjectId: sceneId });
+    const origin = { worldId: created.worldId, baseRevision: created.baseRevision,
+      scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, created.scene[key]])) };
+    const catalog = captureSceneBehaviorCreateReferences(origin, await references.inspect({ sceneObjectId: sceneId, assemblyObjectId: assemblyId }));
+    return proposeSceneBehaviorCreateMenuValues({ content: parameters, catalog, origin, itemId, valuesJson }).content;
+  };
+  return { ...f, service, view, reads, calls, grants, request, run, domain };
+}
+
+test('one pure menu values operation appends without changing the 26 saved-World or three task signatures', () => {
+  assert.equal(LESELANG_OPERATIONS.length, 32);
+  assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 26))), '1d17ba56d8d91648db2ece4e0f9fef59c5b8b9d5e49694c8e081837281014486');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.deepEqual(LESELANG_OPERATIONS[26], { name,
+    parameters: { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', values_json: 'string' },
+    result: 'string', capability: 'studio.world.read' });
+  const ready = { runtimeAvailable: true, behaviorCreationAvailable: true, behaviorReferencesAvailable: true, canPropose: false };
+  const manifest = describeLeselangControl(ready), op = manifest.operations.find(row => row.name === name);
+  assert.deepEqual(op, { name, effect: 'pure', available: true, unavailableReasons: [] });
+  assert.deepEqual(manifest.operations.filter(row => row.command).map(row => row.command), ['property.set', 'behavior.create', 'physics2d.create']);
+});
+
+test('real Rust VM edits retry and restart using the exact shared domain with World read only and no author writes', native, async t => {
+  const f = await fixture(t), before = await fingerprint(f.root), parameters = fragment();
+  const values = ' \r\n {"score":0,"health":3,"key_found":false,"label":"再試行 😀","tiny":1e-10} \r\n';
+  const updated = await f.run(parameters, 'retry', values);
+  assert.equal(updated, await f.domain(parameters, 'retry', values));
+  assert.deepEqual(items(updated)[0].values, JSON.parse(values));
+  assert.ok(updated.startsWith('\uFEFF{\r\n')); assert.ok(updated.includes('"probe":1e2,"zero":-0'));
+  assert.ok(updated.endsWith(', "note":"\\u754c"\r\n}\r\n'));
+  assert.ok(decode(updated).items_json.includes('{"id":"restart","label":"Start over","command":"restart"}'));
+  const restarted = await f.run(updated, 'restart', '{"score":0,"health":5}');
+  assert.equal(restarted, await f.domain(updated, 'restart', '{"score":0,"health":5}'));
+  assert.deepEqual(items(restarted)[1].values, { score: 0, health: 5 });
+  assert.deepEqual(items(restarted)[0], items(updated)[0]);
+  assert.ok(f.grants.length > 0); assert.ok(f.grants.every(row => row.length === 1 && row[0] === 'studio.world.read'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM semantic no-ops retain all lexical author bytes and empty values reset no unspecified keys', native, async t => {
+  const f = await fixture(t), before = await fingerprint(f.root), parameters = fragment();
+  assert.equal(await f.run(parameters, 'retry', '{"text":"界","zero":0,"n":1e0}'), parameters);
+  assert.equal(await f.run(parameters, 'restart', '{}'), parameters);
+  const cleared = await f.run(parameters, 'retry', '{}');
+  assert.deepEqual(items(cleared)[0].values, {}); assert.equal(items(cleared)[1].values, undefined);
+  assert.deepEqual(items(cleared)[2], items(parameters)[2]);
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM coalesces menu reads only inside one run and still performs a fresh final World read', native, async t => {
+  const f = await fixture(t), request = f.request();
+  request.source = program.replace('= ' + name, '= bind(first: studio.behavior.creation.menu.assembly.summary(scene_object_id: scene_object_id, assembly_object_id: assembly_object_id), body: ' + name) + ')';
+  const result = await f.service.run(request); assert.equal(result.status, 'verified'); assert.equal(result.report.effects, 2);
+  assert.equal(f.reads.creation, 1); assert.equal(f.reads.references, 1); assert.equal(f.reads.world, 2);
+  await f.run(); assert.equal(f.reads.creation, 2); assert.equal(f.reads.references, 2); assert.equal(f.reads.world, 4);
+  assert.deepEqual(f.calls, []);
+});
+
+test('real Rust VM rejects malformed values, invalid siblings and unsupported items without publishing', native, async t => {
+  const f = await fixture(t), before = await fingerprint(f.root), parameters = fragment();
+  const invalid = ['null', '[]', 'true', '{"health":null}', '{"nested":{"health":3}}', '{"array":[1]}',
+    '{"constructor":1}', '{"bad key":1}', '{"health":1e309}', '{"health":1000000001}',
+    '{"label":"\\uD800"}', '{"label":"\\u0001"}', '{"health":1,"healt\\u0068":2}',
+    '{"health":3} trailing', Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`key${i}`, i]))];
+  for (const raw of invalid) await assert.rejects(f.run(parameters, 'retry', typeof raw === 'string' ? raw : JSON.stringify(raw)), diagnostic('leselang_execution_failed'));
+  for (const itemId of ['finish', 'missing']) await assert.rejects(f.run(parameters, itemId, '{"health":3}'), diagnostic('leselang_execution_failed'));
+  const paused = JSON.stringify({ display_mode: 'paused', items_json: '[{"id":"resume","label":"Resume","command":"resume"}]' });
+  await assert.rejects(f.run(paused, 'resume', '{}'), diagnostic('leselang_execution_failed'));
+  const invalidSibling = parameters.replace('command\\":\\"finish', 'command\\":\\"unknown');
+  assert.notEqual(invalidSibling, parameters);
+  await assert.rejects(f.run(invalidSibling), diagnostic('leselang_execution_failed'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM rejects complete outer scalar overflow without truncating a valid values edit', native, async t => {
+  const f = await fixture(t), before = await fingerprint(f.root);
+  const base = JSON.stringify({ display_mode: 'scene', items_json: JSON.stringify([{ id: 'retry', label: 'Retry', command: 'retry', targetSceneId: targetId, values: {} }]), padding: '' });
+  const parameters = base.replace('"padding":""', '"padding":"' + 'x'.repeat(4090 - Buffer.byteLength(base)) + '"');
+  assert.equal(Buffer.byteLength(parameters), 4090);
+  await assert.rejects(f.run(parameters, 'retry', '{"health":100}'), diagnostic('leselang_scalar_limit'));
+  await assert.rejects(f.run(fragment(), 'retry', 'x'.repeat(4097)), diagnostic('leselang_request_invalid'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM requires the read grant and both saved domains independently of proposal permissions', native, async t => {
+  const denied = await fixture(t, { grants: [] });
+  await assert.rejects(denied.run(), diagnostic('leselang_execution_failed'));
+  assert.equal(denied.reads.creation, 0); assert.equal(denied.reads.references, 0); assert.deepEqual(denied.calls, []);
+  for (const [flag, reason] of [['noCreation', 'behavior_creation_unavailable'], ['noReferences', 'behavior_references_unavailable']]) {
+    const f = await fixture(t, { [flag]: true }), catalog = await f.service.catalog();
+    assert.deepEqual(catalog.control.operations.find(row => row.name === name).unavailableReasons, [reason]);
+    await assert.rejects(f.run(), diagnostic('leselang_domain_unavailable')); assert.deepEqual(f.calls, []);
+  }
+});
+
+test('real Rust VM rejects stale entry and post-callback World revisions rather than returning a stale edit', native, async t => {
+  const f = await fixture(t), stale = f.request(); stale.expectedRevision = revision;
+  await assert.rejects(f.service.run(stale), diagnostic('leselang_world_changed'));
+  assert.equal(f.reads.creation, 0); assert.equal(f.reads.references, 0); assert.deepEqual(f.calls, []);
+  const changed = await fixture(t, { query: (value, count) => count === 2 ? { ...value, revision } : value });
+  await assert.rejects(changed.run(), diagnostic('leselang_world_changed'));
+  assert.equal(changed.reads.creation, 1); assert.equal(changed.reads.references, 1); assert.deepEqual(changed.calls, []);
+});
+
+test('real Rust VM rejects forged saved-reference provenance and nested accessors without executing getters', native, async t => {
+  const mutations = [r => { r.revision = revision; }, r => { r.scene.sourceRevision = revision; },
+    r => { r.selectedAssembly.members[1].sourceRevision = revision; },
+    r => { r.selectedAssembly.sourceRevision = r.assemblies[0].sourceRevision = revision; }];
+  for (const mutate of mutations) {
+    const f = await fixture(t, { references: raw => { mutate(raw); return raw; } }), before = await fingerprint(f.root);
+    await assert.rejects(f.run(), diagnostic('leselang_world_changed'));
+    assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+  }
+  let invoked = 0;
+  const f = await fixture(t, { references: raw => {
+    Object.defineProperty(raw.selectedAssembly.members[1], 'sourceRevision', { enumerable: true, get() { invoked++; return revision; } }); return raw;
+  } });
+  await assert.rejects(f.run(), diagnostic('leselang_execution_failed'));
+  assert.equal(invoked, 0); assert.deepEqual(f.calls, []);
+});
+
+test('real Rust VM cancellation retires a held reference read without returning parameters or writing', { ...native, timeout: 15000 }, async t => {
+  const entered = gate(), release = gate(); t.after(() => release.resolve());
+  const f = await fixture(t, { references: async raw => { entered.resolve(); await release.promise; return raw; } });
+  const before = await fingerprint(f.root), controller = new AbortController();
+  const run = f.service.run(f.request(), { signal: controller.signal }), rejection = assert.rejects(run, diagnostic('leselang_cancelled'));
+  await entered.promise; controller.abort(); await rejection;
+  const count = f.reads.world; release.resolve(); await delay(20);
+  assert.equal(f.reads.world, count); assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust CLI exposes the new pure operation through existing ports without opting into proposals', native, async t => {
+  const f = await fixture(t), request = f.request(fragment(), 'restart', '{"score":0,"health":3}');
+  const file = path.join(f.root, 'menu-state-values.lese'); await fs.writeFile(file, request.source);
+  const before = await fingerprint(f.root), args = [new URL('../leselang.mjs', import.meta.url).pathname, '--root', f.root, '--source', file];
+  for (const [key, value] of Object.entries(request.arguments)) args.push('--arg', key + '=' + value);
+  const result = await promisify(execFile)(process.execPath, args, { env: { ...process.env, VIENTO_LESELANG_WORKER: worker } });
+  const run = JSON.parse(result.stdout); assert.equal(run.status, 'verified'); assert.deepEqual(run.proposals, []);
+  assert.deepEqual(items(run.report.result.value)[1].values, { score: 0, health: 3 });
+  assert.deepEqual(await fingerprint(f.root), before);
+});

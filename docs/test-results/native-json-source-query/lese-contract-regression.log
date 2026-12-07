@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+ok 1 - control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+  ---
+  duration_ms: 2.18305
+  type: 'test'
+  ...
+# Subtest: missing host domains disable exactly the affected operations while saved-World reads remain available
+ok 2 - missing host domains disable exactly the affected operations while saved-World reads remain available
+  ---
+  duration_ms: 0.287898
+  type: 'test'
+  ...
+# Subtest: discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+ok 3 - discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+  ---
+  duration_ms: 0.349821
+  type: 'test'
+  ...
+# Subtest: program requests cannot select a runtime, executable or publication policy
+ok 4 - program requests cannot select a runtime, executable or publication policy
+  ---
+  duration_ms: 0.58384
+  type: 'test'
+  ...
+# Subtest: Leselang catalog declares twenty-three scalar operations and no publication callback
+ok 5 - Leselang catalog declares twenty-three scalar operations and no publication callback
+  ---
+  duration_ms: 1.207072
+  type: 'test'
+  ...
+# Subtest: Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+ok 6 - Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+  ---
+  duration_ms: 2.320732
+  type: 'test'
+  ...
+# Subtest: opaque apply accepts only its UUID, never replacement commands or values
+ok 7 - opaque apply accepts only its UUID, never replacement commands or values
+  ---
+  duration_ms: 0.29503
+  type: 'test'
+  ...
+# Subtest: pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+ok 8 - pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+  ---
+  duration_ms: 0.470122
+  type: 'test'
+  ...
+# Subtest: object summary stays within scalar bounds without leaking arbitrary properties or host paths
+ok 9 - object summary stays within scalar bounds without leaking arbitrary properties or host paths
+  ---
+  duration_ms: 0.400554
+  type: 'test'
+  ...
+# Subtest: creation summaries and author results reject oversized scalars without shortening content
+ok 10 - creation summaries and author results reject oversized scalars without shortening content
+  ---
+  duration_ms: 0.95464
+  type: 'test'
+  ...
+# Subtest: task scope adds three independently granted scalar reads while default World declarations stay exact
+ok 11 - task scope adds three independently granted scalar reads while default World declarations stay exact
+  ---
+  duration_ms: 1.733727
+  type: 'test'
+  ...
+# Subtest: task run capture detaches named strings and admits only an explicit task owner or null
+ok 12 - task run capture detaches named strings and admits only an explicit task owner or null
+  ---
+  duration_ms: 1.400296
+  type: 'test'
+  ...
+# Subtest: task catalog scope and run accessors reject without evaluating executable input
+ok 13 - task catalog scope and run accessors reject without evaluating executable input
+  ---
+  duration_ms: 0.329564
+  type: 'test'
+  ...
+# Subtest: task manifest requires runtime, host output port and independent strict-true read policy
+ok 14 - task manifest requires runtime, host output port and independent strict-true read policy
+  ---
+  duration_ms: 0.508852
+  type: 'test'
+  ...
+# Subtest: task discovery needs no World capture, worker launch or author publication
+ok 15 - task discovery needs no World capture, worker launch or author publication
+  ---
+  duration_ms: 7.988719
+  type: 'test'
+  ...
+# Subtest: hosts without the shared task port advertise unavailable rather than a fabricated empty job
+ok 16 - hosts without the shared task port advertise unavailable rather than a fabricated empty job
+  ---
+  duration_ms: 2.555272
+  type: 'test'
+  ...
+# Subtest: strict task-read policy denies discovery reads and run admission independently of World grants
+ok 17 - strict task-read policy denies discovery reads and run admission independently of World grants
+  ---
+  duration_ms: 3.861165
+  type: 'test'
+  ...
+# Subtest: native Rust VM: current summary logs read one exact host task and preserve complete author bytes
+ok 18 - native Rust VM: current summary logs read one exact host task and preserve complete author bytes
+  ---
+  duration_ms: 25.267561
+  type: 'test'
+  ...
+# Subtest: native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds
+ok 19 - native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds
+  ---
+  duration_ms: 11.27994
+  type: 'test'
+  ...
+# Subtest: native logs never round a u64 cursor or split a surrogate pair at page edges
+ok 20 - native logs never round a u64 cursor or split a surrogate pair at page edges
+  ---
+  duration_ms: 14.347791
+  type: 'test'
+  ...
+# Subtest: native no-job read returns none and a new owner before verification invalidates it
+ok 21 - native no-job read returns none and a new owner before verification invalidates it
+  ---
+  duration_ms: 9.084417
+  type: 'test'
+  ...
+# Subtest: native wrong or replaced job IDs never read another output owner
+ok 22 - native wrong or replaced job IDs never read another output owner
+  ---
+  duration_ms: 5.329235
+  type: 'test'
+  ...
+# Subtest: native final verification binds job backend build snapshot and kind while allowing live state advancement
+ok 23 - native final verification binds job backend build snapshot and kind while allowing live state advancement
+  ---
+  duration_ms: 31.138599
+  type: 'test'
+  ...
+# Subtest: native task scope cannot execute World or proposal operations and World scope cannot gain task authority
+ok 24 - native task scope cannot execute World or proposal operations and World scope cannot gain task authority
+  ---
+  duration_ms: 13.755926
+  type: 'test'
+  ...
+# Subtest: native Rust compiler refuses a lost task grant before any operation callback
+ok 25 - native Rust compiler refuses a lost task grant before any operation callback
+  ---
+  duration_ms: 4.774278
+  type: 'test'
+  ...
+# Subtest: native pending task reads cancel only their VM consumer and do not cancel the execution job
+ok 26 - native pending task reads cancel only their VM consumer and do not cancel the execution job
+  ---
+  duration_ms: 10.014881
+  type: 'test'
+  ...
+# Subtest: native disposal and policy revocation during a read publish no late result
+ok 27 - native disposal and policy revocation during a read publish no late result
+  ---
+  duration_ms: 10.043424
+  type: 'test'
+  ...
+# Subtest: native malformed receipts and failed application verification do not publish a task report
+ok 28 - native malformed receipts and failed application verification do not publish a task report
+  ---
+  duration_ms: 10.12314
+  type: 'test'
+  ...
+# Subtest: native task summaries omit full plans raw event records and game/runtime state
+ok 29 - native task summaries omit full plans raw event records and game/runtime state
+  ---
+  duration_ms: 8.435237
+  type: 'test'
+  ...
+# Subtest: native plan observations keep absent admitted build IDs stable when a result plan appears
+ok 30 - native plan observations keep absent admitted build IDs stable when a result plan appears
+  ---
+  duration_ms: 4.666991
+  type: 'test'
+  ...
+# Subtest: native terminal job output may drain without granting job-cancellation authority
+ok 31 - native terminal job output may drain without granting job-cancellation authority
+  ---
+  duration_ms: 6.536307
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 257.715014

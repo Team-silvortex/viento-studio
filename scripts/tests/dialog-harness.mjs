@@ -1,3 +1,4 @@
+import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { captureProjectJobOutputRequest, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { createScenePreviewImageResources, modelProvenance, retainScenePreviewImages } from '../../web/modules/scene-preview-image-resources.js';
 import { setupSceneBehaviorCreateMenu } from '../../web/modules/app-scene-behavior-create-menu.js';
@@ -192,7 +193,8 @@ export async function dialogHarness(module, overrides = {}) {
   const timers = new Map();
   let timerId = 0;
   const runtime = vm.createContext({
-    document, window, URL, Blob, TextEncoder,
+    document, window, URL, URLSearchParams, Blob, TextEncoder,
+    captureProjectCapabilities: (value, expected) => captureProjectCapabilities(parameterData(value), parameterData(expected)),
     captureProjectJobOutputRequest: value => captureProjectJobOutputRequest(parameterData(value)),
     validateProjectJobOutput: (value, input) => validateProjectJobOutput(parameterData(value), parameterData(input)), SCENE_PREVIEW_API_PATH, WORLD_API_PATH, PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS,
     createScenePreviewImageResources, modelProvenance,
@@ -288,6 +290,11 @@ export async function dialogHarness(module, overrides = {}) {
     const outlineSource = (await fs.readFile(new URL('../../web/modules/app-scene-outline.js', import.meta.url), 'utf8'))
       .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
     if (module !== 'app-scene-outline') vm.runInContext(outlineSource, runtime);
+  }
+  if (module === 'app-project-settings') {
+    const capabilities = (await fs.readFile(new URL('../../web/modules/app-project-capabilities.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(`(() => { ${capabilities}\nglobalThis.setupProjectCapabilities = setupProjectCapabilities; })()`, runtime);
   }
   if (module === 'app-world-browser') {
     const projectionCreator = (await fs.readFile(new URL('../../web/modules/app-object-projection.js', import.meta.url), 'utf8'))

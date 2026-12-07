@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-07T02:23:20.859816+00:00",
+  "repository": {
+    "removed": [
+      "src-tauri/target"
+    ],
+    "allocatedBytesOfRemovedTargets": 6015197184,
+    "appliedReport": "rust-apply.json"
+  },
+  "obsoleteTemporaryBuild": {
+    "removed": "/tmp/viento-release-0.3.3/core-target",
+    "allocatedBytesBefore": 499118080,
+    "allocatedBytesAfter": 0,
+    "filesystem": "tmpfs /tmp; savings separate from persistent repository",
+    "surroundingTaskAndArchivedLogsPreserved": true
+  },
+  "processProbe": {
+    "observedUses": [],
+    "coverage": {
+      "currentUidProcesses": 163,
+      "otherUidProcessesSkipped": 444,
+      "unknownUid": [],
+      "vanishedDuringUidRead": 0,
+      "fieldErrors": {
+        "cwd": {
+          "denied": 5
+        },
+        "exe": {
+          "denied": 5
+        },
+        "maps": {
+          "denied": 5
+        },
+        "fd": {
+          "denied": 156,
+          "vanished": 1
+        },
+        "fdList": {
+          "denied": 4
+        }
+      },
+      "unreadableFieldCount": 175,
+      "currentUidCoverageComplete": false,
+      "wholeHostCoverageClaimed": false
+    },
+    "allReadableBuildersOutsideProject": true,
+    "completeHostCoverageClaimed": false,
+    "notAFilesystemLock": true
+  },
+  "initialProcessPreflight": {
+    "status": "refused_before_deletion",
+    "reason": "An initial strict whole-host visibility assertion encountered579 inaccessible fields. No files were deleted. The follow-up scoped probe reports its incomplete coverage explicitly."
+  },
+  "scope": "Fixed declared Cargo targets and one obsolete task Cargo target only. No dist/proof/source/WASM/sidecar/prepared/download/global/author cleanup."
+}

@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "sourceFrozen": true,
+  "api": {
+    "editProjectMenuItemValues": "(itemsJson,{itemId,valuesJson,sceneIds,currentSceneId}) -> complete itemsJson string",
+    "proposeSceneBehaviorCreateMenuValues": "({content,catalog,origin,itemId,valuesJson}) -> frozen {content,changed}"
+  },
+  "semantics": [
+    "Only retry/restart entries in a scene-mode menu; paused wrapper and scene/finish/resume entries rejected.",
+    "Raw valuesJson must be a bounded primitive string containing a JSON object; duplicate decoded keys, invalid Unicode, reserved/invalid state keys and unsupported values rejected by the existing menu/state contract.",
+    "Finite numbers, booleans and strings only; original16-key/4096-byte value payload/8192-byte menu/4096-character ordinary String limits retained.",
+    "Semantic equality ignores object-key order, numeric spelling and string/key escapes; equal candidates return the exact original text. Missing values and explicit empty object are equal and preserve absence.",
+    "Only selected values token changes; missing property inserted before selected object close. Siblings, escaped property spelling, BOM/CRLF and enclosing parameter bytes remain exact.",
+    "Input source candidate must satisfy existing menu/key/scalar/UTF8 bounds. If semantically unchanged, only the retained output is charged to the ordinary String-character budget.",
+    "No file writes or author publication occur in the pure domain. Runtime/schema/native Rust remain unchanged."
+  ],
+  "tests": {
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "newFocusedGroups": 12,
+  "testCommand": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "scripts/tests/project-menu-values-edit.test.mjs",
+    "scripts/tests/project-menu-item-edit.test.mjs",
+    "scripts/tests/scene-behavior-create-menu.test.mjs",
+    "scripts/tests/project-menu.test.mjs"
+  ],
+  "sourceHashes": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "scripts/tests/project-menu-values-edit.test.mjs": "72b25b8acd3df00a38a6a9336613d63ea034908b5c14d18e65c5c9a5f5d0b21f"
+  },
+  "logs": {
+    "domain-focused-initial.log": "a583a6ac5f3108f91d2a78c26c40b0a1e5fc43bd878faa8d86b350a0c5437208",
+    "domain-regression.log": "febb7a2b9c423ac30f011716383e96cee06ce6772c704704a57a30b5259df8a9",
+    "domain-final.log": "e44ad1995a1570fd238ccc415144ffd08de11d8a88344f18a07d202aa9ce2e73",
+    "domain-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "initialFailures": [],
+  "independentReview": "Pending root/peer review; these are author tests."
+}

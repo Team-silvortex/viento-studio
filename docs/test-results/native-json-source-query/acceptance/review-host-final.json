@@ -1,0 +1,72 @@
+{
+  "format": "viento-independent-source-location-review",
+  "schemaVersion": 1,
+  "reviewedSourceHashes": {
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/diagnostic-source-locations.mjs": "d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/world-source-query.mjs": "cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80",
+    "engine/world-query.mjs": "de80eee9db3ca667c701aefce688feba0c47be4d4734fc576ce3599f8b4c87a8",
+    "engine/leselang-control.mjs": "ebad358030581eb5fcb3ed3684167c3fb31b026acad8271b4d1ec2e319778f5f",
+    "engine/leselang-control-manifest.mjs": "2d73e3b81ec2e81a6a668a286fdf736d11b162b460832328f84fd34ae99c6e40",
+    "scripts/adapters/node-world-projection.mjs": "db2f650bf0c502baa9a9be88c7a947397af0dd4d4fd172cba006483cea8e951d",
+    "scripts/lib/leselang-service.mjs": "2c19864f79e69a4d86b8d9a0871e596fb8ea6a3077325c4972e4a199ddaca00b",
+    "scripts/world.mjs": "773112cfaa7d13b592b53f89f39f429200ff31e3caac13c911de19957460a90c",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-execution-backends.mjs": "5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/tests/json-source-query-smoke.mjs": "11507427427aad5c869225772822569cbcb87a1735c9d27cb16b2e50de734660",
+    "web/modules/app-source-location.js": "c1a9259fa014621d8566d8df715505f245d0b93f581a6796955b31ed47c8cb70",
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd"
+  },
+  "scope": [
+    "saved-source World query and CLI boundary",
+    "diagnostic enrichment and draft/frozen source ownership",
+    "read-only Lese receipt identity and source pointer validation",
+    "ordinary Chrome source navigation and author-tree preservation"
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "high",
+      "file": "scripts/lib/leselang-service.mjs",
+      "location": "studio.object.source_location pointer predicate",
+      "problem": "The initial nested-star pointer pattern accepts slash in its inner repeated alternative. Repeated slash followed by a bad tilde escape causes exponential backtracking and blocks the host event loop before dispatch.",
+      "reproduction": "Independent isolated Node 24 child: 18 slashes plus ~2 = 6.6 ms; 24 = 454 ms; 30 exceeded 1500 ms hard timeout.",
+      "evidence": "acceptance/review-pointer-pattern.log",
+      "requestedFix": "Use the same linear startsWith and invalid-tilde scan as the ordinary World validator, with a real VM malformed-input regression.",
+      "status": "fixed-and-independently-verified",
+      "resolutionEvidence": [
+        "acceptance/review-pointer-linear-final.json",
+        "acceptance/review-malformed-vm-final.log",
+        "browser/attempt-3/browser.json"
+      ]
+    }
+  ],
+  "otherFindings": [],
+  "acceptance": {
+    "browserAttempt2": "63 assertions passed, zero browser exceptions, exact UTF-16 textarea selection and byte-identical author tree. This predates the R1 fix and will be superseded by attempt 3.",
+    "profile": "12 equivalence cases passed; timing results show no bridge speedup and do not benchmark optimized native code.",
+    "browserAttempt3": "63 assertions passed, zero browser exceptions, 17 input source hashes stable, exact UTF-16 textarea token selection and byte-identical author tree.",
+    "godotRegression": {
+      "ok": true,
+      "browser": "Chrome/158.0.8127.36",
+      "steps": [
+        "Real browser plan → Godot build → headless runtime: ready, moving, idle, finished.",
+        "Real graphical preview reaches ready; close/reopen panel retains the active task; Cancel stops the owned runtime.",
+        "Invalid actor speed reports source JSON pointer; Japanese 390px dialog fits; diagnostic opens scene source document.",
+        "Unsaved draft blocks planning/build/runs; returning preserves every character and caret; all authoring files remain unchanged."
+      ],
+      "window": {
+        "ok": true,
+        "jobId": "bd00ffc5-bf8e-4e74-b837-520ce2aa7a31",
+        "renderer": [
+          "OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 680M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-44-generic)"
+        ]
+      },
+      "limitation": "Unmodified existing browser driver; real Godot run. No installed Tauri IPC or Android acceptance."
+    }
+  },
+  "openFindings": []
+}

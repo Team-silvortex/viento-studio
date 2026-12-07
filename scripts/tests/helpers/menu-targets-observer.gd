@@ -4,6 +4,7 @@ extends "res://project-menu-runtime.gd"
 # controller method is invoked; optional animation/audio fields are not assumed.
 @export var sample_directory: String = "user://menu-targets-observations"
 var monitor
+var observed_actions: Array = []
 
 class Monitor extends Node:
 	var owner_ref: WeakRef
@@ -49,6 +50,11 @@ class Monitor extends Node:
 func _ready() -> void:
 	super._ready()
 	assert(DirAccess.make_dir_recursive_absolute(sample_directory) == OK)
+	var flow = JSON.parse_string(FileAccess.get_file_as_string("res://menu-targets-flow.json"))
+	assert(flow is Dictionary)
+	observed_actions = flow.get("inputActions", {}).keys()
+	for action in observed_actions:
+		assert(InputMap.has_action(action))
 	monitor = Monitor.new()
 	monitor.owner_ref = weakref(self)
 	monitor.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -61,7 +67,10 @@ func _snapshot() -> Dictionary:
 	assert(is_instance_valid(menu))
 	var buttons: Array = []
 	_menu_buttons(menu.get("overlay"), buttons)
-	return {"sceneId": get("current_scene"), "visit": get("visit_index"), "state": state.duplicate(true), "focused": get_window().has_focus(), "keys": monitor.keys.duplicate(), "mouseButtons": monitor.mouse_buttons.duplicate(), "menuButtons": buttons, "menuArmed": menu.get("armed"), "viewportSize": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "windowSize": [get_window().size.x, get_window().size.y], "frame": Engine.get_process_frames()}
+	var actions: Dictionary = {}
+	for action in observed_actions:
+		actions[action] = Input.is_action_pressed(action)
+	return {"inputActions": actions, "sceneId": get("current_scene"), "visit": get("visit_index"), "state": state.duplicate(true), "focused": get_window().has_focus(), "keys": monitor.keys.duplicate(), "mouseButtons": monitor.mouse_buttons.duplicate(), "menuButtons": buttons, "menuArmed": menu.get("armed"), "viewportSize": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "windowSize": [get_window().size.x, get_window().size.y], "frame": Engine.get_process_frames()}
 
 func _menu_buttons(node: Node, result: Array) -> void:
 	if node is Button and node.has_meta("viento_menu_item_id"):

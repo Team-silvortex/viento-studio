@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: independent source-query capability leaves existing protocol and metadata unchanged
+ok 1 - independent source-query capability leaves existing protocol and metadata unchanged
+  ---
+  duration_ms: 1.304246
+  type: 'test'
+  ...
+# Subtest: real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+ok 2 - real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+  ---
+  duration_ms: 10.865834
+  type: 'test'
+  ...
+# Subtest: source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+ok 3 - source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+  ---
+  duration_ms: 0.465791
+  type: 'test'
+  ...
+# Subtest: bounded complete batches preserve order duplicate query requests root scalars and no-match results
+ok 4 - bounded complete batches preserve order duplicate query requests root scalars and no-match results
+  ---
+  duration_ms: 3.851504
+  type: 'test'
+  ...
+# Subtest: syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+ok 5 - syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+  ---
+  duration_ms: 2.475195
+  type: 'test'
+  ...
+# Subtest: source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+ok 6 - source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+  ---
+  duration_ms: 2.158863
+  type: 'test'
+  ...
+# Subtest: scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+ok 7 - scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+  ---
+  duration_ms: 1.465818
+  type: 'test'
+  ...
+# Subtest: pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+ok 8 - pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+  ---
+  duration_ms: 3.120984
+  type: 'test'
+  ...
+# Subtest: data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+ok 9 - data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+  ---
+  duration_ms: 0.358305
+  type: 'test'
+  ...
+# Subtest: capture detaches caller unit arrays before crossing the core boundary
+ok 10 - capture detaches caller unit arrays before crossing the core boundary
+  ---
+  duration_ms: 0.311092
+  type: 'test'
+  ...
+# Subtest: receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+ok 11 - receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+  ---
+  duration_ms: 0.397875
+  type: 'test'
+  ...
+# Subtest: fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+ok 12 - fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+  ---
+  duration_ms: 14.576777
+  type: 'test'
+  ...
+# Subtest: a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+ok 13 - a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+  ---
+  duration_ms: 8.001714
+  type: 'test'
+  ...
+# Subtest: browser core loader shares one bounded fetch but returns independently owned bytes
+ok 14 - browser core loader shares one bounded fetch but returns independently owned bytes
+  ---
+  duration_ms: 3.078249
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: http
+ok 15 - browser loader fails closed and caches failure: http
+  ---
+  duration_ms: 1.894555
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: header-limit
+ok 16 - browser loader fails closed and caches failure: header-limit
+  ---
+  duration_ms: 0.992242
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: stream-limit
+ok 17 - browser loader fails closed and caches failure: stream-limit
+  ---
+  duration_ms: 0.772694
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: no-reader
+ok 18 - browser loader fails closed and caches failure: no-reader
+  ---
+  duration_ms: 0.801952
+  type: 'test'
+  ...
+# Subtest: browser loader fails closed and caches failure: read-error
+ok 19 - browser loader fails closed and caches failure: read-error
+  ---
+  duration_ms: 0.797683
+  type: 'test'
+  ...
+# Subtest: studio core loads a real standalone Rust WASM module and exposes protocol metadata
+ok 20 - studio core loads a real standalone Rust WASM module and exposes protocol metadata
+  ---
+  duration_ms: 7.422145
+  type: 'test'
+  ...
+# Subtest: WASM group motion preserves input order, fractional spacing, anchor snapping, and caller data
+ok 21 - WASM group motion preserves input order, fractional spacing, anchor snapping, and caller data
+  ---
+  duration_ms: 3.190012
+  type: 'test'
+  ...
+# Subtest: WASM rounding follows JavaScript negative halfway behavior and accepts subnormal snap sizes
+ok 22 - WASM rounding follows JavaScript negative halfway behavior and accepts subnormal snap sizes
+  ---
+  duration_ms: 0.411272
+  type: 'test'
+  ...
+# Subtest: WASM boundary movement applies one bounded displacement without squeezing the group
+ok 23 - WASM boundary movement applies one bounded displacement without squeezing the group
+  ---
+  duration_ms: 0.308335
+  type: 'test'
+  ...
+# Subtest: WASM six-way alignment uses each full size and refuses the entire overflowing result
+ok 24 - WASM six-way alignment uses each full size and refuses the entire overflowing result
+  ---
+  duration_ms: 1.257021
+  type: 'test'
+  ...
+# Subtest: WASM rejects unsupported protocols and commands instead of silently selecting a fallback
+ok 25 - WASM rejects unsupported protocols and commands instead of silently selecting a fallback
+  ---
+  duration_ms: 0.376532
+  type: 'test'
+  ...
+# Subtest: WASM rejects malformed geometry and transport-only non-JSON values before they can become null or disappear
+ok 26 - WASM rejects malformed geometry and transport-only non-JSON values before they can become null or disappear
+  ---
+  duration_ms: 1.080218
+  type: 'test'
+  ...
+# Subtest: WASM input has a one MiB byte limit including multi-byte object identities
+ok 27 - WASM input has a one MiB byte limit including multi-byte object identities
+  ---
+  duration_ms: 3.259541
+  type: 'test'
+  ...
+# Subtest: WASM validates a complete position batch before publishing any change
+ok 28 - WASM validates a complete position batch before publishing any change
+  ---
+  duration_ms: 0.958715
+  type: 'test'
+  ...
+# Subtest: Rust-backed batch validation leaves the editor draft and redo history untouched on a later invalid actor
+ok 29 - Rust-backed batch validation leaves the editor draft and redo history untouched on a later invalid actor
+  ---
+  duration_ms: 6.056688
+  type: 'test'
+  ...
+# Subtest: native Rust and real WASM return identical results for fixed edge cases and seeded boundary samples
+ok 30 - native Rust and real WASM return identical results for fixed edge cases and seeded boundary samples
+  ---
+  duration_ms: 195.73538
+  type: 'test'
+  ...
+# Subtest: native JSON transport rejects corrupt documents and oversized UTF-8 inputs without partial results
+ok 31 - native JSON transport rejects corrupt documents and oversized UTF-8 inputs without partial results
+  ---
+  duration_ms: 23.31426
+  type: 'test'
+  ...
+# Subtest: real WASM ABI handles owned memory, invalid UTF-8 and allocation limits without replaying old commands
+ok 32 - real WASM ABI handles owned memory, invalid UTF-8 and allocation limits without replaying old commands
+  ---
+  duration_ms: 8.150852
+  type: 'test'
+  ...
+# Subtest: native JSON-lines transport recovers after invalid and oversized messages within one process
+ok 33 - native JSON-lines transport recovers after invalid and oversized messages within one process
+  ---
+  duration_ms: 13.684424
+  type: 'test'
+  ...
+# Subtest: the WASM bridge rejects serializers and accessors without executing caller code
+ok 34 - the WASM bridge rejects serializers and accessors without executing caller code
+  ---
+  duration_ms: 0.499238
+  type: 'test'
+  ...
+# Subtest: the actual Node adapter remains importable and fails closed when the shipped WASM is missing or corrupted
+ok 35 - the actual Node adapter remains importable and fails closed when the shipped WASM is missing or corrupted
+  ---
+  duration_ms: 13.305057
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 348.351789

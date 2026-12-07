@@ -1,0 +1,101 @@
+{
+  "status": "reviewed",
+  "openFindings": [],
+  "inputHashes": {
+    "web/modules/app-project-menu-state-values.js": "29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7",
+    "web/modules/app-scene-behavior-create-menu.js": "7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f",
+    "web/modules/app-scene-behavior-menu-targets.js": "c9959ca70e04eb7e6256de2e43a57b9b5ae9d88084bc8559380f1fa3ec6d7d87",
+    "web/i18n/en.js": "881da99e7e7f6c8dc7dbd605ccbed64aa5d1a2802f719ad127e0d3b00fb54939",
+    "web/i18n/ja.js": "d74163fa751f539307bb2326af2a03d5914e2e780dd32429a9831dbe527fb596",
+    "web/scene-behavior-create.css": "e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00",
+    "web/scene-behavior-menu-targets.css": "4b578e96fac3ff92a85bfbc86467f9bc6fa9e54035df64d16d85bef481a0291d",
+    "scripts/tests/scene-behavior-create-menu-ui.test.mjs": "74c8687aea7df520af54fd69e0f90d236d7f12118cfcb8a19f3309f47ac2b2be",
+    "scripts/tests/scene-behavior-menu-targets-ui.test.mjs": "c174f929520689fbbde50fb273278e94838669a694c6c3ded0c4437af58e5af7",
+    "scripts/tests/project-menu-state-values-ui.test.mjs": "ee48ffd144377d9469837c22fe15e51eacd9dde8285f1384456acf87bd130628"
+  },
+  "freezeManifestHash": "59530be8de1cae9efc60db2b4b5837a07271a35ae22dcf40994af541f547c33c",
+  "unchangedParentInputs": {
+    "web/modules/app-scene-behavior-create.js": "014c07fc98e13f3e1420e6c4bec30ac21a003624d6a6c144b2e1a90a2eb2fe4e",
+    "web/modules/app-scene-behaviors.js": "74be133ed560f52677270bbe9d4247a7efa674fe08b2a8f9b8dfbfac622ce0f1"
+  },
+  "checks": [
+    "Only retry/restart entries appear, and assembly/item selection plus explicit Load precede editable drafts; mount, selection, row edits, Remove and Clear do not publish author content.",
+    "Typed boolean/number/string rows distinguish false/zero/empty text and reuse the shared key/scalar and 16-key/4096-byte value ledger; full source admission remains in the pure domain.",
+    "Both parents require the exact official Godot contract, scene mode, saved scoped reference brands and matching source/session/binding/form node ownership. Every insertion freshly captures and compares the whole selected assembly directory.",
+    "Child epochs, complete item/row fingerprints and control identity plus parent generations/owner provenance retire observed ABA, late source/member changes, pending review, reset/dispose and detached controls. This retires the UI consumer; it does not claim cancellation of underlying shared I/O.",
+    "Semantic no-op never calls the parent change callback, preserving raw literals and approved review; actual changes flow through the existing one-fragment/one-row callback, revoke review and still require ordinary Check/Apply/Save.",
+    "Both actual entry points are mounted: first creation calls applyChosenString; existing behavior only updates the current items_json String row and invokes changed(). Neither child adds a durable writer or runtime owner.",
+    "Fixed controls and statuses have English/Japanese translations, Chinese source fallback; author labels use textContent. Language refresh updates captions in place and preserves invalid focused drafts.",
+    "First-create CSS imports the shared existing-editor state controls; min-width:0 and <=640px single-column grid cover narrow controls statically. Actual rendered narrow-screen/browser acceptance remains with root."
+  ],
+  "directNodeTests": {
+    "total": 53,
+    "pass": 53,
+    "fail": 0,
+    "skip": 0,
+    "files": [
+      {
+        "log": "review-ui-local-tests.log",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "log": "review-ui-first-tests.log",
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "log": "review-ui-existing-tests.log",
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "independentProbes": {
+    "status": "passed",
+    "groups": 5,
+    "probes": [
+      "An asynchronous parent rejection preserves typed rows and re-enables retry; only a later explicit successful Apply returns the complete typed overlay.",
+      "English/Japanese/Chinese refresh retains focused invalid number text and node identity without dispatching.",
+      "Clear remains local and dispatches the empty override only after explicit Apply.",
+      "Both author contexts load the shared responsive styles; state rows collapse to one column at 640px and form fields can shrink. This is static CSS verification, not rendered layout acceptance.",
+      "Disposed detached controls cannot dispatch again."
+    ]
+  },
+  "runnerObservation": {
+    "defaultIsolatedReporter": "Reports three file-level tests for these three files in this environment; not treated as 53 detailed test reports.",
+    "actualExecutionTrace": {
+      "registered": 8,
+      "entered": 8,
+      "finished": 8
+    },
+    "traceContext": "child-v8",
+    "directOrIsolationNone": "Direct Node files report 8+24+21=53 pass; --test --test-isolation=none reports all eight shared-editor tests.",
+    "failurePropagation": "A scratch-only intentional failing sentinel makes isolated --test exit 1 and report the failed file. No repository test was changed.",
+    "configuration": "The initial file-only reporter result preceded scratch probes and no production/test source changed during observation."
+  },
+  "proofHashes": {
+    "review-ui-local-tests.log": "f1bf1e1a3c03f4e6fc26b0315ad3499d9afc8fec5a41e6c55b336adc0eee6ca1",
+    "review-ui-first-tests.log": "72ee80f1cc293a65140b1dd0cb8bd0e6cdbfbbe2e778220fb06ece7d5470b4f3",
+    "review-ui-existing-tests.log": "af777abc428fa3ccc83cf35828053de7bbacfeaa22ec3db5445c15279653c22b",
+    "review-ui-probe.mjs": "131a7295f65f7301dfbdd19f5b264d79b202a2ffd0f724f45c0254f25dcc846f",
+    "review-ui-probe.json": "4cb363415b9edcc61f775862df5f8e7d44703ff2be6c8aa38330bf51af8f71fa",
+    "review-ui-tests.log": "d7660f881aa14437a689a87ab494f447ba834515b3a79a4e70a9a4c76d1ba24f",
+    "review-ui-isolation-none.log": "85cdd70f6f263b9a02828af49a715b6fce4673fa29921b3fb2ffb698bb2a91e5",
+    "review-ui-test-trace-loader.mjs": "4ee9a5db22af5e64783ba34698864b8a1390d773e4b05c0ad8351f92b280c5a1",
+    "review-ui-test-callbacks.jsonl": "1f1bab0a698dc89cffc90285a6b4ca7e3de994560b159ca22e32904c10cc09bb",
+    "review-ui-test-trace.log": "51ef4ddd28ab7179f9a77a2369e2f0ccbf728533ca730aaf0a439e1d0038b567",
+    "review-ui-test-runner-sentinel.test.mjs": "e078622b4e21819f202aa34e2e09bd2acd6d23684034c14ac6a0e4bbfc9e47db",
+    "review-ui-test-runner-sentinel.log": "dcdb3d600734f2963d801e3ef8da82e43d60a706a5e7e36f201208b270ee4997"
+  },
+  "limits": [
+    "Read-only review and Node DOM harness assertions; root owns real browser screenshots/layout and integrated author-to-Godot acceptance.",
+    "No source mutation, no protocol/schema/native implementation change or complete-game/native-delivery claim."
+  ]
+}

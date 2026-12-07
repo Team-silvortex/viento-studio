@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T04:17:29.043291+00:00",
+  "status": "passed",
+  "scope": "Independent review of the frozen scalar-parameter pure domain and its author tests. This reviewer authored the separately reported Lese binding/tests and does not claim independent review of that binding. No domain/repository file edits.",
+  "sourceHashes": {
+    "engine/scene-behavior-create-scalar-parameters.mjs": "d84ae725a7ba838b3dbbd9249346fef9e78859537c7cde284fe77076940ea59a",
+    "scripts/tests/scene-behavior-create-scalar-parameters.test.mjs": "458b8e761699bbbab4da6ba9e18e636a119ae7fbebad71a38c483948aa292e8c",
+    "engine/scene-behavior-create-parameters.mjs": "0f6ab41ad0e0bd0eb5c803042fea721dfb78c1576b408633bd93806117fd524e",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "authorReceipt": {
+    "path": "author-domain.json",
+    "sha256": "7d54c74aa08f2f9282eeebad9624c87cb9be7508a541925db7787b93cbf60b0a",
+    "authorCounts": {
+      "focused": 15,
+      "related": 44
+    },
+    "note": "Author tests/logs read; counts overlap and were not rerun here."
+  },
+  "protectedBaselineExact": {
+    "engine/scene-behavior-create-parameters.mjs": "0f6ab41ad0e0bd0eb5c803042fea721dfb78c1576b408633bd93806117fd524e",
+    "engine/scene-behaviors.mjs": "d1316c6050cf1c82ec05adcbe10518e7c4602981b376f8b4a757c7310478a80e",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "checks": [
+    "All three exported requests admit strict own enumerable data fields before reading values; absent/extra/symbol/custom-prototype/accessor records fail closed and frozen clean inputs are valid.",
+    "Existing fragment publication and inspectSceneBehaviors remain semantic authorities for duplicate keys/scalar types/Unicode/UTF8/whole-manifest budgets. The new full-match name guard closes terminal line separators locally without rewriting the old validator.",
+    "JSON tokens are located in UTF16 original source and sorted by source range; replacement edits only the selected scalar token. Independent construction offsets, not the same location helper, verify replacement bytes.",
+    "Append preserves every prior raw key/colon/value chunk and outer source; deletion removes the appropriate separator span and selected member without changing siblings, including first/middle/last/sole entries.",
+    "Type changes are explicit; same-type decoded equality is an exact no-op, including0/-0, exponent spelling and escaped Unicode. New number tokens retain valid requested spelling; finite/safe-integer bounds are enforced.",
+    "Candidate validation occurs before returning every changed result; unsupported/null/nested/unsafe/decoded-duplicate input cannot be repaired implicitly or bypassed via a missing removal.",
+    "No I/O, renderer/global-host dependency, author writer, persisted state, new format or runtime authority introduced. Domain output objects/inspection rows are frozen."
+  ],
+  "independentProbe": {
+    "script": "review-domain-probe.mjs",
+    "scriptSha256": "62e3804257c84d154b7a400f9c4dd95e3de11962a2e0500c95e61772d12fb800",
+    "report": "review-domain-probe.json",
+    "reportSha256": "982485a26c079c263fc8750ea430e16185ac7baa508b06e28972494c610a5a94",
+    "log": "review-domain-probe.log",
+    "logSha256": "6b60340c6021ed001d223d4d751513535be6ee54b5399fd0e0b38160ea955ddf",
+    "command": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node /tmp/viento-behavior-scalar-authoring-20261207/review-domain-probe.mjs",
+    "exitCode": 0,
+    "transforms": 513,
+    "exactNoops": 34,
+    "rejected": 18,
+    "accessorCalls": 0,
+    "scope": "One independent pure-domain process with deterministic construction/JSON.parse/raw-chunk oracles across three styles and0..8 entries. These are probe checks, not513 separate test-runner cases."
+  },
+  "openFindings": [],
+  "limitations": [
+    "The global legacy author-name regex issue is pre-existing and remains outside this increment; the new helper explicitly rejects those names in requests and existing rows.",
+    "This domain review is not browser, realVM, author write, runtime, or complete from-blank game acceptance. Lese evidence is a separate author receipt.",
+    "Optional browser scalar driver flag was not present in the script at initial read and is not claimed as reviewed by this report; root may request a later targeted review after it is ready."
+  ]
+}

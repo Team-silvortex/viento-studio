@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: backend descriptors detach and recursively freeze every admitted field
+ok 1 - backend descriptors detach and recursively freeze every admitted field
+  ---
+  duration_ms: 3.367404
+  type: 'test'
+  ...
+# Subtest: descriptor schema rejects unknown, missing and host implementation fields
+ok 2 - descriptor schema rejects unknown, missing and host implementation fields
+  ---
+  duration_ms: 1.000223
+  type: 'test'
+  ...
+# Subtest: identities, versions and lists remain bounded unique descriptor data
+ok 3 - identities, versions and lists remain bounded unique descriptor data
+  ---
+  duration_ms: 1.081813
+  type: 'test'
+  ...
+# Subtest: plan schemas and runtime protocol schemas are explicit separate declarations
+ok 4 - plan schemas and runtime protocol schemas are explicit separate declarations
+  ---
+  duration_ms: 1.416266
+  type: 'test'
+  ...
+# Subtest: project plans admit explicit runtime protocols one through eleven without changing author schema
+ok 5 - project plans admit explicit runtime protocols one through eleven without changing author schema
+  ---
+  duration_ms: 0.863423
+  type: 'test'
+  ...
+# Subtest: execution operations require seven explicit booleans without support inference
+ok 6 - execution operations require seven explicit booleans without support inference
+  ---
+  duration_ms: 3.559886
+  type: 'test'
+  ...
+# Subtest: namespaced native extension metadata never implies runtime or GPU support
+ok 7 - namespaced native extension metadata never implies runtime or GPU support
+  ---
+  duration_ms: 0.708339
+  type: 'test'
+  ...
+# Subtest: descriptor admission refuses accessors and inherited authority before getters run
+ok 8 - descriptor admission refuses accessors and inherited authority before getters run
+  ---
+  duration_ms: 0.375128
+  type: 'test'
+  ...
+# Subtest: nonserializable, cyclic, sparse, overdeep and oversized DTOs fail closed
+ok 9 - nonserializable, cyclic, sparse, overdeep and oversized DTOs fail closed
+  ---
+  duration_ms: 0.729868
+  type: 'test'
+  ...
+# Subtest: support checks admit known plans and platforms with or without optional plan data
+ok 10 - support checks admit known plans and platforms with or without optional plan data
+  ---
+  duration_ms: 0.696667
+  type: 'test'
+  ...
+# Subtest: unsupported plan format, kind and schema diagnose source without choosing a fallback
+ok 11 - unsupported plan format, kind and schema diagnose source without choosing a fallback
+  ---
+  duration_ms: 0.457108
+  type: 'test'
+  ...
+# Subtest: missing feature diagnostics retain the scene source and original capability order
+ok 12 - missing feature diagnostics retain the scene source and original capability order
+  ---
+  duration_ms: 0.285403
+  type: 'test'
+  ...
+# Subtest: all execution, platform, plan and capability rejections remain independently visible
+ok 13 - all execution, platform, plan and capability rejections remain independently visible
+  ---
+  duration_ms: 0.326969
+  type: 'test'
+  ...
+# Subtest: malformed support requests and plan DTOs cannot bypass validation
+ok 14 - malformed support requests and plan DTOs cannot bypass validation
+  ---
+  duration_ms: 2.058864
+  type: 'test'
+  ...
+# Subtest: UI support convenience is explicit, operation-specific and fail closed
+ok 15 - UI support convenience is explicit, operation-specific and fail closed
+  ---
+  duration_ms: 0.706455
+  type: 'test'
+  ...
+# Subtest: portable middleware executes in an isolated JavaScript realm without host globals
+ok 16 - portable middleware executes in an isolated JavaScript realm without host globals
+  ---
+  duration_ms: 17.287151
+  type: 'test'
+  ...
+# Subtest: World v1: source authority, schema, deterministic identity and zero writes
+ok 17 - World v1: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 74.303322
+  type: 'test'
+  ...
+# Subtest: World v2: source authority, schema, deterministic identity and zero writes
+ok 18 - World v2: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 45.909411
+  type: 'test'
+  ...
+# Subtest: World v3: source authority, schema, deterministic identity and zero writes
+ok 19 - World v3: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 41.788045
+  type: 'test'
+  ...
+# Subtest: queries and CLI preserve exact numeric text and reject a stale source revision
+ok 20 - queries and CLI preserve exact numeric text and reject a stale source revision
+  ---
+  duration_ms: 48.119923
+  type: 'test'
+  ...
+# Subtest: missing, unknown and unparsed sources remain visible, with no guessed writable fields
+ok 21 - missing, unknown and unparsed sources remain visible, with no guessed writable fields
+  ---
+  duration_ms: 14.606256
+  type: 'test'
+  ...
+# Subtest: resource availability is an observation, never a verified content digest or design revision
+ok 22 - resource availability is an observation, never a verified content digest or design revision
+  ---
+  duration_ms: 23.892921
+  type: 'test'
+  ...
+# Subtest: queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+ok 23 - queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+  ---
+  duration_ms: 13.300863
+  type: 'test'
+  ...
+# Subtest: schemas describe actual read commands and only proposed ChangeSets
+ok 24 - schemas describe actual read commands and only proposed ChangeSets
+  ---
+  duration_ms: 13.576738
+  type: 'test'
+  ...
+# Subtest: the same portable projection executes with browser globals and preserves input records
+ok 25 - the same portable projection executes with browser globals and preserves input records
+  ---
+  duration_ms: 103.820904
+  type: 'test'
+  ...
+# Subtest: HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+ok 26 - HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+  ---
+  duration_ms: 658.678837
+  type: 'test'
+  ...
+# Subtest: one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+ok 27 - one host coalesces real concurrent World, first-create and reference reads with unchanged ordinary results and source bytes
+  ---
+  duration_ms: 311.919409
+  type: 'test'
+  ...
+# Subtest: a completed shared read is never retained and later equal-length external source edits are observed
+ok 28 - a completed shared read is never retained and later equal-length external source edits are observed
+  ---
+  duration_ms: 214.274546
+  type: 'test'
+  ...
+# Subtest: native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads
+ok 29 - native menu operation captures entry, one paired context/directory snapshot and a fresh final World, matching four unshared reads # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.210867
+  type: 'test'
+  ...
+# Subtest: native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 30 - native cancel during a shared domain capture leaves ordinary concurrent callers independent and publishes no result # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.086228
+  type: 'test'
+  ...
+# Subtest: native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result
+ok 31 - native dispose during a shared domain capture leaves ordinary concurrent callers independent and publishes no result # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.083122
+  type: 'test'
+  ...
+# Subtest: native paired failures retain ordinary creation-error precedence after both inspection ports start
+ok 32 - native paired failures retain ordinary creation-error precedence after both inspection ports start # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.062665
+  type: 'test'
+  ...
+# Subtest: native final verification reads again and rejects an external edit after the shared directory capture
+ok 33 - native final verification reads again and rejects an external edit after the shared directory capture # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.082561
+  type: 'test'
+  ...
+# Subtest: CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals
+ok 34 - CLI composes the shared trusted reader group and native output preserves ordinary saved membership without proposals # SKIP Set VIENTO_LESELANG_TEST_WORKER to exercise the actual Rust compiler and VM.
+  ---
+  duration_ms: 0.101867
+  type: 'test'
+  ...
+# Subtest: equivalent concurrent readers share one capture and one detached immutable observation
+ok 35 - equivalent concurrent readers share one capture and one detached immutable observation
+  ---
+  duration_ms: 10.101848
+  type: 'test'
+  ...
+# Subtest: settled captures are evicted before consumers can start another read
+ok 36 - settled captures are evicted before consumers can start another read
+  ---
+  duration_ms: 2.130536
+  type: 'test'
+  ...
+# Subtest: a shared rejection retains its error and evicts the failed capture for retry
+ok 37 - a shared rejection retains its error and evicts the failed capture for retry
+  ---
+  duration_ms: 1.581339
+  type: 'test'
+  ...
+# Subtest: synchronous capture exceptions are evicted without changing their error class
+ok 38 - synchronous capture exceptions are evicted without changing their error class
+  ---
+  duration_ms: 2.213748
+  type: 'test'
+  ...
+# Subtest: host factories, fixed roots and trusted capture policies never share a global cache
+ok 39 - host factories, fixed roots and trusted capture policies never share a global cache
+  ---
+  duration_ms: 1.820077
+  type: 'test'
+  ...
+# Subtest: mutating any shared nested data is denied and capture-owned data remains independently mutable
+ok 40 - mutating any shared nested data is denied and capture-owned data remains independently mutable
+  ---
+  duration_ms: 1.241717
+  type: 'test'
+  ...
+# Subtest: plain null-prototype data and property spelling survive detachment without prototype setters
+ok 41 - plain null-prototype data and property spelling survive detachment without prototype setters
+  ---
+  duration_ms: 0.998531
+  type: 'test'
+  ...
+# Subtest: accessors and mutable host handles are rejected without executing getters or serializers
+ok 42 - accessors and mutable host handles are rejected without executing getters or serializers
+  ---
+  duration_ms: 3.188806
+  type: 'test'
+  ...
+# Subtest: strict factory and read inputs cannot alter root, policy or cancellation through request options
+ok 43 - strict factory and read inputs cannot alter root, policy or cancellation through request options
+  ---
+  duration_ms: 1.12354
+  type: 'test'
+  ...
+# Subtest: one cancelled consumer does not cancel a shared capture or acquire its late result
+ok 44 - one cancelled consumer does not cancel a shared capture or acquire its late result
+  ---
+  duration_ms: 0.946966
+  type: 'test'
+  ...
+# Subtest: real v1 World reads preserve direct results, bytes and diagnostic provenance
+ok 45 - real v1 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 34.412915
+  type: 'test'
+  ...
+# Subtest: real v2 World reads preserve direct results, bytes and diagnostic provenance
+ok 46 - real v2 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 23.926512
+  type: 'test'
+  ...
+# Subtest: real v3 World reads preserve direct results, bytes and diagnostic provenance
+ok 47 - real v3 World reads preserve direct results, bytes and diagnostic provenance
+  ---
+  duration_ms: 23.438527
+  type: 'test'
+  ...
+# Subtest: later reads detect same-size external edits with restored timestamps rather than reuse a completed revision
+ok 48 - later reads detect same-size external edits with restored timestamps rather than reuse a completed revision
+  ---
+  duration_ms: 26.674058
+  type: 'test'
+  ...
+# Subtest: resource availability is refreshed even when saved World revision remains identical
+ok 49 - resource availability is refreshed even when saved World revision remains identical
+  ---
+  duration_ms: 19.995746
+  type: 'test'
+  ...
+# Subtest: concurrent captures keep the original same-size content recheck and recover after conflict
+ok 50 - concurrent captures keep the original same-size content recheck and recover after conflict
+  ---
+  duration_ms: 17.234584
+  type: 'test'
+  ...
+# Subtest: pending transaction fences block readers and do not leave a rejected observation cached
+ok 51 - pending transaction fences block readers and do not leave a rejected observation cached
+  ---
+  duration_ms: 12.417954
+  type: 'test'
+  ...
+# Subtest: a transaction fence completed during capture is still rejected before publication
+ok 52 - a transaction fence completed during capture is still rejected before publication
+  ---
+  duration_ms: 21.440645
+  type: 'test'
+  ...
+# Subtest: a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting
+ok 53 - a bound host symlink is re-resolved for each capture and cannot return the old root after retargeting
+  ---
+  duration_ms: 1.420244
+  type: 'test'
+  ...
+# Subtest: unavailable roots do not start a capture or prevent recovery when the host path returns
+ok 54 - unavailable roots do not start a capture or prevent recovery when the host path returns
+  ---
+  duration_ms: 0.969297
+  type: 'test'
+  ...
+# Subtest: source query rejects malformed pointers and missing fields before reading a workspace
+ok 55 - source query rejects malformed pointers and missing fields before reading a workspace
+  ---
+  duration_ms: 3.04418
+  type: 'test'
+  ...
+# Subtest: saved source and CLI share native UTF16 ranges without changing author files or lexical values
+ok 56 - saved source and CLI share native UTF16 ranges without changing author files or lexical values
+  ---
+  duration_ms: 76.427167
+  type: 'test'
+  ...
+# Subtest: nearest-container and scalar root semantics agree with the existing source locator
+ok 57 - nearest-container and scalar root semantics agree with the existing source locator
+  ---
+  duration_ms: 114.276342
+  type: 'test'
+  ...
+# Subtest: equal-length external edits with restored timestamps invalidate the old World revision
+ok 58 - equal-length external edits with restored timestamps invalidate the old World revision
+  ---
+  duration_ms: 38.358048
+  type: 'test'
+  ...
+# Subtest: missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+ok 59 - missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+  ---
+  duration_ms: 86.283315
+  type: 'test'
+  ...
+# Subtest: pending author recovery fence remains mandatory for source observation
+ok 60 - pending author recovery fence remains mandatory for source observation
+  ---
+  duration_ms: 8.227102
+  type: 'test'
+  ...
+# Subtest: diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+ok 61 - diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+  ---
+  duration_ms: 8.909694
+  type: 'test'
+  ...
+# Subtest: diagnostic source identities are not rebound to a mismatched revision or frozen object set
+ok 62 - diagnostic source identities are not rebound to a mismatched revision or frozen object set
+  ---
+  duration_ms: 0.53997
+  type: 'test'
+  ...
+# Subtest: ordinary saved plan diagnostics return the native source range without publishing source
+ok 63 - ordinary saved plan diagnostics return the native source range without publishing source
+  ---
+  duration_ms: 20.791996
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 6
+# todo 0
+# duration_ms 1567.319272

@@ -135,14 +135,21 @@ export function confirmScenePhysics2DCreation(input, requested, sourceRevision) 
       && canonicalJson(m.assetBindings) === canonicalJson(declared.assetBindings);
   });
 }
-export function validateScenePhysics2DCreationResult(result, requested, input, sourceRevision) {
+export function validateScenePhysics2DCreationResult(result, requested, input, sourceRevision, trustedOptions) {
   return guard(() => {
     // The response includes the unchanged scene registration. Its host budget is
     // 1 MiB, independent of the 64 KiB physics source checked below. Keep the
     // aggregate result bounded; context and request capture retain their limits.
     const catalog = context(input), request = validateWorldCommand(capture(requested)),
       value = capture(result, { stringLimit: 1048576, characterLimit: 4194304 }), applying = request.mode === 'apply';
-    const expectedRequest = createScenePhysics2DCreationRequest(catalog, Object.fromEntries(['objectId','documentType','sourcePath','content'].map(key => [key, request[key]])), request.mode); same(request, expectedRequest);
+    let expectedRequest = createScenePhysics2DCreationRequest(catalog, Object.fromEntries(['objectId','documentType','sourcePath','content'].map(key => [key, request[key]])), request.mode);
+    // Only a fixed trusted host may select its actor. GUI callers keep their
+    // existing actor by default; author request data never chooses this option.
+    if (trustedOptions !== undefined) {
+      const options = capture(trustedOptions); exact(options, ['actorRef']);
+      expectedRequest = validateWorldCommand({ ...expectedRequest, actorRef: options.actorRef });
+    }
+    same(request, expectedRequest);
     exact(value, ['status', 'worldId', 'baseRevision', 'revision', 'proposal', 'changes', 'object', 'scene', 'relation', ...(applying ? ['receipt'] : [])]);
     if (!revision(sourceRevision) || value.status !== (applying ? 'applied' : 'preview') || value.worldId !== request.worldId || value.baseRevision !== request.baseRevision
       || !revision(value.revision) || value.revision === value.baseRevision || !Array.isArray(value.changes) || value.changes.length !== 2) invalid();

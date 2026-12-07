@@ -1,0 +1,57 @@
+{
+  "status": "reviewed",
+  "outcome": "no pending findings in the reviewed Rust source-location domain and its contract/carrier",
+  "scope": [
+    "crates/viento-studio-core/src/json_source_query.rs",
+    "crates/viento-studio-core/src/scene_source.rs added read-only query_container/query_child methods",
+    "crates/viento-studio-core/src/lib.rs module/probe/new dispatch/result/strict gate additions",
+    "engine/json-source-query-contract.mjs",
+    "engine/json-source-query.mjs",
+    "engine/studio-core.mjs new capability/dispatch additions"
+  ],
+  "sourceHashes": {
+    "crates/viento-studio-core/src/json_source_query.rs": "3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d",
+    "crates/viento-studio-core/src/scene_source.rs": "71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639",
+    "crates/viento-studio-core/src/lib.rs": "e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00",
+    "engine/json-source-query-contract.mjs": "d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1",
+    "engine/json-source-query.mjs": "9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86",
+    "engine/studio-core.mjs": "f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee",
+    "engine/json-source.mjs": "2a7b27c150f53d255176c7c6185eebd1d0ac1ba6312e355769f02b3f83cb15f9"
+  },
+  "independentProbes": {
+    "status": "passed",
+    "assertions": 308,
+    "sourceCases": 89,
+    "queries": 630,
+    "nativeCases": 101,
+    "script": "review-core-probes.mjs",
+    "log": "review-core-probes.log",
+    "result": "review-core-probes.json"
+  },
+  "checks": [
+    "Native JSON-lines and generated WASM agreed for 101 requests, including 89 source cases, invalid source, duplicate raw request fields, unknown fields, UTF16 unit bounds and post-failure recovery.",
+    "630 source queries matched the unchanged generic source-index oracle. Cases include BOM/CRLF/non-BMP text, decoded isolated surrogate keys, slash/tilde/empty/prototype-looking keys, very large integers, negative zero and overflowing-exponent number lexemes.",
+    "Nearest lookup tracks the latest actual container, not a scalar; canonical array indices reject leading zeroes, signs, dash and overflowing digit sequences. Empty pointer is root; scalar-root missing descendants return null.",
+    "Decoded duplicate source keys reject before any range result, including literal/escaped non-BMP equivalence and escaped isolated surrogate duplicates.",
+    "128KiB UTF8 source, 64 query, 1024 pointer-unit, source-depth 64 and existing scanner-node limits are bounded independently from the existing 1MiB ABI. Sources with raw isolated JS surrogates reject; valid JSON escaped isolated surrogate text remains intact.",
+    "Receipt validator checks dense exact records, query count/order, range bounds, no surrogate split, canonical requested or ancestor pointer, exact flag and container nearest marker. It does not independently reparse every returned range; semantic range authority remains the reviewed Rust implementation.",
+    "New operation is stateless and read-only, and valid/invalid query calls preserve an existing mutable layout draft. Source scanner additions expose only borrowed read methods; old parse/patch behavior is unmodified.",
+    "An actual older protocol-1 WASM lacked the optional probe, kept geometry ready and working, and rejected only the new query interface. Protocol and existing required exports did not change.",
+    "Data-only contract has no imports; facade depends on core/contract; core depends on contract and existing source-task guards, which import neither facade nor core. No import cycle or duplicate JS semantic authority introduced.",
+    "Generic JSON implementation, native CLI adapter and WASM ABI source remain byte-exact to HEAD. Within this core review, no reviewed source was edited and no whole Rust or full-application suite was rerun; separate Lese author work has its own records."
+  ],
+  "limits": [
+    "The 128KiB source cap dominates a 100000-node legal dense scalar fixture; review confirms the unchanged node guard but does not claim a standalone 100000-node acceptance run.",
+    "Probes establish bounded semantic/carrier correctness, not throughput, RSS, asynchronous execution or a native Studio GUI.",
+    "Lese authoring was performed by this reviewer separately; this report makes no independent Lese review claim. The independent acceptance agent separately reported and requested a Lese-only regex issue, which is outside this core review and is being corrected by its author."
+  ],
+  "rootSpecConsistency": {
+    "offsets": "integer start/end in JS UTF16 units including any leading BOM offset",
+    "encoding": "utf-16 at facade, units array over ABI",
+    "nearest": "explicit boolean in batch request; root World consumer chooses true",
+    "sourceIdentity": "World wrapper adds and Lese independently checks saved identity/revision fields; core itself owns no World identity"
+  },
+  "pendingFindings": [],
+  "binarySha256": "f3e7a2f3cef389844f34bf57c2bd99be347e351a3be45e9d3cd041e11497ad43",
+  "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+}

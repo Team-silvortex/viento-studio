@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.3 source release](RELEASE_0.3.3.md), its [verification](test-results/release-0.3.3/README.md) and the last locally accepted **0.2.0** installation are distinguished in Status.
+English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.5 source release](RELEASE_0.3.5.md), its verification scope and the last locally accepted **0.2.0** installation are distinguished in Status. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
 
 ## First use and project data
 
@@ -26,6 +26,8 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 
 | Task | Guide |
 | --- | --- |
+| Build a moving Player, one collectible and a live score from a blank template | [First 2D collection prototype](FIRST_2D_COLLECTION.md), [scoped evidence](test-results/from-blank-collect/README.md) |
+| Create all initial physics bodies in one reviewed Save, or propose through Lese | [2D physics](SCENE_PHYSICS2D.md#first-creation-save-boundary), [scoped evidence](test-results/scene-physics2d-multibody-creation/README.md) |
 | Study an editable game with menus, pause, restart and outcomes | [Crystal Courtyard](../examples/topdown-collect/README.md), [combined-flow evidence](test-results/topdown-game-flow/README.md) |
 | Navigate the scene tools and their write boundaries | [Scene authoring](SCENE_AUTHORING.md), [function mapping](FUNCTION_MAPPING_2D.md) |
 | Inspect a plan, preview a draft, build, run and locate problems | [Build and run](PROJECT_BUILD.md) |
@@ -58,6 +60,8 @@ Generated source-project ZIPs require their engine tools. Persistent game saves,
 
 ## World semantics and Studio control
 
+[Saved project capability requirements](PROJECT_CAPABILITIES.md) — one registered-plan query for settings, CLI and Lese, independent of workload template and host readiness.
+
 | Task | Guide |
 | --- | --- |
 | Understand document identity and a character's owned background | [Document model](OC_DOCUMENT_MODEL.md) |
@@ -77,7 +81,9 @@ Read-only live build-task inspection uses a [separate Lese task scope](LESELANG_
 | Current implemented layers and dependencies | [Architecture](ARCHITECTURE.md), [Studio modules](STUDIO_MODULES.md) |
 | Understand the bounded asynchronous source-layout execution path | [Source worker](ARCHITECTURE.md#asynchronous-source-worker), [scoped evidence](test-results/scene-source-worker/README.md) |
 | Understand shared scene-preview image lifetime across layout editors | [Image ownership](ARCHITECTURE.md#scene-preview-image-ownership), [handoffs](SCENE_AUTHORING.md#preview-image-handoffs), [scoped evidence](test-results/scene-preview-image-resources/README.md) |
+| Locate saved JSON source across editor diagnostics, CLI and Lese | [Source query](WORLD_PROJECTION.md#saved-json-source-locations), [native domain](ARCHITECTURE.md#native-json-source-location-domain), [evidence](test-results/native-json-source-query/README.md) |
 | Portable semantic APIs | [Engine](../engine/README.md) |
+| Review LeseLang integration experience and proposed improvements | [Usage feedback, 2026-12-07 (Chinese)](reports/leselang-usage-feedback-2026-12-07.md) |
 | Local Node service and maintenance commands | [Scripts](../scripts/README.md) |
 | Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md) |
 | Android private storage, import/export and device limits | [Mobile](../mobile/README.md) |

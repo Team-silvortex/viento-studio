@@ -1,0 +1,24 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.5
+   Compiling serde_derive v1.0.229
+   Compiling viento-studio-core v0.1.0 (/home/chiharukiryu/cdev/viento-studio/crates/viento-studio-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.43s
+     Running unittests src/lib.rs (/tmp/viento-json-source-query/core-target/debug/deps/viento_studio_core-5f23e457f0a6fb2b)
+
+running 5 tests
+test json_source_query::tests::raw_duplicate_query_fields_are_rejected_without_changing_other_domains ... ok
+test json_source_query::tests::utf16_source_ranges_keep_bom_crlf_unicode_and_number_lexemes ... ok
+test json_source_query::tests::nearest_means_container_not_last_scalar_and_array_indices_are_canonical ... ok
+test json_source_query::tests::decoded_lone_surrogate_keys_cross_only_as_units_and_duplicates_reject ... ok
+test json_source_query::tests::exact_query_shapes_budgets_and_failed_request_recovery ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 0.02s
+

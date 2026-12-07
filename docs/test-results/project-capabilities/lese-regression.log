@@ -1,0 +1,880 @@
+TAP version 13
+# Subtest: control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+ok 1 - control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures
+  ---
+  duration_ms: 4.065479
+  type: 'test'
+  ...
+# Subtest: missing host domains disable exactly the affected operations while saved-World reads remain available
+ok 2 - missing host domains disable exactly the affected operations while saved-World reads remain available
+  ---
+  duration_ms: 0.520755
+  type: 'test'
+  ...
+# Subtest: discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+ok 3 - discovery never grants authority or advertises in-program application, and fails closed for truthy flags
+  ---
+  duration_ms: 0.640175
+  type: 'test'
+  ...
+# Subtest: program requests cannot select a runtime, executable or publication policy
+ok 4 - program requests cannot select a runtime, executable or publication policy
+  ---
+  duration_ms: 1.024437
+  type: 'test'
+  ...
+# Subtest: mount is capability gated and performs no read, run or write
+ok 5 - mount is capability gated and performs no read, run or write
+  ---
+  duration_ms: 66.867455
+  type: 'test'
+  ...
+# Subtest: explicit opening reads only the saved World catalog and focuses source
+ok 6 - explicit opening reads only the saved World catalog and focuses source
+  ---
+  duration_ms: 18.814997
+  type: 'test'
+  ...
+# Subtest: unconfigured native runtime explains setup without pretending to execute or compiling at mount
+ok 7 - unconfigured native runtime explains setup without pretending to execute or compiling at mount
+  ---
+  duration_ms: 18.73592
+  type: 'test'
+  ...
+# Subtest: dirty, creating or externally busy state can explain the block but cannot read, run or apply
+ok 8 - dirty, creating or externally busy state can explain the block but cannot read, run or apply
+  ---
+  duration_ms: 27.355846
+  type: 'test'
+  ...
+# Subtest: native run forwards named text arguments and exact saved World identity without saving
+ok 9 - native run forwards named text arguments and exact saved World identity without saving
+  ---
+  duration_ms: 19.556901
+  type: 'test'
+  ...
+# Subtest: invalid source or nontext, oversized or unfinished argument objects preserve inputs and cannot dispatch run
+ok 10 - invalid source or nontext, oversized or unfinished argument objects preserve inputs and cannot dispatch run
+  ---
+  duration_ms: 105.112989
+  type: 'test'
+  ...
+# Subtest: a single proposal renders object, before and after, source revisions as literal text; only explicit apply writes
+ok 11 - a single proposal renders object, before and after, source revisions as literal text; only explicit apply writes
+  ---
+  duration_ms: 23.948585
+  type: 'test'
+  ...
+# Subtest: readonly queries never request or apply proposals
+ok 12 - readonly queries never request or apply proposals
+  ---
+  duration_ms: 28.607974
+  type: 'test'
+  ...
+# Subtest: malformed catalogs, cross-World reports and multiple or wrong-command proposals fail closed
+ok 13 - malformed catalogs, cross-World reports and multiple or wrong-command proposals fail closed
+  ---
+  duration_ms: 149.885983
+  type: 'test'
+  ...
+# Subtest: source or argument edits revoke a reviewed proposal, including silent input changes before apply
+ok 14 - source or argument edits revoke a reviewed proposal, including silent input changes before apply
+  ---
+  duration_ms: 75.658196
+  type: 'test'
+  ...
+# Subtest: cancel aborts an in-flight native run, ignores its late proposal and never writes
+ok 15 - cancel aborts an in-flight native run, ignores its late proposal and never writes
+  ---
+  duration_ms: 13.172066
+  type: 'test'
+  ...
+# Subtest: editing during a pending run aborts it and keeps the new raw draft
+ok 16 - editing during a pending run aborts it and keeps the new raw draft
+  ---
+  duration_ms: 19.844534
+  type: 'test'
+  ...
+# Subtest: source switch or dirty state revokes a late result and demands a fresh catalog without discarding the draft
+ok 17 - source switch or dirty state revokes a late result and demands a fresh catalog without discarding the draft
+  ---
+  duration_ms: 60.795849
+  type: 'test'
+  ...
+# Subtest: close, Escape and reopen preserve source/arguments and restore keyboard focus without writes
+ok 18 - close, Escape and reopen preserve source/arguments and restore keyboard focus without writes
+  ---
+  duration_ms: 23.780344
+  type: 'test'
+  ...
+# Subtest: loading examples requires explicit replacement approval and does not execute them
+ok 19 - loading examples requires explicit replacement approval and does not execute them
+  ---
+  duration_ms: 17.368939
+  type: 'test'
+  ...
+# Subtest: apply cannot be canceled or repeated while pending, and no AbortSignal claims to undo a write
+ok 20 - apply cannot be canceled or repeated while pending, and no AbortSignal claims to undo a write
+  ---
+  duration_ms: 24.42659
+  type: 'test'
+  ...
+# Subtest: committed success survives a failing host refresh and cannot be applied again
+ok 21 - committed success survives a failing host refresh and cannot be applied again
+  ---
+  duration_ms: 18.170794
+  type: 'test'
+  ...
+# Subtest: unknown apply failure or forged receipt consumes the review and never retries
+ok 22 - unknown apply failure or forged receipt consumes the review and never retries
+  ---
+  duration_ms: 42.755047
+  type: 'test'
+  ...
+# Subtest: a confirmed write to an old source is retained without refreshing a different project
+ok 23 - a confirmed write to an old source is retained without refreshing a different project
+  ---
+  duration_ms: 13.977287
+  type: 'test'
+  ...
+# Subtest: all three languages preserve drafts, review, selected example and focused control
+ok 24 - all three languages preserve drafts, review, selected example and focused control
+  ---
+  duration_ms: 24.579023
+  type: 'test'
+  ...
+# Subtest: dispose aborts reads and releases busy ownership without accepting detached late responses
+ok 25 - dispose aborts reads and releases busy ownership without accepting detached late responses
+  ---
+  duration_ms: 6.062669
+  type: 'test'
+  ...
+# Subtest: all visible control messages have English and Japanese translations and CSS includes isolated narrow layouts
+ok 26 - all visible control messages have English and Japanese translations and CSS includes isolated narrow layouts
+  ---
+  duration_ms: 1.300058
+  type: 'test'
+  ...
+# Subtest: actual HTTP error payload exposes bounded compiler diagnostics as literal text
+ok 27 - actual HTTP error payload exposes bounded compiler diagnostics as literal text
+  ---
+  duration_ms: 13.03944
+  type: 'test'
+  ...
+# Subtest: a native behavior creation proposal exposes its complete exact source and all registration changes before a separate explicit apply
+ok 28 - a native behavior creation proposal exposes its complete exact source and all registration changes before a separate explicit apply
+  ---
+  duration_ms: 16.432034
+  type: 'test'
+  ...
+# Subtest: behavior proposal review fails closed if the full content, registration or scene relationship is missing or disagrees
+ok 29 - behavior proposal review fails closed if the full content, registration or scene relationship is missing or disagrees
+  ---
+  duration_ms: 96.007174
+  type: 'test'
+  ...
+# Subtest: three-language changes preserve the complete behavior proposal, and editing source revokes both source and changes review
+ok 30 - three-language changes preserve the complete behavior proposal, and editing source revokes both source and changes review
+  ---
+  duration_ms: 21.388844
+  type: 'test'
+  ...
+# Subtest: behavior proposal examples require explicit loading and keep all binding identities as user inputs without running or applying
+ok 31 - behavior proposal examples require explicit loading and keep all binding identities as user inputs without running or applying
+  ---
+  duration_ms: 8.202852
+  type: 'test'
+  ...
+# Subtest: operation directory displays runtime and control readiness as inert discovery data
+ok 32 - operation directory displays runtime and control readiness as inert discovery data
+  ---
+  duration_ms: 6.77058
+  type: 'test'
+  ...
+# Subtest: Leselang catalog declares twenty-six scalar operations and no publication callback
+ok 33 - Leselang catalog declares twenty-six scalar operations and no publication callback
+  ---
+  duration_ms: 2.038335
+  type: 'test'
+  ...
+# Subtest: Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+ok 34 - Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions
+  ---
+  duration_ms: 5.155679
+  type: 'test'
+  ...
+# Subtest: opaque apply accepts only its UUID, never replacement commands or values
+ok 35 - opaque apply accepts only its UUID, never replacement commands or values
+  ---
+  duration_ms: 0.551992
+  type: 'test'
+  ...
+# Subtest: pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+ok 36 - pages preserve exact unsigned offsets and both list count and UTF-8 budgets
+  ---
+  duration_ms: 1.003048
+  type: 'test'
+  ...
+# Subtest: object summary stays within scalar bounds without leaking arbitrary properties or host paths
+ok 37 - object summary stays within scalar bounds without leaking arbitrary properties or host paths
+  ---
+  duration_ms: 0.729571
+  type: 'test'
+  ...
+# Subtest: creation summaries and author results reject oversized scalars without shortening content
+ok 38 - creation summaries and author results reject oversized scalars without shortening content
+  ---
+  duration_ms: 0.638293
+  type: 'test'
+  ...
+# Subtest: real API router exposes no-store local catalog and forwards exact run/apply bodies with cancellation signals
+ok 39 - real API router exposes no-store local catalog and forwards exact run/apply bodies with cancellation signals
+  ---
+  duration_ms: 7.335917
+  type: 'test'
+  ...
+# Subtest: real API router rejects query strings, invalid JSON, wrong methods and non-JSON writes before dispatch
+ok 40 - real API router rejects query strings, invalid JSON, wrong methods and non-JSON writes before dispatch
+  ---
+  duration_ms: 4.011149
+  type: 'test'
+  ...
+# Subtest: real API router requires existing write authentication for both run and apply
+ok 41 - real API router requires existing write authentication for both run and apply
+  ---
+  duration_ms: 1.01491
+  type: 'test'
+  ...
+# Subtest: every Leselang route checks real socket loopback, exact local Host and same Origin without trusting proxy headers
+ok 42 - every Leselang route checks real socket loopback, exact local Host and same Origin without trusting proxy headers
+  ---
+  duration_ms: 5.19417
+  type: 'test'
+  ...
+# Subtest: real HTTP disconnect aborts an in-flight run and apply signal without dispatching again
+ok 43 - real HTTP disconnect aborts an in-flight run and apply signal without dispatching again
+  ---
+  duration_ms: 43.200371
+  type: 'test'
+  ...
+# Subtest: Leselang JSON rejects invalid and truncated UTF-8 while preserving valid multibyte text across byte boundaries
+ok 44 - Leselang JSON rejects invalid and truncated UTF-8 while preserving valid multibyte text across byte boundaries
+  ---
+  duration_ms: 5.83168
+  type: 'test'
+  ...
+# Subtest: an incomplete real TCP request body settles on disconnect before any Leselang service callback
+ok 45 - an incomplete real TCP request body settles on disconnect before any Leselang service callback
+  ---
+  duration_ms: 12.602912
+  type: 'test'
+  ...
+# Subtest: real router preserves complete behavior creation review and unknown apply receipts without accepting replacement command authority
+ok 46 - real router preserves complete behavior creation review and unknown apply receipts without accepting replacement command authority
+  ---
+  duration_ms: 3.32575
+  type: 'test'
+  ...
+# Subtest: host-task catalog uses only its exact read scope and task runs retain their strict body
+ok 47 - host-task catalog uses only its exact read scope and task runs retain their strict body
+  ---
+  duration_ms: 2.666308
+  type: 'test'
+  ...
+# Subtest: menu operations declare four bounded reads and two pure calls with no new proposal grant
+ok 48 - menu operations declare four bounded reads and two pure calls with no new proposal grant
+  ---
+  duration_ms: 1.214129
+  type: 'test'
+  ...
+# Subtest: native menu directory names distinguish identical member labels and summaries omit the complete assembly lists
+ok 49 - native menu directory names distinguish identical member labels and summaries omit the complete assembly lists
+  ---
+  duration_ms: 1032.375597
+  type: 'test'
+  ...
+# Subtest: native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes
+ok 50 - native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes
+  ---
+  duration_ms: 510.191853
+  type: 'test'
+  ...
+# Subtest: native menu references are cached once per scene/assembly inside one saved-world run
+ok 51 - native menu references are cached once per scene/assembly inside one saved-world run
+  ---
+  duration_ms: 321.6273
+  type: 'test'
+  ...
+# Subtest: native menu directory refuses stale world, scene, member, assembly and input provenance and rejects final-world changes
+ok 52 - native menu directory refuses stale world, scene, member, assembly and input provenance and rejects final-world changes
+  ---
+  duration_ms: 1854.080678
+  type: 'test'
+  ...
+# Subtest: native menu readiness requires reference and creation ports independently of animation and proposal permissions
+ok 53 - native menu readiness requires reference and creation ports independently of animation and proposal permissions
+  ---
+  duration_ms: 565.528892
+  type: 'test'
+  ...
+# Subtest: native menu cancellation during saved directory inspection publishes no result and writes no author data
+ok 54 - native menu cancellation during saved directory inspection publishes no result and writes no author data
+  ---
+  duration_ms: 298.318097
+  type: 'test'
+  ...
+# Subtest: native menu pure operations reject self/foreign targets, paused mode and complete-output overflow
+ok 55 - native menu pure operations reject self/foreign targets, paused mode and complete-output overflow
+  ---
+  duration_ms: 427.619436
+  type: 'test'
+  ...
+# Subtest: native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in
+ok 56 - native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in
+  ---
+  duration_ms: 488.32366
+  type: 'test'
+  ...
+# Subtest: three project capability reads append to all 23 previous signatures and preserve independent task operations
+ok 57 - three project capability reads append to all 23 previous signatures and preserve independent task operations
+  ---
+  duration_ms: 2.22963
+  type: 'test'
+  ...
+# Subtest: real Rust VM queries the same saved-World port with only World read and reports registered scope explicitly
+ok 58 - real Rust VM queries the same saved-World port with only World read and reports registered scope explicitly
+  ---
+  duration_ms: 28.037778
+  type: 'test'
+  ...
+# Subtest: real Rust VM returns complete provider and unknown-request diagnostics without asserting host availability
+ok 59 - real Rust VM returns complete provider and unknown-request diagnostics without asserting host availability
+  ---
+  duration_ms: 56.538905
+  type: 'test'
+  ...
+# Subtest: real Rust VM discovers every maximum-size profile requirement in stable 16-entry pages and exact u64 offsets
+ok 60 - real Rust VM discovers every maximum-size profile requirement in stable 16-entry pages and exact u64 offsets
+  ---
+  duration_ms: 341.334393
+  type: 'test'
+  ...
+# Subtest: real Rust VM preserves absent versus explicitly invalid/null profiles without exposing malformed declarations
+ok 61 - real Rust VM preserves absent versus explicitly invalid/null profiles without exposing malformed declarations
+  ---
+  duration_ms: 33.976418
+  type: 'test'
+  ...
+# Subtest: real Rust VM coalesces multiple capability callbacks only inside one run and recaptures each subsequent run
+ok 62 - real Rust VM coalesces multiple capability callbacks only inside one run and recaptures each subsequent run
+  ---
+  duration_ms: 15.708614
+  type: 'test'
+  ...
+# Subtest: real Rust VM refuses absent grants and unknown directory IDs without proposals or author writes
+ok 63 - real Rust VM refuses absent grants and unknown directory IDs without proposals or author writes
+  ---
+  duration_ms: 14.042628
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects stale entry revisions and fresh-World changes after a successful capability callback
+ok 64 - real Rust VM rejects stale entry revisions and fresh-World changes after a successful capability callback
+  ---
+  duration_ms: 8.274846
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects forged identities, provider claims, request plans and oversized or executable receipts
+ok 65 - real Rust VM rejects forged identities, provider claims, request plans and oversized or executable receipts
+  ---
+  duration_ms: 90.191042
+  type: 'test'
+  ...
+# Subtest: real Rust VM cancellation retires a held capability receipt without publishing or continuing World reads
+ok 66 - real Rust VM cancellation retires a held capability receipt without publishing or continuing World reads
+  ---
+  duration_ms: 27.559042
+  type: 'test'
+  ...
+# Subtest: real Rust VM shares ordinary saved project capability results and preserves every author byte
+ok 67 - real Rust VM shares ordinary saved project capability results and preserves every author byte
+  ---
+  duration_ms: 191.292471
+  type: 'test'
+  ...
+# Subtest: native runtime discovery is zero-execution and exposes no executable or tool configuration
+ok 68 - native runtime discovery is zero-execution and exposes no executable or tool configuration
+  ---
+  duration_ms: 2.595297
+  type: 'test'
+  ...
+# Subtest: native runtime rejects malformed or incompatible tool selections before constructing a host
+ok 69 - native runtime rejects malformed or incompatible tool selections before constructing a host
+  ---
+  duration_ms: 2.158919
+  type: 'test'
+  ...
+# Subtest: native runtime resolves again for execution and never falls back after availability changes
+ok 70 - native runtime resolves again for execution and never falls back after availability changes
+  ---
+  duration_ms: 0.414468
+  type: 'test'
+  ...
+# Subtest: native execution binds the trusted executable and forwards the existing host verification ports
+ok 71 - native execution binds the trusted executable and forwards the existing host verification ports
+  ---
+  duration_ms: 0.634345
+  type: 'test'
+  ...
+# Subtest: cancelled native admission neither discovers nor constructs an execution host
+ok 72 - cancelled native admission neither discovers nor constructs an execution host
+  ---
+  duration_ms: 1.000834
+  type: 'test'
+  ...
+# Subtest: runtime descriptions reject false profiles, malformed carrier metadata, paths, extra fields and accessors
+ok 73 - runtime descriptions reject false profiles, malformed carrier metadata, paths, extra fields and accessors
+  ---
+  duration_ms: 0.691802
+  type: 'test'
+  ...
+# Subtest: catalog reflects twenty-six operations and tool availability without executing a worker or writing
+ok 74 - catalog reflects twenty-six operations and tool availability without executing a worker or writing
+  ---
+  duration_ms: 105.556771
+  type: 'test'
+  ...
+# Subtest: fake carrier: saved snapshot queries and proposal preparation are zero-write, application consumes an immutable opaque ID
+ok 75 - fake carrier: saved snapshot queries and proposal preparation are zero-write, application consumes an immutable opaque ID
+  ---
+  duration_ms: 245.885823
+  type: 'test'
+  ...
+# Subtest: fake carrier: grants deny proposals before callbacks and pagination never rounds unsigned offsets
+ok 76 - fake carrier: grants deny proposals before callbacks and pagination never rounds unsigned offsets
+  ---
+  duration_ms: 202.777833
+  type: 'test'
+  ...
+# Subtest: fake carrier: program errors, extra proposals, forged reports and trailing output never publish staged proposals
+ok 77 - fake carrier: program errors, extra proposals, forged reports and trailing output never publish staged proposals
+  ---
+  duration_ms: 261.893441
+  type: 'test'
+  ...
+# Subtest: stale input and changed saved-world verification reject before publication
+ok 78 - stale input and changed saved-world verification reject before publication
+  ---
+  duration_ms: 97.776241
+  type: 'test'
+  ...
+# Subtest: expiry and changed source consume unavailable proposals without publishing; live editor policy is rechecked
+ok 79 - expiry and changed source consume unavailable proposals without publishing; live editor policy is rechecked
+  ---
+  duration_ms: 141.111063
+  type: 'test'
+  ...
+# Subtest: an application with a lost reply has an unknown outcome and cannot be dispatched again
+ok 80 - an application with a lost reply has an unknown outcome and cannot be dispatched again
+  ---
+  duration_ms: 104.88002
+  type: 'test'
+  ...
+# Subtest: cancellation and disposal prevent publication of in-flight staged proposals
+ok 81 - cancellation and disposal prevent publication of in-flight staged proposals
+  ---
+  duration_ms: 84.130289
+  type: 'test'
+  ...
+# Subtest: native Rust VM: real source executes, verifies a zero-write preview, and applies through the existing World publisher
+ok 82 - native Rust VM: real source executes, verifies a zero-write preview, and applies through the existing World publisher
+  ---
+  duration_ms: 78.156775
+  type: 'test'
+  ...
+# Subtest: native Rust compiler: missing proposal capability fails before any callback, and source errors publish nothing
+ok 83 - native Rust compiler: missing proposal capability fails before any callback, and source errors publish nothing
+  ---
+  duration_ms: 36.154182
+  type: 'test'
+  ...
+# Subtest: one active request gates overlapping runs and applications; proposal IDs are confined to their host instance
+ok 84 - one active request gates overlapping runs and applications; proposal IDs are confined to their host instance
+  ---
+  duration_ms: 94.76205
+  type: 'test'
+  ...
+# Subtest: pending proposals have a bounded capacity and expire before the next admission
+ok 85 - pending proposals have a bounded capacity and expire before the next admission
+  ---
+  duration_ms: 1007.518859
+  type: 'test'
+  ...
+# Subtest: native CLI returns a verified proposal and an explicit separate World request without applying it
+ok 86 - native CLI returns a verified proposal and an explicit separate World request without applying it
+  ---
+  duration_ms: 390.479349
+  type: 'test'
+  ...
+# Subtest: cancellation after ordinary World publication returns unknown and consumes the opaque proposal
+ok 87 - cancellation after ordinary World publication returns unknown and consumes the opaque proposal
+  ---
+  duration_ms: 93.759545
+  type: 'test'
+  ...
+# Subtest: fake carrier: first-creation directories and shared animation fragment filling are saved, bounded, zero-write reads
+ok 88 - fake carrier: first-creation directories and shared animation fragment filling are saved, bounded, zero-write reads
+  ---
+  duration_ms: 816.506435
+  type: 'test'
+  ...
+# Subtest: fake carrier: behavior preview reviews full content and both changes; opaque application publishes exactly three files once
+ok 89 - fake carrier: behavior preview reviews full content and both changes; opaque application publishes exactly three files once
+  ---
+  duration_ms: 227.38858
+  type: 'test'
+  ...
+# Subtest: fake carrier: behavior capability denial precedes callbacks; invalid content, two proposals and error completion publish nothing
+ok 90 - fake carrier: behavior capability denial precedes callbacks; invalid content, two proposals and error completion publish nothing
+  ---
+  duration_ms: 565.790793
+  type: 'test'
+  ...
+# Subtest: fake carrier: domain reads are cached per program and require exact frozen World and scene source provenance
+ok 91 - fake carrier: domain reads are cached per program and require exact frozen World and scene source provenance
+  ---
+  duration_ms: 485.829021
+  type: 'test'
+  ...
+# Subtest: behavior proposal expiry, changed sources, cancelled completion and unknown publication never replay a command
+ok 92 - behavior proposal expiry, changed sources, cancelled completion and unknown publication never replay a command
+  ---
+  duration_ms: 521.071205
+  type: 'test'
+  ...
+# Subtest: native Rust VM: named animation directory and shared first-creation fill feed a verified behavior creation and single explicit application
+ok 93 - native Rust VM: named animation directory and shared first-creation fill feed a verified behavior creation and single explicit application
+  ---
+  duration_ms: 263.415917
+  type: 'test'
+  ...
+# Subtest: native CLI: behavior apply request preserves the exact verified host command and stays zero-write
+ok 94 - native CLI: behavior apply request preserves the exact verified host command and stays zero-write
+  ---
+  duration_ms: 271.884656
+  type: 'test'
+  ...
+# Subtest: behavior preview publication requires exact preview evidence, a fresh unchanged World and live proposal permission
+ok 95 - behavior preview publication requires exact preview evidence, a fresh unchanged World and live proposal permission
+  ---
+  duration_ms: 365.966348
+  type: 'test'
+  ...
+# Subtest: native Rust VM: capability admission rejects the whole behavior program before reads, and complete fill output is never truncated
+ok 96 - native Rust VM: capability admission rejects the whole behavior program before reads, and complete fill output is never truncated
+  ---
+  duration_ms: 88.34854
+  type: 'test'
+  ...
+# Subtest: trusted runtime injection keeps saved reads, proposal verification and explicit one-time World application independent of tool paths
+ok 97 - trusted runtime injection keeps saved reads, proposal verification and explicit one-time World application independent of tool paths
+  ---
+  duration_ms: 136.71178
+  type: 'test'
+  ...
+# Subtest: invalid trusted runtime descriptions and host shapes fail before execution or author publication
+ok 98 - invalid trusted runtime descriptions and host shapes fail before execution or author publication
+  ---
+  duration_ms: 126.571227
+  type: 'test'
+  ...
+# Subtest: injected host verification failure and live grant loss publish no proposal or author change
+ok 99 - injected host verification failure and live grant loss publish no proposal or author change
+  ---
+  duration_ms: 100.932047
+  type: 'test'
+  ...
+# Subtest: disposal cancels an injected host and closes it exactly once
+ok 100 - disposal cancels an injected host and closes it exactly once
+  ---
+  duration_ms: 15.966964
+  type: 'test'
+  ...
+# Subtest: catalog readiness separates runtime, live policy and missing domain inspection ports without constructing a host
+ok 101 - catalog readiness separates runtime, live policy and missing domain inspection ports without constructing a host
+  ---
+  duration_ms: 20.992693
+  type: 'test'
+  ...
+# Subtest: cancellation or disposal during async host creation retires the late host once without executing it
+ok 102 - cancellation or disposal during async host creation retires the late host once without executing it
+  ---
+  duration_ms: 34.755576
+  type: 'test'
+  ...
+# Subtest: source location appends one read while all 22 old signatures and three task operations remain exact
+ok 103 - source location appends one read while all 22 old signatures and three task operations remain exact
+  ---
+  duration_ms: 3.236675
+  type: 'test'
+  ...
+# Subtest: real Rust VM returns the complete same-port location under only World read, with no proposals or writes
+ok 104 - real Rust VM returns the complete same-port location under only World read, with no proposals or writes
+  ---
+  duration_ms: 29.818666
+  type: 'test'
+  ...
+# Subtest: real Rust VM preserves null and a nearest canonical ancestor rather than inventing an exact field range
+ok 105 - real Rust VM preserves null and a nearest canonical ancestor rather than inventing an exact field range
+  ---
+  duration_ms: 28.565025
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects forged location identity, malformed offsets and executable result accessors
+ok 106 - real Rust VM rejects forged location identity, malformed offsets and executable result accessors
+  ---
+  duration_ms: 145.433376
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects an oversized complete JSON scalar instead of shortening identities or location metadata
+ok 107 - real Rust VM rejects an oversized complete JSON scalar instead of shortening identities or location metadata
+  ---
+  duration_ms: 9.212643
+  type: 'test'
+  ...
+# Subtest: real Rust VM denies missing World read grant, unknown objects and malformed JSON Pointers before locate dispatch
+ok 108 - real Rust VM denies missing World read grant, unknown objects and malformed JSON Pointers before locate dispatch
+  ---
+  duration_ms: 47.355447
+  type: 'test'
+  ...
+# Subtest: real Rust VM cancellation retires a held locate result without publication or author dispatch
+ok 109 - real Rust VM cancellation retires a held locate result without publication or author dispatch
+  ---
+  duration_ms: 28.291268
+  type: 'test'
+  ...
+# Subtest: real Rust VM locates exact UTF-16 ranges in BOM/CRLF/non-BMP saved JSON through the ordinary World service
+ok 110 - real Rust VM locates exact UTF-16 ranges in BOM/CRLF/non-BMP saved JSON through the ordinary World service
+  ---
+  duration_ms: 346.92109
+  type: 'test'
+  ...
+# Subtest: real Rust VM refuses equal-byte external edits even with restored timestamps and the old frozen source context
+ok 111 - real Rust VM refuses equal-byte external edits even with restored timestamps and the old frozen source context
+  ---
+  duration_ms: 57.648911
+  type: 'test'
+  ...
+# Subtest: real Rust VM diagnoses missing or unsupported saved sources without author command dispatch
+ok 112 - real Rust VM diagnoses missing or unsupported saved sources without author command dispatch
+  ---
+  duration_ms: 68.436881
+  type: 'test'
+  ...
+# Subtest: real Rust VM malformed 1KiB pointer is rejected inside a separately killable process
+ok 113 - real Rust VM malformed 1KiB pointer is rejected inside a separately killable process
+  ---
+  duration_ms: 90.324129
+  type: 'test'
+  ...
+# Subtest: task scope adds three independently granted scalar reads while default World declarations stay exact
+ok 114 - task scope adds three independently granted scalar reads while default World declarations stay exact
+  ---
+  duration_ms: 3.243788
+  type: 'test'
+  ...
+# Subtest: task run capture detaches named strings and admits only an explicit task owner or null
+ok 115 - task run capture detaches named strings and admits only an explicit task owner or null
+  ---
+  duration_ms: 2.667551
+  type: 'test'
+  ...
+# Subtest: task catalog scope and run accessors reject without evaluating executable input
+ok 116 - task catalog scope and run accessors reject without evaluating executable input
+  ---
+  duration_ms: 0.568363
+  type: 'test'
+  ...
+# Subtest: task manifest requires runtime, host output port and independent strict-true read policy
+ok 117 - task manifest requires runtime, host output port and independent strict-true read policy
+  ---
+  duration_ms: 0.953546
+  type: 'test'
+  ...
+# Subtest: real Rust VM and the ordinary reader inspect the exact same owned Node task even with author root offline
+ok 118 - real Rust VM and the ordinary reader inspect the exact same owned Node task even with author root offline
+  ---
+  duration_ms: 146.772175
+  type: 'test'
+  ...
+# Subtest: task discovery needs no World capture, worker launch or author publication
+ok 119 - task discovery needs no World capture, worker launch or author publication
+  ---
+  duration_ms: 19.370696
+  type: 'test'
+  ...
+# Subtest: hosts without the shared task port advertise unavailable rather than a fabricated empty job
+ok 120 - hosts without the shared task port advertise unavailable rather than a fabricated empty job
+  ---
+  duration_ms: 6.56033
+  type: 'test'
+  ...
+# Subtest: strict task-read policy denies discovery reads and run admission independently of World grants
+ok 121 - strict task-read policy denies discovery reads and run admission independently of World grants
+  ---
+  duration_ms: 16.299418
+  type: 'test'
+  ...
+# Subtest: native Rust VM: current summary logs read one exact host task and preserve complete author bytes
+ok 122 - native Rust VM: current summary logs read one exact host task and preserve complete author bytes
+  ---
+  duration_ms: 45.145433
+  type: 'test'
+  ...
+# Subtest: native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds
+ok 123 - native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds
+  ---
+  duration_ms: 22.668404
+  type: 'test'
+  ...
+# Subtest: native logs never round a u64 cursor or split a surrogate pair at page edges
+ok 124 - native logs never round a u64 cursor or split a surrogate pair at page edges
+  ---
+  duration_ms: 30.135514
+  type: 'test'
+  ...
+# Subtest: native no-job read returns none and a new owner before verification invalidates it
+ok 125 - native no-job read returns none and a new owner before verification invalidates it
+  ---
+  duration_ms: 24.312839
+  type: 'test'
+  ...
+# Subtest: native wrong or replaced job IDs never read another output owner
+ok 126 - native wrong or replaced job IDs never read another output owner
+  ---
+  duration_ms: 8.583998
+  type: 'test'
+  ...
+# Subtest: native final verification binds job backend build snapshot and kind while allowing live state advancement
+ok 127 - native final verification binds job backend build snapshot and kind while allowing live state advancement
+  ---
+  duration_ms: 56.176884
+  type: 'test'
+  ...
+# Subtest: native task scope cannot execute World or proposal operations and World scope cannot gain task authority
+ok 128 - native task scope cannot execute World or proposal operations and World scope cannot gain task authority
+  ---
+  duration_ms: 23.113518
+  type: 'test'
+  ...
+# Subtest: native Rust compiler refuses a lost task grant before any operation callback
+ok 129 - native Rust compiler refuses a lost task grant before any operation callback
+  ---
+  duration_ms: 8.076578
+  type: 'test'
+  ...
+# Subtest: native pending task reads cancel only their VM consumer and do not cancel the execution job
+ok 130 - native pending task reads cancel only their VM consumer and do not cancel the execution job
+  ---
+  duration_ms: 14.417893
+  type: 'test'
+  ...
+# Subtest: native disposal and policy revocation during a read publish no late result
+ok 131 - native disposal and policy revocation during a read publish no late result
+  ---
+  duration_ms: 18.707929
+  type: 'test'
+  ...
+# Subtest: native malformed receipts and failed application verification do not publish a task report
+ok 132 - native malformed receipts and failed application verification do not publish a task report
+  ---
+  duration_ms: 20.018597
+  type: 'test'
+  ...
+# Subtest: native task summaries omit full plans raw event records and game/runtime state
+ok 133 - native task summaries omit full plans raw event records and game/runtime state
+  ---
+  duration_ms: 17.489422
+  type: 'test'
+  ...
+# Subtest: native plan observations keep absent admitted build IDs stable when a result plan appears
+ok 134 - native plan observations keep absent admitted build IDs stable when a result plan appears
+  ---
+  duration_ms: 9.217662
+  type: 'test'
+  ...
+# Subtest: native terminal job output may drain without granting job-cancellation authority
+ok 135 - native terminal job output may drain without granting job-cancellation authority
+  ---
+  duration_ms: 10.23678
+  type: 'test'
+  ...
+# Subtest: tool cache uses platform-local cache locations and ignores relative environment overrides
+ok 136 - tool cache uses platform-local cache locations and ignores relative environment overrides
+  ---
+  duration_ms: 1.692024
+  type: 'test'
+  ...
+# Subtest: presence discovery only stats an executable and does not run it
+ok 137 - presence discovery only stats an executable and does not run it
+  ---
+  duration_ms: 9.476431
+  type: 'test'
+  ...
+# Subtest: default cache discovery selects the fixed source revision without creating directories
+ok 138 - default cache discovery selects the fixed source revision without creating directories
+  ---
+  duration_ms: 9.973372
+  type: 'test'
+  ...
+# Subtest: prepare arguments require an explicit source and distinguish final output from cacheRoot
+ok 139 - prepare arguments require an explicit source and distinguish final output from cacheRoot
+  ---
+  duration_ms: 0.607595
+  type: 'test'
+  ...
+# Subtest: invalid preparation fails before creating an installation or invoking a build
+ok 140 - invalid preparation fails before creating an installation or invoking a build
+  ---
+  duration_ms: 121.736546
+  type: 'test'
+  ...
+# Subtest: vendored official SDK runtime matches its fixed-revision provenance and public entries import
+ok 141 - vendored official SDK runtime matches its fixed-revision provenance and public entries import
+  ---
+  duration_ms: 34.196445
+  type: 'test'
+  ...
+# Subtest: control runtime requires a live strict boolean capability before any transport, including after grant loss
+ok 142 - control runtime requires a live strict boolean capability before any transport, including after grant loss
+  ---
+  duration_ms: 39.79847
+  type: 'test'
+  ...
+# Subtest: control owns its busy state without invalidating its source; it blocks sibling editing and rejects dirty or changed editor state
+ok 143 - control owns its busy state without invalidating its source; it blocks sibling editing and rejects dirty or changed editor state
+  ---
+  duration_ms: 6.841952
+  type: 'test'
+  ...
+# Subtest: the real control HTTP transport uses fixed routes, bearer headers and caller cancellation without leaking action into the body
+ok 144 - the real control HTTP transport uses fixed routes, bearer headers and caller cancellation without leaking action into the body
+  ---
+  duration_ms: 3.362597
+  type: 'test'
+  ...
+# Subtest: native Lese: complete reference-game controls remain discoverable and a reviewed menu edit uses the ordinary field publisher
+ok 145 - native Lese: complete reference-game controls remain discoverable and a reviewed menu edit uses the ordinary field publisher
+  ---
+  duration_ms: 1872.026657
+  type: 'test'
+  ...
+1..145
+# tests 145
+# suites 0
+# pass 145
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7282.404682

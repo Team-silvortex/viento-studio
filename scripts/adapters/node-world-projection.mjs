@@ -3,6 +3,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createWorldProjection, canonicalJson } from '../../engine/world-projection.mjs';
 import { queryWorldProjection, validateWorldQuery } from '../../engine/world-query.mjs';
+import { queryWorldSourceLocation } from '../../engine/world-source-query.mjs';
+import { queryProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { createError } from '../../engine/service-error.mjs';
 import { readWorkspace, readRegistry, resolveAssetRoot, walkFiles } from '../lib/workspace.mjs';
 import { projectDefinition, resolveDocumentDefinition, workspacePaths } from '../lib/project-layout.mjs';
@@ -89,8 +91,16 @@ export function createWorldQueryService(root, { readSnapshot = readWorldSnapshot
   if (typeof readSnapshot !== 'function') throw new TypeError('World queries require a trusted snapshot reader.');
   let reading = null;
   return async (query = {}) => {
-    validateWorldQuery(query);
-    if (!reading) reading = Promise.resolve(readSnapshot(root)).then(observed => observed.projection).finally(() => { reading = null; });
-    return queryWorldProjection(await reading, query);
+    const input = validateWorldQuery(query);
+    if (!reading) reading = Promise.resolve(readSnapshot(root)).finally(() => { reading = null; });
+    const observed = await reading;
+    if (input.command === 'project.capabilities') return queryProjectCapabilities(observed, input);
+    if (input.command === 'object.locate') {
+      // Only this query initializes the core; existing projection-only reads
+      // keep their current carrier and never depend on the new operation.
+      await import('./node-studio-core.mjs');
+      return queryWorldSourceLocation(observed, input);
+    }
+    return queryWorldProjection(observed.projection, input);
   };
 }

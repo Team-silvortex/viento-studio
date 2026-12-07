@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: independent source-query capability leaves existing protocol and metadata unchanged
+ok 1 - independent source-query capability leaves existing protocol and metadata unchanged
+  ---
+  duration_ms: 1.2467
+  type: 'test'
+  ...
+# Subtest: real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+ok 2 - real Rust WASM matches generic source ranges including BOM CRLF prototype keys and isolated decoded surrogate keys
+  ---
+  duration_ms: 10.074927
+  type: 'test'
+  ...
+# Subtest: source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+ok 3 - source ranges preserve exact number string and whitespace lexemes without serializing semantic values
+  ---
+  duration_ms: 0.479302
+  type: 'test'
+  ...
+# Subtest: bounded complete batches preserve order duplicate query requests root scalars and no-match results
+ok 4 - bounded complete batches preserve order duplicate query requests root scalars and no-match results
+  ---
+  duration_ms: 3.691107
+  type: 'test'
+  ...
+# Subtest: syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+ok 5 - syntax and decoded duplicate keys reject an entire batch and do not poison the next native computation
+  ---
+  duration_ms: 2.60813
+  type: 'test'
+  ...
+# Subtest: source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+ok 6 - source content enforces scalar UTF-8 bytes while escaped surrogate JSON remains available
+  ---
+  duration_ms: 2.229524
+  type: 'test'
+  ...
+# Subtest: scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+ok 7 - scanner depth boundary stays unchanged and pure query errors do not mutate legacy Rust sessions
+  ---
+  duration_ms: 1.498968
+  type: 'test'
+  ...
+# Subtest: pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+ok 8 - pointer inputs are canonical exact records with strict bounded UTF-16 units and boolean nearest
+  ---
+  duration_ms: 3.238062
+  type: 'test'
+  ...
+# Subtest: data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+ok 9 - data-only capture rejects getters serializers sparse arrays symbols and class instances without executing them
+  ---
+  duration_ms: 0.394547
+  type: 'test'
+  ...
+# Subtest: capture detaches caller unit arrays before crossing the core boundary
+ok 10 - capture detaches caller unit arrays before crossing the core boundary
+  ---
+  duration_ms: 0.316009
+  type: 'test'
+  ...
+# Subtest: receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+ok 11 - receipt guard rejects foreign counts pointers unsafe offsets split surrogates and invented nearest scalars
+  ---
+  duration_ms: 0.410076
+  type: 'test'
+  ...
+# Subtest: fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+ok 12 - fresh native JSON-lines and real WASM agree across valid UTF16 query source and strict invalid batches
+  ---
+  duration_ms: 11.556601
+  type: 'test'
+  ...
+# Subtest: a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+ok 13 - a real older protocol-1 WASM retains geometry while source-query reports unavailable independently
+  ---
+  duration_ms: 7.881455
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.153194

@@ -1,0 +1,34 @@
+{
+  "status": "reviewed",
+  "pendingFindings": [],
+  "scope": "Independent read-only review of core saved capability query, HTTP/CLI binding, GUI session ownership and receipt validation; Lese production reviewed separately by root.",
+  "checks": [
+    "Registered requirement scope never claims host availability",
+    "Explicit invalid/null declarations remain invalid and raw payload is not returned",
+    "Expected World revision and project identity bind the captured saved snapshot",
+    "Accessor/custom/forged receipt rejected by strict detached capture and recomputed registry plan",
+    "GUI pending sessions retire on close/reopen/refresh/workspace object replacement",
+    "Template fields and dirty/busy ownership remain independent of read-only query",
+    "No executable/plugin/workload schema/engine authority added"
+  ],
+  "tests": {
+    "total": 16,
+    "pass": 16,
+    "skip": 0,
+    "fail": 0,
+    "log": "review-core-ui.log"
+  },
+  "sourceHashes": {
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/world-query.mjs": "61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/world.mjs": "d073a37b87adbd6bdb2cd6ca4eaeaa8776ad1cc5f93daa3173581b63bf544c04",
+    "web/modules/app-project-capabilities.js": "3c8bed96469fff86a1f69c6ffa4eb12b338bb37e0f370cc598cb8a39571ad066",
+    "web/modules/app-project-settings.js": "f901701f50280cc38e1dfaf422a6ead5fe2ab00a48d37020731c02cca3495794",
+    "web/editor-layout.css": "aa9cb05205bd5652b8bed6a2e439cff68cbe7a5543297c43ccbf7293e109b74c",
+    "web/i18n/en.js": "86f192ed36ceabed26aff1a493fae27effc23b4a7e764b42443806180c812b10",
+    "web/i18n/ja.js": "415a26264c622146f91960c819e83249f194a03cf3661c27c0f1bcf9fdf243e3",
+    "scripts/tests/project-capabilities.test.mjs": "6c6a6b89dc6295b5eb2f17529096f94b69597e457b22392918eea39871705e14",
+    "scripts/tests/project-capabilities-ui.test.mjs": "a8216b5b10b92d59a3351c7806f9e06663a7eb37a7e76e0d4f162b1747c243b3"
+  }
+}

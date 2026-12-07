@@ -3,7 +3,11 @@
 
 Studio separates project requirements, module implementations, GUI composition, host permissions, and execution backends. See [Architecture](ARCHITECTURE.md) for the system and [Project templates](PROJECT_TEMPLATES.md) for template data. The [retained Chinese reference](STUDIO_MODULES.zh-CN.md) preserves the exact document before the English-first revision; it is a dated reference, not a second current specification.
 
-Source **0.3.3** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
+Source **0.3.5** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
+
+## Read saved project requirements
+
+Project settings, HTTP/World CLI and Lese now read the same [saved project capability directory](PROJECT_CAPABILITIES.md). It reuses this registry and v1 profile without introducing a new workload schema. It describes registered requirements; actual browser feature/port composition, host permission and engine/tool readiness retain independent owners. Explicit null remains an invalid declaration rather than absence.
 
 <a id="系统的五层边界"></a>
 ## Five system boundaries
@@ -45,7 +49,7 @@ Media references may receive an optional single-resource export function. Disabl
 | `org.viento.settings` | Workbench settings and language initialization |
 | `org.viento.project` | Project document types and template configuration |
 | `org.viento.world` | World queries/commands, object and projection authoring |
-| `org.viento.leselang-control` | Saved-state World/authoring queries and property/first-behavior proposals through an external Rust VM; `workbench.leselang`; depends on document and World; explicit single-use apply uses existing World publishers |
+| `org.viento.leselang-control` | Saved-state World/authoring queries and property/first-behavior/first-physics proposals through an external Rust VM; `workbench.leselang`; depends on document and World; explicit single-use apply uses existing World publishers |
 | `org.viento.export` | Project export and resource packages |
 | `org.viento.media` | Image, video, and audio references |
 | `org.viento.build` | Current combined 2D preview, recipe, backend-project, and execution workspace; independent first-create controllers expose `scene.authoring.behavior-creation`, `scene.authoring.audio-creation`, `scene.authoring.animation-creation`, and `scene.authoring.physics2d-creation` |
@@ -125,7 +129,7 @@ The physics renderer has mutually exclusive `view|offset|resize` modes and optio
 
 ## Bounded source worker
 
-The working-tree source-layout editor uses `sceneSourceTasks` for its initial source inspection, full-text review patch and final host apply check. This is a trusted internal port for the two existing stateless Rust source operations, not a registered module, new capability or generic RPC interface. The registry remains **24 modules / 46 capabilities**. Lese's twenty-two operation signatures and grants are unchanged.
+The source-layout editor uses `sceneSourceTasks` for its initial source inspection, full-text review patch and final host apply check. This is a trusted internal port for the two existing stateless Rust source operations, not a registered module, new capability or generic RPC interface. The registry remains **24 modules / 46 capabilities**. That worker slice preserved its then-current twenty-two Lese operation signatures and grants; the current catalog has 32 saved-World operations and three independent task reads.
 
 One module Worker runs one active request with no queue. Missing Worker support is an explicit failure; the source-layout route does not fall back to synchronous main-thread parsing/patching. Cancellation or timeout terminates that worker, and a later request can create another. Each layout session owns its abort signal; source/session changes, close and replaced owners retire pending results before any editor-memory application.
 

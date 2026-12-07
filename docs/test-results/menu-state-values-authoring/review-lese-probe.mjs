@@ -1,0 +1,37 @@
+import '/home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-studio-core.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { behaviorFixture, fingerprint, sceneId } from '/home/chiharukiryu/cdev/viento-studio/scripts/tests/helpers/world-behavior-create-fixture.mjs';
+import { createWorldQueryService } from '/home/chiharukiryu/cdev/viento-studio/scripts/adapters/node-world-projection.mjs';
+import { createLeselangService } from '/home/chiharukiryu/cdev/viento-studio/scripts/lib/leselang-service.mjs';
+import { createSceneBehaviorCreationService } from '/home/chiharukiryu/cdev/viento-studio/scripts/lib/scene-behavior-creation-service.mjs';
+import { createSceneBehaviorReferenceDirectoryService } from '/home/chiharukiryu/cdev/viento-studio/scripts/lib/scene-behavior-reference-directory-service.mjs';
+import { createNodeLeselangRuntime } from '/home/chiharukiryu/cdev/viento-studio/scripts/lib/leselang-runtime.mjs';
+import { createNodeOperationHost } from '/home/chiharukiryu/cdev/viento-studio/scripts/vendor/leselang/node/index.js';
+const root='/home/chiharukiryu/cdev/viento-studio',scratch='/tmp/viento-menu-state-authoring-20261207';
+const sourceFiles=['engine/leselang-control.mjs','engine/leselang-control-manifest.mjs','scripts/lib/leselang-service.mjs','scripts/lib/leselang-runtime.mjs','engine/project-menu-item-edit.mjs','engine/scene-behavior-create-menu.mjs','scripts/tests/leselang-menu-state-values.test.mjs'];
+const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async name=>[name,createHash('sha256').update(await fs.readFile(path.join(root,name))).digest('hex')])));
+const sourcesBefore=await hashes(), cleanups=[],t={after:fn=>cleanups.push(fn)},checks=[];
+const worker='/tmp/viento-leselang-prepared-worker/leselang-agent-worker';
+const assemblyId='00000000-0000-4000-8000-000000000080';
+try{
+ const f=await behaviorFixture(t),query=createWorldQueryService(f.root),v=await query({command:'world.inspect'});
+ await f.execute({command:'object.create',mode:'apply',worldId:v.worldId,baseRevision:v.revision,actorRef:{kind:'tool',id:'independent-values-boundary'},objectId:assemblyId,documentType:'scene',sourcePath:'documents/projects/state-probe.json',content:JSON.stringify({format:'viento-project-assembly',schemaVersion:1,title:'Independent state probe',sceneIds:[sceneId],entrySceneId:sceneId})});
+ const initial=await fingerprint(f.root),view=await query({command:'world.inspect'}),creation=createSceneBehaviorCreationService(f.root),refs=createSceneBehaviorReferenceDirectoryService({PROJECT_ROOT:f.root});
+ let writes=0;const grants=[];
+ const service=createLeselangService({queryWorld:query,executeWorldCommand:()=>{writes++;throw Error('unexpected writer');},inspectBehaviorCreation:x=>creation.inspect(x),inspectBehaviorReferences:x=>refs.inspect(x),canPropose:()=>false,runtime:createNodeLeselangRuntime({resolveTool:async()=>({available:true,executable:worker,protocolVersion:4}),createHost:options=>createNodeOperationHost({...options,grants:()=>{const g=options.grants();grants.push(g);return g;}})})});cleanups.push(()=>service.dispose());
+ const op='studio.behavior.creation.menu.set_values',program='fn main(scene: string, assembly: string, parameters: string, values: string) = '+op+'(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: "again", values_json: values)';
+ const run=(parameters,values)=>service.run({source:program,arguments:{scene:sceneId,assembly:assemblyId,parameters,values},expectedWorldId:view.worldId,expectedRevision:view.revision,allowProposals:false});
+ const base={display_mode:'scene',items_json:'[{"id":"again","label":"Again","command":"restart","values":{"x":-0,"text":"\\u754c"}}]',padding:''};
+ let parameters=JSON.stringify(base);parameters=parameters.replace('"padding":""','"padding":"'+'p'.repeat(4096-Buffer.byteLength(parameters))+'"');assert.equal(Buffer.byteLength(parameters),4096);
+ const exact=await run(parameters,'{"text":"界","x":0e0}');assert.equal(exact.status,'verified');assert.equal(exact.report.result.value,parameters);assert.equal(Buffer.byteLength(exact.report.result.value),4096);assert.deepEqual(exact.proposals,[]);checks.push('Exact 4096-byte complete outer scalar no-op retains -0 / escaped Unicode and is accepted by actual VM.');
+ const short=JSON.stringify({...base,padding:'p'.repeat(1800)}),values=JSON.stringify({text:'界'.repeat(1000)});assert.ok(Buffer.byteLength(short)<4096&&Buffer.byteLength(values)<4096);
+ let observed;try{await run(short,values);}catch(error){observed=error;}assert.ok(observed);assert.equal(observed.errorCode,'leselang_execution_failed');assert.ok(observed.payload.diagnostics.some(x=>x.code==='leselang_scalar_limit'));checks.push('Individually bounded Unicode input values cause complete UTF-8 outer overflow; actual VM rejects with scalar_limit, never truncates.');
+ const afterFailure=await run(short,'{}');assert.equal(afterFailure.status,'verified');assert.deepEqual(JSON.parse(JSON.parse(afterFailure.report.result.value).items_json)[0].values,{});assert.deepEqual(afterFailure.proposals,[]);checks.push('A failed overflow retires its run; next pure run succeeds with explicit empty values and no retained proposal.');
+ assert.equal(writes,0);assert.ok(grants.length&&grants.every(g=>g.length===1&&g[0]==='studio.world.read'));assert.deepEqual(await fingerprint(f.root),initial);checks.push('All runs use only World-read grant, dispatch zero author commands, and preserve every disposable-author byte.');
+ const sourcesAfter=await hashes();assert.deepEqual(sourcesAfter,sourcesBefore);
+ const report={status:'passed',checks,actualRustVM:true,worker,writerCalls:writes,sourceHashesBefore:sourcesBefore,sourceHashesAfter:sourcesAfter,fixtureAuthorUnchanged:true};
+ await fs.writeFile(path.join(scratch,'review-lese-probe.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+} finally {for(const cleanup of cleanups.reverse())await cleanup();}

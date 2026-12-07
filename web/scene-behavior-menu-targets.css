@@ -5,3 +5,11 @@
 .scene-behaviors-menu-fields > label:first-child { grid-column:1/-1; }
 .scene-behaviors-menu-tools > button { margin:0 8px 8px 0; }
 @media(max-width:700px) { .scene-behaviors-menu-fields { grid-template-columns:minmax(0,1fr); } }
+
+.project-menu-state-values { margin-top:14px; padding-top:10px; border-top:1px solid #33536a; min-width:0; }
+.project-menu-state-values > label,.project-menu-state-row label { display:grid; gap:5px; min-width:0; }
+.project-menu-state-values input,.project-menu-state-values select { width:100%; min-width:0; box-sizing:border-box; }
+.project-menu-state-values > button { margin:8px 8px 0 0; }
+.project-menu-state-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,0.8fr) minmax(0,1.3fr) auto; align-items:end; gap:8px; margin:10px 0; }
+.project-menu-state-row button { white-space:normal; }
+@media(max-width:640px) { .project-menu-state-row { grid-template-columns:minmax(0,1fr); } }

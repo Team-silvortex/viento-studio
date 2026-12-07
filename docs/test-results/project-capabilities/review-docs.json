@@ -1,0 +1,47 @@
+{
+  "status": "reviewed",
+  "resolvedFindings": [
+    {
+      "path": "docs/README.md",
+      "issue": "No discoverable new capability guide entry; root added link at107."
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "line": 203,
+      "issue": "Current Lese total still23/18reads; should26/21reads for the new appended capability queries."
+    }
+  ],
+  "checks": [
+    "English-primary scope and new general-workload intent remain distinct from implementation receipts",
+    "Existing0.5.0 2D authoring/delivery gates remain unchanged",
+    "Registered scope never implies host/tool/view readiness or write authority",
+    "Lese pages16, union registered/requested IDs, original23 exact prefix and3task separate",
+    "Complete4KiB scalar and missing-requested provider semantics match production",
+    "Explicit null/future/invalid profile is diagnostic rather than absence and unvalidated payload not returned",
+    "GUI read-only lazy session cannot override template dirty/busy/Save state",
+    "Ten guides contain380local file links, no missing files (fragment-anchor check remains root final audit)"
+  ],
+  "sourceHashes": {
+    "README.md": "b893d24671eaae1a9871fa2ac248a4fd519a4dd285ec852ece6b0a21e12155ae",
+    "docs/PROJECT_CAPABILITIES.md": "0f42efff4ebb1796f1105ab943bfea9ca3eb8a35e6b44099c27e2d7d078b86fc",
+    "docs/ARCHITECTURE.md": "9422186bd80fb650dc64737a1c011667758c3da1a283eb58aa1a42f273819d54",
+    "docs/ROADMAP.md": "6dee364f7233af3fd7ebe31fb6a2f97e87caa7468c62e4dc24d9e9e7c9411d19",
+    "docs/STATUS.md": "8f5b9d422388e521e830f9a2775882422200905db0e72d1b57b90af64788e5de",
+    "docs/WORLD_PROJECTION.md": "6903eb443caf68cab3a317a61108e51ec1aebf53d6f5e2229e890332d59a9951",
+    "docs/LESELANG_CONTROL.md": "3c9801a678f100c72240a39d810996e81d5b2b6766fc6d412a314392cca7299f",
+    "docs/STUDIO_MODULES.md": "5a57aaa5c486a9790a64cda2a98eb8eeb86c2493d73d26371b983d84e1cecb8f",
+    "engine/README.md": "1ce397f42383b97375e44f6ebc985a4b31ce94147f20f9f43615c2cf354a9e52",
+    "docs/README.md": "5ba79ae187631309ee7e20d1da15c1411df52508b780ac5b8aefe582c666544b"
+  },
+  "pendingFindings": [],
+  "scope": "Ten current English-primary guides only; final proof README/browser/full acceptance remains a separate root audit.",
+  "whitespaceOnlyAddendum": {
+    "path": "docs/README.md",
+    "change": "Removed exactly one extra terminal LF byte; all other document bytes and the other nine reviewed guide hashes are unchanged. Semantic review and resolved findings remain valid.",
+    "beforeSha256": "ec0ff869005a0e093674ce073b61ed739ab317f53b1648979695ad81cf109396",
+    "afterSha256": "5ba79ae187631309ee7e20d1da15c1411df52508b780ac5b8aefe582c666544b",
+    "removedBytes": 1,
+    "oldReview": "review-docs-before-whitespace.json",
+    "oldDocument": "docs-index-before-whitespace.md"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "independent-static-route-audit",
+  "ok": true,
+  "actionableFindings": [],
+  "reviewed": {
+    "AGENTS.md": "692cfd3adba77e2662f89d257a8d0435fd43f425b8dadfa9e916725ebf8bfd84",
+    "web/modules/app-scene-physics2d-create.js": "111b86c21b362db37ff78e6316c53bb6d76b5b290665e7aca2d0d1ffc1bc1460",
+    "web/modules/app-scene-physics2d.js": "1bc96d09938d3df3edec7c831f39770681cb95ae4ff95e3f8d8013683f696475",
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "engine/scene-physics2d-create-plan.mjs": "cb3bf5257d699723ccbd042c3b22c803905c2cf1e1b2ba50354f44e082e986c4",
+    "engine/world-physics2d-create.mjs": "5587ad5ea83a0c53df68703258803ed8a7e4debd6106ac31ae6c0946e39e6df7",
+    "scripts/lib/scene-physics2d-creation-service.mjs": "6ecec8e328784dbde7fc0aecc22edfd7f85c9ed9dd7e13d1e18955e92ec01eb7",
+    "examples/topdown-collect/documents/scripts/controller.txt": "595c8a28a1568ecf088a40fb2ac0415600832e03356c1f290e5c1f865dbae966",
+    "examples/topdown-collect/documents/scripts/zone.txt": "57f3dabe8d17087f29b05c5c22c5e1637186b74f88f73d293c7f33dd106dd061",
+    "scripts/tests/helpers/topdown-observer.gd": "3b8d13217e189563de2d433e6e8d9be1dd27cc6482dc2870d92d1ba578f1ad4d"
+  },
+  "boundedRoute": [
+    "first physical character created with reviewed transactional physics2d.create",
+    "existing Physics2D source opened through creator; additional sensor authored with Add body, named saved-instance target, Check, Apply local draft, then ordinary editor Save",
+    "controller and zone matching export parameters set through generic scalar authoring; controller requires score,health,door_open init",
+    "sensor native Area2D emits game.collect; controller increments score once; original sensor suppresses repeat entry"
+  ],
+  "requiredEvidence": [
+    "zero authored docs/assets/registrations before ordinary editing",
+    "all scene/source/physics/behavior/input/assembly/HUD author writes through normal GUI controls",
+    "same saved World real Rust VM pure parameter twin without second author writer",
+    "real Right movement across sensor, score/HUD increment, then genuine out/back crossing with no repeated count",
+    "immutable generated files and complete author source closure retained"
+  ],
+  "limitations": [
+    "No product change was independently validated by this static read. Await driver freeze and actual results.",
+    "No full Crystal Courtyard, win/loss, installer, persistent progress, offline handoff or full automation acceptance claim."
+  ]
+}

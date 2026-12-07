@@ -1,0 +1,124 @@
+{
+  "status": "passed",
+  "scope": "All new maintenance proof files except this inventory itself; no compiled binaries or duplicated full source/author trees. Test groups overlap and must not be summed.",
+  "fileCount": 29,
+  "totalBytesExcludingInventory": 140423,
+  "files": {
+    "README.md": {
+      "sha256": "b90d6eccf85a8612639d9a093ae9af242a934a8dd1f3aca84d598d0eef9ee1aa",
+      "bytes": 5952
+    },
+    "after-cleanup-contracts.json": {
+      "sha256": "744e20885a1a22f15e839b5b7d2f594d20439bb9a29411c54ca4a2d64167d70d",
+      "bytes": 548
+    },
+    "after-cleanup-contracts.log.gz": {
+      "sha256": "865652fc1d1fb402a9fb83a7b5063710dc065ad672b68624568fe789110f40c2",
+      "bytes": 2129
+    },
+    "atlas-check.json": {
+      "sha256": "544923e7cf51e7d2ea03e3eabe08245a9972c56d3573e52b63262cb04d5caf33",
+      "bytes": 749
+    },
+    "atlas-check.log": {
+      "sha256": "f4559ec5bf0e922aebae3a23d25df46d51fd7b823dde19bc397e5c48c435e5ca",
+      "bytes": 240
+    },
+    "author-final.json": {
+      "sha256": "9efa7c896db0a8f0288843befdf4190f5ab2cb7ea1efbbd2ccb63441355536a7",
+      "bytes": 4398
+    },
+    "cleanup-result.json": {
+      "sha256": "98af8cfaac74e2940d8d121ff0350a8938153ced6cdb6f913a76d9876f678fcc",
+      "bytes": 1712
+    },
+    "diff-check.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "disk-after-cleanup.txt": {
+      "sha256": "07d8f34b02cb6651f99ad0202329c96d5af8e686d8082c6689c621e8d4fc3f36",
+      "bytes": 296
+    },
+    "disk-audit-initial.json": {
+      "sha256": "c4c1b5591269c8542dd8b85ec41df2a0a5f7442137c6f5e05354b99b6e6408f4",
+      "bytes": 12292
+    },
+    "disk-audit.json": {
+      "sha256": "0cd19ade0ac23dc0c38990fbe356e4ad3825cfc1094267b11b428279d3750979",
+      "bytes": 15537
+    },
+    "disk-before.txt": {
+      "sha256": "386b5ab3f37da4d684e9894570db10c4e368e4ce2422a6e417f814f2932cbb22",
+      "bytes": 298
+    },
+    "distribution-audit.json": {
+      "sha256": "b54e31480ce2820da9b58bad398b02e1071462ee9c50356f52104dc3669e027c",
+      "bytes": 25446
+    },
+    "doc-links.json": {
+      "sha256": "e26bf0f7c20733f71ca52fc4fc342fb669eb2f249818b09da80ca69ac9dc6d61",
+      "bytes": 12822
+    },
+    "focused-final.log": {
+      "sha256": "bf86647ae2127a84c339d0032d0c330d0faa19976270f1ff91381a31423b8876",
+      "bytes": 7839
+    },
+    "git-repack.json": {
+      "sha256": "8dc85d928b5860b08949296b839f921a9ccbe4d9abb09f83152b5418a0eda650",
+      "bytes": 487
+    },
+    "maintenance-regression.json": {
+      "sha256": "6d9a948416eb9db913157185485020bd0e2905dc2a138bab27100198bf56b70d",
+      "bytes": 1848
+    },
+    "maintenance-regression.log.gz": {
+      "sha256": "f24d162a4444193ecf3f0ebfc153bc7e8c4f55080d578f1792e73033f6f8b2b6",
+      "bytes": 5993
+    },
+    "optional-python-missing.log": {
+      "sha256": "281047b12c05e752d352a2b4c731e19d5631f0cb2b345e4f7a8eb7b508ea237e",
+      "bytes": 464
+    },
+    "preservation-audit.py": {
+      "sha256": "e480975dd42b6d0c224775aad2b088d03b2c07211fcf3cb5546ed6dc2f1ab25a",
+      "bytes": 16068
+    },
+    "preservation-final.json": {
+      "sha256": "bdf5536956a0bc98aa4a5ea7b263a2736f2526341e83e3c2ad550247ecd5e23a",
+      "bytes": 7531
+    },
+    "results.json": {
+      "sha256": "8538f6838d5f498b7ea3e36e9d315fb533d1658df038dfbc9f256c4887673dd1",
+      "bytes": 2782
+    },
+    "review-cleanup-probe.json": {
+      "sha256": "105745c3cfbf043b6b0640fff75a705e8af0aa3be5afb54a6d424e038c5cabfa",
+      "bytes": 1134
+    },
+    "review-cleanup-probe.mjs": {
+      "sha256": "1f9a18cecadc933f3c979e28eed21b8b76a8edbdd3b812c7dfc71378d46cf809",
+      "bytes": 5213
+    },
+    "review-cleanup.json": {
+      "sha256": "b12815addb44390738f66adba75b2fb74627a785f86a6d443c81e8074f1f0dd0",
+      "bytes": 4841
+    },
+    "review-docs.json": {
+      "sha256": "7e128c31c6aa0a06bdb70592a3b3693d9f4cfed768d54d9865bb8a7a39225da9",
+      "bytes": 2368
+    },
+    "rust-apply.json": {
+      "sha256": "d3a7b24df8b6b3772c665b71a678629f224011ed269cdc7d2c00a7bc18a302e5",
+      "bytes": 576
+    },
+    "rust-empty-after.json": {
+      "sha256": "39469782e88b0c2854dd88640a95a319550db80a4e4d88c6937e91242cc5c9c6",
+      "bytes": 311
+    },
+    "rust-preview.json": {
+      "sha256": "f2320dbe9bb063a5b4063b6eb926875f7dfbee18c58ecd2cd7f877c15412a242",
+      "bytes": 549
+    }
+  }
+}

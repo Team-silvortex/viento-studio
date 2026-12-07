@@ -1,0 +1,213 @@
+TAP version 13
+# Subtest: project capability requirements distinguish absent, explicit null and valid declarations
+ok 1 - project capability requirements distinguish absent, explicit null and valid declarations
+  ---
+  duration_ms: 2.926506
+  type: 'test'
+  ...
+# Subtest: capability queries reject unsupported arguments before any saved snapshot read
+ok 2 - capability queries reject unsupported arguments before any saved snapshot read
+  ---
+  duration_ms: 1.271162
+  type: 'test'
+  ...
+# Subtest: all six starters use the same directory without template-based runtime assumptions or author writes
+ok 3 - all six starters use the same directory without template-based runtime assumptions or author writes
+  ---
+  duration_ms: 98.069049
+  type: 'test'
+  ...
+# Subtest: saved required missing and unsupported versions remain distinct from optional warnings
+ok 4 - saved required missing and unsupported versions remain distinct from optional warnings
+  ---
+  duration_ms: 10.848866
+  type: 'test'
+  ...
+# Subtest: receipts reject forged readiness, plans, provenance and executable accessors
+ok 5 - receipts reject forged readiness, plans, provenance and executable accessors
+  ---
+  duration_ms: 19.442069
+  type: 'test'
+  ...
+# Subtest: same-byte external profile edits with restored timestamps revoke earlier World receipts
+not ok 6 - same-byte external profile edits with restored timestamps revoke earlier World receipts
+  ---
+  duration_ms: 11.787653
+  type: 'test'
+  location: '/home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities.test.mjs:119:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    '{\n' +
+      '  "format": "viento-workspace",\n' +
+      '  "version": 3,\n' +
+      '  "id": "af01ef38-2482-4ac0-90fb-4d929d447a30",\n' +
+      '  "name": "通用工程 🦊",\n' +
+      '  "createdAt": 0,\n' +
+      '  "paths": {\n' +
+      '    "documents": "documents",\n' +
+      '    "templates": "templates",\n' +
+      '    "metadata": "metadata"\n' +
+      '  },\n' +
+      '  "assetStores": {\n' +
+      '    "main": {\n' +
+      '      "path": "assets"\n' +
+      '    }\n' +
+      '  },\n' +
+      '  "documentTypes": [\n' +
+      '    {\n' +
+      '      "id": "document",\n' +
+      '      "label": "文档",\n' +
+      '      "directory": "",\n' +
+      '      "parserProfile": "structured",\n' +
+      '      "template": "document.md"\n' +
+      '    }\n' +
+      '  ],\n' +
+      '  "projectTemplate": {\n' +
+      '    "packageId": "org.viento.blank",\n' +
+      '    "version": "1.0.0"\n' +
+      '  },\n' +
+      '  "studioProfile": {\n' +
+      '    "format": "viento-studio-profile",\n' +
+      '    "schemaVersion": 1,\n' +
+      '    "required": [\n' +
+      '      {\n' +
+      '        "capability": "document.edit",\n' +
+      '        "apiVersion": 1\n' +
+      '      }\n' +
+      '    ],\n' +
+      '    "optional": [\n' +
+      '      {\n' +
+      '        "capability": "future.robotics",\n' +
+      '        "apiVersion": 1\n' +
+      '      }\n' +
+      '    ]\n' +
+      '  }\n' +
+      '}\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    {
+      "format": "viento-workspace",
+      "version": 3,
+      "id": "af01ef38-2482-4ac0-90fb-4d929d447a30",
+      "name": "通用工程 🦊",
+      "createdAt": 0,
+      "paths": {
+        "documents": "documents",
+        "templates": "templates",
+        "metadata": "metadata"
+      },
+      "assetStores": {
+        "main": {
+          "path": "assets"
+        }
+      },
+      "documentTypes": [
+        {
+          "id": "document",
+          "label": "文档",
+          "directory": "",
+          "parserProfile": "structured",
+          "template": "document.md"
+        }
+      ],
+      "projectTemplate": {
+        "packageId": "org.viento.blank",
+        "version": "1.0.0"
+      },
+      "studioProfile": {
+        "format": "viento-studio-profile",
+        "schemaVersion": 1,
+        "required": [
+          {
+            "capability": "document.edit",
+            "apiVersion": 1
+          }
+        ],
+        "optional": [
+          {
+            "capability": "future.robotics",
+            "apiVersion": 1
+          }
+        ]
+      }
+    }
+    
+  actual: |-
+    {
+      "format": "viento-workspace",
+      "version": 3,
+      "id": "af01ef38-2482-4ac0-90fb-4d929d447a30",
+      "name": "通用工程 🦊",
+      "createdAt": 0,
+      "paths": {
+        "documents": "documents",
+        "templates": "templates",
+        "metadata": "metadata"
+      },
+      "assetStores": {
+        "main": {
+          "path": "assets"
+        }
+      },
+      "documentTypes": [
+        {
+          "id": "document",
+          "label": "文档",
+          "directory": "",
+          "parserProfile": "structured",
+          "template": "document.md"
+        }
+      ],
+      "projectTemplate": {
+        "packageId": "org.viento.blank",
+        "version": "1.0.0"
+      },
+      "studioProfile": {
+        "format": "viento-studio-profile",
+        "schemaVersion": 1,
+        "required": [
+          {
+            "capability": "document.edit",
+            "apiVersion": 1
+          }
+        ],
+        "optional": [
+          {
+            "capability": "future.robotics",
+            "apiVersion": 1
+          }
+        ]
+      }
+    }
+    
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/chiharukiryu/cdev/viento-studio/scripts/tests/project-capabilities.test.mjs:123:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: pending author recovery still fences project capability reads
+ok 7 - pending author recovery still fences project capability reads
+  ---
+  duration_ms: 6.678389
+  type: 'test'
+  ...
+# Subtest: actual HTTP and spawned World CLI return the same saved directory with full provenance
+ok 8 - actual HTTP and spawned World CLI return the same saved directory with full provenance
+  ---
+  duration_ms: 393.684595
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 631.88979

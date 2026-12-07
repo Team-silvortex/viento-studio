@@ -1,3 +1,4 @@
+import { setupSceneBehaviorCreateScalars } from './app-scene-behavior-create-scalars.js';
 import { setupSceneBehaviorCreateMenu } from './app-scene-behavior-create-menu.js';
 import { setupSceneBehaviorCreateAnimation } from './app-scene-behavior-create-animation.js';
 import { setupSceneBehaviorCreateAudio } from './app-scene-behavior-create-audio.js';
@@ -47,6 +48,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
       <p id="sceneBehaviorCreateIdentity" class="scene-behavior-create-note"></p>
       <label><span data-i18n="参数 JSON"></span><textarea id="sceneBehaviorCreateParameters" rows="5" spellcheck="false"></textarea></label>
       <p class="scene-behavior-create-note" data-i18n="每条绑定独立保存参数 JSON；无效或未完成的输入会保留，审阅时再检查。"></p>
+      <section id="sceneBehaviorCreateScalars" hidden></section>
       <section id="sceneBehaviorCreateParameterInterface" hidden></section>
       <section id="sceneBehaviorCreateMenu" hidden></section>
       <section id="sceneBehaviorCreateReferences" hidden></section>
@@ -134,6 +136,18 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     editEpoch++; draft.bindings.splice(index, 1); selectedBindingId = draft.bindings[Math.min(index, draft.bindings.length - 1)].bindingId;
     renderFields(); invalidate(); update(); el('BindingList').focus();
   }
+  let scalarParameters = null;
+  const hasParameterFormDraft = () => scalarParameters?.isDirty() === true;
+  function markDraft() {
+    dialog.dataset.dirty = String(Boolean(suspended || !saved && (dirty || draft && signature() !== baseline || hasParameterFormDraft())));
+  }
+  scalarParameters = typeof setupSceneBehaviorCreateScalars === 'function' ? setupSceneBehaviorCreateScalars({ container: el('Scalars'), translate: t,
+    getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
+      current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(), session: owner, catalog,
+      source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId,
+      backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, content: bindingFields().parametersContent }; },
+    onUse: applyChosenString, onDirtyChange: () => { if (dialog.open && !disposed) update(); else markDraft(); },
+  }) : null;
   const parameterInterface = typeof setupSceneBehaviorCreateParameters === 'function' ? setupSceneBehaviorCreateParameters({ container: el('ParameterInterface'), translate: t,
     getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
       current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(), session: owner, catalog,
@@ -201,7 +215,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     ...JSON.parse(requested.content).bindings.map(binding => binding.implementation.sourceObjectId)])].sort();
   function update() {
     if (disposed) return;
-    translatePage(dialog); dialog.dataset.dirty = String(Boolean(suspended || !saved && (dirty || draft && signature() !== baseline))); dialog.setAttribute('aria-busy', String(Boolean(phase || scriptRequest)));
+    translatePage(dialog); markDraft(); dialog.setAttribute('aria-busy', String(Boolean(phase || scriptRequest)));
     el('Fields').hidden = !catalog; el('Fields').disabled = !canView();
     for (const name of fields) el(name).disabled = !canChange();
     el('BindingList').disabled = !canView();
@@ -211,13 +225,13 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     el('Empty').hidden = !catalog || catalog.sources.length > 0;
     el('Scene').textContent = catalog ? t('场景：{0} · {1}', catalog.scene.sourcePath, catalog.scene.objectId) : '';
     el('Identity').textContent = draft ? t('新文档身份：{0} · 绑定身份：{1}', draft.objectId, selectedBindingId) : '';
-    el('Check').disabled = !canChange() || !catalog.sources.length;
-    el('Save').disabled = !canChange() || !approval();
+    el('Check').disabled = !canChange() || hasParameterFormDraft() || !catalog.sources.length;
+    el('Save').disabled = !canChange() || hasParameterFormDraft() || !approval();
     el('Open').hidden = !saved; el('Open').disabled = Boolean(phase) || !saved || !refreshed || !owns();
     el('Check').hidden = Boolean(saved); el('Save').hidden = Boolean(saved);
     el('NewScript').hidden = typeof requestScriptCreation !== 'function';
-    el('NewScript').disabled = !canChange() || !behaviorProfiles.some(item => item.id === el('Profile').value);
-    el('Refresh').disabled = Boolean(phase || scriptRequest) || !owns();
+    el('NewScript').disabled = !canChange() || hasParameterFormDraft() || !behaviorProfiles.some(item => item.id === el('Profile').value);
+    el('Refresh').disabled = Boolean(phase || scriptRequest) || hasParameterFormDraft() || !owns();
     el('Close').disabled = Boolean(phase || scriptRequest); el('Cancel').disabled = Boolean(phase || scriptRequest);
     el('Review').hidden = !preview; el('SourceText').textContent = preview?.request.content || '';
     el('Relations').replaceChildren();
@@ -225,7 +239,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
       const item = document.createElement('li'); item.textContent = `${from} → ${kind} → ${to}`; el('Relations').append(item);
     }
     el('Status').textContent = t(message); el('Details').textContent = details;
-    parameterInterface?.refresh(); menu?.refresh(); references?.refresh(); audio?.refresh(); animation?.refresh();
+    scalarParameters?.refresh(); parameterInterface?.refresh(); menu?.refresh(); references?.refresh(); audio?.refresh(); animation?.refresh();
   }
   function validateCatalog(value) {
     if (!exact(value, ['format', 'schemaVersion', 'worldId', 'baseRevision', 'documentRoot', 'documentTypes', 'scene', 'sources'])
@@ -299,6 +313,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     catch (error) { if (owns(generation, true)) { message = '行为已保存，但目录刷新失败。请重新读取工程，勿重复创建。'; details = error.message || ''; } }
   }
   async function read() {
+    if (hasParameterFormDraft()) return;
     if (phase || scriptRequest || !owns()) return; capture(); const generation = epoch; catalogReadEpoch++; phase = 'read'; setBusy(true); message = '正在读取行为创建目录…'; details = ''; update();
     try {
       if (saved) await synchronize(generation);
@@ -319,6 +334,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     finally { if (generation === epoch && !disposed) { phase = ''; setBusy(false); update(); } }
   }
   async function run(mode) {
+    if (hasParameterFormDraft()) { message = '请先填入或放弃参数表单修改，再审阅行为。'; update(); return; }
     if (!canChange() || mode === 'apply' && !approval()) { if (!phase && preview && !approval()) { invalidate(); update(); } return; }
     let requested; try { requested = mode === 'apply' ? { ...clone(preview.request), mode } : request(); } catch (error) { preview = null; message = error.uiKey; update(); return; }
     const generation = epoch, inputSignature = signature(); phase = mode; setBusy(true); details = ''; message = mode === 'apply' ? '正在保存行为文档与关系…' : '正在审阅行为文档与关系…'; update();
@@ -348,8 +364,8 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   }
   function close() {
     if (phase || scriptRequest || suspended) return false;
-    if (!saved && draft && (dirty || signature() !== baseline) && !window.confirm(t('丢弃本次行为创建设置？尚未提交的内容不会写入工程。'))) return false;
-    epoch++; scriptRequestSequence++; returnOrigin = null; owner = null; catalog = null; draft = null; preview = null; dirty = false; dialog.dataset.dirty = 'false'; dialog.close(); return true;
+    if (!saved && draft && (dirty || signature() !== baseline || hasParameterFormDraft()) && !window.confirm(t('丢弃本次行为创建设置？尚未提交的内容不会写入工程。'))) return false;
+    epoch++; scriptRequestSequence++; returnOrigin = null; owner = null; catalog = null; draft = null; preview = null; dirty = false; scalarParameters?.reset(); dialog.dataset.dirty = 'false'; dialog.close(); return true;
   }
   async function navigate() {
     if (phase || !saved || !refreshed || !owns()) return;
@@ -365,7 +381,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   const sceneIdentityKeys = ['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'];
   function scriptIntent(allowRequested = false) {
     const profile = behaviorProfiles.find(item => item.id === el('Profile').value);
-    if (!(allowRequested ? canEditDraft() : canChange()) || !profile) return null;
+    if (hasParameterFormDraft() || !(allowRequested ? canEditDraft() : canChange()) || !profile) return null;
     return Object.freeze({ worldId: catalog.worldId, documentRoot: catalog.documentRoot,
       scene: Object.freeze(Object.fromEntries(sceneIdentityKeys.map(key => [key, catalog.scene[key]]))), backendId: profile.backendId, language: profile.language });
   }
@@ -393,7 +409,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     if (disposed || phase || !suspended || suspended.ticket !== ticket) return false;
     epoch++; scriptRequestSequence++; suspended = null; returnOrigin = null; scriptRequest = false;
     owner = null; catalog = null; draft = null; preview = null; selectedBindingId = ''; baseline = ''; dirty = false;
-    message = ''; details = ''; update(); return true;
+    message = ''; details = ''; scalarParameters?.reset(); update(); return true;
   }
   async function resumeFromScript(ticket, options = {}) {
     if (disposed || !suspended || suspended.ticket !== ticket || dialog.open || !eligible() || getContext().sceneId !== suspended.intent.scene.objectId
@@ -436,11 +452,11 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     open(sceneId) {
       if (suspended || dialog.open || !eligible() || getContext().sceneId !== sceneId) return false;
       epoch++; returnOrigin = null; scriptRequest = false; scriptRequestSequence++; const context = getContext(); owner = { session: context.session, sceneId, sourceToken: context.sourceToken }; opener = document.activeElement;
-      catalog = null; draft = null; selectedBindingId = ''; preview = null; saved = null; refreshed = false; uncertain = false; needsRefresh = false; dirty = false; baseline = ''; phase = ''; message = ''; details = '';
+      scalarParameters?.reset(); catalog = null; draft = null; selectedBindingId = ''; preview = null; saved = null; refreshed = false; uncertain = false; needsRefresh = false; dirty = false; baseline = ''; phase = ''; message = ''; details = '';
       dialog.showModal(); update(); void read(); return true;
     },
     suspendForScript, resumeFromScript, discardSuspended,
     setAvailable(value, commands = []) { enabled = value === true; supported = Array.isArray(commands) && commands.includes('behavior.create'); if (dialog.open) { if (!enabled || !supported) { preview = null; if (owner) owner.invalidated = true; } update(); } },
-    dispose() { if (disposed) return; disposed = true; epoch++; scriptRequestSequence++; suspended = null; returnOrigin = null; scriptRequest = false; if (phase && phase !== 'open') setBusy(false); phase = ''; owner = null; parameterInterface?.dispose(); menu?.dispose(); references?.dispose(); audio?.dispose(); animation?.dispose(); if (typeof unsubscribe === 'function') unsubscribe(); dialog.close(); dialog.remove(); },
+    dispose() { if (disposed) return; disposed = true; epoch++; scriptRequestSequence++; suspended = null; returnOrigin = null; scriptRequest = false; if (phase && phase !== 'open') setBusy(false); phase = ''; owner = null; scalarParameters?.dispose(); parameterInterface?.dispose(); menu?.dispose(); references?.dispose(); audio?.dispose(); animation?.dispose(); if (typeof unsubscribe === 'function') unsubscribe(); dialog.close(); dialog.remove(); },
   });
 }

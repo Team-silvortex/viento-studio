@@ -1,0 +1,47 @@
+{
+  "format": "viento-json-source-profile-notes",
+  "schemaVersion": 1,
+  "report": "profile/attempt-1/profile.json",
+  "reportSha256": "cf4577de54316b1a88fee0c8c6a79388e3cbd06c35e8c90018549519d340b90a",
+  "nativeBinary": {
+    "path": "/tmp/viento-json-source-query/core-target/debug/viento-core",
+    "buildProfile": "debug",
+    "basis": "Cargo target/debug output from the production source conformance build; no optimized native performance conclusion."
+  },
+  "wasmBinary": {
+    "buildProfile": "release",
+    "basis": "scripts/build-studio-core.mjs invokes Cargo --release for wasm32-unknown-unknown.",
+    "bytes": 774079,
+    "sha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "sampleScope": {
+    "cases": 12,
+    "iterationsPerCase": 80,
+    "sourceBytes": [
+      1258,
+      7399,
+      64753,
+      130276
+    ],
+    "queryCounts": [
+      1,
+      16,
+      64
+    ]
+  },
+  "results": {
+    "allLocationsEquivalent": true,
+    "warmWasmSlowerCases": 12,
+    "warmWasmOverJsMeanRatioMin": 1.5067160738005514,
+    "warmWasmOverJsMeanRatioMax": 19.559927474715803,
+    "nativeStartupMeanMs": 3.6998102000000017,
+    "wasmProcessThroughFirstCallMs": [
+      41.852627,
+      45.480597999999986,
+      41.140322,
+      42.100052000000005,
+      46.05861399999998
+    ]
+  },
+  "interpretation": "The narrow native domain is validated for portable semantics and ownership. This profile does not demonstrate a speedup. It includes bridge and I/O overhead; debug native process timings do not benchmark optimized native Rust. No GPU, RSS, native Studio or production-project capacity claim."
+}

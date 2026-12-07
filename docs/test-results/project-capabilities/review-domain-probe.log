@@ -1,0 +1,93 @@
+{
+  "status": "passed",
+  "findings": [],
+  "assertionGroups": 12,
+  "assertions": [
+    "256 maximum-length unique requirements survive detached capture",
+    "default directory remains declared active, with no host verification or request grant",
+    "explicit null undefined future and malformed profile declarations are invalid and hide payload",
+    "forged plans provenance scope and readiness fail closed",
+    "all nested executable properties reject without invocation",
+    "cycles sparse arrays non-data prototypes reserved keys symbols hidden fields reject",
+    "large near-budget plain data rejects promptly after bounded traversal",
+    "depth budget rejects without stack exhaustion",
+    "receipt is immutable and detached at all graph edges",
+    "saved query rejects foreign project and stale World revision",
+    "descriptor exposes read authority with no effects and no profile payload argument",
+    "unsupported inputs reject before saved snapshot reads"
+  ],
+  "measures": [
+    {
+      "name": "256 maximum-length unique requirements survive detached capture",
+      "ms": 14.710276000000007
+    },
+    {
+      "name": "default directory remains declared active, with no host verification or request grant",
+      "ms": 0.605513000000002
+    },
+    {
+      "name": "explicit null undefined future and malformed profile declarations are invalid and hide payload",
+      "ms": 1.8435070000000024
+    },
+    {
+      "name": "forged plans provenance scope and readiness fail closed",
+      "ms": 59.47246600000001
+    },
+    {
+      "name": "all nested executable properties reject without invocation",
+      "ms": 5.7948410000000194
+    },
+    {
+      "name": "cycles sparse arrays non-data prototypes reserved keys symbols hidden fields reject",
+      "ms": 6.760460999999992
+    },
+    {
+      "name": "large near-budget plain data rejects promptly after bounded traversal",
+      "ms": 39.10590499999998
+    },
+    {
+      "name": "depth budget rejects without stack exhaustion",
+      "ms": 2.5758849999999995
+    },
+    {
+      "name": "receipt is immutable and detached at all graph edges",
+      "ms": 8.558132999999998
+    },
+    {
+      "name": "saved query rejects foreign project and stale World revision",
+      "ms": 2.5389559999999847
+    },
+    {
+      "name": "descriptor exposes read authority with no effects and no profile payload argument",
+      "ms": 0.4613549999999975
+    }
+  ],
+  "inputHashesBefore": {
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/world-query.mjs": "61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded",
+    "engine/studio-modules.mjs": "ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62",
+    "engine/canonical-json.mjs": "44604f12be2a7619783e5928641e5d573cfde7ff0b5bdf30428e632966b72831",
+    "engine/world-projection.mjs": "81630357629d2665a7cd52a99ae970801aca5d02897a80373695939cc638542d",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/tests/project-capabilities.test.mjs": "6c6a6b89dc6295b5eb2f17529096f94b69597e457b22392918eea39871705e14"
+  },
+  "inputHashesAfter": {
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/world-query.mjs": "61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded",
+    "engine/studio-modules.mjs": "ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62",
+    "engine/canonical-json.mjs": "44604f12be2a7619783e5928641e5d573cfde7ff0b5bdf30428e632966b72831",
+    "engine/world-projection.mjs": "81630357629d2665a7cd52a99ae970801aca5d02897a80373695939cc638542d",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/tests/project-capabilities.test.mjs": "6c6a6b89dc6295b5eb2f17529096f94b69597e457b22392918eea39871705e14"
+  },
+  "gettersInvoked": 0,
+  "maxProfile": {
+    "required": 128,
+    "optional": 128,
+    "tokenLength": 192,
+    "requests": 256,
+    "diagnostics": 256,
+    "receiptBytes": 288531
+  },
+  "node": "v24.21.0"
+}

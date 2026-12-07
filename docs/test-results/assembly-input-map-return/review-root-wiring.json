@@ -1,0 +1,87 @@
+{
+  "status": "reviewed",
+  "scope": "Independent read-only review of root coordinator/runtime/system/build deltas against baseline; the separately authored input-map view was excluded. One confirmed root build P2 was repaired on explicit parent authorization, with six real-controller integration regressions. No other repository edits were made.",
+  "sourceHashes": {
+    "web/modules/app-assembly-input-map-return.js": "f749b0e9bd65076fc3ccff26efe12454f581b8e9b1fd06ac33118f08ff81a6a4",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "web/modules/app-studio-system.js": "b6215ad20a70d6fc029073091d57fd5293feab3dfad01741487e0ee4d215244b",
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs": "8703eab6fd372ef5b421f5be7e81b9a4ac7482c1fbec8165006968ab218440c7"
+  },
+  "baselineHashes": {
+    "web/modules/app-assembly-input-map-return.js": null,
+    "web/modules/app-runtime.js": "2a533d0a5f385d8334de1332d26fe53394a6fa36c6fef96f2803f2dece0154bd",
+    "web/modules/app-studio-system.js": "8f1dcebca1892444a3c0d4c2122e906908b1c9a005095c7bf4d0f38d3f2f8b32",
+    "web/modules/app-project-build.js": "f903da5bd5c8c9d01e4016a4cf12e115aaadd81f19564cd82e33b852cf994918",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs": null
+  },
+  "pendingFindings": [],
+  "resolvedFindings": [
+    {
+      "priority": 2,
+      "title": "Empty-project assembly could suspend but never resume",
+      "file": "web/modules/app-project-build.js",
+      "line": 987,
+      "beforeSourceSha256": "c1640baae185b00b907e31cb89b58e523c84d028401cd35698c964cece01a037",
+      "reproduction": {
+        "assemblyEntryEnabled": true,
+        "suspensionAccepted": true,
+        "result": false,
+        "resumeCalled": 0,
+        "buildClosed": true
+      },
+      "fix": "A selected target must still exist when nonempty; an empty selection delegates retained draft/catalog validation to the assembly owner. Optional continuation ports are supplied only for actual functions, preserving legacy four-key assembly ports.",
+      "regressions": "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+      "closed": true
+    }
+  ],
+  "verification": [
+    {
+      "scope": "Coordinator, Studio composition, actual input-map host and existing build view",
+      "log": "/tmp/viento-assembly-input-map-return-20261207/review-root-tests.log",
+      "passed": 76,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Independent batch began before the two narrow build fixes; the changed handoff and legacy assembly port paths were separately rerun below."
+    },
+    {
+      "scope": "New actual build-controller wiring tests plus all existing project-assembly/build integration tests",
+      "log": "/tmp/viento-assembly-input-map-return-20261207/review-build-fix-tests.log",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "newTests": 6
+    },
+    {
+      "scope": "Actual runtime existing-map/explicit-create/owned-busy/ordinary draft probe",
+      "result": {
+        "assertionsExecuted": 22,
+        "ordinaryMode": "edit",
+        "forcedMode": "create",
+        "interleavedIntentTokenStable": true,
+        "ownedBusyTokenStable": true,
+        "unrelatedSaveBusyRejected": true,
+        "createdOnlyOrdinaryDraft": true,
+        "authorWrites": 0
+      },
+      "script": "/tmp/viento-assembly-input-map-return-20261207/review-runtime-intent-probe.mjs"
+    },
+    {
+      "scope": "Changed build/new-test diff whitespace",
+      "result": "passed"
+    }
+  ],
+  "checks": [
+    "Intent-neutral canEdit/canCreate observation avoids default render revoking forced create.",
+    "Runtime retains both explicit create mode checks before creating a local draft; ordinary Save remains separate.",
+    "Coordinator source identity uses editor/load/content/scene epochs independent of owned World-read busy changes, while unrelated write/loading work rejects late returns.",
+    "Workspace and source guards remain bound to the return attempt; caller callbacks cannot replace a later capsule.",
+    "Failed build refresh, missing selected target and child stale-directory rejection close build modal and preserve a retryable suspended capsule.",
+    "Studio composition injects only declared local ports and does not expose sibling controllers or add a write permission."
+  ],
+  "inputMapSourceStillFrozen": true,
+  "limitations": [
+    "No whole-game, installed-host or engine acceptance claimed by this review; parent owns actual browser/backend/full-app runs.",
+    "Full application was still running when this report was created."
+  ]
+}

@@ -26,3 +26,7 @@
 }
 
 .scene-physics2d-create-dialog input:disabled { opacity:.6; cursor:not-allowed; }
+
+.scene-physics2d-create-bodies { display:grid; gap:8px; min-width:0; }
+.scene-physics2d-create-body-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.scene-physics2d-create-dialog select[size] { white-space:normal; min-height:7rem; }

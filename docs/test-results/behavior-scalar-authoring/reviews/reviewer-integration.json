@@ -1,0 +1,226 @@
+{
+  "status": "reviewed",
+  "date": "2026-12-07",
+  "scope": "Independent read-only review of root-owned five maintained English guides, optional scalar browser author route, native observer assertions and first-create parent wiring. The standalone scalar component is reviewer-authored and is not presented as independently reviewed here.",
+  "pendingFindings": [],
+  "resolvedFindings": [
+    {
+      "id": "new-operation-table-split",
+      "severity": "documentation",
+      "initialPath": "docs/LESELANG_CONTROL.md:149",
+      "observation": "A blank line originally detached the two appended scalar operations from the 27-row table. Root removed the blank line; current table contains all 29 declared operation names contiguously.",
+      "resolution": "Source correction read and table count checked independently.",
+      "status": "resolved"
+    },
+    {
+      "id": "custom-source-missing-exports",
+      "severity": "blocking-native-fixture",
+      "initialPath": "scripts/tests/scene-behavior-create-parameters-smoke.mjs:222",
+      "observation": "Original scalar branch added score_goal/enabled/caption binding parameters but only prefixed a comment to the official retry TXT, which exports none of those three. Actual behavior-runtime.gd rejects unknown exports at lines 45–50. Root independently observed the native rejection and retained its original log.",
+      "resolution": "Root explicitly edited all three @export declarations through the ordinary built-in TXT step. Independent reread confirms the final saved TXT exports; fresh browser-final2 passes and native-final actually runs that author workspace successfully with two scene visits, initialized state and visible HUD. Original failed fixture/native attempt remains retained.",
+      "status": "resolved"
+    },
+    {
+      "id": "reproduce-optional-engine-environment",
+      "status": "resolved",
+      "severity": "documentation",
+      "initialPath": "README-draft.md Reproduce command block",
+      "observation": "The original block exported VIENTO_GODOT_BIN before the application runner, enabling many opt-in native tests despite the stated recorded application scope.",
+      "resolution": "Current reviewed draft sets only prepared core and test worker before app-only, explicitly unsets runtime Godot/Bevy/Lese worker variables for that phase, and exports runtime worker/Godot only afterward for the separate browser/native phases."
+    }
+  ],
+  "checks": {
+    "operationDeclarations": 29,
+    "operationTableRows": 29,
+    "newOperationRowsContiguous": true,
+    "relevantLocalDocLinksChecked": 22,
+    "parentWiring": "No additional actionable defect found. Child local dirty is aggregated into parent dirty/close confirmation; Check/Save/read/scriptIntent have imperative guards as well as disabled controls; explicit fill reuses guarded complete-candidate review and local fragment application; no new writer.",
+    "existingChecks": "Author’s 79 focused passes include six real-parent fixture cases for dirty refusal, filled review/save, per-binding state, close-confirm, manual raw changes and orphan discard. This review does not relabel those author tests independent or claim a new heavy regression.",
+    "browserFixes": [
+      "TXT openDocument explicitly uses behavior:false and therefore does not wait for the JSON behavior editor button.",
+      "Optional scalar branch really edits ordinary TXT, fills scalar controls, uses the existing named scene reference helper, asserts zero author writes before first Save, and compares exact complete fragments from real VM pure operations.",
+      "Incomplete 1e- remains local through three 390px locale changes, Save is disabled, raw fragment unchanged, explicit Discard re-enables review; new DiscardAll translation is asserted.",
+      "Reviewed first Save content, three permitted author paths, one behavior.create apply, saved reopen, sample preservation and application input source hashes are checked."
+    ]
+  },
+  "claimBoundaries": {
+    "currentOperations": "29 saved-World = 21 reads + 6 pure + 2 proposal; independent three task reads are separate. Earlier 27 references in the reviewed guides are explicitly historical/then-current; 27 vendored JS modules is a different count.",
+    "browserRoute": "Two static scenes/eight documents, a custom ordinary retry TXT, input map/assembly/HUD and one configured first behavior. Not full Crystal Courtyard and not movement/collection/physics/gate authoring.",
+    "nativeRoute": "Real XTest Enter advances retry→level, authored initializer sets score=0/health=3 and visible HUD texts are observed; Escape ends preview. score_goal/enabled/caption validate scalar author-data/export compatibility but their gameplay effects are not exercised. Score:0 is initialization, not collection or progress.",
+    "vmRoute": "Exact parameter-fragment equality through the real VM pure operations, no proposal/no author writes; GUI still owns the first Save. This is not complete VM-created game authoring.",
+    "excluded": "No installed-app/device/30-minute/persistent-save/standalone-distribution acceptance, and the reviewed docs explicitly keep these separate."
+  },
+  "pendingVerification": [
+    "Root’s final acceptance index and full-suite result accounting are not yet reviewed; they do not change the code/browser/native findings resolved here."
+  ],
+  "linksChecked": [
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "SCENE_BEHAVIORS.md#select-animation-clips-during-first-creation"
+    },
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "SCENE_BEHAVIORS.md#configure-parameters-during-first-creation"
+    },
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "test-results/behavior-scalar-authoring/README.md"
+    },
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "SCENE_BEHAVIORS.md#connect-menu-targets-during-first-creation"
+    },
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "SCENE_BEHAVIORS.md#create-a-script-and-return-to-an-existing-behavior-draft"
+    },
+    {
+      "from": "docs/LESELANG_CONTROL.md",
+      "target": "SCENE_BEHAVIORS.md#首次创建时选择动画片段"
+    },
+    {
+      "from": "docs/SCENE_BEHAVIORS.md",
+      "target": "LESELANG_CONTROL.md#first-create-generic-scalar-parameters"
+    },
+    {
+      "from": "docs/SCENE_BEHAVIORS.md",
+      "target": "test-results/behavior-scalar-authoring/README.md"
+    },
+    {
+      "from": "docs/SCENE_BEHAVIORS.md",
+      "target": "LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits"
+    },
+    {
+      "from": "docs/SCENE_BEHAVIORS.md",
+      "target": "LESELANG_CONTROL.md#animation-catalogs-and-first-behavior-creation"
+    },
+    {
+      "from": "docs/SCENE_BEHAVIORS.md",
+      "target": "LESELANG_CONTROL.md#动画目录与首次行为创建"
+    },
+    {
+      "from": "docs/STATUS.md",
+      "target": "test-results/behavior-scalar-authoring/README.md"
+    },
+    {
+      "from": "docs/ROADMAP.md",
+      "target": "SCENE_BEHAVIORS.md#configure-parameters-during-first-creation"
+    },
+    {
+      "from": "docs/ROADMAP.md",
+      "target": "test-results/behavior-scalar-authoring/README.md"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "LESELANG_CONTROL.md"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "SCENE_BEHAVIORS.md#复制当前绑定到场景实例"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "LESELANG_CONTROL.md#host-task-read-scope"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "LESELANG_CONTROL.md"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "SCENE_BEHAVIORS.md#configure-parameters-during-first-creation"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "test-results/behavior-scalar-authoring/README.md"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "LESELANG_CONTROL.md#incremental-assistant-integration"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "target": "SCENE_BEHAVIORS.md#创建脚本后返回场景"
+    }
+  ],
+  "sourceHashes": {
+    "docs/LESELANG_CONTROL.md": "3a0148b7b10e4fed91fc6d0e3ad8e37cee3f7d89edfe36d8fe5bf54cc6d08d47",
+    "docs/SCENE_BEHAVIORS.md": "ae6fee5678315713d8b49049f98b50614c99a11f6bbaf9a5354ee67160d15ca1",
+    "docs/STATUS.md": "cba06a73b20c0171d1a1d79c186109b44fd09ae39b5390e377f7097db42fedf4",
+    "docs/ROADMAP.md": "81c62d4a1e201dfad95e54399347d8301d2f42676a15c5efa43cf02db1240691",
+    "docs/ARCHITECTURE.md": "c7e452b95a023744e9fed1f9db89291d7c037f89d850f409f81d60d1a8dfe12a",
+    "web/modules/app-scene-behavior-create.js": "ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04",
+    "scripts/tests/scene-behavior-create-parameters-smoke.mjs": "e150e5a7127b632014de0c508b757ee8a1867a969d7e97209064a612e6f65f37",
+    "scripts/tests/scene-retry-parameters-native-smoke.mjs": "081babc373df32972a0b06b0f2ea57679dbd61a6a4a6b7b1e7da5abba650007c",
+    "scripts/tests/helpers/retry-parameters-keyboard.py": "01fbaa38f9b46eb2e2b0d45b5a45db0053ec4e498c64e805e7b2efe0ea5971e5",
+    "scripts/backends/godot4/behavior-runtime.gd": "ec039ccaff0f376734938f54808b7929e7385393fd89516de35561e5959943bb",
+    "engine/leselang-control.mjs": "810c06a23f1fea46a931f2cad58306453febc36555ec7864ac94113046097a3d",
+    "web/i18n/en.js": "3c5616e470e5ccfaec2271031cfd64eadeaef51c1d94e2b5b8e33f47b2ad894e",
+    "web/i18n/ja.js": "c3905bb035e388c8052c7e37a2d7c8aa3b2dc530077da583b7c93704bea3ad7b"
+  },
+  "actualRootEvidenceVerified": {
+    "browser": {
+      "path": "/tmp/viento-behavior-scalar-authoring-20261207/browser-final2/browser.json",
+      "ok": true,
+      "pageErrors": 0,
+      "screenshots": 5,
+      "sourceFilesBeforeAfterAndCurrentMatched": 41,
+      "samplePreserved": true,
+      "realVmPureCalls": 9,
+      "exactGuiVmFragmentMatch": true,
+      "registeredDocuments": 8
+    },
+    "native": {
+      "verification": "/tmp/viento-behavior-scalar-authoring-20261207/native-final/verification.json",
+      "keyboard": "/tmp/viento-behavior-scalar-authoring-20261207/native-final/keyboard.json",
+      "ok": true,
+      "events": 10,
+      "sceneVisits": 2,
+      "generatedFiles": 43,
+      "authorFilesPreserved": 18,
+      "exitCode": 0,
+      "state": {
+        "health": 3.0,
+        "score": 0
+      },
+      "hudTexts": [
+        {
+          "text": "Score: 0",
+          "visible": true
+        },
+        {
+          "text": "Health: 3",
+          "visible": true
+        }
+      ],
+      "scope": "Original actual Godot window with Xvfb/Mesa/XTest; no relocated/offline/native-device/installed/full-game/collection claim."
+    }
+  },
+  "evidenceHashes": {
+    "/tmp/viento-behavior-scalar-authoring-20261207/browser-final2/browser.json": "1bdd8deaa8c1bd7f9b7b4bc0ae92e51c485967ba9213035e7495f4e00bd7eea3",
+    "/tmp/viento-behavior-scalar-authoring-20261207/native-final/verification.json": "1af01a05f502b7c638b21971af2d321527e4f7abd33393b0dbb96069b3d27a90",
+    "/tmp/viento-behavior-scalar-authoring-20261207/native-final/keyboard.json": "49e9b18025dff956f3ea194413b42abe703432d2983a5b6c117c88bce838cafe",
+    "/tmp/viento-behavior-scalar-authoring-20261207/browser-final2/author-final/documents/scripts/retry.txt": "0dbe04e782668400e3fad1535feb6a503869dfac268818755bcadb350fbb3ccb"
+  },
+  "acceptanceDraftReview": {
+    "status": "reviewed",
+    "path": "/tmp/viento-behavior-scalar-authoring-20261207/README-draft.md",
+    "sha256": "9b480a107d5e645b83d59848c063e1a8da09ef8796866e5f62930a6e391321f3",
+    "bytes": 10506,
+    "pendingFindings": [],
+    "checks": [
+      "Counts agree with receipts: domain44 includes15; UI79 includes19component+6parent; Lese175 includes13; independent13/6 reruns overlap; probe513transforms/34noops/18rejects are explicitly not test-runner cases.",
+      "Five actual Chrome screenshots and two native screenshots exist. Browser route retains8registered documents/18author files,9real-VMpure calls and41unchanged inputs. Native verifies2visits/10events/43generated files and initialized state/HUD.",
+      "Scope is exact: typed/exported score_goal/enabled/caption are not collection logic; Score:0 is initialization; VM parity does not claim independent author publication; no moving/collecting/fullCrystalCourtyard/offline/installed/Android/standalone/sustained-session claim.",
+      "Typed/raw local drafts, stale/late/IME/ABA protection, explicit review/firstSave, 4KiBVM output, original27/three-task preservation and current29of32 capacity match implementation.",
+      "Reproduction points to the real optional browser flag and native driver, uses fresh /tmp destinations and now separates the full runner environment from opt-in native phases.",
+      "Expected finalization placeholders are explicitly pending, not fabricated results: APP_RESULT, NATIVE_FRAME, PRESERVATION_RESULT. Root will substitute audited results and retain this draft hash as the reviewed prose snapshot."
+    ],
+    "expectedFinalSubstitutions": [
+      "APP_RESULT",
+      "NATIVE_FRAME",
+      "PRESERVATION_RESULT"
+    ],
+    "doesNotValidateYet": "Final full-suite totals, preservation audit numbers and final copied proof link inventory await root finalization; this receipt does not manufacture those values."
+  }
+}

@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: three project capability reads append to all 23 previous signatures and preserve independent task operations
+ok 1 - three project capability reads append to all 23 previous signatures and preserve independent task operations
+  ---
+  duration_ms: 1.665374
+  type: 'test'
+  ...
+# Subtest: real Rust VM queries the same saved-World port with only World read and reports registered scope explicitly
+ok 2 - real Rust VM queries the same saved-World port with only World read and reports registered scope explicitly
+  ---
+  duration_ms: 15.798775
+  type: 'test'
+  ...
+# Subtest: real Rust VM returns complete provider and unknown-request diagnostics without asserting host availability
+ok 3 - real Rust VM returns complete provider and unknown-request diagnostics without asserting host availability
+  ---
+  duration_ms: 22.986014
+  type: 'test'
+  ...
+# Subtest: real Rust VM discovers every maximum-size profile requirement in stable 16-entry pages and exact u64 offsets
+ok 4 - real Rust VM discovers every maximum-size profile requirement in stable 16-entry pages and exact u64 offsets
+  ---
+  duration_ms: 200.241995
+  type: 'test'
+  ...
+# Subtest: real Rust VM preserves absent versus explicitly invalid/null profiles without exposing malformed declarations
+ok 5 - real Rust VM preserves absent versus explicitly invalid/null profiles without exposing malformed declarations
+  ---
+  duration_ms: 21.126331
+  type: 'test'
+  ...
+# Subtest: real Rust VM coalesces multiple capability callbacks only inside one run and recaptures each subsequent run
+ok 6 - real Rust VM coalesces multiple capability callbacks only inside one run and recaptures each subsequent run
+  ---
+  duration_ms: 10.852235
+  type: 'test'
+  ...
+# Subtest: real Rust VM refuses absent grants and unknown directory IDs without proposals or author writes
+ok 7 - real Rust VM refuses absent grants and unknown directory IDs without proposals or author writes
+  ---
+  duration_ms: 10.524087
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects stale entry revisions and fresh-World changes after a successful capability callback
+ok 8 - real Rust VM rejects stale entry revisions and fresh-World changes after a successful capability callback
+  ---
+  duration_ms: 5.277713
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects forged identities, provider claims, request plans and oversized or executable receipts
+ok 9 - real Rust VM rejects forged identities, provider claims, request plans and oversized or executable receipts
+  ---
+  duration_ms: 64.485661
+  type: 'test'
+  ...
+# Subtest: real Rust VM cancellation retires a held capability receipt without publishing or continuing World reads
+ok 10 - real Rust VM cancellation retires a held capability receipt without publishing or continuing World reads
+  ---
+  duration_ms: 26.130096
+  type: 'test'
+  ...
+# Subtest: real Rust VM shares ordinary saved project capability results and preserves every author byte
+ok 11 - real Rust VM shares ordinary saved project capability results and preserves every author byte
+  ---
+  duration_ms: 134.282336
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 587.927147

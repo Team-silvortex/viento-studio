@@ -3,7 +3,7 @@
 
 Godot project behaviors can request play/stop for tracks declared in the current scene. This is separate from [project events](PROJECT_EVENTS.md), asset audition, and author editing: normal callbacks and event callbacks share the same port; an independent view displays actual command receipts and frozen behavior/track sources.
 
-Current source is **0.3.3**; [Status](STATUS.md) separates it from the locally verified **0.2.0** installation. Earlier integration conditions remain in [history](history/runtime-guides-2026-10-25.md#行为声音控制) and the exact [Chinese reference](PROJECT_AUDIO_CONTROLS.zh-CN.md). Use [scene audio](SCENE_AUDIO.md) and [content-based protocol selection](PROJECT_BUILD.md#当前项目协议选择).
+Current source is **0.3.5**; [Status](STATUS.md) separates it from the locally verified **0.2.0** installation. Earlier integration conditions remain in [history](history/runtime-guides-2026-10-25.md#行为声音控制) and the exact [Chinese reference](PROJECT_AUDIO_CONTROLS.zh-CN.md). Use [scene audio](SCENE_AUDIO.md) and [content-based protocol selection](PROJECT_BUILD.md#当前项目协议选择).
 
 <a id="作者工作流"></a>
 ## Author workflow

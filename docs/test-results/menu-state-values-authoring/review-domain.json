@@ -1,0 +1,45 @@
+{
+  "status": "reviewed",
+  "openFindings": [],
+  "scope": "Read-only independent review of the two pure JavaScript domain helpers and their author tests; no runtime/native implementation or capacity claim.",
+  "inputHashes": {
+    "engine/project-menu-item-edit.mjs": "75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c",
+    "engine/scene-behavior-create-menu.mjs": "1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0",
+    "scripts/tests/project-menu-values-edit.test.mjs": "72b25b8acd3df00a38a6a9336613d63ea034908b5c14d18e65c5c9a5f5d0b21f"
+  },
+  "authorReportHash": "f52b0bc9f5599ccab5c0d8027d7f256203ee731246666f8db6c9e6e2e21940c3",
+  "checks": [
+    "Exact own enumerable primitive data capture rejects accessors, extra/symbol fields and custom wrappers without invoking hooks.",
+    "parseJsonSource rejects decoded duplicate keys before candidate admission; nested values pass the existing complete parseProjectMenuItems and shared-state scalar authority.",
+    "Original 16-key, 4096 aggregate UTF-8 state payload, 8192 complete menu byte and 4096 UTF-16 ordinary String output budgets remain in force.",
+    "Whole old menu validates before edit; full candidate validates before semantic comparison. No-op retains the original output budget while lexical candidate remains bounded by menu/input limits.",
+    "Semantic comparison preserves original numeric/key/string spelling and omission for equal overlays, with no boolean/number/string conflation.",
+    "Existing values patch only the decoded selected value token; missing property inserts before the exact selected object close. Wrapper patches only the decoded outer items_json String token.",
+    "Only scene-mode retry/restart entries and branded matching saved assembly/scene origins accepted. Paused/scene/finish/resume, unrelated invalid sibling, unbranded or stale origins reject.",
+    "No Node, DOM, disk, writer, runtime, schema or toolchain dependency introduced."
+  ],
+  "independentProbes": {
+    "status": "passed",
+    "groups": 6,
+    "probes": [
+      "Missing overlay insertion follows the exact selected object boundary despite braces and escaped quotes in labels and values.",
+      "Semantic equality preserves raw exponent/negative-zero/escape spellings, distinguishes scalar types, and rejects decoded duplicate aliases.",
+      "Aggregate UTF-8 overlay admission accepts exactly 4096 key+value payload bytes and 16 keys, and rejects each next byte or key.",
+      "Top-level getters, scene-array element getters and boxed/coercible values are refused without invoking hooks.",
+      "Scene/resume/invalid sibling commands, the ordinary String output limit and complete-menu byte limits remain fail-closed.",
+      "Branded first-creation wrapper patches only the outer decoded String range, retains BOM/CRLF/other scalars, rejects paused/unbranded/stale origins and preserves whole-source no-ops."
+    ]
+  },
+  "probeHashes": {
+    "review-domain-probe.mjs": "ad2e0dccd95b0e5d572b2b7a9493b61d3020d4442c53ea519b4888a271ca617c",
+    "review-domain-probe.json": "ed56a0a50ef8649b954d43e653e8e3690ae4cd080f2507c6043ae805a8d86148"
+  },
+  "authorTestsObserved": {
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "initialProbeRepair": "Independent wrapper fixture initially omitted the pre-existing required saved instance; supplied a valid instance without changing source code."
+}

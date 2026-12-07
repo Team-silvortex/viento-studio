@@ -1,0 +1,343 @@
+{
+  "name": "offline",
+  "ok": true,
+  "visits": 5,
+  "stages": 5,
+  "events": [
+    {
+      "assemblyId": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+      "audioCommandSequence": 0,
+      "entrySceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "event": "ready",
+      "eventSequence": 0,
+      "protocol": 4,
+      "stateRevision": 0
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 1
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+            "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c"
+      },
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "stream": "runtime",
+      "visitIndex": 1
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+          "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.7976190476190462,
+      "event": "scene-exit",
+      "nextSceneId": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+      "protocol": 4,
+      "reason": "switch",
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 1
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 4,
+      "sceneId": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "c1b99ad9-3f2c-44ae-bde6-1501eaf63c75",
+            "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "eaef8bfa-6405-4087-b83b-c388d5ac3b47"
+      },
+      "protocol": 4,
+      "sceneId": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+      "stream": "runtime",
+      "visitIndex": 2
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "c1b99ad9-3f2c-44ae-bde6-1501eaf63c75",
+          "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 1.0709815079365053,
+      "event": "scene-exit",
+      "nextSceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "protocol": 4,
+      "reason": "switch",
+      "sceneId": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+      "visitIndex": 2
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+            "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c"
+      },
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "stream": "runtime",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "ece7d693-204e-467b-8eee-cc8f78fd3e29",
+      "event": "state",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "key": "chapter",
+      "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+      "operation": "set",
+      "protocol": 4,
+      "revision": 1,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "value": "Reopened · 再開 · 继续 🎮",
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "ece7d693-204e-467b-8eee-cc8f78fd3e29",
+      "event": "state",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "key": "door_open",
+      "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+      "operation": "set",
+      "protocol": 4,
+      "revision": 2,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "value": false,
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "ece7d693-204e-467b-8eee-cc8f78fd3e29",
+      "event": "state",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "key": "health",
+      "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+      "operation": "set",
+      "protocol": 4,
+      "revision": 3,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "value": 5,
+      "visitIndex": 3
+    },
+    {
+      "bindingId": "ece7d693-204e-467b-8eee-cc8f78fd3e29",
+      "event": "state",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "key": "score",
+      "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+      "operation": "set",
+      "protocol": 4,
+      "revision": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "value": 0,
+      "visitIndex": 3
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+          "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 1.3188823968253944,
+      "event": "scene-exit",
+      "nextSceneId": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+      "protocol": 4,
+      "reason": "switch",
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 3
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 4,
+      "sceneId": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "aaa87f6f-11e0-4164-bb74-fd0df2680ab8",
+            "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "2a421091-7408-4c5e-997a-8a95dc1fc484"
+      },
+      "protocol": 4,
+      "sceneId": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+      "stream": "runtime",
+      "visitIndex": 4
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "aaa87f6f-11e0-4164-bb74-fd0df2680ab8",
+          "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.8090196666666652,
+      "event": "scene-exit",
+      "nextSceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "protocol": 4,
+      "reason": "switch",
+      "sceneId": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+      "visitIndex": 4
+    },
+    {
+      "event": "scene-enter",
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 5
+    },
+    {
+      "event": "scene-event",
+      "frame": {
+        "actors": [
+          {
+            "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+            "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+            "position": [
+              200,
+              220
+            ],
+            "state": "idle"
+          }
+        ],
+        "event": "ready",
+        "protocol": 3,
+        "sceneObjectId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c"
+      },
+      "protocol": 4,
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "stream": "runtime",
+      "visitIndex": 5
+    },
+    {
+      "actors": [
+        {
+          "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+          "objectId": "9cb49773-3210-4370-8fc0-1359da1e41eb",
+          "position": [
+            200,
+            220
+          ],
+          "state": "idle"
+        }
+      ],
+      "elapsedSeconds": 0.5606402380952366,
+      "event": "scene-exit",
+      "protocol": 4,
+      "reason": "finished",
+      "sceneId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+      "visitIndex": 5
+    },
+    {
+      "assemblyId": "5a29f931-c8ed-4278-96d0-c9e3deaaa91f",
+      "audioCommandSequence": 0,
+      "event": "finished",
+      "eventSequence": 0,
+      "protocol": 4,
+      "stateRevision": 4,
+      "totalSeconds": 4.5571428571428365,
+      "visitCount": 5
+    }
+  ],
+  "screenshots": 5,
+  "captures": {
+    "frame-001.png": "7e6d8d1a0b3c8652a7171d85fc4e665095e08bd1d88c94e187f14ea30224833c",
+    "frame-002.png": "71504924c390267d70b658bbc6631b9d861584095b42d12dad01d3f0109ef32c",
+    "frame-003.png": "7e6d8d1a0b3c8652a7171d85fc4e665095e08bd1d88c94e187f14ea30224833c",
+    "frame-004.png": "a937ea9f3e86dc206b5557009053354dad3b0bf74b54730842f565afb8a08cc8",
+    "frame-005.png": "7e6d8d1a0b3c8652a7171d85fc4e665095e08bd1d88c94e187f14ea30224833c"
+  },
+  "flow": {
+    "assemblyTitle": "Menu targets trial",
+    "start": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+    "game": "2a421091-7408-4c5e-997a-8a95dc1fc484",
+    "result": "eaef8bfa-6405-4087-b83b-c388d5ac3b47",
+    "retryValues": {
+      "score": 0,
+      "health": 5,
+      "door_open": false,
+      "chapter": "Reopened · 再開 · 继续 🎮"
+    }
+  }
+}

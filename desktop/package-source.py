@@ -15,19 +15,33 @@ INPUTS = [".gitattributes", ".gitignore", ".github", "LICENSE", "README.md", "RE
           "package.json", "package-lock.json", "engine", "web", "scripts", "mobile",
           "desktop", "src-tauri", "schemas", "docs", "crates/viento-studio-core", "crates/viento-bevy-runtime",
           "examples/scene2d", "examples/scene-composition", "examples/scene-behaviors", "examples/scene-audio", "examples/scene-animation", "examples/bevy-headless", "examples/scene3d", "examples/topdown-collect"]
-GENERATED = {"scripts/backends/bevy-rust/target", "crates/viento-studio-core/target", "crates/viento-bevy-runtime/target",
-             "engine/studio-core.wasm", "engine/studio-core.build.json",
-             "src-tauri/target", "src-tauri/binaries", "src-tauri/gen/schemas",
-             "desktop/resources", "desktop/.cache", "desktop/ui/i18n", "web/data", "mobile/dist",
-             "src-tauri/gen/android/.gradle", "src-tauri/gen/android/.kotlin", "src-tauri/gen/android/.tauri",
-             "src-tauri/gen/android/build", "src-tauri/gen/android/app/build", "src-tauri/gen/android/buildSrc/build",
-             "src-tauri/gen/android/buildSrc/.gradle", "src-tauri/gen/android/.idea",
-             "src-tauri/gen/android/app/src/main/jniLibs", "src-tauri/gen/android/local.properties",
-             "src-tauri/gen/android/app/tauri.properties", "src-tauri/gen/android/app/tauri.build.gradle.kts",
-             "src-tauri/gen/android/app/proguard-tauri.pro", "src-tauri/gen/android/app/src/main/assets/tauri.conf.json",
-             "src-tauri/gen/android/app/src/main/java/io/viento/studio/generated",
-             "src-tauri/gen/android/tauri.settings.gradle", "src-tauri/gen/android/key.properties",
-             "src-tauri/gen/android/keystore.properties"}
+def load_generated_outputs(file):
+    declaration = json.loads(file.read_text())
+    if (not isinstance(declaration, dict) or set(declaration) != {"format", "schemaVersion", "outputs"}
+            or declaration["format"] != "viento-build-output-layout"
+            or type(declaration["schemaVersion"]) is not int or declaration["schemaVersion"] != 1
+            or not isinstance(declaration["outputs"], list) or not 1 <= len(declaration["outputs"]) <= 128):
+        raise ValueError("Invalid fixed build-output layout")
+    paths = set()
+    for item in declaration["outputs"]:
+        if (not isinstance(item, dict) or set(item) != {"path", "scope"}
+                or item["scope"] not in {"rust", "prepared", "downloads"}
+                or not isinstance(item["path"], str) or len(item["path"]) > 256
+                or not all(re.fullmatch(r"[a-zA-Z0-9_.-]+", part) and part not in {".", ".."}
+                           for part in item["path"].split("/"))
+                or item["path"] in paths
+                or any(item["path"].startswith(old + "/") or old.startswith(item["path"] + "/") for old in paths)):
+            raise ValueError("Invalid fixed build-output layout")
+        paths.add(item["path"])
+    return paths
+
+
+# Shared declarations exclude only fixed application outputs. Packaging has
+# additional local/signing exclusions; these never grant cleanup authority.
+GENERATED = load_generated_outputs(ROOT / "scripts/lib/build-output-layout.json") | {
+    "web/data", "src-tauri/gen/android/.idea", "src-tauri/gen/android/local.properties",
+    "src-tauri/gen/android/key.properties", "src-tauri/gen/android/keystore.properties",
+}
 
 
 def source_files(directory):

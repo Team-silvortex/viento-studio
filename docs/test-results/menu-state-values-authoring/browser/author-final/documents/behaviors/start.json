@@ -1,0 +1,33 @@
+{
+  "format": "viento-scene-behaviors",
+  "schemaVersion": 1,
+  "sceneObjectId": "12cb9e49-ba90-4e6f-ac61-1c37e437270c",
+  "bindings": [
+    {
+      "bindingId": "ece7d693-204e-467b-8eee-cc8f78fd3e29",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "8587355e-c635-4663-8180-4a70c5cb4fbd"
+      },
+      "parameters": {
+  "ti\u0074le" : "Creation menu · メニュー",
+  "items_\u006ason" : "[{\"id\":\"finish\",\"label\":\"Exit\",\"command\":\"finish\"},{\"id\":\"go\",\"label\":\"See result · 查看结果 · 結果へ\",\"command\":\"scene\",\"targetSceneId\":\"eaef8bfa-6405-4087-b83b-c388d5ac3b47\"},{\"id\":\"retry\",\"label\":\"Retry game · 重试关卡 · ゲーム再試行\",\"command\":\"retry\",\"targetSceneId\":\"2a421091-7408-4c5e-997a-8a95dc1fc484\",\"values\":{\"score\":0,\"health\":5,\"door_open\":false,\"chapter\":\"Reopened · 再開 · 继续 🎮\"}}]",
+  "display_mode" : "scene"
+},
+      "events": []
+    },
+    {
+      "bindingId": "cd4a1512-7782-4f05-a2b3-02064a7525c5",
+      "instanceId": "7c696d31-f80c-460b-9ba9-0d851582b04d",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "4e34c4ab-a95f-449d-ae03-4f1319485da1"
+      },
+      "parameters": {},
+      "events": []
+    }
+  ]
+}

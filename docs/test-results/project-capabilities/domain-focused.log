@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: project capability requirements distinguish absent, explicit null and valid declarations
+ok 1 - project capability requirements distinguish absent, explicit null and valid declarations
+  ---
+  duration_ms: 3.192639
+  type: 'test'
+  ...
+# Subtest: capability queries reject unsupported arguments before any saved snapshot read
+ok 2 - capability queries reject unsupported arguments before any saved snapshot read
+  ---
+  duration_ms: 1.284177
+  type: 'test'
+  ...
+# Subtest: all six starters use the same directory without template-based runtime assumptions or author writes
+ok 3 - all six starters use the same directory without template-based runtime assumptions or author writes
+  ---
+  duration_ms: 102.839554
+  type: 'test'
+  ...
+# Subtest: saved required missing and unsupported versions remain distinct from optional warnings
+ok 4 - saved required missing and unsupported versions remain distinct from optional warnings
+  ---
+  duration_ms: 12.038574
+  type: 'test'
+  ...
+# Subtest: receipts reject forged readiness, plans, provenance and executable accessors
+ok 5 - receipts reject forged readiness, plans, provenance and executable accessors
+  ---
+  duration_ms: 21.364307
+  type: 'test'
+  ...
+# Subtest: same-byte external profile edits with restored timestamps revoke earlier World receipts
+ok 6 - same-byte external profile edits with restored timestamps revoke earlier World receipts
+  ---
+  duration_ms: 23.123554
+  type: 'test'
+  ...
+# Subtest: pending author recovery still fences project capability reads
+ok 7 - pending author recovery still fences project capability reads
+  ---
+  duration_ms: 4.958719
+  type: 'test'
+  ...
+# Subtest: actual HTTP and spawned World CLI return the same saved directory with full provenance
+ok 8 - actual HTTP and spawned World CLI return the same saved directory with full provenance
+  ---
+  duration_ms: 419.297651
+  type: 'test'
+  ...
+# Subtest: builtin composition declares twenty-four stable modules and keeps contribution domains separate
+ok 9 - builtin composition declares twenty-four stable modules and keeps contribution domains separate
+  ---
+  duration_ms: 3.796307
+  type: 'test'
+  ...
+# Subtest: module registration and plan results own detached immutable snapshots
+ok 10 - module registration and plan results own detached immutable snapshots
+  ---
+  duration_ms: 1.359126
+  type: 'test'
+  ...
+# Subtest: absent, null and empty additive profiles preserve legacy module composition
+ok 11 - absent, null and empty additive profiles preserve legacy module composition
+  ---
+  duration_ms: 1.60982
+  type: 'test'
+  ...
+# Subtest: required and optional requests preserve declaration order and have independent severity
+ok 12 - required and optional requests preserve declaration order and have independent severity
+  ---
+  duration_ms: 1.655314
+  type: 'test'
+  ...
+# Subtest: unknown representations and behavior requirements never fall back to Scene2D or authorize a backend
+ok 13 - unknown representations and behavior requirements never fall back to Scene2D or authorize a backend
+  ---
+  duration_ms: 1.017022
+  type: 'test'
+  ...
+# Subtest: capability API mismatch is explicit and does not reactivate a disabled module
+ok 14 - capability API mismatch is explicit and does not reactivate a disabled module
+  ---
+  duration_ms: 1.078928
+  type: 'test'
+  ...
+# Subtest: module feature projection propagates required dependencies but keeps optional media/export ports independent
+ok 15 - module feature projection propagates required dependencies but keeps optional media/export ports independent
+  ---
+  duration_ms: 0.82618
+  type: 'test'
+  ...
+# Subtest: dependency order is deterministic even when declarations arrive in reverse order
+ok 16 - dependency order is deterministic even when declarations arrive in reverse order
+  ---
+  duration_ms: 0.223334
+  type: 'test'
+  ...
+# Subtest: duplicate modules, ambiguous providers, missing/versioned dependencies and cycles fail registration
+ok 17 - duplicate modules, ambiguous providers, missing/versioned dependencies and cycles fail registration
+  ---
+  duration_ms: 0.43217
+  type: 'test'
+  ...
+# Subtest: explicit host registration can provide a future representation without claiming an executable provider
+ok 18 - explicit host registration can provide a future representation without claiming an executable provider
+  ---
+  duration_ms: 0.682844
+  type: 'test'
+  ...
+# Subtest: strict profile validates detached declarative requests but rejects paths, scripts and unknown keys
+ok 19 - strict profile validates detached declarative requests but rejects paths, scripts and unknown keys
+  ---
+  duration_ms: 0.466925
+  type: 'test'
+  ...
+# Subtest: malformed or future profiles produce local diagnostics and preserve ordinary document availability
+ok 20 - malformed or future profiles produce local diagnostics and preserve ordinary document availability
+  ---
+  duration_ms: 1.048181
+  type: 'test'
+  ...
+# Subtest: module descriptors reject dynamic implementations, unversioned capabilities and malformed domains
+ok 21 - module descriptors reject dynamic implementations, unversioned capabilities and malformed domains
+  ---
+  duration_ms: 0.380715
+  type: 'test'
+  ...
+# Subtest: feature options are strict metadata and reject unknown modules or forged enable flags
+ok 22 - feature options are strict metadata and reject unknown modules or forged enable flags
+  ---
+  duration_ms: 0.811612
+  type: 'test'
+  ...
+# Subtest: accessors, serialization hooks, inherited objects, hidden fields, symbols, sparse arrays and cycles never gain authority
+ok 23 - accessors, serialization hooks, inherited objects, hidden fields, symbols, sparse arrays and cycles never gain authority
+  ---
+  duration_ms: 1.599672
+  type: 'test'
+  ...
+# Subtest: profile and registry budgets reject excessive declarations instead of dropping requests
+ok 24 - profile and registry budgets reject excessive declarations instead of dropping requests
+  ---
+  duration_ms: 1.526666
+  type: 'test'
+  ...
+# Subtest: drama scene and custom document types stay document definitions and never infer representation requirements
+ok 25 - drama scene and custom document types stay document definitions and never infer representation requirements
+  ---
+  duration_ms: 1.225007
+  type: 'test'
+  ...
+# Subtest: declared future module profiles cannot mutate original author payload or the registered providers
+ok 26 - declared future module profiles cannot mutate original author payload or the registered providers
+  ---
+  duration_ms: 0.731334
+  type: 'test'
+  ...
+# Subtest: World v1: source authority, schema, deterministic identity and zero writes
+ok 27 - World v1: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 71.527484
+  type: 'test'
+  ...
+# Subtest: World v2: source authority, schema, deterministic identity and zero writes
+ok 28 - World v2: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 38.252779
+  type: 'test'
+  ...
+# Subtest: World v3: source authority, schema, deterministic identity and zero writes
+ok 29 - World v3: source authority, schema, deterministic identity and zero writes
+  ---
+  duration_ms: 33.870248
+  type: 'test'
+  ...
+# Subtest: queries and CLI preserve exact numeric text and reject a stale source revision
+ok 30 - queries and CLI preserve exact numeric text and reject a stale source revision
+  ---
+  duration_ms: 42.983666
+  type: 'test'
+  ...
+# Subtest: missing, unknown and unparsed sources remain visible, with no guessed writable fields
+ok 31 - missing, unknown and unparsed sources remain visible, with no guessed writable fields
+  ---
+  duration_ms: 12.45216
+  type: 'test'
+  ...
+# Subtest: resource availability is an observation, never a verified content digest or design revision
+ok 32 - resource availability is an observation, never a verified content digest or design revision
+  ---
+  duration_ms: 17.35186
+  type: 'test'
+  ...
+# Subtest: queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+ok 33 - queries reject linked metadata, oversized sources and unknown formats without exposing host paths
+  ---
+  duration_ms: 6.821076
+  type: 'test'
+  ...
+# Subtest: schemas describe actual read commands and only proposed ChangeSets
+ok 34 - schemas describe actual read commands and only proposed ChangeSets
+  ---
+  duration_ms: 13.590347
+  type: 'test'
+  ...
+# Subtest: the same portable projection executes with browser globals and preserves input records
+ok 35 - the same portable projection executes with browser globals and preserves input records
+  ---
+  duration_ms: 77.232776
+  type: 'test'
+  ...
+# Subtest: HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+ok 36 - HTTP and CLI share queries and revision conflicts; HTTP mutations are rejected
+  ---
+  duration_ms: 451.550774
+  type: 'test'
+  ...
+# Subtest: source query rejects malformed pointers and missing fields before reading a workspace
+ok 37 - source query rejects malformed pointers and missing fields before reading a workspace
+  ---
+  duration_ms: 2.417746
+  type: 'test'
+  ...
+# Subtest: saved source and CLI share native UTF16 ranges without changing author files or lexical values
+ok 38 - saved source and CLI share native UTF16 ranges without changing author files or lexical values
+  ---
+  duration_ms: 60.884161
+  type: 'test'
+  ...
+# Subtest: nearest-container and scalar root semantics agree with the existing source locator
+ok 39 - nearest-container and scalar root semantics agree with the existing source locator
+  ---
+  duration_ms: 107.151197
+  type: 'test'
+  ...
+# Subtest: equal-length external edits with restored timestamps invalidate the old World revision
+ok 40 - equal-length external edits with restored timestamps invalidate the old World revision
+  ---
+  duration_ms: 29.161711
+  type: 'test'
+  ...
+# Subtest: missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+ok 41 - missing, nonJSON, ambiguous and oversized sources fail explicitly while existing World reads remain available
+  ---
+  duration_ms: 68.884653
+  type: 'test'
+  ...
+# Subtest: pending author recovery fence remains mandatory for source observation
+ok 42 - pending author recovery fence remains mandatory for source observation
+  ---
+  duration_ms: 7.126863
+  type: 'test'
+  ...
+# Subtest: diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+ok 43 - diagnostic range enrichment uses native batches, preserves order and keeps large-source compatibility
+  ---
+  duration_ms: 8.990652
+  type: 'test'
+  ...
+# Subtest: diagnostic source identities are not rebound to a mismatched revision or frozen object set
+ok 44 - diagnostic source identities are not rebound to a mismatched revision or frozen object set
+  ---
+  duration_ms: 0.559826
+  type: 'test'
+  ...
+# Subtest: ordinary saved plan diagnostics return the native source range without publishing source
+ok 45 - ordinary saved plan diagnostics return the native source range without publishing source
+  ---
+  duration_ms: 20.370227
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 954.196737

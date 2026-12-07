@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "scope": "Independent read-only review of another author input-map forced-create continuation, six added saved-data/control tests, and five English documentation increments. Assembly source fix separately authored/reported and excluded from independent approval.",
+  "inputHashes": {
+    "web/modules/app-input-map.js": "1fa44c1b84044bca68614e37ddc9f2e49a27cbf394de1b5306fb001f4a9c3433",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "web/modules/app-assembly-input-map-return.js": "f749b0e9bd65076fc3ccff26efe12454f581b8e9b1fd06ac33118f08ff81a6a4",
+    "web/modules/app-studio-system.js": "b6215ad20a70d6fc029073091d57fd5293feab3dfad01741487e0ee4d215244b",
+    "scripts/tests/project-input-map-ui.test.mjs": "da785a85dd300f287b582b5a849c370d62e7b9fb4264746c20e8868353b7d3fd",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "bd32f13e3ee2e49d4db87989b0efb55dd7fbaa08bcbf3addbc92c8b863bf2725",
+    "engine/leselang-control.mjs": "b8e2c09ed7cf1136343e06f8d994d98fde373a31e94aa2b7baff9bf053d235db",
+    "engine/leselang-control-manifest.mjs": "703cae713e7b1717633437d0f20df77c3234af720d531ed0b8dc9f08c577f2f4",
+    "scripts/lib/leselang-service.mjs": "9805d9ba783b48e239e4951da92805b9cbccea179c02a462a67ffae3c5b6213f",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "engine/project-input-map.mjs": "516307e5aa03cc4a3673b745291b5721a8ca7536076637949dd03784da61705c",
+    "engine/project-assembly.mjs": "752602128cefd3091babef7aabdd9f9166181d1f860e6066c0bec24120ac0710",
+    "engine/document-store.mjs": "b67d62b4f94e2fb48fa7e3546108a56776df57eb7dc65811aff4e53b5939dd46",
+    "scripts/adapters/node-document-storage.mjs": "74c2c13ede6919cbc70bbd7eae2d1931f05b1bb709450b4181330af1dadb994e",
+    "scripts/lib/project-assembly-documents.mjs": "9dbfd279d42a21708998366690535ed2fb2ba418e9ce7f23c812be408396c964",
+    "scripts/tests/helpers/world-behavior-create-fixture.mjs": "d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+    "docs/PROJECT_ASSEMBLY.md": "70a71cf6dacf87f3498f3c7d279e5d99b8759b76d681730cc830b2e52932ed47",
+    "docs/LESELANG_CONTROL.md": "dc9652a9732111fc0d601d64f4dfbd22d37e8ed706c065aef27872c675139895",
+    "docs/ARCHITECTURE.md": "30535da957604f947323459c96cd645e14b04f1080c87087411fb97eb128bce8",
+    "docs/STATUS.md": "18385dd196652bd797955feb7bdd51e20ceab9b9b530a4d7f1343097ecdade58",
+    "docs/ROADMAP.md": "4fbd1ba8c9760aa814fd32e053ba5e0214c6c13c5ec038fd8dc18ed7b43740cf"
+  },
+  "authorReceiptHashes": {
+    "/tmp/viento-input-map-continuation-ui/frozen.json": "8b6c8a2f465f3d006d98e10b2582d20ca1c8777ddc0ad5a638d909ce224b8e5c",
+    "lese-author.json": "affd6e8338f0a68e133338d47dbd1fc28dec78e92aa8afbb52cf58aad351f22e"
+  },
+  "reviewChecks": [
+    "Forced creation pins getContext({create:true}) for both opening and current ownership; a default edit-mode context cannot switch or silently satisfy the explicit create request.",
+    "Forced owner mode/token changes observed by current() permanently invalidate that session; pinned session and reviewed object guards cannot reacquire an equal reopened session.",
+    "Ordinary open() and toolbar keep getContext() and current editable-map behavior. The existing review, path/type, key/action limits and ordinary Save authority remain unchanged.",
+    "onCreated receives only the accepted applyDraft result after the modal/session have been revoked. It is not a Save acknowledgement. Callback errors are swallowed without undoing an accepted draft; cancelled/unconfirmed/disposed flows do not manufacture creation receipts.",
+    "The actual host applies explicit create using the same create intent before and after the guarded validation; prepared source remains an ordinary unsaved document.",
+    "The GUI coordinator records draft preparation only; return waits for clean, idle editor state and an independently fresh assembly catalog. It adds no document-save observer, author publisher or automatic map choice.",
+    "New VM fixture uses production DocumentStore and Node storage/registry to save a disposable new map before observing the World. Production Rust worker, operation host and query service execute saved read/pure programs; no fake VM or GUI navigation operation substitutes for those cases.",
+    "Saved reads verify UUID/path/object and source revisions plus exact UTF-16 /actions range with BOM, CRLF, Unicode path and an escaped decoded property key. Source bytes are read and matched, not assumed from a create callback.",
+    "Pre-Save World and a same-size external edit with restored mtime are rejected; a fresh observation returns the changed actual content hash and token. Denied read grant and cancelled query expose no author command or late accepted result; fresh retry succeeds.",
+    "Fixture fingerprint covers all regular author/metadata files apart from the registry lock. Read/pure programs leave the ordinary saved assembly and old map selection byte-identical and issue no author commands.",
+    "All 27 saved-World and three independent task operation declarations are hash-pinned, with 21 read, four pure and the existing two proposal publishers. Ten protected production domain/control/store files match author baseline exactly.",
+    "Five guide increments retain separate ordinary map Save and reviewed assembly Save, explicit return/map selection, failed-return retry/discard, in-memory lifetime and missing Lese publication controls. They claim neither new native computation nor complete game, installed or standalone acceptance."
+  ],
+  "protectedProductionBaselineExact": true,
+  "protectedProductionChecks": {
+    "engine/leselang-control.mjs": true,
+    "engine/leselang-control-manifest.mjs": true,
+    "scripts/lib/leselang-service.mjs": true,
+    "scripts/lib/leselang-runtime.mjs": true,
+    "scripts/leselang.mjs": true,
+    "engine/project-input-map.mjs": true,
+    "engine/project-assembly.mjs": true,
+    "engine/document-store.mjs": true,
+    "scripts/adapters/node-document-storage.mjs": true,
+    "scripts/lib/project-assembly-documents.mjs": true
+  },
+  "verification": [
+    {
+      "command": "node scripts/tests/project-input-map-ui.test.mjs",
+      "node": "v24.21.0",
+      "log": "review-input-ui.log",
+      "logSha256": "c1ab83c60692c36d44f8309fe49105d91f08cc3b902e2d6163fdc838b11215f0",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "VIENTO_LESELANG_TEST_WORKER=/tmp/viento-leselang-prepared-worker/leselang-agent-worker node scripts/tests/leselang-assembly-input-map-return.test.mjs",
+      "node": "v24.21.0",
+      "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+      "log": "review-input-vm.log",
+      "logSha256": "5269f590b6e706756941abcaa1af91594fe59df8a2d23d588b9229c3a57d8643",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "actualRustVMCases": 5,
+      "staticContractCases": 1
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "file": "docs/ARCHITECTURE.md",
+      "line": 408,
+      "issue": "Previous new paragraph called onCreated an ordinary source-save outcome although it is an accepted source-draft notification.",
+      "resolution": "Root changed paragraph to draft preparation followed by clean-idle editor and fresh catalog conditions; independently reread final bytes and recorded current hash."
+    }
+  ],
+  "limits": [
+    "No repository edits performed for this independent review.",
+    "No full application, real browser, native game or installed test was rerun by this reviewer; Root owns those results.",
+    "New proof links target Root-owned final evidence and were not treated as completed runtime acceptance."
+  ],
+  "openFindings": []
+}

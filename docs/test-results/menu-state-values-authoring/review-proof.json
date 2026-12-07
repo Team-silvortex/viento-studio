@@ -1,0 +1,108 @@
+{
+  "status": "reviewed",
+  "openFindings": [],
+  "scope": "Read-only independent review of Root final acceptance README against retained application/browser/native/domain/UI/Lese and integration receipts; no test, browser or engine acceptance rerun.",
+  "inputHashes": {
+    "docs/test-results/menu-state-values-authoring/README.md": "7eb9ffa86cd846c191e3dd58f799b8ab457121a698595881ef00566b2d71db92",
+    "docs/test-results/menu-state-values-authoring/app-check.json": "4e331f7d1881b1b1fa3a6d37a2b0f69b080f785c9a0783a28d47c50a20397235",
+    "docs/test-results/menu-state-values-authoring/app-check.log.gz": "b590d7e41a097903341acde78d06e4808032e1b29815515bf7b9028afe690821",
+    "docs/test-results/menu-state-values-authoring/browser/browser.json": "c2ce6fd1425d10d707f60b377e90d9959ec75ccb181696358621bfe07476c1e1",
+    "docs/test-results/menu-state-values-authoring/browser/lese/browser.json": "1f0c4a68730756824ec28023a7c6e11fa0b560165daad419c6d8b79b29f908fc",
+    "docs/test-results/menu-state-values-authoring/native-gui/verification.json": "0b63d52290d071c26b960cc831a80507c01e464ea8bd5af06daec227906f5f18",
+    "docs/test-results/menu-state-values-authoring/native-lese/verification.json": "657b42384bb611f867abd85293f3249df096e9962f009e95d4488dafd6aa7748",
+    "docs/test-results/menu-state-values-authoring/domain-author.json": "f52b0bc9f5599ccab5c0d8027d7f256203ee731246666f8db6c9e6e2e21940c3",
+    "docs/test-results/menu-state-values-authoring/ui-author.json": "59530be8de1cae9efc60db2b4b5837a07271a35ae22dcf40994af541f547c33c",
+    "docs/test-results/menu-state-values-authoring/lese-author.json": "a51a2d9a753285d9eaaba95bc8823a22802cac001bfafaebbbc82500cb2e6219",
+    "docs/test-results/menu-state-values-authoring/review-domain.json": "8e8cdf80c518b8b44356508ef4ef6bc1d1ac8453ab0b1e5407331617c6c5749d",
+    "docs/test-results/menu-state-values-authoring/review-ui.json": "6d1f1773a1a4661865f192ff59e505f23fdb3b8a3e872b86f6ee197f30c73638",
+    "docs/test-results/menu-state-values-authoring/review-lese.json": "407bb4acc7cdb2b42be6586ae184e80e0b3dbcf778957fef6e2b4f784644176d",
+    "docs/test-results/menu-state-values-authoring/review-docs.json": "3dd7667c2860fe7d2e28ec9834bd3bde1f6c18e16622f119f9f4fb403f068c82",
+    "docs/test-results/menu-state-values-authoring/review-integration.json": "045807eb525579411c1c465781dcb8e5a653f2c5b179bfd2c567f1474817ed69",
+    "docs/test-results/menu-state-values-authoring/artifact-map.json": "4a008eee5a8205ac30b0c8e6b92e368e3607473eb0d5938c16fbc6d24cccaac1",
+    "docs/test-results/menu-state-values-authoring/domain-tests.log.gz": "d004d941ea3cf347d400e3aa8170a638128d2c99a3ae515332c7e3e3f46ce435",
+    "docs/test-results/menu-state-values-authoring/lese-tests.log.gz": "c59059c61b1073e652561460c4f350fcc7a9bcfa0679f46f4fb9a9009be3b95e",
+    "docs/test-results/menu-state-values-authoring/lese-regression.log.gz": "cdf95263d7dcc661d50d757012c019f16748a098cad531601ea347560efda9ba",
+    "docs/test-results/menu-state-values-authoring/ui-local-tests.log.gz": "2bf48abe39b9868a76fd3455cf13efc41e7991715fd02ab769b339577108f21a",
+    "docs/test-results/menu-state-values-authoring/ui-first-tests.log.gz": "8c49db1065e6f4ab92ae6eb3a0c241ed5d78ca972e3fdddde6bd966fd7d3996c",
+    "docs/test-results/menu-state-values-authoring/ui-existing-tests.log.gz": "39e283230cee16e8c844eb058b08b08dde8d9711e9d8a281ed08bd6be5f9dfc4"
+  },
+  "driverSourceHashes": {
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": "21cd2df76135cb27f11f9ec2e5916472b5195c42ff48277c53d4b8460a5245c1",
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "98b85858b17587b697e1e1651ebc44d00dcaff26f42d75856325150dc579edb0",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f6e7e2811365d3e5bcea7a76cd05b538fad08032d9c03a6b697c35280e07d8fb",
+    "scripts/tests/helpers/menu-targets-observer.gd": "cc5771b6bafd9b9793cd37d9fbb18bc9c2ddf08f65ef5fd1b8140db265893fbb"
+  },
+  "checks": [
+    "README correctly reports 9773 passed, 666 skipped, zero failures/cancellations out of10439 total; opt-in Godot/native archive/mobile/Bevy scenarios remain skipped in the general run. The decompressed full log hash matches app-check.json and API preflight success is present.",
+    "Focused domain57/57, UI53/53=8+24+21 direct logs, Lese11new/156related and independent probes match their retained receipts. Overlapping counts are not summed; UI file-only reporter counts are not mistaken for detailed cases.",
+    "Browser evidence starts with a harness-initialized official blank template containing one generic document type and zero authored documents/assets, then uses controls for this bounded authoring slice. README explicitly excludes library/native-picker and complete-game acceptance.",
+    "Browser receipt records explicit first health3 and existing-editor health5 edits, reopening/cancel/no-op/sentinel-binding preservation, five screenshots and three390px locales without horizontal content overflow.",
+    "Four real Godot windows are GUI-original/GUI-offline/Lese-original/Lese-offline, each5visits21events. README correctly assigns runtime coverage to retry and restart only to domain/GUI/VM. Exact observed retry values agree in all receipts and the integration review.",
+    "Current browser driver compares JSON.parse(full pure Lese parameter String) with the complete GUI parameter object, then passes behaviors[name].content from the GUI-reviewed full declaration to the existing propose_create/apply publisher. README states this boundary explicitly and does not claim independently serialized all-Lese construction.",
+    "Original paths-unavailable and read-only-observer boundaries are supported by successful source-bound native receipts plus the independent integration review; generated/author hashes remain unchanged. This review verifies receipts without replaying them.",
+    "Both retained22-file author workspaces remain byte-exact against browser hashes after the directory move. browser/ and browser/lese/ contain browser.json plus author-final as required by the unchanged native-driver input layout.",
+    "README does not claim installed Tauri/Android, standalone binary, Bevy execution, persistent saves, complete Crystal Courtyard, native GUI rewrite or new native speed. It explicitly preserves prior working-tree slices and unchanged schemas/runtime/carrier/Rust/templates/assets/version."
+  ],
+  "applicationCounts": {
+    "tests": 10439,
+    "pass": 9773,
+    "skipped": 666,
+    "fail": 0,
+    "cancelled": 0,
+    "syntaxFiles": 1869,
+    "testFiles": 942
+  },
+  "engineRuns": [
+    {
+      "author": "gui",
+      "name": "original",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    },
+    {
+      "author": "gui",
+      "name": "offline",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    },
+    {
+      "author": "lese",
+      "name": "original",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    },
+    {
+      "author": "lese",
+      "name": "offline",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    }
+  ],
+  "retainedAuthors": {
+    "gui": {
+      "fileCount": 22,
+      "allReceiptHashesExact": true,
+      "retainedPath": "docs/test-results/menu-state-values-authoring/browser/author-final"
+    },
+    "lese": {
+      "fileCount": 22,
+      "allReceiptHashesExact": true,
+      "retainedPath": "docs/test-results/menu-state-values-authoring/browser/lese/author-final"
+    }
+  },
+  "pendingRootFinalization": "Atlas/preservation/inventory are being generated separately by Root. Their temporarily absent links were intentionally outside this review, as requested.",
+  "noRepositoryMutation": true,
+  "noAcceptanceRerun": true
+}

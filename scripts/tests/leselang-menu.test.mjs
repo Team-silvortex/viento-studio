@@ -77,7 +77,7 @@ async function fixture(t, options = {}) {
 const diagnostic = code => error => error.errorCode === 'leselang_execution_failed' && error.payload.diagnostics[0].code === code;
 
 test('menu operations declare four bounded reads and two pure calls with no new proposal grant', () => {
-  assert.equal(LESELANG_OPERATIONS.length, 22);
+  assert.equal(LESELANG_OPERATIONS.length, 32);
   for (const name of Object.values(names)) assert.equal(LESELANG_OPERATIONS.find(row => row.name === name).capability, 'studio.world.read');
 });
 

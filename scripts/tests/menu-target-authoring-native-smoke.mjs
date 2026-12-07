@@ -40,7 +40,7 @@ const author = path.join(temporary,'author'), buildDirectory = path.join(tempora
 await fs.cp(originalAuthor,author,{recursive:true});
 const env = {...process.env,LIBGL_ALWAYS_SOFTWARE:'1',GODOT_SILENCE_ROOT_WARNING:'1',XDG_DATA_HOME:path.join(temporary,'data'),XDG_CONFIG_HOME:path.join(temporary,'config'),XDG_CACHE_HOME:path.join(temporary,'cache')};
 const success = result => { assert.equal(result.status,'succeeded',result.stdout+result.stderr); assert.doesNotMatch(result.stdout+result.stderr,/(?:SCRIPT ERROR:|ERROR:)/); };
-const flow = {assemblyTitle:browser.plan.title,start:browser.identities.startScene,game:browser.identities.gameScene,result:browser.identities.resultScene};
+const flow = {assemblyTitle:browser.plan.title,start:browser.identities.startScene,game:browser.identities.gameScene,result:browser.identities.resultScene,retryValues:browser.menu?.expectedRetryValues||{},inputActions:browser.inputMapReturn?.ok?{pause:'p',restart_game:'r'}:{}};
 const results = [];
 let generated, snapshot, tool;
 async function runWindow(directory,name) {

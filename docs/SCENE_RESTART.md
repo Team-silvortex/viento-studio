@@ -1,7 +1,7 @@
 <a id="原地重启当前关卡"></a>
 # Restart the current level
 
-**Godot / Restart level by action**, introduced source0.3.0, destroys current member objects and recreates the same scene, applying explicitly listed shared defaults before new ready callbacks. Unlisted progress remains; author files/assets remain. Current source **0.3.3** is separate from locally verified **0.2.0** installation. See [Status](STATUS.md), [0.3.0 evidence](test-results/release-0.3.0/README.md), and exact [Chinese reference](SCENE_RESTART.zh-CN.md).
+**Godot / Restart level by action**, introduced source0.3.0, destroys current member objects and recreates the same scene, applying explicitly listed shared defaults before new ready callbacks. Unlisted progress remains; author files/assets remain. Current source **0.3.5** is separate from locally verified **0.2.0** installation. See [Status](STATUS.md), [0.3.0 evidence](test-results/release-0.3.0/README.md), and exact [Chinese reference](SCENE_RESTART.zh-CN.md).
 
 <a id="在内置编辑器中配置"></a>
 ## Configure in the built-in editor
