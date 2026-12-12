@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { inspectProjectAssembly, validateProjectAssembly, projectAssemblyDocumentIds, validateProjectAssemblyDependencies } from '../../engine/project-assembly.mjs';
 import { createProjectAssemblyPlan, validateProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
-import { createBuildTargetPlan, buildTargetIdentity, entryScenePlan, scenePlans } from '../../engine/build-target.mjs';
+import { createBuildTargetPlan, buildTargetIdentity, entryScenePlan, scenePlans, summarizeBuildTargetPlan } from '../../engine/build-target.mjs';
 import { createScene2DPlan } from '../../engine/build-plan.mjs';
 import { checkExecutionBackendSupport } from '../../engine/backend-capabilities.mjs';
 import { validateProjectInputMap, inspectProjectInputMap, PROJECT_INPUT_MAP_KEYS } from '../../engine/project-input-map.mjs';
@@ -87,6 +87,40 @@ test('target dispatch preserves legacy plan bytes and separates assembly identit
   assert.equal(scenePlans(project).length, 2);
   const legacy = createBuildTargetPlan(observed, golden.ids.scene).plan;
   assert.equal(buildTargetIdentity(legacy), legacy.scene); assert.equal(entryScenePlan(legacy), legacy); assert.deepEqual(scenePlans(legacy), [legacy]);
+});
+
+test('target planning keeps historical scene bytes and summarizes each output by its own identity', () => {
+  const legacy = createBuildTargetPlan(golden.observed, golden.plan.scene.sourcePath);
+  assert.deepEqual(legacy, { ok: true, plan: golden.plan, diagnostics: [] });
+  assert.deepEqual(summarizeBuildTargetPlan(legacy.plan), { title: golden.plan.scene.title, actorCount: 2, resourceCount: 1 });
+  const { observed, document } = fixture();
+  const project = createBuildTargetPlan(observed, document.sourcePath);
+  assert.deepEqual(project, createProjectAssemblyPlan(observed, assemblyId));
+  assert.deepEqual(summarizeBuildTargetPlan(project.plan), {
+    title: declaration().title, actorCount: 4, resourceCount: 1, kind: 'project', sceneCount: 2, entrySceneId: otherId,
+  });
+});
+
+test('target selection preserves assembly marker and fallback scene diagnostics for ID and path', () => {
+  const { observed, document } = fixture();
+  for (const [content, code] of [
+    ['\uFEFF{"for\\u006dat":"viento-project-assembly",', 'build_assembly_invalid'],
+    ['{"sample":{"format":"viento-project-assembly"}}', 'build_scene_format'],
+    ['{"format":"viento-scene-composition"}', 'build_scene_format'],
+    ['{"format":"viento-scene2d",', 'build_scene_json'],
+  ]) {
+    document.content = content;
+    document.sourceRevision = revision(content);
+    const selected = createBuildTargetPlan(observed, assemblyId);
+    assert.deepEqual(selected, createBuildTargetPlan(observed, document.sourcePath));
+    assert.equal(selected.ok, false); assert.equal(selected.plan, null);
+    assert.equal(selected.diagnostics[0].code, code);
+    assert.equal(selected.diagnostics[0].sourceRevision, document.sourceRevision);
+  }
+  document.sourcePath = 'documents/scenes/game.md';
+  document.content = encode(declaration());
+  assert.equal(createBuildTargetPlan(observed, assemblyId).diagnostics[0].code, 'build_assembly_required');
+  assert.equal(createBuildTargetPlan(observed, 'missing.json').diagnostics[0].code, 'build_scene_required');
 });
 
 test('member errors retain their own source and assembly errors retain exact source ranges', () => {

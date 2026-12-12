@@ -55,7 +55,7 @@ async function fixture(t, options = {}) {
 test('Physics2D appends three typed signatures with an independent proposal grant and unchanged task scope', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 29))), '730796969384586c9a2b1590107f71f8ea319110f2994987303c1b065fa08723');
-  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS.slice(0, 3))), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
   assert.deepEqual(LESELANG_OPERATIONS.slice(29), [
     { name: names[0], parameters: { scene_object_id: 'string' }, result: 'string', capability: 'studio.world.read' },
     { name: names[1], parameters: { scene_object_id: 'string', offset: 'integer' }, result: 'string_list', capability: 'studio.world.read' },

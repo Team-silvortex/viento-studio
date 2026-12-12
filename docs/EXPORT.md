@@ -4,6 +4,8 @@
 
 Open Export in the desktop/local browser editor. Document, resource-package and complete-project exports use **saved content**; save drafts first. Exporting one registered original file can leave a document draft open. Android offers complete archive import/export through the library, not these document/package/single-file interfaces.
 
+Use [Actions and outputs](OBJECT_ACTIONS.md#export-the-selected-document) in **World & objects** to export another saved document without switching the active editor.
+
 ## Choose the deliverable
 
 | Goal | Output | Preserves |
@@ -24,6 +26,24 @@ Choose Export original on a media card or resource-package row. Selection/depend
 Desktop opens a native save dialog after preparation; browser uses Download file. Cancel/error/expiry permit retry without changing document draft/caret, registrations, original files or external bindings. Names use asset name/actual extension with unsafe characters replaced and long names truncated. Empty registered files are supported.
 
 The limit is 8 GiB per file. Streaming SHA-256 verification rejects missing files, unsafe links, fingerprint mismatch or changes during preparation. `POST /api/export` accepts `{kind:'asset',assetId}` and resolves only registered files; arbitrary disk paths are not accepted.
+
+## Export a World selection
+
+The local editor accepts an optional `selection` on a document export. A host can use a verified `object.actions` receipt from the World CLI, the HTTP API or [Lese](LESELANG_CONTROL.md#object-action-read-scope). Extract only the four identity fields. Submit the request separately through the existing authorized `POST /api/export` route after review.
+
+```js
+const { worldId, revision, objectId, sourceRevision } = receipt;
+const request = {
+  kind: 'document',
+  format: 'html',
+  includeChildren: true,
+  selection: { worldId, revision, objectId, sourceRevision },
+};
+```
+
+The service resolves the saved path itself. If the caller also sends `path`, it must match. An incomplete or extended selection returns HTTP 400. A different World, revision, object, path or source returns HTTP 409. The check includes changes elsewhere in the World since the selection was read. Refresh and review the new selection before retrying.
+
+The service checks the World revision at the start of preparation. It verifies the selected sources and included descendants against that capture and continues to check input files, registry, configuration and media as the ZIP is written. A path-only document export keeps the original workflow. The ZIP format and manifest are unchanged.
 
 ## Reader exports
 

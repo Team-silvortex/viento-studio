@@ -132,4 +132,9 @@ for (const warningCount of [256, 288]) test(`service preserves backend errors an
   assert.ok(marker);
   const kept = state.job.diagnostics.filter(row => row.code === 'build_input_action_unmapped').length;
   assert.ok(kept > 0); assert.equal(marker.omittedCount, warningCount - kept);
+  assert.equal(state.job.diagnosticsIncomplete, true);
+  await service.command({ action:'plan', targetId:f.assemblyId });
+  const next = await settled(service);
+  assert.equal(next.job.previousPlanJobId, undefined);
+  assert.throws(() => service.readDiagnosticChanges(next.job.id, state.job.id), { errorCode: 'build_diagnostic_changes_unavailable' });
 });

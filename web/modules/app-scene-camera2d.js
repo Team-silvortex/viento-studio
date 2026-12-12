@@ -13,7 +13,7 @@ export function setupSceneCamera2D({ getContext = () => ({}), inspect = async ()
   }
   const dialog = document.createElement('dialog'); dialog.id = 'sceneCamera2DDialog'; dialog.className = 'scene-camera2d';
   dialog.setAttribute('aria-labelledby', 'sceneCamera2DTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
-  dialog.innerHTML = `<header><h2 id="sceneCamera2DTitle" data-i18n="运行主相机"></h2><button id="sceneCamera2DClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header><h2 id="sceneCamera2DTitle" data-i18n="运行主相机"></h2><button id="sceneCamera2DClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <main><p data-i18n="相机只改变运行取景，不移动场景对象，也不使用编辑画布的缩放和平移。当前支持 Godot 项目组装。"></p>
     <p id="sceneCamera2DSource"></p><button id="sceneCamera2DRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <fieldset id="sceneCamera2DFields" disabled><legend data-i18n="运行主相机"></legend>

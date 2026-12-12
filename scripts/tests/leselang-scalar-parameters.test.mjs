@@ -70,7 +70,7 @@ async function fixture(t, options = {}) {
 test('two scalar pure operations append to all 27 signatures and preserve task grants and both publishers', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 27))), '6e4435e1ad509406fa301b88b2e5ab473ddb03eb75971582c535df8c72fd3ffc');
-  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS.slice(0, 3))), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
   assert.deepEqual(LESELANG_OPERATIONS.slice(27, 29), [
     { name: setName, parameters: { scene_object_id: 'string', parameters: 'string', parameter: 'string', value_type: 'string', value: 'string' }, result: 'string', capability: 'studio.world.read' },
     { name: removeName, parameters: { scene_object_id: 'string', parameters: 'string', parameter: 'string' }, result: 'string', capability: 'studio.world.read' },

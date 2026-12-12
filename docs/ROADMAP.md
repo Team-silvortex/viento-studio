@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-12**. The mainline is a usable 2D creation pipeline: **definitions → projections → scene implementation → assembly/build → delivery**. The current source is 0.3.6; the last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
+Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.3.7](RELEASE_0.3.7.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
 
 [Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
@@ -15,6 +15,7 @@ Progress scope updated **2026-12-12**. The mainline is a usable 2D creation pipe
 | [0.3.3 source release](RELEASE_0.3.3.md) | Lese runtime/catalog separation, combined reference-game menus/pause/restart, existing dirty-behavior script return and English-primary guides | [Scoped release verification](test-results/release-0.3.3/README.md); full from-blank creation and installed acceptance remain open |
 | [0.3.5 source release](RELEASE_0.3.5.md) | Bounded backend/native services, saved requirements and reviewed authoring helpers; blank-template moving collection and multi-body first creation | Scoped browser/VM/Godot and regression evidence; full-game, installation and standalone gates remain open |
 | [0.3.6 source release](RELEASE_0.3.6.md) | Explicit choices across starters, [first game from Blank](FIRST_2D_GAME.md), [hosted save and Continue](GAME_PROGRESS.md#continue-crystal-courtyard) and scoped Lese reads | [Scoped author/VM/Godot acceptance](test-results/full-blank-topdown/README.md); generated-source ZIP relocation passes separately from still-open author-archive, sustained-play and installed gates |
+| [0.3.7 source release](RELEASE_0.3.7.md) | [Saved object actions](OBJECT_ACTIONS.md), independent scene tools, selected export and build review, [diagnostic repair](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again), comparison and navigation | [Source verification](test-results/release-0.3.7/README.md) and scoped browser, native VM and Godot checks. Generation and execution stay explicit. |
 | 0.4: sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
 | 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 
@@ -24,7 +25,21 @@ The dependency order is **first game → restart/pause/input lifecycle → susta
 
 The long-term product is a general workload IDE; content creation is the first implementation area. Preserve common project/type/template/command interfaces while extending each workload through its own views and backend adapters. The first bounded [capability-requirements query](PROJECT_CAPABILITIES.md) now exposes the existing profile planner to GUI/CLI/Lese without changing template packages. A broader workload schema and robotics/device integration are still separate design and acceptance work. This direction does not replace the current complete-2D-game and 0.5.0 exit gates.
 
-The first change from the [six-starter audit](reports/workload-architecture-2026-12-12.md#proposed-implementation-order) is [verified across six starters](test-results/workload-choices/README.md). Authors choose a projection subtemplate, and both creation dialogs request a document type when several exist. Next, list applicable actions and outputs for the saved selection. Check that a chapter can offer reading and author exports and a Scene2D can offer planning in the same project. Keep execution permissions with the owning service.
+The first change from the [six-starter audit](reports/workload-architecture-2026-12-12.md#proposed-implementation-order) is [verified across six starters](test-results/workload-choices/README.md). Authors choose a projection subtemplate, and both creation dialogs request a document type when several exist. Source 0.3.7 offers [actions and outputs for the saved selection](OBJECT_ACTIONS.md). [Mixed-project checks](test-results/object-actions/README.md) cover a chapter with an explicitly added Scene2D and a drama scene alongside a playable one.
+
+[World scene authoring](OBJECT_ACTIONS.md#scene-authoring-without-build) now checks the selected scene and each editor service independently. [Disabled-Build checks](test-results/scene-authoring-independent/README.md) exercise all seven entry points and a complete camera edit. The existing command owners retain checks and recovery.
+
+[Saved target selection](test-results/saved-targets/README.md) now connects World discovery and document export. Scene2D and assemblies share a planner across capture and frozen replay. The six starter projects use the same saved identities for reading copies. The persisted formats stay unchanged.
+
+[Review from World](test-results/world-build-review/README.md) now checks the selected scene or assembly and transfers its plan to Build and run. The native VM prepares the same request. Generation and execution stay explicit.
+
+[Diagnostic repair](test-results/world-build-repair/README.md) now connects a completed plan or build to the affected source and back to the original scene or assembly. A saved edit enables an explicit recheck against the latest World. Lese can inspect a diagnostic and prepare the same plan request.
+
+[Consecutive plan comparison](test-results/build-diagnostic-changes/README.md) now separates resolved, remaining and newly reported issues. The editor and native Lese worker agree on the three groups even when a saved edit moves the reported field.
+
+[Filtered problem navigation](test-results/build-diagnostic-navigation/README.md) connects new and remaining issues to saved source locations. F8 and Shift+F8 follow the current selection. The native worker returns the same eligible row indices for change and severity.
+
+Next, preserve the author’s choice of filters across an explicit recheck where the new report still supports them. Rebuild the navigation order from the new task.
 
 ## Next work
 
@@ -36,7 +51,7 @@ The [complete tutorial](FIRST_2D_GAME.md) joins **32 ordinarily saved documents,
 
 Continue improving concrete author interruptions as repeated game tasks expose them. First animation still creates one track, followed by saved-source track copying and ordinary Save; the paused-menu String is explicitly authored. Preserve each editor's draft, source revisions, review and save owner. The [smaller collection tutorial](FIRST_2D_COLLECTION.md) and earlier helper reports retain their original limited scopes; none is relabelled as this complete run.
 
-The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The catalogue remains 32 saved-World operations plus three independent task reads. The storage foundation adds a separately bound, read-only three-operation `game-progress` scope; it does not enlarge either existing registry. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
+The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The [0.3.7 control surface](LESELANG_CONTROL.md) keeps 32 saved-World operations and separates two `object-actions` reads, six `host-task` reads and three `game-progress` reads. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
 
 ## 0.4 work packages
 
@@ -63,8 +78,8 @@ Each functional slice should leave its reusable domain logic, job/resource owner
 | --- | --- | --- |
 | Establish a baseline | Measure an actual author task: World reads/hashes, response bytes, UI long tasks/frame times, cold/warm latency and total process memory | Fixed legal fixtures, tool/host identity and phase-level results; correctness tests and old unit timings are not capacity benchmarks |
 | Consolidate saved reads | Consolidate capture ownership and coalesce equivalent concurrent saved reads; retain independent later rechecks | Identical results/diagnostics, counted duplicate work avoided, fresh next request and unchanged external-edit/transaction rejection |
-| Schedule pure core work | Working tree routes source-layout inspect/patch through one Web Worker, capacity one with no queue | Verify source/session/request ownership, stale/ABA rejection, cancellation/timeout termination and actual carrier responsiveness; ordinary Save and main-thread mutable history remain |
-| Reduce transport and resource churn | Working tree shares decoded preview images across layout handoffs through bounded leases; compact build status and bounded raw event/log cursors use the existing host-owned job; broader section deltas remain separate work | Exact snapshot provenance, independent cleanup and measured avoided image copies; unchanged/append/gap and late-result acceptance; broader section deltas and peak-memory claims require their own evidence |
+| Schedule pure core work | Studio routes source-layout inspect/patch through one Web Worker, capacity one with no queue | Verify source/session/request ownership, stale/ABA rejection, cancellation/timeout termination and actual carrier responsiveness; ordinary Save and main-thread mutable history remain |
+| Reduce transport and resource churn | Studio shares decoded preview images across layout handoffs through bounded leases; compact build status and bounded raw event/log cursors use the existing host-owned job; broader section deltas remain separate work | Exact snapshot provenance, independent cleanup and measured avoided image copies; unchanged/append/gap and late-result acceptance; broader section deltas and peak-memory claims require their own evidence |
 | Grow native domains and carrier | Move measured parsing/index/query/planning hotspots, then connect an actual Nuis/ns-nova host | GUI/CLI/Lese domain conformance, raw-source fidelity, recovery and real-host acceptance; no mandatory simultaneous GUI rewrite |
 
 The first bounded backend slice is included in source 0.3.5: a host-owned group coalesces active World/first-behavior/member captures, and Lese overlaps creation/member reads. [Scoped acceptance](test-results/world-snapshot-backend/README.md) distinguishes work counts, a small-fixture profile, ordinary authoring, real VM and engine regression. No completed-capture cache is implemented; longer-lived reuse needs separately specified freshness and cancellation rules. Keep `readWorldSnapshot` content hashes, inventory/registration checks and transaction fences. Insert/review/apply/build and later requests still obtain fresh evidence. A watcher, file size/mtime or a previous command receipt cannot prove that external author edits did not occur; persistent cache admission needs a separate correctness contract.

@@ -10,6 +10,9 @@ import { PROJECT_TEMPLATE_CATALOG, WORKSPACE_LAYOUT } from '../lib/project-layou
 import { registerWorkspace } from '../lib/workspace.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
+import { createBuildTargetPlan } from '../../engine/build-target.mjs';
+import { createWorldProjection } from '../../engine/world-projection.mjs';
+import { savedTargetIdentity } from '../../engine/saved-target.mjs';
 import { buildHash, captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { createSceneCompositionCreateService } from '../lib/scene-composition-create-service.mjs';
 import { createProjectBuildService } from '../lib/project-build-service.mjs';
@@ -61,7 +64,7 @@ async function verifyZip(root, file, options, document) {
   assert.equal(record.sourcePath, document.sourcePath);
   if (reading) {
     assert.equal(plan.documentCount, 1);
-    assert.ok(bytes.get('index.html')?.length);
+    assert.ok(bytes.get(options.format === 'html' ? 'index.html' : 'document.md')?.length);
   } else assert.deepEqual(bytes.get('workspace.json'), await fs.readFile(path.join(root, 'workspace.json')));
   return { files: bytes.size, sourceAndIdentityVerified: true };
 }
@@ -80,8 +83,8 @@ async function targets(root, base) {
 }
 
 const worker = process.env.VIENTO_LESELANG_TEST_WORKER;
-async function verifyLese(queryWorld, directory) {
-  if (!worker) return 'not run';
+async function verifyLese(queryWorld, directory, actions) {
+  if (!worker) return { lese: 'not run', selection: savedTargetIdentity(actions) };
   assert.ok(path.isAbsolute(worker));
   const service = createLeselangService({ queryWorld, canPropose: () => false,
     executeWorldCommand: () => assert.fail('Inspection must never publish an author command'),
@@ -97,7 +100,14 @@ async function verifyLese(queryWorld, directory) {
       assert.equal(observed[key], directory[key], key);
     }
     assert.equal(observed.satisfied, directory.plan.satisfied);
-    return 'same saved revision, zero proposals';
+    const selection = await service.run({ scope: 'object-actions',
+      source: 'fn main(id: string) = studio.object.actions(object_id: id)', arguments: { id: actions.objectId },
+      expectedWorldId: directory.worldId, expectedRevision: directory.revision });
+    assert.equal(selection.status, 'verified');
+    assert.deepEqual(selection.proposals, []);
+    const receipt = JSON.parse(selection.report.result.value);
+    assert.deepEqual(receipt, actions);
+    return { lese: 'same saved requirements and actions, zero proposals', selection: savedTargetIdentity(receipt) };
   } finally { service.dispose(); }
 }
 
@@ -135,11 +145,16 @@ async function probe(template, temp) {
   assert.equal(directory.hostAvailabilityVerified, false);
   const catalog = await createSceneCompositionCreateService(root).inspect();
   const { defaults, selected } = await inspectWorkloadDefaults(template, world, catalog);
-  const lese = await verifyLese(query, directory);
+  const actions = await query({ command: 'object.actions', objectId: document.objectId, expectedRevision: world.revision });
+  assert.equal(actions.targetKind, 'document');
+  assert.deepEqual(actions.actions.map(row => row.id), ['document.html', 'document.markdown', 'workspace.archive']);
+  assert.ok(actions.actions.every(row => row.status === 'available'));
+  const { lese, selection: saved } = await verifyLese(query, directory, actions);
   const discovered = await targets(root, base);
   const attempt = await captureBuildSnapshot(root, document.objectId);
-  const reading = { kind: 'document', path: document.sourcePath, format: 'html' };
+  const reading = { kind: 'document', selection: saved, format: 'html' };
   const html = await verifyZip(root, path.join(base, 'reading.zip'), reading, document);
+  const markdown = await verifyZip(root, path.join(base, 'markdown.zip'), { ...reading, format: 'markdown' }, document);
   const archive = await verifyZip(root, path.join(base, 'author.zip'), { kind: 'workspace' }, document);
   assert.deepEqual(await inventory(root), before);
   const result = { packageId: template.packageId, typeCount: template.documentTypes.length,
@@ -147,7 +162,7 @@ async function probe(template, temp) {
     requirements: { state: directory.profileState, requested: directory.plan.requests.length,
       registered: directory.plan.capabilities.length, modules: directory.plan.modules.length },
     defaults, selected, lese, discovered, executablePlan: attempt.plan?.kind ?? null, diagnostics: attempt.diagnostics.map(d => d.code),
-    html, archive, unchangedFiles: Object.keys(before).length };
+    outputs: actions.actions.map(row => row.output), html, markdown, archive, unchangedFiles: Object.keys(before).length };
   if (template.packageId === 'org.viento.oc-literature') {
     // In the same literature workspace, explicitly author a real Scene2D.
     const scene = await create('scene.create', 'document', 'documents/scenes/stage.json', JSON.stringify({
@@ -155,15 +170,31 @@ async function probe(template, temp) {
       actors: [{ objectId: document.objectId, position: [200, 180], size: [32, 32], color: '#eeeeee', speed: 100, controls: 'arrows' }],
     }));
     const afterScene = await inventory(root);
+    const selection = await query({ command: 'object.actions', objectId: scene.objectId });
+    assert.equal(selection.targetKind, 'scene2d');
+    assert.deepEqual(selection.actions.slice(3).map(row => row.id), ['build.plan', 'build.generate', 'build.run']);
+    const chapterActions = await query({ command: 'object.actions', objectId: document.objectId, expectedRevision: selection.revision });
+    assert.deepEqual(chapterActions.actions, actions.actions);
     const frozen = await captureBuildSnapshot(root, scene.objectId);
     assert.ok(frozen.ok, JSON.stringify(frozen.diagnostics));
     assert.equal(frozen.plan.kind, 'scene2d');
     assert.equal(frozen.plan.actors[0].objectId, document.objectId);
     const mixedTargets = await targets(root, base);
     if (mixedTargets) assert.ok(mixedTargets.includes(scene.sourcePath));
-    const chapter = await verifyZip(root, path.join(base, 'chapter-after.zip'), reading, document);
+    const byPath = await captureBuildSnapshot(root, scene.sourcePath);
+    assert.equal(byPath.snapshotId, frozen.snapshotId);
+    const projection = await createWorldProjection(frozen.snapshot.source, { digest: buildHash });
+    const replay = createBuildTargetPlan({ source: frozen.snapshot.source, projection }, scene.objectId);
+    assert.deepEqual(replay.plan, frozen.plan);
+    await assert.rejects(planExport(root, reading), { statusCode: 409, errorCode: 'export_selection_conflict' });
+    const chapter = await verifyZip(root, path.join(base, 'chapter-after.zip'),
+      { ...reading, selection: savedTargetIdentity(chapterActions) }, document);
+    const sceneReading = await verifyZip(root, path.join(base, 'scene-share.zip'),
+      { ...reading, selection: savedTargetIdentity(selection), format: 'markdown' }, scene);
     assert.deepEqual(await inventory(root), afterScene);
-    result.mixed = { discovered: mixedTargets, explicitPlan: frozen.plan.kind, originalChapter: chapter };
+    result.mixed = { discovered: mixedTargets, explicitPlan: frozen.plan.kind, originalChapter: chapter,
+      outputs: selection.actions.map(row => row.output), chapterOutputsUnchanged: true,
+      sameSnapshotByPath: true, frozenReplayVerified: true, staleSelectionRejected: true, sceneReading };
   }
   return result;
 }

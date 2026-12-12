@@ -84,7 +84,7 @@ async function fixture(t, options = {}) {
 test('one pure menu values operation appends without changing the 26 saved-World or three task signatures', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 26))), '1d17ba56d8d91648db2ece4e0f9fef59c5b8b9d5e49694c8e081837281014486');
-  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS.slice(0, 3))), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
   assert.deepEqual(LESELANG_OPERATIONS[26], { name,
     parameters: { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', values_json: 'string' },
     result: 'string', capability: 'studio.world.read' });

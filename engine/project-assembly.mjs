@@ -47,7 +47,8 @@ export function validateProjectAssembly(input) {
 
 // Recognize malformed declarations too, without mistaking nested JSON examples
 // for a top-level assembly. Escaped property names follow JSON semantics.
-function hasMarker(content) {
+export function hasProjectAssemblyMarker(content) {
+  if (typeof content !== 'string') return false;
   if (!/^\uFEFF?\s*\{/.test(content)) return false;
   let depth = 0, keyExpected = false;
   for (let index = 0; index < content.length; index++) {
@@ -83,7 +84,7 @@ function hasMarker(content) {
 }
 
 export function inspectProjectAssembly(content) {
-  if (typeof content !== 'string' || !hasMarker(content)) return { recognized: false, ok: true, value: null, diagnostics: [] };
+  if (!hasProjectAssemblyMarker(content)) return { recognized: false, ok: true, value: null, diagnostics: [] };
   const fail = diagnostics => ({ recognized: true, ok: false, value: null, diagnostics });
   if (content.length > PROJECT_ASSEMBLY_FILE_MAX_BYTES || new TextEncoder().encode(content).length > PROJECT_ASSEMBLY_FILE_MAX_BYTES) {
     return fail([issue('build_assembly_limit', 'A project assembly must not exceed 32 KiB.')]);

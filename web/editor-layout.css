@@ -288,6 +288,9 @@ textarea.doc-field-input { resize: vertical; }
 .release-version { flex-shrink: 0; font-size: 11px; color: #91a3bf; white-space: nowrap; }
 /* Export is available in reading mode and in the empty-project view. */
 .doc-export-dialog { width: min(560px, calc(100vw - 32px)); color-scheme: dark; }
+#docExportDialog[data-object-export="true"] .doc-export-choice,
+#docExportDialog[data-object-export="true"] #docExportOptions legend { display: none; }
+#docExportDialog[data-object-export="true"] #docExportContext { overflow-wrap: anywhere; white-space: pre-wrap; }
 .doc-export-options { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
 .doc-export-options legend { font-size: 13px; color: #a8bad2; margin-bottom: 10px; }
 .doc-export-choice { display: flex; gap: 12px; align-items: flex-start; padding: 15px; margin-bottom: 10px; border: 1px solid #405977; border-radius: 10px; cursor: pointer; }

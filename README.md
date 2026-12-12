@@ -10,7 +10,9 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 
 ## What works today
 
-**[Viento Studio 0.3.6](docs/RELEASE_0.3.6.md)** lets authors choose how to use an object across project types. A new projection starts with no preset. Projects with multiple document types ask where to register a projection or 2D recipe. The [first complete game tutorial](docs/FIRST_2D_GAME.md) starts from Blank and the [player progress guide](docs/GAME_PROGRESS.md) covers opt-in saves in hosted Godot projects. See [release verification](docs/test-results/release-0.3.6/README.md) and [installation status](docs/STATUS.md).
+**[Viento Studio 0.3.7](docs/RELEASE_0.3.7.md)** brings export and build review to the [selected World object](docs/OBJECT_ACTIONS.md). Review a saved scene or assembly, open the affected field, save your edit and [check the original target again](docs/PROJECT_BUILD.md#fix-a-diagnostic-and-review-again). Compare consecutive plans and use **F8** or **Shift+F8** to move through matching problems. See [source verification](docs/test-results/release-0.3.7/README.md) and [installation status](docs/STATUS.md).
+
+For a complete example, start with the [first game from Blank](docs/FIRST_2D_GAME.md) or try [opt-in player saves](docs/GAME_PROGRESS.md) in a hosted Godot project.
 
 | Area | Available workflow |
 | --- | --- |
@@ -19,7 +21,7 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 | 2D authoring | Instances, groups, layout drafts, composition recipes, behavior bindings, audio, animation, physics, runtime camera and HUD |
 | Project execution | Godot scene assembly, input mapping, shared session state, events, navigation, retry, restart, pause/resume and keyboard/mouse menus |
 | Reference game | [Crystal Courtyard](examples/topdown-collect/README.md) includes collection, gates, damage, win and loss conditions, menus, retry and an optional [Save and Continue workflow](docs/GAME_PROGRESS.md#continue-crystal-courtyard). |
-| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) exposes 32 operations on the saved World. Host tasks and player progress each have three separately granted reads. Writes require a reviewed proposal and explicit application. |
+| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) offers 32 default World operations plus separate scopes for [two object action reads](docs/OBJECT_ACTIONS.md#read-through-lese), [six task reads](docs/LESELANG_CONTROL.md#host-task-read-scope) and [three player progress reads](docs/GAME_PROGRESS.md#lese-read-scope). Writes require a reviewed proposal and explicit application. |
 | Delivery | Author archives, selective resource packages, individual original media and inventoried backend source-project archives |
 | Other experiments | Film planning templates, independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
 

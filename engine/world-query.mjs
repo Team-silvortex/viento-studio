@@ -7,6 +7,7 @@ const inputs = {
   'world.inspect': {},
   'project.capabilities': {},
   'object.list': { search: { type: 'string', maxLength: 200 }, typeRef: { type: 'string', maxLength: 200 } },
+  'object.actions': { objectId: { type: 'string', minLength: 1, maxLength: 200 } },
   'object.inspect': { objectId: { type: 'string', minLength: 1, maxLength: 200 } },
   'object.locate': { objectId: { type: 'string', minLength: 1, maxLength: 200 }, propertyPath: { type: 'string', maxLength: 1024 } },
   'world.validate': {},
@@ -15,7 +16,7 @@ const inputs = {
 export function worldCommandDescriptors() {
   return JSON.parse(JSON.stringify(Object.entries(inputs).map(([id, properties]) => ({ format: 'viento-command', schemaVersion: 1, id, version: 1,
     inputSchema: { type: 'object', properties: { ...properties, expectedRevision: revisionSchema },
-      required: id === 'object.locate' ? ['objectId', 'propertyPath'] : id === 'object.inspect' ? ['objectId'] : [], additionalProperties: false },
+      required: id === 'object.locate' ? ['objectId', 'propertyPath'] : Object.hasOwn(properties, 'objectId') ? ['objectId'] : [], additionalProperties: false },
     outputSchema: { type: 'object', required: ['worldId', 'revision'], properties: { worldId: { type: 'string' }, revision: revisionSchema } },
     targetTypes: ['io.viento.document/World'], preconditions: ['supported-workspace', 'matching-revision-if-supplied'],
     effects: [], requiredCapabilities: ['world.read'], undoMode: 'none' }))));
@@ -52,6 +53,7 @@ export function queryWorldProjection(projection, query = {}) {
     if (!object) throw createError(404, 'Object not found', {}, 'world_object_not_found');
     return { ...base, object };
   }
+  if (command === 'object.actions') throw createError(422, 'Saved source is required for action discovery.', {}, 'object_actions_unavailable');
   if (command === 'project.capabilities') throw createError(422, 'Saved project declarations are required for this query.', {}, 'project_capabilities_invalid');
   if (command === 'object.locate') throw createError(422, 'Saved source is required for location queries.', {}, 'world_source_location_unavailable');
   return { ...base, valid: !projection.diagnostics.some(item => item.severity === 'error'), diagnostics: projection.diagnostics,

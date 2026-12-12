@@ -6,13 +6,14 @@ import { constants } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readWorldSnapshot } from './node-world-projection.mjs';
-import { scene2DModelToPlan, attachSceneBehaviorPlan, buildActorFieldLocation } from '../../engine/build-plan.mjs';
+import { scene2DModelToPlan, buildActorFieldLocation } from '../../engine/build-plan.mjs';
 import { sceneActorIdentity } from '../../engine/scene-identity.mjs';
 import { audioResourceLocation } from '../../engine/scene-audio.mjs';
 import { validatePcmWave } from '../lib/audio-wav.mjs';
 import { resolveScene2DModel } from '../../engine/scene-model.mjs';
-import { inspectProjectAssembly } from '../../engine/project-assembly.mjs';
-import { createProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
+import { resolveBuildTarget } from '../../engine/build-target.mjs';
+import { inspectBuildDocument } from '../../engine/build-target-document.mjs';
+import { isSavedTargetIdentity, savedTargetIdentity, selectSavedObject } from '../../engine/saved-target.mjs';
 import { preflightProjectAnimationStates } from '../../engine/project-animation-preflight.mjs';
 import { attachSavedDiagnosticLocations } from '../../engine/diagnostic-source-locations.mjs';
 import { resolveSceneCompositionPreview } from '../../engine/scene-composition-preview.mjs';
@@ -46,10 +47,32 @@ export async function readBuildFile(file, limit, signal) {
   } finally { await handle.close(); }
 }
 
-export async function captureBuildSnapshot(root, sceneRef, { signal } = {}) {
+export const buildSelectionConflict = () => buildError('build_selection_conflict',
+  'The saved build selection changed. Refresh World and select the target again.', { statusCode: 409 });
+
+// Check the actual registration and declaration at each read. Cached catalog
+// labels, path-derived objects and an assembly's entry scene cannot stand in.
+export function assertBuildSelection(observed, selection) {
+  const object = observed.projection.objects.find(item => item.id === selection.objectId);
+  const target = selectSavedObject(observed, object);
+  if (!target || target.document.record?.id !== selection.objectId
+    || Object.keys(target.selection).some(key => target.selection[key] !== selection[key])
+    || !['scene2d', 'project'].includes(inspectBuildDocument(target.document)?.kind)) throw buildSelectionConflict();
+}
+
+export async function captureBuildSnapshot(root, sceneRef, { signal, selection } = {}) {
   // Build requests always capture saved bytes, even if callers supply unknown
   // options. Draft previews cannot become executable build snapshots.
-  return captureScene(root, sceneRef, { signal });
+  if (selection === undefined) return captureScene(root, sceneRef, { signal });
+  if (!isSavedTargetIdentity(selection) || sceneRef !== selection.objectId) {
+    throw buildError('build_request_invalid', 'Select the saved build target by ID.', { statusCode: 400 });
+  }
+  try {
+    return await captureScene(root, sceneRef, { signal, selection: savedTargetIdentity(selection) });
+  } catch (error) {
+    if (['world_read_conflict', 'build_input_changed'].includes(error.errorCode)) throw buildSelectionConflict();
+    throw error;
+  }
 }
 
 export async function captureScenePreviewSnapshot(root, sceneRef, { signal } = {}) {
@@ -61,17 +84,17 @@ export async function captureSceneDraftPreview(root, sceneRef, draft, { signal }
   return captureScene(root, sceneRef, { signal, draft, compositionPreview: true });
 }
 
-async function captureScene(root, sceneRef, { signal, draft, compositionPreview = false } = {}) {
+async function captureScene(root, sceneRef, { signal, selection, draft, compositionPreview = false } = {}) {
   root = await fs.realpath(root);
   signal?.throwIfAborted();
   const fence = await readWorldFence(root);
   await resolveContainedPath(root, path.join(root, '.viento/local.json'), { allowMissing: true });
-  const observed = await readWorldSnapshot(root);
+  const observed = await readWorldSnapshot(root, { signal });
   signal?.throwIfAborted();
-  if (!draft && !compositionPreview) {
-    const target = observed.source.documents.find(item => item.record?.id === sceneRef || item.sourcePath === sceneRef);
-    if (inspectProjectAssembly(target?.content).recognized) return captureAssembly(root, sceneRef, observed, fence, signal);
-  }
+  if (selection) assertBuildSelection(observed, selection);
+  // Preview and draft observations never opt into executable planning.
+  const target = !draft && !compositionPreview ? resolveBuildTarget(observed, sceneRef) : null;
+  if (target?.kind === 'project') return captureAssembly(root, target.planned, observed, fence, signal);
   const effective = draft ? await overlaySceneDraftPreview(observed, sceneRef, draft, { digest: buildHash }) : observed;
   signal?.throwIfAborted();
   const composition = compositionPreview ? await resolveSceneCompositionPreview(effective, sceneRef, { digest: buildHash }) : null;
@@ -86,7 +109,7 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
   const finishInvalidPreview = async result => {
     if (draft || composition?.recognized) {
       signal?.throwIfAborted();
-      const after = await readWorldSnapshot(root);
+      const after = await readWorldSnapshot(root, { signal });
       assertDraftBaseline(after);
       if (canonicalJson(after.source) !== canonicalJson(observed.source)) throw buildError('build_input_changed', 'Workspace changed while freezing draft inputs; retry.');
       await assertWorldFence(root, fence);
@@ -94,9 +117,9 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
     }
     return { ...result, ...(!draft && !compositionPreview ? { diagnostics: attachSavedDiagnosticLocations(result.diagnostics, observed.source.documents) } : {}), ...previewMeta };
   };
-  const resolved = composition?.recognized ? composition : resolveScene2DModel(effective, sceneRef);
-  let planned = { ok: resolved.ok, plan: resolved.model ? scene2DModelToPlan(resolved.model) : null, diagnostics: resolved.diagnostics };
-  if (planned.ok && !compositionPreview && !draft) planned = attachSceneBehaviorPlan(effective, planned.plan);
+  const resolved = target ?? (composition?.recognized ? composition : resolveScene2DModel(effective, sceneRef));
+  const planned = target?.planned ?? { ok: resolved.ok, plan: resolved.model ? scene2DModelToPlan(resolved.model) : null,
+    diagnostics: resolved.diagnostics };
   if (!planned.ok) return finishInvalidPreview(planned);
   const resources = new Map();
   const assetRoot = resolveAssetRoot(root);
@@ -121,7 +144,7 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
     }
   }
   signal?.throwIfAborted();
-  const after = await readWorldSnapshot(root);
+  const after = await readWorldSnapshot(root, { signal });
   assertDraftBaseline(after);
   if (canonicalJson(after.source) !== canonicalJson(observed.source) || resolveAssetRoot(root) !== assetRoot) {
     throw buildError('build_input_changed', 'Workspace changed while freezing build inputs; retry.');
@@ -164,8 +187,7 @@ async function captureScene(root, sceneRef, { signal, draft, compositionPreview 
 
 // Assembly capture shares one observation and transaction fence across every
 // member. It does not call scene capture repeatedly or mix workspace revisions.
-async function captureAssembly(root, targetRef, observed, fence, signal) {
-  const planned = createProjectAssemblyPlan(observed, targetRef);
+async function captureAssembly(root, planned, observed, fence, signal) {
   if (!planned.ok) return { ...planned, diagnostics: attachSavedDiagnosticLocations(planned.diagnostics, observed.source.documents) };
   // Fresh saved-author checks precede resources, backend selection and tools.
   // Frozen restore deliberately keeps its historical plan/runtime contract.
@@ -200,7 +222,7 @@ async function captureAssembly(root, targetRef, observed, fence, signal) {
     }
   }
   signal?.throwIfAborted();
-  const after = await readWorldSnapshot(root);
+  const after = await readWorldSnapshot(root, { signal });
   if (canonicalJson(after.source) !== canonicalJson(observed.source) || resolveAssetRoot(root) !== assetRoot) {
     throw buildError('build_input_changed', 'Workspace changed while freezing build inputs; retry.');
   }

@@ -35,7 +35,8 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   const message = el('projectSettingsMessage');
   const capabilities = setupProjectCapabilities({ container: el('projectCapabilitiesContainer'),
     getContext: () => ({ ...getContext(), open: dialog.open }) });
-  dialog.addEventListener('close', () => capabilities.closed());
+  // Native close events are queued and may arrive after a new session opens.
+  dialog.addEventListener('close', () => { if (!dialog.open) capabilities.closed(); });
   let configuration, selected = '', returnType = '', original = '', busy = false, changed = false;
   const lines = (id) => el(id).value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const payload = () => {

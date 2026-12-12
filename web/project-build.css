@@ -1,4 +1,18 @@
 .project-build { width: min(980px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 26px; border: 1px solid #cbd8d2; border-radius: 18px; background: #f7faf8; color: #172b26; box-sizing: border-box; overflow: auto; }
+/* The selected-object review shares the normal plan, diagnostics and
+   cancellation controls. Editing and execution require an explicit handoff. */
+.project-build[data-review] { width: min(720px, calc(100vw - 24px)); overflow-wrap: anywhere; }
+.project-build[data-review] > :not(.build-heading, #projectBuildReview, #projectBuildAvailability, #projectBuildTaskPanel),
+.project-build[data-review] > #projectBuildTaskPanel > :not(.build-actions, #projectBuildStatus, #projectBuildError, #projectBuildPlanSummary, #projectBuildProblems, #projectBuildReviewContinue),
+.project-build[data-review] > #projectBuildTaskPanel > .build-actions > :not(#projectBuildCancel) { display: none !important; }
+#projectBuildReview { border-block: 1px solid #cbd8d2; margin-block: 8px 12px; padding-block: 10px; }
+#projectBuildReview > * { margin: 4px 0; }
+.project-build[data-review] .build-heading p { margin-block: 4px; }
+.project-build[data-review] #projectBuildAvailability:empty { display: none; }
+.project-build[data-review] :is(.build-summary, #projectBuildStatus, #projectBuildAvailability) { margin-block: 12px; }
+.project-build[data-review] .build-summary > * { margin: 4px 0; }
+.project-build[data-review] .build-heading { gap: 8px; }
+#projectBuildReviewContinue { margin-top: 4px; max-width: 100%; white-space: normal; }
 .project-build::backdrop { background: rgb(18 36 31 / 48%); }
 .build-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .build-heading h2 { margin: 0; font-size: 26px; }

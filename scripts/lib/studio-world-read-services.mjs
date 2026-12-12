@@ -5,10 +5,10 @@ import { createWorldSnapshotReader } from './world-snapshot-reader.mjs';
 import { createSceneBehaviorCreationService } from './scene-behavior-creation-service.mjs';
 import { createSceneBehaviorReferenceDirectoryService } from './scene-behavior-reference-directory-service.mjs';
 
-export function createStudioWorldReadServices(root, { capture = readWorldSnapshot } = {}) {
+export function createStudioWorldReadServices(root, { capture = readWorldSnapshot, actionHost } = {}) {
   const readSnapshot = createWorldSnapshotReader(root, { capture });
   return Object.freeze({
-    queryWorld: createWorldQueryService(root, { readSnapshot }),
+    queryWorld: createWorldQueryService(root, { readSnapshot, actionHost }),
     behaviorCreation: createSceneBehaviorCreationService(root, { readSnapshot }),
     behaviorReferences: createSceneBehaviorReferenceDirectoryService({ PROJECT_ROOT: root, readSnapshot }),
   });

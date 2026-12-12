@@ -1,0 +1,73 @@
+{
+  "function-atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 232,
+    "implementations": 706,
+    "bindings": 922,
+    "cells": 3688,
+    "dependencyEdges": 736,
+    "workflows": 208,
+    "historicalChains": 50,
+    "referencedFiles": 3563
+  },
+  "function-atlas-review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 232,
+      "implementations": 706,
+      "bindings": 922,
+      "cells": 3688,
+      "evidence": 4389,
+      "dependencies": 736,
+      "workflows": 208
+    },
+    "reviewCounts": {
+      "contexts": 26,
+      "observations": 28,
+      "gates": 16,
+      "sourceMembership": 1,
+      "crossProjectEdges": 2
+    },
+    "gateStates": {
+      "open": 6,
+      "passed": 8,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "readyGates": [
+      "progress-contract"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "tests": {
+    "files": [
+      "scripts/tests/function-atlas-review-view.test.mjs",
+      "scripts/tests/function-atlas-review.test.mjs",
+      "scripts/tests/function-atlas-view.test.mjs",
+      "scripts/tests/function-atlas.test.mjs"
+    ],
+    "results": {
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "sha256": {
+    "docs/function-atlas.json": "6b6e4ed3afaac9b647bf4b5402d771f573c7705d5be15746d83e5eb7c9e8cd55",
+    "docs/function-atlas-review.json": "679806d08566751539165bce147093b18d7972771d645d089f91c5528196f760"
+  }
+}

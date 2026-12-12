@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.6 source release](RELEASE_0.3.6.md), its [verification scope](test-results/release-0.3.6/README.md) and the last locally accepted **0.2.0** installation are distinguished in Status. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
+English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.7 source release](RELEASE_0.3.7.md) covers saved object actions and the path from build review through repair and recheck. See [source verification](test-results/release-0.3.7/README.md) for its scope. The last locally accepted Linux installation remains **0.2.0**. The [0.3.6 release](RELEASE_0.3.6.md) and [verification](test-results/release-0.3.6/README.md) document the previous source version. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
 
 ## First use and project data
 
@@ -17,6 +17,11 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Edit and save source or individual values | [Workflow](PROJECT_WORKFLOW.md), [field editing](FIELD_EDITING.md) |
 | Insert images, video and audio | [Media](MEDIA_RESOURCES.md), [audio reference syntax](AUDIO_RESOURCES.md) |
 | Switch Chinese/English/Japanese UI | [Languages](LANGUAGES.md) |
+| Navigate current problems | [Filter by change and move with F8](PROJECT_BUILD.md#navigate-filtered-problems), [Task indices](LESELANG_CONTROL.md#read-navigable-diagnostic-indices) |
+| Compare consecutive build plans | [Resolved, remaining and new issues](PROJECT_BUILD.md#compare-consecutive-plan-reports), [Verified examples](test-results/build-diagnostic-changes/README.md) |
+| Repair a build problem | [Open the source, save and review the same target](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again), [Browser and VM checks](test-results/world-build-repair/README.md) |
+| Review a selected scene or assembly | [From World to Build](OBJECT_ACTIONS.md#review-the-selected-build), [Plan request](PROJECT_BUILD.md#review-from-world), [Test results](test-results/world-build-review/README.md) |
+| Inspect outputs and export a selected document | [Actions and outputs](OBJECT_ACTIONS.md), [World document export](EXPORT.md#export-a-world-selection) |
 | Export a document, whole project or original media | [Export](EXPORT.md) |
 | Reuse selected objects, assets and dependencies | [Resource packages](RESOURCE_PACKAGES.md) |
 | Locate project files, metadata, assets and caches | [Workspace layout](WORKSPACE_LAYOUT.md), [local storage](LOCAL_DATA_STORAGE.md) |

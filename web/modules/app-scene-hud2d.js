@@ -31,7 +31,7 @@ export function setupSceneHUD2D({ getContext = () => ({}), inspect = async () =>
   }
   const dialog = document.createElement('dialog'); dialog.id = 'sceneHUD2DDialog'; dialog.className = 'scene-hud2d';
   dialog.setAttribute('aria-labelledby', 'sceneHUD2DTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
-  dialog.innerHTML = `<header><h2 id="sceneHUD2DTitle" data-i18n="场景 HUD"></h2><button id="sceneHUD2DClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header><h2 id="sceneHUD2DTitle" data-i18n="场景 HUD"></h2><button id="sceneHUD2DClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <main><p id="sceneHUD2DSource"></p><button id="sceneHUD2DRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <fieldset id="sceneHUD2DFields" disabled><legend data-i18n="场景 HUD"></legend>
       <section id="sceneHUD2DLocation"><label><span data-i18n="文档类型"></span><select id="sceneHUD2DType"></select></label><label><span data-i18n="原文路径"></span><input id="sceneHUD2DPath" spellcheck="false" maxlength="1024"></label></section>

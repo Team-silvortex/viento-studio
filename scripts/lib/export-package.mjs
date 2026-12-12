@@ -13,6 +13,8 @@ import { collectDocumentMedia, mediaKindForName, mediaUrl } from './media-format
 import { collectAssetImageRefs } from './image-index.mjs';
 import { parseSourceContent } from '../standardize-docs/doc-factory.mjs';
 import { buildDocumentLayout } from '../standardize-docs/layout.mjs';
+import { pinDocumentExport } from './document-export-selection.mjs';
+import { documentShareSource } from './document-share-source.mjs';
 import { renderExport } from './export-render.mjs';
 import { formatMessage } from '../../web/i18n/messages.js';
 import { isSupportedLanguage } from '../../web/i18n/languages.js';
@@ -61,9 +63,10 @@ export async function planExport(root, options = {}, signal) {
   const language = options.language === undefined ? 'zh-CN' : options.language;
   if (!isSupportedLanguage(language)) throw exportError('不支持的界面语言');
   const t = (key, ...values) => formatMessage(language, key, ...values);
-  const manifest = readWorkspace(root);
+  const pinned = Object.hasOwn(options, 'selection') ? await pinDocumentExport(root, options, signal) : null;
+  const manifest = pinned?.manifest ?? readWorkspace(root);
   const paths = workspacePaths(manifest);
-  const registry = await readRegistry(root, { signal });
+  const registry = pinned?.registry ?? await readRegistry(root, { signal });
   signal?.throwIfAborted();
   const assetRoot = resolveAssetRoot(root);
   const entries = new Map(), snapshots = new Map();
@@ -170,9 +173,10 @@ export async function planExport(root, options = {}, signal) {
     assetCount = [...entries.keys()].filter((name) => name.startsWith('assets/')).length;
     archiveManifest = { format: 'viento-archive', version: workspace.version === 3 ? 3 : 2, exportedAt: Math.floor(Date.now() / 1000), workspace };
   } else {
-    const source = options.path;
-    if (!portablePath(source) || !source.startsWith(`${paths.documents}/`)) throw exportError('请选择当前项目中的正文文档');
-    if (!/\.(md|txt|json|ya?ml)$/i.test(source) && path.extname(source)) throw exportError('该文件类型不支持文档分享');
+    const source = pinned?.sourcePath ?? options.path;
+    const eligibility = documentShareSource(source, paths.documents);
+    if (eligibility === 'outside') throw exportError('请选择当前项目中的正文文档');
+    if (eligibility === 'unsupported') throw exportError('该文件类型不支持文档分享');
     const byPath = new Map(registry.documents.map((doc) => [doc.sourcePath, doc]));
     const selected = [], seen = new Set();
     function select(sourcePath, depth = 0) {
@@ -215,6 +219,7 @@ export async function planExport(root, options = {}, signal) {
       const raw = await fs.readFile(entry.absolute, { signal }).catch(error => { signal?.throwIfAborted(); throw error; });
       signal?.throwIfAborted();
       entry.expected = { size: raw.length, sha256: digest(raw) };
+      pinned?.verify(item.sourcePath, item.descriptor.id, entry.expected.sha256);
       const parsed = parseSourceContent(raw.toString('utf8'), item.sourcePath, resolveDocumentDefinition(manifest, item.sourcePath, item.descriptor));
       if (parsed.parseError) throw exportError(userMessage`正文解析失败，请修正格式后导出：${item.sourcePath}`);
       // Match the reference index: declarations and legacy image paths also

@@ -43,6 +43,18 @@ function fixture() {
   return { service, calls, request };
 }
 
+test('saved action discovery forwards only the local Build access determined by the router', async () => {
+  const f = fixture();
+  f.service.queryWorld = async (query, access) => ({ query, access });
+  const url = '/api/world?command=object.actions&objectId=chapter';
+  for (const [options, local] of [[{}, true], [{ remoteAddress: '192.0.2.1' }, false], [{ headers: { origin: 'http://elsewhere.test' } }, false]]) {
+    const response = await f.request(url, options);
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body.data, { query: { command: 'object.actions', objectId: 'chapter' }, access: { local } });
+  }
+  assert.equal((await f.request(url + '&objectId=other')).status, 400);
+});
+
 test('real API router exposes no-store local catalog and forwards exact run/apply bodies with cancellation signals', async () => {
   const f = fixture();
   const catalog = await f.request(LESELANG_API_PATHS.catalog);
@@ -200,6 +212,21 @@ test('real router preserves complete behavior creation review and unknown apply 
   assert.equal(unknown.status, 409); assert.equal(unknown.body.errorCode, 'leselang_apply_unknown'); assert.equal(unknown.body.outcome, 'unknown'); assert.equal(dispatches, 1);
 });
 
+
+test('object-actions accepts a bare discovery scope on catalog and retains the authenticated run boundary', async () => {
+  const f = fixture(), scope = 'object-actions';
+  f.service.leselangControl.catalog = async options => { f.calls.push({ kind: 'catalog', options }); return { supported: true, scope }; };
+  const catalog = await f.request(LESELANG_API_PATHS.catalog + '?scope=object-actions');
+  assert.equal(catalog.status, 200); assert.deepEqual(f.calls[0].options, { scope });
+  assert.match(catalog.headers.get('cache-control'), /no-store/);
+  for (const suffix of ['&scope=host-task', '&root=/tmp', '&tool=x', '&gameId=bad']) {
+    assert.equal((await f.request(LESELANG_API_PATHS.catalog + '?scope=object-actions' + suffix)).status, 400);
+  }
+  const payload = { ...program, scope, source: 'fn main(object: string) = studio.object.actions(object_id: object)', arguments: { object: 'test' } };
+  assert.equal((await f.request(LESELANG_API_PATHS.run, { method: 'POST', payload })).status, 401);
+  assert.equal((await f.request(LESELANG_API_PATHS.run, { method: 'POST', payload, headers: auth })).status, 200);
+  assert.deepEqual(f.calls[1].input, payload); assert.equal(f.calls.length, 2);
+});
 
 test('host-task catalog uses only its exact read scope and task runs retain their strict body', async () => {
   const f = fixture(), seen = [];

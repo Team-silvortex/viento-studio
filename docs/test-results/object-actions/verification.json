@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "d93080255a0cd8678fd19f193c8ee2940c40773e",
+  "scope": "Working tree after 0.3.6, saved object action discovery only",
+  "node": "v24.21.0",
+  "platform": "linux",
+  "browser": "Chrome/159.0.8154.58",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "workerProtocol": 4,
+  "godot": "4.7.2-viento-audiofix1",
+  "archiveHelper": "cargo build --offline --locked --manifest-path src-tauri/Cargo.toml --example workspace-archive --jobs 2",
+  "archiveTauriConfig": {
+    "bundle": {
+      "externalBin": [],
+      "resources": null
+    }
+  },
+  "runs": {
+    "regressions": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/object-actions.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-source-query.test.mjs",
+        "scripts/tests/world-snapshot-reader.test.mjs",
+        "scripts/tests/world-read-services.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/project-capabilities-ui.test.mjs",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/object-projection-ui.test.mjs",
+        "scripts/tests/i18n.test.mjs",
+        "scripts/tests/i18n-coverage.test.mjs",
+        "scripts/tests/i18n-diagnostics.test.mjs",
+        "scripts/tests/doc-api.test.mjs",
+        "scripts/tests/export.test.mjs",
+        "scripts/tests/export-preparation.test.mjs",
+        "scripts/tests/export-snapshot.test.mjs",
+        "scripts/tests/export-browser.test.mjs",
+        "scripts/tests/project-build-service.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-control-ui.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-menu-state-values.test.mjs",
+        "scripts/tests/leselang-menu.test.mjs",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/leselang-physics2d-create.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-progress-service.test.mjs",
+        "scripts/tests/leselang-project-capabilities.test.mjs",
+        "scripts/tests/leselang-runtime.test.mjs",
+        "scripts/tests/leselang-scalar-parameters.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/leselang-source-location.test.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/leselang-tool.test.mjs",
+        "scripts/tests/leselang-transport.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 64.662,
+      "peakSampledTreeRssBytes": 512516096,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 461,
+        "pass": 457,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4
+      }
+    },
+    "godot": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/project-build-http.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 32.327,
+      "peakSampledTreeRssBytes": 1212428288,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "archive": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/export.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 8.878,
+      "peakSampledTreeRssBytes": 471207936,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "matrix": {
+      "args": [
+        "scripts/tests/workload-architecture-smoke.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.889,
+      "peakSampledTreeRssBytes": 141717504,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "browser": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 5.465,
+      "peakSampledTreeRssBytes": 1848074240,
+      "peakSampledTreePssBytes": 899386368,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 41
+    }
+  },
+  "initialSkipsPassedInFollowUp": [
+    "editor and native v2/v3 archives round-trip with exact sources, metadata and external media",
+    "real Godot HTTP: authenticated member details retain assertion failures offline and reject changed receipts and stale ownership",
+    "real Godot HTTP: SIGTERM cancels and reaps an active runtime before the server exits",
+    "real Godot HTTP: owner EOF cancels and reaps an active runtime before the server exits"
+  ],
+  "sourceSha256": {
+    "engine/build-target-document.mjs": "6cbf5a5ba9d9a5264ced5cd60772298ae827a6d290f394fe966b5faeb63e4a8f",
+    "engine/leselang-control-manifest.mjs": "3bc07952346e0219c40afb27f94b683d70ebef5b5e8f557086ad4fcf82e33835",
+    "engine/leselang-control.mjs": "79bdf415806eb352733dd72e996c952a0a929917f89b34c032c5a4792e50a798",
+    "engine/object-actions.mjs": "cc2ab2003fca41a7cf02c9e3f6dae8f0d65bc9c89584a818dbda255a745f6019",
+    "engine/project-capabilities.mjs": "596d87d65a02040615f6e49bb1d48be0f6abdddf324dc60eb37605edaccecb29",
+    "engine/saved-query-data.mjs": "ae5cdd75a8cdcb4600265e690415c09c30cdbd2a2b1a730e4883f20a67651aa2",
+    "engine/world-query.mjs": "734ad1603e6b89a5fe81398cd4b2b83a12be1c341d197e433c04909029a720a4",
+    "scripts/adapters/node-object-actions.mjs": "1e10d2bdf3b5b2cfc93edfa9db47a16b4329bde004a617867750149b7ac78506",
+    "scripts/adapters/node-world-projection.mjs": "720261b7c4a5b079ac066d9cd3e35c94ce1a284b68443633c275c937428bbc49",
+    "scripts/leselang.mjs": "b442f35548ff674ca7deb5489878906ce495e08e6a6112cd34b8f1d3994c4cc2",
+    "scripts/lib/doc-api-service.mjs": "32534f15cd9bb76c92dc7bba76082e5dd69ae296bb1b7fd308387504ba22c8c1",
+    "scripts/lib/doc-server-routes.mjs": "ba65f257c98d3bcf3072a22c0362b94089bbf27c0b583725489a9e0fc831b0be",
+    "scripts/lib/document-share-source.mjs": "84e69fc0c853d74e4c9410b5f15e959a03d9d405c90f39aeacb66ce224a2e165",
+    "scripts/lib/export-package.mjs": "4e0c5061aacbdf2ff774735f3a0d5ec7c53c293dee508b280dc2541e01da058b",
+    "scripts/lib/leselang-service.mjs": "6b5b14aab42149a1960ccba85b87897a16ce6ef54ecf499e2e6ce23c0add584b",
+    "scripts/lib/project-build-service.mjs": "d547e1de164419f3ec54c7ba417d4a36a0105e9d771f6459ea781e6dc755b492",
+    "scripts/lib/studio-world-read-services.mjs": "4f5972a2ca60f6e19462a83c55441ac90c710ff0384549d6a4ae9e724e05e46f",
+    "scripts/tests/dialog-harness.mjs": "cbb4ecfe090f05a67f354735dff91eff205466393ea3ff359b69a0b678b82848",
+    "scripts/tests/leselang-http.test.mjs": "9f3026c8427a931262d17e077198668a85d3d8d4ff260e9fe8b5d7f23111ebd6",
+    "scripts/tests/leselang-object-actions.test.mjs": "3f6116ef85305af08ee9f54e37b8af427c4eaeb63d5131aa7de9b026e1d5e79e",
+    "scripts/tests/object-actions.test.mjs": "190fa06d2798ab41698ddcca772e1ce9c106c9d3cd4e197807265123d90945d7",
+    "scripts/tests/project-capabilities-smoke.mjs": "80e09613ea7db8ffae8bf37bdf8f01cfff3ade1f02aca1901863c7e15c236fc2",
+    "scripts/tests/workload-architecture-smoke.mjs": "520c0ae48dfd99fe847df78c8ddcfe73330304f8289bfe2c0ff3d63fad992546",
+    "scripts/tests/world-browser.test.mjs": "53c178edde73d2caa1e59a846e0b0712eae082d9104d20ac6521a110eaa67b70",
+    "scripts/world.mjs": "60527fafc3c92224fc319b4c6f7a12274702bb2dc6c6b055853897ddd0673f4d",
+    "web/i18n/en.js": "43ba5a0e4c70c429afff64f888d296fbe9d8c21e8024d22f956abf18cd448402",
+    "web/i18n/ja.js": "73ff1aeb74eef6ec60af59222059a40b1bf6d82a58ea9e4ca30ad6fa9fa214be",
+    "web/modules/app-object-actions.js": "680aaea36b4df4a35ce20e9275b07618f49b88cb26238376db831fe96e5fd3cf",
+    "web/modules/app-runtime.js": "ff79a20c72fc0f3f1eaf7cfbbde6845d6788914916c673607741c2a44a947aac",
+    "web/modules/app-world-browser.js": "3d1a893bcd08f66b1ef008080281a43d1463ac6ef54b694c0ce71a1cdcbf69f8",
+    "web/world-browser.css": "af8df8cbc885ee955a77f0cedb993b39d0860bd6c090737827d116cc524d7747"
+  },
+  "evidenceSha256": {
+    "regressions.tap.gz": "92da06fbdd93093801d8fef49f2681ab8d69c4d40eeb8bb596fc7671ef7d470a",
+    "godot.tap.gz": "448efa8e4189ec842f3dcd52d2534daac9fadc575e8e23d99d91b6c22e6d0cc1",
+    "archive.tap.gz": "4d67575929d0426bd1176dca0f4d023dfbbab3dc2a696474ea53bf697dded2ba",
+    "matrix.json": "20451d6a1c85faf65876efbd1a740a731a153b373b495db5973406c3d7cc00fe",
+    "browser.json.gz": "bbda34905e7211ebb44ef81ef86a08dc597d6f0961a9de88e4bb53f25b6a7fe9"
+  }
+}

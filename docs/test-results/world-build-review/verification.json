@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-13",
+  "scope": "Local selected build review, working tree after 0.3.6",
+  "baseCommit": "2e6a5c19d690f84746617f0c0816324954088095",
+  "platform": "Linux x86_64",
+  "node": "v24.21.0",
+  "browser": "Chrome/159.0.8154.58",
+  "workerProtocol": 4,
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "godot": "4.7.2-viento-audiofix1",
+  "runs": {
+    "service": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/project-build-service.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-assembly-snapshot.test.mjs",
+        "scripts/tests/scene-draft-preview.test.mjs",
+        "scripts/tests/object-actions.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 38.177,
+      "peakSampledTreeRssBytes": 1212657664,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "passed": 51
+    },
+    "lese": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/object-actions.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 8.805,
+      "peakSampledTreeRssBytes": 315318272,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "passed": 85
+    },
+    "disabled": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/leselang-object-actions.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.135,
+      "peakSampledTreeRssBytes": 217300992,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "passed": 10,
+      "environment": {
+        "VIENTO_DISABLE_PROJECT_BUILD": "1"
+      }
+    },
+    "ui": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/project-build-ui.test.mjs",
+        "scripts/tests/project-build-tabs.test.mjs",
+        "scripts/tests/project-assembly-build-ui.test.mjs",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs",
+        "scripts/tests/project-job-output-ui.test.mjs",
+        "scripts/tests/backend-capability-ui.test.mjs",
+        "scripts/tests/project-build-retention-ui.test.mjs",
+        "scripts/tests/backend-project-build-ui.test.mjs",
+        "scripts/tests/backend-project-catalog-build-ui.test.mjs",
+        "scripts/tests/project-problems-ui.test.mjs",
+        "scripts/tests/project-capabilities-ui.test.mjs",
+        "scripts/tests/export-browser.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 48.844,
+      "peakSampledTreeRssBytes": 323166208,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "passed": 216
+    },
+    "godot": {
+      "args": [
+        "scripts/tests/world-build-review-smoke.mjs",
+        "<chrome>",
+        "--generate"
+      ],
+      "exitCode": 0,
+      "seconds": 19.635,
+      "peakSampledTreeRssBytes": 2701754368,
+      "peakSampledTreePssBytes": 1807421440,
+      "pssWatchdogBytes": 2306867200,
+      "rssWatchdogBytes": 3565158400,
+      "guardStop": null,
+      "checks": 8
+    },
+    "review": {
+      "args": [
+        "scripts/tests/world-build-review-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 7.357,
+      "peakSampledTreeRssBytes": 1830363136,
+      "peakSampledTreePssBytes": 918276096,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 7
+    },
+    "export": {
+      "args": [
+        "scripts/tests/world-document-export-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 3.072,
+      "peakSampledTreeRssBytes": 1813540864,
+      "peakSampledTreePssBytes": 906307584,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 7
+    },
+    "tools": {
+      "args": [
+        "scripts/tests/scene-authoring-independent-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 4.03,
+      "peakSampledTreeRssBytes": 1943015424,
+      "peakSampledTreePssBytes": 985643008,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 17
+    },
+    "discovery": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 4.948,
+      "peakSampledTreeRssBytes": 1835323392,
+      "peakSampledTreePssBytes": 887750656,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 41
+    }
+  },
+  "sourceSha256": {
+    "engine/build-review.mjs": "22915f030af0374cf40a532404dd1e57544cb0137bfc01165a45b239393515ec",
+    "engine/build-target-document.mjs": "6cbf5a5ba9d9a5264ced5cd60772298ae827a6d290f394fe966b5faeb63e4a8f",
+    "engine/build-target.mjs": "58d5db8f142269f8ab29fea8d7285ddf24ec9daaf2b4f35b721cbac439727425",
+    "engine/leselang-control-manifest.mjs": "3bc07952346e0219c40afb27f94b683d70ebef5b5e8f557086ad4fcf82e33835",
+    "engine/leselang-control.mjs": "9d660642a521d9119fcb4ebe720e2bd5e3f958e5fef61a62e0a7e68d8c457925",
+    "engine/object-actions.mjs": "c70ebaaa7db35659518f0fc916ada667b3dd5b53f6cbf41a224e5127613350a3",
+    "engine/saved-query-data.mjs": "ae5cdd75a8cdcb4600265e690415c09c30cdbd2a2b1a730e4883f20a67651aa2",
+    "engine/saved-target.mjs": "1e1c15e8c37b5c4e0ad76ee41f80b54702392aef22c73810ee42327af5b80081",
+    "scripts/adapters/node-build-snapshot.mjs": "cd256586d65c8f808c5b2aa10f47f206d6131cec77775ea02f3ed341e513614b",
+    "scripts/adapters/node-object-actions.mjs": "aa9b45c113db7da756bb74f1ea77195da9599b95cc65216abdc348847c599e5a",
+    "scripts/adapters/node-project-build.mjs": "e572aaca4acf0fb3bf65e9889e24051e22cce3e002e5f2ee23b510c707974da6",
+    "scripts/adapters/node-world-projection.mjs": "79264c83615e0d509f1b5699065c915705ead0a3e8586ac8e99f63813429a2f9",
+    "scripts/lib/leselang-service.mjs": "a190c94a3c0f8a15a8a72fb07264a73b35dc30d9abd7f62d25eb09686e6201f4",
+    "scripts/lib/project-build-service.mjs": "39b5c1f6ce43844d5e47b33b20c28127bc9c90171af86ff62740978791647d0a",
+    "scripts/tests/backend-capability-ui.test.mjs": "d5dbfcc61c12e82fe70e0371a832ea7891fe3d2d46d7ea6232676e87542fb57b",
+    "scripts/tests/backend-project-build-ui.test.mjs": "0959bf0cecfb74bca018c9b5ac7c940aeb2ab3637bc9970aa18557741fd34d8b",
+    "scripts/tests/backend-project-catalog-build-ui.test.mjs": "a2ab1ce41a92d9e103d3be40cc1babf13ce95b7819075550db3af6a8febe6dfa",
+    "scripts/tests/dialog-harness.mjs": "a6187a8a7f8fbe4a6f78f9000bc6a567c1b23145bea078cc071723a7f1b9fe08",
+    "scripts/tests/export-browser.test.mjs": "c6c279118a37ee295758f807fe2c9f0b4c42f8aeeeb5d5c15764ce4e75ed82b0",
+    "scripts/tests/helpers/project-assembly-backend-fixture.mjs": "487a55312e69ab18ceda96b483044c5c72ad91a3c8c7faa6879d0caa56d8ca75",
+    "scripts/tests/leselang-control-manifest.test.mjs": "c6e7b8beacd6f89df6cd4aa4fedddaca4ad02acfeb42e46fa442ce2eb1a0350e",
+    "scripts/tests/leselang-control.test.mjs": "25a1b7d9987b418dd28b1524a96652f69ad5dd1aa7002d52d4d51ea23d2081e5",
+    "scripts/tests/leselang-http.test.mjs": "9f3026c8427a931262d17e077198668a85d3d8d4ff260e9fe8b5d7f23111ebd6",
+    "scripts/tests/leselang-object-actions.test.mjs": "7bbdfda4e12ec51489c10e9c4a09cd4184e8f809d00498d6d175916c253893ba",
+    "scripts/tests/leselang-service.test.mjs": "1323dff88ed0407629877242b04a27d758249f52ed67f782715ada661f4591e8",
+    "scripts/tests/leselang-task-service.test.mjs": "3b08581d236ed5aa63ef867a8ac4638421176ec115f802363f07405bc0ab6726",
+    "scripts/tests/object-actions.test.mjs": "96cef036eec37bc6f6c38d900c52d94acfa0587511e9de02a0790a3b7fe58291",
+    "scripts/tests/project-assembly-build-ui.test.mjs": "9ee7c0ed008e8b9e80d95cf7f646afafaa6acce55790342408d57fda993b23d5",
+    "scripts/tests/project-assembly-snapshot.test.mjs": "441513be4ac93abf542876b971c0a2c1d1812ef8f27fc6170d6b35936cbe17b1",
+    "scripts/tests/project-build-http.test.mjs": "ac14951bf084f1a28422dd88c56fa9caf1755c56cb1da33241690482260cb56a",
+    "scripts/tests/project-build-retention-ui.test.mjs": "a39d59e17297a1eb985fbbd9c3f3da8bc0a523c0c9b44608d62db6e40195685d",
+    "scripts/tests/project-build-service.test.mjs": "f2864d7cfa6fd5a75569fd7af7fcb6cbaa04ab82b23e2d3a57a0f1b98dd1a2da",
+    "scripts/tests/project-build-tabs.test.mjs": "534306ec70a609d794edc0c435830dbc58e12f83301a8e7a4138910e00a2c32c",
+    "scripts/tests/project-build-ui.test.mjs": "06c97d98840a521838a5f9ac93b56cd6ef63d9708a5a609bfc723a746ba50917",
+    "scripts/tests/project-capabilities-smoke.mjs": "80e09613ea7db8ffae8bf37bdf8f01cfff3ade1f02aca1901863c7e15c236fc2",
+    "scripts/tests/project-capabilities-ui.test.mjs": "d72476756fa0ae0dadb810e01926bc02b962370801cb4d62e482ccfcdbaf3c10",
+    "scripts/tests/project-job-output-ui.test.mjs": "7710b9f7985b49e7b1a55002e52024c952200e968cd939197cbe782adabe13e4",
+    "scripts/tests/project-problems-ui.test.mjs": "7fe61637410506de0f85055021d49f4496ed9ee3024aee74a1fa72eb6049d9e3",
+    "scripts/tests/scene-authoring-independent-smoke.mjs": "df49dc97f7eb7c6b50874c4cf83c284584aeabc9d66bda9cfdfd375c8dc2f7e6",
+    "scripts/tests/scene-draft-preview.test.mjs": "8dd5c385799d4b3a608e9b8814c522faadf6bd8fd9104f02f8d1671bf626198c",
+    "scripts/tests/studio-system-ui.test.mjs": "d7e966f3fb1345c8a26f8bdbbe925a931b6246041fec44c343248e2f7a517802",
+    "scripts/tests/world-browser.test.mjs": "6eb808e0a08444e2cb308c64a635ea40c81dd5896f70941018409f57b6f7218b",
+    "scripts/tests/world-build-review-smoke.mjs": "b8f5cf01182ab5141ac836877b1f5552e36c6e65a08c976ddf5d2ef8ca2c8b3d",
+    "scripts/tests/world-document-export-smoke.mjs": "bcc62947d2488d5b928ebebd8ede9f7ca7159175a4e8686ef872e35068807068",
+    "web/i18n/en.js": "e9b157d079cdfeb7136ec8e8b920746fcadde4a5b774e570e9bfee86fa2aa66b",
+    "web/i18n/ja.js": "f5b1de39ef27f5a7781750f19ad6e7273aee9648a99e8a7bb6dc7bc93ded6a12",
+    "web/modules/app-object-actions.js": "9baa38d6ddb1ad381a1f040344d85c7892b9cc1af00bc319d2b4c4f6eab67eab",
+    "web/modules/app-project-build.js": "82311b8cd7ae4008152375fb1c887c7572f176e76cfc167060ab842d0e7231a5",
+    "web/modules/app-project-problems.js": "31e7510d42480bb047a488465a06326e9abb7dd85a1d005915b029ff4fa723d3",
+    "web/modules/app-studio-system.js": "45f5acefe551e311e7dea0f0f15a131af8d14ab94597341ce891644c5c8d9cc6",
+    "web/modules/app-world-browser.js": "b5e8e5370864d9571144313027b277fe3d6b1016ad548e2b493d25c46e132c14",
+    "web/project-build.css": "08f777b15a8916dc3e07e304cda25eb66ee4278fe93257682a192a9f663696a8",
+    "web/world-browser.css": "5fe2d927d7ae5015ad02a90756ada301655b7b7918de3675d49cb53041be302d"
+  },
+  "evidenceSha256": {
+    "disabled.tap.gz": "37553277f4405003ea690a66f3e83f4b48e10bf6802a59ea6f912767cc71cae5",
+    "discovery.json.gz": "be22ec9a858581729b8dfda5716aec4f4dacd4a2c2c060d9500fe5bf94869b16",
+    "export.json.gz": "d5cb729cef07aa4066eb778e091b2d5dee77bf5555cccbc277d784814c7ade3b",
+    "godot.json.gz": "75fbbacc36226f29e524b7c5d9d133733faa2533f0cd7600288c9c6fe17053e1",
+    "lese.tap.gz": "43957a2dd6aa605d046c584375ebf8a0130d001c8f30d68a5ebf907d7d68ba49",
+    "review.json.gz": "81d3cfa0929313dc1dd9e5ebfbd6322a482884bd417ffeff7c508c411486b6b7",
+    "service.tap.gz": "19f1a61f3012039fbeb87ddf8a42f3706e63f03632808de3c9161ecfa8b07e5b",
+    "tools.json.gz": "7483466f1f6b2a520c44d19bc6a6d6c56901d51be9d74f431ba428cd12f0179e",
+    "ui.tap.gz": "4ac5e6af63828d219ce24a50caec9d6b2ec4f8480b2f6733709e2e2b56650e1e"
+  }
+}

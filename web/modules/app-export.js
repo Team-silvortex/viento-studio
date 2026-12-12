@@ -23,7 +23,10 @@ export function setupExport({ getContext, setBusy, applied }) {
   let controller, job, context, nativePending = false, downloadStarted = false;
   let session = 0;
   let asset = null, returnToSelection = false;
-  const kind = () => asset ? 'asset' : options.querySelector('input[name="exportKind"]:checked').value;
+  // A World handoff pins this review to the selected saved document. Keep the
+  // ordinary export choices and active editor untouched when the dialog closes.
+  let target = null;
+  const kind = () => asset ? 'asset' : target ? 'document' : options.querySelector('input[name="exportKind"]:checked').value;
   const discard = () => {
     if (job && !downloadStarted) void releaseExport(job.id).catch(() => {});
     job = null; download.hidden = true; save.hidden = true; downloadStarted = false;
@@ -32,6 +35,14 @@ export function setupExport({ getContext, setBusy, applied }) {
     changed: () => { discard(); message.textContent = ''; refresh(); },
     activity: () => { setBusy(!!controller || nativePending || resources.busy); refresh(); },
   });
+  function targetCurrent() {
+    return !target || (!target.conflict && target.isCurrent());
+  }
+  function requireCurrentTarget() {
+    if (targetCurrent()) return true;
+    discard(); message.textContent = ''; refresh();
+    return false;
+  }
   function refresh() {
     if (!context) return;
     options.hidden = !!asset;
@@ -40,16 +51,20 @@ export function setupExport({ getContext, setBusy, applied }) {
     byId('docExportTitle').dataset.i18n = asset ? '导出原文件' : '导出作品';
     byId('docExportTitle').textContent = t(asset ? '导出原文件' : '导出作品');
     byId('docExportContext').textContent = asset ? t('素材：{0}', asset.name)
+      : target ? t('所选文档：{0}', context.title) + '\n' + context.path
       : context.title ? t`当前文档：${context.title}` : t('导出当前作品');
     byId('docExportDocumentOptions').hidden = kind() !== 'document';
-    const reason = exportAvailability(context, kind());
-    byId('docExportHint').textContent = reason || (asset ? t('按原格式保存单个素材，不压缩、不转码。项目中的素材和编辑草稿保持不变。') : kind() === 'workspace'
+    const stale = !targetCurrent();
+    const reason = stale ? t('所选对象已变化。请返回世界与对象，重新选择后导出。') : exportAvailability(context, kind());
+    if (target?.conflict) message.textContent = t('已保存版本有变化。请先保留草稿，再刷新世界。');
+    byId('docExportHint').textContent = target?.conflict ? '' : reason || (asset ? t('按原格式保存单个素材，不压缩、不转码。项目中的素材和编辑草稿保持不变。') : kind() === 'workspace'
       ? t('包含全部已保存内容与素材，自动排除缓存、临时文件和本机路径配置。')
       : kind() === 'resources' ? t('资源包保留原始文件、UUID、关系与解析规则，可在其他项目的资源包窗口中导入。')
         : t('原始正文与引用素材一并打包。解压后即可阅读；音视频保留原始格式。'));
     start.disabled = !!controller || nativePending || resources.busy || !!reason || !!job || (kind() === 'resources' && !resources.ready);
     options.disabled = !!controller || nativePending || resources.busy;
-    download.disabled = !!controller || nativePending || resources.busy || !job;
+    download.disabled = !!controller || nativePending || resources.busy || !job || stale;
+    save.disabled = nativePending || stale;
     cancel.hidden = (!controller && !resources.busy) || nativePending || resources.locked;
     close.disabled = nativePending || resources.locked;
   }
@@ -59,6 +74,12 @@ export function setupExport({ getContext, setBusy, applied }) {
     controller?.abort();
     discard();
     resources.show(false);
+    if (target) {
+      format.value = target.previousFormat;
+      byId('docExportChildren').checked = target.previousChildren;
+      target = null; context = null;
+      delete dialog.dataset.objectExport;
+    }
     dialog.close();
   }
   onLanguageChange(() => {
@@ -92,6 +113,7 @@ export function setupExport({ getContext, setBusy, applied }) {
   }
   async function saveNative() {
     if (!job || nativePending) return;
+    if (!requireCurrentTarget()) return;
     nativePending = true; setBusy(true); save.disabled = true; refresh();
     message.textContent = t('请选择导出文件的保存位置…');
     try {
@@ -108,6 +130,7 @@ export function setupExport({ getContext, setBusy, applied }) {
   }
   async function saveBrowser() {
     if (!job || controller || nativePending) return;
+    if (!requireCurrentTarget()) return;
     const prepared = job, requestSession = session;
     const requestController = new AbortController(); controller = requestController;
     setBusy(true); refresh(); message.textContent = t('正在检查导出文件…');
@@ -115,6 +138,7 @@ export function setupExport({ getContext, setBusy, applied }) {
       await checkExport(prepared.id, requestController.signal);
       if (requestSession !== session || job !== prepared || !dialog.open) return;
       requestController.signal.throwIfAborted();
+      if (!requireCurrentTarget()) return;
       const link = document.createElement('a');
       link.href = `${API_PATHS.EXPORT}?id=${encodeURIComponent(prepared.id)}`;
       link.download = prepared.fileName; link.hidden = true; dialog.append(link);
@@ -130,8 +154,22 @@ export function setupExport({ getContext, setBusy, applied }) {
       } else message.textContent = t`下载失败：${asUiMessage(error.message)}`;
     } finally { controller = null; setBusy(false); refresh(); }
   }
+  function openDocument({ path, title, format: preferred, selection, isCurrent }) {
+    if (dialog.open || nativePending || controller || resources.busy || !selection
+      || !['html', 'markdown'].includes(preferred) || typeof isCurrent !== 'function' || !isCurrent()) return false;
+    const current = { ...getContext(), path, title };
+    if (exportAvailability(current, 'document')) return false;
+    target = { selection, isCurrent, previousFormat: format.value, previousChildren: byId('docExportChildren').checked };
+    context = current;
+    asset = null; returnToSelection = false;
+    session += 1; discard(); message.textContent = '';
+    dialog.dataset.objectExport = 'true';
+    format.value = preferred;
+    refresh(); dialog.showModal();
+    return true;
+  }
   byId('docExportBtn')?.addEventListener('click', () => {
-    if (nativePending) return;
+    if (dialog.open || nativePending) return;
     const current = getContext();
     if (current.busy && !controller && !resources.busy) { window.alert(exportAvailability(current, kind())); return; }
     // An aborted request may still be settling when this window is reopened.
@@ -156,16 +194,20 @@ export function setupExport({ getContext, setBusy, applied }) {
   download.addEventListener('click', () => { void saveBrowser(); });
   save.addEventListener('click', () => { void saveNative(); });
   async function prepare() {
-    if (controller || nativePending || resources.busy || job || exportAvailability(getContext(), kind()) || (kind() === 'resources' && !resources.ready)) return;
+    if (!dialog.open || controller || nativePending || resources.busy || job) return;
+    if (!requireCurrentTarget()) return;
+    const current = getContext();
+    if (exportAvailability(target ? { ...current, path: context.path } : current, kind()) || (kind() === 'resources' && !resources.ready)) return;
     const requestSession = session;
     const requestController = new AbortController(); controller = requestController;
     setBusy(true); refresh(); message.textContent = asset ? t('正在校验并准备原文件…') : t('正在整理正文与素材并校验文件…');
     try {
       const payload = asset ? { kind: 'asset', assetId: asset.id, language: getLanguage() }
         : { kind: kind(), format: format.value, path: context.path, language: getLanguage(),
+          ...(target ? { selection: target.selection } : {}),
           ...(kind() === 'resources' ? resources.payload() : { includeChildren: byId('docExportChildren').checked }) };
       const prepared = await requestExport(payload, requestController.signal);
-      if (requestController.signal.aborted || requestSession !== session || !dialog.open) {
+      if (requestController.signal.aborted || requestSession !== session || !dialog.open || !requireCurrentTarget()) {
         void releaseExport(prepared.id).catch(() => {}); return;
       }
       job = prepared;
@@ -173,12 +215,16 @@ export function setupExport({ getContext, setBusy, applied }) {
       if (native) save.hidden = false;
       else download.hidden = false;
     } catch (error) {
-      if (requestSession === session && dialog.open) message.textContent = requestController.signal.aborted ? t('已取消导出，原始内容保留。') : t`导出失败：${asUiMessage(error.message)}`;
+      if (requestSession === session && dialog.open) {
+        if (requestController.signal.aborted) message.textContent = t('已取消导出，原始内容保留。');
+        else if (target && error.code === 'export_selection_conflict') target.conflict = true;
+        else message.textContent = t`导出失败：${asUiMessage(error.message)}`;
+      }
     } finally { controller = null; setBusy(false); refresh(); }
     if (native && job && requestSession === session && dialog.open) await saveNative();
   }
   function openAsset(selected) {
-    if (!selected?.id || selected.status !== 'available' || controller || nativePending || resources.busy || getContext().busy) return;
+    if (target || !selected?.id || selected.status !== 'available' || controller || nativePending || resources.busy || getContext().busy) return;
     returnToSelection = dialog.open;
     asset = { id: selected.id, name: selected.name };
     context = { ...getContext(), busy: false };
@@ -187,11 +233,11 @@ export function setupExport({ getContext, setBusy, applied }) {
     void prepare();
   }
   back.addEventListener('click', () => {
-    if (nativePending || resources.locked) return;
+    if (!asset || !returnToSelection || nativePending || resources.locked) return;
     session += 1; controller?.abort(); discard(); asset = null; returnToSelection = false;
     context = { ...getContext(), busy: false };
     message.textContent = ''; refresh();
   });
   start.addEventListener('click', () => { void prepare(); });
-  return { exportAsset: openAsset };
+  return { exportAsset: openAsset, exportDocument: openDocument };
 }

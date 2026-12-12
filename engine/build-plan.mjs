@@ -23,10 +23,17 @@ export function scene2DModelToPlan(model) {
     actors: clone(model.actors).map(actor => { if (model.schemaVersion === 3) delete actor.groupId; return actor; }), resources: clone(model.resources).sort((a, b) => a.id.localeCompare(b.id)) };
 }
 
+// Capture also needs source locations and groups. Return the parsed model
+// separately so neither it nor its editor metadata enters a frozen plan.
+export function resolveScene2DPlan(observed, sceneRef) {
+  const { ok, model, diagnostics } = resolveScene2DModel(observed, sceneRef);
+  const planned = ok ? attachSceneBehaviorPlan(observed, scene2DModelToPlan(model))
+    : { ok: false, plan: null, diagnostics };
+  return { model, planned };
+}
+
 export function createScene2DPlan(observed, sceneRef) {
-  const resolved = resolveScene2DModel(observed, sceneRef);
-  if (!resolved.ok) return { ok: false, plan: null, diagnostics: resolved.diagnostics };
-  return attachSceneBehaviorPlan(observed, scene2DModelToPlan(resolved.model));
+  return resolveScene2DPlan(observed, sceneRef).planned;
 }
 
 // Only saved executable planning opts into declared behaviors. Static scene

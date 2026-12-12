@@ -41,6 +41,8 @@ import { createError } from '../../engine/service-error.mjs';
 import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { readTransactionStatus, readWorldFence, assertWorldFence } from './world-transaction-state.mjs';
+import { createSceneAuthorDocumentService } from './scene-author-documents.mjs';
+import { sceneAuthoringHost } from '../../engine/scene-authoring-availability.mjs';
 import { createProjectBuildService } from './project-build-service.mjs';
 import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs';
 import { createScenePreviewService } from './scene-preview-service.mjs';
@@ -71,7 +73,13 @@ function createDocumentService(options = {}) {
   const sceneAudioCreation = createSceneAudioCreationService(PROJECT_ROOT);
   const sceneAnimationDirectory = createSceneAnimationDirectoryService(PROJECT_ROOT);
   const sceneAudioDirectory = createSceneAudioDirectoryService(PROJECT_ROOT);
-  const { queryWorld, behaviorCreation: sceneBehaviorCreation, behaviorReferences: sceneBehaviorReferenceDirectory } = createStudioWorldReadServices(PROJECT_ROOT);
+  const authoringCapabilities = sceneAuthoringHost();
+  const projectBuildEnabled = options.projectBuildEnabled ?? process.platform === 'linux';
+  // A disabled Build endpoint still reports its existing unsupported status.
+  // Stale backend and timeout preferences must not prevent authoring startup.
+  const execution = projectBuildEnabled ? executionHostConfiguration() : { tool: null, executionTimeoutMs: 30000 };
+  const { queryWorld, behaviorCreation: sceneBehaviorCreation, behaviorReferences: sceneBehaviorReferenceDirectory } = createStudioWorldReadServices(PROJECT_ROOT,
+    { actionHost: { enabled: projectBuildEnabled, execution, authoring: authoringCapabilities } });
   const sceneAudioUsage = createSceneAudioUsageService(PROJECT_ROOT);
   const sceneAnimationUsage = createSceneAnimationUsageService(PROJECT_ROOT);
   const sceneAnimationTargets = createSceneAnimationTargetsService(PROJECT_ROOT);
@@ -81,8 +89,7 @@ function createDocumentService(options = {}) {
   const sceneAnimationCreation = createSceneAnimationCreationService(PROJECT_ROOT);
   const sceneBehaviorDirectory = createSceneBehaviorDirectoryService(PROJECT_ROOT);
   const commandWorld = createWorldCommandService(PROJECT_ROOT);
-  const projectBuildEnabled = options.projectBuildEnabled ?? process.platform === 'linux';
-  const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...executionHostConfiguration(), onAuthorWrite: invalidateIndexCache, deliveryEnabled: true });
+  const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...execution, onAuthorWrite: invalidateIndexCache, deliveryEnabled: true });
   const exports = createExportService(PROJECT_ROOT, { planBackendProjectDelivery: (payload, signal) => projectBuild.deliveryPlan(payload, signal) });
   const scenePreview = createScenePreviewService(PROJECT_ROOT, { enabled: projectBuildEnabled });
   const resourcePackages = createResourcePackageService(PROJECT_ROOT, { imported: () => { reloadWorkspaceManifest(); invalidateIndexCache(); } });
@@ -106,6 +113,13 @@ function createDocumentService(options = {}) {
     onWrite: invalidateIndexCache,
   });
 
+  const sceneAuthorDocuments = createSceneAuthorDocumentService(PROJECT_ROOT, {
+    onWrite: invalidateIndexCache,
+    beforePublish() {
+      if (state.rebuildInProgress) throw createError(409, 'Workspace is busy', {}, 'world_write_busy');
+    },
+  });
+
   async function executeWorldCommand(payload) {
     if (state.rebuildInProgress) throw createError(409, 'Workspace is busy', {}, 'world_write_busy');
     const result = await commandWorld(payload);
@@ -127,6 +141,12 @@ function createDocumentService(options = {}) {
     },
     queryTaskOutput: request => {
       if (request.type === 'current') return projectBuild.currentTask();
+      if (request.type === 'diagnostic') return projectBuild.readDiagnostic(request.jobId, request.index);
+      if (request.type === 'diagnosticChanges') return projectBuild.readDiagnosticChanges(request.jobId, request.previousJobId);
+      if (request.type === 'diagnosticIndices') {
+        const { jobId, previousJobId, change, severity } = request;
+        return projectBuild.readDiagnosticIndices(jobId, { previousJobId, change, severity });
+      }
       if (request.type !== 'summary' && request.type !== 'logs') throw new TypeError('Invalid trusted task inspection.');
       return projectBuild.readOutput({ jobId: request.jobId, logAfter: request.logAfter ?? 0, eventAfter: 0,
         logLimit: request.type === 'logs' ? 256 : 0, eventLimit: 0 });
@@ -139,7 +159,12 @@ function createDocumentService(options = {}) {
     canPropose: () => !state.rebuildInProgress });
 
   async function getCapabilities() {
-    return { ...makeCapabilitiesPayload(state.editablePrefixes, state.backstoryMergeMode), resourcePackages: true, scriptUsage: true, sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioCreation: true, sceneAudioDirectory: true, sceneAnimationDirectory: true, sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true, scenePhysics2DTargets: true, scenePhysics2DSpace: true, sceneAnimationCreation: true, scenePhysics2DCreation: true, projectBuild: projectBuildEnabled, scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true, semanticProjection: true, semanticCommands: ['property.set', 'changeset.apply', 'object.create', 'scene.create', 'behavior.create', 'audio.create', 'animation.create', 'physics2d.create', 'camera2d.create', 'hud2d.create', 'projection.create', 'projection.update', 'scene.update', 'relation.add', 'resource.bind', 'world.recover'] };
+    return { ...makeCapabilitiesPayload(state.editablePrefixes, state.backstoryMergeMode), ...authoringCapabilities,
+      semanticCommands: [...authoringCapabilities.semanticCommands], resourcePackages: true, scriptUsage: true,
+      sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioDirectory: true, sceneAnimationDirectory: true,
+      sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true,
+      scenePhysics2DTargets: true, scenePhysics2DSpace: true, projectBuild: projectBuildEnabled,
+      scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true };
   }
 
   function getRuntimeConfig() {
@@ -315,6 +340,7 @@ function createDocumentService(options = {}) {
 
   return {
     projectBuild,
+    sceneAuthorDocuments,
     scenePreview,
     sceneBehaviorAuthoring,
     sceneBehaviorCreation,

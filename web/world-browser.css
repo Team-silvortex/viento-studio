@@ -32,6 +32,21 @@
 .world-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 12px; background: #edf2ef; border-radius: 8px; }
 .world-facts dt { font-size: 12px; color: #536d64; }
 .world-facts dd { margin: 0; }
+#worldObjectActions { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+#worldObjectActions::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+#worldObjectActions[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.world-object-actions { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #cbd8d2; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.world-object-actions p { margin: 0; color: #425c52; font-size: 12px; }
+.world-object-actions h4 { margin: 10px 0 6px; font-size: 13px; }
+.world-scene-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr)); gap: 6px; margin-bottom: 10px; }
+.world-scene-tools .doc-btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; height: auto; line-height: 1.4; padding: 7px 9px; }
+.world-scene-tools small { display: block; margin-top: 3px; }
+.world-output-list { padding: 0; margin: 8px 0 0; list-style: none; }
+.world-output-list li { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 6px 0; border-top: 1px solid #e2ebe6; }
+.world-output-list .doc-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; padding: 7px 10px; line-height: 1.4; }
+.world-output-list strong { font-size: 12px; color: #265a48; }
+.world-output-list [data-action-status="blocked"] strong { color: #8a3c25; }
+.world-output-list [data-action-status="check-required"] strong { color: #775212; }
 .world-properties { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .world-properties th, .world-properties td { padding: 10px 8px; border-bottom: 1px solid #d4ddda; text-align: start; vertical-align: top; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; }
 .world-properties th { color: #536d64; font-weight: 500; }

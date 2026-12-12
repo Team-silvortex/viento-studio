@@ -50,10 +50,20 @@ export const LESELANG_OPERATIONS = Object.freeze([
   operation('studio.physics2d.creation.targets.page', { scene_object_id: 'string', offset: 'integer' }, 'string_list'),
   operation('studio.physics2d.propose_create', { scene_object_id: 'string', document_type: 'string', source_path: 'string', content: 'string' }, 'string', LESELANG_PHYSICS2D_PROPOSE_CAPABILITY),
 ]);
+// The saved-World registry already fills the carrier's 32 declarations.
+// Keep discovery explicit, using only its existing saved-World read grant.
+export const LESELANG_ACTION_SCOPE = 'object-actions';
+export const LESELANG_ACTION_OPERATIONS = Object.freeze([
+  operation('studio.object.actions', { object_id: 'string' }, 'string'),
+  operation('studio.object.build_review', { object_id: 'string' }, 'string'),
+]);
 export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.current', {}, 'optional_string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.summary', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.logs', { job_id: 'string', offset: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.diagnostic', { job_id: 'string', index: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.diagnostic_changes', { job_id: 'string', previous_job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.diagnostic_indices', { job_id: 'string', previous_job_id: 'string', change: 'string', severity: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
 ]);
 export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
 const invalid = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };
@@ -93,25 +103,28 @@ export function captureLeselangArguments(input) {
 export function captureLeselangCatalog(value = {}) {
   const data = captureLeselangRecord(value, [], ['scope']);
   if (!Object.hasOwn(data, 'scope')) return Object.freeze({});
-  if (data.scope !== LESELANG_TASK_SCOPE) invalid();
-  return Object.freeze({ scope: LESELANG_TASK_SCOPE });
+  if (![LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE].includes(data.scope)) invalid();
+  return Object.freeze({ scope: data.scope });
 }
 export function captureLeselangRun(value) {
   const scope = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'scope') : undefined;
-  if (scope) {
+  const actionRead = scope?.value === LESELANG_ACTION_SCOPE;
+  if (scope && !actionRead) {
     const data = captureLeselangRecord(value, ['scope', 'source', 'arguments', 'expectedJobId']);
     if (data.scope !== LESELANG_TASK_SCOPE || data.expectedJobId !== null && (typeof data.expectedJobId !== 'string'
       || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.expectedJobId))) invalid();
     return Object.freeze({ scope: LESELANG_TASK_SCOPE, source: leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true }),
       arguments: captureLeselangArguments(data.arguments), expectedJobId: data.expectedJobId });
   }
-  const data = captureLeselangRecord(value, ['source', 'arguments', 'expectedWorldId', 'expectedRevision'], ['allowProposals']);
+  const fields = ['source', 'arguments', 'expectedWorldId', 'expectedRevision'];
+  const data = actionRead ? captureLeselangRecord(value, [...fields, 'scope']) : captureLeselangRecord(value, fields, ['allowProposals']);
+  if (actionRead && data.scope !== LESELANG_ACTION_SCOPE) invalid();
   const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
   const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
   if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
   if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
   return Object.freeze({ source, arguments: captureLeselangArguments(data.arguments), expectedWorldId,
-    expectedRevision: data.expectedRevision, allowProposals: data.allowProposals === true });
+    expectedRevision: data.expectedRevision, ...(actionRead ? { scope: LESELANG_ACTION_SCOPE } : { allowProposals: data.allowProposals === true }) });
 }
 export function captureLeselangApply(value) {
   const data = captureLeselangRecord(value, ['proposalId']);

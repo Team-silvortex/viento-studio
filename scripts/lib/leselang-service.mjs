@@ -1,5 +1,5 @@
-// Independent scalar scopes control saved World, or observe a host task or
-// one durable progress slot.
+// Independent scalar scopes control saved World, discover object actions,
+// or observe a host task or one durable progress slot.
 // Only the default World scope can prepare proposals; only apply() writes.
 import { randomUUID, createHash } from 'node:crypto';
 import { isLeselangProgressScope } from '../../engine/leselang-progress-control.mjs';
@@ -13,14 +13,20 @@ import { inspectSceneBehaviors } from '../../engine/scene-behaviors.mjs';
 import { proposeSceneBehaviorCreateScalarSet, proposeSceneBehaviorCreateScalarRemove } from '../../engine/scene-behavior-create-scalar-parameters.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
+import { validateDiagnosticChanges } from '../../engine/build-diagnostic-changes.mjs';
+import { validateDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
+import { BUILD_DIAGNOSTIC_LIMIT, validateBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
-import { describeLeselangControl, describeLeselangTaskControl } from '../../engine/leselang-control-manifest.mjs';
+import { captureObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
+import { describeLeselangControl, describeLeselangActionControl, describeLeselangTaskControl } from '../../engine/leselang-control-manifest.mjs';
 import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_OPERATIONS, LESELANG_READ_CAPABILITY,
+  LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
   LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_TASK_READ_CAPABILITY, LESELANG_TASK_LIMITS, captureLeselangCatalog, captureLeselangRecord,
   LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, LESELANG_PHYSICS2D_PROPOSE_CAPABILITY, captureLeselangRun, captureLeselangApply, leselangError,
   leselangText, leselangObject, leselangPage, leselangWorldSummary, leselangObjectSummary, leselangJson, leselangCreationSummary } from '../../engine/leselang-control.mjs';
 
+const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const freeze = value => { if (value && typeof value === 'object' && !Object.isFrozen(value)) {
   Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 const copy = value => structuredClone(value);
@@ -157,6 +163,76 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             retention: { logs: meta(value.logs), events: meta(value.events) } });
         },
         'studio.task.logs': async ({ job_id, offset }, context) => leselangJson(await output(job_id, offset, true, context.signal)),
+        'studio.task.diagnostic': async ({ job_id, index }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          if (typeof index !== 'bigint' || index < 0n || index >= BigInt(BUILD_DIAGNOSTIC_LIMIT)) {
+            throw leselangError('leselang_task_diagnostic_index', 'Invalid diagnostic index.', 400);
+          }
+          let row;
+          try {
+            const raw = await taskQuery({ type: 'diagnostic', jobId: job_id, index: Number(index) }, context.signal);
+            row = validateBuildDiagnostic(raw);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (error?.errorCode === 'build_diagnostic_unavailable') {
+              throw leselangError('leselang_task_diagnostic_unavailable', 'Choose a diagnostic from a completed plan or build.', 422);
+            }
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The trusted task diagnostic is invalid.', 422);
+          }
+          if (row.jobId !== origin.jobId || row.backendId !== origin.backendId || row.kind !== origin.kind
+            || origin.status !== 'running' && row.status !== origin.status) throw taskChanged();
+          if (row.index !== Number(index) || !uuid(row.targetId)) {
+            throw leselangError('leselang_task_invalid', 'The trusted diagnostic does not match the request.', 422);
+          }
+          return leselangJson(row);
+        },
+        'studio.task.diagnostic_changes': async ({ job_id, previous_job_id }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          const unavailable = () => leselangError('leselang_task_diagnostic_changes_unavailable',
+            'Choose consecutive completed plans for the same target.', 422);
+          if (origin.kind !== 'plan' || !['succeeded', 'failed'].includes(origin.status)
+            || !uuid(previous_job_id) || previous_job_id === job_id) throw unavailable();
+          let changes;
+          try {
+            const result = await taskQuery({ type: 'diagnosticChanges', jobId: job_id, previousJobId: previous_job_id }, context.signal);
+            changes = validateDiagnosticChanges(result);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (error?.errorCode === 'build_diagnostic_changes_unavailable') throw unavailable();
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The diagnostic comparison is invalid.', 422);
+          }
+          if (changes.jobId !== job_id || changes.previousJobId !== previous_job_id || changes.backendId !== origin.backendId) throw taskChanged();
+          if (!uuid(changes.targetId)) throw leselangError('leselang_task_invalid', 'The comparison target is invalid.', 422);
+          return leselangJson(changes);
+        },
+        'studio.task.diagnostic_indices': async ({ job_id, previous_job_id, change, severity }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          const unavailable = () => leselangError('leselang_task_diagnostic_indices_unavailable',
+            'Choose a completed plan or build and its matching diagnostic filters.', 422);
+          if (!['plan', 'build'].includes(origin.kind) || !['succeeded', 'failed'].includes(origin.status)) throw unavailable();
+          if (!['all', 'added', 'remaining'].includes(change) || !['all', 'error', 'warning', 'info'].includes(severity)
+            || (change === 'all' ? previous_job_id !== '' : !uuid(previous_job_id) || previous_job_id === job_id)) {
+            throw leselangError('leselang_task_diagnostic_filter_invalid', 'Invalid task diagnostic filters.', 400);
+          }
+          if (change !== 'all' && origin.kind !== 'plan') throw unavailable();
+          let result;
+          try {
+            const raw = await taskQuery({ type: 'diagnosticIndices', jobId: job_id, previousJobId: previous_job_id, change, severity }, context.signal);
+            result = validateDiagnosticIndices(raw);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (['build_diagnostic_changes_unavailable', 'build_diagnostic_indices_unavailable'].includes(error?.errorCode)) throw unavailable();
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The diagnostic index list is invalid.', 422);
+          }
+          if (result.jobId !== job_id || result.previousJobId !== previous_job_id || result.backendId !== origin.backendId) throw taskChanged();
+          if (!uuid(result.targetId) || result.change !== change || result.severity !== severity) {
+            throw leselangError('leselang_task_invalid', 'The diagnostic index list does not match the request.', 422);
+          }
+          return leselangJson(result);
+        },
       };
       const registry = createOperationRegistry(LESELANG_TASK_OPERATIONS.map(schema => ({ ...schema,
         async handle(args, context) {
@@ -195,9 +271,20 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
       const request = captureLeselangCatalog(options);
       if (request.scope === LESELANG_TASK_SCOPE) return taskCatalog(signal);
       assertOpen(); prune();
-      const [description, view] = await Promise.all([runtime.describe(), snapshot()]);
+      if (signal) checkSignal(signal);
+      const [description, view] = await Promise.all([runtime.describe({ signal }), snapshot()]);
+      if (signal) checkSignal(signal);
       assertOpen();
-      const execution = captureLeselangRuntimeDescription(description), canPropose = allowed();
+      const execution = captureLeselangRuntimeDescription(description);
+      if (request.scope === LESELANG_ACTION_SCOPE) {
+        const { sourceBytes, argumentBytes, argumentTotalBytes, arguments: count, scalarBytes } = LESELANG_LIMITS;
+        return { supported: true, scope: request.scope, available: execution.available, runtime: execution,
+          profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_ACTION_OPERATIONS),
+          control: describeLeselangActionControl({ runtimeAvailable: execution.available }),
+          world: { id: view.worldId, revision: view.revision }, canPropose: false,
+          limits: { sourceBytes, argumentBytes, argumentTotalBytes, arguments: count, scalarBytes } };
+      }
+      const canPropose = allowed();
       return { supported: true, available: execution.available, runtime: execution,
         profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_OPERATIONS),
         control: describeLeselangControl({ runtimeAvailable: execution.available, canPropose,
@@ -231,7 +318,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         const execution = captureLeselangRuntimeDescription(await runtime.describe({ signal }));
         checkSignal(signal);
         if (!execution.available) throw leselangError('leselang_worker_unavailable', 'The trusted Leselang execution runtime is unavailable.', 422);
-        const grantProposal = () => request.allowProposals && allowed();
+        const actionRead = request.scope === LESELANG_ACTION_SCOPE;
+        const grantProposal = () => !actionRead && request.allowProposals && allowed();
         const creationReads = new Map(), animationReads = new Map(), referenceReads = new Map(), physicsCreationReads = new Map();
         // This run owns one captured requirement plan. It does not cache a
         // completed World read or replace the fresh final revision check.
@@ -383,6 +471,24 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
             const id = randomUUID(); staged = freeze({ id, command, preview: copy(preview) }); return id;
           });
         };
+        async function readObjectActions({ object_id }, context, select) {
+          const object = leselangObject(view, object_id), sourceRevision = object.documentRefs?.[0]?.sourceRevision;
+          if (typeof sourceRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(sourceRevision)) {
+            throw leselangError('leselang_source_unavailable', 'The saved object has no readable source identity.', 422);
+          }
+          const raw = await queryWorld({ command: 'object.actions', objectId: object.id, expectedRevision: view.revision });
+          checkSignal(context.signal);
+          let result;
+          try {
+            result = select(raw, { worldId: view.worldId, revision: view.revision, objectId: object.id, sourceRevision });
+          } catch (error) {
+            if (error?.errorCode === 'build_review_unavailable') {
+              throw leselangError('leselang_build_review_unavailable', 'Select a saved scene or assembly with Build planning available.', 422);
+            }
+            throw leselangError('leselang_object_actions_invalid', 'The trusted object action receipt is invalid.', 422);
+          }
+          return leselangJson(result);
+        }
         const handlers = {
           'studio.world.summary': () => leselangWorldSummary(view),
           'studio.project.capabilities.summary': async () => {
@@ -415,6 +521,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
                 .some(value => value.toLowerCase().includes(needle)))).map(object => object.id), offset);
           },
           'studio.object.summary': ({ object_id }) => leselangObjectSummary(view, object_id),
+          'studio.object.actions': (args, context) => readObjectActions(args, context, captureObjectActions),
+          'studio.object.build_review': (args, context) => readObjectActions(args, context, createBuildReviewRequest),
           'studio.object.source_location': async ({ object_id, property_path }, context) => {
             const object = leselangObject(view, object_id), ref = object.documentRefs[0];
             leselangText(property_path);
@@ -560,7 +668,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
               sceneObjectRevision: catalog.scene.objectRevision, sceneSourceRevision: catalog.scene.sourceRevision }), context);
           },
         };
-        const registry = createOperationRegistry(LESELANG_OPERATIONS.map(schema => ({ ...schema,
+        const operations = actionRead ? LESELANG_ACTION_OPERATIONS : LESELANG_OPERATIONS;
+        const registry = createOperationRegistry(operations.map(schema => ({ ...schema,
           async handle(args, context) {
             try { checkSignal(context.signal); const value = await handlers[schema.name](args, context); calls++; return value; }
             catch (error) { callbackDiagnostic = diagnostic(error); throw error; }
@@ -600,7 +709,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           const entry = freeze({ ...staged, expiresAt: now() + LESELANG_LIMITS.proposalTtlMs });
           proposals.set(entry.id, entry); published = [publicProposal(entry)];
         }
-        return { status: 'verified', world: { id: view.worldId, revision: view.revision }, report, proposals: published };
+        return { status: 'verified', ...(actionRead ? { scope: request.scope } : {}),
+          world: { id: view.worldId, revision: view.revision }, report, proposals: published };
       } catch (error) {
         if (signal.aborted || disposed) throw cancelled();
         if (error?.errorCode?.startsWith('leselang_')) throw error;

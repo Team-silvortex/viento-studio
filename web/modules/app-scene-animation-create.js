@@ -13,7 +13,7 @@ export function setupSceneAnimationCreate({ getContext = () => ({}), setBusy = (
   }
   const dialog = document.createElement('dialog'); dialog.id = 'sceneAnimationCreateDialog'; dialog.className = 'scene-animation-create-dialog';
   dialog.setAttribute('aria-labelledby', 'sceneAnimationCreateTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
-  dialog.innerHTML = `<header class="scene-animation-create-header"><h2 id="sceneAnimationCreateTitle" data-i18n="场景动画"></h2><button id="sceneAnimationCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header class="scene-animation-create-header"><h2 id="sceneAnimationCreateTitle" data-i18n="场景动画"></h2><button id="sceneAnimationCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <div class="scene-animation-create-body"><p data-i18n="为已保存的二维场景创建第一条动画轨道。起始帧使用原始偏移、旋转、缩放或不透明度；末帧使用下方设置，采用线性插值。保存后可继续编辑轨道和关键帧。"></p>
     <p id="sceneAnimationCreateScene" class="scene-animation-create-note"></p><button id="sceneAnimationCreateRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <section id="sceneAnimationCreateExisting" hidden><h3 data-i18n="场景已有关联动画"></h3><p id="sceneAnimationCreateManifest"></p><p data-i18n="已有动画文档不会重复创建。打开原文后，可使用独立动画字段编辑器。"></p></section>
@@ -92,7 +92,7 @@ export function setupSceneAnimationCreate({ getContext = () => ({}), setBusy = (
     }
     el('Status').textContent = t(message); el('Details').textContent = details;
   }
-  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请返回构建后重新打开动画设置。'; }
+  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请重新打开动画设置。'; }
   async function readContext(generation) {
     const value = await inspect({ sceneObjectId: owner.sceneId });
     return owns(generation) ? captureSceneAnimationCreationContext(value, owner.sceneId) : null;

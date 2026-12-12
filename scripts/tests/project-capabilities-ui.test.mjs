@@ -100,6 +100,21 @@ test('the real settings controller keeps capability reads outside template selec
   assert.match(e('projectCapabilitiesRequests').textContent, /所需接口版本尚不支持/);
   assert.deepEqual(h.writes, []);
 });
+test('a delayed close event cannot detach the capability reader from a reopened settings dialog', async () => {
+  const h = await settingsFixture(), e = h.element;
+  e('projectSettingsClose').click();
+  e('projectSettingsBtn').click();
+  await flushDialogs();
+  assert.equal(e('projectSettingsDialog').open, true);
+  e('projectCapabilities').open = true;
+  e('projectCapabilities').dispatch('toggle');
+  await flushDialogs();
+  assert.equal(h.calls.length, 1);
+  h.calls[0].resolve({ payload: world() }); await flushDialogs();
+  h.calls[1].resolve({ payload: receipt() }); await flushDialogs();
+  assert.equal(e('projectCapabilitiesRequests').children.length, 3);
+  assert.deepEqual(h.writes, []);
+});
 test('capability read failures leave ordinary template editing and retry available', async () => {
   const h = await settingsFixture(), e = h.element;
   e('projectCapabilities').open = true; e('projectCapabilities').dispatch('toggle'); await flushDialogs();

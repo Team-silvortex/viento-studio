@@ -42,7 +42,7 @@ async function browser(t, overrides = {}) {
     if (!event.defaultPrevented && button.tagName === 'A' && button.href) handoffs.push({ href: button.href, fileName: button.download });
     return event;
   };
-  h.runtime.setupExport({ getContext: () => ({ ...current }), setBusy: value => { current.busy = value; } });
+  const controller = h.runtime.setupExport({ getContext: () => ({ ...current }), setBusy: value => { current.busy = value; } });
   const editor = h.element('docSourceEditor'); editor.value = '\uFEFF# 原始正文\r\n'; editor.selectionStart = 2; editor.selectionEnd = 5;
   const displayedDraft = editor.value; // Textareas normalize CRLF on assignment.
   t.after(() => { assert.equal(editor.value, displayedDraft); assert.equal(editor.selectionStart, 2); assert.equal(editor.selectionEnd, 5); });
@@ -50,8 +50,89 @@ async function browser(t, overrides = {}) {
     h.element('docExportBtn').click(); h.element('docExportStartBtn').click();
     requests.at(-1).resolve(job); await flushDialogs();
   }
-  return { ...h, current, checks, requests, releases, handoffs, prepare };
+  return { ...h, current, checks, requests, releases, handoffs, prepare, controller };
 }
+
+const worldReview = {
+  path: 'documents/notes/summary.md', title: 'Saved note', format: 'markdown',
+  selection: Object.freeze({ worldId: 'world:author', objectId: 'note',
+    revision: 'sha256:' + '0'.repeat(64), sourceRevision: 'sha256:' + '1'.repeat(64) }),
+  isCurrent: () => true,
+};
+
+test('World export reviews the saved selection without an eager job, then restores ordinary document export', async t => {
+  const h = await browser(t), e = h.element, previous = e('docExportFormat').value;
+  assert.equal(h.controller.exportDocument(worldReview), true);
+  assert.equal(e('docExportDialog').open, true);
+  assert.equal(e('docExportFormat').value, 'markdown');
+  assert.match(e('docExportContext').textContent, /Saved note/);
+  assert.ok(e('docExportContext').textContent.includes(worldReview.path));
+  assert.equal(h.requests.length, 0);
+  e('docExportCloseBtn').click();
+  assert.equal(h.requests.length, 0);
+  assert.equal(e('docExportFormat').value, previous);
+  assert.equal(h.controller.exportDocument(worldReview), true);
+  e('docExportBtn').click();
+  applyLanguage('ja');
+  assert.match(e('docExportContext').textContent, /選択した文書/);
+  e('docExportStartBtn').click();
+  assert.deepEqual({ ...h.requests[0].payload }, { path: worldReview.path, selection: worldReview.selection,
+    language: 'ja', kind: 'document', format: 'markdown', includeChildren: true });
+  h.requests[0].resolve(prepared); await flushDialogs();
+  e('docExportCloseBtn').click();
+  assert.deepEqual(h.releases, [prepared.id]);
+  await h.prepare();
+  assert.equal(h.requests[1].payload.path, h.current.path);
+  assert.equal(h.requests[1].payload.format, previous);
+  assert.equal(Object.hasOwn(h.requests[1].payload, 'selection'), false);
+});
+
+test('an expired saved selection cannot be retried or alter ordinary export preferences', async t => {
+  const h = await browser(t), e = h.element;
+  assert.equal(h.controller.exportDocument(worldReview), true);
+  e('docExportChildren').checked = false;
+  e('docExportStartBtn').click();
+  h.requests[0].reject(Object.assign(new Error('stale'), { code: 'export_selection_conflict', status: 409 }));
+  await flushDialogs();
+  assert.equal(e('docExportStartBtn').disabled, true);
+  assert.match(e('docExportMessage').textContent, /刷新世界/);
+  applyLanguage('en');
+  assert.match(e('docExportMessage').textContent, /refreshing the world/);
+  e('docExportStartBtn').click();
+  assert.equal(h.requests.length, 1);
+  e('docExportCloseBtn').click();
+  assert.equal(e('docExportChildren').checked, true);
+  assert.equal(h.controller.exportDocument(worldReview), true);
+  assert.equal(e('docExportStartBtn').disabled, false);
+  e('docExportCloseBtn').click();
+});
+
+test('a detached World selection blocks preparation and releases a late job or checked download', async t => {
+  for (const phase of ['open', 'prepare', 'pending', 'download']) {
+    const h = await browser(t), e = h.element;
+    h.current.path = '';
+    let valid = phase !== 'open';
+    assert.equal(h.controller.exportDocument({ ...worldReview, format: 'html', isCurrent: () => valid }), valid);
+    if (!valid) { assert.equal(e('docExportDialog').open, false); continue; }
+    if (phase === 'prepare') valid = false;
+    e('docExportStartBtn').click();
+    if (phase === 'prepare') assert.equal(h.requests.length, 0);
+    else {
+      if (phase === 'pending') valid = false;
+      h.requests[0].resolve(prepared); await flushDialogs();
+      if (phase === 'download') {
+        e('docExportDownload').click();
+        valid = false; h.checks[0].resolve(); await flushDialogs();
+      }
+      assert.deepEqual(h.releases, [prepared.id]);
+    }
+    assert.deepEqual(h.handoffs, []);
+    assert.equal(e('docExportStartBtn').disabled, true);
+    assert.match(e('docExportHint').textContent, /所选对象已变化/);
+    assert.equal(h.current.busy, false);
+    e('docExportCloseBtn').click();
+  }
+});
 
 test('an expired browser download is stopped and can be regenerated in the same dialog', async t => {
   const h = await browser(t); await h.prepare(); h.element('docExportDownload').click();

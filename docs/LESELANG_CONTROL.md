@@ -11,7 +11,7 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-Source **0.3.6** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
+Source **0.3.7** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Source **0.3.6** has **32 saved-World VM operations: 23 reads, six pure paramete
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
 | Observe host tasks | Independent current-task, state/retention and bounded log reads | Task start/cancel, raw event bodies, complete runtime/build results |
 | Observe player progress | Three separately granted reads of a committed slot, including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery, run control and GUI commands |
-| Assemble, validate, deliver | Saved object identity and source-location reads | Input-map creation/update, assembly publication, build plan/run, export/delivery |
+| Assemble, validate, deliver | Saved identity, source location and [applicable actions](OBJECT_ACTIONS.md#read-through-lese) | Input-map creation/update, assembly publication, build plan/run, export/delivery |
 | Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
 
 Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
@@ -50,15 +50,18 @@ Three reads share `project.capabilities` through the saved-World port: `studio.p
 
 ## Host-task read scope
 
-Source 0.3.5 includes a separate **three-operation** task scope alongside the 32 saved-World operations. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
+Source 0.3.5 introduced three independent task reads. Source 0.3.7 adds individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
 
 | Typed task operation | Result | Boundaries |
 | --- | --- | --- |
 | `studio.task.current()` | Optional JSON String describing the current task | `null` if no task; exact admitted identity is rechecked |
 | `studio.task.summary(job_id)` | JSON String with identity, status, phase and retention counters | No complete build plan, source, runtime observation or diagnostics body |
 | `studio.task.logs(job_id, offset)` | JSON String containing one validated output receipt | At most 256 UTF-16 log units; events disabled; complete JSON within 4 KiB |
+| `studio.task.diagnostic(job_id, index)` | JSON String describing one diagnostic and the original target | Current completed plan or build, zero-based index 0–255 within the diagnostic count, complete JSON within 4 KiB |
+| `studio.task.diagnostic_changes(job_id, previous_job_id)` | JSON String with both job IDs, backend, target ID and kind, counts and grouped indices | Two consecutive complete plan reports for the same saved target. At most 256 rows per report and 4 KiB per result |
+| `studio.task.diagnostic_indices(job_id, previous_job_id, change, severity)` | JSON String with identity, filters and ordered current indices | Completed plan or build, up to 256 indices and 4 KiB per result. Change groups require comparable plans. |
 
-Submit to the existing `/api/leselang/run` endpoint with an exact union:
+Submit this request to `/api/leselang/run`.
 
 ```json
 {
@@ -71,7 +74,58 @@ Submit to the existing `/api/leselang/run` endpoint with an exact union:
 
 Use a real current job UUID from the task catalog. `expectedJobId: null` allows an empty current-task query, not a wildcard job. This scope rejects saved-World fields and `allowProposals`. Only `studio.task.read` is granted, subject to the trusted host policy; World and proposal operations are absent. Entry/final checks bind job UUID, backend, kind and admission-time top-level build/snapshot IDs. Missing IDs stay `null`; completion never infers identity from a newly produced plan. Live status, phase and output counters may advance without a false identity conflict. Replaced/closed tasks and revoked grants reject results. Canceling the Lese read retires that read, without canceling the execution job. Author data may be offline because this path does not capture World.
 
-A verified response has `scope: "host-task"`, task identity, the VM report and an empty `proposals` list. The native compiler/VM and its existing carrier profile remain unchanged. The standalone CLI owns no GUI task service and does not claim cross-process access. The graphical Lese source dialog remains a saved-World editor in this slice; task mode is available through the typed service/HTTP contract. Starting/canceling jobs, detailed runtime results, raw event bodies, assemblies, builds and delivery remain unmapped to Lese. See [transport architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [scoped evidence](test-results/project-job-output/README.md).
+A verified response has `scope: "host-task"`, task identity, the VM report and an empty `proposals` list. The native compiler/VM and its existing carrier profile remain unchanged. The standalone CLI owns no GUI task service and does not claim cross-process access. The graphical Lese source dialog remains a saved-World editor in this slice; task mode is available through the typed service/HTTP contract. Starting and canceling jobs, detailed runtime results, raw event bodies, generation and delivery remain host operations. See [transport architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [scoped evidence](test-results/project-job-output/README.md).
+
+For [diagnostic repair](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again), use the same request and job ID with this program.
+
+```lese
+fn main(job_id: string) = studio.task.diagnostic(job_id: job_id, index: 0)
+```
+
+The result identifies the job, backend, original target, optional pinned selection, diagnostic index and count, code and severity. Use `sourcePath`, `sourceRevision`, `propertyPath` and the optional UTF-16 `sourceRange` to locate the saved value. A missing location cannot authorize navigation. The result omits message text, logs and author bytes. Running tasks, other job types and out-of-range indices fail.
+
+After the author saves, use `targetId` in a separate [object action request](#object-action-read-scope) with the fresh World revision. `studio.object.build_review` prepares the new plan request. The host checks and submits it. Neither read edits a file or dispatches a job. See [native verification](test-results/world-build-repair/README.md).
+
+### Compare two plans through Lese
+
+Retain the job ID from the first plan. After the next plan completes, check that `job.previousPlanJobId` in the Build response matches it. Use the current ID for `expectedJobId` and `job`, and the earlier one for `previous` in the host-task request.
+
+```lese
+fn main(job: string, previous: string) = studio.task.diagnostic_changes(job_id: job, previous_job_id: previous)
+```
+
+For an earlier report ordered as color, speed and a new one ordered as size, color, the response has `previousCount: 2`, `currentCount: 2`, `resolved: [1]`, `remaining: [1]` and `added: [0]`. The two indices of 1 refer to different reports. Only `remaining` and `added` address the current task through `studio.task.diagnostic`. Keep any old labels you need before submitting the next job.
+
+The read uses `studio.task.read`. It cannot reopen earlier tasks, return historical source text or run a plan. The service rejects a replaced job, stale predecessor, incompatible target, incomplete report or revoked grant. Canceling the read leaves the plan alone. See [comparison rules](PROJECT_BUILD.md#compare-consecutive-plan-reports) and [native and browser results](test-results/build-diagnostic-changes/README.md).
+
+### Read navigable diagnostic indices
+
+For the same job IDs as the [comparison request](#compare-two-plans-through-lese), this program returns new errors with a saved source location.
+
+```lese
+fn main(job: string, previous: string) = studio.task.diagnostic_indices(job_id: job, previous_job_id: previous, change: "added", severity: "error")
+```
+
+| Argument | Accepted values |
+| --- | --- |
+| `job_id` | The current job UUID, also supplied as `expectedJobId` |
+| `change` | `all` for a completed plan or build, `added` or `remaining` for a comparable plan |
+| `previous_job_id` | The empty string for `all`, otherwise the exact preceding plan UUID |
+| `severity` | `all`, `error`, `warning` or `info` |
+
+The result includes `jobId`, `previousJobId`, `targetId`, `targetKind`, `backendId`, `change`, `severity` and `indices`. The zero-based indices keep report order and separate duplicate occurrences. Pass each index to `studio.task.diagnostic` against the same job. An empty list is a valid result. A replaced task or missing comparison rejects the request.
+
+The host grants `studio.task.read` and returns no document text. The [editor](PROJECT_BUILD.md#navigate-filtered-problems) also supports localized text search, cursor movement and keyboard shortcuts. Those actions belong to the view. The VM cannot move the editor caret or dispatch a job. See [verified navigation](test-results/build-diagnostic-navigation/README.md).
+
+## Object action read scope
+
+Source 0.3.7 adds two reads alongside the three existing registries. The pinned SDK accepts 32 declarations per registry, all used by the default World surface. The separate `object-actions` registry exposes `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string` under `studio.world.read`. Existing World, host-task and game-progress signatures stay unchanged.
+
+[CLI and HTTP examples](OBJECT_ACTIONS.md#read-through-lese) use a saved object ID and verify the World and source revisions. The actions result contains ordered outputs and [scene authoring availability](OBJECT_ACTIONS.md#scene-authoring-without-build). The same seven command and reason pairs appear in HTTP, CLI and native worker results for saved Scene2D objects, including when Build is disabled. Documents and assemblies return an empty `authoring` list. This read exposes no new write operation or permission. Discovery checks no tool version, starts no job and issues zero proposals. The host rejects `allowProposals` in this scope. The console continues to use the default World registry.
+
+For selected document export, the host can reuse the [four verified fields](EXPORT.md#export-a-world-selection) from the scalar JSON result. The operation signature, `studio.world.read` grant and default 32 operations stay unchanged. A separate export request rechecks the selection. The [six-starter run](test-results/saved-targets/README.md) used actual VM results to select both reading formats without an engine.
+
+For [selected build review](OBJECT_ACTIONS.md#review-the-selected-build), `studio.object.build_review` returns the same JSON request as the UI. The host verifies the receipt against the saved World and object. Missing executables still allow review. An ordinary document, a disabled Build service or a host without local access returns `leselang_build_review_unavailable`. A mismatched receipt returns `leselang_object_actions_invalid`. The operation creates no proposal and starts no task. The host can explicitly submit the [pinned plan](PROJECT_BUILD.md#review-from-world) and observe it using `studio.task.summary` in the separate `host-task` scope. See the [native and browser checks](test-results/world-build-review/README.md).
 
 ## Game-progress read scope
 

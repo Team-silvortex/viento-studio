@@ -79,7 +79,7 @@ async function saved(t, intercept) {
 test('source location appends one read while all 22 old signatures and three task operations remain exact', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 22))), '0cdda8805d555944acb0305abf44d409711b98e126edbd207bb112ffcd442579');
-  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS.slice(0, 3))), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
   assert.deepEqual(LESELANG_OPERATIONS[22], { name: operation, parameters: { object_id: 'string', property_path: 'string' },
     result: 'string', capability: 'studio.world.read' });
   const manifest = describeLeselangControl({ runtimeAvailable: true, canPropose: false });

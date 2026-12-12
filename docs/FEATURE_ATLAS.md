@@ -57,7 +57,7 @@ The repository owns its detailed functional facts. The Space [Development Tensor
 
 Local `crossProjectEdges` distinguish strong dependencies for a declared path, soft dependencies with alternatives, and research collaboration. Unknown producer/consumer revisions remain null. Candidate Nuis/native and other workload interfaces are not approved APIs or delivered integrations. The local schema is a Viento review format, not a frozen team-wide interchange contract.
 
-GUI, CLI and Lese coverage are separate evidence scopes even when they share a domain rule. The current 32 saved-World operations and three independent task reads do not imply full authoring automation, task start/cancel authority or an AI assistant. Rust/WASM implementation, worker execution, measured speed and a native Studio host are separate claims. This review changes no application command, Lese catalog, permission, author format or runtime protocol.
+GUI, CLI and Lese have separate evidence scopes even when they share a domain rule. The default 32 World operations, three task reads, three progress reads and one [object action read](OBJECT_ACTIONS.md) live in separate registries. [Local discovery checks](test-results/object-actions/README.md) establish output and revision agreement only. Task dispatch, artifact acceptance and native Studio delivery require their own evidence.
 
 ## Maintain the records
 

@@ -13,7 +13,7 @@ const sceneCreateErrors = {
   world_read_conflict: '工程已变化。场景草稿保留，请重新读取工程并预览。',
   world_create_path_conflict: '保存位置已被使用，请修改路径后重新预览。',
   world_create_path_invalid: '请使用正文目录内可迁移的 JSON 文件路径。',
-  world_object_not_found: '场景已不存在。草稿保留，请返回构建面板核对。',
+  world_object_not_found: '场景已不存在。草稿保留，请关闭后核对。',
   world_identity_conflict: '此身份已经登记，请先核对已保存内容。',
   world_type_unknown: '文档类型已变化，请重新读取工程并选择类型。',
   world_scene_invalid: '场景声明不符合构建要求，请检查标出的位置。',
@@ -55,7 +55,7 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
   const dialog = document.createElement('dialog'); dialog.id = 'sceneCreateDialog'; dialog.className = 'project-build scene-create';
   dialog.setAttribute('aria-labelledby', 'sceneCreateTitle');
   dialog.innerHTML = `<header class="build-heading"><div><h2 id="sceneCreateTitle" data-i18n="创建二维场景"></h2><p data-i18n="选择已有对象组成场景。保存时一并登记对象引用和图片绑定。"></p></div>
-    <button id="sceneCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+    <button id="sceneCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <p id="sceneCreateNote" class="build-note" data-i18n="场景保存为本工程的 JSON 文档，角色原文与图片保持不变。创建后需另行检查计划和构建。"></p>
     <p id="sceneCreateImmutable" class="build-hint" hidden data-i18n="编辑时锁定场景身份、文档类型与路径；可修改名称、画布和场景中的对象。"></p>
     <p id="sceneCreateRetention" class="build-hint" hidden data-i18n="修改场景会保留已有对象关系与图片绑定。移除场景对象或换图不会删除原对象和素材。"></p>
@@ -78,7 +78,16 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
   const el = id => dialog.querySelector(`#${id}`);
   let enabled = false, createSupported = true, updateSupported = false, editing = false, targetId = '', pendingApply = null, projection = null, draft = null, preview = null, saved = false, uncertain = false;
   let busy = false, dirty = false, epoch = 0, message = '', details = '', diagnostics = [], needsRefresh = false, opener = null;
-  const canWrite = () => { const context = getContext(); return enabled && (editing ? updateSupported : createSupported) && context.editable && !context.dirty && !context.creating && !context.busy; };
+  let origin = null;
+  function owns(context = getContext()) {
+    const available = enabled && (editing ? updateSupported : createSupported) && context.visible !== false;
+    if (!origin) return available;
+    if (!available || origin.session !== context.session || origin.sourceToken !== context.sourceToken || origin.sceneId !== context.sceneId) {
+      origin.retired = true;
+    }
+    return !origin.retired;
+  }
+  const canWrite = () => { const context = getContext(); return owns(context) && context.editable && !context.dirty && !context.creating && !context.busy; };
   const types = () => (projection?.types || []).filter(type => type.definition?.id);
   const projectionRuntime = object => { try { return object?.provenance?.authoredProjection ? renderProjectionRuntime(object.provenance.authoredProjection) : null; } catch { return null; } };
   const actors = () => (projection?.objects || []).filter(object => object.id !== targetId && sceneUuid(object.id) && object.provenance?.identity === 'registered'
@@ -295,13 +304,17 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
   }
   async function complete(result, reconciled = false) {
     saved = true; dirty = false; preview = null; uncertain = false; pendingApply = null;
-    message = editing ? reconciled ? '已核对，当前保存的场景与提交内容一致。' : '场景修改已保存。返回构建面板重新检查计划并构建。'
-      : '场景已创建。返回构建面板检查计划并构建。';
+    message = editing ? reconciled ? '已核对，当前保存的场景与提交内容一致。' : '场景修改已保存。'
+      : '场景已创建。';
     try { await applied(result); }
     catch (error) { message = editing ? '场景修改已保存，但目录或构建列表刷新失败。请刷新核对，勿重复提交。'
       : '场景已创建，但目录或构建列表刷新失败。请刷新核对，勿重复创建。'; details = error.message || ''; }
   }
   function update() {
+    if (origin && !saved && !owns()) {
+      preview = null; needsRefresh = true;
+      message = '工程或编辑器已变化，设置已保留。请返回编辑器后重新打开。';
+    }
     el('sceneCreateTitle').dataset.i18n = editing ? '编辑二维场景' : '创建二维场景';
     el('sceneCreatePreviewTitle').dataset.i18n = editing ? '将保存的场景' : '将创建的场景';
     el('sceneCreateCheck').dataset.i18n = editing ? '预览修改' : '预览场景';
@@ -311,7 +324,7 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
     translatePage(dialog);
     dialog.dataset.dirty = String(dirty && !saved); dialog.setAttribute('aria-busy', String(busy));
     el('sceneCreateFields').disabled = busy || saved || uncertain;
-    el('sceneCreateRefresh').disabled = busy || saved;
+    el('sceneCreateRefresh').disabled = busy || saved || Boolean(origin?.retired);
     el('sceneCreateClose').disabled = busy; el('sceneCreateCancel').disabled = busy;
     el('sceneCreateCheck').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !draft || !actors().length;
     el('sceneCreateSave').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !preview;
@@ -348,19 +361,21 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
     if (busy || !canWrite() || saved) return;
     const generation = ++epoch; preview = null; needsRefresh = true; busy = true; setBusy(true); message = '正在读取场景可用的对象与图片…'; update();
     try {
-      const { payload } = await fetchJsonApiRequest(WORLD_API_PATH, { cache: 'no-store' }, 45000, t('读取世界'));
-      if (generation !== epoch) return;
-      projection = payload; preview = null; needsRefresh = false; diagnostics = []; details = '';
-      if (![2, 3].includes(projection.world?.sourceWorkspaceVersion)) throw new Error('Unsupported workspace');
+      const { payload: next } = await fetchJsonApiRequest(WORLD_API_PATH, { cache: 'no-store' }, 45000, t('读取世界'));
+      if (generation !== epoch || !owns()) return;
+      preview = null; needsRefresh = false; diagnostics = []; details = '';
+      if (![2, 3].includes(next.world?.sourceWorkspaceVersion)) throw new Error('Unsupported workspace');
       if (editing) {
-        const object = projection.objects.find(item => item.id === targetId), ref = object?.documentRefs?.[0];
+        const object = next.objects.find(item => item.id === targetId), ref = object?.documentRefs?.[0];
         if (!object || !ref?.sourceRevision || !object.revision) throw Object.assign(new Error('Scene is unavailable'), { payload: { errorCode: 'world_object_not_found' } });
         if (draft && (draft.sourcePath !== ref.sourcePath || draft.documentType !== object.provenance.documentType)) {
-          needsRefresh = true; message = '场景的类型或位置已变化。草稿保留，请返回构建面板重新打开。'; renderFields(); return;
+          needsRefresh = true; message = '场景的类型或位置已变化。草稿保留，请关闭后重新打开。'; renderFields(); return;
         }
         const payload = await readDocSource({ docApiUrl: API_PATHS.DOC, pathValue: ref.sourcePath, requestTimeoutMs: 45000, requestLabel: t('读取场景原文') });
-        if (generation !== epoch) return;
+        if (generation !== epoch || !owns()) return;
         if (typeof payload?.content !== 'string' || `sha256:${await sceneDigest(payload.content)}` !== ref.sourceRevision) throw Object.assign(new Error('Scene source changed while reading'), { payload: { errorCode: 'world_read_conflict' } });
+        if (generation !== epoch || !owns()) return;
+        projection = next;
         const content = JSON.parse(payload.content.replace(/^\uFEFF/, ''));
         if (content?.format !== 'viento-scene2d' || ![1, 2, 3].includes(content.schemaVersion) || !Array.isArray(content.actors)
           || !Array.isArray(content.viewport) || !ref.sourcePath.toLowerCase().endsWith('.json')) throw Object.assign(new Error('Unsupported scene declaration'), { payload: { errorCode: 'world_scene_invalid' } });
@@ -388,6 +403,7 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
         message = wasUncertain ? '当前保存内容与上次提交不同。草稿保留，请核对后重新预览。' : '修改场景后预览，确认原文与依赖再保存。';
         renderFields(); return;
       }
+      projection = next;
       if (!draft) {
         const type = types().find(type => type.definition.id === 'level') || types().find(type => type.definition.id === 'document') || types()[0];
         draft = { schemaVersion: 2, objectId: crypto.randomUUID(), documentType: type?.definition.id || '', sourcePath: `${root()}/scenes/new-scene.json`,
@@ -412,6 +428,12 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
     busy = true; setBusy(true); message = mode === 'preview' ? '正在预览场景…' : '正在保存场景与依赖…'; details = ''; update();
     try {
       const result = await requestWorldCommand(request);
+      if (!owns()) {
+        // The old editor can acknowledge a completed write but must never
+        // select the result or refresh a different parent session.
+        if (mode === 'apply') { saved = true; dirty = false; preview = null; message = editing ? '场景修改已保存。' : '场景已创建。'; }
+        return;
+      }
       if (mode === 'preview') { preview = { request: sceneCopy(request), result }; message = '场景预览已就绪。确认后保存场景。'; }
       else await complete(result);
     } catch (error) {
@@ -458,8 +480,10 @@ export function setupSceneCreate({ getContext = () => ({}), setBusy = () => {}, 
   onLanguageChange(() => { if (dialog.open) { renderFields(); update(); } });
   return { setAvailable(value, commands = ['scene.create']) { enabled = value === true; createSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update'); if (dialog.open) update(); },
     open(objectId = '', options = {}) {
-      if (dialog.open) return false; editing = options.mode === 'edit'; targetId = editing ? objectId : '';
+      if (dialog.open) return false; origin = null; editing = options.mode === 'edit'; targetId = editing ? objectId : '';
       if (!canWrite() || editing && !sceneUuid(targetId)) return false;
+      const { session, sceneId, sourceToken } = getContext();
+      origin = { session, sceneId, sourceToken, retired: false };
       opener = document.activeElement; projection = null; draft = null; preview = null; saved = false; uncertain = false; dirty = false; needsRefresh = false; pendingApply = null;
       message = ''; details = ''; diagnostics = []; renderFields(); update(); dialog.showModal(); void read(); return true;
     } };

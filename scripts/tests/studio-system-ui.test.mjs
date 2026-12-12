@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import { sceneAuthoringHost, sceneAuthoringAvailability } from '../../engine/scene-authoring-availability.mjs';
 import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
 
 const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
@@ -87,6 +88,22 @@ test('the public system surface and snapshots never expose controllers, function
   assert.equal(JSON.stringify(snapshot).includes(privateSource), false); assert.equal(Object.hasOwn(snapshot, 'controllers'), false);
 });
 
+test('World can request only the optional document review from the mounted exporter', async () => {
+  const opened = [];
+  for (const mode of ['enabled', 'disabled', 'missing']) {
+    let review;
+    const world = { setAvailable() {}, setDocumentExport(handler) { review = handler; } };
+    const provider = { exportDocument(request) { assert.equal(this, provider); opened.push(request); } };
+    const h = fixture({ controllers: { world, export: mode === 'missing' ? {} : provider } });
+    await h.setup({ features: { export: mode !== 'disabled' } });
+    if (mode === 'enabled') {
+      assert.notEqual(review, provider.exportDocument);
+      review('saved request');
+    } else assert.equal(review, undefined);
+  }
+  assert.deepEqual(opened, ['saved request']);
+});
+
 test('media receives the declared export provider rather than a caller-supplied sibling override', async () => {
   const h = fixture({ exportResult: { saved: true } }); let forgedCalls = 0;
   await h.setup({ ports: { media: { exportAsset() { forgedCalls++; } } } });
@@ -150,6 +167,35 @@ test('host capability refresh fails closed for non-booleans and revokes previous
   system.updateCapabilities({ semanticProjection: 'true', semanticCommands: 'scene.update', projectBuild: 1, scenePreview: 'yes' });
   assert.deepEqual(h.snapshot(system).hostCapabilities, { leselangControl: false, semanticProjection: false, semanticCommands: [], projectBuild: false, scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false });
   assert.deepEqual(h.worldAvailability.at(-1), [false, []]); assert.deepEqual(h.buildAvailability.at(-1), [false, [], { scenePreview: false, sceneAnimationPreview: false, sceneBehaviorDirectory: false }]);
+});
+
+test('World keeps its own launcher and per-command authoring offers when Build is not mounted', async () => {
+  const shared = {}, observed = [];
+  const h = fixture({ factories: { setupSceneAuthorTools: () => shared, sceneAuthoringAvailability },
+    controllers: { world: { setSceneAuthoring(rows) { observed.push(rows); } } } });
+  const system = await h.setup({ features: { build: false } });
+  const host = { ...sceneAuthoringHost(), projectBuild: false, sceneAnimationCreation: false };
+  system.updateCapabilities(host);
+  host.sceneAnimationCreation = true;
+  system.updateProject({ studioProfile: profile(['scene.authoring.animation-creation']) });
+  assert.equal(h.calls.has('build'), false);
+  assert.equal(h.calls.get('world')[0].sceneAuthorTools, shared);
+  assert.equal(h.snapshot(system).plan.satisfied, true);
+  assert.equal(h.snapshot(system).plan.requests[0].moduleId, id('world'));
+  assert.deepEqual(copy(observed.at(-1)).filter(row => row.reason), [{ command: 'animation.create', reason: 'service-unavailable' }]);
+  system.updateCapabilities(host);
+  assert.ok(observed.at(-1).every(row => row.reason === null));
+  observed.at(-1)[0].reason = 'forged';
+  assert.equal(h.snapshot(system).hostCapabilities.sceneAuthoring[0].reason, null);
+});
+
+test('World and Build share dialogs but cannot enable a missing inspection service', async () => {
+  const shared = {}, h = fixture({ factories: { setupSceneAuthorTools: () => shared, sceneAuthoringAvailability } });
+  const system = await h.setup();
+  system.updateCapabilities({ ...sceneAuthoringHost(), projectBuild: true, sceneBehaviorCreation: false });
+  assert.equal(h.calls.get('world')[0].sceneAuthorTools, h.calls.get('build')[0].sceneAuthorTools);
+  assert.equal(h.buildAvailability.at(-1)[1].includes('behavior.create'), false);
+  assert.equal(h.buildAvailability.at(-1)[1].includes('physics2d.create'), true);
 });
 
 test('command arrays are isolated from the caller and every receiving area', async () => {
@@ -326,4 +372,20 @@ test('assembly input-map return is composed only through declared local ports an
 test('without the input-map return host the build receives no caller-forged navigation callback', async () => {
   const h = fixture(); await h.setup({ ports: { build: { requestInputMapCreation() { assert.fail('Undeclared navigation'); } } } });
   assert.equal(Object.hasOwn(h.calls.get('build')[0], 'requestInputMapCreation'), false);
+});
+
+test('World receives a review port only while the local Build module and host are enabled', async () => {
+  let port, opened;
+  const world = { setBuildReview(value) { port = value; } };
+  const build = { openReview(value) { assert.equal(this, build); opened = value; return true; } };
+  const h = fixture({ controllers: { world, build } });
+  const system = await h.setup();
+  system.updateCapabilities({ semanticProjection: true, projectBuild: true });
+  const selection = { objectId: 'scene' };
+  assert.equal(port(selection), true); assert.equal(opened, selection);
+  system.updateCapabilities({ semanticProjection: true, projectBuild: false });
+  assert.equal(port, null);
+  const disabled = await fixture({ controllers: { world, build } }).setup({ features: { build: false } });
+  disabled.updateCapabilities({ semanticProjection: true, projectBuild: true });
+  assert.equal(port, null);
 });

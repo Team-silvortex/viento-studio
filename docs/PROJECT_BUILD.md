@@ -2,9 +2,87 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.6; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.7; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
+
+## Review from World
+
+The [selected-object review](OBJECT_ACTIONS.md#review-the-selected-build) opens the Build tab on one saved target. The editor and the `object-actions` Lese scope use the same plan request. The local host sends it to `POST /api/project-build` only after an explicit request. The placeholders below stand for values from one verified result.
+
+```json
+{
+  "action": "plan",
+  "targetId": "<registered object ID>",
+  "selection": {
+    "worldId": "<World ID>",
+    "revision": "<World revision>",
+    "objectId": "<same registered object ID>",
+    "sourceRevision": "<source revision>"
+  }
+}
+```
+
+| Situation | Result |
+| --- | --- |
+| Missing or extra selection field, invalid hash, different target ID, legacy `sceneId` with a selection or a selection on another action | HTTP 400 with `build_request_invalid` |
+| Different saved World, edited source, deleted registration or non-buildable target | HTTP 409 with `build_selection_conflict` before job allocation |
+| Input changes during snapshot capture | The admitted plan fails with a conflict diagnostic and supplies no usable plan |
+| A previous task, different backend or another client replaces the review | The dialog discards the result and disables the handoff |
+| Successful review | `job.selection` echoes the four fields. An assembly keeps its own `targetId` and returns the entry in `job.plan.entrySceneId`. Explicit generation uses `job.plan.snapshotId` as `expectedSnapshotId` |
+
+Track status through `GET /api/project-build?raw=0`. The existing `cancel` action requires the current `jobId`. The normal Build picker still accepts plans without a selection. A read-only Lese program can prepare the payload and observe a submitted task through separate scopes. The host owns submission, cancellation and permission checks.
+
+## Fix a diagnostic and review again
+
+1. In **Current task problems**, choose **Open source** on a completed plan or build diagnostic with a saved location. Check the highlighted value and the original build target above the editor. A problem in a member scene can belong to the entire assembly.
+2. Edit the source and use the ordinary Save action. **Review target again** stays disabled while the editor has unsaved changes. Saving alone starts no task.
+3. Choose **Review target again**. Studio checks the saved file, original target and backend, then requests a fresh plan. For example, fixing `/actors/0/speed` in a non-entry scene checks the whole assembly again, including its entry scene. A later picker selection has no effect.
+4. Check the new problems or choose **Back to source**. A clean plan clears the previous highlight. **Go to Build and run** transfers a successful plan for explicit generation and execution.
+
+If another editor changes the saved source, inspect both versions before saving again. Refresh **World & objects** and select the original target again if its identity or registration changes. Studio keeps this shortcut only for the current editor session. **Dismiss**, switching documents or disabling Build clears it. Runtime problems, frozen-only targets and rows without a saved location do not offer this shortcut.
+
+See the [browser and native VM checks](test-results/world-build-repair/README.md) and the [read-only task interface](LESELANG_CONTROL.md#host-task-read-scope).
+
+## Compare consecutive plan reports
+
+After **Review target again**, check the totals in **Current task problems**. These totals cover the entire plan even when the search or severity filter hides some rows.
+
+| Group | What it means | What to do |
+| --- | --- | --- |
+| Resolved | The previous plan reported an issue that the new plan no longer reports. | Expand **View issues no longer reported** to check the old code, file and field. These locations are read-only. |
+| Remaining | The new plan still reports the same code for the same file and field. | Use **Open source** on the current row to inspect its latest location and severity. |
+| New | The current report has an additional occurrence. | Inspect the new row. Fixing one problem can expose another check. |
+
+For example, suppose a scene has invalid `speed` and `color` values. You fix `speed` and introduce an invalid `size`. The next plan shows **1 resolved, 1 remaining and 1 new**. If the next edit fixes both values, the following plan shows **2 resolved**. It compares against the immediately preceding plan.
+
+Studio matches the diagnostic code, saved source path and property path. Repeated matches pair in report order. Changes to messages, severity, line numbers, offsets or the file revision do not by themselves create a new issue. Moving a file or reordering an array can change the path. Resolved means absent from this report. It does not certify every possible runtime path.
+
+The local editor needs both consecutive reports for the same workspace, backend and target. A missing previous report, an intervening task, cancellation, conflict or truncated result can leave the comparison unavailable. Rechecking after a **generation** failure checks the plan only. Generate the reviewed project explicitly to verify that failure.
+
+[Reproduction and results](test-results/build-diagnostic-changes/README.md) · [Lese task reads](LESELANG_CONTROL.md#host-task-read-scope)
+
+## Navigate filtered problems
+
+In **Current task problems**, combine severity and a search term with the **Change** filter. **New** and **Remaining** appear when two consecutive plans can be compared. **All changes** restores the current list. Search also matches translated messages. The comparison totals always refer to the entire report.
+
+| Action | In the problems panel | In the source editor |
+| --- | --- | --- |
+| **F8** or **Next problem** | Open the first matching saved source | Move forward in the captured order |
+| **Shift+F8** or **Previous problem** | Open the last matching saved source | Move backward in the captured order |
+| **Open source** on a row | Start at that specific problem | The position label counts only eligible rows |
+
+The order follows the report, wraps at either end and skips resolved entries and rows without a source path and saved revision. For example, search for `/color` under **Remaining** to focus on the outstanding color issue. Clear the filters to include a newly reported size issue too. With two or more eligible results you can use the buttons below the source or press the shortcuts again while the editor has focus.
+
+The editor checks the task and destination revision before moving. If either has changed, review the target again. A location without an exact, current range can open the document without selecting a field. Unsaved edits block stepping. Saving retires the old order and keeps **Review target again** available. Navigation alone never saves, submits another plan or generates a project.
+
+[Browser and native VM checks](test-results/build-diagnostic-navigation/README.md) · [Read matching indices in Lese](LESELANG_CONTROL.md#read-navigable-diagnostic-indices)
+
+## Saved target and replay
+
+A saved Scene2D and a project assembly can each be selected by registered ID or exact source path. Capture and replay use the same target resolver. Replay reconstructs the plan from the frozen source without opening the author project, then compares the complete plan. The snapshot format remains at version 1. Godot and Bevy include the selector in adapter fingerprints, so a newly generated project can have a different build identity for the same source snapshot.
+
+To share the selected JSON as a reading copy, use [World document export](OBJECT_ACTIONS.md#export-the-selected-document). That path handles owned documents and referenced media independently of runtime validation.
 
 <a id="运行记录与留存"></a>
 ## Runtime records and retention
@@ -277,7 +355,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Source 0.3.6 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
+Source 0.3.7 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |
@@ -350,7 +428,7 @@ Current behavior channels use limited GDScript and Rust. C# is deferred; Nuislan
 
 The panel lists only the current plan/build/run diagnostics, not continuous project-wide analysis. Task scene identity does not change with the picker. Empty task/no diagnostics/no filter match are distinct. Filter severity or literal path/field/code/message, matching translated and raw text. Expand original details; missing-source rows remain without navigation. Duplicates remain. Limit256 diagnostics.
 
-Equivalent refreshes retain search/focus/expanded state; a new task/backend/window session clears it. Only current buttons can navigate, with revision/range guards. Editing/undo still needs explicit recheck. Filtering/details/language changes never save/run anything.
+Equivalent refreshes retain search/focus/expanded state; a new task/backend/window session clears it. Use the [navigation buttons or shortcuts](#navigate-filtered-problems) on completed plan and build reports. After a saved edit, [review the original target again](#fix-a-diagnostic-and-review-again). Filtering/details/language changes never save/run anything.
 
 <a id="配方接入二维构建"></a>
 ## Materialize a recipe for 2D building

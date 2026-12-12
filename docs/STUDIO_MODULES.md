@@ -3,7 +3,7 @@
 
 Studio separates project requirements, module implementations, GUI composition, host permissions, and execution backends. See [Architecture](ARCHITECTURE.md) for the system and [Project templates](PROJECT_TEMPLATES.md) for template data. The [retained Chinese reference](STUDIO_MODULES.zh-CN.md) preserves the exact document before the English-first revision; it is a dated reference, not a second current specification.
 
-Source **0.3.6** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
+Source **0.3.7** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
 
 ## Read saved project requirements
 
@@ -48,11 +48,11 @@ Media references may receive an optional single-resource export function. Disabl
 | `org.viento.scene-composition-create` | Object/2D-projection directory, initial recipe review, ordinary JSON draft handoff; `scene.authoring.composition-create`; depends only on document and requires a host query port, not build/save authority |
 | `org.viento.settings` | Workbench settings and language initialization |
 | `org.viento.project` | Project document types and template configuration |
-| `org.viento.world` | World queries/commands, object and projection authoring |
+| `org.viento.world` | World queries/commands, object and projection authoring. Shared scene tools are available in World and Build. World provides `scene.authoring.behavior-creation`, `scene.authoring.audio-creation`, `scene.authoring.animation-creation`, and `scene.authoring.physics2d-creation` |
 | `org.viento.leselang-control` | Saved-state World/authoring queries and property/first-behavior/first-physics proposals through an external Rust VM; `workbench.leselang`; depends on document and World; explicit single-use apply uses existing World publishers |
 | `org.viento.export` | Project export and resource packages |
 | `org.viento.media` | Image, video, and audio references |
-| `org.viento.build` | Current combined 2D preview, recipe, backend-project, and execution workspace; independent first-create controllers expose `scene.authoring.behavior-creation`, `scene.authoring.audio-creation`, `scene.authoring.animation-creation`, and `scene.authoring.physics2d-creation` |
+| `org.viento.build` | 2D preview, recipes, engine projects and execution. Reuses the World scene tools and offers an optional [build review](OBJECT_ACTIONS.md#review-the-selected-build) for the selected scene or assembly. |
 | `org.viento.scene3d` | Independent box representation and read-only WebGL2 preview; depends only on document |
 | `org.viento.scene3d-transforms` | Review/apply one object's position, rotation, size; `scene.authoring.transforms3d` |
 | `org.viento.scene3d-objects` | Review/apply box add, copy, removal; `scene.authoring.objects3d` |
@@ -114,7 +114,7 @@ Old projects without this field retain their behavior. Omitting it when applying
 | `scenePhysics2D` | `getContext` / `getSource` / `applyDraft`, optional `getTargets` / `getSpace`; reread target catalog before Apply |
 | `scene3d` | Read-only source, preview, optional `locateSource`; navigation/hit/selection do not grant writes |
 | Nine 3D author ports | `scene3dTransforms`, `Objects`, `Environment`, `Properties`, `Translation`, `Alignment`, `Distribution`, `Copy`, `Removal`; separate `getContext` / `getSource` / `applyDraft`, feature, Rust probe, private proposal, disposal |
-| First behavior/audio/animation/physics | Independent build-region controllers query/review/submit narrow World commands/reveal source; missing command disables first creation only |
+| First behavior/audio/animation/physics | World and Build share the same controllers for review, submission and source navigation. A missing service or command disables its own entry. |
 | Other regions | Independent `world`, `build`, `project`, `export`, `media`; optional media export borrowing does not couple reference insertion to export |
 
 Module assembly, host service availability, optional Rust operation markers, and backend execution support are four separate checks. `snapshot.plan.modules[].active`, `hostCapabilities`, Rust markers, and execution descriptors express those checks respectively. A profile replaces none of them. Disabling an editor does not delegate its proposal authority to a sibling.

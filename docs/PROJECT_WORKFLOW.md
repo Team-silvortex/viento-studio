@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 The game-creation path is **setting → projection → scene implementation → assembly and packaging → project delivery**. Documents, fields, projections, and scene forms edit author data; engines consume saved declarations. Registered Scene2D is the executable mainline. Saved compositions can create independent Scene2D documents; Scene3D has separate authoring/export. Literature, drama, film planning, and reference projects can stop at sharing or migration without a game build.
 
-Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.6. The local installed application remains 0.2.0.
+Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.7. The local installed application remains 0.2.0.
 
 <a id="日常工作流"></a>
 ## Everyday authoring
@@ -173,7 +173,7 @@ Find literal text in the current document, select a match before replacing, or r
 <a id="从问题列表回到原文"></a>
 ### Return from a problem to its source
 
-After plan/build/run, filter the [current task's problems](PROJECT_BUILD.md#current-task-problems), inspect details, then open guarded source locations. Task provenance does not follow a later scene-picker selection. Save changes and explicitly rerun the relevant check.
+After plan/build/run, filter the [current task's problems](PROJECT_BUILD.md#current-task-problems), inspect details, then open guarded source locations. Task provenance does not follow a later scene-picker selection. For a plan or build, save the edit and choose **Review target again** to [check the original scene or assembly](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again). Compare the [resolved, remaining and new issues](PROJECT_BUILD.md#compare-consecutive-plan-reports) and use [F8 or Shift+F8](PROJECT_BUILD.md#navigate-filtered-problems) to step through the filtered sources. Runtime issues still require an explicit run.
 
 <a id="俯视收集参考游戏"></a>
 ## Top-down reference game

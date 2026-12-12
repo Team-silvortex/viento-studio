@@ -2,7 +2,7 @@
 
 Viento's long-term direction is a general workload IDE. Content creation and playable 2D games are the first authoring and delivery tasks; the existing 0.5.0 gates remain. Workload-specific views and execution adapters share stable project identities and domain services. A new workload package format, robotics execution and native-host integration remain separate work.
 
-This working-tree slice makes the existing `studioProfile` v1 requirement planner observable through the local editor, HTTP, CLI and Lese. It does not introduce a persistent workload schema or change the six starter packages. See [Studio modules](STUDIO_MODULES.md), [templates](PROJECT_TEMPLATES.md) and [architecture](ARCHITECTURE.md).
+Studio exposes the `studioProfile` v1 requirement planner through the local editor, HTTP, CLI and Lese. It does not introduce a persistent workload schema or change the six starter packages. See [Studio modules](STUDIO_MODULES.md), [templates](PROJECT_TEMPLATES.md) and [architecture](ARCHITECTURE.md).
 
 ## Use in the editor
 

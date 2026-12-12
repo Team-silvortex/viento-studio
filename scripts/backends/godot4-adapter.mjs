@@ -282,6 +282,7 @@ async function fingerprint() {
     ['engine/project-assembly-plan-contract.mjs', new URL('../../engine/project-assembly-plan-contract.mjs', import.meta.url)],
     ['engine/project-assembly.mjs', new URL('../../engine/project-assembly.mjs', import.meta.url)],
     ['engine/build-target.mjs', new URL('../../engine/build-target.mjs', import.meta.url)],
+    ['engine/saved-target.mjs', new URL('../../engine/saved-target.mjs', import.meta.url)],
     ['engine/project-runtime-contracts.mjs', new URL('../../engine/project-runtime-contracts.mjs', import.meta.url)],
     ['engine/project-runtime-events.mjs', new URL('../../engine/project-runtime-events.mjs', import.meta.url)],
     ['engine/project-physics2d-trace.mjs', new URL('../../engine/project-physics2d-trace.mjs', import.meta.url)],

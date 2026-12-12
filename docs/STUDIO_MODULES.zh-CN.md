@@ -41,11 +41,11 @@ flowchart TD
 | `org.viento.scene-composition-create` | 对象／二维投影目录、初始配方审阅与普通 JSON 草稿交接；只依赖文档模块，提供 `scene.authoring.composition-create`。宿主须有查询能力，不取得构建或保存接口 |
 | `org.viento.settings` | 工作台设置和语言初始化 |
 | `org.viento.project` | 工程类型与模板配置 |
-| `org.viento.world` | 世界查询、命令、对象和投影创作 |
+| `org.viento.world` | 世界查询、命令、对象和投影创作。世界与构建共享场景创作工具，世界模块提供 `scene.authoring.behavior-creation`、`scene.authoring.audio-creation`、`scene.authoring.animation-creation`、`scene.authoring.physics2d-creation` |
 | `org.viento.leselang-control` | 以外置 Rust VM 查询保存态 World 与场景创作目录，准备字段修改或首次行为创建提案；提供 `workbench.leselang`，依赖文档与World，显式单次应用复用既有World发布器 |
 | `org.viento.export` | 工程导出与资源包 |
 | `org.viento.media` | 图片、视频、音频的资源引用 |
-| `org.viento.build` | 当前聚合的 2D 场景、配方、后端工程和执行工作区；独立控制器分别提供首次行为／声音／动画／物理入口及 `scene.authoring.behavior-creation`、`scene.authoring.audio-creation`、`scene.authoring.animation-creation`、`scene.authoring.physics2d-creation` |
+| `org.viento.build` | 二维预览、配方、后端工程和执行工作区，复用场景创作工具。启用构建后可从世界与对象直接[审查所选场景或组装工程](OBJECT_ACTIONS.md#review-the-selected-build) |
 | `org.viento.scene3d` | 独立 3D 方块表示与只读 WebGL2 预览；只依赖文档模块 |
 | `org.viento.scene3d-transforms` | 独立单对象位置／旋转／尺寸原文审阅与草稿应用；只依赖文档模块，提供 `scene.authoring.transforms3d` |
 | `org.viento.scene3d-objects` | 独立方块新增／复制／移除的完整原文审阅与草稿应用；只依赖文档模块，提供 `scene.authoring.objects3d` |
@@ -58,7 +58,7 @@ flowchart TD
 | `org.viento.scene3d-removal` | 独立多选保真移除，至少保留一个对象；明确删除与幸存声明、完整审阅及草稿应用；仅依赖文档模块，提供 `scene.authoring.removal3d` |
 | `org.viento.scene-behaviors` | 已有绑定文档的稳定绑定／实例／关联 TXT 选择、带类型参数和信号编辑；完整审阅后只应用原文草稿，仅依赖文档模块，提供 `scene.authoring.behaviors` |
 | `org.viento.scene-audio` | 已有声音轨道／提示的保真字段修改、完整审阅和原文草稿应用；只依赖文档模块，提供 `scene.authoring.audio`；保存与播放由原接口负责 |
-| `org.viento.scene-animation` | 已有动画关键帧表、普通草稿应用与Rust采样示意；构建页可选控件独立消费相同采样和保存快照，需两模块与宿主能力均启用；只依赖文档模块，提供 `scene.authoring.animation`、`scene.preview.animation`。首次创建另属构建入口，保存与后端执行独立 |
+| `org.viento.scene-animation` | 已有动画关键帧表、普通草稿应用与Rust采样示意；构建页可选控件独立消费相同采样和保存快照，需两模块与宿主能力均启用；只依赖文档模块，提供 `scene.authoring.animation`、`scene.preview.animation`。首次创建由世界与构建共用，保存与后端执行独立 |
 | `org.viento.scene-physics2d` | 已有物理声明的碰撞体列表、实例 UUID、种类／形状／偏移／掩码、局部示意与原文草稿；只依赖文档模块，提供 `scene.authoring.physics2d`。可选保存态实例目录核对目标、场景空间图及偏移／尺寸提案回填，保留手填降级；运动条件与完整工程由构建检查 |
 
 描述符是固定的 `viento-studio-module` schema 1 数据，包含 ID、API 版本、依赖和贡献能力。注册时拒绝重复提供者、未知依赖、版本冲突和依赖循环。工程声明不能注册模块，也不能加载代码；本轮没有第三方模块安装入口。
@@ -103,7 +103,7 @@ flowchart TD
 | `scenePhysics2D` | `getContext`／`getSource`／`applyDraft`，可选 `getTargets`／`getSpace`；实例目录在应用前重读，空间视图只回报选择或品牌字段提案 |
 | `scene3d` | 只读来源、预览和可选 `locateSource`；导航、命中和选择不授予作者写权 |
 | 九个 3D 作者端口 | `scene3dTransforms`／`Objects`／`Environment`／`Properties`／`Translation`／`Alignment`／`Distribution`／`Copy`／`Removal` 分别注入 `getContext`／`getSource`／`applyDraft`；独立 feature、Rust 探针、私有提案及释放边界 |
-| 首次行为／声音／动画／物理 | 构建模块中的独立创建控制器读取目录、审阅、提交窄 World 命令并回源；缺对应命令只关闭首次创建，不接管已有编辑器 |
+| 首次行为／声音／动画／物理 | 世界与构建复用的独立创建控制器读取目录、审阅、提交窄 World 命令并回源；缺对应命令只关闭首次创建，不接管已有编辑器 |
 | 其他功能区 | `world`、`build`、`project`、`export`、`media` 保持独立端口；资源区可选借用单资源导出函数，关闭导出不影响资源插入 |
 
 Lese控制模块仍为 boot-only：启动时按依赖装配，不引入动态安装或热卸载。`leselangControl` 表示宿主提供本机服务，catalog中的 `available` 另表示已发现可执行worker；`canPropose`与运行时grants再决定当前能否准备／应用提案。内置控制不调用模型，不因此获得游戏脚本或远程GUI自动化能力。

@@ -19,15 +19,20 @@ const behaviorProfiles = Object.freeze([
 
 // Creation owns a local declaration and a single reviewed transaction. Source
 // navigation, world authority and author-file writes belong to injected ports.
-export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = () => {}, inspect = async () => null,
-  command = async () => null, applied = async () => {}, openSource = async () => false, requestScriptCreation, getReferences, getAudioTracks, getAnimationClips } = {}) {
+export function setupSceneBehaviorCreate(ports = {}) {
+  const { getContext = () => ({}), setBusy = () => {}, inspect = async () => null,
+    command = async () => null, applied = async () => {}, openSource = async () => false } = ports;
+  // The authoring entry point can change between opens of this same dialog.
+  const getReferences = input => ports.getReferences?.(input);
+  const getAudioTracks = input => ports.getAudioTracks?.(input);
+  const getAnimationClips = input => ports.getAnimationClips?.(input);
   if (!document.getElementById('sceneBehaviorCreateStyle')) {
     const link = document.createElement('link'); link.id = 'sceneBehaviorCreateStyle'; link.rel = 'stylesheet'; link.href = '/web/scene-behavior-create.css';
     (document.head || document.body).append(link);
   }
   const dialog = document.createElement('dialog'); dialog.id = 'sceneBehaviorCreateDialog'; dialog.className = 'scene-behavior-create-dialog';
   dialog.setAttribute('aria-labelledby', 'sceneBehaviorCreateTitle');
-  dialog.innerHTML = `<header class="scene-behavior-create-header"><h2 id="sceneBehaviorCreateTitle" data-i18n="为场景添加行为"></h2><button id="sceneBehaviorCreateClose" class="doc-btn doc-btn-ghost" type="button" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header class="scene-behavior-create-header"><h2 id="sceneBehaviorCreateTitle" data-i18n="为场景添加行为"></h2><button id="sceneBehaviorCreateClose" class="doc-btn doc-btn-ghost" type="button" data-i18n="返回编辑器"></button></header>
     <div class="scene-behavior-create-body"><p data-i18n="为已保存场景创建多条实例与脚本绑定，并一起登记行为文档和关联关系。此操作不运行脚本。"></p>
     <p id="sceneBehaviorCreateScene" class="scene-behavior-create-note"></p><p data-i18n="整份行为文档使用所选后端与语言。请选择与脚本内容一致的选项；创建无需安装对应工具链，参数与信号可在保存后设置。"></p>
     <button id="sceneBehaviorCreateNewScript" class="doc-btn doc-btn-ghost" type="button" data-i18n="新建 TXT 脚本并返回"></button>
@@ -162,7 +167,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   }) : null;
   const menu = typeof setupSceneBehaviorCreateMenu === 'function' ? setupSceneBehaviorCreateMenu({ container: el('Menu'), getReferences, translate: t,
     getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
-      available: getContext().referencesAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
+      available: typeof ports.getReferences === 'function' && getContext().referencesAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
       session: owner, catalog, source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId, instanceId: el('Instance').value,
       backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, editEpoch, content: bindingFields().parametersContent,
       controls: ['Profile', 'Source', 'Instance', 'BindingList', 'Parameters'].map(el),
@@ -172,7 +177,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   }) : null;
   const references = typeof setupSceneBehaviorCreateReferences === 'function' ? setupSceneBehaviorCreateReferences({ container: el('References'), getReferences, translate: t,
     getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
-      available: getContext().referencesAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
+      available: typeof ports.getReferences === 'function' && getContext().referencesAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
       session: owner, catalog, source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId, instanceId: el('Instance').value,
       backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, content: bindingFields().parametersContent,
       origin: catalog ? { worldId: catalog.worldId, baseRevision: catalog.baseRevision, scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, catalog.scene[key]])) } : null,
@@ -181,7 +186,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   }) : null;
   const audio = typeof setupSceneBehaviorCreateAudio === 'function' ? setupSceneBehaviorCreateAudio({ container: el('Audio'), getAudioTracks, translate: t,
     getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
-      available: getContext().audioTracksAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
+      available: typeof ports.getAudioTracks === 'function' && getContext().audioTracksAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
       session: owner, catalog, source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId, instanceId: el('Instance').value,
       backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, content: bindingFields().parametersContent,
       origin: catalog ? { worldId: catalog.worldId, baseRevision: catalog.baseRevision, scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, catalog.scene[key]])) } : null,
@@ -190,7 +195,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
   }) : null;
   const animation = typeof setupSceneBehaviorCreateAnimation === 'function' ? setupSceneBehaviorCreateAnimation({ container: el('Animation'), getAnimationClips, translate: t,
     getContext: () => { const profile = behaviorProfiles.find(item => item.id === el('Profile').value); return {
-      available: getContext().animationClipsAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
+      available: typeof ports.getAnimationClips === 'function' && getContext().animationClipsAvailable === true, current: Boolean(!suspended && !saved && catalog && draft && owns()), pending: !canChange(),
       session: owner, catalog, source: catalog?.sources.find(item => item.objectId === el('Source').value), bindingId: selectedBindingId, instanceId: el('Instance').value,
       backendId: profile?.backendId || '', language: profile?.language || '', epoch, readEpoch: catalogReadEpoch, content: bindingFields().parametersContent,
       origin: catalog ? { worldId: catalog.worldId, baseRevision: catalog.baseRevision, scene: Object.fromEntries(['objectId', 'objectRevision', 'sourcePath', 'sourceRevision'].map(key => [key, catalog.scene[key]])) } : null,
@@ -229,7 +234,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     el('Save').disabled = !canChange() || hasParameterFormDraft() || !approval();
     el('Open').hidden = !saved; el('Open').disabled = Boolean(phase) || !saved || !refreshed || !owns();
     el('Check').hidden = Boolean(saved); el('Save').hidden = Boolean(saved);
-    el('NewScript').hidden = typeof requestScriptCreation !== 'function';
+    el('NewScript').hidden = typeof ports.requestScriptCreation !== 'function';
     el('NewScript').disabled = !canChange() || hasParameterFormDraft() || !behaviorProfiles.some(item => item.id === el('Profile').value);
     el('Refresh').disabled = Boolean(phase || scriptRequest) || hasParameterFormDraft() || !owns();
     el('Close').disabled = Boolean(phase || scriptRequest); el('Cancel').disabled = Boolean(phase || scriptRequest);
@@ -356,7 +361,7 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     } finally {
       if (generation === epoch && !disposed) {
         phase = ''; setBusy(false);
-        if (!owns() && !saved) { preview = null; needsRefresh = true; message = '来源或会话已变化，请返回构建后重新打开行为创建。'; }
+        if (!owns() && !saved) { preview = null; needsRefresh = true; message = '来源或会话已变化，请重新打开行为创建。'; }
         else if (!saved && signature() !== inputSignature) { preview = null; message = uncertain ? '保存结果尚未确认，请核对工程中的行为文档与关系，勿重复创建。' : '行为尚未保存，请先审阅原文与关系。'; }
         update();
       }
@@ -426,11 +431,11 @@ export function setupSceneBehaviorCreate({ getContext = () => ({}), setBusy = ()
     return !disposed && dialog.open && returnOrigin === origin;
   }
   async function requestScript() {
-    if (typeof requestScriptCreation !== 'function' || scriptRequest) return false;
+    if (typeof ports.requestScriptCreation !== 'function' || scriptRequest) return false;
     const intent = scriptIntent(); if (!intent) return false;
     const generation = epoch, request = ++scriptRequestSequence; scriptRequest = true; update();
     try {
-      const result = await requestScriptCreation(intent);
+      const result = await ports.requestScriptCreation(intent);
       if (request === scriptRequestSequence && generation === epoch && owns() && result === false) message = '未进入脚本创建，行为设置已保留，请重试。';
       return result !== false;
     } catch {

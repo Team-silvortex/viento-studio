@@ -60,7 +60,7 @@ async function fingerprints(root) {
 test('three project capability reads append to all 23 previous signatures and preserve independent task operations', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(hash(JSON.stringify(LESELANG_OPERATIONS.slice(0, 23))), '233c56583f963f4845060b3ea5d2fd0c8cf8b9a69fdd3003de89f51729587745');
-  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS)), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
+  assert.equal(hash(JSON.stringify(LESELANG_TASK_OPERATIONS.slice(0, 3))), 'f287f90fc8b14aa224630a2a8d99bdf22da4b2667da7cdc42a19b8ed42f3c0db');
   assert.deepEqual(LESELANG_OPERATIONS.slice(23, 26), [
     { name: 'studio.project.capabilities.summary', parameters: {}, result: 'string', capability: 'studio.world.read' },
     { name: 'studio.project.capabilities.page', parameters: { offset: 'integer' }, result: 'string_list', capability: 'studio.world.read' },

@@ -3,6 +3,7 @@ import { PROJECT_ROOT } from './lib/paths.mjs';
 import { rebuildIndex } from './lib/rebuild-workflow.mjs';
 import { stopRunningCommands } from './lib/process.mjs';
 import { recoverWorldTransaction } from './lib/world-transactions.mjs';
+import { stopSceneAuthorDocumentServices } from './lib/scene-author-documents.mjs';
 import { stopProjectBuildServices } from './lib/project-build-service.mjs';
 import { stopScenePreviewServices } from './lib/scene-preview-service.mjs';
 
@@ -10,7 +11,7 @@ let closing = false;
 async function shutdown() {
   if (closing) return;
   closing = true;
-  await Promise.all([stopRunningCommands(), stopProjectBuildServices(), stopScenePreviewServices()]);
+  await Promise.all([stopRunningCommands(), stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices()]);
   process.exit(0);
 }
 

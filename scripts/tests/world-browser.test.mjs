@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
+import { sceneAuthoringHost, sceneAuthoringAvailability } from '../../engine/scene-authoring-availability.mjs';
+import { createObjectActions } from '../../engine/object-actions.mjs';
+import { formatMessage } from '../../web/i18n/messages.js';
 import { createWorldProjection } from '../../engine/world-projection.mjs';
 import { queryWorldProjection, WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS } from '../../engine/world-command-contract.mjs';
@@ -22,7 +25,7 @@ async function harness(overrides = {}) {
     requestWorldCommand: payload => { const waiting = deferred(); calls.push({ payload, ...waiting }); return waiting.promise; },
     ...overrides,
   });
-  const controller = h.runtime.setupWorldBrowser({ getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
+  const controller = h.runtime.setupWorldBrowser({ sceneAuthorTools: overrides.sceneAuthorTools, getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
   controller.setAvailable(true, ['property.set']);
   h.element('worldBrowserBtn').click(); await flushDialogs();
   const edit = () => h.element('worldInspector').querySelector('[aria-label="修改属性：生命"]')?.click();
@@ -409,4 +412,242 @@ test('a delayed native close event cannot invalidate a read after the World dial
   assert.doesNotMatch(h.element('worldStatus').textContent, /正在处理/);
   assert.equal(h.element('worldObjects').querySelectorAll('button').length, 2);
   assert.equal(h.element('worldBrowserDialog').getAttribute('aria-busy'), 'false');
+});
+
+test('World refresh drops a reply from a replaced workspace even when the reopened project ID matches', async () => {
+  const h = await harness(), reading = deferred();
+  const id = h.projection.world.projectId;
+  h.current.workspace = { id };
+  h.runtime.fetchJsonApiRequest = () => reading.promise;
+  h.element('worldRefresh').click();
+  h.current.workspace = { id };
+  reading.resolve({ payload: h.projection }); await flushDialogs();
+  assert.equal(h.element('worldObjects').querySelectorAll('button').length, 0);
+  assert.match(h.element('worldStatus').textContent, /无法读取/);
+  h.current.workspace = { id: 'a-different-project' };
+  h.element('worldRefresh').click(); await flushDialogs();
+  assert.equal(h.element('worldObjects').querySelectorAll('button').length, 0);
+  h.current.workspace = { id };
+  h.element('worldRefresh').click(); await flushDialogs();
+  assert.equal(h.element('worldObjects').querySelectorAll('button').length, 2);
+});
+
+async function actionsHarness(sceneAuthorTools) {
+  let language = 'zh-CN';
+  const listeners = [], requests = [];
+  const h = await harness({ sceneAuthorTools, onLanguageChange: callback => listeners.push(callback), t: (...args) => formatMessage(language, ...args) });
+  assert.equal(h.element('worldObjectActions'), null, 'Older views do not advertise this query.');
+  const { world, objects: [object] } = h.projection;
+  h.current.workspace = { id: world.projectId };
+  h.runtime.fetchJsonApiRequest = (url, options) => {
+    if (url === WORLD_API_PATH) return { payload: queryWorldProjection(h.projection, { command: 'world.inspect' }) };
+    const waiting = deferred();
+    requests.push({ url, options, ...waiting });
+    return waiting.promise;
+  };
+  h.element('worldRefresh').click(); await flushDialogs();
+  const actions = (targetKind = 'document', build = 'missing', authoring) => createObjectActions({
+    worldId: world.id, revision: world.revision, objectId: object.id, sourceRevision: object.documentRefs[0].sourceRevision, targetKind,
+  }, { share: true, archive: true, build, authoring });
+  const toggle = () => { h.element('worldObjectActions').click(); return requests.at(-1); };
+  return { ...h, requests, actions, toggle, panel: () => h.element('worldObjectActionList'),
+    translate(locale) { language = locale; listeners.forEach(listener => listener()); } };
+}
+
+test('scene tools respect local capability changes, pending edits and the issuing World session', async () => {
+  const opened = [];
+  let owner;
+  const h = await actionsHarness({ connect(ports) {
+    owner = ports;
+    return { setAvailable() {}, open(command, id) { opened.push([command, id]); } };
+  } });
+  const host = sceneAuthoringHost(), rows = sceneAuthoringAvailability(host);
+  const configure = () => {
+    h.controller.setSceneAuthoring(sceneAuthoringAvailability(host));
+    h.controller.setAvailable(true, host.semanticCommands);
+  };
+  configure();
+  h.toggle().resolve({ payload: h.actions('scene2d', 'disabled', rows) });
+  await flushDialogs();
+  const tool = command => h.panel().querySelectorAll('button').find(button => button.dataset.authorCommand === command);
+  const oldAudio = tool('audio.create');
+  assert.equal(oldAudio.disabled, false);
+  host.sceneAudioCreation = false;
+  configure();
+  assert.equal(tool('audio.create').disabled, true);
+  assert.match(tool('audio.create').textContent, /缺少对应的编辑服务/);
+  oldAudio.click();
+  assert.equal(opened.length, 0);
+  h.edit(); h.type('888');
+  assert.ok(tool('physics2d.create').disabled);
+  assert.ok(h.element('worldSceneCreate').disabled);
+  assert.equal(h.element('worldPropertyValue').value, '888');
+  h.element('worldPropertyCancel').click();
+  tool('physics2d.create').click();
+  assert.deepEqual(opened, [['physics2d.create', 'object-1']]);
+  assert.equal(owner.getContext('physics2d.create').visible, true);
+  h.current.workspace = { ...h.current.workspace };
+  assert.equal(owner.getContext('physics2d.create').visible, false);
+  await assert.rejects(owner.applied({}, 'physics2d.create', 'object-1'), /selection changed/);
+  assert.equal(h.calls.length, 0);
+});
+
+test('World offers only available document reviews and pins the issuing object through language and workspace changes', async () => {
+  const h = await actionsHarness(), opened = [];
+  const buttons = () => h.panel().querySelectorAll('button').filter(button => button.dataset.exportFormat);
+  h.controller.setDocumentExport(request => opened.push(request));
+  const receipt = h.actions();
+  h.toggle().resolve({ payload: receipt }); await flushDialogs();
+  assert.equal(opened.length, 0);
+  assert.deepEqual(buttons().map(item => item.dataset.exportFormat), ['html', 'markdown']);
+  const previous = buttons()[0];
+  for (const locale of ['en', 'ja', 'zh-CN']) {
+    h.translate(locale);
+    assert.equal(buttons().length, 2);
+  }
+  previous.click();
+  assert.equal(opened.length, 0);
+  buttons()[1].click();
+  const review = opened[0];
+  assert.equal(review.format, 'markdown');
+  assert.equal(review.path, 'documents/hero.md');
+  assert.equal(review.title, h.projection.objects[0].name);
+  const { worldId, revision, objectId, sourceRevision } = receipt;
+  assert.deepEqual(review.selection, { worldId, revision, objectId, sourceRevision });
+  assert.equal(Object.isFrozen(review.selection), true);
+  h.translate('en');
+  assert.equal(review.isCurrent(), true);
+  h.current.workspace = { ...h.current.workspace };
+  buttons()[0].click();
+  assert.equal(review.isCurrent(), false);
+  assert.equal(opened.length, 1);
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.calls.length, 0);
+});
+
+test('World skips disabled export services, blocks pending author edits and rejects detached selection buttons', async () => {
+  const h = await actionsHarness(), opened = [];
+  const buttons = () => h.panel().querySelectorAll('button').filter(button => button.dataset.exportFormat);
+  h.toggle().resolve({ payload: h.actions() }); await flushDialogs();
+  assert.equal(buttons().length, 0);
+  h.controller.setDocumentExport(request => opened.push(request));
+  h.toggle();
+  const unavailable = createObjectActions(h.actions(), { share: false, archive: true });
+  h.toggle().resolve({ payload: unavailable }); await flushDialogs();
+  assert.equal(buttons().length, 0);
+  h.toggle(); h.toggle().resolve({ payload: h.actions() }); await flushDialogs();
+  for (const field of ['dirty', 'creating', 'busy']) {
+    h.current[field] = true;
+    buttons()[0].click();
+    h.current[field] = false;
+  }
+  assert.equal(opened.length, 0);
+  h.controller.setAvailable(true, ['property.set', 'changeset.apply']);
+  h.edit(); h.type('145');
+  assert.deepEqual(buttons().map(item => item.disabled), [true, true]);
+  h.preview().resolve(previewResult); await flushDialogs();
+  h.element('worldPropertyStage').click();
+  h.toggle().resolve({ payload: h.actions() }); await flushDialogs();
+  assert.deepEqual(buttons().map(item => item.disabled), [true, true]);
+  h.element('worldBatchClear').click();
+  const previous = buttons()[0];
+  previous.click();
+  assert.equal(opened.length, 1);
+  h.element('worldObjects').children[1].click();
+  assert.equal(opened[0].isCurrent(), false);
+  previous.click();
+  assert.equal(opened.length, 1);
+});
+
+test('World lists saved outputs on demand without disturbing edits, executing or refetching on language change', async () => {
+  const h = await actionsHarness();
+  h.edit(); h.type('234');
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.panel().hidden, true);
+  const { url, options, resolve } = h.toggle();
+  assert.equal(url, WORLD_API_PATH + '?' + new URLSearchParams({ command: 'object.actions', objectId: 'object-1', expectedRevision: h.projection.world.revision }));
+  assert.equal(options.cache, 'no-store');
+  assert.equal(options.method ?? 'GET', 'GET');
+  assert.equal(h.current.busy, false);
+  assert.equal(h.panel().getAttribute('aria-busy'), 'true');
+  resolve({ payload: h.actions('scene2d') }); await flushDialogs();
+  assert.equal(h.element('worldObjectActions').getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(h.panel().querySelectorAll('li').map(row => row.dataset.actionStatus), ['available', 'available', 'available', 'available', 'blocked', 'blocked']);
+  assert.match(h.panel().textContent, /生成构建计划.*缺少引擎工具/);
+  h.translate('en'); assert.match(h.panel().textContent, /Export offline HTML.*Engine tool missing/);
+  h.translate('ja'); assert.match(h.panel().textContent, /バックアップ.*エンジンツールが見つかりません/);
+  assert.equal(h.requests.length, 1);
+  h.toggle(); assert.equal(h.panel().hidden, true);
+  h.toggle().resolve({ payload: h.actions() }); await flushDialogs();
+  assert.equal(h.panel().querySelectorAll('li').length, 3);
+  assert.equal(h.element('worldPropertyValue').value, '234');
+  assert.equal(h.element('worldBrowserDialog').dataset.dirty, 'true');
+  assert.equal(h.calls.length, 0);
+});
+
+test('World discards late action results across object, session, workspace, capability and refresh changes', async () => {
+  for (const leave of ['object', 'reopen', 'workspace', 'unmount', 'refresh', 'collapse']) {
+    const h = await actionsHarness(), pending = h.toggle();
+    if (leave === 'object') { h.element('worldObjects').children[1].click(); h.element('worldObjects').children[0].click(); }
+    if (leave === 'reopen') { h.element('worldClose').click(); h.element('worldBrowserBtn').click(); }
+    if (leave === 'workspace') h.current.workspace = { ...h.current.workspace };
+    if (leave === 'unmount') h.controller.setAvailable(false);
+    if (leave === 'refresh') h.element('worldRefresh').click();
+    if (leave === 'collapse') h.toggle();
+    await flushDialogs();
+    if (leave === 'object' || leave === 'collapse') { h.toggle().resolve({ payload: h.actions() }); await flushDialogs(); }
+    pending.resolve({ payload: h.actions('scene2d') }); await flushDialogs();
+    assert.equal(pending.options.signal.aborted, true, leave);
+    assert.equal(h.panel()?.querySelectorAll('li').length ?? 0, ['object', 'collapse'].includes(leave) ? 3 : 0, leave);
+  }
+});
+
+test('World refuses stale, denied or malformed action lists and skips objects with no saved source', async () => {
+  const h = await actionsHarness();
+  h.edit(); h.type('456');
+  h.toggle().reject({ status: 409 }); await flushDialogs();
+  assert.match(h.panel().textContent, /版本有变化/);
+  h.toggle(); h.toggle().reject({ status: 403 }); await flushDialogs();
+  assert.match(h.panel().textContent, /无权查看/);
+  for (const malformed of [{ objectId: 'object-2' }, { sourceRevision: 'sha256:' + 'f'.repeat(64) }, { actions: [{ id: 'unknown' }] }]) {
+    h.toggle(); h.toggle().resolve({ payload: { ...h.actions(), ...malformed } }); await flushDialogs();
+    assert.equal(h.panel().querySelectorAll('li').length, 0);
+    assert.match(h.panel().textContent, /无法读取操作清单/);
+  }
+  assert.equal(h.element('worldPropertyValue').value, '456');
+  assert.equal(h.calls.length, 0);
+  h.projection.objects[0].documentRefs[0].sourceRevision = null;
+  h.element('worldRefresh').click(); await flushDialogs();
+  assert.equal(h.element('worldObjectActions'), null);
+});
+
+test('World exposes build review only for available, saved targets with the current provider and a clean session', async () => {
+  const h = await actionsHarness(), opened = [];
+  const button = () => h.panel().querySelector('[data-build-review]');
+  const offer = async result => {
+    if (!h.panel().hidden) h.toggle();
+    h.toggle().resolve({ payload: result }); await flushDialogs();
+  };
+  h.controller.setBuildReview(value => { opened.push(value); return true; });
+  for (const receipt of [h.actions(), h.actions('project', 'disabled'), h.actions('scene2d', 'local-only')]) {
+    await offer(receipt); assert.equal(button(), null);
+  }
+  await offer(h.actions('project'));
+  const detached = button();
+  assert.equal(detached.dataset.buildReview, 'project');
+  for (const field of ['dirty', 'busy', 'creating']) {
+    h.current[field] = true; button().click(); h.current[field] = false;
+  }
+  h.current.editable = false; button().click(); h.current.editable = true;
+  for (const locale of ['zh-CN', 'en', 'ja']) h.translate(locale);
+  detached.click(); assert.equal(opened.length, 0);
+  button().click();
+  assert.equal(opened.length, 1); assert.equal(opened[0].receipt.targetKind, 'project');
+  assert.equal(opened[0].path, 'documents/hero.md'); assert.equal(opened[0].isCurrent(), true);
+  h.translate('zh-CN');
+  h.edit(); h.type('101'); assert.equal(button().disabled, true);
+  assert.equal(opened[0].isCurrent(), false);
+  h.controller.setBuildReview(null); h.translate('en');
+  assert.equal(button(), null);
+  assert.equal(h.calls.length, 0);
 });

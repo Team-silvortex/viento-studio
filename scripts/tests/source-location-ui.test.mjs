@@ -535,3 +535,46 @@ test('completed problem navigation hands focus off after its dialog closes witho
   h.source.setSelectionRange(0, 0); assert.equal(result.focus(), true); assert.equal(selected(h), '160');
   assert.equal(result.focus(), false); assert.equal(h.writes.length, 0);
 });
+
+test('stepping across documents preflights destination bytes, then selects the correct raw UTF-16 field in one read', async () => {
+  const other = source.replace('160', '98765');
+  const h = await harness({ read: async ({ pathValue }) => {
+    const content = pathValue.endsWith('other.json') ? other : source;
+    return { content, version: digest(content) };
+  } });
+  const doc = h.addDoc(), target = location(other, doc.sourcePath, '98765');
+  opened(await h.runtime.openBuildSource(h.doc.sourcePath, location()));
+  const context = { stepCurrent: () => true, isCurrent: () => true };
+  const result = await h.runtime.openBuildSource(doc.sourcePath, target, context);
+  opened(result); result.focus();
+  assert.equal(h.state.activePath, doc.path);
+  assert.equal(h.runtime.getSourceEditorContent(), other);
+  assert.equal(selected(h), '98765'); assert.equal(h.reads.length, 2);
+  const title = location(other, doc.sourcePath, '"旅人😀"', '/title');
+  opened(await h.runtime.openBuildSource(doc.sourcePath, title, context));
+  assert.equal(selected(h), '"旅人😀"'); assert.equal(h.reads.length, 3);
+  assert.equal(h.writes.length, 0); assert.equal(h.state.editHasUnsavedChanges, false);
+});
+
+test('late, externally changed or unavailable destinations leave the current file and caret untouched', async () => {
+  for (const mode of ['stale', 'task', 'editor', 'draft', 'missing', 'interaction']) {
+    const pause = deferred();
+    const h = await harness({ read: async ({ pathValue }) => pathValue.endsWith('other.json')
+      ? pause.promise : { content: source, version: digest(source) } });
+    const doc = h.addDoc(), target = location(source, doc.sourcePath);
+    opened(await h.runtime.openBuildSource(h.doc.sourcePath, location()));
+    const context = { stepCurrent: () => true, isCurrent: () => true };
+    const pending = h.runtime.openBuildSource(doc.sourcePath, target, context);
+    assert.equal(h.state.activePath, h.doc.path);
+    if (mode === 'task') context.isCurrent = () => false;
+    if (mode === 'editor') context.stepCurrent = () => false;
+    if (mode === 'interaction') h.runtime.markSourceInteraction();
+    if (mode === 'draft') h.state.editHasUnsavedChanges = true;
+    if (mode === 'missing') pause.reject(new Error('not found'));
+    else pause.resolve({ content: mode === 'stale' ? source + '\n' : source, version: digest(source) });
+    assert.equal(await pending, false, mode);
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.equal(selected(h), '160'); assert.equal(doc._sourceCachedText, 'other cached text');
+    assert.equal(h.runtime.getSourceEditorContent(), source); assert.equal(h.writes.length, 0);
+  }
+});

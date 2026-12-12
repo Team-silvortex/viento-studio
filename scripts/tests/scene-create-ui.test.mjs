@@ -236,3 +236,32 @@ test('invalid Unicode scene titles show actionable localized errors before previ
   h.set('sceneCreateName', '日本語 e\u0301 🦊'); await h.preview();
   assert.equal(JSON.parse(h.calls.at(-1).request.content).title, '日本語 e\u0301 🦊');
 });
+
+test('a late scene catalog cannot replace an existing draft after its launcher retires', async () => {
+  const h = await harness();
+  h.set('sceneCreateName', 'My staged scene');
+  const pending = deferred();
+  h.runtime.fetchJsonApiRequest = () => pending.promise;
+  h.element('sceneCreateRefresh').click();
+  h.current.visible = false;
+  const next = await fixture(); next.objects = [];
+  pending.resolve({ payload: next }); await flushDialogs();
+  h.current.visible = true;
+  h.element('sceneCreateCheck').click(); h.element('sceneCreateForm').requestSubmit();
+  assert.equal(h.element('sceneCreateName').value, 'My staged scene');
+  assert.equal(h.element('sceneCreateCheck').disabled, true);
+  assert.equal(h.element('sceneCreateSave').disabled, true);
+  assert.equal(h.current.busy, false); assert.equal(h.calls.length, 0);
+});
+
+test('a late review cannot authorize publication in a different scene authoring session', async () => {
+  const h = await harness();
+  h.set('sceneCreateName', 'Held in the original session');
+  h.element('sceneCreateCheck').click();
+  h.current.session = 'next';
+  h.calls[0].resolve(h.result()); await flushDialogs();
+  assert.equal(h.element('sceneCreateName').value, 'Held in the original session');
+  assert.equal(h.element('sceneCreateSave').disabled, true);
+  h.element('sceneCreateForm').requestSubmit();
+  assert.equal(h.calls.length, 1);
+});

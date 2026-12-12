@@ -19,7 +19,7 @@ Direct node scripts/world.mjs emits JSON on stdout; errors use stderr and nonzer
 
 ## Backend saved-read ownership
 
-The post-0.3.3 working tree gives the local document host and Lese CLI one `createStudioWorldReadServices` group for World queries, first-behavior creation context and saved member-reference inspection. Equivalent concurrent captures share one immutable observation; completed observations are discarded. The helper binds a trusted root/capture policy, checks the current canonical root on invocation and again before publication, and detaches/freezes source/projection data before sharing it. No HTTP caller selects a reader, root or capture policy.
+Studio gives the local document host and Lese CLI one `createStudioWorldReadServices` group for World queries, first-behavior creation context and saved member-reference inspection. Equivalent concurrent captures share one immutable observation; completed observations are discarded. The helper binds a trusted root/capture policy, checks the current canonical root on invocation and again before publication, and detaches/freezes source/projection data before sharing it. No HTTP caller selects a reader, root or capture policy.
 
 Full content hashes, inventory/registration checks, transaction fences and raw-source provenance still come from `readWorldSnapshot`. External equal-length edits with restored timestamps remain visible. Later queries capture again, including resource availability changes that may leave the semantic World revision unchanged. A failed read does not poison a later attempt. Cancellation belongs to each consumer; it does not cancel another consumer's shared I/O.
 
@@ -30,6 +30,10 @@ The [acceptance record](test-results/world-snapshot-backend/README.md) separates
 ## Project capability requirements
 
 `--command project.capabilities` and the equivalent GET return the existing saved `studioProfile` requirement plan with World/project identity and revision. The result explicitly uses `scope: "registered-studio-requirements"` and `hostAvailabilityVerified: false`; registered support does not verify tools or authorize execution. Project settings and Lese consume the same directory. See [usage, bounds and control](PROJECT_CAPABILITIES.md) for absent/invalid profiles, required/optional gaps, pagination and source-preservation evidence.
+
+## Actions and outputs
+
+Use [object.actions](OBJECT_ACTIONS.md) with a saved object ID and an optional expected World revision. The host inspects fresh source and current tool availability. A projection alone cannot answer this query. The list carries no write, job or execution authority.
 
 ## Change one existing property
 

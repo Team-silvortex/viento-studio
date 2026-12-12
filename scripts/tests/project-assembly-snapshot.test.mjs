@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { projectAssemblyAuthor } from './helpers/project-assembly-backend-fixture.mjs';
 import { captureBuildSnapshot, buildHash } from '../adapters/node-build-snapshot.mjs';
-import { createBuildTargetPlan, entryScenePlan } from '../../engine/build-target.mjs';
+import { createBuildTargetPlan, entryScenePlan, summarizeBuildTargetPlan } from '../../engine/build-target.mjs';
 import { validateProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
 import { createWorldProjection } from '../../engine/world-projection.mjs';
 
@@ -28,6 +28,29 @@ test('assembly snapshot freezes all scene plans with one shared resource and rep
   assert.equal((await captureBuildSnapshot(moved, f.assemblyId)).snapshotId, captured.snapshotId);
   const projection = await createWorldProjection(captured.snapshot.source, { digest: buildHash });
   assert.deepEqual(createBuildTargetPlan({ source: captured.snapshot.source, projection }, f.assemblyId).plan, captured.plan);
+});
+
+test('both build targets replay by ID and path without exposing capture sidecars or consulting live sources', async t => {
+  const f = await projectAssemblyAuthor(t);
+  const frozen = [];
+  for (const [id, sourcePath] of [[f.assemblyId, 'documents/projects/demo.json'], [f.entrySceneId, 'documents/scenes/demo.json']]) {
+    const captured = await captureBuildSnapshot(f.author, sourcePath);
+    assert.equal(captured.ok, true, JSON.stringify(captured.diagnostics));
+    assert.equal(captured.snapshotId, (await captureBuildSnapshot(f.author, id)).snapshotId);
+    assert.equal(Boolean(captured.sourceLocations), id === f.entrySceneId);
+    assert.deepEqual(Object.keys(captured.snapshot).sort(), ['format', 'plan', 'schemaVersion', 'source']);
+    const summary = summarizeBuildTargetPlan(captured.plan);
+    assert.equal(summary.behaviorBindingCount, 2);
+    assert.equal(summary.behaviorSourceCount, 1);
+    frozen.push({ id, sourcePath, snapshot: JSON.parse(JSON.stringify(captured.snapshot)) });
+  }
+  await fs.rename(f.author, path.join(f.temporary, 'offline'));
+  for (const { id, sourcePath, snapshot } of frozen) {
+    const { source, plan } = snapshot, projection = await createWorldProjection(source, { digest: buildHash });
+    const byId = createBuildTargetPlan({ source, projection }, id);
+    assert.deepEqual(byId, { ok: true, plan, diagnostics: [] });
+    assert.deepEqual(createBuildTargetPlan({ source, projection }, sourcePath), byId);
+  }
 });
 
 test('non-entry resource failures point to their own audio declaration and frozen bytes remain intact', async t => {

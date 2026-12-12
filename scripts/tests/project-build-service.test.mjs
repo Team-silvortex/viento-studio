@@ -5,7 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createProjectBuildService } from '../lib/project-build-service.mjs';
-import { buildHash } from '../adapters/node-build-snapshot.mjs';
+import { buildHash, captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
+import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
+import { savedTargetIdentity } from '../../engine/saved-target.mjs';
+import { projectAssemblyAuthor } from './helpers/project-assembly-backend-fixture.mjs';
 import { GODOT4_EXECUTION_ADAPTER } from '../backends/godot4-adapter.mjs';
 import { createExecutionBackendRegistry } from '../adapters/node-execution-backends.mjs';
 
@@ -71,6 +74,160 @@ test('editor build jobs: plans work without an engine and never write the projec
   result.job.status = 'failed'; result.scenes.length = 0;
   assert.equal((await service.status()).job.status, 'succeeded');
   assert.equal((await service.status()).scenes.length, 1);
+});
+
+async function reviewRequest(root, targetId = sceneId) {
+  const result = await createWorldQueryService(root)({ command: 'object.actions', objectId: targetId });
+  return { action: 'plan', targetId, selection: { ...savedTargetIdentity(result) } };
+}
+
+const conflict = { statusCode: 409, errorCode: 'build_selection_conflict' };
+const invalidRequest = { statusCode: 400, errorCode: 'build_request_invalid' };
+
+test('World review: scene and assembly preserve distinct targets and detached revisions without a tool or writes', { skip: process.platform !== 'linux' }, async t => {
+  const { author, temporary, assemblyId, entrySceneId } = await projectAssemblyAuthor(t);
+  const cacheRoot = path.join(temporary, 'cache');
+  const service = createProjectBuildService(author, { tool: '', cacheRoot });
+  t.after(() => service.close());
+  const before = await fingerprint(author);
+  for (const id of [entrySceneId, assemblyId]) {
+    const request = await reviewRequest(author, id), expected = { ...request.selection };
+    const original = await captureBuildSnapshot(author, id);
+    const pending = service.command(request);
+    request.targetId = ''; request.selection.worldId = '';
+    const submitted = await pending;
+    assert.deepEqual(submitted.job.selection, expected);
+    assert.equal(submitted.job.sceneId, id);
+    assert.equal(submitted.job.previousPlanJobId, undefined, 'a different target never inherits the prior job');
+    assert.equal(submitted.job.kind, 'plan');
+    submitted.job.selection.revision = '';
+    const { job, latestBuild, projects } = await settled(service);
+    assert.equal(job.status, 'succeeded', JSON.stringify(job.diagnostics));
+    assert.deepEqual(job.selection, expected);
+    assert.deepEqual((await service.status({ raw: false })).job.selection, expected);
+    assert.equal(job.plan.snapshotId, original.snapshotId);
+    assert.equal(latestBuild, null); assert.deepEqual(projects, []);
+    if (id === assemblyId) {
+      assert.equal(job.targetId, assemblyId); assert.equal(job.targetKind, 'project');
+      assert.equal(job.plan.entrySceneId, entrySceneId); assert.equal(job.plan.sceneCount, 2);
+      await assert.rejects(service.command({ action: 'plan', targetId: entrySceneId, selection: expected }), invalidRequest);
+    }
+  }
+  assert.deepEqual(await fingerprint(author), before);
+  await assert.rejects(fs.stat(cacheRoot), { code: 'ENOENT' });
+  const assembly = await reviewRequest(author, assemblyId);
+  await fs.appendFile(path.join(author, 'documents/scenes/audio.json'), '\n');
+  await assert.rejects(service.command(assembly), conflict);
+  assert.equal((await service.status()).job.sceneId, assemblyId);
+});
+
+test('plan comparison retains one detached predecessor and never crosses workspace or job boundaries', { skip: process.platform !== 'linux' }, async t => {
+  const { service, root } = await fixture(t);
+  const start = async request => { await service.command(request); return (await settled(service)).job; };
+  const ordinary = { action: 'plan', sceneId };
+  const first = await start(ordinary), second = await start(await reviewRequest(root));
+  const missing = { errorCode: 'build_diagnostic_changes_unavailable' };
+  assert.equal(first.previousPlanJobId, undefined);
+  assert.equal(second.previousPlanJobId, first.id);
+  const light = (await service.status({ raw: false })).job;
+  assert.equal(light.previousPlanJobId, first.id);
+  assert.deepEqual(Object.keys(light).filter(key => key.startsWith('previous')), ['previousPlanJobId']);
+  const delta = service.readDiagnosticChanges(second.id, first.id);
+  assert.equal(delta.previousCount, 0); assert.equal(delta.currentCount, 0);
+  assert.ok(Object.isFrozen(delta) && Object.isFrozen(delta.resolved));
+  const filters = { previousJobId: first.id, change: 'added', severity: 'all' };
+  const visible = service.readDiagnosticIndices(second.id, filters);
+  assert.deepEqual(visible.indices, []);
+  assert.ok(Object.isFrozen(visible) && Object.isFrozen(visible.indices));
+  for (const key of ['change', 'previousJobId', 'severity']) {
+    const unsafe = { ...filters };
+    let reads = 0;
+    Object.defineProperty(unsafe, key, { get() { reads++; return filters[key]; } });
+    assert.throws(() => service.readDiagnosticIndices(second.id, unsafe));
+    assert.equal(reads, 0);
+  }
+  const third = await start(ordinary);
+  assert.equal(third.previousPlanJobId, second.id);
+  assert.throws(() => service.readDiagnosticChanges(second.id, first.id), { errorCode: 'build_job_missing' });
+  assert.throws(() => service.readDiagnosticIndices(second.id, filters), { errorCode: 'build_job_missing' });
+  assert.throws(() => service.readDiagnosticIndices(third.id, filters), missing);
+  assert.throws(() => service.readDiagnosticChanges(third.id, first.id), missing);
+  assert.throws(() => service.readDiagnosticChanges(third.id, third.id), missing);
+  const file = path.join(root, 'workspace.json');
+  const different = { ...JSON.parse(await fs.readFile(file, 'utf8')), id: '22222222-2222-4222-8222-222222222222' };
+  await fs.writeFile(file, JSON.stringify(different));
+  const other = await start(ordinary);
+  assert.equal(other.previousPlanJobId, undefined);
+  assert.throws(() => service.readDiagnosticChanges(other.id, third.id), missing);
+  await service.close();
+  assert.throws(() => service.readDiagnosticChanges(other.id, third.id), { errorCode: 'build_service_closed' });
+  assert.throws(() => service.readDiagnosticIndices(other.id, filters), { errorCode: 'build_service_closed' });
+});
+
+test('World review: malformed or stale selections never replace a job or fall back to cached targets', { skip: process.platform !== 'linux' }, async t => {
+  const { root, service } = await fixture(t);
+  const request = await reviewRequest(root), { selection } = request;
+  await service.command({ action: 'plan', sceneId });
+  const { job } = await settled(service);
+  assert.equal(Object.hasOwn(job, 'selection'), false);
+  let getterCalls = 0;
+  for (const bad of [null, undefined, {}, { ...selection, sourceRevision: 'bad' }, { ...selection, sourcePath: 'demo.json' },
+    { ...selection, get worldId() { getterCalls++; return selection.worldId; } }]) {
+    await assert.rejects(service.command({ ...request, selection: bad }), invalidRequest);
+  }
+  assert.equal(getterCalls, 0);
+  for (const payload of [{ action: 'plan', sceneId, selection }, { ...request, sceneId },
+    { ...request, action: 'build' }, { ...request, action: 'run' }, { ...request, expectedSnapshotId: job.plan.snapshotId }]) {
+    await assert.rejects(service.command(payload), invalidRequest);
+  }
+  const other = 'sha256:' + '0'.repeat(64);
+  for (const stale of [{ worldId: 'another-workspace' }, { revision: other }, { sourceRevision: other }]) {
+    await assert.rejects(service.command({ ...request, selection: { ...selection, ...stale } }), conflict);
+  }
+  await assert.rejects(service.command(await reviewRequest(root, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')), conflict);
+  const file = path.join(root, 'documents/scenes/demo.json');
+  await fs.appendFile(file, '\n');
+  await assert.rejects(service.command(request), conflict);
+  await assert.rejects(captureBuildSnapshot(root, sceneId, { selection }), conflict);
+  await fs.writeFile(file, '{');
+  await assert.rejects(service.command(await reviewRequest(root)), conflict);
+  assert.deepEqual((await service.status()).job, job);
+});
+
+test('World review: changing the source while freezing resources fails the admitted plan with a selection conflict', { skip: process.platform !== 'linux' }, async t => {
+  const { root, service } = await fixture(t), request = await reviewRequest(root);
+  const open = fs.open;
+  let changed = false;
+  t.mock.method(fs, 'open', async (file, ...args) => {
+    if (!changed && file === path.join(root, 'assets/traveler.svg')) {
+      changed = true;
+      await fs.appendFile(path.join(root, 'documents/scenes/demo.json'), '\n');
+    }
+    return open(file, ...args);
+  });
+  await service.command(request);
+  const { job } = await settled(service);
+  assert.equal(changed, true); assert.equal(job.status, 'failed');
+  assert.equal(job.diagnostics[0].code, conflict.errorCode);
+  assert.equal(job.diagnosticsIncomplete, true);
+  assert.equal(job.plan, null); assert.deepEqual(job.selection, request.selection);
+  await service.command(await reviewRequest(root));
+  const next = (await settled(service)).job;
+  assert.equal(next.status, 'succeeded'); assert.equal(next.previousPlanJobId, undefined);
+  assert.throws(() => service.readDiagnosticChanges(next.id, job.id), { errorCode: 'build_diagnostic_changes_unavailable' });
+});
+
+test('World review: cancellation remains bound to the admitted plan job', { skip: process.platform !== 'linux' }, async t => {
+  const { root, service } = await fixture(t), request = await reviewRequest(root);
+  const submitted = await service.command(request);
+  assert.equal(submitted.job.status, 'running');
+  await service.command({ action: 'cancel', jobId: submitted.job.id });
+  const { job } = await settled(service);
+  assert.equal(job.status, 'cancelled'); assert.equal(job.plan, null);
+  assert.deepEqual(job.selection, request.selection);
+  await service.command(request); const next = (await settled(service)).job;
+  assert.equal(next.previousPlanJobId, undefined);
+  assert.throws(() => service.readDiagnosticChanges(next.id, job.id), { errorCode: 'build_diagnostic_changes_unavailable' });
 });
 
 test('editor build jobs: strict requests, serial ownership, cancel identity and closing gate', { skip: process.platform !== 'linux' }, async t => {

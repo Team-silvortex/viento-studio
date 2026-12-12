@@ -1,3 +1,4 @@
+import { setupSceneAuthorTools } from './app-scene-author-tools.js';
 import { setupProjectJobOutput } from './app-project-job-output.js';
 import { validateProjectPauseObservation } from '../../engine/project-pause-observation.mjs';
 import { setupPhysicsReplayTargets } from './app-physics-replay-targets.js';
@@ -6,9 +7,6 @@ import { validateProjectPhysics2DObservation } from '../../engine/project-physic
 import { validateProjectPhysics2DInputReplay } from '../../engine/project-physics2d-input-replay.mjs';
 import { validateProjectPhysics2DReplayCase } from '../../engine/project-physics2d-replay-case.mjs';
 import { PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS, setProjectPhysics2DInputReplayRange, convertProjectPhysics2DInputReplayToInstances } from '../../engine/project-physics2d-input-replay-edit.mjs';
-import { setupScenePhysics2DCreate } from './app-scene-physics2d-create.js';
-import { setupSceneHUD2D } from './app-scene-hud2d.js';
-import { setupSceneCamera2D } from './app-scene-camera2d.js';
 import { setupProjectAnimationTargetReview } from './app-project-animation-target-review.js';
 import { setupProjectAnimationStateEntryObservation } from './app-project-animation-state-entry-observation.js';
 import { setupProjectAnimationStateObservation } from './app-project-animation-state-observation.js';
@@ -21,17 +19,17 @@ import { validateProjectEventPositions } from '../../engine/project-event-positi
 import { setupProjectEventReview } from './app-project-event-review.js';
 import { setupProjectStateObservation } from './app-project-state-observation.js';
 import { setupProjectAssembly } from './app-project-assembly.js';
-import { setupSceneAnimationCreate } from './app-scene-animation-create.js';
-import { setupSceneAudioCreate } from './app-scene-audio-create.js';
 import { createProjectProblemsSnapshot } from '../../engine/project-problems.mjs';
 import { setupProjectProblems } from './app-project-problems.js';
 import { setupSceneBehaviorLinks } from './app-scene-behavior-links.js';
-import { setupSceneBehaviorCreate } from './app-scene-behavior-create.js';
-import { inspectScenePhysics2DCreation, inspectSceneAnimationCreation, inspectSceneAudioCreation, inspectSceneBehaviorCreation, inspectSceneBehaviorDirectory, requestWorldCommand } from './app-doc-service.js';
+import { inspectSceneBehaviorDirectory, requestWorldCommand } from './app-doc-service.js';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest } from './app-services.js';
+import { createBuildReviewRequest } from '../../engine/object-actions.mjs';
+import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
+import { captureDiagnosticBaseline, compareDiagnosticBaselines } from '../../engine/build-diagnostic-changes.mjs';
+import { matchesBuildReview } from '../../engine/build-review.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
-import { setupSceneCreate } from './app-scene-create.js';
 import { setupSceneMaterialize } from './app-scene-materialize.js';
 import { setupScenePreview } from './app-scene-preview.js';
 import { setupSceneLayout } from './app-scene-layout.js';
@@ -137,6 +135,9 @@ const errorLabels = {
   build_image_unverified: '图片缺少有效的内容校验信息，请重新导入。',
   build_resource_changed: '图片内容与登记信息不符，请重新导入后检查计划。',
   build_resource_unavailable: '构建所需素材不可读取，请检查素材位置。',
+  build_selection_conflict: '所选对象或工程已变化。请返回世界与对象，刷新后重新审查。',
+  build_review_replaced: '当前任务与本次审查不匹配。请返回世界与对象，刷新后重新审查。',
+  build_review_unknown: '尚未确认审查结果。请在构建与运行中刷新状态，避免重复提交。',
   build_input_changed: '工程内容已变化，请重新检查计划再构建。',
   build_snapshot_conflict: '工程内容已变化，请重新检查计划再构建。',
   build_snapshot_changed: '工程内容已变化，请重新检查计划再构建。',
@@ -204,14 +205,19 @@ const toolReasonLabels = { platform_unsupported: errorLabels.build_platform_unsu
   tool_failed: '构建工具身份检查失败，请检查宿主工具配置。', tool_output_limit: '工具返回内容超出限制，检查已停止。',
   tool_cancelled: '工具检查已取消。', tool_changed: '构建工具已变化，请重新检查。' };
 
-export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
+export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
   const button = document.getElementById('projectBuildBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
   dialog.id = 'projectBuildDialog'; dialog.className = 'project-build';
   dialog.setAttribute('aria-labelledby', 'projectBuildTitle');
-  dialog.innerHTML = `<header class="build-heading"><div><h2 id="projectBuildTitle" data-i18n="构建与运行"></h2><p id="projectBuildBackend"></p></div>
-    <button id="projectBuildClose" type="button" class="doc-btn" data-i18n="返回编辑器"></button></header>
+  dialog.innerHTML = `<header class="build-heading"><div><h2 id="projectBuildTitle"></h2><p id="projectBuildBackend"></p></div>
+    <button id="projectBuildClose" type="button" class="doc-btn"></button></header>
+    <section id="projectBuildReview" hidden aria-labelledby="projectBuildReviewTarget">
+      <h3 id="projectBuildReviewTarget"></h3><p id="projectBuildReviewPath" class="build-monospace"></p>
+      <p id="projectBuildReviewEntry"></p>
+      <p class="build-hint" data-i18n="仅检查已保存的版本。生成工程和运行游戏需要另行确认。"></p>
+    </section>
     <p id="projectBuildNote" class="build-note" data-i18n="从已保存的场景生成独立产物。关闭面板后任务继续，可随时返回查看。"></p>
     <p id="projectBuildCapabilities" class="build-note"></p><p id="projectBuildAvailability" role="status" aria-live="polite"></p>
     <button id="projectBuildToolCheck" type="button" class="doc-btn doc-btn-ghost" data-i18n="检查工具身份" hidden></button>
@@ -313,6 +319,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     <section id="projectBuildPlanSummary" class="build-summary" hidden aria-labelledby="projectBuildPlanTitle"><h3 id="projectBuildPlanTitle" data-i18n="构建计划"></h3><p id="projectBuildPlanCounts"></p><p id="projectBuildBehaviorCounts" hidden></p><p id="projectBuildSnapshot" class="build-monospace"></p></section>
     <p id="projectBuildRunNote" class="build-hint" data-i18n="先检查计划，再构建。测试与预览使用最近成功构建的快照；编辑后需重新构建。无头测试不验证画面。"></p>
     <section id="projectBuildProblems" aria-labelledby="projectBuildDiagnosticsTitle"><h3 id="projectBuildDiagnosticsTitle" data-i18n="构建诊断"></h3><ul id="projectBuildDiagnostics"></ul></section>
+    <button id="projectBuildReviewContinue" type="button" class="doc-btn" hidden data-i18n="转到构建与运行"></button>
     <p id="projectBuildEvents" hidden></p>
     <section id="projectBuildRuntimeObjects" class="build-runtime-objects" hidden aria-labelledby="projectBuildRuntimeObjectsTitle"><h3 id="projectBuildRuntimeObjectsTitle" data-i18n="运行对象"></h3>
     <p class="build-hint" data-i18n="只读查看本次运行收到的对象状态与位置样本；控制回放按步骤采样，不代表实时坐标。"></p>
@@ -799,15 +806,16 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       }
     } catch { el('projectBuildCaseSummary').textContent = t('验收结果不可读取，请刷新状态。'); }
   }
-  let animationCreationSupported = false, animationCreationBusy = false;
-  let physics2DCreationSupported = false, physics2DCreationBusy = false;
-  let camera2DSupported = false, camera2DBusy = false;
-  let hud2DSupported = false, hud2DBusy = false;
-  let audioCreationSupported = false, audioCreationBusy = false, assemblyBusy = false;
-  let available = false, creationSupported = false, updateSupported = false, behaviorCreationSupported = false, behaviorCreationBusy = false, behaviorDirectorySupported = false, behaviorLinksBusy = false, data = null, selected = '', requestBusy = false, timer = null, requestEpoch = 0;
+  let animationCreationSupported = false;
+  let physics2DCreationSupported = false;
+  let camera2DSupported = false;
+  let hud2DSupported = false;
+  let audioCreationSupported = false, assemblyBusy = false;
+  let available = false, creationSupported = false, updateSupported = false, behaviorCreationSupported = false, behaviorDirectorySupported = false, behaviorLinksBusy = false, data = null, selected = '', requestBusy = false, timer = null, requestEpoch = 0;
   let toolCheckBusy = false, materializationBusy = false;
   let previewSupported = false, activeTab = 'build';
   const selections = { build: '', preview: '' };
+  let review = null, lastPlan = null, problemChanges = null;
   const previewDocuments = () => data?.previewDocuments || (data?.scenes || []).filter(scene => scene.frozenOnly !== true && scene.kind !== 'project').map(scene => ({ ...scene, kind: 'scene' }));
   const documentsForTab = () => activeTab === 'preview' ? previewDocuments() : data?.scenes || [];
   const selectedScene = () => data?.scenes?.find(scene => scene.id === selected);
@@ -815,6 +823,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   const selectedDocument = () => previewDocuments().find(item => item.id === selected);
   function selectDocument() {
     const documents = documentsForTab();
+    if (review) { selected = review.body.targetId; return; }
     selected = documents.find(item => item.id === selections[activeTab])?.id
       || documents.find(item => item.sourcePath === getContext().path)?.id || documents[0]?.id || '';
     selections[activeTab] = selected;
@@ -853,7 +862,6 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     if (refreshError) throw refreshError;
     if (errorMessage || !data?.scenes.some(scene => scene.id === createdId)) throw new Error(t('场景已创建，但目录或构建列表刷新失败。请刷新核对，勿重复创建。'));
   };
-  const sceneCreator = setupSceneCreate({ getContext, setBusy: value => { setBusy(value); render(); }, applied: sceneApplied });
   const sceneMaterializer = setupSceneMaterialize({
     getContext: () => { const context = getContext(); return { ...context,
       busy: (materializationBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
@@ -882,90 +890,6 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       if (errorMessage || !data?.scenes.some(target => target.id === result.id && target.kind === 'project')) throw Error(t('组装已保存，但构建目录刷新失败。请刷新状态核对。'));
     },
   }) : { open() {}, openForScene() {}, setAvailable() {}, refresh() {} };
-
-  const audioCreator = typeof setupSceneAudioCreate === 'function' ? setupSceneAudioCreate({
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (audioCreationBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
-      session: String(dialogSession), sceneId: selected, visible: dialog.open && activeTab === 'build', sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { audioCreationBusy = value === true; setBusy(value); render(); },
-    inspect: payload => inspectSceneAudioCreation(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      const sceneId = selected;
-      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true);
-      if (failure) throw failure;
-      if (errorMessage || !data?.scenes.some(scene => scene.id === sceneId)) throw new Error(t('声音已保存，但目录刷新失败。请重新读取工程，勿重复创建。'));
-    },
-    openSource: (sourcePath, options = {}) => navigateOwnedSource([sourcePath, options], typeof options.isCurrent === 'function' ? options.isCurrent : () => true, openAuthorSource, true),
-  }) : { open() {}, setAvailable() {} };
-
-  const animationCreator = typeof setupSceneAnimationCreate === 'function' ? setupSceneAnimationCreate({
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (animationCreationBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
-      session: String(dialogSession), sceneId: selected, visible: dialog.open && activeTab === 'build' && !projectTarget() && liveScene(), sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { animationCreationBusy = value === true; setBusy(value); render(); },
-    inspect: payload => inspectSceneAnimationCreation(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      const sceneId = selected;
-      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true);
-      if (failure) throw failure;
-      if (errorMessage || !data?.scenes.some(scene => scene.id === sceneId)) throw new Error(t('动画已保存，但目录刷新失败。请重新读取工程，勿重复创建。'));
-    },
-    openSource: (sourcePath, options = {}) => navigateOwnedSource([sourcePath, options], typeof options.isCurrent === 'function' ? options.isCurrent : () => true, openAuthorSource, true),
-  }) : { open() {}, setAvailable() {} };
-
-  const physics2DCreator = typeof setupScenePhysics2DCreate === 'function' ? setupScenePhysics2DCreate({
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (physics2DCreationBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
-      session: String(dialogSession), sceneId: selected, visible: dialog.open && activeTab === 'build' && !projectTarget() && liveScene(), sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { physics2DCreationBusy = value === true; setBusy(value); render(); },
-    inspect: payload => inspectScenePhysics2DCreation(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      const sceneId = selected;
-      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true);
-      if (failure) throw failure;
-      if (errorMessage || !data?.scenes.some(scene => scene.id === sceneId)) throw new Error(t('物理声明已保存，但目录刷新失败。请重新读取工程，勿重复创建。'));
-    },
-    openSource: (sourcePath, options = {}) => navigateOwnedSource([sourcePath, options], typeof options.isCurrent === 'function' ? options.isCurrent : () => true, openAuthorSource, true),
-  }) : { open() {}, setAvailable() {} };
-
-  const camera2DEditor = typeof setupSceneCamera2D === 'function' ? setupSceneCamera2D({
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (camera2DBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
-      session: String(dialogSession), sceneId: selected, visible: dialog.open && !projectTarget() && liveScene(), sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { camera2DBusy = value === true; setBusy(value); render(); },
-    inspect: sceneId => requestProjectBuildDocument({ action: 'camera2d-inspect', sceneId }),
-    request: payload => requestProjectBuildDocument(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true); if (failure) throw failure;
-    },
-  }) : { open() {}, setAvailable() {} };
-
-  const hud2DEditor = typeof setupSceneHUD2D === 'function' ? setupSceneHUD2D({
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (hud2DBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || running() || checkingTool(),
-      session: String(dialogSession), sceneId: selected, visible: dialog.open && !projectTarget() && liveScene(), sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { hud2DBusy = value === true; setBusy(value); render(); },
-    inspect: sceneId => requestProjectBuildDocument({ action: 'hud2d-inspect', sceneId }),
-    request: payload => requestProjectBuildDocument(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true); if (failure) throw failure;
-    },
-  }) : { open() {}, setAvailable() {} };
 
   let suspendedAssemblyInputMap = null;
   function suspendAssemblyForInputMap() {
@@ -1003,7 +927,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   function suspendBehaviorCreation(intent) {
     if (suspendedBehaviorCreation || !dialog.open || requestBusy || running() || checkingTool() || !ready()
       || !liveScene() || selected !== intent?.scene?.objectId) return false;
-    const ticket = behaviorCreator.suspendForScript?.(intent); if (!ticket) return false;
+    const ticket = authorTools.suspendForScript?.(intent); if (!ticket) return false;
     const capsule = Object.freeze({}); suspendedBehaviorCreation = { capsule, ticket, sceneId: selected };
     pendingSourceFocus = null; sourceNavigationEpoch++; dialog.close(); return capsule;
   }
@@ -1016,33 +940,15 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     if (suspendedBehaviorCreation !== suspended || !dialog.open || !isCurrent() || !ready() || errorMessage
       || !data?.scenes.some(scene => scene.id === suspended.sceneId && scene.frozenOnly !== true)) return false;
     selected = suspended.sceneId; selections.build = selected; render();
-    const restored = await behaviorCreator.resumeFromScript?.(suspended.ticket, { savedScript });
+    const restored = await authorTools.resumeFromScript?.(suspended.ticket, { savedScript });
     if (restored === true && suspendedBehaviorCreation === suspended) suspendedBehaviorCreation = null;
     return restored === true;
   }
   function discardBehaviorCreation(capsule) {
     const suspended = suspendedBehaviorCreation;
-    if (!suspended || suspended.capsule !== capsule || behaviorCreator.discardSuspended?.(suspended.ticket) !== true) return false;
+    if (!suspended || suspended.capsule !== capsule || authorTools.discardSuspended?.(suspended.ticket) !== true) return false;
     suspendedBehaviorCreation = null; return true;
   }
-
-  const behaviorCreator = typeof setupSceneBehaviorCreate === 'function' ? setupSceneBehaviorCreate({
-    requestScriptCreation, getReferences, getAudioTracks, getAnimationClips,
-    getContext: () => { const context = getContext(); return { ...context,
-      busy: (behaviorCreationBusy ? context.nonWorldBusy !== false : Boolean(context.busy)) || requestBusy || data?.job?.status === 'running',
-      session: String(dialogSession), sceneId: selected, visible: dialog.open, sourceToken: context.sceneDraftToken }; },
-    setBusy: value => { behaviorCreationBusy = value === true; setBusy(value); render(); },
-    inspect: payload => inspectSceneBehaviorCreation(payload), command: payload => requestWorldCommand(payload),
-    applied: async result => {
-      let failure; try { await applied(result); } catch (error) { failure = error; }
-      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
-      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
-      scenePreview.invalidate(); await refresh(true);
-      if (failure) throw failure;
-      if (errorMessage || !data?.scenes.some(scene => scene.id === result.changes?.[1]?.objectId)) throw new Error(t('行为已保存，但目录刷新失败。请重新读取工程，勿重复创建。'));
-    },
-    openSource: (sourcePath, options) => navigateOwnedSource([sourcePath, options], () => true, openAuthorSource, true),
-  }) : { open() {}, setAvailable() {} };
 
   const behaviorLinks = typeof setupSceneBehaviorLinks === 'function' ? setupSceneBehaviorLinks({
     getContext: () => { const context = getContext(); return { ...context,
@@ -1065,20 +971,52 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   const running = () => data?.job?.status === 'running';
   const catalogUnavailable = () => data?.catalogDiagnostic?.code === 'build_catalog_unavailable';
   const checkingTool = () => toolCheckBusy || data?.toolStatus?.status === 'checking';
-  const mayCheckTool = () => activeTab === 'build' && available && data?.supported && Boolean(data?.toolStatus)
+  const mayCheckTool = () => !review && activeTab === 'build' && available && data?.supported && Boolean(data?.toolStatus)
     && !requestBusy && !running() && !checkingTool() && !caseDocuments?.isBusy() && !physicsDocuments?.isBusy() && !physicsCaseDocuments?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy();
   const ready = () => {
     const context = getContext();
-    return available && data?.supported && context.editable && !context.dirty && !context.creating && !context.busy;
+    return !review && available && data?.supported && context.editable && !context.dirty && !context.creating && !context.busy;
   };
   const liveScene = () => Boolean(selectedScene() && selectedScene().frozenOnly !== true && !catalogUnavailable());
+  const authorTools = (sceneAuthorTools || setupSceneAuthorTools()).connect({
+    requestScriptCreation, getReferences, getAudioTracks, getAnimationClips,
+    requestDocument: body => requestProjectBuildDocument(body),
+    getContext(command) {
+      const context = getContext();
+      const blocked = requestBusy || running() || checkingTool();
+      const previewTool = ['scene.update', 'camera2d.create', 'hud2d.create'].includes(command);
+      return { ...context, session: String(dialogSession), sourceToken: context.sceneDraftToken, sceneId: selected,
+        visible: dialog.open && available && (activeTab === 'build' || previewTool) && !projectTarget()
+          && (command === 'scene.create' ? !catalogUnavailable() : liveScene()),
+        busy: blocked || Boolean(context.busy), nonWorldBusy: blocked || Boolean(context.nonWorldBusy) };
+    },
+    setBusy(value) { setBusy(value); render(); },
+    async applied(result, command, sceneId) {
+      if (command === 'scene.create' || command === 'scene.update') return sceneApplied(result);
+      let failure; try { await applied(result || { status: 'observed', changes: [] }); } catch (error) { failure = error; }
+      invalidatedPlanJob = planJob || (data?.job?.kind === 'plan' ? data.job.id : '');
+      invalidatedSnapshot = plan?.snapshotId || data?.job?.plan?.snapshotId || ''; plan = null; planScene = '';
+      scenePreview.invalidate(); await refresh(true);
+      if (failure) throw failure;
+      const messages = {
+        'audio.create': '声音已保存，但目录刷新失败。请重新读取工程，勿重复创建。',
+        'animation.create': '动画已保存，但目录刷新失败。请重新读取工程，勿重复创建。',
+        'physics2d.create': '物理声明已保存，但目录刷新失败。请重新读取工程，勿重复创建。',
+        'behavior.create': '行为已保存，但目录刷新失败。请重新读取工程，勿重复创建。',
+      };
+      const expected = command === 'behavior.create' ? result?.changes?.[1]?.objectId : sceneId;
+      if (messages[command] && (errorMessage || !data?.scenes.some(scene => scene.id === expected))) throw new Error(t(messages[command]));
+    },
+    openSource: (sourcePath, options = {}) => navigateOwnedSource([sourcePath, options],
+      typeof options.isCurrent === 'function' ? options.isCurrent : () => true, openAuthorSource, true),
+  });
   const maySeedAssembly = () => dialog.open && activeTab === 'build' && data?.assemblyDocuments === true
     && typeof assemblyEditor.openForScene === 'function' && !projectTarget() && liveScene()
     && !requestBusy && !running() && !checkingTool() && ready();
   const mayMaterialize = () => previewSupported && creationSupported && activeTab === 'preview'
     && selectedDocument()?.kind === 'composition' && !requestBusy && !running() && !checkingTool() && !catalogUnavailable() && ready();
   const editScene = () => {
-    if (updateSupported && liveScene() && !requestBusy && !running() && ready()) sceneCreator.open(selected, { mode: 'edit' });
+    if (updateSupported && liveScene() && !requestBusy && !running() && ready()) authorTools.open('scene.update', selected);
   };
   async function navigateSource(...args) {
     return navigateOwnedSource(args);
@@ -1094,6 +1032,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
         : sourceOpener(args[0], args[1], { ...args[2], isCurrent: owns }));
       if (!owns()) return false;
       if (opened !== false) {
+        if (review) review.leave();
         pendingSourceFocus = typeof opened?.focus === 'function' ? { session, epoch, focus: opened.focus } : null;
         dialog.close();
       }
@@ -1554,15 +1493,90 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   const diagnosticLabel = code => errorLabels[code] || (typeof code === 'string' && /^(?:build_|runtime_)?behavior_/.test(code)
     ? '行为绑定或脚本有误，请检查标出的位置和原始日志。' : '构建请求未完成，请刷新状态核对结果。');
   const friendly = code => t(diagnosticLabel(code));
+  const repair = connectRepair?.(openReview);
+  function diagnosticReturn(row) {
+    if (!repair || !row.sourceRevision || catalogUnavailable() || !backendUnchanged() || invalidatedBackendJobs.has(data?.job?.id)) return null;
+    try {
+      const diagnostic = captureBuildDiagnostic(data.job, row.index);
+      // The picker may already show a different scene. The task owns this row.
+      const target = data.scenes.find(item => item.id === diagnostic.targetId);
+      if (!target || target.frozenOnly || (target.kind ?? 'scene2d') !== diagnostic.targetKind
+        || diagnostic.sourcePath !== row.sourcePath || diagnostic.sourceRevision !== row.sourceRevision
+        || diagnostic.code !== row.code || diagnostic.propertyPath !== row.propertyPath) return null;
+      return { diagnostic, title: target.title, targetPath: target.sourcePath };
+    } catch { return null; }
+  }
+  // A source walk uses the filtered order captured on opening the row.
+  // Resolve each step against the live task before handing off to the editor.
+  function problemNavigation(origin, indices) {
+    if (!origin || !indices?.includes(origin.diagnostic.index) || indices.length < 2) return null;
+    const session = dialogSession, backend = acceptedBackend;
+    const { jobId, targetId, targetKind } = origin.diagnostic;
+    const current = () => available && !dialog.open && session === dialogSession && backend === acceptedBackend
+      && data?.job?.id === jobId && !invalidatedBackendJobs.has(jobId) && !document.querySelector('dialog[open]');
+    const navigation = { indices, current, async move(index, { signal, isCurrent }) {
+      if (!current() || !isCurrent() || !indices.includes(index)) return false;
+      const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH + '?raw=0',
+        { signal, cache: 'no-store' }, 15000, t('读取构建状态'));
+      if (!isCurrent() || !current()) return false;
+      const target = payload.scenes?.find(item => item.id === targetId);
+      if (payload.job?.id !== jobId || backendSignature(payload.backend) !== backend || payload.catalogDiagnostic
+        || !target || target.frozenOnly || target.sourcePath !== origin.targetPath
+        || (target.kind ?? 'scene2d') !== targetKind) return false;
+      const diagnostic = captureBuildDiagnostic(payload.job, index);
+      if (!diagnostic.sourcePath || !diagnostic.sourceRevision
+        || canonicalJson(diagnostic) !== canonicalJson(captureBuildDiagnostic(data.job, index))) return false;
+      const message = payload.job.diagnostics[index].message;
+      const opened = await openSource(diagnostic.sourcePath, diagnostic, {
+        isCurrent: current, stepCurrent: isCurrent,
+        diagnostic: { code: diagnostic.code, severity: diagnostic.severity, messageKey: diagnosticLabel(diagnostic.code),
+          detail: typeof message === 'string' ? message.slice(0, 8192) : '' },
+      });
+      if (typeof opened?.focus !== 'function' || !current()) return false;
+      repair.begin({ ...origin, diagnostic, navigation });
+      opened.focus();
+      return true;
+    } };
+    return navigation;
+  }
   const problems = setupProjectProblems({
     container: el('projectBuildProblems'),
-    getContext: () => ({ available: available && dialog.open && activeTab === 'build',
-      token: JSON.stringify([dialogSession, acceptedBackend, data?.job?.id || '']) }),
-    onOpen: async (row, { isCurrent }) => navigateOwnedSource([row.sourcePath, row, {
-      diagnostic: { code: row.code, severity: row.severity, messageKey: row.messageKey, detail: row.detail },
-      isCurrent,
-    }], isCurrent),
+    getContext: () => {
+      const ctx = getContext();
+      return { available: available && dialog.open && activeTab === 'build',
+        blocked: !ctx.editable || ctx.dirty || ctx.creating || ctx.busy || requestBusy,
+        token: JSON.stringify([dialogSession, acceptedBackend, data?.job?.id || '']) };
+    },
+    async onOpen(row, { isCurrent, indices }) {
+      const origin = diagnosticReturn(row);
+      const opened = await navigateOwnedSource([row.sourcePath, row, {
+        diagnostic: { code: row.code, severity: row.severity, messageKey: row.messageKey, detail: row.detail },
+        isCurrent,
+      }], isCurrent);
+      // A legacy true result can mean that a protected draft stayed open.
+      if (origin && typeof opened?.focus === 'function') {
+        repair.begin({ ...origin, navigation: problemNavigation(origin, indices) });
+      }
+      return opened;
+    },
   });
+  // The host names the immediately preceding plan. Keep display fields
+  // locally so resolved rows never need access to an expired job.
+  function observePlan(job) {
+    if (!job || job.kind !== 'plan' || job.backendId !== data.backend?.id || invalidatedBackendJobs.has(job.id)) {
+      lastPlan = problemChanges = null; return;
+    }
+    if (job.status === 'running') { problemChanges = null; return; }
+    if (job.id === lastPlan?.jobId) return; // A status refresh is not a new review.
+    const previous = lastPlan;
+    lastPlan = captureDiagnosticBaseline(job);
+    const consecutive = previous && previous.jobId === job.previousPlanJobId
+      && (!review?.fromSource || previous.jobId === review.previousJobId);
+    const delta = consecutive && compareDiagnosticBaselines(previous, lastPlan);
+    problemChanges = delta ? { ...delta, previousRows: previous.rows }
+      : review?.fromSource || consecutive ? { unavailable: true } : null;
+    if (review?.fromSource) review.onReviewed?.(job.id, lastPlan?.rows.length);
+  }
   function renderProblems(job) {
     if (!job) { problems.setSnapshot(null); return; }
     try {
@@ -1575,7 +1589,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
           sourcePath: item.sourcePath ?? '', propertyPath: item.propertyPath ?? '', sourceRevision: item.sourceRevision ?? '',
           ...(item.sourceRange == null ? {} : { sourceRange: item.sourceRange }),
         })),
-      }), { backendLabel: data.backend.label,
+      }), { backendLabel: data.backend.label, changes: problemChanges,
         sceneLabel: data.scenes.find(scene => scene.id === job.sceneId)?.title });
     } catch { problems.setSnapshot(null, { invalid: true }); }
   }
@@ -1588,8 +1602,22 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     for (const [name, id] of [['preview', 'projectBuildTabPreview'], ['build', 'projectBuildTabBuild']]) {
       el(id).setAttribute('aria-selected', String(activeTab === name)); el(id).tabIndex = activeTab === name ? 0 : -1;
     }
+    el('projectBuildTitle').textContent = t(review ? '构建审查' : '构建与运行');
+    el('projectBuildClose').textContent = t(!review ? '返回编辑器' : review.fromSource ? '返回原文' : '返回世界与对象');
+    el('projectBuildReview').hidden = !review;
+    el('projectBuildReviewContinue').hidden = !review || !plan || Boolean(errorMessage);
+    el('projectBuildProblems').hidden = Boolean(review && !job?.diagnostics?.length && !(job && problemChanges));
+    if (review) {
+      const target = selectedScene();
+      el('projectBuildReviewTarget').textContent = t('{0} · {1}', t(review.kind === 'project' ? '项目组装' : '场景'), target?.title || review.title);
+      el('projectBuildReviewPath').textContent = review.path;
+      const entry = plan?.kind === 'project' && planScene === selected && review.isCurrent() ? plan.entrySceneId : '';
+      el('projectBuildReviewEntry').hidden = !entry;
+      el('projectBuildReviewEntry').textContent = entry ? t('启动场景：{0}', data.scenes.find(item => item.id === entry)?.title || entry) : '';
+      el('projectBuildReviewContinue').disabled = !canContinueReview();
+    }
     el('projectBuildNote').hidden = activeTab === 'preview';
-    el('projectBuildBackend').hidden = activeTab === 'preview';
+    el('projectBuildBackend').hidden = activeTab === 'preview' || Boolean(review && !data?.backend);
     el('projectBuildCapabilities').hidden = activeTab === 'preview';
     el('projectBuildAvailability').hidden = activeTab === 'preview';
     el('projectBuildToolCheck').hidden = activeTab === 'preview' || !data?.toolStatus;
@@ -1625,7 +1653,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       for (const scene of scenes) { const option = node('option', `${scene.kind === 'project' ? t('项目组装') + ' · ' : ''}${scene.title} · ${scene.sourcePath}${scene.frozenOnly ? ` · ${t('仅冻结工程')}` : ''}`); option.value = scene.id; picker.append(option); }
       picker.dataset.scenes = signature;
     }
-    picker.value = selected; picker.disabled = requestBusy || active || !scenes.length;
+    picker.value = selected; picker.disabled = Boolean(review) || requestBusy || active || !scenes.length;
     el('projectBuildEmpty').hidden = !data || scenes.length > 0;
     el('projectBuildEmpty').textContent = t(activeTab === 'preview' ? '暂无可预览场景或配方。请添加已登记的场景或场景配方 JSON 文档。' : creationSupported ? '暂无可构建场景。点击创建场景，选择已有对象开始。' : '暂无可构建场景。请添加已登记的 viento-scene2d JSON 场景文档。');
     el('projectBuildRefresh').disabled = requestBusy;
@@ -1672,11 +1700,11 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     delivery?.refresh();
     if (data?.projectManagement?.scope === 'host-catalog') el('projectBuildRunNote').textContent = t('新设计先检查计划再构建；历史工程需明确设为运行工程。所有测试、控制与预览使用当前运行工程的冻结快照，无头测试不验证画面。');
     el('projectBuildCancel').hidden = !active;
-    el('projectBuildCancel').disabled = requestBusy || cancelling;
-    el('projectBuildStatus').textContent = requestBusy ? t('正在读取构建状态…') : job
+    el('projectBuildCancel').disabled = requestBusy || cancelling || Boolean(review && (!review.isCurrent() || review.jobId !== job?.id));
+    el('projectBuildStatus').textContent = review && errorMessage ? '' : requestBusy ? t('正在读取构建状态…') : job
       ? `${t(kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}` : t('请选择场景并检查计划。');
     el('projectBuildError').hidden = !errorMessage; el('projectBuildError').textContent = errorMessage;
-    const summary = planScene === selected ? plan : null;
+    const summary = planScene === selected && (!review || !errorMessage && review.isCurrent()) ? plan : null;
     el('projectBuildPlanSummary').hidden = !summary;
     el('projectBuildPlanCounts').textContent = summary ? summary.kind === 'project' ? t('{0} · {1} 个场景 · {2} 个角色 · {3} 个资源', summary.title, summary.sceneCount, summary.actorCount, summary.resourceCount) : t('{0} · {1} 个角色 · {2} 个资源', summary.title, summary.actorCount, summary.resourceCount) : '';
     const hasBehaviorCounts = Number.isSafeInteger(summary?.behaviorBindingCount) && summary.behaviorBindingCount >= 0
@@ -1694,6 +1722,14 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   }
   function accept(payload) {
     if (!payload || typeof payload !== 'object' || !Array.isArray(payload.scenes)) throw new Error('Invalid build state');
+    if (review) {
+      if (!dialog.open || !review.isCurrent() || review.backendId && review.backendId !== payload.backend?.id
+        || !matchesBuildReview(review, payload)) {
+        throw Object.assign(new Error('Review target or task changed.'), { errorCode: 'build_review_replaced' });
+      }
+      review.jobId = payload.job.id;
+      review.backend = payload.backend;
+    }
     if (payload.previewDocuments !== undefined && !Array.isArray(payload.previewDocuments)) throw new Error('Invalid preview documents');
     if (payload.catalogDiagnostic !== undefined && payload.catalogDiagnostic !== null
       && (typeof payload.catalogDiagnostic !== 'object' || Array.isArray(payload.catalogDiagnostic)
@@ -1705,8 +1741,9 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     }
     const nextBackend = backendSignature(payload.backend);
     if (acceptedBackend !== null && nextBackend !== acceptedBackend) {
+      lastPlan = problemChanges = null;
       if (['run', 'suite'].includes(data?.job?.kind) && data.job.id) invalidatedRuntimeJobs.add(data.job.id);
-      for (const id of [planJob, data?.job?.kind === 'plan' && data.job.id, payload.job?.kind === 'plan' && payload.job.id]) if (id) invalidatedBackendJobs.add(id);
+      for (const id of [planJob, data?.job?.kind === 'plan' && data.job.id, !review && payload.job?.kind === 'plan' && payload.job.id]) if (id) invalidatedBackendJobs.add(id);
       for (const id of [data?.latestBuild?.id, payload.latestBuild?.id]) if (id) invalidatedBuilds.add(id);
       plan = null; planScene = ''; planJob = ''; planBackend = '';
     }
@@ -1723,15 +1760,19 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       else if (payload.job.status !== 'running') { plan = null; planScene = ''; }
     }
     if ((payload.job?.diagnostics || []).some(item => ['build_input_changed', 'build_snapshot_conflict', 'build_snapshot_changed'].includes(item.code))) { plan = null; planScene = ''; }
+    observePlan(payload.job);
     if (!running()) cancelling = false;
   }
   function fail(error) {
     const code = error.payload?.errorCode || error.payload?.data?.errorCode || error.errorCode;
-    errorMessage = friendly(code); errorDetails = `${code || 'request_failed'}\n${error.message || ''}`;
+    if (review && code === 'build_review_replaced') {
+      data = null; plan = null; planScene = ''; cancelling = false;
+    }
+    errorMessage = friendly(code || (review ? 'build_review_unknown' : '')); errorDetails = `${code || 'request_failed'}\n${error.message || ''}`;
     if (['build_input_changed', 'build_snapshot_conflict', 'build_snapshot_changed'].includes(code)) { plan = null; planScene = ''; }
   }
   async function refresh(force = false) {
-    if (!available || requestBusy) return;
+    if (!available || requestBusy || review && !review.jobId) return;
     const epoch = ++requestEpoch; requestBusy = true; render();
     try {
       const { payload } = await fetchJsonApiRequest(force ? `${PROJECT_BUILD_API_PATH}?raw=0&refresh=1` : `${PROJECT_BUILD_API_PATH}?raw=0`, { cache: 'no-store' }, 15000, t('读取构建状态'));
@@ -1741,6 +1782,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     finally { if (epoch === requestEpoch) { requestBusy = false; render(); schedule(); } }
   }
   async function submit(action, mode, replay = false, verify = false, physicsReplay = false, physicsVerify = false) {
+    if (review && (action !== 'cancel' || !review.isCurrent() || review.jobId !== data?.job?.id)) return;
     if (action === 'cancel' ? !running() || requestBusy || cancelling : !mayStart(action, mode)) { render(); return; }
     let controlProgram, runtimeCase, physicsControlProgram, physicsReplayCase;
     if (physicsVerify) {
@@ -1794,8 +1836,11 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
         ...(runtimeCase ? { runtimeCase, ...(projectTarget() ? { runtimeCaseSceneId: matchedBuild().controlSceneId, expectedSnapshotId: matchedBuild().snapshotId }
           : caseDocuments?.boundSceneId() ? { runtimeCaseSceneId: caseDocuments.boundSceneId() } : {}) } : {}) }
       : { action, ...(projectTarget() ? { targetId: selected } : { sceneId: selected }), ...(action === 'build' ? { expectedSnapshotId: plan.snapshotId } : {}) };
-    if (action === 'cancel') cancelling = true;
-    if (action === 'plan') { plan = null; planScene = ''; }
+    return dispatchTask(body);
+  }
+  async function dispatchTask(body) {
+    if (body.action === 'cancel') cancelling = true;
+    if (body.action === 'plan') { plan = null; planScene = ''; }
     const epoch = ++requestEpoch; requestBusy = true; errorMessage = ''; errorDetails = ''; render();
     try {
       const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 15000, t('提交构建任务'));
@@ -1807,7 +1852,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     } finally {
       if (epoch === requestEpoch) {
         requestBusy = false; render(); schedule();
-        if (errorMessage && !running() && available) timer = setTimeout(() => { timer = null; void refresh(); }, 1000);
+        if (!review && errorMessage && !running() && available) timer = setTimeout(() => { timer = null; void refresh(); }, 1000);
       }
     }
   }
@@ -1885,7 +1930,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     } catch (error) { if (epoch === requestEpoch) fail(error); }
     finally {
       if (epoch === requestEpoch) { requestBusy = false; render(); schedule();
-        if (errorMessage && !running() && available) timer = setTimeout(() => { timer = null; void refresh(); }, 1000); }
+        if (!review && errorMessage && !running() && available) timer = setTimeout(() => { timer = null; void refresh(); }, 1000); }
     }
   }
   caseReport = setupRuntimeCaseReport({ container: el('projectBuildCaseReport'),
@@ -1934,26 +1979,65 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
       : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('管理运行验收文档'))).payload,
     onRun: runSuite, onInspect: documentId => void caseReport.open(documentId), onChange: render,
   });
+  // Review is an explicit plan request. Never pass through the ordinary
+  // picker defaults or consume an earlier plan for the same document.
+  function openReview({ receipt, title, path, isCurrent, leave, focus, fromSource = false, backendId, previousJobId, onReviewed }) {
+    const context = getContext();
+    if (!available || dialog.open || requestBusy || running() || checkingTool() || (backendId && data?.backend && backendId !== data.backend.id) || suspendedBehaviorCreation || suspendedAssemblyInputMap
+      || !context.editable || context.busy || context.dirty || context.creating || !isCurrent()) return false;
+    const body = createBuildReviewRequest(receipt);
+    clearTimeout(timer); timer = null;
+    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    review = { body, kind: receipt.targetKind, title, path, isCurrent, leave, focus, fromSource, backendId, previousJobId, onReviewed, jobId: '' };
+    problemChanges = null;
+    dialog.dataset.review = review.kind;
+    activeTab = 'build'; selected = body.targetId;
+    data = null; plan = null; planScene = ''; planJob = ''; planBackend = ''; cancelling = false;
+    dialog.showModal(); dialog.scrollTop = 0;
+    void dispatchTask(body);
+    return true;
+  }
+  function canContinueReview() {
+    return Boolean(review && dialog.open && review.isCurrent() && !getContext().busy && !requestBusy && !errorMessage
+      && data?.job?.status === 'succeeded' && review.jobId === planJob && plan && planScene === selected
+      && planBackend === acceptedBackend && backendUnchanged() && liveScene());
+  }
+  function endReview() {
+    review = null; delete dialog.dataset.review;
+  }
+  el('projectBuildReviewContinue').addEventListener('click', () => {
+    if (!canContinueReview() || !review.leave()) return;
+    selections.build = selected; endReview(); render();
+    el('projectBuildScene').focus();
+  });
   button.addEventListener('click', () => { if (available && !dialog.open) {
+    if (review) { requestEpoch++; requestBusy = false; endReview(); }
     dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
     render(); dialog.showModal(); void refresh();
   } });
   el('projectBuildAssembly').addEventListener('click', () => { if (data?.assemblyDocuments === true && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && !catalogUnavailable()) void assemblyEditor.open(projectTarget() && liveScene() ? selected : ''); });
   el('projectBuildAssemblyFromScene').addEventListener('click', () => { if (maySeedAssembly()) void assemblyEditor.openForScene(selected); });
   el('projectBuildEditScene').addEventListener('click', () => { if (!projectTarget()) editScene(); });
-  el('projectBuildSceneAudio').addEventListener('click', () => { if (!projectTarget() && audioCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void audioCreator.open(selected); });
-  el('projectBuildSceneAnimation').addEventListener('click', () => { if (!projectTarget() && animationCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void animationCreator.open(selected); });
-  el('projectBuildScenePhysics2D').addEventListener('click', () => { if (!projectTarget() && physics2DCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void physics2DCreator.open(selected); });
-  el('projectBuildSceneCamera2D').addEventListener('click', () => { if (!projectTarget() && camera2DSupported && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void camera2DEditor.open(selected); });
-  el('projectBuildSceneHUD2D').addEventListener('click', () => { if (!projectTarget() && hud2DSupported && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void hud2DEditor.open(selected); });
+  el('projectBuildSceneAudio').addEventListener('click', () => { if (!projectTarget() && audioCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void authorTools.open('audio.create', selected); });
+  el('projectBuildSceneAnimation').addEventListener('click', () => { if (!projectTarget() && animationCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void authorTools.open('animation.create', selected); });
+  el('projectBuildScenePhysics2D').addEventListener('click', () => { if (!projectTarget() && physics2DCreationSupported && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void authorTools.open('physics2d.create', selected); });
+  el('projectBuildSceneCamera2D').addEventListener('click', () => { if (!projectTarget() && camera2DSupported && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void authorTools.open('camera2d.create', selected); });
+  el('projectBuildSceneHUD2D').addEventListener('click', () => { if (!projectTarget() && hud2DSupported && !requestBusy && !running() && !checkingTool() && ready() && liveScene()) void authorTools.open('hud2d.create', selected); });
   el('projectBuildManageBehavior').addEventListener('click', () => { if (!projectTarget() && behaviorDirectorySupported && activeTab === 'build' && !requestBusy && !running() && ready() && liveScene()) void behaviorLinks.open(selected); });
-  el('projectBuildCreateBehavior').addEventListener('click', () => { if (!projectTarget() && behaviorCreationSupported && !requestBusy && !running() && ready() && liveScene()) void behaviorCreator.open(selected); });
-  el('projectBuildCreateScene').addEventListener('click', () => { if (!projectTarget() && creationSupported && !requestBusy && !running() && ready() && !catalogUnavailable()) sceneCreator.open(); });
+  el('projectBuildCreateBehavior').addEventListener('click', () => { if (!projectTarget() && behaviorCreationSupported && !requestBusy && !running() && ready() && liveScene()) void authorTools.open('behavior.create', selected); });
+  el('projectBuildCreateScene').addEventListener('click', () => { if (!projectTarget() && creationSupported && !requestBusy && !running() && ready() && !catalogUnavailable()) authorTools.open('scene.create'); });
   el('projectBuildClose').addEventListener('click', () => { if (delivery.close()) dialog.close(); });
   dialog.addEventListener('cancel', event => { event.preventDefault(); if (delivery.close()) dialog.close(); });
   dialog.addEventListener('close', () => {
     if (dialog.open || handledCloseSession === dialogSession) return;
     handledCloseSession = dialogSession;
+    const origin = review;
+    if (origin) {
+      // Closing leaves the host job alone. An unacknowledged POST may
+      // still succeed, but it cannot take over a later review.
+      requestEpoch++; requestBusy = false; endReview();
+      schedule();
+    }
     jobOutput.closed();
     caseDocuments.closed();
     physicsDocuments?.closed();
@@ -1980,11 +2064,12 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     sourceNavigationEpoch++;
     scenePreview.setVisible(false);
     if (current) pending.focus();
+    else if (origin) origin.focus();
     else if (!suspendedBehaviorCreation && !suspendedAssemblyInputMap) button.focus();
   });
   const tabs = ['projectBuildTabPreview', 'projectBuildTabBuild'];
   function selectTab(index, focus = false) {
-    if (!previewSupported || projectTarget() && index === 0) return;
+    if (review || !previewSupported || projectTarget() && index === 0) return;
     selections[activeTab] = selected; activeTab = index === 0 ? 'preview' : 'build'; selectDocument(); render();
     if (focus) el(tabs[index]).focus();
   }
@@ -2003,7 +2088,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   el('projectBuildMaterialize').addEventListener('click', () => { if (mayMaterialize()) sceneMaterializer.open(selected); });
   el('projectBuildRefresh').addEventListener('click', () => void refresh(true));
   el('projectBuildToolCheck').addEventListener('click', () => void checkTool());
-  el('projectBuildScene').addEventListener('change', () => { selected = el('projectBuildScene').value; selections[activeTab] = selected; if (activeTab === 'build') { plan = null; planScene = ''; } if (!documentsForTab().some(item => item.id === selected)) selectDocument(); render(); });
+  el('projectBuildScene').addEventListener('change', () => { if (review) return; selected = el('projectBuildScene').value; selections[activeTab] = selected; if (activeTab === 'build') { plan = null; planScene = ''; } if (!documentsForTab().some(item => item.id === selected)) selectDocument(); render(); });
   el('projectBuildPlan').addEventListener('click', () => void submit('plan'));
   el('projectBuildGenerate').addEventListener('click', () => void submit('build'));
   el('projectBuildHeadless').addEventListener('click', () => void submit('run', 'headless'));
@@ -2104,17 +2189,19 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
   el('projectBuildCancel').addEventListener('click', () => void submit('cancel'));
   el('projectBuildRuntimeSearch').addEventListener('input', () => { runtimeSearch = el('projectBuildRuntimeSearch').value; renderRuntimeObjects(); });
   onLanguageChange(render);
-  return { suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, suspendAssemblyForInputMap, resumeAssemblyFromInputMap, discardAssemblyInputMap, setAvailable(value, commands = [], capabilities = {}) {
-    creationSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update'); sceneCreator.setAvailable(value === true && (creationSupported || updateSupported), commands);
-    audioCreationSupported = value === true && commands.includes('audio.create'); audioCreator.setAvailable(audioCreationSupported, commands);
-    animationCreationSupported = value === true && commands.includes('animation.create'); animationCreator.setAvailable(animationCreationSupported, commands);
-    physics2DCreationSupported = value === true && commands.includes('physics2d.create'); physics2DCreator.setAvailable(physics2DCreationSupported, commands);
-    camera2DSupported = value === true && commands.includes('camera2d.create'); camera2DEditor.setAvailable(camera2DSupported, commands);
-    hud2DSupported = value === true && commands.includes('hud2d.create'); hud2DEditor.setAvailable(hud2DSupported, commands);
-    behaviorCreationSupported = commands.includes('behavior.create'); behaviorCreator.setAvailable(value === true && behaviorCreationSupported, commands);
+  return { openReview, suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, suspendAssemblyForInputMap, resumeAssemblyFromInputMap, discardAssemblyInputMap, setAvailable(value, commands = [], capabilities = {}) {
+    creationSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update');
+    audioCreationSupported = value === true && commands.includes('audio.create');
+    animationCreationSupported = value === true && commands.includes('animation.create');
+    physics2DCreationSupported = value === true && commands.includes('physics2d.create');
+    camera2DSupported = value === true && commands.includes('camera2d.create');
+    hud2DSupported = value === true && commands.includes('hud2d.create');
+    behaviorCreationSupported = commands.includes('behavior.create');
+    authorTools.setAvailable(value === true ? commands : []);
     behaviorDirectorySupported = value === true && capabilities.sceneBehaviorDirectory === true;
     behaviorLinks.setAvailable(behaviorDirectorySupported, commands);
     available = value === true; button.hidden = !available;
+    repair?.setAvailable(available);
     previewSupported = available && capabilities.scenePreview === true;
     if (!previewSupported && activeTab !== 'build') { selections[activeTab] = selected; activeTab = 'build'; selectDocument(); }
     scenePreview.setAnimationAvailable?.(previewSupported && capabilities.sceneAnimationPreview === true);
@@ -2122,7 +2209,7 @@ export function setupProjectBuild({ getContext = () => ({}), getSceneDraft = asy
     sceneMaterializer.setAvailable(previewSupported && creationSupported);
     sceneLayout.setAvailable(previewSupported && updateSupported);
     sceneLayout.setSourceAvailable?.(previewSupported);
-    if (!available) { jobOutput.closed(); requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
+    if (!available) { lastPlan = problemChanges = null; jobOutput.closed(); requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
     render();
   } };
 }

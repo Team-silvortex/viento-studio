@@ -2,21 +2,27 @@
 
 [Retained Chinese reference](STATUS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-12**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
+Progress scope updated **2026-12-13**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
 
 ## Versions and delivery
 
 | Layer | Current scope |
 | --- | --- |
-| Source release | **0.3.6** includes explicit projection and recipe choices across project types, a complete 2D authoring tutorial, opt-in player progress for hosted Godot projects, read-only Lese progress queries and reversible evidence checkout. |
+| Source release | **0.3.7** connects a saved World selection to document export, scene editing and build review. Authors can repair a reported field, recheck the original target and navigate the changes between plans. |
+| Object actions | The [Actions and outputs panel](OBJECT_ACTIONS.md) compares document exports, author backup and applicable build operations for a saved object. [Checks](test-results/object-actions/README.md) cover six starters, three UI languages, CLI and a real Rust VM. [World scene tools](test-results/scene-authoring-independent/README.md) also open with Build disabled, including camera creation and revision-checked edits. |
+| Saved selection | [Export a World object](OBJECT_ACTIONS.md#export-the-selected-document) as HTML or Markdown while another document remains active. [Checks](test-results/saved-targets/README.md) cover six starters, native Lese, source conflicts and frozen scene and assembly replay. |
+| Build review | [Check a selected scene or assembly](OBJECT_ACTIONS.md#review-the-selected-build) and keep its plan when entering Build and run. [Local checks](test-results/world-build-review/README.md) include an edited member, native task reads and explicit Godot generation. |
+| Build repair | [Open a problem and review the original target again](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again). [Local checks](test-results/world-build-repair/README.md) cover a non-entry member, a guarded save, external changes and native Lese diagnostic reads. |
+| Plan comparison | [Review diagnostic changes](PROJECT_BUILD.md#compare-consecutive-plan-reports) after each saved edit. [Browser and native VM tests](test-results/build-diagnostic-changes/README.md) cover a two-scene assembly and consecutive repairs. |
+| Problem navigation | [Filter and step through saved problems](PROJECT_BUILD.md#navigate-filtered-problems) with F8 and Shift+F8. [Verification](test-results/build-diagnostic-navigation/README.md) covers a two-scene assembly, source guards and native task indices. |
 | Cross-project authoring | [Verified across six starters](test-results/workload-choices/README.md). A new projection requires a subtemplate choice. Projection and 2D recipe creation select a document type automatically only in single-type projects. Saved projections retain their original template and type. |
-| Current authoring and backend scope | [First-game authoring from Blank](FIRST_2D_GAME.md); first-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; 32 saved-World operations and three separate task reads; host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
-| Studio control scope | 32 saved-World operations (23 reads, six pure edits, three proposals); separate three-read task scope and opt-in three-read game-progress scope; discovery grants no authority, and application stays explicit and single-dispatch |
+| Current authoring and backend scope | [First-game authoring from Blank](FIRST_2D_GAME.md); first-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; separate Lese scopes for saved World, object actions, tasks and player progress, host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
+| Studio control scope | The default World registry retains 23 reads, six pure edits and three proposals. Separate scopes offer two object action reads, six task reads and three opt-in game-progress reads. Only explicit application can publish a proposal. |
 | Last locally accepted Linux installation | **0.2.0**; later source changes are not implied to be installed |
-| Godot adapter | **0.50.0** in source 0.3.6, with independent progress port 1 for project builds. The 0.3.5 source release used adapter 0.49.0. |
+| Godot adapter | **0.50.0** in source 0.3.7, with independent progress port 1 for project builds. The 0.3.5 source release used adapter 0.49.0. |
 | Lese execution | Explicitly prepared native Rust worker, carrier protocol 4; no enabled official WASM/JSPI integration or AI chat assistant |
 
-The [0.3.6 release notes](RELEASE_0.3.6.md) and [verification record](test-results/release-0.3.6/README.md) describe this source delivery. Previous [0.3.5](RELEASE_0.3.5.md) and [0.3.3](RELEASE_0.3.3.md) reports retain their original scope. The installation listed above remains unchanged.
+The [0.3.7 release notes](RELEASE_0.3.7.md) and [verification record](test-results/release-0.3.7/README.md) describe this source delivery. Previous [0.3.6](RELEASE_0.3.6.md), [0.3.5](RELEASE_0.3.5.md) and [0.3.3](RELEASE_0.3.3.md) reports retain their original scope. The installation listed above remains unchanged.
 
 The [first backend ownership slice](test-results/world-snapshot-backend/README.md) shares only active saved captures, preserving fresh later reads, cancellation ownership and source/transaction checks. It remains a Node implementation; that saved-read slice does not implement a native World rewrite, asynchronous core or persistent cache.
 
@@ -57,7 +63,7 @@ The source `project.capabilities` query uses the same saved World snapshot for p
 | World and projections | Read-only World view, property changes, recoverable commands, explicit relations/resources, multiple purpose-specific OC projections | Not an automatic conversion of arbitrary stories into executable games |
 | 2D scene authoring | Instances/groups/layout, composition recipes, behavior bindings, sound, animation, physics, camera and HUD editors | Each editor has its own draft/revision boundary; organizational groups are not transform hierarchy |
 | Project execution | Assembly, input mapping, session state, events, scene switching, retry/restart, optional pause and keyboard/mouse menus | Finite preview sessions and cumulative execution budgets remain |
-| Studio automation | 32 saved-World operations, three task reads and three [player progress reads](GAME_PROGRESS.md#lese-read-scope) in separate scopes; shared domain services and reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
+| Studio automation | 32 default World operations, [two object action reads](OBJECT_ACTIONS.md#read-through-lese), six task reads and three [player progress reads](GAME_PROGRESS.md#lese-read-scope) in separate scopes | Partial coverage. Proposal review and explicit application remain mandatory for publication. |
 | Film | Characters, outlines, script scenes, shots, locations, props and production planning | No editing timeline, camera execution or finished-film render |
 | 3D | Independent Scene3D blocks, camera/light/environment/fog/particles, preview and Godot source project | Not part of 2D project assembly; no general imported-model pipeline |
 | Bevy | Data and Rust headless channels, limited data-project execution and source delivery | No graphics/audio/animation/physics parity; Rust channel lacks project assembly |

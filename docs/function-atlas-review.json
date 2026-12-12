@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "sourceVersion": "0.3.5",
     "sourceCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
-    "atlasSha256": "f240d14cf04fe32e7d2c54fd89a0d2f207d70cd661dfe7b6ccf69f69270a30c5",
-    "scope": "Local review of 0.3.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu. Earlier scores and observations retain their own context. Developer storage records a separate workflow. Interrupted-save recovery and current installation remain open. A separate workload audit compares six starter fixtures and checks browser composition in drama projects. Existing gates and scores stay unchanged. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace. The atlas includes packaging evidence for source 0.3.6. Source membership remains pinned to the reviewed 0.3.5 commit."
+    "atlasSha256": "6b6e4ed3afaac9b647bf4b5402d771f573c7705d5be15746d83e5eb7c9e8cd55",
+    "scope": "Local review of 0.3.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu. Earlier scores and observations retain their own context. Developer storage records a separate workflow. Interrupted-save recovery and current installation remain open. A separate workload audit compares six starter fixtures and checks browser composition in drama projects. Existing gates and scores stay unchanged. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace. The atlas includes packaging evidence for source 0.3.6. Source membership remains pinned to the reviewed 0.3.5 commit. Source 0.3.7 adds packaging references for the reviewed object-action and build-diagnostic workflows. Their execution records retain the original working-tree revisions."
   },
   "contexts": [
     {
@@ -216,6 +216,83 @@
       "backend": "No engine for the drama project. Godot 4.7.2 audiofix1 for the blank-project checks.",
       "platform": "Linux x86_64",
       "versionScope": "0.3.5 working tree on 2026-12-12, after the initial starter audit"
+    },
+    {
+      "id": "saved-object-actions",
+      "label": "Saved selection across document and build outputs",
+      "workload": "Compare ordinary documents in six starters and explicit Scene2D targets in literature and drama projects.",
+      "host": "Chrome 159, local Node 24 editor, CLI and Rust Lese worker protocol 4",
+      "control": "World inspector, HTTP, World CLI and an independent object-actions registry",
+      "artifact": "Action receipts, source fingerprints, reading ZIPs, author backups and a Scene2D plan",
+      "backend": "No engine required for discovery. Separate Godot HTTP regressions and a native workspace archive helper.",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 12 December 2026"
+    },
+    {
+      "id": "world-scene-authoring",
+      "label": "World editors with Build disabled",
+      "workload": "Open seven Scene2D editors, preserve source on cancel and review a camera creation, edit and reopen.",
+      "host": "Chrome 159, local Node 24 editor, CLI and Rust Lese worker protocol 4",
+      "control": "World inspector, local camera and HUD service, HTTP, CLI and independent Lese object-actions scope",
+      "artifact": "Author file fingerprints, scene tool availability, camera source and scene reference",
+      "backend": "No Build service in the scene editor probe. Separate Build script continuation uses real Godot.",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 12 December 2026"
+    },
+    {
+      "id": "saved-selection-and-replay",
+      "label": "Document export and build replay from saved selections",
+      "workload": "Select documents across six starter projects by native VM identity, export a reading copy from World and reconstruct scene and assembly plans.",
+      "host": "Chrome 159, Node 24 local editor and CLI, Rust Lese worker 4",
+      "control": "World inspector, authorized export host, saved and frozen build observations",
+      "artifact": "HTML and Markdown archives, registration and source fingerprints, reconstructed plans",
+      "backend": "Build disabled in the export browser. Separate real Godot and Bevy runs.",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 13 December 2026"
+    },
+    {
+      "id": "world-build-review",
+      "label": "Review and transfer the selected build plan",
+      "workload": "Select a scene and a two-scene assembly, handle member edits and explicitly generate the reviewed assembly.",
+      "host": "Chrome 159 and Node 24 local editor, native protocol 4 Lese worker",
+      "control": "World actions, Build plan and job identity, separate Lese object and task scopes",
+      "artifact": "Build plan, source revisions, snapshot and Godot project identity",
+      "backend": "Missing executable and Godot 4.7.2-viento-audiofix1",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 13 December 2026"
+    },
+    {
+      "id": "world-build-repair",
+      "label": "Repair a member and review its assembly again",
+      "workload": "Open a saved diagnostic, repair a non-entry scene, save once, review the same assembly and reject an external source change.",
+      "host": "Chrome 159 and Node 24 local editor, native protocol 4 Lese worker",
+      "control": "Problems, ordinary source editor, selected build review, separate Lese task and object reads",
+      "artifact": "Diagnostic location, source hashes, target identity and fresh plan",
+      "backend": "Plan without a configured executable, separate Godot 4.7.2-viento-audiofix1 handoff check",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 13 December 2026"
+    },
+    {
+      "id": "build-diagnostic-changes",
+      "label": "Compare consecutive plan reports after saved edits",
+      "workload": "Repair speed, keep a color error, introduce a size error, then open the new issue and fix both remaining values.",
+      "host": "Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker",
+      "control": "Two consecutive host plans, Problems panel, source editor and read-only Lese diagnostic comparison",
+      "artifact": "Plan identity, saved member hashes, grouped row indices and source field selection",
+      "backend": "Local plan review, separate Godot 4.7.2-viento-audiofix1 generation regression",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 13 December 2026"
+    },
+    {
+      "id": "build-diagnostic-navigation",
+      "label": "Navigate a filtered list of current problems",
+      "workload": "Filter a two-scene project report, open size, step to color and back, check an unsaved edit and retire the order after Save.",
+      "host": "Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker",
+      "control": "Problems view, source editor and the independent read-only task scope",
+      "artifact": "Ordered task indices, selected source ranges and an explicitly rechecked assembly plan",
+      "backend": "Local plan checks, separate explicit Godot 4.7.2-viento-audiofix1 generation regression",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.6 working tree, 13 December 2026"
     }
   ],
   "observations": [
@@ -1182,6 +1259,397 @@
         "Two preliminary projection attempts hit memory guards. The final four browser runs passed. No installed host or distribution acceptance."
       ],
       "command": "node scripts/tests/studio-system-smoke.mjs && node scripts/tests/object-projection-smoke.mjs && node scripts/tests/object-projection-edit-smoke.mjs && node scripts/tests/scene-composition-create-smoke.mjs"
+    },
+    {
+      "id": "object-action-parity",
+      "context": "saved-object-actions",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-12",
+      "refs": [
+        {
+          "path": "docs/test-results/object-actions/README.md",
+          "sha256": "15ea916d87d90ea4e0a7536a106f762cc60c031f325004afcc4495ba7d665a4b"
+        },
+        {
+          "path": "docs/test-results/object-actions/verification.json",
+          "sha256": "7d226abbfc906975cceb595d52458d007f9cda55514df26c68a924d6bf727adb"
+        },
+        {
+          "path": "docs/test-results/object-actions/matrix.json",
+          "sha256": "20451d6a1c85faf65876efbd1a740a731a153b373b495db5973406c3d7cc00fe"
+        },
+        {
+          "path": "docs/test-results/object-actions/browser.json.gz",
+          "sha256": "bbda34905e7211ebb44ef81ef86a08dc597d6f0961a9de88e4bb53f25b6a7fe9"
+        },
+        {
+          "path": "docs/test-results/object-actions/regressions.tap.gz",
+          "sha256": "92da06fbdd93093801d8fef49f2681ab8d69c4d40eeb8bb596fc7671ef7d470a"
+        },
+        {
+          "path": "docs/test-results/object-actions/godot.tap.gz",
+          "sha256": "448efa8e4189ec842f3dcd52d2534daac9fadc575e8e23d99d91b6c22e6d0cc1"
+        },
+        {
+          "path": "docs/test-results/object-actions/archive.tap.gz",
+          "sha256": "4d67575929d0426bd1176dca0f4d023dfbbab3dc2a696474ea53bf697dded2ba"
+        }
+      ],
+      "scope": "Six author projects produced all three advertised archive formats. GUI, HTTP, CLI and Rust VM agreed on the saved drama text and a playable scene. A delayed response could not replace the current selection. Four initially skipped test cases passed in separate reruns.",
+      "limitations": [
+        "Discovery does not start jobs or verify compatibility. Independent export and Godot owners retain their own checks.",
+        "No installed Studio, mobile or standalone acceptance. The default Lese console uses its original registry."
+      ],
+      "command": "node scripts/tests/workload-architecture-smoke.mjs && node scripts/tests/project-capabilities-smoke.mjs /absolute/path/to/chrome"
+    },
+    {
+      "id": "world-scene-tools-without-build",
+      "context": "world-scene-authoring",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-12",
+      "refs": [
+        {
+          "path": "docs/test-results/scene-authoring-independent/README.md",
+          "sha256": "c2a444115eea38ed437d7ef36aa9d65926207add0d5422cda27bb80ea5aaefeb"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/verification.json",
+          "sha256": "6dc5c02037c82caa0ee22be6aeb326eb85a1f38bdcc4ced02379dbbf734f7180"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/browser.json.gz",
+          "sha256": "7c6fdcda44a2c23311c875130d1e49e13e261330f7f75143fae145db82a047ad"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/mixed.json.gz",
+          "sha256": "a570a75030e665ec553d9760c42b0ba4d6bcb8922037e4c4654bc336561e8942"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/matrix.json.gz",
+          "sha256": "d4cd078967340bef97b2c7dd947f655323ee418bc6faf2ceee6b2a67d57e89d4"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/regressions.tap.gz",
+          "sha256": "eaa659f134baa3c15f90161bf2dca3878b6669858015fa6f4b80b0fda8a990f6"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/archive.tap.gz",
+          "sha256": "b44963334fe0ad91171aebfa683f90a414c451382018484f107895fb353bc350"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/world.tap.gz",
+          "sha256": "11f95ee6b063e74941d43e407d2385b31f7246993f352faeca59f5ccea596450"
+        },
+        {
+          "path": "docs/test-results/scene-authoring-independent/settings.tap.gz",
+          "sha256": "9725945f8377744e878591d816f0a1ea2836b5d666080e380c8b6e7611f9918a"
+        }
+      ],
+      "scope": "At 390 pixels in three languages World exposed seven tools. Camera creation and subsequent revision-checked save survived reopen with zero Build calls. Two native reads agreed with HTTP. Regression checks covered stale sessions, delayed close events, missing services, archive restore and Build script return.",
+      "limitations": [
+        "The disabled-Build browser test wrote camera data only. Other scene editors opened and cancelled. HTTP covered HUD updates.",
+        "No installed Studio, mobile or standalone run. The Lese read has no write authority."
+      ],
+      "command": "node scripts/tests/scene-authoring-independent-smoke.mjs /absolute/path/to/chrome && node scripts/tests/project-capabilities-smoke.mjs /absolute/path/to/chrome"
+    },
+    {
+      "id": "world-export-and-frozen-replay",
+      "context": "saved-selection-and-replay",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/saved-targets/README.md",
+          "sha256": "b6571e55a066180e5d2925a30c5aab1dd80e154cc341d8ecbb9210ed75b6496b"
+        },
+        {
+          "path": "docs/test-results/saved-targets/archive.tap.gz",
+          "sha256": "d88580fe524bfef6193d4a7c5c24c703fdde3fa8bc01cb951a8a495502476ebb"
+        },
+        {
+          "path": "docs/test-results/saved-targets/authoring.json.gz",
+          "sha256": "d66685f180aa53ea6dca601fe4a5d366f4126bfc4e961527860b21e9ca8cf07d"
+        },
+        {
+          "path": "docs/test-results/saved-targets/browser.json.gz",
+          "sha256": "1a2ca80284d0e14489f566cdd3f49a9f05808b5d11cf1b44dd888e0aadcaa42b"
+        },
+        {
+          "path": "docs/test-results/saved-targets/build.tap.gz",
+          "sha256": "cfda77c8fe4eff5004586f2172570898759040c1637a12781a6f28a24d520509"
+        },
+        {
+          "path": "docs/test-results/saved-targets/dialog.tap.gz",
+          "sha256": "2a6102014542119238c527a64972d483fb91b49da53cfd859c51b135884b20b8"
+        },
+        {
+          "path": "docs/test-results/saved-targets/discovery.json.gz",
+          "sha256": "33bb1be621df652bc9fb90ae654e3699eadad3b2757e23bde80e8a1592d2d2d2"
+        },
+        {
+          "path": "docs/test-results/saved-targets/host.tap.gz",
+          "sha256": "6097eb037291be4512dfcc2f27ddacf3acc4c949c5bc43689afb3a458756be3c"
+        },
+        {
+          "path": "docs/test-results/saved-targets/matrix.json.gz",
+          "sha256": "a1fffa51d95afb7b4b01417fa78e363564bdf5517967f9af66d4ccb3a6d5c92b"
+        },
+        {
+          "path": "docs/test-results/saved-targets/verification.json",
+          "sha256": "97b534fde308fd072dfeb515d8c0ff3da05afdedf0c5487a8b46db6d237faaae"
+        }
+      ],
+      "scope": "The selected character and Scene2D exported with the original script still active. A concurrent edit blocked the third download. Six starter projects consumed actual Lese reads. Build tests matched ID and path and reconstructed offline scene and assembly plans.",
+      "limitations": [
+        "The Lese operation only reads the selection. A separate host request initiates export.",
+        "The browser used local source code. No installed desktop, mobile or standalone acceptance."
+      ],
+      "command": "node scripts/tests/world-document-export-smoke.mjs /absolute/path/to/chrome && node scripts/tests/workload-architecture-smoke.mjs"
+    },
+    {
+      "id": "selected-plan-and-generation",
+      "context": "world-build-review",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/world-build-review/README.md",
+          "sha256": "026b51c9911001139dff2d615e93bc5af381e1160780ecf1ac2b97b55ae81ec2"
+        },
+        {
+          "path": "docs/test-results/world-build-review/disabled.tap.gz",
+          "sha256": "37553277f4405003ea690a66f3e83f4b48e10bf6802a59ea6f912767cc71cae5"
+        },
+        {
+          "path": "docs/test-results/world-build-review/discovery.json.gz",
+          "sha256": "be22ec9a858581729b8dfda5716aec4f4dacd4a2c2c060d9500fe5bf94869b16"
+        },
+        {
+          "path": "docs/test-results/world-build-review/export.json.gz",
+          "sha256": "d5cb729cef07aa4066eb778e091b2d5dee77bf5555cccbc277d784814c7ade3b"
+        },
+        {
+          "path": "docs/test-results/world-build-review/godot.json.gz",
+          "sha256": "75fbbacc36226f29e524b7c5d9d133733faa2533f0cd7600288c9c6fe17053e1"
+        },
+        {
+          "path": "docs/test-results/world-build-review/lese.tap.gz",
+          "sha256": "43957a2dd6aa605d046c584375ebf8a0130d001c8f30d68a5ebf907d7d68ba49"
+        },
+        {
+          "path": "docs/test-results/world-build-review/review.json.gz",
+          "sha256": "81d3cfa0929313dc1dd9e5ebfbd6322a482884bd417ffeff7c508c411486b6b7"
+        },
+        {
+          "path": "docs/test-results/world-build-review/service.tap.gz",
+          "sha256": "19f1a61f3012039fbeb87ddf8a42f3706e63f03632808de3c9161ecfa8b07e5b"
+        },
+        {
+          "path": "docs/test-results/world-build-review/tools.json.gz",
+          "sha256": "7483466f1f6b2a520c44d19bc6a6d6c56901d51be9d74f431ba428cd12f0179e"
+        },
+        {
+          "path": "docs/test-results/world-build-review/ui.tap.gz",
+          "sha256": "4ac5e6af63828d219ce24a50caec9d6b2ec4f8480b2f6733709e2e2b56650e1e"
+        },
+        {
+          "path": "docs/test-results/world-build-review/verification.json",
+          "sha256": "99141365346719b81fbad0b2f5394792333ceee66f12a5461f335cf8549412f7"
+        }
+      ],
+      "scope": "Chrome and native Lese agreed on the plan request and task identity. An edited member blocked admission with HTTP 409. A refreshed review retained the assembly target and its distinct entry scene. One explicit Generate click produced the reviewed Godot snapshot.",
+      "limitations": [
+        "The VM prepares a request and reads task status. The host submits and cancels jobs.",
+        "No installed, mobile, Bevy generation or gameplay acceptance for this entry point."
+      ],
+      "command": "node scripts/tests/world-build-review-smoke.mjs /absolute/path/to/chrome && node scripts/tests/world-build-review-smoke.mjs /absolute/path/to/chrome --generate"
+    },
+    {
+      "id": "repair-and-recheck-assembly",
+      "context": "world-build-repair",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/world-build-repair/README.md",
+          "sha256": "62403e546e2e791440427fb03616055d60ffdef3e2d311ae98bc95964687d4d8"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/godot.json.gz",
+          "sha256": "f806635d751e2d9bf4ddc5a52455057f87a3845273a4c97041cd55381228e585"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/http.tap.gz",
+          "sha256": "1c7be859506eb992db515d2cb98df645be5add4a8982f098ba9d86a045a43bbe"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/lese.tap.gz",
+          "sha256": "cdec8b1e78a6a27f0825e54a16ab578a2fb549338363714536b738e2fdc27a6c"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/repair.json.gz",
+          "sha256": "e88dc0290d7d402593f97bcd7a3f7872f638dad4c936b0fd8b7813c35e16bc94"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/review.json.gz",
+          "sha256": "234335f14e244ad8c480cd75402ef7d1683cf6378b5ea9ad0da042cbd3616022"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/ui.tap.gz",
+          "sha256": "09b5fa32134c70d5405eeef82cc58b3448a33b1e36258f227253fd86e768e72b"
+        },
+        {
+          "path": "docs/test-results/world-build-repair/verification.json",
+          "sha256": "e3834c274770aa88bddb17319e98a297d88c596a71d99db7b6c3e4082842fa92"
+        }
+      ],
+      "scope": "Chrome and native Lese agreed on the diagnostic and the fresh plan request. A guarded Save changed one numeric value and preserved BOM and CRLF. The fresh plan retained the assembly and its separate entry scene. A later external edit blocked another submission.",
+      "limitations": [
+        "The repair run ended with a plan. Only a separate explicit generation run produced a Godot project.",
+        "No installed desktop, mobile, Bevy or gameplay acceptance for this shortcut."
+      ],
+      "command": "node scripts/tests/world-build-repair-smoke.mjs /absolute/path/to/chrome"
+    },
+    {
+      "id": "compare-consecutive-assembly-plans",
+      "context": "build-diagnostic-changes",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/build-diagnostic-changes/README.md",
+          "sha256": "8928478b3b215e652110324cf0533bd283a5777fd9243f2ce7c7475dc2beeb09"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/godot.json.gz",
+          "sha256": "b055cea3141603cd87cd5ba0cfe3edbdcecf79e27f8d3975e0e717bdf0746d36"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/http.tap.gz",
+          "sha256": "d17476d617e4863ca1994131ea322ae61af2e751747ce6a5a03eae512cdad8b3"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/lese.tap.gz",
+          "sha256": "1824351e8c4889c031110331ec456142b2abde79ebf76babffc566a87bf0bdea"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/mixed.json.gz",
+          "sha256": "d33038d00404ba99f20256a1d8b7e4f3a4b7bfea0553bc5fc052dbaf14819080"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/simple.json.gz",
+          "sha256": "e195f51ec18734ab2553fd6db6ebb12fd9fb7d678a1c138cbc6a8f3a4a6f2119"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/ui.tap.gz",
+          "sha256": "4e6c06f4eb6dcb75aed529c650336a16fe8d7a810d684a6c7930fdcbe996aaf1"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-changes/verification.json",
+          "sha256": "9228574da26cb969287ebdb6a8dac6c906b4fa0b553310e35da81806886dddf5"
+        }
+      ],
+      "scope": "The first comparison reported one resolved, one remaining and one new diagnostic despite changed row order and offsets. The next comparison resolved two. Chrome and native Lese agreed. Three-language narrow review and separate explicit generation checks passed.",
+      "limitations": [
+        "One preceding complete plan in memory. An absent issue does not prove that runtime behavior is fixed.",
+        "No persistent history, installed desktop, mobile or Bevy acceptance for these changes."
+      ],
+      "command": "node scripts/tests/world-build-repair-smoke.mjs /absolute/path/to/chrome && node scripts/tests/world-build-repair-smoke.mjs /absolute/path/to/chrome --mixed"
+    },
+    {
+      "id": "filter-and-step-through-problems",
+      "context": "build-diagnostic-navigation",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.6 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/README.md",
+          "sha256": "8416d1e4dd768c6647d23e918bb7efa980f228fa2fb8d669cc9513df6b4c5ac1"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/godot.json.gz",
+          "sha256": "0805f3114bd27e77cb34cd6587283bb9648f1884302f3016204efeb824110b31"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/http.tap.gz",
+          "sha256": "7f23330d788f1e10ee85a61a92593c49ce2153ae8782df06ec69b10ca48d7112"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/lese.tap.gz",
+          "sha256": "b2afb8fd9b5c8e1c1a03ff9a5201eca72c43f0ac66534a86e5bf27e15476998f"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/mixed.json.gz",
+          "sha256": "8788ac3f61cf841151d1480304586b3f5d598c511cba5b029d4950e18292dffc"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/simple.json.gz",
+          "sha256": "767fd6201f45fddbdd2056128c8249699a63d58e38a31d770b564614c65ee116"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/ui.tap.gz",
+          "sha256": "8fdd28ec54df826ba267fb0dfb5175f285813de3eaf7b7046a0f59b17ee9646f"
+        },
+        {
+          "path": "docs/test-results/build-diagnostic-navigation/verification.json",
+          "sha256": "d92eecfec0ed5bbd5ae1e03c3b151e25aa3841853f69bfe6ecab2e8976f81905"
+        }
+      ],
+      "scope": "Chrome and the native VM agreed on filtered current indices. F8 and Shift+F8 selected exact saved ranges. Both buttons worked, edits protected the caret and Save retired the order without starting a plan.",
+      "limitations": [
+        "The Chrome walk used one non-entry scene. Cross-document guard checks ran in the editor harness.",
+        "No installed desktop, mobile, Bevy or game runtime navigation acceptance."
+      ],
+      "command": "node scripts/tests/world-build-repair-smoke.mjs /absolute/path/to/chrome --mixed"
     }
   ],
   "gates": [

@@ -1,4 +1,10 @@
 import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
+import { filterDiagnosticRows, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
+import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
+import { captureDiagnosticBaseline, compareDiagnosticBaselines } from '../../engine/build-diagnostic-changes.mjs';
+import { matchesBuildReview } from '../../engine/build-review.mjs';
+import { savedTargetIdentity } from '../../engine/saved-target.mjs';
+import { captureObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { captureProjectJobOutputRequest, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { createScenePreviewImageResources, modelProvenance, retainScenePreviewImages } from '../../web/modules/scene-preview-image-resources.js';
@@ -195,6 +201,10 @@ export async function dialogHarness(module, overrides = {}) {
   let timerId = 0;
   const runtime = vm.createContext({
     document, window, URL, URLSearchParams, Blob, TextEncoder,
+    filterDiagnosticRows, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut,
+    captureBuildDiagnostic, captureDiagnosticBaseline, compareDiagnosticBaselines, matchesBuildReview, savedTargetIdentity,
+    createBuildReviewRequest: value => createBuildReviewRequest(parameterData(value)),
+    captureObjectActions: (value, expected) => captureObjectActions(parameterData(value), parameterData(expected)),
     captureProjectCapabilities: (value, expected) => captureProjectCapabilities(parameterData(value), parameterData(expected)),
     captureProjectJobOutputRequest: value => captureProjectJobOutputRequest(parameterData(value)),
     validateProjectJobOutput: (value, input) => validateProjectJobOutput(parameterData(value), parameterData(input)), SCENE_PREVIEW_API_PATH, WORLD_API_PATH, PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS,
@@ -299,6 +309,12 @@ export async function dialogHarness(module, overrides = {}) {
     vm.runInContext(`(() => { ${capabilities}\nglobalThis.setupProjectCapabilities = setupProjectCapabilities; })()`, runtime);
   }
   if (module === 'app-world-browser') {
+    const authoring = (await fs.readFile(new URL('../../web/modules/app-world-scene-authoring.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(authoring, runtime);
+    const actions = (await fs.readFile(new URL('../../web/modules/app-object-actions.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(actions, runtime);
     const projectionCreator = (await fs.readFile(new URL('../../web/modules/app-object-projection.js', import.meta.url), 'utf8'))
       .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
     vm.runInContext(projectionCreator, runtime);
@@ -364,6 +380,9 @@ export async function dialogHarness(module, overrides = {}) {
     const sceneCreate = (await fs.readFile(new URL('../../web/modules/app-scene-create.js', import.meta.url), 'utf8'))
       .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
     vm.runInContext(sceneCreate, runtime);
+    const tools = (await fs.readFile(new URL('../../web/modules/app-scene-author-tools.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(tools, runtime);
   }
   if (module === 'app-export') {
     const packages = (await fs.readFile(new URL('../../web/modules/app-resource-packages.js', import.meta.url), 'utf8'))

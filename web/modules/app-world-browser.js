@@ -3,6 +3,8 @@ import { fetchJsonApiRequest } from './app-services.js';
 import { WORLD_API_PATH, queryWorldProjection } from '../../engine/world-query.mjs';
 import { canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS } from '../../engine/world-command-contract.mjs';
 import { requestWorldCommand } from './app-doc-service.js';
+import { setupWorldSceneAuthoring } from './app-world-scene-authoring.js';
+import { setupObjectActions } from './app-object-actions.js';
 import { setupObjectProjection } from './app-object-projection.js';
 
 const diagnosticLabels = {
@@ -17,7 +19,8 @@ const diagnosticLabels = {
   'resource-unavailable': '素材缺失或需要检查',
 };
 
-export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
+export function setupWorldBrowser({ sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
+  getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
   const button = document.getElementById('worldBrowserBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
@@ -32,6 +35,7 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
     <section id="worldBatch" class="world-batch" aria-labelledby="worldBatchTitle" hidden></section>
     <div class="world-layout"><section class="world-object-browser" aria-labelledby="worldObjectsTitle"><h3 id="worldObjectsTitle" data-i18n="对象"></h3>
       <button type="button" id="worldCreate" class="doc-btn" data-i18n="创建对象" hidden></button>
+      <button type="button" id="worldSceneCreate" class="doc-btn doc-btn-ghost" data-i18n="创建二维场景" hidden></button>
       <label for="worldSearch" data-i18n="搜索对象"></label><input id="worldSearch" type="search" data-i18n-placeholder="名称、身份或原文路径" autocomplete="off" />
       <div id="worldObjects" class="world-object-list"></div></section>
       <section id="worldInspector" class="world-inspector" aria-labelledby="worldObjectName"></section></div>
@@ -43,6 +47,34 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
   let createSupported = false, creation = null;
   let relationSupported = false, relationDraft = null;
   let resourceSupported = false, resourceDraft = null, projectionSupported = false, projectionUpdateSupported = false;
+  let sceneOffers = [];
+  const hasPendingEdits = () => Boolean(draft || creation || relationDraft || resourceDraft || queued.length);
+  const sceneAuthoring = setupWorldSceneAuthoring({
+    sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource, getContext, setBusy, node,
+    close: () => dialog.close(), create: el('worldSceneCreate'),
+    getState: () => ({ visible: dialog.open && !button.hidden, generation, busy, selectedId,
+      world: projection?.world, draft: hasPendingEdits() }),
+    async refresh(result, target) {
+      const current = generation, worldId = projection?.world.id;
+      let failure;
+      try { await applied(result?.status === 'applied' ? result : { status: 'applied', changes: [] }); }
+      catch (error) { failure = error; }
+      if (current !== generation || !dialog.open || button.hidden || projection?.world.id !== worldId) throw new Error('World session changed.');
+      try {
+        await readProjection();
+        if (generation !== current || !dialog.open || projection?.world.id !== worldId || !projection.objects.some(item => item.id === target)) {
+          throw new Error('Saved scene missing after refresh.');
+        }
+        selectedId = target;
+      } catch (error) {
+        if (generation === current) { projection = null; failed = true; }
+        throw error;
+      } finally { if (generation === current) render(); }
+      if (failure) throw failure;
+    },
+  });
+  const objectActions = setupObjectActions({ dialog, getContext, node, renderAuthoring: sceneAuthoring.render,
+    canShare: () => !button.hidden && !busy && !recoveryNeeded && !hasPendingEdits() });
   const projectionCreator = setupObjectProjection({ getContext, setBusy: value => { busy = value; setBusy(value); render(); },
     applied: async result => {
       let refreshError;
@@ -72,6 +104,7 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
   }
   function renderInspector() {
     const inspector = el('worldInspector'); inspector.replaceChildren();
+    if (busy || creation || !projection || !selectedId || button.hidden) objectActions.clear();
     if (creation) { renderCreation(inspector); return; }
     if (!projection || !selectedId) { inspector.append(node('p', t('请选择对象查看属性与来源。'))); return; }
     const { object } = queryWorldProjection(projection, { command: 'object.inspect', objectId: selectedId });
@@ -82,6 +115,7 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
       facts.append(node('dt', label), node('dd', value));
     }
     inspector.append(facts);
+    if (!busy && !button.hidden) objectActions.render(inspector, projection, object);
     if (relationDraft) { renderRelationEditor(inspector); return; }
     if (resourceDraft) { renderResourceEditor(inspector); return; }
     const authored = object.provenance?.authoredProjection;
@@ -224,6 +258,7 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
     if (!objects.length) list.append(node('p', t('没有匹配的对象。')));
   }
   function updateDraftActions() {
+    sceneAuthoring.updateCreate();
     dialog.dataset.dirty = String(dirty() || queued.length > 0);
     el('worldCreate').disabled = busy || Boolean(creation) || !canCreate();
     if (el('worldCreatePreview')) el('worldCreatePreview').disabled = busy || !canCreate() || !creation.request.sourcePath;
@@ -572,9 +607,12 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
     updateDraftActions();
   }
   async function readProjection() {
-    const current = generation;
+    const current = generation, workspace = getContext().workspace;
     const { payload } = await fetchJsonApiRequest(WORLD_API_PATH, { cache: 'no-store' }, 45000, t('读取世界'));
     if (current !== generation || !dialog.open) return;
+    if (workspace !== getContext().workspace || (workspace?.id && workspace.id !== payload.world?.projectId)) {
+      throw new Error('World workspace changed during refresh.');
+    }
     projection = payload; failed = false;
     if (!projection.objects.some(object => object.id === selectedId)) selectedId = projection.objects[0]?.id || '';
   }
@@ -585,7 +623,8 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
       await readProjection();
       recoveryNeeded = false;
     } catch (error) {
-      if (current === generation) failed = true;
+      if (current !== generation) return;
+      failed = true;
       recoveryNeeded = ['world_recovery_required', 'world_recovery_conflict', 'world_journal_invalid'].includes(error.payload?.errorCode || error.payload?.data?.errorCode);
     }
     finally { if (current === generation) { busy = false; render(); } }
@@ -609,10 +648,16 @@ export function setupWorldBrowser({ getContext = () => ({}), setBusy = () => {},
     event.stopPropagation();
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault();
   });
-  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; } });
+  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; objectActions.clear(); } });
   el('worldSearch').maxLength = 200;
   el('worldSearch').addEventListener('input', renderList);
   onLanguageChange(() => { if (dialog.open) render(); });
-  return { setAvailable(available, commands = []) { button.hidden = !available; writable = commands.includes('property.set');
-    batchSupported = commands.includes('changeset.apply'); recoverySupported = commands.includes('world.recover'); createSupported = commands.includes('object.create'); relationSupported = commands.includes('relation.add'); resourceSupported = commands.includes('resource.bind'); projectionSupported = commands.includes('projection.create'); projectionUpdateSupported = commands.includes('projection.update'); projectionCreator.setAvailable(available, commands); } };
+  return { setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
+    setSceneAuthoring(rows) { sceneOffers = rows; },
+    setAvailable(available, commands = []) { button.hidden = !available; writable = commands.includes('property.set');
+    sceneAuthoring.configure(available ? commands : [], sceneOffers);
+    if (available) objectActions.sync(); else objectActions.clear();
+    batchSupported = commands.includes('changeset.apply'); recoverySupported = commands.includes('world.recover'); createSupported = commands.includes('object.create'); relationSupported = commands.includes('relation.add'); resourceSupported = commands.includes('resource.bind'); projectionSupported = commands.includes('projection.create'); projectionUpdateSupported = commands.includes('projection.update'); projectionCreator.setAvailable(available, commands);
+    if (dialog.open) objectActions.repaint();
+  } };
 }

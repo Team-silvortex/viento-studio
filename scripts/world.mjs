@@ -13,7 +13,7 @@ export async function runWorldQuery(argv) {
     object: { type: 'string' }, 'property-path': { type: 'string' }, search: { type: 'string' }, type: { type: 'string' }, revision: { type: 'string' },
     recover: { type: 'boolean' }, 'transaction-status': { type: 'boolean' },
   } });
-  if (!values.root) throw new Error('Usage: npm run world -- --root <workspace> [--command world.inspect|project.capabilities|object.list|object.inspect|object.locate|world.validate] [--object <id>] [--property-path <JSON-Pointer>] [--search <text>] [--type <typeRef>] [--revision <sha256:...>]');
+  if (!values.root) throw new Error('Usage: npm run world -- --root <workspace> [--command world.inspect|project.capabilities|object.list|object.inspect|object.actions|object.locate|world.validate] [--object <id>] [--property-path <JSON-Pointer>] [--search <text>] [--type <typeRef>] [--revision <sha256:...>]');
   if (values.recover || values['transaction-status']) {
     const flag = values.recover ? 'recover' : 'transaction-status';
     if (Object.keys(values).some(key => !['root', flag].includes(key))) throw new Error(`--${flag} cannot be combined with other flags`);

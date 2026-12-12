@@ -1,6 +1,6 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-12-12**。源码版本 **0.3.6**；审查基线为提交 `66600f4496d755213e25ccc03ca13d3d68dd05d6`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-13**。源码版本 **0.3.7**；审查基线为提交 `2e6a5c19d690f84746617f0c0816324954088095`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
@@ -20,14 +20,14 @@
 | 项目 | 数量 |
 | --- | ---: |
 | 架构区域 | 11 |
-| 功能 | 225 |
-| 实现单元（含规划占位） | 681 |
-| 已审查实现关系 | 897 |
-| 显式评分单元 | 3588 |
-| 语义依赖边 | 706 |
-| 工作流切片 | 196 |
+| 功能 | 232 |
+| 实现单元（含规划占位） | 706 |
+| 已审查实现关系 | 922 |
+| 显式评分单元 | 3688 |
+| 语义依赖边 | 736 |
+| 工作流切片 | 208 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 3510 |
+| 引用并校验指纹的文件 | 3563 |
 
 ## 评分锚点
 
@@ -298,6 +298,18 @@
 | [Frozen assembly → selected save during gameplay or pause → new process → relocated build → VM read](function-atlas.html#workflow=game-progress-hosted-godot) | [冻结输入、可移植计划与能力检查](#build.snapshot_plan) → [项目会话共享标量状态与历史写入来源](#runtime.project_shared_state) → [Independent durable game-progress storage foundation](#storage.game_progress) → [Selected game progress across hosted Godot launches](#runtime.game_progress) → [Independent read-only Lese game-progress scope](#studio.leselang_progress_reads) | [独立运行菜单与键鼠释放后执行](#authoring.project_menu)、[独立游戏发行产物](#build.standalone_distribution) | An explicit Linux Node host and a saved test fixture exercise the generated Godot port\. VM reads observe committed data separately\. A separate game workflow covers the Continue menu\. Interrupted-save recovery and standalone persistence remain open\. |
 | [Inspect reusable output → select evidence profile → verify source package → drop platform staging](function-atlas.html#workflow=developer-source-storage) | [源码、桌面与移动资源交付](#delivery.packaging) → [Local evidence checkout and source archive profiles](#delivery.source_evidence_profiles) → [构建缓存与磁盘清理](#delivery.generated-cleanup) | 缺口尚未梳理 | Development commands only\. Source delivery reconstructs tracked evidence independently of platform cleanup\. No author, backup or player data participates\. |
 | [New Game → collect and take damage → save → relaunch → Continue → complete collection → reload and win](function-atlas.html#workflow=topdown-progress-continue) | [俯视收集参考游戏初稿与真实玩法交付](#workflow.topdown_collect) → [独立运行菜单与键鼠释放后执行](#authoring.project_menu) → [项目会话共享标量状态与历史写入来源](#runtime.project_shared_state) → [Independent durable game-progress storage foundation](#storage.game_progress) → [Selected game progress across hosted Godot launches](#runtime.game_progress) → [Independent read-only Lese game-progress scope](#studio.leselang_progress_reads) | [独立游戏发行产物](#build.standalone_distribution) | The reference game consumes an explicit CLI grant\. Only crystal IDs and health persist\. Lese verifies the saved revision independently\. Studio Run, interrupted-save recovery and standalone games have no acceptance here\. |
+| [Saved object → applicable outputs → host availability → GUI, CLI or Lese inspection](function-atlas.html#workflow=saved-object-actions) | [Host-owned concurrent saved-World capture](#studio.world_snapshot_reads) → [World／Object／Resource 观察投影与查询](#world.query) → [Actions and outputs for a saved object](#world.object_actions) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) | 本次未登记额外缺口（不表示完成） | Inspection ends with the list\. Export, build generation and execution require new owner checks\. A missing tool leaves reading copies, backups and local planning available\. |
+| [World selection → scene tools → reviewed camera save → reopen and inspect](function-atlas.html#workflow=independent-scene-authoring) | [World／Object／Resource 观察投影与查询](#world.query) → [Actions and outputs for a saved object](#world.object_actions) → [Scene authoring with Build disabled](#world.scene_authoring) → [二维运行主相机、固定中心与稳定实例跟随](#scene.camera2d) | 本次未登记额外缺口（不表示完成） | The disabled-Build browser run covers camera writes\. Six other tools were opened and cancelled\. Separate HTTP tests verify HUD updates\. |
+| [World selection → explicit review → verify saved source → download a reading copy](function-atlas.html#workflow=selected-world-document-export) | [World／Object／Resource 观察投影与查询](#world.query) → [Actions and outputs for a saved object](#world.object_actions) → [Saved selection across document sharing and build replay](#world.saved_targets) → [文档阅读分享包与受控下载生命周期](#export.document-share) → [导出准备、下载、原生保存及清理](#export.jobs-delivery) | 本次未登记额外缺口（不表示完成） | Document sharing covers HTML and Markdown\. The host requires an explicit export request and current identity\. |
+| [Saved scene or assembly → freeze → restore without the author project](function-atlas.html#workflow=saved-target-replay) | [World／Object／Resource 观察投影与查询](#world.query) → [Saved selection across document sharing and build replay](#world.saved_targets) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) → [构建工作台、诊断、取消与进程回收](#build.workbench_lifecycle) | 本次未登记额外缺口（不表示完成） | Snapshot v1 uses the assembly or scene ID\. Execution still requires its own compatible backend and valid resources\. |
+| [World selection → plan review → explicit generation with the reviewed snapshot](function-atlas.html#workflow=selected-world-build-review) | [Actions and outputs for a saved object](#world.object_actions) → [Saved selection across document sharing and build replay](#world.saved_targets) → [Review a selected scene or assembly from World](#build.selected_review) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) → [构建工作台、诊断、取消与进程回收](#build.workbench_lifecycle) | 本次未登记额外缺口（不表示完成） | The local editor starts a plan only when requested\. A separate Generate click used the same Godot assembly snapshot\. |
+| [Lese read → host submits pinned plan → task observation](function-atlas.html#workflow=lese-selected-plan-review) | [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) → [Actions and outputs for a saved object](#world.object_actions) → [Review a selected scene or assembly from World](#build.selected_review) → [Independent read-only Lese host-task scope](#studio.leselang_task_reads) | 本次未登记额外缺口（不表示完成） | The local host explicitly authorizes the plan\. The Rust VM reads the request and job status in separate scopes\. |
+| [Diagnostic → source edit and Save → review the original target](function-atlas.html#workflow=selected-build-repair) | [Review a selected scene or assembly from World](#build.selected_review) → [当前构建任务的问题筛选与来源导航](#build.task-problems) → [Repair a diagnostic and review the original build target](#build.diagnostic_repair) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) | 本次未登记额外缺口（不表示完成） | The editor verifies the saved source, including a member distinct from the assembly entry\. Saving alone starts no plan\. |
+| [Native diagnostic → saved source repair → fresh plan request](function-atlas.html#workflow=lese-build-diagnostic) | [Independent read-only Lese host-task scope](#studio.leselang_task_reads) → [Repair a diagnostic and review the original build target](#build.diagnostic_repair) → [Actions and outputs for a saved object](#world.object_actions) → [Review a selected scene or assembly from World](#build.selected_review) | 本次未登记额外缺口（不表示完成） | Two independent VM reads frame the ordinary author Save\. The local host submits each plan explicitly\. |
+| [Plan issue → saved fix → review → new issue navigation](function-atlas.html#workflow=consecutive-plan-changes) | [Review a selected scene or assembly from World](#build.selected_review) → [Repair a diagnostic and review the original build target](#build.diagnostic_repair) → [Compare consecutive plan diagnostics](#build.diagnostic_changes) → [当前构建任务的问题筛选与来源导航](#build.task-problems) | 本次未登记额外缺口（不表示完成） | Resolved rows are historical labels\. Only a current issue can open the latest saved source\. |
+| [Previous task ID → explicit review → native comparison](function-atlas.html#workflow=lese-plan-changes) | [Independent read-only Lese host-task scope](#studio.leselang_task_reads) → [Review a selected scene or assembly from World](#build.selected_review) → [Compare consecutive plan diagnostics](#build.diagnostic_changes) | 本次未登记额外缺口（不表示完成） | The VM receives grouped indices\. The host owns submission and permits only one predecessor\. |
+| [Compare → filter → step through saved sources → recheck](function-atlas.html#workflow=filtered-source-navigation) | [Compare consecutive plan diagnostics](#build.diagnostic_changes) → [当前构建任务的问题筛选与来源导航](#build.task-problems) → [Filter problems and navigate saved sources](#build.diagnostic_navigation) → [Repair a diagnostic and review the original build target](#build.diagnostic_repair) | 本次未登记额外缺口（不表示完成） | A successful Save retires the navigation order\. The next review remains explicit\. |
+| [Current task → eligible indices → individual diagnostics](function-atlas.html#workflow=lese-diagnostic-indices) | [Independent read-only Lese host-task scope](#studio.leselang_task_reads) → [Compare consecutive plan diagnostics](#build.diagnostic_changes) → [Filter problems and navigate saved sources](#build.diagnostic_navigation) | 本次未登记额外缺口（不表示完成） | Change groups require the preceding plan ID\. The worker reads data and leaves editor control to the host\. |
 
 ## 功能与实现切片
 
@@ -2317,7 +2329,7 @@
 | 交互与渲染 | **独立问题列表、三语筛选与稳定行节点**；视图维护筛选、展开状态和导航归属，不传递构建任务对象。 | 4 / 4 / 3 / 3 | [docs/test-results/project-problems/browser-1791870888844/report\.json](../docs/test-results/project-problems/browser-1791870888844/report.json)、[docs/test-results/project-problems/full-final\.log](../docs/test-results/project-problems/full-final.log)、[docs/test-results/project-problems/resources\.json](../docs/test-results/project-problems/resources.json) |
 | 交互与渲染 | **任务观察映射与异步来源归属核对**；宿主把现有诊断映射为独立快照，读取／摘要后重验结果归属，再交接现有来源与焦点逻辑。 | 4 / 4 / 3 / 3 | [docs/test-results/project-problems/browser-1791870888844/report\.json](../docs/test-results/project-problems/browser-1791870888844/report.json)、[docs/test-results/project-problems/full-final\.log](../docs/test-results/project-problems/full-final.log)、[docs/test-results/project-problems/resources\.json](../docs/test-results/project-problems/resources.json) |
 
-平台：Linux本机服务与真实Chrome、桌面／移动仅准备资源，移动构建入口及设备另验。边界：只消费当前任务最多256条诊断，保留原序和重复项，不汇总工程、历史或持续检查。任务场景独立于场景选择器。；纯规则严格捕获任务标量与来源信息，按严重度、文件、字段、代码、原消息及当前翻译进行字面筛选；原始详情为最多8192码元摘录。；独立视图只取得快照、可用状态、来源令牌与受守护导航接口；筛选／详情／语言变化不读取文件、保存或执行引擎。；同一任务等价轮询保留查询、输入选区和详情节点；新任务／后端／窗口会话清理旧状态。结果变化或当前条目不可用时撤销旧导航。；主编辑宿主在原文读取和摘要计算之后核对任务归属，再沿既有源码修订、精确范围与草稿保护规则定位；关闭窗口后的焦点由正文身份接管。；无来源问题仍显示；无任务、无诊断、筛选无匹配及畸形快照分别说明，不伪造定位。修改／撤销不会认定问题解决，须显式重新检查。；真实Chrome只执行静态计划诊断与来源编辑链路；不提升现有后端执行、LSP或安装设备成熟度。。
+平台：Linux本机服务与真实Chrome、桌面／移动仅准备资源，移动构建入口及设备另验。边界：The current task retains up to 256 diagnostic rows in order, including duplicates. A separate comparison can show read-only locations from one preceding plan. Search and navigation use the current rows.；纯规则严格捕获任务标量与来源信息，按严重度、文件、字段、代码、原消息及当前翻译进行字面筛选；原始详情为最多8192码元摘录。；独立视图只取得快照、可用状态、来源令牌与受守护导航接口；筛选／详情／语言变化不读取文件、保存或执行引擎。；同一任务等价轮询保留查询、输入选区和详情节点；新任务／后端／窗口会话清理旧状态。结果变化或当前条目不可用时撤销旧导航。；主编辑宿主在原文读取和摘要计算之后核对任务归属，再沿既有源码修订、精确范围与草稿保护规则定位；关闭窗口后的焦点由正文身份接管。；无来源问题仍显示；无任务、无诊断、筛选无匹配及畸形快照分别说明，不伪造定位。修改／撤销不会认定问题解决，须显式重新检查。；真实Chrome只执行静态计划诊断与来源编辑链路；不提升现有后端执行、LSP或安装设备成熟度。。
 
 下一步：继续独立设计跨任务问题归档、工程诊断汇总与标准文档／LSP端口，不由只读列表隐式运行检查。
 
@@ -4225,9 +4237,9 @@
 | 可移植 JS 语义 | **Exact independent task-read signatures and readiness contract**；Three task-only scalar operations and a distinct read grant/union; default22 World declarations and proposal capabilities remain unchanged\. | 4 / 4 / 3 / 2 | [docs/test-results/project-job-output/host-summary\.json](../docs/test-results/project-job-output/host-summary.json)、[docs/test-results/project-job-output/ui-final\.log](../docs/test-results/project-job-output/ui-final.log)、[docs/test-results/project-job-output/lese-summary\.json](../docs/test-results/project-job-output/lese-summary.json) |
 | 本机服务与适配 | **Shared host-task callbacks with isolated grants and verified Rust VM carrier**；Trusted narrow reads, entry/final identity and consumer cancellation through the existing external Rust worker; host/domain implementation remains JavaScript\. | 4 / 4 / 3 / 2 | [docs/test-results/project-job-output/host-summary\.json](../docs/test-results/project-job-output/host-summary.json)、[docs/test-results/project-job-output/ui-final\.log](../docs/test-results/project-job-output/ui-final.log)、[docs/test-results/project-job-output/lese-summary\.json](../docs/test-results/project-job-output/lese-summary.json) |
 
-平台：Linux Node24 shared job service and local HTTP、Actual external Rust compiler/VM worker4; graphical Lese dialog remains saved-World-only, standalone CLI has no cross-process GUI task access。边界：New independent host-task scope has only current, summary and logs under studio.task.read. Original22 saved-World operation signatures, grants, proposal publishers and worker/profile remain unchanged; task callbacks themselves remain JavaScript.；Exact task and World request unions reject mixed fields, proposal opt-in and runtime/tool overrides. Discovery separately reports runtime, trusted output-port and strict-true policy readiness without World capture or VM launch.；Entry/final checks bind job/backend/kind and admitted build/snapshot IDs. Missing IDs remain null; status/phase/output may advance. Wrong or replaced IDs, disposal, cancellation and policy exceptions reject results.；The injected closure shares currentTask/readOutput with the ordinary build reader. Logs request at most256 UTF-16 units, disable event bodies, retain precise safe-integer cursors and return complete JSON within4KiB or fail explicitly.；RealRust VM and actualHTTP reads work while the disposable author root is offline, with unchanged author hashes and zero World reads/commands. Independent throw-policy probes fail closed;256NUL log units produce a complete2012-byte scalar.；Canceling task inspection retires only that VM consumer. Starting/canceling jobs, raw event bodies, full runtime/build results and author writes remain unmapped; no GUI task mode, cross-process task manager, Lese WASM or native Studio host is introduced.。
+平台：Linux Node24 shared job service and local HTTP、Actual external Rust compiler/VM worker4; graphical Lese dialog remains saved-World-only, standalone CLI has no cross-process GUI task access。边界：The host-task registry exposes six reads under studio.task.read. They cover the current task, summary, bounded logs, an individual diagnostic, a comparison of consecutive plans and filtered diagnostic indices. The 32 default World operations, grants and publishers remain separate.；Exact task and World request unions reject mixed fields, proposal opt-in and runtime/tool overrides. Discovery separately reports runtime, trusted output-port and strict-true policy readiness without World capture or VM launch.；Entry/final checks bind job/backend/kind and admitted build/snapshot IDs. Missing IDs remain null; status/phase/output may advance. Wrong or replaced IDs, disposal, cancellation and policy exceptions reject results.；The injected closure shares currentTask/readOutput with the ordinary build reader. Logs request at most256 UTF-16 units, disable event bodies, retain precise safe-integer cursors and return complete JSON within4KiB or fail explicitly.；RealRust VM and actualHTTP reads work while the disposable author root is offline, with unchanged author hashes and zero World reads/commands. Independent throw-policy probes fail closed;256NUL log units produce a complete2012-byte scalar.；Canceling task inspection retires only that VM consumer. Starting/canceling jobs, raw event bodies, full runtime/build results and author writes remain unmapped; no GUI task mode, cross-process task manager, Lese WASM or native Studio host is introduced.。
 
-下一步：Add further task control only as explicitly typed, effect-specific operations with independent admission/cancel/result contracts; preserve the shared domain service when replacing the host, and do not infer full control from these three reads.
+下一步：Preserve task ownership and cancellation checks when adding new operations or replacing the host.
 
 <a id="studio.native_json_source_locations"></a>
 ### Bounded Rust JSON source-location computation
@@ -4349,6 +4361,129 @@
 平台：Linux development checkout with Python 3 and Git、Extracted full source trees retain non-Git packaging。边界：Local sparse checkout is opt-in. Only matching committed and indexed regular files outside required evidence can be omitted. An independent sparse profile is preserved.；Full packaging reads omitted objects locally. Lean delivery includes a recovery index and needs matching source history for offline evidence audits.；Platform staging cleanup keeps the shared core and runtime download. This developer workflow exposes no author, player, Lese or installer mutation authority.。
 
 下一步：Verify checkout and packaging on additional Git and operating-system combinations before making portability claims.
+
+<a id="world.object_actions"></a>
+### Actions and outputs for a saved object
+
+`world.object_actions` · 创作与工程 · 未发布工作树
+
+入口：Select saved object → recognize the source declaration → check host services and tool presence → display applicable outputs
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Saved target recognition and object action receipt**；Map source and host facts to exact ordered rows\. Reconstruct and check the receipt before display or VM use\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
+| 本机服务与适配 | **Object action queries on the local host and CLI**；Bind a saved source to export eligibility, build recognition and passive tool availability without creating a job\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
+| 交互与渲染 | **On-demand output list in the object inspector**；A collapsed inspector reads one saved selection and retires stale replies without taking ownership of a draft\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/world-browser\.test\.mjs](../scripts/tests/world-browser.test.mjs) |
+| 本机服务与适配 | **Independent Lese object action read**；Offer one typed World read in the object-actions scope with no proposals or execution grants\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/leselang-object-actions\.test\.mjs](../scripts/tests/leselang-object-actions.test.mjs) |
+
+平台：Linux local HTTP editor in Chrome 159, Node 24 CLI and Rust Lese worker 4。边界：Document exports and the complete author backup remain visible without an engine. Only registered Scene2D and project assembly declarations add build operations.；The host checks the local access boundary and tool file availability. A candidate still requires verification. Discovery produces no archive or build, issues no proposal and cannot authorize a job.；The World revision covers saved inputs. Tool and permission facts can change independently. The GUI discards late reads and the VM checks World and source identity.；The default 32 World signatures remain fixed. The separate object-actions registry exposes two reads for discovery and review preparation. Asset and generated project delivery have separate selectors.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="world.scene_authoring"></a>
+### Scene authoring with Build disabled
+
+`world.scene_authoring` · 创作与工程 · 未发布工作树
+
+入口：Open World → create or select a saved Scene2D → inspect seven editor services → review and save → refresh the selection
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Host-independent scene tool availability**；Derive ordered command and reason pairs from host ports and local access\. Check the returned structure against the selected target\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-authoring-independent/README\.md](../docs/test-results/scene-authoring-independent/README.md)、[docs/test-results/scene-authoring-independent/verification\.json](../docs/test-results/scene-authoring-independent/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
+| 本机服务与适配 | **Local camera and HUD editor service**；Share revision-checked camera and HUD document inspection and updates across local authoring and Build requests\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-authoring-independent/README\.md](../docs/test-results/scene-authoring-independent/README.md)、[docs/test-results/scene-authoring-independent/verification\.json](../docs/test-results/scene-authoring-independent/verification.json)、[scripts/tests/scene-author-documents\.test\.mjs](../scripts/tests/scene-author-documents.test.mjs) |
+| 交互与渲染 | **Scene editors shared by World and Build**；Launch each editor with its own session and saved selection\. Recheck revisions before saving and refresh the originating view\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-authoring-independent/README\.md](../docs/test-results/scene-authoring-independent/README.md)、[docs/test-results/scene-authoring-independent/verification\.json](../docs/test-results/scene-authoring-independent/verification.json)、[scripts/tests/world-browser\.test\.mjs](../scripts/tests/world-browser.test.mjs) |
+| 本机服务与适配 | **Editor availability in CLI, HTTP and native Lese reads**；Use the saved object action read to carry the same seven editor offers without widening the default Lese registry\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-authoring-independent/README\.md](../docs/test-results/scene-authoring-independent/README.md)、[docs/test-results/scene-authoring-independent/verification\.json](../docs/test-results/scene-authoring-independent/verification.json)、[scripts/tests/leselang-object-actions\.test\.mjs](../scripts/tests/leselang-object-actions.test.mjs) |
+
+平台：Linux local HTTP editor in Chrome 159, Node 24 CLI and Rust Lese worker 4。边界：World and Build share editor dialogs. The selected scene, drafts, busy state, source navigation and refresh belong to each launcher.；Availability depends on commands, inspection ports and local access. Opening a form issues no write. First creation uses the existing World transactions.；Camera and HUD edits require the scene and document revisions. The script continuation, preview and engine execution remain in Build.；The object-actions scope returns the same authoring rows. It cannot apply edits or start jobs.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="world.saved_targets"></a>
+### Saved selection across document sharing and build replay
+
+`world.saved_targets` · 创作与工程 · 未发布工作树
+
+入口：Select an object → inspect outputs → review a reading copy against its saved revision, or reconstruct an executable target from its own snapshot
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Saved source identity and target lookup**；Bind object and World identity to the exact saved path, registration and source revision\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/workload-architecture-smoke\.mjs](../scripts/tests/workload-architecture-smoke.mjs) |
+| 可移植 JS 语义 | **Shared plan resolution for fresh and frozen inputs**；Plan from one supplied observation, keeping editor-only model metadata separate from the frozen payload\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/project-assembly-snapshot\.test\.mjs](../scripts/tests/project-assembly-snapshot.test.mjs) |
+| 本机服务与适配 | **Revision-checked document export from a World selection**；Recheck four fields from the object action receipt, reuse one registry capture and verify each source while preparing the archive\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/export\.test\.mjs](../scripts/tests/export.test.mjs) |
+| 交互与渲染 | **Review another document without switching the active editor**；Open the existing export dialog for the selected object, retire stale responses and restore ordinary choices on exit\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/export-browser\.test\.mjs](../scripts/tests/export-browser.test.mjs) |
+
+平台：Linux x86_64, local Node 24 editor, Chrome 159, Rust Lese worker 4, Godot and Bevy。边界：The World inspector opens HTML and Markdown export with the saved object while a separate source stays active. Backup, generation and execution still use their own entry points.；The host rechecks World and source revisions. A path-derived document stays shareable without gaining executable registration. The Lese object action read can identify a selection but cannot create a job.；Fresh builds and frozen reconstruction share the selector and planner. Animation preflight is specific to fresh builds. Draft and recipe previews are independent.；Snapshot and document package formats are unchanged. Backend fingerprints track the new source dependency.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="build.selected_review"></a>
+### Review a selected scene or assembly from World
+
+`build.selected_review` · 创作与工程 · 未发布工作树
+
+入口：World & objects → Actions and outputs → Review build plan → Go to Build and run
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Typed review request and matching plan response**；Prepare a plan request from a saved directory\. Verify the target, task, source, snapshot and backend before transfer\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
+| 本机服务与适配 | **Selected plan admission and snapshot capture**；Recheck the registration and saved World before allocating a job and again on the snapshot inputs\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[scripts/tests/project-build-service\.test\.mjs](../scripts/tests/project-build-service.test.mjs) |
+| 本机服务与适配 | **Read-only Lese request preparation**；Expose studio\.object\.build\_review under the existing World read grant\. A separate host request starts the plan\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[scripts/tests/leselang-object-actions\.test\.mjs](../scripts/tests/leselang-object-actions.test.mjs) |
+| 交互与渲染 | **World selection to Build review and explicit handoff**；Open a constrained review with diagnostics and cancellation\. Preserve the selected object and transfer the reviewed plan on confirmation\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[scripts/tests/project-build-ui\.test\.mjs](../scripts/tests/project-build-ui.test.mjs) |
+
+平台：Linux x86_64, Node 24 local editor, Chrome 159, Rust Lese worker 4 and Godot 4.7.2。边界：Review requires an explicit request. It preserves the active source and accepts a registered scene or project assembly with the same saved World and source revisions.；A missing engine does not block a plan. The host checks local access, identity and job ownership. Generation and execution need separate requests.；The Lese object-actions scope prepares a read-only request. The separate host-task scope reads status and individual diagnostics. Neither scope starts or cancels a job.；The browser test generated a real Godot project once. The new entry has no installed, mobile or Bevy generation acceptance.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="build.diagnostic_repair"></a>
+### Repair a diagnostic and review the original build target
+
+`build.diagnostic_repair` · 创作与工程 · 未发布工作树
+
+入口：Current task problems → Open source → Save → Review target again → Back to source
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Build diagnostic and saved target resolution**；Separate the original target from the failing source\. Resolve the original ID and registered path against a new World and the saved revision\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-repair/README\.md](../docs/test-results/world-build-repair/README.md)、[docs/test-results/world-build-repair/verification\.json](../docs/test-results/world-build-repair/verification.json)、[scripts/tests/build-diagnostic\.test\.mjs](../scripts/tests/build-diagnostic.test.mjs) |
+| 本机服务与适配 | **Read one diagnostic through the shared task owner**；Expose studio\.task\.diagnostic under studio\.task\.read with a current job ID, a bounded index and a complete 4 KiB result limit\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-repair/README\.md](../docs/test-results/world-build-repair/README.md)、[docs/test-results/world-build-repair/verification\.json](../docs/test-results/world-build-repair/verification.json)、[scripts/tests/leselang-task-service\.test\.mjs](../scripts/tests/leselang-task-service.test.mjs) |
+| 交互与渲染 | **Source repair and return to the original review**；Keep the return action with the active editor session\. Retire obsolete reads and request a new selected review only on an explicit click\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-repair/README\.md](../docs/test-results/world-build-repair/README.md)、[docs/test-results/world-build-repair/verification\.json](../docs/test-results/world-build-repair/verification.json)、[scripts/tests/build-repair-ui\.test\.mjs](../scripts/tests/build-repair-ui.test.mjs) |
+
+平台：Linux x86_64 local editor, Node 24, Chrome 159 and the protocol 4 Rust Lese worker。边界：A completed plan or build supplies a registered scene or assembly and a saved diagnostic location. Runtime jobs and frozen-only targets have no return shortcut.；The editor holds a temporary return within the same source session. The ordinary Save can advance the saved revision. It starts no new job.；An explicit review checks fresh source and target revisions before requesting one plan for the original target. An external member edit blocked admission.；The native VM reads one diagnostic in host-task and prepares the new plan request separately in object-actions. Author edits, job dispatch and cancellation remain host actions.；The browser repair test ended at a plan. Separate tests verified explicit Godot generation from a selected plan. Installed, Bevy and mobile acceptance remain open.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="build.diagnostic_changes"></a>
+### Compare consecutive plan diagnostics
+
+`build.diagnostic_changes` · 创作与工程 · 未发布工作树
+
+入口：Review a target → edit a reported field → Save → Review target again → compare resolved, remaining and new issues
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Diagnostic identity and comparison**；Capture a minimal plan report and pair each occurrence once by code, file and field\. Validate both index partitions\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-changes/README\.md](../docs/test-results/build-diagnostic-changes/README.md)、[docs/test-results/build-diagnostic-changes/verification\.json](../docs/test-results/build-diagnostic-changes/verification.json)、[scripts/tests/build-diagnostic-changes\.test\.mjs](../scripts/tests/build-diagnostic-changes.test.mjs) |
+| 本机服务与适配 | **Read a comparison from the current task**；Retain one eligible predecessor and return grouped indices through studio\.task\.diagnostic\_changes with the existing task grant\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-changes/README\.md](../docs/test-results/build-diagnostic-changes/README.md)、[docs/test-results/build-diagnostic-changes/verification\.json](../docs/test-results/build-diagnostic-changes/verification.json)、[scripts/tests/project-build-service\.test\.mjs](../scripts/tests/project-build-service.test.mjs) |
+| 交互与渲染 | **Resolved list and labels on current problems**；Show global change counts, read-only prior locations and labels on navigable current rows\. Update the source editor after review\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-changes/README\.md](../docs/test-results/build-diagnostic-changes/README.md)、[docs/test-results/build-diagnostic-changes/verification\.json](../docs/test-results/build-diagnostic-changes/verification.json)、[scripts/tests/project-problems-ui\.test\.mjs](../scripts/tests/project-problems-ui.test.mjs) |
+
+平台：Linux x86_64, Node 24 local editor, Chrome 159, Rust Lese worker protocol 4。边界：Two complete consecutive plans must agree on workspace, backend and target. Intervening jobs, truncation, cancellation and snapshot conflicts prevent comparison.；The code, source path and property path identify a report entry. Repeated entries pair in report order. A moved property can look new.；Only current rows can navigate. The previous report is private to the session and only grouped indices reach the VM.；No generation-to-plan comparison, persistent history, installed desktop, mobile or Bevy acceptance.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
+
+<a id="build.diagnostic_navigation"></a>
+### Filter problems and navigate saved sources
+
+`build.diagnostic_navigation` · 创作与工程 · 未发布工作树
+
+入口：Current task problems → change, severity and keyword filters → F8 or Shift+F8 → source editor → Save → Review target again
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Ordered diagnostic source indices**；Intersect change and severity with report rows, retaining original indices and skipping sources without a revision\. Support cyclic traversal\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-navigation/README\.md](../docs/test-results/build-diagnostic-navigation/README.md)、[docs/test-results/build-diagnostic-navigation/verification\.json](../docs/test-results/build-diagnostic-navigation/verification.json)、[scripts/tests/build-diagnostic-navigation\.test\.mjs](../scripts/tests/build-diagnostic-navigation.test.mjs) |
+| 本机服务与适配 | **Read eligible diagnostic indices under the task grant**；Resolve changes using the host-owned report and expose studio\.task\.diagnostic\_indices under the existing task read grant\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-navigation/README\.md](../docs/test-results/build-diagnostic-navigation/README.md)、[docs/test-results/build-diagnostic-navigation/verification\.json](../docs/test-results/build-diagnostic-navigation/verification.json)、[scripts/tests/leselang-task-host\.test\.mjs](../scripts/tests/leselang-task-host.test.mjs) |
+| 交互与渲染 | **Filtered source navigation in the review and editor**；Open sources through the current report, then move in captured filter order with buttons and shortcuts\. Preflight the next file before switching\. | 4 / 4 / 3 / 2 | [docs/test-results/build-diagnostic-navigation/README\.md](../docs/test-results/build-diagnostic-navigation/README.md)、[docs/test-results/build-diagnostic-navigation/verification\.json](../docs/test-results/build-diagnostic-navigation/verification.json)、[scripts/tests/project-problems-ui\.test\.mjs](../scripts/tests/project-problems-ui.test.mjs) |
+
+平台：Linux x86_64, Node 24 local editor, Chrome 159 and Rust Lese worker protocol 4。边界：Completed plans and builds supply ordered current rows with a saved path and revision. New and remaining filters require comparable plans.；The step order stays in the current source session. Dirty edits block stepping and a successful Save retires the order. The original review target remains available.；The host-task read returns indices for change and severity. Localized search, keyboard handling and caret placement belong to the view.；The Chrome walk visited two fields in one member. Editor tests covered switching documents. Installed desktop, mobile and Bevy acceptance remain open.。
+
+下一步：Keep compatible user filters on an explicit recheck while rebuilding the navigation order from the new task.
 
 ## 旧功能链路映射
 

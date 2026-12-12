@@ -54,7 +54,7 @@ Undo, review, and capability ownership remain per editor. There is no unified cr
 
 ## Asynchronous source-layout handoff
 
-The working-tree source-layout path uses the existing strict Rust source rules through a real Web Worker. Its operations are limited to source inspection and coordinate patching. Mutable geometry, selection/history and layout save state retain their existing main-thread Rust/WASM and view ownership; composition editors and broader scene/build semantics are not moved by this change.
+The source-layout path uses the existing strict Rust source rules through a real Web Worker. Its operations are limited to source inspection and coordinate patching. Mutable geometry, selection/history and layout save state retain their existing main-thread Rust/WASM and view ownership; composition editors and broader scene/build semantics are not moved by this change.
 
 1. Preview the current unsaved Scene2D source, retaining its source path, exact source revision and saved baseline.
 2. Open draft layout. The async source port inspects that captured source before accepting its instance order and preview geometry.

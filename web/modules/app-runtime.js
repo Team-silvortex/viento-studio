@@ -9,6 +9,7 @@ import { supportsStudioCoreSceneAnimation, supportsStudioCoreAnimationStateTable
 import { readSceneAudioBytes } from './app-scene-audio-media.js';
 import { setupSourceSearch } from './app-source-search.js';
 import { setupSourceHistory } from './app-source-history.js';
+import { setupBuildRepair } from './app-build-repair.js';
 import { setupSourceDiagnostic } from './app-source-diagnostic.js';
 import { revealSourceOffset } from './app-source-reveal.js';
 import { setupSourcePosition } from './app-source-position.js';
@@ -116,6 +117,7 @@ let retainedBehaviorScriptSource = null;
 let sourceIndentationController = null;
 let sourcePositionController = null;
 let sourceDiagnosticController = null;
+let buildRepairController = null;
 let sourceSearchController = null;
 let sourceInteractionEpoch = 0;
 function markSourceInteraction() { sourceInteractionEpoch++; }
@@ -1540,6 +1542,7 @@ function isEditorBusy() {
 }
 
 function invalidateEditorLoads() {
+  buildRepairController?.clear();
   editorLoadToken += 1;
   createTemplateToken += 1;
   state.isLoadingSource = false;
@@ -1573,6 +1576,7 @@ function syncEditorBusyUi() {
     if (editRebuildBtnEl) editRebuildBtnEl.disabled = true;
   }
   syncModeButtons(writeBusy);
+  buildRepairController?.refresh();
   sourceIndentationController?.refresh();
   sourcePositionController?.refresh();
   sourceDiagnosticController?.refresh();
@@ -1828,6 +1832,7 @@ function updateEditUnsavedUi() {
   if (draftState.some((value, index) => value !== scenePreviewDraftState[index])) {
     scenePreviewDraftEpoch++; scenePreviewDraftState = draftState;
   }
+  buildRepairController?.refresh();
   const showUnsaved = inSession && !!state.editHasUnsavedChanges;
   if (editDirtyIndicatorEl) {
     editDirtyIndicatorEl.classList.toggle('is-hidden', !inSession);
@@ -4444,10 +4449,32 @@ async function openScriptUsageSource(source, { isCurrent = () => true } = {}) {
 }
 
 async function openBuildSource(sourcePath, location = null, context = null) {
-  return openSavedSource(sourcePath, location, null, context?.diagnostic, context?.isCurrent);
+  // Check the destination before switching documents. Selecting a document
+  // retires the previous edit session, so finish the read while it still owns
+  // the caret and commit the verified bytes synchronously afterwards.
+  let verified = null;
+  if (context?.stepCurrent) {
+    const doc = getDocBySourcePath(sourcePath);
+    const interaction = sourceInteractionEpoch;
+    const current = () => context.stepCurrent() && context.isCurrent() && interaction === sourceInteractionEpoch
+      && getDocBySourcePath(sourcePath) === doc && isEditModeActive() && !isEditorBusy()
+      && !state.isCreating && !state.editHasUnsavedChanges;
+    if (!doc || !current() || !isEditableSourceAvailable(getSourcePath(doc))) return false;
+    const sourceInfo = await fetchEditableSource(getSourcePath(doc));
+    if (!current() || sourceInfo?.error || typeof sourceInfo?.content !== 'string') return false;
+    const currentRevision = await sourceContentRevision(sourceInfo.content);
+    if (!current() || currentRevision !== location.sourceRevision) return false;
+    verified = { sourceInfo, currentRevision };
+  }
+  return openSavedSource(sourcePath, location, null, context?.diagnostic, context?.isCurrent, verified);
 }
 
-async function openSavedSource(sourcePath, location = null, sourceEdit = null, diagnostic = null, isCurrent = () => true) {
+async function sourceContentRevision(content) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content));
+  return `sha256:${[...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function openSavedSource(sourcePath, location = null, sourceEdit = null, diagnostic = null, isCurrent = () => true, verified = null) {
   if (typeof isCurrent !== 'function' || !isCurrent()) return false;
   if (location?.previewDraft === true) return openSceneDraftSource(sourcePath, location);
   const doc = getDocBySourcePath(sourcePath);
@@ -4474,20 +4501,21 @@ async function openSavedSource(sourcePath, location = null, sourceEdit = null, d
     && isEditModeActive() && isCurrent() && (!sourceEdit || sourceEdit.isCurrent()) && canonicalizeSourcePath(getSourcePath(doc)) === canonicalizeSourcePath(sourcePath);
   state.isLoadingSource = true; setEditorStatus(APP_ERROR_MESSAGES.loadingSource); refreshEditButtons();
   try {
-    const sourceInfo = await fetchEditableSource(getSourcePath(doc));
+    const sourceInfo = verified?.sourceInfo ?? await fetchEditableSource(getSourcePath(doc));
     if (!owns()) return false;
     if (dirty()) { protectDraft(); return sourceEdit ? false : true; }
     if (sourceInfo?.error || typeof sourceInfo?.content !== 'string') { unavailable(); return sourceEdit ? false : true; }
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sourceInfo.content));
+    const currentRevision = verified?.currentRevision ?? await sourceContentRevision(sourceInfo.content);
     if (!owns()) return false;
     if (dirty()) { protectDraft(); return sourceEdit ? false : true; }
-    const currentRevision = `sha256:${[...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
     if (sourceEdit && currentRevision !== sourceEdit.sourceRevision) { unavailable(); return false; }
     const selection = sourceEdit ? { status: 'source' } : sourceLocationSelection(sourceInfo.content, location, currentRevision);
     doc._editorSource = getSourcePath(doc); doc._sourceCachedText = sourceInfo.content;
     doc._sourceLastModified = sourceInfo.lastModified || ''; doc._sourceVersion = sourceInfo.version || '';
     doc._renderSignature = makeDocRenderSignature(doc);
-    activateSourceEditor(doc, getSourcePath(doc), { focus: false });
+    // Keep the textarea and undo stack when stepping within unchanged text.
+    if (!verified || state.activeEditPath !== doc.path || state.editInputMode !== 'source'
+      || getCurrentEditContent() !== sourceInfo.content) activateSourceEditor(doc, getSourcePath(doc), { focus: false });
     if (!owns() || dirty() || getCurrentEditContent() !== sourceInfo.content) return false;
     if (selection.status === 'source') { editEditorEl.setSelectionRange?.(0, 0); setEditorStatus(t('已打开行为原文，可继续编辑参数与信号。')); }
     else if (selection.status === 'exact') {
@@ -4524,6 +4552,7 @@ async function openSavedSource(sourcePath, location = null, sourceEdit = null, d
       editEditorEl.setSelectionRange?.(...locatedRange);
       revealSourceOffset(editEditorEl, locatedContent, locatedRange[0]);
       editEditorEl.scrollIntoView?.({ block: 'nearest' });
+      if (diagnostic) buildRepairController?.revealSteps();
       sourcePositionController?.refresh();
       return true;
     } };
@@ -4736,6 +4765,7 @@ async function saveExistingDoc(options = {}) {
 
   const content = getCurrentEditContent();
   const returnSave = captureSceneScriptSave();
+  const repairSave = buildRepairController?.captureSave();
   setEditorStatus(APP_ERROR_MESSAGES.savingSource);
   if (editSaveBtnEl) {
     editSaveBtnEl.disabled = true;
@@ -4762,6 +4792,7 @@ async function saveExistingDoc(options = {}) {
     });
 
     noteSceneScriptSaved(returnSave, sourcePath, normalizeEditSessionVersion(payload?.version));
+    buildRepairController?.saved(repairSave, canonicalizeSourcePath(sourcePath), normalizeEditSessionVersion(payload?.version));
     if (payload?.currentVersion) {
       const latestVersion = normalizeEditSessionVersion(payload.currentVersion);
       if (latestVersion) {
@@ -6121,6 +6152,32 @@ async function initApp(options = {}) {
     navigateSource: (source, { isCurrent }) => openScriptUsageSource(source, { isCurrent }),
   });
   sceneScriptReturnHost = createSceneScriptReturnHost({ getContext: sceneScriptReturnContext, openSource: openSceneScriptReturnSource });
+  const sceneAuthorPorts = {
+    getContext: () => ({
+      workspace: state.workspace, editable: isEditModeActive(), dirty: state.editHasUnsavedChanges,
+      creating: state.isCreating, busy: isEditorBusy(), referencesAvailable: sceneBehaviorReferencesAvailable === true,
+      audioTracksAvailable: sceneAudioDirectoryAvailable === true, animationClipsAvailable: sceneAnimationDirectoryAvailable === true,
+      nonWorldBusy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting
+        || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
+      path: canonicalizeSourcePath(getSourcePath(getActiveDoc())),
+      sceneDraftPath: state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '',
+      sceneDraftWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source' && state.editHasUnsavedChanges,
+      compositionSourceWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source',
+      sceneDraftToken: `${editorLoadToken}:${scenePreviewDraftEpoch}`,
+    }),
+    getReferences: async payload => {
+      if (sceneBehaviorReferencesAvailable !== true) throw Object.assign(new Error('Scene behavior reference directory is unavailable.'), { errorCode: 'scene_behavior_reference_directory_unavailable' });
+      return inspectSceneBehaviorReferenceDirectory(payload);
+    },
+    getAudioTracks: async payload => {
+      if (sceneAudioDirectoryAvailable !== true) throw Object.assign(new Error('Scene audio directory is unavailable.'), { errorCode: 'scene_audio_directory_unavailable' });
+      return inspectSceneAudioDirectory(payload);
+    },
+    getAnimationClips: async payload => {
+      if (sceneAnimationDirectoryAvailable !== true) throw Object.assign(new Error('Scene animation directory is unavailable.'), { errorCode: 'scene_animation_directory_unavailable' });
+      return inspectSceneAnimationDirectory(payload);
+    },
+  };
   studioSystem = await setupStudioSystem({
     settings: options.settings,
     features: options.features,
@@ -6145,24 +6202,7 @@ async function initApp(options = {}) {
       scene3dCopy: { getContext: scene3DTransformSourceContext, getSource: getScene3DTransformSourceSnapshot, applyDraft: applyScene3DCopyDraft },
       scene3dRemoval: { getContext: scene3DTransformSourceContext, getSource: getScene3DTransformSourceSnapshot, applyDraft: applyScene3DRemovalDraft },
       build: {
-        getContext: () => ({ editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy(), referencesAvailable: sceneBehaviorReferencesAvailable === true, audioTracksAvailable: sceneAudioDirectoryAvailable === true, animationClipsAvailable: sceneAnimationDirectoryAvailable === true,
-          nonWorldBusy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields), path: canonicalizeSourcePath(getSourcePath(getActiveDoc())),
-          sceneDraftPath: state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '',
-          sceneDraftWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source' && state.editHasUnsavedChanges,
-          compositionSourceWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source',
-          sceneDraftToken: `${editorLoadToken}:${scenePreviewDraftEpoch}` }),
-        getReferences: async payload => {
-          if (sceneBehaviorReferencesAvailable !== true) throw Object.assign(new Error('Scene behavior reference directory is unavailable.'), { errorCode: 'scene_behavior_reference_directory_unavailable' });
-          return inspectSceneBehaviorReferenceDirectory(payload);
-        },
-        getAudioTracks: async payload => {
-          if (sceneAudioDirectoryAvailable !== true) throw Object.assign(new Error('Scene audio directory is unavailable.'), { errorCode: 'scene_audio_directory_unavailable' });
-          return inspectSceneAudioDirectory(payload);
-        },
-        getAnimationClips: async payload => {
-          if (sceneAnimationDirectoryAvailable !== true) throw Object.assign(new Error('Scene animation directory is unavailable.'), { errorCode: 'scene_animation_directory_unavailable' });
-          return inspectSceneAnimationDirectory(payload);
-        },
+        ...sceneAuthorPorts,
         getSceneDraft: getScenePreviewDraft,
         applySceneDraft: applySceneSourceLayoutDraft,
         getCompositionSource: getSceneCompositionSource,
@@ -6181,6 +6221,20 @@ async function initApp(options = {}) {
           await loadData(state.activePath, { preferredSourcePath: sourcePath, forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
         },
         openSource: openBuildSource,
+        connectRepair(openReview) {
+          buildRepairController = setupBuildRepair({
+            container: docEditorWrapEl, textarea: editEditorEl, openReview,
+            clearDiagnostic: () => sourceDiagnosticController?.clear(),
+            getContext: () => ({
+              workspaceId: state.workspace?.id, path: canonicalizeSourcePath(state.activeEditSource),
+              session: editorLoadToken, epoch: scenePreviewDraftEpoch, interaction: sourceInteractionEpoch, version: editSessionVersion,
+              editing: isEditModeActive() && state.isEditing && !state.isCreating && state.activeEditPath === state.activePath,
+              sourceMode: state.editInputMode === 'source', dirty: state.editHasUnsavedChanges,
+              busy: isEditorBusy(), saving: state.isSaving,
+            }),
+          });
+          return buildRepairController;
+        },
         openAuthorSource,
       },
       world: {
@@ -6190,7 +6244,8 @@ async function initApp(options = {}) {
           selectDoc(doc.path);
           return state.activePath === doc.path;
         },
-        getContext: () => ({ editable: isEditModeActive(), dirty: state.editHasUnsavedChanges, creating: state.isCreating, busy: isEditorBusy() }),
+        ...sceneAuthorPorts,
+        openAuthorSource,
         setBusy: busy => { state.isMutatingWorld = busy; refreshEditButtons(); },
         applied: handleWorldApplied,
       },
@@ -6239,7 +6294,13 @@ async function initApp(options = {}) {
   });
   onLanguageChange(refreshLanguageUi);
   setStaticUiTexts();
-  state.isSidebarCollapsed = window.matchMedia?.('(max-width: 760px)').matches || false;
+  const narrowEditor = window.matchMedia?.('(max-width: 760px)');
+  state.isSidebarCollapsed = narrowEditor?.matches || false;
+  // A side-by-side catalog turns into an overlay at this breakpoint.
+  // Keep an active source usable when the window shrinks mid-edit.
+  narrowEditor?.addEventListener?.('change', event => {
+    if (event.matches && isInEditSession()) setEditorSidebarCollapsed(true);
+  });
   sidebarToggleBtnEl?.addEventListener('click', () => setEditorSidebarCollapsed(!state.isSidebarCollapsed));
   sidebarBackdropEl?.addEventListener('click', () => setEditorSidebarCollapsed(true));
 

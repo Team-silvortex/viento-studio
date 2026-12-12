@@ -14,7 +14,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   }
   const dialog = document.createElement('dialog'); dialog.id = 'scenePhysics2DCreateDialog'; dialog.className = 'scene-physics2d-create-dialog';
   dialog.setAttribute('aria-labelledby', 'scenePhysics2DCreateTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
-  dialog.innerHTML = `<header class="scene-physics2d-create-header"><h2 id="scenePhysics2DCreateTitle" data-i18n="场景二维物理"></h2><button id="scenePhysics2DCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header class="scene-physics2d-create-header"><h2 id="scenePhysics2DCreateTitle" data-i18n="场景二维物理"></h2><button id="scenePhysics2DCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <div class="scene-physics2d-create-body"><p data-i18n="为已保存的二维场景创建物理体。可逐个添加角色、静态体和传感器，统一审阅完整原文与关系后保存。"></p>
     <p id="scenePhysics2DCreateScene" class="scene-physics2d-create-note"></p><button id="scenePhysics2DCreateRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <section id="scenePhysics2DCreateExisting" hidden><h3 data-i18n="场景已有关联二维物理"></h3><p id="scenePhysics2DCreateManifest"></p><p data-i18n="已有二维物理文档不会重复创建。打开原文后，可使用独立物理字段编辑器。"></p></section>
@@ -142,7 +142,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     }
     el('Status').textContent = t(message); el('Details').textContent = details;
   }
-  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请返回构建后重新打开二维物理设置。'; }
+  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请重新打开二维物理设置。'; }
   async function readContext(generation) {
     const value = await inspect({ sceneObjectId: owner.sceneId });
     return owns(generation) ? captureScenePhysics2DCreationContext(value, owner.sceneId) : null;

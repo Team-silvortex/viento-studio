@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "d93080255a0cd8678fd19f193c8ee2940c40773e",
+  "scope": "Working tree after 0.3.6, World scene editor availability, camera save and companion regressions",
+  "node": "v24.21.0",
+  "platform": "linux",
+  "browser": "Chrome/159.0.8154.58",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "workerProtocol": 4,
+  "godot": "4.7.2-viento-audiofix1",
+  "archiveHelper": "cargo build --offline --locked --manifest-path src-tauri/Cargo.toml --example workspace-archive --jobs 2",
+  "archiveTauriConfig": {
+    "bundle": {
+      "externalBin": [],
+      "resources": null
+    }
+  },
+  "runs": {
+    "regressions": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/doc-api.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/i18n-coverage.test.mjs",
+        "scripts/tests/i18n-diagnostics.test.mjs",
+        "scripts/tests/i18n.test.mjs",
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-control-ui.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-menu-state-values.test.mjs",
+        "scripts/tests/leselang-menu.test.mjs",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/leselang-physics2d-create.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-progress-service.test.mjs",
+        "scripts/tests/leselang-project-capabilities.test.mjs",
+        "scripts/tests/leselang-runtime.test.mjs",
+        "scripts/tests/leselang-scalar-parameters.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/leselang-source-location.test.mjs",
+        "scripts/tests/leselang-task-control.test.mjs",
+        "scripts/tests/leselang-task-host.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs",
+        "scripts/tests/leselang-tool.test.mjs",
+        "scripts/tests/leselang-transport.test.mjs",
+        "scripts/tests/object-actions.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-build-service.test.mjs",
+        "scripts/tests/project-build-ui.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/scene-animation-create-system-ports.test.mjs",
+        "scripts/tests/scene-animation-create-ui.test.mjs",
+        "scripts/tests/scene-audio-create-system-ports.test.mjs",
+        "scripts/tests/scene-audio-create-ui.test.mjs",
+        "scripts/tests/scene-author-documents.test.mjs",
+        "scripts/tests/scene-author-tools.test.mjs",
+        "scripts/tests/scene-authoring-candidate.test.mjs",
+        "scripts/tests/scene-authoring-ui.test.mjs",
+        "scripts/tests/scene-authoring-workflow.test.mjs",
+        "scripts/tests/scene-authoring.test.mjs",
+        "scripts/tests/scene-behavior-create-animation-transport.test.mjs",
+        "scripts/tests/scene-behavior-create-animation-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-audio-transport.test.mjs",
+        "scripts/tests/scene-behavior-create-audio-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-menu-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-parameters-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-references-transport.test.mjs",
+        "scripts/tests/scene-behavior-create-references-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-scalars-ui.test.mjs",
+        "scripts/tests/scene-behavior-create-ui.test.mjs",
+        "scripts/tests/scene-behavior-creation-system-ports.test.mjs",
+        "scripts/tests/scene-camera2d-documents.test.mjs",
+        "scripts/tests/scene-camera2d-framing-host.test.mjs",
+        "scripts/tests/scene-camera2d-limits-author.test.mjs",
+        "scripts/tests/scene-camera2d-ui.test.mjs",
+        "scripts/tests/scene-create-ui.test.mjs",
+        "scripts/tests/scene-edit-ui.test.mjs",
+        "scripts/tests/scene-hud2d-documents.test.mjs",
+        "scripts/tests/scene-hud2d-ui.test.mjs",
+        "scripts/tests/scene-physics2d-create-system-ports.test.mjs",
+        "scripts/tests/scene-physics2d-create-ui.test.mjs",
+        "scripts/tests/studio-modules.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/world-read-services.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 183.557,
+      "peakSampledTreeRssBytes": 1225142272,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 830,
+        "pass": 829,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1
+      }
+    },
+    "archive": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/scene-authoring.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 10.623,
+      "peakSampledTreeRssBytes": 1106157568,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "world": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/scene-author-tools.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.293,
+      "peakSampledTreeRssBytes": 210329600,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 61,
+        "pass": 61,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "settings": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/project-capabilities-ui.test.mjs",
+        "scripts/tests/desktop-close.test.mjs",
+        "scripts/tests/editor-dialogs.test.mjs",
+        "scripts/tests/i18n-diagnostics.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 3.73,
+      "peakSampledTreeRssBytes": 272822272,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null,
+      "tap": {
+        "tests": 45,
+        "pass": 45,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "matrix": {
+      "args": [
+        "scripts/tests/workload-architecture-smoke.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 4.546,
+      "peakSampledTreeRssBytes": 141377536,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "browser": {
+      "args": [
+        "scripts/tests/scene-authoring-independent-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 3.942,
+      "peakSampledTreeRssBytes": 1969090560,
+      "peakSampledTreePssBytes": 1012412416,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 17
+    },
+    "mixed": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "<chrome>"
+      ],
+      "exitCode": 0,
+      "seconds": 6.271,
+      "peakSampledTreeRssBytes": 1828315136,
+      "peakSampledTreePssBytes": 872899584,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null,
+      "checks": 41
+    },
+    "scriptReturn": {
+      "driverSha256": "fe5cd1add86054dcc9ae59cf6c76bad6ae0bd606302a188c024b494315c604a7",
+      "godotSha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "cases": [
+        {
+          "name": "success",
+          "ok": true,
+          "steps": [
+            "The continuation opens the normal starter picker; Apply creates only an ordinary draft and Save adds exactly the unchanged official signal TXT plus its registration.",
+            "Explicit Return refreshes the catalog after Save while retaining the same staged identities and second instance; no source is automatically selected. Explicit source selection, Review and Save create the first behavior, and ordinary event mapping Save persists only its reviewed manifest.",
+            "The sole real Godot plan, build and headless run emit context_ready from the second actual scene instance with that exact stable binding and unchanged official signal arguments."
+          ]
+        },
+        {
+          "name": "cancel",
+          "ok": true,
+          "steps": [
+            "Cancelling the starter picker creates no document; explicit Return restores the same Bevy profile, path, object and binding identities and second instance.",
+            "Creating then cancelling the ordinary Rust TXT draft also writes nothing and preserves the original configuration through explicit Return.",
+            "Explicitly discarding the final staged continuation clears the return action and leaves all two-document author bytes unchanged."
+          ]
+        },
+        {
+          "name": "changed-source",
+          "ok": true,
+          "steps": [
+            "The continuation opens the normal starter picker; Apply creates only an ordinary draft and Save adds exactly the unchanged official signal TXT plus its registration.",
+            "A genuine concurrent scene save rejects Return without creating or binding a behavior. Restoring those scene bytes through the same ordinary API permits a second explicit Return, proving that every original local field and stable identity survived the refusal."
+          ]
+        }
+      ]
+    }
+  },
+  "initialSkipsPassedInFollowUp": [
+    "native blank creation → authored scene → Node and Rust complete archive restores preserve build identity and every file"
+  ],
+  "sourceSha256": {
+    "engine/build-target-document.mjs": "6cbf5a5ba9d9a5264ced5cd60772298ae827a6d290f394fe966b5faeb63e4a8f",
+    "engine/leselang-control-manifest.mjs": "3bc07952346e0219c40afb27f94b683d70ebef5b5e8f557086ad4fcf82e33835",
+    "engine/leselang-control.mjs": "79bdf415806eb352733dd72e996c952a0a929917f89b34c032c5a4792e50a798",
+    "engine/object-actions.mjs": "55b62e5279fc7623f159eefdef6925f4a2849ccc879d2d33b5f8f5c43b0f071c",
+    "engine/project-capabilities.mjs": "596d87d65a02040615f6e49bb1d48be0f6abdddf324dc60eb37605edaccecb29",
+    "engine/saved-query-data.mjs": "ae5cdd75a8cdcb4600265e690415c09c30cdbd2a2b1a730e4883f20a67651aa2",
+    "engine/scene-author-document-contract.mjs": "3fb0867d9624bb3705c475c31cd805e9508f76c8a63afcb5a2eedfea89ed26a6",
+    "engine/scene-authoring-availability.mjs": "fe3b8df4e06d8869c4d8f707e0fb118f92981ffe6eca757b75d71b61787e9287",
+    "engine/studio-modules.mjs": "eb1b3362d19f73ebaa75eb086a86542d9bd76a3da3c28a89473eadc8bbd85d87",
+    "engine/world-query.mjs": "734ad1603e6b89a5fe81398cd4b2b83a12be1c341d197e433c04909029a720a4",
+    "scripts/adapters/node-object-actions.mjs": "6159115ea43bfbae6f3dbbb27643612a457cb158556ca997e25d06726336f41d",
+    "scripts/adapters/node-world-projection.mjs": "720261b7c4a5b079ac066d9cd3e35c94ce1a284b68443633c275c937428bbc49",
+    "scripts/desktop-server.mjs": "4defaf031e2afe2fea258369d373364be425c3dcec3fdd115aacbe1768f79f47",
+    "scripts/doc-site-server.mjs": "f5003b9f86e43b3500d87e725309a2d39dfc0ffba1b0b90fb85c0bc857493faa",
+    "scripts/leselang.mjs": "b442f35548ff674ca7deb5489878906ce495e08e6a6112cd34b8f1d3994c4cc2",
+    "scripts/lib/doc-api-service.mjs": "d9734fbb1defd6809e969d3fdc83ee66b647c4d9ca6f98b0286d606e1c2e7768",
+    "scripts/lib/doc-server-routes.mjs": "7ee52291509275b2b952442bd54536be639318c6748e2fa182d3dcacb7a50b0c",
+    "scripts/lib/document-share-source.mjs": "84e69fc0c853d74e4c9410b5f15e959a03d9d405c90f39aeacb66ce224a2e165",
+    "scripts/lib/export-package.mjs": "4e0c5061aacbdf2ff774735f3a0d5ec7c53c293dee508b280dc2541e01da058b",
+    "scripts/lib/leselang-service.mjs": "6b5b14aab42149a1960ccba85b87897a16ce6ef54ecf499e2e6ce23c0add584b",
+    "scripts/lib/project-build-service.mjs": "8fa5c7f16a88069bab69c8769dd12340035038f37887ccb7f99fb1123bd4e287",
+    "scripts/lib/scene-author-documents.mjs": "838c40cad20555f1ebd9c89098fa0473c15ef5c89c0e78c972c386d538d7009a",
+    "scripts/lib/studio-world-read-services.mjs": "4f5972a2ca60f6e19462a83c55441ac90c710ff0384549d6a4ae9e724e05e46f",
+    "scripts/tests/dialog-harness.mjs": "2595f1a7e57e90ecdc5f4dec663cbe449cf63f538862c7016fa3718df5aa4791",
+    "scripts/tests/leselang-http.test.mjs": "9f3026c8427a931262d17e077198668a85d3d8d4ff260e9fe8b5d7f23111ebd6",
+    "scripts/tests/leselang-object-actions.test.mjs": "258fde391184a8fb78822058c9c4135c54b2f659aa747943ca3b94c565d183a9",
+    "scripts/tests/object-actions.test.mjs": "39278748a9575f8412c1052b7280c34de7aaa2b00b7b2102429b7e409fcb35f2",
+    "scripts/tests/project-capabilities-smoke.mjs": "80e09613ea7db8ffae8bf37bdf8f01cfff3ade1f02aca1901863c7e15c236fc2",
+    "scripts/tests/project-capabilities-ui.test.mjs": "d72476756fa0ae0dadb810e01926bc02b962370801cb4d62e482ccfcdbaf3c10",
+    "scripts/tests/scene-author-documents.test.mjs": "5252c36c97f0095773eee7807bac7e8b325f90e9be5e9754257add9bf5f47cd9",
+    "scripts/tests/scene-author-tools.test.mjs": "8acc178d49da201301917bc946c83b59394c1db5f01c60dfc88c995777f39ee5",
+    "scripts/tests/scene-authoring-independent-smoke.mjs": "df49dc97f7eb7c6b50874c4cf83c284584aeabc9d66bda9cfdfd375c8dc2f7e6",
+    "scripts/tests/scene-create-ui.test.mjs": "7c2687496ce8da36b1366c4ee0d8c233e9c29f2b25a82c441e4524df8f06f00f",
+    "scripts/tests/studio-modules.test.mjs": "413249cacd2c3c1fb198b7e9f0a8370c0b1f098395eae993c919a08711dc0a16",
+    "scripts/tests/studio-system-ui.test.mjs": "70fb099c4ff0ea16b88eeb8cc1267c9aed81bd948a1bd6cd75dc2cfa2579872d",
+    "scripts/tests/workload-architecture-smoke.mjs": "520c0ae48dfd99fe847df78c8ddcfe73330304f8289bfe2c0ff3d63fad992546",
+    "scripts/tests/world-browser.test.mjs": "c821ee786f00ee28a4b2e287c2a11ce8e611ec753fded899dc1194b32995d961",
+    "scripts/world.mjs": "60527fafc3c92224fc319b4c6f7a12274702bb2dc6c6b055853897ddd0673f4d",
+    "web/i18n/en.js": "ea551ef8ceb735d4e5ff933e38c9487291cb883115efb011d623634b0d522368",
+    "web/i18n/ja.js": "551ca8d15f83bd5acc6c393beb3eb966226e66cac14090e43ea59e516868828b",
+    "web/modules/app-doc-service.js": "490a4af40502ce87a8fe0f1a1376c8d49ac51ad343ff959de06a764a5dbdb929",
+    "web/modules/app-object-actions.js": "ab3f7d942dfd4c0c6d31c9a5a59c1e05d8166c36f320d177e4b84034c705fbc5",
+    "web/modules/app-project-build.js": "95e73cb0d7b622637fd4093e70e26e879dfaa6ddd1d7863f37d077cd1e1a1fa9",
+    "web/modules/app-project-settings.js": "d906f94603016e7bcd4f0cba831ff0f5ace7aa962f40d42cf4001b45f16d72c8",
+    "web/modules/app-runtime.js": "f1132e79f05321f203ed69a13762d7dc884655b1f79f8dd661df79adf7952bb1",
+    "web/modules/app-scene-animation-create.js": "0401ea5590aaa789098e8ea48b57915f511018fe7b3a1ab7a53582f628c34bee",
+    "web/modules/app-scene-audio-create.js": "1c046d501ce043f6d76b48947bc711bf8ff86968d14ddcecba855c448089f5d9",
+    "web/modules/app-scene-author-tools.js": "79ae9a89653001ec19baa6e21ca9947904fa2aef33839dcc9b259d7f95e69aee",
+    "web/modules/app-scene-behavior-create.js": "e5ad5be8482261d3f83e529020afbb7fd96dab453afa4a71aeca2a479cf20be4",
+    "web/modules/app-scene-camera2d.js": "36de2a248a5940dbc195f7f284908c6847ab6fdbb91deb7e1bb46b00c60014d6",
+    "web/modules/app-scene-create.js": "c1b0b9b5c06c482b4497135bbd64d9896385b396f5feefd599b862a871b0966a",
+    "web/modules/app-scene-hud2d.js": "9b09e0ec1898852bfbc396964e77be09f20ae8e9d4254d63521c2c75b404e945",
+    "web/modules/app-scene-physics2d-create.js": "a98204998a38f9b5d51bbd871e69b6655afd797c6389ede78c84eb250d97a517",
+    "web/modules/app-studio-system.js": "10f3c27da731a67449f359419153ae990b83138ee669983da28edb89410c27e3",
+    "web/modules/app-world-browser.js": "0bf9550c87f4e3f1e21f918ea11ff2c09b3e8426468ce55c603f040b4175dec5",
+    "web/modules/app-world-scene-authoring.js": "dd05ae8917f49e3de69e70df3dee1d47571a7f9e836f5aec403279a0453aaf05",
+    "web/world-browser.css": "949700428f4ae2b6af1ed00ca8a8b14529f1bed25a8ebc41a679f686fed727ef"
+  },
+  "evidenceSha256": {
+    "regressions.tap.gz": "eaa659f134baa3c15f90161bf2dca3878b6669858015fa6f4b80b0fda8a990f6",
+    "archive.tap.gz": "b44963334fe0ad91171aebfa683f90a414c451382018484f107895fb353bc350",
+    "world.tap.gz": "11f95ee6b063e74941d43e407d2385b31f7246993f352faeca59f5ccea596450",
+    "settings.tap.gz": "9725945f8377744e878591d816f0a1ea2836b5d666080e380c8b6e7611f9918a",
+    "matrix.json.gz": "d4cd078967340bef97b2c7dd947f655323ee418bc6faf2ceee6b2a67d57e89d4",
+    "browser.json.gz": "7c6fdcda44a2c23311c875130d1e49e13e261330f7f75143fae145db82a047ad",
+    "mixed.json.gz": "a570a75030e665ec553d9760c42b0ba4d6bcb8922037e4c4654bc336561e8942"
+  }
+}

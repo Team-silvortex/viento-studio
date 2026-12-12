@@ -9,6 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixture, write, node, serve, request } from './helpers.mjs';
 import { readRegistry, registerWorkspace, writeJson, assertPortableFileTree } from '../lib/workspace.mjs';
 import { PROJECT_DEFAULTS } from '../lib/project-layout.mjs';
+import { savedTargetIdentity } from '../../engine/saved-target.mjs';
+import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
 import { exportFileName, planExport, writeExportZip } from '../lib/export-package.mjs';
 import { createExportService } from '../lib/export-service.mjs';
 import { t as translate } from '../../web/i18n/index.js';
@@ -77,6 +79,77 @@ async function project(t, version = 3) {
   await write(root, '.viento/cache/secret.txt', 'cache is not portable');
   return { root, documents, image, video, audio, owner, child };
 }
+
+for (const version of [2, 3]) test('v' + version + ' World selection shares exact registered sources with optional descendants and their media', async t => {
+  const { root, owner, child } = await project(t, version);
+  const query = createWorldQueryService(root);
+  const receipt = await query({ command: 'object.actions', objectId: owner.id });
+  const selection = savedTargetIdentity(receipt);
+  for (const includeChildren of [false, true]) {
+    const plan = await planExport(root, { kind: 'document', format: 'html', selection, includeChildren });
+    const output = path.join(root, 'selected-' + includeChildren + '.zip');
+    await writeExportZip(plan, output);
+    const { files, manifest } = unzip(await fs.readFile(output));
+    const records = includeChildren ? [owner, child] : [owner];
+    assert.deepEqual(manifest.documents.map(row => row.id), records.map(record => record.id));
+    assert.equal(manifest.assets.length, includeChildren ? 3 : 1);
+    for (const record of records) {
+      assert.deepEqual(files.get('sources/' + record.sourcePath), await fs.readFile(path.join(root, record.sourcePath)));
+    }
+    assert.equal(files.has('sources/' + child.sourcePath), includeChildren);
+  }
+});
+
+test('a World selection rejects stale identities and path substitutions instead of falling back to ordinary export', async t => {
+  const { root, owner, child } = await project(t);
+  const receipt = await createWorldQueryService(root)({ command: 'object.actions', objectId: owner.id });
+  const selection = savedTargetIdentity(receipt);
+  const options = { kind: 'document', format: 'markdown', path: owner.sourcePath, selection };
+  const conflict = { statusCode: 409, errorCode: 'export_selection_conflict' };
+  const invalid = { statusCode: 400, errorCode: 'export_selection_invalid' };
+  for (const value of [null, {}, receipt, { ...selection, path: owner.sourcePath }, { ...selection, revision: 'latest' }]) {
+    await assert.rejects(planExport(root, { ...options, selection: value }), invalid);
+  }
+  await assert.rejects(planExport(root, { ...options, kind: 'workspace' }), invalid);
+  await assert.rejects(planExport(root, { ...options, path: child.sourcePath }), conflict);
+  for (const changed of [{ worldId: 'other' }, { objectId: child.id }, { revision: selection.sourceRevision },
+    { sourceRevision: selection.revision }]) {
+    await assert.rejects(planExport(root, { ...options, selection: { ...selection, ...changed } }), conflict);
+  }
+  const planned = await planExport(root, options);
+  await fs.appendFile(path.join(root, child.sourcePath), '\nA later edit');
+  await assert.rejects(planExport(root, options), conflict);
+  await assert.rejects(writeExportZip(planned, path.join(root, 'stale.zip')), { statusCode: 409 });
+  assert.equal((await planExport(root, { kind: 'document', path: owner.sourcePath, format: 'markdown' })).documentCount, 2);
+});
+
+test('a path-derived selection stays shareable without acquiring a registration or executable identity', async t => {
+  const { root, documents } = await project(t);
+  const sourcePath = documents + '/unregistered.json';
+  const content = '\uFEFF{\r\n  "format": "viento-scene2d"\r\n}\r\n';
+  await write(root, sourcePath, content);
+  const query = createWorldQueryService(root);
+  const object = (await query()).objects.find(row => row.documentRefs[0].sourcePath === sourcePath);
+  const receipt = await query({ command: 'object.actions', objectId: object.id });
+  assert.equal(receipt.targetKind, 'document');
+  assert.ok(!receipt.actions.some(row => row.id.startsWith('build.')));
+  const selection = savedTargetIdentity(receipt);
+  const plan = await planExport(root, { kind: 'document', format: 'markdown', selection });
+  const output = path.join(root, 'unregistered.zip');
+  await writeExportZip(plan, output);
+  const { files, manifest } = unzip(await fs.readFile(output));
+  assert.deepEqual(manifest.documents, [{ id: null, depth: 0, sourcePath }]);
+  assert.deepEqual(files.get('sources/' + sourcePath), Buffer.from(content));
+});
+
+test('cancelling a World export during source capture retains the caller cancellation reason', async t => {
+  const { root, owner } = await project(t);
+  const selection = savedTargetIdentity(await createWorldQueryService(root)({ command: 'object.actions', objectId: owner.id }));
+  const controller = new AbortController(), reason = new Error('Cancel selected document');
+  const run = planExport(root, { kind: 'document', format: 'markdown', selection }, controller.signal);
+  controller.abort(reason);
+  await assert.rejects(run, error => error === reason);
+});
 
 test('document exports include owned stories, exact sources and referenced external media in both formats', async (t) => {
   const { root, documents, image, video, audio } = await project(t);

@@ -21,6 +21,7 @@ import { RESOURCE_PACKAGE_API } from '../../engine/resource-package.mjs';
 import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-state.js';
 import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
+import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
 
 export async function inspectScenePhysics2DSpace(payload) {
@@ -81,6 +82,12 @@ export async function inspectSceneBehaviorAuthoring(payload) {
   return (await fetchJsonApiRequest(SCENE_BEHAVIOR_AUTHORING_API_PATH, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   }), 45000, t('核对行为依赖'))).payload;
+}
+
+export async function requestSceneAuthorDocument(payload) {
+  return (await fetchJsonApiRequest(SCENE_AUTHOR_DOCUMENT_API_PATH, withAuthHeaders({
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  }), 45000, t('编辑场景'))).payload;
 }
 
 export async function requestProjectBuildDocument(payload) {

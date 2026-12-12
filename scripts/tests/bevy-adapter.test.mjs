@@ -164,7 +164,7 @@ test('execution fingerprints cover the packaged implementation without depending
   const files = ['scripts/backends/bevy-adapter.mjs', 'scripts/backends/bevy-project.mjs', 'scripts/backends/bevy-project-assembly.mjs', 'scripts/backends/bevy-project-runtime.mjs',
     'engine/project-assembly-plan-contract.mjs', 'engine/project-runtime-events.mjs', 'engine/project-runtime-query.mjs',
     'engine/scene-runtime-events.mjs', 'engine/scene-runtime-query.mjs', 'scripts/adapters/node-project-build.mjs', 'scripts/lib/contained-path.mjs',
-    'engine/scene-control-program.mjs', 'engine/runtime-verification-case.mjs', 'engine/build-plan.mjs', 'engine/build-target.mjs', 'engine/scene-model.mjs', 'engine/backend-capabilities.mjs', 'scripts/adapters/node-execution-backends.mjs',
+    'engine/scene-control-program.mjs', 'engine/runtime-verification-case.mjs', 'engine/build-plan.mjs', 'engine/build-target.mjs', 'engine/saved-target.mjs', 'engine/project-assembly.mjs', 'engine/project-assembly-plan.mjs', 'engine/scene-model.mjs', 'engine/backend-capabilities.mjs', 'scripts/adapters/node-execution-backends.mjs',
     'scripts/adapters/node-runtime-case-suite.mjs', 'scripts/lib/runtime-case-suites.mjs', 'scripts/lib/runtime-case-reports.mjs',
     'engine/runtime-case-suite.mjs', 'engine/runtime-case-suite-contract.mjs', 'engine/runtime-case-document.mjs', 'engine/runtime-case-report.mjs'];
   const identities = await Promise.all(files.map(async file => ({ path: file, sha256: hash(await fs.readFile(new URL(`../../${file}`, import.meta.url))) })));
@@ -173,7 +173,7 @@ test('execution fingerprints cover the packaged implementation without depending
   assert.equal(identities.filter(identity => identity.path === 'engine/scene-model.mjs').length, 1);
   for (const dependency of ['scripts/adapters/node-runtime-case-suite.mjs', 'scripts/lib/runtime-case-suites.mjs',
     'scripts/lib/runtime-case-reports.mjs', 'engine/runtime-case-suite.mjs', 'engine/runtime-case-suite-contract.mjs',
-    'engine/runtime-case-document.mjs', 'engine/runtime-case-report.mjs', 'engine/build-target.mjs', 'engine/scene-model.mjs', 'engine/scene-control-program.mjs', 'engine/runtime-verification-case.mjs', 'engine/project-runtime-query.mjs',
+    'engine/runtime-case-document.mjs', 'engine/runtime-case-report.mjs', 'engine/build-target.mjs', 'engine/saved-target.mjs', 'engine/project-assembly.mjs', 'engine/project-assembly-plan.mjs', 'engine/scene-model.mjs', 'engine/scene-control-program.mjs', 'engine/runtime-verification-case.mjs', 'engine/project-runtime-query.mjs',
     'engine/scene-runtime-query.mjs', 'scripts/adapters/node-project-build.mjs']) {
     assert.equal(identities.filter(identity => identity.path === dependency).length, 1, dependency);
     assert.notEqual(fingerprint.sha256, hash(JSON.stringify(identities.filter(identity => identity.path !== dependency))), dependency);

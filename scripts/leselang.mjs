@@ -9,7 +9,7 @@ import { createLeselangService } from './lib/leselang-service.mjs';
 import { createScenePhysics2DCreationService } from './lib/scene-physics2d-creation-service.mjs';
 import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
 import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
-import { LESELANG_LIMITS } from '../engine/leselang-control.mjs';
+import { LESELANG_LIMITS, LESELANG_ACTION_SCOPE } from '../engine/leselang-control.mjs';
 import { LESELANG_PROGRESS_SCOPE } from '../engine/leselang-progress-control.mjs';
 import { gameProgressIdentity, validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
 import { parseJsonSource } from '../engine/json-source.mjs';
@@ -67,12 +67,17 @@ export async function runLeselang(argv, { signal } = {}) {
     scope: { type: 'string' }, 'progress-profile': { type: 'string' }, 'data-root': { type: 'string' }, 'expected-revision': { type: 'string' },
   } });
   if (Boolean(values.catalog) === Boolean(values.source)) {
-    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
+    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope object-actions] | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
   }
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
   if (values.scope === LESELANG_PROGRESS_SCOPE) return runProgress(values, signal);
-  if (!values.root || values.scope !== undefined || values['progress-profile'] !== undefined || values['data-root'] !== undefined || values['expected-revision'] !== undefined) {
-    throw new Error('Use --root for World control, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
+  const actionRead = values.scope === LESELANG_ACTION_SCOPE;
+  if (actionRead && (values['allow-proposals'] !== undefined || values.catalog && values['expected-revision'] !== undefined)) {
+    throw new Error('Object action discovery is read-only. Only runs accept --expected-revision.');
+  }
+  if (!values.root || !actionRead && (values.scope !== undefined || values['expected-revision'] !== undefined)
+    || values['progress-profile'] !== undefined || values['data-root'] !== undefined) {
+    throw new Error('Use --root for World control or object-actions, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
   }
   const root = await fs.realpath(path.resolve(values.root));
   const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);
@@ -81,11 +86,12 @@ export async function runLeselang(argv, { signal } = {}) {
     inspectPhysics2DCreation: payload => physics.inspect(payload),
     inspectBehaviorCreation: payload => creation.inspect(payload), inspectBehaviorReferences: payload => references.inspect(payload), inspectAnimationDirectory: payload => animation.inspect(payload) });
   try {
-    if (values.catalog) return await service.catalog();
+    if (values.catalog) return await service.catalog(actionRead ? { scope: values.scope } : {}, { signal });
     const { source, arguments: arguments_ } = await readProgram(values);
     const view = await queryWorld({ command: 'world.inspect' });
     const result = await service.run({ source, arguments: arguments_, expectedWorldId: view.worldId,
-      expectedRevision: view.revision, allowProposals: values['allow-proposals'] === true }, { signal });
+      expectedRevision: values['expected-revision'] ?? view.revision,
+      ...(actionRead ? { scope: values.scope } : { allowProposals: values['allow-proposals'] === true }) }, { signal });
     // This process has no later apply session. Include an ordinary World request
     // assembled from verified preview evidence for an explicit separate command.
     const proposals = result.proposals.map(proposal => ({ ...proposal,

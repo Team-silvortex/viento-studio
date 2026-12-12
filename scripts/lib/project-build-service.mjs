@@ -1,10 +1,15 @@
+import { captureDiagnosticBaseline, compareBuildDiagnostics } from '../../engine/build-diagnostic-changes.mjs';
+import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
+import { captureDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
 import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from '../../engine/project-job-output.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
-import { captureBuildSnapshot, buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { assertBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { isSavedTargetIdentity } from '../../engine/saved-target.mjs';
+import { captureSavedQueryData } from '../../engine/saved-query-data.mjs';
 import { buildProject, runProjectBuild, readFrozenProjectBuild, projectBuildCacheRoot } from '../adapters/node-project-build.mjs';
 import { executeRuntimeCaseSuite } from '../adapters/node-runtime-case-suite.mjs';
 import { checkExecutionBackendSupport } from '../../engine/backend-capabilities.mjs';
@@ -20,14 +25,14 @@ import { validateProjectPhysics2DReplayCase, evaluateProjectPhysics2DReplayCase 
 import { validateProjectPhysics2DReplayPlan, getProjectPhysics2DReplayTargets } from '../../engine/project-physics2d-replay-contract.mjs';
 import { validateRuntimeCase, validateRuntimeCasePlan, evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
-import { buildTargetIdentity, scenePlans, entryScenePlan, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
-import { inspectProjectAssembly } from '../../engine/project-assembly.mjs';
+import { buildTargetIdentity, summarizeBuildTargetPlan, entryScenePlan, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
+import { inspectBuildDocument } from '../../engine/build-target-document.mjs';
 import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 import { createProjectAssemblyDocumentService } from './project-assembly-documents.mjs';
 import { createRuntimeCaseDocumentService } from './runtime-case-documents.mjs';
 import { createPhysicsReplayDocumentService } from './physics-replay-documents.mjs';
-import { createSceneHUD2DDocumentService } from './scene-hud2d-documents.mjs';
-import { createSceneCamera2DDocumentService } from './scene-camera2d-documents.mjs';
+import { isSceneAuthorDocumentAction } from '../../engine/scene-author-document-contract.mjs';
+import { createSceneAuthorDocumentService } from './scene-author-documents.mjs';
 import { createPhysicsReplayCaseDocumentService } from './physics-replay-case-documents.mjs';
 import { createRuntimeCaseSuiteDocumentService, captureRuntimeCaseSuite } from './runtime-case-suites.mjs';
 import { summarizeRuntimeCaseSuite } from '../../engine/runtime-case-suite.mjs';
@@ -83,8 +88,9 @@ export function createProjectBuildService(root, {
   if (!Number.isSafeInteger(executionTimeoutMs) || executionTimeoutMs < 1 || executionTimeoutMs > 300000) throw fail('build_timeout_invalid', 'Execution phase timeout must be 1–300000 ms.');
   const adapter = backendRegistry.resolve(backendId);
   const assemblyDocuments = createProjectAssemblyDocumentService(root, { onWrite: onAuthorWrite });
-  const hud2DDocuments = createSceneHUD2DDocumentService(root, { onWrite: onAuthorWrite });
-  const camera2DDocuments = createSceneCamera2DDocumentService(root, { onWrite: onAuthorWrite });
+  const sceneAuthorDocuments = createSceneAuthorDocumentService(root, {
+    onWrite: onAuthorWrite, invalidRequest: () => fail('build_request_invalid', 'Unknown build request field.'),
+  });
   const caseDocuments = createRuntimeCaseDocumentService(root, { onWrite: onAuthorWrite });
   const physicsReplayDocuments = createPhysicsReplayDocumentService(root, { onWrite: onAuthorWrite });
   const physicsReplayCaseDocuments = createPhysicsReplayCaseDocumentService(root, { onWrite: onAuthorWrite });
@@ -95,6 +101,9 @@ export function createProjectBuildService(root, {
     try { return await pending; } finally { caseOperations.delete(pending); }
   };
   let closed = false, closePromise, job = null, active = null, latestBuild = null;
+  // Only the immediately preceding plan may be compared. Keep the detached
+  // diagnostic keys private, never the old job, source or execution logs.
+  let previousPlan = null, planWorkspaceId = null;
   let probe = null, candidateKey, deliveryOperation = null;
   let toolStatus = createExecutionToolStatus({ backendId, status: 'unchecked' });
   let scenes = [], previewDocuments = [], catalogAt = 0, catalogRead, catalogObserved = false, catalogDiagnostic = null;
@@ -322,18 +331,19 @@ export function createProjectBuildService(root, {
       reason: rejected ? toolStatus.reason : candidate.reason, toolStatus: clone(toolStatus) };
   }
 
-  async function readScenes({ refresh = false } = {}) {
+  async function readScenes({ refresh = false, selection } = {}) {
     if (!refresh && Date.now() - catalogAt < 3000) return;
+    // The read proving a selection must start after this request arrived.
+    if (selection && catalogRead) await catalogRead;
     if (!catalogRead) catalogRead = (async () => {
       const observed = await readWorldSnapshot(root);
       workspaceId = observed.source.workspace.id;
       const result = [], previews = [];
       for (const document of observed.source.documents) {
-        if (!document.record?.id || !document.sourcePath.toLowerCase().endsWith('.json')) continue;
-        let value, parsed = false;
-        try { value = JSON.parse(document.content?.replace(/^\uFEFF/, '')); parsed = true; } catch { /* Keep a known broken declaration diagnosable below. */ }
-        const assembly = inspectProjectAssembly(document.content);
-        if (assembly.recognized || !parsed && scenes.some(item => item.id === document.record.id && item.kind === 'project')) {
+        const declaration = inspectBuildDocument(document);
+        if (!declaration) continue;
+        const { kind, value, parsed, assembly } = declaration;
+        if (kind === 'project' || !parsed && scenes.some(item => item.id === document.record.id && item.kind === 'project')) {
           result.push({ id: document.record.id, sourcePath: document.sourcePath, kind: 'project',
             title: assembly.value?.title || path.basename(document.sourcePath),
             ...(assembly.ok && assembly.value ? { entrySceneId: assembly.value.entrySceneId, sceneCount: assembly.value.sceneIds.length } : {}) });
@@ -345,15 +355,17 @@ export function createProjectBuildService(root, {
             title: typeof value?.scene?.title === 'string' ? value.scene.title.slice(0, 160) : path.basename(document.sourcePath) });
           continue;
         }
-        if (value?.format !== 'viento-scene2d' && !scenes.some(scene => scene.id === document.record.id)) continue;
+        if (kind !== 'scene2d' && !scenes.some(scene => scene.id === document.record.id)) continue;
         const scene = { id: document.record.id, sourcePath: document.sourcePath,
           title: typeof value?.title === 'string' ? value.title.slice(0, 160) : path.basename(document.sourcePath) };
         result.push(scene); previews.push({ ...scene, kind: 'scene' });
       }
       scenes = result; previewDocuments = previews; catalogAt = Date.now();
       catalogObserved = true; catalogDiagnostic = null;
+      return observed;
     })().finally(() => { catalogRead = null; });
-    await catalogRead;
+    const observed = await catalogRead;
+    if (selection) assertBuildSelection(observed, selection);
   }
 
   async function status({ refresh = false, raw = true } = {}) {
@@ -391,6 +403,29 @@ export function createProjectBuildService(root, {
   function currentTask() {
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
     return captureProjectJobTask(job);
+  }
+  function assertCurrentJob(jobId) {
+    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
+    if (!uuid(jobId) || jobId !== job?.id) throw fail('build_job_missing', 'Build task is not available.', 404);
+  }
+  function readDiagnostic(jobId, index) {
+    assertCurrentJob(jobId);
+    return captureBuildDiagnostic(job, index);
+  }
+  function readDiagnosticChanges(jobId, previousJobId) {
+    assertCurrentJob(jobId);
+    const changes = previousPlan && previousPlan.jobId === previousJobId && compareBuildDiagnostics(previousPlan, job);
+    if (!changes) throw fail('build_diagnostic_changes_unavailable', 'Choose consecutive completed plans for the same target.', 422);
+    return changes;
+  }
+  function readDiagnosticIndices(jobId, filters) {
+    assertCurrentJob(jobId);
+    // Choose the comparison without invoking accessors before the engine
+    // validates the complete filter record.
+    const change = Object.getOwnPropertyDescriptor(filters ?? {}, 'change')?.value;
+    const changes = change === 'added' || change === 'remaining'
+      ? readDiagnosticChanges(jobId, Object.getOwnPropertyDescriptor(filters, 'previousJobId')?.value) : undefined;
+    return captureDiagnosticIndices(job, filters, changes);
   }
   function readOutput(request) {
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
@@ -477,18 +512,11 @@ export function createProjectBuildService(root, {
         if(result.lastRecord?.control)job.control=clone(result.lastRecord.control);
         if(result.lastRecord?.verification)job.verification=clone(result.lastRecord.verification);
       } else if (payload.action === 'plan') {
-        const captured = await captureBuildSnapshot(root, sceneId, { signal: controller.signal });
+        const captured = await captureBuildSnapshot(root, sceneId, { signal: controller.signal, selection: payload.selection });
         const diagnostics = captured.ok ? [...captured.diagnostics, ...checkExecutionBackendSupport(adapter.descriptor, { operation: 'build', platform: process.platform, plan: captured.plan })] : captured.diagnostics;
         const errors = diagnostics.some(item => item.severity !== 'warning');
         result = { ok: !errors, status: errors ? 'failed' : 'succeeded', diagnostics };
-        if (result.ok) {
-          const plans = scenePlans(captured.plan), behavioral = plans.filter(plan => plan.behaviors);
-          job.plan = { snapshotId: captured.snapshotId, title: buildTargetIdentity(captured.plan).title,
-            actorCount: plans.reduce((sum, plan) => sum + plan.actors.length, 0), resourceCount: captured.plan.resources.length,
-            ...(captured.plan.kind === 'project' ? { kind: 'project', sceneCount: plans.length, entrySceneId: captured.plan.entrySceneId } : {}),
-            ...(behavioral.length ? { behaviorBindingCount: behavioral.reduce((sum, plan) => sum + plan.behaviors.bindings.length, 0),
-              behaviorSourceCount: new Set(behavioral.flatMap(plan => plan.behaviors.sources.map(source => source.objectId))).size } : {}) };
-        }
+        if (result.ok) job.plan = { snapshotId: captured.snapshotId, ...summarizeBuildTargetPlan(captured.plan) };
       } else if (payload.action === 'build') {
         const output = path.join(namespace, job.id);
         result = await buildProject({ root, targetId: sceneId, tool, backendId, backendRegistry, output, signal: controller.signal,
@@ -554,6 +582,9 @@ export function createProjectBuildService(root, {
         ...reported.filter(item => item.severity === 'warning' && !item.code?.endsWith('_limit')),
         ...reported.filter(item => item.severity === 'info'),
       ].slice(0, 256);
+      if (job.kind === 'plan' && (reported.length > 256 || reported.some(row => row.omittedCount > 0))) {
+        job.diagnosticsIncomplete = true;
+      }
       if (reported.length > 256) {
         const action = item => item.severity === 'warning' && ['build_input_action_unmapped', 'build_input_action_unconfigured'].includes(item.code);
         const limitCode = 'build_input_action_unmapped_limit';
@@ -572,6 +603,7 @@ export function createProjectBuildService(root, {
       }
     } catch (error) {
       job.status = controller.signal.aborted ? 'cancelled' : 'failed';
+      if (job.kind === 'plan') job.diagnosticsIncomplete = true;
       if (payload.action==='suite-run' && job.suite) {
         for (const row of job.suite.entries) if(row.state==='queued')row.state='not-run';else if(row.state==='running')row.state='incomplete';
         job.suite.summary=summarizeRuntimeCaseSuite(job.suite.entries.map(row=>row.state));
@@ -629,6 +661,7 @@ export function createProjectBuildService(root, {
       sourceVersion:item.sourceVersion,state:'queued',executionStatus:null,sessionId:null,checkCount:item.document.case.checks.length,
       reportAvailable:false,passedChecks:0,failedChecks:0,unavailableChecks:0}));
     memberReports.clear();
+    previousPlan = null; planWorkspaceId = null;
     job={id:randomUUID(),kind:'suite',sceneId:entry.sceneId,backendId,buildId:entry.id,snapshotId:entry.snapshotId,
       status:'running',phase:'tool',createdAt:new Date().toISOString(),diagnostics:[],events:[],logs:'',retention:createJobRetention(),plan:null,runtime:null,
       suite:{documentId:capture.documentId,sourceVersion:capture.sourceVersion,sceneObjectId:capture.sceneObjectId,
@@ -640,9 +673,20 @@ export function createProjectBuildService(root, {
 
   async function command(payload) {
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
+    if (isSceneAuthorDocumentAction(payload?.action)) {
+      const result = await sceneAuthorDocuments.command(payload);
+      if (payload.action.endsWith('-save')) catalogAt = 0;
+      return result;
+    }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)
-      || !['plan', 'build', 'run', 'cancel', 'inspect', 'inspect-project', 'select-project', 'tool-check', 'case-list', 'case-load', 'case-save', 'physics-replay-list', 'physics-replay-load', 'physics-replay-save', 'physics-case-list', 'physics-case-load', 'physics-case-save', 'suite-list', 'suite-load', 'suite-save', 'suite-run', 'suite-report', 'assembly-list', 'assembly-load', 'assembly-save', 'camera2d-inspect', 'camera2d-save', 'hud2d-inspect', 'hud2d-save'].includes(payload.action)) throw fail('build_request_invalid', 'Invalid build action.');
-    const allowed = { plan: ['action', 'sceneId', 'targetId'], build: ['action', 'sceneId', 'targetId', 'expectedSnapshotId'], run: ['action', 'buildId', 'mode', 'controlProgram', 'physicsControlProgram', 'physicsReplayCase', 'physicsReplaySceneId', 'runtimeCase', 'runtimeCaseSceneId', 'expectedSnapshotId'], cancel: ['action', 'jobId'],
+      || !['plan', 'build', 'run', 'cancel', 'inspect', 'inspect-project', 'select-project', 'tool-check', 'case-list', 'case-load', 'case-save', 'physics-replay-list', 'physics-replay-load', 'physics-replay-save', 'physics-case-list', 'physics-case-load', 'physics-case-save', 'suite-list', 'suite-load', 'suite-save', 'suite-run', 'suite-report', 'assembly-list', 'assembly-load', 'assembly-save'].includes(payload.action)) throw fail('build_request_invalid', 'Invalid build action.');
+    if (Object.hasOwn(payload, 'selection')) {
+      const invalid = () => fail('build_request_invalid', 'Review one registered target with its saved World identity.');
+      payload = captureSavedQueryData(payload, invalid);
+      if (payload.action !== 'plan' || Object.hasOwn(payload, 'sceneId') || !uuid(payload.targetId)
+        || !isSavedTargetIdentity(payload.selection) || payload.targetId !== payload.selection.objectId) throw invalid();
+    }
+    const allowed = { plan: ['action', 'sceneId', 'targetId', 'selection'], build: ['action', 'sceneId', 'targetId', 'expectedSnapshotId'], run: ['action', 'buildId', 'mode', 'controlProgram', 'physicsControlProgram', 'physicsReplayCase', 'physicsReplaySceneId', 'runtimeCase', 'runtimeCaseSceneId', 'expectedSnapshotId'], cancel: ['action', 'jobId'],
       inspect: ['action', 'jobId', 'instanceId', 'objectId'], 'inspect-project': ['action', 'buildId'], 'select-project': ['action', 'buildId'], 'tool-check': ['action'],
       'physics-case-list': ['action', 'sceneId'], 'physics-case-load': ['action', 'documentId'],
       'physics-case-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
@@ -653,10 +697,6 @@ export function createProjectBuildService(root, {
       'suite-list':['action','sceneId'],'suite-load':['action','documentId'],
       'suite-save':['action','sceneId','sceneVersion','content','documentId','expectedVersion','sourcePath','documentType'],
       'suite-run':['action','buildId','suiteDocumentId','expectedVersion','expectedSnapshotId','runtimeCaseSceneId'],
-      'hud2d-inspect': ['action', 'sceneId'],
-      'hud2d-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion'],
-      'camera2d-inspect': ['action', 'sceneId'],
-      'camera2d-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion'],
       'assembly-list': ['action'], 'assembly-load': ['action', 'documentId'],
       'assembly-save': ['action', 'worldId', 'baseRevision', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
       'suite-report':['action','jobId','documentId'] }[payload.action];
@@ -694,14 +734,6 @@ export function createProjectBuildService(root, {
         }
       });
     }
-    if (payload.action === 'camera2d-inspect') return caseOperation(() => camera2DDocuments.inspect(payload.sceneId));
-    if (payload.action === 'camera2d-save') return caseOperation(async () => {
-      const result = await camera2DDocuments.save(payload); catalogAt = 0; return result;
-    });
-    if (payload.action === 'hud2d-inspect') return caseOperation(() => hud2DDocuments.inspect(payload.sceneId));
-    if (payload.action === 'hud2d-save') return caseOperation(async () => {
-      const result = await hud2DDocuments.save(payload); catalogAt = 0; return result;
-    });
     if (payload.action === 'assembly-list') return caseOperation(() => assemblyDocuments.list());
     if (payload.action === 'assembly-load') return caseOperation(() => assemblyDocuments.load(payload.documentId));
     if (payload.action === 'assembly-save') return caseOperation(async () => {
@@ -864,7 +896,11 @@ export function createProjectBuildService(root, {
         || payload.expectedSnapshotId !== undefined && (typeof payload.expectedSnapshotId !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(payload.expectedSnapshotId))) {
         throw fail('build_request_invalid', 'Select exactly one target or legacy scene identity and a valid snapshot.');
       }
-      await readScenes({ refresh: true });
+      try { await readScenes({ refresh: true, selection: payload.selection }); }
+      catch (error) {
+        if (payload.selection && error.errorCode === 'world_read_conflict') throw buildSelectionConflict();
+        throw error;
+      }
       const target = scenes.find(scene => scene.id === (payload.targetId ?? payload.sceneId));
       if (!target) throw fail('build_scene_required', 'Select a registered scene or project assembly.', 404);
       if (target.kind === 'project' && payload.targetId === undefined) throw fail('build_request_invalid', 'A project assembly requires targetId.');
@@ -880,8 +916,15 @@ export function createProjectBuildService(root, {
     if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
     const controller = new AbortController();
     memberReports.clear();
+    previousPlan = payload.action === 'plan' && job?.kind === 'plan' && job.backendId === backendId
+      && planWorkspaceId === workspaceId && job.sceneId === payload.sceneId && job.targetKind === payload.targetKind
+      && (!job.selection || !payload.selection || job.selection.worldId === payload.selection.worldId)
+      ? captureDiagnosticBaseline(job) : null;
+    planWorkspaceId = payload.action === 'plan' ? workspaceId : null;
     job = { id: randomUUID(), kind: payload.action, sceneId: payload.sceneId || builds.get(payload.buildId).sceneId,
+      ...(previousPlan ? { previousPlanJobId: previousPlan.jobId } : {}),
       backendId,
+      ...(payload.selection ? { selection: payload.selection } : {}),
       ...((payload.targetKind || builds.get(payload.buildId)?.targetKind) === 'project' ? { targetKind: 'project', targetId: payload.sceneId || builds.get(payload.buildId).sceneId } : {}),
       ...(payload.action === 'run' ? { buildId: builds.get(payload.buildId).id, snapshotId: builds.get(payload.buildId).snapshotId } : {}),
       status: 'running', phase: payload.action === 'run' ? 'tool' : 'snapshot', createdAt: new Date().toISOString(),
@@ -952,13 +995,13 @@ export function createProjectBuildService(root, {
     } catch (error) { dispose(); throw error; }
   }
 
-  const service = { status, currentTask, readOutput, command, deliveryPlan, close() {
+  const service = { status, currentTask, readOutput, readDiagnostic, readDiagnosticChanges, readDiagnosticIndices, command, deliveryPlan, close() {
     if (closePromise) return closePromise;
-    closed = true;
+    closed = true; previousPlan = null;
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }
     if (probe) probe.controller.abort();
     if (deliveryOperation) deliveryOperation.controller.abort();
-    closePromise = Promise.allSettled([active?.promise, probe?.promise, deliveryOperation?.promise, projectCatalogRead, ...caseOperations]).finally(() => { memberReports.clear();services.delete(service); });
+    closePromise = Promise.allSettled([active?.promise, probe?.promise, deliveryOperation?.promise, projectCatalogRead, sceneAuthorDocuments.close(), ...caseOperations]).finally(() => { memberReports.clear();services.delete(service); });
     return closePromise;
   } };
   services.add(service);

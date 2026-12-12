@@ -1,6 +1,7 @@
 // Registered Studio declarations only. Hosts retain file, tool, view and
 // execution authority; a project requirement never grants any of them.
 import { createStudioModuleRegistry, validateStudioProfile } from './studio-modules.mjs';
+import { captureSavedQueryData } from './saved-query-data.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 import { queryWorldProjection, validateWorldQuery } from './world-query.mjs';
 import { createError } from './service-error.mjs';
@@ -15,47 +16,6 @@ const freeze = value => {
   if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;
 };
-
-// Receipts are data, never serializers or executable accessors. This budget is
-// for a complete internal directory; Lese separately bounds each scalar/page.
-function captureData(input) {
-  const ancestors = new Set(); let nodes = 0, units = 0;
-  function copy(value, depth) {
-    if (++nodes > 65536 || depth > 20) throw invalid();
-    if (value === null || typeof value === 'boolean') return value;
-    if (typeof value === 'number') { if (!Number.isFinite(value)) throw invalid(); return value; }
-    if (typeof value === 'string') {
-      units += value.length;
-      if (value.length > 8192 || units > 1048576) throw invalid();
-      return value;
-    }
-    if (!value || typeof value !== 'object' || ancestors.has(value)) throw invalid();
-    const array = Array.isArray(value), prototype = Object.getPrototypeOf(value);
-    if (prototype !== (array ? Array.prototype : Object.prototype) && !(prototype === null && !array)) throw invalid();
-    const descriptors = Object.getOwnPropertyDescriptors(value), keys = Reflect.ownKeys(descriptors);
-    if (keys.length > (array ? 1025 : 128)) throw invalid();
-    for (const key of keys) {
-      const descriptor = descriptors[key];
-      if (typeof key !== 'string' || ['__proto__', 'prototype', 'constructor'].includes(key)
-        || !Object.hasOwn(descriptor, 'value') || !(array && key === 'length') && !descriptor.enumerable) throw invalid();
-      units += key.length;
-      if (key.length > 256 || units > 1048576) throw invalid();
-    }
-    ancestors.add(value);
-    const result = array ? [] : {};
-    if (array) {
-      const length = descriptors.length?.value;
-      if (!Number.isSafeInteger(length) || length < 0 || length > 1024 || keys.length !== length + 1) throw invalid();
-      for (let index = 0; index < length; index++) {
-        if (!Object.hasOwn(descriptors, String(index))) throw invalid();
-        result.push(copy(descriptors[index].value, depth + 1));
-      }
-    } else for (const key of keys) result[key] = copy(descriptors[key].value, depth + 1);
-    ancestors.delete(value);
-    return result;
-  }
-  try { return copy(input, 0); } catch { throw invalid(); }
-}
 
 export function projectCapabilityPlan(workspace) {
   const declaration = workspace && Object.getOwnPropertyDescriptor(workspace, 'studioProfile');
@@ -72,7 +32,7 @@ export function projectCapabilityPlan(workspace) {
 }
 
 export function captureProjectCapabilities(input, expected = {}) {
-  const value = captureData(input);
+  const value = captureSavedQueryData(input, invalid);
   if (!value || Array.isArray(value) || Object.keys(value).length !== fields.length
     || fields.some(field => !Object.hasOwn(value, field))
     || value.format !== 'viento-project-capabilities' || value.schemaVersion !== 1

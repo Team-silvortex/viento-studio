@@ -22,7 +22,7 @@ Existing String cap **4096 UTF-16**, menu JSON additionally **8192 UTF-8**. Titl
 <a id="按名称连接菜单按钮"></a>
 ## Connect buttons by scene name
 
-For a new behavior, the post-0.3.3 working tree offers this helper **before the first Save**, using the same [first-create menu workflow](SCENE_BEHAVIORS.md#connect-menu-targets-during-first-creation). Existing bindings retain the workflow below.
+For a new behavior, Studio offers this helper **before the first Save**, using the same [first-create menu workflow](SCENE_BEHAVIORS.md#connect-menu-targets-during-first-creation). Existing bindings retain the workflow below.
 
 Select an official menu binding, fill three String parameters, explicitly choose scene mode. **Connect menu buttons by scene name** uses saved scene/assembly catalog:
 
@@ -35,7 +35,7 @@ Before fill reread/check current scene source and complete catalog. Interface re
 
 ## Edit retry and restart state values
 
-The working tree adds **Menu state initialization values** to both first behavior creation and the existing menu helper. Read/select the saved assembly as above, explicitly choose a retry or restart button, then **Load current button values**. Add rows with a key, boolean/number/text type and an explicit value. False, zero and empty text remain actual values. The editor never guesses score, health or other gameplay defaults.
+Studio offers **Menu state initialization values** to both first behavior creation and the existing menu helper. Read/select the saved assembly as above, explicitly choose a retry or restart button, then **Load current button values**. Add rows with a key, boolean/number/text type and an explicit value. False, zero and empty text remain actual values. The editor never guesses score, health or other gameplay defaults.
 
 Local row edits preserve the menu parameters and existing review. **Fill button state values** rechecks the saved directory and contributes only the selected item's values to the ordinary parameter draft. A changed result requires fresh review; a semantically identical result preserves original literals and review. First creation uses its explicit save; existing behavior uses Check → Review → Apply to source draft → ordinary Save. Remove/clear affects only the local rows until Fill, including an explicit empty object that removes all overrides from that button.
 

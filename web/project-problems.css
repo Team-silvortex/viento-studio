@@ -1,14 +1,28 @@
 .project-problems { min-width:0; margin-block:20px; }
 .project-problems [hidden] { display:none !important; }
+.project-problems-changes { margin:10px 0; padding:9px 12px; background:#e4f2ea; color:#174e39; font-size:14px; font-weight:600; line-height:1.6; overflow-wrap:anywhere; border-radius:8px; }
+.project-problems-changes:not([data-added]) { background:#edf2ef; color:#445d54; }
+.project-problems-resolved { margin-bottom:12px; }
+.project-problems-resolved ul { margin:6px 0; padding:0; list-style:none; max-height:240px; overflow:auto; }
+.project-problems-resolved li { padding:6px 10px; border-inline-start:3px solid #509578; background:#edf4ef; font-size:13px; overflow-wrap:anywhere; }
+.project-problems-resolved li + li { margin-top:4px; }
+.project-problems-resolved code { display:block; font-weight:600; }
+.project-problem-change { padding:2px 7px; color:#435a51; background:#e3ebe7; border-radius:5px; font-size:12px; font-weight:600; }
+.project-problem[data-change="added"] .project-problem-change { color:#1c477a; background:#dceafa; }
 .project-problems-task { white-space:pre-line; overflow-wrap:anywhere; font-size:13px; line-height:1.6; color:#536d64; }
 .project-problems-task > p { margin-block:0 6px; }
 .project-problems-task .project-problem-details { margin-block:6px 12px; }
 .project-problems-filters { display:grid; grid-template-columns:minmax(120px, .35fr) minmax(0, 1fr); gap:6px 12px; align-items:center; }
+.project-problems-filters.has-changes { grid-template-columns:minmax(126px,.45fr) minmax(126px,.45fr) minmax(0,1fr); }
 .project-problems-filters label { font-size:13px; font-weight:600; }
 #projectBuildProblemsSeverityLabel { grid-column:1; grid-row:1; }
-#projectBuildProblemsSearchLabel { grid-column:2; grid-row:1; }
+#projectBuildProblemsChangeLabel { grid-column:2; grid-row:1; }
+#projectBuildProblemsSearchLabel { grid-column:-2; grid-row:1; }
 .project-problems-filters :is(input,select) { box-sizing:border-box; width:100%; min-width:0; padding:9px; font:inherit; color:#172b26; background:white; border:1px solid #94b4a2; border-radius:8px; }
 .project-problems-filters :disabled { opacity:.6; }
+.project-problems-steps { display:flex; flex-wrap:wrap; gap:8px; }
+.project-problems-steps .doc-btn { display:flex; align-items:center; justify-content:center; gap:8px; white-space:normal; }
+.project-problems-steps kbd { font:12px monospace; border:1px solid currentColor; border-radius:4px; padding:1px 4px; }
 .project-problems-summary { overflow-wrap:anywhere; font-size:13px; line-height:1.6; }
 .project-problems #projectBuildDiagnostics { list-style:none; padding:0; display:grid; gap:10px; }
 .project-problem { min-width:0; padding:12px; border:1px solid #bdd1c4; border-inline-start-width:4px; border-radius:8px; overflow-wrap:anywhere; }
@@ -24,9 +38,15 @@
 .project-problem-details summary { cursor:pointer; font-size:13px; }
 .project-problem-details pre { box-sizing:border-box; max-width:100%; max-height:240px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; padding:10px; background:#edf2ef; border-radius:6px; }
 #projectBuildProblemsNavigationStatus { overflow-wrap:anywhere; }
+@media(max-width:580px) {
+  .project-problems-filters.has-changes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .project-problems-filters.has-changes #projectBuildProblemsSearchLabel,
+  .project-problems-filters.has-changes #projectBuildProblemsSearch { grid-column:1/-1; grid-row:auto; }
+  .project-problems-steps .doc-btn { flex:1 1 0; flex-direction:column; gap:3px; min-width:0; font-size:13px; }
+}
 @media(max-width:480px) {
   .project-problems-filters { grid-template-columns:minmax(0,1fr); }
-  .project-problems-filters label { grid-column:auto !important; grid-row:auto !important; }
+  .project-problems-filters:not(.has-changes) label { grid-column:auto !important; grid-row:auto !important; }
   .project-problems-filters :is(input,select) { font-size:16px; }
   .project-problem { padding:10px; }
 }

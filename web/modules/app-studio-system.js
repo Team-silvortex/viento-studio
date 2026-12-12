@@ -16,6 +16,8 @@ import { setupExport } from './app-export.js';
 import { setupProjectSettings } from './app-project-settings.js';
 import { setupLeselangControl } from './app-leselang-control.js';
 import { setupWorldBrowser } from './app-world-browser.js';
+import { sceneAuthoringAvailability } from '../../engine/scene-authoring-availability.mjs';
+import { setupSceneAuthorTools } from './app-scene-author-tools.js';
 import { setupProjectBuild } from './app-project-build.js';
 import { setupScene3DPreview } from './app-scene3d-preview.js';
 import { setupScene3DTransforms } from './app-scene3d-transforms.js';
@@ -43,6 +45,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 export async function setupStudioSystem({ settings, features = {}, ports = {} } = {}) {
   const registry = createStudioModuleRegistry();
   const enabledModules = { [IDS.leselang]: Boolean(ports.leselang) && features.leselang !== false, [IDS.scenePhysics2D]: Boolean(ports.scenePhysics2D) && features.scenePhysics2D !== false, [IDS.sceneAnimation]: Boolean(ports.sceneAnimation) && features.sceneAnimation !== false, [IDS.sceneAudio]: Boolean(ports.sceneAudio) && features.sceneAudio !== false, [IDS.compositionCreate]: Boolean(ports.compositionCreate) && features.compositionCreate !== false, [IDS.scripts]: Boolean(ports.scripts) && features.scripts !== false, [IDS.sceneBehaviors]: Boolean(ports.sceneBehaviors) && features.sceneBehaviors !== false, [IDS.project]: features.project !== false, [IDS.export]: features.export !== false, [IDS.media]: features.media !== false,
+    [IDS.build]: features.build !== false,
     [IDS.scene3d]: Boolean(ports.scene3d) && features.scene3d !== false,
     [IDS.scene3dTransforms]: Boolean(ports.scene3dTransforms) && features.scene3dTransforms !== false,
     [IDS.scene3dObjects]: Boolean(ports.scene3dObjects) && features.scene3dObjects !== false,
@@ -112,19 +115,23 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   if (typeof setupScenePhysics2D === 'function') mount(IDS.scenePhysics2D, setupScenePhysics2D, options('scenePhysics2D'));
   if (typeof setupSceneAnimation === 'function') mount(IDS.sceneAnimation, setupSceneAnimation, options('sceneAnimation'));
   if (typeof setupSceneAudio === 'function') mount(IDS.sceneAudio, setupSceneAudio, options('sceneAudio'));
-  mount(IDS.world, setupWorldBrowser, options('world'));
+  // Each view connects its own session to a single set of scene dialogs.
+  // Optional carriers may omit these dialogs entirely.
+  const sceneAuthorTools = active(IDS.world) && typeof setupSceneAuthorTools === 'function' ? setupSceneAuthorTools() : null;
+  const worldBrowser = mount(IDS.world, setupWorldBrowser, Object.freeze({ ...options('world'), sceneAuthorTools }));
   if (typeof setupLeselangControl === 'function') {
     const ownPorts = options('leselang');
     mount(IDS.leselang, setupLeselangControl, Object.freeze({ ...ownPorts,
       getContext: () => { const context = ownPorts.getContext?.() || {};
         return { ...context, available: context.available === true && active(IDS.leselang) && hostCapabilities.leselangControl }; } }));
   }
-  const buildPorts = { ...options('build') }; delete buildPorts.requestScriptCreation; delete buildPorts.requestInputMapCreation;
+  const buildPorts = { ...options('build'), sceneAuthorTools }; delete buildPorts.requestScriptCreation; delete buildPorts.requestInputMapCreation;
   if (assemblyInputMapReturn) buildPorts.requestInputMapCreation = () => assemblyInputMapReturn.request();
   if (scriptReturn) buildPorts.requestScriptCreation = intent => scriptReturn.request(intent);
   behaviorBuild = mount(IDS.build, setupProjectBuild, Object.freeze(buildPorts));
   mount(IDS.project, setupProjectSettings, options('project'));
   const exports = mount(IDS.export, setupExport, options('export'));
+  if (typeof exports?.exportDocument === 'function') worldBrowser?.setDocumentExport?.(request => exports.exportDocument(request));
   const exportAsset = typeof exports?.exportAsset === 'function' ? (...args) => exports.exportAsset(...args) : undefined;
   const mediaPorts = { ...options('media') };
   // This is an optional declared service, not a sibling controller reference.
@@ -148,14 +155,20 @@ export async function setupStudioSystem({ settings, features = {}, ports = {} } 
   function applyCapabilities() {
     controllers.get(IDS.leselang)?.refresh?.();
     controllers.get(IDS.compositionCreate)?.setAvailable?.(active(IDS.compositionCreate) && hostCapabilities.semanticProjection);
+    const authoring = hostCapabilities.sceneAuthoring || [];
+    const blocked = new Set(authoring.filter(row => row.reason).map(row => row.command));
+    controllers.get(IDS.world)?.setSceneAuthoring?.(copy(authoring));
+    worldBrowser?.setBuildReview?.(active(IDS.build) && hostCapabilities.projectBuild && typeof behaviorBuild?.openReview === 'function'
+      ? request => behaviorBuild.openReview(request) : null);
     controllers.get(IDS.world)?.setAvailable?.(active(IDS.world) && hostCapabilities.semanticProjection, [...hostCapabilities.semanticCommands]);
-    controllers.get(IDS.build)?.setAvailable?.(active(IDS.build) && hostCapabilities.projectBuild, [...hostCapabilities.semanticCommands],
+    controllers.get(IDS.build)?.setAvailable?.(active(IDS.build) && hostCapabilities.projectBuild, hostCapabilities.semanticCommands.filter(command => !blocked.has(command)),
       { scenePreview: active(IDS.build) && hostCapabilities.scenePreview, sceneAnimationPreview: active(IDS.build) && active(IDS.sceneAnimation) && hostCapabilities.scenePreview && hostCapabilities.sceneAnimationPreview, sceneBehaviorDirectory: active(IDS.build) && hostCapabilities.sceneBehaviorDirectory });
   }
   function updateCapabilities(payload) {
     hostCapabilities = { leselangControl: payload?.leselangControl === true, semanticProjection: payload?.semanticProjection === true,
       semanticCommands: Array.isArray(payload?.semanticCommands) ? payload.semanticCommands.filter(command => typeof command === 'string') : [],
       projectBuild: payload?.projectBuild === true, scenePreview: payload?.scenePreview === true, sceneAnimationPreview: payload?.sceneAnimationPreview === true, sceneBehaviorDirectory: payload?.sceneBehaviorDirectory === true };
+    if (sceneAuthorTools) hostCapabilities.sceneAuthoring = sceneAuthoringAvailability(payload);
     applyCapabilities();
     return snapshot();
   }

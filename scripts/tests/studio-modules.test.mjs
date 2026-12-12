@@ -35,11 +35,11 @@ test('builtin composition declares twenty-four stable modules and keeps contribu
   assert.equal(plan.capabilities.length, 46);
   assert.equal(cap(plan, 'project.authoring.assembly').moduleId, 'org.viento.build');
   assert.equal(cap(plan, 'project.authoring.assembly').domain, 'authoring');
-  assert.equal(cap(plan, 'scene.authoring.audio-creation').moduleId, 'org.viento.build');
+  assert.equal(cap(plan, 'scene.authoring.audio-creation').moduleId, 'org.viento.world');
   assert.equal(cap(plan, 'scene.authoring.audio-creation').domain, 'authoring');
-  assert.equal(cap(plan, 'scene.authoring.animation-creation').moduleId, 'org.viento.build');
+  assert.equal(cap(plan, 'scene.authoring.animation-creation').moduleId, 'org.viento.world');
   assert.equal(cap(plan, 'scene.authoring.animation-creation').domain, 'authoring');
-  assert.equal(cap(plan, 'scene.authoring.physics2d-creation').moduleId, 'org.viento.build');
+  assert.equal(cap(plan, 'scene.authoring.physics2d-creation').moduleId, 'org.viento.world');
   assert.equal(cap(plan, 'scene.authoring.physics2d-creation').domain, 'authoring');
   assert.equal(cap(plan, 'scene.authoring.audio').moduleId, 'org.viento.scene-audio');
   assert.equal(cap(plan, 'scene.authoring.audio').domain, 'authoring');

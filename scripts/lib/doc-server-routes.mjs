@@ -24,9 +24,10 @@ import {
 } from './doc-api-contract.mjs';
 import { appendFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
-import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
+import { LESELANG_API_PATHS, LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE } from '../../engine/leselang-control.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
+import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/build-plan.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 import { RESOURCE_PACKAGE_API, PACKAGE_LIMITS } from '../../engine/resource-package.mjs';
@@ -333,7 +334,7 @@ function isMutatingWriteRequest(pathname, method = '') {
   if ([LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply].includes(pathname) && method === API_METHODS.POST) return true;
   if ([SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === SCENE_PREVIEW_API_PATH && ['POST', 'DELETE'].includes(method)) return true;
-  if (pathname === PROJECT_BUILD_API_PATH && method === API_METHODS.POST) return true;
+  if ([SCENE_AUTHOR_DOCUMENT_API_PATH, PROJECT_BUILD_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === RESOURCE_PACKAGE_API && method === API_METHODS.POST) return true;
   if (pathname === WORLD_COMMAND_API_PATH && method === API_METHODS.POST) return true;
   if (pathname === API_PATHS.EXPORT && method === API_METHODS.POST) return true;
@@ -580,7 +581,7 @@ async function handleLeselang(response, request, requestUrl, service, action, re
     const query = requestUrl.searchParams;
     let catalogOptions;
     if (requestUrl.search) {
-      const keys = query.get('scope') === 'host-task' ? ['scope']
+      const keys = [LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE].includes(query.get('scope')) ? ['scope']
         : query.get('scope') === 'game-progress' ? ['scope', 'gameId', 'assemblyId', 'slotId', 'contentVersion'] : [];
       if (action !== 'catalog' || !keys.length || [...query.keys()].length !== keys.length
         || keys.some(key => query.getAll(key).length !== 1 || !query.get(key))) {
@@ -851,6 +852,23 @@ async function handleApiRequest({
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
       },
     },
+    [SCENE_AUTHOR_DOCUMENT_API_PATH]: {
+      [API_METHODS.POST]: async () => {
+        try {
+          response.setHeader('Cache-Control', 'no-store');
+          if (requestUrl.search) throw Object.assign(new Error('Invalid scene document query.'), {
+            statusCode: 400, errorCode: 'scene_author_document_request_invalid' });
+          sendApiResponse(response, await service.sceneAuthorDocuments.command(await readRequestJsonBody(request)), requestId);
+          return 200;
+        } catch (error) {
+          if (error instanceof SyntaxError) {
+            sendApiError(response, 400, 'Invalid scene document JSON.', { errorCode: 'scene_author_document_request_invalid' });
+            return 400;
+          }
+          return mapServiceErrorToHttp(error, response, requestId);
+        }
+      },
+    },
     [PROJECT_BUILD_API_PATH]: {
       [API_METHODS.GET]: async () => {
         try {
@@ -922,7 +940,8 @@ async function handleApiRequest({
             sendApiError(response, 400, 'Duplicate world query parameter', { errorCode: 'world_query_invalid' }, requestId);
             return 400;
           }
-          sendApiResponse(response, await service.queryWorld(query), requestId);
+          const access = query.command === 'object.actions' ? { local: isLocalBuildRequest(request) } : undefined;
+          sendApiResponse(response, await service.queryWorld(query, access), requestId);
           return 200;
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
       },
@@ -976,6 +995,10 @@ async function handleApiRequest({
   }
   if (Object.values(LESELANG_API_PATHS).includes(pathname) && (!service.leselangControl || !isLocalBuildRequest(request))) {
     sendApiError(response, 403, 'Leselang requires a local editor session.', { errorCode: 'leselang_local_only' });
+    return true;
+  }
+  if (pathname === SCENE_AUTHOR_DOCUMENT_API_PATH && (!service.sceneAuthorDocuments || !isLocalBuildRequest(request))) {
+    sendApiError(response, 403, 'Scene documents require a local editor session.', { errorCode: 'scene_author_document_local_only' });
     return true;
   }
   if (pathname === PROJECT_BUILD_API_PATH && (!service.projectBuild || !isLocalBuildRequest(request))) {

@@ -1,6 +1,6 @@
 // Discovery metadata is separate from the SDK's strict operation signatures.
 // This describes current host readiness; it never grants execution authority.
-import { LESELANG_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
+import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
 
 const policy = (name, effect, requirements = [], command) => Object.freeze({ name, effect,
   requirements: Object.freeze(requirements), ...(command ? { command } : {}) });
@@ -63,6 +63,16 @@ export function describeLeselangControl({ runtimeAvailable = false, canPropose =
     proposals: { requestOptIn: true, maxPerRun: 1, programApply: false },
     apply: { action: 'apply', input: 'proposalId', explicit: true, singleDispatch: true,
       unknownOutcome: 'refresh-before-next-action' },
+  };
+}
+
+export function describeLeselangActionControl({ runtimeAvailable = false } = {}) {
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_ACTION_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_ACTION_OPERATIONS.map(({ name }) => ({ name, effect: 'read', available: runtimeAvailable === true,
+      unavailableReasons: runtimeAvailable === true ? [] : ['runtime_unavailable'] })),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+    unmapped: ['export', 'build', 'execution', 'author-writes'],
   };
 }
 

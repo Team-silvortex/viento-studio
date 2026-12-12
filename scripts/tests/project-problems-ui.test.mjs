@@ -29,7 +29,10 @@ async function fixture(t, settings = {}) {
   const document = h.document, container = document.createElement('section');
   container.id = 'projectBuildProblems'; container.isConnected = true;
   container.innerHTML = '<h3 id="projectBuildDiagnosticsTitle" data-i18n="构建诊断"></h3><ul id="projectBuildDiagnostics"></ul>';
-  document.body.append(container);
+  if (settings.dialog) {
+    const dialog = document.createElement('dialog'); dialog.id = 'projectBuildDialog';
+    dialog.append(document.createElement('header'), container); document.body.append(dialog); dialog.showModal();
+  } else document.body.append(container);
   const controller = h.runtime.setupProjectProblems({ container, getContext: () => context,
     onOpen: async (row, options) => { calls.push({ row, ...options }); return settings.onOpen ? settings.onOpen(row, options) : true; } });
   t.after(() => controller.dispose());
@@ -37,6 +40,8 @@ async function fixture(t, settings = {}) {
   const fill = value => { el('Search').value = value; el('Search').dispatch('input'); };
   return { ...h, controller, context, calls, container, el, list, fill,
     set(value = snapshot(), options) { controller.setSnapshot(value, options); },
+    change(value) { el('Change').value = value; el('Change').dispatch('change'); },
+    key(options = {}, from = el('Search')) { return from.dispatch('keydown', { key: 'F8', bubbles: true, ...options }); },
     severity(value) { el('Severity').value = value; el('Severity').dispatch('change'); },
     language(value) { language = value; changed(); }, subscriptions: () => subscriptions,
     rows: () => list.children.filter(row => !row.hidden), buttons: () => list.querySelectorAll('button'),
@@ -206,4 +211,175 @@ test('all three languages translate controls and task metadata without duplicati
   }
   assert.equal(h.document.querySelectorAll('#projectProblemsStyle').length, 1);
   assert.equal(h.element('projectProblemsStyle').href, '/web/project-problems.css');
+});
+
+function recheckFixture() {
+  const current = snapshot({ kind: 'plan' });
+  const changes = { previousJobId: 'previous', jobId: current.task.id, backendId: 'godot4', targetId: 'scene-a',
+    targetKind: 'scene2d', previousCount: 2, currentCount: 3, resolved: [1], remaining: [0], added: [1, 2],
+    previousRows: [current.rows[0], makeRow({ code: 'fixed', sourcePath: 'scenes/<img src=x>.json', propertyPath: '/actors/1' })] };
+  return { current, changes };
+}
+
+test('comparison totals span all rows and historical locations never offer source navigation', async t => {
+  const h = await fixture(t), { current, changes } = recheckFixture();
+  const totals = h.element('projectBuildProblemChanges'), resolved = h.el('Resolved');
+  assert.equal(totals.hidden, true);
+  h.set(current, { changes });
+  assert.equal(totals.hidden, false);
+  assert.deepEqual([totals.dataset.resolved, totals.dataset.remaining, totals.dataset.added], ['1', '1', '2']);
+  assert.deepEqual(h.rows().map(row => row.dataset.change), ['remaining', 'added', 'added']);
+  assert.equal(resolved.hidden, false);
+  assert.equal(resolved.querySelectorAll('li').length, 1);
+  assert.match(resolved.textContent, /fixed.*scenes\/<img src=x>\.json · \/actors\/1/s);
+  assert.equal(resolved.querySelector('img,button,a'), null);
+  const oldRow = resolved.querySelector('li'); resolved.open = true;
+  h.fill('ready'); h.severity('info'); h.set(structuredClone(current), { changes: structuredClone(changes) });
+  assert.equal(resolved.open, true); assert.equal(resolved.querySelector('li'), oldRow);
+  assert.equal(h.rows().length, 1); assert.equal(h.rows()[0].dataset.change, 'added');
+  for (const [language, total, remaining, added] of [
+    ['en', 'Resolved 1 · Remaining 1 · New 2', 'Remaining', 'New'],
+    ['ja', '解決 1 件 · 継続 1 件 · 新規 2 件', '継続', '新規'],
+    ['zh', '已解决 1 · 仍存在 1 · 新增 2', '仍存在', '新增'],
+  ]) {
+    h.language(language);
+    assert.equal(totals.textContent, total);
+    assert.equal(h.rows()[0].querySelector('.project-problem-change').textContent, added);
+    assert.equal(h.list.children[0].querySelector('.project-problem-change').textContent, remaining);
+    assert.equal(resolved.open, true);
+  }
+  h.rows()[0].querySelector('button').click();
+  assert.equal(h.calls.length, 1); assert.deepEqual(h.calls[0].row, current.rows[2]);
+});
+
+test('a clean recheck keeps the previous problems visible without showing empty current filters', async t => {
+  const h = await fixture(t), { changes } = recheckFixture();
+  const current = snapshot({ kind: 'plan', status: 'succeeded' }, []);
+  h.set(current, { changes: { ...changes, currentCount: 0, remaining: [], added: [], resolved: [0, 1] } });
+  assert.match(h.element('projectBuildProblemChanges').textContent, /已解决 2.*仍存在 0.*新增 0/);
+  assert.equal(h.el('Resolved').querySelectorAll('li').length, 2);
+  for (const section of ['Task', 'Filters', 'Summary', 'Empty']) assert.equal(h.el(section).hidden, true);
+  assert.equal(h.list.hidden, true);
+  h.set(current);
+  assert.equal(h.element('projectBuildProblemChanges').hidden, true); assert.equal(h.el('Resolved').hidden, true);
+  assert.equal(h.el('Empty').hidden, false); assert.equal(h.el('Filters').hidden, false); assert.equal(h.list.hidden, false);
+});
+
+test('unavailable comparisons and replaced owners clear stale counts, disclosures and row badges', async t => {
+  const h = await fixture(t), { current, changes } = recheckFixture();
+  const totals = h.element('projectBuildProblemChanges'), resolved = h.el('Resolved');
+  h.set(current, { changes }); resolved.open = true;
+  h.set(current, { changes: { unavailable: true } });
+  assert.equal(totals.hidden, false); assert.match(totals.textContent, /无法.*比较/);
+  assert.equal(totals.dataset.resolved, undefined);
+  assert.equal(resolved.open, false); assert.equal(resolved.querySelector('li'), null);
+  assert.ok(h.rows().every(row => !row.dataset.change && row.querySelector('.project-problem-change').hidden));
+  h.language('ja'); assert.match(totals.textContent, /比較できません/);
+  for (const update of [
+    () => h.set(current),
+    () => h.set(snapshot({ kind: 'plan', id: 'other' }), { changes }),
+    () => h.set(snapshot({ kind: 'plan', backendId: 'bevy' }), { changes }),
+    () => h.set(snapshot({ kind: 'plan', sceneId: 'other' }), { changes }),
+    () => h.set(snapshot({ kind: 'plan', status: 'cancelled' }), { changes }),
+    () => h.set(snapshot({ kind: 'run' }), { changes }),
+    () => h.set(null, { invalid: true }),
+    () => { h.context.token = 'new-session'; h.controller.refresh(); },
+  ]) {
+    h.set(current, { changes }); assert.equal(totals.hidden, false); update();
+    assert.equal(totals.hidden, true); assert.equal(totals.textContent, '');
+    assert.equal(resolved.hidden, true); assert.equal(resolved.querySelector('li'), null);
+    assert.ok(h.rows().every(row => !row.dataset.change));
+  }
+});
+
+test('change, severity and text filters compose while totals and original row indices remain stable', async t => {
+  const h = await fixture(t), { current, changes } = recheckFixture();
+  h.set(); assert.equal(h.el('Change').hidden, true); assert.equal(h.el('Change').disabled, true);
+  h.set(current, { changes }); assert.equal(h.el('Change').hidden, false);
+  h.change('added'); assert.deepEqual(h.rows().map(x => x.dataset.index), ['1', '2']);
+  assert.equal(h.el('Summary').dataset.matched, '2');
+  h.fill('forest'); h.severity('error'); assert.equal(h.rows().length, 0);
+  for (const id of ['Previous', 'Next']) assert.equal(h.el(id).disabled, true);
+  h.key(); assert.equal(h.calls.length, 0);
+  h.severity('info'); h.set(structuredClone(current), { changes: structuredClone(changes) });
+  assert.equal(h.el('Change').value, 'added'); assert.deepEqual(h.rows().map(x => x.dataset.index), ['2']);
+  assert.equal(h.element('projectBuildProblemChanges').dataset.remaining, '1');
+  h.el('Next').click(); await flushDialogs();
+  assert.equal(h.calls[0].row.index, 2); assert.deepEqual(h.calls[0].indices, [2]);
+  h.change('remaining'); h.severity('all');
+  assert.deepEqual(h.rows().map(x => x.dataset.index), ['0']);
+  h.buttons()[0].click(); await flushDialogs();
+  assert.deepEqual(h.calls[1].indices, [0]); assert.equal(Object.isFrozen(h.calls[1].indices), true);
+  h.change('all'); h.fill(''); h.severity('warning'); assert.equal(h.rows().length, 1);
+  assert.equal(h.el('Next').disabled, true); assert.equal(h.el('Previous').disabled, true);
+  h.change('remaining'); h.set(current, { changes: { unavailable: true } });
+  assert.equal(h.el('Change').hidden, true); assert.equal(h.el('Change').value, 'all');
+  assert.equal(h.el('Severity').value, 'warning'); assert.equal(h.rows().length, 1);
+  h.set(current, { changes }); h.change('added'); h.set(snapshot({ id: 'replacement' }));
+  assert.equal(h.el('Change').value, 'all'); assert.equal(h.el('Change').hidden, true);
+});
+
+test('F8 and Shift+F8 use first and last saved locations and never turn old or unversioned rows into shortcuts', async t => {
+  const h = await fixture(t, { dialog: true }), dialog = h.element('projectBuildDialog');
+  const legacy = noSource({ sourcePath: 'scenes/legacy.json' });
+  h.set(snapshot({}, [legacy, makeRow(), noSource(), makeRow(), legacy]));
+  assert.equal(h.el('Next').getAttribute('aria-keyshortcuts'), 'F8');
+  assert.equal(h.el('Previous').getAttribute('aria-keyshortcuts'), 'Shift+F8');
+  h.el('Search').focus(); assert.equal(h.key().defaultPrevented, true); await flushDialogs();
+  assert.equal(h.key({ shiftKey: true }, dialog.querySelector('header')).defaultPrevented, true);
+  await flushDialogs(); h.el('Previous').click(); await flushDialogs(); h.el('Next').click(); await flushDialogs();
+  assert.deepEqual(h.calls.map(x => x.row.index), [1, 3, 3, 1]);
+  for (const call of h.calls) assert.deepEqual(call.indices, [1, 3]);
+  h.set(snapshot({}, [legacy]));
+  assert.equal(h.el('Next').disabled, true); assert.equal(h.el('Previous').disabled, true);
+  assert.ok(!h.key().defaultPrevented); h.buttons()[0].click();
+  assert.equal(h.calls.length, 5); assert.deepEqual(h.calls[4].indices, []);
+});
+
+test('the shortcut belongs to one active Build dialog and respects modifiers, IME, nested dialogs and dirty drafts', async t => {
+  const h = await fixture(t, { dialog: true }), dialog = h.element('projectBuildDialog');
+  h.set();
+  for (const modifiers of [{ key: 'F7' }, { isComposing: true }, { keyCode: 229 }, { repeat: true },
+    { metaKey: true }, { ctrlKey: true }, { altKey: true }, { defaultPrevented: true }]) h.key(modifiers);
+  const nested = h.document.createElement('dialog'); dialog.append(nested); nested.showModal();
+  assert.ok(!h.key({}, nested).defaultPrevented); nested.close();
+  h.context.blocked = true; h.controller.refresh();
+  assert.equal(h.el('Next').disabled, true); assert.ok(!h.key().defaultPrevented);
+  h.context.blocked = false; h.context.available = false; h.controller.refresh();
+  h.el('Previous').dispatch('click'); assert.ok(!h.key().defaultPrevented);
+  h.context.available = true; h.controller.refresh();
+  h.container.hidden = true; h.key(); h.container.hidden = false;
+  dialog.close(); h.key(); dialog.showModal();
+  const old = h.el('Next'); old.remove(); old.dispatch('click');
+  h.container.isConnected = false; h.key(); h.container.isConnected = true;
+  assert.equal(h.calls.length, 0);
+  h.controller.dispose(); assert.ok(!h.key({}, dialog).defaultPrevented);
+});
+
+test('pending steps reject duplicates and changing the filter retires the old navigation ticket', async t => {
+  const pending = deferred(), h = await fixture(t, { onOpen: () => pending.promise });
+  const { current, changes } = recheckFixture(); h.set(current, { changes });
+  h.key(); assert.equal(h.calls[0].isCurrent(), true);
+  assert.equal(h.el('Next').disabled, true); assert.equal(h.el('Previous').disabled, true);
+  h.key(); h.el('Previous').dispatch('click'); assert.equal(h.calls.length, 1);
+  h.change('added'); assert.equal(h.calls[0].isCurrent(), false);
+  pending.reject(new Error('old request')); await flushDialogs();
+  assert.equal(h.el('NavigationStatus').hidden, true); assert.equal(h.el('Next').disabled, false);
+});
+
+test('change filter and shortcuts stay localized and preserve the selected group', async t => {
+  const h = await fixture(t), { current, changes } = recheckFixture();
+  h.set(current, { changes }); h.change('remaining');
+  for (const locale of ['ja', 'en', 'zh']) {
+    h.language(locale); const dictionary = { en, ja }[locale];
+    assert.equal(h.el('ChangeLabel').textContent, dictionary?.['问题变化'] || '问题变化');
+    assert.equal(h.el('Change').children[0].textContent, dictionary?.['全部变化'] || '全部变化');
+    assert.equal(h.el('Previous').querySelector('span').textContent, dictionary?.['上一个问题'] || '上一个问题');
+    assert.equal(h.el('Next').querySelector('span').textContent, dictionary?.['下一个问题'] || '下一个问题');
+    assert.equal(h.el('Change').value, 'remaining'); assert.equal(h.rows()[0].dataset.index, '0');
+  }
+  for (const changes of [{ kind: 'run' }, { status: 'running' }, { status: 'timeout' }, { status: 'cancelled' }]) {
+    h.set(snapshot(changes)); assert.equal(h.el('Steps').hidden, true); assert.ok(!h.key().defaultPrevented);
+  }
+  assert.equal(h.calls.length, 0);
 });

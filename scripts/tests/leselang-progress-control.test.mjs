@@ -8,9 +8,9 @@ import { LESELANG_PROGRESS_SCOPE, LESELANG_PROGRESS_READ_CAPABILITY, LESELANG_PR
 const identity = () => ({ gameId: '11111111-1111-4111-8111-111111111111', assemblyId: '22222222-2222-4222-8222-222222222222', slotId: 'default', contentVersion: 1 });
 const request = () => ({ scope: 'game-progress', expectedIdentity: identity(), expectedRevision: null, source: 'fn main() = studio.progress.summary()', arguments: {} });
 
-test('progress scope declares three independent read operations without expanding World32 or task3', () => {
+test('progress scope declares three independent read operations independently of the World and task scopes', () => {
   assert.equal(LESELANG_PROGRESS_SCOPE, 'game-progress'); assert.equal(LESELANG_PROGRESS_READ_CAPABILITY, 'studio.progress.read');
-  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 3);
+  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 6);
   assert.deepEqual(LESELANG_PROGRESS_OPERATIONS.map(op => [op.name, op.parameters, op.result, op.capability]), [
     ['studio.progress.summary', {}, 'string', 'studio.progress.read'],
     ['studio.progress.keys.page', { offset: 'integer' }, 'string_list', 'studio.progress.read'],

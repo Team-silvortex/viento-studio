@@ -13,7 +13,7 @@ export function setupSceneAudioCreate({ getContext = () => ({}), setBusy = () =>
   }
   const dialog = document.createElement('dialog'); dialog.id = 'sceneAudioCreateDialog'; dialog.className = 'scene-audio-create-dialog';
   dialog.setAttribute('aria-labelledby', 'sceneAudioCreateTitle'); dialog.setAttribute('data-viento-close-guard', 'true');
-  dialog.innerHTML = `<header class="scene-audio-create-header"><h2 id="sceneAudioCreateTitle" data-i18n="场景声音设置"></h2><button id="sceneAudioCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回构建"></button></header>
+  dialog.innerHTML = `<header class="scene-audio-create-header"><h2 id="sceneAudioCreateTitle" data-i18n="场景声音设置"></h2><button id="sceneAudioCreateClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="返回编辑器"></button></header>
     <div class="scene-audio-create-body"><p data-i18n="为已保存场景创建声音轨道，选择定时播放或由行为触发；保存后可打开原文继续编辑。此操作不播放声音。"></p>
     <p id="sceneAudioCreateScene" class="scene-audio-create-note"></p><button id="sceneAudioCreateRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取工程"></button>
     <section id="sceneAudioCreateExisting" hidden><h3 data-i18n="场景已有关联声音"></h3><p id="sceneAudioCreateManifest"></p><p data-i18n="已有声音文档不会重复创建。打开原文后，可使用独立声音字段编辑器。"></p></section>
@@ -125,7 +125,7 @@ export function setupSceneAudioCreate({ getContext = () => ({}), setBusy = () =>
     }
     el('Status').textContent = t(message); el('Details').textContent = details;
   }
-  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请返回构建后重新打开声音设置。'; }
+  function stale() { preview = null; needsRefresh = true; message = '来源或会话已变化，请重新打开声音设置。'; }
   async function readContext(generation) {
     const value = await inspect({ sceneObjectId: owner.sceneId });
     return owns(generation) ? captureSceneAudioCreationContext(value, owner.sceneId) : null;
