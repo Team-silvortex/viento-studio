@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedFilesEqual, assertProgressWrapped } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
@@ -19,22 +20,22 @@ const mutableSettings = ['project.godot', 'execution-clock-original.godot'];
 const retryProject = async plan => applyGodotSceneRetryProject(await generateGodotPhysicsPlanarIntentProject(plan));
 
 test('new projects add an independent restart port outside byte-identical retry and scene layers without changing business protocols', async t => {
-  const plan = cameraProject(), original = structuredClone(plan), old = await retryProject(plan), generated = await adapter.generate(plan);
+  const plan = cameraProject(), original = structuredClone(plan), old = await retryProject(plan), generated = await applyGodotSceneRestartProject(await retryProject(plan));
   assert.deepEqual(plan, original); assert.equal(old.backend.version, '0.46.0'); assert.equal(generated.backend.version, '0.47.0');
   assert.ok(generated.backend.capabilities.includes('project.scene-restart')); assert.ok(generated.backend.capabilities.includes('project.scene-retry'));
   assert.equal(generated.backend.protocolVersion, old.backend.protocolVersion);
   assert.deepEqual(generated.sourceMap, old.sourceMap); assert.deepEqual(generated.resourceFiles, old.resourceFiles);
-  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assert.deepEqual(generated.files.get(name), bytes, name);
-  assert.deepEqual(generated.files.get('restart-original.godot'), old.files.get('project.godot'));
-  assert.deepEqual(generated.files.get('restart-original-clock.godot'), old.files.get('execution-clock-original.godot'));
+  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assertBytesEqual(generated.files.get(name), bytes, name);
+  assertBytesEqual(generated.files.get('restart-original.godot'), old.files.get('project.godot'));
+  assertBytesEqual(generated.files.get('restart-original-clock.godot'), old.files.get('execution-clock-original.godot'));
   assert.match(generated.files.get('project.godot').toString(), /run\/main_scene="res:\/\/restart-project\.tscn"/);
   const directory = await cameraStage(t, generated), inventory = await validateGodotSceneRestartInventory(directory);
-  assert.deepEqual(inventory.scripts, ['restart-project-runtime.gd']); assert.deepEqual(inventory.innerSettings, old.files.get('project.godot'));
+  assert.deepEqual(inventory.scripts, ['restart-project-runtime.gd']); assertBytesEqual(inventory.innerSettings, old.files.get('project.godot'), 'retained settings');
   const retry = await validateGodotSceneRetryInventory(directory);
   assert.deepEqual(retry.scripts, ['retry-project-runtime.gd', 'restart-project-runtime.gd']);
   const scripts = await godotPhysicsPlanarIntentAssemblyScripts(directory);
   assert.ok(scripts.includes('restart-project-runtime.gd')); assert.ok(scripts.includes('retry-project-runtime.gd'));
-  assert.deepEqual(await adapter.generate(plan), generated);
+  await assertProgressWrapped(t, plan, generated);
 });
 
 test('restart composes with camera and HUD while complete nested inventories retain the original factories and settings', async t => {
@@ -113,8 +114,8 @@ test('restart admission supports absent scheduling settings and rejects duplicat
   const directory = await cameraStage(t, generated), inventory = await validateGodotSceneRestartInventory(directory);
   assert.equal(inventory.innerClockSettings, null); assert.ok(await validateGodotSceneRetryInventory(directory));
   const before = new Map([...generated.files].map(([name, bytes]) => [name, Buffer.from(bytes)]));
-  await assert.rejects(applyGodotSceneRestartProject(generated)); assert.deepEqual(generated.files, before);
+  await assert.rejects(applyGodotSceneRestartProject(generated)); assertGeneratedFilesEqual(generated.files, before);
   const incomplete = await generateGodotPhysicsPlanarIntentProject(cameraProject());
   const beforeIncomplete = new Map([...incomplete.files].map(([name, bytes]) => [name, Buffer.from(bytes)]));
-  await assert.rejects(applyGodotSceneRestartProject(incomplete), invalid); assert.deepEqual(incomplete.files, beforeIncomplete);
+  await assert.rejects(applyGodotSceneRestartProject(incomplete), invalid); assertGeneratedFilesEqual(incomplete.files, beforeIncomplete);
 });

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "kind": "diagnosis-not-runtime-acceptance",
+  "date": "2026-12-12",
+  "incident": {
+    "localTime": "2026-12-12T13:44:14+08:00",
+    "kernelConstraint": "CONSTRAINT_NONE",
+    "scope": "global_oom",
+    "freeSwapKiB": 0,
+    "totalSwapKiB": 11725344,
+    "victim": {
+      "pid": 636137,
+      "comm": "MainThread",
+      "anonymousRssKiB": 4657740,
+      "fileRssKiB": 104,
+      "swapPages": 1354741
+    },
+    "secondLargeProcess": {
+      "pid": 636285,
+      "comm": "MainThread",
+      "rssPages": 1291701,
+      "swapPages": 692019
+    },
+    "godot": {
+      "pid": 636469,
+      "rssPages": 123235,
+      "swapPages": 35724
+    },
+    "pageBytes": 4096
+  },
+  "confirmedCodeDefect": {
+    "node": "24.21.0",
+    "assertion": "node:assert/strict deepEqual aliases deepStrictEqual",
+    "files": [
+      "scripts/tests/godot4-project-menu.test.mjs",
+      "scripts/tests/godot4-project-pause.test.mjs"
+    ],
+    "trigger": "Old tests compare the full generated Map<string,Buffer> to a historical result; the new progress wrapper necessarily changes six files plus active settings.",
+    "formatter": "Node internal/assert/assertion_error uses customInspect:false, compact:false, maxArrayLength:Infinity and depth:1000, then computes a full Myers line diff.",
+    "allocation": "Node internal/assert/myers_diff clones and retains a complete Int32Array per edit-distance level with no resource cap.",
+    "safeComparison": {
+      "oldVersion": "0.47.0",
+      "currentVersion": "0.50.0",
+      "oldFiles": 33,
+      "currentFiles": 39,
+      "oldBytes": 77243,
+      "currentBytes": 86816,
+      "rssMiB": 69,
+      "method": "Single read-only generation under --max-old-space-size=192; only file names, counts and byte equality were inspected. No full failing diff was executed."
+    }
+  },
+  "assessment": {
+    "confidence": "High-confidence trigger, not an exact historical PID-to-command attribution.",
+    "reason": "The interrupted TAP ends after 58 passing cases with precisely the menu and pause files still running. Two large MainThread processes dominated RAM and swap at the same incident.",
+    "limitations": [
+      "The kernel retains process names and cgroup membership, not full child command lines; the historical PID ownership is not conclusively mapped.",
+      "This incident does not establish a cyanrex model defect or explain every reported client exit.",
+      "No system memory/swap settings, client history, credentials or installation were changed."
+    ]
+  },
+  "response": "Replace whole generated-file/Buffer diagnostics with bounded exact byte assertions, update stale outer-layer expectations and verify serially. The interrupted suite is not counted as passing runtime acceptance.",
+  "fixVerification": {
+    "tests": 26,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 1,
+    "skippedReason": "Actual Godot numeric test was not enabled; no new native-runtime acceptance is claimed.",
+    "testsReceipt": "oom-fix-tests.tap",
+    "resourceReceipt": "oom-fix-resources.json",
+    "sampledAggregatePeakRssBytes": 157773824,
+    "watchdogTriggered": false,
+    "scope": "Test-only bounded exact byte comparisons, updated historical/current layer expectations and intentional 1MiB mismatch diagnostic regression. Production runtime unchanged by this OOM fix."
+  }
+}

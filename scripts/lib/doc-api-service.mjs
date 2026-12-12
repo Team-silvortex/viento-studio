@@ -45,6 +45,9 @@ import { createProjectBuildService } from './project-build-service.mjs';
 import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs';
 import { createScenePreviewService } from './scene-preview-service.mjs';
 import { createLeselangService } from './leselang-service.mjs';
+import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
+import { gameProgressIdentity, validateGameProgressIdentity } from '../../engine/game-progress.mjs';
+import { canonicalJson } from '../../engine/canonical-json.mjs';
 
 const DEFAULT_INDEX_CACHE_TTL_MS = 5000;
 let requestSequence = 0;
@@ -109,7 +112,19 @@ function createDocumentService(options = {}) {
     if (['applied', 'committed', 'rolled-back'].includes(result.status)) invalidateIndexCache();
     return result;
   }
+  // A host may bind exactly one explicitly configured progress profile. The
+  // ordinary editor grants none by default; VM input cannot choose a path,
+  // discover another game's slots or turn progress reads into World writes.
+  const progressStore = options.gameProgress ? createGameProgressStore(options.gameProgress) : null;
+  const progressIdentity = options.gameProgress ? gameProgressIdentity(options.gameProgress.profile) : null;
   const leselangControl = createLeselangService({ queryWorld, executeWorldCommand,
+    canReadProgress: () => progressStore !== null,
+    queryProgressSnapshot: async (identity, request = {}) => {
+      if (!progressStore || canonicalJson(validateGameProgressIdentity(identity)) !== canonicalJson(progressIdentity)) {
+        throw createError(403, 'This progress identity is not granted by the host.', {}, 'leselang_progress_forbidden');
+      }
+      return progressStore.read({ signal: request.signal });
+    },
     queryTaskOutput: request => {
       if (request.type === 'current') return projectBuild.currentTask();
       if (request.type !== 'summary' && request.type !== 'logs') throw new TypeError('Invalid trusted task inspection.');

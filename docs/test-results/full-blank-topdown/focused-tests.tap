@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: one pure menu values operation appends without changing the 26 saved-World or three task signatures
+ok 1 - one pure menu values operation appends without changing the 26 saved-World or three task signatures
+  ---
+  duration_ms: 1.714476
+  type: 'test'
+  ...
+# Subtest: real Rust VM edits retry and restart using the exact shared domain with World read only and no author writes
+ok 2 - real Rust VM edits retry and restart using the exact shared domain with World read only and no author writes
+  ---
+  duration_ms: 380.473792
+  type: 'test'
+  ...
+# Subtest: real Rust VM semantic no-ops retain all lexical author bytes and empty values reset no unspecified keys
+ok 3 - real Rust VM semantic no-ops retain all lexical author bytes and empty values reset no unspecified keys
+  ---
+  duration_ms: 290.55603
+  type: 'test'
+  ...
+# Subtest: real Rust VM coalesces menu reads only inside one run and still performs a fresh final World read
+ok 4 - real Rust VM coalesces menu reads only inside one run and still performs a fresh final World read
+  ---
+  duration_ms: 227.282876
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects malformed values, invalid siblings and unsupported items without publishing
+ok 5 - real Rust VM rejects malformed values, invalid siblings and unsupported items without publishing
+  ---
+  duration_ms: 850.897486
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects complete outer scalar overflow without truncating a valid values edit
+ok 6 - real Rust VM rejects complete outer scalar overflow without truncating a valid values edit
+  ---
+  duration_ms: 163.657245
+  type: 'test'
+  ...
+# Subtest: real Rust VM requires the read grant and both saved domains independently of proposal permissions
+ok 7 - real Rust VM requires the read grant and both saved domains independently of proposal permissions
+  ---
+  duration_ms: 470.071638
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects stale entry and post-callback World revisions rather than returning a stale edit
+ok 8 - real Rust VM rejects stale entry and post-callback World revisions rather than returning a stale edit
+  ---
+  duration_ms: 333.646702
+  type: 'test'
+  ...
+# Subtest: real Rust VM rejects forged saved-reference provenance and nested accessors without executing getters
+ok 9 - real Rust VM rejects forged saved-reference provenance and nested accessors without executing getters
+  ---
+  duration_ms: 801.862317
+  type: 'test'
+  ...
+# Subtest: real Rust VM cancellation retires a held reference read without returning parameters or writing
+ok 10 - real Rust VM cancellation retires a held reference read without returning parameters or writing
+  ---
+  duration_ms: 184.061544
+  type: 'test'
+  ...
+# Subtest: real Rust CLI exposes the new pure operation through existing ports without opting into proposals
+ok 11 - real Rust CLI exposes the new pure operation through existing ports without opting into proposals
+  ---
+  duration_ms: 341.119056
+  type: 'test'
+  ...
+# Subtest: menu values require explicit selection and load, and never infer defaults or include other commands
+ok 12 - menu values require explicit selection and load, and never infer defaults or include other commands
+  ---
+  duration_ms: 9.860801
+  type: 'test'
+  ...
+# Subtest: existing boolean false, finite number and Unicode string load without writing and apply with explicit types
+ok 13 - existing boolean false, finite number and Unicode string load without writing and apply with explicit types
+  ---
+  duration_ms: 5.943458
+  type: 'test'
+  ...
+# Subtest: new rows require key, explicit type and explicit boolean; unfinished input survives language refresh and button selection
+ok 14 - new rows require key, explicit type and explicit boolean; unfinished input survives language refresh and button selection
+  ---
+  duration_ms: 9.148727
+  type: 'test'
+  ...
+# Subtest: invalid and duplicate keys, nonfinite and oversized values never dispatch or discard the draft
+ok 15 - invalid and duplicate keys, nonfinite and oversized values never dispatch or discard the draft
+  ---
+  duration_ms: 7.393044
+  type: 'test'
+  ...
+# Subtest: row removal and clear modify only local drafts until explicit apply; detached remove controls cannot remove another row
+ok 16 - row removal and clear modify only local drafts until explicit apply; detached remove controls cannot remove another row
+  ---
+  duration_ms: 3.912604
+  type: 'test'
+  ...
+# Subtest: late apply guards reject edits, observed ABA, source replacement, detached and equivalent replacement nodes
+ok 17 - late apply guards reject edits, observed ABA, source replacement, detached and equivalent replacement nodes
+  ---
+  duration_ms: 16.23875
+  type: 'test'
+  ...
+# Subtest: disabled ownership, dispose and the row limit cannot create state changes
+ok 18 - disabled ownership, dispose and the row limit cannot create state changes
+  ---
+  duration_ms: 15.712867
+  type: 'test'
+  ...
+# Subtest: every typed-state fixed message has English and Japanese text
+ok 19 - every typed-state fixed message has English and Japanese text
+  ---
+  duration_ms: 1.150592
+  type: 'test'
+  ...
+# Subtest: retry replacement changes exactly one decoded values token and preserves all siblings and lexical source
+ok 20 - retry replacement changes exactly one decoded values token and preserves all siblings and lexical source
+  ---
+  duration_ms: 4.782868
+  type: 'test'
+  ...
+# Subtest: scene-mode restart overlays are editable without a scene-navigation target
+ok 21 - scene-mode restart overlays are editable without a scene-navigation target
+  ---
+  duration_ms: 2.551807
+  type: 'test'
+  ...
+# Subtest: a missing values property is inserted only when the explicit overlay changes semantics
+ok 22 - a missing values property is inserted only when the explicit overlay changes semantics
+  ---
+  duration_ms: 0.68338
+  type: 'test'
+  ...
+# Subtest: semantic no-ops preserve original numeric, escaped value/key spelling and key order
+ok 23 - semantic no-ops preserve original numeric, escaped value/key spelling and key order
+  ---
+  duration_ms: 11.793148
+  type: 'test'
+  ...
+# Subtest: false zero empty text and finite fractional numbers remain distinct primitive values
+ok 24 - false zero empty text and finite fractional numbers remain distinct primitive values
+  ---
+  duration_ms: 2.250437
+  type: 'test'
+  ...
+# Subtest: malformed or ambiguous JSON and unsupported scalar or key values reject without repairing the old menu
+ok 25 - malformed or ambiguous JSON and unsupported scalar or key values reject without repairing the old menu
+  ---
+  duration_ms: 4.975411
+  type: 'test'
+  ...
+# Subtest: existing overlay budgets admit sixteen keys and exact UTF-8 scalar payload limit, rejecting overflow
+ok 26 - existing overlay budgets admit sixteen keys and exact UTF-8 scalar payload limit, rejecting overflow
+  ---
+  duration_ms: 1.747318
+  type: 'test'
+  ...
+# Subtest: candidate menu and enclosing ordinary String budgets are retained independently of overlay payload
+ok 27 - candidate menu and enclosing ordinary String budgets are retained independently of overlay payload
+  ---
+  duration_ms: 1.291798
+  type: 'test'
+  ...
+# Subtest: data-only input capture rejects executable fields serializers custom objects and sparse contexts without invocation
+ok 28 - data-only input capture rejects executable fields serializers custom objects and sparse contexts without invocation
+  ---
+  duration_ms: 0.804449
+  type: 'test'
+  ...
+# Subtest: first-create envelope changes only the selected outer String token, preserving BOM CRLF and unrelated scalar lexemes
+ok 29 - first-create envelope changes only the selected outer String token, preserving BOM CRLF and unrelated scalar lexemes
+  ---
+  duration_ms: 1.772816
+  type: 'test'
+  ...
+# Subtest: first-create proposals require branded saved assembly/scene provenance and reject paused or stale sources
+ok 30 - first-create proposals require branded saved assembly/scene provenance and reject paused or stale sources
+  ---
+  duration_ms: 3.759686
+  type: 'test'
+  ...
+# Subtest: first-create envelope accessors and oversized nested parameter output fail without invoking user hooks
+ok 31 - first-create envelope accessors and oversized nested parameter output fail without invoking user hooks
+  ---
+  duration_ms: 1.531841
+  type: 'test'
+  ...
+# Subtest: first menu is exact-capability and official-contract gated and never reads or edits at mount
+ok 32 - first menu is exact-capability and official-contract gated and never reads or edits at mount
+  ---
+  duration_ms: 29.194762
+  type: 'test'
+  ...
+# Subtest: scene mode and existing unique String items_json are required without repairing manual JSON
+ok 33 - scene mode and existing unique String items_json are required without repairing manual JSON
+  ---
+  duration_ms: 69.107705
+  type: 'test'
+  ...
+# Subtest: explicit reads show assembly and member names safely and never auto-select any field
+ok 34 - explicit reads show assembly and member names safely and never auto-select any field
+  ---
+  duration_ms: 32.975398
+  type: 'test'
+  ...
+# Subtest: target insertion rechecks the exact assembly and preserves every outer parameter token
+ok 35 - target insertion rechecks the exact assembly and preserves every outer parameter token
+  ---
+  duration_ms: 48.613984
+  type: 'test'
+  ...
+# Subtest: semantic no-op retains escaped target spelling and approved review
+ok 36 - semantic no-op retains escaped target spelling and approved review
+  ---
+  duration_ms: 54.594412
+  type: 'test'
+  ...
+# Subtest: appends only an explicitly named scene or retry item, with empty retry overrides
+ok 37 - appends only an explicitly named scene or retry item, with empty retry overrides
+  ---
+  duration_ms: 110.071561
+  type: 'test'
+  ...
+# Subtest: invalid full menu, forged item or target, self target and invalid command issue no insertion reads
+ok 38 - invalid full menu, forged item or target, self target and invalid command issue no insertion reads
+  ---
+  duration_ms: 224.711092
+  type: 'test'
+  ...
+# Subtest: fresh assembly dependency revisions, order, names and membership revoke insertion and preserve approval
+ok 39 - fresh assembly dependency revisions, order, names and membership revoke insertion and preserve approval
+  ---
+  duration_ms: 231.484935
+  type: 'test'
+  ...
+# Subtest: changed creation world or scene requests parent refresh without adopting another origin
+ok 40 - changed creation world or scene requests parent refresh without adopting another origin
+  ---
+  duration_ms: 54.568483
+  type: 'test'
+  ...
+# Subtest: owner and source mutations permanently revoke late reads and detached controls
+ok 41 - owner and source mutations permanently revoke late reads and detached controls
+  ---
+  duration_ms: 413.957264
+  type: 'test'
+  ...
+# Subtest: owner mutations during fresh insertion reject the late result
+ok 42 - owner mutations during fresh insertion reject the late result
+  ---
+  duration_ms: 984.848536
+  type: 'test'
+  ...
+# Subtest: observed ABA, pending review, capability withdrawal and resets cannot reacquire a late response
+ok 43 - observed ABA, pending review, capability withdrawal and resets cannot reacquire a late response
+  ---
+  duration_ms: 168.331488
+  type: 'test'
+  ...
+# Subtest: silent selector mutation, detached helper node and dispatched selector ABA cannot redirect insertion
+ok 44 - silent selector mutation, detached helper node and dispatched selector ABA cannot redirect insertion
+  ---
+  duration_ms: 254.125551
+  type: 'test'
+  ...
+# Subtest: read failures and invalid append IDs retain review and raw JSON, then allow retry
+ok 45 - read failures and invalid append IDs retain review and raw JSON, then allow retry
+  ---
+  duration_ms: 120.762805
+  type: 'test'
+  ...
+# Subtest: all three languages retain explicit choices, focused nodes and raw parameters
+ok 46 - all three languages retain explicit choices, focused nodes and raw parameters
+  ---
+  duration_ms: 54.840174
+  type: 'test'
+  ...
+# Subtest: every fixed first-menu message has English and Japanese translations
+ok 47 - every fixed first-menu message has English and Japanese translations
+  ---
+  duration_ms: 0.87942
+  type: 'test'
+  ...
+# Subtest: actual parent reads, selection and no-op preserve review; effective fill revokes it and saves only after new review
+ok 48 - actual parent reads, selection and no-op preserve review; effective fill revokes it and saves only after new review
+  ---
+  duration_ms: 628.763474
+  type: 'test'
+  ...
+# Subtest: actual parent Check and Save invalidate pending helper reads before insertion without losing review
+ok 49 - actual parent Check and Save invalidate pending helper reads before insertion without losing review
+  ---
+  duration_ms: 754.688553
+  type: 'test'
+  ...
+# Subtest: actual parent isolates the selected binding and retains sibling raw source and identities
+ok 50 - actual parent isolates the selected binding and retains sibling raw source and identities
+  ---
+  duration_ms: 452.678677
+  type: 'test'
+  ...
+# Subtest: actual parent field ABA, selected binding changes and suspend/resume revoke late helper results
+ok 51 - actual parent field ABA, selected binding changes and suspend/resume revoke late helper results
+  ---
+  duration_ms: 2461.065587
+  type: 'test'
+  ...
+# Subtest: first-menu typed retry and restart state values require explicit apply and preserve every outer token and semantic no-op review
+ok 52 - first-menu typed retry and restart state values require explicit apply and preserve every outer token and semantic no-op review
+  ---
+  duration_ms: 294.195462
+  type: 'test'
+  ...
+# Subtest: first-menu invalid state drafts survive refresh and issue no reads; explicit Clear then Apply removes only the selected overlay
+ok 53 - first-menu invalid state drafts survive refresh and issue no reads; explicit Clear then Apply removes only the selected overlay
+  ---
+  duration_ms: 120.300435
+  type: 'test'
+  ...
+# Subtest: first-menu state fill rejects changed sources, pending review, typed-row ABA and detached controls during saved-directory revalidation
+ok 54 - first-menu state fill rejects changed sources, pending review, typed-row ABA and detached controls during saved-directory revalidation
+  ---
+  duration_ms: 414.11218
+  type: 'test'
+  ...
+# Subtest: actual first-create parent revokes review only after effective typed state insertion and ordinary Check and Save use that proposal
+ok 55 - actual first-create parent revokes review only after effective typed state insertion and ordinary Check and Save use that proposal
+  ---
+  duration_ms: 799.46142
+  type: 'test'
+  ...
+# Subtest: inspection uses selected branded saved membership and returns the existing frozen menu result
+ok 56 - inspection uses selected branded saved membership and returns the existing frozen menu result
+  ---
+  duration_ms: 5.942827
+  type: 'test'
+  ...
+# Subtest: target proposals change only the outer items_json token and preserve all nested author bytes around the target
+ok 57 - target proposals change only the outer items_json token and preserve all nested author bytes around the target
+  ---
+  duration_ms: 2.293508
+  type: 'test'
+  ...
+# Subtest: decoded target and outer escape spelling are retained by an exact no-op
+ok 58 - decoded target and outer escape spelling are retained by an exact no-op
+  ---
+  duration_ms: 1.002201
+  type: 'test'
+  ...
+# Subtest: append preserves menu order, old values and whitespace and adds only explicit navigation with retry values {}
+ok 59 - append preserves menu order, old values and whitespace and adds only explicit navigation with retry values {}
+  ---
+  duration_ms: 6.760149
+  type: 'test'
+  ...
+# Subtest: self, foreign, malformed or boxed targets cannot be inserted or used to repair an invalid old menu
+ok 60 - self, foreign, malformed or boxed targets cannot be inserted or used to repair an invalid old menu
+  ---
+  duration_ms: 17.100054
+  type: 'test'
+  ...
+# Subtest: an explicit selected assembly is required and unbranded or copied directories are never accepted
+ok 61 - an explicit selected assembly is required and unbranded or copied directories are never accepted
+  ---
+  duration_ms: 2.354704
+  type: 'test'
+  ...
+# Subtest: foreign worlds, source revisions and object revisions invalidate all proposal entry points
+ok 62 - foreign worlds, source revisions and object revisions invalidate all proposal entry points
+  ---
+  duration_ms: 2.100374
+  type: 'test'
+  ...
+# Subtest: scene display mode and an existing String items_json are mandatory; ambiguous decoded names fail
+ok 63 - scene display mode and an existing String items_json are mandatory; ambiguous decoded names fail
+  ---
+  duration_ms: 8.399844
+  type: 'test'
+  ...
+# Subtest: all outer parameters obey first-creation scalar, Unicode and reserved-name rules
+ok 64 - all outer parameters obey first-creation scalar, Unicode and reserved-name rules
+  ---
+  duration_ms: 3.129196
+  type: 'test'
+  ...
+# Subtest: all entry inputs have exact own enumerable data fields and do not execute getters or coercion
+ok 65 - all entry inputs have exact own enumerable data fields and do not execute getters or coercion
+  ---
+  duration_ms: 6.211253
+  type: 'test'
+  ...
+# Subtest: only a selected existing navigation item or new bounded scene/retry item is eligible
+ok 66 - only a selected existing navigation item or new bounded scene/retry item is eligible
+  ---
+  duration_ms: 15.580566
+  type: 'test'
+  ...
+# Subtest: the eighth item is allowed but a ninth is rejected with no source mutation
+ok 67 - the eighth item is allowed but a ninth is rejected with no source mutation
+  ---
+  duration_ms: 2.287848
+  type: 'test'
+  ...
+# Subtest: menu String length and Unicode UTF8 limits are not widened by first creation
+ok 68 - menu String length and Unicode UTF8 limits are not widened by first creation
+  ---
+  duration_ms: 4.722553
+  type: 'test'
+  ...
+# Subtest: a valid near-budget outer fragment refuses growth without changing any scalar
+ok 69 - a valid near-budget outer fragment refuses growth without changing any scalar
+  ---
+  duration_ms: 43.744051
+  type: 'test'
+  ...
+# Subtest: oversized outer text is rejected before JSON parsing or coercion
+ok 70 - oversized outer text is rejected before JSON parsing or coercion
+  ---
+  duration_ms: 0.644997
+  type: 'test'
+  ...
+# Subtest: source archives retain both Rust crates and official examples while excluding local state and build caches
+ok 71 - source archives retain both Rust crates and official examples while excluding local state and build caches
+  ---
+  duration_ms: 442.02394
+  type: 'test'
+  ...
+# Subtest: native Lese: complete reference-game controls remain discoverable and a reviewed menu edit uses the ordinary field publisher
+ok 72 - native Lese: complete reference-game controls remain discoverable and a reviewed menu edit uses the ordinary field publisher
+  ---
+  duration_ms: 1503.399045
+  type: 'test'
+  ...
+# Subtest: topdown public author project freezes four scenes with real projection, collision, media, HUD and input dependencies
+ok 73 - topdown public author project freezes four scenes with real projection, collision, media, HUD and input dependencies
+  ---
+  duration_ms: 294.169958
+  type: 'test'
+  ...
+# Subtest: the standard Godot adapter generates the sample without altering saved scripts, resources or author data
+ok 74 - the standard Godot adapter generates the sample without altering saved scripts, resources or author data
+  ---
+  duration_ms: 577.416994
+  type: 'test'
+  ...
+# Subtest: selecting the sample assembly exports a complete author closure that rebuilds at a different document root with its source offline
+ok 75 - selecting the sample assembly exports a complete author closure that rebuilds at a different document root with its source offline
+  ---
+  duration_ms: 1404.812014
+  type: 'test'
+  ...
+# Subtest: a full standard workspace ZIP preserves all author bytes and restores a buildable standalone author project
+ok 76 - a full standard workspace ZIP preserves all author bytes and restores a buildable standalone author project
+  ---
+  duration_ms: 471.914244
+  type: 'test'
+  ...
+# Subtest: the gameplay-only pilot projection preserves the documented live sample and has an admitted ordinary baseline
+ok 77 - the gameplay-only pilot projection preserves the documented live sample and has an admitted ordinary baseline
+  ---
+  duration_ms: 265.870638
+  type: 'test'
+  ...
+# Subtest: the existing default restart pilot builds with one restart controller and distinct source identities
+ok 78 - the existing default restart pilot builds with one restart controller and distinct source identities
+  ---
+  duration_ms: 165.026044
+  type: 'test'
+  ...
+# Subtest: the existing default pause pilot builds with one pause controller and its independent tick source within the source budget
+ok 79 - the existing default pause pilot builds with one pause controller and its independent tick source within the source budget
+  ---
+  duration_ms: 190.297798
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9947.250771

@@ -155,8 +155,10 @@ test('process lifecycle: missing tool, nonzero exit, bounded logs, timeout, canc
   const cancelled = runBuildProcess(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { cwd: temporary, signal: controller.signal });
   controller.abort(); assert.equal((await cancelled).status, 'cancelled');
   const descendant = `const{spawn}=require('node:child_process');const p=spawn(process.execPath,['-e','process.on("SIGTERM",()=>{});setInterval(()=>{},1000)'],{stdio:'inherit'});console.log(p.pid);process.on('SIGTERM',()=>{});setInterval(()=>{},1000);`;
-  const timed = await runBuildProcess(process.execPath, ['-e', descendant], { cwd: temporary, timeoutMs: 200 });
-  assert.equal(timed.status, 'timeout');
+  const stops = [];
+  const timed = await runBuildProcess(process.execPath, ['-e', descendant], { cwd: temporary, timeoutMs: 200,
+    onStop(reason) { stops.push(reason); } });
+  assert.equal(timed.status, 'timeout'); assert.deepEqual(stops, ['timeout']);
   if (process.platform === 'linux') {
     const pid = Number(timed.stdout.trim()); assert.ok(pid > 0);
     try { assert.match(await fs.readFile(`/proc/${pid}/stat`, 'utf8'), /^\d+ \(.+\) Z /, 'a descendant must be dead, possibly waiting for init to reap it'); }

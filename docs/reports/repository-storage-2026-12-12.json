@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "passed",
+  "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "testedCommit": null,
+  "host": "Linux x86_64, Git 2.53.0, Python 3.14.4, Node v24.21.0",
+  "scope": "Working tree after developer storage maintenance. Allocated byte measurements and temporary archive tests precede this receipt. No release or installation performed.",
+  "beforeAllocatedBytes": {
+    ".": 4806529024,
+    ".git": 2835783680,
+    "dist": 228999168,
+    "docs/test-results": 1457774592,
+    "desktop/.cache": 32006144,
+    "engine/studio-core.wasm": 774144,
+    "node_modules": 42819584
+  },
+  "afterAllocatedBytes": {
+    ".": 3773517824,
+    ".git": 2832080896,
+    "dist": 228999168,
+    "docs/test-results": 580898816,
+    "desktop/.cache": 32006144,
+    "engine/studio-core.wasm": 774144,
+    "node_modules": 42819584
+  },
+  "reclaimedAllocatedBytes": 1033011200,
+  "packagingCleanup": {
+    "removed": [
+      "src-tauri/binaries",
+      "src-tauri/gen/schemas",
+      "desktop/resources",
+      "desktop/ui/i18n",
+      "mobile/dist"
+    ],
+    "allocatedBytes": 152498176
+  },
+  "checkout": {
+    "active": "local Git sparse checkout",
+    "filesVerifiedOnFullRestore": 20118,
+    "evidenceFiles": 17247,
+    "omitted": 4135,
+    "omittedLogicalBytes": 868420121,
+    "recovery": "python3 desktop/evidence-checkout.py --restore",
+    "evidenceInventorySha256": "7e3341c300d75b94bf530fbfd7243100dbec973b510476657f7e69e2779ecf21",
+    "inventoryEncoding": "UTF-8 compact JSON mapping sorted repository-relative paths to lowercase SHA-256 digests"
+  },
+  "git": {
+    "operation": "incremental repack, no history rewrite",
+    "sameIndexEntries": true,
+    "unchangedObjectCount": 34281,
+    "sha256OfSortedObjectIdsJoinedByLF": "81fdb6dc0b4917b2951c47da688494e08ac620cab0630814d38650a4bd2579fa",
+    "connectivity": "passed"
+  },
+  "sourcePackage": {
+    "addressSpaceLimitMiB": 512,
+    "profiles": {
+      "lean": {
+        "files": 15984,
+        "bytes": 185515348,
+        "profile": "lean",
+        "omitted": 4135,
+        "fromGit": 0,
+        "seconds": 25.35,
+        "archiveSha256": "d1e16f25ea808fbcc53be2ad86c0e2e686297fd3dfeef77e0ef3a2a1d4535d87",
+        "evidenceVerified": 17247,
+        "peakRssKiB": 189896
+      },
+      "full": {
+        "files": 20118,
+        "bytes": 722806326,
+        "profile": "full",
+        "omitted": 0,
+        "fromGit": 4135,
+        "seconds": 45.8,
+        "archiveSha256": "264be783e1ad32755acc7fa6e561751c75b23fd2e4327f0b16558f57ab27a4b4",
+        "evidenceVerified": 17247,
+        "peakRssKiB": 193548
+      }
+    },
+    "verifiedCommonMembers": 15983,
+    "removedTestArchives": true,
+    "limits": "Initial default Git mapping exceeded the test address space. Bounded local Git windows passed without changing machine settings. Peak RSS is the cumulative maximum child statistic at the end of each run."
+  },
+  "tests": {
+    "unit-disk-final": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/evidence-checkout.test.mjs",
+        "scripts/tests/build-cleanup-policy.test.mjs",
+        "scripts/tests/build-cleanup.test.mjs",
+        "scripts/tests/source-archive.test.mjs",
+        "scripts/tests/version.test.mjs"
+      ],
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "atlas-storage-regression": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/function-atlas.test.mjs",
+        "scripts/tests/function-atlas-view.test.mjs",
+        "scripts/tests/function-atlas-review.test.mjs",
+        "scripts/tests/function-atlas-review-view.test.mjs"
+      ],
+      "counts": {
+        "tests": 75,
+        "pass": 75,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "atlasChecks": [
+    "scripts/function-atlas.mjs --check",
+    "scripts/function-atlas-review.mjs --check"
+  ],
+  "sourceSha256": {
+    "desktop/package-source.py": "b1ddcdbd764801ebbf2fd150d985673b4ad92bf34c2bff8efbf5a5a003371d1b",
+    "desktop/evidence-checkout.py": "981b358a0b959dd04a55f666df125e97ee277a8e0cff0b2caf32694f69e49aba",
+    "desktop/source_evidence.py": "25f70fbe0095d818294f1743573917f9ef1b7387e9df6b9ad5bcfa19a6b0b2d8",
+    "scripts/lib/build-output-policy.mjs": "e87ecd03bbb6ac235ce9c5cbd358c46fc5c179a6f393db5e12700320653eb841",
+    "scripts/tests/evidence-checkout.test.mjs": "cff413bc703e736299894df9435342075c45c4951969dd1f7be37eb6e6206c5a",
+    "scripts/tests/build-cleanup-policy.test.mjs": "b56cfad284fba0451950f95dab6ded07c82b5cfdac284424efb722ac3821d067",
+    "docs/DEVELOPMENT_STORAGE.md": "f42eedd30535d958e2d5702f25d02dddcc515effa42c65ab206b79633866c692"
+  }
+}

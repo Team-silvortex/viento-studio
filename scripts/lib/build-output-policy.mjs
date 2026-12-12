@@ -1,7 +1,9 @@
 // Fixed development output policy only. Declarations never accept host paths,
 // author roots, engine projects or user-selected deletion targets.
 const SCOPES = Object.freeze(['rust', 'prepared', 'downloads']);
-export const BUILD_CLEANUP_SCOPES = Object.freeze([...SCOPES, 'all']);
+// Packaging is a subset of prepared outputs, never a new declaration category.
+const CORE_OUTPUTS = Object.freeze(['engine/studio-core.wasm', 'engine/studio-core.build.json']);
+export const BUILD_CLEANUP_SCOPES = Object.freeze([...SCOPES, 'packaging', 'all']);
 const invalid = () => { throw new TypeError('Invalid fixed build-output layout or cleanup scope.'); };
 const record = (value, fields) => {
   if (!value || typeof value !== 'object' || Array.isArray(value)
@@ -32,5 +34,8 @@ export function validateBuildOutputLayout(input) {
 }
 export function selectBuildOutputs(layout, scope = 'all') {
   if (!BUILD_CLEANUP_SCOPES.includes(scope)) invalid();
-  return Object.freeze(validateBuildOutputLayout(layout).outputs.filter(item => scope === 'all' || item.scope === scope));
+  return Object.freeze(validateBuildOutputLayout(layout).outputs.filter(item => {
+    if (scope === 'packaging') return item.scope === 'prepared' && !CORE_OUTPUTS.includes(item.path);
+    return scope === 'all' || item.scope === scope;
+  }));
 }

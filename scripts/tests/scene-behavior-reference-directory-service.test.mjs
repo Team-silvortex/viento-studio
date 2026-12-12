@@ -69,7 +69,7 @@ test('explicit selected assembly uses declared membership and its linked input m
   for (const member of selected.members) assert.ok(member.name && member.sourcePath && member.sourceRevision);
   assert.deepEqual(selected.inputMap, { objectId: inputId, sourcePath: inputPath,
     sourceRevision: 'sha256:' + createHash('sha256').update(await f.read(inputPath)).digest('hex') });
-  assert.deepEqual(selected.actions, [{ name: 'start_retry', keys: ['Enter', 'Space'] }, { name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyR'] }]);
+  assert.deepEqual(selected.actions, [{ name: 'start_retry', keys: ['Enter', 'Space'] }, { name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyR'] }, { name: 'save_checkpoint', keys: ['KeyS'] }]);
   assert.ok(Object.isFrozen(selected.actions[0].keys)); assert.deepEqual(await tree(f.root), before);
 });
 test('multiple containing projects stay ambiguous until chosen and each exposes only its own map', async t => {
@@ -82,7 +82,7 @@ test('multiple containing projects stay ambiguous until chosen and each exposes 
   const unspecified = await f.inspect(); assert.equal(unspecified.assemblies.length, 2); assert.equal(unspecified.selectedAssembly, null);
   const first = await f.inspect(assemblyId), second = await f.inspect(alternate);
   assert.deepEqual(second.instances, first.instances); assert.deepEqual(second.selectedAssembly.members.map(member => member.objectId), [sceneId]);
-  assert.deepEqual(first.selectedAssembly.actions.map(action => action.name), ['start_retry', 'pause', 'restart_game']);
+  assert.deepEqual(first.selectedAssembly.actions.map(action => action.name), ['start_retry', 'pause', 'restart_game', 'save_checkpoint']);
   assert.deepEqual(second.selectedAssembly.actions, [{ name: 'dash', keys: ['KeyK'] }]);
   await assert.rejects(f.inspect(id(401)), error('invalid', 400));
 });

@@ -78,7 +78,7 @@ export function leselangText(value, maximum = 4096, { nonempty = false } = {}) {
     || encoder.encode(value).length > maximum) invalid();
   return value;
 }
-function captureArguments(input) {
+export function captureLeselangArguments(input) {
   const supplied = captureLeselangRecord(input, [], Object.keys(Object.getOwnPropertyDescriptors(input || {})));
   if (Object.keys(supplied).length > LESELANG_LIMITS.arguments) invalid();
   const arguments_ = Object.create(null); let bytes = 0;
@@ -103,14 +103,14 @@ export function captureLeselangRun(value) {
     if (data.scope !== LESELANG_TASK_SCOPE || data.expectedJobId !== null && (typeof data.expectedJobId !== 'string'
       || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.expectedJobId))) invalid();
     return Object.freeze({ scope: LESELANG_TASK_SCOPE, source: leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true }),
-      arguments: captureArguments(data.arguments), expectedJobId: data.expectedJobId });
+      arguments: captureLeselangArguments(data.arguments), expectedJobId: data.expectedJobId });
   }
   const data = captureLeselangRecord(value, ['source', 'arguments', 'expectedWorldId', 'expectedRevision'], ['allowProposals']);
   const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
   const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
   if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
   if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
-  return Object.freeze({ source, arguments: captureArguments(data.arguments), expectedWorldId,
+  return Object.freeze({ source, arguments: captureLeselangArguments(data.arguments), expectedWorldId,
     expectedRevision: data.expectedRevision, allowProposals: data.allowProposals === true });
 }
 export function captureLeselangApply(value) {

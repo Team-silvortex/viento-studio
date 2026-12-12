@@ -9,7 +9,7 @@ A registered recipe defines reusable fragments inside one JSON document, places 
 ## Create a scene recipe
 
 1. Save a generic definition, or a compatible 2 D game projection of an OC, through **World and objects**. Return to a clean editor and open **Create scene composition**.
-2. Choose an existing document type, unused JSON path, title, canvas/background and fragment. Add 1–64 initial actors, each with a local key, saved object/projection, position and explicit inheritance choice. One object may appear more than once.
+2. Choose an existing document type before review. Studio fills it in only when the project has a single type. In drama and film projects, use **Document** for a general JSON recipe if you want to keep the **Scene** type for screenplay text. Matching display names include the type ID. Set an unused JSON path, title, canvas/background and fragment. Add 1–64 initial actors, each with a local key, saved object/projection, position and explicit inheritance choice. One object may appear more than once.
 3. Optionally preview/apply the starting layout, then review the complete JSON. Initial creation contains one fragment and one placement with all listed actors. Placement/actor IDs remain stable while switching rows, languages and reviews; deleting a row does not reidentify siblings.
 4. **Create recipe draft** changes only the ordinary editor draft. Use ordinary **Save** to register it.
 5. In **Build and run → Scene preview**, edit the saved recipe further or explicitly create a standalone scene from it.

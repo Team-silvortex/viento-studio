@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "ok": true,
+  "date": "2026-12-07",
+  "source": {
+    "version": "0.3.5 working tree",
+    "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+    "testedCommit": null,
+    "identity": "Frozen input hashes in retained browser/native receipts, not an attributed new release commit."
+  },
+  "browser": {
+    "startedAt": "2026-12-07T06:42:11.318Z",
+    "finishedAt": "2026-12-07T06:43:23.554Z",
+    "identity": "Chrome/158.0.8127.107",
+    "initialization": {
+      "kind": "harness-initialized-official-blank-template",
+      "templateId": "org.viento.blank",
+      "templateVersion": "1.0.0",
+      "authoredDocuments": 0,
+      "registeredDocuments": 0,
+      "assets": 0,
+      "documentTypes": [
+        "document"
+      ]
+    },
+    "counts": {
+      "registeredDocuments": 32,
+      "registeredAssets": 9,
+      "authorFiles": 84,
+      "authorBytes": 108336,
+      "scenes": 4,
+      "sceneInstances": 14,
+      "levelInstances": 11,
+      "levelPhysicsBodies": 11,
+      "behaviorBindings": 17,
+      "levelBehaviorBindings": 14,
+      "distinctLevelScripts": 8,
+      "animationTracks": 3,
+      "guiAuthorStages": 34,
+      "actualRustVmRuns": 89
+    },
+    "layout": {
+      "en": {
+        "page": 390,
+        "width": 390,
+        "client": 364,
+        "scroll": 364,
+        "bindings": 14,
+        "saveDisabled": false
+      },
+      "ja": {
+        "page": 390,
+        "width": 390,
+        "client": 364,
+        "scroll": 364,
+        "bindings": 14,
+        "saveDisabled": false
+      },
+      "zh-CN": {
+        "page": 390,
+        "width": 390,
+        "client": 364,
+        "scroll": 364,
+        "bindings": 14,
+        "saveDisabled": false
+      }
+    },
+    "guiBuildStatus": "succeeded",
+    "errors": [],
+    "sourceFingerprintCount": 839,
+    "publicReferenceFingerprintCount": 105
+  },
+  "lese": {
+    "carrierProtocol": 4,
+    "worker": {
+      "path": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+      "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+    },
+    "worldOperations": 32,
+    "worldEffects": {
+      "read": 23,
+      "pure": 6,
+      "propose": 3
+    },
+    "separateHostTaskReads": 3,
+    "actualRuns": 89,
+    "runsByOperation": {
+      "studio.behavior.creation.parameters.set": 49,
+      "studio.behavior.creation.menu.append": 3,
+      "studio.behavior.creation.menu.set_values": 3,
+      "studio.object.summary": 32,
+      "studio.physics2d.creation.summary": 1,
+      "studio.physics2d.creation.targets.page": 1
+    },
+    "authorWrites": 0,
+    "proposals": 0,
+    "scope": "Exact pure-parameter fragment parity and saved object/physics reads on this same GUI-authored World. No independent autonomous author workflow or host-task execution."
+  },
+  "native": {
+    "tool": {
+      "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "adapterVersion": "0.49.0",
+    "results": [
+      {
+        "name": "original",
+        "ok": true,
+        "startMode": "keyboard",
+        "visits": 7,
+        "stages": 18,
+        "events": 137,
+        "acceptedAudio": {
+          "game.collect": 4,
+          "game.hazard": 3,
+          "winCue": 1
+        },
+        "pauseFrames": 10,
+        "screenshots": 22
+      },
+      {
+        "name": "offline",
+        "ok": true,
+        "startMode": "mouse",
+        "visits": 7,
+        "stages": 18,
+        "events": 137,
+        "acceptedAudio": {
+          "game.collect": 4,
+          "game.hazard": 3,
+          "winCue": 1
+        },
+        "pauseFrames": 10,
+        "screenshots": 22
+      }
+    ],
+    "observer": {
+      "source": "scripts/tests/helpers/topdown-flow-observer.gd",
+      "sha256": "6e6e48711b1450af6c53d73f81e2a64bdf42d999468ac9ff1d5c4083a7d3a3b3",
+      "transformation": "Only extends selects generated outer runtime; independent monitor only observes."
+    },
+    "scope": "Real Godot windows with XTest keyboard, mouse and focus. A read-only observer entry inherits the actual generated outer runtime. All original generated runtime and author script bytes remain unchanged; the uninstrumented main-scene entry is not separately exercised."
+  },
+  "artifact": {
+    "kind": "generated Godot source-project ZIP",
+    "path": "native/full-blank-topdown.viento-build.zip",
+    "bytes": 338574,
+    "sha256": "c73be7a7c62048b48c26f42ccc834415857a204c26800ebcf7026b7c96a42e9e",
+    "requiresTool": true,
+    "acceptance": "Inventory/manifest verification, extraction/import/start and the complete repeated mouse/keyboard route with staged author and build roots renamed unavailable. The independent browser-retained author root remains byte-exact and available. This is not standalone game export or a full author-archive restore."
+  },
+  "preservation": {
+    "exactAuthorFiles": 84,
+    "browserAuthorEqualsNativeInput": true,
+    "authorBeforeEqualsAfter": true,
+    "browserSourcesBeforeEqualsAfter": true,
+    "nativeSourcesBeforeEqualsAfter": true,
+    "sourcesMatchCurrentFiles": true,
+    "publicReferenceBeforeEqualsAfter": true,
+    "noPreparedSceneOrRegistrationInjection": true,
+    "existingDomainRuntimeAndControlProtocolUnchanged": true
+  },
+  "focusedTests": {
+    "tests": 79,
+    "pass": 79,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tap": "focused-tests.tap",
+    "files": [
+      "scripts/tests/topdown-collect.test.mjs",
+      "scripts/tests/topdown-gameplay-fixtures.test.mjs",
+      "scripts/tests/topdown-collect-leselang.test.mjs",
+      "scripts/tests/scene-behavior-create-menu.test.mjs",
+      "scripts/tests/scene-behavior-create-menu-ui.test.mjs",
+      "scripts/tests/project-menu-values-edit.test.mjs",
+      "scripts/tests/project-menu-state-values-ui.test.mjs",
+      "scripts/tests/leselang-menu-state-values.test.mjs",
+      "scripts/tests/source-archive.test.mjs"
+    ],
+    "scope": "Focused existing contracts, separate from browser/native/VM observations and prior whole-application reports."
+  },
+  "diagnosticAttempts": [
+    {
+      "attempt": 1,
+      "outcome": "failed harness",
+      "reason": "Registry appeared before ordinary source Save receipt settled; now waits for source and save completion."
+    },
+    {
+      "attempt": 2,
+      "outcome": "failed harness",
+      "reason": "After appending a menu item, test needed an explicit named-directory reread and assembly selection before retry-state editing."
+    },
+    {
+      "attempt": 3,
+      "outcome": "failed harness",
+      "reason": "Final test asserted camera instead of the actual camera2d plan property."
+    },
+    {
+      "attempt": 4,
+      "outcome": "failed harness",
+      "reason": "GUI build succeeded but test read job outside the HTTP result.data envelope."
+    }
+  ],
+  "limitations": [
+    "Official blank boilerplate is initialized by the harness with zero documents/assets/registrations; installed/native project-library creation is outside this task.",
+    "Three existing public ordinary TXT programs are explicitly entered through the source editor; five other scripts use official starters. Gameplay source is reused, not invented by the probe.",
+    "Camera and rotation are created, reviewed, saved/reopened and included in the build; no separate hard assertion establishes rendered camera-follow/rotation behavior.",
+    "Audio play requests are admitted and tied to saved bindings/resources/cues; actual physical speaker output is not measured.",
+    "Real software-rendered Xvfb/Mesa windows and injected input are not physical-device/GPU acceptance.",
+    "Current installed Studio, persistent progress, thirty-minute sessions, second platformer, full author-archive recovery and standalone distribution remain open.",
+    "No broad Lese control coverage, new operation, host-task write authority, generic RPC, current native core rerun, version bump or release is claimed.",
+    "Reference-copy native driver preflight and failed browser attempts are diagnostic only; their counts are not added to final accepted runs."
+  ],
+  "retainedEvidence": {
+    "browser": "browser/browser.json.gz",
+    "native": "native/verification.json.gz",
+    "author": "author-final/",
+    "retention": "One 108336-byte author closure, exact tested source ZIP, compressed raw reports/logs/frames, six GUI and five native PNGs. Other screenshot digests remain in raw receipts; no generated tree, imported engine cache, toolchain or binary is duplicated."
+  }
+}

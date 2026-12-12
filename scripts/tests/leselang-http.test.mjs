@@ -221,3 +221,22 @@ test('host-task catalog uses only its exact read scope and task runs retain thei
   }
   assert.equal(seen.length, 1); assert.equal(f.calls.length, 1);
 });
+
+test('durable progress catalog uses an explicit identity union and never accepts paths or mixed task selectors', async () => {
+  const f = fixture(), identity = { gameId: '10000000-0000-4000-8000-000000000001', assemblyId: '10000000-0000-4000-8000-000000000002', slotId: 'main', contentVersion: 1 };
+  f.service.leselangControl.catalog = async options => { f.calls.push({ kind: 'progress', options }); return { supported: true, available: false, scope: options.scope, progress: null }; };
+  const query = new URLSearchParams({ scope: 'game-progress', ...identity });
+  const result = await f.request(`${LESELANG_API_PATHS.catalog}?${query}`);
+  assert.equal(result.status, 200); assert.match(result.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(f.calls, [{ kind: 'progress', options: { scope: 'game-progress', identity } }]);
+  for (const suffix of ['&root=/tmp', '&profile=/tmp/save.json', '&scope=host-task', '&jobId=x', '&contentVersion=1']) {
+    assert.equal((await f.request(`${LESELANG_API_PATHS.catalog}?${query}${suffix}`)).status, 400);
+  }
+  for (const version of ['0', '01', '1.0', '1e2', '-1', '1000000001', 'missing']) {
+    const invalid = new URLSearchParams(query); invalid.set('contentVersion', version);
+    assert.equal((await f.request(`${LESELANG_API_PATHS.catalog}?${invalid}`)).status, 400);
+  }
+  const missing = new URLSearchParams(query); missing.delete('assemblyId');
+  assert.equal((await f.request(`${LESELANG_API_PATHS.catalog}?${missing}`)).status, 400);
+  assert.equal(f.calls.length, 1, 'Invalid progress selectors never reach the trusted host');
+});

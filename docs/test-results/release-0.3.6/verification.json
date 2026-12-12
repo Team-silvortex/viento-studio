@@ -1,0 +1,190 @@
+{
+  "version": "0.3.6",
+  "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "platform": "linux-x86_64",
+  "rust": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "crates/viento-studio-core/Cargo.toml",
+      "--target-dir",
+      "/tmp/viento-release-0.3.6/core"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-12T12:22:10.784118+00:00",
+    "finishedAt": "2026-12-12T12:22:21.195489+00:00",
+    "seconds": 10.41,
+    "peakSampledGroupRssBytes": 659496960,
+    "guardStop": null,
+    "logSha256": "132b98a0507b7d6f5edaa75695f2c988f150092bfa84bffdea905d54bc61d05f",
+    "summary": [
+      "test result: ok. 376 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+      "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ]
+  },
+  "application": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=4",
+      "scripts/tests/*.test.mjs"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-12T12:31:10.390330+00:00",
+    "finishedAt": "2026-12-12T12:38:51.672345+00:00",
+    "seconds": 461.28,
+    "peakSampledGroupRssBytes": 1055965184,
+    "guardStop": null,
+    "logSha256": "42fb12faa92942c172a8db50b0ca37b096a9e7f7ba0918c2c155e7b64f20314d",
+    "summary": {
+      "tests": 10757,
+      "pass": 10089,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 668,
+      "todo": 0
+    },
+    "testFiles": 966,
+    "changedInputs": [],
+    "inputs": 2357,
+    "nodeVersion": "v24.21.0",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833"
+  },
+  "godotTests": {
+    "args": [
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "scripts/tests/project-scene-switching-godot.test.mjs",
+      "scripts/tests/scene-animation-godot.test.mjs",
+      "scripts/tests/godot4-progress-transport-native.test.mjs",
+      "scripts/tests/topdown-progress-title-native.test.mjs"
+    ],
+    "exitCode": 0,
+    "seconds": 247.66,
+    "peakSampledTreeRssBytes": 1122623488,
+    "rssWatchdogBytes": 1520435200,
+    "guardStop": null,
+    "summary": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "logSha256": "e5fe4fe566dfa49124d8f78dea645ea69641b7645fe7cb61fdb9d618e4780a22",
+    "godot": {
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf"
+    }
+  },
+  "progress": {
+    "driver": "scripts/tests/game-progress-workflow-smoke.mjs",
+    "sourceBaseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+    "sourceVersion": "0.3.6 working tree",
+    "checks": [
+      "Separate inspect/review/apply/inspect processes; review has no disk publication; exact scalar values survive process exit",
+      "Read after deleting private generated-source cache copy",
+      "Seven actual Rust VM read runs; unchanged World catalogue; no proposal/write grant",
+      "Stale apply and stale VM revision rejected",
+      "Raw UTF-8 BOM changes byte revision",
+      "Post-publication acknowledgement loss returns unknown and cannot replay",
+      "Actual SIGKILL leaves diagnosed busy ownership and preserves every orphan byte"
+    ],
+    "actualVmRuns": 7,
+    "calls": 17,
+    "unchangedAuthorFiles": 84,
+    "sources": {
+      "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+      "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+      "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+      "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+      "scripts/game-progress.mjs": "84b20664823f4bd04279f4e0a2f8f364cc6fb7deb1699d1bf7936c5d319bea97",
+      "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+      "scripts/lib/leselang-service.mjs": "c0029808c9bb9da0d96b263f916d3cd0c9c1ee0683a1a4e98c5a1dcefc18d582",
+      "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+      "scripts/lib/doc-api-service.mjs": "87a6eeef8a18207b3ad435295e75471e893ad8ffe788a402af7dff468184e73e",
+      "scripts/lib/doc-server-routes.mjs": "5b5317abbf1c2e98e83c46b5ac19394ea38ffab710de3131e38395255d934629",
+      "scripts/tests/game-progress-workflow-smoke.mjs": "e4fe89721cf0dfd257b17d578e876c8d8a5b1fce11305995c18268391a2b2eda"
+    },
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "ok": true
+  },
+  "hosted": {
+    "driver": "scripts/tests/game-progress-runtime-smoke.mjs",
+    "driverSha256": "a4e28eb745c720a12fd31db10cdb8155ce2ee2cc6d71eda389b5b7d3d6912f85",
+    "execution": {
+      "args": [
+        "scripts/tests/game-progress-runtime-smoke.mjs",
+        "/tmp/viento-release-0.3.6/hosted"
+      ],
+      "exitCode": 0,
+      "seconds": 37.789,
+      "peakSampledTreeRssBytes": 1111298048,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "runs": [
+      {
+        "name": "first-save",
+        "generation": 1,
+        "values": [
+          {
+            "key": "best_score",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "name": "new-process-load",
+        "generation": 2,
+        "values": [
+          {
+            "key": "best_score",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "name": "relocated-frozen-load",
+        "generation": 3,
+        "values": [
+          {
+            "key": "best_score",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "checks": [
+      "Default dormant client is disabled with no save/directory side effect",
+      "Three separate actual Godot processes load/write/save through ordinary session state and the same host-owned store",
+      "Every ready starts stateRevision0; restored values receive real binding-sourced normal state frames; fixture completion calls the existing coordinator finish_project lifecycle without direct tree.quit or physical-input claims",
+      "Only profile-selected best_score persists; transient session_only is excluded",
+      "The second durable launch requests project pause after normal gameplay ticks, refuses a state mutation, receives the save receipt while paused and closes without advancing game time or ticks",
+      "Every granted visit rejects progress reads, receipt access and saves during author exit",
+      "Original and relocated frozen generated files remain exact, with original author/build unavailable during relocated execution",
+      "Explicit progress is rejected for smoke and a foreign assembly; player bytes stay unchanged",
+      "Three actual Rust VM reads observe the final slot without write authority",
+      "All tested author/source/frozen bytes are preserved; no runtime ledger bootstrap, generated patch, standalone progress or recovery claim"
+    ],
+    "godotProcesses": 4,
+    "vmReads": 3,
+    "unchangedAuthorFiles": 32,
+    "unchangedBuildFiles": 62,
+    "ok": true
+  }
+}

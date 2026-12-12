@@ -1,3 +1,4 @@
+import { initialDocumentType, documentTypeChoices } from './document-type-choices.js';
 import { SCENE_COMPOSITION_CREATE_API_PATH, SCENE_COMPOSITION_CREATE_MAX_ACTORS, validateCompositionCreateCatalog, prepareCompositionDraft, prepareCompositionDraftApply } from '../../engine/scene-composition-create.mjs';
 import { planCompositionCreateLayout } from '../../engine/scene-composition-create-layout.mjs';
 import { fetchJsonApiRequest } from './app-services.js';
@@ -25,7 +26,7 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
       <p id="sceneCompositionCreateEmpty" class="scene-composition-create-note" hidden data-i18n="暂无可用对象。请返回编辑器，在世界与对象中创建并保存对象，或为已有对象创建兼容二维场景的游戏投影。"></p>
       <fieldset id="sceneCompositionCreateFields"><legend data-i18n="场景配方设置"></legend><div class="scene-composition-create-grid">
         <label><span data-i18n="配方名称"></span><input id="sceneCompositionCreateName" type="text" maxlength="160" /></label>
-        <label><span data-i18n="文档类型"></span><select id="sceneCompositionCreateType"></select></label>
+        <label><span data-i18n="文档类型"></span><select id="sceneCompositionCreateType" required></select></label>
         <label class="scene-composition-create-wide"><span data-i18n="JSON 原文路径"></span><input id="sceneCompositionCreatePath" type="text" maxlength="1024" spellcheck="false" aria-describedby="sceneCompositionCreatePathHint" /></label>
         <p id="sceneCompositionCreatePathHint" class="scene-composition-create-note scene-composition-create-wide" data-i18n="使用工程正文目录内未占用的 .json 路径。保存时会再次检查。"></p>
         <label class="scene-composition-create-wide"><span data-i18n="片段标识"></span><input id="sceneCompositionCreateFragment" type="text" maxlength="64" spellcheck="false" /></label>
@@ -97,6 +98,11 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
     && Array.isArray(context.documentTypes) && context.documentTypes.length > 0;
   const owns = (generation = epoch) => generation === epoch && dialog.open && owner && !invalidated && eligible(getContext())
     && JSON.stringify(coreContext(getContext())) === owner.signature;
+  const typeNotice = '请先选择保存二维场景配方的文档类型。';
+  function hasDocumentType() {
+    const selected = el('Type').value;
+    return catalog?.documentTypes.some(type => type.id === selected);
+  }
   const selectedObject = () => catalog?.objects.find(item => item.id === el('Object').value);
   function clearReview() { proposal = null; reviewed = ''; el('Source').textContent = ''; }
   function options(select, values, selected) {
@@ -106,6 +112,10 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
       const missing = document.createElement('option'); missing.value = selected; missing.textContent = t('已不可用：{0}', selected); select.append(missing);
     }
     select.value = selected;
+  }
+  function renderDocumentTypes(selected) {
+    const choices = documentTypeChoices(owner.context.documentTypes, t('请选择配方的文档类型'));
+    options(el('Type'), choices, selected);
   }
   function renderActorList() {
     options(el('ActorList'), actors.map((actor, index) => {
@@ -123,7 +133,7 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
   }
   function renderChoices() {
     captureSelected();
-    options(el('Type'), (owner?.context.documentTypes || []).map(item => [item.id, item.label]), el('Type').value);
+    renderDocumentTypes(el('Type').value);
     renderSelectedActor(); renderActorList();
   }
   function changed() { clearLayout(); clearReview(); message = '填写配方设置，然后审阅完整 JSON。'; renderActorList(); render(); }
@@ -220,11 +230,12 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
     el('AddActor').disabled = !canChange || !catalog?.objects.length || actors.length >= SCENE_COMPOSITION_CREATE_MAX_ACTORS;
     el('RemoveActor').disabled = !canChange || actors.length <= 1;
     el('Reload').disabled = !canChange;
-    el('Review').disabled = !canChange || !catalog?.objects.length;
-    el('Apply').disabled = !canChange || !proposal || reviewed !== signature();
+    const needsType = canChange && catalog?.objects.length && !hasDocumentType();
+    el('Review').disabled = !canChange || !catalog?.objects.length || needsType;
+    el('Apply').disabled = el('Review').disabled || !proposal || reviewed !== signature();
     el('Close').disabled = phase === 'applying'; el('Cancel').disabled = phase === 'applying';
     el('Empty').hidden = !catalog || catalog.objects.length !== 0;
-    el('Preview').hidden = !proposal; el('Status').textContent = t(message);
+    el('Preview').hidden = !proposal; el('Status').textContent = t(needsType ? typeNotice : message);
   }
   function contextChanged() {
     invalidated = true; clearLayout(); clearReview(); message = '工程或编辑器已变化，设置已保留。请返回编辑器后重新打开。';
@@ -272,6 +283,7 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
     clearReview();
     if (!owns()) contextChanged();
     else if (!catalog) message = '请先重新读取配方可用对象。';
+    else if (!hasDocumentType()) message = typeNotice;
     else {
       try {
         const request = raw();
@@ -299,7 +311,7 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
   }
   async function apply() {
     if (phase || !owns()) { if (!phase) review(); return; }
-    if (!proposal || reviewed !== signature()) { review(); return; }
+    if (!hasDocumentType() || !proposal || reviewed !== signature()) { review(); return; }
     const generation = epoch, form = signature(), candidate = proposal;
     const isCurrent = () => owns(generation) && form === signature() && proposal === candidate;
     phase = 'applying'; message = '正在核对工程并打开配方草稿…';
@@ -335,7 +347,7 @@ export function setupSceneCompositionCreate({ getContext = () => ({}), createDra
     try { placementId = crypto.randomUUID(); instanceId = crypto.randomUUID(); } catch { return false; }
     epoch++; owner = { context, signature: JSON.stringify(context), placementId }; opener = document.activeElement;
     catalog = null; clearLayout(); clearReview(); phase = ''; invalidated = false; pendingFocus = null;
-    options(el('Type'), context.documentTypes.map(item => [item.id, item.label]), context.documentTypes.find(item => item.id === 'scene')?.id || context.documentTypes[0].id);
+    renderDocumentTypes(initialDocumentType(context.documentTypes));
     actors = [{ instanceId, actorKey: 'actor', objectId: '', useProjectionDefaults: false, position: ['200', '220'] }];
     selectedActorId = instanceId; renderSelectedActor(); renderActorList();
     el('Name').value = t('新场景配方'); el('Path').value = `${context.documentRoot}/scenes/new-composition.json`;

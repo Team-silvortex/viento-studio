@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](SCENE_BEHAVIORS.zh-CN.md) preserves the exact preceding guide; earlier iteration notes remain in [history](history/scene-behaviors-2026-10-25.md).
 
-The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.5; local installation remains 0.2.0. See [Status](STATUS.md).
+The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.6; local installation remains 0.2.0. See [Status](STATUS.md).
 
 Behavior declarations are independent registered JSON; source is ordinary registered TXT. Neither is embedded in OC definitions or Scene2D actors. Explicit behaviors in Scene2D v2/v3 use plan/runtime 3; behavior-free scenes retain plan/runtime 1/2. Godot/GDScript and Bevy/Rust share declaration editing but use distinct execution adapters. Selecting a declaration backend never switches the host or translates code.
 

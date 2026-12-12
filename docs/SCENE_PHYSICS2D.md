@@ -3,7 +3,7 @@
 
 English is the canonical guide. [简体中文：preserved original](SCENE_PHYSICS2D.zh-CN.md). See [Status](STATUS.md) for source/installed/platform acceptance, and [Build protocol selection](PROJECT_BUILD.md#当前项目协议选择) for the current adapter. Historical reports retain their original versions.
 
-This guide describes source **0.3.5**; the last locally accepted Linux installation remains **0.2.0**.
+This guide describes source **0.3.6**; the last locally accepted Linux installation remains **0.2.0**.
 
 Physics is an independent declaration linked to a saved Scene2D scene. Rust validates it, the neutral plan pins identities/capabilities, and Godot maps it to native physics nodes. Static obstacles, characters, sensors, stop/slide, gravity/jump, one-way/drop-through, horizontal/vertical moving platforms, per-character intent ports and gameplay event bridges are supported. Both Bevy channels explicitly reject these physics capabilities.
 

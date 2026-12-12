@@ -15,7 +15,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-Current source is **0.3.5**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
+Current source is **0.3.6**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
 
 ## Start the desktop host
 

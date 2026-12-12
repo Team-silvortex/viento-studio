@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-07",
+  "status": "passed",
+  "sourceBaseline": {
+    "version": "0.3.5",
+    "commit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+    "atlasSha256": "a291617010374d5ceccf6d02ecff47eeced4f596ef3a11409c79a230f449a3d7"
+  },
+  "tests": {
+    "files": [
+      "scripts/tests/function-atlas.test.mjs",
+      "scripts/tests/function-atlas-view.test.mjs",
+      "scripts/tests/function-atlas-review.test.mjs",
+      "scripts/tests/function-atlas-review-view.test.mjs"
+    ],
+    "command": "node --test --test-reporter=tap scripts/tests/function-atlas*.test.mjs",
+    "tests": 68,
+    "pass": 68,
+    "fail": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "status": "passed",
+    "browser": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.107",
+      "revision": "@03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.84"
+    },
+    "checks": [
+      "16 actual gate cards",
+      "single eligible next task",
+      "desktop no horizontal overflow",
+      "Bevy data context isolation",
+      "cross-filter gate link focus",
+      "state filtering",
+      "hash navigation",
+      "390px no horizontal overflow",
+      "no runtime exceptions",
+      "no remote page requests"
+    ],
+    "remoteRequests": [],
+    "exceptions": [],
+    "screenshots": [
+      "review-desktop.png",
+      "review-mobile.png"
+    ]
+  },
+  "preservation": {
+    "status": "passed",
+    "protectedFiles": 17089,
+    "changed": [],
+    "scope": "Original atlas, old network snapshots and all prior proof files retain exact bytes."
+  },
+  "documentation": {
+    "documents": 130,
+    "localLinks": 1959,
+    "failures": []
+  },
+  "scope": "Review tooling and read-only evidence recalibration only. No fresh application, Rust core, Lese VM, game-engine, installation or device acceptance. Reported earlier observations keep their original scope. Space text was saved and read back; its visual rendering was not inspected.",
+  "inputs": {
+    "docs/function-atlas-review.json": "cbaaa600de73d2c3bd6849788cac3ddaa859685599672256fe9d25242bd82520",
+    "docs/FUNCTION_ATLAS_REVIEW.md": "28988a5a68fcdc548ee118d5f62f96fd0ad872a8d9d75e41ed6d40c685a02caf",
+    "docs/function-atlas-review.html": "f3ed3d133d975386455ea2f98784d18e3ad8093296e8f594e32fa17a1581cc5e",
+    "scripts/function-atlas-review.mjs": "b8fe5367904b2ab5c6385ee409f0de24466f9f72f6b8f7b94ffe1ae0f9fe0773",
+    "scripts/function-atlas-review-view.mjs": "2d1e9ac3eaf9a56f78ebde8b99ae1d6f6d3d7e518c1dcffb14459f8d062e22a3",
+    "scripts/tests/function-atlas-review.test.mjs": "fed95325be6aab3514cc56dc0e45036104ef78c3006c7840a3fca3ac430f5f82",
+    "scripts/tests/function-atlas-review-view.test.mjs": "15b2d5aa49fde9dbaeb0815ee56a3a09f63873c9b793c55cc0bad59be2812a59",
+    "docs/FEATURE_ATLAS.md": "9e07f3c92f017b819031c7459939aeb7f09d2be486db1170de4a85de213db42f"
+  }
+}

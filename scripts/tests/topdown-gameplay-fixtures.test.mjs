@@ -24,7 +24,9 @@ async function captured(author) {
 // These are separate author pilots. They must not accidentally inherit a menu
 // controller, duplicate mapped actions or exceed the real scene source budget.
 test('the gameplay-only pilot projection preserves the documented live sample and has an admitted ordinary baseline', async t => {
-  const before = await sceneRestartInventory(sample); assert.equal(Object.keys(before).length, 105);
+  const before = await sceneRestartInventory(sample); assert.equal(Object.keys(before).length, 108);
+  assert.ok(before['documents/scripts/start.txt']);
+  assert.ok(before['progress-profile.json']);
   assert.ok(before['README.md']); assert.ok(before['README.zh-CN.md']);
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-topdown-gameplay-fixture-'));
   t.after(() => fs.rm(temporary, { recursive: true, force: true }));

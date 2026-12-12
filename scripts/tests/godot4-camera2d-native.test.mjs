@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import { createHash } from 'node:crypto';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
 import { runBuildProcess } from '../lib/build-process.mjs';
@@ -27,7 +28,7 @@ async function prepare(t, plan, resources = new Map()) {
   succeeded(await adapter.executePhase({ phase: 'script-check', directory, tool, timeoutMs: 60000 }));
   return { plan, generated, directory, tool };
 }
-async function unchanged(f) { for (const [name, bytes] of f.generated.files) assert.deepEqual(await fs.readFile(path.join(f.directory, name)), bytes, name); }
+async function unchanged(f) { for (const [name, bytes] of f.generated.files) assertBytesEqual(await fs.readFile(path.join(f.directory, name)), bytes, name); }
 async function evidence(name, f, extra) {
   if (!process.env.VIENTO_CAMERA2D_EVIDENCE_DIR) return;
   await fs.mkdir(process.env.VIENTO_CAMERA2D_EVIDENCE_DIR, { recursive: true });
@@ -200,7 +201,7 @@ test('recorded camera project ZIP imports, checks and runs after original author
   const sceneRecord = await read(`metadata/documents/${author.sceneIds[0]}.json`); sceneRecord.relations.push({ kind: 'references', targetId: documentId, slot: 'camera2d' });
   await write(`metadata/documents/${author.sceneIds[0]}.json`, sceneRecord);
   const before = await treeHashes(author.author), output = path.join(author.temporary, 'build'), built = await buildProject({ root: author.author, targetId: author.assemblyId, tool: executable, output, timeoutMs: 60000 });
-  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.47.0');
+  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.50.0');
   const snapshot = JSON.parse(await fs.readFile(path.join(output, 'snapshot.json'))), generated = await adapter.generate(snapshot.plan), inspect = () => inspectBackendProject({ buildDirectory: output });
   const delivery = await planBackendProjectDelivery({ inspection: await inspect(), assertCurrent: inspect }), zip = path.join(author.temporary, 'camera.zip');
   await writeExportZip(delivery, zip); const verified = await verifyBackendProjectDelivery(zip);

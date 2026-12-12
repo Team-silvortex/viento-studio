@@ -48,6 +48,8 @@ var accepted = retry.request_retry(target_scene_id, {"score": 0, "health": 100})
 
 Visit-bound port accepts/copies0–16 scalar-key Dictionary, merges into latest state at switch; rejects self/outside-member/expired/competing/quota-excess. JSON byte limit is template text; direct dictionary still obeys complete state capacity. Original project/animation port identities stay.
 
-Generator **0.46.0**, project.scene-retry; current descriptor **0.49.0** adds independent outer restart/pause/menu content layers. Retry retains/authenticates original entry/settings/clock/host and85 original GD/text bytes. No author/transaction/business-wire upgrade. Bevy does not support it. [Content-selected versions](PROJECT_BUILD.md#当前项目协议选择) supersede old application introductions.
+Generator **0.46.0**, project.scene-retry; current descriptor **0.50.0** supports independent restart, pause, menu and progress layers. Retry retains/authenticates original entry/settings/clock/host and85 original GD/text bytes. No author/transaction/business-wire upgrade. Bevy does not support it. [Content-selected versions](PROJECT_BUILD.md#current-project-protocol-selection) supersede old application introductions.
+
+New Godot assemblies wrap the selected layers with a [progress port](GAME_PROGRESS.md#run-a-godot-project-with-progress). Saving requires an explicit host grant.
 
 Resource packages preserve ordinary scripts/behavior/HUD/input/assets through existing closure. Standard generated ZIP preserves retry and relocates with Godot tool, not standalone. See [retry evidence](test-results/scene-retry/README.md), [parameter starter](SCENE_BEHAVIORS.md#官方重试脚本的参数起始项), [separate from-blank structure authoring](test-results/scene-retry-parameters/README.md). Earlier proofs remain unchanged and scoped to their real time.

@@ -3,7 +3,7 @@
 
 The boundary is **portable data/plan contracts → trusted host orchestration → concrete execution adapter**. Source **0.3.5** has three limited Linux adapters: Godot 4, Bevy data, and Bevy Rust. Application releases, the locally verified **0.2.0** installation, and development evidence are separate in [Status](STATUS.md). Earlier integration narratives remain in the [history](history/backend-middleware-2026-10-25.md) and exact [retained Chinese reference](BACKEND_MIDDLEWARE.zh-CN.md).
 
-The current Godot descriptor is **0.49.0**, Bevy data **0.3.0**, Bevy Rust **0.2.0**. These adapter identities are not application, author-format, runtime-wire, or content-selected generator versions. No native ns-nova/yalivia/Nuis execution, offscreen render, embedded runtime viewport, GPU compute interface, or frozen public plugin ABI is implemented.
+The current Godot descriptor is **0.50.0**, Bevy data **0.3.0**, Bevy Rust **0.2.0**. These adapter identities are not application, author-format, runtime-wire, or content-selected generator versions. No native ns-nova/yalivia/Nuis execution, offscreen render, embedded runtime viewport, GPU compute interface, or frozen public plugin ABI is implemented.
 
 | Need | Read |
 | --- | --- |
@@ -57,7 +57,7 @@ The trusted local program constructs the registry and freezes descriptors, phase
 
 | Field | Contract |
 | --- | --- |
-| `id`, `label`, `version` | Dotted namespace, display label, `x.y.z` without leading zeros; current Godot `org.viento.godot4` / `Godot 4` / `0.49.0` |
+| `id`, `label`, `version` | Dotted namespace, display label, `x.y.z` without leading zeros; current Godot `org.viento.godot4` / `Godot 4` / `0.50.0` |
 | `platforms` | Unique platform IDs; all current adapters declare Linux only |
 | `plans` | Unique `{kind,schemaVersion,runtimeProtocolVersion}` per kind/schema; Godot scene plans 1/2/3 map to runtime 1/2/3, project plans 1/2 declare runtime 11; actual project output is content-selected. Generic descriptor validation permits project runtime 1–11; each adapter must declare its own supported pairs |
 | `capabilities` | Unique feature IDs, independently checked against frozen declarations; complete current Godot list is in its adapter source |
@@ -227,7 +227,7 @@ Author animation schema **4** explicitly declares playbackScope; animation subpl
 
 Protocol **11**/base Godot generator **0.20.0**/assembly manifest **12** carry per-target execution. Completion stores targetCommandSequence plus global commandSequence cutoff; only a newer command for that target invalidates completion. Runtime ports authenticate original port object, actual behavior, binding, visit, and target; changing declaration fields cannot redirect them. Arbitrary GDScript remains unsandboxed. Existing state-table v1–v5 source is not migrated; generated wrappers/target code enter inventory/fingerprints/delivery.
 
-Current source selects optional layers from actual content, rather than treating descriptor 0.49 as every file's generator version:
+The execution descriptor identifies the adapter. The following layers describe the generated project.
 
 | Layer | Generator identity and scope |
 | --- | --- |
@@ -238,6 +238,7 @@ Current source selects optional layers from actual content, rather than treating
 | Per-instance physics replay | Descriptor capability introduced at 0.42; temporary run driver, no permanent generator/wire change |
 | Camera/HUD | Optional 0.43 camera, 0.44 explicit v2 limits, 0.45 HUD |
 | Navigation/lifecycle | 0.46 retry; 0.47 same-scene restart; optional 0.48 pause; optional 0.49 menu |
+| Hosted game progress | 0.50 outer layer on new assemblies, independent port protocol 1 |
 
 The authoritative content/protocol matrix is [Build & Run](PROJECT_BUILD.md#当前项目协议选择). Frozen old scripts remain verified; any changed implementation fingerprint still requires rebuilding even if generated inner bytes/protocol are unchanged.
 
@@ -290,6 +291,10 @@ Focus loss requests pause; focus return never resumes automatically. Resume wait
 Neutral values budget counts keys plus scalar payload, independent of JS/Godot number printing. The common double contract stays; menu parsing explicitly rejects tiny nonzero tokens Godot rounds to zero and only normalizes all-zero tokens in a temporary parse copy. Author JSON is unchanged. No new business wire/HTTP command or HUD execution permission. See [menus](PROJECT_MENU.md).
 
 <a id="验证与下一步"></a>
+## Hosted game progress
+
+The [progress selector](../engine/game-progress-runtime.mjs) verifies the current visit, behavior and exact observed state revision. The [run host](GAME_PROGRESS.md#run-a-godot-project-with-progress) owns slot selection, publication and shutdown. The generated outer layer keeps the original entry and settings available for inner inventory checks. Without an explicit interactive host grant, the port stays disabled. A relocated build needs the same external profile and data root to resume progress. [Runtime evidence](test-results/game-progress-runtime/README.md) covers Linux Godot only.
+
 ## Validation and next work
 
 Finite direction replay adds only optional pure `controlProgram` to `executePhase`; global/per-instance plan checks, temporary drivers, original engine movement, strict trace/lifecycle, frozen tool/adapter/source/output validation remain. No stdin/RPC/Entity interface is implied. Saved cases use stable scene identities and pure data; author packaging/registration belongs to hosts, never backends.

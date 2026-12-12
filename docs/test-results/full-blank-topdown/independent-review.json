@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "status": "passed-scoped-independent-review",
+  "reviewedAt": "2026-12-07T06:51:09.865669+00:00",
+  "method": "Independent read-only source/report inspection plus SHA-256/archive/identity assertions; this reviewer did not rerun the browser/native gameplay.",
+  "evidence": {
+    "browser": {
+      "path": "/tmp/viento-full-blank-game-20261207/browser-final/browser.json",
+      "sha256": "c66ab8b44b99d1cc26c7eeeab063b5130275895b7b4093675e5b7c3a41fccce5"
+    },
+    "native": {
+      "path": "/tmp/viento-full-blank-game-20261207/native-final/verification.json",
+      "sha256": "9701994c0a2f345e8b38c7b4e00be447b42f9fa4e5b7d472c9efedd2b5ebcee6"
+    },
+    "zip": {
+      "path": "/tmp/viento-full-blank-game-20261207/native-final/full-blank-topdown.viento-build.zip",
+      "bytes": 338574,
+      "sha256": "c73be7a7c62048b48c26f42ccc834415857a204c26800ebcf7026b7c96a42e9e"
+    }
+  },
+  "checks": [
+    {
+      "name": "successful-final-runs",
+      "passed": true,
+      "detail": "Only browser-final and native-final count; earlier failed attempts and reference preflight are excluded."
+    },
+    {
+      "name": "author-pair",
+      "passed": true,
+      "detail": "84 author files exactly match the browser/repository copies and native input/staged before/after."
+    },
+    {
+      "name": "browser-source-freeze",
+      "passed": true,
+      "detail": "839 production/control/browser-driver/helper source fingerprints match current bytes."
+    },
+    {
+      "name": "native-source-freeze",
+      "passed": true,
+      "detail": "11 native driver/helper/adapter/runtime source fingerprints match current bytes."
+    },
+    {
+      "name": "shared-source-freeze",
+      "passed": true,
+      "detail": "Shared captured production sources agree across browser and native."
+    },
+    {
+      "name": "reference-preservation",
+      "passed": true,
+      "detail": "105 reference files remain exact. Only three TXT programs and nine media files are reused through ordinary input/import."
+    },
+    {
+      "name": "empty-template",
+      "passed": true,
+      "detail": "The harness initializes official blank boilerplate only, then uses actual ordinary controls."
+    },
+    {
+      "name": "ordinary-gui-build",
+      "passed": true,
+      "detail": "The actual GUI plan/build succeeds; this is distinct from direct plan inspection."
+    },
+    {
+      "name": "author-scale",
+      "passed": true,
+      "detail": "32 documents, nine assets, four scenes and fourteen actors; Level has eleven actors/bodies and fourteen bindings."
+    },
+    {
+      "name": "real-vm",
+      "passed": true,
+      "detail": "89 native VM calls: exact GUI pure-fragment parity and saved reads, with no proposals or author writes."
+    },
+    {
+      "name": "three-language-layout",
+      "passed": true,
+      "detail": "The fourteen-binding review fits at 390 px with Save enabled in all three UI languages."
+    },
+    {
+      "name": "native-original",
+      "passed": true,
+      "detail": "Seven actual visits, eighteen stages, 137 events, ten pause frames; four collection audio commands, three hazard audio commands and one Win cue."
+    },
+    {
+      "name": "screenshots-original",
+      "passed": true,
+      "detail": "Twenty-two captured frames match hashes. Screenshot counts are not added to test or VM totals."
+    },
+    {
+      "name": "state-original",
+      "passed": true,
+      "detail": "Reset, collected/open-door and failure states match. Keyboard assertions also enforce collision, deduplication, pause/focus/release, retry and visible Health/reset Score labels."
+    },
+    {
+      "name": "native-offline",
+      "passed": true,
+      "detail": "Seven actual visits, eighteen stages, 137 events, ten pause frames; four collection audio commands, three hazard audio commands and one Win cue."
+    },
+    {
+      "name": "screenshots-offline",
+      "passed": true,
+      "detail": "Twenty-two captured frames match hashes. Screenshot counts are not added to test or VM totals."
+    },
+    {
+      "name": "state-offline",
+      "passed": true,
+      "detail": "Reset, collected/open-door and failure states match. Keyboard assertions also enforce collision, deduplication, pause/focus/release, retry and visible Health/reset Score labels."
+    },
+    {
+      "name": "native-identity-pair",
+      "passed": true,
+      "detail": "The native driver resolves current registered author identities, not fixed sample UUIDs."
+    },
+    {
+      "name": "zip-identity",
+      "passed": true,
+      "detail": "The exact 338574-byte Godot source-project ZIP is identified; this is not a Studio installer or engine-free game."
+    },
+    {
+      "name": "snapshot-pair",
+      "passed": true,
+      "detail": "Native delivery and the browser author/GUI plan share the saved-author snapshot identity."
+    },
+    {
+      "name": "zip-bytes",
+      "passed": true,
+      "detail": "128 manifest project files and all 119 generated-file digests match actual ZIP bytes."
+    },
+    {
+      "name": "tools-current",
+      "passed": true,
+      "detail": "The prepared actual Godot and Rust VM executables match their reported SHA-256."
+    }
+  ],
+  "scope": {
+    "I": "Existing capabilities assembled through ordinary controls from official blank boilerplate, with explicit ordinary program/media reuse.",
+    "R": "Final Chrome authoring and actual native Godot gameplay, with source and author-input pairing.",
+    "A": "An identified/digested generated Godot source-project ZIP, actual engine import/staging/start and relocated execution with staged original author/build paths unavailable.",
+    "instrumentation": "A read-only observer inherits the actual unchanged generated outer runtime and runs its original lifecycle once. XTest supplies actual keyboard, mouse and focus input.",
+    "notAccepted": [
+      "Current installed Studio or engine-free standalone game delivery",
+      "Cross-launch progress, thirty-minute sustained play or complete platformer",
+      "Independent autonomous Lese authoring or build/delivery control",
+      "Independent native rendering assertions for camera follow or rotation: these have GUI creation/save/plan inclusion only",
+      "Physical speaker, GPU/device, non-Linux host or Bevy parity",
+      "All author paths unavailable: the retained browser author remains intact while only staged originals are moved",
+      "Overall 0.5.0 completion"
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    "Menu directory reread after Append; historical failed driver attempts remain excluded.",
+    "Correct camera2d/hud2d plan names and unwrap the actual HTTP data envelope before checking build success.",
+    "Clarify Artifact evidence by exact context, separate from installed and standalone acceptance.",
+    "Add native visible Health/reset Score checks without altering the historical observer."
+  ]
+}

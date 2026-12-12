@@ -10,6 +10,7 @@ import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
+import { chooseNewProjectionTemplate } from './helpers/projection-choice.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { randomUUID } from 'node:crypto';
@@ -126,8 +127,8 @@ try {
   const variants = [];
   for (const [index, kind] of ['rpg-player', 'rpg-npc', 'reuse'].entries()) {
     if (index) { await enabled('#worldProjectionSource'); await click('#worldProjectionSource'); }
-    await enabled('#worldProjectionCreate'); await click('#worldProjectionCreate'); await enabled('#objectProjectionCheck');
-    await fill('#objectProjectionTemplate', kind === 'reuse' ? `object:${variants[0].id}` : `builtin:org.viento.projection.${kind}`, 'change');
+    const templateKey = kind === 'reuse' ? `object:${variants[0].id}` : `builtin:org.viento.projection.${kind}`;
+    await chooseNewProjectionTemplate({ enabled, click, fill, evaluate }, templateKey);
     await fill('#objectProjectionName', ['Traveler · Player', 'Traveler · NPC', 'Traveler · Custom'][index]);
     await fill('#objectProjectionPath', `documents/projections/${kind}.json`);
     if (kind === 'reuse') {

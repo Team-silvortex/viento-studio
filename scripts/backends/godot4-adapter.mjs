@@ -1,3 +1,4 @@
+import { applyGodotGameProgress, validateGodotGameProgressInventory, validateGodotProgressEnvironment, GAME_PROGRESS_RUNTIME_CAPABILITY } from './godot4-game-progress.mjs';
 import { applyGodotProjectMenu, PROJECT_MENU_CAPABILITY } from './godot4-project-menu.mjs';
 import { applyGodotProjectPause, PROJECT_PAUSE_CAPABILITY } from './godot4-project-pause.mjs';
 import { createProjectPauseReader } from '../../engine/project-pause-observation.mjs';
@@ -47,9 +48,9 @@ import { applyGodotSceneRetryProject, SCENE_RETRY_CAPABILITY } from './godot4-sc
 import { validateGodotSceneRetryInventory } from './godot4-scene-retry-inventory.mjs';
 
 const descriptor = validateExecutionBackendDescriptor({
-  format: 'viento-execution-backend', schemaVersion: 1, id: 'org.viento.godot4', label: 'Godot 4', version: '0.49.0',
+  format: 'viento-execution-backend', schemaVersion: 1, id: 'org.viento.godot4', label: 'Godot 4', version: '0.50.0',
   platforms: ['linux'], plans: [{ kind: 'scene2d', schemaVersion: 1, runtimeProtocolVersion: 1 }, { kind: 'scene2d', schemaVersion: 2, runtimeProtocolVersion: 2 }, { kind: 'scene2d', schemaVersion: 3, runtimeProtocolVersion: 3 }, { kind: 'project', schemaVersion: 1, runtimeProtocolVersion: 11 }, { kind: 'project', schemaVersion: 2, runtimeProtocolVersion: 11 }],
-  capabilities: [PROJECT_MENU_CAPABILITY, PROJECT_PAUSE_CAPABILITY, SCENE_RESTART_CAPABILITY, SCENE_RETRY_CAPABILITY, HUD2D_CAPABILITY, CAMERA2D_CAPABILITY, CAMERA2D_LIMITS_CAPABILITY, PHYSICS_INSTANCE_INPUT_REPLAY_CAPABILITY, PLANAR_INTENT_CAPABILITY, 'physics.platform-control2d', 'physics.platform-vertical2d', 'project.input-map', GODOT_CHARACTER_INTENT_CAPABILITY, GODOT_AUDIO_REQUESTS_CAPABILITY, GODOT_ANIMATION_REQUESTS_CAPABILITY, GODOT_EXECUTION_FRAMES_CAPABILITY, GODOT_EXECUTION_CLOCK_CAPABILITY, 'physics.platform-events2d', 'physics.platform-motion2d', 'physics.character-drop-through2d', 'physics.character-contacts2d', 'physics.one-way-platform2d', 'physics.character-events2d', 'physics.character-motion2d', 'physics.observe2d', 'physics.bodies2d', 'physics.character2d', 'physics.sensors2d', 'physics.character-slide2d', 'scene2d', 'input.arrows', 'state.movement', 'image', 'behavior.bindings', 'behavior.gdscript', 'runtime.control-replay', 'runtime.control-replay.instances', 'audio.nonspatial', 'audio.timeline', 'project.scenes', 'project.scene-switching', 'project.shared-state', 'project.events', 'project.audio-control', 'project.animation-control', 'project.animation-completion', 'project.animation-state-snapshots', 'project.animation-state-entries', 'project.animation-state-entry-triggers', 'animation.visual2d', 'animation.sprite2d', 'animation.clips2d', 'animation.instances2d'],
+  capabilities: [GAME_PROGRESS_RUNTIME_CAPABILITY, PROJECT_MENU_CAPABILITY, PROJECT_PAUSE_CAPABILITY, SCENE_RESTART_CAPABILITY, SCENE_RETRY_CAPABILITY, HUD2D_CAPABILITY, CAMERA2D_CAPABILITY, CAMERA2D_LIMITS_CAPABILITY, PHYSICS_INSTANCE_INPUT_REPLAY_CAPABILITY, PLANAR_INTENT_CAPABILITY, 'physics.platform-control2d', 'physics.platform-vertical2d', 'project.input-map', GODOT_CHARACTER_INTENT_CAPABILITY, GODOT_AUDIO_REQUESTS_CAPABILITY, GODOT_ANIMATION_REQUESTS_CAPABILITY, GODOT_EXECUTION_FRAMES_CAPABILITY, GODOT_EXECUTION_CLOCK_CAPABILITY, 'physics.platform-events2d', 'physics.platform-motion2d', 'physics.character-drop-through2d', 'physics.character-contacts2d', 'physics.one-way-platform2d', 'physics.character-events2d', 'physics.character-motion2d', 'physics.observe2d', 'physics.bodies2d', 'physics.character2d', 'physics.sensors2d', 'physics.character-slide2d', 'scene2d', 'input.arrows', 'state.movement', 'image', 'behavior.bindings', 'behavior.gdscript', 'runtime.control-replay', 'runtime.control-replay.instances', 'audio.nonspatial', 'audio.timeline', 'project.scenes', 'project.scene-switching', 'project.shared-state', 'project.events', 'project.audio-control', 'project.animation-control', 'project.animation-completion', 'project.animation-state-snapshots', 'project.animation-state-entries', 'project.animation-state-entry-triggers', 'animation.visual2d', 'animation.sprite2d', 'animation.clips2d', 'animation.instances2d'],
   execution: { build: true, headlessLogic: true, windowPreview: true, windowCapture: true, offscreenRender: false, embeddedViewport: false, gpuCompute: false },
   extensions: [],
 });
@@ -111,6 +112,7 @@ async function generate(plan) {
   if (detached.kind === 'project') await applyGodotSceneRestartProject(generated);
   if (detached.kind === 'project' && detached.requiredCapabilities.includes(PROJECT_PAUSE_CAPABILITY)) await applyGodotProjectPause(generated);
   if (detached.kind === 'project' && detached.requiredCapabilities.includes(PROJECT_MENU_CAPABILITY)) await applyGodotProjectMenu(generated);
+  if (detached.kind === 'project') await applyGodotGameProgress(generated, detached);
   return { ...generated, resourceFiles: new Map(generated.resourceFiles || generated.imageFiles),
     artifact: { kind: 'godot-project', entry: 'project.godot', requiresTool: true } };
 }
@@ -119,6 +121,9 @@ async function fingerprint() {
   // Include the admission rules and host contract implementation without
   // changing the historical generator/runtime fingerprint in build.backend.
   const files = [
+    ['scripts/backends/godot4-game-progress.mjs', new URL('./godot4-game-progress.mjs', import.meta.url)],
+    ['engine/game-progress-runtime.mjs', new URL('../../engine/game-progress-runtime.mjs', import.meta.url)],
+    ...['progress-runtime.gd', 'progress-transport.gd'].map(name => [`scripts/backends/godot4/${name}`, new URL(`./godot4/${name}`, import.meta.url)]),
     ...['', '-projection', '-inventory'].map(suffix => [`scripts/backends/godot4-project-menu${suffix}.mjs`, new URL(`./godot4-project-menu${suffix}.mjs`, import.meta.url)]),
     ...['project-menu-runtime.gd', 'project-menu-input.gd'].map(name => [`scripts/backends/godot4/${name}`, new URL(`./godot4/${name}`, import.meta.url)]),
     ...['scene-menu-capability', 'godot-project-menu-script', 'project-menu-diagnostics', 'project-menu'].map(name => [`engine/${name}.mjs`, new URL(`../../engine/${name}.mjs`, import.meta.url)]),
@@ -296,13 +301,17 @@ async function fingerprint() {
   return { id: descriptor.id, contractVersion: 1, sha256: buildHash(JSON.stringify(identities)) };
 }
 
-async function executePhase({ phase, tool, directory, signal, timeoutMs = 30000, onOutput, mode = 'headlessLogic', smoke = true, capturePath, controlProgram, physicsControlProgram } = {}) {
+async function executePhase({ phase, tool, directory, signal, timeoutMs = 30000, onOutput, mode = 'headlessLogic', smoke = true, capturePath, controlProgram, physicsControlProgram, progressEnvironment, onStop } = {}) {
   if (!['import', 'script-check', 'run'].includes(phase)) throw buildError('build_execution_unsupported', 'Godot does not support this execution phase.');
   if (physicsControlProgram !== undefined && (controlProgram !== undefined || phase !== 'run' || mode !== 'headlessLogic' || !smoke)) {
     throw buildError('runtime_physics2d_input_unsupported', 'Physics input replay requires a dedicated headless smoke run.');
   }
   if (controlProgram !== undefined && (phase !== 'run' || mode !== 'headlessLogic' || !smoke)) {
     throw buildError('runtime_control_unsupported', 'Control replay requires a headless smoke run.');
+  }
+  const grantedProgress = progressEnvironment === undefined ? null : validateGodotProgressEnvironment(progressEnvironment);
+  if (grantedProgress && (phase !== 'run' || smoke !== false || mode === 'windowCapture' || controlProgram !== undefined || physicsControlProgram !== undefined)) {
+    throw buildError('game_progress_runtime_mode_invalid', 'Progress storage requires an explicitly granted interactive project run.');
   }
   let args;
   if (phase === 'run') {
@@ -323,13 +332,22 @@ async function executePhase({ phase, tool, directory, signal, timeoutMs = 30000,
   if (!absolute(directory)) throw buildError('build_output_invalid', 'Execute Godot only in an absolute generated-project directory.');
   const options = { cwd: directory, env: { ...process.env, GODOT_SILENCE_ROOT_WARNING: '1',
       XDG_DATA_HOME: path.join(directory, '.host/data'), XDG_CONFIG_HOME: path.join(directory, '.host/config'), XDG_CACHE_HOME: path.join(directory, '.host/cache') },
-    signal, timeoutMs, onOutput };
+    signal, timeoutMs, onOutput, onStop };
+  // Never inherit a previous run's grant into tools, smoke or ordinary launches.
+  delete options.env.VIENTO_GAME_PROGRESS_ENDPOINT; delete options.env.VIENTO_GAME_PROGRESS_TOKEN;
+  if (grantedProgress) {
+    const inventory = await validateGodotGameProgressInventory(directory, signal);
+    if (!inventory) throw buildError('game_progress_runtime_unavailable', 'Rebuild the project with the progress runtime port before granting storage.');
+    Object.assign(options.env, grantedProgress);
+  }
   if (phase === 'script-check') {
+    const progress = await validateGodotGameProgressInventory(directory, signal);
     const retry = await validateGodotSceneRetryInventory(directory, signal);
     const huds = await validateGodotHUD2DInventory(directory, signal);
     const cameras = await validateGodotCamera2DInventory(directory, signal);
     const assemblyScripts = await godotPhysicsPlanarIntentAssemblyScripts(directory, signal);
     const scripts = assemblyScripts || ['runtime.gd'];
+    if (progress) scripts.push(...progress.scripts);
     if (!assemblyScripts) {
     let manifest;
     try { manifest = JSON.parse(await readBuildFile(path.join(directory, 'behaviors.json'), 128 * 1024, signal)); }

@@ -14,7 +14,7 @@ import { validateSceneControlPlan } from '../../engine/scene-control-program.mjs
 import { validateProjectAssemblyPlan } from '../../engine/project-assembly-plan-contract.mjs';
 import { stripSceneAnimationPlan } from '../../engine/scene-animation.mjs';
 import { sampleSceneAnimation } from '../../engine/scene-animation-core.mjs';
-import { godotAssemblyScripts } from '../backends/godot4-project.mjs';
+import { validateGodotGameProgressInventory } from '../backends/godot4-game-progress.mjs';
 import { projectSceneSwitchingAuthor } from './helpers/project-scene-switching-fixture.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { buildProject, runProjectBuild } from '../adapters/node-project-build.mjs';
@@ -192,7 +192,10 @@ async function assembly(t) {
 test('project inventories and remaps animation composition including five-script behavior/audio scenes', async t => {
   const f = await assembly(t), generated = await materialize(t, f.value, f.captured.resources);
   const scripts = await godotAudioRequestsAssemblyScripts(generated.directory);
-  assert.equal(scripts.length, [...generated.generated.files.keys()].filter(name => name.endsWith('.gd')).length);
+  const progress = await validateGodotGameProgressInventory(generated.directory);
+  assert.deepEqual(progress.scripts, ['progress-runtime.gd', 'progress-transport.gd']);
+  const emitted = [...generated.generated.files.keys()].filter(name => name.endsWith('.gd'));
+  assert.deepEqual([...scripts, ...progress.scripts].sort(), emitted.sort());
   for (const child of f.value.scenes) {
     const prefix = `scenes/${child.scene.objectId}`;
     assert.ok(scripts.includes(`${prefix}/animation-runtime.gd`));

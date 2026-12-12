@@ -14,6 +14,8 @@ import { validateSceneControlProgram, SCENE_CONTROL_V1_FILE_MAX_BYTES, SCENE_CON
 import { validateRuntimeCase, RUNTIME_CASE_FILE_MAX_BYTES } from '../engine/runtime-verification-case.mjs';
 import { entryScenePlan, isProjectControlEntryEligible } from '../engine/build-target.mjs';
 import { inspectRuntimeCaseDocument } from '../engine/runtime-case-document.mjs';
+import { parseJsonSource } from '../engine/json-source.mjs';
+import { validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
 
 export async function runProjectBuildCommand(argv, { signal } = {}) {
   const { values } = parseArgs({ args: argv, strict: true, options: {
@@ -25,8 +27,18 @@ export async function runProjectBuildCommand(argv, { signal } = {}) {
     'control-program': { type: 'string' },
     'runtime-case': { type: 'string' },
     'runtime-suite': { type: 'string' },
+    'progress-profile': { type: 'string' }, 'progress-data-root': { type: 'string' },
   } });
   if (!['plan', 'build', 'run', 'inspect', 'tool-check'].includes(values.command)) throw new Error('Use --command plan, build, run, inspect or tool-check.');
+  const progressRequested = values['progress-profile'] !== undefined || values['progress-data-root'] !== undefined;
+  if (progressRequested && (values.command !== 'run' || values.interactive !== true || values.capture
+    || !values.build || values.root !== undefined || values.scene !== undefined || values.target !== undefined || values.output !== undefined
+    || ['control-program', 'runtime-case', 'runtime-suite'].some(key => values[key] !== undefined)
+    || typeof values['progress-profile'] !== 'string' || !path.isAbsolute(values['progress-profile'])
+    || values['progress-data-root'] !== undefined && (!path.isAbsolute(values['progress-data-root']) || path.resolve(values['progress-data-root']) !== values['progress-data-root']))) {
+    throw buildError('game_progress_runtime_unsupported', 'Progress requires an explicit absolute profile on an interactive frozen Godot project run, without replay, cases or capture.');
+  }
+
   if (values.command === 'inspect') {
     if (!values.build || Object.keys(values).some(key => !['command', 'build', 'backend'].includes(key))) {
       throw buildError('build_request_invalid', 'Inspection accepts only --build and an optional --backend; it reads frozen output without a tool or author workspace.');
@@ -50,6 +62,17 @@ export async function runProjectBuildCommand(argv, { signal } = {}) {
     const adapter = createExecutionBackendRegistry().resolve(configuration.backendId);
     const { toolStatus } = await probeExecutionTool(adapter, { toolPath: configuration.tool, signal, timeoutMs });
     return { ok: toolStatus.status === 'ready', toolStatus };
+  }
+  if (progressRequested && configuration.backendId !== DEFAULT_EXECUTION_BACKEND) {
+    throw buildError('game_progress_runtime_unsupported', 'Player progress is supported only by the explicitly trusted Godot project host.');
+  }
+  let gameProgress;
+  if (progressRequested) {
+    const bytes = await readBuildFile(values['progress-profile'], GAME_PROGRESS_LIMITS.fileBytes, signal);
+    const parsed = parseJsonSource(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+    if (!parsed.ok) throw buildError('game_progress_runtime_invalid', 'Select one bounded, unambiguous game-progress profile.');
+    gameProgress = Object.freeze({ profile: validateGameProgressProfile(parsed.value),
+      ...(values['progress-data-root'] !== undefined ? { dataRoot: values['progress-data-root'] } : {}) });
   }
   const explicitBackend = values.backend !== undefined || hostEnvironment.VIENTO_EXECUTION_BACKEND !== undefined;
   const frozenConfiguration = frozen => {
@@ -126,11 +149,15 @@ export async function runProjectBuildCommand(argv, { signal } = {}) {
         objectId: null, sourcePath: '', propertyPath: '' }] };
     }
     const selected = frozenConfiguration(frozen);
+    if (gameProgress && (frozen.plan.kind !== 'project' || selected.backendId !== DEFAULT_EXECUTION_BACKEND)) {
+      throw buildError('game_progress_runtime_unsupported', 'Player progress requires a frozen Godot project assembly.');
+    }
     return runProjectBuild({ buildDirectory: frozen.buildDirectory, ...selected, backendRegistry,
       expectedBuildId: frozen.build.buildId, expectedSnapshotId: frozen.build.snapshotId,
       ...(controlProgram ? { controlProgram } : {}),
       ...(runtimeCase ? { runtimeCase } : {}),
       ...(runtimeCaseSceneId ? { runtimeCaseSceneId } : {}),
+      ...(gameProgress ? { gameProgress } : {}),
       signal, timeoutMs, headless: !values.window, smoke: !values.interactive, capture: Boolean(values.capture) });
   }
   if (!values.root || Boolean(values.scene) === Boolean(values.target) || values.build || values.window || values.interactive || values.capture) throw new Error('Plan/build require --root <workspace> and either --target <document UUID or source path> or legacy --scene.');

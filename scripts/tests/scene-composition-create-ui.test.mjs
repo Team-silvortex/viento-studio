@@ -13,10 +13,11 @@ const copy = value => JSON.parse(JSON.stringify(value));
 const settle = async () => { await flushDialogs(); await flushDialogs(); };
 const objectId = '10000000-0000-4000-8000-000000000001', projectionId = '10000000-0000-4000-8000-000000000002';
 const revision = digit => 'sha256:' + digit.repeat(64);
+const filmTypes = [{ id: 'scene', label: '场景' }, { id: 'document', label: 'Notes <b>' }, { id: 'storyboard', label: '场景' }];
 async function fixture(t, settings = {}) {
   let language = 'zh', languageChanged = () => {}, unsubscribed = 0, allocated = 0;
   const context = { editable: true, busy: false, dirty: false, creating: false, sourceToken: 'source:1', documentRoot: 'documents',
-    documentTypes: [{ id: 'note', label: 'Notes <b>' }, { id: 'scene', label: 'Scenes' }], ...settings.context };
+    documentTypes: [{ id: 'note', label: 'Notes <b>' }], ...settings.context };
   const catalog = { format: 'viento-scene-composition-create-context', schemaVersion: 1, worldId: 'test-world', worldRevision: revision('a'),
     documentRoot: context.documentRoot, documentTypes: copy(context.documentTypes),
     existingPaths: [`${context.documentRoot}/hero.md`, `${context.documentRoot}/game.json`], existingIdentities: [objectId, projectionId],
@@ -71,14 +72,71 @@ test('creation entry requires the semantic host and an idle saved editable sourc
   assert.deepEqual(Object.keys(h.controller).sort(), ['dispose', 'open', 'refresh', 'setAvailable']);
   assert.equal(await h.open(), true); assert.equal(await h.open(), false);
   assert.equal(h.el('Object').value, objectId); assert.equal(h.el('Inherit').checked, false); assert.equal(h.el('Inherit').disabled, true);
-  assert.equal(h.el('Type').value, 'scene'); assert.equal(h.el('Path').value, 'documents/scenes/new-composition.json');
+  assert.equal(h.el('Type').value, 'note'); assert.equal(h.el('Path').value, 'documents/scenes/new-composition.json');
   assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Preview').hidden, true); assert.equal(h.requests.length, 1); assert.equal(h.calls.length, 0);
   assert.equal(h.el('Dialog').dataset.dirty, 'false');
 });
 
+test('multiple project types require an explicit choice regardless of identifiers, labels or order', async t => {
+  for (const documentTypes of [copy(filmTypes), [{ id: 'chapter', label: 'Chapter' }, { id: 'live_set', label: 'Scenes' }]]) {
+    const h = await fixture(t, { context: { documentTypes } }); await h.open();
+    assert.deepEqual(h.el('Type').children.map(item => item.value), ['', ...documentTypes.map(item => item.id)]);
+    assert.equal(h.el('Type').required, true);
+    for (const [language, dictionary] of [['en', en], ['ja', ja], ['zh', {}]]) {
+      h.language(language); h.controller.refresh();
+      const placeholder = '请选择配方的文档类型', notice = '请先选择保存二维场景配方的文档类型。';
+      assert.equal(h.el('Type').children[0].textContent, dictionary[placeholder] || placeholder);
+      assert.equal(h.el('Status').textContent, dictionary[notice] || notice);
+      assert.equal(h.el('Type').value, ''); assert.equal(h.el('Dialog').dataset.dirty, 'false');
+      assert.equal(h.el('Review').disabled, true); assert.equal(h.el('Apply').disabled, true);
+    }
+    h.el('Review').dispatch('click'); h.el('Apply').dispatch('click'); await settle();
+    assert.equal(h.proposals.length, 0); assert.equal(h.calls.length, 0); assert.equal(h.requests.length, 1);
+    await h.click('Reload'); assert.equal(h.el('Type').value, ''); assert.equal(h.el('Review').disabled, true);
+    await h.click('Cancel'); assert.equal(h.confirms.length, 0);
+  }
+});
+
+test('selecting a type protects unsaved choices, survives reload and resets on reopening', async t => {
+  let allow = false;
+  const h = await fixture(t, { context: { documentTypes: copy(filmTypes) }, confirm: () => allow }); await h.open();
+  assert.deepEqual(h.el('Type').children.slice(1).map(item => item.textContent), ['场景 · scene', 'Notes <b>', '场景 · storyboard']);
+  h.set('Type', 'storyboard', 'change'); assert.equal(h.el('Dialog').dataset.dirty, 'true'); assert.equal(h.el('Review').disabled, false);
+  await h.click('Review'); assert.equal(h.proposals.at(-1).documentType, 'storyboard');
+  await h.click('Reload'); h.controller.refresh(); assert.equal(h.el('Type').value, 'storyboard');
+  assert.equal(h.el('Preview').hidden, true); assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Review').disabled, false);
+  await h.click('Cancel'); assert.equal(h.confirms.length, 1); assert.equal(h.el('Dialog').open, true);
+  allow = true; await h.click('Cancel'); await h.open();
+  assert.equal(h.el('Type').value, ''); assert.equal(h.el('Dialog').dataset.dirty, 'false'); assert.equal(h.calls.length, 0);
+});
+
+test('switching types requires a new review and blank or unknown types cannot reach the draft host', async t => {
+  const h = await fixture(t, { context: { documentTypes: copy(filmTypes) } }); await h.open();
+  await h.click('AddActor'); h.set('Type', 'document', 'change'); await h.click('Review');
+  const first = h.proposals.at(-1); assert.equal(first.documentType, 'document');
+  h.set('Type', 'scene', 'change'); assert.equal(h.el('Preview').hidden, true); assert.equal(h.el('Apply').disabled, true);
+  await h.click('Review'); assert.equal(h.proposals.at(-1).documentType, 'scene');
+  h.set('Type', '', null); await h.click('Apply');
+  assert.equal(h.el('Preview').hidden, true); assert.equal(h.el('Review').disabled, true); assert.equal(h.calls.length, 0);
+  h.set('Type', 'unknown', 'change'); h.el('Review').dispatch('click'); h.el('Apply').dispatch('click'); await settle();
+  assert.equal(h.el('Review').disabled, true); assert.equal(h.el('Apply').disabled, true); assert.equal(h.proposals.length, 2);
+  assert.equal(h.requests.length, 1); assert.equal(h.calls.length, 0);
+  h.set('Type', 'storyboard', 'change'); await h.click('Review'); await h.click('Apply');
+  assert.equal(h.calls.length, 1); assert.equal(h.calls[0].proposal.documentType, 'storyboard');
+  assert.deepEqual(h.calls[0].proposal.actors, first.actors); assert.equal(h.calls[0].proposal.placementId, first.placementId);
+});
+
+test('a changed project type catalog blocks handoff and never silently reassigns the choice', async t => {
+  const h = await fixture(t, { context: { documentTypes: copy(filmTypes) } }); await h.open();
+  h.set('Type', 'storyboard', 'change'); await h.click('Review'); h.catalog.documentTypes.pop(); await h.click('Apply');
+  assert.equal(h.calls.length, 0); assert.equal(h.el('Apply').disabled, true); assert.match(h.el('Status').textContent, /已变化/);
+  await h.click('Reload'); assert.equal(h.el('Type').value, 'storyboard'); assert.equal(h.el('Type').disabled, true);
+  assert.equal(h.el('Review').disabled, true); assert.match(h.el('Status').textContent, /重新打开/);
+});
+
 test('an existing generic or legacy project type can create a Rust-validated recipe', async t => {
   const h = await fixture(t, { context: { documentRoot: 'design-data', documentTypes: [{ id: 'character', label: '角色' }] } });
-  await h.open(); assert.equal(h.el('Type').value, 'character'); assert.equal(h.el('Path').value, 'design-data/scenes/new-composition.json');
+  await h.open(); assert.equal(h.el('Type').children.length, 1); assert.equal(h.el('Type').value, 'character'); assert.equal(h.el('Path').value, 'design-data/scenes/new-composition.json');
   await h.click('Review'); const proposal = h.proposals.at(-1); assert.equal(isCompositionDraftProposal(proposal), true);
   const expanded = expandSceneComposition(proposal.content); assert.ok(expanded); await h.click('Apply'); assert.equal(h.calls.length, 1);
 });
@@ -175,10 +233,11 @@ test('context or capability changes invalidate the form even when the original v
 });
 
 test('pending fresh reads cannot apply after the editor changes, including a silent field change', async t => {
-  for (const change of [h => { h.context.sourceToken = 'other'; h.controller.refresh(); }, h => h.set('Name', 'silent', null)]) {
+  for (const change of [h => { h.context.sourceToken = 'other'; h.controller.refresh(); }, h => h.set('Name', 'silent', null), h => h.set('Type', 'scene', null)]) {
     const wait = deferred(); let data;
-    const h = await fixture(t, { fetch: count => count === 2 ? wait.promise : data }); data = h.catalog;
-    await h.open(); await h.click('Review'); h.el('Apply').click(); change(h); wait.resolve(data); await settle();
+    const h = await fixture(t, { context: { documentTypes: copy(filmTypes) }, fetch: count => count === 2 ? wait.promise : data }); data = h.catalog;
+    await h.open(); h.set('Type', 'storyboard', 'change'); await h.click('Review'); h.el('Apply').click();
+    assert.equal(h.el('Type').disabled, true); change(h); wait.resolve(data); await settle();
     assert.equal(h.calls.length, 0); assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Apply').disabled, true);
   }
 });
@@ -224,11 +283,12 @@ test('external close or disposal invalidates delayed handoffs and prevents a sto
 });
 
 test('switching language preserves authored fields, selected labels, JSON bytes and identifiers', async t => {
-  const h = await fixture(t); await h.open(); h.set('Name', '我的场景'); h.set('Object', projectionId, 'change'); await h.click('Review');
+  const h = await fixture(t, { context: { documentTypes: copy(filmTypes) } }); await h.open(); h.set('Type', 'document', 'change');
+  h.set('Name', '我的场景'); h.set('Object', projectionId, 'change'); await h.click('Review');
   const preview = h.el('Source').textContent;
   for (const language of ['en', 'ja', 'zh']) {
     h.language(language); assert.equal(h.el('Name').value, '我的场景'); assert.equal(h.el('Object').value, projectionId);
-    assert.equal(h.el('Type').children[0].textContent, 'Notes <b>'); assert.equal(h.el('Type').querySelector('b'), null);
+    assert.equal(h.el('Type').value, 'document'); assert.equal(h.el('Type').children[2].textContent, 'Notes <b>'); assert.equal(h.el('Type').querySelector('b'), null);
     assert.equal(h.el('Object').children[0].textContent, 'Hero <img> · documents/hero.md'); assert.equal(h.el('Object').querySelector('img'), null);
     assert.equal(h.el('Source').textContent, preview); assert.equal(h.el('Apply').disabled, false); assert.equal(h.allocated(), 2);
   }

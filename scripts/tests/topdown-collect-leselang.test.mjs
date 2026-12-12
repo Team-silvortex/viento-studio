@@ -53,7 +53,7 @@ test('native Lese: complete reference-game controls remain discoverable and a re
   assert.equal(catalog.operations.length, 32); assert.equal(catalog.runtime.id, 'native-worker');
   const request = (source, arguments_ = {}, allowProposals = false) => ({ source, arguments: arguments_, allowProposals,
     expectedWorldId: view.worldId, expectedRevision: view.revision });
-  for (const [identity, sourcePath] of [[116, 'menu'], [117, 'pause'], [118, 'restart']]) {
+  for (const [identity, sourcePath] of [[116, 'menu'], [117, 'pause'], [118, 'restart'], [121, 'start'], [110, 'controller'], [111, 'zone']]) {
     const result = await service.run(request('fn main(object_id: string) = studio.object.summary(object_id: object_id)', { object_id: id(identity) }));
     assert.equal(result.status, 'verified'); assert.equal(JSON.parse(result.report.result.value).sourcePath, `documents/scripts/${sourcePath}.txt`);
     assert.deepEqual(result.proposals, []);

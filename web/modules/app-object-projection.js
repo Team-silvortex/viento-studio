@@ -1,3 +1,4 @@
+import { initialDocumentType, documentTypeChoices } from './document-type-choices.js';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest } from './app-services.js';
 import { requestWorldCommand } from './app-doc-service.js';
@@ -33,7 +34,7 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
       <p id="objectProjectionReuseHint" class="build-hint" data-i18n="复用现有投影时，将当前配置展开为独立子模板快照；后续修改互不覆盖。图片需重新选择。"></p>
       <p id="objectProjectionImmutable" class="build-hint" hidden data-i18n="编辑时锁定来源对象、身份、子模板、文档类型与路径；只修改标题和配置。"></p>
       <p id="objectProjectionRetention" class="build-hint" hidden data-i18n="更换或移除图片会保留旧资源绑定，以免已有场景的显式图片覆盖失效。素材原文件不会删除。"></p>
-      <h3 data-i18n="投影配置"></h3><div id="objectProjectionConfiguration" class="scene-settings"></div></fieldset>
+      <h3 id="objectProjectionConfigurationTitle" data-i18n="投影配置"></h3><div id="objectProjectionConfiguration" class="scene-settings"></div></fieldset>
       <ul id="objectProjectionDiagnostics" class="scene-diagnostics"></ul>
       <section id="objectProjectionPreview" class="build-summary" hidden><h3 id="objectProjectionPreviewTitle" data-i18n="将创建的投影"></h3><p id="objectProjectionSummary"></p><pre id="objectProjectionContent" tabindex="0"></pre></section>
       <details><summary data-i18n="原始细节与日志"></summary><pre id="objectProjectionDetails" tabindex="0"></pre></details>
@@ -57,10 +58,11 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
   const fixedFieldsMatch = object => object.provenance.authoredProjection.sourceObjectId === sourceId
     && canonicalJson(object.provenance.authoredProjection.template) === canonicalJson(draft.template)
     && object.documentRefs[0].sourcePath === draft.sourcePath && object.provenance.documentType === draft.documentType;
-  const types = () => (world?.types || []).filter(type => type.definition?.id);
+  const types = () => (world?.types || []).filter(type => type.definition?.id).map(type => ({ id: type.definition.id, label: type.label }));
+  const hasType = () => editing || types().some(type => type.id === draft?.documentType);
   const root = () => world?.world.sourceWorkspaceVersion === 3 ? 'documents' : 'design-data';
   const images = fieldId => (world?.resources || []).filter(resource => resource.descriptor?.kind === 'image' && resource.availability === 'present-unverified'
-    && (draft?.snapshot.runtime?.image !== fieldId || /\.(png|jpe?g|webp|svg)$/i.test(resource.descriptor.location?.path || '')
+    && (draft?.snapshot?.runtime?.image !== fieldId || /\.(png|jpe?g|webp|svg)$/i.test(resource.descriptor.location?.path || '')
       && /^[a-f0-9]{64}$/.test(resource.descriptor.content?.sha256 || '') && Number.isSafeInteger(resource.descriptor.content?.size)
       && resource.descriptor.content.size > 0 && resource.descriptor.content.size <= 32 * 1024 * 1024));
   function templates() {
@@ -77,7 +79,7 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
   }
   function values(snapshot, configuration = null) { return Object.fromEntries(snapshot.fields.map(field => { const value = configuration ? configuration[field.id] : field.default; return [field.id, field.type === 'number' ? String(value) : value]; })); }
   function change() { dirty = true; preview = null; diagnostics = []; details = ''; message = ''; update(); }
-  function field(parent, { id, label, value, options, kind = 'string', min, max, maxLength, pointer, multiline = false, readOnly = false, changed = () => {} }) {
+  function field(parent, { id, label, value, options, kind = 'string', min, max, maxLength, pointer, multiline = false, required = false, readOnly = false, changed = () => {} }) {
     const labelElement = node('label', '', `scene-field${kind === 'boolean' ? ' projection-checkbox' : ''}`); labelElement.htmlFor = id;
     labelElement.append(node('span', t(label)));
     const input = document.createElement(options ? 'select' : multiline ? 'textarea' : 'input'); input.id = id; if (pointer) input.dataset.pointer = pointer;
@@ -89,6 +91,7 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
       if (min !== undefined) input.min = min; if (max !== undefined) input.max = max; if (maxLength !== undefined) input.maxLength = maxLength;
       if (kind === 'number') input.step = 'any';
     }
+    if (required) input.required = true;
     if (readOnly) { if (options) input.disabled = true; else input.readOnly = true; input.setAttribute('aria-readonly', 'true'); }
     if (kind === 'boolean') input.checked = value === true; else input.value = value;
     input.addEventListener(options || kind === 'boolean' ? 'change' : 'input', () => { if (readOnly || busy || saved || uncertain) return; changed(kind === 'boolean' ? input.checked : input.value); change(); });
@@ -96,19 +99,31 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
   }
   function renderFields() {
     const focused = document.activeElement, focusedId = focused?.id, start = focused?.selectionStart, end = focused?.selectionEnd;
+    el('objectProjectionConfigurationTitle').hidden = !draft?.snapshot;
+    el('objectProjectionConfiguration').hidden = !draft?.snapshot;
     el('objectProjectionSettings').replaceChildren(); el('objectProjectionConfiguration').replaceChildren(); if (!draft) return;
     const settings = el('objectProjectionSettings');
     if (editing) {
       field(settings, { id: 'objectProjectionIdentity', label: '对象身份', value: draft.objectId, readOnly: true });
       field(settings, { id: 'objectProjectionTemplate', label: '子模板', value: `${t(draft.snapshot.label)} · ${draft.template.version}`, readOnly: true });
-    } else field(settings, { id: 'objectProjectionTemplate', label: '子模板', value: draft.templateKey, options: templates().map(item => [item.key, item.label]), changed: value => {
-      const item = templates().find(item => item.key === value); if (!item) return;
-      draft.templateKey = value; draft.snapshot = objectProjectionCopy(item.snapshot); draft.configuration = values(item.snapshot); renderFields();
-    } });
+    } else {
+      const available = templates();
+      const options = available.map(item => [item.key, item.label]);
+      if (!draft.snapshot) options.unshift(['', t('请选择投影子模板')]);
+      field(settings, { id: 'objectProjectionTemplate', label: '子模板', value: draft.templateKey, options, required: true, changed: value => {
+        if (value === draft.templateKey) return;
+        const item = available.find(item => item.key === value);
+        draft.templateKey = item?.key || '';
+        draft.snapshot = item ? objectProjectionCopy(item.snapshot) : null;
+        draft.configuration = item ? values(item.snapshot) : {};
+        renderFields();
+      } });
+    }
     field(settings, { id: 'objectProjectionName', label: '投影名称', value: draft.title, maxLength: 160, pointer: '/title', changed: value => { draft.title = value; } });
-    field(settings, { id: 'objectProjectionType', label: '文档类型', value: draft.documentType, options: editing ? undefined : types().map(type => [type.definition.id, type.label]), readOnly: editing, changed: value => { draft.documentType = value; } });
+    const typeOptions = editing ? undefined : documentTypeChoices(types(), t('请选择文档类型'));
+    field(settings, { id: 'objectProjectionType', label: '文档类型', value: draft.documentType, options: typeOptions, required: !editing, readOnly: editing, changed: value => { draft.documentType = value; } });
     field(settings, { id: 'objectProjectionPath', label: '原文路径', value: draft.sourcePath, maxLength: 1024, readOnly: editing, changed: value => { draft.sourcePath = value; } });
-    for (const item of draft.snapshot.fields) {
+    for (const item of draft.snapshot?.fields || []) {
       const options = item.type === 'enum' ? item.options.map(value => [value, item.id === draft.snapshot.runtime?.controls ? t(value === 'arrows' ? '方向键' : '无内置控制') : value]) : item.type === 'image'
         ? [['', t('不使用图片')], ...images(item.id).map(resource => [resource.id, `${resource.descriptor.name} · ${resource.descriptor.location.path}`])] : undefined;
       field(el('objectProjectionConfiguration'), { id: `objectProjectionField-${item.id}`, label: item.label, value: draft.configuration[item.id], options, kind: item.type,
@@ -121,7 +136,7 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
     if (!validSource()) issue('/sourceObjectId');
     if (!draft?.title.trim() || draft.title.length > 160 || /[\x00-\x1f]/.test(draft.title)) issue('/title');
     if (editing && (!validTarget(target()) || !fixedFieldsMatch(target()))) issue('/template');
-    if (!editing && !types().some(type => type.definition.id === draft.documentType)) issues.push({ code: 'world_type_unknown' });
+    if (!hasType()) issues.push({ code: 'world_type_unknown' });
     if (!editing && (draft.sourcePath.length > 1024 || getCreatePathError(draft.sourcePath) || !draft.sourcePath.startsWith(`${root()}/`) || !draft.sourcePath.toLowerCase().endsWith('.json'))) issues.push({ code: 'world_create_path_invalid' });
     for (const item of draft.snapshot.fields) {
       const value = draft.configuration[item.id], at = `/configuration/${item.id}`;
@@ -158,9 +173,11 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
     el('objectProjectionSource').textContent = source() ? t('来源对象：{0}', source().name) : t('来源对象已不可用，请重新读取工程。');
     el('objectProjectionFields').disabled = busy || saved || uncertain;
     el('objectProjectionRefresh').disabled = busy || saved; el('objectProjectionClose').disabled = busy; el('objectProjectionCancel').disabled = busy;
-    el('objectProjectionCheck').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !draft || !validSource();
+    el('objectProjectionCheck').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !draft?.snapshot || !hasType() || !validSource();
     el('objectProjectionSave').disabled = busy || saved || uncertain || needsRefresh || !canWrite() || !preview;
-    el('objectProjectionMessage').textContent = t(message); el('objectProjectionDetails').textContent = details;
+    const hint = !draft ? '' : !draft.snapshot ? '请先选择子模板，再配置和预览投影。' : !hasType() ? '请选择文档类型' : '';
+    el('objectProjectionMessage').textContent = t(message || hint);
+    el('objectProjectionDetails').textContent = details;
     el('objectProjectionPreview').hidden = !preview; el('objectProjectionContent').textContent = preview?.result.changes?.[0]?.afterText || preview?.request.content || '';
     el('objectProjectionSummary').textContent = preview ? `${draft.title} · ${draft.sourcePath}` : '';
     el('objectProjectionDiagnostics').replaceChildren();
@@ -203,20 +220,19 @@ export function setupObjectProjection({ getContext = () => ({}), setBusy = () =>
         renderFields(); return;
       }
       if (!draft) {
-        const first = templates()[0], type = types().find(type => type.definition.id === 'document') || types()[0];
-        if (!first) throw new Error('No projection templates');
         const base = `${root()}/projections/new-projection`; let sourcePath = `${base}.json`, suffix = 2;
         while (world.objects.some(object => object.documentRefs?.[0]?.sourcePath === sourcePath)) sourcePath = `${base}-${suffix++}.json`;
-        draft = { objectId: crypto.randomUUID(), documentType: type?.definition.id || '', sourcePath,
-          title: t('{0}的投影', source()?.name || ''), templateKey: first.key, snapshot: objectProjectionCopy(first.snapshot), configuration: values(first.snapshot) };
+        draft = { objectId: crypto.randomUUID(), documentType: initialDocumentType(types()), sourcePath,
+          title: t('{0}的投影', source()?.name || ''), templateKey: '', snapshot: null, configuration: {} };
       }
       uncertain = world.objects.some(object => object.id === draft.objectId);
-      message = uncertain ? '此身份已经登记，请先核对已保存内容。' : '配置投影后预览，确认来源与子模板再保存。'; renderFields();
+      message = uncertain ? '此身份已经登记，请先核对已保存内容。' : draft.snapshot && hasType() ? '配置投影后预览，确认来源与子模板再保存。' : '';
+      renderFields();
     } catch (error) { needsRefresh = true; message = objectProjectionErrors[error.payload?.errorCode] || '无法读取工程，投影草稿保留，请重试。'; details = error.message || ''; }
     finally { if (generation === epoch) { busy = false; setBusy(false); update(); } }
   }
   async function run(mode) {
-    if (busy || saved || uncertain || needsRefresh || !draft || !canWrite() || mode === 'apply' && !preview) return;
+    if (busy || saved || uncertain || needsRefresh || !draft?.snapshot || !canWrite() || mode === 'apply' && !preview) return;
     diagnostics = validate(); if (diagnostics.length) { preview = null; message = '投影配置无效，请检查标出的位置。'; update(); return; }
     busy = true; setBusy(true); message = mode === 'preview' ? '正在预览投影…' : editing ? '正在保存投影配置与图片绑定…' : '正在保存投影与来源关系…'; details = ''; update();
     try {

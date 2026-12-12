@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 The game-creation path is **setting → projection → scene implementation → assembly and packaging → project delivery**. Documents, fields, projections, and scene forms edit author data; engines consume saved declarations. Registered Scene2D is the executable mainline. Saved compositions can create independent Scene2D documents; Scene3D has separate authoring/export. Literature, drama, film planning, and reference projects can stop at sharing or migration without a game build.
 
-Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.5. The local installed application remains 0.2.0.
+Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.3.6. The local installed application remains 0.2.0.
 
 <a id="日常工作流"></a>
 ## Everyday authoring

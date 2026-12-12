@@ -54,8 +54,71 @@ async function harness(options = {}) {
   return { ...h, controller, current, calls, set, preview, world, setWorld: value => { world = value; }, failRead: error => { readError = error; }, setLanguage: value => { locale = value; languages.forEach(callback => callback()); } };
 }
 
+const chooseTemplate = (h, name) => h.set('objectProjectionTemplate', 'builtin:org.viento.projection.' + name, 'change');
+
+test('creation starts without a template and never submits before an explicit choice', async () => {
+  const h = await harness();
+  for (const locale of ['zh-CN', 'en', 'ja']) {
+    h.setLanguage(locale);
+    const picker = h.element('objectProjectionTemplate');
+    assert.equal(picker.value, '');
+    assert.equal(picker.children[0].textContent, ({ en, ja })[locale]?.['请选择投影子模板'] || '请选择投影子模板');
+    assert.equal(h.element('objectProjectionConfigurationTitle').hidden, true);
+    assert.equal(h.element('objectProjectionConfiguration').children.length, 0);
+    assert.equal(h.element('objectProjectionDialog').dataset.dirty, 'false');
+    assert.equal(h.element('objectProjectionCheck').disabled, true);
+    assert.equal(h.element('objectProjectionSave').disabled, true);
+    h.element('objectProjectionCheck').dispatch('click');
+    h.element('objectProjectionForm').requestSubmit();
+    await flushDialogs();
+    assert.equal(h.calls.length, 0);
+  }
+  h.set('objectProjectionName', 'The narrator');
+  h.set('objectProjectionPath', 'documents/custom/narrator.json');
+  h.element('objectProjectionRefresh').click(); await flushDialogs();
+  assert.equal(h.element('objectProjectionTemplate').value, '');
+  h.element('objectProjectionTemplate').focus();
+  chooseTemplate(h, 'literature');
+  assert.equal(h.document.activeElement, h.element('objectProjectionTemplate'));
+  assert.equal(h.element('objectProjectionConfigurationTitle').hidden, false);
+  h.set('objectProjectionField-voice', 'First person');
+  h.setLanguage('en'); await h.preview();
+  const request = h.calls[0].request, content = JSON.parse(request.content);
+  assert.equal(request.sourcePath, 'documents/custom/narrator.json');
+  assert.equal(content.title, 'The narrator');
+  assert.equal(content.template.snapshot.family, 'literature');
+  assert.deepEqual(content.configuration, { role: '', arc: '', voice: 'First person' });
+  h.set('objectProjectionTemplate', '', 'change');
+  h.element('objectProjectionForm').requestSubmit();
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.element('objectProjectionCheck').disabled, true);
+  assert.equal(h.element('objectProjectionSave').disabled, true);
+  assert.equal(h.element('objectProjectionConfiguration').children.length, 0);
+  chooseTemplate(h, 'drama');
+  await h.preview();
+  assert.equal(JSON.parse(h.calls[1].request.content).template.snapshot.family, 'drama');
+  h.element('objectProjectionCancel').click(); await flushDialogs();
+  assert.ok(h.controller.open(ids[0])); await flushDialogs();
+  assert.equal(h.element('objectProjectionTemplate').value, '');
+  assert.equal(h.element('objectProjectionDialog').dataset.dirty, 'false');
+});
+
+test('a project with several custom types cannot silently save a projection under the first type', async () => {
+  const world = await fixture();
+  world.types.unshift({ definition: { id: 'document' }, label: 'Notes' });
+  const h = await harness({ world });
+  chooseTemplate(h, 'drama');
+  assert.equal(h.element('objectProjectionType').value, '');
+  assert.deepEqual(h.element('objectProjectionType').children.slice(1).map(option => option.textContent), ['Notes · document', 'Notes · notes']);
+  assert.equal(h.element('objectProjectionCheck').disabled, true);
+  h.set('objectProjectionType', 'notes', 'change');
+  h.setLanguage('ja');
+  await h.preview();
+  assert.equal(h.calls[0].request.documentType, 'notes');
+});
+
 test('projection creator supports custom document types, v2 paths, typed configuration and stable preview/apply identities', async () => {
-  const h = await harness({ version: 2 });
+  const h = await harness({ version: 2 }); chooseTemplate(h, 'rpg-player');
   assert.equal(h.element('objectProjectionPath').value, 'design-data/projections/new-projection.json');
   assert.equal(h.element('objectProjectionType').value, 'notes');
   assert.deepEqual(h.element('objectProjectionField-controls').children.map(option => option.textContent), ['方向键', '无内置控制']);
@@ -72,7 +135,7 @@ test('projection creator supports custom document types, v2 paths, typed configu
 });
 
 test('controls without built-in input retain their raw value through all interface languages and preview', async () => {
-  const h = await harness();
+  const h = await harness(); chooseTemplate(h, 'rpg-player');
   h.set('objectProjectionField-controls', 'none', 'change');
   for (const [locale, label] of [['zh-CN', '无内置控制'], ['en', 'No built-in controls'], ['ja', '組み込み操作なし']]) {
     h.setLanguage(locale);
@@ -85,7 +148,7 @@ test('controls without built-in input retain their raw value through all interfa
 });
 
 test('switching subtemplates invalidates preview and existing projections become independent defaults with the chosen core source', async () => {
-  const h = await harness(); await h.preview();
+  const h = await harness(); chooseTemplate(h, 'rpg-player'); await h.preview();
   h.set('objectProjectionTemplate', `object:${ids[1]}`, 'change'); assert.equal(h.element('objectProjectionSave').disabled, true);
   assert.equal(h.element('objectProjectionField-speed').value, '250'); assert.equal(h.element('objectProjectionField-image').value, '');
   h.set('objectProjectionField-speed', '500'); await h.preview();
@@ -96,7 +159,7 @@ test('switching subtemplates invalidates preview and existing projections become
 });
 
 test('projection template, type, fields and safe-path checks invalidate preview and preserve blank numeric drafts', async () => {
-  const h = await harness(); await h.preview(); h.set('objectProjectionField-speed', '');
+  const h = await harness(); chooseTemplate(h, 'rpg-player'); await h.preview(); h.set('objectProjectionField-speed', '');
   h.element('objectProjectionCheck').click(); assert.equal(h.calls.length, 1); assert.equal(h.element('objectProjectionSave').disabled, true);
   h.element('objectProjectionDiagnostics').querySelector('button').click(); assert.equal(h.document.activeElement, h.element('objectProjectionField-speed'));
   h.set('objectProjectionField-speed', '0'); h.set('objectProjectionPath', 'documents/../escape.json'); h.element('objectProjectionCheck').click(); assert.equal(h.calls.length, 1);
@@ -104,7 +167,7 @@ test('projection template, type, fields and safe-path checks invalidate preview 
 });
 
 test('failed reads and revision conflicts retain projection values and never reuse stale previews', async () => {
-  const h = await harness(); h.set('objectProjectionName', 'Custom projection'); await h.preview();
+  const h = await harness(); chooseTemplate(h, 'rpg-player'); h.set('objectProjectionName', 'Custom projection'); await h.preview();
   const id = h.calls[0].request.objectId; h.failRead(new Error('offline')); h.element('objectProjectionRefresh').click(); await flushDialogs();
   assert.equal(h.element('objectProjectionSave').disabled, true); assert.equal(h.element('objectProjectionContent').textContent, ''); assert.equal(h.element('objectProjectionName').value, 'Custom projection');
   h.element('objectProjectionRefresh').click(); await flushDialogs(); await h.preview(); h.element('objectProjectionForm').requestSubmit();
@@ -114,7 +177,7 @@ test('failed reads and revision conflicts retain projection values and never reu
 });
 
 test('uncertain saves require reconciliation and successful writes stay successful when refreshing the index fails', async () => {
-  const h = await harness({ applied: async () => { throw new Error('index failed'); } }); await h.preview();
+  const h = await harness({ applied: async () => { throw new Error('index failed'); } }); chooseTemplate(h, 'rpg-player'); await h.preview();
   h.element('objectProjectionForm').requestSubmit(); h.calls.at(-1).reject(new Error('response lost')); await flushDialogs();
   assert.equal(h.element('objectProjectionFields').disabled, true); assert.equal(h.element('objectProjectionCheck').disabled, true);
   h.element('objectProjectionRefresh').click(); await flushDialogs(); await h.preview(); h.element('objectProjectionForm').requestSubmit();
@@ -130,11 +193,11 @@ test('projection dialog guards draft dismissal and preserves translated fields, 
 });
 
 test('creation is capability and draft gated, and existing or broken projections cannot become source cores', async () => {
-  const h = await harness({ sourceId: ids[1] }); assert.equal(h.element('objectProjectionCheck').disabled, true); assert.equal(h.calls.length, 0);
+  const h = await harness({ sourceId: ids[1] }); chooseTemplate(h, 'rpg-player'); assert.equal(h.element('objectProjectionCheck').disabled, true); assert.equal(h.calls.length, 0);
   h.element('objectProjectionClose').click(); h.current.dirty = true; assert.equal(h.controller.open(ids[0]), false);
   h.current.dirty = false; h.controller.setAvailable(false); assert.equal(h.controller.open(ids[0]), false);
   const world = await fixture(); world.objects[0].provenance.authoredProjection = null;
-  const broken = await harness({ world }); assert.equal(broken.element('objectProjectionCheck').disabled, true);
+  const broken = await harness({ world }); chooseTemplate(broken, 'rpg-player'); assert.equal(broken.element('objectProjectionCheck').disabled, true);
 });
 
 test('World exposes multiple projections of the same core, returns to it and guards opening projection source', async () => {
@@ -188,7 +251,7 @@ test('World edits scalar projection configuration without exposing locked identi
 });
 
 test('World projection creation refreshes to the saved object and releases busy controls immediately', async () => {
-  const h = await harness({ worldBrowser: true }); h.element('worldProjectionCreate').click(); await flushDialogs(); await h.preview();
+  const h = await harness({ worldBrowser: true }); h.element('worldProjectionCreate').click(); await flushDialogs(); chooseTemplate(h, 'rpg-player'); await h.preview();
   const request = h.calls.at(-1).request, content = JSON.parse(request.content), next = structuredClone(h.world);
   next.objects.push({ ...next.objects[1], id: request.objectId, name: content.title, documentRefs: [{ sourcePath: request.sourcePath }],
     provenance: { ...next.objects[1].provenance, authoredProjection: { sourceObjectId: ids[0], template: content.template, configuration: content.configuration } } });
@@ -202,7 +265,7 @@ test('generic projection image fields accept GIF and large images while Scene2D 
   const world = await fixture(), gifId = 'ffffffff-ffff-4fff-8fff-ffffffffffff', largeId = '11111111-1111-4111-8111-111111111111';
   world.resources.push({ id: gifId, availability: 'present-unverified', descriptor: { kind: 'image', name: 'Animated portrait', location: { path: 'portrait.gif' }, content: { sha256: 'b'.repeat(64), size: 100 } } },
     { id: largeId, availability: 'present-unverified', descriptor: { kind: 'image', name: 'Large illustration', location: { path: 'large.png' }, content: { sha256: 'b'.repeat(64), size: 40 * 1024 * 1024 } } });
-  const h = await harness({ world });
+  const h = await harness({ world }); chooseTemplate(h, 'rpg-player');
   assert.equal(h.element('objectProjectionField-image').children.some(option => [gifId, largeId].includes(option.value)), false);
   h.set('objectProjectionTemplate', 'builtin:org.viento.projection.visual-novel', 'change');
   assert.equal(h.element('objectProjectionField-image').children.some(option => option.value === gifId), true);

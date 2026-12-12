@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "command": "VIENTO_GODOT_BIN=/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64 xvfb-run -a node scripts/tests/full-blank-topdown-native-smoke.mjs /tmp/viento-full-blank-game-20261207/browser-final/author-final /tmp/viento-full-blank-game-20261207/native-final > /tmp/viento-full-blank-game-20261207/native-final.log 2>&1",
+  "timing": {
+    "instrumentedStartedAt": null,
+    "instrumentedFinishedAt": null,
+    "logFileCreationUtc": "2026-12-07T06:45:19.280Z",
+    "finalReceiptMtimeUtc": "2026-12-07T06:47:40.060Z",
+    "recordedAtUtc": "2026-12-07T06:50:36.353Z",
+    "scope": "No driver start/end timestamps were instrumented. Filesystem creation/mtime are boundary evidence, not exact process instrumentation."
+  },
+  "tools": {
+    "node": {
+      "requestedPath": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "realPath": "/home/chiharukiryu/.local/share/nodejs/node-v24.21.0-linux-x64/bin/node",
+      "bytes": 126595440,
+      "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+      "version": "v24.21.0"
+    },
+    "python": {
+      "requestedPath": "/usr/bin/python3",
+      "realPath": "/usr/bin/python3.14",
+      "bytes": 7477160,
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+      "version": "Python 3.14.4"
+    },
+    "xvfbRun": {
+      "requestedPath": "/usr/bin/xvfb-run",
+      "realPath": "/usr/bin/xvfb-run",
+      "bytes": 6082,
+      "sha256": "97e86a102eee7212bfa3bf87d452b27dd4f16ef6e68658eeae20bca63db2ceee"
+    },
+    "xvfb": {
+      "requestedPath": "/usr/bin/Xvfb",
+      "realPath": "/usr/bin/Xvfb",
+      "bytes": 2142760,
+      "sha256": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9"
+    },
+    "godot": {
+      "executable": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/godot/4.7.2-viento-audiofix1/linux-x86_64/Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "installedPackages": [
+      "libegl-mesa0:amd64\t26.2.4-1ubuntu1~26.04.1",
+      "libegl-mesa0:i386\t26.2.4-1ubuntu1~26.04.1",
+      "libgl1-mesa-dri:amd64\t26.2.4-1ubuntu1~26.04.1",
+      "libgl1-mesa-dri:i386\t26.2.4-1ubuntu1~26.04.1",
+      "libglx-mesa0:amd64\t26.2.4-1ubuntu1~26.04.1",
+      "libglx-mesa0:i386\t26.2.4-1ubuntu1~26.04.1",
+      "libxtst6:amd64\t2:1.2.5-1ubuntu0.1",
+      "libxtst6:i386\t2:1.2.5-1ubuntu0.1",
+      "xvfb\t2:21.1.22-1ubuntu1.3"
+    ],
+    "actualWindowRenderer": "OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)"
+  },
+  "results": [
+    {
+      "name": "original",
+      "ok": true,
+      "startMode": "keyboard",
+      "visits": 7,
+      "stages": 18,
+      "events": 137,
+      "acceptedAudio": {
+        "game.collect": 4,
+        "game.hazard": 3,
+        "winCue": 1
+      },
+      "pauseFrames": 10,
+      "screenshots": 22
+    },
+    {
+      "name": "offline",
+      "ok": true,
+      "startMode": "mouse",
+      "visits": 7,
+      "stages": 18,
+      "events": 137,
+      "acceptedAudio": {
+        "game.collect": 4,
+        "game.hazard": 3,
+        "winCue": 1
+      },
+      "pauseFrames": 10,
+      "screenshots": 22
+    }
+  ],
+  "browserPairReceipt": "author-native-pair.json",
+  "driverSources": {
+    "scripts/tests/full-blank-topdown-native-smoke.mjs": "176bfe8364c4725be47ab34b7bfd30b6dbd6fff7ccb5ca4b64b139ffb26544d2",
+    "scripts/tests/helpers/full-blank-topdown-keyboard.py": "3f668ff238e9faeccb90eed117adf3467d15866e4ee073fc9015fc1ba44d409b",
+    "scripts/tests/helpers/topdown-flow-observer.gd": "6e6e48711b1450af6c53d73f81e2a64bdf42d999468ac9ff1d5c4083a7d3a3b3",
+    "scripts/backends/godot4-adapter.mjs": "c0af4e0ed31eee462c10b10c1a13263cf3b897cd2cc208ed3503aeb8010ab7dc",
+    "scripts/backends/godot4/project-runtime.gd": "e9a33b45cd9e35c2acf870fdf5fa24dca91dfd19f33fd25d3dd3bc18145abcf4",
+    "scripts/backends/godot4/retry-project-runtime.gd": "11c3b65cc5ff1b52d2c5183d4a81c7e0049ed0381b42481678f8f6902623151c",
+    "scripts/backends/godot4/restart-project-runtime.gd": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+    "scripts/backends/godot4/project-pause-runtime.gd": "ff963b6e79807366dcdbde31cc03136c0fd9e374dca857e5e8b5db527de055be",
+    "scripts/backends/godot4/project-pause-input.gd": "f68bdf435b84b0ef65b2d7161185f238340b7b0631ab0d479b45ffcbf310c3e0",
+    "scripts/backends/godot4/project-menu-runtime.gd": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "scripts/backends/godot4/project-menu-input.gd": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859"
+  },
+  "noNewToolchainOrApplicationBuild": true,
+  "generatedGameProjectsBuilt": true,
+  "scope": "Cached Godot and existing Rust WASM used for real derived-game build/run and relocation. No Node/Python/Xvfb/Mesa/Godot/core toolchain or Studio application was rebuilt or installed."
+}

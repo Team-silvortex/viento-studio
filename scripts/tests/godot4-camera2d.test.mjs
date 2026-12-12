@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertBytesEqual, assertGeneratedFilesEqual, assertGeneratedProjectEqual } from './helpers/generated-project-assertions.mjs';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
 import { validateGodotCamera2DInventory } from '../backends/godot4-camera2d-inventory.mjs';
 import { runtimeId } from './helpers/project-runtime-fixture.mjs';
@@ -11,14 +12,17 @@ const invalid = { errorCode: 'build_camera2d_inventory_invalid' };
 test('optional camera generation changes only selected outer entries and preserves historical content', async t => {
   const plain = cameraProject(), old = await adapter.generate(plain), selected = cameraOn(structuredClone(plain), 0, { mode: 'follow', targetInstanceId: plain.scenes[0].actors[1].instanceId, offset: [-24, 16], zoom: 2 });
   const before = structuredClone(selected), generated = await adapter.generate(selected), repeated = await adapter.generate(selected);
-  assert.deepEqual(selected, before); assert.deepEqual(generated.files, repeated.files); assert.deepEqual(generated.sourceMap, old.sourceMap);
-  assert.equal(generated.backend.version, '0.47.0'); assert.ok(generated.backend.capabilities.includes('scene.camera2d'));
+  assert.deepEqual(selected, before); assertGeneratedFilesEqual(generated.files, repeated.files); assert.deepEqual(generated.sourceMap, old.sourceMap);
+  assert.equal(generated.backend.version, '0.50.0'); assert.ok(generated.backend.capabilities.includes('scene.camera2d'));
   for (const [name, bytes] of old.files) {
     if (name.startsWith('retry-') || ['restart-project.json', 'restart-original.godot', 'restart-original-clock.godot'].includes(name)) continue;
-    if (['project.godot', 'execution-clock-original.godot'].includes(name)) assert.notDeepEqual(generated.files.get('retry-' + (name === 'project.godot' ? 'original.godot' : 'original-clock.godot')), old.files.get('retry-' + (name === 'project.godot' ? 'original.godot' : 'original-clock.godot')), name);
-    else assert.deepEqual(generated.files.get(name), bytes, name);
+    if (['project.godot', 'execution-clock-original.godot'].includes(name)) {
+      const inner = name === 'project.godot' ? 'retry-original.godot' : 'retry-original-clock.godot';
+      assert.equal(generated.files.get(inner).equals(old.files.get(inner)), false, inner);
+    }
+    assertBytesEqual(generated.files.get(name), bytes, name);
   }
-  assert.deepEqual(await adapter.generate(plain), old, 'absence of camera remains byte-exact including old metadata');
+  assertGeneratedProjectEqual(await adapter.generate(plain), old);
   const directory = await cameraStage(t, generated), inventory = await validateGodotCamera2DInventory(directory);
   assert.deepEqual(inventory.sceneIds, [plain.entrySceneId]); assert.deepEqual(inventory.scripts, ['camera2d-scene.gd', 'camera2d-project-runtime.gd']);
   await assert.rejects(adapter.generate(selected.scenes[0]), { errorCode: 'build_camera2d_requires_project' });

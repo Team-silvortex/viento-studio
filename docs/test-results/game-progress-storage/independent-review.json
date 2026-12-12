@@ -1,0 +1,284 @@
+{
+  "format": "viento-game-progress-independent-review",
+  "schemaVersion": 1,
+  "status": "passed",
+  "reviewedAt": "2026-12-07T07:25:56.636769+00:00",
+  "reviewer": "/root/tensor_model_review",
+  "independence": "Reviewer did not author the workflow driver, portable progress model or Node store; reviewer did author the independent Lese read scope and CLI branch. This review separately recomputes evidence/source/author/slot hashes and inspects final source boundaries without modifying them.",
+  "evidence": {
+    "path": "/tmp/viento-game-progress-20261207/workflow-final2/verification.json",
+    "sha256": "3783d172557b787646618677eb671d5bf6f00f22c04fee985de1f27585f31e9d",
+    "focusedTests": "/tmp/viento-game-progress-20261207/focused-tests.tap",
+    "focusedTestsSha256": "ab2ae20d5e0cd2f81055e01362a18b09245e92bcafe7586b75a0bd3f4f8a792d"
+  },
+  "sourceBaseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "testedCommit": null,
+  "sourceVersion": "0.3.5 working tree",
+  "checks": [
+    {
+      "name": "working-tree-provenance",
+      "passed": true,
+      "details": {
+        "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+        "testedCommit": null,
+        "version": "0.3.5 working tree"
+      }
+    },
+    {
+      "name": "production-and-driver-source-freeze",
+      "passed": true,
+      "details": {
+        "count": 11,
+        "current": {
+          "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+          "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+          "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+          "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+          "scripts/game-progress.mjs": "84b20664823f4bd04279f4e0a2f8f364cc6fb7deb1699d1bf7936c5d319bea97",
+          "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+          "scripts/lib/leselang-service.mjs": "c0029808c9bb9da0d96b263f916d3cd0c9c1ee0683a1a4e98c5a1dcefc18d582",
+          "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+          "scripts/lib/doc-api-service.mjs": "87a6eeef8a18207b3ad435295e75471e893ad8ffe788a402af7dff468184e73e",
+          "scripts/lib/doc-server-routes.mjs": "5b5317abbf1c2e98e83c46b5ac19394ea38ffab710de3131e38395255d934629",
+          "scripts/tests/game-progress-workflow-smoke.mjs": "176349c99675e64346a45cb1fdc2a3d3fd57c0a46122ddbb80cc21b49c32f83d"
+        }
+      }
+    },
+    {
+      "name": "retained-author-byte-preservation",
+      "passed": true,
+      "details": {
+        "count": 84,
+        "matchesBeforeAfterAndCurrent": true,
+        "symlinks": false
+      }
+    },
+    {
+      "name": "separate-cli-raw-process-receipts",
+      "passed": true,
+      "details": {
+        "count": 17,
+        "expectedNonzeroIndexes": [
+          14,
+          16
+        ],
+        "errorCodes": [
+          "game_progress_conflict",
+          "leselang_progress_changed"
+        ]
+      }
+    },
+    {
+      "name": "cli-review-does-not-authorize-replay",
+      "passed": true,
+      "details": {
+        "initialGeneration": 1,
+        "staleApply": "game_progress_conflict",
+        "reviewPublicationAbsent": "driver asserts dataRoot ENOENT after inspect and review before apply"
+      }
+    },
+    {
+      "name": "seven-vm-receipts-pair-exact-cli-outputs",
+      "passed": true,
+      "details": {
+        "names": [
+          "summary",
+          "keys",
+          "best_score",
+          "empty",
+          "flag",
+          "label",
+          "missing-key"
+        ]
+      }
+    },
+    {
+      "name": "vm-entry-and-report-bindings",
+      "passed": true,
+      "details": {
+        "grant": "studio.progress.read",
+        "effectsPerRun": 1,
+        "proposalsPerRun": 0,
+        "workerProtocolUnchanged": 4
+      }
+    },
+    {
+      "name": "ready-scalar-types-and-absence-remain-distinct",
+      "passed": true,
+      "details": {
+        "numberValue": {
+          "key": "best_score",
+          "type": "number",
+          "value": 3
+        },
+        "emptyString": true,
+        "falseBoolean": true,
+        "unicode": true,
+        "absentIsNone": true,
+        "zero": "covered by focused native scope test; formal first-slot value is 3"
+      }
+    },
+    {
+      "name": "catalog-separation-and-no-values-discovery",
+      "passed": true,
+      "details": {
+        "progressReadOperations": 3,
+        "savedWorldOperations": 32,
+        "taskRegistryUnchanged": "separate existing three-read scope"
+      }
+    },
+    {
+      "name": "native-worker-byte-identity",
+      "passed": true,
+      "details": {
+        "path": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+        "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+        "pin": "1122a926b1aa80973dc526dc17180d39ff1fa577"
+      }
+    },
+    {
+      "name": "independent-persistent-location-and-private-files",
+      "passed": true,
+      "details": {
+        "dataRoot": "/tmp/viento-game-progress-20261207/workflow-final2/user-data/io.viento.studio",
+        "cacheDeleted": true,
+        "fileModes": "0600"
+      }
+    },
+    {
+      "name": "raw-bom-revision-conflict",
+      "passed": true,
+      "details": {
+        "initialRevision": "sha256:6223e5ab031e44e0676c7f170bfcbfaf16d4e82e07118403c3111a590df05623",
+        "bomRevision": "sha256:1fde5e4c6e771159703dc47b536969c30ed2c844a57533b97b282718f4294573",
+        "staleVmError": "leselang_progress_changed"
+      }
+    },
+    {
+      "name": "unknown-publication-does-not-replay",
+      "passed": true,
+      "details": {
+        "acknowledgementFailure": "injected after-publish fault",
+        "outcome": "unknown",
+        "committedRecordConfirmed": true,
+        "replayRejected": true
+      }
+    },
+    {
+      "name": "actual-sigkill-and-unknown-files-retained",
+      "passed": true,
+      "details": {
+        "signal": "SIGKILL",
+        "publishedTarget": false,
+        "retained": {
+          ".progress-4a7200c8-59f0-42f5-b04e-e747df5db19d.tmp": "71f6b8e36692f5afa5bbbe9ff53a4b981816894453ba164ce57387ea4db4771c",
+          ".progress.lock": "d001cb0a44e5a02689ec6b515bcd794c61a59a62b287f57051825e65759ee493"
+        },
+        "recovery": "unavailable; no ownership proof"
+      }
+    },
+    {
+      "name": "checksum-main",
+      "passed": true,
+      "details": {
+        "file": "/tmp/viento-game-progress-20261207/workflow-final2/user-data/io.viento.studio/game-progress/562ccc3a-0594-4384-9025-70d348d15505/247afc46-bee3-43fe-9029-38ed15a9b5dc/main/progress.json",
+        "rawRevision": "sha256:1fde5e4c6e771159703dc47b536969c30ed2c844a57533b97b282718f4294573",
+        "checksum": "sha256:168b5a19800482d7efdc49dd217a8f4df8fba2be899cf2ca97f08e2feeb0e9d2"
+      }
+    },
+    {
+      "name": "checksum-unknown",
+      "passed": true,
+      "details": {
+        "file": "/tmp/viento-game-progress-20261207/workflow-final2/user-data/io.viento.studio/game-progress/562ccc3a-0594-4384-9025-70d348d15505/247afc46-bee3-43fe-9029-38ed15a9b5dc/unknown/progress.json",
+        "rawRevision": "sha256:7abbfd7714fc9a987037376e2463504cc180c641a127de4cdf9a6b885567da79",
+        "checksum": "sha256:ad9fc874cf010f29b8da4f8a3b4a6f7f39abf306714a7771f8b61fd3009fbda4"
+      }
+    },
+    {
+      "name": "checksum-crash",
+      "passed": true,
+      "details": {
+        "file": "/tmp/viento-game-progress-20261207/workflow-final2/user-data/io.viento.studio/game-progress/562ccc3a-0594-4384-9025-70d348d15505/247afc46-bee3-43fe-9029-38ed15a9b5dc/crash/.progress-4a7200c8-59f0-42f5-b04e-e747df5db19d.tmp",
+        "rawRevision": "sha256:71f6b8e36692f5afa5bbbe9ff53a4b981816894453ba164ce57387ea4db4771c",
+        "checksum": "sha256:17d4a05212b2f4e7190d46bd782c20ac4bef6403c2384a2e5629a4bda192ce9d"
+      }
+    },
+    {
+      "name": "read-only-lese-and-identity-pinning-source",
+      "passed": true,
+      "details": {
+        "entryCallbackFinalSnapshotChecks": true,
+        "nullRevision": "missing only",
+        "nonreadyValues": "refused",
+        "scalarOverflow": "reject complete JSON rather than truncate"
+      }
+    },
+    {
+      "name": "opaque-save-and-unknown-lock-source-boundaries",
+      "passed": true,
+      "details": {
+        "opaqueBadSave": "diagnose and block save proposal",
+        "lockAcquisition": "exclusive create; never stolen",
+        "recovery": "read-only diagnosis",
+        "publication": "atomic rename plus directory sync; acknowledgement can be unknown"
+      }
+    },
+    {
+      "name": "runtime-and-carrier-source-not-changed",
+      "passed": true,
+      "details": {
+        "backends": "Godot and Bevy unchanged",
+        "runtimeProtocol": "unchanged",
+        "workerSdkPin": "unchanged",
+        "runtimeContinue": "not connected"
+      }
+    },
+    {
+      "name": "combined-test-log-counter-evidence",
+      "passed": true,
+      "details": {
+        "tests": 140,
+        "pass": 140,
+        "fail": 0,
+        "skip": 0,
+        "rerunByReviewer": false
+      }
+    },
+    {
+      "name": "main-game-progress-gate-remains-open",
+      "passed": true,
+      "details": {
+        "gate": "progress-contract",
+        "actualStatus": null
+      }
+    },
+    {
+      "name": "end-of-review-source-freeze",
+      "passed": true,
+      "details": {
+        "all11StillExact": true
+      }
+    }
+  ],
+  "blockingFindings": [],
+  "acceptedScope": [
+    "Versioned portable bounded progress profile/envelope/snapshot and exact-byte revisions",
+    "Independent protected Node store and explicit inspect/review/apply CLI",
+    "Seven actual Rust VM read programs under a separate three-operation game-progress registry",
+    "CAS stale-revision refusal, BOM revision, post-publication unknown acknowledgement and actual SIGKILL retained ownership diagnosis",
+    "Unchanged retained 84-file author sample and frozen 11-source acceptance inputs"
+  ],
+  "notAccepted": [
+    "Generated-game save, load or Continue; runtime state bootstrap or scene resume",
+    "Executable recovery, lock stealing or implicit reset of corrupt/foreign/incompatible/interrupted saves",
+    "A new Studio or game installation, standalone delivery, sustained gameplay or full progress-contract completion",
+    "Godot/Bevy runtime parity or new Rust/native core persistence ownership"
+  ],
+  "notes": [
+    "The 17 CLI receipts include seven VM programs and two expected nonzero stale-input failures; the actual SIGKILL process is an additional interruption case.",
+    "Formal first-slot best_score is 3; exact zero is exercised in the focused native Lese suite, not misreported as the formal first-slot value.",
+    "Private cache deletion removes only a copy of the previously accepted source ZIP; it demonstrates storage independence from that cache, not offline runtime continuation.",
+    "Read-only diagnosis remains conservative for unknown locks and orphan candidates; no recovery success is claimed."
+  ]
+}

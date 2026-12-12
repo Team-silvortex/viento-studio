@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedFilesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -48,7 +49,7 @@ test('v1 animation retains every generated file, source map, resource and 0.12.0
   assert.equal(captured.ok, true, JSON.stringify(captured.diagnostics));
   const generated = await adapter.generate(captured.plan), legacy = await generateLegacy(captured.plan);
   assert.equal(generated.backend.version, '0.12.0');
-  assert.deepEqual(generated.files, legacy.files); assert.deepEqual(generated.backend, legacy.backend);
+  assertGeneratedFilesEqual(generated.files, legacy.files); assert.deepEqual(generated.backend, legacy.backend);
   assert.deepEqual(generated.sourceMap, legacy.sourceMap); assert.deepEqual(generated.resourceFiles, legacy.imageFiles);
   assert.equal(generated.backend.capabilities.includes('animation.sprite2d'), false);
 });
@@ -57,7 +58,7 @@ test('frame capability changes only its runtime sidecar and adds no asset copies
   const f = await capture(t), before = structuredClone(f.plan), generated = await adapter.generate(f.plan), legacy = await generateLegacy(f.plan);
   assert.equal(generated.backend.version, '0.13.0'); assert.ok(generated.backend.capabilities.includes('animation.sprite2d'));
   assert.deepEqual([...generated.files.keys()], [...legacy.files.keys()]);
-  for (const [file, bytes] of legacy.files) if (file !== 'animation-runtime.gd') assert.deepEqual(generated.files.get(file), bytes, file);
+  for (const [file, bytes] of legacy.files) if (file !== 'animation-runtime.gd') assertBytesEqual(generated.files.get(file), bytes, file);
   assert.deepEqual(generated.resourceFiles, legacy.imageFiles); assert.equal(generated.resourceFiles.size, 1);
   assert.match(generated.files.get('animation-runtime.gd').toString(), /sprite\.hframes = columns/);
   const document = JSON.parse(generated.files.get('animation.json'));
@@ -117,7 +118,7 @@ test('assembly admission preserves frame capability across members and cannot dr
 
 test('real Godot scene A to B to A reentry resets frame and composes behavior and audio', real, async t => {
   const source = await assembly(t), f = await materialize(t, source.value, source.captured.resources), tool = await prepare(f, source.value);
-  assert.equal(f.generated.backend.version, '0.47.0');
+  assert.equal(f.generated.backend.version, '0.50.0');
   for (const child of source.value.scenes) {
     const file = path.join(f.directory, `scenes/${child.scene.objectId}/project-scene.gd`), content = await fs.readFile(file, 'utf8');
     await fs.writeFile(file, content.replace('set_process(false)', `set_process(false)\n\tprint("SPRITE_VISIT:" + JSON.stringify([animation_time, animation_sprites["${child.actors[0].instanceId}"].frame]))`));
@@ -151,7 +152,7 @@ test('saved grid animation builds and exports its unchanged image once, then run
     }
   } finally { await new Promise(resolve => { archive.reader.once('close', resolve); archive.close(); }); }
   assert.deepEqual([...files.keys()].filter(name => name.endsWith(`/${imageId}.svg`)), [`project/images/${imageId}.svg`]);
-  assert.equal(files.get(`project/images/${imageId}.svg`).toString(), spriteSheet);
+  assertBytesEqual(files.get(`project/images/${imageId}.svg`), Buffer.from(spriteSheet), imageId + '.svg');
   assert.equal(JSON.parse(files.get('project/animation.json')).tracks.at(-1).property, 'spriteFrame2d');
   const snapshot = JSON.parse(await fs.readFile(path.join(built.buildDirectory, 'snapshot.json')));
   await fs.rm(f.root, { recursive: true }); await fs.rm(built.buildDirectory, { recursive: true });

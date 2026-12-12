@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-Current source is **0.3.5**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
+Current source is **0.3.6**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
 
 ## Host and data
 
@@ -42,20 +42,23 @@ npm run clean -- --dry-run --scope rust --json
 
 Source packaging includes current uncommitted source, tests/docs/config/locks, vendor security sources, versioned Android customization and declared synthetic examples; it excludes .git, personal works, dependencies, local devices/keys and generated targets. It rereads/validates content before replacing a previous archive. Do not infer success from an archive that has not been generated/checked.
 
+A [managed evidence checkout](../docs/DEVELOPMENT_STORAGE.md) leaves optional historical attachments in local Git. Default source packaging reads those bytes from Git automatically. Use `python3 desktop/package-source.py --lean` for the smaller development archive with a separate filename and a recovery index. For offline handoff use the default full package.
+
 The fixed [build-output declaration](../scripts/lib/build-output-layout.json) is shared by cleanup and source packaging. Policy selects a named group; the Node adapter owns filesystem inspection and deletion, and `clean.mjs` remains the command/export facade. Archive-only exclusions for local Android settings/signing references stay separate and are never added to deletion authority.
 
 | Scope | Owned outputs | Recreate with |
 | --- | --- | --- |
-| `rust` | Four default Cargo targets: Studio core, trusted Bevy runtime, Bevy author template and Tauri | The corresponding core/desktop/backend build or test |
+| `rust` | Default Cargo targets for Studio core, trusted Bevy runtime, Bevy author template and Tauri | The corresponding core/desktop/backend build or test |
+| `packaging` | The `prepared` subset for desktop, mobile and Android, including the extracted Node sidecar. Keeps the shared WASM, its build receipt and cached downloads. | Desktop/mobile preparation or platform build |
 | `prepared` | Generated WASM/receipt, Node sidecar, desktop/mobile resources and declared Android generated files | Core/desktop/mobile preparation or platform build |
-| `downloads` | `desktop/.cache`, including verified runtime downloads and other preparation cache | Desktop preparation; a missing download may require network access |
-| `all` (default) | All three groups, preserving the existing command behavior | Relevant preparation/build steps |
+| `downloads` | `desktop/.cache`, including verified runtime downloads and other preparation cache | Desktop preparation may need network access for missing downloads |
+| `all` (default) | All outputs in `rust`, `prepared` and `downloads` | Relevant preparation/build steps |
 
-Preview first, then apply a specific group:
+After packaging, preview the staged files and apply the same scope when no build or test is running.
 
 ```sh
-npm run clean -- --dry-run --scope rust --json
-npm run clean -- --scope rust
+npm run clean -- --dry-run --scope packaging --json
+npm run clean -- --scope packaging
 ```
 
 `--json` reports a structured plan/result and file-size estimates; it does not make the operation read-only, so include `--dry-run` for inspection. Byte estimates do not establish reclaimed filesystem space or shared-link savings. Stop test/build processes first. The complete plan is validated before removal; linked parents, invalid local declarations and overlaps with selected/recent works or their external assets fail without deleting earlier targets.

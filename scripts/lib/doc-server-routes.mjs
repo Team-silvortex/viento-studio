@@ -578,14 +578,27 @@ async function handleLeselang(response, request, requestUrl, service, action, re
   request.once('aborted', abort); response.once('close', disconnected);
   try {
     const query = requestUrl.searchParams;
-    const taskCatalog = action === 'catalog' && query.get('scope') === 'host-task';
-    if (requestUrl.search && (!taskCatalog || [...query.keys()].length !== 1 || query.getAll('scope').length !== 1)) {
-      throw Object.assign(new Error('Invalid Leselang catalog scope.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+    let catalogOptions;
+    if (requestUrl.search) {
+      const keys = query.get('scope') === 'host-task' ? ['scope']
+        : query.get('scope') === 'game-progress' ? ['scope', 'gameId', 'assemblyId', 'slotId', 'contentVersion'] : [];
+      if (action !== 'catalog' || !keys.length || [...query.keys()].length !== keys.length
+        || keys.some(key => query.getAll(key).length !== 1 || !query.get(key))) {
+        throw Object.assign(new Error('Invalid Leselang catalog scope.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+      }
+      catalogOptions = { scope: query.get('scope') };
+      if (catalogOptions.scope === 'game-progress') {
+        const version = query.get('contentVersion');
+        if (!/^[1-9][0-9]{0,9}$/.test(version) || Number(version) > 1000000000) {
+          throw Object.assign(new Error('Invalid Leselang progress content version.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
+        }
+        catalogOptions.identity = { gameId: query.get('gameId'), assemblyId: query.get('assemblyId'),
+          slotId: query.get('slotId'), contentVersion: Number(version) };
+      }
     }
     response.setHeader('Cache-Control', 'no-store');
-    const data = action === 'catalog' ? taskCatalog
-      ? await service.leselangControl.catalog({ scope: 'host-task' }, { signal: controller.signal })
-      : await service.leselangControl.catalog()
+    const data = action === 'catalog'
+      ? await service.leselangControl.catalog(catalogOptions, { signal: controller.signal })
       : await service.leselangControl[action](await readRequestJsonBody(request, { strictUtf8: true, signal: controller.signal }), { signal: controller.signal });
     if (!response.destroyed) sendApiResponse(response, data, requestId);
     return 200;

@@ -1,0 +1,60 @@
+{
+  "command": [
+    "node",
+    "scripts/check-project.mjs",
+    "--app-only"
+  ],
+  "exitCode": 1,
+  "startedAt": "2026-12-12T12:22:21.259325+00:00",
+  "finishedAt": "2026-12-12T12:35:51.881902+00:00",
+  "seconds": 810.62,
+  "peakSampledGroupRssBytes": 737124352,
+  "guardStop": null,
+  "logSha256": "b8b229471920d6e2c51950b4b45528525c0d2747d1bc20168c722540266ef274",
+  "summary": {
+    "tests": 10757,
+    "pass": 10087,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 668,
+    "todo": 0
+  },
+  "changedInputs": [
+    "engine/README.md",
+    "scripts/tests/game-progress-workflow-smoke.mjs",
+    "scripts/tests/project-scene-switching-godot.test.mjs",
+    "scripts/tests/scene-animation-godot.test.mjs"
+  ],
+  "inputs": 2357,
+  "nodeVersion": "v24.21.0",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+  "preflight": [
+    "版本一致性检查通过：0.3.6（构建 0.3.6）",
+    "语法检查通过：1921 个 JavaScript 文件",
+    "API 契约预检通过",
+    "运行应用测试：966 个文件（并发 2）"
+  ],
+  "failures": [
+    "project generated bridge owns lifecycle while copied author scripts and saved schema stay unchanged",
+    "project inventories and remaps animation composition including five-script behavior/audio scenes"
+  ],
+  "differencesFromFinalRun": {
+    "engine/README.md": {
+      "prior": "13abf3bb86d8c48529ee24e35f6905eac7d5f03391eddb9216181344c6b71fcd",
+      "final": "74c3526d7a442fb5fa3c96b379719f1d92bef947078cddcb8d70ba8f531979ab"
+    },
+    "scripts/tests/game-progress-workflow-smoke.mjs": {
+      "prior": "176349c99675e64346a45cb1fdc2a3d3fd57c0a46122ddbb80cc21b49c32f83d",
+      "final": "e4fe89721cf0dfd257b17d578e876c8d8a5b1fce11305995c18268391a2b2eda"
+    },
+    "scripts/tests/project-scene-switching-godot.test.mjs": {
+      "prior": "3e6c52cda39db76dc806e8ec8c72ae87fb1d49d0ee3ffe9d5d8c8fa373baa18b",
+      "final": "e39af85fc39cef31c3cea1371c91bf3a103c8c8aaf57b8d0924e0f09173af6e7"
+    },
+    "scripts/tests/scene-animation-godot.test.mjs": {
+      "prior": "6dc06e5ff355244e87863a857096a1984c2c8251fb041863c9789152e84df949",
+      "final": "6a8d4ec9ae4e14349c7ee19b9dd2f18c375937a13c4a7081b60ef18b0f00f03c"
+    }
+  }
+}

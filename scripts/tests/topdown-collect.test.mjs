@@ -115,7 +115,7 @@ test('topdown public author project freezes four scenes with real projection, co
   assert.equal(plan.kind, 'project'); assert.equal(plan.assembly.objectId, assemblyId);
   assert.equal(plan.entrySceneId, sceneIds[0]); assert.deepEqual(plan.scenes.map(scene => scene.scene.objectId), sceneIds);
   assert.deepEqual(plan.inputMap.document.actions, [
-    { name: 'start_retry', keys: ['Enter', 'Space'] }, { name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyR'] },
+    { name: 'start_retry', keys: ['Enter', 'Space'] }, { name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyR'] }, { name: 'save_checkpoint', keys: ['KeyS'] },
   ]);
   const [start, level, win, fail] = plan.scenes, player = level.actors.find(actor => actor.instanceId === id(301));
   assert.ok(player); assert.equal(player.objectId, id(11)); assert.equal(player.origin.objectId, id(10));
@@ -148,7 +148,16 @@ test('topdown public author project freezes four scenes with real projection, co
     assert.ok(listener); assert.ok(tracks.has(listener.parameters.track_id));
   }
   assert.equal(win.audio.document.cues[0].trackId, win.audio.document.tracks[0].id);
-  for (const result of [start, win, fail]) {
+  assert.equal(start.behaviors.bindings.length, 1);
+  const [title] = start.behaviors.bindings;
+  assert.equal(title.implementation.sourceObjectId, id(121));
+  assert.equal(title.parameters.target_scene_id, level.scene.objectId);
+  assert.deepEqual(title.parameters.crystal_ids.split(',').sort(), collection.map(b => b.instanceId).sort());
+  assert.deepEqual(await readJson(f.author, 'progress-profile.json'), {
+    format: 'viento-game-progress-profile', schemaVersion: 1, gameId: plan.projectId, assemblyId,
+    slotId: 'courtyard', contentVersion: 1, keys: ['collected', 'health'],
+  });
+  for (const result of [win, fail]) {
     assert.equal(result.behaviors.bindings.length, 1, 'one menu owns title/result input; no duplicate retry polling');
     const binding = result.behaviors.bindings[0];
     assert.equal(binding.implementation.sourceObjectId, id(116));

@@ -1,3 +1,4 @@
+import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { captureProjectJobOutputRequest, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { createScenePreviewImageResources, modelProvenance, retainScenePreviewImages } from '../../web/modules/scene-preview-image-resources.js';
@@ -212,6 +213,7 @@ export async function dialogHarness(module, overrides = {}) {
       getSource: async (...args) => JSON.parse(JSON.stringify(await options.getSource(...args))),
       ...(options.loadCatalog ? { loadCatalog: async (...args) => JSON.parse(JSON.stringify(await options.loadCatalog(...args))) } : {}),
     }), AbortController, DOMException, console, selectPackageEntries, PACKAGE_LIMITS, getStudioCoreMetadata, supportsStudioCoreSceneAnimationInstances, supportsStudioCoreCompositionPatch, supportsStudioCoreCompositionPositions, supportsStudioCoreCompositionFragment, supportsStudioCoreCompositionFragmentEdit, supportsStudioCoreCompositionPlacement, supportsStudioCoreCompositionStructure, supportsStudioCoreCompositionPlacements, supportsStudioCoreCompositionGroups, supportsStudioCoreCompositionDefinitions,
+    initialDocumentType, documentTypeChoices,
     getProjectionTemplates, lockProjectionTemplate, deriveProjectionTemplate, renderProjectionRuntime, getCreatePathError, canonicalJson, canExecuteBackend, validateExecutionToolStatus, sceneActorIdentity, sceneStructureActors, buildSceneOutline, validateSceneGroups,
     validateRuntimeCase: value => validateRuntimeCase(JSON.parse(JSON.stringify(value))),
     validateRuntimeCasePlan: (plan, value) => validateRuntimeCasePlan(JSON.parse(JSON.stringify(plan)), JSON.parse(JSON.stringify(value))),

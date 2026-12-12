@@ -70,6 +70,8 @@ VIENTO_GODOT_BIN=/absolute/path/to/Godot \
   node --test --test-reporter=tap scripts/tests/project-build.test.mjs scripts/tests/project-build-service.test.mjs scripts/tests/project-build-http.test.mjs scripts/tests/build-runtime-protocol.test.mjs
 ```
 
+For player checkpoints, run the [Crystal Courtyard window test](test-results/topdown-progress/README.md) in addition to the [port fixture](test-results/game-progress-runtime/README.md). The former drives an ordinary game window on a private display. The latter checks pause and build relocation independently.
+
 Record exact tool version and binary digest, saved dependencies, generated inventory/runtime identity, old readers, diagnostics and cleanup. Tool changes require a new explicit build; never edit frozen manifests to bypass provenance. Actual Godot import phases are required for direct generated-project tests.
 
 Feature files use descriptive names under scripts/tests/: scene-physics2d-*, scene-animation-*, scene-audio-*, project-*. Browser smoke drivers are separate .mjs entry points, generally accepting a Chrome path and feature-specific environment/output options. Read their actual arguments before running; full original command lists remain in [the retained test reference](TESTING.zh-CN.md). Always select a new evidence directory rather than overwrite an old report.
@@ -129,6 +131,14 @@ node --test --test-reporter=tap scripts/tests/function-atlas.test.mjs scripts/te
 ```
 
 Translation does not raise scores or rewrite evidence. Preserve original history/network hashes and retain exact pre-conversion references.
+
+## Source storage regression
+
+Use a full checkout for historical audits. A [development checkout](DEVELOPMENT_STORAGE.md) can leave optional screenshots, traces and logs in Git. The following tests use isolated fixtures and cover cleanup ownership, sparse checkout and restoration, and complete versus lean source packages.
+
+```sh
+node --test --test-concurrency=1 scripts/tests/evidence-checkout.test.mjs scripts/tests/build-cleanup-policy.test.mjs scripts/tests/build-cleanup.test.mjs scripts/tests/source-archive.test.mjs scripts/tests/version.test.mjs
+```
 
 ## Evidence and outstanding gates
 

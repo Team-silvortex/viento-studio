@@ -1,6 +1,9 @@
-// Declared scalar operations control a saved World or observe one host task.
+// Independent scalar scopes control saved World, or observe a host task or
+// one durable progress slot.
 // Only the default World scope can prepare proposals; only apply() writes.
 import { randomUUID, createHash } from 'node:crypto';
+import { isLeselangProgressScope } from '../../engine/leselang-progress-control.mjs';
+import { createLeselangProgressService } from './leselang-progress-service.mjs';
 import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { captureSceneAnimationClipDirectory, captureSceneBehaviorCreateAnimation, proposeSceneBehaviorCreateAnimation } from '../../engine/scene-behavior-create-animation.mjs';
@@ -28,7 +31,7 @@ const diagnostic = error => ({ code: typeof error?.errorCode === 'string' && err
   message: String(error?.message || 'The Leselang worker failed.').slice(0, 1024) });
 
 export function createLeselangService({ queryWorld, executeWorldCommand, inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, inspectPhysics2DCreation, canPropose = () => true,
-  queryTaskOutput, canReadTasks = () => false,
+  queryTaskOutput, canReadTasks = () => false, queryProgressSnapshot, canReadProgress = () => false,
   runtime = createNodeLeselangRuntime(), now = Date.now, timeoutMs = 15000 } = {}) {
   if ([queryWorld, executeWorldCommand, canPropose, canReadTasks, now].some(value => typeof value !== 'function')
     || !runtime || typeof runtime.describe !== 'function' || typeof runtime.createHost !== 'function') {
@@ -37,6 +40,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
   if ([inspectBehaviorCreation, inspectAnimationDirectory, inspectBehaviorReferences, inspectPhysics2DCreation, queryTaskOutput].some(value => value !== undefined && typeof value !== 'function')) {
     throw new TypeError('Leselang domain inspection ports must be trusted functions.');
   }
+  const progress = createLeselangProgressService({ queryProgressSnapshot, canReadProgress, runtime, timeoutMs });
   const lifetime = new AbortController(), proposals = new Map();
   let active = null, disposed = false;
   const allowed = () => !disposed && canPropose() === true;
@@ -187,6 +191,7 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
     // exports the exact verified command rather than rebuilding it from a view.
     proposalApplyRequest(raw) { return { ...copy(proposalEntry(raw).command), mode: 'apply' }; },
     async catalog(options, { signal } = {}) {
+      if (isLeselangProgressScope(options)) { assertOpen(); return progress.catalog(options, { signal }); }
       const request = captureLeselangCatalog(options);
       if (request.scope === LESELANG_TASK_SCOPE) return taskCatalog(signal);
       assertOpen(); prune();
@@ -203,6 +208,14 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         world: { id: view.worldId, revision: view.revision }, canPropose, limits: { ...LESELANG_LIMITS } };
     },
     async run(raw, { signal: externalSignal } = {}) {
+      if (isLeselangProgressScope(raw)) {
+        assertOpen();
+        if (active) throw leselangError('leselang_busy', 'Another Leselang request is active.', 409);
+        const controller = new AbortController(), owner = { controller, host: null }; active = owner;
+        const signal = AbortSignal.any([controller.signal, lifetime.signal, ...(externalSignal ? [externalSignal] : [])]);
+        try { return await progress.run(raw, { signal }); }
+        finally { if (active === owner) active = null; }
+      }
       const request = captureLeselangRun(raw);
       if (request.scope === LESELANG_TASK_SCOPE) return runTask(request, externalSignal);
       assertOpen(); prune();
@@ -630,6 +643,6 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         throw error;
       } finally { if (active === owner) active = null; }
     },
-    dispose() { if (disposed) return; disposed = true; lifetime.abort(); active?.controller.abort(); closeHost(active); proposals.clear(); },
+    dispose() { if (disposed) return; disposed = true; lifetime.abort(); active?.controller.abort(); closeHost(active); progress.dispose(); proposals.clear(); },
   });
 }

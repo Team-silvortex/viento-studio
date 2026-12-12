@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.5 source release](RELEASE_0.3.5.md), its verification scope and the last locally accepted **0.2.0** installation are distinguished in Status. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
+English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.6 source release](RELEASE_0.3.6.md), its [verification scope](test-results/release-0.3.6/README.md) and the last locally accepted **0.2.0** installation are distinguished in Status. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
 
 ## First use and project data
 
@@ -26,6 +26,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 
 | Task | Guide |
 | --- | --- |
+| Author a complete first game from blank: definitions, projection, media, scenes, menus and gameplay | [First complete 2D game](FIRST_2D_GAME.md), [scoped acceptance](test-results/full-blank-topdown/README.md), [verification](test-results/full-blank-topdown/verification.json) |
 | Build a moving Player, one collectible and a live score from a blank template | [First 2D collection prototype](FIRST_2D_COLLECTION.md), [scoped evidence](test-results/from-blank-collect/README.md) |
 | Create all initial physics bodies in one reviewed Save, or propose through Lese | [2D physics](SCENE_PHYSICS2D.md#first-creation-save-boundary), [scoped evidence](test-results/scene-physics2d-multibody-creation/README.md) |
 | Study an editable game with menus, pause, restart and outcomes | [Crystal Courtyard](../examples/topdown-collect/README.md), [combined-flow evidence](test-results/topdown-game-flow/README.md) |
@@ -42,6 +43,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Restart in place, pause/resume and operate menus | [Restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), [menu](PROJECT_MENU.md) |
 | Assemble members, entry scene and input mapping | [Project assembly](PROJECT_ASSEMBLY.md) |
 | Share state and publish/receive events | [Shared state](PROJECT_SHARED_STATE.md), [events](PROJECT_EVENTS.md) |
+| Save and restore selected player values across hosted Godot runs | [Play Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard), [windowed run](test-results/topdown-progress/README.md), [runtime evidence](test-results/game-progress-runtime/README.md), [storage evidence](test-results/game-progress-storage/README.md) |
 
 ## Runtime, backends and delivery
 
@@ -56,7 +58,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Use the data/Rust headless alternatives | [Bevy](BEVY_BACKEND.md) |
 | Try independent 3D authoring and Godot source export | [Scene3D](SCENE3D.md) |
 
-Generated source-project ZIPs require their engine tools. Persistent game saves, sustained play, standalone distribution and full from-blank/installed-candidate acceptance remain open gates; see the Roadmap.
+Generated source-project ZIPs require their engine tools. The first complete from-blank game has source/browser/Godot acceptance. Generated Godot projects can opt into player progress during interactive CLI runs. Lese can inspect the same slot with a separate read grant. Crystal Courtyard offers Continue in that hosted run. Interrupted-save recovery remains open. Sustained play, full author-archive recovery, the platformer, standalone games and a current installed candidate keep separate gates; see the [Roadmap](ROADMAP.md).
 
 ## World semantics and Studio control
 
@@ -79,16 +81,17 @@ Read-only live build-task inspection uses a [separate Lese task scope](LESELANG_
 | Topic | Guide |
 | --- | --- |
 | Current implemented layers and dependencies | [Architecture](ARCHITECTURE.md), [Studio modules](STUDIO_MODULES.md) |
+| Compare authoring defaults, action discovery and outputs across six starters | [Workload architecture audit](reports/workload-architecture-2026-12-12.md), [original measurements](test-results/workload-architecture/README.md), [explicit choices](test-results/workload-choices/README.md) |
 | Understand the bounded asynchronous source-layout execution path | [Source worker](ARCHITECTURE.md#asynchronous-source-worker), [scoped evidence](test-results/scene-source-worker/README.md) |
 | Understand shared scene-preview image lifetime across layout editors | [Image ownership](ARCHITECTURE.md#scene-preview-image-ownership), [handoffs](SCENE_AUTHORING.md#preview-image-handoffs), [scoped evidence](test-results/scene-preview-image-resources/README.md) |
 | Locate saved JSON source across editor diagnostics, CLI and Lese | [Source query](WORLD_PROJECTION.md#saved-json-source-locations), [native domain](ARCHITECTURE.md#native-json-source-location-domain), [evidence](test-results/native-json-source-query/README.md) |
 | Portable semantic APIs | [Engine](../engine/README.md) |
 | Review LeseLang integration experience and proposed improvements | [Usage feedback, 2026-12-07 (Chinese)](reports/leselang-usage-feedback-2026-12-07.md) |
 | Local Node service and maintenance commands | [Scripts](../scripts/README.md) |
-| Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md) |
+| Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md), [repository storage and source delivery](DEVELOPMENT_STORAGE.md) |
 | Android private storage, import/export and device limits | [Mobile](../mobile/README.md) |
 | Select meaningful checks and preserve evidence | [Testing](TESTING.md) |
-| Interpret architecture/function/implementation/maturity relationships | [Feature atlas reading guide](FEATURE_ATLAS.md), [generated reference](FUNCTION_ATLAS.md), [offline view](function-atlas.html) |
+| Interpret function relationships, contextual evidence and mainline acceptance gates | [Reading guide](FEATURE_ATLAS.md), [recalibration report](reports/function-network-calibration-2026-12-07.md), [contextual review](FUNCTION_ATLAS_REVIEW.md), [offline review](function-atlas-review.html), [original atlas](FUNCTION_ATLAS.md) |
 | Contribute or privately report security issues | [Contributing](../.github/CONTRIBUTING.md), [security](../.github/SECURITY.md) |
 
 ## Design, examples and history

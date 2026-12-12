@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertBytesEqual, assertGeneratedProjectEqual } from './helpers/generated-project-assertions.mjs';
+import { validateGodotGameProgressInventory } from '../backends/godot4-game-progress.mjs';
 import { createHash } from 'node:crypto';
 import { scenePhysics2DCharacterEventsAuthor } from './helpers/scene-physics2d-character-events-author-fixture.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
@@ -68,12 +70,19 @@ test('Godot input mapping is opt-in, preserves old project bytes and rejects uns
   const old = await adapter.generate(f.captured.plan), historical = await generateGodotPhysicsCharacterIntentProject(f.captured.plan);
   for (const [name, bytes] of historical.files) {
     const retained = name === 'project.godot' ? 'retry-original.godot' : name === 'execution-clock-original.godot' ? 'retry-original-clock.godot' : name;
-    assert.deepEqual(old.files.get(retained), bytes, name);
+    assertBytesEqual(old.files.get(retained), bytes, name);
   }
-  assert.equal(old.backend.protocolVersion, historical.backend.protocolVersion); assert.equal(old.backend.version, '0.47.0');
+  assert.equal(old.backend.protocolVersion, historical.backend.protocolVersion); assert.equal(old.backend.version, '0.50.0');
   const first = await adapter.generate(f.plan), second = await adapter.generate(f.plan);
-  assert.deepEqual(first.files, second.files); assert.deepEqual(first.backend, second.backend);
-  for (const [name, bytes] of old.files) if (!name.startsWith('retry-') && !['project.godot', 'execution-clock-original.godot', 'restart-project.json', 'restart-original.godot', 'restart-original-clock.godot'].includes(name)) assert.deepEqual(first.files.get(name), bytes, name);
+  assertGeneratedProjectEqual(first, second);
+  for (const [name, bytes] of old.files) if (!name.startsWith('retry-') && !['project.godot', 'execution-clock-original.godot', 'restart-project.json', 'restart-original.godot', 'restart-original-clock.godot',
+    'progress-runtime.json', 'progress-original.godot', 'progress-original-clock.godot'].includes(name)) assertBytesEqual(first.files.get(name), bytes, name);
+  const progress = await validateGodotGameProgressInventory(await stage(f, first, 'mapped-settings'));
+  for (const settings of [progress.innerSettings, progress.innerClockSettings]) {
+    assert.match(settings.toString(), /run\/main_scene="res:\/\/restart-project\.tscn"/);
+    assert.match(settings.toString(), /p1_right=\{[\s\S]*?"physical_keycode":68/);
+    assert.match(settings.toString(), /p2_right=\{[\s\S]*?"physical_keycode":74/);
+  }
   assert.match(first.files.get('project.godot').toString(), /p1_right=\{[\s\S]*?"physical_keycode":68/);
   assert.match(first.files.get('project.godot').toString(), /p2_right=\{[\s\S]*?"physical_keycode":74/);
   assert.ok(first.backend.capabilities.includes('project.input-map'));

@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,7 @@ async function implementationHashes() {
     'engine/project-execution-budget.mjs', 'engine/project-execution-frames.mjs', 'engine/project-execution-clock.mjs',
     'engine/project-runtime-events.mjs', 'engine/project-runtime-contracts.mjs', 'engine/project-runtime-query.mjs',
     'engine/project-causal-anchors.mjs', 'scripts/lib/project-build-service.mjs', 'scripts/adapters/node-project-build.mjs',
+    'scripts/backends/godot4-game-progress.mjs', 'scripts/backends/godot4/progress-runtime.gd', 'scripts/backends/godot4/progress-transport.gd',
     'scripts/backends/godot4-adapter.mjs', 'scripts/backends/godot4-audio-requests.mjs', 'scripts/backends/godot4-animation-requests.mjs',
     'scripts/backends/godot4-execution-frames.mjs', 'scripts/backends/godot4-execution-clock.mjs', 'scripts/backends/godot4-execution-budget.mjs',
     'scripts/tests/project-event-positions-godot.test.mjs', 'scripts/tests/helpers/project-events-author-fixture.mjs',
@@ -85,7 +87,7 @@ async function run(name, f, options = {}) {
   const built = await buildProject({ root: f.author, targetId: f.assemblyId, tool,
     output: path.join(f.temporary, 'event-positions-build'), timeoutMs: 60000 });
   assert.equal(built.ok, true, json(built.record?.diagnostics || built));
-  assert.equal(built.record.backend.version, '0.47.0');
+  assert.equal(built.record.backend.version, '0.50.0');
   assert.ok(built.record.backend.capabilities.includes('runtime.execution-frames'));
   const afterBuild = await authorHashes(f.author); assert.deepEqual(afterBuild, before);
   const result = await runProjectBuild({ buildDirectory: built.buildDirectory, tool, headless: true, smoke: false,
@@ -100,7 +102,7 @@ async function run(name, f, options = {}) {
   assert.deepEqual(afterRun, before);
   assert.deepEqual(sourcesAfter, sourcesBefore, 'Production and test bytes stay frozen throughout each native case.');
   const disk = JSON.parse(await fs.readFile(path.join(result.sessionDirectory, 'session.json')));
-  assert.deepEqual(disk, result.record);
+  assert.ok(isDeepStrictEqual(disk, result.record), 'Saved session differs from the returned record.');
   await assert.rejects(fs.stat(path.join(result.sessionDirectory, 'project')), { code: 'ENOENT' });
   const parse = prefix => output.stdout.split('\n').filter(line => line.startsWith(prefix)).map(line => JSON.parse(line.slice(prefix.length)));
   const envelopes = parse(framePrefix), probes = parse(probePrefix);

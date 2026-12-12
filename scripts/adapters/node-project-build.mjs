@@ -22,6 +22,12 @@ import { DEFAULT_EXECUTION_BACKEND, createExecutionBackendRegistry, assertBacken
   executionAdapterFingerprint, validateGeneratedExecutionProject, executionPhaseDiagnostics, attachFrozenDiagnosticSources } from './node-execution-backends.mjs';
 import { createBackendProjectManifest } from './node-backend-project.mjs';
 import { PROJECT_RETENTION_PIN, createProjectRetentionPin, pinProjectFile } from './node-backend-project-retention.mjs';
+import { validateGameProgressProfile, gameProgressIdentity } from '../../engine/game-progress.mjs';
+import { copyProjectRuntimeData } from '../../engine/project-runtime-contracts.mjs';
+import { GAME_PROGRESS_RUNTIME_CAPABILITY, validateGameProgressRuntimeAnchor, selectGameProgressRuntimeEntries } from '../../engine/game-progress-runtime.mjs';
+import { startGameProgressRuntimeService } from '../lib/game-progress-runtime-service.mjs';
+import { appStoragePaths } from '../lib/app-storage.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const within = (root, target) => { const relative = path.relative(root, target); return relative === '' || relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative); };
@@ -218,11 +224,33 @@ export async function readFrozenProjectBuild(buildDirectory, { backendId, backen
   return { buildDirectory, build, snapshot, adapter, plan:restored.plan };
 }
 
+// Trusted host configuration is captured before the first await. Runtime HTTP
+// never supplies a profile, path or values to persist.
+function captureProgressConfiguration(input) {
+  if (input === undefined) return null;
+  let value;
+  try { value = copyProjectRuntimeData(input); } catch { throw buildError('game_progress_runtime_invalid', 'Expected a trusted progress profile and optional external data root.'); }
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, 'profile')
+    || Object.keys(value).some(key => !['profile', 'dataRoot'].includes(key))) throw buildError('game_progress_runtime_invalid', 'Expected a trusted progress profile and optional external data root.');
+  const profile = validateGameProgressProfile(value.profile), dataRoot = Object.hasOwn(value, 'dataRoot') ? value.dataRoot : appStoragePaths().dataRoot;
+  if (typeof dataRoot !== 'string' || !path.isAbsolute(dataRoot) || path.resolve(dataRoot) !== dataRoot) throw buildError('game_progress_runtime_invalid', 'Progress data must use an absolute normalized external root.');
+  return Object.freeze({ profile, dataRoot });
+}
+async function assertProgressLocation(configuration, protectedRoots) {
+  const namespace = path.join(configuration.dataRoot, 'game-progress'), physical = await physicalDestination(namespace);
+  if (physical !== namespace) throw buildError('game_progress_runtime_location', 'Progress storage must use a physical external directory.');
+  for (const root of protectedRoots) {
+    if (!root) continue;
+    const protectedRoot = await physicalDestination(root);
+    if (within(protectedRoot, namespace) || within(namespace, protectedRoot)) throw buildError('game_progress_runtime_location', 'Progress storage must remain separate from generated builds, sessions and caches.');
+  }
+}
+
 export async function runProjectBuild({ buildDirectory, godot, tool = godot, backendId,
   backendRegistry = createExecutionBackendRegistry(), signal, timeoutMs = 30000, headless = true, smoke = true, capture = false,
-  controlProgram: inputControlProgram, physicsControlProgram: inputPhysicsControlProgram, physicsReplayCase: inputPhysicsReplayCase, physicsReplaySceneId, runtimeCase: inputRuntimeCase, runtimeCaseSceneId, expectedBuildId, expectedSnapshotId, onProgress = () => {} }) {
+  controlProgram: inputControlProgram, physicsControlProgram: inputPhysicsControlProgram, physicsReplayCase: inputPhysicsReplayCase, physicsReplaySceneId, runtimeCase: inputRuntimeCase, runtimeCaseSceneId, expectedBuildId, expectedSnapshotId, gameProgress: inputGameProgress, onProgress = () => {} }) {
   let sessionDirectory, record, plan, runtimeCasePlan, frozenSourceDocuments, observation, controlProgram, physicsControlProgram, physicsReplayCase, runtimeCase, physicsReader, runtimeReader, traceReader;
-  let physicsReplayObserved = false;
+  let physicsReplayObserved = false, gameProgress = null, progressService = null, progressRuntimeActive = false;
   // Callback consumers receive detached DTOs and cannot alter admitted input,
   // events, samples or the session record while a process is running.
   const publish = event => onProgress(JSON.parse(JSON.stringify(event)));
@@ -236,6 +264,11 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     return { runtime, ...(causalAnchors ? { causalAnchors } : {}) };
   };
   try {
+    gameProgress = captureProgressConfiguration(inputGameProgress);
+    if (gameProgress && (smoke !== false || capture !== false || backendId !== undefined && backendId !== DEFAULT_EXECUTION_BACKEND
+      || inputControlProgram !== undefined || inputPhysicsControlProgram !== undefined || inputPhysicsReplayCase !== undefined || inputRuntimeCase !== undefined)) {
+      throw buildError('game_progress_runtime_unsupported', 'Progress requires an interactive Godot project run without smoke, replay, cases or capture.');
+    }
     if (inputPhysicsReplayCase !== undefined) {
       if (inputPhysicsControlProgram !== undefined || inputControlProgram !== undefined || inputRuntimeCase !== undefined) throw buildError('runtime_physics2d_case_invalid', 'Select only one replay or verification program.');
       physicsReplayCase = validateProjectPhysics2DReplayCase(inputPhysicsReplayCase);
@@ -269,6 +302,16 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     const frozen = await readFrozenProjectBuild(buildDirectory, { backendId, backendRegistry, signal });
     buildDirectory = frozen.buildDirectory; plan = frozen.plan;
     const { build, snapshot, adapter } = frozen;
+    if (gameProgress) {
+      if (plan.kind !== 'project' || adapter.descriptor.id !== DEFAULT_EXECUTION_BACKEND) throw buildError('game_progress_runtime_unsupported', 'Player progress requires a frozen Godot project assembly.');
+      if (gameProgress.profile.gameId !== plan.projectId || gameProgress.profile.assemblyId !== plan.assembly.objectId) {
+        throw buildError('game_progress_runtime_identity', 'The trusted progress identity differs from this frozen game and assembly.');
+      }
+      // Frozen source is deliberately portable and carries no original author
+      // path. Protect known build/cache owners without guessing a workspace.
+      await assertProgressLocation(gameProgress, [buildDirectory, projectBuildCacheRoot()]);
+    }
+
     if (expectedBuildId !== undefined && build.buildId !== expectedBuildId
       || expectedSnapshotId !== undefined && build.snapshotId !== expectedSnapshotId) {
       throw buildError('runtime_build_invalid', 'The owned frozen build changed before execution.');
@@ -319,6 +362,9 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     // Capabilities select protocol readers, so bind the entire declaration to
     // regenerated metadata instead of trusting editable build-record fields.
     if (canonicalJson(generated.backend) !== canonicalJson(build.backend)) throw buildError('runtime_adapter_changed', 'Backend code or declaration changed; rebuild this project before running.');
+    if (gameProgress && !generated.backend.capabilities.includes(GAME_PROGRESS_RUNTIME_CAPABILITY)) {
+      throw buildError('game_progress_runtime_unsupported', 'This frozen backend does not provide the declared progress port.');
+    }
     const executionAdapter = await executionAdapterFingerprint(adapter);
     if (build.executionAdapter !== undefined ? canonicalJson(build.executionAdapter) !== canonicalJson(executionAdapter)
       : !adapter.acceptsLegacyBuildRecords) throw buildError('runtime_adapter_changed', 'Execution adapter changed; rebuild this project before running.');
@@ -435,11 +481,43 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
       }) : null;
       record.status = 'running'; await saveRecord(sessionDirectory, 'session.json', record);
       publish({ phase: 'starting' });
-      const result = await adapter.executePhase({ phase: 'run', tool: identifiedTool, directory: project, signal, timeoutMs, targetKind: plan.kind, mode: operation, smoke,
+      if (gameProgress) {
+        await assertProgressLocation(gameProgress, [buildDirectory, sessionDirectory, projectBuildCacheRoot()]);
+        progressService = await startGameProgressRuntimeService({ ...gameProgress, signal,
+          captureSelectedState: async (inputAnchor, { signal: requestSignal } = {}) => {
+            const anchor = validateGameProgressRuntimeAnchor(inputAnchor), deadline = performance.now() + 1500;
+            for (;;) {
+              if (requestSignal?.aborted || signal?.aborted || !progressRuntimeActive || !runtimeReader || runtimeReader.diagnostics.length) {
+                throw buildError('game_progress_runtime_unavailable', 'The active admitted runtime state is unavailable.');
+              }
+              if (performance.now() >= deadline) throw buildError('game_progress_runtime_unobserved', 'The runtime did not admit the requested state in time.');
+              // captureRuntime commits a detached view on each admitted event.
+              // Polling that view avoids copying the whole session while waiting.
+              const projectState = record.runtime.project, visit = projectState.visits.at(-1);
+              if (projectState.sharedState?.revision >= anchor.stateRevision && visit?.index === anchor.visitIndex && visit.phase === 'ready') {
+                return selectGameProgressRuntimeEntries({ profile: gameProgress.profile, anchor, project: projectState, plan });
+              }
+              if (projectState.sharedState?.revision > anchor.stateRevision || visit?.index > anchor.visitIndex
+                || visit?.index === anchor.visitIndex && ['left', 'finished'].includes(visit.phase)) {
+                throw buildError('game_progress_runtime_unobserved', 'The requested exact state was not admitted by this live runtime.');
+              }
+              await delay(5, undefined, { signal: requestSignal });
+            }
+          } });
+        record.progress = { identity: gameProgressIdentity(gameProgress.profile), initial: progressService.snapshot, receipts: [] };
+      }
+      progressRuntimeActive = true;
+      let result;
+      try { result = await adapter.executePhase({ phase: 'run', tool: identifiedTool, directory: project, signal, timeoutMs, targetKind: plan.kind, mode: operation, smoke,
+        ...(progressService ? { progressEnvironment: progressService.environment, onStop: () => {
+          progressRuntimeActive = false;
+          void progressService.close(); // Awaited in finally after process drain.
+        } } : {}),
         ...(controlProgram ? { controlProgram: JSON.parse(JSON.stringify(controlProgram)) } : {}),
         ...(physicsControlProgram ? { physicsControlProgram: JSON.parse(JSON.stringify(physicsControlProgram)) } : {}),
         ...(capture ? { capturePath: path.join(sessionDirectory, 'preview.png') } : {}),
         onOutput: output => { publish({ output }); if (output.stream === 'stdout') (trace || runtime).push(output.text); } });
+      } finally { progressRuntimeActive = false; }
       if (trace) trace.finish({ requireComplete: result.status === 'succeeded' });
       if (projectReplay && result.status === 'succeeded' && !signal?.aborted && replayTerminal && !replayInvalidTail && !trace.diagnostics.length) {
         replayFinalized = true; runtime.push(replayTerminal);
@@ -468,6 +546,12 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     if (!record) return { ok: false, status, diagnostics: [item] };
     record.status = status; record.diagnostics.push(item);
   } finally {
+    progressRuntimeActive = false;
+    if (progressService) {
+      try { await progressService.close(); }
+      catch (error) { if (record) { record.status = signal?.aborted ? 'cancelled' : 'failed'; record.diagnostics.push(diagnostic(error, plan)); } }
+      finally { if (record?.progress) record.progress.receipts = progressService.receipts(); }
+    }
     // An exception or cancellation may interrupt the process before its normal
     // reader finalization. Keep accepted samples and diagnostics.
     if (traceReader && record) {

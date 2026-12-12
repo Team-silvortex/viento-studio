@@ -1,3 +1,4 @@
+import { validateGodotGameProgressInventory } from './godot4-game-progress.mjs';
 // Authenticate this fixed outer layer before the retry reader consumes its
 // retained settings. No caller supplies an override or a manifest-selected path.
 import fs from 'node:fs/promises';
@@ -15,6 +16,7 @@ export async function validateGodotSceneRestartInventory(directory, signal) {
   const optional = async name => { try { return await read(name); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
   try {
     signal?.throwIfAborted();
+    const progress = await validateGodotGameProgressInventory(directory, signal);
     const pause = await validateGodotProjectPauseInventory(directory, signal);
     const manifest = await optional(restartInventoryName), owned = [];
     for (const row of await fs.readdir(directory, { withFileTypes: true })) if (row.name.startsWith('restart-')) {
@@ -28,7 +30,7 @@ export async function validateGodotSceneRestartInventory(directory, signal) {
       read(restartOriginalSettingsName), optional(restartOriginalClockSettingsName), read('project.godot'), optional('execution-clock-original.godot'),
       read(restartProjectScript), read(restartProjectScene), fs.readFile(restartSourceURL), optional(retryInventoryName),
     ]);
-    const actual = pause ? pause.innerSettings : outerActual, actualClock = pause ? pause.innerClockSettings : outerActualClock;
+    const actual = pause ? pause.innerSettings : progress ? progress.innerSettings : outerActual, actualClock = pause ? pause.innerClockSettings : progress ? progress.innerClockSettings : outerActualClock;
     const entry = restartInnerEntry(original);
     if (retryManifest === null || !(await read(entry)).equals(retryProjectMain())) invalid();
     await read(retryProjectScript);

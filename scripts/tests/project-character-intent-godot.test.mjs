@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { scenePhysics2DCharacterEventsAuthor } from './helpers/scene-physics2d-character-events-author-fixture.mjs';
@@ -284,18 +285,20 @@ test('real Godot: drop-through removes support before an intent jump is consider
   assert.ok(out.velocity > 0, JSON.stringify(out)); assert.equal(out.afterGrounded, false);
 });
 
-test('ineligible arrows-only projects retain historical content beneath the retry wrapper', async t => {
+test('ineligible arrows-only projects retain historical content beneath the retry, restart and progress wrappers', async t => {
   const f = await scenePhysics2DCharacterEventsAuthor(t, { jump: false, controls: 'arrows' });
   const captured = await captureBuildSnapshot(f.author, f.assemblyId);
   assert.equal(captured.ok, true, JSON.stringify(captured.diagnostics));
   const previous = await generateGodotAudioRequestsProject(captured.plan);
   const generated = await adapter.generate(captured.plan);
-  assert.equal(generated.backend.version, '0.47.0'); assert.equal(generated.backend.protocolVersion, previous.backend.protocolVersion);
+  assert.equal(generated.backend.version, '0.50.0');
+  assert.ok(generated.backend.capabilities.includes('project.progress-port'));
+  assert.equal(generated.backend.protocolVersion, previous.backend.protocolVersion);
   assert.deepEqual(generated.sourceMap, previous.sourceMap); assert.deepEqual(generated.resourceFiles, previous.resourceFiles);
-  assert.equal(generated.files.size, previous.files.size + 10);
+  assert.equal(generated.files.size, previous.files.size + 10 + 6); // Retry/restart plus progress.
   for (const [name, bytes] of previous.files) {
     const retained = name === 'project.godot' ? 'retry-original.godot' : name === 'execution-clock-original.godot' ? 'retry-original-clock.godot' : name;
-    assert.deepEqual(generated.files.get(retained), bytes, name);
+    assertBytesEqual(generated.files.get(retained), bytes, name);
   }
 });
 

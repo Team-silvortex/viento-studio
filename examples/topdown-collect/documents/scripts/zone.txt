@@ -38,6 +38,14 @@ func _ready() -> void:
 	_area = get_parent() as Area2D
 	_instance_id = instance_id
 	_event_name = event_name if not event_name.is_empty() else "game." + kind
+	if kind == "collect" and _project.has_method("read_state") and _project.read_state("checkpoint_enabled") == true:
+		var previous = _project.read_state("collected")
+		var score = _project.read_state("score")
+		if typeof(score) in [TYPE_INT, TYPE_FLOAT] and score > 0 and typeof(previous) == TYPE_STRING and _instance_id in previous.split(","):
+			_used = true
+			_area.hide()
+			_area.set_deferred("monitoring", false)
+			return
 	if _area.connect("body_entered", _body_entered) != OK:
 		_fail("Cannot subscribe to sensor entry.")
 		return

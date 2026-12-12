@@ -3,7 +3,7 @@
 
 Studio separates project requirements, module implementations, GUI composition, host permissions, and execution backends. See [Architecture](ARCHITECTURE.md) for the system and [Project templates](PROJECT_TEMPLATES.md) for template data. The [retained Chinese reference](STUDIO_MODULES.zh-CN.md) preserves the exact document before the English-first revision; it is a dated reference, not a second current specification.
 
-Source **0.3.5** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
+Source **0.3.6** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
 
 ## Read saved project requirements
 

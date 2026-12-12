@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](FUNCTION_MAPPING_2D.zh-CN.md) preserves the exact preceding table; release-by-release notes remain in [history](history/function-mapping-2d-2026-10-25.md).
 
-This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes current 0.3.5 source, including the reference-game composition and bounded from-blank collection workflow; the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
+This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes source 0.3.6, including the [first game from Blank](FIRST_2D_GAME.md) and [hosted player progress](GAME_PROGRESS.md); the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
 
 Task entry: [Project workflow](PROJECT_WORKFLOW.md), [Build guide](PROJECT_BUILD.md). Interactive routes: [OC to runtime](function-atlas.html#workflow=oc-projection-composition-runtime), [Author to delivery](function-atlas.html#workflow=author-to-delivery), [Composition to delivery](function-atlas.html#workflow=composition-to-delivery), [Bevy data](function-atlas.html#workflow=bevy-data-delivery), [Bevy Rust](function-atlas.html#workflow=bevy-rust-fixed-step-delivery).
 
@@ -61,7 +61,7 @@ These are optional business paths, not a mandatory API sequence or one transacti
 <a id="当前后端映射"></a>
 ## Backend support
 
-The host chooses one backend on startup. Author declaration selection does not switch it. Capabilities are checked against [Godot](../scripts/backends/godot4-adapter.mjs), [Bevy data](../scripts/backends/bevy-adapter.mjs), and [Bevy Rust](../scripts/backends/bevy-rust-adapter.mjs). Godot's current descriptor is0.49.0; [content/layer selection](PROJECT_BUILD.md#current-project-protocol-selection) determines actual output, separately from application/author/protocol versions.
+The host chooses one backend on startup. Author declaration selection does not switch it. Capabilities are checked against [Godot](../scripts/backends/godot4-adapter.mjs), [Bevy data](../scripts/backends/bevy-adapter.mjs), and [Bevy Rust](../scripts/backends/bevy-rust-adapter.mjs). Godot's current descriptor is 0.50.0. [Content and layer selection](PROJECT_BUILD.md#current-project-protocol-selection) determines actual output, separately from application/author/protocol versions.
 
 | Capability | Godot 4 | Bevy data | Bevy Rust |
 | --- | --- | --- | --- |
@@ -71,6 +71,7 @@ The host chooses one backend on startup. Author declaration selection does not s
 | Assembly | Project plan 1/2; child plans1/2/3, switching | Project plan 1, all members checked, entry-only headless | Rejected |
 | Physical keyboard map | `project.input-map`, generated settings | Mapped project plan 2 rejected | Projects rejected |
 | Navigation/retry/restart | Frozen visit ports, explicit reset values | No switching | No project execution |
+| [Selected progress](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Interactive Node host with an explicit profile, assembly layer 0.50, [Crystal Courtyard in-game Continue](test-results/topdown-progress/README.md). Studio Run has no grant | Not connected | Not connected |
 | Pause/menu | Optional0.48/0.49 layers, exact controller admission, release/focus guards | Not connected | Not connected |
 | Camera/HUD | Explicit independent declarations; project runtime | Not connected | Not connected |
 | Images/sprite frames | Supported image assets/equal-grid integer frames/holds | Rejected | Rejected |

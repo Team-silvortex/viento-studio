@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.5; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.6; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
 
@@ -277,7 +277,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Current execution descriptor is **0.49.0**. It is not the content-dependent inner generator version or application version. Layers preserve and inventory-check earlier output:
+Source 0.3.6 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |
@@ -297,8 +297,9 @@ Current execution descriptor is **0.49.0**. It is not the content-dependent inne
 | 0.43 camera /0.44 bounds | Optional camera, explicit v2 bounds without business-protocol change |
 | 0.45 HUD | Read-only screen display |
 | 0.46 retry /0.47 restart | New assemblies' different-member and current-member reset ports |
-| 0.48 pause | Optional `project.pause`; absent content retains0.47 outer generation |
-| 0.49 menu | Explicit `project.menu` plus `project.pause`; absent menu retains previous outer layer |
+| 0.48 pause | Optional `project.pause` over 0.47 |
+| 0.49 menu | Optional `project.menu` over 0.48 with `project.pause` |
+| 0.50 progress | All new Godot assemblies wrap 0.47, 0.48 or 0.49. Only an explicitly authorized [interactive run](GAME_PROGRESS.md#run-a-godot-project-with-progress) can use storage. |
 
 `execution-budget.json`, scripts, and converted inventories must match; removing partial files cannot downgrade into an older branch. Qualified content decides layers. A disabled newer author schema does not force its feature; vertical-disabled schema 6 is normalized only in a private generated copy, never in author/frozen source. Moving-platform controllers preserve old horizontal files and authenticate normalized inner inventories.
 

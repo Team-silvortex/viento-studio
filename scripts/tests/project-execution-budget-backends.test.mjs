@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedFilesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -55,10 +56,12 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
   assert.equal(policy.scripts.length, kind === 'instances' ? 5 : kind === 'events' ? 3 : 4);
   const changed = new Set(policy.scripts);
   for (const [name, bytes] of f.old.files) {
-    if (changed.has(name)) assert.notDeepEqual(f.generated.files.get(name), bytes, name);
-    else assert.deepEqual(f.generated.files.get(name), bytes, name);
+    if (changed.has(name)) assert.equal(f.generated.files.get(name).equals(bytes), false, name);
+    else assertBytesEqual(f.generated.files.get(name), bytes, name);
   }
   const viaAdapter = await adapter.generate(f.captured.plan);
+  assert.equal(viaAdapter.backend.version, '0.50.0');
+  assert.ok(viaAdapter.backend.capabilities.includes('project.progress-port'));
   // Moving-platform projects now wrap the historical scene entry, while the
   // finite-budget artifacts and original platform entry remain byte-identical.
   const movingScenes = f.captured.plan.scenes.filter(scene => scene.physics?.document.bodies.some(body => body.platformMotion));
@@ -67,7 +70,6 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
     const manifest = JSON.parse(viaAdapter.files.get('platform-control-project.json'));
     assert.deepEqual(manifest, { format: 'viento-godot-platform-control-project', schemaVersion: 1,
       sceneIds: movingScenes.map(scene => scene.scene.objectId) });
-    assert.equal(viaAdapter.backend.version, '0.47.0');
   }
   // Current scheduling observation keeps the frozen finite-budget artifacts.
   for (const [name, bytes] of f.generated.files) {
@@ -75,7 +77,7 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
     if (sceneEntry && movingScenes.some(scene => scene.scene.objectId === sceneEntry[1])) {
       const prefix = `scenes/${sceneEntry[1]}`, oldMain = bytes.toString();
       assert.equal(oldMain.split('/platform-events-scene.gd"').length, 2, name);
-      assert.deepEqual(viaAdapter.files.get(`${prefix}/platform-control-original.tscn.txt`), bytes, `${name} original`);
+      assertBytesEqual(viaAdapter.files.get(`${prefix}/platform-control-original.tscn.txt`), bytes, `${name} original`);
       assert.equal(viaAdapter.files.get(name).toString(), oldMain.replace('/platform-events-scene.gd"', '/platform-control-scene.gd"'), `${name} control entry`);
       const wrapper = viaAdapter.files.get(`${prefix}/platform-control-scene.gd`).toString();
       assert.ok(wrapper.includes(`extends "res://${prefix}/project-scene.gd"`));
@@ -86,20 +88,20 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
     const intentBackup = intentMatch && `scenes/${intentMatch[1]}/character-intent-original-${intentMatch[2]}.gd.txt`;
     if (intentBackup && viaAdapter.files.has(intentBackup)) {
       assert.ok(viaAdapter.backend.capabilities.includes('physics.character-intent2d'));
-      assert.deepEqual(viaAdapter.files.get(intentBackup), bytes, `${name} original`);
+      assertBytesEqual(viaAdapter.files.get(intentBackup), bytes, `${name} original`);
       assert.equal(viaAdapter.files.get(name).toString(), hookCharacterIntent(bytes.toString()), `${name} hook`);
       assert.equal(unhookCharacterIntent(viaAdapter.files.get(name).toString()), bytes.toString(), `${name} inverse`);
       continue;
     }
     if (name === 'movement-contacts-helper.gd' && viaAdapter.files.has('character-intent-original-contacts.gd')) {
       assert.ok(viaAdapter.backend.capabilities.includes('physics.character-intent2d'));
-      assert.deepEqual(viaAdapter.files.get('character-intent-original-contacts.gd'), bytes, `${name} original`);
-      assert.deepEqual(viaAdapter.files.get(name), await fs.readFile(new URL('../backends/godot4/physics-character-intent-bridge.gd', import.meta.url)), `${name} bridge`);
+      assertBytesEqual(viaAdapter.files.get('character-intent-original-contacts.gd'), bytes, `${name} original`);
+      assertBytesEqual(viaAdapter.files.get(name), await fs.readFile(new URL('../backends/godot4/physics-character-intent-bridge.gd', import.meta.url)), `${name} bridge`);
       continue;
     }
     const original = `execution-frames-original-${name}.txt`, requestOriginal = `animation-requests-original-${name}.txt`, audioOriginal = `audio-requests-original-${name}.txt`;
     const preserved = name === 'project.godot' ? 'retry-original-clock.godot' : viaAdapter.files.has(original) ? original : viaAdapter.files.has(requestOriginal) ? requestOriginal : viaAdapter.files.has(audioOriginal) ? audioOriginal : name;
-    assert.deepEqual(viaAdapter.files.get(preserved), bytes, name);
+    assertBytesEqual(viaAdapter.files.get(preserved), bytes, name);
   }
   const directory = await stage(f), inventory = await godotExecutionBudgetAssemblyScripts(directory);
   assert.deepEqual([...inventory].sort(), [...f.generated.files.keys()].filter(name => name.endsWith('.gd')).sort());
@@ -150,7 +152,8 @@ test('standalone scene generation remains byte-identical and does not receive a 
   assert.equal(generated.files.has('execution-budget.json'), false); assert.equal(generated.files.has('project-execution-budget.gd'), false);
   assert.notEqual(generated.backend.version, '0.32.0');
   const original = await (child.animation ? generateGodotAnimationProject : child.audio ? generateGodotAudioProject : child.schemaVersion === 3 ? generateGodotBehaviorProject : generateGodotProject)(child);
-  assert.deepEqual([...generated.files], [...original.files]); assert.deepEqual(generated.backend, original.backend);
+  assert.deepEqual([...generated.files.keys()], [...original.files.keys()]);
+  assertGeneratedFilesEqual(generated.files, original.files); assert.deepEqual(generated.backend, original.backend);
   assert.deepEqual(generated.sourceMap, original.sourceMap);
 });
 
@@ -162,9 +165,10 @@ test('legacy schema 6, 7, 9 and 10 inventory shapes retain their historical scri
     if (schema < 10) delete manifest.animationStateWrappers;
     if (schema === 9) for (const scene of manifest.scenes) for (const controller of scene.animationStateControllers) delete controller.scriptObjectId;
     await fs.writeFile(file, JSON.stringify(manifest));
-    const before = await Promise.all([...f.old.files.keys()].map(name => fs.readFile(path.join(directory, name))));
+    const before = new Map();
+    for (const name of f.old.files.keys()) before.set(name, await fs.readFile(path.join(directory, name)));
     assert.deepEqual(await godotExecutionBudgetAssemblyScripts(directory), await godotAssemblyScripts(directory));
-    assert.deepEqual(await Promise.all([...f.old.files.keys()].map(name => fs.readFile(path.join(directory, name)))), before);
+    for (const [name, bytes] of before) assertBytesEqual(await fs.readFile(path.join(directory, name)), bytes, name);
     await assert.rejects(fs.stat(path.join(directory, 'execution-budget.json')), { code: 'ENOENT' });
   }
 });

@@ -79,6 +79,8 @@ Scene mode is running UI: GUI-consumed input does not clear InputMap or stop ord
 <a id="构建与迁移"></a>
 ## Build and migrate
 
-Exact official bound source requires project.menu+project.pause; member/assembly/backend/output independently check. Current Godot descriptor **0.49.0**; menu outer0.49 wraps authenticated complete pause0.48 with original entry/settings/clock. Menu-free pause stays0.48; no pause0.47. Old backend GD/text, project4/7/10/11 business wire, author formats, transaction logs stay unchanged.
+Exact official bound source requires project.menu+project.pause; member/assembly/backend/output independently check. Current Godot descriptor **0.50.0**; menu layer 0.49 wraps authenticated complete pause0.48 with original entry/settings/clock. Menu-free pause stays0.48; no pause0.47. Old backend GD/text, project4/7/10/11 business wire, author formats, transaction logs stay unchanged.
+
+New Godot assemblies wrap the selected layers with a [progress port](GAME_PROGRESS.md#run-a-godot-project-with-progress). Saving requires an explicit host grant.
 
 Use `.viento.zip` for ordinary script/parameters/dependencies and `.viento-build.zip` for generated project (requires Godot). Neither Bevy nor ns-nova is connected. [Reference-game evidence](test-results/topdown-game-flow/README.md) adds current combined start/result/pause/restart. From-blank complete authoring, paused restart, continuous runtime, persistent saves, font closure, standalone release, candidate installation remain [Roadmap](ROADMAP.md)/[0.5.0](MILESTONE_0.5.0.md) work.

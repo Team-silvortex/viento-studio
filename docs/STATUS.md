@@ -2,20 +2,21 @@
 
 [Retained Chinese reference](STATUS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Reviewed **2026-12-07**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
+Progress scope updated **2026-12-12**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
 
 ## Versions and delivery
 
 | Layer | Current scope |
 | --- | --- |
-| Source release | **0.3.5**: multi-body first physics, typed first-create parameters/menu state, input-map return, native JSON source locations, saved capability queries, shared backend/worker/resource boundaries and expanded Lese control |
-| Current authoring and backend scope | First-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; 32 saved-World operations and three separate task reads; host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
-| Studio control scope | 23 reads, six pure parameter edits and three proposal operations; separate task read scope; runtime/readiness discovery grants no authority, and author application stays explicit and single-dispatch |
+| Source release | **0.3.6** includes explicit projection and recipe choices across project types, a complete 2D authoring tutorial, opt-in player progress for hosted Godot projects, read-only Lese progress queries and reversible evidence checkout. |
+| Cross-project authoring | [Verified across six starters](test-results/workload-choices/README.md). A new projection requires a subtemplate choice. Projection and 2D recipe creation select a document type automatically only in single-type projects. Saved projections retain their original template and type. |
+| Current authoring and backend scope | [First-game authoring from Blank](FIRST_2D_GAME.md); first-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; 32 saved-World operations and three separate task reads; host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
+| Studio control scope | 32 saved-World operations (23 reads, six pure edits, three proposals); separate three-read task scope and opt-in three-read game-progress scope; discovery grants no authority, and application stays explicit and single-dispatch |
 | Last locally accepted Linux installation | **0.2.0**; later source changes are not implied to be installed |
-| Godot adapter | **0.49.0**, separate from Studio product and author-format versions |
+| Godot adapter | **0.50.0** in source 0.3.6, with independent progress port 1 for project builds. The 0.3.5 source release used adapter 0.49.0. |
 | Lese execution | Explicitly prepared native Rust worker, carrier protocol 4; no enabled official WASM/JSPI integration or AI chat assistant |
 
-The [0.3.5 release notes](RELEASE_0.3.5.md) and [release verification](test-results/release-0.3.5/README.md) describe this source delivery. The [0.3.3 notes](RELEASE_0.3.3.md) and [verification](test-results/release-0.3.3/README.md) retain their actual prior scope. The preceding commit titled 0.3.4 left application metadata at 0.3.3; this release synchronizes all nine version carriers to 0.3.5 without rewriting that history. This release does not update the locally installed application.
+The [0.3.6 release notes](RELEASE_0.3.6.md) and [verification record](test-results/release-0.3.6/README.md) describe this source delivery. Previous [0.3.5](RELEASE_0.3.5.md) and [0.3.3](RELEASE_0.3.3.md) reports retain their original scope. The installation listed above remains unchanged.
 
 The [first backend ownership slice](test-results/world-snapshot-backend/README.md) shares only active saved captures, preserving fresh later reads, cancellation ownership and source/transaction checks. It remains a Node implementation; that saved-read slice does not implement a native World rewrite, asynchronous core or persistent cache.
 
@@ -56,7 +57,7 @@ The source `project.capabilities` query uses the same saved World snapshot for p
 | World and projections | Read-only World view, property changes, recoverable commands, explicit relations/resources, multiple purpose-specific OC projections | Not an automatic conversion of arbitrary stories into executable games |
 | 2D scene authoring | Instances/groups/layout, composition recipes, behavior bindings, sound, animation, physics, camera and HUD editors | Each editor has its own draft/revision boundary; organizational groups are not transform hierarchy |
 | Project execution | Assembly, input mapping, session state, events, scene switching, retry/restart, optional pause and keyboard/mouse menus | Finite preview sessions and cumulative execution budgets remain |
-| Studio automation | 32 saved-World operations plus three separately granted host-task reads in source 0.3.5; shared domain services and reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
+| Studio automation | 32 saved-World operations, three task reads and three [player progress reads](GAME_PROGRESS.md#lese-read-scope) in separate scopes; shared domain services and reviewed, explicit, single-dispatch writes | Not full GUI/domain coverage; no general AI assistant, arbitrary RPC or game scripting replacement |
 | Film | Characters, outlines, script scenes, shots, locations, props and production planning | No editing timeline, camera execution or finished-film render |
 | 3D | Independent Scene3D blocks, camera/light/environment/fog/particles, preview and Godot source project | Not part of 2D project assembly; no general imported-model pipeline |
 | Bevy | Data and Rust headless channels, limited data-project execution and source delivery | No graphics/audio/animation/physics parity; Rust channel lacks project assembly |
@@ -77,7 +78,29 @@ The source generic Text/Number/Boolean form fills or removes individual paramete
 
 A [bounded author task](FIRST_2D_COLLECTION.md) now joins definition, scene, ordinary TXT, input-map, assembly, HUD, physics and first-behavior editors. It produces a Player that moves into a real collectible sensor, increments the live score once and consumes the collectible. Explicitly reused reference TXT is entered through the ordinary source editor; no prepared scene or registration is seeded.
 
-[Scoped acceptance](test-results/from-blank-collect/README.md) separates actual Chrome creation/reopen, real Rust VM pure-result parity and a separately built Godot keyboard run. That earlier record kept 29 saved-World operations and three task reads unchanged. The subsequent [multi-body creation slice](test-results/scene-physics2d-multibody-creation/README.md) removes the first-physics Save/Open/append interruption, verifies one two-body first Save and adds three physics Lese operations (32 saved-World total). Full Crystal Courtyard creation, victory/loss, standalone/offline delivery and current installed acceptance remain open.
+[Scoped acceptance](test-results/from-blank-collect/README.md) separates actual Chrome creation/reopen, real Rust VM pure-result parity and a separately built Godot keyboard run. That earlier record kept 29 saved-World operations and three task reads unchanged. The subsequent [multi-body creation slice](test-results/scene-physics2d-multibody-creation/README.md) removes the first-physics Save/Open/append interruption, verifies one two-body first Save and adds three physics Lese operations (32 saved-World total). Those earlier records do not establish a complete game. The separate full author task below now covers its own GUI/gameplay and relocated generated-source scope; standalone and current installed acceptance remain open.
+
+## Complete first game from blank
+
+Source **0.3.6** includes a [complete first-game tutorial](FIRST_2D_GAME.md) and [scoped acceptance](test-results/full-blank-topdown/README.md), with a [machine-readable result](test-results/full-blank-topdown/verification.json). Actual Chrome creates **32 documents, nine registered assets, four scenes and fourteen instances** from official blank boilerplate. It joins a player projection, eleven physics bodies, camera, HUD, declared audio, three animation tracks and seventeen behavior bindings. Level uses fourteen bindings and eight distinct scripts, the existing source limit.
+
+Three public gameplay TXT files are explicitly entered through the ordinary source editor; five other scripts use existing official starters. The harness does not copy a prepared reference scene, behavior declaration or metadata tree. Save/reopen, GUI plan/build, Chinese/English/Japanese at 390 pixels and **89 real Rust VM read/pure runs** use that same saved author closure. Those VM calls publish no proposal or author write; this is shared-semantic comparison, not an independently automated Lese project.
+
+The separately built Godot route consumes that exact closure and derives its fresh identities. Original and relocated generated-source ZIP windows each record **seven visits and eighteen stages** covering physical gate blocking/opening, collection, damage, victory/failure, menus, pause/focus/release and same-scene restart. The separate observer entry inherits the unchanged generated runtime; it does not patch business code or invoke gameplay ports. Actual admitted pickup, damage and victory audio commands remain distinct from physical speaker audibility.
+
+This uses the cached **Godot 4.7.2 audiofix1** tool. No product domain, runtime protocol, control operation or grant changes, independent native-core acceptance, new source version or installation are introduced. Full author-archive restoration, persistent progress, thirty-minute play, the platformer, packaged fonts, standalone games and a current installed candidate remain separate gates.
+
+## Independent player-progress foundation
+
+Source **0.3.6** adds a [portable progress contract and local store](GAME_PROGRESS.md), independent of author source, frozen builds and runtime ledgers. Stable game/assembly/slot identity, content version and a sorted key whitelist select bounded scalar values. Node stores them below the persistent application `dataRoot/game-progress`, with private 0600 files, exact revision CAS, a synced candidate, rename publication and directory sync. The local CLI separates inspect, review and apply; unknown publication requires rereading rather than replaying a dispatched proposal. Unknown locks and pending files remain protected, with read-only diagnosis and no executable recovery.
+
+[Scoped acceptance](test-results/game-progress-storage/README.md) and its [result](test-results/game-progress-storage/verification.json) record seventeen CLI invocations, seven real Rust VM reads, actual process interruption and 140 combined tests across ten files, without skips or failures. The independent `game-progress` scope exposes three reads only under a trusted profile/root binding and read grant; the 32 World operations and three task reads retain their separate catalogs.
+
+## Hosted Godot progress
+
+The [interactive project run](GAME_PROGRESS.md#run-a-godot-project-with-progress) accepts an explicit profile and optional external data root. Generated project behaviors can read selected values at startup, restore them with ordinary session writes, then request a save and poll for a receipt. Node validates the live visit, behavior binding and exact observed state revision before taking the selected entries. Ordinary editor and smoke runs have no player storage grant.
+
+The [runtime record](test-results/game-progress-runtime/README.md) and [results](test-results/game-progress-runtime/verification.json) cover an authored fixture across process restarts, a relocated frozen build and independent Rust VM reads of the same slot. A [separate windowed run](test-results/topdown-progress/README.md) covers the reference game. The player can save with **S**, relaunch, collect the remaining crystals, save again and continue through the open gate. The `progress-contract` gate stays open for safe interrupted-save recovery. A full scene checkpoint, standalone game storage and installed Studio acceptance remain unverified.
 
 ## Existing behavior script handoff
 
@@ -109,7 +132,7 @@ This continuation retained its then-current 27 saved-World and three task Lese o
 
 ## Remaining release gates
 
-Complete the first game through the built-in UI from a blank project. Then define persistent progress and bounded sustained execution, build the platformer reference, package standalone Linux x86_64 games with font/license closure, and repeat both full creation/delivery tasks in a current installed Studio candidate. Both games require actual thirty-minute sessions before 0.5.0 acceptance.
+The first full from-blank author task is accepted in its source/browser/Godot context. Next demonstrate safe progress recovery and bounded sustained execution, build the platformer reference, verify complete author-archive recovery, package standalone Linux x86_64 games with font/license closure, and repeat both full creation/delivery tasks in a current installed Studio candidate. Both games still require actual thirty-minute sessions before 0.5.0 acceptance.
 
 Author archives, generated source-project ZIPs, standalone games and Studio installers are distinct deliverables. A backend audio acknowledgement does not prove sound reached a speaker; an unresolved callback request does not prove the callback has not executed. Use the [middleware contracts](BACKEND_MIDDLEWARE.md) and scoped evidence to interpret observations.
 

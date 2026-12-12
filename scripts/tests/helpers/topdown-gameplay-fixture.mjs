@@ -39,17 +39,17 @@ export async function prepareTopdownGameplayFixture(author) {
       manifest.bindings = manifest.bindings.filter(row => !ids.has(row.implementation.sourceObjectId));
       if (manifest.bindings.length !== 11) fail();
     } else {
-      if (manifest.bindings.length !== 1 || manifest.bindings[0].implementation.sourceObjectId !== id(116)) fail();
+      if (manifest.bindings.length !== 1 || manifest.bindings[0].implementation.sourceObjectId !== id(name === 'start' ? 121 : 116)) fail();
       const binding = manifest.bindings[0];
       binding.implementation.sourceObjectId = id(113);
       binding.parameters = { action_name: 'start_retry', target_scene_id: id(31), state_values_json: JSON.stringify(values) };
     }
     const recordPath = `metadata/documents/${id(number)}.json`, record = await read(recordPath);
-    record.relations = record.relations.filter(row => !ids.has(row.targetId));
+    record.relations = record.relations.filter(row => !ids.has(row.targetId) && row.targetId !== id(121));
     records.push([manifestPath, manifest], [recordPath, record]);
   }
   const input = await read('documents/inputs/keyboard.json');
-  input.actions = input.actions.filter(row => !['pause', 'restart_game'].includes(row.name));
+  input.actions = input.actions.filter(row => !['pause', 'restart_game', 'save_checkpoint'].includes(row.name));
   if (input.actions.length !== 1 || input.actions[0].name !== 'start_retry') fail();
   for (const [name, value] of records) await write(name, value);
   await write('documents/inputs/keyboard.json', input);

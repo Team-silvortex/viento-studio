@@ -1,0 +1,3293 @@
+{
+  "frame-001.json": {
+    "actors": {
+      "7a634c26-df24-428f-ad46-233eb509e1a9": {
+        "objectId": "e06f35d9-a877-46eb-9eb0-106d1dfef2f7",
+        "position": [
+          480.0,
+          450.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.13333333333333333,
+    "focused": true,
+    "frame": 0,
+    "hudTexts": [],
+    "keys": {},
+    "menuArmed": true,
+    "menuButtons": [
+      {
+        "disabled": false,
+        "focused": true,
+        "id": "finish",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      },
+      {
+        "disabled": false,
+        "focused": false,
+        "id": "start",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Start game",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {},
+    "pausePhase": "running",
+    "sceneId": "f3d1bd3c-0c2e-4795-a8f0-c4f3f8613ffe",
+    "sceneIdentity": 38352717380,
+    "state": {},
+    "stateRevision": 0,
+    "totalSeconds": 0.13333333333333333,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 1,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-002.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          140.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.05,
+    "focused": true,
+    "frame": 317,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {},
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 0
+    },
+    "stateRevision": 3,
+    "totalSeconds": 0.9833333333333347,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-003.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          295.9999694824219,
+          267.33306884765625
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 1.566666666666666,
+    "focused": true,
+    "frame": 1210,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": true,
+      "4194321": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {},
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 2.499999999999996,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-004.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.0499999999999976,
+    "focused": true,
+    "frame": 1488,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": true,
+      "80": true
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {},
+    "pausePhase": "paused",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 2.9833333333333276,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-005.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.0499999999999976,
+    "focused": true,
+    "frame": 1987,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": false
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": true,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 2.9833333333333276,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-006.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.466666666666663,
+    "focused": false,
+    "frame": 2185,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": false
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "paused",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.399999999999993,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-007.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.466666666666663,
+    "focused": true,
+    "frame": 2438,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": true
+    },
+    "menuArmed": true,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": true,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "waiting-for-release",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.399999999999993,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-008.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.466666666666663,
+    "focused": true,
+    "frame": 2470,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": false
+    },
+    "menuArmed": true,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": true,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.399999999999993,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-009.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.6499999999999955,
+    "focused": true,
+    "frame": 2556,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": true
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "paused",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.5833333333333255,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-010.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.6499999999999955,
+    "focused": true,
+    "frame": 2685,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": true,
+      "80": true
+    },
+    "menuArmed": true,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": true,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "waiting-for-release",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.5833333333333255,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-011.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          348.0000915527344,
+          232.66641235351562
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 2.6499999999999955,
+    "focused": true,
+    "frame": 2918,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": false
+    },
+    "menuArmed": true,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": true,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 43570431581,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 4,
+    "totalSeconds": 3.5833333333333255,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 2,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-012.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          140.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.0,
+    "focused": true,
+    "frame": 3050,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194320": false,
+      "4194321": false,
+      "80": false,
+      "82": true
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 60263761606,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 0
+    },
+    "stateRevision": 5,
+    "totalSeconds": 3.849999999999991,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 3,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-013.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          300.2602233886719,
+          267.3330383300781
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 12.450000000000198,
+    "focused": true,
+    "frame": 9388,
+    "hudTexts": [
+      {
+        "text": "Score: 1",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": true,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 60263761606,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 1
+    },
+    "stateRevision": 6,
+    "totalSeconds": 16.300000000000356,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 3,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-014.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          542.92724609375,
+          479.6668701171875
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": false
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 14.783333333333648,
+    "focused": true,
+    "frame": 10866,
+    "hudTexts": [
+      {
+        "text": "Score: 2",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": true,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 60263761606,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 2
+    },
+    "stateRevision": 7,
+    "totalSeconds": 18.633333333333557,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 3,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-015.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          906.925537109375,
+          202.3330841064453
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": false
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": false
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 0,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": false
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": false
+      }
+    },
+    "elapsedSeconds": 19.333333333333517,
+    "focused": true,
+    "frame": 13789,
+    "hudTexts": [
+      {
+        "text": "Score: 3",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 60263761606,
+    "state": {
+      "door_open": true,
+      "health": 3.0,
+      "score": 3
+    },
+    "stateRevision": 9,
+    "totalSeconds": 23.183333333333298,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 3,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-016.json": {
+    "actors": {
+      "d1ddf306-dcd9-4b25-a68d-f9e22c6bfb6c": {
+        "objectId": "e06f35d9-a877-46eb-9eb0-106d1dfef2f7",
+        "position": [
+          480.0,
+          450.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.0,
+    "focused": true,
+    "frame": 15356,
+    "hudTexts": [],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": false,
+      "4194322": true,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "retry",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Play again",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "6e8927d7-4f29-4cc4-acd3-e3ef718c7113",
+    "sceneIdentity": 98650031951,
+    "state": {
+      "door_open": true,
+      "health": 3.0,
+      "score": 3
+    },
+    "stateRevision": 9,
+    "totalSeconds": 25.616666666666493,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 4,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-017.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          140.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.016666666666666666,
+    "focused": true,
+    "frame": 15809,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 100914956024,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 0
+    },
+    "stateRevision": 11,
+    "totalSeconds": 26.399999999999782,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 5,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-018.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          595.0000610351562,
+          353.99993896484375
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 2.3999999999999964,
+    "focused": true,
+    "frame": 17559,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 2",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": true,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 100914956024,
+    "state": {
+      "door_open": false,
+      "health": 2,
+      "score": 0
+    },
+    "stateRevision": 12,
+    "totalSeconds": 28.78333333333298,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 5,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-019.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          668.6663818359375,
+          297.6664733886719
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 4.816666666666655,
+    "focused": true,
+    "frame": 19275,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 1",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": true,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 100914956024,
+    "state": {
+      "door_open": false,
+      "health": 1,
+      "score": 0
+    },
+    "stateRevision": 13,
+    "totalSeconds": 31.19999999999951,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 5,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-020.json": {
+    "actors": {
+      "5596d4eb-3702-44de-a2cc-17b787138cf3": {
+        "objectId": "e06f35d9-a877-46eb-9eb0-106d1dfef2f7",
+        "position": [
+          480.0,
+          450.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.0,
+    "focused": true,
+    "frame": 20441,
+    "hudTexts": [],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": true,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "retry",
+        "mode": "scene",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Try again",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "17aeafb0-8a9d-4847-b29a-46e69a779e63",
+    "sceneIdentity": 119168567100,
+    "state": {
+      "door_open": false,
+      "health": 0,
+      "score": 0
+    },
+    "stateRevision": 14,
+    "totalSeconds": 32.83333333333275,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 6,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-021.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          140.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.0,
+    "focused": true,
+    "frame": 21006,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": false,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "running",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 121769035539,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 0
+    },
+    "stateRevision": 15,
+    "totalSeconds": 33.88333333333269,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 7,
+    "windowSize": [
+      960,
+      540
+    ]
+  },
+  "frame-022.json": {
+    "actors": {
+      "02e598fa-a35d-48d2-af74-e8652d883056": {
+        "collisionLayer": 2,
+        "objectId": "ac03ceb0-0635-4a7e-8f31-b25afa7f7f11",
+        "position": [
+          1180.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "1ae1b166-1f3b-4959-964a-0584d57cfe3b": {
+        "collisionLayer": 1,
+        "objectId": "33f9d7b7-b290-494f-b5be-427d037453d8",
+        "position": [
+          140.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "3715870e-0632-4293-9259-49f775cc9e11": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          1244.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "46f47a6f-e010-4dc2-9e75-f78678a24017": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          900.0,
+          240.0
+        ],
+        "visible": true
+      },
+      "5467f59d-be1e-4a5d-9815-0a6ab8bb3233": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          660.0
+        ],
+        "visible": true
+      },
+      "64d5d0fd-ae3c-44dc-a90d-66b4ae3f426d": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          36.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "71e020a8-c818-44f7-8243-eb68673ff6ed": {
+        "collisionLayer": 1,
+        "objectId": "6a4a8e22-bc0c-4286-ab71-24ff0bbd2691",
+        "position": [
+          640.0,
+          100.0
+        ],
+        "visible": true
+      },
+      "d10147d2-8cdf-4961-b692-09cc5bfca839": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          570.0,
+          480.0
+        ],
+        "visible": true
+      },
+      "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d": {
+        "collisionLayer": 1,
+        "objectId": "9c56cae0-9771-4dd0-982a-fb707c53803e",
+        "position": [
+          1080.0,
+          380.0
+        ],
+        "visible": true
+      },
+      "ef295c65-0523-46da-8fc6-00a0ed66d8e2": {
+        "collisionLayer": 2,
+        "objectId": "8cf9f124-aa8c-4af2-a86d-e3ff3cb2ff60",
+        "position": [
+          600.0,
+          300.0
+        ],
+        "visible": true
+      },
+      "efa99e27-0ecf-45b1-870e-112ee818e825": {
+        "collisionLayer": 2,
+        "objectId": "c5316289-0fea-466d-8451-262d04e2139b",
+        "position": [
+          300.0,
+          240.0
+        ],
+        "visible": true
+      }
+    },
+    "elapsedSeconds": 0.3333333333333333,
+    "focused": true,
+    "frame": 21210,
+    "hudTexts": [
+      {
+        "text": "Score: 0",
+        "visible": true
+      },
+      {
+        "text": "Health: 3",
+        "visible": true
+      }
+    ],
+    "keys": {
+      "4194306": false,
+      "4194309": false,
+      "4194319": false,
+      "4194320": false,
+      "4194321": false,
+      "4194322": false,
+      "80": true,
+      "82": false
+    },
+    "menuArmed": false,
+    "menuButtons": [
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "resume",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          112.0,
+          528.0,
+          44.0
+        ],
+        "text": "Resume game",
+        "visible": true
+      },
+      {
+        "disabled": true,
+        "focused": false,
+        "id": "finish",
+        "mode": "paused",
+        "rect": [
+          216.0,
+          168.0,
+          528.0,
+          44.0
+        ],
+        "text": "Exit preview",
+        "visible": true
+      }
+    ],
+    "mouseButtons": {
+      "1": false
+    },
+    "pausePhase": "paused",
+    "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+    "sceneIdentity": 121769035539,
+    "state": {
+      "door_open": false,
+      "health": 3.0,
+      "score": 0
+    },
+    "stateRevision": 15,
+    "totalSeconds": 34.21666666666601,
+    "viewportSize": [
+      960.0,
+      540.0
+    ],
+    "visit": 7,
+    "windowSize": [
+      960,
+      540
+    ]
+  }
+}

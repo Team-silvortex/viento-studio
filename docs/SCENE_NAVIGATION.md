@@ -46,7 +46,9 @@ One behavior can serve multiple assemblies, so check actual selected membership.
 <a id="边界与验证"></a>
 ## Boundaries and validation
 
-Starters are ordinary editable TXT on existing GDScript binding/visit-scoped viento_project. Navigation itself changes no author/transaction/wire/GD contract. Current Godot descriptor **0.49.0** and optional generator layers are [content-selected](PROJECT_BUILD.md#当前项目协议选择); source fingerprints include templates/preflight, so old frozen outputs rebuild when needed. No installed/author project auto-migration.
+Starters are ordinary editable TXT on existing GDScript binding/visit-scoped viento_project. Navigation itself changes no author/transaction/wire/GD contract. Current Godot descriptor **0.50.0** and optional generator layers are [content-selected](PROJECT_BUILD.md#current-project-protocol-selection); source fingerprints include templates/preflight, so old frozen outputs rebuild when needed. No installed/author project auto-migration.
+
+New Godot assemblies wrap the selected layers with a [progress port](GAME_PROGRESS.md#run-a-godot-project-with-progress). Saving requires an explicit host grant.
 
 Windows retain existing five-minute preview plus visit/event/state budgets. Escape finishes, never means back/pause. Current separate menu/pause/restart implementations do not make navigation itself a persistent-save/new-session/standalone interface. See [0.5.0 acceptance](MILESTONE_0.5.0.md).
 

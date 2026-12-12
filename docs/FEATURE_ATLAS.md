@@ -1,27 +1,83 @@
-# Read the feature atlas
+# Read and maintain the function network
 
-The [generated atlas](FUNCTION_ATLAS.md), [offline interactive view](function-atlas.html), [COO JSON](function-atlas.json) and [dependency graph](function-atlas.mmd) describe reviewed relationships among architecture, function, implementation and maturity. Evidence notes and historical rationales retain their recorded language; this English guide is the maintained entry point.
+The [relationship atlas](FUNCTION_ATLAS.md), [offline atlas](function-atlas.html), [COO JSON](function-atlas.json) and [dependency graph](function-atlas.mmd) locate reviewed architecture/function/implementation relationships. The [contextual review](FUNCTION_ATLAS_REVIEW.md), [offline review](function-atlas-review.html) and [review JSON](function-atlas-review.json) record the current acceptance questions separately. English is the maintained entry language; original evidence retains its recorded language.
 
-## Interpret a cell
+## Three records with different meanings
 
-The model is `T[architecture, function, implementation, maturity] = 0..5 | null`. The four maturity dimensions are implementation, verification, decoupling and delivery. They are ordinal scores for a particular relationship, not a global average, completion percentage or test-coverage metric.
+| Record | Question it answers | What it does not imply |
+| --- | --- | --- |
+| Relationship and ordinal observation | Which architecture and implementation support a function, and what was its reviewed scope? | A global completion score or current acceptance in every backend |
+| Contextual evidence observation | What was observed, for which workload/backend/host/control/artifact/version, and where is the original record? | A new run merely because this review was updated |
+| Acceptance gate and dependency | What exact outcome must be demonstrated next, with which prerequisites and authority? | An execution grant or a promise that all unlisted work is complete |
 
-An absent tuple means no reviewed relationship was recorded. Explicit zero is an assessed absence; null is unassessed or inapplicable. Each registered implementation relationship has four cells and evidence-backed reasons. One function may have several implementations with different boundaries.
+Conceptually the relation is sparse `R ⊆ Architecture × Function × Implementation`; the four score dimensions are ordinal observations on each registered relation. Context and revision qualify evidence and acceptance. They are not extra dense Cartesian products to fill, and they do not replace the original relation identities.
 
-Dependency edges point from prerequisite to consumer. `requires` describes a current semantic prerequisite; `planned` describes future integration. These are not import edges or a per-function runtime call graph. Workflow steps identify a business path rather than guaranteeing that every action calls every step. Missing `gaps` means the gap review has not been recorded; an explicit empty list does not mean the workflow is complete.
+## Interpret historical cells
 
-## Source and delivery scope
+The original model remains `T[architecture, function, implementation, maturity] = 0..5 | null`, with implementation, verification, decoupling and delivery as independent dimensions. Do not average them into a product score, a completion percentage or test coverage.
 
-A source file, a test definition, an executed report, an installed-app acceptance and a standalone game prove different things. Inspect each feature's boundary, delivery status, next step and evidence. A score cannot promote an unreleased feature into an installed application. The [Status](STATUS.md) and [0.5.0 gates](MILESTONE_0.5.0.md) remain authoritative for product claims.
+An absent tuple means no reviewed relationship was recorded. Explicit zero is an assessed absence. Legacy null conflates unassessed and inapplicable; it must not be silently converted to either zero or acceptance. The contextual review distinguishes an unreviewed gate from an explicitly reasoned not-applicable gate. Not-applicable never satisfies a dependency that requires a passed gate.
 
-## Maintain the catalogue
+Each registered relation keeps four cells and its original reasons. A source file, test definition, executed report, installed-app acceptance and standalone game each prove their own scope. Source inclusion is recorded independently in `sourceMembership`; it does not increase an old delivery score. An unlisted feature is not classified by that membership record.
 
-Edit `docs/function-atlas.json`, review affected workflow/dependencies/score reasons and preserve prior evidence objects. Regenerate rather than hand-edit generated views:
+Dependency edges point from prerequisite to consumer. Existing `requires` and `planned` edges express semantic prerequisites or intended integration, not imports or runtime call order. Workflow steps index business paths. Missing `gaps` means no recorded gap review; an explicit empty list means no additional gap was registered in that review. Neither means completion.
+
+## Context and evidence
+
+Each review context names workload, backend, execution host, platform, control surface, artifact and version scope. Godot reference-game playback, Godot blank-project authoring, Bevy data export, Bevy Rust execution, Studio source regression and installed Studio acceptance have separate contexts. A passed observation from one cannot satisfy another context's gate. Scope and limitations still need human review within a context.
+
+Evidence classes locally follow the candidates in the Space design and are deliberately not ordered:
+
+| Class | Meaning | Minimum interpretation |
+| --- | --- | --- |
+| D | Design | Recorded intent, scope and a falsifiable acceptance condition |
+| I | Implementation | Locatable source and version, with unexecuted paths explicit |
+| R | Regression | An executed test or workflow record with inputs, outputs, environment and limits |
+| A | Artifact | Versioned artifact identity, digest, declared deployment/import/staging and minimal use record; installation acceptance when installation is required |
+| X | Joint acceptance | Pinned real producer and consumer, with positive and negative end-to-end cases |
+| F | Field acceptance | Independent acceptance in real device, user or laboratory conditions |
+
+Artifact acceptance follows the exact artifact kind and execution context. For the full blank-project game workflow, a generated Godot source-project ZIP needs a pinned engine host, verified artifact identity/digest, actual import/staging and startup; creating or inspecting the ZIP alone is insufficient. That observation cannot satisfy a current installed Studio gate or a standalone game gate requiring an engine-free recipient environment. An artifact that requires installation must have its own installation and minimal-use evidence. This clarifies the local review model without ratifying a team-wide protocol or changing runtime contracts.
+
+An observation records `sourceRevision` and `sourceVersion` when known, the original observation date, outcome, provenance, evidence-file hashes, command when recorded, scope and limitations. Unknown values remain null. `reported` imports a prior report's result; `executed` records a run actually performed for that observation; `source-inspection` supplies only D/I evidence. The review date does not become the date of a historical run.
+
+A digest confirms the referenced bytes. It does not establish current behavior, independent reproduction, report adequacy or trust. Evidence-entry counts are not independent run counts; several claims may legitimately reference the same file. A new source fingerprint cannot turn a historical test into current-version acceptance.
+
+## Gates and next work
+
+A gate names its exact context, related function/workflow IDs, acceptance condition, next falsifiable step, recorded permission decision, dependencies, required evidence classes and observations. Unassigned owners/reviewers stay null. The validator checks context identity, hashes and structural consistency; reviewers judge whether the actual record supports the claimed acceptance.
+
+A passed gate requires passed observations for every requested evidence class, settled permission and passed prerequisites. Open and failed gates become eligible next tasks only after those prerequisites are passed and the permission decision is settled. Blocked, unreviewed and not-applicable gates are not recommended automatically. Eligibility is a planning decision; actual execution still uses current host grants, revisions, review/apply, lock and recovery contracts.
+
+Passing every registered gate would still not establish overall completion. This review intentionally names a bounded set of mainline acceptance questions; omitted controls, contexts, transitions and failure cases remain unreviewed. [Status](STATUS.md), [Roadmap](ROADMAP.md) and the [0.5.0 exit gates](MILESTONE_0.5.0.md) retain their respective product and sequencing authority.
+
+## Local and cross-project boundaries
+
+The repository owns its detailed functional facts. The Space [Development Tensor design, section 20](https://chatgpt.com/space/page_f50918e58ea8819183fbebdc4a4d3bb1) proposes cross-project milestone, contract and acceptance edges without copying all local cells or becoming a runtime. The [Viento design baseline](https://chatgpt.com/space/page_a83c43d4fc3481919ac5dfb50c2d4ad1) retains the general, extensible workload-IDE direction.
+
+Local `crossProjectEdges` distinguish strong dependencies for a declared path, soft dependencies with alternatives, and research collaboration. Unknown producer/consumer revisions remain null. Candidate Nuis/native and other workload interfaces are not approved APIs or delivered integrations. The local schema is a Viento review format, not a frozen team-wide interchange contract.
+
+GUI, CLI and Lese coverage are separate evidence scopes even when they share a domain rule. The current 32 saved-World operations and three independent task reads do not imply full authoring automation, task start/cancel authority or an AI assistant. Rust/WASM implementation, worker execution, measured speed and a native Studio host are separate claims. This review changes no application command, Lese catalog, permission, author format or runtime protocol.
+
+## Maintain the records
+
+Edit the relationship catalogue only when its relations, evidence or scores actually change. Preserve historical observations and regenerate the original views:
 
 ```sh
 node scripts/function-atlas.mjs --write --refresh-sources
 node scripts/function-atlas.mjs --check
-node --test --test-reporter=tap scripts/tests/function-atlas.test.mjs scripts/tests/function-atlas-view.test.mjs
 ```
 
-Refreshing source fingerprints does not validate an old score automatically. Pure documentation translation preserves all scores, relationship identities, old evidence objects and historical network hashes. The original b.4.3 feature network remains immutable history.
+Review the affected scope before refreshing fingerprints. Existing historical evidence and the b.4.3 network remain immutable. The legacy `meta.scope` contains an accumulated review history; use the contextual review for the current acceptance summary rather than treating every historical count in that field as today's inventory.
+
+Edit `docs/function-atlas-review.json` for a new scoped observation, gate decision or source-membership fact. Its baseline pins the exact atlas bytes. If the original catalogue changes, inspect that change and deliberately update `baseline.atlasSha256`; the tool never refreshes this pin or promotes a score automatically. Recheck evidence paths and hashes from their real records before generating the two review views:
+
+```sh
+node scripts/function-atlas-review.mjs --write
+node scripts/function-atlas-review.mjs --check
+node --test --test-reporter=tap scripts/tests/function-atlas*.test.mjs
+```
+
+The review checks cover exact contexts, required evidence, dependency cycles, stale/unsafe evidence references, source-membership provenance and deterministic views. Normal application test discovery includes these tests. Such checks validate the review machinery; they are not a rerun of all application, engine, installation or device workflows.
+
+The offline review embeds its own data and can filter contexts and gate states without a server. Gate links reveal targets hidden by filters; feature/workflow links open the original atlas. Repository evidence links require preserving the docs directory layout. Neither viewer loads remote scripts or changes author data.

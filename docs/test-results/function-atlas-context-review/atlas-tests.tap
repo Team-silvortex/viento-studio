@@ -1,0 +1,418 @@
+TAP version 13
+# Subtest: context filters isolate backend gates without transferring scores or acceptance
+ok 1 - context filters isolate backend gates without transferring scores or acceptance
+  ---
+  duration_ms: 22.033939
+  type: 'test'
+  ...
+# Subtest: only open or failed gates with settled permission and passed prerequisites are eligible
+ok 2 - only open or failed gates with settled permission and passed prerequisites are eligible
+  ---
+  duration_ms: 27.863632
+  type: 'test'
+  ...
+# Subtest: search, state and context intersect, and reset restores the full recorded review
+ok 3 - search, state and context intersect, and reset restores the full recorded review
+  ---
+  duration_ms: 37.219834
+  type: 'test'
+  ...
+# Subtest: evidence preserves original provenance, unknown revisions and source membership as independent facts
+ok 4 - evidence preserves original provenance, unknown revisions and source membership as independent facts
+  ---
+  duration_ms: 9.81856
+  type: 'test'
+  ...
+# Subtest: hostile descriptions remain text and cannot break out of embedded JSON or inject resource loads
+ok 5 - hostile descriptions remain text and cannot break out of embedded JSON or inject resource loads
+  ---
+  duration_ms: 6.763776
+  type: 'test'
+  ...
+# Subtest: repository evidence links encode names and refuse absolute, traversing and scheme paths
+ok 6 - repository evidence links encode names and refuse absolute, traversing and scheme paths
+  ---
+  duration_ms: 7.819117
+  type: 'test'
+  ...
+# Subtest: gate links reveal targets outside active filters and hash navigation restores the target context
+ok 7 - gate links reveal targets outside active filters and hash navigation restores the target context
+  ---
+  duration_ms: 20.973439
+  type: 'test'
+  ...
+# Subtest: review validation is read-only, preserves historical scores and keeps source membership separate
+ok 8 - review validation is read-only, preserves historical scores and keeps source membership separate
+  ---
+  duration_ms: 12.87639
+  type: 'test'
+  ...
+# Subtest: CLI write/check produce deterministic English review without changing atlas or historical bytes
+ok 9 - CLI write/check produce deterministic English review without changing atlas or historical bytes
+  ---
+  duration_ms: 109.4585
+  type: 'test'
+  ...
+# Subtest: check rejects stale generated review and does not refresh data or reports
+ok 10 - check rejects stale generated review and does not refresh data or reports
+  ---
+  duration_ms: 221.133142
+  type: 'test'
+  ...
+# Subtest: baseline hash pins exact atlas bytes even when parsed score content is equivalent
+ok 11 - baseline hash pins exact atlas bytes even when parsed score content is equivalent
+  ---
+  duration_ms: 59.18289
+  type: 'test'
+  ...
+# Subtest: forged evidence hash and changed historical report fail instead of refreshing pins
+ok 12 - forged evidence hash and changed historical report fail instead of refreshing pins
+  ---
+  duration_ms: 5.766484
+  type: 'test'
+  ...
+# Subtest: absolute, traversing, empty-segment, Windows and control-character evidence paths are refused
+ok 13 - absolute, traversing, empty-segment, Windows and control-character evidence paths are refused
+  ---
+  duration_ms: 2.942373
+  type: 'test'
+  ...
+# Subtest: evidence symlink escaping the repository and directory evidence are refused
+ok 14 - evidence symlink escaping the repository and directory evidence are refused
+  ---
+  duration_ms: 3.58551
+  type: 'test'
+  ...
+# Subtest: duplicate evidence paths inside an observation are refused, separately scoped observations may share a report
+ok 15 - duplicate evidence paths inside an observation are refused, separately scoped observations may share a report
+  ---
+  duration_ms: 2.907558
+  type: 'test'
+  ...
+# Subtest: a Godot gate cannot borrow passed evidence from a Bevy context
+ok 16 - a Godot gate cannot borrow passed evidence from a Bevy context
+  ---
+  duration_ms: 2.693296
+  type: 'test'
+  ...
+# Subtest: unknown context labels are not wildcard applicability
+ok 17 - unknown context labels are not wildcard applicability
+  ---
+  duration_ms: 4.19264
+  type: 'test'
+  ...
+# Subtest: D-only observations cannot promote a real-run gate and evidence classes are not sorted
+ok 18 - D-only observations cannot promote a real-run gate and evidence classes are not sorted
+  ---
+  duration_ms: 3.455116
+  type: 'test'
+  ...
+# Subtest: recorded, unknown and failed observations cannot satisfy a passed gate
+ok 19 - recorded, unknown and failed observations cannot satisfy a passed gate
+  ---
+  duration_ms: 3.258105
+  type: 'test'
+  ...
+# Subtest: each required evidence class needs an exact passed observation
+ok 20 - each required evidence class needs an exact passed observation
+  ---
+  duration_ms: 2.891818
+  type: 'test'
+  ...
+# Subtest: gate and evidence enums, empty categories and duplicate category references are refused
+ok 21 - gate and evidence enums, empty categories and duplicate category references are refused
+  ---
+  duration_ms: 4.126656
+  type: 'test'
+  ...
+# Subtest: gate dependency cycles and self-cycles are rejected
+ok 22 - gate dependency cycles and self-cycles are rejected
+  ---
+  duration_ms: 3.283283
+  type: 'test'
+  ...
+# Subtest: unknown dependency IDs and duplicated dependency refs fail before readiness checks
+ok 23 - unknown dependency IDs and duplicated dependency refs fail before readiness checks
+  ---
+  duration_ms: 3.036099
+  type: 'test'
+  ...
+# Subtest: passed gates cannot have unresolved permission or depend on not-passed gates
+ok 24 - passed gates cannot have unresolved permission or depend on not-passed gates
+  ---
+  duration_ms: 3.040738
+  type: 'test'
+  ...
+# Subtest: only settled open or failed gates with every dependency passed are actionable
+ok 25 - only settled open or failed gates with every dependency passed are actionable
+  ---
+  duration_ms: 6.463062
+  type: 'test'
+  ...
+# Subtest: not-applicable needs a reason and never supplies a passed dependency
+ok 26 - not-applicable needs a reason and never supplies a passed dependency
+  ---
+  duration_ms: 3.314672
+  type: 'test'
+  ...
+# Subtest: source membership references existing features and observations, never rewrites delivery2
+ok 27 - source membership references existing features and observations, never rewrites delivery2
+  ---
+  duration_ms: 3.647637
+  type: 'test'
+  ...
+# Subtest: feature and workflow gate references cannot silently name unregistered functionality
+ok 28 - feature and workflow gate references cannot silently name unregistered functionality
+  ---
+  duration_ms: 3.788882
+  type: 'test'
+  ...
+# Subtest: cross-project revisions are full hashes or explicit unknown and every edge names a local gate
+ok 29 - cross-project revisions are full hashes or explicit unknown and every edge names a local gate
+  ---
+  duration_ms: 2.694598
+  type: 'test'
+  ...
+# Subtest: record arrays, IDs and unknown fields are validated rather than accepted as hidden score upgrades
+ok 30 - record arrays, IDs and unknown fields are validated rather than accepted as hidden score upgrades
+  ---
+  duration_ms: 2.107636
+  type: 'test'
+  ...
+# Subtest: invalid calendar dates, malformed revision hashes and empty context dimensions are refused
+ok 31 - invalid calendar dates, malformed revision hashes and empty context dimensions are refused
+  ---
+  duration_ms: 1.620973
+  type: 'test'
+  ...
+# Subtest: Markdown treats hostile labels as text and safely encodes evidence links with spaces and punctuation
+ok 32 - Markdown treats hostile labels as text and safely encodes evidence links with spaces and punctuation
+  ---
+  duration_ms: 3.248297
+  type: 'test'
+  ...
+# Subtest: all local gates passing still produces no overall product completion or numerical percentage
+ok 33 - all local gates passing still produces no overall product completion or numerical percentage
+  ---
+  duration_ms: 2.308072
+  type: 'test'
+  ...
+# Subtest: CLI refuses contradictory modes and never writes when baseline or evidence validation fails
+ok 34 - CLI refuses contradictory modes and never writes when baseline or evidence validation fails
+  ---
+  duration_ms: 126.594787
+  type: 'test'
+  ...
+# Subtest: derived-output symlink and hardlink traps cannot overwrite the old atlas
+ok 35 - derived-output symlink and hardlink traps cannot overwrite the old atlas
+  ---
+  duration_ms: 95.454915
+  type: 'test'
+  ...
+# Subtest: import guard has no CLI output or file writes
+ok 36 - import guard has no CLI output or file writes
+  ---
+  duration_ms: 47.61641
+  type: 'test'
+  ...
+# Subtest: source-inspection cannot supply runtime, installed or cross-project acceptance categories
+ok 37 - source-inspection cannot supply runtime, installed or cross-project acceptance categories
+  ---
+  duration_ms: 3.077718
+  type: 'test'
+  ...
+# Subtest: source membership rejects older, failed or unrelated reported observations
+ok 38 - source membership rejects older, failed or unrelated reported observations
+  ---
+  duration_ms: 7.369984
+  type: 'test'
+  ...
+# Subtest: HTML output is checked independently and a second-output alias is rejected before Markdown writes
+ok 39 - HTML output is checked independently and a second-output alias is rejected before Markdown writes
+  ---
+  duration_ms: 131.349482
+  type: 'test'
+  ...
+# Subtest: the maintained repository review validates against exact baseline bytes and both generated views
+ok 40 - the maintained repository review validates against exact baseline bytes and both generated views
+  ---
+  duration_ms: 52.694111
+  type: 'test'
+  ...
+# Subtest: workflow cards preserve step order and expose each binding original scores without aggregation
+ok 41 - workflow cards preserve step order and expose each binding original scores without aggregation
+  ---
+  duration_ms: 39.816379
+  type: 'test'
+  ...
+# Subtest: gap navigation keeps workflow context and exposes planned feature bindings outside the normal steps
+ok 42 - gap navigation keeps workflow context and exposes planned feature bindings outside the normal steps
+  ---
+  duration_ms: 67.386418
+  type: 'test'
+  ...
+# Subtest: stage and binding links retain the workflow and open existing detail rationale, boundary and evidence
+ok 43 - stage and binding links retain the workflow and open existing detail rationale, boundary and evidence
+  ---
+  duration_ms: 80.403372
+  type: 'test'
+  ...
+# Subtest: the worklow overview clears feature and intersecting filters while retaining only the workflow deep link
+ok 44 - the worklow overview clears feature and intersecting filters while retaining only the workflow deep link
+  ---
+  duration_ms: 43.315817
+  type: 'test'
+  ...
+# Subtest: absent and explicit empty gap declarations remain distinct and never claim completion
+ok 45 - absent and explicit empty gap declarations remain distinct and never claim completion
+  ---
+  duration_ms: 32.53518
+  type: 'test'
+  ...
+# Subtest: priorities render original reasons and acceptance with direct feature navigation
+ok 46 - priorities render original reasons and acceptance with direct feature navigation
+  ---
+  duration_ms: 24.215304
+  type: 'test'
+  ...
+# Subtest: initial, external hash and binding-only deep links select exact existing data
+ok 47 - initial, external hash and binding-only deep links select exact existing data
+  ---
+  duration_ms: 42.285462
+  type: 'test'
+  ...
+# Subtest: unknown, duplicate and inconsistent routes fail closed to the complete unselected catalog
+ok 48 - unknown, duplicate and inconsistent routes fail closed to the complete unselected catalog
+  ---
+  duration_ms: 156.235043
+  type: 'test'
+  ...
+# Subtest: browser back and forward restore workflow, feature and binding without stale intersecting filters
+ok 49 - browser back and forward restore workflow, feature and binding without stale intersecting filters
+  ---
+  duration_ms: 213.514821
+  type: 'test'
+  ...
+# Subtest: manual feature selection accepts gaps, unrelated functions exit the workflow, and reset clears route state
+ok 50 - manual feature selection accepts gaps, unrelated functions exit the workflow, and reset clears route state
+  ---
+  duration_ms: 40.479593
+  type: 'test'
+  ...
+# Subtest: modified stage links remain ordinary shareable links and retain the native browser action
+ok 51 - modified stage links remain ordinary shareable links and retain the native browser action
+  ---
+  duration_ms: 13.937111
+  type: 'test'
+  ...
+# Subtest: embedded hostile labels and paths stay inert without external dependencies
+ok 52 - embedded hostile labels and paths stay inert without external dependencies
+  ---
+  duration_ms: 12.933036
+  type: 'test'
+  ...
+# Subtest: restricted file readers with unavailable history keep interactive browsing and local theme controls usable
+ok 53 - restricted file readers with unavailable history keep interactive browsing and local theme controls usable
+  ---
+  duration_ms: 26.523777
+  type: 'test'
+  ...
+# Subtest: older workflows without gaps remain valid and explicitly unreviewed
+ok 54 - older workflows without gaps remain valid and explicitly unreviewed
+  ---
+  duration_ms: 142.325625
+  type: 'test'
+  ...
+# Subtest: explicit empty gaps mean no additional recorded gaps, never completion
+ok 55 - explicit empty gaps mean no additional recorded gaps, never completion
+  ---
+  duration_ms: 135.716649
+  type: 'test'
+  ...
+# Subtest: registered gaps link to their own function and stay separate from ordered steps
+ok 56 - registered gaps link to their own function and stay separate from ordered steps
+  ---
+  duration_ms: 110.660046
+  type: 'test'
+  ...
+# Subtest: workflow steps reject malformed, short, duplicate and unknown references
+ok 57 - workflow steps reject malformed, short, duplicate and unknown references
+  ---
+  duration_ms: 211.384483
+  type: 'test'
+  ...
+# Subtest: gaps reject malformed, duplicate, unknown and overlapping references
+ok 58 - gaps reject malformed, duplicate, unknown and overlapping references
+  ---
+  duration_ms: 243.453589
+  type: 'test'
+  ...
+# Subtest: workflow records require safe unique IDs, label and boundary text
+ok 59 - workflow records require safe unique IDs, label and boundary text
+  ---
+  duration_ms: 203.735315
+  type: 'test'
+  ...
+# Subtest: priorities reject unknown references before Markdown rendering can crash
+ok 60 - priorities reject unknown references before Markdown rendering can crash
+  ---
+  duration_ms: 34.539092
+  type: 'test'
+  ...
+# Subtest: priorities require nonempty label, reason, acceptance and structured records
+ok 61 - priorities require nonempty label, reason, acceptance and structured records
+  ---
+  duration_ms: 227.380047
+  type: 'test'
+  ...
+# Subtest: priority functions are nonempty arrays with unique known references
+ok 62 - priority functions are nonempty arrays with unique known references
+  ---
+  duration_ms: 136.336914
+  type: 'test'
+  ...
+# Subtest: the same feature can support separately scoped priorities and workflows
+ok 63 - the same feature can support separately scoped priorities and workflows
+  ---
+  duration_ms: 74.71796
+  type: 'test'
+  ...
+# Subtest: Markdown escapes workflow/priority labels and encodes unusual evidence link paths
+ok 64 - Markdown escapes workflow/priority labels and encodes unusual evidence link paths
+  ---
+  duration_ms: 86.048609
+  type: 'test'
+  ...
+# Subtest: dependency orientation explicitly states prerequisite from to consumer to
+ok 65 - dependency orientation explicitly states prerequisite from to consumer to
+  ---
+  duration_ms: 38.882745
+  type: 'test'
+  ...
+# Subtest: check detects stale generated views without changing history and write repairs only views
+ok 66 - check detects stale generated views without changing history and write repairs only views
+  ---
+  duration_ms: 163.234582
+  type: 'test'
+  ...
+# Subtest: changed source evidence requires explicit reviewed refresh and historical hashes never refresh
+ok 67 - changed source evidence requires explicit reviewed refresh and historical hashes never refresh
+  ---
+  duration_ms: 175.747049
+  type: 'test'
+  ...
+# Subtest: existing working-tree delivery and four-dimensional completeness gates remain enforced
+ok 68 - existing working-tree delivery and four-dimensional completeness gates remain enforced
+  ---
+  duration_ms: 61.760078
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2130.748544

@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { projectEventsAuthor } from './helpers/project-events-author-fixture.mjs';
@@ -39,8 +40,8 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
   assert.equal(generated.backend.protocolVersion, f.previous.backend.protocolVersion);
   assert.deepEqual(generated.backend.capabilities, [...f.previous.backend.capabilities, 'runtime.execution-clock']);
   assert.deepEqual(generated.sourceMap, f.previous.sourceMap); assert.deepEqual(generated.resourceFiles, f.previous.resourceFiles);
-  for (const [name, bytes] of f.previous.files) if (name !== 'project.godot') assert.deepEqual(generated.files.get(name), bytes, name);
-  assert.deepEqual(generated.files.get('execution-clock-original.godot'), f.previous.files.get('project.godot'));
+  for (const [name, bytes] of f.previous.files) if (name !== 'project.godot') assertBytesEqual(generated.files.get(name), bytes, name);
+  assertBytesEqual(generated.files.get('execution-clock-original.godot'), f.previous.files.get('project.godot'), 'execution-clock-original.godot');
   assert.deepEqual([...generated.files.keys()].filter(name => !f.previous.files.has(name)).sort(), [...added].sort());
   assert.match(generated.files.get('project.godot').toString(), /\[autoload\]\n\nVientoExecutionClock="\*res:\/\/execution-clock-host.gd"/);
   const inventory = await godotExecutionClockAssemblyScripts(await f.stage());
@@ -53,14 +54,15 @@ for (const kind of ['events', 'animation', 'states', 'instances', 'physics']) te
   assert.equal(current.backend.capabilities.includes('physics.character-intent2d'), intent);
   const movingScenes = f.captured.plan.scenes.filter(scene => scene.physics?.document.bodies.some(body => body.platformMotion));
   assert.equal(current.backend.capabilities.includes('physics.platform-control2d'), movingScenes.length > 0);
-  assert.equal(current.backend.version, '0.47.0');
+  assert.equal(current.backend.version, '0.50.0');
+  assert.ok(current.backend.capabilities.includes('project.progress-port'));
   if (movingScenes.length) {
     assert.deepEqual(JSON.parse(current.files.get('platform-control-project.json')), { format: 'viento-godot-platform-control-project', schemaVersion: 1,
       sceneIds: movingScenes.map(scene => scene.scene.objectId) });
     for (const scene of movingScenes) {
       const prefix = `scenes/${scene.scene.objectId}`, name = `${prefix}/main.tscn`, oldMain = generated.files.get(name);
       assert.ok(oldMain); assert.equal(oldMain.toString().split('/platform-events-scene.gd"').length, 2);
-      assert.deepEqual(current.files.get(`${prefix}/platform-control-original.tscn.txt`), oldMain, `${name} original`);
+      assertBytesEqual(current.files.get(`${prefix}/platform-control-original.tscn.txt`), oldMain, `${name} original`);
       assert.equal(current.files.get(name).toString(), oldMain.toString().replace('/platform-events-scene.gd"', '/platform-control-scene.gd"'), `${name} control entry`);
       const wrapper = current.files.get(`${prefix}/platform-control-scene.gd`).toString();
       assert.ok(wrapper.includes(`extends "res://${prefix}/project-scene.gd"`));

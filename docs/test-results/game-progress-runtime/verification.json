@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "status": "passed",
+  "scope": "Explicit Node-hosted generated-Godot progress: real separate processes and relocated frozen build, authored read to ordinary session writes, explicit save receipts and separate real-VM reads. No standalone storage, graphical authoring or actionable interrupted recovery.",
+  "startedAt": "2026-12-12T10:48:48.524Z",
+  "finishedAt": "2026-12-12T10:49:18.519Z",
+  "testedCommit": null,
+  "node": "v24.21.0",
+  "worker": {
+    "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+  },
+  "profile": {
+    "format": "viento-game-progress-profile",
+    "schemaVersion": 1,
+    "gameId": "11111111-1111-4111-8111-111111111115",
+    "assemblyId": "12345678-1234-4234-8234-123456789abc",
+    "slotId": "main",
+    "contentVersion": 1,
+    "keys": [
+      "best_score"
+    ]
+  },
+  "build": {
+    "buildId": "a2947ccd-af63-4a55-9e7e-23db7706b1f5",
+    "snapshotId": "sha256:d284989847e14ecc8e48a28337b5725495591add08ef1315e04902f6ce19f5e4",
+    "backend": {
+      "id": "org.viento.godot4",
+      "version": "0.50.0",
+      "protocolVersion": 4,
+      "capabilities": [
+        "audio.nonspatial",
+        "audio.timeline",
+        "behavior.bindings",
+        "behavior.gdscript",
+        "image",
+        "input.arrows",
+        "project.pause",
+        "project.scenes",
+        "scene2d",
+        "state.movement",
+        "project.scene-switching",
+        "project.shared-state",
+        "project.events",
+        "project.audio-control",
+        "runtime.execution-clock",
+        "runtime.execution-frames",
+        "runtime.audio-requests",
+        "project.scene-retry",
+        "project.scene-restart",
+        "project.progress-port"
+      ],
+      "artifactKind": "godot-project",
+      "platforms": [
+        "linux"
+      ],
+      "execution": {
+        "headlessLogic": true,
+        "windowPreview": true,
+        "embeddedViewport": false,
+        "gpuCompute": false
+      },
+      "sha256": "9b6c8fc4db7be72a0055c4415e7cd83f006dea51a2ab03641a7fe28d1fdd5e0a"
+    },
+    "tool": {
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "checks": [
+    "Default dormant client is disabled with no save/directory side effect",
+    "Three separate actual Godot processes load/write/save through ordinary session state and the same host-owned store",
+    "Every ready starts stateRevision0; restored values receive real binding-sourced normal state frames; fixture completion calls the existing coordinator finish_project lifecycle without direct tree.quit or physical-input claims",
+    "Only profile-selected best_score persists; transient session_only is excluded",
+    "The second durable launch requests project pause after normal gameplay ticks, refuses a state mutation, receives the save receipt while paused and closes without advancing game time or ticks",
+    "Every granted visit rejects progress reads, receipt access and saves during author exit",
+    "Original and relocated frozen generated files remain exact, with original author/build unavailable during relocated execution",
+    "Explicit progress is rejected for smoke and a foreign assembly; player bytes stay unchanged",
+    "Three actual Rust VM reads observe the final slot without write authority",
+    "All tested author/source/frozen bytes are preserved; no runtime ledger bootstrap, generated patch, standalone progress or recovery claim"
+  ],
+  "disabled": {
+    "status": "succeeded",
+    "markers": [
+      {
+        "kind": "loaded",
+        "status": "disabled",
+        "value": null
+      }
+    ],
+    "sharedState": {
+      "revision": 0,
+      "entries": [],
+      "lastChange": null
+    }
+  },
+  "final": {
+    "format": "viento-game-progress-snapshot",
+    "schemaVersion": 1,
+    "identity": {
+      "gameId": "11111111-1111-4111-8111-111111111115",
+      "assemblyId": "12345678-1234-4234-8234-123456789abc",
+      "slotId": "main",
+      "contentVersion": 1
+    },
+    "status": "ready",
+    "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761",
+    "generation": 3,
+    "entries": [
+      {
+        "key": "best_score",
+        "value": 3
+      }
+    ],
+    "diagnostics": []
+  },
+  "date": "2026-12-12",
+  "sourceVersion": "0.3.5 working tree",
+  "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "portProtocol": 1,
+  "workflow": "workflow.json.gz",
+  "workflowSha256": "1e2f2f2df422d7723137854cd66aa2d48a5ab447ca9707d35853dc72e93f6dad",
+  "expandedSha256": "8f5fb5c54b57c6dd6bf54603eb409a87b34eb48d15e1aed9ed91b7255374b58e",
+  "sources": {
+    "engine/game-progress-runtime.mjs": "e8864d300aa24e49f749ed8faf9114952834b1df6d26705457a11c24198e7c8a",
+    "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+    "engine/godot-project-pause-script.mjs": "99cb2f07ba61a5afe220413d9a3ef157948dc8815041c02def898adf7ae88f00",
+    "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+    "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+    "engine/project-pause-observation.mjs": "387a0c06aef2c7dddbeaeb4a9609cc5aa512584c02059e3db216ea290a6fbbc2",
+    "engine/project-runtime-events.mjs": "3be2a3bfa606b1a93e2b5b6436f7bf289c37eca305ceeb2304bdc703de6aa85a",
+    "engine/project-shared-state.mjs": "f615021c9f04261c41888d3dc62ee8c65f87627706fdf268d0ce1e3e3ba9a357",
+    "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+    "scripts/adapters/node-project-build.mjs": "e572aaca4acf0fb3bf65e9889e24051e22cce3e002e5f2ee23b510c707974da6",
+    "scripts/backends/godot4-adapter.mjs": "dbf219d340bbeb9d6465853ea9a5c73c859dba9beeb91f3b3415b0ea35bc0d72",
+    "scripts/backends/godot4-game-progress.mjs": "2f3c95ccdc8c0093fb795be4631e503ca69e68ae7bfea7b5f20512aafc5fd3aa",
+    "scripts/backends/godot4-project-menu-inventory.mjs": "c504e43f548ef92e3cd51fc71fe709c6ff5d45823928c2c894dce8f3ac7daa17",
+    "scripts/backends/godot4-project-pause-inventory.mjs": "60475b6aaeea9763517d5f4c806fbe4f6250fff6b6dd3abca8ad97407db7b468",
+    "scripts/backends/godot4-scene-restart-inventory.mjs": "72e0ae4854b37c50ae2a794aa05790d0d3bb7e341edfce8427cd632e6e25822c",
+    "scripts/backends/godot4-scene-retry-inventory.mjs": "ec9e0273d11886a73b07fca563e1f7866aec48abe2f833022111b3fc3bc74377",
+    "scripts/backends/godot4/progress-runtime.gd": "d0c8901783753d81043d153dc2d17fb7f95cec7df7c758322f3a2ea8a8cc148f",
+    "scripts/backends/godot4/progress-transport.gd": "25d2c8c091e9b0649f9a86b48f6f98d7fb0e0d828b45a05c40456f48eb853cd5",
+    "scripts/backends/godot4/project-pause-input.gd": "f68bdf435b84b0ef65b2d7161185f238340b7b0631ab0d479b45ffcbf310c3e0",
+    "scripts/backends/godot4/project-pause-runtime.gd": "ff963b6e79807366dcdbde31cc03136c0fd9e374dca857e5e8b5db527de055be",
+    "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+    "scripts/lib/build-process.mjs": "2f9326df0412cef376d0459b7d6b77232811b7c0ad9fcd197181f19c3126c714",
+    "scripts/lib/game-progress-runtime-service.mjs": "ad0429766407084529f878c4e8b97d2e73219f7c4759f6bed389b00f1603070e",
+    "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+    "scripts/project-build.mjs": "6046aace283645717f840e324ab80635d4912fecc4d30aab4de0d836c63662bf",
+    "scripts/tests/game-progress-runtime-smoke.mjs": "a4e28eb745c720a12fd31db10cdb8155ce2ee2cc6d71eda389b5b7d3d6912f85",
+    "scripts/tests/helpers/game-progress-runtime-author-fixture.mjs": "4259f92c3a465b7aff32be5a1dfb9cc3a92cf2e3cb5e1100bd3f979e233619a3",
+    "scripts/tests/helpers/project-assembly-backend-fixture.mjs": "487a55312e69ab18ceda96b483044c5c72ad91a3c8c7faa6879d0caa56d8ca75",
+    "scripts/tests/helpers/project-scene-switching-fixture.mjs": "4fed28eecac986482d7138b160f07accc8fc313634df7610646d26bc2239712b",
+    "scripts/tests/helpers/project-shared-state-author-fixture.mjs": "b3229ec1fe81b8f98f8b8233a7b4feb8f25e5dc90f6219e9b50974020557b83d"
+  },
+  "unchangedFileCounts": {
+    "sources": 30,
+    "author": 32,
+    "frozen": 62
+  },
+  "commands": [
+    {
+      "name": "build",
+      "script": "scripts/project-build.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "disabled-default",
+      "script": "scripts/project-build.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "first-save",
+      "script": "scripts/project-build.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "new-process-load",
+      "script": "scripts/project-build.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "relocated-frozen-load",
+      "script": "scripts/project-build.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "smoke-progress-rejected",
+      "script": "scripts/project-build.mjs",
+      "status": 1,
+      "signal": null
+    },
+    {
+      "name": "foreign-identity-rejected",
+      "script": "scripts/project-build.mjs",
+      "status": 1,
+      "signal": null
+    },
+    {
+      "name": "progress-catalog",
+      "script": "scripts/leselang.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "vm-summary",
+      "script": "scripts/leselang.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "vm-keys",
+      "script": "scripts/leselang.mjs",
+      "status": 0,
+      "signal": null
+    },
+    {
+      "name": "vm-value",
+      "script": "scripts/leselang.mjs",
+      "status": 0,
+      "signal": null
+    }
+  ],
+  "runs": [
+    {
+      "name": "first-save",
+      "markers": [
+        {
+          "kind": "loaded",
+          "status": "missing",
+          "value": null
+        },
+        {
+          "kind": "requested",
+          "paused": false,
+          "requestId": 1,
+          "value": 1
+        },
+        {
+          "kind": "receipt",
+          "receipt": {
+            "requestId": 1,
+            "revision": "sha256:7a1de9a325ee841a9435673c8535fca50a244867bba76c92585bb2dce1a00e61",
+            "status": "saved"
+          }
+        },
+        {
+          "kind": "retired",
+          "revoked": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "status": "missing",
+          "revision": null,
+          "generation": null,
+          "entries": [],
+          "diagnostics": [
+            {
+              "code": "game_progress_missing",
+              "message": "No saved progress exists for this slot."
+            }
+          ]
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "saved",
+            "revision": "sha256:7a1de9a325ee841a9435673c8535fca50a244867bba76c92585bb2dce1a00e61"
+          }
+        ]
+      },
+      "stored": {
+        "format": "viento-game-progress-snapshot",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:7a1de9a325ee841a9435673c8535fca50a244867bba76c92585bb2dce1a00e61",
+        "generation": 1,
+        "entries": [
+          {
+            "key": "best_score",
+            "value": 1
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "new-process-load",
+      "markers": [
+        {
+          "kind": "loaded",
+          "status": "ready",
+          "value": 1
+        },
+        {
+          "kind": "requested",
+          "paused": true,
+          "requestId": 1,
+          "value": 2
+        },
+        {
+          "after": 1,
+          "before": 1,
+          "frames": 8,
+          "kind": "paused-ack",
+          "paused": true
+        },
+        {
+          "kind": "receipt",
+          "receipt": {
+            "requestId": 1,
+            "revision": "sha256:ee8e30227e7cefc3934e39464aa0a771c42a71e4e537ebbf67ade4a555f18784",
+            "status": "saved"
+          }
+        },
+        {
+          "kind": "retired",
+          "revoked": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:7a1de9a325ee841a9435673c8535fca50a244867bba76c92585bb2dce1a00e61",
+          "generation": 1,
+          "entries": [
+            {
+              "key": "best_score",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "saved",
+            "revision": "sha256:ee8e30227e7cefc3934e39464aa0a771c42a71e4e537ebbf67ade4a555f18784"
+          }
+        ]
+      },
+      "stored": {
+        "format": "viento-game-progress-snapshot",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:ee8e30227e7cefc3934e39464aa0a771c42a71e4e537ebbf67ade4a555f18784",
+        "generation": 2,
+        "entries": [
+          {
+            "key": "best_score",
+            "value": 2
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "relocated-frozen-load",
+      "markers": [
+        {
+          "kind": "loaded",
+          "status": "ready",
+          "value": 2
+        },
+        {
+          "kind": "requested",
+          "paused": false,
+          "requestId": 1,
+          "value": 3
+        },
+        {
+          "kind": "receipt",
+          "receipt": {
+            "requestId": 1,
+            "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761",
+            "status": "saved"
+          }
+        },
+        {
+          "kind": "retired",
+          "revoked": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:ee8e30227e7cefc3934e39464aa0a771c42a71e4e537ebbf67ade4a555f18784",
+          "generation": 2,
+          "entries": [
+            {
+              "key": "best_score",
+              "value": 2
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "saved",
+            "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761"
+          }
+        ]
+      },
+      "stored": {
+        "format": "viento-game-progress-snapshot",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "11111111-1111-4111-8111-111111111115",
+          "assemblyId": "12345678-1234-4234-8234-123456789abc",
+          "slotId": "main",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761",
+        "generation": 3,
+        "entries": [
+          {
+            "key": "best_score",
+            "value": 3
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  ],
+  "vmRuns": [
+    {
+      "name": "summary",
+      "result": {
+        "status": "verified",
+        "scope": "game-progress",
+        "progress": {
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9998,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string",
+            "value": "{\"format\":\"viento-game-progress-summary\",\"schemaVersion\":1,\"identity\":{\"gameId\":\"11111111-1111-4111-8111-111111111115\",\"assemblyId\":\"12345678-1234-4234-8234-123456789abc\",\"slotId\":\"main\",\"contentVersion\":1},\"status\":\"ready\",\"revision\":\"sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761\",\"generation\":3,\"keyCount\":1,\"diagnostics\":[]}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "name": "keys",
+      "result": {
+        "status": "verified",
+        "scope": "game-progress",
+        "progress": {
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9997,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "string_list",
+            "value": [
+              "best_score"
+            ]
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    },
+    {
+      "name": "value",
+      "result": {
+        "status": "verified",
+        "scope": "game-progress",
+        "progress": {
+          "identity": {
+            "gameId": "11111111-1111-4111-8111-111111111115",
+            "assemblyId": "12345678-1234-4234-8234-123456789abc",
+            "slotId": "main",
+            "contentVersion": 1
+          },
+          "revision": "sha256:ec720134b584c5e59da16e77dc0b39dbaa965e68d92e830ea585dc682fa72761"
+        },
+        "report": {
+          "effects": 1,
+          "fuel_remaining": 9995,
+          "kind": "operation_task_run",
+          "profile": "lese.operations",
+          "result": {
+            "type": "optional_string",
+            "value": "{\"key\":\"best_score\",\"type\":\"number\",\"value\":3}"
+          },
+          "schema_version": 1
+        },
+        "proposals": []
+      }
+    }
+  ],
+  "tests": {
+    "unit": {
+      "files": 39,
+      "tests": 303,
+      "pass": 167,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 136,
+      "todo": 0,
+      "receipt": "regression.tap"
+    },
+    "native": {
+      "files": 9,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "receipt": "native.tap"
+    },
+    "lese": {
+      "files": 2,
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "receipt": "lese.tap"
+    },
+    "atlas-tests": {
+      "files": 4,
+      "tests": 75,
+      "pass": 75,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "receipt": "atlas-tests.tap"
+    }
+  }
+}

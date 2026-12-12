@@ -1,3 +1,4 @@
+import { validateGodotGameProgressInventory } from './godot4-game-progress.mjs';
 // Authenticate the optional outer menu layer before any retained settings are
 // read. Neither its manifest nor a caller selects additional source paths.
 import fs from 'node:fs/promises';
@@ -14,6 +15,7 @@ export async function validateGodotProjectMenuInventory(directory, signal) {
   const optional = async name => { try { return await read(name); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
   try {
     signal?.throwIfAborted();
+    const progress = await validateGodotGameProgressInventory(directory, signal);
     const manifest = await optional(menuInventoryName), owned = [];
     for (const row of await fs.readdir(directory, { withFileTypes: true })) if (row.name.startsWith('project-menu')) {
       if (!row.isFile()) invalid(); owned.push(row.name);
@@ -23,7 +25,7 @@ export async function validateGodotProjectMenuInventory(directory, signal) {
       return null;
     }
     const [original, clock, actual, actualClock, script, inputScript, main, template, inputTemplate, pauseManifest] = await Promise.all([
-      read(menuOriginalSettingsName), optional(menuOriginalClockSettingsName), read('project.godot'), optional('execution-clock-original.godot'),
+      read(menuOriginalSettingsName), optional(menuOriginalClockSettingsName), progress ? progress.innerSettings : read('project.godot'), progress ? progress.innerClockSettings : optional('execution-clock-original.godot'),
       read(menuProjectScript), read(menuInputScript), read(menuProjectScene), fs.readFile(menuSourceURL), fs.readFile(menuInputSourceURL), optional(pauseInventoryName),
     ]);
     const entry = menuInnerEntry(original);

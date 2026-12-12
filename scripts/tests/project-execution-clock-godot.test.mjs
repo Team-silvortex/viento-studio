@@ -69,7 +69,8 @@ async function run(name, f, options = {}) {
   const built = await buildProject({ root: f.author, targetId: f.assemblyId, tool,
     output: path.join(f.temporary, 'execution-clock-build'), timeoutMs: 60000 });
   assert.equal(built.ok, true, json(built.record?.diagnostics || built));
-  assert.equal(built.record.backend.version, '0.47.0');
+  assert.equal(built.record.backend.version, '0.50.0');
+  assert.ok(built.record.backend.capabilities.includes('project.progress-port'));
   assert.deepEqual(await authorHashes(f.author), before);
   const result = await runProjectBuild({ buildDirectory: built.buildDirectory, tool, headless: true, smoke: false,
     timeoutMs: 60000, ...options, onProgress: event => {

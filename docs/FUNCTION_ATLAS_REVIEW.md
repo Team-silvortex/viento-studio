@@ -1,0 +1,681 @@
+# Function atlas: scoped recalibration
+
+Reviewed **2026-12-12**, source **0\.3\.5**, baseline commit `66600f4496d755213e25ccc03ca13d3d68dd05d6`.
+
+Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu\. Earlier scores and observations retain their own context\. Developer storage records a separate workflow\. Interrupted-save recovery and current installation remain open\. A separate workload audit compares six starter fixtures and checks browser composition in drama projects\. Existing gates and scores stay unchanged\. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace\. The atlas includes packaging evidence for source 0\.3\.6\. Source membership remains pinned to the reviewed 0\.3\.5 commit\.
+
+This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
+
+Baseline atlas SHA-256: `cdbb1de7e2b30548522c38fefead5de46e3749808ee2d47a1e7e07d2e36e7ca0`.
+
+## Current inventory
+
+| Baseline item | Count |
+| --- | ---: |
+| architectures | 11 |
+| functions | 225 |
+| implementations | 681 |
+| bindings | 897 |
+| cells | 3588 |
+| evidence | 4286 |
+| dependencies | 706 |
+| workflows | 196 |
+
+| Review item | Count |
+| --- | ---: |
+| contexts | 19 |
+| observations | 21 |
+| gates | 16 |
+| sourceMembership | 1 |
+| crossProjectEdges | 2 |
+
+Evidence categories **D / I / R / A / X / F are distinct classes, not a linear ladder**. A requested class must have its own explicitly passed observation in the exact gate context. A pinned source or a reported historical acceptance does not mean this review executed its tests; inspect provenance, tested revision, date and limitations. Reported and executed evidence hashes must match current repository file bytes. A source-inspection hash with a full source revision may instead match the exact local Git blob at that revision when the working-tree file has changed; no object is fetched. This preserves the original source observation and does not assert that old source equals current source. Repository links still open working-tree paths.
+
+## Explicit contexts
+
+### 0\.3\.5 source delivery and regression
+
+`source-0.3.5` · workload: Versioned Studio source, packaging boundaries and application regression · backend: No game-backend acceptance inferred from the complete application test runner · host: Node 24 with the prepared native Lese worker and isolated native Studio core · platform: Linux development host; no current installer acceptance · control: Version checks, application contracts and regression; no new author authority · artifact: Source release and retained runner receipts; no newly accepted Studio installer.
+
+Version scope: Source 0\.3\.5; exact release commit is the review baseline, not an attributed historical test revision
+
+### Existing Crystal Courtyard reference game
+
+`reference-godot-game` · workload: Edit and run the existing complete top-down collection reference · backend: Godot 4\.7\.2 audiofix1; adapter 0\.49\.0 in the retained report · host: Local HTTP editor, Chrome and native Godot windows under Xvfb/Mesa/XTest · platform: Recorded Linux software-rendered windows; physical hardware and sound are separate · control: Ordinary author editing, existing restricted Lese field control and injected gameplay input · artifact: Existing author project and relocated generated-project ZIP; neither is a standalone game.
+
+Version scope: 2026-12-02 post-0\.3\.2 working tree; historical result, not a 0\.3\.5 rerun
+
+### Blank-template one-collectible author task
+
+`blank-collection` · workload: Thirteen documents, Player/Token physics, two scene visits and one-time collection · backend: Godot 4\.7\.2 audiofix1 with the existing generated runtime · host: Real Chrome HTTP authoring; cached native Lese worker; separately built Godot window · platform: Recorded Linux Xvfb/Mesa/XTest route and three UI languages at 390 pixels · control: Ordinary reviewed GUI Save; same-context VM reads/pure parity; physics proposals tested separately · artifact: Twenty-eight author files and frozen generated project; no imported media.
+
+Version scope: 2026-12-07 development acceptance on 0\.3\.3 working tree, subsequently included in source 0\.3\.5
+
+### Complete 2D games authored from blank
+
+`full-blank-games` · workload: Complete Crystal Courtyard and a separate platformer, each with its own author project · backend: Primary Godot 2D path; no Bevy or 3D parity requirement · host: Built-in Studio authoring, ordinary source editor and explicit save/review · platform: Linux source workflow first; current installed acceptance is a different context · control: GUI and affected shared Lese semantics; no implied full automated author · artifact: Complete portable author closures with corresponding build/run records.
+
+Version scope: Complete first top-down game accepted on the 2026-12-07 source 0\.3\.5 working tree; separate platformer and full two-game archive/recovery gates remain open
+
+### Cross-launch game progress
+
+`progress-storage` · workload: At least one game progress item with identity, version and recovery outcomes · backend: Game runtime adapter, independently of author source and build cache · host: Explicit save-storage owner and actual exit/relaunch · platform: First Linux reference games; other hosts need their own evidence · control: Effect-specific progress operations; not existing session-only shared state · artifact: Versioned progress data separate from author archives, runtime observations and tools.
+
+Version scope: Runtime progress/recovery remains unaccepted; independent CLI/storage/read-control foundation is recorded in its own context and does not seed session shared state
+
+### Bounded sustained reference-game play
+
+`sustained-games` · workload: Each complete game played for at least thirty minutes beyond old cumulative thresholds · backend: Primary Godot runtime with explicit bounded admission and retention · host: Actual play session and monotonic runtime observations · platform: Linux reference-game sessions; no physical GPU requirement inferred · control: Gameplay execution and recovery; a longer timeout does not supply new semantics · artifact: Session identity, retained bounded observations and memory/lifecycle evidence.
+
+Version scope: Open 0\.4 and 0\.5\.0 gates; short development smoke tests do not qualify
+
+### Standalone Linux game distribution
+
+`standalone-linux` · workload: Deliver both complete games to a clean recipient environment · backend: Pinned Godot exporter and target templates, not a source-project launcher · host: Trusted export/build host and independent clean recipient environment · platform: Linux x86\_64, without installed Godot or Cargo · control: Explicit export task, cancel/result/inventory contract and artifact use · artifact: Standalone games with resource/font/license closure and checksums.
+
+Version scope: Open distribution gate; \.viento-build\.zip remains a generated source project
+
+### Current installed Studio candidate
+
+`installed-candidate` · workload: Repeat complete creation, recovery and delivery in the current installed candidate · backend: Actual supported tools and generated games, accepted independently · host: Installed Studio application and target desktop host · platform: Linux first; Windows, macOS and Android require separate contexts · control: Installed authoring and explicit build/delivery; source tests grant no installed authority · artifact: Current installer identity/digest and installation/use records.
+
+Version scope: Current source is 0\.3\.5; last separately accepted local installation is 0\.2\.0
+
+### Finite Bevy data-project entry
+
+`bevy-data-finite` · workload: Headless data-project entry replay and ordered acceptance cases · backend: Bevy data runtime 0\.3\.0 using Bevy 0\.19\.1 in the retained report · host: Local HTTP/Chrome and prepared trusted headless data runtime · platform: Historical Linux headless data scope; no Rust-author, graphics, physics, audio or mobile parity · control: Finite entry replay and saved acceptance cases for a data-project assembly · artifact: Frozen data-project builds and source delivery; recipient tool required.
+
+Version scope: Historical project-entry suite; not a current 0\.3\.5 backend rerun
+
+### Finite Bevy Rust author behavior
+
+`bevy-rust-finite` · workload: Rust own-instance fixed-step behavior, source repair and relocated Cargo-source delivery · backend: Bevy Rust adapter 0\.2\.0 using Bevy 0\.19\.1 in the retained report · host: Local HTTP/Chrome and trusted locked offline Cargo toolchain · platform: Historical Linux headless Rust scope; no data-project assembly, graphics, physics, audio or mobile parity · control: Finite callbacks move only their own admitted instance and publish bounded events · artifact: Cargo source with lockfile; recipient matching tools and dependency cache required.
+
+Version scope: 2026-10-13 post-0\.1\.2 fixed-step slice; not current 0\.3\.5 Rust-backend reacceptance
+
+### Bounded native/WASM domain conformance
+
+`native-domains` · workload: Exact-source JSON Pointer locations and measured bridge costs · backend: Shared Rust native CLI and release WASM; no replacement Studio host · host: Node/native conformance and ordinary browser source navigation · platform: Recorded Linux native/WASM carriers; no ns-nova, GPU or whole-World claim · control: Read-only bounded source query, with original bytes and revision ownership · artifact: Core build/provenance receipts and local profile data; no installed application.
+
+Version scope: Post-0\.3\.3 development evidence later included in 0\.3\.5; profile is not a speedup acceptance
+
+### Restricted Lese Studio control
+
+`lese-reviewed` · workload: Saved-World inspection/pure edits/reviewed proposals plus a separately granted task-read scope · backend: Pinned official native Lese compiler/VM, carrier protocol 4 · host: Trusted Node operation host; GUI owns explicit review and application · platform: Recorded Linux native worker; no enabled browser WASM, AI chat or native Studio GUI · control: 32 World operations: 23 read, 6 pure, 3 propose; independent 3 host-task reads; no program-callable apply · artifact: Official SDK pin, domain proposal receipts and explicit single-dispatch author publication.
+
+Version scope: Lese pin 1122a926b1aa80973dc526dc17180d39ff1fa577; local source 0\.3\.5 catalogue, with historical per-slice execution evidence
+
+### Future Nuis/ns-nova Studio integration
+
+`ns-nova-research` · workload: Replaceable native host and domain implementation while preserving author meaning · backend: Nuis/ns-nova/yalivia candidate native architecture; no callable accepted provider · host: Future trusted native host; current JS/Node/Web/Tauri implementation remains · platform: No target device or GPU workload accepted · control: Candidate domain/host contracts only; no approved cross-project API or automatic authority · artifact: Research design, future conformance fixtures and independently accepted native artifacts.
+
+Version scope: Unimplemented research direction; producer revision and actual joint execution are unknown
+
+### Independent progress storage and narrow read control
+
+`progress-storage-foundation` · workload: Explicit stable profile, selected scalar checkpoint, separate CLI processes, conservative interrupted-owner diagnosis and actual VM reads · backend: Backend-independent JavaScript contract and Node filesystem adapter; no Godot/Bevy restore or save-game callback · host: Explicit local inspect/review/apply CLI; optional single-profile service binding; independent Lese read-only registry and native Rust worker · platform: Recorded Linux local filesystem and controlled child processes; no graphical editor or current installed candidate acceptance · control: One-shot reviewed CAS publication belongs to the local storage host; three independently granted progress reads do not write, recover, operate World or control jobs · artifact: Isolated application player-data record and retained source/test receipts; not an author archive, generated game, released installer or portable player-save delivery.
+
+Version scope: 2026-12-07 source 0\.3\.5 working tree with exact frozen inputs; generated-game Continue and executable recovery remain open
+
+### Hosted Godot progress across separate processes
+
+`progress-hosted-godot` · workload: Explicit profile and ordinary saved fixture with one selected high score, pause and launch from a relocated build · backend: Generated Godot assembly 0\.50\.0, independent progress port 1, Godot 4\.7\.2 · host: Node 24 interactive project CLI, isolated local slot, separate read-only Rust worker · platform: Linux x86\_64, headless gameplay logic · control: Visit-bound behavior, observed session revision, explicit run grant and independent Lese read scope · artifact: Frozen build and external data directory, with hashes for inputs, tool and worker.
+
+Version scope: 2026-12-12 development run on the 0\.3\.5 working tree, with no new release or installer
+
+### Crystal Courtyard in-game checkpoints
+
+`topdown-progress-window` · workload: Reference game, two player saves, relaunch, completion and external slot changes · backend: Godot 4\.7\.2, adapter 0\.50\.0, independent progress port 1 · host: Node 24 interactive CLI, explicit external profile, separate read-only Rust worker · platform: Linux x86\_64, private Xvfb displays and focused XTest keyboard input · control: Ordinary authored menu and retry, unhandled S action, host receipts and independent revision-bound Lese reads · artifact: Frozen project and external player slot\. Build inventory, author hashes and selected screenshots are recorded\..
+
+Version scope: 2026-12-12, 0\.3\.5 working tree\. No new release or installation\.
+
+### Cross-starter action and output audit
+
+`workload-starters` · workload: One representative object from each built-in starter\. Add a declared Scene2D to the literature fixture\. · backend: Local editor services without engine execution · host: Node 24 services, test DOM and separate real Rust worker · platform: Linux x86\_64 · control: World preview and apply in temporary workspaces, dialog reads, build discovery, snapshot capture, document export and Lese reads · artifact: HTML and author ZIP entry checks, mixed-project plan and recorded dialog selections.
+
+Version scope: 0\.3\.5 working tree on 2026-12-12, outside the released source baseline
+
+### Drama editor with partial host capabilities
+
+`workload-drama-browser` · workload: Separate drama fixtures with missing, future and revised declarations and an optional export provider · backend: Local editor services without engine execution · host: Chrome 159 and Node 24 HTTP editor in isolated workspaces · platform: Linux x86\_64 · control: Ordinary editor, project settings and explicit read in the Lese console · artifact: Browser check records and file digests.
+
+Version scope: 0\.3\.5 working tree on 2026-12-12, outside the released source baseline
+
+### Explicit choices in drama and blank projects
+
+`workload-choice-browser` · workload: Save a recipe alongside drama text\. Create, reuse and edit game projections in blank projects and run inherited settings\. · backend: No engine for the drama project\. Godot 4\.7\.2 audiofix1 for the blank-project checks\. · host: Chrome 159 and the Node 24 HTTP editor in disposable workspaces · platform: Linux x86\_64 · control: Ordinary forms, projection preview and apply, recipe review, document Save and project jobs · artifact: Registered sources, retained browser results and bounded Godot observations.
+
+Version scope: 0\.3\.5 working tree on 2026-12-12, after the initial starter audit
+
+## Scoped observations
+
+### release-regression
+
+Context: **0\.3\.5 source delivery and regression** (`source-0.3.5`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Retained source-release application run: 10563 tests, 9897 passes, 666 conditional skips and zero failures; separate offline native core reports 425 passes\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5; observation date: 2026-12-07. Command: node scripts/check-project\.mjs --app-only.
+
+Evidence: [docs/test-results/release-0\.3\.5/README\.md](../docs/test-results/release-0.3.5/README.md) (SHA-256 `4d0a20ce8e5ff674768dcab8d9e7afc2d229f7cece147e4bbb885703aacece2d`); [docs/test-results/release-0\.3\.5/application-result\.json](../docs/test-results/release-0.3.5/application-result.json) (SHA-256 `b51d9f9afa1567af308c303be4918c2b82cb4382d4b3bd3ebe75ccfd81328618`); [docs/test-results/release-0\.3\.5/core-tests-result\.json](../docs/test-results/release-0.3.5/core-tests-result.json) (SHA-256 `631d9cbad6797ecabe7d303985166f91c6d99259a5e5d66c547f2aff1904a6b6`).
+
+Limitations: This recalibration reads retained records; it does not rerun the commands\.; Conditional skips remain unaccepted optional tool/device scenarios\.; Feature runs, browser assertions, native events and Rust counts are not added to the application count\.; No exact final test-tree Git revision is asserted; the release record predates the final commit\.
+
+### release-inclusion
+
+Context: **0\.3\.5 source delivery and regression** (`source-0.3.5`). Categories: **I**. Outcome: **recorded**. Provenance: **reported**.
+
+Source 0\.3\.5 includes the previously working-tree helpers, native query, saved requirements and backend/resource boundaries; nine authoritative version carriers agree\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5; observation date: 2026-12-07. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.3\.5/README\.md](../docs/test-results/release-0.3.5/README.md) (SHA-256 `4d0a20ce8e5ff674768dcab8d9e7afc2d229f7cece147e4bbb885703aacece2d`); [docs/test-results/release-0\.3\.5/version-audit\.json](../docs/test-results/release-0.3.5/version-audit.json) (SHA-256 `fe66ad9fb7eac88acb09e09e6ddb60936a70d2a2e26eba992cbefa283b0c1bb2`); [docs/test-results/release-0\.3\.5/atlas-audit\.json](../docs/test-results/release-0.3.5/atlas-audit.json) (SHA-256 `dcf56116951c5d44983fc0148ff9cd0a1d3471b7502d633a3f7af133044f8a4c`).
+
+Limitations: Source membership is separate from historical maturity cells and installed delivery\.; The release atlas audit intentionally preserves all preceding function objects, scores, reasons and workflows\.; A versioned source release is not an accepted built installer or standalone game artifact\.
+
+### reference-game-flow
+
+Context: **Existing Crystal Courtyard reference game** (`reference-godot-game`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Existing reference author workflow plus original and relocated generated-project windows: collection, gate, damage, outcomes, menus, pause and in-play restart; each native route has seven visits, fifteen stages and 137 admitted events\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.2 working tree; observation date: 2026-12-02. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/topdown-game-flow/README\.md](../docs/test-results/topdown-game-flow/README.md) (SHA-256 `a5ba0d0e17d27cd9c862d09ef3bab65ca21eda5767d05106428b772178642cd6`); [docs/test-results/topdown-game-flow/native/verification\.json](../docs/test-results/topdown-game-flow/native/verification.json) (SHA-256 `00568557ed7cc1d6572f874eea186662f9fe5488ccb7da581927ac56f74d3b0b`).
+
+Limitations: Starts from an existing editable reference project, not a blank author task\.; Generated-project ZIP needs Godot; no standalone game or current installed candidate acceptance\.; Software rendering and injected keyboard/mouse input do not prove physical GPU, input device or speaker output\.
+
+### blank-two-body-collection
+
+Context: **Blank-template one-collectible author task** (`blank-collection`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Ordinary blank-template creation yields thirteen documents/twenty-eight author files, one two-body physics Save, twenty-four real VM read/pure runs and a Godot window with five keyboard stages and twenty-two events; a second crossing does not rescore\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: 2026-12-07. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-physics2d-multibody-creation/README\.md](../docs/test-results/scene-physics2d-multibody-creation/README.md) (SHA-256 `7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9`); [docs/test-results/scene-physics2d-multibody-creation/verification\.json](../docs/test-results/scene-physics2d-multibody-creation/verification.json) (SHA-256 `fd5fe3b87ad13daee090342e592ed576b8d3bce60f96a970741fd799ee945e18`).
+
+Limitations: The harness initializes only official blank project boilerplate; native project-library creation is not tested\.; Reference TXT is explicitly reused through the ordinary editor; this is not creation of gameplay logic from nothing\.; door\_open is shared state only; no actual door, damage, win/loss, full menu/restart/pause, imported media or delivery acceptance\.; The same GUI author closure supplies VM reads/pure parity; this is not an independent autonomous VM from-blank author project\.
+
+### bevy-data-entry-suite
+
+Context: **Finite Bevy data-project entry** (`bevy-data-finite`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Historical data-backend project-entry suite: actual headless engine runs succeed while deliberately different expectations yield one failed and one passed case; the ordered suite correctly reports failed acceptance\.
+
+Tested source revision: Unknown / not recorded; source version: Unknown / not recorded; observation date: Unknown / not recorded. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/bevy-project-runtime-suite/README\.md](../docs/test-results/bevy-project-runtime-suite/README.md) (SHA-256 `645c83146b3cb53e98a55e85002803f8ccc1e09dd4d81fc09d3967ba05d51377`); [docs/test-results/bevy-project-runtime-suite/browser\.json](../docs/test-results/bevy-project-runtime-suite/browser.json) (SHA-256 `9cd39573a29374ecebd3d74e276ddb556c8606454daf42c2bfea435633fc9e05`).
+
+Limitations: The expected failing case is a successful negative acceptance test, not evidence that this scoped regression failed\.; Only the finite entry and data-project channel is established; no keyboard/window, physics, graphics, audio or Rust project-assembly parity\.; The report does not identify an exact Studio source Git revision or observed date\.
+
+### bevy-rust-fixed-step
+
+Context: **Finite Bevy Rust author behavior** (`bevy-rust-finite`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Historical Rust fixed-step slice reports sixteen actual native cases, seventeen runtime unit cases and browser authoring/repair/relocated Cargo-source delivery for bounded own-instance movement\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.1\.2 working tree; observation date: 2026-10-13. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/bevy-rust-fixed-step/README\.md](../docs/test-results/bevy-rust-fixed-step/README.md) (SHA-256 `e40aaaf9b7ee0b66f50d4e31e38c18f1e91c5462bed69eb99c04a63998866cb5`); [docs/test-results/bevy-rust-fixed-step/summary\.json](../docs/test-results/bevy-rust-fixed-step/summary.json) (SHA-256 `2259761ffd66ca6428e03a22bc4c93ed877da6495ef1a8ea0138e2c641273c25`).
+
+Limitations: The then-current product was 0\.1\.2 with uncommitted fixed-step changes; no current 0\.3\.5 rerun is claimed\.; Two 0\.25-second steps and finite event budgets are not sustained gameplay\.; Cargo source still needs recipient tools/dependency cache; Rust channel project assembly and graphics/physics/audio remain outside this route\.
+
+### native-query-conformance
+
+Context: **Bounded native/WASM domain conformance** (`native-domains`). Categories: **I / R**. Outcome: **passed**. Provenance: **reported**.
+
+Bounded shared Rust JSON source query, native/WASM conformance, saved-source/CLI/VM integration and browser navigation preserve original token locations and revision ownership\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: Unknown / not recorded. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-json-source-query/README\.md](../docs/test-results/native-json-source-query/README.md) (SHA-256 `cded62c2e1da39f11a24849bedf95ed959babac87b8635b12d71cec37b0daf85`); [docs/test-results/native-json-source-query/verification\.json](../docs/test-results/native-json-source-query/verification.json) (SHA-256 `b229df61cbfcf31be4477ac06cbe37ad762f2cdcdcc5c31b7fb1c79eac29398a`); [docs/test-results/native-json-source-query/core-final\.json](../docs/test-results/native-json-source-query/core-final.json) (SHA-256 `cb2ff537ece614257593ec87e30b7fdb2a7b95378f0351d792d7f9e41c8d488c`).
+
+Limitations: The starting Git commit in the report is not the post-change executed tree; exact sourceRevision remains unknown\.; Most World/build planning, generic parsers, source IO and GUI remain in JS/Node/current hosts\.; This proves a narrow deterministic domain, not a native Studio host, large-project capacity or whole-engine migration\.
+
+### native-query-profile
+
+Context: **Bounded native/WASM domain conformance** (`native-domains`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Retained local measurement completed: all twelve warm WASM bridge groups were slower than the generic JS comparison\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: Unknown / not recorded. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/native-json-source-query/profile/attempt-1/profile\.json](../docs/test-results/native-json-source-query/profile/attempt-1/profile.json) (SHA-256 `cf4577de54316b1a88fee0c8c6a79388e3cbd06c35e8c90018549519d340b90a`); [docs/test-results/native-json-source-query/acceptance/profile-notes\.json](../docs/test-results/native-json-source-query/acceptance/profile-notes.json) (SHA-256 `7d74305485f4af50129faf183cfe4916c9721747ab856cfcbe110710fdddb962`); [docs/test-results/native-json-source-query/README\.md](../docs/test-results/native-json-source-query/README.md) (SHA-256 `cded62c2e1da39f11a24849bedf95ed959babac87b8635b12d71cec37b0daf85`).
+
+Limitations: A completed measurement is not a performance-improvement gate\.; Debug native process/startup costs and release WASM are different carriers; no controlled release latency, RSS, throughput or capacity acceptance\.
+
+### lese-physics-contract
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **reported**.
+
+Current 32-operation World registry and separately granted first-physics proposal reuse domain preview/publication; retained tests cover permission/source/receipt boundaries and explicit single-dispatch application\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: 2026-12-07. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/scene-physics2d-multibody-creation/README\.md](../docs/test-results/scene-physics2d-multibody-creation/README.md) (SHA-256 `7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9`); [docs/test-results/scene-physics2d-multibody-creation/verification\.json](../docs/test-results/scene-physics2d-multibody-creation/verification.json) (SHA-256 `fd5fe3b87ad13daee090342e592ed576b8d3bce60f96a970741fd799ee945e18`); [scripts/vendor/leselang/provenance\.json](../scripts/vendor/leselang/provenance.json) (SHA-256 `db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e`).
+
+Limitations: The pin is the implementation currently consumed, not a newly ratified team-wide API\.; The twenty-four author VM read/pure calls are separate from the independently tested physics proposal\.; Only property\.set, behavior\.create and physics2d\.create proposal publishers are exposed; no arbitrary writer, program apply, full-game automation or build/delivery control\.; The existing 4096-byte complete String budget can restrict body count before the GUI limit; current World registry is full\.
+
+### lese-owned-task-reads
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Three separately granted task reads use the exact host-owned job without World capture; real VM acceptance checks read policy, ownership and bounded complete scalars\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: Unknown / not recorded. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/project-job-output/README\.md](../docs/test-results/project-job-output/README.md) (SHA-256 `4e6da441f7a532a4eb841fe6d2db608e9cf956a9c156a1d6c4dbd66744a53d58`); [docs/test-results/project-job-output/lese-summary\.json](../docs/test-results/project-job-output/lese-summary.json) (SHA-256 `bb8a2658ec37d0d8fc82896dc542da0a6379710119331b48e29dd5c1a863f64d`); [docs/test-results/project-job-output/review-lese\.json](../docs/test-results/project-job-output/review-lese.json) (SHA-256 `e257436f38964da4ff2c8d3867feea590705f1a74645abac59398605dd079238`).
+
+Limitations: The ordinary transport fixture is deterministic and is not Godot; the actual Godot regression is a separate route\.; These reads neither start nor cancel execution; canceling the VM reader does not cancel the job\.; Graphical Lese console remains World-only, and CLI does not discover another process task\.
+
+### native-direction
+
+Context: **Future Nuis/ns-nova Studio integration** (`ns-nova-research`). Categories: **D**. Outcome: **recorded**. Provenance: **reported**.
+
+Recorded replaceable native direction preserves identities, revisions, restricted command effects, observation and recovery rather than freezing DOM/HTTP/JS layouts\.
+
+Tested source revision: Unknown / not recorded; source version: Unknown / not recorded; observation date: Unknown / not recorded. Command: Unknown / not recorded.
+
+Evidence: [docs/adr/0008-native-nuis-and-bootstrap-runtime\.md](../docs/adr/0008-native-nuis-and-bootstrap-runtime.md) (SHA-256 `7fbaba85e92b981b584f0d7cefc525b70890bb4d951a5727797b2c46381fde60`); [docs/adr/0009-progressive-native-studio\.md](../docs/adr/0009-progressive-native-studio.md) (SHA-256 `07745d96ec9802d0879a800dd1a66949295f53e6f5b829f3380b7aa34b1d1a88`).
+
+Limitations: Design intent is not an available Nuis/ns-nova implementation, approved cross-project API, hardware capability or joint acceptance\.; No producer revision, callable native provider, device identity or current integrated artifact is established\.
+
+### current-source-membership
+
+Context: **0\.3\.5 source delivery and regression** (`source-0.3.5`). Categories: **I**. Outcome: **recorded**. Provenance: **source-inspection**.
+
+This review compares all 57 implementation paths associated with the nine working-tree-labelled functions, VERSION and three retained release records byte-for-byte against current Git HEAD 66600f4496d755213e25ccc03ca13d3d68dd05d6\. All 61 paths are present and exact; VERSION is 0\.3\.5\. This is current source inclusion, not a replay of any historical feature run\.
+
+Tested source revision: 66600f4496d755213e25ccc03ca13d3d68dd05d6; source version: 0\.3\.5; observation date: 2026-12-07. Command: Read Git HEAD and VERSION; compare git show HEAD:path with current bytes for the declared 61 paths\..
+
+Evidence: [crates/viento-studio-core/src/json\_source\_query\.rs](../crates/viento-studio-core/src/json_source_query.rs) (SHA-256 `3d0a5b43388aed987697bf3c7fcf4ccdf8531b5f41c45717a277c45c2635ef1d`); [crates/viento-studio-core/src/lib\.rs](../crates/viento-studio-core/src/lib.rs) (SHA-256 `e91ae2ee99215746c0db20dc3d2f655f430bd838da7d72f6af71951d9cfedb00`); [crates/viento-studio-core/src/scene\_source\.rs](../crates/viento-studio-core/src/scene_source.rs) (SHA-256 `71fb6eff01a2cc5d18ebbd7d5c5cf01400802490aca0758717eddbacdb1f6639`); [engine/diagnostic-source-locations\.mjs](../engine/diagnostic-source-locations.mjs) (SHA-256 `d2213e00bce4331b54cbd4a9d39b7b0ed95d54caf24629a0a86217dc4497fb61`); [engine/json-source-query-contract\.mjs](../engine/json-source-query-contract.mjs) (SHA-256 `d0b660f285022c0732e3c97817a8adb1f98ed5e4f4242554d27706912d3cfee1`); [engine/json-source-query\.mjs](../engine/json-source-query.mjs) (SHA-256 `9cbd542c1dc0f6bc418dabeb709e87be0d88c350a260f881b907bbad36ab7b86`); [engine/leselang-control-manifest\.mjs](../engine/leselang-control-manifest.mjs) (SHA-256 `9e016e1d41546bfa29966631d13612003f23ebf3509a361f508ddbeda17e9949`); [engine/leselang-control\.mjs](../engine/leselang-control.mjs) (SHA-256 `6815e12c43fa3b228bd948d80e5b8543ef3baa06870841e305592d513d81770c`); [engine/project-capabilities\.mjs](../engine/project-capabilities.mjs) (SHA-256 `89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb`); [engine/project-job-output\.mjs](../engine/project-job-output.mjs) (SHA-256 `cc140e45410ac63b2888233b4912a5db72d89728c7fda224cfdae06efa061750`); [engine/project-menu-item-edit\.mjs](../engine/project-menu-item-edit.mjs) (SHA-256 `75bd6cb6cca107ab05e4a5bb5a6554eb17c39ae3163afbd267c55b811ac1121c`); [engine/scene-behavior-create-menu\.mjs](../engine/scene-behavior-create-menu.mjs) (SHA-256 `1b6c96fef336d272609a616ca9c974e97f32f1a808761cc6e767ef8a1f63dbe0`); [engine/scene-behavior-create-references\.mjs](../engine/scene-behavior-create-references.mjs) (SHA-256 `aa6da9b53a0ec9f685ba83e76b9411d266dba0346335da1dabdd9e9ed88a83be`); [engine/scene-preview-image-resources\.mjs](../engine/scene-preview-image-resources.mjs) (SHA-256 `89de7403e48b2d670fd6cba8161c527c90f81ec348575ea49a6b777f31809c71`); [engine/scene-source-layout\.mjs](../engine/scene-source-layout.mjs) (SHA-256 `08b50cac5d24b08ba6c1b260cb6be39c4dc31d76aa0a72d39db32b03cde7b816`); [engine/scene-source-task\.mjs](../engine/scene-source-task.mjs) (SHA-256 `f8a120019b54b8d0b2517779cc44e0715c6693e89aa79c680a578a96cec4a042`); [engine/studio-core\.mjs](../engine/studio-core.mjs) (SHA-256 `f252efb7c3efce9923150214456e4b0d93e84e9d6c07b0305a29e0fa93149bee`); [engine/studio-modules\.mjs](../engine/studio-modules.mjs) (SHA-256 `ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62`); [engine/world-query\.mjs](../engine/world-query.mjs) (SHA-256 `61c18be54584c5226c54f625a823a79d2f7e307842e5ec4a5389944087e1aded`); [engine/world-source-query\.mjs](../engine/world-source-query.mjs) (SHA-256 `cb84070e73155a88e235ae5d82124fa1977eef9cd9672a665123caec049def80`); [scripts/adapters/node-build-snapshot\.mjs](../scripts/adapters/node-build-snapshot.mjs) (SHA-256 `0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3`); [scripts/adapters/node-execution-backends\.mjs](../scripts/adapters/node-execution-backends.mjs) (SHA-256 `5e34f7eefca60e20ecbc16db3cd525b4dc3831a227d6c4ddccbee5a2e695033d`); [scripts/adapters/node-world-projection\.mjs](../scripts/adapters/node-world-projection.mjs) (SHA-256 `65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1`); [scripts/leselang\.mjs](../scripts/leselang.mjs) (SHA-256 `526994ff53b96e777ce4d92455dadbf3fb22da69f10b7d778e909a9e006fd0c9`); [scripts/lib/doc-api-service\.mjs](../scripts/lib/doc-api-service.mjs) (SHA-256 `a9ac94eeb93cf0a31675c245d9144c2640f6faa23c7f6641b4ab9ee58c2e6c5d`); [scripts/lib/doc-server-routes\.mjs](../scripts/lib/doc-server-routes.mjs) (SHA-256 `23071f2c0da74c4232d71f170097b27169dc41e767fae3ec348e5d166499325c`); [scripts/lib/leselang-service\.mjs](../scripts/lib/leselang-service.mjs) (SHA-256 `2f23f6ad81412ad17bf11463e16562f450d1f99947696b25d915742756bbbccc`); [scripts/lib/project-build-service\.mjs](../scripts/lib/project-build-service.mjs) (SHA-256 `10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771`); [scripts/lib/scene-behavior-creation-service\.mjs](../scripts/lib/scene-behavior-creation-service.mjs) (SHA-256 `955ad5611628cebd3d01d1bf4a0059c46948f569db4a19fa211d4b71506c131c`); [scripts/lib/studio-world-read-services\.mjs](../scripts/lib/studio-world-read-services.mjs) (SHA-256 `252630307f983d4f6e2c5fe8de27b5b4158229a4dfcde676068d57d017367e0c`); [scripts/lib/world-snapshot-reader\.mjs](../scripts/lib/world-snapshot-reader.mjs) (SHA-256 `7806a85e95cf4dae8e08ac83b15c1275d9d247d9d8e29a8a226f87149040e1b0`); [scripts/tests/leselang-menu-state-values\.test\.mjs](../scripts/tests/leselang-menu-state-values.test.mjs) (SHA-256 `677fe8980ff25d6d3229cf3402af8fd71fe94c42c60f993fff4901d07f2d38ba`); [scripts/tests/project-menu-state-values-ui\.test\.mjs](../scripts/tests/project-menu-state-values-ui.test.mjs) (SHA-256 `ee48ffd144377d9469837c22fe15e51eacd9dde8285f1384456acf87bd130628`); [scripts/tests/project-menu-values-edit\.test\.mjs](../scripts/tests/project-menu-values-edit.test.mjs) (SHA-256 `72b25b8acd3df00a38a6a9336613d63ea034908b5c14d18e65c5c9a5f5d0b21f`); [scripts/tests/scene-behavior-create-menu-ui\.test\.mjs](../scripts/tests/scene-behavior-create-menu-ui.test.mjs) (SHA-256 `74c8687aea7df520af54fd69e0f90d236d7f12118cfcb8a19f3309f47ac2b2be`); [scripts/world\.mjs](../scripts/world.mjs) (SHA-256 `d073a37b87adbd6bdb2cd6ca4eaeaa8776ad1cc5f93daa3173581b63bf544c04`); [web/editor-layout\.css](../web/editor-layout.css) (SHA-256 `aa9cb05205bd5652b8bed6a2e439cff68cbe7a5543297c43ccbf7293e109b74c`); [web/i18n/en\.js](../web/i18n/en.js) (SHA-256 `d4c9d0faa9530091e40050a49b2c1783fce709b69c83f61d49c9baca54ae007c`); [web/i18n/ja\.js](../web/i18n/ja.js) (SHA-256 `746308acfa42d86061606dea525da91764f490a8abeec552bcf979093781bb10`); [web/modules/app-project-build\.js](../web/modules/app-project-build.js) (SHA-256 `a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc`); [web/modules/app-project-capabilities\.js](../web/modules/app-project-capabilities.js) (SHA-256 `3c8bed96469fff86a1f69c6ffa4eb12b338bb37e0f370cc598cb8a39571ad066`); [web/modules/app-project-job-output\.js](../web/modules/app-project-job-output.js) (SHA-256 `aa988bd4008baa174d6efd00a699eda6390070ffc0ed53d9ebba8f06b5344fe6`); [web/modules/app-project-menu-state-values\.js](../web/modules/app-project-menu-state-values.js) (SHA-256 `29ccbf4c431cbc8fbc20c3101531a84c6646ffccb48772d7de6a8fd39d74f1e7`); [web/modules/app-project-settings\.js](../web/modules/app-project-settings.js) (SHA-256 `f901701f50280cc38e1dfaf422a6ead5fe2ab00a48d37020731c02cca3495794`); [web/modules/app-runtime\.js](../web/modules/app-runtime.js) (SHA-256 `fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a`); [web/modules/app-scene-behavior-create-menu\.js](../web/modules/app-scene-behavior-create-menu.js) (SHA-256 `7b9265d9aca7f5a9acffd473a6caec1175fe1e64b1110379f03c33c72875698f`); [web/modules/app-scene-behavior-create\.js](../web/modules/app-scene-behavior-create.js) (SHA-256 `ec6db1416712bdb0f97d618c06f48335394d664c119ad0182423b811cca53b04`); [web/modules/app-scene-composition-batch-layout\.js](../web/modules/app-scene-composition-batch-layout.js) (SHA-256 `e7fd46578725729ec52e3cf22abe1f29e77d606c8ba3c5171b2d8f41012b3b58`); [web/modules/app-scene-composition-layout\.js](../web/modules/app-scene-composition-layout.js) (SHA-256 `18bc3d8a4365ce08c43298b1171f585b245af38c531336130841dcf4b5b901f9`); [web/modules/app-scene-layout\.js](../web/modules/app-scene-layout.js) (SHA-256 `d0de7d4425175e75d671b7efb8143829a7b60277d1147b432779bd052d5cea51`); [web/modules/app-scene-preview\.js](../web/modules/app-scene-preview.js) (SHA-256 `a381b8aedddd5b71d534e9fe42c0d5fe883ea7fe7fc9a826b975e31c9324700a`); [web/modules/app-studio-core\.js](../web/modules/app-studio-core.js) (SHA-256 `286ec389dd91ae6d71a354d80e541bbe639eaa427141ea3a55bf31f9788aedcf`); [web/modules/scene-preview-image-resources\.js](../web/modules/scene-preview-image-resources.js) (SHA-256 `aec8136d009ac2736c47fcb544b830b690d251bea6fb135934f7d308f63b8e61`); [web/modules/scene-source-tasks\.js](../web/modules/scene-source-tasks.js) (SHA-256 `dbd60721aeb8b794dcd40850e5b442ebc26806617e9f406d25cc94a1b703ede4`); [web/modules/scene-source-worker\.js](../web/modules/scene-source-worker.js) (SHA-256 `3c54bbd7423e5675e01e5bd7ef21ddd3b6a03e1375468a64570b75cbd1f45841`); [web/modules/studio-core-loader\.js](../web/modules/studio-core-loader.js) (SHA-256 `87c2606802e1a3434ba76dc91cfcf1c63fc69d1bcd606ca8a0405d790c644f11`); [web/scene-behavior-create\.css](../web/scene-behavior-create.css) (SHA-256 `e62d82943282499858fb65b0a467239f364aa10feae984d1f55f1640f0223b00`); [docs/test-results/release-0\.3\.5/README\.md](../docs/test-results/release-0.3.5/README.md) (SHA-256 `4d0a20ce8e5ff674768dcab8d9e7afc2d229f7cece147e4bbb885703aacece2d`); [docs/test-results/release-0\.3\.5/atlas-audit\.json](../docs/test-results/release-0.3.5/atlas-audit.json) (SHA-256 `dcf56116951c5d44983fc0148ff9cd0a1d3471b7502d633a3f7af133044f8a4c`); [docs/test-results/release-0\.3\.5/version-audit\.json](../docs/test-results/release-0.3.5/version-audit.json) (SHA-256 `fe66ad9fb7eac88acb09e09e6ddb60936a70d2a2e26eba992cbefa283b0c1bb2`); [VERSION](../VERSION) (SHA-256 `d5d1d767be9218f02ebda081a83a2b2fede85055e910e5a94a09329966486fcc`).
+
+Limitations: Read-only source inspection; no tests, build, VM, engine or installer executed by this observation\.; Membership records versioned source inclusion only; historical maturity scores, proof scopes, installed readiness and execution contexts are unchanged\.
+
+### full-blank-gui-vm
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Official blank boilerplate with no documents/assets/registrations is extended through ordinary Chrome controls into 32 documents, nine imported assets, four scenes, fourteen instances, eleven physics bodies and seventeen behavior bindings\. Save/reopen and the real GUI Godot build pass\. Eighty-nine actual Rust-worker reads/pure comparisons use this exact author World; three 390-pixel UI languages pass\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-07. Command: VIENTO\_LESELANG\_WORKER=&lt;trusted cached worker&gt; VIENTO\_GODOT\_BIN=&lt;pinned tool&gt; VIENTO\_FULL\_BLANK\_TOPDOWN\_OUTPUT=&lt;fresh /tmp output&gt; node scripts/tests/full-blank-topdown-smoke\.mjs &lt;Chrome&gt;.
+
+Evidence: [docs/test-results/full-blank-topdown/README\.md](../docs/test-results/full-blank-topdown/README.md) (SHA-256 `7a90b9792e164f4b15a1efae40dc825afffdb10deac3676d0a84d7fc4a8dee26`); [docs/test-results/full-blank-topdown/verification\.json](../docs/test-results/full-blank-topdown/verification.json) (SHA-256 `491e3365b206a0e593f03f6e9587432bd3f8c86c3f0847cf224c95e6e8cffec0`).
+
+Limitations: The base commit is 66600f4496d755213e25ccc03ca13d3d68dd05d6; the new uncommitted drivers are pinned by actual frozen input hashes, not an invented tested Git revision\.; Harness initialization of official boilerplate does not establish installed/native project-library creation\.; Three public ordinary TXT programs and nine CC0 media are explicitly reused via the editor/file picker; no prepared scene, behavior or registration is injected\.; Same-project VM reads/pure parity produce no author writes or proposals; full autonomous Lese creation and host-task execution remain unmapped\.; Camera/rotation are authored and build-included; separate rendered camera-follow/rotation assertions are outside this observation\.; Four failed harness attempts and the reference-copy native preflight are diagnostic only, not counted as successful author runs\.
+
+### full-blank-native-source-artifact
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The exact 84-file GUI-authored closure supplies both actual Godot routes\. Original and relocated source-project ZIP each complete seven visits/eighteen stages/137 admitted events: real locked/open gate, collect/damage, victory/failure, retries, pause/focus/release and HUD\. Each admits four pickup plays, three hurt plays and one saved Win cue\. The retained 338574-byte ZIP passes manifest/inventory verification, extraction/import and repeated use while staged original roots are unavailable\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-07. Command: xvfb-run -a -s "-screen 0 1280x800x24" env VIENTO\_GODOT\_BIN=&lt;pinned tool&gt; node scripts/tests/full-blank-topdown-native-smoke\.mjs &lt;final browser author /tmp root&gt; &lt;fresh /tmp output&gt;.
+
+Evidence: [docs/test-results/full-blank-topdown/README\.md](../docs/test-results/full-blank-topdown/README.md) (SHA-256 `7a90b9792e164f4b15a1efae40dc825afffdb10deac3676d0a84d7fc4a8dee26`); [docs/test-results/full-blank-topdown/verification\.json](../docs/test-results/full-blank-topdown/verification.json) (SHA-256 `491e3365b206a0e593f03f6e9587432bd3f8c86c3f0847cf224c95e6e8cffec0`); [docs/test-results/full-blank-topdown/native/full-blank-topdown\.viento-build\.zip](../docs/test-results/full-blank-topdown/native/full-blank-topdown.viento-build.zip) (SHA-256 `c73be7a7c62048b48c26f42ccc834415857a204c26800ebcf7026b7c96a42e9e`).
+
+Limitations: Artifact A is the retained generated Godot source-project ZIP with the pinned engine required; it is not engine-free standalone export, a full author-archive restore or a Studio installer\.; A read-only observer entry inherits the actual generated outer runtime; all 119 original generated files and author scripts remain unchanged\. The uninstrumented main-scene entry is not separately exercised\.; The independent browser-retained author root remains available and byte-exact; only the separately staged author/build roots are made unavailable during relocation\.; Software-rendered Linux Xvfb/Mesa with XTest keyboard/mouse/focus does not establish physical GPU/device/speaker acceptance\.; Short finite sessions do not establish durable progress, thirty-minute play, a second platformer, packaged fonts or current installed Studio\.; Actual frozen driver/tool hashes and exact author pairing are recorded; no new tested release commit is attributed\.
+
+### progress-storage-foundation-cli-vm
+
+Context: **Independent progress storage and narrow read control** (`progress-storage-foundation`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Independent profile/envelope, locked exact-byte CAS, explicit local CLI and narrow Lese reads pass 140 focused tests without skips, plus seventeen standalone CLI calls and seven real native Rust-worker reads\. An actual SIGKILL leaves protected lock/candidate bytes and a busy diagnosis; acknowledgement loss returns unknown and cannot replay\. All eleven recorded inputs and eighty-four prior author files remain exact\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-07. Command: VIENTO\_LESELANG\_WORKER=&lt;trusted cached Rust worker&gt; node scripts/tests/game-progress-workflow-smoke\.mjs &lt;fresh /tmp root&gt;; ten-file focused Node test run with the prepared native worker.
+
+Evidence: [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md) (SHA-256 `2978660f8391ca6a29d3279898a490a658f8235be103da98e273d7ddcd60dd92`); [docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json) (SHA-256 `35a56eba1da1e71d579049fe691138128c05bbb08eee5abaf4bed60576fadf64`); [docs/test-results/game-progress-storage/workflow\.json\.gz](../docs/test-results/game-progress-storage/workflow.json.gz) (SHA-256 `b04e3c9727b01ac086d860aeb4126b2f61bb611a2a2322b16027f27cdcd8e7fe`).
+
+Limitations: The new uncommitted implementation is pinned by actual source/test hashes, not a fabricated tested release commit; the base remains 66600f4496d755213e25ccc03ca13d3d68dd05d6\.; Storage-only acceptance does not initialize or continue a generated game, provide a graphical checkpoint/Continue control, recover an interrupted save or close the progress-contract gate\.; Default persistent data is outside author/build/cache ownership; a trusted explicit root override still needs an appropriate physical location\.; Unknown owners/candidates are preserved and diagnosed; no lock stealing, automatic reset, promotion or executable recovery is implemented\.; The existing 32 saved-World operations and separate three task reads retain their own registries; the new three reads need an explicit single-profile host binding and independent grant\. No Lese write or runtime authority is added\.; The retained full-blank game supplies an explicit assembly identity only\. Its gameplay is not relaunched with this save; earlier runtime, installation and standalone results remain separate\.; Controlled Linux process/interference tests do not prove every filesystem/platform or universal power-loss durability\. The first positive workflow before the last cancellation fix is diagnostic and is not added to final counts\.
+
+### progress-hosted-godot-relaunch
+
+Context: **Hosted Godot progress across separate processes** (`progress-hosted-godot`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Three granted runs stored generations 1, 2 and 3\. The second saved during pause\. The third loaded from a relocated build and shared the resulting revision with three real VM reads\. The default disabled run created no player directory\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: VIENTO\_GODOT\_BIN=&lt;absolute-godot&gt; VIENTO\_LESELANG\_WORKER=&lt;absolute-worker&gt; node scripts/tests/game-progress-runtime-smoke\.mjs &lt;fresh-absolute-directory-under-/tmp&gt;.
+
+Evidence: [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md) (SHA-256 `bc68229ae9ccc1ba1e2fe1bf46dfa7d3d8e5ad6d9cc1b0691a0ae009e1b3a624`); [docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json) (SHA-256 `b9e918f4dc87166e408512aad5af0425e495f8a1d9f2430c77b4376be3dd21ff`); [docs/test-results/game-progress-runtime/workflow\.json\.gz](../docs/test-results/game-progress-runtime/workflow.json.gz) (SHA-256 `1e2f2f2df422d7723137854cd66aa2d48a5ab447ca9707d35853dc72e93f6dad`); [docs/test-results/game-progress-runtime/native\.tap](../docs/test-results/game-progress-runtime/native.tap) (SHA-256 `718bff490559df1ee73d55e720fd811b1eb86bb555b781eaefb32a54acace493`); [docs/test-results/game-progress-runtime/resources\.json](../docs/test-results/game-progress-runtime/resources.json) (SHA-256 `69127e0f41d6a6b9b411f20135b7299ad9e3ae8bd87354e8b5c7c4f991a2789a`).
+
+Limitations: Saved author fixture with programmatic actions\. The playable reference game and GUI Continue have separate acceptance requirements\.; Player-data migration, full world restoration, interrupted-save recovery, standalone and installed use remain unverified\.
+
+### topdown-progress-playthrough
+
+Context: **Crystal Courtyard in-game checkpoints** (`topdown-progress-window`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Nine windowed runs of one frozen game\. The player saved after one crystal and damage, continued and saved after collecting the other two, then relaunched and won\. New Game and restart left the prior slot intact\. A competing write, duplicate identity and absent grant did not trigger a replacement\. Two real VM reads verified generation one\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: VIENTO\_GODOT\_BIN=&lt;absolute-godot&gt; VIENTO\_LESELANG\_WORKER=&lt;absolute-worker&gt; node scripts/tests/topdown-progress-native-smoke\.mjs &lt;fresh-absolute-directory-under-/tmp&gt;.
+
+Evidence: [docs/test-results/topdown-progress/README\.md](../docs/test-results/topdown-progress/README.md) (SHA-256 `367fbff1e24f07ff252ad92b5ac9699dacad4730cd3b05607ca63f5dac16724d`); [docs/test-results/topdown-progress/verification\.json](../docs/test-results/topdown-progress/verification.json) (SHA-256 `c6a3ec79f0fc4116915d7d512d94495ab2467efcd26f209557e50fe3b02f10c5`); [docs/test-results/topdown-progress/workflow\.json\.gz](../docs/test-results/topdown-progress/workflow.json.gz) (SHA-256 `2c8450fd02756ba45711fa0f9708656b9390c8e6891e5a9cdba725969e2f0961`); [docs/test-results/topdown-progress/tests\.tap\.gz](../docs/test-results/topdown-progress/tests.tap.gz) (SHA-256 `c0b7ceec7f311269e0dd02128fba5f8507f9c31e59de7e0bb66eb300057fc75c`); [docs/test-results/topdown-progress/continue-menu\.png](../docs/test-results/topdown-progress/continue-menu.png) (SHA-256 `e45a4520b13a667250faec20d4d52afbd67e7323e824b2fbb1ebd62b87821d14`); [docs/test-results/topdown-progress/all-crystals\.png](../docs/test-results/topdown-progress/all-crystals.png) (SHA-256 `c435cbd7101943086273ed8363641b187e82450a7707db1ff9fc5a25deb047f6`); [docs/test-results/topdown-progress/win\.png](../docs/test-results/topdown-progress/win.png) (SHA-256 `a7ba6a9139bdb1515a237d4027cdf031369d9bb5bdf2d45263460bb144c79d6f`).
+
+Limitations: Private X11 sessions with synthetic keyboard input and a CLI grant\. The Studio Run action and physical input were outside the check\.; The game restores selected values at spawn\. No full scene resume, interrupted-write recovery, standalone export or installed-host acceptance\.
+
+### workload-starters-checks
+
+Context: **Cross-starter action and output audit** (`workload-starters`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+All six object sources and identities were preserved in both exports\. The mixed project resolved a Scene2D plan and exported the original chapter again\. Six VM reads matched saved revisions\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: VIENTO\_LESELANG\_TEST\_WORKER=&lt;absolute-worker&gt; node scripts/tests/workload-architecture-smoke\.mjs.
+
+Evidence: [docs/test-results/workload-architecture/README\.md](../docs/test-results/workload-architecture/README.md) (SHA-256 `5c487623658034234ff95c84c365d143ecf1a2918c65a7686fd5b2184469ad36`); [docs/test-results/workload-architecture/verification\.json](../docs/test-results/workload-architecture/verification.json) (SHA-256 `8c2dbba059c8da2a2117fbd938219a2cf0548d53933befcb737745dc48cc8dc0`); [docs/test-results/workload-architecture/matrix\.json](../docs/test-results/workload-architecture/matrix.json) (SHA-256 `14aa4b197b2c802e983a5d5935cb6ac841b2a8afc7e1149439869e92b20645a5`); [docs/test-results/workload-architecture/regressions\.tap\.gz](../docs/test-results/workload-architecture/regressions.tap.gz) (SHA-256 `2a51fb14a6bcab2ced58c515c08f0a94caae4e8fcea132c87bfacf98dd5edcb6`).
+
+Limitations: Passing covers the probes\. Default RPG selection and two screenplay type collisions are findings\.; No draft handoff, engine execution, native template creation, archive import or mobile acceptance\.
+
+### workload-drama-browser-checks
+
+Context: **Drama editor with partial host capabilities** (`workload-drama-browser`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The browser preserved draft and source ownership during requirement reads\. Normal drama editing continued across missing requirements\. The Rust VM observed the saved revision\. Media insertion survived disabling export\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: node scripts/tests/project-capabilities-smoke\.mjs &amp;&amp; node scripts/tests/studio-system-smoke\.mjs.
+
+Evidence: [docs/test-results/workload-architecture/README\.md](../docs/test-results/workload-architecture/README.md) (SHA-256 `5c487623658034234ff95c84c365d143ecf1a2918c65a7686fd5b2184469ad36`); [docs/test-results/workload-architecture/verification\.json](../docs/test-results/workload-architecture/verification.json) (SHA-256 `8c2dbba059c8da2a2117fbd938219a2cf0548d53933befcb737745dc48cc8dc0`); [docs/test-results/workload-architecture/composition\.json\.gz](../docs/test-results/workload-architecture/composition.json.gz) (SHA-256 `5190b1960aa885adc51fdc5c64d80daa0259ffb3010a2b683ee3b7c408d813ea`); [docs/test-results/workload-architecture/capabilities\.json\.gz](../docs/test-results/workload-architecture/capabilities.json.gz) (SHA-256 `49f42b4946814f1941f76e08fa031f92c82c4944ddaab0505d8b91cc3a9ec55d`).
+
+Limitations: Controlled delayed replies and a separate export-disabled boot\. Browser profiles and screenshots omitted\.; No installed host, game process or other starter UI coverage\.
+
+### workload-starters-explicit-choices
+
+Context: **Cross-starter action and output audit** (`workload-starters`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+All six projection forms start without a subtemplate\. The five multi-type starters require document type selection in either form\. All six support literary fields and 2D recipe review\. Six Lese reads matched the saved revisions with no proposals\. All 253 focused tests passed\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: VIENTO\_LESELANG\_TEST\_WORKER=&lt;absolute-worker&gt; node scripts/tests/workload-architecture-smoke\.mjs.
+
+Evidence: [docs/test-results/workload-choices/README\.md](../docs/test-results/workload-choices/README.md) (SHA-256 `ce31932f4c2328d76cc0eaeb5b93cc9e42bc9b5179672b5bbb8fa7c25bc5a74f`); [docs/test-results/workload-choices/verification\.json](../docs/test-results/workload-choices/verification.json) (SHA-256 `8055b2f3cbe0c1451f2e53f3fb31c89798b98ee0d9bbdff203f9e4557448252f`); [docs/test-results/workload-choices/matrix\.json](../docs/test-results/workload-choices/matrix.json) (SHA-256 `792c35b58dfe740cb376ad56079eeb9f10adbe1e72607d0f8db97ca388725b76`); [docs/test-results/workload-choices/regressions\.tap\.gz](../docs/test-results/workload-choices/regressions.tap.gz) (SHA-256 `764c250b2457c2024f3696907498f21be9c8f3588a922d53c636f5c28d5c233f`).
+
+Limitations: The matrix tests dialog state and local recipe review\. It stops before publication\.; The mobile storage example ran on Linux\. No Android device or Lese draft operation was tested\.
+
+### workload-choice-browser-checks
+
+Context: **Explicit choices in drama and blank projects** (`workload-choice-browser`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The drama recipe entered a draft before ordinary Save and preserved the play and its registration\. Blank projects exercised explicit and derived projections, existing locks, conflicts, reload and Godot execution\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.5 working tree; observation date: 2026-12-12. Command: node scripts/tests/studio-system-smoke\.mjs &amp;&amp; node scripts/tests/object-projection-smoke\.mjs &amp;&amp; node scripts/tests/object-projection-edit-smoke\.mjs &amp;&amp; node scripts/tests/scene-composition-create-smoke\.mjs.
+
+Evidence: [docs/test-results/workload-choices/README\.md](../docs/test-results/workload-choices/README.md) (SHA-256 `ce31932f4c2328d76cc0eaeb5b93cc9e42bc9b5179672b5bbb8fa7c25bc5a74f`); [docs/test-results/workload-choices/verification\.json](../docs/test-results/workload-choices/verification.json) (SHA-256 `8055b2f3cbe0c1451f2e53f3fb31c89798b98ee0d9bbdff203f9e4557448252f`); [docs/test-results/workload-choices/drama\.json\.gz](../docs/test-results/workload-choices/drama.json.gz) (SHA-256 `b96abd6bb024ef37494caee44e0be800deeea94d13fac6830c39c13701cef762`); [docs/test-results/workload-choices/projection\.json\.gz](../docs/test-results/workload-choices/projection.json.gz) (SHA-256 `81633848231151f3a33f08ff8ec61748e67322e6ea389a34ea435fcded8705aa`); [docs/test-results/workload-choices/edit\.json\.gz](../docs/test-results/workload-choices/edit.json.gz) (SHA-256 `7f7659996a928f2f3b2e2465aabe5f360c77f1b94a646b7fddb6b06dba12fda4`); [docs/test-results/workload-choices/recipe\.json\.gz](../docs/test-results/workload-choices/recipe.json.gz) (SHA-256 `fbe1fb899ba23b973eb3f0bd08a7d0ecb8af2f7b4d2af23f19af1ec68b347b58`).
+
+Limitations: Export was disabled for the drama recipe step\. Other starters are covered by the separate matrix\.; Two preliminary projection attempts hit memory guards\. The final four browser runs passed\. No installed host or distribution acceptance\.
+
+## Local gates
+
+| State | Count |
+| --- | ---: |
+| open | 6 |
+| passed | 8 |
+| failed | 0 |
+| blocked | 0 |
+| unreviewed | 2 |
+| not-applicable | 0 |
+
+Only an **open or failed** gate with **settled permission** and **all dependencies passed** is actionable. Blocked, unreviewed and not-applicable gates are never recommended. Not-applicable is an explicit reasoned boundary, not a passed dependency.
+
+### Source 0\.3\.5 regression is recorded
+
+`source-regression` · context `source-0.3.5` · state **passed** · permission **settled**.
+
+Functions: delivery\.packaging. Workflows: None recorded. Dependencies: None recorded. Required evidence: R. Observations: release-regression.
+
+Acceptance: The retained versioned source application check passes, with skips and independent core checks identified\.
+
+Next falsifiable step: Use the source baseline for the complete author task; do not infer current installation\.
+
+Reason / boundary: Only the reported source-run scope is accepted, not every optional backend/platform\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Existing full reference-game route
+
+`reference-game` · context `reference-godot-game` · state **passed** · permission **settled**.
+
+Functions: workflow\.topdown\_collect, authoring\.scene\_restart, authoring\.project\_pause, authoring\.project\_menu. Workflows: topdown-reference-game. Dependencies: None recorded. Required evidence: R. Observations: reference-game-flow.
+
+Acceptance: Recorded ordinary editing and original/relocated native routes establish the existing reference game behavior\.
+
+Next falsifiable step: Recreate the complete game from blank through the built-in workflow\.
+
+Reason / boundary: The accepted existing project is a reference, not evidence of complete blank-project authoring\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Blank-template one-time collection
+
+`blank-one-collection` · context `blank-collection` · state **passed** · permission **settled**.
+
+Functions: workflow\.topdown\_collect, authoring\.physics2d\_creation, behavior\.creation\_parameters. Workflows: from-blank-one-collection, physics2d-multibody-first-create. Dependencies: None recorded. Required evidence: R. Observations: blank-two-body-collection.
+
+Acceptance: Create the bounded Player/Token project with one multi-body first Save; real movement collects once and a repeat crossing does not rescore\.
+
+Next falsifiable step: Extend this task to a real gate, damage, outcomes, menus, pause/restart and resources\.
+
+Reason / boundary: Only the bounded current multi-body route is accepted; the earlier historical workflow retains its original interruption\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Restricted shared Lese control
+
+`lese-local-control` · context `lese-reviewed` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_control, studio\.leselang\_behavior\_creation, studio\.leselang\_task\_reads. Workflows: studio-leselang-behavior-creation, physics2d-multibody-first-create, leselang-current-host-task-reads. Dependencies: None recorded. Required evidence: I, R. Observations: lese-physics-contract, lese-owned-task-reads.
+
+Acceptance: Recorded World reads/pure edits/reviewed proposals and independent task reads preserve their typed effects, grants, revision checks and single-dispatch publication\.
+
+Next falsifiable step: When extending the full author task, add only its missing typed control slice and first plan new registry scopes\.
+
+Reason / boundary: A narrow mapped contract is accepted; complete GUI/domain coverage and autonomous authoring remain unmapped\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Finite Bevy data-project entry
+
+`bevy-data-finite` · context `bevy-data-finite` · state **passed** · permission **settled**.
+
+Functions: runtime\.bevy\_rust, build\.project\_assembly. Workflows: bevy-backend, bevy-data-delivery. Dependencies: None recorded. Required evidence: R. Observations: bevy-data-entry-suite.
+
+Acceptance: Retained real headless data-project entry execution and the ordered passing/failing expectation cases behave as declared\.
+
+Next falsifiable step: Use only this channel’s explicitly supported data/project capabilities when a mainline task requires it\.
+
+Reason / boundary: Historical finite data acceptance is not Rust author behavior, Godot parity or current release reacceptance\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Finite Bevy Rust fixed-step behavior
+
+`bevy-rust-finite` · context `bevy-rust-finite` · state **passed** · permission **settled**.
+
+Functions: behavior\.bevy\_rust, behavior\.bevy\_fixed\_step. Workflows: bevy-rust-fixed-step-delivery. Dependencies: None recorded. Required evidence: R. Observations: bevy-rust-fixed-step.
+
+Acceptance: Retained Rust fixed-step positive/negative cases and ordinary author source/repair/relocated Cargo-source route pass within their finite own-instance scope\.
+
+Next falsifiable step: Keep Rust author execution and its tools/source delivery independent of the Bevy data-project provider\.
+
+Reason / boundary: Historical Rust behavior acceptance does not establish project assembly, graphics, physics, audio or current release reacceptance\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Bounded shared native query
+
+`bounded-native-query` · context `native-domains` · state **passed** · permission **settled**.
+
+Functions: studio\.native\_json\_source\_locations, world\.saved\_source\_locations. Workflows: saved-world-native-source-location, saved-frozen-diagnostic-native-locations. Dependencies: None recorded. Required evidence: I, R. Observations: native-query-conformance, native-query-profile.
+
+Acceptance: Recorded native/WASM conformance and source ownership establish the bounded query; profile costs stay visible\.
+
+Next falsifiable step: Keep the native boundary; measure a concrete hotspot before further migration or performance claims\.
+
+Reason / boundary: Acceptance concerns semantic conformance, not speedup, full World ownership or a native GUI\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Complete first game authored from blank
+
+`full-blank-first-game` · context `full-blank-games` · state **passed** · permission **settled**.
+
+Functions: workflow\.topdown\_collect, scene\.authoring\_workflow, scene\.camera2d, scene\.hud2d, scene\.audio\_authoring, authoring\.project\_menu. Workflows: topdown-reference-game, from-blank-one-collection, from-blank-complete-topdown. Dependencies: reference-game, blank-one-collection. Required evidence: I, R, A. Observations: full-blank-gui-vm, full-blank-native-source-artifact.
+
+Acceptance: From official blank boilerplate, author the complete collection game in Studio, including gate/damage/outcomes/menu/restart/pause/resources, then save/reopen and run unchanged generated output\.
+
+Next falsifiable step: Establish separately versioned cross-launch progress identity, storage, compatibility and recovery; the second game, sustained play, full author archive and standalone/installed delivery retain their own gates\.
+
+Reason / boundary: The actual full blank-author task and its exact native input pair now pass in this Linux source context\. Generated bytes stay unchanged under read-only observation, and the separately inventoried Godot-source ZIP is used after relocation with its required engine\. No historical score or other artifact/platform gate is promoted\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Cross-launch progress and recovery
+
+`progress-contract` · context `progress-storage` · state **open** · permission **settled**.
+
+Functions: runtime\.project\_shared\_state, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress. Workflows: project-shared-state-to-delivery, game-progress-storage-cli-vm, game-progress-hosted-godot, topdown-progress-continue. Dependencies: full-blank-first-game. Required evidence: I, R. Observations: None recorded.
+
+Acceptance: A separately versioned progress store survives exit/relaunch and defines missing/corrupt/foreign/incompatible/interrupted outcomes without modifying author source or build cache\.
+
+Next falsifiable step: Demonstrate explicit recovery of an interrupted save and relaunch the game from that slot\. Preserve live and unknown owners, incompatible content, author files and frozen inputs\.
+
+Reason / boundary: Separate storage and hosted Godot checks establish slot publication and process relaunch\. A separate windowed game context demonstrates Continue, safe spawn and conflicts\. Recovery from an interrupted writer is still unverified\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Second reference game and reuse
+
+`platformer-from-blank` · context `full-blank-games` · state **open** · permission **settled**.
+
+Functions: scene\.physics2d\_character\_motion, runtime\.physics2d\_platform\_motion, authoring\.scene\_retry, scene\.authoring\_workflow. Workflows: scene-physics2d-character-motion, scene-physics2d-platform-motion. Dependencies: full-blank-first-game, progress-contract. Required evidence: I, R, A. Observations: None recorded.
+
+Acceptance: Author a separate platformer in Studio with gravity/jump, platforms, damage/death, checkpoints, completion and reused menus/HUD/audio/animation; preserve its own portable project and run record\.
+
+Next falsifiable step: Use the second real level to discover necessary reuse/physics authoring gaps\.
+
+Reason / boundary: Individual platform physics slices are not a complete authored platformer\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Thirty-minute bounded game sessions
+
+`sustained-play` · context `sustained-games` · state **open** · permission **settled**.
+
+Functions: runtime\.observation\_retention, execution\.backend\_middleware, runtime\.project\_shared\_state. Workflows: None recorded. Dependencies: full-blank-first-game, platformer-from-blank, progress-contract. Required evidence: I, R. Observations: None recorded.
+
+Acceptance: Both actual games run for at least thirty minutes beyond old cumulative event/state thresholds with bounded ledgers/memory, causal identity and runaway rejection\.
+
+Next falsifiable step: Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
+
+Reason / boundary: Short smoke runs, larger timeouts and unbounded histories do not satisfy sustained execution\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Portable complete author closures
+
+`portable-author-games` · context `full-blank-games` · state **open** · permission **settled**.
+
+Functions: storage\.full-archive, backend\.project\_delivery, build\.project\_assembly. Workflows: W08, project-assembly-to-delivery. Dependencies: full-blank-first-game, platformer-from-blank. Required evidence: R, A. Observations: None recorded.
+
+Acceptance: Save/reopen, cancel/conflict/missing-resource/interruption paths and restore/rebuild both complete author archives at new roots, checking identities and media/font bytes\.
+
+Next falsifiable step: Repeat existing migration contracts on the complete games, rather than inferring closure from small fixtures\.
+
+Reason / boundary: Generated source ZIP, author archive and runtime progress are different artifacts\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Clean Linux standalone game launch
+
+`standalone-games` · context `standalone-linux` · state **open** · permission **settled**.
+
+Functions: build\.standalone\_distribution, backend\.project\_delivery. Workflows: None recorded. Dependencies: portable-author-games. Required evidence: I, R, A. Observations: None recorded.
+
+Acceptance: Pinned export tools/templates produce inventoried standalone games; clean Linux x86\_64 launches need no Godot/Cargo, use packaged licensed CJK fonts and handle cancellation/failure explicitly\.
+
+Next falsifiable step: Investigate exporter/template/font feasibility alongside authoring; accept final delivery only for the completed games\.
+
+Reason / boundary: Current generated-project ZIP delivery requires engine tools and cannot satisfy this artifact gate\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Current installed candidate acceptance
+
+`installed-current` · context `installed-candidate` · state **open** · permission **settled**.
+
+Functions: delivery\.packaging, scene\.authoring\_workflow. Workflows: None recorded. Dependencies: standalone-games, sustained-play, portable-author-games. Required evidence: R, A. Observations: None recorded.
+
+Acceptance: Identify and install the current candidate, repeat both complete creation/delivery/recovery tasks in three UI languages, and record the required game sessions on that candidate\.
+
+Next falsifiable step: Prepare an actual candidate only after the full source authoring and delivery gates converge\.
+
+Reason / boundary: The last separate local acceptance is 0\.2\.0; current 0\.3\.5 source/Chrome/native records do not update it\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Candidate E02 joint contract review
+
+`lese-cross-project-review` · context `lese-reviewed` · state **unreviewed** · permission **unresolved**.
+
+Functions: studio\.leselang\_control, studio\.leselang\_task\_reads. Workflows: studio-leselang-property-control, leselang-current-host-task-reads. Dependencies: lese-local-control. Required evidence: D, X. Observations: None recorded.
+
+Acceptance: Maintainers review a bounded cross-project contract and pin both actual implementations for positive and rejection cases, independently of local SDK consumption\.
+
+Next falsifiable step: Use a concrete missing author task to propose the next typed contract; do not freeze a generic RPC or shared runtime\.
+
+Reason / boundary: The local pinned worker integration exists; a team-wide stable API and automatic authorization have not been ratified\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Candidate E09 callable native integration
+
+`ns-nova-integration` · context `ns-nova-research` · state **unreviewed** · permission **unresolved**.
+
+Functions: runtime\.native\_nuis, studio\.native\_gui\_gpu, core\.semantic\_migration. Workflows: None recorded. Dependencies: None recorded. Required evidence: D, I, R, X. Observations: native-direction.
+
+Acceptance: A versioned callable native provider and reviewed narrow contract pass identity/revision/effect/observation/recovery conformance, unsupported-input rejection and host cancellation/cleanup\.
+
+Next falsifiable step: Keep current domains replaceable; start the joint experiment only when an actual tool and concrete author workload are available\.
+
+Reason / boundary: Design direction alone supplies no provider revision, approved API, native execution, GUI, GPU or joint result\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+## Actionable next gates
+
+- **Cross-launch progress and recovery** (`progress-contract`): Demonstrate explicit recovery of an interrupted save and relaunch the game from that slot\. Preserve live and unknown owners, incompatible content, author files and frozen inputs\.
+
+## Source membership, separate from maturity
+
+- **0\.3\.5** at `66600f4496d755213e25ccc03ca13d3d68dd05d6` (`source-membership-0.3.5`): These nine existing working-tree function entries are included in the exact 0\.3\.5 source baseline\. This records source membership only; it neither edits historical delivery scores/reasons nor promotes verification, installed readiness or backend/host scope\. Functions: behavior\.creation\_menu\_targets, studio\.world\_snapshot\_reads, studio\.scene\_source\_worker, studio\.scene\_preview\_image\_ownership, studio\.project\_job\_output, studio\.leselang\_task\_reads, studio\.native\_json\_source\_locations, world\.saved\_source\_locations, project\.capability\_requirements. Observations: current-source-membership.
+
+## Cross-project contract edges
+
+### LeseLang to Viento restricted Studio control
+
+`E02` · **strong** relationship · LeseLang official compiler/VM and JavaScript operation SDK → Viento Studio restricted host operations.
+
+Producer revision: 1122a926b1aa80973dc526dc17180d39ff1fa577. Consumer revision: 66600f4496d755213e25ccc03ca13d3d68dd05d6. Local gate: `lese-cross-project-review`.
+
+Contract: Current local consumption uses the pinned SDK and native worker protocol 4 with typed grants, frozen saved-state reads, bounded pure edits and separately reviewed single-dispatch proposals; task reads remain independent\.
+
+Scope: Candidate cross-project relation only\. The pinned implementation is actually consumed locally, but this row does not approve a future stable API, a shared runtime, automatic write authorization, an AI agent or broader joint acceptance\.
+
+### Nuis/ns-nova to future Viento native host
+
+`E09` · **research** relationship · Nuis/ns-nova/yalivia candidate native toolchain → Future replaceable Viento native host and domain implementation.
+
+Producer revision: Unknown / not recorded. Consumer revision: Unknown / not recorded. Local gate: `ns-nova-integration`.
+
+Contract: Research direction: preserve author meaning, stable identities, revisions, restricted effects, observations and recovery behind a narrow replaceable host/domain boundary\. No concrete cross-project API or callable producer is accepted\.
+
+Scope: Candidate research relation only, with unknown participating implementation revisions\. No shared runtime, automatic authority, native GUI, GPU capability or 0\.5\.0 prerequisite is inferred\.
+
+## Maintain and validate
+
+The maintained review is [function-atlas-review.json](function-atlas-review.json). Validate IDs, exact context, evidence hashes, baseline preservation and gate readiness before regenerating this view:
+
+```sh
+node scripts/function-atlas-review.mjs --check
+node scripts/function-atlas-review.mjs --write
+node --test scripts/tests/function-atlas-review.test.mjs
+```
+
+The validator does not execute application acceptance tests or certify claims inside a report. A new run needs a scoped observation; a source hash refresh alone cannot create one.

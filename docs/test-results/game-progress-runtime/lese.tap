@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: progress scope declares three independent read operations without expanding World32 or task3
+ok 1 - progress scope declares three independent read operations without expanding World32 or task3
+  ---
+  duration_ms: 1.805034
+  type: 'test'
+  ...
+# Subtest: progress run captures a detached exact identity and exact nullable revision with bounded named strings
+ok 2 - progress run captures a detached exact identity and exact nullable revision with bounded named strings
+  ---
+  duration_ms: 2.049638
+  type: 'test'
+  ...
+# Subtest: progress catalog is explicit and rejects executable fields and inherited scope without executing getters
+ok 3 - progress catalog is explicit and rejects executable fields and inherited scope without executing getters
+  ---
+  duration_ms: 0.477287
+  type: 'test'
+  ...
+# Subtest: progress discovery advertises readiness without granting writes, continuation or World access
+ok 4 - progress discovery advertises readiness without granting writes, continuation or World access
+  ---
+  duration_ms: 1.223012
+  type: 'test'
+  ...
+# Subtest: progress discovery needs no World capture, worker launch or value exposure
+ok 5 - progress discovery needs no World capture, worker launch or value exposure
+  ---
+  duration_ms: 3.909502
+  type: 'test'
+  ...
+# Subtest: missing host port and default or non-true independent grants never read progress
+ok 6 - missing host port and default or non-true independent grants never read progress
+  ---
+  duration_ms: 3.675738
+  type: 'test'
+  ...
+# Subtest: entry matches all four identity fields and an exact revision before VM creation
+ok 7 - entry matches all four identity fields and an exact revision before VM creation
+  ---
+  duration_ms: 2.198835
+  type: 'test'
+  ...
+# Subtest: host snapshots reject raw bytes paths duplicate keys and accessors without execution
+ok 8 - host snapshots reject raw bytes paths duplicate keys and accessors without execution
+  ---
+  duration_ms: 1.095816
+  type: 'test'
+  ...
+# Subtest: callbacks and final receipt reject status or value drift even with the same revision
+ok 9 - callbacks and final receipt reject status or value drift even with the same revision
+  ---
+  duration_ms: 2.736814
+  type: 'test'
+  ...
+# Subtest: scope final verification and live progress policy remain authoritative
+ok 10 - scope final verification and live progress policy remain authoritative
+  ---
+  duration_ms: 1.310565
+  type: 'test'
+  ...
+# Subtest: standalone and shared host serialize scope runs without reading author World or tasks
+ok 11 - standalone and shared host serialize scope runs without reading author World or tasks
+  ---
+  duration_ms: 1.285909
+  type: 'test'
+  ...
+# Subtest: consumer cancellation abandons a pending read and releases admission without cancelling a store task
+ok 12 - consumer cancellation abandons a pending read and releases admission without cancelling a store task
+  ---
+  duration_ms: 0.919689
+  type: 'test'
+  ...
+# Subtest: disposal during pending host creation closes the late host exactly once without execution
+ok 13 - disposal during pending host creation closes the late host exactly once without execution
+  ---
+  duration_ms: 0.480432
+  type: 'test'
+  ...
+# Subtest: host failures expose controlled progress errors without local paths or raw bytes
+ok 14 - host failures expose controlled progress errors without local paths or raw bytes
+  ---
+  duration_ms: 0.385927
+  type: 'test'
+  ...
+# Subtest: native Rust VM reads summary keys and complete typed false zero empty and Unicode values
+ok 15 - native Rust VM reads summary keys and complete typed false zero empty and Unicode values
+  ---
+  duration_ms: 52.643548
+  type: 'test'
+  ...
+# Subtest: native nonready summary diagnoses but keys and values never become empty save data
+ok 16 - native nonready summary diagnoses but keys and values never become empty save data
+  ---
+  duration_ms: 88.527048
+  type: 'test'
+  ...
+# Subtest: native operation admission rejects World and host task reads including cold branches before callbacks
+ok 17 - native operation admission rejects World and host task reads including cold branches before callbacks
+  ---
+  duration_ms: 13.300759
+  type: 'test'
+  ...
+# Subtest: native complete scalar JSON overflow fails without truncating a stored value
+ok 18 - native complete scalar JSON overflow fails without truncating a stored value
+  ---
+  duration_ms: 14.51266
+  type: 'test'
+  ...
+# Subtest: explicit local progress CLI catalog uses a whitelist profile and no World root
+ok 19 - explicit local progress CLI catalog uses a whitelist profile and no World root
+  ---
+  duration_ms: 5.395193
+  type: 'test'
+  ...
+# Subtest: native local progress CLI pins a reviewed saved slot and preserves author profile and program bytes
+ok 20 - native local progress CLI pins a reviewed saved slot and preserves author profile and program bytes
+  ---
+  duration_ms: 31.006161
+  type: 'test'
+  ...
+# Subtest: known nonready discovery leaves diagnostic summary available and marks keys and values unavailable
+ok 21 - known nonready discovery leaves diagnostic summary available and marks keys and values unavailable
+  ---
+  duration_ms: 0.578835
+  type: 'test'
+  ...
+# Subtest: a read-only carrier close error does not hide a verified result or wedge future admission
+ok 22 - a read-only carrier close error does not hide a verified result or wedge future admission
+  ---
+  duration_ms: 1.088963
+  type: 'test'
+  ...
+# Subtest: native VM callback cancellation and grant loss abandon only reads and publish no late result
+ok 23 - native VM callback cancellation and grant loss abandon only reads and publish no late result
+  ---
+  duration_ms: 9.890294
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 442.899995

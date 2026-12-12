@@ -1,0 +1,294 @@
+{
+  "node": "v24.21.0",
+  "platform": "linux",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "starters": [
+    {
+      "packageId": "org.viento.blank",
+      "typeCount": 1,
+      "source": "documents/document.md",
+      "documentType": "document",
+      "parser": "structured",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "document",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "structured",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 6,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 6
+    },
+    {
+      "packageId": "org.viento.oc-game",
+      "typeCount": 8,
+      "source": "documents/levels/level.md",
+      "documentType": "level",
+      "parser": "structured",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "document",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "structured",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 13,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 13
+    },
+    {
+      "packageId": "org.viento.oc-literature",
+      "typeCount": 7,
+      "source": "documents/chapters/chapter.md",
+      "documentType": "chapter",
+      "parser": "prose",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "document",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "structured",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 12,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 12,
+      "mixed": {
+        "discovered": [
+          "documents/scenes/stage.json"
+        ],
+        "explicitPlan": "scene2d",
+        "originalChapter": {
+          "files": 5,
+          "sourceAndIdentityVerified": true
+        }
+      }
+    },
+    {
+      "packageId": "org.viento.oc-drama",
+      "typeCount": 6,
+      "source": "documents/scenes/scene.md",
+      "documentType": "scene",
+      "parser": "prose",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "scene",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "prose",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 11,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 11
+    },
+    {
+      "packageId": "org.viento.oc-film",
+      "typeCount": 8,
+      "source": "documents/scenes/scene.md",
+      "documentType": "scene",
+      "parser": "prose",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "scene",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "prose",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 13,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 13
+    },
+    {
+      "packageId": "org.viento.software-design",
+      "typeCount": 5,
+      "source": "documents/components/component.yaml",
+      "documentType": "component",
+      "parser": "structured",
+      "requirements": {
+        "state": "absent",
+        "requested": 0,
+        "registered": 46,
+        "modules": 24
+      },
+      "defaults": {
+        "projectionTemplate": "org.viento.projection.rpg-player",
+        "compositionType": "document",
+        "compositionPath": "documents/scenes/new-composition.json",
+        "compositionParser": "structured",
+        "reviewable": true
+      },
+      "lese": "same saved revision, zero proposals",
+      "discovered": [],
+      "executablePlan": null,
+      "diagnostics": [
+        "build_scene_format"
+      ],
+      "html": {
+        "files": 5,
+        "sourceAndIdentityVerified": true
+      },
+      "archive": {
+        "files": 10,
+        "sourceAndIdentityVerified": true
+      },
+      "unchangedFiles": 10
+    }
+  ],
+  "projections": [
+    {
+      "id": "org.viento.projection.rpg-player",
+      "family": "game",
+      "runtime": "scene2d-actor"
+    },
+    {
+      "id": "org.viento.projection.rpg-npc",
+      "family": "game",
+      "runtime": "scene2d-actor"
+    },
+    {
+      "id": "org.viento.projection.visual-novel",
+      "family": "game",
+      "runtime": null
+    },
+    {
+      "id": "org.viento.projection.literature",
+      "family": "literature",
+      "runtime": null
+    },
+    {
+      "id": "org.viento.projection.drama",
+      "family": "drama",
+      "runtime": null
+    }
+  ],
+  "control": {
+    "worldMutationDescriptors": [
+      "property.set",
+      "changeset.apply",
+      "object.create",
+      "scene.create",
+      "behavior.create",
+      "audio.create",
+      "animation.create",
+      "physics2d.create",
+      "camera2d.create",
+      "hud2d.create",
+      "scene.update",
+      "projection.create",
+      "projection.update",
+      "relation.add",
+      "resource.bind"
+    ],
+    "worldOperations": 32,
+    "effects": {
+      "read": 23,
+      "pure": 6,
+      "propose": 3
+    },
+    "proposalTargets": [
+      "property.set",
+      "behavior.create",
+      "physics2d.create"
+    ],
+    "tasks": [
+      "studio.task.current",
+      "studio.task.summary",
+      "studio.task.logs"
+    ],
+    "progress": [
+      "studio.progress.summary",
+      "studio.progress.keys.page",
+      "studio.progress.value.read"
+    ]
+  }
+}

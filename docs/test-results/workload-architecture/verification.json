@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-12",
+  "sourceVersion": "0.3.5 working tree",
+  "headBase": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "testedCommit": null,
+  "platform": "Linux x86_64",
+  "node": "v24.21.0",
+  "browser": "Chrome/159.0.8154.58",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "coverage": {
+    "templateFixtures": 6,
+    "mixedPlan": "scene2d",
+    "rustVmReadsInMatrix": 6,
+    "browserChecks": 32,
+    "compositionSteps": 7,
+    "testsPassed": 220,
+    "testsFailed": 0,
+    "testsSkipped": 1,
+    "skipReason": "No VIENTO_MOBILE_STORE_BIN native mobile-storage example was supplied."
+  },
+  "attempts": {
+    "base": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/project-templates.test.mjs",
+        "scripts/tests/project-definition.test.mjs",
+        "scripts/tests/studio-modules.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/project-capabilities-ui.test.mjs",
+        "scripts/tests/world-commands.test.mjs",
+        "scripts/tests/world-object-projection.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/backend-capabilities.test.mjs",
+        "scripts/tests/project-build-tabs.test.mjs",
+        "scripts/tests/export-snapshot.test.mjs",
+        "scripts/tests/leselang-control-manifest.test.mjs",
+        "scripts/tests/leselang-project-capabilities.test.mjs",
+        "scripts/tests/leselang-progress-service.test.mjs",
+        "scripts/tests/leselang-task-service.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 19.107,
+      "peakSampledTreeRssBytes": 351154176,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "final": {
+      "args": [
+        "scripts/tests/workload-architecture-smoke.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.305,
+      "peakSampledTreeRssBytes": 158638080,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "drama": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs"
+      ],
+      "exitCode": -9,
+      "seconds": 1.532,
+      "peakSampledTreeRssBytes": 1533034496,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": "rss-limit"
+    },
+    "drama2": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "$TEMP/low-memory-chrome"
+      ],
+      "exitCode": -15,
+      "seconds": 95.924,
+      "peakSampledTreeRssBytes": 769126400,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "drama3": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "$TEMP/chrome-limited"
+      ],
+      "exitCode": -9,
+      "seconds": 0.922,
+      "peakSampledTreeRssBytes": 1531179008,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": "rss-limit"
+    },
+    "drama4": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs"
+      ],
+      "exitCode": -9,
+      "seconds": 3.692,
+      "peakSampledTreeRssBytes": 1803100160,
+      "peakSampledTreePssBytes": 1410278400,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": "pss-limit"
+    },
+    "drama5": {
+      "args": [
+        "scripts/tests/project-capabilities-smoke.mjs",
+        "$TEMP/chrome-limited"
+      ],
+      "exitCode": 0,
+      "seconds": 3.718,
+      "peakSampledTreeRssBytes": 1768771584,
+      "peakSampledTreePssBytes": 859373568,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null
+    },
+    "system": {
+      "args": [
+        "scripts/tests/studio-system-smoke.mjs",
+        "$TEMP/chrome-limited"
+      ],
+      "exitCode": 0,
+      "seconds": 5.534,
+      "peakSampledTreeRssBytes": 1965510656,
+      "peakSampledTreePssBytes": 990707712,
+      "pssWatchdogBytes": 1205862400,
+      "rssWatchdogBytes": 2726297600,
+      "guardStop": null
+    }
+  },
+  "sourceHashesAtReview": {
+    "scripts/tests/workload-architecture-smoke.mjs": "008f2c36093243a98f9f08aa27bf7f95974e2037ce4790369e809b8e2fd4e88b",
+    "scripts/tests/helpers/workload-defaults.mjs": "be7b1ce8ef381a343111d5da274a05f5de2b840c90c3087a2c774777234057d8",
+    "scripts/tests/dialog-harness.mjs": "cf1ac8e0f9712835bcb20e29a3137705ecb1014cf3656c2b8230264d3ab8b1b4",
+    "scripts/lib/project-templates.json": "dfcb07e22d5f7b6adef788555cf904d91f1147fcdce947179b5b125b774117a4",
+    "scripts/lib/project-layout.mjs": "83d9b9ba4e13bc43a340293f5d87a6e17fba1bb0ab01a0b4ea80e944682bde48",
+    "scripts/lib/workspace.mjs": "4df3807d7ba9d7fb05ebab8e91b5c5071cfa3744bc41ddd6cc1e43fe29ca0bc9",
+    "engine/project.mjs": "a7e6418c10226757a481f77e3f066714fad5a64f41aac92e779a936e42347c41",
+    "engine/world-projection.mjs": "81630357629d2665a7cd52a99ae970801aca5d02897a80373695939cc638542d",
+    "engine/world-command-contract.mjs": "ce61c773cdcd10bdedd104ba580d5475f033f9e70028c3359d57e7aac324e0cf",
+    "engine/studio-modules.mjs": "ed37c972a1a3c3ecd7350fa673f56e26bc77125d8275b5f30cfe2baea3356a62",
+    "engine/project-capabilities.mjs": "89eaebf8875d559f24bd56835801a3bb158ad2958f24a8853210c024adec3bfb",
+    "engine/object-projection-template.mjs": "eef775bf8bd4fb3c23fcc7eada83a4215cf7cf6dad0548a95e25fe4d2ed2b815",
+    "engine/scene-composition-create.mjs": "caf3cae7f2ca6bbd4f35ece2e237924f0e02e2f5cfa68753eeac98065ecc7ddc",
+    "scripts/lib/scene-composition-create-service.mjs": "1a2d2cb7d5d84cf0f9f8539130b3c04f2b27fa850cdf5e765b78a0cfb943a02e",
+    "web/modules/app-object-projection.js": "b6601c877227028f897bd0efe2db869744baca6c42b4a3569ab7ea2da33c95e7",
+    "web/modules/app-scene-composition-create.js": "39ebd25bcc5b9800f05e40093948b0f3afdf9bdb4a62cf9aa1d1ca83802e46d9",
+    "web/modules/app-project-build.js": "a11c253a281194eb06629757ad0ff250c971c394bd987a82d86d1b4f497431bc",
+    "web/modules/app-studio-system.js": "b6215ad20a70d6fc029073091d57fd5293feab3dfad01741487e0ee4d215244b",
+    "web/modules/app-runtime.js": "fed683263f84c793a03f2e336a43d8009017d0ef51e588e241b7fcbd6247a87a",
+    "engine/build-target.mjs": "2560c0d99b4b1a255028d5e6ae98768e07d7cd639917785ac791100a24ad33a1",
+    "engine/backend-capabilities.mjs": "3965150e1d3f12b16276b0c24fff812ee7401081692fbf68941ff63fa3ac0803",
+    "scripts/adapters/node-build-snapshot.mjs": "0a03f14b001662e28e4c7d2cda613a7f1cba8731f1d743ab6bc78b44f8514ca3",
+    "scripts/adapters/node-world-projection.mjs": "65ab9b6a0483591dc4adad8e52c6424130565a1fe96973011f5e4ad1496027c1",
+    "scripts/adapters/node-world-commands.mjs": "8bfe4fca4f2a5c20481bf69065584d98586b457ff48e2d8c85071d9abebea98e",
+    "scripts/lib/project-build-service.mjs": "10e7fde013551e796d31d2bc71e81d466559fb526e5d49b5ca392f8175628771",
+    "scripts/lib/export-package.mjs": "990e0d9fae00c310671bbc5209261d022603b96a66a0941ff6b7764dca0052ba",
+    "engine/leselang-control-manifest.mjs": "9e016e1d41546bfa29966631d13612003f23ebf3509a361f508ddbeda17e9949",
+    "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+    "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+    "scripts/lib/leselang-service.mjs": "c0029808c9bb9da0d96b263f916d3cd0c9c1ee0683a1a4e98c5a1dcefc18d582",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/tests/project-capabilities-smoke.mjs": "1def9abb8a31f7d56f7b2d23ae4019aedc0526784918e179deb04ac25ab7a58d",
+    "scripts/tests/studio-system-smoke.mjs": "492ba187b6df6ea987e8a40b1655c0b454c4323eda677b6275bab0ed5e3db65b"
+  },
+  "artifacts": {
+    "capabilities.json.gz": "49f42b4946814f1941f76e08fa031f92c82c4944ddaab0505d8b91cc3a9ec55d",
+    "composition.json.gz": "5190b1960aa885adc51fdc5c64d80daa0259ffb3010a2b683ee3b7c408d813ea",
+    "matrix.json": "14aa4b197b2c802e983a5d5935cb6ac841b2a8afc7e1149439869e92b20645a5",
+    "regressions.tap.gz": "2a51fb14a6bcab2ced58c515c08f0a94caae4e8fcea132c87bfacf98dd5edcb6"
+  }
+}

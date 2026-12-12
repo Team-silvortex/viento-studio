@@ -10,7 +10,7 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 
 ## What works today
 
-The source version is **0.3.5**. This release improves first-create physics, typed behavior/menu parameters and cross-editor input-map handoffs, adds saved project capability and native JSON source-location queries, and expands Lese control to 32 saved-World operations plus three independent task reads. The [first collection tutorial](docs/FIRST_2D_COLLECTION.md) joins a blank workspace to actual movement, one-time collection and a live HUD. See the [release notes](docs/RELEASE_0.3.5.md) and [release verification](docs/test-results/release-0.3.5/README.md). The last locally accepted Linux installation remains **0.2.0**; source, installed and platform evidence are recorded separately in [Status](docs/STATUS.md).
+**[Viento Studio 0.3.6](docs/RELEASE_0.3.6.md)** lets authors choose how to use an object across project types. A new projection starts with no preset. Projects with multiple document types ask where to register a projection or 2D recipe. The [first complete game tutorial](docs/FIRST_2D_GAME.md) starts from Blank and the [player progress guide](docs/GAME_PROGRESS.md) covers opt-in saves in hosted Godot projects. See [release verification](docs/test-results/release-0.3.6/README.md) and [installation status](docs/STATUS.md).
 
 | Area | Available workflow |
 | --- | --- |
@@ -18,12 +18,12 @@ The source version is **0.3.5**. This release improves first-create physics, typ
 | Projections | Separate RPG, visual-novel, literary and theatrical projections of one OC, preserving identity and property provenance |
 | 2D authoring | Instances, groups, layout drafts, composition recipes, behavior bindings, audio, animation, physics, runtime camera and HUD |
 | Project execution | Godot scene assembly, input mapping, shared session state, events, navigation, retry, restart, pause/resume and keyboard/mouse menus |
-| Reference game | [Crystal Courtyard](examples/topdown-collect/README.md): real collection, score, gate, damage, win/loss, menus and retry; editable and portable author project |
-| Studio control | [LeseLang](docs/LESELANG_CONTROL.md): 32 typed saved-World operations plus three separate task reads; pure parameter edits and reviewed field/first-behavior/first-physics proposals, using an explicitly prepared native Rust worker |
+| Reference game | [Crystal Courtyard](examples/topdown-collect/README.md) includes collection, gates, damage, win and loss conditions, menus, retry and an optional [Save and Continue workflow](docs/GAME_PROGRESS.md#continue-crystal-courtyard). |
+| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) exposes 32 operations on the saved World. Host tasks and player progress each have three separately granted reads. Writes require a reviewed proposal and explicit application. |
 | Delivery | Author archives, selective resource packages, individual original media and inventoried backend source-project archives |
 | Other experiments | Film planning templates, independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
 
-Godot output still requires the corresponding engine tools. Bevy does not inherit Godot's graphics, audio, animation or physics support. Embedded game viewports, external IDE/LSP integration, persistent game saves, sustained play and standalone game distribution are not complete. See [the 0.5.0 acceptance gates](docs/MILESTONE_0.5.0.md).
+Godot output still requires the corresponding engine tools. Bevy does not inherit Godot's graphics, audio, animation or physics support. Embedded game viewports, external IDE/LSP integration, interrupted-save recovery, sustained play and standalone game distribution are not complete. See [the 0.5.0 acceptance gates](docs/MILESTONE_0.5.0.md).
 
 ## Run from source
 
@@ -50,6 +50,8 @@ The application check uses temporary fixtures. Select additional native, browser
 Workspaces and assets live outside the application installation. Manifest, documents, templates, metadata, local bindings, recoverable transactions and rebuildable caches have distinct ownership and migration rules; see [Workspace layout](docs/WORKSPACE_LAYOUT.md).
 
 **Epic of Viento Line** is an independent [official content example](docs/examples/README.md). Repository examples are synthetic workflow fixtures; creating a blank or game-template workspace does not install a runnable game automatically.
+
+For smaller local checkouts, see [development storage and source delivery](docs/DEVELOPMENT_STORAGE.md).
 
 Read [Contributing](.github/CONTRIBUTING.md), [Architecture](docs/ARCHITECTURE.md), and [Documentation policy](docs/DOCUMENTATION.md). English is the primary language of maintained documentation; retained Chinese references and historical evidence preserve their original language. UI localization and author content are independent of documentation language.
 

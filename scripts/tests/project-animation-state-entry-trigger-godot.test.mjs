@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -73,9 +74,9 @@ const tableFor = version => {
 
 test('protocol10 declares trigger capability and inventory11 without changing recognized author bytes', async t => {
   const f = await fixture(t), inventory = JSON.parse(f.generated.files.get('assembly.json'));
-  assert.equal(f.generated.backend.protocolVersion, 10); assert.equal(f.generated.backend.version, '0.47.0');
+  assert.equal(f.generated.backend.protocolVersion, 10); assert.equal(f.generated.backend.version, '0.50.0');
   assert.equal(inventory.schemaVersion, 11); assert.ok(f.generated.backend.capabilities.includes('project.animation-state-entry-triggers'));
-  assert.equal(f.generated.files.get(`behaviors/${f.scriptId}.gd`).toString(), f.content);
+  assertBytesEqual(f.generated.files.get(`behaviors/${f.scriptId}.gd`), Buffer.from(f.content), f.scriptId + '.gd');
   assert.ok(f.generated.files.has('project-animation-state-trigger-runtime.gd'));
   const limited = { ...adapter, descriptor: { ...adapter.descriptor,
     capabilities: adapter.descriptor.capabilities.filter(value => value !== 'project.animation-state-entry-triggers') } };

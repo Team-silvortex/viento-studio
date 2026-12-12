@@ -6,6 +6,7 @@ import path from 'node:path';
 import { scenePhysics2DPlatformMotionAuthor } from './helpers/scene-physics2d-platform-motion-author-fixture.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
+import { validateGodotGameProgressInventory } from '../backends/godot4-game-progress.mjs';
 import { godotPhysicsCharacterIntentAssemblyScripts } from '../backends/godot4-physics-character-intent.mjs';
 import { godotPhysicsPlatformControlAssemblyScripts } from '../backends/godot4-physics-platform-control.mjs';
 
@@ -21,7 +22,8 @@ test('official Godot import and script-check cover intent, one-way platforms and
   const captured = await captureBuildSnapshot(author.author, author.assemblyId);
   assert.equal(captured.ok, true, JSON.stringify(captured.diagnostics));
   const generated = await adapter.generate(captured.plan);
-  assert.equal(generated.backend.version, '0.47.0');
+  assert.equal(generated.backend.version, '0.50.0');
+  assert.ok(generated.backend.capabilities.includes('project.progress-port'));
   assert.ok(generated.backend.capabilities.includes('physics.character-intent2d'));
   assert.ok(generated.backend.capabilities.includes('physics.character-drop-through2d'));
   assert.ok(generated.backend.capabilities.includes('physics.platform-motion2d'));
@@ -31,16 +33,19 @@ test('official Godot import and script-check cover intent, one-way platforms and
     await fs.mkdir(path.dirname(path.join(directory, name)), { recursive: true });
     await fs.writeFile(path.join(directory, name), bytes);
   }
-  // Validation checks the .gd.txt historical copies byte-for-byte; they are
-  // retained as data, not executable scripts. All 52 generated .gd files,
-  // including the original contact bridge, must be compiled by script-check.
+  // Script-check combines the 52 existing scripts and both independent
+  // progress scripts. Historical .gd.txt backups remain data only.
   const intentScripts = await godotPhysicsCharacterIntentAssemblyScripts(directory);
-  const scripts = await godotPhysicsPlatformControlAssemblyScripts(directory);
+  const controls = await godotPhysicsPlatformControlAssemblyScripts(directory);
+  const progress = await validateGodotGameProgressInventory(directory);
+  assert.equal(controls.length, 52);
+  assert.deepEqual(progress.scripts, ['progress-runtime.gd', 'progress-transport.gd']);
+  const scripts = [...controls, ...progress.scripts];
   assert.ok(intentScripts.every(name => scripts.includes(name)));
   const allScripts = [...generated.files.keys()].filter(name => name.endsWith('.gd'));
-  assert.equal(allScripts.length, 52);
+  assert.equal(allScripts.length, 54);
   assert.equal(new Set(scripts).size, scripts.length);
-  assert.deepEqual(allScripts.filter(name => !scripts.includes(name)), []);
+  assert.deepEqual(scripts.sort(), allScripts.sort());
   for (const name of ['movement-contacts-helper.gd', 'character-intent-original-contacts.gd',
     'character-intent-helper.gd', 'character-intent-port.gd']) assert.ok(scripts.includes(name), name);
   const backups = [...generated.files.keys()].filter(name => name.includes('character-intent-original-') && name.endsWith('.gd.txt'));

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { validateGodotGameProgressInventory } from '../backends/godot4-game-progress.mjs';
 import { projectAssemblyAuthor } from './helpers/project-assembly-backend-fixture.mjs';
 import { captureBuildSnapshot, buildHash } from '../adapters/node-build-snapshot.mjs';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
@@ -26,7 +27,8 @@ test('one project inventories every scene and shares resource copies without rew
   assert.equal(plan.scenes.length, 2); assert.equal(plan.resources.length, 2); assert.equal(f.generated.resourceFiles.size, 2);
   assert.equal([...f.generated.files.keys()].filter(name => name.endsWith('project.godot')).length, 1);
   assert.ok(f.generated.files.get('project.godot').toString().includes(`config/name=${JSON.stringify(plan.assembly.title)}\n`));
-  assert.match(f.generated.files.get('project.godot').toString(), /res:\/\/restart-project.tscn/);
+  assert.match(f.generated.files.get('project.godot').toString(), /res:\/\/progress-project\.tscn/);
+  assert.match(f.generated.files.get('progress-original.godot').toString(), /res:\/\/restart-project\.tscn/);
   assert.match(f.generated.files.get('retry-original.godot').toString(), /res:\/\/project.tscn/);
   for (const child of plan.scenes) {
     const id = child.scene.objectId, prefix = `scenes/${id}`;
@@ -39,7 +41,9 @@ test('one project inventories every scene and shares resource copies without rew
   assert.equal(f.generated.files.get(`behaviors/${source.objectId}.gd`).toString(), source.content);
   assert.equal(buildHash(f.generated.files.get(`behaviors/${source.objectId}.gd`)), source.sourceRevision.slice(7));
   assert.equal(f.generated.backend.protocolVersion, 4);
-  assert.deepEqual((await godotAudioRequestsAssemblyScripts(f.directory)).sort(), [...f.generated.files.keys()].filter(name => name.endsWith('.gd')).sort());
+  const progress = await validateGodotGameProgressInventory(f.directory);
+  assert.deepEqual(progress.scripts, ['progress-runtime.gd', 'progress-transport.gd']);
+  assert.deepEqual([...(await godotAudioRequestsAssemblyScripts(f.directory)), ...progress.scripts].sort(), [...f.generated.files.keys()].filter(name => name.endsWith('.gd')).sort());
   const changed = structuredClone(plan), script = changed.scenes[0].behaviors.sources[0];
   script.content += '\n# literal res://runtime.gd and res://scene.json must stay unchanged\n';
   script.sourceRevision = `sha256:${buildHash(script.content)}`;

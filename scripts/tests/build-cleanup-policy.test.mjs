@@ -30,17 +30,21 @@ async function fixture(t) {
 test('one frozen fixed catalog preserves all 26 historical default paths and exact order across all scopes', () => {
   const captured = validateBuildOutputLayout(layout), paths = captured.outputs.map(item => item.path);
   assert.equal(paths.length, 26); assert.equal(hash(JSON.stringify(paths)), '4a28b919ed9dedc2b4a904d6f56fcb585b051bcf5e2b929a0792716b9b722bb5');
-  assert.deepEqual(BUILD_CLEANUP_SCOPES, ['rust', 'prepared', 'downloads', 'all']);
+  assert.deepEqual(BUILD_CLEANUP_SCOPES, ['rust', 'prepared', 'downloads', 'packaging', 'all']);
   assert.deepEqual(selectBuildOutputs(layout).map(item => item.path), paths);
   assert.deepEqual(selectBuildOutputs(layout, 'rust').map(item => item.path), ['crates/viento-studio-core/target', 'crates/viento-bevy-runtime/target', 'scripts/backends/bevy-rust/target', 'src-tauri/target']);
   assert.deepEqual(selectBuildOutputs(layout, 'downloads').map(item => item.path), ['desktop/.cache']);
-  assert.equal(selectBuildOutputs(layout, 'prepared').length, 21);
+  const prepared = selectBuildOutputs(layout, 'prepared'), packaging = selectBuildOutputs(layout, 'packaging');
+  assert.equal(prepared.length, 21);
+  assert.equal(packaging.length, 19);
+  assert.deepEqual(packaging, prepared.filter(item => !['engine/studio-core.wasm', 'engine/studio-core.build.json'].includes(item.path)));
+  assert.ok(Object.isFrozen(packaging));
   assert.ok(Object.isFrozen(captured.outputs[0]));
   assert.ok(!paths.some(item => /^(dist|workspaces|docs|node_modules|\.git)(\/|$)/.test(item)));
 });
 
 test('pure policy rejects malformed, executable, escaping, overlapping and ambiguous catalogs without calling accessors', () => {
-  for (const mutate of [x => x.extra = true, x => x.schemaVersion = 2, x => x.outputs[0].scope = 'author',
+  for (const mutate of [x => x.extra = true, x => x.schemaVersion = 2, x => x.outputs[0].scope = 'author', x => x.outputs[0].scope = 'packaging',
     x => x.outputs[0].path = '../outside', x => x.outputs[0].path = '/outside', x => x.outputs[0].path = 'crates\\target',
     x => x.outputs.push(x.outputs[0]), x => x.outputs.push({ path: 'src-tauri/target/extra', scope: 'rust' }), x => delete x.outputs[0]]) {
     const value = structuredClone(layout); mutate(value); assert.throws(() => validateBuildOutputLayout(value), TypeError);
@@ -64,6 +68,37 @@ test('rust-only cleanup keeps usable WASM, prepared resources, Node sidecars, do
   for (const name of remove) await assert.rejects(fs.stat(path.join(f.root, name)), { code: 'ENOENT' });
   for (const name of keep) assert.equal(await fs.readFile(path.join(f.root, name), 'utf8'), name);
   assert.deepEqual(await cleanBuilds(f.root, { ...f.options, scope: 'rust' }), []);
+});
+
+test('packaging cleanup drops staged platform outputs and keeps the core, downloads and compiler caches', async t => {
+  const f = await fixture(t), options = { ...f.options, scope: 'packaging' };
+  const remove = ['src-tauri/binaries', 'src-tauri/gen/schemas', 'desktop/resources', 'desktop/ui/i18n', 'mobile/dist', 'src-tauri/gen/android/app/build'];
+  const keep = ['engine/studio-core.wasm', 'engine/studio-core.build.json', 'desktop/.cache/node.tar.xz', 'src-tauri/target/debug/cache',
+    'dist/current/source.tar.gz', 'src-tauri/gen/android/local.properties', 'workspaces/story/documents/body.md'];
+  for (const name of remove) await f.write(`${name}/cache`);
+  for (const name of keep) await f.write(name, name);
+  const preview = await cleanBuildOutputs(f.root, { ...options, dryRun: true });
+  assert.equal(preview.scope, 'packaging');
+  assert.deepEqual(preview.removed, []);
+  assert.deepEqual(preview.targets.map(item => item.relative), remove);
+  assert.ok(preview.targets.every(item => item.scope === 'prepared'));
+  for (const name of remove) assert.equal(await fs.readFile(path.join(f.root, name, 'cache'), 'utf8'), 'cache');
+  assert.deepEqual(await cleanBuilds(f.root, options), remove);
+  for (const name of remove) await assert.rejects(fs.stat(path.join(f.root, name)), { code: 'ENOENT' });
+  for (const name of keep) assert.equal(await fs.readFile(path.join(f.root, name), 'utf8'), name);
+  assert.deepEqual(await cleanBuilds(f.root, options), []);
+});
+
+test('packaging cleanup refuses a registered workspace before touching earlier platform outputs', async t => {
+  const f = await fixture(t), earlier = await f.write('src-tauri/binaries/node', 'keep');
+  const workspace = path.join(f.root, 'mobile/dist/story');
+  const document = await f.write(path.join(workspace, 'documents/body.md'), 'author');
+  await f.write(f.storage.libraryFile, JSON.stringify({ recent: [{ path: workspace }] }));
+  for (const dryRun of [true, false]) {
+    await assert.rejects(cleanBuildOutputs(f.root, { ...f.options, scope: 'packaging', dryRun }), /重叠/);
+    assert.equal(await fs.readFile(earlier, 'utf8'), 'keep');
+    assert.equal(await fs.readFile(document, 'utf8'), 'author');
+  }
 });
 
 test('byte estimates deduplicate hardlinks and never traverse nested or top-level directory symlinks', async t => {
@@ -157,6 +192,11 @@ test('CLI preserves default text while strict scopes and JSON expose only inspec
   const text = await run(process.execPath, [script, '--dry-run'], { env }); assert.match(text.stdout, /^将清理 2 个构建项：engine\/studio-core.wasm, src-tauri\/target/);
   const output = JSON.parse((await run(process.execPath, [script, '--scope', 'rust', '--dry-run', '--json'], { env })).stdout);
   assert.equal(output.scope, 'rust'); assert.deepEqual(output.targets.map(item => item.relative), ['src-tauri/target']); assert.equal(output.estimates, true); assert.deepEqual(output.removed, []);
+  await f.write('desktop/resources/web/editor.js');
+  const preview = JSON.parse((await run(process.execPath, [script, '--scope', 'packaging', '--dry-run', '--json'], { env })).stdout);
+  assert.equal(preview.scope, 'packaging');
+  assert.deepEqual(preview.targets.map(item => item.relative), ['desktop/resources']);
+  assert.deepEqual(preview.removed, []);
   for (const args of [['--scope', 'unknown'], ['--root', '/'], ['--scope'], ['--json=true']]) await assert.rejects(run(process.execPath, [script, ...args], { env }));
   assert.equal(await fs.readFile(path.join(f.root, 'src-tauri/target/debug/cache'), 'utf8'), 'cache');
   assert.equal(await fs.readFile(path.join(f.root, 'engine/studio-core.wasm'), 'utf8'), 'usable');

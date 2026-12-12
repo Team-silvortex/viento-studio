@@ -3,7 +3,7 @@ import { StringDecoder } from 'node:string_decoder';
 
 // One owner for process lifetime. POSIX children run in their own process group;
 // cancellation and timeouts also reap descendants that inherited the pipes.
-export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, onOutput, onStart } = {}) {
+export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, onOutput, onStart, onStop } = {}) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) throw new Error('Invalid process timeout');
   if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1 || maxOutputBytes > 16 * 1024 * 1024) throw new Error('Invalid process output limit');
   return new Promise(resolve => {
@@ -22,6 +22,9 @@ export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs 
     const stop = reason => {
       if (status) return;
       status = reason;
+      // Retire run-scoped effects before sending SIGTERM. Pipe drain and
+      // descendant cleanup still belong to this process owner.
+      try { onStop?.(reason); } catch { /* Cleanup must still proceed. */ }
       try {
         if (process.platform === 'win32') child.kill('SIGTERM');
         else process.kill(-child.pid, 'SIGTERM');

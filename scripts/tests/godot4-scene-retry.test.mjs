@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertProgressWrapped } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
 import { generateGodotPhysicsPlanarIntentProject } from '../backends/godot4-physics-planar-intent.mjs';
+import { applyGodotSceneRetryProject } from '../backends/godot4-scene-retry.mjs';
+import { applyGodotSceneRestartProject } from '../backends/godot4-scene-restart.mjs';
 import { godotAssemblyScripts } from '../backends/godot4-project.mjs';
 import { validateGodotSceneRetryInventory } from '../backends/godot4-scene-retry-inventory.mjs';
 import { validateGodotCamera2DInventory } from '../backends/godot4-camera2d-inventory.mjs';
@@ -13,19 +16,19 @@ import { hudOn } from './helpers/godot-hud2d-fixture.mjs';
 const invalid = { errorCode: 'build_scene_retry_inventory_invalid' };
 
 test('every new project exposes a separate retry port while all historical scripts, scenes and business protocol remain exact', async t => {
-  const plan = cameraProject(), original = structuredClone(plan), old = await generateGodotPhysicsPlanarIntentProject(plan), generated = await adapter.generate(plan);
+  const plan = cameraProject(), original = structuredClone(plan), old = await generateGodotPhysicsPlanarIntentProject(plan), generated = await applyGodotSceneRestartProject(await applyGodotSceneRetryProject(await generateGodotPhysicsPlanarIntentProject(plan)));
   assert.deepEqual(plan, original); assert.equal(generated.backend.version, '0.47.0');
   assert.ok(generated.backend.capabilities.includes('project.scene-retry')); assert.equal(generated.backend.protocolVersion, old.backend.protocolVersion);
   assert.deepEqual(generated.sourceMap, old.sourceMap); assert.deepEqual(generated.resourceFiles, old.resourceFiles);
-  for (const [name, bytes] of old.files) if (!['project.godot', 'execution-clock-original.godot'].includes(name)) assert.deepEqual(generated.files.get(name), bytes, name);
-  assert.deepEqual(generated.files.get('retry-original.godot'), old.files.get('project.godot'));
-  assert.deepEqual(generated.files.get('retry-original-clock.godot'), old.files.get('execution-clock-original.godot'));
+  for (const [name, bytes] of old.files) if (!['project.godot', 'execution-clock-original.godot'].includes(name)) assertBytesEqual(generated.files.get(name), bytes, name);
+  assertBytesEqual(generated.files.get('retry-original.godot'), old.files.get('project.godot'));
+  assertBytesEqual(generated.files.get('retry-original-clock.godot'), old.files.get('execution-clock-original.godot'));
   assert.match(generated.files.get('project.godot').toString(), /run\/main_scene="res:\/\/restart-project\.tscn"/);
   assert.match(generated.files.get('restart-original.godot').toString(), /run\/main_scene="res:\/\/retry-project\.tscn"/);
   assert.match(generated.files.get('retry-project-runtime.gd').toString(), /^extends "res:\/\/project-runtime\.gd"/);
   const directory = await cameraStage(t, generated), inventory = await validateGodotSceneRetryInventory(directory);
-  assert.deepEqual(inventory.scripts, ['retry-project-runtime.gd', 'restart-project-runtime.gd']); assert.deepEqual(inventory.innerSettings, old.files.get('project.godot'));
-  assert.ok(await godotAssemblyScripts(directory)); assert.deepEqual(await adapter.generate(plan), generated);
+  assert.deepEqual(inventory.scripts, ['retry-project-runtime.gd', 'restart-project-runtime.gd']); assertBytesEqual(inventory.innerSettings, old.files.get('project.godot'), 'retained settings');
+  assert.ok(await godotAssemblyScripts(directory)); await assertProgressWrapped(t, plan, generated);
 });
 
 test('retry extends the selected camera and HUD host without replacing their original entry, factory or inventory', async t => {

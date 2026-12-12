@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "scope": "0.3.5 working tree, selected source digests. These changes are not in the base commit.",
+  "platform": "linux-x86_64",
+  "node": "v24.21.0",
+  "rustWorkerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "godot": {
+    "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+    "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+  },
+  "suite": {
+    "args": [
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "scripts/tests/browser-module-graph.test.mjs",
+      "scripts/tests/object-projection-ui.test.mjs",
+      "scripts/tests/world-object-projection.test.mjs",
+      "scripts/tests/scene-composition-create-ui.test.mjs",
+      "scripts/tests/scene-composition-create.test.mjs",
+      "scripts/tests/scene-composition-create-layout.test.mjs",
+      "scripts/tests/scene-composition-create-service.test.mjs",
+      "scripts/tests/scene-composition-create-system.test.mjs",
+      "scripts/tests/scene-composition-create-http.test.mjs",
+      "scripts/tests/scene-composition-create-host.test.mjs",
+      "scripts/tests/scene-composition-batch-layout-ui.test.mjs",
+      "scripts/tests/studio-system-ui.test.mjs",
+      "scripts/tests/project-templates.test.mjs",
+      "scripts/tests/project-capabilities-ui.test.mjs",
+      "scripts/tests/i18n-coverage.test.mjs",
+      "scripts/tests/i18n.test.mjs",
+      "scripts/tests/i18n-diagnostics.test.mjs",
+      "scripts/tests/leselang-project-capabilities.test.mjs",
+      "scripts/tests/leselang-control-manifest.test.mjs"
+    ],
+    "exitCode": 0,
+    "seconds": 21.79,
+    "peakSampledTreeRssBytes": 339881984,
+    "rssWatchdogBytes": 1520435200,
+    "guardStop": null
+  },
+  "matrix": {
+    "args": [
+      "scripts/tests/workload-architecture-smoke.mjs"
+    ],
+    "exitCode": 0,
+    "seconds": 1.38,
+    "peakSampledTreeRssBytes": 141819904,
+    "rssWatchdogBytes": 1520435200,
+    "guardStop": null
+  },
+  "browsers": {
+    "drama": {
+      "seconds": 5.73,
+      "peakSampledTreePssBytes": 984079360,
+      "pssWatchdogBytes": 1205862400,
+      "exitCode": 0,
+      "guardStop": null,
+      "driver": "scripts/tests/studio-system-smoke.mjs",
+      "browser": "Chrome/159.0.8154.58",
+      "steps": 8,
+      "reportSha256": "3a9f26489381733e3b3d66ee40b3425b7efbe2150319ed77c336eb57d20b247a"
+    },
+    "projection": {
+      "seconds": 19.215,
+      "peakSampledTreePssBytes": 1795772416,
+      "pssWatchdogBytes": 2281701376,
+      "exitCode": 0,
+      "guardStop": null,
+      "driver": "scripts/tests/object-projection-smoke.mjs",
+      "browser": "Chrome/159.0.8154.58",
+      "steps": 4,
+      "reportSha256": "4d820b8d665798e2c6775be0c02336399bd1388a718502389ee661215cf68845"
+    },
+    "edit": {
+      "seconds": 33.356,
+      "peakSampledTreePssBytes": 1842719744,
+      "pssWatchdogBytes": 2281701376,
+      "exitCode": 0,
+      "guardStop": null,
+      "driver": "scripts/tests/object-projection-edit-smoke.mjs",
+      "browser": "Chrome/159.0.8154.58",
+      "steps": 6,
+      "reportSha256": "6ada6b4fb7e97d98edb284e1a8696438287ed8aeee3ca33c8ee2deae8ee2d583"
+    },
+    "recipe": {
+      "seconds": 19.091,
+      "peakSampledTreePssBytes": 1828536320,
+      "pssWatchdogBytes": 2281701376,
+      "exitCode": 0,
+      "guardStop": null,
+      "driver": "scripts/tests/scene-composition-create-smoke.mjs",
+      "browser": "Chrome/159.0.8154.58",
+      "steps": 6,
+      "reportSha256": "3079c650062b990e2859b535811fe631f1a7b7b9bd8a05e7e6bb4f190c1e61d9"
+    }
+  },
+  "preliminaryProjectionStops": [
+    {
+      "seconds": 8.47,
+      "peakSampledTreePssBytes": 1217997824,
+      "pssWatchdogBytes": 1205862400,
+      "exitCode": -9,
+      "guardStop": "pss-limit"
+    },
+    {
+      "seconds": 12.038,
+      "peakSampledTreePssBytes": 1795709952,
+      "pssWatchdogBytes": 1730150400,
+      "exitCode": -9,
+      "guardStop": "pss-limit"
+    }
+  ],
+  "sources": {
+    "engine/object-projection-template.mjs": "eef775bf8bd4fb3c23fcc7eada83a4215cf7cf6dad0548a95e25fe4d2ed2b815",
+    "engine/scene-composition-create.mjs": "caf3cae7f2ca6bbd4f35ece2e237924f0e02e2f5cfa68753eeac98065ecc7ddc",
+    "scripts/tests/browser-module-graph.test.mjs": "62ca112e50d86af9259d68a174139d50eccd0c1f5a17a72bcc1e9e6e5b688821",
+    "scripts/tests/dialog-harness.mjs": "e4e71539d96e85b06a09f989b69fae0e009199cb3ff2aa765dff71a799ebee68",
+    "scripts/tests/helpers/projection-choice.mjs": "2266c24b63980406d6308a52f8416d406b9d0f65effc7e93f74ad597e73e6513",
+    "scripts/tests/helpers/workload-defaults.mjs": "4296c7c23ffe6f58d622618e6e61508617ae69ff3e17e9c5dc7fefb7269ed851",
+    "scripts/tests/i18n-coverage.test.mjs": "ece3de5128940ec2322ade2b4df284e206d52558f764e2fdcd10cde6285e907e",
+    "scripts/tests/i18n-diagnostics.test.mjs": "9afce6184f6ac3d9a5a314bea0b3abe070b0852c988f6c524b95b2ba3d2c1ff0",
+    "scripts/tests/i18n.test.mjs": "4674ef57b895e1a3e7889a4adbd8e3fd61cb8ea90068c8b822824885173e4d2e",
+    "scripts/tests/leselang-control-manifest.test.mjs": "c6e7b8beacd6f89df6cd4aa4fedddaca4ad02acfeb42e46fa442ce2eb1a0350e",
+    "scripts/tests/leselang-project-capabilities.test.mjs": "8f2704cb903946f0513dc59aed229afc428f8982cd7f85ebdf1d6a9458e30fd3",
+    "scripts/tests/object-projection-edit-smoke.mjs": "1032e74189a36722566863db5c5aa171006fec3e0e67065bdcfeee894be64e72",
+    "scripts/tests/object-projection-smoke.mjs": "cb535e57e3494ad47999d817881bb820afa81b1554a7d79eda651ce2f348c62d",
+    "scripts/tests/object-projection-ui.test.mjs": "e7b4f61fd9da0be3c814c24c8786ba2e13bc406eac8cc0b06692156389a00463",
+    "scripts/tests/project-capabilities-ui.test.mjs": "a8216b5b10b92d59a3351c7806f9e06663a7eb37a7e76e0d4f162b1747c243b3",
+    "scripts/tests/project-templates.test.mjs": "4505b7fbb32855add5703592a2e4cc3bc8cf67aea16029f1189ef49fddc65384",
+    "scripts/tests/scene-composition-batch-layout-ui.test.mjs": "014aafb1b7d95beadba4372d644168da31fbef2f851be2ad25554247be4685d0",
+    "scripts/tests/scene-composition-create-host.test.mjs": "f8e2afb985440cca69dd3b793bbccdd3287f83cb8bed69e6b8a41d9cdc264c9a",
+    "scripts/tests/scene-composition-create-http.test.mjs": "716a87d3ff9bee17bbe83bda3a59f5f399fea42ffb8c485d77fc1844e34941bf",
+    "scripts/tests/scene-composition-create-layout.test.mjs": "b6a19a4c6065bc9e1dcc5e13fa1cfd2a801cddee2a6d5fd9b9a9a8964070656c",
+    "scripts/tests/scene-composition-create-service.test.mjs": "4115a35c185bb498d9e0c872000028733fd5572a4d0aba84dc35ff747db503e8",
+    "scripts/tests/scene-composition-create-smoke.mjs": "2dccc5052791c622b35dd3fdc911abaa6227bf0e12e9b273bbd8bcc7fab2e6ee",
+    "scripts/tests/scene-composition-create-system.test.mjs": "3d5e121975acf0680e7331bea8a557d6f07826965c3e236204822a2afe8846ee",
+    "scripts/tests/scene-composition-create-ui.test.mjs": "3b510688f958cea0ffa3469d49f91b200c3274baf91e96d382e44c1abe387c8c",
+    "scripts/tests/scene-composition-create.test.mjs": "f9e087b0219f1232fc7473f0a87afe246f1a01bedc1258746610ab428e3b046c",
+    "scripts/tests/studio-system-smoke.mjs": "c467d9afa21ebbd00d4a2e52d02e187b086b756317f3be5c2665940601e38d2f",
+    "scripts/tests/studio-system-ui.test.mjs": "46a4d419e97805e0162142458050c918e61b76f76d44488249475edf067f9a4c",
+    "scripts/tests/workload-architecture-smoke.mjs": "e4307c18aa420f367746cd7f0403c7e70fb6bd82abf09d7f6ed548dbf487ee55",
+    "scripts/tests/world-object-projection.test.mjs": "c210305ffdf172fa0111eec6ba6cc7d82ec83c6442f3d5aafeca38d95a292bbf",
+    "src-tauri/examples/mobile-storage.rs": "cb4ae7fe6f0df6ca91f80c0b632b4b6b451938e00af42c3895886930edb3fa96",
+    "src-tauri/src/mobile_archive.rs": "580e5e757e5c0aa9c9e197c2593f604aab3d86425bdd63b503e08fdb995f20cf",
+    "src-tauri/src/mobile_storage.rs": "a22f2b25771a34396d720189f0cc2cdb0540fcafe72c3391bdc9696bc12cb643",
+    "src-tauri/src/project_templates.rs": "efd68fbd807b76ef8b912cc5b941b93f88bf9c3ae30c37e1648f6708e10102ae",
+    "src-tauri/src/workspace.rs": "388f1b0f9905ee561ba7a4cafe7b91d3b341635832dff757c5368eebbbeff880",
+    "web/i18n/en.js": "a5bd805d1b07acc11768c88654effaf3bc05a1ed445c27f43e69246253e20571",
+    "web/i18n/ja.js": "e87bbe9824dd0f6ac21dffaca822d31590222a20bcdf32562d51fe6c60b7eb9b",
+    "web/modules/app-object-projection.js": "02cbf77048c2dc35114eb4a261f6f89544bb239706a6a98f6947a7be9e82d659",
+    "web/modules/app-scene-composition-create.js": "faa62fd66d25cfac31afc0ef464285c0c587e77db14600849493a72107ab8eba",
+    "web/modules/document-type-choices.js": "2073d7f9e9c0720e5b0f5221c3536039fb7b6c5b7e4a48c2b924a23c95a3940c"
+  }
+}

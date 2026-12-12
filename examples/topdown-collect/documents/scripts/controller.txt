@@ -57,6 +57,98 @@ func _ready() -> void:
 		_subscriptions.append(token)
 	_terminal = false
 	_active = true
+	_begin_checkpoints()
+
+# This optional author feature is inert in projects without an explicit grant.
+var _progress
+var _notice: Label
+var _pending := 0
+var _blocked := false
+var _save_armed := false
+
+func _begin_checkpoints() -> void:
+	if _project.read_state("checkpoint_enabled") != true or not has_meta("viento_project_progress"):
+		return
+	var port = get_meta("viento_project_progress")
+	if not port.has_method("matches_profile") or not port.matches_profile(1, ["collected", "health"]):
+		return
+	_progress = port
+	var previous = _project.read_state("collected")
+	# Retry and restart overlay three defaults on the previous state. Never
+	# carry a previous visit's crystal identities into a fresh attempt.
+	if _project.read_state("score") == 0:
+		if previous != "" and not _write("collected", ""):
+			return
+	elif typeof(previous) == TYPE_STRING:
+		for crystal in previous.split(",", false):
+			_collected[crystal] = true
+	var layer := CanvasLayer.new()
+	layer.layer = 127
+	add_child(layer)
+	_notice = Label.new()
+	_notice.name = "CheckpointStatus"
+	_notice.position = Vector2(16, 43)
+	var backdrop := StyleBoxFlat.new()
+	backdrop.bg_color = Color("#102739")
+	backdrop.set_corner_radius_all(5)
+	backdrop.set_content_margin_all(6)
+	_notice.add_theme_stylebox_override("normal", backdrop)
+	_notice.add_theme_color_override("font_color", Color("#a0efda"))
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice.add_theme_font_size_override("font_size", 17)
+	_notice.add_theme_color_override("font_outline_color", Color("#09121c"))
+	_notice.add_theme_constant_override("outline_size", 5)
+	layer.add_child(_notice)
+	_notice.text = "S   Save checkpoint"
+	if not InputMap.has_action("save_checkpoint"):
+		_blocked = true
+		_notice.text = "Saving off - no save action"
+		return
+	_save_armed = get_window().has_focus() and not Input.is_action_pressed("save_checkpoint")
+
+func _process(_delta: float) -> void:
+	if _progress != null and not _blocked and _active:
+		_save_armed = get_window().has_focus() and not Input.is_action_pressed("save_checkpoint")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _progress == null or not _active or _terminal or _blocked or event.is_echo():
+		return
+	if event is InputEventKey and (event.alt_pressed or event.ctrl_pressed or event.meta_pressed):
+		return
+	if not event.is_action_pressed("save_checkpoint") or not _save_armed or not get_window().has_focus():
+		return
+	_save_armed = false
+	get_viewport().set_input_as_handled()
+	if _pending != 0:
+		return
+	var state := _state()
+	if state.is_empty() or state.score != _collected.size() or state.health <= 0:
+		_notice.text = "Not saved - check the current attempt"
+		return
+	_pending = _progress.save()
+	if _pending <= 0:
+		_notice.text = "Not saved - checkpoint unavailable"
+		return
+	_notice.text = "Saving...   Wait before leaving"
+	_observe_save(_pending, state)
+
+func _observe_save(request_id: int, state: Dictionary) -> void:
+	# Process frames continue during pause. The visit owns the result label.
+	while _active and is_inside_tree() and request_id == _pending:
+		var receipt: Dictionary = _progress.receipt(request_id)
+		if receipt.get("status") == "pending":
+			await get_tree().process_frame
+			continue
+		_pending = 0
+		if receipt.get("status") == "saved":
+			_notice.text = "Saved   %d/3 crystals   HP %d   |   S to save again" % [state.score, state.health]
+		elif receipt.get("status") == "rejected":
+			_blocked = true
+			_notice.text = "Not saved - slot changed, reopen the game" if receipt.get("errorCode") == "game_progress_conflict" else "Save rejected - check the slot"
+		else:
+			_blocked = true
+			_notice.text = "Save unconfirmed - check the slot before retrying"
+		return
 
 func _input_state(value) -> Dictionary:
 	if not _uuid(value):
@@ -101,6 +193,11 @@ func _on_collect(value) -> bool:
 	if not _write("score", state["score"] + 1):
 		return false
 	_collected[value] = true
+	if _progress != null:
+		var ids := _collected.keys()
+		ids.sort()
+		if not _write("collected", ",".join(ids)):
+			return false
 	if state["score"] + 1 >= score_goal and not state["door_open"]:
 		if not _write("door_open", true):
 			return false

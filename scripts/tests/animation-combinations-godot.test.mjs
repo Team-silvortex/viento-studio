@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -60,8 +61,9 @@ async function build(t,table,body,{parameters,bom=false,edit}={}){
   if(edit)await edit(f);
   const output=path.join(f.temporary,'combinations-build'),built=await buildProject({root:f.author,targetId:f.assemblyId,tool,output});
   assert.equal(built.ok,true,JSON.stringify(built.diagnostics||built.record?.diagnostics));
-  assert.equal(await fs.readFile(path.join(f.author,'documents/scripts/checkpoint.txt'),'utf8'),content);
-  assert.equal(adapter.descriptor.version,'0.49.0');
+  assertBytesEqual(await fs.readFile(path.join(f.author,'documents/scripts/checkpoint.txt')),Buffer.from(content),'checkpoint.txt');
+  assert.equal(adapter.descriptor.version,'0.50.0');
+  assert.equal(built.record.backend.version,adapter.descriptor.version);
   return {...f,output,content};
 }
 const run=async f=>{
@@ -253,7 +255,8 @@ test('real v5 BOM/CRLF group controller retains p10 entries completion and immut
   finally{await new Promise(resolve=>{archive.reader.once('close',resolve);archive.close();});}
   const runtimeBackend = JSON.parse(await fs.readFile(path.join(f.output, 'build.json'))).backend;
   const snapshot=JSON.parse(await fs.readFile(path.join(f.output,'snapshot.json')));await fs.rm(f.author,{recursive:true});await fs.rm(f.output,{recursive:true});
-  const directory=path.join(moved,'project'),retained=await fs.readFile(path.join(directory,'behaviors',f.scriptId+'.gd'),'utf8');assert.equal(retained,f.content);assert.deepEqual(readAnimationStateScriptSource(retained).table,table);
+  const directory=path.join(moved,'project'),retainedBytes=await fs.readFile(path.join(directory,'behaviors',f.scriptId+'.gd'));
+  const retained=retainedBytes.toString();assertBytesEqual(retainedBytes,Buffer.from(f.content),f.scriptId+'.gd');assert.deepEqual(readAnimationStateScriptSource(retained).table,table);
   const manifest=JSON.parse(await fs.readFile(path.join(directory,'assembly.json')));assert.equal(manifest.schemaVersion,11);assert.deepEqual(manifest.animationStateWrappers,[{scriptObjectId:f.scriptId,path:`animation-state-wrappers/${f.scriptId}.gd`}]);
   const identified=await adapter.identify(tool);
   for(const phase of [...adapter.buildPhases,'run']){const execution=await adapter.executePhase({phase,directory,tool:identified,smoke:false,timeoutMs:60000});

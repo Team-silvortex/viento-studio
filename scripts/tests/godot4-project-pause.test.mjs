@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedFilesEqual, assertProgressWrapped } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -37,9 +38,9 @@ function pauseProject() {
   return validateProjectAssemblyPlan(plan);
 }
 
-test('unselected pause support leaves complete 0.47 projects and standalone legacy scenes unchanged', async t => {
-  const plan = cameraProject(), before = structuredClone(plan), old = await restartProject(plan), generated = await adapter.generate(plan);
-  assert.deepEqual(plan, before); assert.deepEqual(generated.files, old.files); assert.deepEqual(generated.backend, old.backend);
+test('unselected pause support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress', async t => {
+  const plan = cameraProject(), before = structuredClone(plan), old = await restartProject(plan), generated = await restartProject(plan);
+  assert.deepEqual(plan, before); assertGeneratedFilesEqual(generated.files, old.files); assert.deepEqual(generated.backend, old.backend);
   assert.deepEqual(generated.sourceMap, old.sourceMap); assert.deepEqual(generated.resourceFiles, old.resourceFiles);
   assert.equal(generated.backend.version, '0.47.0'); assert.equal(generated.backend.capabilities.includes('project.pause'), false);
   assert.equal([...generated.files.keys()].some(name => name.startsWith('project-pause')), false);
@@ -47,24 +48,25 @@ test('unselected pause support leaves complete 0.47 projects and standalone lega
   assert.equal(await validateGodotProjectPauseInventory(directory), null); assert.ok(await validateGodotSceneRetryInventory(directory));
   const golden = JSON.parse(await fs.readFile(new URL('./fixtures/scene-model/legacy-plan-v2.json', import.meta.url))), scene = await adapter.generate(golden.plan);
   assert.equal(scene.files.has('project-pause.json'), false); assert.equal(scene.backend.capabilities.includes('project.pause'), false);
+  await assertProgressWrapped(t, plan, generated);
 });
 
 test('an exact official source binding adds only the pause outer layer and preserves every inner runtime byte and business protocol', async t => {
-  const plan = pauseProject(), original = structuredClone(plan), old = await restartProject(plan), generated = await adapter.generate(plan);
+  const plan = pauseProject(), original = structuredClone(plan), old = await restartProject(plan), generated = await applyGodotProjectPause(await restartProject(plan));
   assert.deepEqual(plan, original); assert.equal(old.backend.version, '0.47.0'); assert.equal(generated.backend.version, '0.48.0');
   assert.ok(generated.backend.capabilities.includes('project.pause')); assert.ok(generated.backend.capabilities.includes('project.scene-restart'));
   assert.equal(generated.backend.protocolVersion, old.backend.protocolVersion); assert.deepEqual(generated.sourceMap, old.sourceMap);
   assert.deepEqual(generated.resourceFiles, old.resourceFiles);
-  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assert.deepEqual(generated.files.get(name), bytes, name);
+  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assertBytesEqual(generated.files.get(name), bytes, name);
   assert.equal(generated.files.size - old.files.size, 6);
-  assert.deepEqual(generated.files.get('project-pause-original.godot'), old.files.get('project.godot'));
-  assert.deepEqual(generated.files.get('project-pause-original-clock.godot'), old.files.get('execution-clock-original.godot'));
+  assertBytesEqual(generated.files.get('project-pause-original.godot'), old.files.get('project.godot'));
+  assertBytesEqual(generated.files.get('project-pause-original-clock.godot'), old.files.get('execution-clock-original.godot'));
   assert.match(generated.files.get('project.godot').toString(), /run\/main_scene="res:\/\/project-pause\.tscn"/);
   const directory = await cameraStage(t, generated), inventory = await validateGodotProjectPauseInventory(directory);
-  assert.deepEqual(inventory.scripts, ['project-pause-runtime.gd', 'project-pause-input.gd']); assert.deepEqual(inventory.innerSettings, old.files.get('project.godot'));
+  assert.deepEqual(inventory.scripts, ['project-pause-runtime.gd', 'project-pause-input.gd']); assertBytesEqual(inventory.innerSettings, old.files.get('project.godot'), 'retained settings');
   assert.deepEqual((await validateGodotSceneRestartInventory(directory)).scripts, ['restart-project-runtime.gd', ...inventory.scripts]);
   assert.deepEqual((await validateGodotSceneRetryInventory(directory)).scripts, ['retry-project-runtime.gd', 'restart-project-runtime.gd', ...inventory.scripts]);
-  assert.deepEqual(await adapter.generate(plan), generated);
+  await assertProgressWrapped(t, plan, generated);
 });
 
 test('pause authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission', async t => {
@@ -132,9 +134,9 @@ test('pause supports absent scheduling settings as a symmetric pair and refuses 
   const directory = await cameraStage(t, generated), inventory = await validateGodotProjectPauseInventory(directory);
   assert.equal(inventory.innerClockSettings, null); assert.ok(await validateGodotSceneRetryInventory(directory));
   const before = new Map([...generated.files].map(([name, bytes]) => [name, Buffer.from(bytes)])), backendBefore = structuredClone(generated.backend);
-  await assert.rejects(applyGodotProjectPause(generated)); assert.deepEqual(generated.files, before); assert.deepEqual(generated.backend, backendBefore);
+  await assert.rejects(applyGodotProjectPause(generated)); assertGeneratedFilesEqual(generated.files, before); assert.deepEqual(generated.backend, backendBefore);
   const incomplete = await generateGodotPhysicsPlanarIntentProject(pauseProject()), incompleteBefore = new Map(incomplete.files);
-  await assert.rejects(applyGodotProjectPause(incomplete), invalid); assert.deepEqual(incomplete.files, incompleteBefore);
+  await assert.rejects(applyGodotProjectPause(incomplete), invalid); assertGeneratedFilesEqual(incomplete.files, incompleteBefore);
   const unexpectedClock = path.join(directory, 'execution-clock-original.godot'); await fs.writeFile(unexpectedClock, generated.files.get('project-pause-original.godot'));
   await assert.rejects(validateGodotProjectPauseInventory(directory), invalid); await fs.rm(unexpectedClock);
   assert.ok(await validateGodotProjectPauseInventory(directory));

@@ -1,7 +1,7 @@
 <a id="项目暂停与恢复"></a>
 # Project pause and resume
 
-Pause entered source **0.3.0**; this guide follows source **0.3.5**. The locally verified installation remains **0.2.0**. Godot assembly pause keeps the same visit/nodes/progress, freezing character/physics/ordinary behavior/animation/audio/game time, then resumes them. Enable through ordinary TXT/behavior save; existing author/generated projects are not rewritten.
+Pause entered source **0.3.0**; this guide follows source **0.3.6**. The locally verified installation remains **0.2.0**. Godot assembly pause keeps the same visit/nodes/progress, freezing character/physics/ordinary behavior/animation/audio/game time, then resumes them. Enable through ordinary TXT/behavior save; existing author/generated projects are not rewritten.
 
 See [Status](STATUS.md), [menu](PROJECT_MENU.md), [pause evidence](test-results/project-pause/README.md), and exact [retained Chinese reference](PROJECT_PAUSE.zh-CN.md). Browser authoring, native/offline, application regression, releases, and installed/device acceptance are separate. The topic's original counts remain historical; current [reference-game composition](test-results/topdown-game-flow/README.md) additionally combines P pause/resume with menus/restart without upgrading the contracts.
 
@@ -49,7 +49,9 @@ Game local/total/media clocks freeze; host wall timeout/output/scheduling observ
 <a id="构建后端与观察"></a>
 ## Build, backend, and observation
 
-Current Godot descriptor **0.49.0**; optional pause generator **0.48.0** wraps full0.47, menus may add0.49. Exact official bound source derives project.pause for member+assembly, rechecked frozen/support so marker deletion cannot downgrade. Standalone scene must use an assembly; both Bevy channels reject pause.
+Current Godot descriptor **0.50.0**; optional pause generator **0.48.0** wraps full0.47, menus may add0.49. Exact official bound source derives project.pause for member+assembly, rechecked frozen/support so marker deletion cannot downgrade. Standalone scene must use an assembly; both Bevy channels reject pause.
+
+New Godot assemblies wrap the selected layers with a [progress port](GAME_PROGRESS.md#run-a-godot-project-with-progress). Saving requires an explicit host grant.
 
 Only pause-needed output adds two GD scripts/manifest/preserved original entry/settings, authenticated independently before full inner inventory. No-pause keeps0.47 output. Delivery remains inspectable/relocatable; author format/transactions/project business4/7/10/11 unchanged. Descriptor, generator, product versions remain distinct.
 

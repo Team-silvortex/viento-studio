@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedProjectEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { scenePhysics2DPlatformVerticalAuthor } from './helpers/scene-physics2d-platform-vertical-author-fixture.mjs';
@@ -40,7 +41,7 @@ test('vertical generation preserves the input and leaves historical files intact
   const id = f.plan.scenes.find(s => s.physics?.document.bodies.some(b => b.platformMotion?.kind === 'vertical')).scene.objectId;
   for (const [name, bytes] of historical.files) {
     const mapped = name === `scenes/${id}/main.tscn` ? `scenes/${id}/platform-vertical-original.tscn.txt` : name;
-    assert.deepEqual(f.generated.files.get(mapped), bytes, name);
+    assertBytesEqual(f.generated.files.get(mapped), bytes, name);
   }
   const inventory = await godotPhysicsPlatformVerticalAssemblyScripts(await stage(f));
   for (const name of f.generated.files.keys()) if (name.endsWith('.gd')) assert.ok(inventory.includes(name), name);
@@ -50,7 +51,7 @@ test('vertical generation preserves the input and leaves historical files intact
 
 test('schema6 without vertical declarations generates exactly the same historical output as schema5', async t => {
   const f = await ready(t, { enabled:false }), before = structuredClone(f.plan), historical = await generateGodotPhysicsCharacterIntentProject(proxy(f.plan));
-  assert.deepEqual(f.plan, before); assert.deepEqual(f.generated, historical);
+  assert.deepEqual(f.plan, before); assertGeneratedProjectEqual(f.generated, historical);
   assert.ok(await godotPhysicsPlatformVerticalAssemblyScripts(await stage(f)));
 });
 
@@ -134,9 +135,9 @@ test('vertical and historical horizontal scenes coexist without overwriting eith
   const firstId = f.sceneIds[0], first = JSON.parse(generated.files.get(`scenes/${firstId}/platform-vertical.json`));
   assert.deepEqual(first.bodies[0].platformMotion, { kind:'vertical', offsetY:f.offsetY, speed:f.speed });
   const horizontalName = `scenes/${secondId}/platform-motion.json`;
-  assert.deepEqual(generated.files.get(horizontalName), historical.files.get(horizontalName));
+  assertBytesEqual(generated.files.get(horizontalName), historical.files.get(horizontalName), horizontalName);
   assert.deepEqual(JSON.parse(generated.files.get(horizontalName)).bodies[0].platformMotion, { kind:'horizontal', offsetX:-64, speed:70 });
-  for (const [name, bytes] of historical.files) if (name.startsWith(`scenes/${secondId}/`)) assert.deepEqual(generated.files.get(name), bytes, name);
+  for (const [name, bytes] of historical.files) if (name.startsWith(`scenes/${secondId}/`)) assertBytesEqual(generated.files.get(name), bytes, name);
   const inventory = await godotPhysicsPlatformVerticalAssemblyScripts(await stage({ ...f, generated }));
   assert.ok(inventory.includes(`scenes/${firstId}/platform-vertical-scene.gd`));
   assert.equal(generated.files.has(`scenes/${secondId}/platform-vertical.json`), false);
@@ -155,7 +156,8 @@ test('vertical generation composes with input mapping and captures callers befor
   plan.inputMap.document.actions[0].keys[0] = 'KeyS';
   plan.scenes.find(scene => scene.physics).physics.document.bodies.find(body => body.platformMotion?.kind === 'vertical').platformMotion.offsetY = -8192;
   const generated = await pending;
-  assert.equal(generated.backend.version, '0.47.0');
+  assert.equal(generated.backend.version, '0.50.0');
+  assert.ok(generated.backend.capabilities.includes('project.progress-port'));
   for (const capability of ['physics.platform-vertical2d', 'project.input-map']) assert.ok(generated.backend.capabilities.includes(capability));
   assert.match(generated.files.get('project.godot').toString(), /player_jump=\{[\s\S]*?"physical_keycode":87/);
   assert.doesNotMatch(generated.files.get('project.godot').toString(), /"physical_keycode":83/);

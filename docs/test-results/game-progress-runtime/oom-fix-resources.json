@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/home/chiharukiryu/.local/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "scripts/tests/godot4-project-menu.test.mjs",
+    "scripts/tests/godot4-project-pause.test.mjs",
+    "scripts/tests/godot4-scene-retry.test.mjs",
+    "scripts/tests/godot4-scene-restart.test.mjs"
+  ],
+  "NODE_OPTIONS": "--max-old-space-size=384",
+  "nativeGodotEnabled": false,
+  "exitCode": 0,
+  "durationSeconds": 2.774,
+  "sampledAggregatePeakRssBytes": 157773824,
+  "childrenMaxRssKiB": 101788,
+  "watchdogReason": null,
+  "watchdogLimitBytes": 734003200,
+  "date": "2026-12-12",
+  "scope": "Bounded exact generated-file comparison and four wrapper compatibility test files only; native Godot test explicitly skipped.",
+  "testSources": {
+    "scripts/tests/helpers/generated-project-assertions.mjs": "e4033ab2ff64225774b326109ded9fa3baeb00238bd94ea153c52a1c3b550f7d",
+    "scripts/tests/godot4-project-menu.test.mjs": "c77159eed2ca787a6434aaaeb9e3f1d239235fbd5a7249d282fe85fe8ece6bbf",
+    "scripts/tests/godot4-project-pause.test.mjs": "ee8c773dbb1b001b4a38e1c9e70449863189bdf33ff2984248303ea8a8d0aca0",
+    "scripts/tests/godot4-scene-retry.test.mjs": "ac45949a26fef4ce8097ab089cc75e8d8a9a2ba4eede31d08d1c15e565597f0a",
+    "scripts/tests/godot4-scene-restart.test.mjs": "f013723154dd16e97795dc58e2d9dbcae5fcb5f0c729e50413b7ca5e5805e2d4"
+  },
+  "productionSources": {
+    "scripts/backends/godot4-adapter.mjs": "3eb1cd88bee0e507f54a84f5367eff7773fbd3b542e23024ef0fad046b6d767e",
+    "scripts/backends/godot4-game-progress.mjs": "2f3c95ccdc8c0093fb795be4631e503ca69e68ae7bfea7b5f20512aafc5fd3aa",
+    "scripts/backends/godot4-project-menu.mjs": "1f424e13872722a0a5e35bb0d915d2c7c85cd17461a0129bf05af76c2b1d098b",
+    "scripts/backends/godot4-project-menu-inventory.mjs": "c504e43f548ef92e3cd51fc71fe709c6ff5d45823928c2c894dce8f3ac7daa17",
+    "scripts/backends/godot4-project-pause.mjs": "1684eb53630713b930fcb1e50b2b9ee3ca42fc3f4b8cf40183f681b042c8471f",
+    "scripts/backends/godot4-project-pause-inventory.mjs": "60475b6aaeea9763517d5f4c806fbe4f6250fff6b6dd3abca8ad97407db7b468",
+    "scripts/backends/godot4-scene-retry.mjs": "c9dfe70ce29397c933a179d2aae2d90da5b4ffdac71c5490f96cfed267b29849",
+    "scripts/backends/godot4-scene-retry-inventory.mjs": "ec9e0273d11886a73b07fca563e1f7866aec48abe2f833022111b3fc3bc74377",
+    "scripts/backends/godot4-scene-restart.mjs": "0580d46e6f5a2a4e09566fe8f19f41282f5dba65efc4695e388b3f8b3174a96c",
+    "scripts/backends/godot4-scene-restart-inventory.mjs": "72e0ae4854b37c50ae2a794aa05790d0d3bb7e341edfce8427cd632e6e25822c"
+  },
+  "testTotals": {
+    "tests": 26,
+    "pass": 25,
+    "fail": 0,
+    "skipped": 1,
+    "cancelled": 0
+  },
+  "tapSha256": "445a6421c233d3658c16ed59e5986bd3b827187e21691bc31b5e972d18b817ba",
+  "measurementScope": "Sampled aggregate RSS of serial Node test process tree, including shared-page double counting and possible unsampled peaks. Heap cap is not a hard total-RSS cap; separate aggregate RSS watchdog was active."
+}

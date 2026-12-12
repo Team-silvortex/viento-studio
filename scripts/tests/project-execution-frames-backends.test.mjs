@@ -1,6 +1,7 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { projectEventsAuthor } from './helpers/project-events-author-fixture.mjs';
@@ -52,12 +53,12 @@ for (const [kind, count, protocol] of [['events', 1, 4], ['animation', 4, 7], ['
     assert.notEqual(generated.backend.sha256, f.previous.backend.sha256);
     assert.deepEqual(generated.sourceMap, f.previous.sourceMap); assert.deepEqual(generated.resourceFiles, f.previous.resourceFiles);
     for (const [name, bytes] of f.previous.files) {
-      assert.deepEqual(generated.files.get(name), selected.includes(name) ? Buffer.from(bytes.toString().replace(print, emit)) : bytes, name);
+      assertBytesEqual(generated.files.get(name), selected.includes(name) ? Buffer.from(bytes.toString().replace(print, emit)) : bytes, name);
       if (selected.includes(name)) {
         assert.equal(generated.files.get(name).includes('VIENTO_PROJECT:'), false, name);
         assert.equal(generated.files.get(name).toString().split(emit).length, 2, name);
-        assert.deepEqual(generated.files.get(backupName(name)), bytes, name);
-        if (name !== 'project-runtime.gd') assert.deepEqual(bytes, await fs.readFile(sourceURL(name)));
+        assertBytesEqual(generated.files.get(backupName(name)), bytes, name);
+        if (name !== 'project-runtime.gd') assertBytesEqual(bytes, await fs.readFile(sourceURL(name)), name);
       }
     }
     assert.deepEqual(added(generated).sort(), ['execution-frames.json', 'execution-frame-emitter.gd', ...selected.map(backupName)].sort());

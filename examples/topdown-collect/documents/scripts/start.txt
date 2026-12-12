@@ -1,0 +1,58 @@
+extends Node
+
+# The menu port still owns focus, release and dispatch. Author code only derives
+# a bounded retry overlay from this game's stable crystal identities.
+@export var target_scene_id: String = ""
+@export var crystal_ids: String = ""
+
+func _valid_crystals() -> PackedStringArray:
+	var valid := crystal_ids.split(",")
+	if valid.size() != 3 or valid[0] == valid[1] or valid[0] == valid[2] or valid[1] == valid[2]:
+		return PackedStringArray()
+	var pattern := RegEx.new()
+	pattern.compile("^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$")
+	for crystal in valid:
+		if crystal.length() != 36 or pattern.search(crystal) == null:
+			return PackedStringArray()
+	return valid
+
+func _checkpoint(progress, valid: PackedStringArray) -> Dictionary:
+	var health = progress.read("health")
+	var collected = progress.read("collected")
+	if typeof(health) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(health)) or health < 1 or health > 3 or health != int(health) or typeof(collected) != TYPE_STRING:
+		return {}
+	var seen: Dictionary = {}
+	if not collected.is_empty():
+		for crystal in collected.split(","):
+			if crystal.is_empty() or crystal not in valid or seen.has(crystal):
+				return {}
+			seen[crystal] = true
+	return {"checkpoint_enabled": true, "collected": collected, "score": seen.size(),
+		"health": int(health), "door_open": seen.size() == valid.size()}
+
+func _ready() -> void:
+	if not has_meta("viento_project_menu"):
+		push_error("Courtyard requires the project menu capability.")
+		return
+	var title := "Crystal Courtyard"
+	var items := []
+	var fresh := {"score": 0, "health": 3, "door_open": false}
+	var progress = get_meta("viento_project_progress", null) if has_meta("viento_project_progress") else null
+	if progress != null and progress.status() != "disabled":
+		var valid := _valid_crystals()
+		var enabled: bool = not valid.is_empty() and progress.has_method("matches_profile") and progress.matches_profile(1, ["collected", "health"])
+		if enabled and progress.status() == "ready":
+			var saved := _checkpoint(progress, valid)
+			enabled = not saved.is_empty()
+			if enabled:
+				items.append({"id": "continue", "label": "Continue   %d/3 crystals   HP %d" % [saved.score, saved.health],
+					"command": "retry", "targetSceneId": target_scene_id, "values": saved})
+		if enabled:
+			fresh["checkpoint_enabled"] = true
+			fresh["collected"] = ""
+		else:
+			title = "Checkpoint unavailable - saving off"
+	items.append({"id": "start", "label": "New Game", "command": "retry", "targetSceneId": target_scene_id, "values": fresh})
+	items.append({"id": "finish", "label": "Exit preview", "command": "finish"})
+	if not get_meta("viento_project_menu").configure(title, JSON.stringify(items), "scene"):
+		push_error("Courtyard could not configure the start menu.")

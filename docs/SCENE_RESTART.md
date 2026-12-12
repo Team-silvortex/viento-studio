@@ -41,7 +41,9 @@ var accepted = restart.request_restart({"score": 0, "health": 3})
 
 Only current bound-visit legal Dictionary. Old `viento_project.request_scene()` and retry still reject self; use [different-member retry](SCENE_RETRY.md) from failure page.
 
-Generator **0.47.0**, project.scene-restart, current descriptor **0.49.0**. No-pause output stays0.47; pause/menu add optional0.48/0.49. Outer restart authenticates full0.46, new scripts/manifest/original entry/settings/paired clock; missing/changed content cannot downgrade. Original86 GD/text retained. Exact bound official source requires member+assembly capability; frozen/support recheck marker deletion. Bevy unsupported.
+Generator **0.47.0**, project.scene-restart, current descriptor **0.50.0**. The no-pause inner layer stays at 0.47; pause/menu add optional0.48/0.49. Outer restart authenticates full0.46, new scripts/manifest/original entry/settings/paired clock; missing/changed content cannot downgrade. Original86 GD/text retained. Exact bound official source requires member+assembly capability; frozen/support recheck marker deletion. Bevy unsupported.
+
+New Godot assemblies wrap the selected layers with a [progress port](GAME_PROGRESS.md#run-a-godot-project-with-progress). Saving requires an explicit host grant.
 
 Project4/7/10/11 wire/author/transaction versions unchanged. Reader defaults reject self; trusted generated capability enables allowSceneRestart. Optional observation `project.sceneRestart:true` is strict consistency data, no execution grant. Query checks adjacent visits/exit boundary and clears old samples during gap. Standard author closure/generated ZIP includes wrapper for relocated Godot execution, not standalone.
 

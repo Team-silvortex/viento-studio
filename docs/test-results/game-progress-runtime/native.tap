@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: native menu ports revoke old visits and paused navigation, retry and restart cannot unfreeze gameplay
+ok 1 - native menu ports revoke old visits and paused navigation, retry and restart cannot unfreeze gameplay
+  ---
+  duration_ms: 22808.779899
+  type: 'test'
+  ...
+# Subtest: native camera follow selects the logical instance, ignores visual transforms and rebuilds across mixed visits
+ok 2 - native camera follow selects the logical instance, ignores visual transforms and rebuilds across mixed visits
+  ---
+  duration_ms: 10947.285901
+  type: 'test'
+  ...
+# Subtest: native HUD mirrors pure state text/bar semantics without changing revision or world geometry
+ok 3 - native HUD mirrors pure state text/bar semantics without changing revision or world geometry
+  ---
+  duration_ms: 10061.632698
+  type: 'test'
+  ...
+# Subtest: Godot loads pinned binary64 and text exactly and stops after uncertain save receipts
+ok 4 - Godot loads pinned binary64 and text exactly and stops after uncertain save receipts
+  ---
+  duration_ms: 401.223857
+  type: 'test'
+  ...
+# Subtest: native menu refuses backend numeric underflow without reserving state and normalizes only zero mantissas in a parser copy
+ok 5 - native menu refuses backend numeric underflow without reserving state and normalizes only zero mantissas in a parser copy
+  ---
+  duration_ms: 393.130763
+  type: 'test'
+  ...
+# Subtest: real scene reentry uses a new visit and does not reuse previous weak controller state
+ok 6 - real scene reentry uses a new visit and does not reuse previous weak controller state
+  ---
+  duration_ms: 19077.99125
+  type: 'test'
+  ...
+# Subtest: real saved assembly builds, runs, survives inspection and ZIP relocation with a runnable entry scene
+ok 7 - real saved assembly builds, runs, survives inspection and ZIP relocation with a runnable entry scene
+  ---
+  duration_ms: 19677.646589
+  type: 'test'
+  ...
+# Subtest: real Godot build stores a v2 input-map project and can deliver it offline
+ok 8 - real Godot build stores a v2 input-map project and can deliver it offline
+  ---
+  duration_ms: 14837.488746
+  type: 'test'
+  ...
+# Subtest: real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup
+ok 9 - real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup
+  ---
+  duration_ms: 29297.792379
+  type: 'test'
+  ...
+# Subtest: native empty smoke session emits one zero-cost terminal clock window
+ok 10 - native empty smoke session emits one zero-cost terminal clock window
+  ---
+  duration_ms: 12924.426811
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142165.761847

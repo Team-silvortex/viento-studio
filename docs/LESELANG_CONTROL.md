@@ -4,12 +4,14 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 **Lese control** reads saved World/object/field/scene data, fills animation and menu parameters, and prepares field-change, first-behavior or first-physics proposals. Explicit host application uses the existing `property.set`, `behavior.create` or `physics2d.create` publisher. Execution uses the native Rust LeseLang compiler/VM; this console does not call a model.
 
-This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 introduced the separated runtime adapter and operation effects/readiness; source 0.3.5 includes the expanded controls below. There is still no AI dialog, full automation, or Lese WASM execution. The local installed app remains 0.2.0. See [Status](STATUS.md).
+This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 introduced the separated runtime adapter and operation effects/readiness; source 0.3.6 adds the independent progress reads described below. There is still no AI dialog, full automation, or Lese WASM execution. The local installed app remains 0.2.0. See [Status](STATUS.md).
 
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
-Source **0.3.5** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
+The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
+
+Source **0.3.6** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -17,13 +19,22 @@ Source **0.3.5** has **32 saved-World VM operations: 23 reads, six pure paramete
 | Change fields | One reviewed `property.set` proposal with explicit host apply | Multi-object batches, arbitrary source/property-path writes |
 | First scene behavior | Instance/script/animation and menu-member catalogs, pure clip/menu/scalar edits, one `behavior.create` proposal | Existing behavior editing, script round trip, track/action helpers |
 | First scene physics | Saved creation status and named target pages; one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
-| Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update |
+| Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
 | Observe host tasks | Independent current-task, state/retention and bounded log reads | Task start/cancel, raw event bodies, complete runtime/build results |
+| Observe player progress | Three separately granted reads of a committed slot, including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery, run control and GUI commands |
 | Assemble, validate, deliver | Saved object identity and source-location reads | Input-map creation/update, assembly publication, build plan/run, export/delivery |
 | Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
 
 Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
+
+## Complete first-game workflow: control scope
+
+The [full from-blank tutorial](FIRST_2D_GAME.md) and [acceptance record](test-results/full-blank-topdown/README.md) now join the ordinary GUI workflow into a complete short collection game. Its **89 real Rust VM runs** read saved identities/directories and compare exact complete pure parameter fragments against the same GUI author context. They produce **no proposal or author write**. Ordinary GUI review/Save publishes the 32 documents; native Godot execution is a separate observation of their saved result.
+
+The existing **32 saved-World operations and three separately granted task reads** remain unchanged, as do worker protocol 4, the official SDK pin, grants and all three reviewed publishers. These results do not map projection/scene/media/audio/animation/camera/HUD creation, input-map/assembly publication, existing-body editing, build start/cancel or export. They do not establish an independently Lese-authored game, a model/assistant, browser Lese WASM or a new native Studio host. The registry is full; further controls need deliberate scopes and effect-specific admission.
+
+The independent progress foundation below now covers typed scalar reads, identity/version compatibility, diagnostics and cancellation. The local review/apply CLI and the explicitly enabled [Godot run host](GAME_PROGRESS.md#run-a-godot-project-with-progress) can publish through the same store. Lese can inspect a committed slot under its own grant. It cannot initiate a runtime save, replay an uncertain write or recover a slot.
 
 ## Saved-source locations
 
@@ -61,6 +72,24 @@ Submit to the existing `/api/leselang/run` endpoint with an exact union:
 Use a real current job UUID from the task catalog. `expectedJobId: null` allows an empty current-task query, not a wildcard job. This scope rejects saved-World fields and `allowProposals`. Only `studio.task.read` is granted, subject to the trusted host policy; World and proposal operations are absent. Entry/final checks bind job UUID, backend, kind and admission-time top-level build/snapshot IDs. Missing IDs stay `null`; completion never infers identity from a newly produced plan. Live status, phase and output counters may advance without a false identity conflict. Replaced/closed tasks and revoked grants reject results. Canceling the Lese read retires that read, without canceling the execution job. Author data may be offline because this path does not capture World.
 
 A verified response has `scope: "host-task"`, task identity, the VM report and an empty `proposals` list. The native compiler/VM and its existing carrier profile remain unchanged. The standalone CLI owns no GUI task service and does not claim cross-process access. The graphical Lese source dialog remains a saved-World editor in this slice; task mode is available through the typed service/HTTP contract. Starting/canceling jobs, detailed runtime results, raw event bodies, assemblies, builds and delivery remain unmapped to Lese. See [transport architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [scoped evidence](test-results/project-job-output/README.md).
+
+## Game-progress read scope
+
+Source 0.3.6 adds an independent **three-operation** `game-progress` registry: `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The existing **32 saved-World operations and three host-task reads** keep their own registries and grants; this is not a combined 38-operation catalog or new global capacity limit.
+
+The document service enables the scope only when trusted host options bind `gameProgress: {profile, dataRoot?}`. Ordinary startup grants none. Alternatively, use the independent CLI with `--scope game-progress --progress-profile /absolute/profile.json`, optional `--data-root /absolute/player-data`, and `--catalog` or `--source /absolute/program.lese`. A program cannot select paths, another identity or a grant. Exact game/assembly/slot/content identity and inspection revision are checked at entry, callbacks and final verification; `--expected-revision missing` means an absent save, never any unreadable state. Only a ready snapshot exposes keys/typed scalar values; summary retains protected diagnostics.
+
+To verify a [hosted Godot save](GAME_PROGRESS.md#run-a-godot-project-with-progress), take the exact `revision` from its `saved` receipt. Use the same profile and the same persistent root. The run command calls that root `--progress-data-root`, while Lese and the storage CLI use `--data-root`. For the example profile, put `fn main() = studio.progress.value.read(key: "best_score")` in `/absolute/read-score.lese`, then run the following command with the saved revision.
+
+```sh
+node scripts/leselang.mjs --scope game-progress \
+  --progress-profile /absolute/profile.json --data-root /absolute/player-data \
+  --source /absolute/read-score.lese --expected-revision 'sha256:<64 lowercase hex>'
+```
+
+A changed slot fails the revision check. The read observes durable data and cannot access the live scene, request a save, recover a slot or start a run. The three operations, worker protocol, SDK pin and author publishers stay unchanged. See [result shapes](GAME_PROGRESS.md#lese-read-scope), [storage and failure tests](test-results/game-progress-storage/README.md) and the [separate runtime workflow](test-results/game-progress-runtime/README.md).
+
+[Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard) uses this read scope unchanged. After the first save, the [windowed test](test-results/topdown-progress/README.md) runs the real Rust VM against that exact revision for `collected` (string of instance IDs) and `health` (number). Both calls return zero proposals. The game chooses New Game or Continue and owns the save request. Saved-World reads can separately inspect the title, controller and sensor sources.
 
 <a id="准备本机执行工具"></a>
 ## Prepare the local execution tool

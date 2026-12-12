@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import { createHash } from 'node:crypto';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
 import { runBuildProcess } from '../lib/build-process.mjs';
@@ -57,7 +58,7 @@ async function probe(f, source, window = false) {
   try { result = await runBuildProcess(executable, ['--path', f.directory, ...(window ? [] : ['--headless']), 'res://camera-limits-test.tscn', '--', '--viento-smoke'], { cwd: f.directory, timeoutMs: 60000, env: { ...process.env, GODOT_SILENCE_ROOT_WARNING: '1' } }); }
   finally { for (const name of names) await fs.rm(path.join(f.directory, name), { force: true }); }
   succeeded(result);
-  for (const [name, bytes] of f.generated.files) assert.deepEqual(await fs.readFile(path.join(f.directory, name)), bytes, name);
+  for (const [name, bytes] of f.generated.files) assertBytesEqual(await fs.readFile(path.join(f.directory, name)), bytes, name);
   return { result, samples: result.stdout.split('\n').filter(line => line.startsWith('VIENTO_CAMERA_LIMITS_TEST:')).map(line => JSON.parse(line.slice('VIENTO_CAMERA_LIMITS_TEST:'.length))) };
 }
 function expected(sample, declaration) {
@@ -209,7 +210,7 @@ test('bounded camera project ZIP retains full limits and runs offline after the 
   await write(`metadata/documents/${documentId}.json`, { ...record, id: documentId, sourcePath, relations: [{ kind: 'references', targetId: author.sceneIds[0], slot: 'scene' }] });
   const sceneRecord = await read(`metadata/documents/${author.sceneIds[0]}.json`); sceneRecord.relations.push({ kind: 'references', targetId: documentId, slot: 'camera2d' }); await write(`metadata/documents/${author.sceneIds[0]}.json`, sceneRecord);
   const before = await treeHashes(author.author), output = path.join(author.temporary, 'build'), built = await buildProject({ root: author.author, targetId: author.assemblyId, tool: executable, output, timeoutMs: 60000 });
-  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.47.0');
+  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.50.0');
   const snapshot = JSON.parse(await fs.readFile(path.join(output, 'snapshot.json'))), generated = await adapter.generate(snapshot.plan), inspect = () => inspectBackendProject({ buildDirectory: output });
   const delivery = await planBackendProjectDelivery({ inspection: await inspect(), assertCurrent: inspect }), zip = path.join(author.temporary, 'camera-limits.zip');
   await writeExportZip(delivery, zip); const verified = await verifyBackendProjectDelivery(zip), relocated = path.join(author.temporary, 'relocated'); await fs.mkdir(relocated);
@@ -224,7 +225,7 @@ test('bounded camera project ZIP retains full limits and runs offline after the 
   const f = { plan: snapshot.plan, generated, directory: path.join(relocated, 'project'), tool: await adapter.identify(executable) }, phases = [];
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.directory, `scenes/${author.sceneIds[0]}/camera2d-limits.json`))), document);
   const derived = JSON.parse(await fs.readFile(path.join(f.directory, `scenes/${author.sceneIds[0]}/camera2d.json`))); assert.equal(derived.schemaVersion, 1); assert.equal(Object.hasOwn(derived.camera, 'limits'), false);
-  assert.deepEqual(await fs.readFile(path.join(f.directory, 'camera2d-limits-scene.gd')), generated.files.get('camera2d-limits-scene.gd'));
+  assertBytesEqual(await fs.readFile(path.join(f.directory, 'camera2d-limits-scene.gd')), generated.files.get('camera2d-limits-scene.gd'));
   for (const phase of [...adapter.buildPhases, 'run']) { const result = await adapter.executePhase({ phase, tool: f.tool, directory: f.directory, timeoutMs: 60000 }); succeeded(result); phases.push({ phase, ...result }); }
   const { result, samples } = await probe(f, '\nfunc run_project_smoke() -> void:\n\tawait settled()\n\tobserve("offline-limits")\n\tfinish_project()\n');
   assert.equal(samples.length, 1); check(samples[0], declaration); assert.deepEqual(samples[0].actors.find(actor => actor.instanceId === instance).position, [1400, 900]);

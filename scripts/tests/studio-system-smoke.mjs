@@ -14,7 +14,7 @@ import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { readWorldProjection } from '../adapters/node-world-projection.mjs';
-import { registerWorkspace } from '../lib/workspace.mjs';
+import { readRegistry, registerWorkspace } from '../lib/workspace.mjs';
 import { importMediaAsset } from '../lib/media-assets.mjs';
 import { PROJECT_TEMPLATE_CATALOG, WORKSPACE_LAYOUT } from '../lib/project-layout.mjs';
 
@@ -31,6 +31,7 @@ const report = { startedAt: new Date().toISOString(), browser: '', steps: [], er
 ] };
 report.node = { version: process.version, sha256: hash(await fs.readFile(process.execPath)) };
 const reviewed = ['scripts/tests/studio-system-smoke.mjs', 'engine/studio-modules.mjs', 'engine/project.mjs', 'web/modules/app-studio-system.js',
+  'web/modules/document-type-choices.js', 'web/modules/app-scene-composition-create.js', 'engine/scene-composition-create.mjs',
   'web/modules/app-runtime.js', 'web/app.js', 'web/modules/app-media-editor.js', 'web/modules/app-export.js', 'web/i18n/settings.js'];
 report.sources = Object.fromEntries(await Promise.all(reviewed.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 let socket, captureFailure;
@@ -169,6 +170,37 @@ try {
   await enabled('#docSaveBtn'); await click('#docSaveBtn'); await wait(async () => (await readSource()).includes(`asset:${asset.id}`), 'ordinary media reference Save');
   assert.deepEqual(await documentInventory(), originalInventory); assert.deepEqual(report.errors, []);
   report.steps.push('An explicit export=false boot uses real controllers and HTTP: no media export action is mounted, while selecting an existing image inserts a draft reference and ordinary Save persists it.');
+
+  // Keep the same browser and drama workspace. Only an explicit choice may turn this prose reference into a recipe actor.
+  const settled = () => state('!appState.isCreating && !appState.editHasUnsavedChanges && !appState.isSaving && !appState.isRebuilding && !appState.isMutatingWorld');
+  await wait(settled, 'media Save and index refresh');
+  const proseBeforeRecipe = await readSource(), registrations = (await readRegistry(root)).documents;
+  const recipePath = 'documents/scenes/stage-recipe.json';
+  await enabled('#sceneCompositionCreateBtn'); await click('#sceneCompositionCreateBtn'); await enabled('#sceneCompositionCreateType');
+  assert.equal(await evaluate("document.querySelector('#sceneCompositionCreateType').value"), '');
+  assert.equal(await evaluate("['scene','document'].every(id => [...document.querySelector('#sceneCompositionCreateType').options].some(option => option.value === id))"), true);
+  await input('#sceneCompositionCreateObject', objectId, 'change');
+  await input('#sceneCompositionCreatePath', recipePath);
+  assert.equal(await evaluate("document.querySelector('#sceneCompositionCreateReview').disabled && document.querySelector('#sceneCompositionCreateApply').disabled"), true);
+  await input('#sceneCompositionCreateType', 'document', 'change');
+  await enabled('#sceneCompositionCreateReview'); await click('#sceneCompositionCreateReview'); await enabled('#sceneCompositionCreateApply');
+  const review = await evaluate("document.querySelector('#sceneCompositionCreateSource').textContent"), recipe = JSON.parse(review);
+  assert.equal(recipe.format, 'viento-scene-composition'); assert.equal(recipe.fragments[0].actors[0].objectId, objectId);
+  await click('#sceneCompositionCreateApply');
+  await wait(() => state('appState.isCreating && appState.editHasUnsavedChanges'), 'ordinary recipe draft');
+  assert.equal(await evaluate("document.querySelector('#docSourceEditor').value"), review);
+  assert.equal(await evaluate("document.querySelector('#docCreateTypeSelect').value"), 'document');
+  assert.equal(await evaluate("document.querySelector('#docCreatePathInput').value"), recipePath);
+  assert.deepEqual(await documentInventory(), originalInventory);
+  assert.deepEqual((await readRegistry(root)).documents, registrations);
+  await enabled('#docSaveBtn'); await click('#docSaveBtn'); await wait(settled, 'ordinary recipe Save and index refresh');
+  assert.equal(await fs.readFile(path.join(root, recipePath), 'utf8'), review);
+  const saved = (await readRegistry(root)).documents;
+  assert.equal(saved.length, registrations.length + 1);
+  assert.equal(saved.find(item => item.sourcePath === recipePath)?.documentType, 'document');
+  assert.deepEqual(saved.find(item => item.id === objectId), registrations.find(item => item.id === objectId));
+  assert.equal(await readSource(), proseBeforeRecipe); assert.deepEqual(report.errors, []);
+  report.steps.push('In the same drama workspace with export disabled, the recipe type starts empty despite a scene type. Review requires an explicit choice. Selecting document hands the reviewed JSON to an unsaved draft. Ordinary Save registers that exact recipe and preserves the existing play text and registration.');
   report.modules = [...new Set(report.modules)].sort(); report.status = 'passed';
 } catch (error) {
   await captureFailure?.().catch(() => {}); report.status = 'failed'; report.failure = String(error.stack || error); process.exitCode = 1;

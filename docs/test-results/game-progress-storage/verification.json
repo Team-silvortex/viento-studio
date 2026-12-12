@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "ok": true,
+  "date": "2026-12-07",
+  "scope": "Independent game-progress storage and explicitly granted read-control foundation. Runtime Continue and actionable recovery remain unimplemented, so progress-contract stays open.",
+  "source": {
+    "version": "0.3.5 working tree",
+    "baseCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+    "testedCommit": null,
+    "identity": "Actual frozen source and test hashes, not a newly attributed release commit."
+  },
+  "startedAt": "2026-12-07T07:21:06.287Z",
+  "finishedAt": "2026-12-07T07:21:08.453Z",
+  "sourcesBefore": {
+    "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+    "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+    "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+    "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+    "scripts/game-progress.mjs": "84b20664823f4bd04279f4e0a2f8f364cc6fb7deb1699d1bf7936c5d319bea97",
+    "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+    "scripts/lib/leselang-service.mjs": "c0029808c9bb9da0d96b263f916d3cd0c9c1ee0683a1a4e98c5a1dcefc18d582",
+    "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+    "scripts/lib/doc-api-service.mjs": "87a6eeef8a18207b3ad435295e75471e893ad8ffe788a402af7dff468184e73e",
+    "scripts/lib/doc-server-routes.mjs": "5b5317abbf1c2e98e83c46b5ac19394ea38ffab710de3131e38395255d934629",
+    "scripts/tests/game-progress-workflow-smoke.mjs": "176349c99675e64346a45cb1fdc2a3d3fd57c0a46122ddbb80cc21b49c32f83d"
+  },
+  "sourcesAfter": {
+    "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+    "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0",
+    "engine/leselang-control.mjs": "1b666410a6c71ef33af6118d6f136c836704f2670e4fdbfcc619e6103b6ee10b",
+    "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+    "scripts/game-progress.mjs": "84b20664823f4bd04279f4e0a2f8f364cc6fb7deb1699d1bf7936c5d319bea97",
+    "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+    "scripts/lib/leselang-service.mjs": "c0029808c9bb9da0d96b263f916d3cd0c9c1ee0683a1a4e98c5a1dcefc18d582",
+    "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+    "scripts/lib/doc-api-service.mjs": "87a6eeef8a18207b3ad435295e75471e893ad8ffe788a402af7dff468184e73e",
+    "scripts/lib/doc-server-routes.mjs": "5b5317abbf1c2e98e83c46b5ac19394ea38ffab710de3131e38395255d934629",
+    "scripts/tests/game-progress-workflow-smoke.mjs": "176349c99675e64346a45cb1fdc2a3d3fd57c0a46122ddbb80cc21b49c32f83d"
+  },
+  "testSources": {
+    "scripts/tests/game-progress.test.mjs": "117ce7a11bb53e61faf17ace8f275c4a602abed6259ba7f135a7a1ec82880d86",
+    "scripts/tests/game-progress-store.test.mjs": "a1497bf5fa8dc4a462eb2e5f9a7cd6580b17872e5d2596d52ee31e332ac981b1",
+    "scripts/tests/game-progress-store-boundary.test.mjs": "b28263511793f6e49449529bc7a38b18eb83f458ed6105de5f3c6d678c938025",
+    "scripts/tests/game-progress-host.test.mjs": "d39ef99af9ac8d29abf3d64de85ddccd87eb5ee243271c2cdc4c0ae0b9c511b1",
+    "scripts/tests/leselang-progress-control.test.mjs": "8398c96df3f55a8913e2dbc1a41c447e5fe5b3895bf3b21ceebf1db7770bf787",
+    "scripts/tests/leselang-progress-service.test.mjs": "0d09bad711d99a77984d0ec57e102af7baaadc644e1d75e0c81bcaf31b2cd0be",
+    "scripts/tests/leselang-service.test.mjs": "1323dff88ed0407629877242b04a27d758249f52ed67f782715ada661f4591e8",
+    "scripts/tests/leselang-task-control.test.mjs": "0a8cc802e20888cd4e702e78890110adf59f50471f8897f9d7f602029616ed7f",
+    "scripts/tests/leselang-task-service.test.mjs": "3b08581d236ed5aa63ef867a8ac4638421176ec115f802363f07405bc0ab6726",
+    "scripts/tests/leselang-http.test.mjs": "fd7931dcbe4833741d08fb8919860ca7947c15b173012e2a957ba8b17154b9c1"
+  },
+  "focusedTests": {
+    "tests": 140,
+    "pass": 140,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "tap": "focused-tests.tap",
+    "files": [
+      "scripts/tests/game-progress.test.mjs",
+      "scripts/tests/game-progress-store.test.mjs",
+      "scripts/tests/game-progress-store-boundary.test.mjs",
+      "scripts/tests/game-progress-host.test.mjs",
+      "scripts/tests/leselang-progress-control.test.mjs",
+      "scripts/tests/leselang-progress-service.test.mjs",
+      "scripts/tests/leselang-service.test.mjs",
+      "scripts/tests/leselang-task-control.test.mjs",
+      "scripts/tests/leselang-task-service.test.mjs",
+      "scripts/tests/leselang-http.test.mjs"
+    ]
+  },
+  "workflow": {
+    "receipt": "workflow.json.gz",
+    "cliProcesses": 17,
+    "actualRustVmRuns": 7,
+    "scalarValues": [
+      3,
+      "",
+      false,
+      "旅人🌿"
+    ],
+    "saveGeneration": 1,
+    "checks": [
+      "Separate inspect/review/apply/inspect processes; review has no disk publication; exact scalar values survive process exit",
+      "Read after deleting private generated-source cache copy",
+      "Seven actual Rust VM read runs; unchanged World catalogue; no proposal/write grant",
+      "Stale apply and stale VM revision rejected",
+      "Raw UTF-8 BOM changes byte revision",
+      "Post-publication acknowledgement loss returns unknown and cannot replay",
+      "Actual SIGKILL leaves diagnosed busy ownership and preserves every orphan byte"
+    ],
+    "node": "v24.21.0",
+    "worker": {
+      "path": "/home/chiharukiryu/.cache/io.viento.studio/toolchains/leselang/1122a926b1aa80973dc526dc17180d39ff1fa577/leselang-agent-worker",
+      "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587"
+    }
+  },
+  "identity": {
+    "format": "viento-game-progress-profile",
+    "schemaVersion": 1,
+    "gameId": "562ccc3a-0594-4384-9025-70d348d15505",
+    "assemblyId": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+    "slotId": "main",
+    "contentVersion": 1,
+    "keys": [
+      "best_score",
+      "empty",
+      "flag",
+      "label"
+    ]
+  },
+  "effects": {
+    "authorWritesByLese": 0,
+    "proposalsByLese": 0,
+    "worldOperations": 32,
+    "independentHostTaskReads": 3,
+    "independentProgressReads": 3,
+    "runtimeOrAuthorProtocolChange": false,
+    "sourceVersionBump": false
+  },
+  "preservation": {
+    "authorFiles": 84,
+    "authorBeforeEqualsAfter": true,
+    "progressOutsideAuthorAndCache": true,
+    "existingFullBlankReceiptUnmodified": true,
+    "allObservedSourceBytesStable": true
+  },
+  "failureOutcomes": {
+    "missing": "Read/review create no player-data directory. null expected revision is absence, not wildcard.",
+    "stale": "Saved old apply and VM revision rejected. New commit UUID plus exact byte digest prevent same-value ABA.",
+    "rawUtf8Bom": "Changing BOM changes the exact file revision; stale review/VM cannot ignore it.",
+    "postPublication": "Injected lost acknowledgement returns unknown; reread finds the exact published commit; the old proposal cannot replay.",
+    "actualProcessInterruption": {
+      "signal": "SIGKILL",
+      "status": "busy",
+      "preservedFiles": {
+        ".progress-4a7200c8-59f0-42f5-b04e-e747df5db19d.tmp": "71f6b8e36692f5afa5bbbe9ff53a4b981816894453ba164ce57387ea4db4771c",
+        ".progress.lock": "d001cb0a44e5a02689ec6b515bcd794c61a59a62b287f57051825e65759ee493"
+      },
+      "recoveryAvailable": false
+    },
+    "corruptForeignIncompatible": "Focused tests retain bytes and reject normal save; corruption is checked before attributing identity.",
+    "unsafeOwnership": "Symlinks/hardlinks/replaced namespace or lock and unknown pending state do not grant takeover.",
+    "cancellation": "Timed pre-publication cancellation leaves prior bytes; late cancellation through receipt cleanup returns unknown after a published commit."
+  },
+  "limits": {
+    "fileBytes": 65536,
+    "keys": 32,
+    "payloadBytes": 16384,
+    "scalarStringBytes": 4096,
+    "vmScalarBytes": 4096
+  },
+  "limitations": [
+    "The accepted workflow uses local Node CLI/service and a real native Lese Rust worker. There is no new GUI save/Continue control.",
+    "The assembly identity is selected from the earlier retained GUI author project; this probe never loads progress into that game or changes its source.",
+    "No Godot startup seed/restore event, runtime callback, save-game menu, automatic save or new execution protocol is implemented.",
+    "Unconfirmed locks and orphan files remain busy/interrupted and untouched. Recovery review is read-only; actionable recovery/reset/migration and game cross-launch acceptance remain open.",
+    "Cooperating writers use a slot lock, sync, atomic rename and readback. Tests cover observed interference and actual process interruption on this Linux host, not adversarial same-user filesystem control or universal power-loss/platform durability.",
+    "The default application data root is independent of author and build data. Explicit trusted CLI overrides require an appropriate external physical root; no global ownership inference is made.",
+    "The first positive workflow run predates the final late-cancellation fix. Only workflow-final2 is retained/accepted here; its counts are not combined with diagnostic or unit runs.",
+    "Prior full-game, installed, standalone, native/GPU, sustained and whole-application reports retain their separate original scopes."
+  ]
+}

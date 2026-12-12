@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Crystal Courtyard hosted in-game checkpoints on Linux x86_64",
+  "sourceVersion": "0.3.5 working tree",
+  "testedCommit": null,
+  "headBase": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
+  "node": "v24.21.0",
+  "startedAt": "2026-12-12T11:32:01.747Z",
+  "finishedAt": "2026-12-12T11:34:03.708Z",
+  "build": {
+    "id": "494c3303-8030-4486-b0e0-5947f54f9405",
+    "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+    "tool": {
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "backend": "0.50.0"
+  },
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "profile": {
+    "format": "viento-game-progress-profile",
+    "schemaVersion": 1,
+    "gameId": "c011ec70-2026-4113-8113-000000000001",
+    "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+    "slotId": "courtyard",
+    "contentVersion": 1,
+    "keys": [
+      "collected",
+      "health"
+    ]
+  },
+  "preserved": {
+    "authorFiles": 108,
+    "frozenFiles": 142,
+    "checkedSources": {
+      "scripts/tests/helpers/topdown-progress-input.py": "8b35edde12f102784a6bd682a4e76b0075c8d187eb37700ab170c221316593af",
+      "scripts/tests/topdown-progress-native-smoke.mjs": "2e96ae1f509250c65ddcc41ce99e88a88cd6c0a92f9be5edc4fad273e73f11bd",
+      "scripts/project-build.mjs": "6046aace283645717f840e324ab80635d4912fecc4d30aab4de0d836c63662bf",
+      "scripts/lib/game-progress-runtime-service.mjs": "5b1502335aea362f7e8c0f0f82d26d65e3fbbbafb2cd35618e494e09330d6c40",
+      "scripts/backends/godot4/progress-runtime.gd": "de619ff73a65b13aa814ba98f2472206b6527e89bc34ed174a10c5f4c790a13d",
+      "scripts/backends/godot4/progress-transport.gd": "ee48cb11ed3feb72f4f560c5ee4158f8e637b3efe726e82170f6d8d933cb6004",
+      "scripts/adapters/node-project-build.mjs": "e572aaca4acf0fb3bf65e9889e24051e22cce3e002e5f2ee23b510c707974da6",
+      "scripts/adapters/node-game-progress.mjs": "e9ef47cdea81e70f312a207becb1d649449a58ff2b588f783d6693b0b890dad1",
+      "engine/game-progress.mjs": "94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+      "engine/game-progress-runtime.mjs": "e8864d300aa24e49f749ed8faf9114952834b1df6d26705457a11c24198e7c8a",
+      "scripts/leselang.mjs": "cf559929ea68b08bbd4540c8a535519b29a939f1a237dab6e7847e283947c6ac",
+      "scripts/lib/leselang-progress-service.mjs": "051bfc98b4452780a2d2be94d80ad13a4962dda0e36a3d7d66a0f006b1ba8ef9",
+      "engine/leselang-progress-control.mjs": "91b56f8b0c61bdedae26db48f207077bfef3f6957fcd350397b9192a3116ebf0"
+    }
+  },
+  "windows": [
+    {
+      "name": "first",
+      "session": "f2c82412-9ff3-49f6-863d-bab8880c5170",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 1,
+      "health": 2,
+      "gate": false,
+      "initial": "missing",
+      "generation": null,
+      "receipts": [
+        {
+          "requestId": 1,
+          "status": "saved",
+          "revision": "sha256:35df53f1b83365aa6200d0afcf5a2460d149d5452bdae2828cdd060c74faed5a"
+        }
+      ]
+    },
+    {
+      "name": "continue",
+      "session": "c2425236-f1bf-451e-acb5-b1e8bd64a4e7",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 1,
+      "health": 2,
+      "gate": false,
+      "initial": "ready",
+      "generation": 1,
+      "receipts": []
+    },
+    {
+      "name": "new",
+      "session": "aaccf3b4-b7c2-44eb-8a1c-16d563590767",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 0,
+      "health": 3,
+      "gate": false,
+      "initial": "ready",
+      "generation": 1,
+      "receipts": []
+    },
+    {
+      "name": "restart",
+      "session": "f1489adf-1532-4b2f-aea1-684b9e6ad7b9",
+      "visits": [
+        "030",
+        "031",
+        "031"
+      ],
+      "score": 1,
+      "health": 3,
+      "gate": false,
+      "initial": "ready",
+      "generation": 1,
+      "receipts": []
+    },
+    {
+      "name": "collect",
+      "session": "2472f88f-5d8c-4ecd-8623-bc37addf2014",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 3,
+      "health": 2,
+      "gate": true,
+      "initial": "ready",
+      "generation": 1,
+      "receipts": [
+        {
+          "requestId": 1,
+          "status": "saved",
+          "revision": "sha256:1574256136c7165aa3b2d3493c5f493e033b921cb2d108d3d9f10a43d7d3c40c"
+        }
+      ]
+    },
+    {
+      "name": "gate",
+      "session": "48b1cb5b-406f-42ba-93bc-e652a2b9b4f0",
+      "visits": [
+        "030",
+        "031",
+        "032"
+      ],
+      "score": 3,
+      "health": 2,
+      "gate": true,
+      "initial": "ready",
+      "generation": 2,
+      "receipts": []
+    },
+    {
+      "name": "conflict",
+      "session": "3ca81d9d-379b-4433-a060-75f44a421ecd",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 3,
+      "health": 2,
+      "gate": true,
+      "initial": "ready",
+      "generation": 2,
+      "receipts": [
+        {
+          "requestId": 1,
+          "status": "rejected",
+          "errorCode": "game_progress_conflict"
+        }
+      ]
+    },
+    {
+      "name": "invalid",
+      "session": "9b27ac92-ceb7-479d-9e98-5f37534ff146",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 0,
+      "health": 3,
+      "gate": false,
+      "initial": "ready",
+      "generation": 4,
+      "receipts": []
+    },
+    {
+      "name": "disabled",
+      "session": "4f414f91-f7f1-45f9-b4d0-455c3ae68194",
+      "visits": [
+        "030",
+        "031"
+      ],
+      "score": 0,
+      "health": 3,
+      "gate": false,
+      "initial": "disabled",
+      "generation": null,
+      "receipts": []
+    }
+  ],
+  "vm": [
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "result": {
+        "key": "collected",
+        "type": "string",
+        "value": "c011ec70-2026-4113-8113-000000000302"
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "result": {
+        "key": "health",
+        "type": "number",
+        "value": 2
+      },
+      "proposals": []
+    }
+  ],
+  "portRegression": {
+    "status": "passed",
+    "commands": 11,
+    "persistentRuns": 3,
+    "disabledRun": true,
+    "vmReads": 3,
+    "checks": [
+      "Default dormant client is disabled with no save/directory side effect",
+      "Three separate actual Godot processes load/write/save through ordinary session state and the same host-owned store",
+      "Every ready starts stateRevision0; restored values receive real binding-sourced normal state frames; fixture completion calls the existing coordinator finish_project lifecycle without direct tree.quit or physical-input claims",
+      "Only profile-selected best_score persists; transient session_only is excluded",
+      "The second durable launch requests project pause after normal gameplay ticks, refuses a state mutation, receives the save receipt while paused and closes without advancing game time or ticks",
+      "Every granted visit rejects progress reads, receipt access and saves during author exit",
+      "Original and relocated frozen generated files remain exact, with original author/build unavailable during relocated execution",
+      "Explicit progress is rejected for smoke and a foreign assembly; player bytes stay unchanged",
+      "Three actual Rust VM reads observe the final slot without write authority",
+      "All tested author/source/frozen bytes are preserved; no runtime ledger bootstrap, generated patch, standalone progress or recovery claim"
+    ],
+    "tool": {
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "tests": {
+    "focused": 101,
+    "ungrantedGameAndDeliveredZip": 2,
+    "skipped": 0,
+    "failed": 0
+  },
+  "measuredProcessTrees": {
+    "courtyard-window2": {
+      "args": [
+        "scripts/tests/topdown-progress-native-smoke.mjs",
+        "/tmp/viento-courtyard-1212/real2"
+      ],
+      "exitCode": 0,
+      "seconds": 122.052,
+      "peakSampledTreeRssBytes": 1242103808,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "courtyard-runtime": {
+      "args": [
+        "scripts/tests/game-progress-runtime-smoke.mjs",
+        "/tmp/viento-courtyard-1212/regression"
+      ],
+      "exitCode": 0,
+      "seconds": 28.149,
+      "peakSampledTreeRssBytes": 1109442560,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "courtyard-check-final": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/topdown-collect.test.mjs",
+        "scripts/tests/topdown-collect-leselang.test.mjs",
+        "scripts/tests/topdown-gameplay-fixtures.test.mjs",
+        "scripts/tests/game-progress-runtime-service.test.mjs",
+        "scripts/tests/godot4-progress-transport-native.test.mjs",
+        "scripts/tests/godot4-game-progress.test.mjs",
+        "scripts/tests/scene-behavior-reference-http.test.mjs",
+        "scripts/tests/scene-behavior-reference-directory-service.test.mjs",
+        "scripts/tests/project-menu-capabilities.test.mjs",
+        "scripts/tests/game-progress-runtime-host.test.mjs",
+        "scripts/tests/leselang-progress-control.test.mjs",
+        "scripts/tests/leselang-progress-service.test.mjs",
+        "scripts/tests/topdown-progress-title-native.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 18.082,
+      "peakSampledTreeRssBytes": 290816000,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    },
+    "courtyard-archive": {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "scripts/tests/topdown-collect-native.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 139.143,
+      "peakSampledTreeRssBytes": 1152372736,
+      "rssWatchdogBytes": 1520435200,
+      "guardStop": null
+    }
+  },
+  "attachments": {
+    "all-crystals.png": "c435cbd7101943086273ed8363641b187e82450a7707db1ff9fc5a25deb047f6",
+    "continue-menu.png": "e45a4520b13a667250faec20d4d52afbd67e7323e824b2fbb1ebd62b87821d14",
+    "tests.tap.gz": "c0b7ceec7f311269e0dd02128fba5f8507f9c31e59de7e0bb66eb300057fc75c",
+    "win.png": "a7ba6a9139bdb1515a237d4027cdf031369d9bb5bdf2d45263460bb144c79d6f",
+    "workflow.json.gz": "2c8450fd02756ba45711fa0f9708656b9390c8e6891e5a9cdba725969e2f0961"
+  }
+}

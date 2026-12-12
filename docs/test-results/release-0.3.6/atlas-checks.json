@@ -1,0 +1,60 @@
+{
+  "atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 225,
+    "implementations": 681,
+    "bindings": 897,
+    "cells": 3588,
+    "dependencyEdges": 706,
+    "workflows": 196,
+    "historicalChains": 50,
+    "referencedFiles": 3509
+  },
+  "review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 225,
+      "implementations": 681,
+      "bindings": 897,
+      "cells": 3588,
+      "evidence": 4286,
+      "dependencies": 706,
+      "workflows": 196
+    },
+    "reviewCounts": {
+      "contexts": 19,
+      "observations": 21,
+      "gates": 16,
+      "sourceMembership": 1,
+      "crossProjectEdges": 2
+    },
+    "gateStates": {
+      "open": 6,
+      "passed": 8,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "readyGates": [
+      "progress-contract"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "atlasSha256": "cdbb1de7e2b30548522c38fefead5de46e3749808ee2d47a1e7e07d2e36e7ca0",
+  "reviewSha256": "2caa0eefea3b94b9bb6e34817a7c6f556841b10841aacff7ab5760a410c51e72",
+  "addedEvidence": [
+    "e4285",
+    "e4286"
+  ],
+  "maturityCellsUnchangedAtRelease": true
+}

@@ -1,0 +1,1828 @@
+TAP version 13
+# Subtest: real all/any groups preserve mixed strict scalar truth values and accept exactly one transition per matching group
+ok 1 - real all/any groups preserve mixed strict scalar truth values and accept exactly one transition per matching group # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.734145
+  type: 'test'
+  ...
+# Subtest: real GDS short-circuit traces preserve leaf order repeated reads and skipped shared-state leaves
+ok 2 - real GDS short-circuit traces preserve leaf order repeated reads and skipped shared-state leaves # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.106537
+  type: 'test'
+  ...
+# Subtest: real mixed firstMatch groups and scalar branches read state at delivery time and execute only the first match
+ok 3 - real mixed firstMatch groups and scalar branches read state at delivery time and execute only the first match # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.086039
+  type: 'test'
+  ...
+# Subtest: real a matching all group with rejected entry does not attempt a matching any branch or fallback
+ok 4 - real a matching all group with rejected entry does not attempt a matching any branch or fallback # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.088183
+  type: 'test'
+  ...
+# Subtest: real payload-only v5 accepts the legacy port while a shared-state leaf requires read_state before side effects
+ok 5 - real payload-only v5 accepts the legacy port while a shared-state leaf requires read_state before side effects # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.083865
+  type: 'test'
+  ...
+# Subtest: real v5 BOM/CRLF group controller retains p10 entries completion and immutable author bytes in an independent ZIP
+ok 6 - real v5 BOM/CRLF group controller retains p10 entries completion and immutable author bytes in an independent ZIP # SKIP Set VIENTO_GODOT_BIN for actual combined state condition checks
+  ---
+  duration_ms: 0.082733
+  type: 'test'
+  ...
+# Subtest: real shared-state guards preserve exact typed comparisons and treat missing or mismatched values as false even for ne
+ok 7 - real shared-state guards preserve exact typed comparisons and treat missing or mismatched values as false even for ne # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.719318
+  type: 'test'
+  ...
+# Subtest: real mixed firstMatch groups read shared state at callback time and keep payload and fallback branches independent
+ok 8 - real mixed firstMatch groups read shared state at callback time and keep payload and fallback branches independent # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.098853
+  type: 'test'
+  ...
+# Subtest: real first matching project-state branch failure never attempts its valid fallback
+ok 9 - real first matching project-state branch failure never attempts its valid fallback # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.090367
+  type: 'test'
+  ...
+# Subtest: real selected controllers see persistent shared state after scene reentry while old visit ports are revoked
+ok 10 - real selected controllers see persistent shared state after scene reentry while old visit ports are revoked # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.081681
+  type: 'test'
+  ...
+# Subtest: real v4 declines an otherwise complete legacy port without read_state before any subscriptions or animation calls
+ok 11 - real v4 declines an otherwise complete legacy port without read_state before any subscriptions or animation calls # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.084055
+  type: 'test'
+  ...
+# Subtest: real v4 BOM/CRLF controller retains p10 entries and completion through independent ZIP delivery
+ok 12 - real v4 BOM/CRLF controller retains p10 entries and completion through independent ZIP delivery # SKIP Set VIENTO_GODOT_BIN for actual selected state condition checks
+  ---
+  duration_ms: 0.086489
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command plan
+ok 13 - CLI refuses progress before input IO for --command plan
+  ---
+  duration_ms: 2.422722
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command build
+ok 14 - CLI refuses progress before input IO for --command build
+  ---
+  duration_ms: 0.2114
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command inspect
+ok 15 - CLI refuses progress before input IO for --command inspect
+  ---
+  duration_ms: 0.17332
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command tool-check
+ok 16 - CLI refuses progress before input IO for --command tool-check
+  ---
+  duration_ms: 0.182157
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run
+ok 17 - CLI refuses progress before input IO for --command run
+  ---
+  duration_ms: 0.169944
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --capture
+ok 18 - CLI refuses progress before input IO for --command run --interactive --capture
+  ---
+  duration_ms: 0.133627
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --control-program /missing/control.json
+ok 19 - CLI refuses progress before input IO for --command run --interactive --control-program /missing/control.json
+  ---
+  duration_ms: 0.181495
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --runtime-case /missing/case.json
+ok 20 - CLI refuses progress before input IO for --command run --interactive --runtime-case /missing/case.json
+  ---
+  duration_ms: 0.155668
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --runtime-suite anything
+ok 21 - CLI refuses progress before input IO for --command run --interactive --runtime-suite anything
+  ---
+  duration_ms: 0.180823
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --root /missing/author
+ok 22 - CLI refuses progress before input IO for --command run --interactive --root /missing/author
+  ---
+  duration_ms: 0.227009
+  type: 'test'
+  ...
+# Subtest: CLI rejects missing/relative progress profile, unbound data root and unsupported backend before IO
+ok 23 - CLI rejects missing/relative progress profile, unbound data root and unsupported backend before IO
+  ---
+  duration_ms: 0.749192
+  type: 'test'
+  ...
+# Subtest: CLI strictly parses a bounded profile and rejects duplicate fields before reading the build
+ok 24 - CLI strictly parses a bounded profile and rejects duplicate fields before reading the build
+  ---
+  duration_ms: 7.582887
+  type: 'test'
+  ...
+# Subtest: host captures trusted data before await and refuses getters or unsafe execution modes without creating output
+ok 25 - host captures trusted data before await and refuses getters or unsafe execution modes without creating output
+  ---
+  duration_ms: 5.082361
+  type: 'test'
+  ...
+# Subtest: frozen game and assembly identity and protected build/session/cache locations reject before a runtime starts
+ok 26 - frozen game and assembly identity and protected build/session/cache locations reject before a runtime starts
+  ---
+  duration_ms: 206.442542
+  type: 'test'
+  ...
+# Subtest: normal run defaults to no progress environment, no record and no persistence
+ok 27 - normal run defaults to no progress environment, no record and no persistence
+  ---
+  duration_ms: 162.474718
+  type: 'test'
+  ...
+# Subtest: explicit host runs save admitted values, relaunch with a fresh ledger, and close their private endpoint
+ok 28 - explicit host runs save admitted values, relaunch with a fresh ledger, and close their private endpoint
+  ---
+  duration_ms: 301.55325
+  type: 'test'
+  ...
+# Subtest: capture waits for stdout admission but rejects old revisions, wrong bindings and diagnosed output
+ok 29 - capture waits for stdout admission but rejects old revisions, wrong bindings and diagnosed output
+  ---
+  duration_ms: 213.238068
+  type: 'test'
+  ...
+# Subtest: unobserved future state times out without publication, and a finished visit cannot checkpoint
+ok 30 - unobserved future state times out without publication, and a finished visit cannot checkpoint
+  ---
+  duration_ms: 1654.534439
+  type: 'test'
+  ...
+# Subtest: cancellation retires capture and stores terminal rejection before deleting the runtime copy
+ok 31 - cancellation retires capture and stores terminal rejection before deleting the runtime copy
+  ---
+  duration_ms: 193.572644
+  type: 'test'
+  ...
+# Subtest: actual public CLI carries the external profile to frozen identity admission without an author root
+ok 32 - actual public CLI carries the external profile to frozen identity admission without an author root
+  ---
+  duration_ms: 327.353416
+  type: 'test'
+  ...
+# Subtest: a logical process stop closes progress admission before the carrier returns
+ok 33 - a logical process stop closes progress admission before the carrier returns
+  ---
+  duration_ms: 159.486133
+  type: 'test'
+  ...
+# Subtest: startup and authenticated missing inspection create no player data and capture no runtime state
+ok 34 - startup and authenticated missing inspection create no player data and capture no runtime state
+  ---
+  duration_ms: 35.522693
+  type: 'test'
+  ...
+# Subtest: arguments and profile are captured strictly before async startup without executing getters
+ok 35 - arguments and profile are captured strictly before async startup without executing getters
+  ---
+  duration_ms: 6.049537
+  type: 'test'
+  ...
+# Subtest: host token, loopback host, origin, exact endpoint and JSON content type are required before dispatch
+ok 36 - host token, loopback host, origin, exact endpoint and JSON content type are required before dispatch
+  ---
+  duration_ms: 39.904823
+  type: 'test'
+  ...
+# Subtest: body shape, duplicate fields, malformed UTF-8 and 64 KiB budget never consume a save ID or select state
+ok 37 - body shape, duplicate fields, malformed UTF-8 and 64 KiB budget never consume a save ID or select state
+  ---
+  duration_ms: 39.822092
+  type: 'test'
+  ...
+# Subtest: a host without a selected-state capture port denies all bounded save IDs without publishing
+ok 38 - a host without a selected-state capture port denies all bounded save IDs without publishing
+  ---
+  duration_ms: 73.257985
+  type: 'test'
+  ...
+# Subtest: only trusted selected state is saved with typed scalars, exact head progression and immutable receipts
+ok 39 - only trusted selected state is saved with typed scalars, exact head progression and immutable receipts
+  ---
+  duration_ms: 28.454468
+  type: 'test'
+  ...
+# Subtest: capture output outside the profile or with invalid scalar values is refused without a disk publication
+ok 40 - capture output outside the profile or with invalid scalar values is refused without a disk publication
+  ---
+  duration_ms: 13.99781
+  type: 'test'
+  ...
+# Subtest: concurrent and repeated request IDs cannot reselect or redispatch and consumed IDs never reappear
+ok 41 - concurrent and repeated request IDs cannot reselect or redispatch and consumed IDs never reappear
+  ---
+  duration_ms: 16.408249
+  type: 'test'
+  ...
+# Subtest: external save changes remain a CAS conflict even after inspection and do not silently refresh the session head
+ok 42 - external save changes remain a CAS conflict even after inspection and do not silently refresh the session head
+  ---
+  duration_ms: 21.880672
+  type: 'test'
+  ...
+# Subtest: owner cancellation abandons a late capture and close waits for terminal receipts without writing
+ok 43 - owner cancellation abandons a late capture and close waits for terminal receipts without writing
+  ---
+  duration_ms: 15.266903
+  type: 'test'
+  ...
+# Subtest: HTTP disconnect after capture admission does not cancel the run-owned save
+ok 44 - HTTP disconnect after capture admission does not cancel the run-owned save
+  ---
+  duration_ms: 15.455972
+  type: 'test'
+  ...
+# Subtest: post-publication I/O failure is unknown, poisons further saves, and inspection does not redispatch
+ok 45 - post-publication I/O failure is unknown, poisons further saves, and inspection does not redispatch
+  ---
+  duration_ms: 20.99667
+  type: 'test'
+  ...
+# Subtest: owner cancellation after the actual rename retains an unknown receipt and the published checkpoint
+ok 46 - owner cancellation after the actual rename retains an unknown receipt and the published checkpoint
+  ---
+  duration_ms: 14.308303
+  type: 'test'
+  ...
+# Subtest: close retires incomplete sockets and settles without receiving a full request body
+ok 47 - close retires incomplete sockets and settles without receiving a full request body
+  ---
+  duration_ms: 13.168729
+  type: 'test'
+  ...
+# Subtest: corrupt, foreign, incompatible and busy initial slots cannot become a running progress capability
+ok 48 - corrupt, foreign, incompatible and busy initial slots cannot become a running progress capability
+  ---
+  duration_ms: 44.871112
+  type: 'test'
+  ...
+# Subtest: an already cancelled owner cannot start a server or create a progress directory
+ok 49 - an already cancelled owner cannot start a server or create a progress directory
+  ---
+  duration_ms: 1.376531
+  type: 'test'
+  ...
+# Subtest: a maximum legal 64 KiB save remains an exact inspect response within the 4 KiB envelope margin
+ok 50 - a maximum legal 64 KiB save remains an exact inspect response within the 4 KiB envelope margin
+  ---
+  duration_ms: 19.300509
+  type: 'test'
+  ...
+# Subtest: load pins the original, lossless scalar snapshot even after another writer changes the slot
+ok 51 - load pins the original, lossless scalar snapshot even after another writer changes the slot
+  ---
+  duration_ms: 31.442794
+  type: 'test'
+  ...
+# Subtest: unrepresentable runtime text refuses startup without altering portable progress
+ok 52 - unrepresentable runtime text refuses startup without altering portable progress
+  ---
+  duration_ms: 27.47567
+  type: 'test'
+  ...
+# Subtest: a checkpoint with unsupported text cannot replace a loadable record
+ok 53 - a checkpoint with unsupported text cannot replace a loadable record
+  ---
+  duration_ms: 18.39097
+  type: 'test'
+  ...
+# Subtest: checkpoint selection uses admitted scalar values, filters session keys and detaches results
+ok 54 - checkpoint selection uses admitted scalar values, filters session keys and detaches results
+  ---
+  duration_ms: 5.761726
+  type: 'test'
+  ...
+# Subtest: only the current ready visit, exact state revision and frozen binding can save
+ok 55 - only the current ready visit, exact state revision and frozen binding can save
+  ---
+  duration_ms: 12.032862
+  type: 'test'
+  ...
+# Subtest: profile identity is bound to the actual frozen project and assembly
+ok 56 - profile identity is bound to the actual frozen project and assembly
+  ---
+  duration_ms: 1.674041
+  type: 'test'
+  ...
+# Subtest: no values, paths, malformed identifiers or executable properties cross the anchor
+ok 57 - no values, paths, malformed identifiers or executable properties cross the anchor
+  ---
+  duration_ms: 4.414009
+  type: 'test'
+  ...
+# Subtest: a current revision-zero checkpoint may intentionally replace selected entries with empty data
+ok 58 - a current revision-zero checkpoint may intentionally replace selected entries with empty data
+  ---
+  duration_ms: 0.935267
+  type: 'test'
+  ...
+# Subtest: Godot descriptor and host contract are immutable, precise and independent of legacy build metadata
+ok 59 - Godot descriptor and host contract are immutable, precise and independent of legacy build metadata
+  ---
+  duration_ms: 3.171765
+  type: 'test'
+  ...
+# Subtest: adapter preserves frozen v1/v2 file hashes, source owner maps and generator fingerprints
+ok 60 - adapter preserves frozen v1/v2 file hashes, source owner maps and generator fingerprints
+  ---
+  duration_ms: 10.109242
+  type: 'test'
+  ...
+# Subtest: generation owns an admitted plan before asynchronous reads and never shares source objects with its caller
+ok 61 - generation owns an admitted plan before asynchronous reads and never shares source objects with its caller
+  ---
+  duration_ms: 1.507313
+  type: 'test'
+  ...
+# Subtest: generation rejects unsupported plan headers and required capabilities without rewriting author inputs
+ok 62 - generation rejects unsupported plan headers and required capabilities without rewriting author inputs
+  ---
+  duration_ms: 1.804671
+  type: 'test'
+  ...
+# Subtest: availability remains a non-executing stat/access check and identification retains Godot version pinning
+ok 63 - availability remains a non-executing stat/access check and identification retains Godot version pinning
+  ---
+  duration_ms: 197.304075
+  type: 'test'
+  ...
+# Subtest: real spawned processes receive legacy Godot flags, literal arguments and isolated host paths
+ok 64 - real spawned processes receive legacy Godot flags, literal arguments and isolated host paths
+  ---
+  duration_ms: 277.918789
+  type: 'test'
+  ...
+# Subtest: unsupported modes and invalid capture combinations are rejected before any process starts
+ok 65 - unsupported modes and invalid capture combinations are rejected before any process starts
+  ---
+  duration_ms: 3.094012
+  type: 'test'
+  ...
+# Subtest: phase execution delegates cancellation, deadlines and observer failures to the shared process owner
+ok 66 - phase execution delegates cancellation, deadlines and observer failures to the shared process owner
+  ---
+  duration_ms: 182.633294
+  type: 'test'
+  ...
+# Subtest: diagnostics and event readers retain v1/v2 source ownership and reject redirected runtime locations
+ok 67 - diagnostics and event readers retain v1/v2 source ownership and reject redirected runtime locations
+  ---
+  duration_ms: 2.470601
+  type: 'test'
+  ...
+# Subtest: cleanup removes only known generated caches and never follows their links into source data
+ok 68 - cleanup removes only known generated caches and never follows their links into source data
+  ---
+  duration_ms: 3.021217
+  type: 'test'
+  ...
+# Subtest: execution fingerprint covers adapter, shared capability contract and host registry separately from historical generators
+ok 69 - execution fingerprint covers adapter, shared capability contract and host registry separately from historical generators
+  ---
+  duration_ms: 117.358311
+  type: 'test'
+  ...
+# Subtest: native bounded fixed camera clamps fractional edges, centers small worlds, and uses actual entry viewport across visits
+ok 70 - native bounded fixed camera clamps fractional edges, centers small worlds, and uses actual entry viewport across visits # SKIP Set VIENTO_GODOT_BIN for real bounded camera tests
+  ---
+  duration_ms: 0.700103
+  type: 'test'
+  ...
+# Subtest: native bounded follow applies offset before clamping, follows stable logical instance and ignores animated visual transforms
+ok 71 - native bounded follow applies offset before clamping, follows stable logical instance and ignores animated visual transforms # SKIP Set VIENTO_GODOT_BIN for real bounded camera tests
+  ---
+  duration_ms: 0.113409
+  type: 'test'
+  ...
+# Subtest: native bounded camera observes original physical character movement without clamping or replacing the solver
+ok 72 - native bounded camera observes original physical character movement without clamping or replacing the solver # SKIP Set VIENTO_GODOT_BIN for real bounded camera tests
+  ---
+  duration_ms: 0.090768
+  type: 'test'
+  ...
+# Subtest: native Xvfb bounded camera pixels reflect zoom, pre-clamp offset, small-world centering and real window resize
+ok 73 - native Xvfb bounded camera pixels reflect zoom, pre-clamp offset, small-world centering and real window resize # SKIP Set VIENTO_GODOT_BIN and VIENTO_XVFB_TEST under isolated Xvfb
+  ---
+  duration_ms: 0.096438
+  type: 'test'
+  ...
+# Subtest: bounded camera project ZIP retains full limits and runs offline after the original author and build disappear
+ok 74 - bounded camera project ZIP retains full limits and runs offline after the original author and build disappear # SKIP Set VIENTO_GODOT_BIN for real bounded camera tests
+  ---
+  duration_ms: 0.08664
+  type: 'test'
+  ...
+# Subtest: bounded cameras use an opt-in outer helper and preserve unbounded camera and historical generated bytes
+ok 75 - bounded cameras use an opt-in outer helper and preserve unbounded camera and historical generated bytes
+  ---
+  duration_ms: 81.010301
+  type: 'test'
+  ...
+# Subtest: bounded inventory rejects script drift, unpaired declarations, wrong target and limits or orphan sidecars
+ok 76 - bounded inventory rejects script drift, unpaired declarations, wrong target and limits or orphan sidecars
+  ---
+  duration_ms: 253.95038
+  type: 'test'
+  ...
+# Subtest: unbounded projects neither generate nor admit a limits helper or v2 declaration
+ok 77 - unbounded projects neither generate nor admit a limits helper or v2 declaration
+  ---
+  duration_ms: 50.0237
+  type: 'test'
+  ...
+# Subtest: native camera follow selects the logical instance, ignores visual transforms and rebuilds across mixed visits
+ok 78 - native camera follow selects the logical instance, ignores visual transforms and rebuilds across mixed visits # SKIP Set VIENTO_GODOT_BIN for native camera tests
+  ---
+  duration_ms: 0.74731
+  type: 'test'
+  ...
+# Subtest: native camera zoom boundary eight and authored negative center map world coordinates exactly
+ok 79 - native camera zoom boundary eight and authored negative center map world coordinates exactly # SKIP Set VIENTO_GODOT_BIN for native camera tests
+  ---
+  duration_ms: 0.128367
+  type: 'test'
+  ...
+# Subtest: native camera attaches after physical body replacement and follows the original solver
+ok 80 - native camera attaches after physical body replacement and follows the original solver # SKIP Set VIENTO_GODOT_BIN for native camera tests
+  ---
+  duration_ms: 0.092691
+  type: 'test'
+  ...
+# Subtest: native Xvfb screenshots show follow instance, independent visual offset and fixed zoom
+ok 81 - native Xvfb screenshots show follow instance, independent visual offset and fixed zoom # SKIP Set VIENTO_GODOT_BIN and VIENTO_XVFB_TEST under isolated Xvfb for camera pixels
+  ---
+  duration_ms: 0.084136
+  type: 'test'
+  ...
+# Subtest: recorded camera project ZIP imports, checks and runs after original author/build paths disappear
+ok 82 - recorded camera project ZIP imports, checks and runs after original author/build paths disappear # SKIP Set VIENTO_GODOT_BIN for native camera tests
+  ---
+  duration_ms: 0.084937
+  type: 'test'
+  ...
+# Subtest: optional camera generation changes only selected outer entries and preserves historical content
+ok 83 - optional camera generation changes only selected outer entries and preserves historical content
+  ---
+  duration_ms: 81.606316
+  type: 'test'
+  ...
+# Subtest: camera inventory strictly rejects modified entries, scripts, documents and orphan files
+ok 84 - camera inventory strictly rejects modified entries, scripts, documents and orphan files
+  ---
+  duration_ms: 203.647009
+  type: 'test'
+  ...
+# Subtest: camera inventory admits legacy projects only when no camera-owned orphan exists
+ok 85 - camera inventory admits legacy projects only when no camera-owned orphan exists
+  ---
+  duration_ms: 14.853832
+  type: 'test'
+  ...
+# Subtest: new project carries a dormant independent progress layer while session wire remains unchanged
+ok 86 - new project carries a dormant independent progress layer while session wire remains unchanged
+  ---
+  duration_ms: 49.918359
+  type: 'test'
+  ...
+# Subtest: inventory rejects changed helpers, settings, ownership and missing manifest without mutating files
+ok 87 - inventory rejects changed helpers, settings, ownership and missing manifest without mutating files
+  ---
+  duration_ms: 26.306708
+  type: 'test'
+  ...
+# Subtest: legacy generated projects may omit the entire new layer
+ok 88 - legacy generated projects may omit the entire new layer
+  ---
+  duration_ms: 3.713426
+  type: 'test'
+  ...
+# Subtest: runtime grant accepts only one literal loopback endpoint and detached token
+ok 89 - runtime grant accepts only one literal loopback endpoint and detached token
+  ---
+  duration_ms: 0.630634
+  type: 'test'
+  ...
+# Subtest: smoke or tool phases refuse explicit progress grants before spawning
+ok 90 - smoke or tool phases refuse explicit progress grants before spawning
+  ---
+  duration_ms: 0.727604
+  type: 'test'
+  ...
+# Subtest: native HUD mirrors pure state text/bar semantics without changing revision or world geometry
+ok 91 - native HUD mirrors pure state text/bar semantics without changing revision or world geometry # SKIP Set VIENTO_GODOT_BIN for real screen-space HUD tests
+  ---
+  duration_ms: 0.732533
+  type: 'test'
+  ...
+# Subtest: native HUD stays screen-anchored through camera movement, real viewport resize and scene re-entry
+ok 92 - native HUD stays screen-anchored through camera movement, real viewport resize and scene re-entry # SKIP Set VIENTO_GODOT_BIN for real screen-space HUD tests
+  ---
+  duration_ms: 0.122867
+  type: 'test'
+  ...
+# Subtest: native Xvfb HUD pixels survive camera transforms and resize and display authored state at the frozen render boundary
+ok 93 - native Xvfb HUD pixels survive camera transforms and resize and display authored state at the frozen render boundary # SKIP Set VIENTO_GODOT_BIN and VIENTO_XVFB_TEST under isolated Xvfb
+  ---
+  duration_ms: 0.093021
+  type: 'test'
+  ...
+# Subtest: HUD project ZIP retains authored label/bar and runs offline after original author and build paths disappear
+ok 94 - HUD project ZIP retains authored label/bar and runs offline after original author and build paths disappear # SKIP Set VIENTO_GODOT_BIN for real screen-space HUD tests
+  ---
+  duration_ms: 0.088353
+  type: 'test'
+  ...
+# Subtest: HUD is a final optional project view that preserves original scenes, camera wrappers, source map and protocol
+ok 95 - HUD is a final optional project view that preserves original scenes, camera wrappers, source map and protocol
+  ---
+  duration_ms: 182.278762
+  type: 'test'
+  ...
+# Subtest: HUD authenticates every owned file and retained settings before camera inventory reads its inner layer
+ok 96 - HUD authenticates every owned file and retained settings before camera inventory reads its inner layer
+  ---
+  duration_ms: 509.937984
+  type: 'test'
+  ...
+# Subtest: projects without HUD retain retry generation without adding HUD and reject HUD-owned orphans
+ok 97 - projects without HUD retain retry generation without adding HUD and reject HUD-owned orphans
+  ---
+  duration_ms: 39.238595
+  type: 'test'
+  ...
+# Subtest: unselected menu support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress
+ok 98 - unselected menu support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress
+  ---
+  duration_ms: 67.426256
+  type: 'test'
+  ...
+# Subtest: an exact official source binding adds only the menu outer layer and preserves every inner runtime byte and business protocol
+ok 99 - an exact official source binding adds only the menu outer layer and preserves every inner runtime byte and business protocol
+  ---
+  duration_ms: 77.966536
+  type: 'test'
+  ...
+# Subtest: menu authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission
+ok 100 - menu authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission
+  ---
+  duration_ms: 171.685226
+  type: 'test'
+  ...
+# Subtest: menu inventory rejects every changed or missing owned byte and either active settings file before historical admission
+ok 101 - menu inventory rejects every changed or missing owned byte and either active settings file before historical admission
+  ---
+  duration_ms: 128.315905
+  type: 'test'
+  ...
+# Subtest: menu inventory rejects redirected entries, malformed UID sidecars, orphans and links while preserving abort identity
+ok 102 - menu inventory rejects redirected entries, malformed UID sidecars, orphans and links while preserving abort identity
+  ---
+  duration_ms: 65.682397
+  type: 'test'
+  ...
+# Subtest: menu supports absent scheduling settings as a symmetric pair and refuses duplicate or incomplete application atomically
+ok 103 - menu supports absent scheduling settings as a symmetric pair and refuses duplicate or incomplete application atomically
+  ---
+  duration_ms: 41.183125
+  type: 'test'
+  ...
+# Subtest: historical projects admit no menu-owned state and a menu layer cannot outlive its retained restart or retry runtime
+ok 104 - historical projects admit no menu-owned state and a menu layer cannot outlive its retained restart or retry runtime
+  ---
+  duration_ms: 275.02597
+  type: 'test'
+  ...
+# Subtest: native menu refuses backend numeric underflow without reserving state and normalizes only zero mantissas in a parser copy
+ok 105 - native menu refuses backend numeric underflow without reserving state and normalizes only zero mantissas in a parser copy # SKIP Set VIENTO_GODOT_BIN for actual Godot numeric capability verification
+  ---
+  duration_ms: 0.365955
+  type: 'test'
+  ...
+# Subtest: generated-byte mismatch diagnostics stay bounded for large projects
+ok 106 - generated-byte mismatch diagnostics stay bounded for large projects
+  ---
+  duration_ms: 2.451707
+  type: 'test'
+  ...
+# Subtest: unselected pause support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress
+ok 107 - unselected pause support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress
+  ---
+  duration_ms: 81.224015
+  type: 'test'
+  ...
+# Subtest: an exact official source binding adds only the pause outer layer and preserves every inner runtime byte and business protocol
+ok 108 - an exact official source binding adds only the pause outer layer and preserves every inner runtime byte and business protocol
+  ---
+  duration_ms: 69.073352
+  type: 'test'
+  ...
+# Subtest: pause authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission
+ok 109 - pause authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission
+  ---
+  duration_ms: 185.942119
+  type: 'test'
+  ...
+# Subtest: pause inventory rejects every changed or missing owned byte and either active settings file before historical admission
+ok 110 - pause inventory rejects every changed or missing owned byte and either active settings file before historical admission
+  ---
+  duration_ms: 179.062036
+  type: 'test'
+  ...
+# Subtest: pause inventory rejects redirected entries, malformed UID sidecars, orphans and links while preserving abort identity
+ok 111 - pause inventory rejects redirected entries, malformed UID sidecars, orphans and links while preserving abort identity
+  ---
+  duration_ms: 102.70725
+  type: 'test'
+  ...
+# Subtest: pause supports absent scheduling settings as a symmetric pair and refuses duplicate or incomplete application atomically
+ok 112 - pause supports absent scheduling settings as a symmetric pair and refuses duplicate or incomplete application atomically
+  ---
+  duration_ms: 47.176804
+  type: 'test'
+  ...
+# Subtest: historical projects admit no pause-owned state and a pause layer cannot outlive its retained restart or retry runtime
+ok 113 - historical projects admit no pause-owned state and a pause layer cannot outlive its retained restart or retry runtime
+  ---
+  duration_ms: 193.693792
+  type: 'test'
+  ...
+# Subtest: one project inventories every scene and shares resource copies without rewriting GDScript or JSON author strings
+ok 114 - one project inventories every scene and shares resource copies without rewriting GDScript or JSON author strings
+  ---
+  duration_ms: 247.467149
+  type: 'test'
+  ...
+# Subtest: assembly generation rejects inconsistent shared resource inventories and script inventory escape paths
+ok 115 - assembly generation rejects inconsistent shared resource inventories and script inventory escape paths
+  ---
+  duration_ms: 98.000126
+  type: 'test'
+  ...
+# Subtest: real Godot imports all members and runs only the behavior entry in one project
+ok 116 - real Godot imports all members and runs only the behavior entry in one project # SKIP Set VIENTO_GODOT_BIN for real assembly engine checks
+  ---
+  duration_ms: 0.20056
+  type: 'test'
+  ...
+# Subtest: real Godot imports all members and runs only the audio entry in one project
+ok 117 - real Godot imports all members and runs only the audio entry in one project # SKIP Set VIENTO_GODOT_BIN for real assembly engine checks
+  ---
+  duration_ms: 0.081591
+  type: 'test'
+  ...
+# Subtest: real Godot rejects a non-entry authored script parse error and maps it to that source
+ok 118 - real Godot rejects a non-entry authored script parse error and maps it to that source # SKIP Set VIENTO_GODOT_BIN for real assembly engine checks
+  ---
+  duration_ms: 0.062846
+  type: 'test'
+  ...
+# Subtest: new projects add an independent restart port outside byte-identical retry and scene layers without changing business protocols
+ok 119 - new projects add an independent restart port outside byte-identical retry and scene layers without changing business protocols
+  ---
+  duration_ms: 124.457937
+  type: 'test'
+  ...
+# Subtest: restart composes with camera and HUD while complete nested inventories retain the original factories and settings
+ok 120 - restart composes with camera and HUD while complete nested inventories retain the original factories and settings
+  ---
+  duration_ms: 141.648164
+  type: 'test'
+  ...
+# Subtest: restart inventory rejects every changed or missing owned byte and both active settings before admitting historical scripts
+ok 121 - restart inventory rejects every changed or missing owned byte and both active settings before admitting historical scripts
+  ---
+  duration_ms: 154.392358
+  type: 'test'
+  ...
+# Subtest: restart inventory rejects redirected inner entries, malformed sidecars, links and directories and preserves abort identity
+ok 122 - restart inventory rejects redirected inner entries, malformed sidecars, links and directories and preserves abort identity
+  ---
+  duration_ms: 87.675789
+  type: 'test'
+  ...
+# Subtest: legacy projects and retry-only projects admit no restart state; a complete restart cannot outlive its retry layer
+ok 123 - legacy projects and retry-only projects admit no restart state; a complete restart cannot outlive its retry layer
+  ---
+  duration_ms: 78.374173
+  type: 'test'
+  ...
+# Subtest: restart admission supports absent scheduling settings and rejects duplicate application before changing any files
+ok 124 - restart admission supports absent scheduling settings and rejects duplicate application before changing any files
+  ---
+  duration_ms: 31.299533
+  type: 'test'
+  ...
+# Subtest: every new project exposes a separate retry port while all historical scripts, scenes and business protocol remain exact
+ok 125 - every new project exposes a separate retry port while all historical scripts, scenes and business protocol remain exact
+  ---
+  duration_ms: 88.082049
+  type: 'test'
+  ...
+# Subtest: retry extends the selected camera and HUD host without replacing their original entry, factory or inventory
+ok 126 - retry extends the selected camera and HUD host without replacing their original entry, factory or inventory
+  ---
+  duration_ms: 105.189707
+  type: 'test'
+  ...
+# Subtest: retry inventory rejects changed, missing, redirected, orphaned and malformed owned files before historical script admission
+ok 127 - retry inventory rejects changed, missing, redirected, orphaned and malformed owned files before historical script admission
+  ---
+  duration_ms: 275.091258
+  type: 'test'
+  ...
+# Subtest: legacy projects admit no retry state until a complete layer exists, and scene-only generators keep their historical bytes
+ok 128 - legacy projects admit no retry state until a complete layer exists, and scene-only generators keep their historical bytes
+  ---
+  duration_ms: 26.748912
+  type: 'test'
+  ...
+# Subtest: native scene requests preserve same-callback FIFO and exact acceptance and application clocks
+ok 129 - native scene requests preserve same-callback FIFO and exact acceptance and application clocks # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.782455
+  type: 'test'
+  ...
+# Subtest: native instance requests keep one FIFO while actual engine frames advance between acceptance and application
+ok 130 - native instance requests keep one FIFO while actual engine frames advance between acceptance and application # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.127345
+  type: 'test'
+  ...
+# Subtest: native accepted select and seek distinguish execution failure from the later abort queue discard
+ok 131 - native accepted select and seek distinguish execution failure from the later abort queue discard # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.083454
+  type: 'test'
+  ...
+# Subtest: native cancellation keeps accepted requests pending after business positions and budget windows rotate
+ok 132 - native cancellation keeps accepted requests pending after business positions and budget windows rotate # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.080529
+  type: 'test'
+  ...
+# Subtest: native terminal request retention keeps 128 outcomes plus pending requests without trimming the old command ledger
+ok 133 - native terminal request retention keeps 128 outcomes plus pending requests without trimming the old command ledger # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.133907
+  type: 'test'
+  ...
+# Subtest: native full queues reject request 65 without allocating an identity or charging another reservation
+ok 134 - native full queues reject request 65 without allocating an identity or charging another reservation # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.089124
+  type: 'test'
+  ...
+# Subtest: native author ready accepts requests after the generated ready receipt and before their deferred application
+ok 135 - native author ready accepts requests after the generated ready receipt and before their deferred application # SKIP Set VIENTO_GODOT_BIN for native animation request verification
+  ---
+  duration_ms: 0.077033
+  type: 'test'
+  ...
+# Subtest: protocol10 declares trigger capability and inventory11 without changing recognized author bytes
+ok 136 - protocol10 declares trigger capability and inventory11 without changing recognized author bytes
+  ---
+  duration_ms: 238.711061
+  type: 'test'
+  ...
+# Subtest: real v1 preserves initial, event, completion and direct entry identity
+ok 137 - real v1 preserves initial, event, completion and direct entry identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.304271
+  type: 'test'
+  ...
+# Subtest: real v2 preserves initial, event, completion and direct entry identity
+ok 138 - real v2 preserves initial, event, completion and direct entry identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.093793
+  type: 'test'
+  ...
+# Subtest: real v3 preserves initial, event, completion and direct entry identity
+ok 139 - real v3 preserves initial, event, completion and direct entry identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.072354
+  type: 'test'
+  ...
+# Subtest: real v4 preserves initial, event, completion and direct entry identity
+ok 140 - real v4 preserves initial, event, completion and direct entry identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.063226
+  type: 'test'
+  ...
+# Subtest: real v5 preserves initial, event, completion and direct entry identity
+ok 141 - real v5 preserves initial, event, completion and direct entry identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.067925
+  type: 'test'
+  ...
+# Subtest: real direct callback calls from another dispatched binding cannot borrow its event or completion identity
+ok 142 - real direct callback calls from another dispatched binding cannot borrow its event or completion identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.068065
+  type: 'test'
+  ...
+# Subtest: real a manual second ready invocation is direct rather than another initialization
+ok 143 - real a manual second ready invocation is direct rather than another initialization # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.094043
+  type: 'test'
+  ...
+# Subtest: real same-frame self transitions bind each accepted entry to its own message and subscription
+ok 144 - real same-frame self transitions bind each accepted entry to its own message and subscription # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.103982
+  type: 'test'
+  ...
+# Subtest: real nonmatching all group has no entry and its later matching event keeps its own identity
+ok 145 - real nonmatching all group has no entry and its later matching event keeps its own identity # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.14631
+  type: 'test'
+  ...
+# Subtest: real accepted event entry remains attributable when a preceding queued command fails before its execution
+ok 146 - real accepted event entry remains attributable when a preceding queued command fails before its execution # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.085908
+  type: 'test'
+  ...
+# Subtest: real rejected play has no successful event entry and retains the original accepted initialization
+ok 147 - real rejected play has no successful event entry and retains the original accepted initialization # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.065851
+  type: 'test'
+  ...
+# Subtest: real p9 runtime and wrapper remain runnable with their strict previous wire fields
+ok 148 - real p9 runtime and wrapper remain runnable with their strict previous wire fields # SKIP Set VIENTO_GODOT_BIN for real entry trigger observations
+  ---
+  duration_ms: 0.052817
+  type: 'test'
+  ...
+# Subtest: only exact frozen state scripts select protocol10; manually edited scripts retain protocol7
+ok 149 - only exact frozen state scripts select protocol10; manually edited scripts retain protocol7
+  ---
+  duration_ms: 456.397149
+  type: 'test'
+  ...
+# Subtest: schema11 inventory rejects forged controller fields, duplicate bindings, clip mappings and missing runtime files
+ok 150 - schema11 inventory rejects forged controller fields, duplicate bindings, clip mappings and missing runtime files
+  ---
+  duration_ms: 244.694996
+  type: 'test'
+  ...
+# Subtest: real snapshots distinguish two states selecting the same clip and retain frozen source navigation
+ok 151 - real snapshots distinguish two states selecting the same clip and retain frozen source navigation # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.399428
+  type: 'test'
+  ...
+# Subtest: real two bindings of one script retain separate state snapshots in frozen binding order
+ok 152 - real two bindings of one script retain separate state snapshots in frozen binding order # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.121976
+  type: 'test'
+  ...
+# Subtest: real event conditions and ordered branches are sampled from actual state rather than guessed from commands
+ok 153 - real event conditions and ordered branches are sampled from actual state rather than guessed from commands # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.09734
+  type: 'test'
+  ...
+# Subtest: real deactivated controller is explicit rather than fabricated as an active state
+ok 154 - real deactivated controller is explicit rather than fabricated as an active state # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.109643
+  type: 'test'
+  ...
+# Subtest: real freed controller is explicit rather than fabricated as an active state
+ok 155 - real freed controller is explicit rather than fabricated as an active state # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.136692
+  type: 'test'
+  ...
+# Subtest: real diagnostic abort samples the controller before cleanup and does not fabricate a finished frame
+ok 156 - real diagnostic abort samples the controller before cleanup and does not fabricate a finished frame # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.097821
+  type: 'test'
+  ...
+# Subtest: real scene reentry uses a new visit and does not reuse previous weak controller state
+ok 157 - real scene reentry uses a new visit and does not reuse previous weak controller state # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.082092
+  type: 'test'
+  ...
+# Subtest: real BOM/CRLF state controller and snapshot layer survive ZIP delivery after deleting author and build trees
+ok 158 - real BOM/CRLF state controller and snapshot layer survive ZIP delivery after deleting author and build trees # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.113159
+  type: 'test'
+  ...
+# Subtest: real v2 conditional script returns to idle on completion before its terminal snapshot
+ok 159 - real v2 conditional script returns to idle on completion before its terminal snapshot # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.069287
+  type: 'test'
+  ...
+# Subtest: real abort before controller creation reports unavailable while preserving the primary diagnostic
+ok 160 - real abort before controller creation reports unavailable while preserving the primary diagnostic # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.095746
+  type: 'test'
+  ...
+# Subtest: real malformed private state fails explicitly and cannot masquerade as unavailable or a normal finish
+ok 161 - real malformed private state fails explicitly and cannot masquerade as unavailable or a normal finish # SKIP Set VIENTO_GODOT_BIN for real animation state snapshots
+  ---
+  duration_ms: 0.080238
+  type: 'test'
+  ...
+# Subtest: maximum schema11 controller inventory fits its bounded budget while old inventories keep their original limit
+ok 162 - maximum schema11 controller inventory fits its bounded budget while old inventories keep their original limit
+  ---
+  duration_ms: 271.134549
+  type: 'test'
+  ...
+# Subtest: v2 provenance keeps assembly identity, entry and each scene separate, with exact dependency and file roles
+ok 163 - v2 provenance keeps assembly identity, entry and each scene separate, with exact dependency and file roles
+  ---
+  duration_ms: 266.607546
+  type: 'test'
+  ...
+# Subtest: v2 cannot disguise the assembly as a scene, omit a member, substitute an entry or invent dependency provenance
+ok 164 - v2 cannot disguise the assembly as a scene, omit a member, substitute an entry or invent dependency provenance
+  ---
+  duration_ms: 105.168207
+  type: 'test'
+  ...
+# Subtest: catalog persists a distinct project target and reopens its ownership receipt without author workspace
+ok 165 - catalog persists a distinct project target and reopens its ownership receipt without author workspace
+  ---
+  duration_ms: 176.162557
+  type: 'test'
+  ...
+# Subtest: offline project ZIP carries all scene scripts and shared audio/image bytes once, with no private snapshot
+ok 166 - offline project ZIP carries all scene scripts and shared audio/image bytes once, with no private snapshot
+  ---
+  duration_ms: 478.154528
+  type: 'test'
+  ...
+# Subtest: real saved assembly builds, runs, survives inspection and ZIP relocation with a runnable entry scene
+ok 167 - real saved assembly builds, runs, survives inspection and ZIP relocation with a runnable entry scene # SKIP
+  ---
+  duration_ms: 0.198616
+  type: 'test'
+  ...
+# Subtest: project input-map plan survives manifest, catalog and offline engine project delivery
+ok 168 - project input-map plan survives manifest, catalog and offline engine project delivery
+  ---
+  duration_ms: 519.56647
+  type: 'test'
+  ...
+# Subtest: real Godot build stores a v2 input-map project and can deliver it offline
+ok 169 - real Godot build stores a v2 input-map project and can deliver it offline # SKIP
+  ---
+  duration_ms: 0.151059
+  type: 'test'
+  ...
+# Subtest: native author ready audio requests preserve FIFO before their deferred backend calls
+ok 170 - native author ready audio requests preserve FIFO before their deferred backend calls # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.815816
+  type: 'test'
+  ...
+# Subtest: native audio request clocks follow actual idle and physics frames between acceptance and backend application
+ok 171 - native audio request clocks follow actual idle and physics frames between acceptance and backend application # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.124189
+  type: 'test'
+  ...
+# Subtest: native unavailable audio preserves the preceding completed call and explicitly discards the remaining FIFO on abort
+ok 172 - native unavailable audio preserves the preceding completed call and explicitly discards the remaining FIFO on abort # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.086209
+  type: 'test'
+  ...
+# Subtest: native cancellation retains pending audio requests after 160 state revisions and both observation tails rotate
+ok 173 - native cancellation retains pending audio requests after 160 state revisions and both observation tails rotate # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.082933
+  type: 'test'
+  ...
+# Subtest: native audio retention keeps 128 terminal outcomes plus pending identities and all 148 old business receipts
+ok 174 - native audio retention keeps 128 terminal outcomes plus pending identities and all 148 old business receipts # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.093022
+  type: 'test'
+  ...
+# Subtest: native mixed requests keep independent identities while audio backend calls retain priority over animation
+ok 175 - native mixed requests keep independent identities while audio backend calls retain priority over animation # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.106937
+  type: 'test'
+  ...
+# Subtest: native audio queue capacity rejects request 65 before identity allocation and discards only the 64 accepted requests
+ok 176 - native audio queue capacity rejects request 65 before identity allocation and discards only the 64 accepted requests # SKIP Set VIENTO_GODOT_BIN for native audio request verification
+  ---
+  duration_ms: 0.078074
+  type: 'test'
+  ...
+# Subtest: scene build: deterministic, movable, frozen bytes; portable planner has no host globals
+ok 177 - scene build: deterministic, movable, frozen bytes; portable planner has no host globals
+  ---
+  duration_ms: 158.351035
+  type: 'test'
+  ...
+# Subtest: scene build: rejects unknown features, missing references, invalid values and unbound resources at source fields
+ok 178 - scene build: rejects unknown features, missing references, invalid values and unbound resources at source fields
+  ---
+  duration_ms: 88.539951
+  type: 'test'
+  ...
+# Subtest: scene snapshot rejects links, missing images and unfinished source transactions without writes
+ok 179 - scene snapshot rejects links, missing images and unfinished source transactions without writes
+  ---
+  duration_ms: 61.539779
+  type: 'test'
+  ...
+# Subtest: scene snapshot detects an author edit during image capture
+ok 180 - scene snapshot detects an author edit during image capture
+  ---
+  duration_ms: 25.470247
+  type: 'test'
+  ...
+# Subtest: process lifecycle: missing tool, nonzero exit, bounded logs, timeout, cancellation and descendant cleanup
+ok 181 - process lifecycle: missing tool, nonzero exit, bounded logs, timeout, cancellation and descendant cleanup
+  ---
+  duration_ms: 574.368429
+  type: 'test'
+  ...
+# Subtest: build request validation and a missing engine never create an output or modify source
+ok 182 - build request validation and a missing engine never create an output or modify source
+  ---
+  duration_ms: 34.266794
+  type: 'test'
+  ...
+# Subtest: real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup
+ok 183 - real Godot: build/import, cold run from frozen input, movement states, safeguards and failure cleanup # SKIP Set VIENTO_GODOT_BIN to run the real Godot integration
+  ---
+  duration_ms: 0.28723
+  type: 'test'
+  ...
+# Subtest: real Godot: intent is bounded, first valid submit wins, one step only and is instance-local
+ok 184 - real Godot: intent is bounded, first valid submit wins, one step only and is instance-local # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 1.059106
+  type: 'test'
+  ...
+# Subtest: real Godot: paused submissions fail, pending is consumed after resume, and destroyed owner cannot move
+ok 185 - real Godot: paused submissions fail, pending is consumed after resume, and destroyed owner cannot move # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.195722
+  type: 'test'
+  ...
+# Subtest: real Godot: grounded jumping is one-shot and air requests cannot be buffered
+ok 186 - real Godot: grounded jumping is one-shot and air requests cannot be buffered # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.119471
+  type: 'test'
+  ...
+# Subtest: real Godot: stale intent capability is revoked across a new visit
+ok 187 - real Godot: stale intent capability is revoked across a new visit # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.133546
+  type: 'test'
+  ...
+# Subtest: real Godot: author behavior drives the normal finite project smoke workflow
+ok 188 - real Godot: author behavior drives the normal finite project smoke workflow # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.10294
+  type: 'test'
+  ...
+# Subtest: real Godot: intent also moves a character in the normal live physics loop
+ok 189 - real Godot: intent also moves a character in the normal live physics loop # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.118609
+  type: 'test'
+  ...
+# Subtest: real Godot: intent submitted by landed callback cannot alter the current movement step
+ok 190 - real Godot: intent submitted by landed callback cannot alter the current movement step # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.106737
+  type: 'test'
+  ...
+# Subtest: real Godot: drop-through removes support before an intent jump is considered
+ok 191 - real Godot: drop-through removes support before an intent jump is considered # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.083274
+  type: 'test'
+  ...
+# Subtest: ineligible arrows-only projects retain historical content beneath the retry, restart and progress wrappers
+ok 192 - ineligible arrows-only projects retain historical content beneath the retry, restart and progress wrappers
+  ---
+  duration_ms: 259.515738
+  type: 'test'
+  ...
+# Subtest: real Godot: the built-in author starter drives movement and a jump using normal inputs
+ok 193 - real Godot: the built-in author starter drives movement and a jump using normal inputs # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.4492
+  type: 'test'
+  ...
+# Subtest: real Godot: a queued-for-deletion owner releases its pending slot before the next step
+ok 194 - real Godot: a queued-for-deletion owner releases its pending slot before the next step # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.138747
+  type: 'test'
+  ...
+# Subtest: real Godot: two controlled instances accept and consume distinct intents in the same step
+ok 195 - real Godot: two controlled instances accept and consume distinct intents in the same step # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.087692
+  type: 'test'
+  ...
+# Subtest: real Godot: input intent composes with one-way moving platform carry
+ok 196 - real Godot: input intent composes with one-way moving platform carry # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.066202
+  type: 'test'
+  ...
+# Subtest: real Godot: behavior parameters isolate two characters using default and custom registered actions
+ok 197 - real Godot: behavior parameters isolate two characters using default and custom registered actions # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.055623
+  type: 'test'
+  ...
+# Subtest: real Godot: empty behavior action disables only that character
+ok 198 - real Godot: empty behavior action disables only that character # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.057897
+  type: 'test'
+  ...
+# Subtest: real Godot: unregistered behavior action disables only that character
+ok 199 - real Godot: unregistered behavior action disables only that character # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.056845
+  type: 'test'
+  ...
+# Subtest: real Godot: removing a registered action while running disables only its owner
+ok 200 - real Godot: removing a registered action while running disables only its owner # SKIP Set VIENTO_GODOT_BIN for native Godot intent tests
+  ---
+  duration_ms: 0.052627
+  type: 'test'
+  ...
+# Subtest: native ready publications settle empty recipients immediately and locate handled and skipped recipients
+ok 201 - native ready publications settle empty recipients immediately and locate handled and skipped recipients # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.854789
+  type: 'test'
+  ...
+# Subtest: native publications precede their synchronous recipient batch on real later idle and physics frames
+ok 202 - native publications precede their synchronous recipient batch on real later idle and physics frames # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.148995
+  type: 'test'
+  ...
+# Subtest: native nested publication and a later recipient failure preserve handled evidence without guessing whether pending callbacks ran
+ok 203 - native nested publication and a later recipient failure preserve handled evidence without guessing whether pending callbacks ran # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.088113
+  type: 'test'
+  ...
+# Subtest: native cancellation retains early publication positions after 160 state frames and clock-window eviction
+ok 204 - native cancellation retains early publication positions after 160 state frames and clock-window eviction # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.084926
+  type: 'test'
+  ...
+# Subtest: native event positions retain 32 settled publications plus pending recipients without trimming the complete business ledger
+ok 205 - native event positions retain 32 settled publications plus pending recipients without trimming the complete business ledger # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.145619
+  type: 'test'
+  ...
+# Subtest: native event positions coexist with audio and animation requests while preserving event-first business ordering
+ok 206 - native event positions coexist with audio and animation requests while preserving event-first business ordering # SKIP Set VIENTO_GODOT_BIN for native event position verification
+  ---
+  duration_ms: 0.089825
+  type: 'test'
+  ...
+# Subtest: events selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+ok 207 - events selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+  ---
+  duration_ms: 362.825591
+  type: 'test'
+  ...
+# Subtest: animation selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+ok 208 - animation selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+  ---
+  duration_ms: 337.037006
+  type: 'test'
+  ...
+# Subtest: states selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+ok 209 - states selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+  ---
+  duration_ms: 390.976779
+  type: 'test'
+  ...
+# Subtest: instances selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+ok 210 - instances selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+  ---
+  duration_ms: 343.832177
+  type: 'test'
+  ...
+# Subtest: physics selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+ok 211 - physics selects the shared finite budget without changing protocols, author bytes or unrelated generated files
+  ---
+  duration_ms: 487.002384
+  type: 'test'
+  ...
+# Subtest: strict budget inventory rejects every missing, linked or altered policy and transformed script
+ok 212 - strict budget inventory rejects every missing, linked or altered policy and transformed script
+  ---
+  duration_ms: 213.969142
+  type: 'test'
+  ...
+# Subtest: removing the sidecar and helper cannot downgrade converted runtimes to the historical inventory
+ok 213 - removing the sidecar and helper cannot downgrade converted runtimes to the historical inventory
+  ---
+  duration_ms: 110.216399
+  type: 'test'
+  ...
+# Subtest: invented policy paths, numbers, dimensions and animation inventory cannot select executable source
+ok 214 - invented policy paths, numbers, dimensions and animation inventory cannot select executable source
+  ---
+  duration_ms: 99.91873
+  type: 'test'
+  ...
+# Subtest: standalone scene generation remains byte-identical and does not receive a project policy
+ok 215 - standalone scene generation remains byte-identical and does not receive a project policy
+  ---
+  duration_ms: 69.880379
+  type: 'test'
+  ...
+# Subtest: legacy schema 6, 7, 9 and 10 inventory shapes retain their historical script selection without a policy sidecar
+ok 216 - legacy schema 6, 7, 9 and 10 inventory shapes retain their historical script selection without a policy sidecar
+  ---
+  duration_ms: 644.67784
+  type: 'test'
+  ...
+# Subtest: real Godot parses and runs the events project with unchanged accepted protocol
+ok 217 - real Godot parses and runs the events project with unchanged accepted protocol # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.760434
+  type: 'test'
+  ...
+# Subtest: real Godot parses and runs the animation project with unchanged accepted protocol
+ok 218 - real Godot parses and runs the animation project with unchanged accepted protocol # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.120713
+  type: 'test'
+  ...
+# Subtest: real Godot parses and runs the states project with unchanged accepted protocol
+ok 219 - real Godot parses and runs the states project with unchanged accepted protocol # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.051115
+  type: 'test'
+  ...
+# Subtest: real Godot parses and runs the instances project with unchanged accepted protocol
+ok 220 - real Godot parses and runs the instances project with unchanged accepted protocol # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.045144
+  type: 'test'
+  ...
+# Subtest: real Godot parses and runs the physics project with unchanged accepted protocol
+ok 221 - real Godot parses and runs the physics project with unchanged accepted protocol # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.046746
+  type: 'test'
+  ...
+# Subtest: real helper matches atomic JavaScript costs, rejects invalid values and preserves detached snapshots
+ok 222 - real helper matches atomic JavaScript costs, rejects invalid values and preserves detached snapshots # SKIP Set VIENTO_GODOT_BIN for real execution policy probes
+  ---
+  duration_ms: 0.041497
+  type: 'test'
+  ...
+# Subtest: scheduling observer preserves events runtime sources and independent wire contracts
+ok 223 - scheduling observer preserves events runtime sources and independent wire contracts
+  ---
+  duration_ms: 235.867541
+  type: 'test'
+  ...
+# Subtest: scheduling observer preserves animation runtime sources and independent wire contracts
+ok 224 - scheduling observer preserves animation runtime sources and independent wire contracts
+  ---
+  duration_ms: 197.163302
+  type: 'test'
+  ...
+# Subtest: scheduling observer preserves states runtime sources and independent wire contracts
+ok 225 - scheduling observer preserves states runtime sources and independent wire contracts
+  ---
+  duration_ms: 208.447636
+  type: 'test'
+  ...
+# Subtest: scheduling observer preserves instances runtime sources and independent wire contracts
+ok 226 - scheduling observer preserves instances runtime sources and independent wire contracts
+  ---
+  duration_ms: 197.732636
+  type: 'test'
+  ...
+# Subtest: scheduling observer preserves physics runtime sources and independent wire contracts
+ok 227 - scheduling observer preserves physics runtime sources and independent wire contracts
+  ---
+  duration_ms: 411.185349
+  type: 'test'
+  ...
+# Subtest: scheduling inventory rejects missing, linked or changed sidecars, autoload configuration and helpers
+ok 228 - scheduling inventory rejects missing, linked or changed sidecars, autoload configuration and helpers
+  ---
+  duration_ms: 157.148533
+  type: 'test'
+  ...
+# Subtest: removing scheduling sidecars cannot leave active or orphan observation code in the old inventory
+ok 229 - removing scheduling sidecars cannot leave active or orphan observation code in the old inventory
+  ---
+  duration_ms: 116.653212
+  type: 'test'
+  ...
+# Subtest: scheduling policy cannot redirect autoloads, change storage limits or alter the session admission policy
+ok 230 - scheduling policy cannot redirect autoloads, change storage limits or alter the session admission policy
+  ---
+  duration_ms: 89.868017
+  type: 'test'
+  ...
+# Subtest: standalone scenes do not install project scheduling observers
+ok 231 - standalone scenes do not install project scheduling observers
+  ---
+  duration_ms: 81.186912
+  type: 'test'
+  ...
+# Subtest: native ready, deferred and process admissions follow actual host frame pairs
+ok 232 - native ready, deferred and process admissions follow actual host frame pairs # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.821357
+  type: 'test'
+  ...
+# Subtest: native physics callbacks advance windows using real physics frame stamps
+ok 233 - native physics callbacks advance windows using real physics frame stamps # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.143846
+  type: 'test'
+  ...
+# Subtest: native forty windows retain the latest thirty-two without losing cumulative state or author origins
+ok 234 - native forty windows retain the latest thirty-two without losing cumulative state or author origins # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.091459
+  type: 'test'
+  ...
+# Subtest: native same-clock recursive publications cannot evade the shared session limit
+ok 235 - native same-clock recursive publications cannot evade the shared session limit # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.084756
+  type: 'test'
+  ...
+# Subtest: native flushes, scene switches and deferred calls preserve the budget and same-frame clock identity
+ok 236 - native flushes, scene switches and deferred calls preserve the budget and same-frame clock identity # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.097089
+  type: 'test'
+  ...
+# Subtest: native mixed event callbacks report the same seven dimensions as the shared budget
+ok 237 - native mixed event callbacks report the same seven dimensions as the shared budget # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.085899
+  type: 'test'
+  ...
+# Subtest: native cancellation saves the last accepted clock summary as incomplete
+ok 238 - native cancellation saves the last accepted clock summary as incomplete # SKIP Set VIENTO_GODOT_BIN for native host execution clock verification
+  ---
+  duration_ms: 0.077574
+  type: 'test'
+  ...
+# Subtest: native empty smoke session emits one zero-cost terminal clock window
+ok 239 - native empty smoke session emits one zero-cost terminal clock window # SKIP Set VIENTO_GODOT_BIN for native execution clock lifecycle verification
+  ---
+  duration_ms: 0.713207
+  type: 'test'
+  ...
+# Subtest: native clock observer failure preserves the last admitted window and an incomplete disk session
+ok 240 - native clock observer failure preserves the last admitted window and an incomplete disk session # SKIP Set VIENTO_GODOT_BIN for native execution clock lifecycle verification
+  ---
+  duration_ms: 0.13524
+  type: 'test'
+  ...
+# Subtest: exact frame envelopes preserve events business bytes and protocol 4
+ok 241 - exact frame envelopes preserve events business bytes and protocol 4
+  ---
+  duration_ms: 256.351447
+  type: 'test'
+  ...
+# Subtest: exact frame envelopes preserve animation business bytes and protocol 7
+ok 242 - exact frame envelopes preserve animation business bytes and protocol 7
+  ---
+  duration_ms: 202.916033
+  type: 'test'
+  ...
+# Subtest: exact frame envelopes preserve states business bytes and protocol 10
+ok 243 - exact frame envelopes preserve states business bytes and protocol 10
+  ---
+  duration_ms: 199.132008
+  type: 'test'
+  ...
+# Subtest: exact frame envelopes preserve instances business bytes and protocol 11
+ok 244 - exact frame envelopes preserve instances business bytes and protocol 11
+  ---
+  duration_ms: 196.440083
+  type: 'test'
+  ...
+# Subtest: exact frame envelopes preserve physics business bytes and protocol 10
+ok 245 - exact frame envelopes preserve physics business bytes and protocol 10
+  ---
+  duration_ms: 378.386111
+  type: 'test'
+  ...
+# Subtest: frame inventory rejects missing, linked, non-file and modified helpers, backups and coordinator bytes
+ok 246 - frame inventory rejects missing, linked, non-file and modified helpers, backups and coordinator bytes
+  ---
+  duration_ms: 366.094107
+  type: 'test'
+  ...
+# Subtest: frame sidecar cannot redirect reads, alter hashes, add fields or redefine the protocol
+ok 247 - frame sidecar cannot redirect reads, alter hashes, add fields or redefine the protocol
+  ---
+  duration_ms: 143.706459
+  type: 'test'
+  ...
+# Subtest: coordinated edits to backups, transformed files and matching hashes cannot redefine frozen coordinator source
+ok 248 - coordinated edits to backups, transformed files and matching hashes cannot redefine frozen coordinator source
+  ---
+  duration_ms: 139.469392
+  type: 'test'
+  ...
+# Subtest: partial removal, old coordinator substitution and orphan frame files cannot downgrade frame inventory
+ok 249 - partial removal, old coordinator substitution and orphan frame files cannot downgrade frame inventory
+  ---
+  duration_ms: 278.208856
+  type: 'test'
+  ...
+# Subtest: frame inventory requires prior policy layers and bounds every generated byte source
+ok 250 - frame inventory requires prior policy layers and bounds every generated byte source
+  ---
+  duration_ms: 108.753901
+  type: 'test'
+  ...
+# Subtest: original-runtime override accepts only bytes and retains real-file and policy checks
+ok 251 - original-runtime override accepts only bytes and retains real-file and policy checks
+  ---
+  duration_ms: 177.334641
+  type: 'test'
+  ...
+# Subtest: frame inventories read historical finite-budget projects and standalone scenes without installing envelopes
+ok 252 - frame inventories read historical finite-budget projects and standalone scenes without installing envelopes
+  ---
+  duration_ms: 127.259628
+  type: 'test'
+  ...
+# Subtest: abort preserves cancellation instead of reporting an invalid inventory
+ok 253 - abort preserves cancellation instead of reporting an invalid inventory
+  ---
+  duration_ms: 87.591353
+  type: 'test'
+  ...
+# Subtest: native business frames match independent ready, deferred, process and physics stamps, including zero-cost completion
+ok 254 - native business frames match independent ready, deferred, process and physics stamps, including zero-cost completion # SKIP Set VIENTO_GODOT_BIN for native execution frame verification
+  ---
+  duration_ms: 0.759543
+  type: 'test'
+  ...
+# Subtest: native 160 business commits retain the last 128 positions across forty budget windows and preserve state origins
+ok 255 - native 160 business commits retain the last 128 positions across forty budget windows and preserve state origins # SKIP Set VIENTO_GODOT_BIN for native execution frame verification
+  ---
+  duration_ms: 0.126654
+  type: 'test'
+  ...
+# Subtest: native cancellation preserves the last admitted business position after raw and budget tails rotate
+ok 256 - native cancellation preserves the last admitted business position after raw and budget tails rotate # SKIP Set VIENTO_GODOT_BIN for native execution frame verification
+  ---
+  duration_ms: 0.081971
+  type: 'test'
+  ...
+# Subtest: native scoped animation commands and completions retain original protocol identities inside precise envelopes
+ok 257 - native scoped animation commands and completions retain original protocol identities inside precise envelopes # SKIP Set VIENTO_GODOT_BIN for native execution frame verification
+  ---
+  duration_ms: 0.08097
+  type: 'test'
+  ...
+# Subtest: Godot input mapping is opt-in, preserves old project bytes and rejects unsupported mappings
+ok 258 - Godot input mapping is opt-in, preserves old project bytes and rejects unsupported mappings
+  ---
+  duration_ms: 350.547149
+  type: 'test'
+  ...
+# Subtest: real Godot window: isolated XTest keyboard moves each mapped character independently
+ok 259 - real Godot window: isolated XTest keyboard moves each mapped character independently # SKIP Set VIENTO_GODOT_BIN and VIENTO_XVFB_TEST for isolated Xvfb keyboard test
+  ---
+  duration_ms: 0.3953
+  type: 'test'
+  ...
+# Subtest: only exact uniquely identified bound menu source declares menu and pause dependencies
+ok 260 - only exact uniquely identified bound menu source declares menu and pause dependencies
+  ---
+  duration_ms: 2.80425
+  type: 'test'
+  ...
+# Subtest: menu capability discovery avoids accessors and rejects overlarge source and binding collections
+ok 261 - menu capability discovery avoids accessors and rejects overlarge source and binding collections
+  ---
+  duration_ms: 1.05043
+  type: 'test'
+  ...
+# Subtest: frozen member and aggregate menu and pause declarations cannot be independently stripped
+ok 262 - frozen member and aggregate menu and pause declarations cannot be independently stripped
+  ---
+  duration_ms: 12.919617
+  type: 'test'
+  ...
+# Subtest: a standalone menu cannot silently lose its project host
+ok 263 - a standalone menu cannot silently lose its project host
+  ---
+  duration_ms: 0.998935
+  type: 'test'
+  ...
+# Subtest: generated admission verifies descriptor, output and both dependencies before staging
+ok 264 - generated admission verifies descriptor, output and both dependencies before staging
+  ---
+  duration_ms: 31.896595
+  type: 'test'
+  ...
+# Subtest: ordinary and pause-only projects retain their inner hosts while custom menu source stays ordinary
+ok 265 - ordinary and pause-only projects retain their inner hosts while custom menu source stays ordinary
+  ---
+  duration_ms: 42.99453
+  type: 'test'
+  ...
+# Subtest: per-instance control is an additive capability, with engine-owned implementation versions
+ok 266 - per-instance control is an additive capability, with engine-owned implementation versions
+  ---
+  duration_ms: 0.759773
+  type: 'test'
+  ...
+# Subtest: adapters reject unknown or definition targets, duplicate rows, plan1 and row overflow before staging or spawning
+ok 267 - adapters reject unknown or definition targets, duplicate rows, plan1 and row overflow before staging or spawning
+  ---
+  duration_ms: 29.11637
+  type: 'test'
+  ...
+# Subtest: real engine replay drives repeated-definition instances in opposite directions with independent release and movement
+ok 268 - real engine replay drives repeated-definition instances in opposite directions with independent release and movement # SKIP
+  ---
+  duration_ms: 0.358382
+  type: 'test'
+  ...
+# Subtest: empty instance steps release all actors and explicit false rows give identical results
+ok 269 - empty instance steps release all actors and explicit false rows give identical results # SKIP
+  ---
+  duration_ms: 0.136352
+  type: 'test'
+  ...
+# Subtest: v1 animation retains every generated file, source map, resource and 0.12.0 fingerprint
+ok 270 - v1 animation retains every generated file, source map, resource and 0.12.0 fingerprint
+  ---
+  duration_ms: 66.821167
+  type: 'test'
+  ...
+# Subtest: frame capability changes only its runtime sidecar and adds no asset copies or generated paths
+ok 271 - frame capability changes only its runtime sidecar and adds no asset copies or generated paths
+  ---
+  duration_ms: 65.898783
+  type: 'test'
+  ...
+# Subtest: real Godot frame stepping, grid coordinates and fixed visual dimensions match Rust independently per instance
+ok 272 - real Godot frame stepping, grid coordinates and fixed visual dimensions match Rust independently per instance # SKIP Set VIENTO_GODOT_BIN for actual sprite animation execution
+  ---
+  duration_ms: 0.302268
+  type: 'test'
+  ...
+# Subtest: assembly admission preserves frame capability across members and cannot drop it at the root
+ok 273 - assembly admission preserves frame capability across members and cannot drop it at the root
+  ---
+  duration_ms: 101.713688
+  type: 'test'
+  ...
+# Subtest: real Godot scene A to B to A reentry resets frame and composes behavior and audio
+ok 274 - real Godot scene A to B to A reentry resets frame and composes behavior and audio # SKIP Set VIENTO_GODOT_BIN for actual sprite animation execution
+  ---
+  duration_ms: 0.188979
+  type: 'test'
+  ...
+# Subtest: saved grid animation builds and exports its unchanged image once, then runs after the author workspace is removed
+ok 275 - saved grid animation builds and exports its unchanged image once, then runs after the author workspace is removed # SKIP Set VIENTO_GODOT_BIN for actual sprite animation execution
+  ---
+  duration_ms: 0.077793
+  type: 'test'
+  ...
+# Subtest: official Godot import and script-check cover intent, one-way platforms and moving-platform scripts
+ok 276 - official Godot import and script-check cover intent, one-way platforms and moving-platform scripts # SKIP Set VIENTO_GODOT_BIN for native Godot build verification
+  ---
+  duration_ms: 0.676811
+  type: 'test'
+  ...
+# Subtest: schema 6 with no vertical motion preserves historical generated bytes and fingerprints
+ok 277 - schema 6 with no vertical motion preserves historical generated bytes and fingerprints
+  ---
+  duration_ms: 243.962426
+  type: 'test'
+  ...
+# Subtest: real vertical down-first-one-way platform carries accepted support through both reversals
+ok 278 - real vertical down-first-one-way platform carries accepted support through both reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.397394
+  type: 'test'
+  ...
+# Subtest: real vertical up-first-one-way platform carries accepted support through both reversals
+ok 279 - real vertical up-first-one-way platform carries accepted support through both reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.153985
+  type: 'test'
+  ...
+# Subtest: real vertical solid platform carries accepted support through both reversals
+ok 280 - real vertical solid platform carries accepted support through both reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.114171
+  type: 'test'
+  ...
+# Subtest: real vertical circle-offset platform carries accepted support through both reversals
+ok 281 - real vertical circle-offset platform carries accepted support through both reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.094685
+  type: 'test'
+  ...
+# Subtest: real vertical two-riders platform carries accepted support through both reversals
+ok 282 - real vertical two-riders platform carries accepted support through both reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.095196
+  type: 'test'
+  ...
+# Subtest: real vertical jump detaches one rider while another remains supported
+ok 283 - real vertical jump detaches one rider while another remains supported # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.088253
+  type: 'test'
+  ...
+# Subtest: real vertical drop detaches one rider while another remains supported
+ok 284 - real vertical drop detaches one rider while another remains supported # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.107779
+  type: 'test'
+  ...
+# Subtest: real ceiling blocks the whole multi-rider platform without false endpoints and removal resumes its phase
+ok 285 - real ceiling blocks the whole multi-rider platform without false endpoints and removal resumes its phase # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.165306
+  type: 'test'
+  ...
+# Subtest: real descending platform stops at static ground with one passenger
+ok 286 - real descending platform stops at static ground with one passenger # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.169333
+  type: 'test'
+  ...
+# Subtest: real descending platform stops at static ground with no passenger
+ok 287 - real descending platform stops at static ground with no passenger # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.118018
+  type: 'test'
+  ...
+# Subtest: real mixed vertical and legacy horizontal platforms retain separate native axes and support
+ok 288 - real mixed vertical and legacy horizontal platforms retain separate native axes and support # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.075339
+  type: 'test'
+  ...
+# Subtest: real collision masks do not invent vertical support or carry
+ok 289 - real collision masks do not invent vertical support or carry # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.055292
+  type: 'test'
+  ...
+# Subtest: real author collision exception breaks carry and remains owned by its author
+ok 290 - real author collision exception breaks carry and remains owned by its author # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.050573
+  type: 'test'
+  ...
+# Subtest: real short maximum-speed path tests all reached extrema before accepting multiple reversals
+ok 291 - real short maximum-speed path tests all reached extrema before accepting multiple reversals # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.050083
+  type: 'test'
+  ...
+# Subtest: real portable ZIP keeps vertical helpers and runtime after source and original build go offline
+ok 292 - real portable ZIP keeps vertical helpers and runtime after source and original build go offline # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.050754
+  type: 'test'
+  ...
+# Subtest: real isolated window capture renders vertical platform motion with valid physics observations
+ok 293 - real isolated window capture renders vertical platform motion with valid physics observations # SKIP Set Godot and an isolated display with VIENTO_PHYSICS_PLATFORM_VERTICAL_CAPTURE
+  ---
+  duration_ms: 0.07051
+  type: 'test'
+  ...
+# Subtest: real vertical landing keeps ordinary animation and audio event consumers composed
+ok 294 - real vertical landing keeps ordinary animation and audio event consumers composed # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.04863
+  type: 'test'
+  ...
+# Subtest: real finite physics control replay admits a pure vertical project and preserves strict inventories
+ok 295 - real finite physics control replay admits a pure vertical project and preserves strict inventories # SKIP Set VIENTO_GODOT_BIN for native vertical platform verification
+  ---
+  duration_ms: 0.047598
+  type: 'test'
+  ...
+# Subtest: vertical generation preserves the input and leaves historical files intact behind the explicit scene wrapper
+ok 296 - vertical generation preserves the input and leaves historical files intact behind the explicit scene wrapper
+  ---
+  duration_ms: 423.693157
+  type: 'test'
+  ...
+# Subtest: schema6 without vertical declarations generates exactly the same historical output as schema5
+ok 297 - schema6 without vertical declarations generates exactly the same historical output as schema5
+  ---
+  duration_ms: 283.761897
+  type: 'test'
+  ...
+# Subtest: vertical inventory rejects missing, substituted and symlinked helpers, scene, backup, declaration and manifest
+ok 298 - vertical inventory rejects missing, substituted and symlinked helpers, scene, backup, declaration and manifest
+  ---
+  duration_ms: 413.281316
+  type: 'test'
+  ...
+# Subtest: vertical inventory rejects substituted main scene and motion, proxy or manifest mismatch
+ok 299 - vertical inventory rejects substituted main scene and motion, proxy or manifest mismatch
+  ---
+  duration_ms: 396.889071
+  type: 'test'
+  ...
+# Subtest: vertical inventory rejects orphaned extension files when the project uses historical output
+ok 300 - vertical inventory rejects orphaned extension files when the project uses historical output
+  ---
+  duration_ms: 380.472112
+  type: 'test'
+  ...
+# Subtest: vertical and historical horizontal scenes coexist without overwriting either projection
+ok 301 - vertical and historical horizontal scenes coexist without overwriting either projection
+  ---
+  duration_ms: 309.88782
+  type: 'test'
+  ...
+# Subtest: vertical generation composes with input mapping and captures callers before asynchronous source reads
+ok 302 - vertical generation composes with input mapping and captures callers before asynchronous source reads
+  ---
+  duration_ms: 334.7083
+  type: 'test'
+  ...
+# Subtest: solid-only and no-character vertical projects omit the optional drop layer
+ok 303 - solid-only and no-character vertical projects omit the optional drop layer
+  ---
+  duration_ms: 386.692287
+  type: 'test'
+  ...
+1..303
+# tests 303
+# suites 0
+# pass 167
+# fail 0
+# cancelled 0
+# skipped 136
+# todo 0
+# duration_ms 31460.850571

@@ -6,7 +6,9 @@ An OC source owns identity, background and definitions. A **projection document*
 
 ## Create and edit
 
-Save other drafts, select a registered non-projection OC in World and objects, then Create projection. Select a subtemplate, name, existing project type, JSON path and configuration; image fields choose already-registered images. Preview, then save source/registration atomically with explicit source/image dependencies.
+Save other drafts, select a registered source object in **World and objects**, then choose **Create projection**. Pick a subtemplate to reveal its fields. Every new projection starts without a subtemplate, including those in game projects. To reuse an existing projection, select it from the same list.
+
+Choose the document type when the project has several. Only a sole type is selected automatically. Matching display names include the type ID. Enter the name, JSON path and configuration. Image fields use registered images. Preview the projection, then save its source and registration together. The registration records source and image dependencies.
 
 Built-in inheritance branches from character through game/RPG/player/NPC, with visual-novel, literary and theatrical alternatives. Values can be numeric/text/boolean/enum/image. A regular blank-project document may be an OC; another projection cannot be its source.
 

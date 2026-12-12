@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Atlas review tool only; separate from storage business tests and runtime acceptance.",
+  "tests": {
+    "tests": 75,
+    "pass": 75,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "tap": "atlas-tests.tap",
+  "sourceHashes": {
+    "scripts/function-atlas-review.mjs": "bfeb3e69620564c44f89063c4582dcb78136b830dae00785948c403728f0c487",
+    "scripts/function-atlas-review-view.mjs": "98af68e9e3ded84a0a0b76216741fc1f18b1edf0fc3af91ff8d521a1504825c0",
+    "scripts/tests/function-atlas-review.test.mjs": "bf1e124e01739e124a8a35ad7ec27017ed07cbf215528d6778c04a4b6f462a1d",
+    "scripts/tests/function-atlas-review-view.test.mjs": "bed50313fb14003212d23be140ffc1a55c515d32a1a755121fd77299cda4dd2b"
+  },
+  "historicalObservationsPreserved": 14,
+  "currentSourceCheck": "Working-tree byte digests are checked first.",
+  "pinnedSourceCheck": "Only source-inspection observations with a full sourceRevision may fall back to that exact local Git blob. No lazy fetch or replace objects.",
+  "strictProofCheck": "Executed and reported proof files always require matching current bytes; no Git fallback or rewritten digest.",
+  "browser": "browser-result.json",
+  "limitations": [
+    "Clickable source paths still open the current working tree; historical source pins describe the named commit.",
+    "No storage delivery or game Continue acceptance is inferred from the atlas tool tests."
+  ]
+}

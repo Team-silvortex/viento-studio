@@ -16,6 +16,10 @@ Linux respects absolute `XDG_CONFIG_HOME` and `XDG_DATA_HOME` values:
   library.json           recent workspaces
   workspaces/            default author workspace locations
   backups/               default migration archive location
+  game-progress/         persistent player slots for explicitly enabled hosted runs
+~/.cache/io.viento.studio/
+  builds/                generated builds and recorded sessions
+  toolchains/            locally prepared engine and language tools
 ```
 
 macOS uses `~/Library/Application Support/io.viento.studio/`; Windows uses `%APPDATA%/io.viento.studio/`. These match the Tauri config/data directories. Workspaces and backups may be on other disks; external assets are resolved through a workspace-local binding.
@@ -45,6 +49,8 @@ A complete `.viento.zip` includes manifest, source, templates, metadata and all 
 Close editors before moving a workspace folder, then reopen it from the library. Rebind external assets or migrate them through a complete archive. Only `.viento/cache/` is rebuildable cache: compatibility markers, local bindings, migration and transaction recovery records have separate duties.
 
 `WebKitCache/` contains rebuildable responses; do not also delete `workspaces/`, `backups/`, `localstorage/` or other browser storage. `npm run clean -- --dry-run` lists the declared project build outputs it can remove. It does not remove author data, external assets, Git history, `dist/` or arbitrary external target directories.
+
+Treat [player progress](GAME_PROGRESS.md) separately from author archives. Moving a workspace does not transport player slots. Cache entries can also carry expensive offline toolchains or session records. [Repository storage](DEVELOPMENT_STORAGE.md) explains how to reduce local source and build space without touching those directories.
 
 ## Android
 

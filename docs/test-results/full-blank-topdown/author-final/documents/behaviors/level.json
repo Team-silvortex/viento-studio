@@ -1,0 +1,161 @@
+{
+  "format": "viento-scene-behaviors",
+  "schemaVersion": 1,
+  "sceneObjectId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+  "bindings": [
+    {
+      "bindingId": "08a589d1-9fd1-4238-ae5d-e8d4f4bdd555",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "ca325816-6ef3-4c7d-9bbc-157332210ad0"
+      },
+      "parameters": { "score_goal": 3},
+      "events": []
+    },
+    {
+      "bindingId": "2338b8a6-735d-4f52-8cb1-e27b52879b4b",
+      "instanceId": "efa99e27-0ecf-45b1-870e-112ee818e825",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "a55c9bf2-2aaa-43f8-b726-2ecdbc59d378"
+      },
+      "parameters": { "kind": "collect", "player_instance_id": "1ae1b166-1f3b-4959-964a-0584d57cfe3b"},
+      "events": []
+    },
+    {
+      "bindingId": "339abad3-2bb2-4f57-96fe-5403d09dd0e3",
+      "instanceId": "d10147d2-8cdf-4961-b692-09cc5bfca839",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "a55c9bf2-2aaa-43f8-b726-2ecdbc59d378"
+      },
+      "parameters": { "kind": "collect", "player_instance_id": "1ae1b166-1f3b-4959-964a-0584d57cfe3b"},
+      "events": []
+    },
+    {
+      "bindingId": "1bae373d-4553-4524-9f83-3ac1a613e0fe",
+      "instanceId": "46f47a6f-e010-4dc2-9e75-f78678a24017",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "a55c9bf2-2aaa-43f8-b726-2ecdbc59d378"
+      },
+      "parameters": { "kind": "collect", "player_instance_id": "1ae1b166-1f3b-4959-964a-0584d57cfe3b"},
+      "events": []
+    },
+    {
+      "bindingId": "07cc1ea0-3e23-4f1b-b63c-ffe0dbdc879a",
+      "instanceId": "ef295c65-0523-46da-8fc6-00a0ed66d8e2",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "a55c9bf2-2aaa-43f8-b726-2ecdbc59d378"
+      },
+      "parameters": { "kind": "hazard", "player_instance_id": "1ae1b166-1f3b-4959-964a-0584d57cfe3b"},
+      "events": []
+    },
+    {
+      "bindingId": "1bc4d27a-6761-4f48-bff3-e9445c657b1c",
+      "instanceId": "02e598fa-a35d-48d2-af74-e8652d883056",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "a55c9bf2-2aaa-43f8-b726-2ecdbc59d378"
+      },
+      "parameters": { "kind": "exit", "player_instance_id": "1ae1b166-1f3b-4959-964a-0584d57cfe3b"},
+      "events": []
+    },
+    {
+      "bindingId": "29d93faf-8904-462c-8b63-b21f5d34cad1",
+      "instanceId": "e5727a1d-aac2-4a54-9ab2-cba5cc575c5d",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "e3bd867d-f7c7-4836-881e-8a1cc9221eeb"
+      },
+      "parameters": {},
+      "events": []
+    },
+    {
+      "bindingId": "69ecba11-3c5c-4916-94f0-19c2d9214f45",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "dbfe68f8-953d-4f1e-8bf4-70d1aef6e871"
+      },
+      "parameters": { "event_name": "game.complete", "target_scene_id": "6e8927d7-4f29-4cc4-acd3-e3ef718c7113", "payload_filter": "win"},
+      "events": []
+    },
+    {
+      "bindingId": "9c99edf1-38f8-4def-bbce-55583f9ad1a2",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "dbfe68f8-953d-4f1e-8bf4-70d1aef6e871"
+      },
+      "parameters": { "event_name": "game.failed", "target_scene_id": "17aeafb0-8a9d-4847-b29a-46e69a779e63", "payload_filter": "lose"},
+      "events": []
+    },
+    {
+      "bindingId": "34d0bc08-5b13-42c9-a5d1-03e7c0d3edb3",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "41b9071f-5458-411e-9ee8-81ed96ad1beb"
+      },
+      "parameters": { "event_name": "game.collect", "track_id": "b919c2bc-e11b-42fc-8ff1-954ff2cc26d6"},
+      "events": []
+    },
+    {
+      "bindingId": "2e754827-f9a4-47db-88a2-99aaa7a0c68b",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "41b9071f-5458-411e-9ee8-81ed96ad1beb"
+      },
+      "parameters": { "event_name": "game.hazard", "track_id": "9c5a1c4c-5074-4fa1-b11e-4dde6fad41a1"},
+      "events": []
+    },
+    {
+      "bindingId": "d90e913c-44f8-451f-93c1-f2bda5d9930e",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "8e23a1c2-ae2d-4e18-942d-993c30f7b0ac"
+      },
+      "parameters": { "action_name": "pause", "paused_text": "Paused", "resume_text": "Release controls to resume"},
+      "events": []
+    },
+    {
+      "bindingId": "04bfa3c1-415c-4407-afdf-7cf95ef9d7b9",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "ca5f3375-135e-4fde-b88a-5603c70b0a79"
+      },
+      "parameters": { "title": "Courtyard paused", "items_json": "[{\"id\":\"resume\",\"label\":\"Resume game\",\"command\":\"resume\"},{\"id\":\"finish\",\"label\":\"Exit preview\",\"command\":\"finish\"}]", "display_mode": "paused"},
+      "events": []
+    },
+    {
+      "bindingId": "b253fe73-0e9c-4874-bc09-6a58a1f6e3bb",
+      "instanceId": "1ae1b166-1f3b-4959-964a-0584d57cfe3b",
+      "implementation": {
+        "backendId": "org.viento.godot4",
+        "language": "gdscript",
+        "sourceObjectId": "6a57e9e5-1fb6-4658-90f2-520f087a0888"
+      },
+      "parameters": { "action_name": "restart_game", "state_values_json": "{\"score\":0,\"health\":3,\"door_open\":false}"},
+      "events": []
+    }
+  ]
+}

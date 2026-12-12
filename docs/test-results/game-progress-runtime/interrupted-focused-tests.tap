@@ -1,0 +1,351 @@
+TAP version 13
+# Subtest: CLI refuses progress before input IO for --command plan
+ok 1 - CLI refuses progress before input IO for --command plan
+  ---
+  duration_ms: 2.072015
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command build
+ok 2 - CLI refuses progress before input IO for --command build
+  ---
+  duration_ms: 0.155448
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command inspect
+ok 3 - CLI refuses progress before input IO for --command inspect
+  ---
+  duration_ms: 0.145509
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command tool-check
+ok 4 - CLI refuses progress before input IO for --command tool-check
+  ---
+  duration_ms: 0.136512
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run
+ok 5 - CLI refuses progress before input IO for --command run
+  ---
+  duration_ms: 0.15089
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --capture
+ok 6 - CLI refuses progress before input IO for --command run --interactive --capture
+  ---
+  duration_ms: 0.121934
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --control-program /missing/control.json
+ok 7 - CLI refuses progress before input IO for --command run --interactive --control-program /missing/control.json
+  ---
+  duration_ms: 0.168393
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --runtime-case /missing/case.json
+ok 8 - CLI refuses progress before input IO for --command run --interactive --runtime-case /missing/case.json
+  ---
+  duration_ms: 0.115902
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --runtime-suite anything
+ok 9 - CLI refuses progress before input IO for --command run --interactive --runtime-suite anything
+  ---
+  duration_ms: 0.153224
+  type: 'test'
+  ...
+# Subtest: CLI refuses progress before input IO for --command run --interactive --root /missing/author
+ok 10 - CLI refuses progress before input IO for --command run --interactive --root /missing/author
+  ---
+  duration_ms: 0.187911
+  type: 'test'
+  ...
+# Subtest: CLI rejects missing/relative progress profile, unbound data root and unsupported backend before IO
+ok 11 - CLI rejects missing/relative progress profile, unbound data root and unsupported backend before IO
+  ---
+  duration_ms: 1.157211
+  type: 'test'
+  ...
+# Subtest: CLI strictly parses a bounded profile and rejects duplicate fields before reading the build
+ok 12 - CLI strictly parses a bounded profile and rejects duplicate fields before reading the build
+  ---
+  duration_ms: 12.64006
+  type: 'test'
+  ...
+# Subtest: host captures trusted data before await and refuses getters or unsafe execution modes without creating output
+ok 13 - host captures trusted data before await and refuses getters or unsafe execution modes without creating output
+  ---
+  duration_ms: 4.533919
+  type: 'test'
+  ...
+# Subtest: frozen game and assembly identity and protected build/session/cache locations reject before a runtime starts
+ok 14 - frozen game and assembly identity and protected build/session/cache locations reject before a runtime starts
+  ---
+  duration_ms: 196.010549
+  type: 'test'
+  ...
+# Subtest: normal run defaults to no progress environment, no record and no persistence
+ok 15 - normal run defaults to no progress environment, no record and no persistence
+  ---
+  duration_ms: 125.955597
+  type: 'test'
+  ...
+# Subtest: explicit host runs save admitted values, relaunch with a fresh ledger, and close their private endpoint
+ok 16 - explicit host runs save admitted values, relaunch with a fresh ledger, and close their private endpoint
+  ---
+  duration_ms: 234.498369
+  type: 'test'
+  ...
+# Subtest: capture waits for stdout admission but rejects old revisions, wrong bindings and diagnosed output
+ok 17 - capture waits for stdout admission but rejects old revisions, wrong bindings and diagnosed output
+  ---
+  duration_ms: 166.405397
+  type: 'test'
+  ...
+# Subtest: unobserved future state times out without publication, and a finished visit cannot checkpoint
+ok 18 - unobserved future state times out without publication, and a finished visit cannot checkpoint
+  ---
+  duration_ms: 1639.247928
+  type: 'test'
+  ...
+# Subtest: cancellation retires capture and stores terminal rejection before deleting the runtime copy
+ok 19 - cancellation retires capture and stores terminal rejection before deleting the runtime copy
+  ---
+  duration_ms: 155.562316
+  type: 'test'
+  ...
+# Subtest: actual public CLI carries the external profile to frozen identity admission without an author root
+ok 20 - actual public CLI carries the external profile to frozen identity admission without an author root
+  ---
+  duration_ms: 310.16923
+  type: 'test'
+  ...
+# Subtest: startup and authenticated missing inspection create no player data and capture no runtime state
+ok 21 - startup and authenticated missing inspection create no player data and capture no runtime state
+  ---
+  duration_ms: 39.921229
+  type: 'test'
+  ...
+# Subtest: arguments and profile are captured strictly before async startup without executing getters
+ok 22 - arguments and profile are captured strictly before async startup without executing getters
+  ---
+  duration_ms: 4.78988
+  type: 'test'
+  ...
+# Subtest: host token, loopback host, origin, exact endpoint and JSON content type are required before dispatch
+ok 23 - host token, loopback host, origin, exact endpoint and JSON content type are required before dispatch
+  ---
+  duration_ms: 34.308311
+  type: 'test'
+  ...
+# Subtest: body shape, duplicate fields, malformed UTF-8 and 64 KiB budget never consume a save ID or select state
+ok 24 - body shape, duplicate fields, malformed UTF-8 and 64 KiB budget never consume a save ID or select state
+  ---
+  duration_ms: 29.902297
+  type: 'test'
+  ...
+# Subtest: a host without a selected-state capture port denies all bounded save IDs without publishing
+ok 25 - a host without a selected-state capture port denies all bounded save IDs without publishing
+  ---
+  duration_ms: 63.153379
+  type: 'test'
+  ...
+# Subtest: only trusted selected state is saved with typed scalars, exact head progression and immutable receipts
+ok 26 - only trusted selected state is saved with typed scalars, exact head progression and immutable receipts
+  ---
+  duration_ms: 23.215368
+  type: 'test'
+  ...
+# Subtest: capture output outside the profile or with invalid scalar values is refused without a disk publication
+ok 27 - capture output outside the profile or with invalid scalar values is refused without a disk publication
+  ---
+  duration_ms: 13.720483
+  type: 'test'
+  ...
+# Subtest: concurrent and repeated request IDs cannot reselect or redispatch and consumed IDs never reappear
+ok 28 - concurrent and repeated request IDs cannot reselect or redispatch and consumed IDs never reappear
+  ---
+  duration_ms: 12.931069
+  type: 'test'
+  ...
+# Subtest: external save changes remain a CAS conflict even after inspection and do not silently refresh the session head
+ok 29 - external save changes remain a CAS conflict even after inspection and do not silently refresh the session head
+  ---
+  duration_ms: 18.411943
+  type: 'test'
+  ...
+# Subtest: owner cancellation abandons a late capture and close waits for terminal receipts without writing
+ok 30 - owner cancellation abandons a late capture and close waits for terminal receipts without writing
+  ---
+  duration_ms: 14.539343
+  type: 'test'
+  ...
+# Subtest: HTTP disconnect after capture admission does not cancel the run-owned save
+ok 31 - HTTP disconnect after capture admission does not cancel the run-owned save
+  ---
+  duration_ms: 14.369456
+  type: 'test'
+  ...
+# Subtest: post-publication I/O failure is unknown, poisons further saves, and inspection does not redispatch
+ok 32 - post-publication I/O failure is unknown, poisons further saves, and inspection does not redispatch
+  ---
+  duration_ms: 14.481932
+  type: 'test'
+  ...
+# Subtest: owner cancellation after the actual rename retains an unknown receipt and the published checkpoint
+ok 33 - owner cancellation after the actual rename retains an unknown receipt and the published checkpoint
+  ---
+  duration_ms: 14.293902
+  type: 'test'
+  ...
+# Subtest: close retires incomplete sockets and settles without receiving a full request body
+ok 34 - close retires incomplete sockets and settles without receiving a full request body
+  ---
+  duration_ms: 12.767503
+  type: 'test'
+  ...
+# Subtest: corrupt, foreign, incompatible and busy initial slots cannot become a running progress capability
+ok 35 - corrupt, foreign, incompatible and busy initial slots cannot become a running progress capability
+  ---
+  duration_ms: 28.661525
+  type: 'test'
+  ...
+# Subtest: an already cancelled owner cannot start a server or create a progress directory
+ok 36 - an already cancelled owner cannot start a server or create a progress directory
+  ---
+  duration_ms: 0.844841
+  type: 'test'
+  ...
+# Subtest: a maximum legal 64 KiB save remains an exact inspect response within the 4 KiB envelope margin
+ok 37 - a maximum legal 64 KiB save remains an exact inspect response within the 4 KiB envelope margin
+  ---
+  duration_ms: 16.955508
+  type: 'test'
+  ...
+# Subtest: checkpoint selection uses admitted scalar values, filters session keys and detaches results
+ok 38 - checkpoint selection uses admitted scalar values, filters session keys and detaches results
+  ---
+  duration_ms: 4.922143
+  type: 'test'
+  ...
+# Subtest: only the current ready visit, exact state revision and frozen binding can save
+ok 39 - only the current ready visit, exact state revision and frozen binding can save
+  ---
+  duration_ms: 10.654981
+  type: 'test'
+  ...
+# Subtest: profile identity is bound to the actual frozen project and assembly
+ok 40 - profile identity is bound to the actual frozen project and assembly
+  ---
+  duration_ms: 1.442608
+  type: 'test'
+  ...
+# Subtest: no values, paths, malformed identifiers or executable properties cross the anchor
+ok 41 - no values, paths, malformed identifiers or executable properties cross the anchor
+  ---
+  duration_ms: 4.002128
+  type: 'test'
+  ...
+# Subtest: a current revision-zero checkpoint may intentionally replace selected entries with empty data
+ok 42 - a current revision-zero checkpoint may intentionally replace selected entries with empty data
+  ---
+  duration_ms: 0.835934
+  type: 'test'
+  ...
+# Subtest: Godot descriptor and host contract are immutable, precise and independent of legacy build metadata
+ok 43 - Godot descriptor and host contract are immutable, precise and independent of legacy build metadata
+  ---
+  duration_ms: 2.686774
+  type: 'test'
+  ...
+# Subtest: adapter preserves frozen v1/v2 file hashes, source owner maps and generator fingerprints
+ok 44 - adapter preserves frozen v1/v2 file hashes, source owner maps and generator fingerprints
+  ---
+  duration_ms: 10.150673
+  type: 'test'
+  ...
+# Subtest: generation owns an admitted plan before asynchronous reads and never shares source objects with its caller
+ok 45 - generation owns an admitted plan before asynchronous reads and never shares source objects with its caller
+  ---
+  duration_ms: 3.111439
+  type: 'test'
+  ...
+# Subtest: generation rejects unsupported plan headers and required capabilities without rewriting author inputs
+ok 46 - generation rejects unsupported plan headers and required capabilities without rewriting author inputs
+  ---
+  duration_ms: 1.300726
+  type: 'test'
+  ...
+# Subtest: availability remains a non-executing stat/access check and identification retains Godot version pinning
+ok 47 - availability remains a non-executing stat/access check and identification retains Godot version pinning
+  ---
+  duration_ms: 156.964947
+  type: 'test'
+  ...
+# Subtest: real spawned processes receive legacy Godot flags, literal arguments and isolated host paths
+ok 48 - real spawned processes receive legacy Godot flags, literal arguments and isolated host paths
+  ---
+  duration_ms: 240.358321
+  type: 'test'
+  ...
+# Subtest: unsupported modes and invalid capture combinations are rejected before any process starts
+ok 49 - unsupported modes and invalid capture combinations are rejected before any process starts
+  ---
+  duration_ms: 4.167184
+  type: 'test'
+  ...
+# Subtest: phase execution delegates cancellation, deadlines and observer failures to the shared process owner
+ok 50 - phase execution delegates cancellation, deadlines and observer failures to the shared process owner
+  ---
+  duration_ms: 167.327506
+  type: 'test'
+  ...
+# Subtest: diagnostics and event readers retain v1/v2 source ownership and reject redirected runtime locations
+ok 51 - diagnostics and event readers retain v1/v2 source ownership and reject redirected runtime locations
+  ---
+  duration_ms: 2.369236
+  type: 'test'
+  ...
+# Subtest: cleanup removes only known generated caches and never follows their links into source data
+ok 52 - cleanup removes only known generated caches and never follows their links into source data
+  ---
+  duration_ms: 3.706521
+  type: 'test'
+  ...
+# Subtest: execution fingerprint covers adapter, shared capability contract and host registry separately from historical generators
+ok 53 - execution fingerprint covers adapter, shared capability contract and host registry separately from historical generators
+  ---
+  duration_ms: 100.459144
+  type: 'test'
+  ...
+# Subtest: new project carries a dormant independent progress layer while session wire remains unchanged
+ok 54 - new project carries a dormant independent progress layer while session wire remains unchanged
+  ---
+  duration_ms: 43.91216
+  type: 'test'
+  ...
+# Subtest: inventory rejects changed helpers, settings, ownership and missing manifest without mutating files
+ok 55 - inventory rejects changed helpers, settings, ownership and missing manifest without mutating files
+  ---
+  duration_ms: 24.160589
+  type: 'test'
+  ...
+# Subtest: legacy generated projects may omit the entire new layer
+ok 56 - legacy generated projects may omit the entire new layer
+  ---
+  duration_ms: 1.228246
+  type: 'test'
+  ...
+# Subtest: runtime grant accepts only one literal loopback endpoint and detached token
+ok 57 - runtime grant accepts only one literal loopback endpoint and detached token
+  ---
+  duration_ms: 0.447649
+  type: 'test'
+  ...
+# Subtest: smoke or tool phases refuse explicit progress grants before spawning
+ok 58 - smoke or tool phases refuse explicit progress grants before spawning
+  ---
+  duration_ms: 0.628546
+  type: 'test'
+  ...
+# Interrupted while running: scripts/tests/godot4-project-menu.test.mjs at /home/chiharukiryu/cdev/viento-studio/scripts/tests/godot4-project-menu.test.mjs:1:1
+# Interrupted while running: scripts/tests/godot4-project-pause.test.mjs at /home/chiharukiryu/cdev/viento-studio/scripts/tests/godot4-project-pause.test.mjs:1:1

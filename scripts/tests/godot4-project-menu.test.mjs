@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertBytesEqual, assertGeneratedFilesEqual, assertProgressWrapped } from './helpers/generated-project-assertions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -41,9 +42,9 @@ function menuProject() {
   return validateProjectAssemblyPlan(plan);
 }
 
-test('unselected menu support leaves complete 0.47 projects and standalone legacy scenes unchanged', async t => {
-  const plan = cameraProject(), before = structuredClone(plan), old = await restartProject(plan), generated = await adapter.generate(plan);
-  assert.deepEqual(plan, before); assert.deepEqual(generated.files, old.files); assert.deepEqual(generated.backend, old.backend);
+test('unselected menu support preserves historical 0.47 projects and legacy scenes; the current adapter adds only progress', async t => {
+  const plan = cameraProject(), before = structuredClone(plan), old = await restartProject(plan), generated = await restartProject(plan);
+  assert.deepEqual(plan, before); assertGeneratedFilesEqual(generated.files, old.files); assert.deepEqual(generated.backend, old.backend);
   assert.deepEqual(generated.sourceMap, old.sourceMap); assert.deepEqual(generated.resourceFiles, old.resourceFiles);
   assert.equal(generated.backend.version, '0.47.0'); assert.equal(generated.backend.capabilities.includes('project.menu'), false);
   assert.equal([...generated.files.keys()].some(name => name.startsWith('project-menu')), false);
@@ -51,25 +52,26 @@ test('unselected menu support leaves complete 0.47 projects and standalone legac
   assert.equal(await validateGodotProjectMenuInventory(directory), null); assert.ok(await validateGodotSceneRetryInventory(directory));
   const golden = JSON.parse(await fs.readFile(new URL('./fixtures/scene-model/legacy-plan-v2.json', import.meta.url))), scene = await adapter.generate(golden.plan);
   assert.equal(scene.files.has('project-menu.json'), false); assert.equal(scene.backend.capabilities.includes('project.menu'), false);
+  await assertProgressWrapped(t, plan, generated);
 });
 
 test('an exact official source binding adds only the menu outer layer and preserves every inner runtime byte and business protocol', async t => {
-  const plan = menuProject(), original = structuredClone(plan), old = await pausedProject(plan), generated = await adapter.generate(plan);
+  const plan = menuProject(), original = structuredClone(plan), old = await pausedProject(plan), generated = await applyGodotProjectMenu(await pausedProject(plan));
   assert.deepEqual(plan, original); assert.equal(old.backend.version, '0.48.0'); assert.equal(generated.backend.version, '0.49.0');
   assert.ok(generated.backend.capabilities.includes('project.menu')); assert.ok(generated.backend.capabilities.includes('project.scene-restart'));
   assert.equal(generated.backend.protocolVersion, old.backend.protocolVersion); assert.deepEqual(generated.sourceMap, old.sourceMap);
   assert.deepEqual(generated.resourceFiles, old.resourceFiles);
-  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assert.deepEqual(generated.files.get(name), bytes, name);
+  for (const [name, bytes] of old.files) if (!mutableSettings.includes(name)) assertBytesEqual(generated.files.get(name), bytes, name);
   assert.equal(generated.files.size - old.files.size, 6);
-  assert.deepEqual(generated.files.get('project-menu-original.godot'), old.files.get('project.godot'));
-  assert.deepEqual(generated.files.get('project-menu-original-clock.godot'), old.files.get('execution-clock-original.godot'));
+  assertBytesEqual(generated.files.get('project-menu-original.godot'), old.files.get('project.godot'));
+  assertBytesEqual(generated.files.get('project-menu-original-clock.godot'), old.files.get('execution-clock-original.godot'));
   assert.match(generated.files.get('project.godot').toString(), /run\/main_scene="res:\/\/project-menu\.tscn"/);
   const directory = await cameraStage(t, generated), inventory = await validateGodotProjectMenuInventory(directory);
-  assert.deepEqual(inventory.scripts, ['project-menu-runtime.gd', 'project-menu-input.gd']); assert.deepEqual(inventory.innerSettings, old.files.get('project.godot'));
+  assert.deepEqual(inventory.scripts, ['project-menu-runtime.gd', 'project-menu-input.gd']); assertBytesEqual(inventory.innerSettings, old.files.get('project.godot'), 'retained settings');
   assert.deepEqual((await validateGodotProjectPauseInventory(directory)).scripts, ['project-pause-runtime.gd', 'project-pause-input.gd', ...inventory.scripts]);
   assert.deepEqual((await validateGodotSceneRestartInventory(directory)).scripts, ['restart-project-runtime.gd', 'project-pause-runtime.gd', 'project-pause-input.gd', ...inventory.scripts]);
   assert.deepEqual((await validateGodotSceneRetryInventory(directory)).scripts, ['retry-project-runtime.gd', 'restart-project-runtime.gd', 'project-pause-runtime.gd', 'project-pause-input.gd', ...inventory.scripts]);
-  assert.deepEqual(await adapter.generate(plan), generated);
+  await assertProgressWrapped(t, plan, generated);
 });
 
 test('menu authenticates and unwraps the complete HUD, camera, restart and retry stack before historical script admission', async t => {
@@ -137,9 +139,9 @@ test('menu supports absent scheduling settings as a symmetric pair and refuses d
   const directory = await cameraStage(t, generated), inventory = await validateGodotProjectMenuInventory(directory);
   assert.equal(inventory.innerClockSettings, null); assert.ok(await validateGodotSceneRetryInventory(directory));
   const before = new Map([...generated.files].map(([name, bytes]) => [name, Buffer.from(bytes)])), backendBefore = structuredClone(generated.backend);
-  await assert.rejects(applyGodotProjectMenu(generated)); assert.deepEqual(generated.files, before); assert.deepEqual(generated.backend, backendBefore);
+  await assert.rejects(applyGodotProjectMenu(generated)); assertGeneratedFilesEqual(generated.files, before); assert.deepEqual(generated.backend, backendBefore);
   const incomplete = await generateGodotPhysicsPlanarIntentProject(menuProject()), incompleteBefore = new Map(incomplete.files);
-  await assert.rejects(applyGodotProjectMenu(incomplete), invalid); assert.deepEqual(incomplete.files, incompleteBefore);
+  await assert.rejects(applyGodotProjectMenu(incomplete), invalid); assertGeneratedFilesEqual(incomplete.files, incompleteBefore);
   const unexpectedClock = path.join(directory, 'execution-clock-original.godot'); await fs.writeFile(unexpectedClock, generated.files.get('project-menu-original.godot'));
   await assert.rejects(validateGodotProjectMenuInventory(directory), invalid); await fs.rm(unexpectedClock);
   assert.ok(await validateGodotProjectMenuInventory(directory));
@@ -202,4 +204,15 @@ func _ready() -> void:
   const rows = result.stdout.split('\n').filter(line => line.startsWith('MENU_NUMERIC_CAPABILITY:')).map(line => JSON.parse(line.slice('MENU_NUMERIC_CAPABILITY:'.length)));
   assert.equal(rows.length, 1); assert.equal(rows[0].ok, true); assert.equal(rows[0].originalTextPreserved, true); assert.equal(rows[0].budgetUnchanged, true);
   assert.deepEqual(rows[0].refused, ['5e-324', '2.2250738585072014e-308', '1.2345678901234567e-300']); assert.equal(rows[0].accepted.length, 10);
+});
+
+// This intentionally fails on large data without invoking Node's Buffer diff.
+test('generated-byte mismatch diagnostics stay bounded for large projects', () => {
+  const actual = Buffer.alloc(1024 * 1024, 1), expected = Buffer.alloc(1024 * 1024, 2);
+  let failure;
+  try { assertGeneratedFilesEqual(new Map([['large.gd', actual]]), new Map([['large.gd', expected]])); } catch (error) { failure = error; }
+  assert.equal(failure?.code, 'ERR_ASSERTION');
+  assert.match(failure.message, /large\.gd: bytes differ/);
+  assert.equal(failure.message.length < 512, true);
+  assert.equal(failure.actual, undefined); assert.equal(failure.expected, undefined);
 });

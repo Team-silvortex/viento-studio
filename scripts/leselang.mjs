@@ -1,25 +1,79 @@
-// Explicit local CLI: execute a saved-World control program, never apply its
-// World proposal. Ordinary World CLI remains the separate publication port.
+// Explicit local CLI: execute saved-World control without applying proposals,
+// or read one host-selected durable progress profile without author World.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { createWorldCommandService } from './adapters/node-world-commands.mjs';
 import { createLeselangService } from './lib/leselang-service.mjs';
 import { createScenePhysics2DCreationService } from './lib/scene-physics2d-creation-service.mjs';
 import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
 import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
 import { LESELANG_LIMITS } from '../engine/leselang-control.mjs';
+import { LESELANG_PROGRESS_SCOPE } from '../engine/leselang-progress-control.mjs';
+import { gameProgressIdentity, validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
+import { parseJsonSource } from '../engine/json-source.mjs';
+import { createGameProgressStore } from './adapters/node-game-progress.mjs';
+import { createLeselangProgressService } from './lib/leselang-progress-service.mjs';
+
+async function readBoundedText(filename, maximum, label) {
+  const file = await fs.open(path.resolve(filename), 'r'); let bytes;
+  try {
+    const stat = await file.stat();
+    if (!stat.isFile() || stat.size > maximum) throw new Error(`${label} exceeds its byte budget or is not a regular file.`);
+    bytes = await file.readFile();
+  } finally { await file.close(); }
+  if (bytes.length > maximum) throw new Error(`${label} exceeds its byte budget.`);
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+async function readProgram(values) {
+  const source = await readBoundedText(values.source, LESELANG_LIMITS.sourceBytes, 'Program source'), arguments_ = Object.create(null);
+  for (const item of values.arg || []) {
+    const equals = item.indexOf('=');
+    if (equals <= 0 || Object.hasOwn(arguments_, item.slice(0, equals))) throw new Error('Use unique --arg name=value inputs.');
+    arguments_[item.slice(0, equals)] = item.slice(equals + 1);
+  }
+  return { source, arguments: arguments_ };
+}
+async function runProgress(values, signal) {
+  if (!values['progress-profile'] || !path.isAbsolute(values['progress-profile']) || values.root !== undefined || values['allow-proposals'] !== undefined) {
+    throw new Error('Game-progress reads require --progress-profile <absolute profile.json> and do not accept World options.');
+  }
+  if (values.catalog && values['expected-revision'] !== undefined) throw new Error('Catalog does not accept an expected revision.');
+  const parsed = parseJsonSource(await readBoundedText(values['progress-profile'], GAME_PROGRESS_LIMITS.fileBytes, 'Progress profile'));
+  if (!parsed.ok) throw new Error('Progress profile must be unambiguous JSON.');
+  const profile = validateGameProgressProfile(parsed.value), identity = gameProgressIdentity(profile);
+  const store = createGameProgressStore({ profile, ...(values['data-root'] ? { dataRoot: path.resolve(values['data-root']) } : {}) });
+  const queryProgressSnapshot = (selected, options) => {
+    if (!isDeepStrictEqual(selected, identity)) throw new Error('This CLI host exposes only its explicit progress profile.');
+    return store.read(options);
+  };
+  const service = createLeselangProgressService({ queryProgressSnapshot, canReadProgress: () => true });
+  try {
+    if (values.catalog) return await service.catalog({ scope: LESELANG_PROGRESS_SCOPE, identity }, { signal });
+    const program = await readProgram(values), pinned = values['expected-revision'];
+    if (pinned !== undefined && pinned !== 'missing' && !/^sha256:[a-f0-9]{64}$/.test(pinned)) {
+      throw new Error('Use --expected-revision missing or an exact sha256 revision.');
+    }
+    const expectedRevision = pinned === undefined ? (await queryProgressSnapshot(identity, { signal })).revision : pinned === 'missing' ? null : pinned;
+    return await service.run({ scope: LESELANG_PROGRESS_SCOPE, ...program, expectedIdentity: identity, expectedRevision }, { signal });
+  } finally { service.dispose(); }
+}
 
 export async function runLeselang(argv, { signal } = {}) {
   const { values } = parseArgs({ args: argv, strict: true, options: {
     root: { type: 'string' }, source: { type: 'string' }, catalog: { type: 'boolean' },
     arg: { type: 'string', multiple: true }, 'allow-proposals': { type: 'boolean' },
+    scope: { type: 'string' }, 'progress-profile': { type: 'string' }, 'data-root': { type: 'string' }, 'expected-revision': { type: 'string' },
   } });
-  if (!values.root || Boolean(values.catalog) === Boolean(values.source)) {
-    throw new Error('Usage: node scripts/leselang.mjs --root <workspace> --catalog | --source <program.lese> [--arg name=value] [--allow-proposals]');
+  if (Boolean(values.catalog) === Boolean(values.source)) {
+    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
   }
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
+  if (values.scope === LESELANG_PROGRESS_SCOPE) return runProgress(values, signal);
+  if (!values.root || values.scope !== undefined || values['progress-profile'] !== undefined || values['data-root'] !== undefined || values['expected-revision'] !== undefined) {
+    throw new Error('Use --root for World control, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
+  }
   const root = await fs.realpath(path.resolve(values.root));
   const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);
   const executeWorldCommand = createWorldCommandService(root), animation = createSceneAnimationDirectoryService(root), physics = createScenePhysics2DCreationService(root);
@@ -28,20 +82,7 @@ export async function runLeselang(argv, { signal } = {}) {
     inspectBehaviorCreation: payload => creation.inspect(payload), inspectBehaviorReferences: payload => references.inspect(payload), inspectAnimationDirectory: payload => animation.inspect(payload) });
   try {
     if (values.catalog) return await service.catalog();
-    const file = await fs.open(path.resolve(values.source), 'r');
-    let bytes;
-    try {
-      const stat = await file.stat();
-      if (!stat.isFile() || stat.size > LESELANG_LIMITS.sourceBytes) throw new Error('Program source exceeds 16 KiB or is not a regular file.');
-      bytes = await file.readFile();
-    } finally { await file.close(); }
-    if (bytes.length > LESELANG_LIMITS.sourceBytes) throw new Error('Program source exceeds 16 KiB.');
-    const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes), arguments_ = Object.create(null);
-    for (const item of values.arg || []) {
-      const equals = item.indexOf('=');
-      if (equals <= 0 || Object.hasOwn(arguments_, item.slice(0, equals))) throw new Error('Use unique --arg name=value inputs.');
-      arguments_[item.slice(0, equals)] = item.slice(equals + 1);
-    }
+    const { source, arguments: arguments_ } = await readProgram(values);
     const view = await queryWorld({ command: 'world.inspect' });
     const result = await service.run({ source, arguments: arguments_, expectedWorldId: view.worldId,
       expectedRevision: view.revision, allowProposals: values['allow-proposals'] === true }, { signal });

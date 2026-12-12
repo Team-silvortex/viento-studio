@@ -10,6 +10,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
+import { chooseNewProjectionTemplate } from './helpers/projection-choice.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { readRegistry, registerWorkspace } from '../lib/workspace.mjs';
@@ -29,10 +30,10 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'Godot verifies built project and headless actor logic. Media import, authored behaviors, ZIP delivery, rendered gameplay and standalone executables retain their separate acceptance evidence.',
 ] };
 const sources = ['engine/scene-composition-create-layout.mjs', 'engine/scene-composition-create.mjs', 'engine/scene-composition.mjs', 'engine/scene-composition-materialize.mjs',
-  'web/modules/app-scene-composition-create.js', 'web/scene-composition-create.css', 'web/modules/app-runtime.js', 'web/modules/app-project-build.js',
+  'web/modules/document-type-choices.js', 'web/modules/app-scene-composition-create.js', 'web/scene-composition-create.css', 'web/modules/app-runtime.js', 'web/modules/app-project-build.js',
   'web/modules/app-studio-system.js', 'engine/studio-modules.mjs', 'web/modules/app-object-projection.js', 'web/modules/app-world-browser.js',
   'scripts/lib/scene-composition-create-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
-  'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-composition-create-layout-smoke.mjs'];
+  'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/helpers/projection-choice.mjs', 'scripts/tests/scene-composition-create-layout-smoke.mjs'];
 const cleanups = [], fixture = { after: cleanup => cleanups.push(cleanup) }, json = value => JSON.stringify(value, null, 2) + '\n';
 const wait = async (check, label, budget = 45000) => { for (let elapsed = 0; elapsed < budget; elapsed += 100) { if (await check()) return; await delay(100); } throw Error('Timed out: ' + label); };
 async function authorTree(root) {
@@ -113,9 +114,8 @@ try {
   await fill('#worldCreatePath', actorPath); await fill('#worldCreateContent', actorContent);
   await click('#worldCreatePreview'); await enabled('#worldCreateApply'); await click('#worldCreateApply');
   await wait(async () => (await world()).objects.length === 1, 'GUI-created OC');
-  await enabled('#worldProjectionCreate'); await click('#worldProjectionCreate'); await enabled('#objectProjectionCheck');
+  await chooseNewProjectionTemplate({ enabled, click, fill, evaluate }, 'builtin:org.viento.projection.rpg-player');
   const actor = (await world()).objects[0], projectionPath = 'documents/projections/traveler-player.json';
-  await fill('#objectProjectionTemplate', 'builtin:org.viento.projection.rpg-player', 'change');
   await fill('#objectProjectionName', 'Traveler · Player / 旅人 · 玩家'); await fill('#objectProjectionPath', projectionPath);
   await fill('#objectProjectionField-width', '72'); await fill('#objectProjectionField-height', '88');
   await fill('#objectProjectionField-speed', '180'); await fill('#objectProjectionField-color', '#42a8db');
@@ -139,7 +139,8 @@ try {
   };
   const configureRecipe = async () => {
     await enabled('#sceneCompositionCreateObject'); await fill('#sceneCompositionCreateName', recipeTitle);
-    await fill('#sceneCompositionCreateType', 'document', 'change'); await fill('#sceneCompositionCreatePath', recipePath);
+    assert.equal(await value('#sceneCompositionCreateType'), 'document', 'Blank projects have a single recipe document type');
+    await fill('#sceneCompositionCreatePath', recipePath);
     await configureRow(projection.id, 'leader', ['0140.00', '1.8e2']);
     const leader = await selectedActor();
     await enabled('#sceneCompositionCreateAddActor'); await click('#sceneCompositionCreateAddActor');

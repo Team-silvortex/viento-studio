@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
 import { createHash } from 'node:crypto';
 import { GODOT4_EXECUTION_ADAPTER as adapter } from '../backends/godot4-adapter.mjs';
 import { runBuildProcess } from '../lib/build-process.mjs';
@@ -59,7 +60,7 @@ async function probe(f, source, { window = false } = {}) {
   let result;
   try { result = await runBuildProcess(executable, ['--path', f.directory, ...(window ? [] : ['--headless']), 'res://hud-test.tscn', '--', '--viento-smoke'], { cwd: f.directory, timeoutMs: 60000, env: { ...process.env, GODOT_SILENCE_ROOT_WARNING: '1' } }); }
   finally { for (const name of names) await fs.rm(path.join(f.directory, name), { force: true }); }
-  succeeded(result); for (const [name, bytes] of f.generated.files) assert.deepEqual(await fs.readFile(path.join(f.directory, name)), bytes, name);
+  succeeded(result); for (const [name, bytes] of f.generated.files) assertBytesEqual(await fs.readFile(path.join(f.directory, name)), bytes, name);
   return { result, samples: result.stdout.split('\n').filter(line => line.startsWith('VIENTO_HUD_TEST:')).map(line => JSON.parse(line.slice('VIENTO_HUD_TEST:'.length))) };
 }
 function viewMatches(sample, document) {
@@ -219,7 +220,7 @@ async function treeHashes(directory) {
 test('HUD project ZIP retains authored label/bar and runs offline after original author and build paths disappear', native, async t => {
   const author = await authorHUD(t), before = await treeHashes(author.author), output = path.join(author.temporary, 'build');
   const built = await buildProject({ root: author.author, targetId: author.assemblyId, tool: executable, output, timeoutMs: 60000 });
-  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.47.0');
+  assert.equal(built.ok, true, JSON.stringify(built.record?.diagnostics || built)); assert.equal(built.record.backend.version, '0.50.0');
   const snapshot = JSON.parse(await fs.readFile(path.join(output, 'snapshot.json'))), generated = await adapter.generate(snapshot.plan), inspect = () => inspectBackendProject({ buildDirectory: output });
   const delivery = await planBackendProjectDelivery({ inspection: await inspect(), assertCurrent: inspect }), zip = path.join(author.temporary, 'hud-project.zip');
   await writeExportZip(delivery, zip); const verified = await verifyBackendProjectDelivery(zip), relocated = path.join(author.temporary, 'relocated'); await fs.mkdir(relocated);
