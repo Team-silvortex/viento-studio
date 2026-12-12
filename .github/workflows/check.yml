@@ -31,6 +31,8 @@ jobs:
           workspaces: crates/viento-studio-core -> target
       - run: npm ci
       - run: npm run core:test
+      - name: Fetch missing source revisions for atlas verification
+        run: node scripts/prepare-atlas-review.mjs
       - run: npm run check -- --app-only
 
   compatibility:

@@ -42,6 +42,8 @@ jobs:
         id: release
         run: >-
           node --input-type=module -e "import fs from 'node:fs'; fs.appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + fs.readFileSync('VERSION', 'utf8').trim() + '\n');"
+      - name: Fetch missing source revisions for atlas verification
+        run: node scripts/prepare-atlas-review.mjs
       - run: npm run check -- --app-only
       - run: npm run desktop:prepare
       - run: npm run desktop:test

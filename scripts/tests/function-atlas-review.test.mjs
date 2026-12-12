@@ -290,6 +290,39 @@ async function sourceGitFixture(t) {
   return { ...f, file, original, revision, git, commit };
 }
 
+const prepare = root => spawnSync(process.execPath, [fileURLToPath(new URL('../prepare-atlas-review.mjs', import.meta.url))],
+  { cwd: root, encoding: 'utf8', timeout: 15000 });
+
+test('a shallow CI checkout can verify pinned sources without fetching unrelated history or moving HEAD', async t => {
+  const f = await sourceGitFixture(t);
+  await f.write(f.file, 'Intermediate revision\n');
+  f.git('add', '--', f.file); const middle = f.commit();
+  await f.write(f.file, 'Current source\n'); await f.save();
+  f.git('add', '--', f.file, 'docs'); const head = f.commit();
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-atlas-shallow-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  f.git('clone', '--quiet', '--no-local', '--config', 'core.autocrlf=false', '--depth=1', '--no-tags', f.root, root);
+  const git = (...args) => f.git('-C', root, ...args);
+  const verify = () => validateReview(f.data, f.atlas, { root, atlasBytes: f.atlasBytes });
+  await assert.rejects(verify(), /pinned Git blob unavailable/);
+  passed(prepare(root));
+  await verify();
+  assert.equal(git('rev-parse', 'HEAD'), head);
+  assert.equal(git('rev-list', '--count', 'HEAD'), '1');
+  assert.equal(git('status', '--porcelain'), '');
+  assert.notEqual(spawnSync('git', ['cat-file', '-e', middle], { cwd: root }).status, 0);
+  git('remote', 'remove', 'origin');
+  passed(prepare(root)); // Already available. No remote or further fetch required.
+  await verify();
+});
+
+test('atlas preparation accepts only full source revision IDs before contacting Git', async t => {
+  const f = await fixture(t);
+  f.data.observations[0].sourceRevision = 'main';
+  await f.save();
+  refused(prepare(f.root), /full source-inspection commit ID/);
+});
+
 test('a full-revision source inspection retains its original pin after the working-tree source changes', async t => {
   const f = await sourceGitFixture(t), before = structuredClone(f.data);
   await f.write(f.file, 'export const current = "changed";\n');

@@ -27,6 +27,8 @@ npm run core:test
 npm run check -- --app-only
 ```
 
+For a shallow clone, run `node scripts/prepare-atlas-review.mjs` from the repository root before the application tests. The application and desktop workflows do this automatically. The helper fetches missing `source-inspection` commits from `origin` at depth one. It leaves the current branch and checked-out files unchanged. The review itself runs offline and still checks the exact SHA-256 of each reference. Reported and executed evidence must match the current files.
+
 The checker prepares the shared core, validates versions/syntax/API contracts and runs tests at concurrency two, forwarding TAP/progress/errors and failure exit status. CI application checks have a thirty-minute job budget. npm test runs application tests after core preparation; it is not the full host/device test matrix.
 
 app-only skips personal-workspace template/index alignment. Only when intentionally checking a selected isolated author project use rebuild and full check. Never select personal works merely to reduce skips. Missing Godot/native helpers/Python conditions produce explicit skipped tests, not passes.
