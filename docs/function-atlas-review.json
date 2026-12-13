@@ -4,7 +4,7 @@
     "date": "2026-12-13",
     "sourceVersion": "0.3.5",
     "sourceCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
-    "atlasSha256": "9ba7e1c294a62a1924ebb62463bcff2cf57396eaf7549736fc3f1038dfad6f22",
+    "atlasSha256": "cb0ac02947dd33c226e2e4084a2ff655e85711bca57a8c4f11a4308778ec390a",
     "scope": "Local review of 0.3.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu. Earlier scores and observations retain their own context. Developer storage records a separate workflow. Interrupted-save recovery and current installation remain open. A separate workload audit compares six starter fixtures and checks browser composition in drama projects. Existing gates and scores stay unchanged. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace. The atlas includes packaging evidence for source 0.3.6. Source membership remains pinned to the reviewed 0.3.5 commit. Source 0.3.7 adds packaging references for the reviewed object-action and build-diagnostic workflows. Their execution records retain the original working-tree revisions."
   },
   "contexts": [
@@ -469,6 +469,182 @@
       "backend": "Browser media and Web Audio using the local media service",
       "platform": "Linux x86_64",
       "versionScope": "0.3.8 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-mix",
+      "label": "Cue mixing and version recovery",
+      "workload": "Last Train C001, C002 and C003 with a trimmed recording",
+      "host": "Chrome 159, Node 24, native archive and Rust Lese worker",
+      "control": "Mix audio, locate, undo, check, save, export, inspect and restore",
+      "artifact": "Three-cut archive and timeline v2 export",
+      "backend": "Browser media and Web Audio",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-audio-tracks",
+      "label": "Overlapping tracks and version recovery",
+      "workload": "Last Train C004, two clips and one shot cue",
+      "host": "Chrome 159, Node 24, native archive and Rust Lese worker",
+      "control": "Drag, cancel, trim, mute, seek, save, export, query and restore",
+      "artifact": "Four-cut archive and timeline v3",
+      "backend": "Browser media and Web Audio",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-layers",
+      "label": "Captions and simultaneous pictures",
+      "workload": "Last Train C005, four layers and three audio sources",
+      "host": "Chrome 159, Node 24, native archive and Rust Lese worker",
+      "control": "Place captions and overlays, adjust, seek, inspect bounds, save, export and restore",
+      "artifact": "Five-cut archive and timeline v4",
+      "backend": "Browser media and Web Audio",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-motion",
+      "label": "Animated layers across two picture transitions",
+      "workload": "Last Train C006, three keys, two picture transitions and three audio sources",
+      "host": "Chrome 159, Node 24, native archive and Rust Lese worker",
+      "control": "Sample, edit, inspect blend pixels and source times, save, export and restore",
+      "artifact": "Six-cut archive and timeline v5",
+      "backend": "Browser media and Web Audio",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-render",
+      "label": "Saved cut to local H.264 and AAC",
+      "workload": "Last Train C006, 68 frames at 24 fps, three sound sources",
+      "host": "Chrome 159, Node 24, native archive and Rust Lese worker",
+      "control": "Cancel, render, read status, download, verify decoded picture and sound, release and reopen",
+      "artifact": "MP4 and decoded frame and sample measurements",
+      "backend": "FFmpeg 8, Cairo and Pango",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-delivery",
+      "label": "Verified movie return, comparison and delivery",
+      "workload": "Last Train C006 and C007, five review receipts, two movies and two archives",
+      "host": "Chrome 159, Node 24, native archive helper and Rust Lese worker",
+      "control": "Return, compare, save decisions, check eligibility, deliver, restore and verify",
+      "artifact": "C007 recipient ZIP and seven-cut author workspace",
+      "backend": "Local media registry, browser video, Node packaging and Linux renderer",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "film-architecture",
+      "label": "Film module boundaries",
+      "workload": "Last Train from episode creation to seven saved cuts and a separate replay of the existing C007 archive",
+      "host": "Chrome 159, Node 24, native archive helper and Rust Lese worker",
+      "control": "Inspect drafts, edit, register, review, deliver and replay with renderer imports blocked",
+      "artifact": "Editor reports, receipt comparison and hashes of both CLI outputs",
+      "backend": "Browser, local media registry, local Linux renderer and independent ZIP writer",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "project-architecture",
+      "label": "Scene, assembly, build and inspection boundaries",
+      "workload": "Scene previews, assembly authoring, retained projects and cross-file repair",
+      "host": "Chrome 159, Node 24, Rust Lese worker and Linux engine adapters",
+      "control": "Check preview ownership, select an entry, generate and inspect a project, then repair and review the original target",
+      "artifact": "Test input hashes, compact browser reports and module checks",
+      "backend": "Godot 4 and Bevy execution tests with a local HTTP editor",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "editor-architecture",
+      "label": "Editor drafts, save and control sessions",
+      "workload": "Author documents across filtering, conflict resolution and index replacement",
+      "host": "Chrome 159, Node 24 and the trusted Rust Lese worker",
+      "control": "Select a source, change or restore its draft, confirm a save or a proposal, then recheck its owner",
+      "artifact": "Source hashes, compressed test results and browser steps",
+      "backend": "Local HTTP editing host and isolated preview fixtures",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "navigation-architecture",
+      "label": "Source navigation and read cancellation",
+      "workload": "Open a saved field, move between build diagnostics, preview a draft and navigate to a 3D declaration",
+      "host": "Chrome 159, Node 24 and the trusted Rust Lese worker",
+      "control": "Check catalog identity, saved revision, current request and user input before selecting a field or handing back focus",
+      "artifact": "Browser checks, regression logs and source hashes",
+      "backend": "Local HTTP editor and disposable workspaces",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "lifecycle-architecture",
+      "label": "Project lifecycle, module assembly and editor controls",
+      "workload": "Start a page, reload a project and keep independent editor tools synchronized",
+      "host": "Chrome 159, Node 24 and the trusted Rust Lese worker",
+      "control": "Capture the first boot, check module dependencies, publish an accepted index and update the view",
+      "artifact": "Checks, test logs and input hashes",
+      "backend": "Local HTTP editor, disposable projects and isolated mobile storage",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "document-coordination",
+      "label": "Document session, save and preview",
+      "workload": "Recover a draft, resolve a save conflict, refresh the catalog and compare saved and unsaved previews",
+      "host": "Chrome 159, Node 24 and the Rust Lese worker",
+      "control": "Verify read and write identity, keep the draft lock, check preview ownership and observe one confirmed Lese Apply",
+      "artifact": "Test logs, browser observations and input digests",
+      "backend": "Local HTTP editor and isolated test projects",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "document-catalog",
+      "label": "Document directory and presentation",
+      "workload": "Search a mixed catalog, follow a nested match and preserve the draft through an empty result",
+      "host": "Chrome 159, Node 24 and the Rust Lese worker",
+      "control": "Compare typed and historical displays, navigation, selection and saved source bytes",
+      "artifact": "Browser observations, test logs and input digests",
+      "backend": "Local HTTP editor and temporary projects",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "editor-diagnostics",
+      "label": "Catalog recovery and recent errors",
+      "workload": "Recover from catalog failures while changing language, inspecting errors and retaining editor identity",
+      "host": "Chrome 159, Node 24 and the Rust Lese worker",
+      "control": "Observe normal and forced index reads, source integrity, chronological history and one confirmed Lese Apply",
+      "artifact": "Request paths, browser observations, test logs and input digests",
+      "backend": "Local HTTP editor with staged catalog failures",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "editor-creation",
+      "label": "Document creation and input modes",
+      "workload": "Select a project template, validate the destination and edit the same text through fields, source and paragraphs",
+      "host": "Chrome 159, Node 24 and the Rust Lese worker",
+      "control": "Observe both template reads, blocked saves, one creation, a revision-checked update and a separate Lese Apply",
+      "artifact": "Browser steps, observed writes, test logs and input digests",
+      "backend": "Local HTTP editor with disposable workspaces",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
+    },
+    {
+      "id": "editor-scene",
+      "label": "Scene tools and the source editor",
+      "workload": "Review layout, composition and 3D patches, return from a script and explicitly save a source revision",
+      "host": "Chrome 159, Node 24 and Rust core and Lese worker",
+      "control": "Compare transient drafts and normal saves, reject stale returns, observe a separate confirmed Lese Apply",
+      "artifact": "Browser observations, source and revision checks, regression logs and input digests",
+      "backend": "Local HTTP editor, disposable projects and software WebGL",
+      "platform": "Linux x86_64",
+      "versionScope": "0.3.9 working tree, 13 December 2026"
     }
   ],
   "observations": [
@@ -3060,6 +3236,994 @@
         "Synthetic sources. The audio tap is inside the browser. No exact decoded-frame comparison, device latency test or finished movie render."
       ],
       "command": "node scripts/tests/film-playback-smoke.mjs <chrome>"
+    },
+    {
+      "id": "film-mix-three-cuts",
+      "context": "film-mix",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-mix/EP01-C003-timeline.json",
+          "sha256": "4627a27ae6d81f09e6ce805e2fa52db09dab4372a9227bb6a00a77448d51820c"
+        },
+        {
+          "path": "docs/test-results/film-mix/Last Train.viento.zip",
+          "sha256": "4ea3757f345ae11551cb666e8ba6cdb5561a3dc177d26308a40767d0e0a42e40"
+        },
+        {
+          "path": "docs/test-results/film-mix/README.md",
+          "sha256": "2fff17f6717cea0280d1eeb2ca036ad495e22de924262b853f2027f7e0bcd72a"
+        },
+        {
+          "path": "docs/test-results/film-mix/browser.json.gz",
+          "sha256": "6f560cb61fdaa9016cb237fb315aebf0e17c7f5d28280685b4a64b7f2211f844"
+        },
+        {
+          "path": "docs/test-results/film-mix/console.json.gz",
+          "sha256": "3266b7edc0037c8eb38b2fe8a68f652955ce9cf3de2b035825cbc8db927b373d"
+        },
+        {
+          "path": "docs/test-results/film-mix/episode.json.gz",
+          "sha256": "38cf1407b0b8247c41e1407ccdf8653357cb3092d4d6b96b7aa2c2083d237c3a"
+        },
+        {
+          "path": "docs/test-results/film-mix/mix-en.png",
+          "sha256": "f0ff925699272a2c6cbff5e780cbd23d3f41f6845cb0122ee4b81e58e29de1b4"
+        },
+        {
+          "path": "docs/test-results/film-mix/mix-zh-CN-390.png",
+          "sha256": "64c36bff2da185c0eb6361546856eab4b7ca368952dd0711269631cd5d3bc2c5"
+        },
+        {
+          "path": "docs/test-results/film-mix/tests.tap.gz",
+          "sha256": "23cbe58f6781abd669125a374fa2e877cff340a9c5b779d67972f6f1d0595cfc"
+        },
+        {
+          "path": "docs/test-results/film-mix/timeline.json.gz",
+          "sha256": "efcc3d732160f18cf9ca3d5da646e598622443fac8e9cafb0dbb5ebf3b4efaea"
+        },
+        {
+          "path": "docs/test-results/film-mix/verification.json",
+          "sha256": "93bed1cc097061f3dafe9214cfa283c9b737f789d672fa8ba89c143ec235f34d"
+        }
+      ],
+      "scope": "Half level at the master, no muted source, correct ramp on seek, native Lese readback and 20 restored author files. Only the episode changed during the guarded save.",
+      "limitations": [
+        "Synthetic media. No physical output timing, independent audio track, final movie rendering or installed application acceptance."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --mix"
+    },
+    {
+      "id": "film-audio-four-cuts",
+      "context": "film-audio-tracks",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-audio-tracks/EP01-C004-timeline.json",
+          "sha256": "de715f7c9fd7876f536ead64bd91b0bb1594f36f2f7cc9f40aebc6c5aae42e6f"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/Last Train.viento.zip",
+          "sha256": "b3f12036936b9bca6368e2dc5178a1d41554a62aebc420f45205ae76511852c2"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/README.md",
+          "sha256": "be6b300da8c47daf1ae9965284dcc6072afd2bcf19675c0db898ced699ac7833"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/browser.json.gz",
+          "sha256": "cd5080c53ee72dcf8263b0d55e830682fac9d892116b05255f835b7fe856c869"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/console.json.gz",
+          "sha256": "9c88a7ce413c6548ade00c2f91b4e6f8f3c8709cb6ac280427f3a65809d4d54f"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/episode.json.gz",
+          "sha256": "bcead3369f199847183a47ccfeae82039df3fdff8fcef9c652ff4be7cf011e37"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/mix.json.gz",
+          "sha256": "de21e99817b4343517f71df73004a9b66c0e665528cca475e855c795c89e0cd7"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/tests.tap.gz",
+          "sha256": "ec87c6bad2615def04a8e9b1216db444a9e9685fb3e8dafadcdc7eb88d14f519"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/timeline.json.gz",
+          "sha256": "7bc7d7b398ca0e1204d8da572c611e42aba46f5f9b986b1c4f7949868588ed38"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/tracks-en.png",
+          "sha256": "76551e9317eea8f06c16a69afc30fcf917dfd47abd665f14e6b4358d80c21c10"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/tracks-overlap.png",
+          "sha256": "e5ce8ed2dbbec0eadf01b1d186c784e0ec42476025931ece4fd0ed64ce1a2ab2"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/tracks-zh-CN-390.png",
+          "sha256": "81908493a09ef5296fab0e5f0f0146086ba5d0d9e0379ce3fad580ce387c8c90"
+        },
+        {
+          "path": "docs/test-results/film-audio-tracks/verification.json",
+          "sha256": "61f60d004d66d6b34954cb0600ec755bdcd3ff3e92c7fce38c4d648cde087045"
+        }
+      ],
+      "scope": "Applied one pointer move and cancelled another. Frame 23 aligned all lanes with the three active recording offsets. C004 survived restoring 20 author files.",
+      "limitations": [
+        "Synthetic audio and browser playback. No installed build, final mixdown or hardware latency measurement."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --tracks"
+    },
+    {
+      "id": "film-layers-five-cuts",
+      "context": "film-layers",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-layers/EP01-C005-timeline.json",
+          "sha256": "93806ab1b54bbab1fce1ca1c98d083a8cda2a9c9bf5a433177c1b1ade448960d"
+        },
+        {
+          "path": "docs/test-results/film-layers/Last Train.viento.zip",
+          "sha256": "54f2cc2d39e7593e2cb10389e4f5d02c96533c98f304ea3c7a79cafa4e0ce2e0"
+        },
+        {
+          "path": "docs/test-results/film-layers/README.md",
+          "sha256": "0d682f519ffc1c73fde7b1df7f117d8d2e04e72ceaa86a6fff15d8d5d9a85dc3"
+        },
+        {
+          "path": "docs/test-results/film-layers/browser.json.gz",
+          "sha256": "650f3ccb93e376fcffa58cb13bb4f6868179dafe13ba74a4d8735724508fe3a4"
+        },
+        {
+          "path": "docs/test-results/film-layers/console.json.gz",
+          "sha256": "22594151bfa4cd0f94601c1f7e9c7a3ee7fdc730cdde3cc1497640fffbe91919"
+        },
+        {
+          "path": "docs/test-results/film-layers/episode.json.gz",
+          "sha256": "14850010f4ea2a9ac1c15578dad00d8c433136bb38b5fe676f594a9ec2b78fb9"
+        },
+        {
+          "path": "docs/test-results/film-layers/layers-editor-zh-CN-390.png",
+          "sha256": "af402653f4c5e1b4e5955f9d108d97e451c33e75726e0de03da23a237d3ee6ed"
+        },
+        {
+          "path": "docs/test-results/film-layers/layers-en.png",
+          "sha256": "161218f6da8560a459b43bd4edb37fa8848f19904d48aba04e9a28aaaeef9bb8"
+        },
+        {
+          "path": "docs/test-results/film-layers/layers-guides.png",
+          "sha256": "d1811bcf9fbfa52ba9650a12981f31a41d908f57b60901ae2f27b1690ab10c40"
+        },
+        {
+          "path": "docs/test-results/film-layers/layers-ja-390.png",
+          "sha256": "71e5bdd352a70615208f5c93e0eb91b3828090057b52df9801d2359c465ca5ee"
+        },
+        {
+          "path": "docs/test-results/film-layers/layers-placeholder.png",
+          "sha256": "4b7d6ae8fc804ebd72c8541cc94c3c1e3c4a0c6c52e75d7768d65def5fbe1712"
+        },
+        {
+          "path": "docs/test-results/film-layers/mix.json.gz",
+          "sha256": "3d41ec86a2f8fda2295192fd904ec2b9365cb77d76a082157dabb481f84e2abd"
+        },
+        {
+          "path": "docs/test-results/film-layers/tests.tap.gz",
+          "sha256": "9adfffeee1ba28529baf3b475ac12fb9d1c00eb9ea9a1576ee859f5644bb62bb"
+        },
+        {
+          "path": "docs/test-results/film-layers/timeline.json.gz",
+          "sha256": "c1ecea526557dd889495697ac1868bab505d3da145237fc86b75fc9f4e0844ce"
+        },
+        {
+          "path": "docs/test-results/film-layers/tracks.json.gz",
+          "sha256": "d49db22ce541c08eaf7a996c21fc9a67623329f5b4732c8ea8201a891bef7a19"
+        },
+        {
+          "path": "docs/test-results/film-layers/verification.json",
+          "sha256": "f0287da3530b4b9edfff103d21aa5b164d14e9be13fc5105d73502c090d7833f"
+        }
+      ],
+      "scope": "Frame 23 paired the title, muted video, still and caption with three active sounds. The native VM agreed on the stack. All 20 author files survived export and import.",
+      "limitations": [
+        "Synthetic footage, browser layout and playback. No physical display timing, installed build or rendered movie."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --layers"
+    },
+    {
+      "id": "film-motion-six-cuts",
+      "context": "film-motion",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-motion/EP01-C006-timeline.json",
+          "sha256": "12abbbedc62f09ac15356834106b7e5077b8adacca248efcdc605fd603edd08f"
+        },
+        {
+          "path": "docs/test-results/film-motion/Last Train.viento.zip",
+          "sha256": "8d0de21652ccbb42f0f259f2851977573c3626fd63265844a0434a730aac85f8"
+        },
+        {
+          "path": "docs/test-results/film-motion/README.md",
+          "sha256": "16d5e75608cf8498ece27432e65ca1e0ba7b18edbabad6e3ae64b89956a61e14"
+        },
+        {
+          "path": "docs/test-results/film-motion/browser.json.gz",
+          "sha256": "927371c92ad9da57a137640dc065a3d2539fed8e48b8b39bb4ba2afa429936d2"
+        },
+        {
+          "path": "docs/test-results/film-motion/console.json.gz",
+          "sha256": "e6fc82a493e357ec605c6c2c1326178cc5277689e1817eaf3d68f2bb3885988f"
+        },
+        {
+          "path": "docs/test-results/film-motion/episode.json.gz",
+          "sha256": "0749a014423b2f33a2fa92a57c06d0e69c39d4356764751863aaefedb533e2f0"
+        },
+        {
+          "path": "docs/test-results/film-motion/layers.json.gz",
+          "sha256": "db6f41b205f1483a05362dd89fb59ef457f15cbe17384b72f84300fc2f03bfda"
+        },
+        {
+          "path": "docs/test-results/film-motion/mix.json.gz",
+          "sha256": "31205f2e17a045bb0a842461a883317a51e30cf94abe4ea2149d210ae12388d5"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-console.json.gz",
+          "sha256": "15c096e463eca463bd6553e27301dba819243008c8a1a1111a0214030620550a"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-contrast-23.png",
+          "sha256": "dbd0d570450545f18a2f779a660de13e672b59037c46ac9e52c4b3f902cf86d6"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-contrast-30.png",
+          "sha256": "25e0c4335397f9edcf1b9d29e0a2aa14228339e7c9648f9787541eb04b85ae68"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-editor-en-390.png",
+          "sha256": "ba8c0ea5f5ab104ec8f98d6d5f603c567ce21f9ad070897525e703e75fc88126"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-editor-zh-CN.png",
+          "sha256": "a7f46546539d5549d74f9be891c8f6c3b6ed830fcd46d094803b60b501ffddbd"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-guides.png",
+          "sha256": "d2c018091fa31a976bd8023e885fed2f256526e313da0e4ee8baba4c1656bbb8"
+        },
+        {
+          "path": "docs/test-results/film-motion/motion-transition-ja-390.png",
+          "sha256": "f7e247c1e568487d48fb4260e3e9bf8033c87ec4255eb738d2207f7a3c6599f1"
+        },
+        {
+          "path": "docs/test-results/film-motion/tests.tap.gz",
+          "sha256": "3db0a70bdee49fe0a9812327a7d47474549b594671fbc068768dc2ab94e6a268"
+        },
+        {
+          "path": "docs/test-results/film-motion/timeline.json.gz",
+          "sha256": "2648306b58298981879c907278488e9aa38ab1c99fa08f9edac09a35e8cbd996"
+        },
+        {
+          "path": "docs/test-results/film-motion/tracks.json.gz",
+          "sha256": "ca77bd270b85b956ae94fe1241f93a68306f7db4bc1582ee88208fa96eaff2f1"
+        },
+        {
+          "path": "docs/test-results/film-motion/verification.json",
+          "sha256": "8d44a18512c8aaea8c936af4c227135456a1596e1cb6bc8bb74109e0c860eb16"
+        }
+      ],
+      "scope": "The title and inset followed sampled poses. A dissolve reached half opacity at 23 and the wipe revealed half of the incoming picture at 30. Native reads agreed. All 20 author files survived transfer.",
+      "limitations": [
+        "Flat synthetic sources in Chrome. No exported movie, physical device or installed build test."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --motion"
+    },
+    {
+      "id": "film-render-six-cuts",
+      "context": "film-render",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-render/EP01-C006.mp4",
+          "sha256": "8ab0bf9f69574c429d5d7f1f5cc7ceb0fdffd1808c9897e275327cd15824c869"
+        },
+        {
+          "path": "docs/test-results/film-render/README.md",
+          "sha256": "1bee4b0f718ad39b4c849d32d695ad324544da1eed2bad4f0a2376d45182ad80"
+        },
+        {
+          "path": "docs/test-results/film-render/browser.json.gz",
+          "sha256": "30a4ce55a56349817e3079084e80d93e3326fc65e73bd5e57e096c6b71f93c3b"
+        },
+        {
+          "path": "docs/test-results/film-render/console.json.gz",
+          "sha256": "325eb466b347480a2da5c6bd4ecd8fbf28090c234ebe12d3014d7b7e99b7fba5"
+        },
+        {
+          "path": "docs/test-results/film-render/measurements.json",
+          "sha256": "ccf77101ff65edf4aeb1227e98c7b0e6906cfb18d435839eb624280c48d54d11"
+        },
+        {
+          "path": "docs/test-results/film-render/motion.json.gz",
+          "sha256": "f13dd3aeff12ba025669eb8cb630f0f3e6adf8f6f110d9ac2d6aba8fc43c800b"
+        },
+        {
+          "path": "docs/test-results/film-render/playback.json.gz",
+          "sha256": "27213069f23dab5259dd10ccac402484561ad5a04617f3e600a1d30fd286227e"
+        },
+        {
+          "path": "docs/test-results/film-render/render-en-390.png",
+          "sha256": "9e1c49657d2759fcf25ee71c27b1dcd1b0c24d56dcd6d326689a054e69871af9"
+        },
+        {
+          "path": "docs/test-results/film-render/render-ja-390.png",
+          "sha256": "2955d7558a2a607882e32c279026853f43548ca232089b5adf64b2ccb0fa0ac9"
+        },
+        {
+          "path": "docs/test-results/film-render/render-running.png",
+          "sha256": "5d89554dcb0db36715403def96959f7e896937b53330a003770579b75ae6ebc5"
+        },
+        {
+          "path": "docs/test-results/film-render/render-zh-CN.png",
+          "sha256": "4a6ca2135a598714d5efeff39edbc597d22d4e2a33f2b90c4205a93aba5b41e3"
+        },
+        {
+          "path": "docs/test-results/film-render/tests.tap.gz",
+          "sha256": "32e2a2ee64c2ce6447ed5fd9e638b1102d6505b56e2edfdde0939c4adf824a7f"
+        },
+        {
+          "path": "docs/test-results/film-render/verification.json",
+          "sha256": "bee97a5dd97f8b72902f2d787687ab61603d3e5b7ab358bc0bca681ab396efaf"
+        }
+      ],
+      "scope": "The editor download and CLI output matched byte for byte. Decoding confirmed 68 frames and the expected subtitle and audio windows. Native Lese read the cancelled and finished jobs. Twenty author files stayed unchanged.",
+      "limitations": [
+        "Linux local service and synthetic footage. No installed build, physical device, continuous queue or production mastering test."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --render"
+    },
+    {
+      "id": "film-delivery-seven-cuts",
+      "context": "film-delivery",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-delivery/EP01-C007-delivery.zip",
+          "sha256": "00617ab532e5084490ea8b8691dab3a606c91eabb7848977edb841b98a26e8c6"
+        },
+        {
+          "path": "docs/test-results/film-delivery/Last Train.viento.zip",
+          "sha256": "674346ffbb2fc137819c9d8959e9795907b347edea386d7687a5eaf33bc1ec52"
+        },
+        {
+          "path": "docs/test-results/film-delivery/README.md",
+          "sha256": "023524d09cb2d0ffbfc5a5c9a533e73b154acc71da8214676a8eaf5ce5f0541c"
+        },
+        {
+          "path": "docs/test-results/film-delivery/browser.json.gz",
+          "sha256": "393982b04e5a8c96f77f58fde50f89135a3777fd0ba895e0427058103a7b3b4b"
+        },
+        {
+          "path": "docs/test-results/film-delivery/compare-en-390.png",
+          "sha256": "8d4ee3d89ae734c5cf943b6711b3cb73a355c250fcce71274fc9edd5272aeba4"
+        },
+        {
+          "path": "docs/test-results/film-delivery/compare-ja-390.png",
+          "sha256": "ae4244916b8e57f517227f0cc560a499dedc7e20864ed458c4f4ca809f89051c"
+        },
+        {
+          "path": "docs/test-results/film-delivery/compare-zh-CN.png",
+          "sha256": "cdbf4fd4ac8eb963646c78fe7233198b1887cbcc7ddd72bc505ebab8e5d78de1"
+        },
+        {
+          "path": "docs/test-results/film-delivery/console-no-render.json.gz",
+          "sha256": "8fda8eebcfbe83c614afd4011bd0fabd255760f1949b4e49709653da26db2cb7"
+        },
+        {
+          "path": "docs/test-results/film-delivery/console.json.gz",
+          "sha256": "ae084e5f0da2d4ea24b3a3ea3e160bb66ce96212f66d1912547c03d8c00acc56"
+        },
+        {
+          "path": "docs/test-results/film-delivery/episode.json.gz",
+          "sha256": "419913ce383c173cad03320035419ddb03490e44fc389c456f95d113a4e6be28"
+        },
+        {
+          "path": "docs/test-results/film-delivery/lese-restore.json",
+          "sha256": "673141ccf47d0eab02e6236abd13023967f26e94209fdeff5c8b350eb34cf83d"
+        },
+        {
+          "path": "docs/test-results/film-delivery/master-en.png",
+          "sha256": "5b5832ec058ab945290833020fd58d8114f3311cdf2f8dc823030783c68e7c97"
+        },
+        {
+          "path": "docs/test-results/film-delivery/render.json.gz",
+          "sha256": "3f0b68927fd9ea1d6c91592bf389897c7aec1b573e5da8f4ebb30be47184d226"
+        },
+        {
+          "path": "docs/test-results/film-delivery/return-movie.png",
+          "sha256": "09952b6eca92583f25abc2c73a31333f1228eaa6207e144e8af5d0adca970936"
+        },
+        {
+          "path": "docs/test-results/film-delivery/tests.tap.gz",
+          "sha256": "63c4eaf835a360f432f10c11bc41a9815a2ce5cf375556c7c7dc935e4e562483"
+        },
+        {
+          "path": "docs/test-results/film-delivery/timeline.json.gz",
+          "sha256": "6cef26709ad54c7e08c081e54ae7f632a0888d5e52b21cd32002155a26cfe76e"
+        },
+        {
+          "path": "docs/test-results/film-delivery/verification.json",
+          "sha256": "d5ae432491c5244021c163facda63193f64140cade46a2fa44aefd09e0a466ad"
+        }
+      ],
+      "scope": "The editor imported C006 and C007 and compared two movies. A complete master review enabled delivery. All four ZIP checksums passed, command line export matched and a full restore recovered all 24 author files.",
+      "limitations": [
+        "Short synthetic media and browser playback on one Linux host. No installed build, physical device, third-party approval or external delivery test."
+      ],
+      "command": "node scripts/tests/film-playback-smoke.mjs <chrome> --delivery"
+    },
+    {
+      "id": "film-architecture-separation",
+      "context": "film-architecture",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/film-architecture/README.md",
+          "sha256": "202afa772cb535646b9ddb6efe3194160cc382292ab0643f90cf07d9537793d7"
+        },
+        {
+          "path": "docs/test-results/film-architecture/console.json.gz",
+          "sha256": "2ef65ef29bf18dd8cf9e9110999d604f86602f88c8684eaabe2ca8a8cf66d34a"
+        },
+        {
+          "path": "docs/test-results/film-architecture/delivery.json.gz",
+          "sha256": "bbec6dda49e0a6b24f1858d4521dd2b486ea553f68be504ed37c45909340b898"
+        },
+        {
+          "path": "docs/test-results/film-architecture/episode.json.gz",
+          "sha256": "24ceca5c991aad3ff784feb316d64604b181d6cd64e69ccf3f25adae442b3267"
+        },
+        {
+          "path": "docs/test-results/film-architecture/isolation.json",
+          "sha256": "fc4f6c5819a929debf4cb01856cbfa13f9f4eabbbcf1048836da174c3f793430"
+        },
+        {
+          "path": "docs/test-results/film-architecture/layers.json.gz",
+          "sha256": "cc21374722821e36e5913491cfdee95571e489c10e2972b680b86e6325911775"
+        },
+        {
+          "path": "docs/test-results/film-architecture/lese-restore.json",
+          "sha256": "06c16270867e87813cc093ba7f0c20fbda9132bde781c6faa737ab23373b4a4d"
+        },
+        {
+          "path": "docs/test-results/film-architecture/mix.json.gz",
+          "sha256": "df5883ce1504a876af79029008bed5f5dc2f90782dce16649b7896633966ba12"
+        },
+        {
+          "path": "docs/test-results/film-architecture/motion.json.gz",
+          "sha256": "07054eb5044f808ff8b543c9163da2e2e74f8e5b2d922487eb741ba239c31686"
+        },
+        {
+          "path": "docs/test-results/film-architecture/playback.json.gz",
+          "sha256": "5c70e6d88342803e49b0b3db00840feaee291fe1f6250053b150d81d07059a4b"
+        },
+        {
+          "path": "docs/test-results/film-architecture/render.json.gz",
+          "sha256": "bef89d789253ee217921014c2c9d50bc69f43710679797285452db544a087859"
+        },
+        {
+          "path": "docs/test-results/film-architecture/tests.tap.gz",
+          "sha256": "97169a655b22d17b4c3b6a115439b4b94a8ff7ae353707b31d70d7c215b80e86"
+        },
+        {
+          "path": "docs/test-results/film-architecture/timeline.json.gz",
+          "sha256": "f7730ff2d922d57c265442907067b179ea7575e51db6db17a57d9d941715676b"
+        },
+        {
+          "path": "docs/test-results/film-architecture/tracks.json.gz",
+          "sha256": "50594a837885510a7f1dea0c28fe73a7a657ddf1b110fd4c1d25f0c42f50b56c"
+        },
+        {
+          "path": "docs/test-results/film-architecture/verification.json",
+          "sha256": "8137bbb896d4e39e0bf966b32111913eafd99f8383fdd3992c8c971703cf2b71"
+        }
+      ],
+      "scope": "The editor, Lese and CLI agreed on the saved master. Replaying the previous archive produced the original ZIP with renderer imports blocked. Independent rendering reproduced all bytes of its 64-frame movie.",
+      "limitations": [
+        "Short synthetic cuts on one Linux system. No new installed desktop, mobile, alternate codec or long-production verification."
+      ],
+      "command": "node --test scripts/tests/film-module-boundary.test.mjs scripts/tests/film-editor.test.mjs scripts/tests/film-output.test.mjs"
+    },
+    {
+      "id": "project-architecture-workflows",
+      "context": "project-architecture",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/project-architecture/README.md",
+          "sha256": "daca3f9fed630ee59233d71b6959d28ef02f37ddfa83303ab398231feda0d931"
+        },
+        {
+          "path": "docs/test-results/project-architecture/browser-checks.json.gz",
+          "sha256": "435ac328946cdc10f1f9642911d07dc1eaa99b3ced01337d85167dcd7912a321"
+        },
+        {
+          "path": "docs/test-results/project-architecture/focused.tap.gz",
+          "sha256": "f45cff3ee9800560d6c80e245878d3ac9ddbc51f68af5a29d2d86e0e2ce87d13"
+        },
+        {
+          "path": "docs/test-results/project-architecture/sources.json.gz",
+          "sha256": "bcec207a7a830640120207260c1d9ed6197cdcbba9067e8b5622435d7d760ddc"
+        },
+        {
+          "path": "docs/test-results/project-architecture/tests.tap.gz",
+          "sha256": "3c15839268bf8a430e9a0483f0ce14fd6c505172d0854a8cf2c9a351c3eaaa44"
+        },
+        {
+          "path": "docs/test-results/project-architecture/verification.json",
+          "sha256": "6286d48b6732070f2d23a160d953d3d2ae4c9da18111b8163aea558ec553f746"
+        }
+      ],
+      "scope": "The saved scene and assembly entered review separately. The exported Godot project ran its selected second member offline. The Rust worker checked the original target through repair and recheck. Real Bevy tests verified generation, entry execution and offline delivery. Browser exercises covered 2D and 3D preview ownership.",
+      "limitations": [
+        "Local HTTP editor, virtual display and software WebGL checks. No installed desktop, Android, physical touch or hardware GPU verification."
+      ],
+      "command": "node --test scripts/tests/project-module-boundaries.test.mjs scripts/tests/project-assembly-editor.test.mjs scripts/tests/project-build-observations.test.mjs scripts/tests/project-build-artifacts.test.mjs"
+    },
+    {
+      "id": "editor-architecture-workflows",
+      "context": "editor-architecture",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/editor-architecture/README.md",
+          "sha256": "8b4c566635a2e3a46154d10c1ad8a835b97767c3da8f4fefb8c014c4ba9a4bd5"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/browser-checks.json.gz",
+          "sha256": "b6623723ab7c0b7d74a2fd8e3951ece8b8f41316e314251d814a49cff9bc54b6"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/engine-a.tap.gz",
+          "sha256": "5245ccf4bae32268cbee05d4607ba8eb7a0cfcda21faf18ffdf9f267024530ce"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/engine-b.tap.gz",
+          "sha256": "4028440a303014f7bda17fed8a9eaddf6fd54fc665f043e39a714f4846beebcf"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/focused.tap.gz",
+          "sha256": "9cb16c848bd617128079aa9afb4f4ec219f757ff18350a8b71bdfef11cbe8e04"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/planar.tap.gz",
+          "sha256": "ae1a90b8a4852463a00d63ecc99f85fa5d546853cc0e8bcc4872b893c6891191"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/rest.tap.gz",
+          "sha256": "b8e49b59b87efa813588e343a366d797b4d1f83b7ee19a30b6d48563369775a7"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/sources.json.gz",
+          "sha256": "3773e6d0f7b3f01b852a00f8bb9d98ec66ae3b46aafeb7093cc57a4405f9434a"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/tests.tap.gz",
+          "sha256": "f24034d2b678c011c35e72f2792f226f5421eee837149539c375bb6a4e81840b"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/verification.json",
+          "sha256": "feb311ff07693e60ec0acf24581a84591ba4237f392b7588fa9b60ad86d4dde4"
+        },
+        {
+          "path": "docs/test-results/editor-architecture/windows.tap.gz",
+          "sha256": "de5f35a0037ece138e59d06591105b914c46018b4df13a090e7a93ce4b3b5545"
+        }
+      ],
+      "scope": "Seven Chrome workflows covered author drafts, one new document, conflicts and cancellation, independent scene previews, cross-file diagnostics, return to the same assembly and a single explicit property apply through the Rust worker. A relocated Godot archive used its recorded capabilities and completed its physics trace with the author and build directories offline.",
+      "limitations": [
+        "Local editing host and disposable projects. Mobile recovery used the controller harness. No installed desktop or physical Android device check."
+      ],
+      "command": "node scripts/tests/editor-workflow-smoke.mjs"
+    },
+    {
+      "id": "navigation-architecture-workflows",
+      "context": "navigation-architecture",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/navigation-architecture/README.md",
+          "sha256": "4299d150210ed35b207fa21f659bdd2af102ce15e95986ae2da61db27640d637"
+        },
+        {
+          "path": "docs/test-results/navigation-architecture/browser-checks.json.gz",
+          "sha256": "9b897538e6936126857e919c83a7303f859fd6d38668f133fbb27cfa988876b1"
+        },
+        {
+          "path": "docs/test-results/navigation-architecture/focused.tap.gz",
+          "sha256": "2330cc1c29304d7cac15e2e4726c014dc6685e3899f767f250f3930c71884b7f"
+        },
+        {
+          "path": "docs/test-results/navigation-architecture/sources.json.gz",
+          "sha256": "8f7e9a59425d964bc6f758d5d2cb3c600a4fff1cf41973f8758e2335140e1366"
+        },
+        {
+          "path": "docs/test-results/navigation-architecture/tests.tap.gz",
+          "sha256": "a5ec20c3c7ae7b13f74856719e938ef059c25b59d4527526866d12e8f51846a3"
+        },
+        {
+          "path": "docs/test-results/navigation-architecture/verification.json",
+          "sha256": "521e88c2af929983ae13ed6d33b9677425af678db24c19fe79536cb14501b7fd"
+        }
+      ],
+      "scope": "Eight Chrome workflows covered editing, three scene preview paths, cross-file review and repair, 3D declarations and a confirmed Lese proposal. Controlled tests exercised delayed reads, reentrant navigation and focus changes.",
+      "limitations": [
+        "Race ordering used controlled transports and callbacks. No installed desktop, physical Android device or hardware GPU validation."
+      ],
+      "command": "node scripts/tests/world-build-cross-source-smoke.mjs"
+    },
+    {
+      "id": "lifecycle-architecture-workflows",
+      "context": "lifecycle-architecture",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/lifecycle-architecture/README.md",
+          "sha256": "728b7879c4df8832112f64a32b94060b84c670533887476af0ec6902cbaa78de"
+        },
+        {
+          "path": "docs/test-results/lifecycle-architecture/browser-checks.json.gz",
+          "sha256": "51b107ff4b1439240354a9a3a8e6786eaa5b3daf4d25dce81a8c801b56b19062"
+        },
+        {
+          "path": "docs/test-results/lifecycle-architecture/focused.tap.gz",
+          "sha256": "05713096068361e3011005f6cd5fd42e13378be9b123cd17f37c629eb6710bb3"
+        },
+        {
+          "path": "docs/test-results/lifecycle-architecture/sources.json.gz",
+          "sha256": "23092baaee516681734289a93255274fefc8b7c74d08243cb99d2ec90dfb0dbb"
+        },
+        {
+          "path": "docs/test-results/lifecycle-architecture/tests.tap.gz",
+          "sha256": "56b63368c63ca0e5403453a4748bffe7717ef6f5f363b38ddbbc43b4416edd84"
+        },
+        {
+          "path": "docs/test-results/lifecycle-architecture/verification.json",
+          "sha256": "5e0841afa9ebc8980b0e2fdfec88ee02d9459cd0c7e0c39788800de9a56cfa85"
+        }
+      ],
+      "scope": "Repeated startup retained a dirty selection and the original module set. Chrome exercised nine editor, module, scene, build and Lese workflows. Controlled tests covered overlapping reads, partial startup, busy controls and mobile recovery.",
+      "limitations": [
+        "The mobile entry and close handlers used fixtures. No installed desktop or physical Android run and no live module unloading."
+      ],
+      "command": "node scripts/tests/studio-system-smoke.mjs"
+    },
+    {
+      "id": "document-coordination-workflows",
+      "context": "document-coordination",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/document-coordination/README.md",
+          "sha256": "49327f2bfc2ef53ec1a54e78b736eeda2b2bed085cb50dd970543b6c0d9de63b"
+        },
+        {
+          "path": "docs/test-results/document-coordination/browser-checks.json.gz",
+          "sha256": "e8b9bb0283e718ba0249b774932f6b45f2152f1cf65511811b0225fd1e7c4a89"
+        },
+        {
+          "path": "docs/test-results/document-coordination/focused.tap.gz",
+          "sha256": "7c7199dcf2a1aedc4c26a7457cf0c42429d537b0b9ef6444c8231ef346b0c1d8"
+        },
+        {
+          "path": "docs/test-results/document-coordination/sources.json.gz",
+          "sha256": "ced09780df77bf4daedd45faef9e766d628a7f9050c08c7740282ee7c18592e5"
+        },
+        {
+          "path": "docs/test-results/document-coordination/tests.tap.gz",
+          "sha256": "9a244f45f4682890f9c1f9801162472ba8b2349de214972dadb6b8c861cc4d54"
+        },
+        {
+          "path": "docs/test-results/document-coordination/verification.json",
+          "sha256": "dc4a688e9d4c4be2e02155a17ea5986a42c5f257a0658cd2e6137c1cff89b6fe"
+        }
+      ],
+      "scope": "Nine Chrome workflows checked save conflict handling, saved and draft scene previews, cross-file rechecks and Lese Apply. Controlled reads exercised foreign catalogs, delayed diagnostics, recovery after remapping and malformed reloads.",
+      "limitations": [
+        "Malformed responses and interrupted reads used controlled fixtures. Desktop installation, Android devices and hardware graphics were outside the run."
+      ],
+      "command": "node scripts/tests/editor-workflow-smoke.mjs"
+    },
+    {
+      "id": "document-catalog-workflows",
+      "context": "document-catalog",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/document-catalog/README.md",
+          "sha256": "e135dc2990d3284ff3462cdd0511f2292061b6d7b5a021dfda82c6408f5c765d"
+        },
+        {
+          "path": "docs/test-results/document-catalog/browser-checks.json.gz",
+          "sha256": "cc749e4ff0725eb8a8ef8779494b7e7628ed7231392359542a31e7e4a10b115b"
+        },
+        {
+          "path": "docs/test-results/document-catalog/focused.tap.gz",
+          "sha256": "0fcaaa4d7d13869656f8776afc9004f6eae446fd130459b83947a5818802201a"
+        },
+        {
+          "path": "docs/test-results/document-catalog/sources.json.gz",
+          "sha256": "1f26576f5e883815a2a60d9b4d0851196d3de9594365ca997cb542cbfbab6034"
+        },
+        {
+          "path": "docs/test-results/document-catalog/tests.tap.gz",
+          "sha256": "cdf2d86ea4ed1d6c6bee9bda8087b40360bb44be59a8e499835820c8783c008d"
+        },
+        {
+          "path": "docs/test-results/document-catalog/verification.json",
+          "sha256": "555bdf2b725d57fed43dcb4893339de6ee8d4f24b5f478e60552e39583877611"
+        }
+      ],
+      "scope": "Chrome opened flat and typed catalogs, matched child paragraphs and nested fields, followed a one-sided link in both directions and preserved the dirty selection with no catalog writes. Controlled tests retired a pending directory batch. The broader workflows covered saved-source Lese Apply.",
+      "limitations": [
+        "The historical fixture uses representative documents. The full original asset collection, installed desktop application and Android devices were outside the run."
+      ],
+      "command": "node scripts/tests/document-catalog-smoke.mjs"
+    },
+    {
+      "id": "editor-diagnostics-workflows",
+      "context": "editor-diagnostics",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/editor-diagnostics/README.md",
+          "sha256": "8c047ef282d680b791658a650cfcfa25477f77cefa516d1228eafd8ce7883817"
+        },
+        {
+          "path": "docs/test-results/editor-diagnostics/browser-checks.json.gz",
+          "sha256": "f4d2bf795fbbca796525c4e22cc2d32fe5725a47ca1560d826d151e3d90f5aca"
+        },
+        {
+          "path": "docs/test-results/editor-diagnostics/focused.tap.gz",
+          "sha256": "97a9cda7cbde1f7156a748df612038ad6b2bbd0425819ed86f8fe3c8a030754b"
+        },
+        {
+          "path": "docs/test-results/editor-diagnostics/sources.json.gz",
+          "sha256": "a65597f77a538dd792c76921f11ee335416a1bfb9cea3bde178ec5e50cdc444e"
+        },
+        {
+          "path": "docs/test-results/editor-diagnostics/tests.tap.gz",
+          "sha256": "158977a4b3259a2131bcea63f3a35bb6c07fc7379251dcdfdf3f53ff549179f1"
+        },
+        {
+          "path": "docs/test-results/editor-diagnostics/verification.json",
+          "sha256": "a72cf0b5aa5ecdee028978d1fdfef300a0e9bed41d02294f6aa950c2825c9df3"
+        }
+      ],
+      "scope": "The Chrome editor retried failed primary and fallback catalog reads, retained a filter across languages, requested the real index with a cache-busting URL and cleared recent errors without a write. Controlled tests covered delayed responses, repeated codes and project isolation.",
+      "limitations": [
+        "Chrome supplied the failed responses. The recovery used a real local project server. Installed desktop and Android applications were outside the run."
+      ],
+      "command": "node scripts/tests/editor-diagnostics-smoke.mjs"
+    },
+    {
+      "id": "editor-creation-workflows",
+      "context": "editor-creation",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/editor-creation/README.md",
+          "sha256": "2f71a53d4708883df182327e30aba6428c610ad348302fec0346b517ec2d918a"
+        },
+        {
+          "path": "docs/test-results/editor-creation/browser-checks.json.gz",
+          "sha256": "fd3dbabd10d64150085af13cd7a4294e41ce8af525ae5b8668e788c49e1a70a5"
+        },
+        {
+          "path": "docs/test-results/editor-creation/focused.tap.gz",
+          "sha256": "a96559fbb428bdc4a8afd347faca100ddee429cefff95fd974f8d2341f820659"
+        },
+        {
+          "path": "docs/test-results/editor-creation/sources.json.gz",
+          "sha256": "09c44e5e6ac53e92baa2b7eaeb46e139ebc3f83e14fe5447e6b92ea5d2bb4ec0"
+        },
+        {
+          "path": "docs/test-results/editor-creation/tests.tap.gz",
+          "sha256": "44bfa30ed622c767c4b7a9d959fda02a776fde53d77582682ed13dc62611b231"
+        },
+        {
+          "path": "docs/test-results/editor-creation/verification.json",
+          "sha256": "92179799099ba379cbe2b37809651a8aa6e6589aeea57ee24555353fa5bac051"
+        }
+      ],
+      "scope": "Chrome opened New from a script, switched to a character template, blocked an invalid path and retained a field edit when the author declined a second switch. After one creation and a reload, paragraph and field edits preserved the original byte order mark, CRLF and trailing spaces on the guarded update.",
+      "limitations": [
+        "The browser used a disposable project. Controlled tests supplied delayed responses. The installed desktop and Android applications were outside this run."
+      ],
+      "command": "node scripts/tests/editor-creation-smoke.mjs"
+    },
+    {
+      "id": "editor-scene-workflows",
+      "context": "editor-scene",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.3.9 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/editor-scene/README.md",
+          "sha256": "4cdbb25ea624ebece5deb82fd16b295b8fe8eeb896e7678e165302da6c84327f"
+        },
+        {
+          "path": "docs/test-results/editor-scene/browser-checks.json.gz",
+          "sha256": "79577743e951993eb2fa9a3f2090e7bddfd33adbc5e5db698d02427b8d351f8e"
+        },
+        {
+          "path": "docs/test-results/editor-scene/focused.tap.gz",
+          "sha256": "8c59886bc3054e2a94202f912e732ea33b649f0628bf461a18fdda8172c0066b"
+        },
+        {
+          "path": "docs/test-results/editor-scene/sources.json.gz",
+          "sha256": "0ac6a2b437ccc937f93244b4dd102431e60c9ef3b02084d37f0a4f7fe96f686d"
+        },
+        {
+          "path": "docs/test-results/editor-scene/tests.tap.gz",
+          "sha256": "74ab5e8d4c05dd440264c7ee896942af680c094f38f826ef2e325920ee7c1c36"
+        },
+        {
+          "path": "docs/test-results/editor-scene/verification.json",
+          "sha256": "475ccb8ebf880d23342b75e3838db35a789a7f5004bc3aa8fd4427b0f952872f"
+        }
+      ],
+      "scope": "Chrome applied reviewed 2D and 3D patches to unsaved source, preserved revision checks during ordinary Save and recovered the original behavior draft after script editing. Controlled tests changed the document and project mid-operation, cancelled requests and attempted competing draft replacements.",
+      "limitations": [
+        "The browser used disposable projects. WebGL used software rendering. The script handoff is in memory. The installed desktop and Android applications were outside this run."
+      ],
+      "command": "node scripts/tests/scene-source-layout-smoke.mjs && node scripts/tests/scene-composition-overrides-smoke.mjs && node scripts/tests/scene3d-transform-smoke.mjs && node scripts/tests/scene-existing-script-return-smoke.mjs"
     }
   ],
   "gates": [

@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -76,7 +77,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-copy'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-copy'));assertScene3DRegistry(system);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
  const [one,two,three]=scene.objects.map(object=>object.instanceId);let saved=original;const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const formSet=async(suffix,value,event=true)=>evaluate("(()=>{const e=document.querySelector("+JSON.stringify('#scene3dCopy'+suffix)+");e.value="+JSON.stringify(String(value))+";"+(event?"e.dispatchEvent(new Event('input',{bubbles:true}));":"")+"})()");
  const selectedIds=()=>evaluate("Array.from(document.querySelectorAll('#scene3dCopyObjects input:checked'),e=>e.dataset.instanceId)");
@@ -95,7 +96,7 @@ try {
  await copyOpen();assert.deepEqual(await selectedIds(),[]);assert.deepEqual(await mapping(),[]);for(const axis of ['X','Y','Z'])assert.equal(await evaluate("document.querySelector("+JSON.stringify('#scene3dCopy'+axis)+").value"),'0');assert.equal(await evaluate("document.querySelector('#scene3dCopyCheck').disabled"),true);assert.equal(await evaluate("document.querySelector('#scene3dCopyApply').disabled"),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dCopyReview')).display"),'none');
  assert.match(await evaluate("document.querySelector('#scene3dCopyCapacity').textContent"),/剩余对象名额：125/);assert.match(await evaluate("document.querySelector('#scene3dCopyCapacity').textContent"),/本次最多复制数量：3/);
  assert.equal(await evaluate("document.querySelector('#scene3dCopyObjects span').textContent"),scene.objects[0].name);assert.equal(await evaluate("document.querySelector('#scene3dCopyObjects b')"),null);await copyClose();
- report.steps.push('Actual seventeen-module/thirty-three-capability HTTP editor mounts independent bulk copy. Source selections are empty, offset XYZ is zero and no identities are allocated until explicit selection. A three-source scene displays 125 remaining object slots but only three possible copies this time. Native BOM/CRLF/escaped-key source and literal author names are shown; readonly preview records actual software-WebGL pixels.');
+ report.steps.push('The HTTP editor mounts independent bulk copy. Source selections are empty, offset XYZ is zero and no identities are allocated until explicit selection. A three-source scene displays 125 remaining object slots but only three possible copies this time. Native BOM/CRLF/escaped-key source and literal author names are shown; readonly preview records actual software-WebGL pixels.');
 
  await copyOpen();await choosePair();const allocated=await mapping();assert.deepEqual(allocated.map(pair=>pair.sourceInstanceId),[one,two]);assert.equal(new Set(allocated.map(pair=>pair.newInstanceId)).size,2);assert.ok(allocated.every(pair=>![one,two,three].includes(pair.newInstanceId)));await check();await enabled('#scene3dCopyApply');const cancelled=await reviewedSource(),candidate=decode(cancelled);
  assert.deepEqual(candidate.objects.slice(0,3),scene.objects);assert.equal(candidate.objects.length,5);assert.deepEqual(candidate.objects.slice(3).map(object=>object.instanceId),allocated.map(pair=>pair.newInstanceId));for(let i=0;i<2;i++)assert.deepEqual(candidate.objects[i+3],{...scene.objects[i],instanceId:allocated[i].newInstanceId});for(const key of ['name','viewport','background','camera','light'])assert.deepEqual(candidate[key],scene[key]);

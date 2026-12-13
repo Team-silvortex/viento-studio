@@ -107,68 +107,97 @@ export function validateStudioModuleDescriptor(input) {
   return freeze(module);
 }
 
-const moduleDescriptor = (id, contributions, dependencies = ['org.viento.document']) => ({
-  format: 'viento-studio-module', schemaVersion: 1, id, apiVersion: 1,
-  dependencies: dependencies.map(id => ({ id, apiVersion: 1 })),
+// Internal names also identify the corresponding host ports. Keep the public
+// IDs and descriptor payloads stable across different Studio implementations.
+export const STUDIO_MODULE_IDS = freeze({
+  document: 'org.viento.document',
+  scripts: 'org.viento.scripts',
+  compositionCreate: 'org.viento.scene-composition-create',
+  settings: 'org.viento.settings',
+  project: 'org.viento.project',
+  world: 'org.viento.world',
+  export: 'org.viento.export',
+  media: 'org.viento.media',
+  build: 'org.viento.build',
+  scene3d: 'org.viento.scene3d',
+  scene3dTransforms: 'org.viento.scene3d-transforms',
+  scene3dObjects: 'org.viento.scene3d-objects',
+  scene3dEnvironment: 'org.viento.scene3d-environment',
+  scene3dProperties: 'org.viento.scene3d-properties',
+  scene3dTranslation: 'org.viento.scene3d-translation',
+  scene3dAlignment: 'org.viento.scene3d-alignment',
+  scene3dDistribution: 'org.viento.scene3d-distribution',
+  scene3dCopy: 'org.viento.scene3d-copy',
+  scene3dRemoval: 'org.viento.scene3d-removal',
+  sceneBehaviors: 'org.viento.scene-behaviors',
+  sceneAudio: 'org.viento.scene-audio',
+  sceneAnimation: 'org.viento.scene-animation',
+  leselang: 'org.viento.leselang-control',
+  scenePhysics2D: 'org.viento.scene-physics2d',
+});
+
+const moduleDescriptor = (name, contributions, dependencies = ['document']) => ({
+  format: 'viento-studio-module', schemaVersion: 1, id: STUDIO_MODULE_IDS[name], apiVersion: 1,
+  dependencies: dependencies.map(key => ({ id: STUDIO_MODULE_IDS[key], apiVersion: 1 })),
   contributions: contributions.map(([capability, domain]) => ({ capability, apiVersion: 1, domain })),
 });
 
 export const STUDIO_MODULES = freeze([
-  moduleDescriptor('org.viento.document', [
+  moduleDescriptor('document', [
     ['document.read', 'authoring'], ['document.edit', 'authoring'],
     ['language.markdown', 'language'], ['language.text', 'language'], ['language.json', 'language'], ['language.yaml', 'language'],
   ], []),
-  moduleDescriptor('org.viento.scripts', [['authoring.script', 'authoring']]),
-  moduleDescriptor('org.viento.scene-composition-create', [['scene.authoring.composition-create', 'authoring']]),
-  moduleDescriptor('org.viento.settings', [['workbench.settings', 'workbench']], []),
-  moduleDescriptor('org.viento.project', [['project.types', 'project'], ['project.templates', 'project']]),
-  moduleDescriptor('org.viento.world', [
+  moduleDescriptor('scripts', [['authoring.script', 'authoring']]),
+  moduleDescriptor('compositionCreate', [['scene.authoring.composition-create', 'authoring']]),
+  moduleDescriptor('settings', [['workbench.settings', 'workbench']], []),
+  moduleDescriptor('project', [['project.types', 'project'], ['project.templates', 'project']]),
+  moduleDescriptor('world', [
     ['world.query', 'world'], ['world.commands', 'world'], ['authoring.object', 'authoring'],
     ['authoring.projection', 'authoring'], ['authoring.scene2d', 'authoring'],
     ['scene.authoring.behavior-creation', 'authoring'], ['scene.authoring.audio-creation', 'authoring'],
     ['scene.authoring.animation-creation', 'authoring'], ['scene.authoring.physics2d-creation', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.export', [['project.export', 'project'], ['resource.package', 'resource']]),
-  moduleDescriptor('org.viento.media', [['resource.reference', 'resource']]),
-  moduleDescriptor('org.viento.build', [
+  moduleDescriptor('export', [['project.export', 'project'], ['resource.package', 'resource']]),
+  moduleDescriptor('media', [['resource.reference', 'resource']]),
+  moduleDescriptor('build', [
     ['scene.representation.scene2d', 'scene'], ['project.authoring.assembly', 'authoring'], ['scene.authoring.composition2d', 'authoring'],
     ['backend.project', 'backend'], ['backend.execution', 'backend'], ['behavior.gdscript', 'language'],
-  ], ['org.viento.document', 'org.viento.world']),
-  moduleDescriptor('org.viento.scene3d', [
+  ], ['document', 'world']),
+  moduleDescriptor('scene3d', [
     ['scene.representation.scene3d', 'scene'], ['scene.preview.scene3d', 'scene'],
   ]),
-  moduleDescriptor('org.viento.scene3d-transforms', [
+  moduleDescriptor('scene3dTransforms', [
     ['scene.authoring.transforms3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-objects', [
+  moduleDescriptor('scene3dObjects', [
     ['scene.authoring.objects3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-environment', [
+  moduleDescriptor('scene3dEnvironment', [
     ['scene.authoring.environment3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-properties', [
+  moduleDescriptor('scene3dProperties', [
     ['scene.authoring.properties3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-translation', [
+  moduleDescriptor('scene3dTranslation', [
     ['scene.authoring.translation3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-alignment', [
+  moduleDescriptor('scene3dAlignment', [
     ['scene.authoring.alignment3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-distribution', [
+  moduleDescriptor('scene3dDistribution', [
     ['scene.authoring.distribution3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-copy', [
+  moduleDescriptor('scene3dCopy', [
     ['scene.authoring.copy3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene3d-removal', [
+  moduleDescriptor('scene3dRemoval', [
     ['scene.authoring.removal3d', 'authoring'],
   ]),
-  moduleDescriptor('org.viento.scene-behaviors', [['scene.authoring.behaviors', 'authoring']]),
-  moduleDescriptor('org.viento.scene-audio', [['scene.authoring.audio', 'authoring']]),
-  moduleDescriptor('org.viento.scene-animation', [['scene.authoring.animation', 'authoring'], ['scene.preview.animation', 'scene']]),
-  moduleDescriptor('org.viento.leselang-control', [['workbench.leselang', 'workbench']], ['org.viento.document', 'org.viento.world']),
-  moduleDescriptor('org.viento.scene-physics2d', [['scene.authoring.physics2d', 'authoring']]),
+  moduleDescriptor('sceneBehaviors', [['scene.authoring.behaviors', 'authoring']]),
+  moduleDescriptor('sceneAudio', [['scene.authoring.audio', 'authoring']]),
+  moduleDescriptor('sceneAnimation', [['scene.authoring.animation', 'authoring'], ['scene.preview.animation', 'scene']]),
+  moduleDescriptor('leselang', [['workbench.leselang', 'workbench']], ['document', 'world']),
+  moduleDescriptor('scenePhysics2D', [['scene.authoring.physics2d', 'authoring']]),
 ]);
 
 export function createStudioModuleRegistry(input = STUDIO_MODULES) {

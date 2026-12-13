@@ -1,3 +1,4 @@
+import { parseStatusCodeAsNumber as normalizeStatusCode, requestAttempt as toAttemptRecord } from '../../engine/editor-request-errors.mjs';
 import { SCENE_PHYSICS2D_SPACE_API_PATH } from '../../engine/scene-physics2d-space.mjs';
 import { SCENE_PHYSICS2D_CREATION_API_PATH } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { SCENE_PHYSICS2D_TARGETS_API_PATH } from '../../engine/scene-physics2d-targets.mjs';
@@ -9,18 +10,18 @@ import { SCENE_ANIMATION_TARGETS_API_PATH } from '../../engine/scene-animation-t
 import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
 import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
 import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
-import { FILM_EPISODE_PATH } from '../../engine/film-episode.mjs';
 import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
 import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
 import { SCENE_BEHAVIOR_CREATION_API_PATH } from '../../engine/scene-behavior-creation-contract.mjs';
 import { SCENE_BEHAVIOR_AUTHORING_API_PATH } from '../../engine/scene-behavior-authoring-contract.mjs';
+import { withAuthHeaders } from './app-api-auth.js';
 import { t } from '../i18n/index.js';
 import { translateDiagnostic } from '../i18n/diagnostics.js';
 import { API_PATHS, API_REQUEST_KEYS, DOC_CAPABILITIES_FIELDS } from '../../scripts/lib/doc-api-contract.mjs';
 import { fetchJsonApiRequest, fetchTextApiRequest, fetchWithTimeout, makeRequestError, safeParseJsonResponse, withCacheBust } from './app-services.js';
 import { RESOURCE_PACKAGE_API } from '../../engine/resource-package.mjs';
 import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-state.js';
-import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE } from '../../engine/leselang-control.mjs';
+import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
@@ -67,12 +68,6 @@ export async function inspectSceneAudioDirectory(payload) {
   }), 45000, t('读取场景音轨'))).payload;
 }
 
-export async function readFilmDirectory(episodeObjectId = null, { signal, verifyAssetIds = [] } = {}) {
-  return (await fetchJsonApiRequest(FILM_EPISODE_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ episodeObjectId, ...(verifyAssetIds.length ? { verifyAssetIds } : {}) }), signal,
-  }), 45000, t('单集制作卡'))).payload;
-}
-
 export async function inspectSceneBehaviorReferenceDirectory(payload) {
   return (await fetchJsonApiRequest(SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
@@ -107,7 +102,9 @@ export async function requestLeselangControl({ action, ...payload }, { signal } 
   if (!Object.hasOwn(LESELANG_API_PATHS, action)) throw new TypeError('Unknown Leselang action.');
   let route = LESELANG_API_PATHS[action];
   if (action === 'catalog' && Object.keys(payload).length) {
-    if (![LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE].includes(payload.scope) || Object.keys(payload).length !== 1) throw new TypeError('Unknown Leselang catalog scope.');
+    if (Object.keys(payload).length !== 1 || (payload.scope !== LESELANG_MENU_SCOPE && !isLeselangFilmScope(payload.scope))) {
+      throw new TypeError('Unknown Leselang catalog scope.');
+    }
     route += '?scope=' + payload.scope;
   }
   const options = action === 'catalog' ? { signal } : { method: 'POST', signal,
@@ -121,73 +118,12 @@ export async function requestWorldCommand(payload) {
   }), 45000, t('修改对象属性'))).payload;
 }
 
-const DOC_API_TOKEN_STORAGE_KEY = 'doc-api-token';
-const DOC_API_TOKEN_MAX_LENGTH = 512;
-
-function normalizeApiToken(value = '') {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  const token = value
-    .trim()
-    .replace(/[\u0000-\u001F\u007F]/g, '');
-  return token.slice(0, DOC_API_TOKEN_MAX_LENGTH);
-}
-
-function getStoredApiToken() {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return '';
-  }
-
-  return normalizeApiToken(localStorage.getItem(DOC_API_TOKEN_STORAGE_KEY));
-}
-
-function withAuthHeaders(options = {}) {
-  const token = getStoredApiToken();
-  if (!token) {
-    return options;
-  }
-
-  const headers = options.headers && typeof options.headers === 'object'
-    ? { ...options.headers }
-    : {};
-  if (!headers.Authorization && !headers.authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  return {
-    ...options,
-    headers,
-  };
-}
-
 const DETECT_SOURCE_CAPABILITIES = 'capabilities';
 const DETECT_SOURCE_HEALTH = 'health';
 const DETECT_SOURCE_UNAVAILABLE = 'unavailable';
 
 function toNormalizedString(value = '') {
   return (value || '').toString().trim();
-}
-
-function normalizeStatusCode(status = null) {
-  if (typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 999) {
-    return status;
-  }
-
-  const normalizedStatus = toNormalizedString(status);
-  if (!normalizedStatus) {
-    return 0;
-  }
-
-  if (/^\d{3}$/.test(normalizedStatus)) {
-    const numericStatus = Number(normalizedStatus);
-    return numericStatus >= 100 && numericStatus <= 999 ? numericStatus : 0;
-  }
-
-  const matched = normalizedStatus.match(/\b(\d{3})\b/);
-  const matchedStatus = matched?.[1] ? Number(matched[1]) : 0;
-  return matchedStatus >= 100 && matchedStatus <= 999 ? matchedStatus : 0;
 }
 
 function createEditBackendDetectionResult({
@@ -212,29 +148,6 @@ function createEditBackendDetectionResult({
 
 function isUrlUsable(value = '') {
   return typeof value === 'string' && value.trim().length > 0;
-}
-
-function toAttemptRecord(url, errorOrResponse, succeeded = false) {
-  if (succeeded) {
-    return {
-      url,
-      ok: true,
-      status: errorOrResponse?.status || 200,
-      statusText: errorOrResponse?.statusText || '',
-      timestamp: new Date().toISOString(),
-    };
-  }
-
-  const status = normalizeStatusCode(errorOrResponse?.status);
-  return {
-    url,
-    ok: false,
-    status,
-    statusText: errorOrResponse?.statusText || '',
-    message: errorOrResponse?.message ? String(errorOrResponse.message) : '',
-    name: errorOrResponse?.name || '',
-    timestamp: new Date().toISOString(),
-  };
 }
 
 function normalizeEditBackendResultFromCapabilities(payload) {
@@ -323,19 +236,22 @@ function normalizeEditBackendResultFromHealth(payload) {
 export async function detectEditBackendAvailability({
   capabilitiesUrl = '',
   healthUrl = '',
+  signal,
   requestTimeoutMs = 5000,
   requestLabel = APP_REQUEST_LABELS.detectEditCapability,
 }) {
+  signal?.throwIfAborted();
   let firstError = null;
   const attempts = [];
 
   const checkApi = async (url) => {
     const { response, payload } = await fetchJsonApiRequest(
       url,
-      { cache: 'no-store' },
+      { cache: 'no-store', signal },
       requestTimeoutMs,
       requestLabel,
     );
+    signal?.throwIfAborted();
     attempts.push(toAttemptRecord(url, response, true));
     return payload;
   };
@@ -347,6 +263,7 @@ export async function detectEditBackendAvailability({
       attempts,
     };
   } catch (error) {
+    signal?.throwIfAborted();
     firstError = error || null;
     attempts.push(toAttemptRecord(capabilitiesUrl, firstError, false));
     // fall back to health
@@ -359,6 +276,7 @@ export async function detectEditBackendAvailability({
       attempts,
     };
   } catch (error) {
+    signal?.throwIfAborted();
     attempts.push(toAttemptRecord(healthUrl, error, false));
     const firstErrorStatus = normalizeStatusCode(firstError?.status);
     const currentStatus = normalizeStatusCode(error?.status);
@@ -397,7 +315,9 @@ export async function loadDocIndexPayload({
   forceCacheBust = false,
   requestTimeoutMs = 10000,
   requestLabel = APP_REQUEST_LABELS.loadDocIndex,
+  signal,
 }) {
+  signal?.throwIfAborted();
   let payload = null;
   let lastError = null;
   const attempts = [];
@@ -408,10 +328,11 @@ export async function loadDocIndexPayload({
     try {
       const response = await fetchJsonApiRequest(
         requestUrl,
-        { cache: 'no-store' },
+        { cache: 'no-store', signal },
         requestTimeoutMs,
         requestLabel,
       );
+      signal?.throwIfAborted();
       payload = response.payload;
       attempts.push(toAttemptRecord(requestUrl, response, true));
       return {
@@ -420,6 +341,8 @@ export async function loadDocIndexPayload({
         attempts,
       };
     } catch (error) {
+      // A failed endpoint can fall back. A cancelled navigation must stop here.
+      signal?.throwIfAborted();
       lastError = error;
       attempts.push(toAttemptRecord(requestUrl, error, false));
     }
@@ -437,7 +360,9 @@ export async function readDocSource({
   pathValue = '',
   requestTimeoutMs = 10000,
   requestLabel = APP_REQUEST_LABELS.readSource,
+  signal,
 }) {
+  signal?.throwIfAborted();
   if (!docApiUrl || !pathValue) {
     throw new Error(APP_ERROR_MESSAGES.readDocSourceParamsInvalid);
   }
@@ -445,10 +370,12 @@ export async function readDocSource({
     `${docApiUrl}?path=${encodeURIComponent(pathValue)}`,
     withAuthHeaders({
       method: 'GET',
+      signal,
     }),
     requestTimeoutMs,
     requestLabel,
   );
+  signal?.throwIfAborted();
   return payload;
 }
 
@@ -456,7 +383,9 @@ export async function loadTemplateContent({
   templatePath = '',
   requestTimeoutMs = 10000,
   requestLabel = APP_REQUEST_LABELS.loadTemplate,
+  signal,
 }) {
+  signal?.throwIfAborted();
   if (!templatePath) {
     throw new Error(APP_ERROR_MESSAGES.templatePathRequired);
   }
@@ -464,10 +393,11 @@ export async function loadTemplateContent({
   const normalizedTemplatePath = templatePath.startsWith('/') ? templatePath : `/${templatePath}`;
   const { response, text } = await fetchTextApiRequest(
     normalizedTemplatePath.split('/').map(encodeURIComponent).join('/'),
-    { cache: 'no-store' },
+    { cache: 'no-store', signal },
     requestTimeoutMs,
     requestLabel,
   );
+  signal?.throwIfAborted();
   const contentType = response.headers.get('content-type') || '';
   if (/text\/html/i.test(contentType)) {
     throw new Error(APP_ERROR_MESSAGES.templateInvalidContentType);

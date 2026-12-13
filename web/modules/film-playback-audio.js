@@ -1,3 +1,4 @@
+import { filmGainPoints } from '../../engine/film-mix.mjs';
 import { mediaUrl } from '../../engine/media-format.mjs';
 
 const LOOKAHEAD = 2, MAX_SOURCES = 64, CACHE_ENTRIES = 12;
@@ -57,7 +58,10 @@ export function createFilmPlaybackAudio({
   fetchMedia = (...args) => globalThis.fetch(...args),
   clock = () => performance.now() / 1000,
 }) {
-  const { audio, durationSeconds } = plan;
+  const { durationSeconds } = plan;
+  // Saved silence never needs media or a voice. Preview mute stays reversible
+  // during playback and therefore acts only on the shared output.
+  const audio = plan.audio.filter(cue => !cue.trackMuted && !cue.mix?.muted && cue.mix?.gainPercent !== 0);
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new RangeError('Invalid playback duration.');
   const assets = new Map(directory.assets.map(a => [a.id, a]));
   const cache = new Map();
@@ -75,16 +79,18 @@ export function createFilmPlaybackAudio({
     context = gain = null;
   }
   function disconnect(owner, source) {
+    const envelope = owner.nodes.get(source);
     if (!owner.nodes.delete(source)) return;
     source.onended = null;
     try { source.stop(); } catch { /* May already have finished. */ }
     try { source.disconnect(); } catch { /* Already disconnected. */ }
+    try { envelope?.disconnect(); } catch { /* Already disconnected. */ }
   }
   function stopAudio(owner) {
     owner.controller.abort();
     owner.request?.abort();
     clearTimeout(owner.timer);
-    for (const source of owner.nodes) disconnect(owner, source);
+    for (const source of owner.nodes.keys()) disconnect(owner, source);
   }
   function fallback(owner) {
     // Preserve elapsed time if a device is interrupted mid-playback.
@@ -118,7 +124,7 @@ export function createFilmPlaybackAudio({
     if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_DECODED) throw limit();
     // Sources hold their buffers until they end. Count those bytes even
     // while evicting the least recently used inactive entries.
-    const live = new Set(Array.from(owner.nodes, node => node.buffer));
+    const live = new Set(Array.from(owner.nodes.keys(), node => node.buffer));
     for (const [key, prior] of cache) {
       if (cache.size < CACHE_ENTRIES && bytesCached + size <= MAX_DECODED) break;
       if (live.has(prior)) continue;
@@ -170,16 +176,32 @@ export function createFilmPlaybackAudio({
     if (!current(owner)) return;
     const start = Math.max(cue.startSeconds, time);
     const offset = cue.offsetSeconds + (start - cue.startSeconds);
-    const length = Math.min(cue.endSeconds - start, durationSeconds - start, buffer.duration - offset);
+    const requested = Math.min(cue.endSeconds - start, durationSeconds - start);
+    if (cue.audioClipId && requested > 0 && buffer.duration - offset + .001 < requested) {
+      warn(owner, 'shortAudio');
+      if (!current(owner)) return;
+    }
+    const length = Math.min(requested, buffer.duration - offset);
     if (!(length > 0) || offset < 0) return;
     let source;
     try {
       source = context.createBufferSource();
-      owner.nodes.add(source);
+      owner.nodes.set(source, null);
       source.buffer = buffer;
-      source.connect(gain);
+      const when = owner.anchor + (start - owner.from);
+      if (cue.mix) {
+        // Seek, trim and late decoding can all enter an existing fade. Schedule
+        // the remainder against the same device clock as this source.
+        const [first, ...ramps] = filmGainPoints(cue, offset, length);
+        const envelope = context.createGain();
+        owner.nodes.set(source, envelope);
+        envelope.gain.setValueAtTime(first.gain, when);
+        for (const point of ramps) envelope.gain.linearRampToValueAtTime(point.gain, when + point.time);
+        envelope.connect(gain);
+        source.connect(envelope);
+      } else source.connect(gain);
       source.onended = () => disconnect(owner, source);
-      source.start(owner.anchor + (start - owner.from), offset, length);
+      source.start(when, offset, length);
     } catch {
       if (source) disconnect(owner, source);
       warn(owner, 'audio');
@@ -219,7 +241,7 @@ export function createFilmPlaybackAudio({
     pause();
     position = Number.isFinite(fromSeconds) ? Math.max(0, Math.min(fromSeconds, durationSeconds)) : 0;
     const index = audio.findIndex(cue => cue.endSeconds > position && cue.startSeconds < durationSeconds);
-    const owner = { controller: new AbortController(), nodes: new Set(), warnings: new Set(), failed: new Set(),
+    const owner = { controller: new AbortController(), nodes: new Map(), warnings: new Set(), failed: new Set(),
       pending: new Map(), queue: Promise.resolve(), waiting: 0, index, from: position, anchor: null, wall: false };
     run = owner;
     if (index < 0 || position >= durationSeconds) {

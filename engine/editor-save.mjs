@@ -1,0 +1,144 @@
+// One command owns the exact draft reviewed for a write. The host supplies
+// transport, confirmation and a live ownership check, never the next payload.
+import { API_ERRORS, normalizeDocumentVersion } from './document-contract.mjs';
+import { canonicalizeSourcePath } from './editor-workspace.mjs';
+
+export function prepareEditorSave(draft, sourcePath) {
+  if (!draft.path || typeof draft.content !== 'string') return null;
+  if (draft.creating) {
+    return Object.freeze({ pathValue: draft.path, content: draft.content, isCreate: true, documentType: draft.documentType });
+  }
+  if (!draft.editing || !draft.baseline.version || canonicalizeSourcePath(sourcePath) !== draft.path) return null;
+  return Object.freeze({ pathValue: sourcePath, content: draft.content, expectedVersion: draft.baseline.version, force: false });
+}
+
+function writeError(payload) {
+  const message = payload?.error || payload?.message;
+  const normalized = typeof message === 'string' ? message.trim().toLowerCase() : '';
+  const code = typeof payload?.errorCode === 'string' ? payload.errorCode.trim().toLowerCase() : '';
+  return Object.values(API_ERRORS).find(candidate =>
+    candidate.toLowerCase() === code || normalized.includes(candidate.toLowerCase()));
+}
+
+// Only a recognized conflict may lead to a second write. A cancelled dialog,
+// lost response, failed force or stale session always ends this dispatch.
+export async function dispatchEditorSave(command, { write, isCurrent, resolveConflict }) {
+  if (!command || !isCurrent()) return { kind: 'stale' };
+  let request = command;
+  for (;;) {
+    let reply;
+    try {
+      reply = await write(request);
+    } catch (error) {
+      if (!isCurrent()) return { kind: 'stale' };
+      const code = writeError(error?.payload);
+      const rawStatus = error?.status ?? error?.statusCode;
+      const status = Number(rawStatus) || Number(String(rawStatus).match(/\b\d{3}\b/)?.[0]) || 0;
+      if (request.isCreate || request.force || status !== 409 || code !== API_ERRORS.conflict
+        || !normalizeDocumentVersion(error?.payload?.currentVersion)) {
+        return { kind: 'failed', error, status, code };
+      }
+      const action = await resolveConflict(error.payload, isCurrent);
+      if (action !== 'force') return { kind: 'resolved', action };
+      if (!isCurrent()) return { kind: 'stale' };
+      request = Object.freeze({ ...command, force: true });
+      continue;
+    }
+    const version = normalizeDocumentVersion(reply?.version);
+    if (!version || reply?.ok === false || (reply?.path !== undefined
+      && (typeof reply.path !== 'string' || canonicalizeSourcePath(reply.path) !== canonicalizeSourcePath(command.pathValue)))) {
+      return { kind: 'unconfirmed' };
+    }
+    // A verified storage receipt can still be observed by the owner of
+    // a navigation ticket. Only the current editor may commit the baseline.
+    return { kind: isCurrent() ? 'saved' : 'stale', version };
+  }
+}
+
+// The UI supplies choices, never a replacement write payload. A conflict
+// reload must have its own usable revision before the host drops a draft.
+export async function resolveEditorConflict(payload, { choose, reload, replace, notice, isCurrent }) {
+  const action = await choose(payload);
+  if (!isCurrent()) return 'cancel';
+  if (action === 'force') {
+    const confirmed = await choose(payload, true);
+    return confirmed === 'force' && isCurrent() ? 'force' : 'cancel';
+  }
+  if (action === 'reload') {
+    const latest = await reload(isCurrent);
+    if (!isCurrent()) return 'keep';
+    if (latest?.error) {
+      notice('reload-error', latest.error);
+      return 'reload-error';
+    }
+    if (latest && typeof latest.content === 'string' && normalizeDocumentVersion(latest.version)) {
+      replace(latest);
+      notice('reload');
+      return 'reload';
+    }
+  } else if (action !== 'keep') return 'cancel';
+  notice('keep');
+  return 'keep';
+}
+
+// Own one dispatch through conflict resolution, receipt publication and
+// the independent preview refresh. A host can replace its catalog rows
+// mid-save, but only an exact draft in the same session can become clean.
+export function createEditorSaveCoordinator(session, host) {
+  let saving = false;
+
+  async function save() {
+    if (saving) return;
+    const start = host.context();
+    if (start.mismatch) return host.notice('mismatch');
+    if (!start.editable || !start.active || start.busy) return;
+    const token = session.token;
+    const sameSession = now => token === session.token && start.workspace === now.workspace;
+    saving = true;
+    try {
+      host.busy(true);
+      if (!host.validate() || !sameSession(host.context())) return;
+      const draft = session.publish();
+      const source = draft.creating ? draft.path : host.context().source;
+      if (!draft.creating && !host.allowed(source)) return;
+      const command = prepareEditorSave(draft, source);
+      if (!command) return host.notice(draft.baseline.version ? 'keep' : 'missing-version');
+      const isCurrent = () => {
+        const now = host.context();
+        return sameSession(now) && !now.mismatch && now.editable && now.active
+          && (draft.creating || now.selected && canonicalizeSourcePath(now.source) === draft.path)
+          && session.current() === draft;
+      };
+      if (!isCurrent()) return;
+      const ticket = host.capture(draft.creating);
+      host.notice('saving');
+      const result = await dispatchEditorSave(command, {
+        isCurrent, write: host.write, resolveConflict: host.conflict,
+      });
+      if (result.version && !host.context().mismatch) host.receipt(ticket, source, result.version);
+      if (!sameSession(host.context())) return;
+      if (result.kind === 'resolved') {
+        if (result.action === 'cancel' && isCurrent()) host.notice('cancelled');
+        return;
+      }
+      if (result.kind === 'failed' && isCurrent()) return host.failure(result, draft.creating);
+      if (result.kind !== 'saved' || !isCurrent()) return host.notice('unconfirmed');
+
+      const doc = host.commit(command, result.version, ticket);
+      try {
+        await host.refresh(doc, draft.creating ? { preferredPath: source, preferredSourcePath: source } : undefined);
+      } catch (error) {
+        // Never repeat a confirmed write to retry an index refresh.
+        if (sameSession(host.context())) host.refreshFailed(error);
+      }
+    } finally {
+      try {
+        host.busy(false);
+        session.publish();
+      } finally {
+        saving = false;
+      }
+    }
+  }
+  return Object.freeze({ save });
+}

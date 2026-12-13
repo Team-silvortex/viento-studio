@@ -1,8 +1,19 @@
+import { editFilmMotion } from '../../engine/film-motion.mjs';
+import { setupFilmMotion } from './app-film-motion.js';
+import { editFilmLayer } from '../../engine/film-layers.mjs';
+import { setupFilmLayers } from './app-film-layers.js';
+import { editFilmAudio } from '../../engine/film-audio-tracks.mjs';
+import { setupFilmAudioTracks } from './app-film-audio-tracks.js';
+import { editFilmMix } from '../../engine/film-mix.mjs';
+import { setupFilmMixer } from './app-film-mixer.js';
 import { setupFilmPlayback } from './app-film-playback.js';
 import { mediaUrl } from '../../engine/media-format.mjs';
 import { FILM_RATES, createFilmCut, editFilmCut, filmCutTimeline, inspectFilmCut, projectFilmCues, FILM_CUT_LIMITS } from '../../engine/film-timeline.mjs';
 
 const errors = {
+  transition: '请检查转场。入镜片段不能排在第一位，长度也不能短于转场。',
+  audio: '请检查音频片段的素材、位置、裁剪和淡入淡出。',
+  sound: '该音轨与本集的配音或配乐设置冲突。',
   range: '源帧从 0 开始。出点必须大于入点。',
   asset: '素材缺失或版本不同，请重新选择素材。',
   rate: '请选择支持的帧率。',
@@ -26,6 +37,8 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
   const shots = new Map(handoff.episode.shots.map(s => [s.id, s]));
   const undo = [], redo = [];
   let player = null, muted = false;
+  const audioState = {}, layerState = {}, motionState = {};
+  const mixState = { open: false, cueId: '' };
   let draft = { cut: base, index: 0 }, rate = base?.rate || FILM_RATES.find(r => keyOf(r) === '24/1') || FILM_RATES[0];
   let saved = null, savedIndex = 0, pending = false, disposed = false, labels = [], message;
   container.classList.add('film-timeline');
@@ -69,11 +82,11 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
   function notice(key) {
     if (key) bind(node(container, 'p', '', 'cut-warning'), key);
   }
-  function setPending(next) {
+  function setPending(next, kind) {
     if (next === pending) return;
     pending = next;
     player?.setLocked(pending);
-    onPending(next);
+    onPending(next, kind);
   }
   function showError(error) {
     const key = errors[error.reason] || errors.shape;
@@ -111,6 +124,7 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
     change(from.pop());
   }
   function choose(index, sourceFrame) {
+    mixState.cueId = '';
     if (saved) savedIndex = index;
     else draft = { ...draft, index };
     draw(sourceFrame);
@@ -210,12 +224,52 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
     return value => { frame = value; seek(); };
   }
 
-  function inspector(cut, timeline, index, lock, stale, sourceFrame) {
+  function inspector(cut, timeline, index, lock, stale, sourceFrame, projection) {
     const { clips } = timeline, clip = clips[index];
     const readonly = Boolean(saved) || stale;
     function edit(command, next = index) {
       commit(() => editFilmCut(cut, { ...command, clipId: clip.id }, directory), next);
     }
+    const motion = setupFilmMotion({ container, cut, episode: handoff.episode, directory, timeline, index,
+      readonly, state: motionState, node, button, field, option, listen, bind, translate, integer,
+      onInput: adjust, onLocate: player?.locate, getFrame: () => player?.getFrame() ?? clip.startFrame,
+      onApply(command) {
+        const layer = cut.layers?.find(row => row.id === command.layerId);
+        const target = clips.find(row => row.id === command.clipId);
+        const frame = layer ? layer.startFrame + command.offset
+          : target.startFrame + Math.floor(((command.durationFrames ?? 1) - 1) / 2);
+        commit(() => editFilmMotion(cut, command), index);
+        if (frame < timeline.totalFrames) player?.locate(frame);
+        focus(layer ? 'MotionFrame' : 'TransitionClip');
+      } });
+    const layers = setupFilmLayers({ container, cut, directory, timeline, episode: handoff.episode,
+      readonly, state: layerState, node, button, field, option, listen, bind, translate, integer,
+      onInput: adjust, onLocate: player?.locate, getFrame: () => player?.getFrame() ?? clip.startFrame,
+      onApply(command) {
+        // Keep the overlap in view when changing style or placement.
+        const at = player?.getFrame() ?? clip.startFrame;
+        const frame = command.type === 'put' && (at < command.startFrame || at >= command.endFrame)
+          ? command.startFrame : at;
+        commit(() => editFilmLayer(cut, command, directory), index);
+        if (frame < timeline.totalFrames) player?.locate(frame, command.type === 'put');
+        focus(draft.cut.layers ? 'LayerList' : 'LayerAddCaption');
+      } });
+    const tracks = setupFilmAudioTracks({ container, cut, directory, timeline, episode: handoff.episode,
+      readonly, state: audioState, node, button, field, option, listen, bind, translate, integer,
+      onInput: adjust, onLocate: player?.locate, getFrame: () => player?.getFrame() ?? clip.startFrame,
+      onApply(command) {
+        commit(() => editFilmAudio(cut, command, directory, handoff.episode), index);
+        if (command.type === 'mute') focus('AudioMute' + command.kind[0].toUpperCase() + command.kind.slice(1));
+        else focus(container.querySelector('#filmCutAudioList')?.disabled === false ? 'AudioList' : 'AudioAdd');
+      } });
+    const mixer = projection && setupFilmMixer({ container, cut, cues: episode.cues, directory, projection,
+      index, readonly: readonly || !player, state: mixState, node, button, field, option, listen, translate, integer,
+      onInput: adjust, onLocate: player?.locate,
+      onApply(row) {
+        mixState.cueId = row.cueId;
+        commit(() => editFilmMix(cut, episode.cues, row), index);
+        focus('MixGain');
+      } });
     const grid = node(container, 'div', '', 'cut-grid');
     const left = node(grid, 'div', '', 'cut-panel'), right = node(grid, 'div', '', 'cut-panel');
     const asset = media.find(row => row.id === clip.assetId && row.revision === clip.assetRevision);
@@ -277,11 +331,13 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
     const split = button(seekControls, 'Split', '按当前帧拆分', () => edit({ type: 'split', at: integer(at) }, index + 1));
     const setIn = button(seekControls, 'SetIn', '设为入点', () => { start.value = at.value; adjust(); });
     const setLast = button(seekControls, 'SetLast', '设为末帧', () => { end.value = String(integer(at) + 1); adjust(); });
+    const panels = [['motion', motion], ['layer', layers], ['audio', tracks], ['mix', mixer]];
+    let editing = '';
     function locate() {
       const frame = integer(at);
       const valid = frame >= clip.sourceIn && frame < clip.sourceOut;
       at.setAttribute('aria-invalid', String(!valid));
-      setIn.disabled = setLast.disabled = readonly || !valid;
+      setIn.disabled = setLast.disabled = readonly || Boolean(editing) || !valid;
       split.disabled = readonly || pending || !valid || frame === clip.sourceIn;
       position.textContent = valid ? translate('源帧 {0} · 时间线第 {1} 帧', frame, frame - clip.sourceIn + clip.startFrame) : translate(errors.split);
       if (valid) {
@@ -294,14 +350,28 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
       const a = integer(start), b = integer(end);
       const valid = a >= 0 && b > a && b <= FILM_CUT_LIMITS.sourceFrames;
       const changed = a !== clip.sourceIn || b !== clip.sourceOut;
-      setPending(changed);
+      // Exactly one subeditor owns the unapplied form. Refresh every panel
+      // on both acquiring and releasing the lock, including on cancellation.
+      let active = '';
+      for (const [kind, panel] of panels) {
+        if (panel?.refresh(changed || Boolean(editing && editing !== kind))) active = kind;
+      }
+      if (active !== editing) {
+        editing = active;
+        for (const [kind, panel] of panels) {
+          if (kind !== editing) panel?.refresh(changed || Boolean(editing));
+        }
+      }
+      setPending(changed || Boolean(editing), editing || 'trim');
+      start.disabled = end.disabled = readonly || Boolean(editing);
+      at.disabled = scrub.disabled = Boolean(editing);
       start.setAttribute('aria-invalid', String(!(a >= 0)));
       end.setAttribute('aria-invalid', String(!valid));
       trim.disabled = readonly || !changed || !valid;
       reset.hidden = !changed;
       hint.hidden = !changed;
       hint.textContent = translate(valid ? '请应用裁剪或还原入出点后继续。' : b > FILM_CUT_LIMITS.sourceFrames ? errors.limit : errors.range);
-      lock.forEach((el, i) => { el.disabled = changed || disabled[i]; });
+      lock.forEach((el, i) => { el.disabled = pending || disabled[i]; });
       locate();
     }
     listen(start, 'input', adjust);
@@ -326,21 +396,23 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
     if (cut) {
       const index = saved ? savedIndex : draft.index;
       const issues = inspectFilmCut(cut, handoff, directory);
-      const stale = issues.some(issue => issue.code === 'stale' || issue.code === 'shot');
+      const stale = issues.some(issue => issue.code === 'stale' || issue.code === 'shot' || issue.code === 'mix');
       if (saved) notice('浏览已保存的版本。选择当前版本可继续编辑。');
       if (stale) notice('分镜或引用已经变化。请从分镜重新生成时间线。');
       if (issues.some(issue => issue.code === 'asset')) notice(errors.asset);
+      if (issues.some(issue => issue.code === 'sound')) notice(errors.sound);
       const timeline = filmCutTimeline(cut);
       track(cut, timeline, index, lock);
       if (!issues.length) {
-        player = setupFilmPlayback({ container, cut, cues: episode.cues, directory, shots, translate, index, muted,
+        player = setupFilmPlayback({ container, cut, episode: handoff.episode, cues: episode.cues, directory, shots, translate, index, muted, layerState,
           track: container.querySelector('#filmCutTrack'),
           onMute(value) { muted = value; },
           onEdit(position) { choose(position.index, position.sourceFrame); focus('At'); } });
         labels.push(() => player.refresh());
       }
-      if (!stale && episode.cues.length) {
-        const { spans, omittedCueIds } = projectFilmCues(cut, episode.cues);
+      const projection = !stale && episode.cues.length ? projectFilmCues(cut, episode.cues) : null;
+      if (projection) {
+        const { spans, omittedCueIds } = projection;
         const line = node(container, 'div', 'Cues', 'cut-cues');
         bind(node(line, 'strong'), '声音提示');
         for (const cue of spans.filter(s => s.clipId === timeline.clips[index].id)) {
@@ -349,7 +421,7 @@ export function setupFilmTimeline({ container, episode, directory, handoff, tran
         if (line.children.length === 1) node(line, 'span').textContent = '—';
         if (omittedCueIds.length) bind(node(line, 'strong', 'Omitted', 'cut-warning'), '裁剪后未覆盖的声音提示（{0}）', omittedCueIds.length);
       }
-      inspector(cut, timeline, index, lock, stale, sourceFrame);
+      inspector(cut, timeline, index, lock, stale, sourceFrame, projection);
     } else {
       bind(node(container, 'p', '', 'cut-note'), '按已保存的分镜顺序和预计时长建立画面轨。没有画面素材的镜头会显示占位卡。');
       const planned = node(container, 'div', '', 'cut-plan');

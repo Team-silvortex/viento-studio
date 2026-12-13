@@ -1,0 +1,47 @@
+{
+  "archive": "docs/test-results/film-delivery/Last Train.viento.zip",
+  "reference": "docs/test-results/film-delivery/EP01-C007-delivery.zip",
+  "delivery": {
+    "ok": true,
+    "episodeObjectId": "5b0ee832-c7fe-47ee-87fb-d19225634090",
+    "bytes": 82984,
+    "sha256": "00617ab532e5084490ea8b8691dab3a606c91eabb7848977edb841b98a26e8c6",
+    "assetId": "3da10242-ae5c-439c-a369-4c60fc33bc49",
+    "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+    "cutId": "C007",
+    "decision": "master",
+    "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+    "sourceRevision": "sha256:1fada261117c1d54e839f2de3e3ed526efcdb78085d6b315e4457f63952211a6"
+  },
+  "render": {
+    "ok": true,
+    "jobId": "d6acfd66-36e5-4f2b-88cb-40838c1a5ecd",
+    "status": "completed",
+    "episodeObjectId": "5b0ee832-c7fe-47ee-87fb-d19225634090",
+    "cutId": "C007",
+    "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+    "sourceRevision": "sha256:1fada261117c1d54e839f2de3e3ed526efcdb78085d6b315e4457f63952211a6",
+    "completedFrames": 64,
+    "totalFrames": 64,
+    "fileName": "new.mp4",
+    "bytes": 64307,
+    "sha256": "3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753"
+  },
+  "loadedFilmModules": [
+    "film-audio-tracks.mjs",
+    "film-contract.mjs",
+    "film-delivery-service.mjs",
+    "film-delivery.mjs",
+    "film-episode-service.mjs",
+    "film-episode.mjs",
+    "film-handoff.mjs",
+    "film-layers.mjs",
+    "film-mix.mjs",
+    "film-motion.mjs",
+    "film-output-cli.mjs",
+    "film-output.mjs",
+    "film-timeline.mjs"
+  ],
+  "restoredFilesCompared": 25,
+  "verification": "Node 24 module resolution rejected any /film-render import during CLI delivery. VIENTO_DISABLE_FILM_RENDER=1. The independent render used the default adapter."
+}

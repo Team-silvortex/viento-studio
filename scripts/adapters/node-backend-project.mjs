@@ -7,6 +7,7 @@ import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { validateBackendProjectManifest, BACKEND_PROJECT_MANIFEST_MAX_BYTES } from '../../engine/backend-project.mjs';
 import { buildHash, buildError, readBuildFile } from './node-build-snapshot.mjs';
 import { createExecutionBackendRegistry, validateGeneratedExecutionProject, executionAdapterFingerprint } from './node-execution-backends.mjs';
+import { readFrozenProjectBuild } from './node-frozen-project.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';
 
 export const BACKEND_PROJECT_MANIFEST_FILE = 'backend-project.json';
@@ -179,8 +180,6 @@ export async function inspectBackendProject({ buildDirectory, backendId, backend
   try {
     const directory = await ownedDirectory(buildDirectory), evidence = await readEvidence(directory, signal), recorded = await readManifest(directory, signal);
     checkPins(evidence.build, recorded, { expectedBuildId, expectedSnapshotId, expectedManifestSha256 });
-    // Dynamic import permits the build writer to use this manifest factory.
-    const { readFrozenProjectBuild } = await import('./node-project-build.mjs');
     const frozen = await readFrozenProjectBuild(directory, { backendId, backendRegistry, signal });
     if (!same(evidence.build, frozen.build) || !same(evidence.snapshot, frozen.snapshot)) fail('backend_project_changed');
     const { adapter, plan } = frozen;

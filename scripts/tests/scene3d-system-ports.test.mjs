@@ -1,30 +1,40 @@
+import { assertSpatialPorts } from './helpers/editor-spatial-ports.mjs';
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
+import { createSceneSource } from '../../engine/editor-scene-source.mjs';
+import { exclude } from './helpers/module-boundaries.mjs';
 
-const systemSource = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
-const runtimeSource = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
 const copy = value => JSON.parse(JSON.stringify(value));
 function systemFixture({ legacy = false, settings } = {}) {
-  const mounts = [], refreshes = [], registry = createStudioModuleRegistry(), bindings = {};
+  const mounts = [], refreshes = [], bindings = {};
   for (const [name, setup] of Object.entries({ world: 'setupWorldBrowser', build: 'setupProjectBuild', media: 'setupMediaEditor', project: 'setupProjectSettings', export: 'setupExport' })) bindings[setup] = ports => { mounts.push({ name, ports }); return { refresh: () => refreshes.push(name), setAvailable() {} }; };
-  const context = vm.createContext({ ...bindings, createStudioModuleRegistry: () => ({ plan: (profile, options) => registry.plan(copy(profile), copy(options)) }),
+  const setupStudioSystem = createStudioAssembly({ ...bindings,
     setupSettings: async () => settings,
     ...(!legacy ? { setupScene3DPreview: ports => { mounts.push({ name: 'scene3d', ports }); return { refresh: () => refreshes.push('scene3d') }; } } : {}) });
-  vm.runInContext(systemSource.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
-  return { mounts, refreshes, setup: options => context.setupStudioSystem(options) };
+  return { mounts, refreshes, setup: setupStudioSystem };
 }
 function sourceFixture() {
   const state = { isEditing: true, isCreating: false, editInputMode: 'source', activeEditSource: 'documents/scenes/boxes.json' };
   let content = '\ufeff{"format":"viento-scene3d"}\r\n', busy = false, editable = true;
-  const context = vm.createContext({ state, editorLoadToken: 3, scenePreviewDraftEpoch: 7, isEditModeActive: () => editable,
-    isEditorBusy: () => busy, canonicalizeSourcePath: value => value || '', getCurrentEditContent: () => content });
-  const source = runtimeSource.slice(runtimeSource.indexOf('let scene3DSourceReadEpoch'), runtimeSource.indexOf('\nasync function applySceneCompositionOverrideDraft'));
-  vm.runInContext(source, context);
-  return { state, context, source: () => context.getScene3DSourceSnapshot(), flags: () => copy(context.scene3DSourceContext()),
-    setContent: value => { content = value; context.scenePreviewDraftEpoch++; }, setSilentContent: value => { content = value; }, setBusy: value => { busy = value; }, setEditable: value => { editable = value; } };
+  state.activeEditPath = 'scene';
+  const doc = { path: state.activeEditPath, sourcePath: state.activeEditSource };
+  const documentSession = { token: 3, epoch: 7, baseline: { content, version: 'initial' } };
+  const source = createSceneSource({
+    readEditor: () => ({
+      document: doc, source: state.activeEditSource, editPath: state.activeEditPath, editing: state.isEditing,
+      creating: state.isCreating, mode: state.editInputMode, canEdit: editable, busy,
+      loadToken: documentSession.token, draftEpoch: documentSession.epoch, content,
+      baseline: documentSession.baseline, dirty: content !== documentSession.baseline.content,
+    }),
+    digest() { assert.fail('preview must not request an authoring digest'); },
+  });
+  return {
+    state, doc, documentSession, source: source.getScene3DSourceSnapshot, flags: source.scene3DSourceContext,
+    setContent(value) { content = value; documentSession.epoch++; }, setSilentContent(value) { content = value; },
+    setBusy(value) { busy = value; }, setEditable(value) { editable = value; },
+  };
 }
 
 test('3D assembly is optional and absent read-only ports leave all seven legacy areas unchanged', async () => {
@@ -81,19 +91,36 @@ test('unsaved raw editing advances the preview token without applying or saving 
 });
 test('silent source byte mutation invalidates a captured readonly snapshot without advancing the ordinary draft epoch', async () => {
   const h = sourceFixture(), pending = h.source(); h.setSilentContent('{"name":"changed without input"}'); const captured = await pending, context = h.flags();
-  assert.notEqual(captured.token, context.sourceToken); assert.equal(h.context.scenePreviewDraftEpoch, 7); assert.equal((await h.source()).content, '{"name":"changed without input"}');
+  assert.notEqual(captured.token, context.sourceToken); assert.equal(h.documentSession.epoch, 7); assert.equal((await h.source()).content, '{"name":"changed without input"}');
 });
 test('source ownership cache is cleared on leaving the source session and replaced on path navigation', async () => {
   const h = sourceFixture(), first = await h.source(); h.state.editInputMode = 'fields'; h.flags(); h.state.editInputMode = 'source'; const reopened = await h.source(); assert.notEqual(first.token, reopened.token);
-  h.state.activeEditSource = 'documents/scenes/other.json'; assert.notEqual((await h.source()).token, reopened.token); assert.equal(h.context.scenePreviewDraftEpoch, 7);
+  h.doc.sourcePath = h.state.activeEditSource = 'documents/scenes/other.json';
+  assert.notEqual((await h.source()).token, reopened.token);
+  assert.equal(h.documentSession.epoch, 7);
 });
 test('creation, block editing, nonJSON, busy or disabled author mode cannot supply a preview snapshot', async () => {
   for (const change of [h => { h.state.isCreating = true; }, h => { h.state.isEditing = false; }, h => { h.state.editInputMode = 'fields'; }, h => { h.state.activeEditSource = 'documents/scene.md'; }, h => h.setBusy(true), h => h.setEditable(false)]) {
     const h = sourceFixture(); change(h); assert.equal(await h.source(), null);
   }
 });
-test('the runtime read-only 3D source functions have no composition, World, HTTP or Save calls', () => {
-  const source = runtimeSource.slice(runtimeSource.indexOf('function scene3DSourceContext()'), runtimeSource.indexOf('\nasync function applySceneCompositionOverrideDraft'));
+test('preview becomes unavailable when the selection or registered source no longer matches', async () => {
+  for (const change of [
+    h => { h.state.activeEditPath = 'other'; },
+    h => { h.doc.sourcePath = 'documents/scenes/other.json'; },
+    h => { h.state.activeEditSource = 'documents/scenes/other.json'; },
+  ]) {
+    const h = sourceFixture(), initial = await h.source();
+    assert.equal(h.flags().editable, true);
+    change(h);
+    assert.equal(h.flags().editable, false);
+    assert.equal(await h.source(), null);
+    assert.notEqual(h.flags().sourceToken, initial.token);
+  }
+});
+test('the runtime read-only 3D source functions have no composition, World, HTTP or Save calls', async () => {
+  await exclude('engine/editor-scene-source.mjs', /^(?!engine\/)|editor-scene-operations|editor-save|world-build|scene-composition/);
+  const source = await fs.readFile(new URL('../../engine/editor-scene-source.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /fetch\s*\(|\.request\s*\(|applyScene|prepareScene|saveEdit|setBusy\s*\(/);
-  assert.match(runtimeSource, /scene3d:\s*\{ getContext: scene3DSourceContext, getSource: getScene3DSourceSnapshot, locateSource: locateScene3DSource \}/);
+  await assertSpatialPorts();
 });

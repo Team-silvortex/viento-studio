@@ -1,22 +1,19 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
 import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
-const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
 const copy = value => JSON.parse(JSON.stringify(value));
 const moduleId = 'org.viento.scene-physics2d';
 function fixture(settings, missing = false) {
-  const registry = createStudioModuleRegistry(), mounts = [], refreshed = [];
-  const bindings = { createStudioModuleRegistry: () => ({ plan: (profile, options) => registry.plan(copy(profile), copy(options)) }), setupSettings: async () => settings };
+  const mounts = [], refreshed = [];
+  const bindings = { setupSettings: async () => settings };
   const factories = { world: 'setupWorldBrowser', build: 'setupProjectBuild', media: 'setupMediaEditor', project: 'setupProjectSettings',
     export: 'setupExport', audio: 'setupSceneAudio', animation: 'setupSceneAnimation', physics: 'setupScenePhysics2D' };
   for (const [name, setup] of Object.entries(factories)) if (!missing || name !== 'physics') bindings[setup] = ports => {
     mounts.push({ name, ports }); return { refresh: () => refreshed.push(name), setAvailable() {} };
   };
-  const context = vm.createContext(bindings);
-  vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
-  return { mounts, refreshed, setup: options => context.setupStudioSystem(options) };
+  const setupStudioSystem = createStudioAssembly(bindings);
+  return { mounts, refreshed, setup: setupStudioSystem };
 }
 
 test('physics authoring is a separate module with only document dependency and no implicit simulation capability', () => {

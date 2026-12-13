@@ -1,5 +1,11 @@
 // Open a restored copy of the timeline fixture. Observe the actual browser
 // player and Web Audio scheduling, without substituting frames or clocks.
+// --mix appends C003 to the two-cut sample. --tracks starts from the saved
+// C003 workspace and appends C004 with independently positioned audio.
+// --layers opens C004 and appends C005 with captions and visual overlays.
+// --motion opens C005 and appends C006 with animated layers and two transitions.
+// --render restores C006, cancels a job and downloads a finished local MP4.
+// --delivery renders C006 and C007 and reviews and packages a saved master.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -16,7 +22,7 @@ import { editorPorts } from './helpers/platformer-editor.mjs';
 
 function observePlayback() {
   const events = [], transitions = [], contexts = new Set();
-  const nodeIds = new WeakMap(), gains = [], taps = [];
+  const nodeIds = new WeakMap(), gains = [], taps = [], envelopes = [];
   // Observe PCM after the real gain without routing a second copy to the device.
   const samples = new Float32Array(256);
   function peak() {
@@ -30,13 +36,28 @@ function observePlayback() {
   }
   const createGain = AudioContext.prototype.createGain;
   AudioContext.prototype.createGain = function (...args) {
-    const master = Reflect.apply(createGain, this, args);
+    const node = Reflect.apply(createGain, this, args);
+    // Only the first gain in this context feeds the output. Tapping the cue
+    // gains too would count a muted signal that never reached the master.
+    if (gains.some(master => master.context === this)) {
+      const points = [];
+      envelopes.push(points);
+      for (const method of ['setValueAtTime', 'linearRampToValueAtTime']) {
+        const native = node.gain[method];
+        node.gain[method] = function (value, time) {
+          const result = Reflect.apply(native, this, [value, time]);
+          points.push({ method, value, time });
+          return result;
+        };
+      }
+      return node;
+    }
     const tap = this.createAnalyser();
     tap.fftSize = samples.length;
-    master.connect(tap);
+    node.connect(tap);
     taps.push(tap);
-    gains.push(master);
-    return master;
+    gains.push(node);
+    return node;
   };
   let id = 0;
   for (const type of ['start', 'stop']) {
@@ -58,8 +79,12 @@ function observePlayback() {
     const bar = document.querySelector('#filmPlayBar');
     if (!bar) return null;
     const { state, frame, clipId, sourceFrame, audioCount } = bar.dataset;
-    const media = document.querySelector('#filmPlayMonitor :is(img,video)');
-    return { state, peak: peak(), audioClock: taps.at(-1)?.context.currentTime, frame: Number(frame), clipId, sourceFrame: Number(sourceFrame), audioCount: Number(audioCount),
+    const canvas = document.querySelector('#filmPlayCanvas');
+    const media = document.querySelector(canvas ? '#filmPlayBase :is(img,video)' : '#filmPlayMonitor :is(img,video)');
+    const composite = canvas ? { layerCount: Number(bar.dataset.layerCount),
+      layers: Array.from(canvas.querySelectorAll('.film-layer'), layer => layer.dataset.layerId),
+      ...window.playbackProbe?.motion?.(bar, canvas) } : {};
+    return { ...composite, state, peak: peak(), audioClock: taps.at(-1)?.context.currentTime, frame: Number(frame), clipId, sourceFrame: Number(sourceFrame), audioCount: Number(audioCount),
       kind: media?.tagName, loaded: media?.naturalWidth > 0 || media?.readyState >= 2, muted: media?.muted };
   };
   function sample() {
@@ -71,15 +96,21 @@ function observePlayback() {
   new MutationObserver(sample).observe(document.body, {
     subtree: true, attributes: true, attributeFilter: ['data-state', 'data-frame'],
   });
-  window.playbackProbe = { snapshot, events, transitions,
+  window.playbackProbe = { snapshot, events, transitions, envelopes,
     contexts: () => [...contexts].map(c => c.state),
     levels: () => gains.filter(node => node.context.state === 'running').map(node => node.gain.value) };
 }
 
 const binary = process.env.VIENTO_TEST_ARCHIVE_BINARY;
 assert.ok(binary && path.isAbsolute(binary), 'Set VIENTO_TEST_ARCHIVE_BINARY to the desktop archive tool.');
-const sample = process.argv[3] ? path.resolve(process.argv[3])
-  : fileURLToPath(new URL('../../docs/test-results/film-timeline/Last%20Train.viento.zip', import.meta.url));
+const args = process.argv.slice(3);
+const modes = ['--mix','--tracks','--layers','--motion','--render','--delivery'];
+const [mix, tracks, layers, motion, render, delivery] = modes.map(mode => args.includes(mode));
+assert.ok(modes.filter(mode => args.includes(mode)).length <= 1, 'Choose a single playback mode.');
+const archive = args.find(arg => !modes.includes(arg));
+const fixtureDir = render || delivery ? 'film-motion' : motion ? 'film-layers' : layers ? 'film-audio-tracks' : tracks ? 'film-mix' : 'film-timeline';
+const sample = archive ? path.resolve(archive)
+  : fileURLToPath(new URL('../../docs/test-results/' + fixtureDir + '/Last%20Train.viento.zip', import.meta.url));
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-play-project-'));
 const output = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-play-evidence-'));
 const cleanups = [], fixture = { after: fn => cleanups.push(fn) };
@@ -89,7 +120,7 @@ const el = selector => 'document.querySelector(' + JSON.stringify(selector) + ')
 const state = "(await import('/web/modules/app-state.js')).appState";
 const near = (value, expected) => assert.ok(Math.abs(value - expected) < 0.005, value + ' differs from ' + expected);
 let browser;
-try {
+async function exercise() {
   report.sampleSha256 = hash(await fs.readFile(sample));
   report.archiveToolSha256 = hash(await fs.readFile(binary));
   const { stdout } = await promisify(execFile)(binary, ['import', sample, temporary]);
@@ -99,7 +130,8 @@ try {
   const record = documents.find(doc => doc.sourcePath === 'documents/episodes/platform.json');
   const original = await read(record.sourcePath);
   const cuts = JSON.parse(original).cuts;
-  assert.deepEqual(cuts.map(c => c.id), ['C001', 'C002']);
+  const expectedCuts = ['C001','C002','C003','C004','C005','C006'].slice(0, render || delivery ? 6 : motion ? 5 : layers ? 4 : tracks ? 3 : 2);
+  assert.deepEqual(cuts.map(c => c.id), expectedCuts);
   browser = await openBuildEditor({ fixture, temporary, author, output, report });
   const { click, call, ready, evaluate, capture, authors } = browser;
   const value = selector => evaluate(el(selector) + '.value');
@@ -113,7 +145,7 @@ try {
     await dispatch('#filmPlaySeek', frame, 'input');
     await dispatch('#filmPlaySeek', frame, 'change');
   };
-  const { openDocument, leaveEditor } = editorPorts(browser, { wait, read });
+  const { openDocument, leaveEditor, savedIdle } = editorPorts(browser, { wait, read });
   const probe = expr => evaluate('window.playbackProbe.' + expr);
   const snapshot = () => probe('snapshot()');
   const at = async (frame, clipId, sourceFrame) => {
@@ -132,9 +164,9 @@ try {
   }
   const play = async () => { await toggle(); await playback('playing'); };
   const pause = async () => { await toggle(); await playback('paused'); };
-  const open = async () => {
+  const open = async (expected = original) => {
     await openDocument(record);
-    assert.equal(await value('#docSourceEditor'), original);
+    assert.equal(await value('#docSourceEditor'), expected);
     await click('#filmEpisodeBtn');
     await click('#filmEpisodeCheck');
     await ready('#filmEpisodeApply');
@@ -179,6 +211,42 @@ try {
 
   await wait(() => evaluate("document.readyState==='complete' && " + state + '.editBackendAvailable'), 'editor');
   await evaluate('(' + observePlayback.toString() + ')()');
+  const locale = language => evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(language) + ')');
+  if (delivery) {
+    const { exerciseFilmDelivery } = await import('./helpers/film-delivery-browser.mjs');
+    await exerciseFilmDelivery({ browser, report, record, read, original, output, temporary, binary,
+      open, savedIdle, leaveEditor, dispatch, locale });
+    report.deliveryDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-delivery-browser.mjs', import.meta.url)));
+    return;
+  }
+  if (render) {
+    const { exerciseFilmRender } = await import('./helpers/film-render-browser.mjs');
+    await exerciseFilmRender({ browser, report, record, read, original, output,
+      open, leaveEditor, dispatch, seek, play, playback, version, locale });
+    report.renderDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-render-browser.mjs', import.meta.url)));
+    return;
+  }
+  if (motion) {
+    const { exerciseFilmMotion } = await import('./helpers/film-motion-browser.mjs');
+    await exerciseFilmMotion({ browser, report, record, read, original, output, temporary, binary,
+      open, savedIdle, leaveEditor, dispatch, seek, play, pause, playback, version, probe, locale });
+    report.motionDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-motion-browser.mjs', import.meta.url)));
+    return;
+  }
+  if (layers) {
+    const { exerciseFilmLayers } = await import('./helpers/film-layers-browser.mjs');
+    await exerciseFilmLayers({ browser, report, record, read, original, output, temporary, binary,
+      open, savedIdle, leaveEditor, dispatch, seek, play, pause, playback, version, probe, locale });
+    report.layersDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-layers-browser.mjs', import.meta.url)));
+    return;
+  }
+  if (tracks) {
+    const { exerciseAudioTracks } = await import('./helpers/film-audio-tracks-browser.mjs');
+    await exerciseAudioTracks({ browser, report, record, read, original, output, temporary, binary,
+      open, savedIdle, leaveEditor, dispatch, seek, play, playback, version, probe, locale });
+    report.tracksDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-audio-tracks-browser.mjs', import.meta.url)));
+    return;
+  }
   await open();
   const baseline = await authors();
   await play();
@@ -200,7 +268,6 @@ try {
   assert.equal(await evaluate(movie + '.muted'), true);
   assert.equal(report.seek.audioCount, 1);
   const top = () => evaluate(el('#filmEpisodeBody') + '.scrollTo({top:0,behavior:"instant"})');
-  const locale = language => evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(language) + ')');
   await top();
   await capture('playhead.png');
   await locale('en');
@@ -324,7 +391,19 @@ try {
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.posts, []);
   assert.deepEqual(report.saves, []);
-  report.checks.push('No saves, game builds or browser exceptions. All ' + Object.keys(baseline).length + ' author files and the original archive retained their hashes.');
+  report.checks.push('The read-only passes issued no saves or game builds and raised no browser exceptions. All ' + Object.keys(baseline).length + ' author files and the original archive retained their hashes.');
+  if (mix) {
+    const { exerciseFilmMix } = await import('./helpers/film-mix-browser.mjs');
+    await exerciseFilmMix({ browser, report, record, read, original, output, temporary, binary,
+      open, savedIdle, leaveEditor, dispatch, seek, play, playback, version, probe, locale });
+    report.mixDriverSha256 = hash(await fs.readFile(new URL('./helpers/film-mix-browser.mjs', import.meta.url)));
+  }
+}
+try {
+  await exercise();
+  assert.equal(hash(await fs.readFile(sample)), report.sampleSha256);
+  assert.deepEqual(report.errors, []);
+  assert.deepEqual(report.posts, []);
   report.driverSha256 = hash(await fs.readFile(new URL(import.meta.url)));
   report.status = 'passed';
 } catch (error) {

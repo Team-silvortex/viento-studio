@@ -18,6 +18,7 @@ globalThis.document = {
   createDocumentFragment: () => new Element('fragment'),
 };
 const helpers = await import('../../web/modules/app-helpers.js');
+const { buildHeroSkillCards } = await import('../../web/modules/app-viento-presentation.js');
 const { renderHeroBanner, refreshHeroBannerLabels } = await import('../../web/modules/app-render.js');
 
 function hero(overrides = {}) {
@@ -52,8 +53,8 @@ async function render(surface, doc) {
   }
   if (surface === 'list') return helpers.createDocButton(doc).querySelector('img');
   const h = await editorHarness(helpers);
-  if (surface === 'skill') return h.runtime.buildHeroSkillCards(doc).querySelector('img');
-  h.runtime.renderGallery(doc.heroImages, doc.title);
+  if (surface === 'skill') return buildHeroSkillCards(doc).querySelector('img');
+  h.runtime.documentView.gallery(doc.heroImages, doc.title);
   return h.element('heroGallery').querySelector('img');
 }
 

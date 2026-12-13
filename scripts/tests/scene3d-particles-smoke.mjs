@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -75,7 +76,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-environment'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-environment'));assertScene3DRegistry(system);
  assert.ok(system.plan.requests.every(item=>item.status==='supported'));const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const columns=async()=>{const actual=await evaluate("Object.fromEntries(['CameraPositionX','CameraTargetX','LightDirectionX','Near','Background','Fov','LightColor','LightEnergy'].map(s=>{const e=document.querySelector('#scene3dEnvironment'+s).closest('fieldset').querySelector('.scene3d-environment-inputs');return[s,getComputedStyle(e).gridTemplateColumns.split(/\\s+/).length];}))");
   assert.deepEqual(actual,{CameraPositionX:3,CameraTargetX:3,LightDirectionX:3,Near:2,Background:1,Fov:1,LightColor:1,LightEnergy:1});(report.columnChecks||=[]).push({viewport:await evaluate('innerWidth'),columns:actual});};

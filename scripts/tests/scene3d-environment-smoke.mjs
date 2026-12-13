@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -75,7 +76,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-environment'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-environment'));assertScene3DRegistry(system);
  assert.ok(system.plan.requests.every(item=>item.status==='supported'));const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const columns=async()=>{const actual=await evaluate("Object.fromEntries(['CameraPositionX','CameraTargetX','LightDirectionX','Near','Background','Fov','LightColor','LightEnergy'].map(s=>{const e=document.querySelector('#scene3dEnvironment'+s).closest('fieldset').querySelector('.scene3d-environment-inputs');return[s,getComputedStyle(e).gridTemplateColumns.split(/\\s+/).length];}))");
   assert.deepEqual(actual,{CameraPositionX:3,CameraTargetX:3,LightDirectionX:3,Near:2,Background:1,Fov:1,LightColor:1,LightEnergy:1});(report.columnChecks||=[]).push({viewport:await evaluate('innerWidth'),columns:actual});};
@@ -97,7 +98,7 @@ try {
  await environmentOpen();assert.deepEqual(await evaluate("['CameraPositionX','CameraPositionY','CameraPositionZ'].map(s=>Number(document.querySelector('#scene3dEnvironment'+s).value))"),scene.camera.position);
  assert.equal(await evaluate("document.querySelector('#scene3dEnvironmentApply').disabled"),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dEnvironmentReview')).display"),'none');
  await click('#scene3dEnvironmentBackgroundSelected');await check();assert.equal(await evaluate("document.querySelector('#scene3dEnvironmentApply').disabled"),true);await environmentClose();
- report.steps.push('Actual eleven-module, twenty-seven-capability runtime mounts the independent environment form. WebGL2 software/hardware identity is recorded. A real temporary orbit changes GPU pixels but does not populate the author-camera form or alter source. Unchanged explicit background cannot authorize Apply.');
+ report.steps.push('The HTTP runtime mounts the independent environment form. WebGL2 software/hardware identity is recorded. A real temporary orbit changes GPU pixels but does not populate the author-camera form or alter source. Unchanged explicit background cannot authorize Apply.');
 
  await environmentOpen();await click('#scene3dEnvironmentClipSelected');await formSet('Near',2000);await formSet('Far',3000);await check();await enabled('#scene3dEnvironmentApply');
  const atomicClip=decode(await reviewedSource());assert.equal(atomicClip.camera.near,2000);assert.equal(atomicClip.camera.far,3000);assert.deepEqual(atomicClip.objects,scene.objects);await environmentClose();

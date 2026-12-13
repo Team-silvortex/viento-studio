@@ -1,24 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
+import { docTransportHarness } from './doc-transport-harness.mjs';
 import { editorHarness } from './editor-harness.mjs';
 const apiPath = '/api/scene-animation-targets';
 
 test('animation targets transport uses its own read endpoint and keeps the sanitized token out of the body', async () => {
-  const source = (await fs.readFile(new URL('../../web/modules/app-doc-service.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
-  const calls = [], result = { format: 'viento-scene-animation-targets' }; let token = ' secret\r\n-token ';
-  const storage = { getItem(key) { assert.equal(key, 'doc-api-token'); return token; } };
-  const context = vm.createContext({ window: { localStorage: storage }, localStorage: storage, SCENE_ANIMATION_TARGETS_API_PATH: apiPath, t: key => key,
-    fetchJsonApiRequest: async (...args) => { calls.push(args); return { payload: result }; } });
-  vm.runInContext(source, context);
+  const result = { format: 'viento-scene-animation-targets' }; let token = ' secret\r\n-token ';
+  const { calls, transport } = await docTransportHarness({
+    SCENE_ANIMATION_TARGETS_API_PATH: apiPath, payload: result, getToken: () => token,
+  });
   const payload = { sceneObjectId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' };
-  assert.equal(await context.inspectSceneAnimationTargets(payload), result);
+  assert.equal(await transport.inspectSceneAnimationTargets(payload), result);
   assert.equal(calls[0][0], apiPath); assert.equal(calls[0][1].method, 'POST'); assert.equal(calls[0][1].headers.Authorization, 'Bearer secret-token');
   assert.equal(calls[0][1].headers['Content-Type'], 'application/json'); assert.deepEqual(JSON.parse(calls[0][1].body), payload);
   assert.equal(calls[0][2], 45000); assert.equal(calls[0][3], '读取动画目标'); assert.ok(!calls[0][1].body.includes('secret-token'));
-  token = ''; await context.inspectSceneAnimationTargets(payload); assert.equal(calls[1][1].headers.Authorization, undefined);
+  token = ''; await transport.inspectSceneAnimationTargets(payload); assert.equal(calls[1][1].headers.Authorization, undefined);
 });
 
 test('runtime gates target selection independently from core animation field editing and other author capabilities', async () => {

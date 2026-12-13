@@ -15,7 +15,6 @@ export const appState = {
   activeTab: 'all',
   generatedStatus: '',
   editInputMode: 'source',
-  editBlockDrafts: [],
   editHasUnsavedChanges: false,
   isSidebarCollapsed: false,
   mode: 'browse',
@@ -403,7 +402,8 @@ export const TAB_DEFINITIONS = localize([
   { id: 'other', label: '其他' },
 ]);
 
-export const CATEGORY_LABELS = localize({
+// Authored labels shadow localized defaults for one accepted project index.
+export const CATEGORY_LABELS = Object.create(localize({
   document: '档案',
   character: '角色',
   place: '地点',
@@ -421,7 +421,7 @@ export const CATEGORY_LABELS = localize({
   template: '模板',
   root: '项目文档',
   other: '其他',
-});
+}));
 
 export const CATEGORY_TAG = {
   document: 'other',

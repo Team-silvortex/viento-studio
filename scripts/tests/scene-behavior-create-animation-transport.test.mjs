@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
+import { docTransportHarness } from './doc-transport-harness.mjs';
 import { editorHarness } from './editor-harness.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
@@ -66,13 +65,10 @@ test('creation directory failures propagate unchanged without consulting a saved
 });
 
 test('the actual creation runtime port reaches the existing authenticated readonly animation transport with only a saved scene identity', async () => {
-  const source = (await fs.readFile(new URL('../../web/modules/app-doc-service.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
-  const calls = [], directory = { format: 'viento-scene-animation-directory', status: 'empty' };
-  const storage = { getItem: key => { assert.equal(key, 'doc-api-token'); return ' first-creation-token '; } };
-  const transport = vm.createContext({ SCENE_ANIMATION_DIRECTORY_API_PATH: apiPath, window: { localStorage: storage }, localStorage: storage,
-    t: key => key, fetchJsonApiRequest: async (...args) => { calls.push(args); return { payload: directory }; } });
-  vm.runInContext(source, transport);
+  const directory = { format: 'viento-scene-animation-directory', status: 'empty' };
+  const { calls, transport } = await docTransportHarness({
+    SCENE_ANIMATION_DIRECTORY_API_PATH: apiPath, payload: directory, getToken: () => ' first-creation-token ',
+  });
   const h = await runtimeFixture({ inspect: payload => transport.inspectSceneAnimationDirectory(payload) });
   for (const selectedScene of [sceneId, otherSceneId]) {
     const payload = { sceneObjectId: selectedScene };

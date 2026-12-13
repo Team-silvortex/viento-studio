@@ -1,14 +1,11 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import {createStudioModuleRegistry} from '../../engine/studio-modules.mjs';
-const source=await fs.readFile(new URL('../../web/modules/app-studio-system.js',import.meta.url),'utf8'),copy=x=>JSON.parse(JSON.stringify(x));
-function harness(){const registry=createStudioModuleRegistry(),mounts=[],editMounts=[],usageMounts=[];let refreshed=0,editRefreshed=0,usageRefreshed=0;
- const bindings={createStudioModuleRegistry:()=>({plan:(p,o)=>registry.plan(copy(p),copy(o))}),setupSettings:async()=>{},setupScriptUsage:ports=>{usageMounts.push(ports);return{refresh:()=>usageRefreshed++};},setupAnimationStateScriptEdit:ports=>{editMounts.push(ports);return{refresh:()=>editRefreshed++};},setupScriptCreate:ports=>{mounts.push(ports);return{refresh:()=>refreshed++};}};
+function harness(){const mounts=[],editMounts=[],usageMounts=[];let refreshed=0,editRefreshed=0,usageRefreshed=0;
+ const bindings={setupSettings:async()=>{},setupScriptUsage:ports=>{usageMounts.push(ports);return{refresh:()=>usageRefreshed++};},setupAnimationStateScriptEdit:ports=>{editMounts.push(ports);return{refresh:()=>editRefreshed++};},setupScriptCreate:ports=>{mounts.push(ports);return{refresh:()=>refreshed++};}};
  for(const name of ['setupWorldBrowser','setupProjectBuild','setupProjectSettings','setupExport','setupMediaEditor'])bindings[name]=()=>({setAvailable(){}});
- const context=vm.createContext(bindings);vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace('export async function','async function'),context);
- return{setup:o=>context.setupStudioSystem(o),mounts,editMounts,usageMounts,get usageRefreshed(){return usageRefreshed;},get refreshed(){return refreshed;},get editRefreshed(){return editRefreshed;}};
+ const setupStudioSystem = createStudioAssembly(bindings);
+ return{setup: setupStudioSystem,mounts,editMounts,usageMounts,get usageRefreshed(){return usageRefreshed;},get refreshed(){return refreshed;},get editRefreshed(){return editRefreshed;}};
 }
 test('script starter has independent frozen source ports and works without build or behavior services',async()=>{
  const h=harness(),ports={getContext(){},createDraft(){}},system=await h.setup({ports:{scripts:ports}});assert.equal(h.mounts.length,1);assert.ok(Object.isFrozen(h.mounts[0]));assert.equal(h.mounts[0].createDraft,ports.createDraft);assert.deepEqual(Object.keys(h.mounts[0]).sort(),Object.keys(ports).sort());

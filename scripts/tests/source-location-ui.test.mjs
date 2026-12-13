@@ -216,6 +216,19 @@ test('legacy links retain document navigation and malformed locations never sele
   await assert.rejects(h.runtime.openBuildSource('documents/missing.json', location()), /unavailable/);
 });
 
+test('ambiguous catalog paths cannot redirect legacy or precise links to another source', async () => {
+  const h = await harness(), other = h.addDoc();
+  h.state.docs.push({ ...other, sourcePath: 'documents/scenes/wrong.json' });
+  h.runtime.rebuildDocPathCaches(h.state.docs);
+  h.begin(source, digest(source)); h.source.setSelectionRange(2, 5);
+  for (const target of [null, location(source, other.sourcePath)]) {
+    assert.equal(await h.runtime.openBuildSource(other.sourcePath, target), false);
+    assert.equal(h.state.activePath, h.doc.path); assert.equal(h.state.activeEditSource, h.doc.sourcePath);
+    assert.deepEqual([h.source.selectionStart, h.source.selectionEnd], [2, 5]);
+  }
+  assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+});
+
 test('source navigation messages and scene declaration links have English and Japanese translations', () => {
   for (const key of ['已打开文档，但无法精确定位来源。请刷新构建或场景预览后重试。',
     '当前文档有未保存草稿，已保留内容和光标；请保存或取消修改后再定位来源。', '已定位来源字段：{0}',
@@ -256,8 +269,10 @@ test('draft source navigation selects current unsaved Unicode/CRLF text and rest
   const draft = source.replace('旅人😀', '草稿😀🌿').replace('160', '250');
   h.source.value = normalize(draft); h.runtime.refreshEditSessionDirtyState();
   const info = { ...location(draft, h.doc.sourcePath, '250'), previewDraft: true };
-  const opened = await h.runtime.openBuildSource(h.doc.sourcePath, info);
+  let current = true;
+  const opened = await h.runtime.openBuildSource(h.doc.sourcePath, info, { isCurrent: () => current });
   assert.equal(selected(h), '250'); assert.equal(h.runtime.getSourceEditorContent(), draft);
+  current = false; // The preview closes normally after the editor accepts the location.
   h.source.setSelectionRange(0, 0); assert.equal(opened.focus(), true); assert.equal(selected(h), '250');
   assert.equal(opened.focus(), false); assert.equal(h.state.editHasUnsavedChanges, true);
   assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
@@ -298,6 +313,25 @@ test('draft source hash and deferred focus cannot overwrite or steal focus from 
     assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
   }
 });
+
+for (const reason of ['caller cancellation', 'user interaction']) {
+  test(`draft navigation respects ${reason} while hashing unchanged text`, async () => {
+    const hash = deferred(), draft = source.replace('160', '250');
+    const h = await harness({ crypto: { subtle: { digest: () => hash.promise } } });
+    h.begin(source, digest(source)); h.source.value = normalize(draft); h.runtime.refreshEditSessionDirtyState();
+    const target = { ...location(draft, h.doc.sourcePath, '250'), previewDraft: true };
+    let current = true;
+    h.source.setSelectionRange(4, 9); h.source.scrollTop = 31;
+    const pending = h.runtime.openBuildSource(h.doc.sourcePath, target, { isCurrent: () => current });
+    if (reason === 'caller cancellation') current = false;
+    else h.runtime.markSourceInteraction();
+    hash.resolve(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(draft)));
+    assert.equal(await pending, false);
+    assert.deepEqual([h.source.selectionStart, h.source.selectionEnd], [4, 9]); assert.equal(h.source.scrollTop, 31);
+    assert.equal(h.runtime.getSourceEditorContent(), draft); assert.equal(h.state.editHasUnsavedChanges, true);
+    assert.equal(h.reads.length, 0); assert.equal(h.writes.length, 0);
+  });
+}
 
 test('unchanged editor UI refreshes do not invalidate a pending draft hash or its later focus', async () => {
   const pending = deferred(); const h = await harness({ crypto: { subtle: { digest: () => pending.promise } } });
@@ -439,6 +473,18 @@ test('only explicit diagnostic navigation binds a normalized snapshot after owne
   assert.equal(h.writes.length, beforeWrites);
 });
 
+test('source navigation snapshots the requested field and nested range before reading', async () => {
+  const read = deferred(), h = await diagnosticHarness({ read: () => read.promise });
+  const target = location(), replacement = location(source, h.doc.sourcePath, '"旅人😀"', '/title');
+  const pending = h.runtime.openBuildSource(h.doc.sourcePath, target, diagnosticContext());
+  target.propertyPath = replacement.propertyPath;
+  Object.assign(target.sourceRange, replacement.sourceRange);
+  read.resolve({ content: source, version: '2' });
+  opened(await pending);
+  assert.equal(selected(h), '160'); assert.equal(h.snapshots[0].propertyPath, '/actors/0/speed');
+  assert.equal(h.reads.length, 1); assert.equal(h.writes.length, 0);
+});
+
 test('stale approximate and unavailable diagnostics keep their explicit state without an exact range', async () => {
   for (const status of ['stale', 'approximate', 'unavailable']) {
     const content = status === 'stale' ? source.replace('160', '240') : source;
@@ -509,11 +555,14 @@ test('problem result ownership is checked before navigation and again after sour
   assert.equal(await idle.runtime.openBuildSource(idle.doc.sourcePath, location(), { isCurrent: () => current }), false);
   assert.equal(idle.reads.length, 0);
   const read = deferred(), h = await harness({ read: () => read.promise }); current = true;
+  h.begin(source, digest(source)); h.runtime.setEditorStatus('Previous source status');
   const before = h.doc._sourceCachedText;
   const pending = h.runtime.openBuildSource(h.doc.sourcePath, location(), { isCurrent: () => current });
+  assert.equal(h.state.isLoadingSource, true);
   current = false; read.resolve({ content: source, version: 'obsolete-task' });
   assert.equal(await pending, false);
   assert.equal(h.doc._sourceCachedText, before); assert.equal(h.state.isLoadingSource, false);
+  assert.equal(h.element('docEditStatus').textContent, 'Previous source status');
   assert.equal(h.writes.length, 0);
 });
 
@@ -556,6 +605,23 @@ test('stepping across documents preflights destination bytes, then selects the c
   assert.equal(h.writes.length, 0); assert.equal(h.state.editHasUnsavedChanges, false);
 });
 
+test('a newer navigation supersedes a cross-file preflight even with both callers still active', async () => {
+  const read = deferred(), h = await harness({ read: ({ pathValue }) => pathValue.endsWith('other.json')
+    ? read.promise : { content: source, version: digest(source) } });
+  const other = h.addDoc(), context = { stepCurrent: () => true, isCurrent: () => true };
+  opened(await h.runtime.openBuildSource(h.doc.sourcePath, location()));
+  const pending = h.runtime.openBuildSource(other.sourcePath, location(source, other.sourcePath), context);
+  assert.equal(h.reads.length, 2);
+  const title = location(source, h.doc.sourcePath, '"旅人😀"', '/title');
+  const newer = await h.runtime.openBuildSource(h.doc.sourcePath, title);
+  opened(newer); assert.equal(selected(h), '"旅人😀"');
+  assert.equal(h.reads[1].signal.aborted, true);
+  read.resolve({ content: source, version: digest(source) });
+  assert.equal(await pending, false); assert.equal(h.state.activePath, h.doc.path);
+  assert.equal(selected(h), '"旅人😀"'); assert.equal(newer.focus(), true);
+  assert.equal(other._sourceCachedText, 'other cached text'); assert.equal(h.writes.length, 0);
+});
+
 test('late, externally changed or unavailable destinations leave the current file and caret untouched', async () => {
   for (const mode of ['stale', 'task', 'editor', 'draft', 'missing', 'interaction']) {
     const pause = deferred();
@@ -577,4 +643,113 @@ test('late, externally changed or unavailable destinations leave the current fil
     assert.equal(selected(h), '160'); assert.equal(doc._sourceCachedText, 'other cached text');
     assert.equal(h.runtime.getSourceEditorContent(), source); assert.equal(h.writes.length, 0);
   }
+});
+
+test('new user input cancels a pending saved-source read immediately and keeps the current selection', async () => {
+  const read = deferred(), h = await harness({ read: () => read.promise });
+  h.begin(source, digest(source)); h.runtime.setEditorStatus('Ready');
+  const pending = h.runtime.openBuildSource(h.doc.sourcePath, location());
+  h.source.setSelectionRange(3, 6); h.runtime.markSourceInteraction();
+  assert.equal(h.reads[0].signal.aborted, true);
+  assert.equal(h.state.isLoadingSource, false);
+  assert.equal(h.element('docEditStatus').textContent, 'Ready');
+  read.resolve({ content: source, version: 'ignored' });
+  assert.equal(await pending, false);
+  assert.deepEqual([h.source.selectionStart, h.source.selectionEnd], [3, 6]);
+  assert.equal(h.writes.length, 0);
+});
+
+test('a mismatched workspace retires pending navigation before it can load a reused source path', async () => {
+  const read = deferred(), h = await harness({ read: () => read.promise });
+  h.state.workspace = { ...h.state.workspace, id: 'original' };
+  h.begin(source, digest(source));
+  h.runtime.logRuntimeErrorOrMessage = () => {};
+  h.runtime.loadDocIndexPayload = async () => ({ payload: { workspace: { id: 'other' }, docs: [h.doc] } });
+  const pending = h.runtime.openBuildSource(h.doc.sourcePath, location());
+  await assert.rejects(h.runtime.loadData({ throwOnError: true }), /目录不属于/);
+  assert.ok(h.reads[0].signal.aborted);
+  read.resolve({ content: 'wrong project', version: 'ignored' });
+  assert.equal(await pending, false);
+  assert.equal(await h.runtime.openBuildSource(h.doc.sourcePath, location()), false);
+  assert.equal(h.runtime.getCurrentEditContent(), source);
+  assert.equal(h.reads.length, 1);
+  assert.equal(h.writes.length, 0);
+});
+
+test('an abort handler starting a third navigation keeps its destination', async () => {
+  const read = deferred();
+  let newest;
+  const h = await harness({ read: ({ signal }) => {
+    if (h.reads.length > 1) return { content: source, version: 'newest' };
+    signal.addEventListener('abort', () => {
+      newest = h.runtime.openBuildSource(h.doc.sourcePath, location(source, h.doc.sourcePath, '"旅人😀"', '/title'));
+    });
+    return read.promise;
+  } });
+  const other = h.addDoc();
+  const first = h.runtime.openBuildSource(h.doc.sourcePath, location());
+  const second = h.runtime.openBuildSource(other.sourcePath, location(source, other.sourcePath));
+  read.resolve({ content: source, version: 'late' });
+  assert.equal(await first, false);
+  assert.equal(await second, false);
+  opened(await newest);
+  assert.equal(h.state.activePath, h.doc.path);
+  assert.equal(selected(h), '"旅人😀"');
+  assert.equal(h.reads.length, 2);
+});
+
+test('a source preload abort that navigates away cannot leave the editor busy', async () => {
+  const pending = deferred();
+  let newer;
+  const h = await harness({ read: ({ signal }) => {
+    signal.addEventListener('abort', () => { newer = h.runtime.openBuildSource(other.sourcePath); });
+    return pending.promise;
+  } });
+  const other = h.addDoc();
+  const first = h.runtime.syncDocEditorSource(h.doc);
+  const interrupted = h.runtime.openBuildSource(h.doc.sourcePath, location());
+  pending.resolve({ content: source, version: 'obsolete' });
+  assert.equal(await first, null);
+  assert.equal(await interrupted, false);
+  assert.equal(await newer, true);
+  assert.equal(h.state.activePath, other.path);
+  assert.equal(h.state.isLoadingSource, false);
+  assert.equal(h.reads.length, 1);
+});
+
+for (const entry of ['author', 'build']) {
+  test(entry + ' approval cannot invalidate a newer navigation started by the callback', async () => {
+    const h = await harness(), other = h.addDoc();
+    let newer;
+    const isCurrent = () => {
+      newer ??= h.runtime.openBuildSource(h.doc.sourcePath, location());
+      return true;
+    };
+    const pending = entry === 'author'
+      ? h.runtime.openAuthorSource(other.sourcePath, { sourceRevision: digest(source), isCurrent })
+      : h.runtime.openBuildSource(other.sourcePath, location(source, other.sourcePath), { isCurrent });
+    assert.equal(await pending, false);
+    opened(await newer);
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.equal(selected(h), '160');
+    assert.equal(h.reads.length, 1);
+  });
+}
+
+test('draft and composition share only the verified baseline and can retry a failed hash', async () => {
+  let attempts = 0;
+  const h = await harness({ crypto: { subtle: { digest: (...args) => {
+    if (++attempts === 1) return Promise.reject(Error('digest unavailable'));
+    return webcrypto.subtle.digest(...args);
+  } } } });
+  h.begin(source, digest(source));
+  const path = h.doc.sourcePath;
+  assert.equal(await h.runtime.getScenePreviewDraft(path), null);
+  await assert.rejects(h.runtime.getSceneCompositionSource(path), /digest unavailable/);
+  assert.equal((await h.runtime.getSceneCompositionSource(path)).baseSourceRevision, digest(source));
+  h.source.value += ' changed'; h.runtime.refreshEditSessionDirtyState();
+  const draft = await h.runtime.getScenePreviewDraft(path);
+  assert.equal(draft.content, h.runtime.getCurrentEditContent());
+  assert.equal(draft.baseSourceRevision, digest(source));
+  assert.equal(attempts, 2);
 });

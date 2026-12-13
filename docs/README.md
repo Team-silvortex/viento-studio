@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.3.9 source release](RELEASE_0.3.9.md) covers the second platformer, recovery and film editing. See [verification](test-results/release-0.3.9/README.md) and [installation status](STATUS.md). Previous release notes cover [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.0 source release](RELEASE_0.4.0.md) covers film rendering, version review, delivery and editor architecture. See [verification](test-results/release-0.4.0/README.md) and [installation status](STATUS.md). Previous release notes cover [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 
@@ -25,7 +25,9 @@ English is the primary language of the maintained guides. Linked `*.zh-CN.md` co
 | Export a document, whole project or original media | [Export](EXPORT.md) |
 | Reuse selected objects, assets and dependencies | [Resource packages](RESOURCE_PACKAGES.md) |
 | Locate project files, metadata, assets and caches | [Workspace layout](WORKSPACE_LAYOUT.md), [local storage](LOCAL_DATA_STORAGE.md) |
-| Plan characters, scripts, shots and production | [Film workflow](FILM_WORKFLOW.md) · [Shorts, handoff and review](FILM_SHORTS.md) · [Edit a timeline](FILM_TIMELINE.md) |
+| Plan characters, scripts, shots and production | [Film workflow](FILM_WORKFLOW.md) · [Shorts, handoff and review](FILM_SHORTS.md) · [Edit a timeline](FILM_TIMELINE.md) · [Mix cues](FILM_TIMELINE.md#mix-a-sound-cue) · [Arrange audio tracks](FILM_TIMELINE.md#place-independent-audio-tracks) · [Captions and compositing](FILM_TIMELINE.md#add-captions-and-overlays) · [Keyframes and transitions](FILM_TIMELINE.md#animate-layers-and-transition-between-shots) · [Six-cut example](test-results/film-motion/Last%20Train.viento.zip) |
+| Render a saved cut on Linux | [Render an MP4](FILM_TIMELINE.md#render-an-mp4-on-linux) · [Inspect a job through Lese](LESELANG_CONTROL.md#inspect-a-render-plan-or-job) · [Import for review](FILM_SHORTS.md#review-the-actual-cut) |
+| Compare versions and hand off a master | [Compare two movies](FILM_SHORTS.md#compare-two-movies) · [Download a delivery package](FILM_SHORTS.md#deliver-a-saved-master) · [Seven-cut example](test-results/film-delivery/README.md) |
 
 ## 2D authoring
 

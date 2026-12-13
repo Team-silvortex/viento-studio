@@ -41,13 +41,152 @@ node --test --test-concurrency=2 --test-reporter=tap scripts/tests/version.test.
 
 ## Film Shorts
 
-Follow the [Shorts verification record](test-results/film-shorts/README.md) to repeat the preset selector, episode authoring, Lese and archive checks. The test creates its own PNG, WAV and short MP4 input and verifies the restored files. Keep production acceptance and in-app rendering separate from this fixture.
+Follow the [Shorts verification record](test-results/film-shorts/README.md) to repeat the preset selector, episode authoring, Lese and archive checks. The test creates its own PNG, WAV and short MP4 input and verifies the restored files. The MP4 in this fixture comes from an external encoder. Run the separate rendering checks below for Studio output.
 
 For a [rough cut and version recovery check](test-results/film-timeline/README.md), run `node scripts/tests/film-timeline-smoke.mjs "$CHROME"` against the saved Shorts fixture. This checks actual source seeking, trims, splitting, moves, undo and redo, two saved versions, cue ranges, Lese and a second archive restore.
 
 For [continuous preview](test-results/film-playback/README.md) run `node scripts/tests/film-playback-smoke.mjs "$CHROME"`. It opens the two-cut workspace, samples real browser audio and checks that playback, Lese frame inspection and reopening preserve the author files.
 
+For [cue mixing](test-results/film-mix/README.md), run `node scripts/tests/film-playback-smoke.mjs "$CHROME" --mix`. This repeats the two-cut preview, measures the master signal after a volume change, checks the scheduled fades and exports and restores a third version.
+
+For [independent audio](test-results/film-audio-tracks/README.md), run `node scripts/tests/film-playback-smoke.mjs "$CHROME" --tracks`. It starts from the saved three-cut example, drags and trims audio, checks overlap, mute and cross-shot seeking, then saves, exports and restores C004.
+
+For [captions and compositing](test-results/film-layers/README.md), run `node scripts/tests/film-playback-smoke.mjs "$CHROME" --layers`. It uses C004 to author C005, checks both video clocks, visual order, bounds, subtitle timing and the three active sounds, then compares the saved edit with Lese, the v4 handoff and the restored archive.
+
+For [keyframes and transitions](test-results/film-motion/README.md), run `node scripts/tests/film-playback-smoke.mjs "$CHROME" --motion`. It starts with C005, inspects forward and reverse motion, compares real screenshot pixels during both transitions, tests frozen and continuing video, and checks timing against the native Lese worker, the v5 handoff and restored C006.
+
+For [local MP4 output](test-results/film-render/README.md), prepare the [Linux rendering tools](FILM_TIMELINE.md#prepare-the-local-editor) and Studio Core. The browser test also requires `VIENTO_TEST_ARCHIVE_BINARY` and `VIENTO_LESELANG_WORKER`. Set them to absolute paths to the [desktop archive tool](test-results/film-shorts/README.md#repeat-locally) and [native worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool). Run these checks from the repository root.
+
+```sh
+node --test scripts/tests/film-render-service.test.mjs scripts/tests/film-render-ui.test.mjs
+VIENTO_TEST_FILM_RENDER=1 node --test scripts/tests/film-render.test.mjs
+node scripts/tests/film-playback-smoke.mjs /opt/google/chrome/chrome --render
+node --test scripts/tests/film-delivery*.test.mjs
+node scripts/tests/film-playback-smoke.mjs /opt/google/chrome/chrome --delivery
+```
+
+For [film module boundaries](test-results/film-architecture/README.md), run the following without a renderer. These tests walk the import graph, resolve editor actions against changed inputs and check output publication and cancellation.
+
+```sh
+node --test scripts/tests/film-module-boundary.test.mjs scripts/tests/film-editor.test.mjs scripts/tests/film-output.test.mjs
+```
+
+The [delivery check](test-results/film-delivery/README.md) restores C006, returns two renders to review, compares them, records a master and checks both the recipient ZIP and a restored author archive. All edits happen in a disposable copy.
+
+The service tests use a substitute encoder for cancellation, conflicts, cleanup and file preservation. The opt-in command exercises the real renderer. In the browser, use the synthetic C006 workspace to check progress, cancellation, download and Lese plan and status reads. Compare the downloaded MP4 with the saved cut for frame count, dimensions, frame rate and audio timing. Confirm that earlier cuts and registered sources remain unchanged. Record skipped checks separately. This example cannot establish phone readability, display latency or production mastering quality.
+
 ## Mainline editor and Lese
+
+For [scene tools and the source editor](test-results/editor-scene/README.md), start with the local Rust core and Chrome. Set `VIENTO_GODOT_BIN` to the absolute path of Godot for the final command.
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-scene-*.test.mjs \
+  scripts/tests/scene-source-layout-host.test.mjs scripts/tests/scene-composition-*-host.test.mjs \
+  scripts/tests/scene3d-*-source-host.test.mjs scripts/tests/scene3d-system-ports.test.mjs \
+  scripts/tests/scene-existing-script-return-runtime.test.mjs scripts/tests/scene-script-return-save-wiring.test.mjs
+(
+  unset VIENTO_GODOT_BIN VIENTO_BEVY_BIN VIENTO_EXECUTION_BACKEND VIENTO_BEVY_RUST_CARGO
+  node scripts/tests/scene-source-layout-smoke.mjs
+  node scripts/tests/scene-composition-overrides-smoke.mjs
+  node scripts/tests/scene3d-transform-smoke.mjs
+)
+node scripts/tests/scene-existing-script-return-smoke.mjs
+```
+
+The browser drivers create disposable projects. The first three checks run without backend overrides. After applying an edit, compare the in-memory draft with the reviewed text and ensure the file stays unchanged until **Save**. Change the file externally before a second save and confirm the ordinary conflict prompt protects those bytes. For a behavior script, also check cancellation, a failed save and returning to the original selection.
+
+For [document creation and input modes](test-results/editor-creation/README.md), run
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-creation*.test.mjs \
+  scripts/tests/editor-templates.test.mjs scripts/tests/editor-session.test.mjs \
+  scripts/tests/editor-fields.test.mjs scripts/tests/editor-runtime.test.mjs
+node scripts/tests/editor-creation-smoke.mjs
+```
+
+The browser driver opens a temporary copy of the scene behavior example. Start **New** from a script, switch to the character template and try an invalid path with the keyboard shortcut and the toolbar. Edit a field, decline the next type change and check the path and source. Save, reload, edit paragraphs and fields and save again. Verify a single registration, the expected revision on the second write and exact preservation of untouched bytes. The controlled tests also delay template and field reads through a catalog refresh or a change of target.
+
+For [catalog retries and recent errors](test-results/editor-diagnostics/README.md), run
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-request-errors.test.mjs \
+  scripts/tests/editor-diagnostics.test.mjs scripts/tests/editor-language.test.mjs \
+  scripts/tests/request-lifecycle.test.mjs scripts/tests/doc-read-cancellation.test.mjs
+node scripts/tests/editor-diagnostics-smoke.mjs
+```
+
+The browser driver supplies two rounds of failed catalog reads. The last retry reaches the local server. Check that only this retry has `_cacheBust`, that switching languages does not add a request and that clearing the panel keeps the selected document.
+
+For [directory search and document presentation](test-results/document-catalog/README.md), run
+
+```sh
+node --test --test-concurrency=2 scripts/tests/document-catalog.test.mjs \
+  scripts/tests/document-directory.test.mjs scripts/tests/editor-filtering.test.mjs \
+  scripts/tests/viento-presentation.test.mjs scripts/tests/structured-render.test.mjs
+node scripts/tests/document-catalog-smoke.mjs
+```
+
+The browser opens a flat historical catalog and a typed project in disposable workspaces. It checks custom types, nested fields, child navigation and a dirty draft across an empty search. The directory tests also deliver a cancelled frame after a new query and verify that the list and counts stay current.
+
+For [document recovery, save and preview](test-results/document-coordination/README.md), run
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-session.test.mjs \
+  scripts/tests/editor-save.test.mjs scripts/tests/editor-index-refresh.test.mjs \
+  scripts/tests/source-location-ui.test.mjs scripts/tests/scene-draft-preview-ui.test.mjs
+node scripts/tests/editor-workflow-smoke.mjs
+node scripts/tests/scene-draft-preview-smoke.mjs
+node scripts/tests/scene-composition-preview-smoke.mjs
+```
+
+The controlled tests delay reads and supply malformed replies. They check that a draft keeps its original write revision, that discard returns to the last verified read and that superseded catalogs and diagnostics cannot publish. The browser runs exercise normal editing, conflicts, creation and both preview inputs on disposable files.
+
+For [project startup, module assembly and editor views](test-results/lifecycle-architecture/README.md), run
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-lifecycle.test.mjs \
+  scripts/tests/editor-view.test.mjs scripts/tests/studio-modules-composition.test.mjs \
+  scripts/tests/mobile-editor-startup.test.mjs scripts/tests/desktop-close.test.mjs
+node scripts/tests/studio-system-smoke.mjs
+```
+
+The browser driver reopens the startup entry with conflicting flags after editing a drama scene. It checks the original module plan, unsaved text, selection and controller count before exercising ordinary Save. The mobile fixture delays startup and restoration separately. It checks the recovery record after early return, failure, page disposal and a cached page resuming.
+
+For [source navigation and cancellation](test-results/navigation-architecture/README.md), run the following from the repository root.
+
+```sh
+node --test --test-concurrency=2 scripts/tests/editor-navigation.test.mjs \
+  scripts/tests/editor-read-host.test.mjs scripts/tests/editor-source-ports.test.mjs \
+  scripts/tests/doc-read-cancellation.test.mjs scripts/tests/source-location-ui.test.mjs \
+  scripts/tests/scene3d-navigation-source-host.test.mjs scripts/tests/leselang-control-ui.test.mjs
+node scripts/tests/world-build-cross-source-smoke.mjs
+node scripts/tests/world-build-repair-cycle-smoke.mjs
+node scripts/tests/scene3d-navigation-smoke.mjs
+```
+
+The controlled reads deliberately finish out of order. Check both the signal sent to the old read and the document, selection, status and cache after it settles. The browser checks cover real navigation through the editor and return to the reviewed build. Set `VIENTO_LESELANG_WORKER` to the absolute path of the [native worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) to exercise the console separately with `node scripts/tests/leselang-control-smoke.mjs`.
+
+For [session, save and workspace checks](test-results/editor-architecture/README.md), run
+
+```sh
+node --test scripts/tests/editor-session.test.mjs scripts/tests/editor-save.test.mjs \
+  scripts/tests/editor-workspace.test.mjs scripts/tests/leselang-control-session.test.mjs
+node scripts/tests/editor-workflow-smoke.mjs
+```
+
+The browser driver uses Node 24 and Chrome. Set `VIENTO_CHROME_BIN` or pass the browser path as the first argument. The driver edits a disposable copy of the scene behavior example. It checks the file tree, actual requests, cancelled actions, conflicts, reload, and creation from the filename field. It prints the temporary report directory on exit. The scene, draft and composition preview drivers explicitly isolate their engine settings so an engine-enabled parent process can also check the editor-only path.
+
+The [scene and project checks](test-results/project-architecture/README.md) cover preview ownership, assembly editing, generated-project management and read-only task observation. For a focused run from the repository root, use
+
+```sh
+node --test scripts/tests/project-module-boundaries.test.mjs \
+  scripts/tests/scene-preview-model.test.mjs scripts/tests/scene3d-registry.test.mjs \
+  scripts/tests/scene3d-canvas-probes.test.mjs \
+  scripts/tests/project-assembly-editor.test.mjs scripts/tests/project-build-observations.test.mjs \
+  scripts/tests/project-build-artifacts.test.mjs
+```
+
+The 3D browser drivers compare each initialized module and planned capability with the registered Studio catalog. Keep tool-specific checks for selection, source fidelity and rendering even when the catalog changes.
 
 For [Sky Crossing](test-results/from-blank-platformer/README.md), run `from-blank-platformer-smoke.mjs` with Chrome and the native Lese worker. Pass its output directory to `from-blank-platformer-native-smoke.mjs`. Add `--window` to check the moving platform in an isolated X display. Verify source hashes, exact collider paths and repeatable replay samples before comparing the two captured frames.
 

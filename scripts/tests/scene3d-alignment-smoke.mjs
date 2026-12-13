@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -76,7 +77,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-alignment'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-alignment'));assertScene3DRegistry(system);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
  const [one,two,three]=scene.objects.map(object=>object.instanceId);let saved=original;const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const formSet=async(suffix,value,event=true)=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify('#scene3dAlignment'+suffix)});e.value=${JSON.stringify(String(value))};${event?`e.dispatchEvent(new Event(${JSON.stringify(['Anchor','Axis'].includes(suffix)?'change':'input')},{bubbles:true}));`:''}})()`);
  const selectedIds=()=>evaluate("Array.from(document.querySelectorAll('#scene3dAlignmentObjects input:checked'),e=>e.dataset.instanceId)");
@@ -93,7 +94,7 @@ try {
  await alignmentOpen();assert.deepEqual(await selectedIds(),[]);assert.equal(await evaluate("document.querySelector('#scene3dAlignmentAnchor').value"),'');assert.equal(await evaluate("document.querySelector('#scene3dAlignmentAxis').value"),'x');assert.equal(await evaluate("document.querySelector('#scene3dAlignmentCheck').disabled"),true);assert.equal(await evaluate("document.querySelector('#scene3dAlignmentApply').disabled"),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dAlignmentReview')).display"),'none');
  assert.equal(await evaluate("document.querySelector('#scene3dAlignmentObjects span').textContent"),scene.objects[0].name);assert.equal(await evaluate("document.querySelector('#scene3dAlignmentObjects b')"),null);
  await select(one);await formSet('Anchor',one);assert.equal(await evaluate("document.querySelector('#scene3dAlignmentCheck').disabled"),true);await select(two);await formSet('Anchor','');assert.equal(await evaluate("document.querySelector('#scene3dAlignmentCheck').disabled"),true);await alignmentClose();
- report.steps.push('Real fourteen-module/thirty-capability HTTP editor mounts an independent authored-axis position alignment module. No object or reference is preselected; X is the only default. One object or a missing reference cannot enable Check or Apply. Native BOM/CRLF source includes escaped keys and literal Unicode/CRLF names. Old readonly preview draws actual WebGL2 with the software GPU recorded.');
+ report.steps.push('The HTTP editor mounts an independent authored-axis position alignment module. No object or reference is preselected; X is the only default. One object or a missing reference cannot enable Check or Apply. Native BOM/CRLF source includes escaped keys and literal Unicode/CRLF names. Old readonly preview draws actual WebGL2 with the software GPU recorded.');
 
  await alignmentOpen();await alignPair();assert.match(await evaluate("document.querySelector('#scene3dAlignmentSelection').textContent"),/筛选结果外的已选对象：1/);await check();await enabled('#scene3dAlignmentApply');const cancelled=await reviewedSource(),candidate=decode(cancelled);
  assert.deepEqual(candidate.objects[0],scene.objects[0]);assert.deepEqual(candidate.objects[1].position,[scene.objects[0].position[0],...scene.objects[1].position.slice(1)]);assert.deepEqual(candidate.objects[2],scene.objects[2]);

@@ -1,3 +1,4 @@
+import { guardEditorUnload } from '../../web/modules/app-editor-events.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -10,8 +11,9 @@ import { createDesktopSession } from '../lib/desktop-session.mjs';
 
 const nativeSource = await fs.readFile(new URL('../../src-tauri/src/desktop_host.rs', import.meta.url), 'utf8');
 const closeScript = nativeSource.match(/const CLOSE_SCRIPT: &str = r#"([\s\S]*?)"#;/)[1];
-const browserSource = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
-const beforeUnload = browserSource.match(/window\.addEventListener\('beforeunload', (\(event\) => \{[\s\S]*?\n    \})\);/)[1];
+const beforeUnload = runtime => event => guardEditorUnload(event, runtime.document, {
+  dirty: runtime.state.editHasUnsavedChanges, parked: runtime.retainedBehaviorScriptSource?.dirty,
+});
 
 async function closeHarness() {
   const harness = await dialogHarness('app-project-settings');
@@ -69,7 +71,7 @@ test('browser unload protects materialization settings and pending creation whil
     const input = document.createElement('input'); input.value = '尚未保存的独立场景名称'; dialog.appendChild(input);
     let prevented = false;
     const event = { preventDefault() { prevented = true; } };
-    vm.runInContext(`(${beforeUnload})`, runtime)(event);
+    beforeUnload(runtime)(event);
     const guarded = ['materialize', 'materialize-saving'].includes(scenario);
     assert.equal(prevented, guarded, scenario);
     assert.equal(event.returnValue, guarded ? '' : undefined, scenario);
@@ -107,7 +109,7 @@ test('browser unload protects behavior-link selection or work without blocking a
     dialog.dataset.dirty = String(dirty); dialog.setAttribute('aria-busy', String(busy)); document.body.appendChild(dialog);
     const selection = document.createElement('input'); selection.value = 'documents/scripts/new-behavior.txt'; dialog.appendChild(selection);
     let prevented = false; const event = { preventDefault() { prevented = true; } };
-    vm.runInContext(`(${beforeUnload})`, runtime)(event);
+    beforeUnload(runtime)(event);
     assert.equal(prevented, dirty || busy, scenario);
     assert.equal(event.returnValue, dirty || busy ? '' : undefined, scenario);
     assert.equal(selection.value, 'documents/scripts/new-behavior.txt', scenario);
@@ -172,7 +174,7 @@ test('desktop and browser protect opt-in editor drafts and operations, including
       dialog.dataset.dirty = String(dirty); dialog.setAttribute('aria-busy', String(busy)); document.body.appendChild(dialog);
       const input = document.createElement('input'); input.value = '尚未保存的声音设置'; dialog.appendChild(input);
       let prevented = false; const event = { preventDefault() { prevented = true; } };
-      vm.runInContext(`(${beforeUnload})`, runtime)(event);
+      beforeUnload(runtime)(event);
       assert.equal(prevented, dirty || busy, `${name} browser`);
       assert.equal(event.returnValue, dirty || busy ? '' : undefined);
       const id = randomUUID(), sent = [];
@@ -190,7 +192,7 @@ test('unrelated dirty dialogs do not silently opt into whole-window close protec
   const { runtime, document } = await closeHarness(); runtime.state = { editHasUnsavedChanges: false };
   const dialog = document.createElement('dialog'); dialog.id = 'unrelatedDialog';
   dialog.dataset.dirty = 'true'; dialog.setAttribute('aria-busy', 'true'); document.body.appendChild(dialog);
-  let prevented = false; vm.runInContext(`(${beforeUnload})`, runtime)({ preventDefault() { prevented = true; } });
+  let prevented = false; beforeUnload(runtime)({ preventDefault() { prevented = true; } });
   assert.equal(prevented, false);
   const sent = [], id = randomUUID(); runtime.fetch = async (_url, options) => { sent.push(JSON.parse(options.body)); return { ok: true }; };
   await vm.runInContext(closeScript.replace('__VIENTO_CLOSE_ID__', JSON.stringify(id)), runtime);
@@ -202,7 +204,7 @@ test('browser unload retains a parked raw behavior draft until explicit restorat
   const { runtime } = await closeHarness();
   runtime.state = { editHasUnsavedChanges: false };
   const retained = { dirty: true, content: '\ufeff{\"title\":\"unsaved\"}\r\n' };
-  const onUnload = vm.runInContext(`(${beforeUnload})`, runtime);
+  const onUnload = beforeUnload(runtime);
   runtime.retainedBehaviorScriptSource = retained;
   let prevented = false;
   const event = { preventDefault() { prevented = true; } };

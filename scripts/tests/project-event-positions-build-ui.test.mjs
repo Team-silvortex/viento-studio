@@ -10,24 +10,31 @@ import { eventProject, eventReturnTrip } from './helpers/project-event-bus-fixtu
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { observationId as id, observationRevision as revision } from './helpers/project-physics2d-observation-fixture.mjs';
 
-const assemblyId=id(1), first=id(2), second=id(3), backendId='org.viento.godot4', snapshotId='sha256:'+'b'.repeat(64);
+const assemblyId=id(1), second=id(3), backendId='org.viento.godot4', snapshotId='sha256:'+'b'.repeat(64);
+function readPositions() {
+  const plan=eventProject(), base=createProjectRuntimeEventReader(plan,{protocolVersion:3});
+  const reader=createProjectEventPositionsReader({runtimeReader:createProjectExecutionFramesReader({runtimeReader:base})});
+  for(const [index,frame] of eventReturnTrip(plan).entries()) reader.push(PROJECT_EXECUTION_FRAME_PREFIX+JSON.stringify({protocol:1,index:index+1,clock:{idleFrame:index,physicsFrame:index},frame})+'\n');
+  reader.finish();assert.equal(reader.eventPositions.phase,'finished');
+  return { sceneIds:plan.scenes.map(scene=>scene.scene.objectId), positions:reader.eventPositions };
+}
+const { sceneIds, positions } = readPositions();
 function state() {
   return { supported:true, available:true, platform:'linux', backend:{ format:'viento-execution-backend',schemaVersion:1,id:backendId,version:'0.36.0',label:'Godot',platforms:['linux'],
     plans:[{kind:'project',schemaVersion:1,runtimeProtocolVersion:11},{kind:'scene2d',schemaVersion:1,runtimeProtocolVersion:1}],
     capabilities:['scene2d','project.events','runtime.execution-frames'],
     execution:{build:true,headlessLogic:true,windowPreview:true,windowCapture:true,offscreenRender:false,embeddedViewport:false,gpuCompute:false},extensions:[]},
-    scenes:[{id:assemblyId,kind:'project',title:'Project',sourcePath:'documents/game.json',entrySceneId:first,sceneCount:2}],
-    latestBuild:{id:'build-1',backendId,sceneId:assemblyId,targetKind:'project',targetId:assemblyId,snapshotId,entrySceneId:first,sceneCount:2,
-      scenes:[first,second].map((sceneId,index)=>({sceneId,title:`Scene ${index}`,sourcePath:`documents/scenes/${index}.json`,sourceRevision:revision,planSchemaVersion:1,runtimeProtocolVersion:1}))},
+    scenes:[{id:assemblyId,kind:'project',title:'Project',sourcePath:'documents/game.json',entrySceneId:sceneIds[0],sceneCount:2}],
+    latestBuild:{id:'build-1',backendId,sceneId:assemblyId,targetKind:'project',targetId:assemblyId,snapshotId,entrySceneId:sceneIds[0],sceneCount:2,
+      scenes:sceneIds.map((sceneId,index)=>({sceneId,title:`Scene ${index}`,sourcePath:`documents/scenes/${index}.json`,sourceRevision:revision,planSchemaVersion:1,runtimeProtocolVersion:1}))},
     job:{id:'run-1',kind:'run',status:'succeeded',phase:'completed',backendId,sceneId:assemblyId,targetKind:'project',targetId:assemblyId,buildId:'build-1',snapshotId,diagnostics:[],events:[],logs:'',runtime:null,
-      eventPositions:{items:[{sequence:1,origin:{sceneId:first},deliveries:[{origin:{sceneId:first}}]}]}},
+      eventPositions:structuredClone(positions)},
   };
 }
 async function fixture(initial=state()) {
   let payload=initial, ports, current=null;const calls=[], delivered=[];
   const context={editable:true,dirty:false,creating:false,busy:false,path:'documents/game.json'};
   const h=await dialogHarness('app-project-build',{PROJECT_BUILD_API_PATH:'/api/project-build',
-    validateProjectEventPositions:value=>{if(value.invalid)throw Error('bad snapshot');return structuredClone(value);},
     setupProjectEventPositionsObservation:input=>{ports=input;return {setSnapshot(value){current=value;delivered.push(value);},refresh(){}};},
     fetchJsonApiRequest:async(url,request)=>{calls.push(request.body?JSON.parse(request.body):null);return {payload};}});
   const controller=h.runtime.setupProjectBuild({getContext:()=>context});controller.setAvailable(true);h.element('projectBuildBtn').click();await flushDialogs();
@@ -74,14 +81,7 @@ test('returning to a previously invalidated backend does not revive its old job'
 });
 
 test('real reader, validator and panel join a frozen run without a runtime snapshot',async()=>{
-  const plan=eventProject(), base=createProjectRuntimeEventReader(plan,{protocolVersion:3});
-  const reader=createProjectEventPositionsReader({runtimeReader:createProjectExecutionFramesReader({runtimeReader:base})});
-  for(const [index,frame] of eventReturnTrip(plan).entries()) reader.push(PROJECT_EXECUTION_FRAME_PREFIX+JSON.stringify({protocol:1,index:index+1,clock:{idleFrame:index,physicsFrame:index},frame})+'\n');
-  reader.finish();assert.equal(reader.eventPositions.phase,'finished');
-  const value=state(), sceneIds=plan.scenes.map(scene=>scene.scene.objectId);
-  value.latestBuild.entrySceneId=sceneIds[0];value.latestBuild.scenes=value.latestBuild.scenes.map((scene,index)=>({...scene,sceneId:sceneIds[index]}));
-  value.job.eventPositions=reader.eventPositions;
-  let payload=value;
+  let payload=state();
   const h=await dialogHarness('app-project-build',{PROJECT_BUILD_API_PATH:'/api/project-build',validateProjectEventPositions,
     fetchJsonApiRequest:async()=>({payload})});
   const module=(await fs.readFile(new URL('../../web/modules/app-project-event-positions-observation.js',import.meta.url),'utf8')).replace(/^import[^\n]+\n/gm,'').replaceAll('export ','');
@@ -91,6 +91,6 @@ test('real reader, validator and panel join a frozen run without a runtime snaps
   assert.equal(h.element('projectEventPositionsPanel').hidden,false);assert.equal(h.element('projectBuildRuntimeObjects').hidden,true);
   assert.equal(h.element('projectEventPositionsEntries').children.length,4);assert.match(h.element('projectEventPositionsEntries').textContent,/door.open/);
   assert.equal(h.element('projectEventPositionsPhase').dataset.phase,'finished');
-  payload=structuredClone(value);payload.job.eventPositions.items[0].published.clock.idleFrame=-1;
+  payload=structuredClone(payload);payload.job.eventPositions.items[0].published.clock.idleFrame=-1;
   h.element('projectBuildRefresh').click();await flushDialogs();assert.equal(h.element('projectEventPositionsPanel').hidden,true);
 });

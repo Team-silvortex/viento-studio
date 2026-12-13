@@ -1,5 +1,5 @@
 import { parseScene3DSource } from '../../engine/scene3d.mjs';
-import { createScene3DObjectIndex, queryScene3DObjects } from '../../engine/scene3d-navigation.mjs';
+import * as preview3D from '../../engine/scene3d-preview-model.mjs';
 import { prepareScene3DParticleField, sampleScene3DParticleField } from '../../engine/scene3d-particles.mjs';
 import { createScene3DParticlePreview } from './scene3d-particle-preview.js';
 import { supportsStudioCoreScene3D, supportsStudioCoreScene3DParticles } from '../../engine/studio-core.mjs';
@@ -61,14 +61,14 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
   let epoch = 0, disposed = false, pending = false, session = null, renderer = null, canvas = null, opener = null;
   let selected = '', message = '', diagnostic = '', rendererFailed = false, viewPath = '', locating = false, dragMode = 'orbit', projectionMode = 'perspective', viewReceipt = null;
   const supported = () => typeof supportsStudioCoreScene3D === 'function' && supportsStudioCoreScene3D();
-  const eligible = context => Boolean(context.editable && !context.creating && context.sourceJSON === true && typeof context.sourcePath === 'string' && context.sourcePath && typeof context.sourceToken === 'string');
+  const { eligible } = preview3D;
   const owns = (request, owner) => { const context = getContext(); return !disposed && dialog.open && request === epoch && eligible(context)
     && context.sourcePath === owner.sourcePath && context.sourceToken === owner.sourceToken; };
   function canSampleParticles() {
     const context = getContext();
-    return !disposed && dialog.open && !pending && !context.busy && eligible(context) && supported()
+    return !disposed && dialog.open && !pending && !context.busy && supported()
       && typeof supportsStudioCoreScene3DParticles === 'function' && supportsStudioCoreScene3DParticles()
-      && session?.parsed.model.particleField && context.sourcePath === session.snapshot.sourcePath && context.sourceToken === session.snapshot.token
+      && session?.parsed.model.particleField && preview3D.currentSnapshot(context, session.snapshot)
       && renderer?.supportsParticleFields === true && !rendererFailed && typeof renderer.setParticleFieldOffset === 'function';
   }
   const particles = createScene3DParticlePreview(el('Particles'), { document, t, onSample: seconds => {
@@ -78,8 +78,8 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
   } });
   function syncOrientation() {
     const context = getContext();
-    const visible = !disposed && dialog.open && session && renderer && !rendererFailed && eligible(context)
-      && supported() && context.sourcePath === session.sourcePath;
+    const visible = !disposed && dialog.open && renderer && !rendererFailed && supported()
+      && preview3D.sameDocument(context, session?.snapshot);
     orientation.update(visible ? viewReceipt?.camera : null);
   }
   function syncSelectedObject() {
@@ -91,37 +91,31 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
     message = focused ? '已聚焦所选对象；仅改变临时视角，原文保持不变。' : '无法聚焦所选对象，当前视角与原文保持不变。'; repaint();
     return Boolean(focused);
   }
-  function canFocusAll(context = getContext()) {
-    return !disposed && dialog.open && Boolean(session) && !pending && eligible(context) && !context.busy && supported()
-      && context.sourcePath === session.sourcePath && Boolean(renderer) && !rendererFailed && typeof renderer.focusAll === 'function';
+  function canChangeView(method, context = getContext()) {
+    return !disposed && dialog.open && !pending && !context.busy && supported()
+      && preview3D.sameDocument(context, session?.snapshot) && !rendererFailed && typeof renderer?.[method] === 'function';
   }
   function focusAll() {
-    if (!canFocusAll()) return false;
+    if (!canChangeView('focusAll')) return false;
     const focused = renderer.focusAll() === true;
     if (rendererFailed) return false; // Preserve synchronous GPU failure diagnostics.
     message = focused ? '已聚焦当前预览的全部对象；筛选不影响取景，原文保持不变。' : '无法聚焦全部对象，当前视角与原文保持不变。';
     repaint(); return focused;
   }
   const standardDirections = new Set(['front', 'back', 'left', 'right', 'top', 'bottom']);
-  function canSetDirection(context = getContext()) {
-    return !disposed && dialog.open && Boolean(session) && !pending && eligible(context) && !context.busy && supported()
-      && context.sourcePath === session.sourcePath && Boolean(renderer) && !rendererFailed && typeof renderer.setViewDirection === 'function';
-  }
+
   function setDirection() {
     const direction = el('Direction').value;
-    if (!canSetDirection() || !standardDirections.has(direction)) return false;
+    if (!canChangeView('setViewDirection') || !standardDirections.has(direction)) return false;
     const changed = renderer.setViewDirection(direction) === true;
     if (rendererFailed) return false;
     message = changed ? '已按所选方向查看全部对象；选择、筛选和原文保持不变。' : '无法切换观察方向，当前视角与原文保持不变。';
     repaint(); return changed;
   }
-  function canSetDragMode(context = getContext()) {
-    return !disposed && dialog.open && Boolean(session) && !pending && eligible(context) && !context.busy && supported()
-      && context.sourcePath === session.sourcePath && Boolean(renderer) && !rendererFailed && typeof renderer.setDragMode === 'function';
-  }
+
   function setDragMode() {
     const next = el('DragMode').value;
-    if (!canSetDragMode() || !['orbit', 'pan'].includes(next)) { el('DragMode').value = dragMode; return false; }
+    if (!canChangeView('setDragMode') || !['orbit', 'pan'].includes(next)) { el('DragMode').value = dragMode; return false; }
     const changed = renderer.setDragMode(next) === true;
     if (changed) dragMode = next;
     el('DragMode').value = dragMode;
@@ -130,13 +124,10 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
     message = changed ? (dragMode === 'pan' ? '已切换为平移视角；拖动仅移动临时镜头。' : '已切换为旋转视角；单击选择，拖动旋转。') : '无法切换拖动方式，当前视图与原文保持不变。';
     repaint(); return changed;
   }
-  function canSetProjectionMode(context = getContext()) {
-    return !disposed && dialog.open && Boolean(session) && !pending && eligible(context) && !context.busy && supported()
-      && context.sourcePath === session.sourcePath && Boolean(renderer) && !rendererFailed && typeof renderer.setProjectionMode === 'function';
-  }
+
   function setProjectionMode() {
     const next = el('ProjectionMode').value;
-    if (!canSetProjectionMode() || !['perspective', 'orthographic'].includes(next)) { el('ProjectionMode').value = projectionMode; return false; }
+    if (!canChangeView('setProjectionMode') || !['perspective', 'orthographic'].includes(next)) { el('ProjectionMode').value = projectionMode; return false; }
     let changed = false;
     try { changed = renderer.setProjectionMode(next) === true; } catch { /* A refused adapter action leaves the accepted UI mode intact. */ }
     if (changed && !rendererFailed) projectionMode = next;
@@ -147,9 +138,8 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
   }
   function selectObject(instanceId, { owner = session, focus = false } = {}) {
     const context = getContext();
-    if (disposed || !dialog.open || pending || !session || session !== owner || !eligible(context) || !supported()
-      || context.sourcePath !== session.sourcePath || typeof instanceId !== 'string'
-      || !session.parsed.model.objects.some(object => object.instanceId === instanceId)) return false;
+    if (disposed || !dialog.open || pending || session !== owner || !supported()
+      || !preview3D.sameDocument(context, session?.snapshot) || !preview3D.hasInstance(session, instanceId)) return false;
     if (selected !== instanceId) { selected = instanceId; syncSelectedObject(); }
     if (focus === true) return focusSelected();
     if (context.sourceToken === session.snapshot.token) message = '已选择对象；原文保持不变。';
@@ -166,11 +156,12 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
   }
   function renderObjects() {
     const focusedId = el('Objects').contains(document.activeElement) ? document.activeElement?.dataset?.instanceId : null;
-    const owner = session, matches = session ? queryScene3DObjects(session.index, el('Search').value) : [];
+    const owner = session;
+    const { matches, total, selectionHidden } = preview3D.objectList(session, el('Search').value, selected);
     el('Objects').replaceChildren();
-    el('Matches').textContent = `${t('匹配对象')}：${matches.length} / ${session?.parsed.model.objects.length || 0}`;
+    el('Matches').textContent = `${t('匹配对象')}：${matches.length} / ${total}`;
     el('NoResults').hidden = !session || matches.length !== 0;
-    el('SelectionHidden').hidden = !session || !selected || matches.some(object => object.instanceId === selected);
+    el('SelectionHidden').hidden = !selectionHidden;
     for (const object of matches) {
       const item = node('li'), select = node('button', object.name); select.type = 'button'; select.dataset.instanceId = object.instanceId;
       select.setAttribute('aria-pressed', String(selected === object.instanceId));
@@ -196,19 +187,17 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
     translatePage(dialog); button.textContent = t('3D预览');
     el('Status').textContent = t(message); el('Diagnostics').replaceChildren();
     if (diagnostic) el('Diagnostics').append(node('li', diagnostic));
-    el('Source').textContent = session ? session.sourcePath : '';
+    el('Source').textContent = session?.snapshot.sourcePath || '';
     el('Refresh').disabled = pending || !eligible(context) || context.busy === true || !supported();
     el('Reset').disabled = pending || !renderer || rendererFailed;
-    el('FocusAll').disabled = !canFocusAll(context);
-    el('Direction').disabled = el('SetDirection').disabled = !canSetDirection(context);
-    el('ProjectionMode').disabled = !canSetProjectionMode(context); el('ProjectionMode').value = projectionMode;
+    el('FocusAll').disabled = !canChangeView('focusAll', context);
+    el('Direction').disabled = el('SetDirection').disabled = !canChangeView('setViewDirection', context);
+    el('ProjectionMode').disabled = !canChangeView('setProjectionMode', context); el('ProjectionMode').value = projectionMode;
     el('ProjectionMode').title = renderer && typeof renderer.setProjectionMode === 'function' ? t('视图投影') : t('当前渲染器不支持切换投影方式。');
-    el('DragMode').disabled = !canSetDragMode(context); el('DragMode').value = dragMode;
+    el('DragMode').disabled = !canChangeView('setDragMode', context); el('DragMode').value = dragMode;
     el('DragMode').title = renderer && typeof renderer.setDragMode === 'function' ? t('拖动方式') : t('当前渲染器不支持切换拖动方式。');
     el('Focus').disabled = pending || !selected || !renderer || rendererFailed || typeof renderer.focusObject !== 'function';
-    const navigable = Boolean(session && selected && eligible(context) && !context.busy && supported()
-      && context.sourcePath === session.snapshot.sourcePath && context.sourceToken === session.snapshot.token);
-    el('Locate').disabled = pending || !navigable || typeof locateSource !== 'function';
+    el('Locate').disabled = pending || !supported() || typeof locateSource !== 'function' || !preview3D.canLocate(context, session, selected);
     el('Locate').title = typeof locateSource === 'function' ? t('定位对象原文') : t('当前编辑器未提供对象原文定位；仍可查看对象声明。');
     el('Search').disabled = pending || !session; el('Search').placeholder = t('名称或UUID');
     el('ClearSearch').disabled = pending || !session || !el('Search').value;
@@ -219,16 +208,16 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
     const context = { ...getContext() }; if (pending || !dialog.open || !eligible(context) || context.busy || !supported()) return false;
     const request = ++epoch; pending = true; diagnostic = ''; message = '正在检查3D原文草稿…'; repaint();
     try {
-      const snapshot = await getSource();
+      const source = await getSource();
       if (!owns(request, context)) return false;
-      if (!snapshot || typeof snapshot.content !== 'string' || snapshot.sourcePath !== context.sourcePath || snapshot.token !== context.sourceToken) throw new Error(t('当前草稿已变化，请重新刷新预览。'));
+      const snapshot = preview3D.captureSource(context, source);
+      if (!snapshot) throw new Error(t('当前草稿已变化，请重新刷新预览。'));
       const parsed = parseScene3DSource(snapshot.content);
       if (!owns(request, context)) return false;
       const prepared = parsed.model.particleField ? prepareScene3DParticleField(parsed.model.particleField) : null;
-      const captured = Object.freeze({ sourcePath: snapshot.sourcePath, token: snapshot.token, content: snapshot.content });
-      session = { parsed, index: createScene3DObjectIndex(parsed), snapshot: captured, sourcePath: captured.sourcePath, token: captured.token };
+      if (!owns(request, context)) return false;
+      ({ session, selected } = preview3D.preparePreview(snapshot, parsed, selected));
       el('Surface').style.aspectRatio = `${parsed.model.viewport[0]} / ${parsed.model.viewport[1]}`;
-      if (!parsed.model.objects.some(item => item.instanceId === selected)) selected = parsed.model.objects[0].instanceId;
       if (!renderer && !rendererFailed) {
         canvas = node('canvas'); canvas.id = 'scene3dCanvas'; canvas.dataset.dragMode = dragMode; canvas.setAttribute('aria-label', t('3D场景画面')); canvas.setAttribute('aria-describedby', 'scene3dGestures'); canvas.tabIndex = 0; el('Surface').append(canvas);
         const ownerCanvas = canvas; let ownerRenderer = null;
@@ -282,8 +271,7 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
   }
   async function locate() {
     const context = { ...getContext() }, owner = session, instanceId = selected, query = el('Search').value;
-    if (pending || !owner || !instanceId || typeof locateSource !== 'function' || !eligible(context) || context.busy || !supported()
-      || context.sourcePath !== owner.snapshot.sourcePath || context.sourceToken !== owner.snapshot.token) {
+    if (pending || typeof locateSource !== 'function' || !supported() || !preview3D.canLocate(context, owner, instanceId)) {
       if (!pending && owner && (context.sourcePath !== owner.snapshot.sourcePath || context.sourceToken !== owner.snapshot.token)) message = '未确认对象原文定位，请刷新当前草稿后重试。';
       repaint(); return false;
     }
@@ -313,7 +301,7 @@ export function setupScene3DPreview({ getContext = () => ({}), getSource = async
     if (disposed) return;
     const context = getContext();
     if (dialog.open && (!eligible(context) || viewPath !== context.sourcePath)) { close(); return; }
-    if (dialog.open && session && session.token !== context.sourceToken && !pending) { message = '原文草稿已变化；当前画面来自上一次有效预览。'; diagnostic = ''; }
+    if (dialog.open && session && session.snapshot.token !== context.sourceToken && !pending) { message = '原文草稿已变化；当前画面来自上一次有效预览。'; diagnostic = ''; }
     repaint();
   }
   button.addEventListener('click', open); el('Refresh').addEventListener('click', load);

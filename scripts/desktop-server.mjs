@@ -5,13 +5,17 @@ import { stopRunningCommands } from './lib/process.mjs';
 import { recoverWorldTransaction } from './lib/world-transactions.mjs';
 import { stopSceneAuthorDocumentServices } from './lib/scene-author-documents.mjs';
 import { stopProjectBuildServices } from './lib/project-build-service.mjs';
+import { stopFilmRenderServices } from './lib/film-render-service.mjs';
 import { stopScenePreviewServices } from './lib/scene-preview-service.mjs';
 
-let closing = false;
+let closing = false, stopServer;
 async function shutdown() {
   if (closing) return;
   closing = true;
-  await Promise.all([stopRunningCommands(), stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices()]);
+  // Once the HTTP service owns transfers, let it stop accepting requests,
+  // abort any active download and retire its staging directory before exit.
+  if (stopServer) return stopServer();
+  await Promise.all([stopRunningCommands(), stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices(), stopFilmRenderServices()]);
   process.exit(0);
 }
 
@@ -31,7 +35,7 @@ try {
   if (!manifest) throw new Error('Workspace manifest is required');
   if ([2, 3].includes(manifest.version)) await registerWorkspace(PROJECT_ROOT);
   await rebuildIndex({ projectRoot: PROJECT_ROOT });
-  if (!closing) await import('./doc-site-server.mjs');
+  if (!closing) ({ shutdown: stopServer } = await import('./doc-site-server.mjs'));
 } catch (error) {
   if (!closing) { console.error(error.message); process.exitCode = 1; process.stdin.pause(); }
 }

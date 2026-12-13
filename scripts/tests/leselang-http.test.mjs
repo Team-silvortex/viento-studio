@@ -213,7 +213,7 @@ test('real router preserves complete behavior creation review and unknown apply 
 });
 
 
-for (const scope of ['object-actions', 'menu-edit', 'film']) test(`${scope} accepts only its bare catalog scope and authenticated runs`, async () => {
+for (const scope of ['object-actions', 'menu-edit', 'film', 'film-motion']) test(`${scope} accepts only its bare catalog scope and authenticated runs`, async () => {
   const f = fixture();
   f.service.leselangControl.catalog = async options => { f.calls.push({ kind: 'catalog', options }); return { supported: true, scope }; };
   const catalog = await f.request(LESELANG_API_PATHS.catalog + '?scope=' + scope);
@@ -224,6 +224,8 @@ for (const scope of ['object-actions', 'menu-edit', 'film']) test(`${scope} acce
   }
   const payload = { ...program, scope, source: scope === 'film'
     ? 'fn main(object: string) = studio.film.episode.summary(episode_object_id: object)'
+    : scope === 'film-motion'
+    ? 'fn main(object: string) = studio.film.keyframes.page(episode_object_id: object, cut_id: "", offset: 0)'
     : scope === 'menu-edit'
     ? 'fn main(object: string) = studio.behavior.creation.menu.recovery.page(scene_object_id: object, assembly_object_id: object, member_scene_id: object, offset: 0)'
     : 'fn main(object: string) = studio.object.actions(object_id: object)', arguments: { object: 'test' } };

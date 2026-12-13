@@ -98,17 +98,17 @@ test('IME: candidate numbers and held keys cannot choose a destructive conflict 
 test('IME: search keeps the committed query until composition finishes and resumes a cancelled pending search', async () => {
   const timers = new Map(), rendered = []; let timer = 0;
   const h = await keyboardHarness({ setTimeout: callback => { timers.set(++timer, callback); return timer; }, clearTimeout: id => timers.delete(id) });
-  h.runtime.renderFilteredDocs = () => rendered.push(h.runtime.getSearchQuery());
+  h.runtime.renderFilteredDocs = () => rendered.push(h.runtime.directory.query());
   const input = h.element('searchInput');
   const flush = () => { for (const [id, callback] of [...timers]) { timers.delete(id); callback(); } };
-  input.value = '旅人'; h.runtime.handleSearchInput({});
-  h.runtime.beginSearchComposition(); input.value = 'ものが'; h.runtime.handleSearchInput({ isComposing: true }); flush();
-  assert.deepEqual(rendered, []); assert.equal(h.runtime.getSearchQuery(), '旅人');
-  input.value = '物語'; h.runtime.endSearchComposition(); h.runtime.handleSearchInput({}); flush();
+  input.value = '旅人'; h.runtime.directory.input({});
+  h.runtime.directory.begin(); input.value = 'ものが'; h.runtime.directory.input({ isComposing: true }); flush();
+  assert.deepEqual(rendered, []); assert.equal(h.runtime.directory.query(), '旅人');
+  input.value = '物語'; h.runtime.directory.end(); h.runtime.directory.input({}); flush();
   assert.deepEqual(rendered, ['物語']);
-  input.value = '小春'; h.runtime.handleSearchInput({}); h.runtime.beginSearchComposition();
-  input.value = '小春に'; h.runtime.handleSearchInput({ isComposing: true });
-  input.value = '小春'; h.runtime.endSearchComposition(); flush();
+  input.value = '小春'; h.runtime.directory.input({}); h.runtime.directory.begin();
+  input.value = '小春に'; h.runtime.directory.input({ isComposing: true });
+  input.value = '小春'; h.runtime.directory.end(); flush();
   assert.deepEqual(rendered, ['物語', '小春']);
   assert.equal(h.runtime.getCurrentEditContent(), '原文\n入力中');
   assert.deepEqual(h.writes, []);

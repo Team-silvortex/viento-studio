@@ -51,7 +51,11 @@ export async function listMediaAssets(root) {
   return { assets, maxBytes: MEDIA_MAX_BYTES };
 }
 
-export async function importMediaAsset(root, request, rawName, { maxBytes = MEDIA_MAX_BYTES } = {}) {
+// A trusted host can bind registration to an observed source version. The
+// check runs under the registry lock, including when reusing an existing file.
+export async function importMediaAsset(root, request, rawName, {
+  maxBytes = MEDIA_MAX_BYTES, beforeCommit, matchExtension = false,
+} = {}) {
   if (![2, 3].includes(readWorkspace(root)?.version)) throw reject(400, '请先在作品库中打开或登记当前作品，再导入素材。');
   const name = String(rawName || '').replaceAll('\\', '/').split('/').at(-1).trim();
   const kind = mediaKindForName(name);
@@ -86,10 +90,13 @@ export async function importMediaAsset(root, request, rawName, { maxBytes = MEDI
       if (resolveAssetRoot(root) !== store) throw reject(409, '素材目录在上传期间发生变化，请重新导入。');
       const registry = await readRegistry(root);
       for (const old of registry.assets.filter((asset) => asset.kind === kind && asset.content?.sha256 === content.sha256 && asset.content.size === size)) {
+        if (matchExtension && path.extname(old.location.path).toLowerCase() !== '.' + extension) continue;
         try {
           const file = await resolveContainedPath(store, path.join(store, old.location.path));
-          if ((await fingerprint(file)).sha256 === content.sha256) return { asset: summary(old), reused: true };
-        } catch { /* Keep a missing/changed old asset and import the new bytes. */ }
+          if ((await fingerprint(file)).sha256 !== content.sha256) continue;
+        } catch { continue; } // Keep a missing/changed old asset and import the new bytes.
+        await beforeCommit?.(content);
+        return { asset: summary(old), reused: true };
       }
       const id = randomUUID();
       const directory = { image: 'images', video: 'videos', audio: 'audio' }[kind];
@@ -110,6 +117,7 @@ export async function importMediaAsset(root, request, rawName, { maxBytes = MEDI
           await fs.link(incoming, destination);
         }
         created = true;
+        await beforeCommit?.(content, destination);
         const asset = { format: 'viento-asset', version: 1, id, name, kind, tags: [],
           content, location: { store: 'main', path: relative }, legacyPaths: [] };
         await writeJson(metadata, asset, { exclusive: true });

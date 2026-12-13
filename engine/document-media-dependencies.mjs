@@ -15,9 +15,10 @@ export function collectDocumentMediaDependencies(blocks, sourcePath, raw) {
     return media;
   }
   const urls = new Set(media.urls);
-  for (const rows of [episode.shots, episode.assets, episode.cues, episode.reviews, ...(episode.cuts || []).map(cut => cut.clips)]) {
+  for (const rows of [episode.shots, episode.assets, episode.cues, episode.reviews, ...(episode.cuts || []).flatMap(cut =>
+    [cut.clips, cut.layers || [], ...(cut.audioTracks || []).map(track => track.clips)])]) {
     for (const { assetId } of rows) {
-      if (assetId.length !== 36) continue;
+      if (assetId?.length !== 36) continue;
       const url = mediaUrl('asset:' + assetId);
       if (url) urls.add(url);
     }

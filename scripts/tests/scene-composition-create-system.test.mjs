@@ -1,15 +1,12 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
-const source=await fs.readFile(new URL('../../web/modules/app-studio-system.js',import.meta.url),'utf8'),copy=x=>JSON.parse(JSON.stringify(x));
-function harness(){const registry=createStudioModuleRegistry(),mounts=[],availability=[];let refreshed=0;
- const bindings={createStudioModuleRegistry:()=>({plan:(p,o)=>registry.plan(copy(p),copy(o))}),setupSettings:async()=>{},
+function harness(){const mounts=[],availability=[];let refreshed=0;
+ const bindings={setupSettings:async()=>{},
  setupSceneCompositionCreate:ports=>{mounts.push(ports);return{refresh:()=>refreshed++,setAvailable:value=>availability.push(value)};}};
  for(const name of ['setupWorldBrowser','setupProjectBuild','setupProjectSettings','setupExport','setupMediaEditor'])bindings[name]=()=>({setAvailable(){}});
- const context=vm.createContext(bindings);vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace('export async function','async function'),context);
- return{setup:o=>context.setupStudioSystem(o),mounts,availability,get refreshed(){return refreshed;}};
+ const setupStudioSystem = createStudioAssembly(bindings);
+ return{setup: setupStudioSystem,mounts,availability,get refreshed(){return refreshed;}};
 }
 test('composition creation has independent frozen ports and needs query capability rather than build or command rights',async()=>{
  const h=harness(),ports={getContext(){},createDraft(){}},system=await h.setup({ports:{compositionCreate:ports},features:{build:false}});

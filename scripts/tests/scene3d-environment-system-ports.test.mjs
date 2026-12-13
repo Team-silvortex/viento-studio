@@ -1,23 +1,19 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
 
-const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
 const copy = value => JSON.parse(JSON.stringify(value));
 function fixture(settings) {
-  const registry = createStudioModuleRegistry(), mounts = [], refreshed = [];
-  const bindings = { createStudioModuleRegistry: () => ({ plan: (profile, options) => registry.plan(copy(profile), copy(options)) }),
+  const mounts = [], refreshed = [];
+  const bindings = {
     setupSettings: async () => settings };
   for (const [name, setup] of Object.entries({ world: 'setupWorldBrowser', build: 'setupProjectBuild', media: 'setupMediaEditor',
     project: 'setupProjectSettings', export: 'setupExport', scene3d: 'setupScene3DPreview', transforms: 'setupScene3DTransforms',
     objects: 'setupScene3DObjects', environment: 'setupScene3DEnvironment' })) {
     bindings[setup] = ports => { mounts.push({ name, ports }); return { refresh: () => refreshed.push(name), setAvailable() {} }; };
   }
-  const context = vm.createContext(bindings);
-  vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
-  return { mounts, refreshed, setup: options => context.setupStudioSystem(options) };
+  const setupStudioSystem = createStudioAssembly(bindings);
+  return { mounts, refreshed, setup: setupStudioSystem };
 }
 
 test('independent environment module mounts without preview, other authoring domains, World or backend host capabilities', async () => {

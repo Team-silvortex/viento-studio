@@ -5,13 +5,15 @@ import { fingerprint, resolveAssetRoot } from './workspace.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
 import { createError } from '../../engine/service-error.mjs';
+import { FILM_LAYER_LIMIT } from '../../engine/film-layers.mjs';
+import { FILM_AUDIO_LIMIT } from '../../engine/film-audio-tracks.mjs';
 import { MEDIA_KINDS } from '../../engine/media-format.mjs';
 
 // Only an explicit handoff or review asks for media bytes. Opening a brief and
 // querying a Lese catalog should not stream the entire project's video library.
 const conflict = () => createError(409, 'Film media or sources changed.', {}, 'film_episode_conflict');
-// At most 256 shots, 512 credits, 512 cues, 512 cut clips and a review MP4.
-const verificationLimit = 256 + 512 + 512 + 512 + 1;
+// Shots, credits, cues, picture clips, independent audio, overlays and a review MP4.
+const verificationLimit = 256 + 512 + 512 + 512 + FILM_AUDIO_LIMIT + FILM_LAYER_LIMIT + 1;
 const uuid = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
 async function verifyMedia(root, assets, ids, signal) {
   const store = resolveAssetRoot(root);

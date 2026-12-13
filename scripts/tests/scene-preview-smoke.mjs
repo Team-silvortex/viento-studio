@@ -11,6 +11,7 @@ import { Readable } from 'node:stream';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
+import { previewEnvironment } from './helpers/scene-preview-environment.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -88,8 +89,7 @@ try {
   ] }));
   const invalid = await create('scene.create', 'documents/scenes/invalid.json', json({ ...declaration, title: 'C · invalid scene' }));
   await write(invalid.sourcePath, json({ ...declaration, title: 'C · invalid scene', viewport: [0, 480] }));
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, XDG_CACHE_HOME: path.join(temporary, 'cache') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment(appRoot, root, temporary);
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const initial = await sourceTree(root), base = await serve(t, appRoot, env);
   const state = async () => { const response = await fetch(`${base}/api/project-build`); assert.equal(response.status, 200); const body = await response.json(); return body.data || body; };
@@ -151,10 +151,11 @@ try {
   await screenshot('preview-inherited-zh.png');
   report.steps.push('No Godot is configured: the Preview tab renders both frozen SVG images at inherited/overridden sizes and center positions, with source-aware resolved projection fields. No build job runs.');
 
-  const canvasPoint = async (x, y) => evaluate(`(() => { const c = document.querySelector('#scenePreviewCanvas'), b = c.getBoundingClientRect(); return { x: b.left + ${x} / c.width * b.width, y: b.top + ${y} / c.height * b.height }; })()`);
+  const canvasPoint = async (x, y) => evaluate(`(() => { const c = document.querySelector('#scenePreviewCanvas'); c.scrollIntoView({ block: 'center' }); const b = c.getBoundingClientRect(); return { x: b.left + ${x} / c.width * b.width, y: b.top + ${y} / c.height * b.height }; })()`);
   const tap = async point => {
     const location = () => evaluate(`(() => { const c = document.querySelector('#scenePreviewCanvas'), target = document.elementFromPoint(${point.x}, ${point.y}); return { bounds: c.getBoundingClientRect().toJSON(), target: target?.id || target?.tagName, scroll: document.querySelector('#projectBuildDialog').scrollTop, selected: document.querySelector('#scenePreviewSelection').textContent }; })()`);
     const sample = { point, before: await location() }; (report.pointerSamples ||= []).push(sample);
+    assert.equal(sample.before.target, 'scenePreviewCanvas', 'Position the target inside the visible preview before sending input.');
     await call('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...point }); sample.pressed = await location();
     await call('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point }); sample.after = await location();
   };

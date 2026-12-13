@@ -31,6 +31,8 @@ const report = { startedAt: new Date().toISOString(), browser: '', steps: [], er
 ] };
 report.node = { version: process.version, sha256: hash(await fs.readFile(process.execPath)) };
 const reviewed = ['scripts/tests/studio-system-smoke.mjs', 'engine/studio-modules.mjs', 'engine/project.mjs', 'web/modules/app-studio-system.js',
+  'engine/studio-composition.mjs', 'engine/editor-module-ports.mjs', 'engine/editor-lifecycle.mjs', 'engine/editor-view.mjs',
+  'web/modules/app-editor-view.js', 'web/modules/app-editor-events.js', 'web/modules/app-studio-assembly.js',
   'web/modules/document-type-choices.js', 'web/modules/app-scene-composition-create.js', 'engine/scene-composition-create.mjs',
   'web/modules/app-runtime.js', 'web/app.js', 'web/modules/app-media-editor.js', 'web/modules/app-export.js', 'web/i18n/settings.js'];
 report.sources = Object.fromEntries(await Promise.all(reviewed.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
@@ -130,7 +132,22 @@ try {
   assert.equal(await readSource(), original); await enabled('#docExportCloseBtn'); await click('#docExportCloseBtn'); await enabled('#docMediaCloseBtn'); await click('#docMediaCloseBtn');
   report.steps.push('The real media view obtains the optional export provider and prepares an original image export through HTTP while author source remains unchanged.');
   const marker = '\n人物乙：新的能力声明不会替我改写剧本。\n', edited = (await evaluate("document.querySelector('#docSourceEditor').value")) + marker;
-  await input('#docSourceEditor', edited); await enabled('#docSaveBtn'); await click('#docSaveBtn');
+  await input('#docSourceEditor', edited); await enabled('#docSaveBtn');
+  const reentry = await evaluate(`(async () => {
+    const { initApp, getStudioSystemSnapshot } = await import('/web/modules/app-runtime.js');
+    const source = document.querySelector('#docSourceEditor');
+    source.setSelectionRange(2, 6);
+    const first = initApp({ features: { export: false } });
+    const other = initApp();
+    const editor = await first;
+    return { same: first === other && editor === await other, start: source.selectionStart, end: source.selectionEnd,
+      text: source.value, dirty: !!editor.captureDraft(), settings: document.querySelectorAll('#settingsDialog').length,
+      exportButtons: document.querySelectorAll('#docExportBtn').length, system: getStudioSystemSnapshot() };
+  })()`);
+  assert.deepEqual(reentry, { same: true, start: 2, end: 6, text: edited, dirty: true, settings: 1, exportButtons: 1, system: first });
+  assert.equal(await readSource(), original);
+  report.steps.push('Calling initApp again with conflicting feature flags preserved the original editor, module plan, unsaved text and selection. No second settings dialog or export button appeared.');
+  await click('#docSaveBtn');
   const expected = original + marker.replaceAll('\n', '\r\n');
   await wait(async () => await readSource() === expected, 'ordinary prose Save exact bytes'); assert.equal(await state('appState.editHasUnsavedChanges'), false);
   assert.deepEqual(await documentInventory(), originalInventory);

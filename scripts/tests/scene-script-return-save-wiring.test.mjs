@@ -59,12 +59,17 @@ test('actual later existing-document Save refreshes the correlated path and SHA 
 test('a late actual write after a forced editor-session replacement cannot activate the old script return receipt', async () => {
   const wait = deferred(), h = await fixture({ write: () => wait.promise }); h.create(); const original = h.runtime.getCurrentEditContent(), saving = h.runtime.saveCurrentDoc(); await settle(); assert.equal(h.writes.length, 1);
   // Simulate an external workspace/editor reset during outstanding I/O. The
-  // existing Save storage path is outside this change; assert only that the
-  // return correlation rejects that old owner before later editor mutations.
+  // navigation host must see and reject the receipt. The editor must
+  // independently retain the unrelated draft and skip its index refresh.
   h.runtime.resetDocEditorState(); h.state.isSaving = false; const next = h.prepare({ sourcePath: 'documents/scripts/unrelated.txt' }); h.runtime.createScriptDraft(next); const switched = h.context();
   assert.equal(switched.creating, true); assert.equal(switched.sourcePath, next.sourcePath); wait.resolve({ version: revision(original) }); await saving;
   assert.equal(h.host.get(h.token).savedScript, null); const observed = h.events.find(value => value.kind === 'saved'); assert.ok(observed); assert.equal(observed.accepted, false); assert.equal(observed.context.editorSession, switched.editorSession); assert.equal(observed.context.sourcePath, next.sourcePath);
   assert.equal(h.writes[0].pathValue, 'documents/scripts/behavior.txt'); assert.equal(h.writes[0].content, original);
+  assert.equal(h.state.isCreating, true);
+  assert.equal(h.runtime.captureEditorDraft().path, next.sourcePath);
+  assert.equal(h.runtime.getCurrentEditContent(), next.content);
+  assert.ok(h.state.editHasUnsavedChanges);
+  assert.equal(h.events.some(event => event.kind === 'index'), false);
 });
 
 test('index failure cannot turn a rejected write into success; a completed write receipt remains observational until fresh directory validation', async () => {

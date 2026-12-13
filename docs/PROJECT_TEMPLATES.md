@@ -12,7 +12,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 | OC projection subtemplate | A use-specific configuration derived from a shared OC, with inherited fields and a complete saved snapshot | See [Object projections](OBJECT_PROJECTIONS.md) |
 | Future type packages / project plugins | Broader object semantics and project capabilities | Not implemented by the current starter-package mechanism |
 
-A document template is initial content, not a required-field validator, script, or variable substitution system. Authors can add fields and blocks afterward. A starter package does not determine engine support: the game package does not create an executable game, software design does not execute a workflow, and film planning does not enable video editing or final rendering.
+A document template is initial content, not a required-field validator, script, or variable substitution system. Authors can add fields and blocks afterward. The starter determines which documents a new project offers. Running a game or workflow requires its own tools. For film editing, the [Shorts preset](#film-production-presets) adds the episode document used by the [timeline](FILM_TIMELINE.md) and [local MP4 renderer](FILM_TIMELINE.md#render-an-mp4-on-linux).
 
 <a id="内置工程模板包"></a>
 ## Built-in starter packages

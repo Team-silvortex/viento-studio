@@ -1,18 +1,42 @@
 import { createSceneScriptReturnHost } from '../../web/modules/app-scene-script-return-host.js';
-import { prepareCompositionDraftApply } from '../../engine/scene-composition-create.mjs';
+import { createEditorScene } from '../../web/modules/app-editor-scene.js';
+import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
+import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
 import { revealSourceOffset } from '../../web/modules/app-source-reveal.js';
-import { prepareScriptDraftApply } from '../../engine/script-authoring.mjs';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';
-import { sourceLocationSelection } from '../../web/modules/app-source-location.js';
+import { createSourceNavigator, sourceFocus } from '../../engine/editor-navigation.mjs';
 import { API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion } from '../lib/doc-api-contract.mjs';
-import { getDocTemplate, DOC_TYPE_TEMPLATE_DEFS } from '../../web/modules/app-type-templates.js';
-import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from '../../web/modules/app-editor-draft.js';
+import { getDocTemplate } from '../../web/modules/app-type-templates.js';
 import { t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage } from '../../web/i18n/index.js';
 import { isComposingInput } from '../../web/modules/app-keyboard.js';
 import { diagnosticMessage } from '../../web/i18n/diagnostics.js';
-import { createFieldEditor } from '../../web/modules/app-field-editor.js';
+import { createEditorSourcePorts } from '../../engine/editor-source-ports.mjs';
+import { createEditorReads } from '../../engine/editor-reads.mjs';
+import { createEditorView } from '../../web/modules/app-editor-view.js';
+import { editorViewState } from '../../engine/editor-view.mjs';
+import { createProjectLifecycle } from '../../engine/editor-lifecycle.mjs';
+import { createEditorModulePorts, sceneDraftPorts } from '../../engine/editor-module-ports.mjs';
+import { bindEditorEvents } from '../../web/modules/app-editor-events.js';
+import { createCatalogReader, createDocumentDirectory, renderDirectoryTabs } from '../../web/modules/app-document-directory.js';
+import { createRequestMessages, enrichRequestError, normalizeEditBackendState, parseStatusCode } from '../../engine/editor-request-errors.mjs';
+import { createEditorDiagnosticsView } from '../../web/modules/app-editor-diagnostics.js';
+import { catalogUrls, createIndexLoadView } from '../../web/modules/app-index-load.js';
+import { renderEditorLabels } from '../../web/modules/app-editor-labels.js';
+import { createCreationPaths } from '../../engine/editor-creation-paths.mjs';
+import { createDocumentCreation } from '../../engine/editor-creation.mjs';
+import { createEditorInput } from '../../engine/editor-input.mjs';
+import { createInputView } from '../../web/modules/app-editor-input.js';
+import { createDocumentForm } from '../../web/modules/app-document-create.js';
+import { createDocumentList } from '../../web/modules/app-document-list.js';
+import { createDocumentView } from '../../web/modules/app-document-view.js';
+import { normalizeDocFromIndex } from '../../engine/document-presentation.mjs';
+import { createEditorPreview } from '../../engine/editor-preview.mjs';
+import { createEditorFeedback } from '../../web/modules/app-editor-feedback.js';
+import * as editorSave from '../../engine/editor-save.mjs';
+import * as editorSession from '../../engine/editor-session.mjs';
+import * as editorWorkspace from '../../engine/editor-workspace.mjs';
 
 // A small DOM surface for testing the production editor controller without a browser dependency.
 export class Element {
@@ -81,18 +105,29 @@ export async function editorHarness(overrides = {}) {
     createDocumentFragment: () => new Element('fragment'),
   };
   const context = vm.createContext({
-    URL, Set, Map, console, crypto: webcrypto, TextEncoder, sourceLocationSelection, revealSourceOffset, setTimeout, clearTimeout, setInterval, clearInterval, document, AbortController,
+    ...editorWorkspace, ...editorSession, ...editorSave, createEditorPreview, createEditorFeedback, createEditorModulePorts, bindEditorEvents, createProjectLifecycle, createEditorView, editorViewState, createEditorSourcePorts, createEditorReads,
+    URL, Set, Map, console, crypto: webcrypto, TextEncoder, createSourceNavigator, sourceFocus, revealSourceOffset, setTimeout, clearTimeout, setInterval, clearInterval, document, AbortController,
     location: { href: 'http://127.0.0.1/web/?mode=edit', search: '?mode=edit' },
     history: { replaceState() {} },
     localStorage: { getItem: () => null, setItem() {} },
     window: { confirm: () => false },
-    API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion, getDocTemplate, DOC_TYPE_TEMPLATE_DEFS, createBlockDraft, serializeBlockDraft, serializeSourceDraft,
-    t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage, diagnosticMessage, isComposingInput, createFieldEditor,
+    API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion, getDocTemplate,
+    t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage, diagnosticMessage, isComposingInput,
     inspectSceneBehaviorDirectory: async () => { throw new Error('Saved behavior directory is not configured in this editor harness'); },
     inspectSceneBehaviorCreation: async () => { throw new Error('Behavior creation directory is not configured in this editor harness'); },
     createSceneScriptReturnHost: options => createSceneScriptReturnHost({ ...options, getContext: () => structuredClone(options.getContext()) }),
-    prepareCompositionDraftApply: (context, catalog, proposal) => prepareCompositionDraftApply(structuredClone(context), structuredClone(catalog), proposal),
-    prepareScriptDraftApply: (context, proposal) => prepareScriptDraftApply(structuredClone(context), proposal),
+    sceneDraftPorts, createEditorSceneScript, createSceneDraftCreators, sceneSourceTasks: undefined,
+    createEditorScene: host => createEditorScene({ ...host, preparers: {
+      layout: overrides.prepareSceneSourceLayoutApply,
+      instance: overrides.prepareSceneCompositionOverrideApply,
+      positions: overrides.prepareSceneCompositionBatchLayoutApply,
+      fragment: overrides.prepareSceneCompositionFragmentApply,
+      placement: overrides.prepareSceneCompositionPlacementApply,
+      structure: overrides.prepareSceneCompositionStructureApply,
+      placements: overrides.prepareSceneCompositionPlacementsApply,
+      groups: overrides.prepareSceneCompositionGroupsApply,
+      definitions: overrides.prepareSceneCompositionDefinitionsApply,
+    } }),
     inspectSceneBehaviorReferenceDirectory: async () => { throw new Error('Behavior references are not configured in this editor harness'); },
     inspectSceneAudioDirectory: async () => { throw new Error('Scene audio directory is not configured in this editor harness'); },
     inspectScenePhysics2DTargets: async () => { throw new Error('Scene physics targets are not configured in this editor harness'); },
@@ -108,9 +143,19 @@ export async function editorHarness(overrides = {}) {
     createSceneBehaviorSourceHost: () => ({ getContext() {}, getSource() {}, applyDraft() {} }),
     setupFilmEpisodeEditor: () => ({ refresh() {}, translate() {} }),
     setupStudioSystem: async () => ({ refreshMedia() {}, updateCapabilities() {}, updateProject() {}, snapshot: () => ({}) }),
-    refreshHeroBannerLabels() {},
+    createEditorInput, createInputView, createCreationPaths, createDocumentCreation, createDocumentForm,
+    createDocumentView, createDocumentList, createDocumentDirectory, renderDirectoryTabs, normalizeDocFromIndex,
+    createRequestMessages, enrichRequestError, normalizeEditBackendState, parseStatusCode,
+    createEditorDiagnosticsView, catalogUrls, createIndexLoadView, renderEditorLabels,
+    readCatalog: createCatalogReader(),
+    renderDocumentBanner() {}, refreshDocumentBannerLabels() {}, getDocumentCards: () => [],
+    getDocumentImages: () => [], buildCommonCards: () => [], renderStructuredBlocks: () => null,
+    hasRenderableToken: Boolean, applyImageFallbackChain() {}, markActiveItem() {}, resetDocListButtonCache() {},
+    getDocListButtonMeta: () => null, createDetailsGroup: () => context.document.createElement('details'),
+    createDocButton: () => context.document.createElement('button'),
     toDisplayValue: (value) => String(value ?? ''),
     getDisplayCategory: (doc) => doc?.category || 'other',
+    formatTime: value => String(value ?? ''),
     getDocListButtonCacheVersion: () => 0,
     getRenderedDocListButtons: () => [],
     readDocSource: async () => ({ content: '', version: '1' }),
@@ -122,7 +167,20 @@ export async function editorHarness(overrides = {}) {
   const stateSource = stripImports(await fs.readFile(new URL('../../web/modules/app-state.js', import.meta.url), 'utf8')).replaceAll('export ', '');
   const runtimeSource = stripImports(await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8')).replace('export { initApp, getStudioSystemSnapshot };', '');
   vm.runInContext(`${stateSource}\nconst state = appState;\n${runtimeSource}\n` +
-    'globalThis.state = state; globalThis.renderActualContent = renderContent; renderContent = () => {}; renderMeta = () => {}; syncDocListEditPermissions = () => {};', context);
+    'globalThis.state = state; globalThis.directory = directory; globalThis.documentView = documentView; globalThis.diagnostics = diagnostics;' +
+    'globalThis.creation = creation; globalThis.inputs = inputs; globalThis.paths = paths;' +
+    'Object.assign(globalThis, sceneDrafts, { getScenePreviewDraft: editorPreview.draft, getSceneCompositionSource: editorPreview.composition,' +
+    'sceneScriptReturnContext: sceneScript.context, prepareExistingBehaviorScript: sceneScript.prepare, restoreExistingBehaviorScript: sceneScript.restore,' +
+    'releaseExistingBehaviorScript: sceneScript.release, openSceneScriptReturnSource: sceneScript.open,' +
+    'createScriptDraft: sceneCreators.script, createCompositionDraft: sceneCreators.composition });', context);
+  Object.assign(context, {
+    scriptCreateContext: context.creation.context, compositionCreateContext: context.creation.context,
+    renderCreateTypeOptions: context.creation.options, setCreateTypeState: context.creation.select,
+    loadCreateTypeTemplate: context.creation.load, enterFieldEditMode: context.inputs.fields,
+    ensureMarkdownLikeExtension: context.creation.complete, getCreateTypeBasePath: context.paths.getCreateTypeBasePath,
+    getSuggestedCreatePath: context.paths.getSuggestedCreatePath, isInvalidCreatePath: context.paths.isInvalidCreatePath,
+    getCreateTypeDisplayList: context.paths.getCreateTypeDisplayList,
+  });
   context.state.mode = 'edit';
   context.state.editBackendAvailable = true;
   const doc = {
@@ -136,6 +194,7 @@ export async function editorHarness(overrides = {}) {
   const source = document.getElementById('docSourceEditor');
   const begin = (content = '原文\n', version = '1') => {
     source.value = content;
+    context.state.activeEditSource = doc.sourcePath;
     context.applyEditMode(doc, true);
     context.setEditSessionClean(content, version);
   };

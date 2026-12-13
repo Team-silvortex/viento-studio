@@ -15,7 +15,6 @@ import { setupProjectAnimationObservation } from './app-project-animation-observ
 import { setupProjectAudioObservation } from './app-project-audio-observation.js';
 import { setupProjectEventObservation } from './app-project-event-observation.js';
 import { setupProjectEventPositionsObservation } from './app-project-event-positions-observation.js';
-import { validateProjectEventPositions } from '../../engine/project-event-positions-query.mjs';
 import { setupProjectEventReview } from './app-project-event-review.js';
 import { setupProjectStateObservation } from './app-project-state-observation.js';
 import { setupProjectAssembly } from './app-project-assembly.js';
@@ -36,8 +35,7 @@ import { setupSceneLayout } from './app-scene-layout.js';
 import { setupSceneAuthoring } from './app-scene-authoring.js';
 import { canExecuteBackend } from '../../engine/backend-capabilities.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
-import { querySceneRuntimeObservation } from '../../engine/scene-runtime-query.mjs';
-import { queryProjectRuntimeObservation } from '../../engine/project-runtime-query.mjs';
+import * as buildObservations from '../../engine/project-build-observations.mjs';
 import { validateSceneControlProgram, validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
 import { validateExecutionToolStatus } from '../../engine/execution-tool-status.mjs';
 import { validateRuntimeCase, validateRuntimeCasePlan, evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
@@ -458,13 +456,10 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     physicsDocuments?.render();
     el('projectBuildPhysicsReplayError').hidden = !physicsReplayError;
     el('projectBuildPhysicsReplayError').textContent = physicsReplayError ? t(physicsReplayError) : '';
-    const status = el('projectBuildPhysicsReplayStatus'), job = data?.job, build = matchedBuild(), replay = job?.physicsControl;
+    const status = el('projectBuildPhysicsReplayStatus');
+    const job = physicsReplayJob(), replay = job?.physicsControl;
     status.hidden = true; status.textContent = '';
-    if (!supported || !available || !dialog.open || activeTab !== 'build' || !build || job?.kind !== 'run'
-      || typeof job.id !== 'string' || !job.id || invalidatedRuntimeJobs.has(job.id)
-      || job.targetKind !== 'project' || job.targetId !== selected || job.sceneId !== selected
-      || job.backendId !== data.backend.id || job.buildId !== build.id || job.snapshotId !== build.snapshotId
-      || !/^sha256:[a-f0-9]{64}$/.test(job.snapshotId || '') || !['running', 'succeeded', 'failed', 'cancelled', 'timeout'].includes(job.status)
+    if (!supported || !job
       || !replay || typeof replay !== 'object' || Array.isArray(replay)
       || Object.keys(replay).length !== 3 || !['program', 'sha256', 'complete'].every(key => Object.hasOwn(replay, key))
       || typeof replay.complete !== 'boolean' || !/^sha256:[a-f0-9]{64}$/.test(replay.sha256 || '')) return;
@@ -479,14 +474,11 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     if (new TextEncoder().encode(text).length > 262144) throw new Error('too large');
     return validateProjectPhysics2DReplayCase(JSON.parse(text));
   }
+  function physicsReplayJob() {
+    return available && dialog.open && activeTab === 'build' ? buildObservations.physicsReplayJob(buildScope()) : null;
+  }
   function physicsCaseOwnedJob() {
-    const job = data?.job, build = matchedBuild();
-    if (!hasPhysicsReplayCapability() || !physicsReplayBuildSupported() || !available || !dialog.open || activeTab !== 'build'
-      || !build || job?.kind !== 'run' || typeof job.id !== 'string' || !job.id || invalidatedRuntimeJobs.has(job.id)
-      || job.targetKind !== 'project' || job.targetId !== selected || job.sceneId !== selected
-      || job.backendId !== data.backend.id || job.buildId !== build.id || job.snapshotId !== build.snapshotId
-      || !/^sha256:[a-f0-9]{64}$/.test(job.snapshotId || '') || !['running', 'succeeded', 'failed', 'cancelled', 'timeout'].includes(job.status)) return null;
-    return job;
+    return hasPhysicsReplayCapability() && physicsReplayBuildSupported() ? physicsReplayJob() : null;
   }
   function sampledPhysicsCase() {
     const job = physicsCaseOwnedJob(), build = matchedBuild();
@@ -834,7 +826,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   const previewDocuments = () => data?.previewDocuments || (data?.scenes || []).filter(scene => scene.frozenOnly !== true && scene.kind !== 'project').map(scene => ({ ...scene, kind: 'scene' }));
   const documentsForTab = () => activeTab === 'preview' ? previewDocuments() : data?.scenes || [];
   const selectedScene = () => data?.scenes?.find(scene => scene.id === selected);
-  const projectTarget = () => selectedScene()?.kind === 'project' || data?.latestBuild?.sceneId === selected && data.latestBuild.targetKind === 'project';
+  const projectTarget = () => buildObservations.projectTarget(data, selected);
   const selectedDocument = () => previewDocuments().find(item => item.id === selected);
   function selectDocument() {
     const documents = documentsForTab();
@@ -855,9 +847,9 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   const invalidatedBackendJobs = new Set(), invalidatedBuilds = new Set();
   const invalidatedRuntimeJobs = new Set();
   let runtimeOwner = '', runtimeSearch = '', runtimeCardSignature = '';
-  const backendSignature = backend => {
-    try { return canonicalJson(backend ?? null); } catch { return ''; }
-  };
+  const { backendSignature } = buildObservations;
+  const buildScope = () => ({ status: data, targetId: selected, backendIdentity: acceptedBackend, invalidatedBuilds, invalidatedRuntimeJobs });
+  const matchedBuild = () => buildObservations.matchedBuild(buildScope());
   let outputPulse = 0;
   const jobOutput = setupProjectJobOutput({
     elements: { logs: el('projectBuildLogs'), details: el('projectBuildRaw'), logRetention: el('projectBuildLogRetention'),
@@ -1127,91 +1119,15 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     reload: () => scenePreview.invalidate(),
   });
   const node = (tag, text, className = '') => { const item = document.createElement(tag); item.textContent = text; item.className = className; return item; };
-  const matchedBuild = () => backendUnchanged() && data?.latestBuild?.sceneId === selected
-    && typeof data.latestBuild.id === 'string' && data.latestBuild.id.length > 0
-    && data.latestBuild.backendId === data?.backend?.id && !invalidatedBuilds.has(data.latestBuild.id) ? data.latestBuild : null;
-  function frozenRuntimeMembers(build) {
-    if (!Array.isArray(build.scenes) || build.scenes.length < 1 || build.scenes.length > 32 || build.sceneCount !== build.scenes.length) return null;
-    const members = new Map(), uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    const fields = ['sceneId', 'title', 'sourcePath', 'sourceRevision', 'planSchemaVersion', 'runtimeProtocolVersion'];
-    for (const member of build.scenes) {
-      if (!member || typeof member !== 'object' || Array.isArray(member) || Object.keys(member).length !== fields.length
-        || fields.some(field => !Object.hasOwn(member, field)) || !uuid(member.sceneId) || members.has(member.sceneId)
-        || typeof member.title !== 'string' || member.title.length > 4096
-        || typeof member.sourcePath !== 'string' || !member.sourcePath || member.sourcePath.length > 4096
-        || /[\\\0]/.test(member.sourcePath) || member.sourcePath.startsWith('/') || /^[A-Za-z]:\//.test(member.sourcePath)
-        || member.sourcePath.split('/').includes('..') || !member.sourcePath.split('/').some(part => part && part !== '.') || member.sourcePath.split('/').filter(part => part && part !== '.').join('/').startsWith('.')
-        || !/^sha256:[a-f0-9]{64}$/.test(member.sourceRevision || '')
-        || ![1, 2, 3].includes(member.planSchemaVersion) || ![1, 2, 3].includes(member.runtimeProtocolVersion)
-        || !data.backend.plans.some(plan => plan.kind === 'scene2d' && plan.schemaVersion === member.planSchemaVersion
-          && plan.runtimeProtocolVersion === member.runtimeProtocolVersion)) return null;
-      members.set(member.sceneId, member);
-    }
-    return members.has(build.entrySceneId) ? members : null;
+  const observe = query => available && activeTab === 'build' ? query(buildScope()) : null;
+  const runtimeObservation = () => observe(buildObservations.runtimeObservation);
+  // A dialog reopen invalidates pending navigation, even for the same run.
+  function sessionObservation(query) {
+    const result = observe(query);
+    return result && { ...result, owner: JSON.stringify([dialogSession, result.sessionOwner]) };
   }
-  function runtimeObservation() {
-    const job = data?.job, build = matchedBuild(), project = projectTarget();
-    if (!available || !data?.supported || activeTab !== 'build' || !['run', 'suite'].includes(job?.kind) || !job.runtime || !build
-      || !supportsExecution('headlessLogic') && !supportsExecution('windowPreview')
-      || typeof job.id !== 'string' || !job.id || invalidatedRuntimeJobs.has(job.id)
-      || job.sceneId !== selected || job.backendId !== data?.backend?.id
-      || job.buildId !== build.id || job.snapshotId !== build.snapshotId
-      || !/^sha256:[a-f0-9]{64}$/.test(job.snapshotId || '')) return null;
-    try {
-      const switching = project && (Object.hasOwn(build, 'scenes') || Object.hasOwn(job.runtime, 'project'));
-      const view = switching ? queryProjectRuntimeObservation(job.runtime) : querySceneRuntimeObservation(job.runtime);
-      if (project && (build.targetKind !== 'project' || job.targetKind !== 'project')) return null;
-      let members = null, visit = null;
-      const sceneObjectId = switching ? view.project.activeSceneId : project ? build.entrySceneId : selected;
-      if (switching) {
-        members = frozenRuntimeMembers(build);
-        if (!members || view.project.assemblyId !== selected || view.project.entrySceneId !== build.entrySceneId
-          || !members.has(sceneObjectId) || view.project.visits.some(item => !members.has(item.sceneId))
-          || members.get(sceneObjectId).runtimeProtocolVersion !== view.protocolVersion) return null;
-        visit = view.project.visits.at(-1) || null;
-      }
-      if (view.sceneObjectId !== sceneObjectId || !data.backend.plans.some(item => item.kind === 'scene2d'
-        && item.runtimeProtocolVersion === view.protocolVersion)) return null;
-      return { view, project, members, sessionOwner: JSON.stringify([acceptedBackend, job.id, job.buildId, job.snapshotId, selected]),
-        owner: JSON.stringify([acceptedBackend, job.id, job.buildId, job.snapshotId, selected, sceneObjectId,
-        visit?.index ?? 0, visit?.phase === 'left' ? 'between-scenes' : 'in-scene', members && [...members.values()]]) };
-    } catch { return null; }
-  }
-  // Physics snapshots belong to the run/build, independently of the legacy
-  // runtime object's initial positions or its current active scene.
-  function physicsObservation() {
-    const job = data?.job, build = matchedBuild();
-    if (!available || !data?.supported || activeTab !== 'build' || !projectTarget() || job?.kind !== 'run' || !job.physics || !build
-      || !supportsExecution('headlessLogic') || !data.backend.capabilities.includes('physics.observe2d')
-      || typeof job.id !== 'string' || !job.id || invalidatedRuntimeJobs.has(job.id)
-      || job.targetKind !== 'project' || build.targetKind !== 'project' || job.sceneId !== selected || job.backendId !== data.backend.id
-      || job.buildId !== build.id || job.snapshotId !== build.snapshotId || !/^sha256:[a-f0-9]{64}$/.test(job.snapshotId || '')) return null;
-    try {
-      const view = validateProjectPhysics2DObservation(job.physics), members = frozenRuntimeMembers(build);
-      if (!members || view.assemblyId !== selected || view.samples.some(sample => !members.has(sample.sceneId))) return null;
-      const owner = JSON.stringify([acceptedBackend, job.id, job.buildId, job.snapshotId, selected, [...members.values()]]);
-      return { view, sessionOwner: owner, owner: JSON.stringify([dialogSession, owner]) };
-    } catch { return null; }
-  }
-  // Position snapshots are independent of runtime/ledger tails. Tie them to
-  // the selected project run and frozen members before exposing them.
-  function eventPositionsObservation() {
-    const job = data?.job, build = matchedBuild();
-    if (!available || !data?.supported || activeTab !== 'build' || !projectTarget() || job?.kind !== 'run' || !job.eventPositions || !build
-      || !supportsExecution('headlessLogic') && !supportsExecution('windowPreview')
-      || !data.backend.capabilities.includes('project.events') || !data.backend.capabilities.includes('runtime.execution-frames')
-      || typeof job.id !== 'string' || !job.id || invalidatedRuntimeJobs.has(job.id)
-      || job.targetKind !== 'project' || build.targetKind !== 'project' || job.sceneId !== selected
-      || job.targetId !== selected || build.targetId !== selected || job.backendId !== data.backend.id
-      || job.buildId !== build.id || job.snapshotId !== build.snapshotId || !/^sha256:[a-f0-9]{64}$/.test(job.snapshotId || '')) return null;
-    try {
-      const view = validateProjectEventPositions(job.eventPositions), members = frozenRuntimeMembers(build);
-      if (!members || view.items.some(item => !members.has(item.origin.sceneId)
-        || item.deliveries.some(delivery => !members.has(delivery.origin.sceneId)))) return null;
-      const owner = JSON.stringify([acceptedBackend, job.id, job.buildId, job.snapshotId, selected, [...members.values()]]);
-      return { view, sessionOwner: owner, owner: JSON.stringify([dialogSession, owner]) };
-    } catch { return null; }
-  }
+  const physicsObservation = () => sessionObservation(buildObservations.physicsObservation);
+  const eventPositionsObservation = () => sessionObservation(buildObservations.eventPositionsObservation);
   const eventPositionsObserver = typeof setupProjectEventPositionsObservation === 'function' ? setupProjectEventPositionsObservation({
     container: el('projectEventPositions'),
     getContext: () => {

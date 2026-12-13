@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -75,7 +76,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-properties'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-properties'));assertScene3DRegistry(system);
  assert.ok(system.plan.requests.every(item=>item.status==='supported'));const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const columns=async()=>{const actual=await evaluate("(()=>{const e=document.querySelector('.scene3d-properties-inputs');return{columns:getComputedStyle(e).gridTemplateColumns.split(/\\s+/).length,width:innerWidth};})()");assert.equal(actual.columns,actual.width<=700?1:2);(report.columnChecks||=[]).push(actual);};
  const propertiesOpen=async()=>{await enabled('#scene3dPropertiesBtn');await click('#scene3dPropertiesBtn');await wait(()=>evaluate("document.querySelector('#scene3dPropertiesDialog').open&&!document.querySelector('#scene3dPropertiesNameSelected').disabled"),'properties form source loaded');await columns();};
@@ -92,7 +93,7 @@ try {
  assert.equal(await evaluate("document.querySelector('#scene3dPropertiesName').value"),visible(scene.objects[0].name));assert.equal(await evaluate("document.querySelector('#scene3dPropertiesNameSelected').checked||document.querySelector('#scene3dPropertiesColorSelected').checked"),false);
  assert.equal(await evaluate("document.querySelector('#scene3dPropertiesApply').disabled"),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dPropertiesReview')).display"),'none');
  await click('#scene3dPropertiesNameSelected');await check();assert.equal(await evaluate("document.querySelector('#scene3dPropertiesApply').disabled"),true);await propertiesClose();
- report.steps.push('Actual twelve-module, twenty-eight-capability editor mounts independent properties authoring with stable UUID targets. Real WebGL2 pixels and software/hardware renderer identity are recorded. Fields start unselected and unchanged decoded Name review cannot authorize Apply. Name is a textarea without a UTF-16 maxlength.');
+ report.steps.push('The HTTP editor mounts independent properties authoring with stable UUID targets. Real WebGL2 pixels and software/hardware renderer identity are recorded. Fields start unselected and unchanged decoded Name review cannot authorize Apply. Name is a textarea without a UTF-16 maxlength.');
 
  await propertiesOpen();await untouchedColor();await check();await enabled('#scene3dPropertiesApply');const cancelledCandidate=await reviewedSource(),candidate=decode(cancelledCandidate);
  assert.equal(candidate.objects[0].name,scene.objects[0].name);assert.equal(candidate.objects[0].color,'#C06090');assert.deepEqual(candidate.objects.slice(1),scene.objects.slice(1));

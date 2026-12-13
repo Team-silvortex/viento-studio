@@ -1,3 +1,4 @@
+import { extractPayloadErrorMessage, requestAttempt } from '../../engine/editor-request-errors.mjs';
 import { API_RESPONSE } from '../../scripts/lib/doc-api-contract.mjs';
 import { t, uiMessage, asUiMessage } from '../i18n/index.js';
 import { diagnosticMessage } from '../i18n/diagnostics.js';
@@ -12,45 +13,6 @@ export function configureRequestTransport(transport) {
   resourceTransport = transport;
 }
 
-function parseStatusCode(status = null) {
-  if (typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 999) {
-    return status;
-  }
-  const normalizedStatus = (status || '').toString().trim();
-  if (!normalizedStatus) {
-    return 0;
-  }
-  if (/^\d{3}$/.test(normalizedStatus)) {
-    const numericStatus = Number(normalizedStatus);
-    return numericStatus >= 100 && numericStatus <= 999 ? numericStatus : 0;
-  }
-  const matched = normalizedStatus.match(/\b(\d{3})\b/);
-  const matchedStatus = matched?.[1] ? Number(matched[1]) : 0;
-  return matchedStatus >= 100 && matchedStatus <= 999 ? matchedStatus : 0;
-}
-
-function normalizeRequestUrl(value = '') {
-  if (!value) {
-    return '';
-  }
-  const trimmed = value.toString().trim();
-  return trimmed;
-}
-
-function toRequestAttemptRecord(url = '', errorOrResponse = {}, ok = false) {
-  const status = parseStatusCode(errorOrResponse?.status);
-
-  return {
-    url: normalizeRequestUrl(url),
-    ok,
-    status,
-    statusText: errorOrResponse?.statusText || '',
-    name: errorOrResponse?.name || '',
-    message: errorOrResponse?.message || '',
-    timestamp: new Date().toISOString(),
-  };
-}
-
 function attachAttemptRecordToError(error = null, url = '') {
   if (!error || typeof error !== 'object') {
     return error;
@@ -60,7 +22,7 @@ function attachAttemptRecordToError(error = null, url = '') {
     return error;
   }
 
-  error.attempts = [toRequestAttemptRecord(url, error, false)];
+  error.attempts = [requestAttempt(url, error, false)];
   return error;
 }
 
@@ -125,33 +87,7 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 10000, tim
   }
 }
 
-export function extractPayloadErrorMessage(payload) {
-  if (!payload || typeof payload !== 'object') {
-    return '';
-  }
-  if (typeof payload.error === 'string' && payload.error.trim()) {
-    return payload.error.trim();
-  }
-  if (typeof payload.message === 'string' && payload.message.trim()) {
-    return payload.message.trim();
-  }
-  if (typeof payload.msg === 'string' && payload.msg.trim()) {
-    return payload.msg.trim();
-  }
-  if (typeof payload?.[API_RESPONSE.errorCode] === 'string' && payload[API_RESPONSE.errorCode].trim()) {
-    return payload[API_RESPONSE.errorCode].trim();
-  }
-  if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-    const first = payload.errors[0];
-    if (typeof first === 'string' && first.trim()) {
-      return first.trim();
-    }
-    if (first && typeof first === 'object' && typeof first.message === 'string' && first.message.trim()) {
-      return first.message.trim();
-    }
-  }
-  return '';
-}
+export { extractPayloadErrorMessage };
 
 export function makeRequestError(response, payload, requestLabel) {
   const responseError = extractPayloadErrorMessage(payload);
@@ -179,7 +115,7 @@ export function makeRequestError(response, payload, requestLabel) {
   error.retryAfter = response.headers && typeof response.headers.get === 'function'
     ? response.headers.get('retry-after')
     : '';
-  error.attempts = [toRequestAttemptRecord(response?.url || response?.requestUrl || '', response, false)];
+  error.attempts = [requestAttempt(response?.url || response?.requestUrl || '', response, false)];
   return error;
 }
 
@@ -225,7 +161,7 @@ export async function fetchJsonApiRequest(
         const error = new Error(invalidResponseMessage);
         error.status = response.status;
         error.payload = payload;
-        error.attempts = [toRequestAttemptRecord(response?.url || '', response, false)];
+        error.attempts = [requestAttempt(response?.url || '', response, false)];
         throw error;
       }
       return { response, payload: normalizedPayload };

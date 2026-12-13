@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -74,7 +75,7 @@ try {
  await enabled('#docEditBtn');await click('#docEditBtn');await wait(()=>state('appState.isEditing'),'ordinary editing');await enabled('#docEditSourceModeBtn');await click('#docEditSourceModeBtn');await enabled('#scene3dPreviewBtn');
 
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-transforms'));assert.equal(system.initializedModules.length,17);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-transforms'));assertScene3DRegistry(system);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
  const sourceBefore=await sourceValue();await open();const first=await pixels();assert.ok(first.nonBackground>1000);report.gpu=first;await close();
  const editorOpen=async()=>{await enabled('#scene3dTransformsBtn');await click('#scene3dTransformsBtn');await wait(()=>evaluate("document.querySelector('#scene3dTransformsDialog').open&&!document.querySelector('#scene3dTransformsObject').disabled"),'3D transform source loaded');};
  const editorClose=async()=>{await click('#scene3dTransformsCancel');await wait(()=>evaluate("!document.querySelector('#scene3dTransformsDialog').open"),'3D edit cancel');};
@@ -83,7 +84,7 @@ try {
  await editorOpen();assert.deepEqual(await evaluate("Array.from(document.querySelector('#scene3dTransformsObject').options,x=>x.value)"),scene.objects.map(x=>x.instanceId));
  assert.equal(await evaluate("document.querySelector('#scene3dTransformsApply').disabled"),true);await click('#scene3dTransformsSizeSelected');await check();
  assert.equal(await evaluate("document.querySelector('#scene3dTransformsApply').disabled"),true);assert.equal(await sourceValue(),sourceBefore);assert.equal(await readSource(),original);await editorClose();
- report.steps.push('Real ninth independent module obtains a five-field source snapshot; unchanged explicit size edits cannot produce an applicable review. Cancel preserves disk and draft.');
+ report.steps.push('The transform editor obtains a five-field source snapshot; unchanged explicit size edits cannot produce an applicable review. Cancel preserves disk and draft.');
  await editorOpen();await click('#scene3dTransformsPositionSelected');await setNumber('PositionX',-3.25);await setNumber('PositionY',2);await setNumber('PositionZ',1);
  await click('#scene3dTransformsRotationSelected');await setNumber('RotationX',5);await setNumber('RotationY',35);await setNumber('RotationZ',-12);
  await check();await enabled('#scene3dTransformsApply');

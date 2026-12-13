@@ -16,6 +16,7 @@ import { createDesktopSession } from './lib/desktop-session.mjs';
 import { recoverWorldTransaction } from './lib/world-transactions.mjs';
 import { stopSceneAuthorDocumentServices } from './lib/scene-author-documents.mjs';
 import { stopProjectBuildServices } from './lib/project-build-service.mjs';
+import { stopFilmRenderServices } from './lib/film-render-service.mjs';
 import { stopScenePreviewServices } from './lib/scene-preview-service.mjs';
 import { stopRunningCommands } from './lib/process.mjs';
 
@@ -42,6 +43,8 @@ const docService = createDocumentService({
   editablePrefixes: EDIT_ROOT_PREFIXES,
   backstoryMergeMode: BACKSTORY_MERGE_MODE,
   state: apiState,
+  filmDeliveryEnabled: isLoopbackHost(HOST),
+  filmRenderEnabled: process.env.VIENTO_DISABLE_FILM_RENDER !== '1' && isLoopbackHost(HOST),
   projectBuildEnabled: process.env.VIENTO_DISABLE_PROJECT_BUILD !== '1' && process.platform === 'linux' && isLoopbackHost(HOST),
 });
 const desktopSession = createDesktopSession(process.env.VIENTO_SESSION_TOKEN, { exports: docService.exports });
@@ -232,11 +235,11 @@ server.listen(PORT, HOST, () => {
 });
 
 let shuttingDown = false;
-async function shutdown() {
+export async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
   server.close();
-  try { await Promise.all([stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices(), stopRunningCommands()]); }
+  try { await Promise.all([stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices(), stopFilmRenderServices(), docService.filmDelivery?.close(), stopRunningCommands()]); }
   finally { server.closeAllConnections(); process.exit(0); }
 }
 process.once('SIGTERM', shutdown);

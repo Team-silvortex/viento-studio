@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
-import { createScene3DObjectIndex, queryScene3DObjects } from '../../engine/scene3d-navigation.mjs';
+import * as preview3D from '../../engine/scene3d-preview-model.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 import { createScene3DParticlePreview } from '../../web/modules/scene3d-particle-preview.js';
@@ -23,7 +23,7 @@ async function fixture(t, options = {}) {
   const renders = [], instances = [], errors = [], navigationCalls = []; let language = 'zh', supported = options.supported !== false, content = 'valid', listener = () => {}, loads = 0, parses = 0;
   const translate = key => ({ en, ja }[language]?.[key] || key);
   const h = await dialogHarness('app-scene3d-preview', { createScene3DOrientationIndicator, supportsStudioCoreScene3D: () => supported,
-    createScene3DObjectIndex, queryScene3DObjects, prepareScene3DParticleField, sampleScene3DParticleField,
+    preview3D, prepareScene3DParticleField, sampleScene3DParticleField,
     supportsStudioCoreScene3DParticles: () => options.particlesSupported !== false,
     createScene3DParticlePreview(container, ports) {
       ports.document.addEventListener = (...args) => ports.document.body.addEventListener(...args);

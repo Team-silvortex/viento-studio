@@ -1,7 +1,10 @@
+import { createReadSlot } from '../../engine/editor-reads.mjs';
+import { createLeselangControlSession } from '../../engine/leselang-control-session.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS } from '../../engine/leselang-control.mjs';
+import { LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS,
+  LESELANG_FILM_MOTION_SCOPE, LESELANG_FILM_MOTION_OPERATIONS, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
 import en from '../../web/i18n/en.js';
@@ -17,7 +20,8 @@ const appliedResult = () => ({ status: 'applied', proposalId: 'proposal-one', re
 const settle = async () => { for (let n = 0; n < 3; n++) await flushDialogs(); };
 async function harness(t, options = {}) {
   let language = 'zh-CN'; const listeners = [], calls = [], busy = [], notifications = [];
-  const h = await dialogHarness('app-leselang-control', { LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE, t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
+  const h = await dialogHarness('app-leselang-control', { createReadSlot, createLeselangControlSession, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE, LESELANG_FILM_MOTION_SCOPE,
+    isLeselangFilmScope, t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
     onLanguageChange: listener => { listeners.push(listener); return () => listeners.splice(listeners.indexOf(listener), 1); } });
   const state = { available: true, editable: true, dirty: false, creating: false, busy: false, sourceToken: 'one', ...options.context };
   const controller = h.runtime.setupLeselangControl({ getContext: () => state, setBusy: value => { busy.push(value); },
@@ -283,8 +287,9 @@ async function selectScope(h, value) {
 
 test('film scopes all storyboard and cut examples to saved episodes and keeps its draft independent from menu and World', async t => {
   const h = await harness(t, { request: input => {
-    if (input.action === 'catalog') return input.scope === 'film'
-      ? { ...catalog(), scope: input.scope, canPropose: false, operations: LESELANG_FILM_OPERATIONS }
+    if (input.action === 'catalog') return isLeselangFilmScope(input.scope)
+      ? { ...catalog(), scope: input.scope, canPropose: false,
+        operations: input.scope === 'film' ? LESELANG_FILM_OPERATIONS : LESELANG_FILM_MOTION_OPERATIONS }
       : input.scope ? menuCatalog() : catalog();
     assert.equal(input.action, 'run');
     return { ...runResult(), scope: input.scope };
@@ -296,30 +301,45 @@ test('film scopes all storyboard and cut examples to saved episodes and keeps it
   assert.match(h.el('Source').value, /film\.episodes\.page/);
   assert.equal(h.element('leselangControlDialog').dataset.dirty, 'false');
   h.runtime.window.confirm = () => true;
-  const examples = ['episodes', 'episode', 'issues', 'shots', 'shot', 'shotMove',
-    'cuts', 'cut', 'cutIssues', 'clips', 'clip', 'cutCreate', 'clipTrim', 'clipMove', 'clipReplace', 'clipSplit', 'cutFrame', 'cutAudio'];
-  assert.equal(examples.length, LESELANG_FILM_OPERATIONS.length);
+  await checkFilmExamples(h, 'film', LESELANG_FILM_OPERATIONS, ['episodes', 'episode', 'issues', 'shots', 'shot', 'shotMove',
+    'cuts', 'cut', 'cutIssues', 'clips', 'clip', 'cutCreate', 'clipTrim', 'clipMove', 'clipReplace', 'clipSplit', 'cutFrame', 'cutAudio', 'cueSummary', 'cueMix',
+    'audioPage', 'audioPut', 'audioMix', 'audioRemove', 'audioMute',
+    'layersPage', 'layerText', 'layerMedia', 'layerPlace', 'layerStyle', 'layerMove', 'layerRemove']);
+  h.el('Example').value = 'shotMove'; h.click('LoadExample');
+  h.input('Arguments', '{"shot_id":"S21"}'); h.language('en'); h.language('ja');
+  await selectScope(h, 'film-motion');
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog', scope: 'film-motion' });
+  assert.equal(h.el('Apply').hidden, true); assert.equal(h.el('Apply').disabled, true);
+  assert.equal(h.el('Report').hidden, true); assert.equal(h.el('Example').value, 'episodes');
+  await checkFilmExamples(h, 'film-motion', LESELANG_FILM_MOTION_OPERATIONS, ['episodes', 'cuts', 'cut', 'cutIssues', 'clips',
+    'clip', 'cutFrame', 'layersPage', 'keyframesPage', 'transitionsPage', 'posesPage', 'keyframeLinear', 'keyframeSmooth',
+    'keyframeHold', 'keyframeRemove', 'transitionPut', 'transitionRemove', 'renderPlan', 'renderStatus', 'reviewsPage', 'reviewCompare', 'deliveryPlan']);
+  await selectScope(h, 'menu-edit');
+  assert.match(h.el('Source').value, /menu\.recovery\.page/); assert.equal(h.el('Report').hidden, true);
+  await selectScope(h, 'film'); assert.equal(h.el('Arguments').value, '{"shot_id":"S21"}');
+  assert.equal(h.el('Example').value, 'shotMove'); assert.equal(h.el('Report').hidden, true);
+  await selectScope(h, 'film-motion');
+  assert.equal(h.el('Example').value, 'deliveryPlan'); assert.equal(h.el('Report').hidden, true);
+});
+
+async function checkFilmExamples(h, scope, operations, examples) {
+  assert.equal(examples.length, operations.length);
   for (const [index, key] of examples.entries()) {
     h.el('Example').value = key; h.click('LoadExample');
-    const schema = LESELANG_FILM_OPERATIONS[index];
+    const schema = operations[index];
     const source = h.el('Source').value, args = JSON.parse(h.el('Arguments').value);
     assert.ok(source.includes(schema.name + '('));
     assert.deepEqual(Object.keys(args), Object.keys(schema.parameters).filter(key => schema.parameters[key] === 'string'));
     for (const [name, type] of Object.entries(schema.parameters)) {
       if (type === 'integer') assert.match(source, new RegExp(name + ': [0-9]+[,)]'));
+      if (type === 'boolean') assert.match(source, new RegExp(name + ': (true|false)[,)]'));
     }
     await h.run();
-    assert.deepEqual(h.calls.at(-1).payload, { action: 'run', scope: 'film', source,
+    assert.deepEqual(h.calls.at(-1).payload, { action: 'run', scope, source,
       arguments: args, expectedWorldId: world().id, expectedRevision: world().revision });
     assert.equal(h.el('Report').hidden, false);
   }
-  h.el('Example').value = 'shotMove'; h.click('LoadExample');
-  h.input('Arguments', '{"shot_id":"S21"}'); h.language('en'); h.language('ja');
-  await selectScope(h, 'menu-edit');
-  assert.match(h.el('Source').value, /menu\.recovery\.page/); assert.equal(h.el('Report').hidden, true);
-  await selectScope(h, 'film'); assert.equal(h.el('Arguments').value, '{"shot_id":"S21"}');
-  assert.equal(h.el('Example').value, 'shotMove'); assert.equal(h.el('Report').hidden, true);
-});
+}
 
 test('menu-edit reads the scoped catalog, keeps separate drafts, revokes proposals and never requests permission to write', async t => {
   const h = await harness(t, { request: input => {
@@ -387,4 +407,26 @@ test('menu-edit rejects mismatched catalogs, reports and unexpected proposals ev
     assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Report').hidden, true);
     assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Diagnostic').hidden, false);
   }
+});
+
+test('a read-only catalog or a grant added during the run cannot enable a late proposal', async t => {
+  for (const canPropose of [false, true]) {
+    const pending = deferred(), h = await harness(t, { context: { editable: !canPropose },
+      request: payload => payload.action === 'catalog' ? { ...catalog(), canPropose } : pending.promise });
+    await h.open(); h.click('Run');
+    assert.equal(h.calls[1].payload.allowProposals, false);
+    h.state.editable = true; h.controller.refresh();
+    pending.resolve(runResult([proposal()])); await settle();
+    assert.equal(h.el('Review').hidden, true); h.el('Apply').dispatch('click');
+    assert.equal(h.calls.length, 2);
+  }
+});
+
+test('a mismatched apply status requires rereading the World without refreshing or repeating the write', async t => {
+  const h = await harness(t, { result: runResult([proposal()]), receipt: { ...appliedResult(), status: 'unchanged' } });
+  await h.open(); await h.run(); await h.apply();
+  assert.match(h.el('Status').textContent, /结果未确认/);
+  assert.equal(h.el('Run').disabled, true); assert.equal(h.el('Apply').disabled, true);
+  h.el('Apply').dispatch('click'); await settle();
+  assert.equal(h.calls.length, 3); assert.equal(h.notifications.length, 0);
 });

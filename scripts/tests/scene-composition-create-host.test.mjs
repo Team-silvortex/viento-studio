@@ -4,14 +4,21 @@ import assert from 'node:assert/strict';
 import { prepareCompositionDraft } from '../../engine/scene-composition-create.mjs';
 import { planCompositionCreateLayout } from '../../engine/scene-composition-create-layout.mjs';
 import { prepareScriptDraft } from '../../engine/script-authoring.mjs';
+import { transactionHash } from '../lib/world-transaction-state.mjs';
 import { editorHarness } from './editor-harness.mjs';
 const clone = value => structuredClone(value);
 const id = number => `${String(number).padStart(8,'0')}-1111-4111-8111-111111111111`;
 const rev = letter => `sha256:${letter.repeat(64)}`;
 async function fixture(options = {}) {
   const writes = [], reads = [];
-  const h = await editorHarness({ writeDoc: async request => { writes.push(request); return options.write ? options.write(request) : {version:'saved'}; },
-    readDocSource: async request => { reads.push(request); return {content:'old',version:'old'}; } });
+  const h = await editorHarness({
+    writeDoc: async request => {
+      writes.push(request);
+      await options.beforeWrite?.(request);
+      return { ok: true, path: request.pathValue, version: transactionHash(request.content) };
+    },
+    readDocSource: async request => { reads.push(request); return { content: 'old', version: transactionHash('old') }; },
+  });
   h.state.workspace = {version: options.version || 3, paths:{documents: options.version === 2 ? 'design-data' : 'documents'},
     documentTypes:[{id:'note',label:'Notes',directory:'notes',parserProfile:'structured',template:'note.md',templateSource:'templates/note.md'}]};
   h.runtime.rebuildIndexForDoc = async () => {}; h.runtime.logRuntimeErrorOrMessage = (_label,error) => error.message;
@@ -32,6 +39,7 @@ for (const version of [2,3]) test(`composition helper seeds ordinary unsaved JSO
   const actor=JSON.parse(h.source.value).fragments[0].actors[0];assert.equal(actor.useProjectionDefaults,true);assert.equal(Object.hasOwn(actor,'size'),false);
   assert.equal(h.reads.length+h.writes.length,0);assert.deepEqual(h.state.workspace,before);
   await h.runtime.saveCurrentDoc();assert.equal(h.writes.length,1);assert.equal(h.writes[0].content,input.proposal.content);assert.equal(h.writes[0].isCreate,true);
+  assert.equal(h.state.activeEditSourceVersion, transactionHash(input.proposal.content));
   assert.equal(h.writes[0].documentType,'note');assert.equal(h.state.isCreating,false);assert.equal(h.state.editHasUnsavedChanges,false);
 });
 test('dirty, busy, changed context and existing new drafts cannot be replaced by composition creation',async()=>{
@@ -65,7 +73,7 @@ test('composition ownership is checked again immediately before the synchronous 
   }
 });
 test('an occupied destination preserves exact generated and subsequently edited JSON for normal Save retry',async()=>{
-  let attempts=0;const h=await fixture({write:()=>{if(++attempts===1)throw Error('occupied path');return{version:'saved'};}}),input=h.prepare();h.apply(input);
+  let attempts=0;const h=await fixture({beforeWrite:()=>{if(++attempts===1)throw Error('occupied path');}}),input=h.prepare();h.apply(input);
   h.source.value=h.source.value.replace('旅途','新旅途');h.runtime.refreshEditSessionDirtyState();const content=h.source.value;
   await h.runtime.saveCurrentDoc();assert.equal(h.state.isCreating,true);assert.equal(h.state.editHasUnsavedChanges,true);assert.equal(h.source.value,content);
   assert.match(h.element('docEditStatus').textContent,/occupied path/);h.element('docCreatePathInput').value='documents/compositions/retry.json';
@@ -100,7 +108,7 @@ for(const version of [2,3]) test(`multi-actor recipe enters one ordinary draft a
   assert.equal(h.state.editHasUnsavedChanges,false);
 });
 test('multi-actor failed Save retains every identity and field through destination retry',async()=>{
-  let attempts=0;const h=await fixture({write:()=>{if(++attempts===1)throw Error('occupied multi path');return {version:'saved'};}}),input=multiInput(h);
+  let attempts=0;const h=await fixture({beforeWrite:()=>{if(++attempts===1)throw Error('occupied multi path');}}),input=multiInput(h);
   h.apply(input);const content=h.source.value;await h.runtime.saveCurrentDoc();
   assert.equal(h.source.value,content);assert.equal(h.state.isCreating,true);assert.equal(h.state.editHasUnsavedChanges,true);
   h.element('docCreatePathInput').value='documents/multi-retry.json';await h.runtime.saveCurrentDoc();

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseHeroSkillHeaderFromLines } from '../../engine/viento-skills.mjs';
 import { Element, editorHarness } from './editor-harness.mjs';
 import { parseTextContent } from '../standardize-docs/parser.mjs';
 import { parseSourceContent } from '../standardize-docs/doc-factory.mjs';
@@ -130,7 +131,7 @@ test('the editor uses the complete JSON source path and preserves empty source a
   assert.equal(runtime.getSourcePath({ meta: { source: 'design-data/table' }, source: { path: 'design-data/table.json' } }), 'design-data/table.json');
   assert.equal(runtime.getEditableFallbackContent({ content: '', sections: [{ key: '价格', value: 2 }] }), '');
   assert.equal(runtime.getEditableFallbackContent({ sections: [{ key: '价格', value: 0 }, { key: '可用', value: false }] }), '价格: 0\n\n可用: false');
-  const skill = runtime.parseHeroSkillHeaderFromLines('铸魔', ['描述：增加范围', '施法距离：800']);
+  const skill = parseHeroSkillHeaderFromLines('铸魔', ['描述：增加范围', '施法距离：800']);
   assert.equal(skill.name, '铸魔');
   assert.equal(skill.description, '增加范围\n施法距离：800');
 });
@@ -142,7 +143,7 @@ test('runtime content rendering suppresses only fields that were actually displa
     blocks: [{ type: 'kv', key: '已显示', value: '1' }, { type: 'kv', key: '补充', value: '2' }],
     _contentDedupeKeys: new Set(['已显示']),
   };
-  runtime.renderActualContent(doc);
+  runtime.documentView.content(doc);
   const content = element('docContent');
   assert.match(content.textContent, /补充2/);
   assert.ok(!content.textContent.includes('已显示'));

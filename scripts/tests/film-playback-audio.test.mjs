@@ -27,12 +27,25 @@ async function until(condition) {
 function fixture(t, config = {}) {
   const nodes = [], events = [], warnings = [], reads = [];
   const wall = { seconds: 10 };
+  let hasMaster = false;
   const master = { gain: { value: 1 }, connect() {}, disconnect() { events.push('disconnect'); } };
   const device = {
     currentTime: 5, state: 'running', destination: {},
     resume() { events.push('resume'); return config.resume?.(); },
     close() { events.push('close'); device.state = 'closed'; },
-    createGain() { return master; },
+    createGain() {
+      if (!hasMaster) { hasMaster = true; return master; }
+      const points = [];
+      return {
+        points,
+        gain: {
+          setValueAtTime(value, time) { points.push(['set', value, time]); },
+          linearRampToValueAtTime(value, time) { points.push(['ramp', value, time]); },
+        },
+        connect(output) { this.output = output; },
+        disconnect() { this.released = true; },
+      };
+    },
     decodeAudioData(bytes) {
       events.push('decode');
       assert.ok(bytes instanceof ArrayBuffer);
@@ -53,7 +66,7 @@ function fixture(t, config = {}) {
     plan: config.plan || { durationSeconds: 30, audio: config.audio || [cue] },
     directory: { assets: config.assets || [asset] },
     onWarning: code => warnings.push(code), clock: () => wall.seconds,
-    createContext: () => { events.push('open'); return config.context ? config.context() : device; },
+    createContext: () => { hasMaster = false; events.push('open'); return config.context ? config.context() : device; },
     fetchMedia(url, options) {
       reads.push({ url, options });
       return config.fetch?.(url, options) || Promise.resolve(new Response(content));
@@ -103,6 +116,104 @@ test('scheduled cue spans retain trim offsets, join in progress and stop at the 
   assert.deepEqual(h.events.slice(-2), ['disconnect', 'close']);
   assert.equal(h.events.filter(event => event === 'close').length, 1);
   assert.deepEqual(h.warnings, []);
+});
+
+const mixed = (overrides = {}) => ({ ...cue, cueDurationSeconds: 4, offsetSeconds: 0.25, endSeconds: 3.5,
+  mix: { gainPercent: 50, muted: false, fadeInMs: 1000, fadeOutMs: 1000, ...overrides } });
+
+test('saved mute and zero gain skip decoding and voice limits without silencing another cue', async t => {
+  const silent = [mixed({ muted: true }), mixed({ gainPercent: 0 })];
+  const h = fixture(t, { audio: silent });
+  await h.player.start();
+  h.player.mute(false);
+  h.wall.seconds += 1.5;
+  assert.equal(h.player.now(), 1.5);
+  assert.deepEqual(h.events, []);
+  assert.deepEqual(h.reads, []);
+  const overlap = fixture(t, { audio: [
+    ...Array.from({ length: 80 }, (_, i) => ({ ...silent[i % 2], assetId: id(2) })), cue,
+  ], assets: [asset, { ...asset, id: id(2) }] });
+  await overlap.player.start();
+  assert.deepEqual(overlap.reads.map(row => row.url), ['/asset-files/' + id(1)]);
+  assert.equal(overlap.events.filter(event => event === 'decode').length, 1);
+  assert.deepEqual(overlap.nodes.map(node => node.startArgs), [[5, 0, 3]]);
+  assert.deepEqual(overlap.warnings, []);
+});
+
+test('overlapping sources schedule independent trimmed envelopes and resume inside the original fade', async t => {
+  const h = fixture(t, { audio: [
+    mixed(), { ...mixed({ gainPercent: 75, fadeInMs: 0, fadeOutMs: 0 }), startSeconds: 1, endSeconds: 2 },
+  ] });
+  await h.player.start(0.25);
+  assert.deepEqual(h.nodes.map(node => node.startArgs), [[5, 0.5, 3.25], [5.75, 0.25, 1]]);
+  const [first, second] = h.nodes;
+  assert.equal(first.buffer, second.buffer);
+  assert.notEqual(first.gain, second.gain);
+  for (const node of h.nodes) assert.equal(node.gain.output, h.master);
+  assert.deepEqual(first.gain.points, [
+    ['set', 0.25, 5], ['ramp', 0.5, 5.5], ['ramp', 0.5, 7.5], ['ramp', 0.125, 8.25],
+  ]);
+  assert.deepEqual(second.gain.points[0], ['set', 0.75, 5.75]);
+  h.player.mute(true);
+  assert.equal(h.master.gain.value, 0);
+  h.player.mute(false);
+  assert.equal(h.master.gain.value, 1);
+  assert.equal(first.gain.points.length, 4);
+  second.onended();
+  assert.ok(second.released && second.gain.released);
+  assert.ok(!first.released && !first.gain.released);
+  h.device.currentTime = 7.75;
+  h.player.pause();
+  assert.ok(first.released && first.gain.released);
+  assert.equal(h.player.now(), 3);
+  h.device.currentTime = 10;
+  await h.player.start(h.player.now());
+  const resumed = h.nodes[2];
+  assert.deepEqual(resumed.startArgs, [10, 3.25, 0.5]);
+  assert.deepEqual(resumed.gain.points, [['set', 0.375, 10], ['ramp', 0.125, 10.5]]);
+  h.player.dispose();
+  assert.ok(resumed.released && resumed.gain.released);
+  assert.deepEqual(h.warnings, []);
+});
+
+test('late media joins at its current gain and cuts the envelope short at the decoded buffer end', async t => {
+  const pending = gate();
+  const h = fixture(t, { audio: [{ ...mixed({ gainPercent: 75 }), startSeconds: 1, endSeconds: 4 }],
+    decode: () => pending.promise });
+  await h.player.start();
+  await until(() => h.events.includes('decode'));
+  h.device.currentTime = 6.5;
+  pending.resolve({ ...decoded, duration: 3.125 });
+  await until(() => h.nodes.length);
+  assert.deepEqual(h.nodes[0].startArgs, [6.5, 0.75, 2.375]);
+  assert.deepEqual(h.nodes[0].gain.points, [
+    ['set', 0.5625, 6.5], ['ramp', 0.75, 6.75], ['ramp', 0.75, 8.75], ['ramp', 0.65625, 8.875],
+  ]);
+  assert.deepEqual(h.warnings, []);
+});
+
+test('a picture split carries the cue gain into the next source without restarting its fade', async t => {
+  const clip = { shotId: 's', assetId: '', assetRevision: '' };
+  const cut = { id: 'C001', parentId: '', planFingerprint: revision, rate: { numerator: 24, denominator: 1 },
+    clips: [{ ...clip, id: 'V001', sourceIn: 0, sourceOut: 12 }, { ...clip, id: 'V002', sourceIn: 12, sourceOut: 48 }],
+    mix: [{ cueId: 'bell', gainPercent: 150, muted: false, fadeInMs: 1000, fadeOutMs: 500 }] };
+  const plan = createFilmPlayback(cut, [{ id: 'bell', kind: 'foley', assetId: id(1), shotId: 's', startMs: 0, endMs: 2000 }]);
+  const h = fixture(t, { plan });
+  await h.player.start();
+  const [left, right] = h.nodes;
+  assert.deepEqual(left.gain.points, [['set', 0, 5], ['ramp', 0.75, 5.5]]);
+  assert.deepEqual(right.gain.points, [
+    ['set', 0.75, 5.5], ['ramp', 1.5, 6], ['ramp', 1.5, 6.5], ['ramp', 0, 7],
+  ]);
+  assert.deepEqual(h.warnings, []);
+});
+
+test('a failed start releases the automation node and reports the audio error once', async t => {
+  const h = fixture(t, { audio: [mixed(), mixed()], start() { throw new Error('Unavailable'); } });
+  await h.player.start();
+  assert.equal(h.nodes.length, 2);
+  assert.ok(h.nodes.every(node => node.released && node.gain.released && !node.onended));
+  assert.deepEqual(h.warnings, ['audio']);
 });
 
 test('an empty, finished or unavailable audio track leaves a monotonic picture clock', async t => {
@@ -241,4 +352,44 @@ test('bounded preview rejects oversized transfers, decoded buffers and excess vo
   assert.deepEqual(h.warnings, ['limit']);
   h.player.pause();
   assert.ok(h.nodes.every(n => n.stopped && n.released));
+});
+
+test('independent audio spans schedule once across picture boundaries, even from inside a trimmed fade', async t => {
+  const clip = { shotId:'test', sourceIn:0, sourceOut:5, assetId:'', assetRevision:'' };
+  const cut = { id:'C001', parentId:'', planFingerprint:revision, rate:{numerator:25,denominator:1},
+    clips:['V001','V002','V003'].map(id => ({...clip,id})),
+    audioTracks:[{kind:'music', muted:false, clips:[{id:'A001', assetId:asset.id, assetRevision:revision,
+      startFrame:1, sourceIn:25, sourceOut:37, gainPercent:50, muted:false, fadeInMs:160, fadeOutMs:80}]}] };
+  const { player, nodes, warnings, reads, device } = fixture(t,{plan:createFilmPlayback(cut,[])});
+  await player.start(0);
+  assert.equal(nodes.length,1);
+  const near = (a,b) => assert.ok(Math.abs(a-b)<1e-9,a+' vs '+b);
+  near(nodes[0].startArgs[1],1);
+  near(nodes[0].startArgs[2],12/25);
+  near(nodes[0].gain.points[0][1],0);
+  near(nodes[0].gain.points[1][1],.5);
+  near(nodes[0].gain.points[1][2],device.currentTime+.2);
+  device.currentTime += .12;
+  player.pause();
+  assert.equal(nodes[0].gain.released,true);
+  await player.start(.12);
+  assert.equal(nodes.length,2);
+  near(nodes[1].startArgs[1],1.08);
+  near(nodes[1].gain.points[0][1],.25);
+  assert.equal(reads.length,1);
+  assert.deepEqual(warnings,[]);
+  cut.audioTracks[0].muted=true;
+  const muted = fixture(t,{plan:createFilmPlayback(cut,[])});
+  await muted.player.start(0);
+  assert.equal(muted.reads.length,0);
+  assert.equal(muted.nodes.length,0);
+});
+
+test('independent clips outside the recording warn once, without scheduling invalid ranges', async t => {
+  const audio = [{...cue,audioClipId:'A001',offsetSeconds:3.75},{...cue,audioClipId:'A002',offsetSeconds:10}];
+  const {player,nodes,warnings}=fixture(t,{audio});
+  await player.start(0);
+  assert.deepEqual(warnings,['shortAudio']);
+  assert.equal(nodes.length,1);
+  assert.equal(nodes[0].startArgs[2],.25);
 });

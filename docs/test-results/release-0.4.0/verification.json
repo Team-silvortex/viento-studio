@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "version": "0.4.0",
+  "baseCommit": "fa404cdf48a4a33b68c300cf1b67d32a6586d4a5",
+  "date": "2026-12-13",
+  "platform": "linux-x86_64",
+  "nodeVersion": "v24.21.0",
+  "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "inputCount": 2569,
+  "preflight": [
+    "{ version: '0.4.0', buildVersion: '0.4.0' } { androidVersionCode: 1004000, macOSBundleVersion: '1.4.0' }",
+    "2169 JavaScript files passed syntax checks",
+    "API preflight passed"
+  ],
+  "versionTests": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "application": {
+    "command": "node --test --test-reporter=tap --test-concurrency=6 scripts/tests/*.test.mjs",
+    "fileCount": 1033,
+    "result": {
+      "tests": 11428,
+      "pass": 10758,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 670,
+      "todo": 0
+    },
+    "startedAt": "2026-12-13T11:17:53.406499+00:00",
+    "finishedAt": "2026-12-13T11:23:16.372928+00:00",
+    "changedInputs": []
+  },
+  "native": {
+    "core": {
+      "command": "cargo test --offline --locked --manifest-path crates/viento-studio-core/Cargo.toml",
+      "exitCode": 0,
+      "startedAt": "2026-12-13T11:16:01.129764+00:00",
+      "finishedAt": "2026-12-13T11:16:01.925333+00:00",
+      "result": {
+        "pass": 425,
+        "fail": 0,
+        "ignored": 0
+      }
+    },
+    "tauri": {
+      "command": "cargo test --offline --locked --manifest-path src-tauri/Cargo.toml",
+      "exitCode": 0,
+      "startedAt": "2026-12-13T11:16:01.926308+00:00",
+      "finishedAt": "2026-12-13T11:18:19.518692+00:00",
+      "result": {
+        "pass": 63,
+        "fail": 0,
+        "ignored": 1
+      }
+    },
+    "helpers": {
+      "command": "cargo build --offline --locked --manifest-path src-tauri/Cargo.toml --example workspace-archive --example mobile-storage",
+      "exitCode": 0,
+      "startedAt": "2026-12-13T11:18:19.520400+00:00",
+      "finishedAt": "2026-12-13T11:19:31.336825+00:00",
+      "result": "built"
+    },
+    "compat": {
+      "command": "node --test --test-concurrency=2 --test-reporter=tap scripts/tests/predecessor-compatibility.test.mjs scripts/tests/export.test.mjs scripts/tests/export-metrics-lifecycle.test.mjs scripts/tests/archive-registry.test.mjs scripts/tests/mobile-archive.test.mjs scripts/tests/mobile-platform.test.mjs",
+      "exitCode": 0,
+      "startedAt": "2026-12-13T11:19:31.337970+00:00",
+      "finishedAt": "2026-12-13T11:19:53.172251+00:00",
+      "result": {
+        "tests": 96,
+        "pass": 96,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "engines": {
+    "command": "xvfb-run -a -s '-screen 0 1580x900x24' node --test --test-concurrency=2 --test-reporter=tap scripts/tests/{godot4-adapter,bevy-adapter,project-assembly,project-assembly-snapshot,project-assembly-workflow,bevy-project-assembly-workflow,project-build,project-build-service,project-animation-preflight-workflow,scene-physics2d-build-integration,scene-physics2d-frozen-compatibility,scene-draft-preview,scene-preview-service,project-snapshot,film-template-workflow}.test.mjs",
+    "godot": "Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+    "bevy": "0.19.1/viento-bevy-runtime-0.3.0-0f15d7ad897a",
+    "result": {
+      "tests": 126,
+      "pass": 126,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "browserChecks": {
+    "editor-creation": 7,
+    "editor-diagnostics": 7,
+    "document-catalog": 7,
+    "editor-workflow": 12,
+    "scene-preview": 11,
+    "scene-composition-preview": 7,
+    "scene-draft-preview": 5,
+    "world-build-cross-source": 29,
+    "world-build-repair-cycle": 8,
+    "leselang-control": 9,
+    "scene3d-navigation": 8,
+    "studio-system": 9,
+    "scene-source-layout": 7,
+    "scene-composition-overrides": 6,
+    "scene3d-transform": 7,
+    "scene-existing-script-return": 4,
+    "film-playback": 6
+  }
+}

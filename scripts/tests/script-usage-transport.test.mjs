@@ -1,26 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
+import { docTransportHarness } from './doc-transport-harness.mjs';
 import { createHash } from 'node:crypto';
 import { editorHarness, deferred } from './editor-harness.mjs';
 const apiPath = '/api/script-usage';
 const revision = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
 
 test('script usage transport sends only its saved source path and sanitized authentication token', async () => {
-  const source = (await fs.readFile(new URL('../../web/modules/app-doc-service.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
-  const calls = [], result = { format: 'viento-script-usage' }; let token = ' secret\r\n-token ';
-  const storage = { getItem(key) { assert.equal(key, 'doc-api-token'); return token; } };
-  const context = vm.createContext({ window: { localStorage: storage }, localStorage: storage, SCRIPT_USAGE_API_PATH: apiPath, t: key => key,
-    fetchJsonApiRequest: async (...args) => { calls.push(args); return { payload: result }; } });
-  vm.runInContext(source, context);
+  const result = { format: 'viento-script-usage' }; let token = ' secret\r\n-token ';
+  const { calls, transport } = await docTransportHarness({
+    SCRIPT_USAGE_API_PATH: apiPath, payload: result, getToken: () => token,
+  });
   const payload = { sourcePath: 'documents/scripts/plain.txt' };
-  assert.equal(await context.inspectScriptUsage(payload), result);
+  assert.equal(await transport.inspectScriptUsage(payload), result);
   assert.equal(calls[0][0], apiPath); assert.equal(calls[0][1].method, 'POST'); assert.equal(calls[0][1].headers.Authorization, 'Bearer secret-token');
   assert.equal(calls[0][1].headers['Content-Type'], 'application/json'); assert.deepEqual(JSON.parse(calls[0][1].body), payload);
   assert.equal(calls[0][2], 45000); assert.equal(calls[0][3], '读取脚本使用位置'); assert.ok(!calls[0][1].body.includes('secret-token'));
-  token = ''; await context.inspectScriptUsage(payload); assert.equal(calls[1][1].headers.Authorization, undefined);
+  token = ''; await transport.inspectScriptUsage(payload); assert.equal(calls[1][1].headers.Authorization, undefined);
 });
 
 test('runtime advertises the independent usage source port only through its explicit capability with no optional core dependency', async () => {

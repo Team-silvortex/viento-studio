@@ -1,7 +1,7 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { readSceneAudioDocument, createSceneAudioTrackProposal, createSceneAudioResourceProposal, isSceneAudioProposal } from '../../engine/scene-audio-edit.mjs';
@@ -9,7 +9,6 @@ import { captureSceneAudioResources, isSceneAudioResources, sceneAudioResourcesM
 import { captureSceneAudioUsage, isSceneAudioUsage, sceneAudioUsageMatchSource, sceneAudioUsageSource } from '../../engine/scene-audio-usage.mjs';
 import { sourceLocationSelection } from '../../web/modules/app-source-location.js';
 import { sampleSceneAudio } from '../../engine/scene-audio-core.mjs';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -196,14 +195,12 @@ test('disposing removes only the audio panel and ignores pending language callba
   const h = await fixture(t); await h.open(); h.controller.dispose(); assert.equal(h.disposed(), 1); h.language('ja'); assert.equal(await h.open(), false);
 });
 test('audio module receives only its own frozen ports and disabling it leaves siblings untouched', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
   for (const enabled of [true, false]) {
-    const calls = [], refreshes = [], registry = createStudioModuleRegistry(), own = () => 'source';
-    const context = vm.createContext({ createStudioModuleRegistry: () => ({ plan: (profile, options) => registry.plan(copy(profile), copy(options)) }),
-      setupSettings: async () => {}, setupSceneAudio: ports => { calls.push(ports); return { refresh: () => refreshes.push(true) }; },
+    const calls = [], refreshes = [], own = () => 'source';
+    const setupStudioSystem = createStudioAssembly({
+      setupSettings: async () => {}, setupSceneBehaviors: () => ({}), setupSceneAudio: ports => { calls.push(ports); return { refresh: () => refreshes.push(true) }; },
       setupWorldBrowser: () => ({}), setupProjectBuild: () => ({}), setupProjectSettings: () => ({}), setupExport: () => ({}), setupMediaEditor: () => ({}) });
-    vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
-    const system = await context.setupStudioSystem({ features: { sceneAudio: enabled }, ports: { sceneAudio: { getSource: own }, sceneBehaviors: { marker: 'forbidden' } } });
+    const system = await setupStudioSystem({ features: { sceneAudio: enabled }, ports: { sceneAudio: { getSource: own }, sceneBehaviors: { marker: 'forbidden' } } });
     assert.equal(calls.length, enabled ? 1 : 0); if (enabled) { assert.equal(calls[0].getSource, own); assert.equal(Object.keys(calls[0]).join(','), 'getSource'); assert.ok(Object.isFrozen(calls[0])); }
     system.refreshMedia(); assert.equal(refreshes.length, enabled ? 1 : 0);
     const snapshot = copy(system.snapshot()); assert.equal(snapshot.plan.modules.find(row => row.id === 'org.viento.scene-audio').active, enabled);

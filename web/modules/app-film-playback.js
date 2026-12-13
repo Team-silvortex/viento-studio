@@ -1,3 +1,4 @@
+import { createLayerMonitor } from './film-playback-layers.js';
 import { mediaUrl } from '../../engine/media-format.mjs';
 import { createFilmPlayback } from '../../engine/film-playback.mjs';
 import { createFilmPlaybackAudio } from './film-playback-audio.js';
@@ -5,11 +6,10 @@ import { createFilmTransport } from './film-playback-transport.js';
 
 // A private monitor for this visit to the timeline. It never edits a clip.
 // Keep the current and the next picture warm. Release decoders on navigation.
-function createMonitor({ screen, plan, directory, shots, translate, warning }) {
-  const assets = new Map(directory.assets.map(item => [item.id, item]));
+function createMonitor({ screen, plan, assets, shots, translate, warning, outgoing }) {
   const cached = new Map();
   const frameDuration = plan.rate.denominator / plan.rate.numerator;
-  let active = null, playing = false, latest = null;
+  let active = null, previous = null, playing = false, latest = null;
   function release(item) {
     if (item.video) {
       item.node.pause();
@@ -29,16 +29,17 @@ function createMonitor({ screen, plan, directory, shots, translate, warning }) {
       node.textContent = [clip.shotId, shot?.frame || shot?.action || translate('空镜占位卡')].join(' · ');
       return item;
     }
+    if (clip.fit) node.style.objectFit = clip.fit;
     node.setAttribute('aria-label', asset.name || asset.id);
     node.addEventListener('error', () => {
       item.failed = true;
-      if (active === item) warning('picture');
+      if (active === item || previous === item) warning('picture');
     });
     if (video) {
       node.muted = true; node.playsInline = true; node.preload = 'auto';
       node.addEventListener('loadedmetadata', () => {
         if (cached.get(clip.index) !== item) return;
-        if (item === active) synchronize(true);
+        if (item === active || item === previous) synchronize(item, true);
         else {
           try { node.currentTime = Math.min(node.duration, clip.sourceIn * frameDuration); }
           catch { item.failed = true; }
@@ -48,25 +49,30 @@ function createMonitor({ screen, plan, directory, shots, translate, warning }) {
     node.src = url;
     return item;
   }
-  function synchronize(force) {
-    const item = active;
+  function synchronize(item, force) {
     if (!item?.video || !item.node.readyState || item.failed) return;
     const video = item.node;
-    const sourceTime = latest.position.sourceSeconds + (playing ? latest.time - latest.position.timeSeconds : 0);
-    if (sourceTime >= video.duration) {
-      video.pause(); warning('short'); return;
-    }
+    const { transition, sourceSeconds, timeSeconds } = latest.position;
+    const running = playing && (item !== previous || transition.tail === 'continue');
+    const origin = item === previous ? transition.sourceFrame * frameDuration : sourceSeconds;
+    const sourceTime = origin + (running ? latest.time - timeSeconds : 0);
     // Re-anchor on cuts, seeks or visible drift. A browser that disallows
     // video.play can still seek the muted source to the current clock frame.
     try {
-      if (!playing && !video.paused) video.pause();
-      if (force || !playing || item.manual || Math.abs(video.currentTime - sourceTime) > Math.max(.055, frameDuration * 1.5)) {
+      if (sourceTime >= video.duration) {
+        video.pause();
+        const end = Math.max(0, video.duration - .001);
+        if (Math.abs(video.currentTime - end) > .0001) video.currentTime = end;
+        warning('short'); return;
+      }
+      if (!running && !video.paused) video.pause();
+      if (force || !running || item.manual || Math.abs(video.currentTime - sourceTime) > Math.max(.055, frameDuration * 1.5)) {
         if (Math.abs(video.currentTime - sourceTime) > .0001) video.currentTime = sourceTime;
       }
-      if (playing && video.paused && !item.starting && !item.manual) {
+      if (running && video.paused && !item.starting && !item.manual) {
         item.starting = true;
         Promise.resolve(video.play()).catch(() => {
-          if (item === active && playing && video.paused) item.manual = true;
+          if ((item === active || item === previous) && playing && video.paused) item.manual = true;
         }).finally(() => { item.starting = false; });
       }
     } catch { item.manual = true; warning('picture'); }
@@ -76,29 +82,42 @@ function createMonitor({ screen, plan, directory, shots, translate, warning }) {
     const changed = active?.clip.index !== position.index;
     const last = playing;
     playing = snapshot.status === 'playing'; latest = snapshot;
-    if (changed) {
-      active = null;
+    const previousIndex = position.transition ? position.index - 1 : null;
+    const switching = (previous?.clip.index ?? null) !== previousIndex;
+    if (changed || switching) {
+      // Reuse the outgoing decoder even when it changes roles in a seek.
+      // A direct jump into the blend also works without a preceding tick.
       for (const [key, item] of cached) {
-        if (key !== position.index && key !== position.index + 1) {
+        if (key !== position.index && key !== position.index + 1 && key !== previousIndex) {
           cached.delete(key); release(item);
-        } else if (item.video) item.node.pause();
+        } else if (key === position.index + 1 && item.video) item.node.pause();
       }
-      active = cached.get(position.index) || prepare(plan.clips[position.index]);
-      screen.replaceChildren(active.node);
-      if (active.failed) warning('picture');
-      const next = plan.clips[position.index + 1];
-      if (next && !cached.has(next.index)) prepare(next);
+      if (changed) {
+        active = cached.get(position.index) || prepare(plan.clips[position.index]);
+        screen.replaceChildren(active.node);
+        if (active.failed) warning('picture');
+        const next = plan.clips[position.index + 1];
+        if (next && !cached.has(next.index)) prepare(next);
+      }
+      if (switching) {
+        previous = previousIndex === null ? null : cached.get(previousIndex) || prepare(plan.clips[previousIndex]);
+        if (previous) outgoing.replaceChildren(previous.node);
+        else outgoing.replaceChildren();
+        if (previous?.failed) warning('picture');
+      }
     }
-    synchronize(changed || last !== playing);
+    synchronize(active, changed || last !== playing);
+    if (previous) synchronize(previous, switching || last !== playing);
   }
   return { update, dispose() {
-    active = null; playing = false;
+    active = previous = null; playing = false;
     for (const item of cached.values()) release(item);
-    cached.clear(); screen.replaceChildren();
+    cached.clear(); screen.replaceChildren(); outgoing?.replaceChildren();
   } };
 }
 
 const warnings = {
+  shortAudio: '音频片段超出录音长度，超出的部分将静音。',
   audio: '部分声音无法解码或播放，继续预览画面。',
   limit: '部分声音超出预览容量，已跳过。',
   asset: '部分音频无法载入或已变化，已跳过。',
@@ -111,8 +130,8 @@ const elapsed = seconds => {
     + '.' + String(ms % 1000).padStart(3, '0');
 };
 
-export function setupFilmPlayback({ container, cut, cues, directory, shots, translate, track, index, onEdit,
-  muted, onMute }) {
+export function setupFilmPlayback({ container, cut, episode, cues, directory, shots, translate, track, index, onEdit,
+  muted, onMute, layerState = {} }) {
   const document = container.ownerDocument;
   const plan = createFilmPlayback(cut, cues);
   const root = document.createElement('div');
@@ -133,7 +152,9 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
   const screen = node(preview, 'div', 'Monitor');
   const info = node(preview, 'div', 'Info');
   const shot = node(info, 'strong', 'Shot'), source = node(info, 'span', 'Source');
+  const effect = plan.transitions && node(info, 'span', 'Transition');
   const soundList = node(info, 'p', 'Cues'), note = node(info, 'p', 'Warning');
+  const guides = plan.layers && node(info, 'button', 'Guides');
   const edit = node(info, 'button', 'Edit');
   const messages = new Set();
   let snapshot, lastTile = null, locked = false, disposed = false, lastText = '';
@@ -145,9 +166,24 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
     note.hidden = false;
   }
   note.hidden = true;
-  const monitor = createMonitor({ screen, plan, directory, shots, translate, warning });
+  const assets = new Map(directory.assets.map(item => [item.id, item]));
+  const createPicture = (screen, plan, outgoing) => createMonitor({ screen, plan, assets, shots, translate, warning, outgoing });
+  const monitor = plan.layers || plan.transitions ? createLayerMonitor({ screen, plan, episode, createPicture }) : createPicture(screen, plan);
   const audio = createFilmPlaybackAudio({ plan, directory, onWarning: warning });
+  function renderGuides() {
+    if (!guides) return;
+    const enabled = Boolean(layerState.guides);
+    guides.textContent = translate('显示图层边界');
+    guides.setAttribute('aria-pressed', String(enabled));
+    monitor.showGuides(enabled);
+  }
+  guides?.addEventListener('click', () => {
+    if (!current()) return;
+    layerState.guides = !layerState.guides;
+    renderGuides();
+  });
   function renderText() {
+    renderGuides();
     const { status, muted, position: at } = snapshot;
     const playing = status === 'playing' || status === 'loading';
     toggle.textContent = translate(status === 'loading' ? '取消载入' : playing ? '暂停预览' : status === 'ended' ? '重新播放' : '播放预览');
@@ -156,8 +192,9 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
     sound.setAttribute('aria-pressed', String(muted));
     seek.setAttribute('aria-label', translate('时间线播放头'));
     edit.textContent = translate('返回当前片段');
-    const ids = at.audio.map(item => item.cueId).join(' · ');
-    soundList.textContent = ids ? translate('声音提示 · {0}', ids) : translate('当前没有声音提示');
+    const ids = at.audio.map(item => item.audioClipId ?? item.cueId).join(' · ');
+    soundList.textContent = at.audio.some(item => item.audioClipId)
+      ? translate('当前音频 · {0}', ids) : ids ? translate('声音提示 · {0}', ids) : translate('当前没有声音提示');
     if (messages.size) note.textContent = [...messages].map(code => translate(warnings[code])).join(' ');
   }
   function render(value) {
@@ -166,13 +203,15 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
     const changed = !snapshot || snapshot.position.frame !== at.frame || snapshot.status !== status;
     snapshot = value;
     if (showing) monitor.update(value);
-    const text = status + '/' + value.muted + '/' + at.audio.map(item => item.cueId).join(',');
+    const text = status + '/' + value.muted + '/' + at.audio.map(item => item.audioClipId || 'cue:' + item.cueId).join(',');
     if (text !== lastText) { lastText = text; renderText(); }
     if (!changed) return;
     preview.hidden = !showing;
     container.classList.toggle('cut-monitor-open', showing);
     Object.assign(bar.dataset, { state: status, frame: String(at.frame), sourceFrame: String(at.sourceFrame),
-      clipId: at.clipId, audioCount: String(at.audio.length) });
+      transition: at.transition?.kind ?? '', progress: String(at.transition?.progress ?? ''),
+      clipId: at.clipId, audioCount: String(at.audio.length), layerCount: String(at.layers?.length ?? 0) });
+    container.style.setProperty('--film-frame-progress', String(at.frame / plan.totalFrames));
     seek.value = String(at.frame);
     const label = translate('第 {0} 帧，共 {1} 帧', at.frame, plan.totalFrames);
     seek.setAttribute('aria-valuetext', label);
@@ -180,6 +219,12 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
     time.title = label;
     shot.textContent = at.shotId + ' · ' + at.clipId;
     source.textContent = translate('源帧 {0} · 时间线第 {1} 帧', at.sourceFrame, at.frame);
+    if (effect) {
+      const blend = at.transition;
+      effect.hidden = !blend;
+      effect.textContent = blend ? translate(blend.kind === 'wipe' ? '划像' : '叠化') + ' · '
+        + blend.fromClipId + ' → ' + at.clipId + ' · ' + Math.round(blend.progress * 100) + '%' : '';
+    }
     const tile = track.children[at.index];
     if (tile !== lastTile) {
       if (lastTile) { lastTile.removeAttribute('aria-current'); lastTile.style.removeProperty?.('--play-position'); }
@@ -212,15 +257,28 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
     transport.seek(Number(seek.value), event === 'change');
   });
   edit.addEventListener('click', () => {
-    if (!current()) return;
+    if (!current() || locked) return;
     transport.pause();
     onEdit(snapshot.position);
   });
   function hide() { if (document.hidden) transport.pause(); }
   document.addEventListener?.('visibilitychange', hide);
   return {
+    getFrame() { return snapshot.position.frame; },
     followSource(frame) { transport.followSource(frame); },
-    setLocked(value) { locked = value; toggle.disabled = seek.disabled = value; },
+    locate(frame, reveal = true) {
+      if (!current() || locked) return;
+      transport.pause();
+      transport.seek(frame);
+      if (!reveal) return;
+      toggle.focus();
+      toggle.scrollIntoView({ block: 'nearest' });
+    },
+    setLocked(value) {
+      locked = value;
+      if (locked) transport.pause();
+      toggle.disabled = seek.disabled = edit.disabled = value;
+    },
     pause() { transport.pause(); },
     refresh() {
       const previous = snapshot;
@@ -233,6 +291,7 @@ export function setupFilmPlayback({ container, cut, cues, directory, shots, tran
       document.removeEventListener?.('visibilitychange', hide);
       transport.dispose();
       monitor.dispose();
+      container.style.removeProperty?.('--film-frame-progress');
       container.classList.remove('cut-monitor-open');
     },
   };

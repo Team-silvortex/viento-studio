@@ -3,7 +3,7 @@
 
 Studio separates project requirements, module implementations, GUI composition, host permissions, and execution backends. See [Architecture](ARCHITECTURE.md) for the system and [Project templates](PROJECT_TEMPLATES.md) for template data. The [retained Chinese reference](STUDIO_MODULES.zh-CN.md) preserves the exact document before the English-first revision; it is a dated reference, not a second current specification.
 
-Source **0.3.9** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
+Source **0.4.0** registers **24 modules and 46 declared capabilities**, including the [Lese control workbench](LESELANG_CONTROL.md). Registration counts describe implementation composition, not installed features, available tools, or platform acceptance. The Lese runtime separation and reference-game composition included in 0.3.3 reuse this registry. The locally verified Linux installation remains **0.2.0**; [Status](STATUS.md) separates these scopes. Earlier counts and validation conditions remain in the [historical snapshot](history/studio-modules-2026-10-25.md).
 
 ## Read saved project requirements
 
@@ -15,7 +15,9 @@ Project settings, HTTP/World CLI and Lese now read the same [saved project capab
 ```mermaid
 flowchart TD
   P[Project manifest and template package] -->|studioProfile data| R[Module registry and requirement planner]
-  R --> C[Studio host composition]
+  R --> P1[Module and capability plan]
+  P1 --> C[Studio host composition]
+  L[Project lifecycle] -->|Accepted index| C
   C --> D[Document and field editor]
   C --> W[World and projection views]
   C --> M[Media and export views]
@@ -32,8 +34,8 @@ flowchart TD
 | --- | --- | --- |
 | Project and template data | `workspace.json`, native template instantiation, `engine/project.mjs` | Executable module paths, loading permissions, controllers |
 | Implementations and requirements | `engine/studio-modules.mjs` | File IO, DOM, engine objects, source-write authority |
-| GUI composition | `web/modules/app-studio-system.js` | Sibling controllers, shared mutable command arrays, document snapshots |
-| Document lifecycle | `web/modules/app-runtime.js` | Other regions receive explicit source/draft ports, not normal-save ownership |
+| GUI composition | [Capability plan](../engine/studio-composition.mjs), [view assembly](../web/modules/app-studio-assembly.js) and [browser factories](../web/modules/app-studio-system.js) | Sibling controllers, shared mutable command arrays, document snapshots |
+| Document lifecycle | [Project lifecycle](../engine/editor-lifecycle.mjs) and [module ports](../engine/editor-module-ports.mjs) | Source tools can hand back drafts. The editor owns ordinary Save. |
 | Scene execution | Separate representations/plans and backend descriptors | A type name or Godot's own 3D support cannot establish Studio runtime support |
 
 Media references may receive an optional single-resource export function. Disabling export preserves reference insertion. An assembled module does not imply writable content, a semantic command, or an installed execution tool.
@@ -102,6 +104,10 @@ Old projects without this field retain their behavior. Omitting it when applying
 <a id="视图接入与诊断接口"></a>
 ## View ports and diagnostics
 
+The registry declares stable IDs and dependencies. The composition plan checks each feature switch, installed factory and required port before reporting a module as active. The web adapter captures callbacks before awaiting language settings, then mounts each selected view once. A missing optional view cannot advertise a service. A project profile only requests capabilities. It cannot load code or replace the mounted views.
+
+The [page lifecycle](ARCHITECTURE.md#project-lifecycle-and-editor-views) owns the startup promise. If a view fails during mounting, the assembly releases controllers with a cleanup method in reverse order and preserves the initial error. Some older panels have no cleanup method. A failed mount requires a fresh page. A failed project read can be retried on the current page.
+
 `setupStudioSystem({ settings, features, ports })` composes once at startup, initializes settings first, and injects independent ports. Its public result contains only `refreshMedia()`, `updateCapabilities(payload)`, `updateProject(workspace)`, and `snapshot()`. `getStudioSystemSnapshot()` exports the plan, requirement diagnostics, and host capabilities, never documents, ports, or controllers.
 
 | Port | Contract |
@@ -159,10 +165,12 @@ Define author data, pure rules, host ports, and backend requirements before addi
 
 Layout, keyboard, touch, and focus belong to interaction adapters; media, spatial hierarchy, cross-object transactions, and backend execution require separate validation. The fixed registry has no external plugin installation, dynamic code loading, hot unloading, or module permission sandbox.
 
-Remaining aggregates are explicit: `app-runtime.js` owns document lifecycle, World combines queries/commands, and build combines 2D preview/execution. Preview availability still depends on that region. Nine 3D author views have independent disposal; older regions have no unified disposal protocol. Only boot-time assembly is promised. [Progressive native ownership](ARCHITECTURE.md#progressive-native-ownership) moves reusable domain work and host services behind their existing ports. A module or renderer is not the owner of project-wide indexes, filesystem jobs or engine resources. New heavy semantics should be reusable without DOM callbacks; request/session/source guards and explicit result application remain required when execution moves to a worker or native host. This is an architectural direction, not a new module capability or transport.
+The runtime still connects document widgets, caches and save services. World combines queries and commands. Build combines 2D preview and execution. Preview availability still depends on that region. Nine 3D author views have independent disposal; older regions have no unified disposal protocol. Only boot-time assembly is promised. [Progressive native ownership](ARCHITECTURE.md#progressive-native-ownership) moves reusable domain work and host services behind their existing ports. A module or renderer is not the owner of project-wide indexes, filesystem jobs or engine resources. New heavy semantics should be reusable without DOM callbacks; request/session/source guards and explicit result application remain required when execution moves to a worker or native host. This is an architectural direction, not a new module capability or transport.
 
 <a id="验证与证据"></a>
 ## Validation and evidence
+
+The [lifecycle run](test-results/lifecycle-architecture/README.md) covers repeated initialization with a dirty editor, incomplete module sets, rollback, grants revoked inside a callback and independent World and Build activity.
 
 Registry/planner tests cover duplicate providers, dependency/version conflicts, cycles, and project requirements. Composition tests cover isolated ports, feature switches, and source guards. Browser, native host, installer, and device acceptance remain separate evidence scopes.
 

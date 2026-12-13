@@ -17,7 +17,6 @@
 .film-episode-dialog header > div { display:flex; flex-wrap:wrap; gap:8px; }
 #filmEpisodePreview video { width:100%; max-height:36dvh; background:#050a10; }
 #filmEpisodePreview .doc-media { margin:0; }
-#filmEpisodeClear { margin-top:12px; }
 .film-ruler { display:flex; min-width:0; gap:3px; overflow-x:auto; padding:2px 2px 7px; margin:0 0 10px; }
 .film-ruler button { min-width:78px; flex-basis:0; flex-shrink:0; padding:6px 9px; white-space:nowrap;
   color:#c2ddf5; border:1px solid #3c6381; border-radius:5px; text-align:left; overflow:hidden;
@@ -25,13 +24,40 @@
 .film-ruler button[aria-pressed=true] { color:#eafff7; background:#205147; border-color:#8de4c4; }
 #filmEpisodeReview { overflow-wrap:anywhere; }
 #filmEpisodeFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-#filmEpisodeFields label { display:grid; gap:6px; }
-#filmEpisodeFields :is(select,textarea,input) { box-sizing:border-box; width:100%; padding:8px; min-width:0; border:1px solid #33536a; border-radius:6px; color:inherit; background:#0a1422; font:inherit; }
+#filmEpisodeReview label { display:grid; gap:6px; min-width:0; }
+#filmEpisodeReview :is(select,textarea,input:not([type=range])) { box-sizing:border-box; width:100%; padding:8px; min-width:0; border:1px solid #33536a; border-radius:6px; color:inherit; background:#0a1422; font:inherit; }
 #filmEpisodeRecord { align-self:end; justify-self:start; }
 #filmEpisodeApply { margin-left:auto; }
+#filmEpisodeSummary { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-bottom:10px; }
+#filmEpisodeStatus { margin:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#filmEpisodeRenderLabel { display:flex; flex-wrap:wrap; gap:2px 8px; color:#a1bbcf; font-size:.78rem; }
+#filmEpisodeRenderId { user-select:all; overflow-wrap:anywhere; }
+#filmEpisodeRenderProgress { display:block; width:100%; height:9px; margin:-2px 0 10px; accent-color:#8de4c4; }
+#filmEpisodeRender,#filmEpisodeRenderCancel { color:#8de4c4; border-color:#4a8779; }
+#filmEpisodeReview { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+#filmEpisodeReviewTools,#filmEpisodeCompareTools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#filmEpisodeReviewTools:empty,#filmEpisodeReviewTools:not(:has(button:not([hidden]))) { display:none; }
+#filmEpisodeReviewTools button,#filmEpisodeCompareTools button { white-space:normal; }
+#filmEpisodeReviewSelection,#filmEpisodeCompare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#filmEpisodeReviewSelection { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+#filmEpisodeGuidance,#filmEpisodeCompareHint { margin:0; color:#a1bbcf; }
+#filmEpisodePreview { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+#filmEpisodePreview:empty { display:none; }
+#filmEpisodePreview:has(figure + figure) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#filmEpisodePreview .doc-media { min-width:0; width:100%; overflow-wrap:anywhere; }
+#filmEpisodePreview:has(figure + figure) video { height:min(33dvh,56vw); object-fit:contain; }
+#filmEpisodePreview figcaption { max-height:3em; overflow:auto; }
+#filmEpisodeCompareTools label { display:flex; align-items:center; white-space:nowrap; }
+#filmEpisodeReview #filmEpisodeCompareAudio { width:auto; }
+#filmEpisodeCompareSeek { flex:1 1 120px; min-width:0; accent-color:#8de4c4; }
+#filmEpisodeCompareTime { font-variant-numeric:tabular-nums; font-size:.87rem; }
+#filmEpisodeHistory { margin:0; padding:0; list-style:none; }
+#filmEpisodeHistory li { padding:10px 0; border-top:1px solid #33536a; }
+#filmEpisodeClear { margin:0; justify-self:start; }
 @media(max-width:640px) {
-  #filmEpisodeFields { grid-template-columns:minmax(0,1fr); }
+  #filmEpisodeFields,#filmEpisodeReviewSelection,#filmEpisodeCompare { grid-template-columns:minmax(0,1fr); }
   .film-episode-dialog header,.film-episode-dialog footer,#filmEpisodeBody { padding:10px; }
   .film-episode-dialog footer div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .film-episode-dialog footer .doc-btn { margin:0; white-space:normal; font-size:.84rem; }
+  .film-episode-dialog footer .doc-btn { margin:0; min-width:0; white-space:normal; overflow-wrap:anywhere; font-size:.84rem; }
+  .film-episode-dialog footer #filmEpisodeApply { margin:0; }
 }

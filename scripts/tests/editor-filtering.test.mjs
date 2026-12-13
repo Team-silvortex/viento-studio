@@ -1,7 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
 import { deferred, editorHarness } from './editor-harness.mjs';
 
 const original = '\uFEFF# needle role\r\n\r\n保留格式。  \r\n';
@@ -11,6 +9,7 @@ async function filteringHarness() {
   const files = new Map(), writes = [], errors = [], confirmations = [], renderedMetadata = [];
   let nextIndex = [];
   const h = await editorHarness({
+    buildCommonCards(doc) { renderedMetadata.push(doc); return []; },
     readDocSource: async ({ pathValue }) => ({ ...files.get(pathValue.replace(/^docs-standard\//, '')) }),
     writeDoc: async (payload) => {
       writes.push(payload);
@@ -21,12 +20,7 @@ async function filteringHarness() {
     loadDocIndexPayload: async () => ({ payload: { docs: structuredClone(nextIndex), workspace: h.state.workspace } }),
     loadTemplateContent: async () => '# 新草稿\n',
   });
-  // Load the real filtering, search caches, ownership and tab controllers into
-  // the same state/DOM as the editor; only presentation and I/O are simulated.
-  const helperSource = (await fs.readFile(new URL('../../web/modules/app-helpers.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '')
-    .replace(/export\s*\{[^}]+\};\s*$/, '');
-  Object.assign(h.runtime, vm.runInContext(`(() => { ${helperSource}\nreturn { getVisibleDocs, getHeroDisplayDocs, getSearchIndex, getTabCounts, renderTabs, getDisplayCategory, groupDocs }; })()`, h.runtime));
+  // Exercise the production directory and tabs with the same editor state.
   const createElement = h.runtime.document.createElement;
   h.runtime.document.createElement = (tag) => {
     const element = createElement(tag), handlers = new Map();
@@ -34,13 +28,7 @@ async function filteringHarness() {
     element.click = () => handlers.get('click')?.({ target: element });
     return element;
   };
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'renderHeroBanner',
-    'renderSectionCards', 'renderGallery', 'markActiveItem', 'updateLeftPanelStatsFromGroups']) h.runtime[name] = () => {};
-  h.runtime.renderList = () => ({});
-  h.runtime.getHeroImagesForDisplay = () => [];
-  h.runtime.renderMeta = (doc) => renderedMetadata.push(doc);
   h.runtime.formatTime = () => '';
-  h.runtime.showLoadRetry = (message) => errors.push(message);
   h.runtime.logRuntimeErrorOrMessage = (_label, error) => { errors.push(error.message); return error.message; };
   h.runtime.window.confirm = (message) => { confirmations.push(message); return false; };
   h.state.workspace = { version: 3, projectTypes: true, paths: { documents: 'documents' }, documentTypes: [
@@ -56,8 +44,8 @@ async function filteringHarness() {
   h.runtime.renderFilteredDocs();
   return { ...h, other, files, writes, errors, confirmations, renderedMetadata,
     search(value) { h.element('searchInput').value = value; h.runtime.renderFilteredDocs('', { skipTabs: true }); },
-    visiblePaths() { return Array.from(h.runtime.getVisibleDocs(), (doc) => doc.path); },
-    chooseItems() { h.runtime.renderTabsNow(); h.element('categoryTabs').querySelectorAll('button').find((button) => button.textContent.startsWith('物品')).click(); },
+    visiblePaths() { return Array.from(h.runtime.directory.visible(), (doc) => doc.path); },
+    chooseItems() { h.runtime.directory.renderTabs(); h.element('categoryTabs').querySelectorAll('button').find((button) => button.textContent.startsWith('物品')).click(); },
     refreshedIndex() {
       const current = { path: 'character/rebuilt', source: { path: `docs-standard/${h.doc.sourcePath}` }, category: 'character', name: 'updated role', owners: [], blocks: [] };
       nextIndex = [current, { ...other }];

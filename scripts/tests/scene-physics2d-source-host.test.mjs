@@ -1,9 +1,8 @@
+import { physicsEditor } from './helpers/editor-physics-fixture.mjs';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { createScenePhysics2DSourceHost } from '../../web/modules/app-scene-physics2d-source.js';
 import { createScenePhysics2DProposal } from '../../engine/scene-physics2d-edit.mjs';
 const id = n => `81818181-8181-4181-8181-${String(n).padStart(12, '0')}`;
@@ -99,39 +98,19 @@ test('malformed digest receipts cannot be exposed as captured source identity', 
   }
 });
 
-const runtime = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
-const wiring = runtime.slice(runtime.indexOf('  const physicsSourceHost = createScenePhysics2DSourceHost({'), runtime.indexOf('  const animationStateScriptSourceHost'));
-function runtimeFixture() {
-  let content = original, core = true, busy = false;
-  const doc = { path: 'physics', _sourceCachedText: original }, state = { isEditing: true, isCreating: false, editInputMode: 'source', activeEditPath: 'physics', activeEditSource: 'documents/physics/room.json', editHasUnsavedChanges: false };
-  const editor = { selectionStart: 10, selectionEnd: 30, scrollTop: 80, scrollLeft: 12, focused: 0,
-    setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }, focus() { this.focused++; } };
-  const statuses = [], context = vm.createContext({ state, editorLoadToken: 2, scenePreviewDraftEpoch: 3,
-    scenePhysics2DSpaceAvailable: false, inspectScenePhysics2DSpace: async () => assert.fail('manual editing must not call the optional spatial reader'),
-    scenePhysics2DTargetsAvailable: false, inspectScenePhysics2DTargets: async () => assert.fail('manual editing must not call the optional directory'),
-    editSessionBaselineContent: original, editSessionVersion: revision(original), editEditorEl: editor, createScenePhysics2DSourceHost,
-    getActiveDoc: () => doc, canonicalizeSourcePath: value => value, getCurrentEditContent: () => content,
-    isEditModeActive: () => true, isEditorBusy: () => busy, supportsStudioCoreScenePhysics2D: () => core,
-    setSourceEditorContent(value) { content = value; }, refreshEditSessionDirtyState() { state.editHasUnsavedChanges = content !== context.editSessionBaselineContent; context.scenePreviewDraftEpoch++; },
-    refreshEditButtons() {}, setEditorStatus: value => statuses.push(value), t: value => value, crypto: webcrypto, TextEncoder });
-  const host = vm.runInContext(wiring + '\nphysicsSourceHost', context);
-  return { host, doc, state, editor, context, statuses, content: () => content, core: value => { core = value; }, busy: value => { busy = value; } };
-}
-
 test('actual runtime wiring applies only draft bytes and preserves baseline cache caret scroll and ordinary Save', async () => {
-  const h = runtimeFixture(), proposal = await review(h), receipt = await h.host.applyDraft(proposal);
+  const h = await physicsEditor(original), proposal = await review(h), receipt = await h.host.applyDraft(proposal);
   assert.equal(h.content(), proposal.afterContent); assert.equal(h.state.editHasUnsavedChanges, true);
-  assert.equal(h.context.editSessionBaselineContent, original); assert.equal(h.context.editSessionVersion, revision(original)); assert.equal(h.doc._sourceCachedText, original);
+  assert.equal(h.draft().baselineContent, original); assert.equal(h.draft().expectedVersion, revision(original)); assert.equal(h.doc._sourceCachedText, original);
   assert.equal(h.editor.selectionStart, 10); assert.equal(h.editor.selectionEnd, 30); assert.equal(h.editor.scrollTop, 80); assert.equal(h.editor.scrollLeft, 12);
-  assert.match(h.statuses.at(-1), /尚未保存/); receipt.focus(); assert.equal(h.editor.focused, 1);
-  assert.doesNotMatch(wiring, /fetch\s*\(|saveEdit|setEditSessionClean|buildProject|inspectSceneAnimation|inspectSceneAudio|\.request\s*\(/);
+  assert.match(h.status(), /尚未保存/); receipt.focus(); assert.equal(h.editor.focused, true);
 });
 
 test('actual runtime gates physical editing on only its own core and source ownership', async () => {
-  const h = runtimeFixture(); assert.ok(await h.host.getSource()); h.core(false); assert.equal(await h.host.getSource(), null);
-  h.core(true); h.state.editInputMode = 'fields'; assert.equal(await h.host.getSource(), null);
+  const h = await physicsEditor(original); assert.ok(await h.host.getSource()); h.setCore(false); assert.equal(await h.host.getSource(), null);
+  h.setCore(true); h.state.editInputMode = 'fields'; assert.equal(await h.host.getSource(), null);
   h.state.editInputMode = 'source'; h.state.isCreating = true; assert.equal(await h.host.getSource(), null);
   h.state.isCreating = false; h.state.activeEditPath = 'other'; assert.equal(await h.host.getSource(), null);
-  h.state.activeEditPath = 'physics'; h.busy(true); assert.equal(await h.host.getSource(), null);
-  h.busy(false); assert.ok(await h.host.getSource());
+  h.state.activeEditPath = 'physics'; h.setBusy(true); assert.equal(await h.host.getSource(), null);
+  h.setBusy(false); assert.ok(await h.host.getSource());
 });

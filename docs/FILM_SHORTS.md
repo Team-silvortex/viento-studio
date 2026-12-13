@@ -28,13 +28,15 @@ The check flags duplicate IDs, missing or mismatched references, required shots 
 
 The two handoff downloads share a fingerprint. They carry no video bytes. Give the editor the source files as well. Ordinary document sharing can include referenced media. Use a full archive to keep the document identities and review history together.
 
-The JSON format is `viento-film-handoff` v1. Array order determines the shot order. `timing.timeline` uses one-based order and contiguous estimated milliseconds. A cue's origin is always its shot start. Choose **Edit timeline** to [turn this plan into an editable picture track](FILM_TIMELINE.md). Select a frame rate, trim, split, reorder or replace clips, then check, apply and save. The timeline has its own export and review identity. The edit manifest stays a plan. Render the movie externally for now and register the exported MP4 in Studio.
+The JSON format is `viento-film-handoff` v1. Array order determines the shot order. `timing.timeline` uses one-based order and contiguous estimated milliseconds. A cue's origin is always its shot start. Choose **Edit timeline** to [turn this plan into an editable picture track](FILM_TIMELINE.md). Select a frame rate, trim, split, reorder or replace clips, then check, apply and save. The timeline has its own export and review identity. The edit manifest stays a plan. In Studio 0.4.0, [render an MP4 on Linux](FILM_TIMELINE.md#render-an-mp4-on-linux) from the latest saved cut, or use an external editor. A completed render can go directly to review. External files enter through Media.
 
 ## Review the actual cut
 
-Open the saved brief, run **Check episode**, then open **Review and delivery** and select the registered MP4. Use the player if the host supports its codec. Watch once muted on a phone to check cause and effect, spatial continuity and legible subtitles. Listen again to check dialogue, timing, levels and synchronization. Note actual measurements from the export. The episode check does not measure these properties.
+From a completed timeline render, choose **Import for review**. Studio registers the verified movie, reuses an identical available MP4 when possible and opens **Review and delivery** with the movie selected. The asset remains in Media if you leave without recording a decision. If import could not be confirmed, check Media before repeating it. A changed episode, edit or source needs a fresh check and render.
 
-Use **Add review record**, check again, apply and save. Reopen for each stage.
+For an external MP4, register it in Media first. Open the saved brief, run **Check episode**, then open **Review and delivery** and select the registered MP4. Use the player if the host supports its codec. Watch once muted on a phone to check cause and effect, spatial continuity and legible subtitles. Listen again to check dialogue, timing, levels and synchronization. Note actual measurements from the export. The episode check does not measure these properties.
+
+Use **Add review record → Check episode → Apply to source draft → Save**. Reopen the saved brief, check again and choose **Review and delivery → Continue to …** for the next stage. This selects the same video. Enter both findings and repeat the recording and save steps. The editor preserves previous receipts. Recording **Published** documents an existing release and never sends the movie anywhere.
 
 | Stage | What to record |
 | --- | --- |
@@ -44,11 +46,34 @@ Use **Add review record**, check again, apply and save. Reopen for each stage.
 | Publication authorized | Record the separate authorization for the master. |
 | Published | Record the existing public HTTPS link. Studio makes no publication request. |
 
-After the candidate, each step requires the immediately preceding stage for the same cut and both viewing notes. The editor appends records. Each carries the episode version, fingerprint, referenced source revisions and MP4 ID and hash. A changed script, shot order, credit, linked source or video can invalidate the current decision. Earlier entries remain in the file. Keep older source archives too. A hash cannot recover overwritten bytes, and an editable JSON record is not a signed approval.
+After the candidate, each step requires the immediately preceding stage for the same cut and both viewing notes. The editor appends records. Each carries the episode version, fingerprint, referenced source revisions and MP4 ID and hash. A changed script, shot order, credit, linked source or video can invalidate the current decision. Earlier entries remain in the file. Keep older source archives too. Hashes identify bytes, while editable receipts carry no digital signatures.
+
+## Compare two movies
+
+Open [the seven-cut example](test-results/film-delivery/README.md) in a fresh workspace. In the checked review panel select **Version A** and **Compare with B**. For example, compare the C007 candidate with C006 at 0.960 seconds. The title changes from *LAST TRAIN* to *NEXT STOP*. A newly imported selection can also serve as A before its first receipt. Clear unsaved review inputs to return to the saved version selectors.
+
+- Use **Play together**, **Pause both** and the shared scrubber. Both players seek to the same elapsed time and stop at the shorter duration. This mode uses the browser's video clocks. It does not align individual shots across recuts or promise exact frame locking.
+- Start with **Mute both**. Switch **Listen to** between **Audio A** and **Audio B** to check one soundtrack at a time. Choose **Show A only** to inspect a longer tail.
+- The selectors identify saved receipts by cut, stage, movie and record number. Selecting an older receipt for comparison leaves the active decision and delivery target unchanged. Unavailable recordings remain in history.
+
+## Deliver a saved master
+
+**Download package** becomes available for the current saved **Designated master** or a later stage in the same review sequence. Reopen the brief and choose **Check episode → Review and delivery** after saving. Finish or clear pending notes first. A new candidate starts a fresh cycle. Missing approvals, changed media and stale source revisions block delivery.
+
+The ZIP contains `movie.mp4`, `manifest.json`, `reviews.json`, `timeline.json` and `SHA256SUMS`. Storyboard-only episodes use `handoff.json` in place of the timeline. Review the contents before sharing. The plan includes the episode text, relative references and credits. The receipts include both viewing notes and any recorded publication link. Only the selected review cycle travels with this package. Keep a separate full `.viento.zip` for the editable project, earlier decisions and source media.
+
+The local editor and CLI can package a registered master without the Linux renderer. The CLI takes the episode registration UUID. Use an existing destination directory outside the project and asset store, with a new filename on a filesystem that supports hard links.
+
+```sh
+npm run film:delivery -- --root "/path/to/Last Train" \
+  --episode 5b0ee832-c7fe-47ee-87fb-d19225634090 --output "/path/to/exports/EP01-C007.zip"
+```
+
+After extracting into an empty directory, run `sha256sum -c SHA256SUMS` there and play the movie. The host checks the movie and referenced media before returning the ZIP. The limits are one active package per service, 256 MiB of movie data and 272 MiB total, including the JSON and archive overhead. [Lese can check the saved decision](LESELANG_CONTROL.md#inspect-reviews-and-delivery) without downloading files.
 
 ## Implementation and scope
 
 - The saved document uses `viento-film-episode` v1, with up to 256 shots, 512 cues, 512 credits and 128 review records. The brief uses registered object IDs. A shot's scene is a screenplay document, independent of a game scene.
 - The local project service reads a saved snapshot. Opening the form does not stream the media library. Handoff and recording check the referenced files by SHA-256. A changed or unavailable source requires a fresh check. Applying edits returns to the ordinary document save flow.
-- The structured editor runs in the local web and desktop editor code. Mobile offers template creation and ordinary source editing. See [Lese film operations](LESELANG_CONTROL.md#film-episode-scope) for saved reads and pure shot and clip previews.
-- [Rough cutting](FILM_TIMELINE.md) includes [continuous preview with sound cues](FILM_TIMELINE.md#play-across-clips). The review player still uses an externally produced video. Mixing and final rendering remain [planned](ROADMAP.md#film-editing-and-rendering).
+- The structured editor runs in the local web and desktop editor code. Mobile offers template creation and ordinary source editing. See [Lese film operations](LESELANG_CONTROL.md#film-episode-scope) for saved reads and pure shot, clip and cue mix previews.
+- [Rough cutting](FILM_TIMELINE.md) includes [continuous preview with sound cues](FILM_TIMELINE.md#play-across-clips). Studio 0.4.0 adds [volume, mute and fades](FILM_TIMELINE.md#mix-a-sound-cue). Use [independent audio tracks](FILM_TIMELINE.md#place-independent-audio-tracks) to keep a recording fixed in the sequence. Add [timed captions, titles and picture overlays](FILM_TIMELINE.md#add-captions-and-overlays) to the saved cut. Use [keyframes and transitions](FILM_TIMELINE.md#animate-layers-and-transition-between-shots) to animate them and blend shots. Rendering an MP4 leaves the review history unchanged. [The local delivery check](test-results/film-delivery/README.md) covers package integrity. Production mastering and external distribution remain separate work.

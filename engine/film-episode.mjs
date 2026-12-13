@@ -3,7 +3,7 @@ import { parseJsonSource, locateJsonSource } from './json-source.mjs';
 import { validateFilmCuts } from './film-timeline.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 
-export const FILM_EPISODE_PATH = '/api/film-episode';
+export { FILM_EPISODE_PATH } from './film-contract.mjs';
 export const newFilmEpisode = () => ({
   format: 'viento-film-episode', schemaVersion: 1, episodeId: 'EP01', version: 'v1', title: '', language: '',
   width: 1080, height: 1920, budgetMs: 30000, goal: '', leadId: '', seriesId: '', previous: '', ending: '',
@@ -76,18 +76,18 @@ export function serializeFilmEpisode(content, episode) {
   for (const [key, value] of Object.entries(episode)) {
     if (same(before[key], value)) continue;
     const path = '/' + key;
-    if (key === 'cuts') {
-      // Add only a new version. Leave prior token spelling and every other
-      // source range intact, including legacy episodes with no cuts key.
-      const prior = before.cuts || [];
+    if (key === 'cuts' || key === 'reviews') {
+      // Append one version or receipt without rewriting prior token spelling.
+      // Legacy episodes may have no cuts key.
+      const prior = before[key] || [];
       if (!Array.isArray(value) || value.length !== prior.length + 1 || !same(prior, value.slice(0, -1))) fail('parent');
-      const container = range(before.cuts ? path : '');
+      const container = range(before[key] ? path : '');
       const last = content.slice(container.start, container.end - 1).trimEnd();
       const position = container.start + last.length;
       const newline = content.includes('\r\n') ? '\r\n' : '\n';
-      const prefix = before.cuts ? (prior.length ? ',' : '') : ',' + newline + '  "cuts": [';
+      const prefix = before[key] ? (prior.length ? ',' : '') : ',' + newline + '  "cuts": [';
       const record = JSON.stringify(value.at(-1), null, 2).replaceAll('\n', newline + '    ');
-      const suffix = before.cuts ? '' : newline + '  ]';
+      const suffix = before[key] ? '' : newline + '  ]';
       changes.push({ start: position, end: position, replacement: prefix + newline + '    ' + record + suffix });
       continue;
     }

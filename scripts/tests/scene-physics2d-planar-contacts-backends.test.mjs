@@ -52,7 +52,7 @@ async function stage(f, generated = f.generated) {
   }
   return directory;
 }
-async function execute(f, directory, { generated = f.generated, scriptCheck = false, mode = 'headlessLogic', capture, smoke = true } = {}) {
+async function execute(f, directory, { backend = f.generated.backend, scriptCheck = false, mode = 'headlessLogic', capture, smoke = true } = {}) {
   const identified = await adapter.identify(tool);
   for (const phase of scriptCheck ? adapter.buildPhases : adapter.runtimePhases) {
     const result = await adapter.executePhase({ phase, directory, tool: identified, timeoutMs: 60000 });
@@ -62,11 +62,11 @@ async function execute(f, directory, { generated = f.generated, scriptCheck = fa
   const result = await adapter.executePhase({ phase: 'run', directory, tool: identified, smoke, mode, ...(capture ? { capturePath: capture } : {}), timeoutMs: 60000 });
   assert.equal(result.status, 'succeeded', result.stdout + result.stderr);
   assert.deepEqual(adapter.diagnostics(result, f.captured.plan), [], result.stdout + result.stderr);
-  const reader = adapter.createEventReader(f.captured.plan, { smoke, capabilities: generated.backend.capabilities });
+  const reader = adapter.createEventReader(f.captured.plan, { smoke, protocolVersion: backend.protocolVersion, capabilities: backend.capabilities });
   reader.push(result.stdout); const ended = reader.finish(); assert.deepEqual(ended.diagnostics, [], result.stdout);
   const snapshot = reader.snapshot?.();
   if (snapshot) assert.equal(snapshot.phase, 'finished');
-  return { result, reader, snapshot, tool: identified };
+  return { result, reader, snapshot, tool: identified, backend };
 }
 
 const fixture = scenePhysics2DPlanarContactsAuthor;
@@ -75,7 +75,7 @@ const inventoryError = { errorCode: 'build_physics_movement_contacts_invalid' };
 function exitActors(output, visitIndex) { return output.reader.events.find(frame => frame.event === 'scene-exit' && (!visitIndex || frame.visitIndex === visitIndex)).actors; }
 function publications(output, bindingId) { return output.reader.events.filter(frame => frame.event === 'event-publish' && (!bindingId || frame.bindingId === bindingId)); }
 function record(name, f, output, before) {
-  evidence.push({ name, backend: f.generated.backend, tool: output.tool, samples: output.snapshot?.samples || [],
+  evidence.push({ name, backend: output.backend, tool: output.tool, samples: output.snapshot?.samples || [],
     publications: publications(output), audio: output.reader.events.filter(frame => frame.event === 'audio-command'),
     animation: output.reader.events.filter(frame => frame.event === 'animation-command'), finalActors: exitActors(output),
     authorFiles: Object.keys(before).length, authorSha256: hash(JSON.stringify(before)) });
@@ -113,7 +113,7 @@ for (const response of ['stop', 'slide']) test(`real planar ${response} edges st
 test('real planar collector moves once and publishes nothing without an author publisher', real, async t => {
   const f = await fixture(t); await f.edit(f.manifestPath, document => { document.bindings = document.bindings.filter(binding => binding.bindingId !== f.publisherBindingId); });
   const ready = await captured(f), before = await hashes(f.author), output = await execute(ready, await stage(ready));
-  const previous = await generateGodotPhysicsOneWayProject(ready.captured.plan), legacy = await execute(ready, await stage(ready, previous), { generated: previous });
+  const previous = await generateGodotPhysicsOneWayProject(ready.captured.plan), legacy = await execute(ready, await stage(ready, previous), { backend: previous.backend });
   assert.deepEqual(output.snapshot.samples, legacy.snapshot.samples); assert.deepEqual(exitActors(output), exitActors(legacy));
   assert.deepEqual(publications(output).filter(frame => frame.name.startsWith('physics.contact_')), []);
   assert.deepEqual(await hashes(f.author), before); record('one-move-no-publisher', ready, output, before);
@@ -184,7 +184,7 @@ test('real mixed motor and planar movement preserves jumping landed events and t
   await legacyAuthor.write('documents/scenes/demo.json', await f.read('documents/scenes/demo.json'));
   await legacyAuthor.write(f.physicsPath, await f.read(f.physicsPath));
   const legacyReady = await captured(legacyAuthor), previous = await generateGodotPhysicsCharacterContactsProject(legacyReady.captured.plan);
-  const legacy = await execute(legacyReady, await stage(legacyReady, previous), { generated: previous });
+  const legacy = await execute(legacyReady, await stage(legacyReady, previous), { backend: previous.backend });
   assert.deepEqual(output.snapshot.samples, legacy.snapshot.samples); assert.deepEqual(exitActors(output), exitActors(legacy));
   assert.deepEqual(await hashes(f.author), before); record('mixed-motor-and-planar', ready, output, before);
 });
@@ -298,7 +298,15 @@ test('real portable ZIP retains contact lifecycle and media without original aut
     const file = path.join(moved, entry.fileName); await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, Buffer.concat(chunks));
   } } finally { await new Promise(resolve => { archive.reader.once('close', resolve); archive.close(); }); }
   assert.deepEqual(await hashes(f.author), before); await fs.rename(f.author, f.author + '.offline'); await fs.rename(output, output + '.offline');
-  const observed = await execute(f, path.join(moved, 'project'), { scriptCheck: true });
+  // Direct fixtures exercise the historical generator. The relocated ZIP
+  // carries the current build's framed runtime events and capability set.
+  const { backend } = built.record;
+  assert.equal(backend.version, adapter.descriptor.version);
+  assert.ok(backend.capabilities.includes(capability));
+  assert.ok(backend.capabilities.includes('runtime.execution-frames'));
+  const observed = await execute(f, path.join(moved, 'project'), { scriptCheck: true, backend });
+  assert.equal(observed.snapshot.phase, 'finished');
+  assert.ok(observed.snapshot.samples.length > 0);
   assert.deepEqual(names(publications(observed, f.publisherBindingId)), movementEdges); assert.equal(observed.reader.animationCompletions.sequence, 1);
   assert.equal(observed.reader.events.filter(frame => frame.event === 'audio-command' && frame.bindingId === f.audioBindingId).length, 2);
   record('portable-relocation', f, observed, before);

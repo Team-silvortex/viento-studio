@@ -10,7 +10,7 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 
 ## What works today
 
-**[Viento Studio 0.3.9](docs/RELEASE_0.3.9.md)** adds a [second 2D game from Blank](docs/SECOND_2D_GAME.md) and a [Shorts editor](docs/FILM_SHORTS.md) with an editable picture track and synchronized sound cues. Try the [two-cut workspace](docs/test-results/film-timeline/Last%20Train.viento.zip), or see [source verification](docs/test-results/release-0.3.9/README.md) and [installation status](docs/STATUS.md).
+**[Viento Studio 0.4.0](docs/RELEASE_0.4.0.md)** takes a short film from an editable cut through sound, animated layers, rendering, review and delivery. Try [Last Train with seven saved cuts](docs/test-results/film-delivery/Last%20Train.viento.zip), or follow the [2D platformer walkthrough](docs/SECOND_2D_GAME.md). See the [source checks](docs/test-results/release-0.4.0/README.md) and [installation status](docs/STATUS.md).
 
 For a complete example, start with the [first game from Blank](docs/FIRST_2D_GAME.md) or try [opt-in player saves](docs/GAME_PROGRESS.md) in a hosted Godot project.
 
@@ -20,9 +20,9 @@ For a complete example, start with the [first game from Blank](docs/FIRST_2D_GAM
 | Projections | Separate RPG, visual-novel, literary and theatrical projections of one OC, preserving identity and property provenance |
 | 2D authoring | Instances, groups, layout drafts, composition recipes, behavior bindings, audio, animation, physics, runtime camera and HUD |
 | Project execution | Godot scene assembly, input mapping, shared session state, events, navigation, retry, restart, pause/resume and keyboard/mouse menus |
-| Film production | [Plan an episode](docs/FILM_SHORTS.md), [cut and preview a sequence](docs/FILM_TIMELINE.md), export an edit manifest or review a registered MP4. |
+| Film production | [Plan an episode](docs/FILM_SHORTS.md), [edit picture and sound](docs/FILM_TIMELINE.md), [render an MP4 on Linux](docs/FILM_TIMELINE.md#render-an-mp4-on-linux), [compare versions](docs/FILM_SHORTS.md#compare-two-movies) and [package a master](docs/FILM_SHORTS.md#deliver-a-saved-master). |
 | Reference game | [Crystal Courtyard](examples/topdown-collect/README.md) includes collection, gates, damage, win and loss conditions, menus, retry and an optional [Save and Continue workflow](docs/GAME_PROGRESS.md#continue-crystal-courtyard). |
-| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) offers 32 default World operations plus separate scopes for [two object action reads](docs/OBJECT_ACTIONS.md#read-through-lese), [eight task reads](docs/LESELANG_CONTROL.md#host-task-read-scope) [four player progress reads](docs/GAME_PROGRESS.md#lese-read-scope), [four menu operations](docs/LESELANG_CONTROL.md#menu-edit-scope) and [eighteen film operations](docs/LESELANG_CONTROL.md#film-episode-scope). Writes require a reviewed proposal and explicit application. |
+| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) offers 32 default World operations plus separate scopes for [two object action reads](docs/OBJECT_ACTIONS.md#read-through-lese), [eight task reads](docs/LESELANG_CONTROL.md#host-task-read-scope), [four player progress reads](docs/GAME_PROGRESS.md#lese-read-scope) and [four menu operations](docs/LESELANG_CONTROL.md#menu-edit-scope). Studio also offers [32 film operations](docs/LESELANG_CONTROL.md#film-episode-scope) and a [22-entry motion, rendering and review catalog](docs/LESELANG_CONTROL.md#film-motion-scope) with eight shared reads. Writes require a reviewed proposal and explicit application. |
 | Delivery | Author archives, selective resource packages, individual original media and inventoried backend source-project archives |
 | Other experiments | Independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
 

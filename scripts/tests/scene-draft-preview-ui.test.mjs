@@ -48,7 +48,9 @@ async function harness(t) {
   h.document.createElement = tag => { const element = createElement(tag); if (tag === 'canvas') { element.getContext = () => ({ drawImage() {} }); decoded.push(element); } return element; };
   const container = h.document.createElement('section'); h.document.body.append(container);
   const controller = h.runtime.setupScenePreview({ container, getContext: () => context, getDraft: id => draftReader(id),
-    openSource: (...args) => opened.push(args), editScene: id => edited.push(id), editLayout: value => { layouts.push(value); return true; } });
+    openSource: (...args) => opened.push(args), editScene: id => edited.push(id),
+    editLayout: value => { layouts.push(value); return true; },
+    editDraftLayout: value => { layouts.push(value); return true; } });
   t.after(() => controller.destroy());
   controller.setAvailable(true); controller.setScene(sceneOne); controller.setVisible(true);
   const posts = () => calls.filter(call => call.request.method === 'POST');
@@ -124,6 +126,29 @@ test('late draft responses after an unrendered token change are released and do 
   await h.resolve(preview({ draft: true }));
   assert.equal(h.container.dataset.scenePreviewState, 'error'); assert.equal(h.latestModel().previewId, previewOne);
   assert.ok(h.deleted(previewTwo)); assert.equal(h.deleted(previewOne), false); assert.equal(h.element('scenePreviewDraftRefresh').disabled, false);
+});
+
+for (const [reason, change, message] of [
+  ['source change', context => context.sceneDraftToken++, /草稿已变化/],
+  ['preview revocation', context => { context.canPreviewDraft = false; }, /草稿不可预览/],
+  ['busy editor', context => { context.busy = true; }, /草稿不可预览/],
+]) test(`late draft failures after ${reason} cannot publish diagnostics or reopen layout`, async t => {
+  const h = await harness(t); h.context.canEditDraftLayout = true;
+  await h.resolve(preview()); await h.refreshDraft(); await h.resolve(preview({ draft: true }));
+  const layout = h.element('scenePreviewDraftLayoutEdit');
+  assert.equal(layout.disabled, false);
+  await h.refreshDraft(); layout.dispatch('click');
+  // The editor can change before the panel receives its next repaint.
+  change(h.context); await h.rejectDraft();
+  assert.equal(h.container.dataset.scenePreviewState, 'error');
+  assert.match(h.element('scenePreviewMessage').textContent, message);
+  assert.equal(h.element('scenePreviewDiagnostics').querySelector('button'), null);
+  assert.equal(h.latestModel().previewId, previewTwo); assert.equal(h.deleted(previewTwo), false);
+  assert.equal(layout.disabled, true); layout.dispatch('click'); assert.equal(h.layouts.length, 0);
+  h.context.busy = false; h.context.canPreviewDraft = true; h.controller.setScene(sceneOne);
+  assert.equal(layout.disabled, true);
+  await h.refreshDraft(); await h.resolve(preview({ draft: true, previewId: previewThree }));
+  assert.equal(layout.disabled, false); assert.equal(h.deleted(previewTwo), true);
 });
 
 test('draft context loss cancels immediately and releases a late preview without crossing editor sessions', async t => {

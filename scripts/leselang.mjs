@@ -10,7 +10,7 @@ import { createLeselangService } from './lib/leselang-service.mjs';
 import { createScenePhysics2DCreationService } from './lib/scene-physics2d-creation-service.mjs';
 import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
 import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
-import { LESELANG_LIMITS, LESELANG_ACTION_SCOPE, LESELANG_FILM_SCOPE, isLeselangWorldReadScope } from '../engine/leselang-control.mjs';
+import { LESELANG_LIMITS, LESELANG_ACTION_SCOPE, isLeselangFilmScope, isLeselangWorldReadScope } from '../engine/leselang-control.mjs';
 import { LESELANG_PROGRESS_SCOPE } from '../engine/leselang-progress-control.mjs';
 import { gameProgressIdentity, validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
 import { parseJsonSource } from '../engine/json-source.mjs';
@@ -73,18 +73,18 @@ export async function runLeselang(argv, { signal } = {}) {
     scope: { type: 'string' }, 'progress-profile': { type: 'string' }, 'data-root': { type: 'string' }, 'expected-revision': { type: 'string' },
   } });
   if (Boolean(values.catalog) === Boolean(values.source)) {
-    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope object-actions|menu-edit|film] | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
+    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope object-actions|menu-edit|film|film-motion] | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
   }
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
   if (values.scope === LESELANG_PROGRESS_SCOPE) return runProgress(values, signal);
   const scopedRead = isLeselangWorldReadScope(values.scope);
   if (scopedRead && (values['allow-proposals'] !== undefined || values.catalog && values['expected-revision'] !== undefined)) {
-    const label = values.scope === LESELANG_FILM_SCOPE ? 'Film episodes' : values.scope === LESELANG_ACTION_SCOPE ? 'Object action discovery' : 'Menu editing';
+    const label = isLeselangFilmScope(values.scope) ? 'Film episodes' : values.scope === LESELANG_ACTION_SCOPE ? 'Object action discovery' : 'Menu editing';
     throw new Error(`${label} is read-only. Only runs accept --expected-revision.`);
   }
   if (!values.root || !scopedRead && (values.scope !== undefined || values['expected-revision'] !== undefined)
     || values['progress-profile'] !== undefined || values['data-root'] !== undefined) {
-    throw new Error('Use --root for World control, object-actions, menu-edit or film, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
+    throw new Error('Use --root for World control, object-actions, menu-edit, film or film-motion, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
   }
   const root = await fs.realpath(path.resolve(values.root));
   const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);

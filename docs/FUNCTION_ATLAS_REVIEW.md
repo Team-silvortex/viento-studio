@@ -6,25 +6,25 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `9ba7e1c294a62a1924ebb62463bcff2cf57396eaf7549736fc3f1038dfad6f22`.
+Baseline atlas SHA-256: `cb0ac02947dd33c226e2e4084a2ff655e85711bca57a8c4f11a4308778ec390a`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 235 |
-| implementations | 717 |
-| bindings | 933 |
-| cells | 3732 |
-| evidence | 4507 |
-| dependencies | 739 |
-| workflows | 216 |
+| functions | 241 |
+| implementations | 743 |
+| bindings | 959 |
+| cells | 3836 |
+| evidence | 4616 |
+| dependencies | 750 |
+| workflows | 222 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 42 |
-| observations | 48 |
+| contexts | 58 |
+| observations | 64 |
 | gates | 16 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
@@ -284,6 +284,102 @@ Version scope: 0\.3\.8 working tree, 13 December 2026
 `film-playback` · workload: Last Train C001 and C002, a still, a short video and an audio cue · backend: Browser media and Web Audio using the local media service · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Play, pause, scrub, mute, change versions, query and reopen · artifact: Existing two-cut archive and 20 unchanged author files.
 
 Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Cue mixing and version recovery
+
+`film-mix` · workload: Last Train C001, C002 and C003 with a trimmed recording · backend: Browser media and Web Audio · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Mix audio, locate, undo, check, save, export, inspect and restore · artifact: Three-cut archive and timeline v2 export.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Overlapping tracks and version recovery
+
+`film-audio-tracks` · workload: Last Train C004, two clips and one shot cue · backend: Browser media and Web Audio · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Drag, cancel, trim, mute, seek, save, export, query and restore · artifact: Four-cut archive and timeline v3.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Captions and simultaneous pictures
+
+`film-layers` · workload: Last Train C005, four layers and three audio sources · backend: Browser media and Web Audio · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Place captions and overlays, adjust, seek, inspect bounds, save, export and restore · artifact: Five-cut archive and timeline v4.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Animated layers across two picture transitions
+
+`film-motion` · workload: Last Train C006, three keys, two picture transitions and three audio sources · backend: Browser media and Web Audio · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Sample, edit, inspect blend pixels and source times, save, export and restore · artifact: Six-cut archive and timeline v5.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Saved cut to local H\.264 and AAC
+
+`film-render` · workload: Last Train C006, 68 frames at 24 fps, three sound sources · backend: FFmpeg 8, Cairo and Pango · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Cancel, render, read status, download, verify decoded picture and sound, release and reopen · artifact: MP4 and decoded frame and sample measurements.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Verified movie return, comparison and delivery
+
+`film-delivery` · workload: Last Train C006 and C007, five review receipts, two movies and two archives · backend: Local media registry, browser video, Node packaging and Linux renderer · host: Chrome 159, Node 24, native archive helper and Rust Lese worker · platform: Linux x86\_64 · control: Return, compare, save decisions, check eligibility, deliver, restore and verify · artifact: C007 recipient ZIP and seven-cut author workspace.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Film module boundaries
+
+`film-architecture` · workload: Last Train from episode creation to seven saved cuts and a separate replay of the existing C007 archive · backend: Browser, local media registry, local Linux renderer and independent ZIP writer · host: Chrome 159, Node 24, native archive helper and Rust Lese worker · platform: Linux x86\_64 · control: Inspect drafts, edit, register, review, deliver and replay with renderer imports blocked · artifact: Editor reports, receipt comparison and hashes of both CLI outputs.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Scene, assembly, build and inspection boundaries
+
+`project-architecture` · workload: Scene previews, assembly authoring, retained projects and cross-file repair · backend: Godot 4 and Bevy execution tests with a local HTTP editor · host: Chrome 159, Node 24, Rust Lese worker and Linux engine adapters · platform: Linux x86\_64 · control: Check preview ownership, select an entry, generate and inspect a project, then repair and review the original target · artifact: Test input hashes, compact browser reports and module checks.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Editor drafts, save and control sessions
+
+`editor-architecture` · workload: Author documents across filtering, conflict resolution and index replacement · backend: Local HTTP editing host and isolated preview fixtures · host: Chrome 159, Node 24 and the trusted Rust Lese worker · platform: Linux x86\_64 · control: Select a source, change or restore its draft, confirm a save or a proposal, then recheck its owner · artifact: Source hashes, compressed test results and browser steps.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Source navigation and read cancellation
+
+`navigation-architecture` · workload: Open a saved field, move between build diagnostics, preview a draft and navigate to a 3D declaration · backend: Local HTTP editor and disposable workspaces · host: Chrome 159, Node 24 and the trusted Rust Lese worker · platform: Linux x86\_64 · control: Check catalog identity, saved revision, current request and user input before selecting a field or handing back focus · artifact: Browser checks, regression logs and source hashes.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Project lifecycle, module assembly and editor controls
+
+`lifecycle-architecture` · workload: Start a page, reload a project and keep independent editor tools synchronized · backend: Local HTTP editor, disposable projects and isolated mobile storage · host: Chrome 159, Node 24 and the trusted Rust Lese worker · platform: Linux x86\_64 · control: Capture the first boot, check module dependencies, publish an accepted index and update the view · artifact: Checks, test logs and input hashes.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Document session, save and preview
+
+`document-coordination` · workload: Recover a draft, resolve a save conflict, refresh the catalog and compare saved and unsaved previews · backend: Local HTTP editor and isolated test projects · host: Chrome 159, Node 24 and the Rust Lese worker · platform: Linux x86\_64 · control: Verify read and write identity, keep the draft lock, check preview ownership and observe one confirmed Lese Apply · artifact: Test logs, browser observations and input digests.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Document directory and presentation
+
+`document-catalog` · workload: Search a mixed catalog, follow a nested match and preserve the draft through an empty result · backend: Local HTTP editor and temporary projects · host: Chrome 159, Node 24 and the Rust Lese worker · platform: Linux x86\_64 · control: Compare typed and historical displays, navigation, selection and saved source bytes · artifact: Browser observations, test logs and input digests.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Catalog recovery and recent errors
+
+`editor-diagnostics` · workload: Recover from catalog failures while changing language, inspecting errors and retaining editor identity · backend: Local HTTP editor with staged catalog failures · host: Chrome 159, Node 24 and the Rust Lese worker · platform: Linux x86\_64 · control: Observe normal and forced index reads, source integrity, chronological history and one confirmed Lese Apply · artifact: Request paths, browser observations, test logs and input digests.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Document creation and input modes
+
+`editor-creation` · workload: Select a project template, validate the destination and edit the same text through fields, source and paragraphs · backend: Local HTTP editor with disposable workspaces · host: Chrome 159, Node 24 and the Rust Lese worker · platform: Linux x86\_64 · control: Observe both template reads, blocked saves, one creation, a revision-checked update and a separate Lese Apply · artifact: Browser steps, observed writes, test logs and input digests.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
+
+### Scene tools and the source editor
+
+`editor-scene` · workload: Review layout, composition and 3D patches, return from a script and explicitly save a source revision · backend: Local HTTP editor, disposable projects and software WebGL · host: Chrome 159, Node 24 and Rust core and Lese worker · platform: Linux x86\_64 · control: Compare transient drafts and normal saves, reject stale returns, observe a separate confirmed Lese Apply · artifact: Browser observations, source and revision checks, regression logs and input digests.
+
+Version scope: 0\.3\.9 working tree, 13 December 2026
 
 ## Scoped observations
 
@@ -862,6 +958,198 @@ Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working 
 Evidence: [docs/test-results/film-playback/README\.md](../docs/test-results/film-playback/README.md) (SHA-256 `e95ce2e39f13a1c81d9f060305098bbddbec1b73703899cca8d2173a3f9560ce`); [docs/test-results/film-playback/browser\.json\.gz](../docs/test-results/film-playback/browser.json.gz) (SHA-256 `4b75b930bbed2b33cb8533a3f35838b341ebd247b6b46e683df3c0d51bd73be8`); [docs/test-results/film-playback/console\.json\.gz](../docs/test-results/film-playback/console.json.gz) (SHA-256 `1621a590198d62496c80f61d33f9e935494834f8c939b1198b943ef4d1215e97`); [docs/test-results/film-playback/episode\.json\.gz](../docs/test-results/film-playback/episode.json.gz) (SHA-256 `a73a38457e642d254e970114d7fb351c79eae4fc893f75dfb63b1478e28beb4e`); [docs/test-results/film-playback/playhead-en\.png](../docs/test-results/film-playback/playhead-en.png) (SHA-256 `e3db9f8ebe68f2133badaa7279ddb6ee9bd778b528da791c8d2e0c1d4d8b51ad`); [docs/test-results/film-playback/playhead-zh-CN-390\.png](../docs/test-results/film-playback/playhead-zh-CN-390.png) (SHA-256 `f63ebf09dd6fd3ed0a1dc4b8925d9c101a5d4d75b2a27e84c10cf98f759ccd80`); [docs/test-results/film-playback/playhead\.png](../docs/test-results/film-playback/playhead.png) (SHA-256 `fb5ac5c23143ef16ff106b1d5148078c62e23741688ca38a260bc050791615c5`); [docs/test-results/film-playback/tests\.tap\.gz](../docs/test-results/film-playback/tests.tap.gz) (SHA-256 `d1701a6e576bf1e6e06fe74c8180c47ecb7c65eba2ab9ebc63b2338af7370919`); [docs/test-results/film-playback/timeline\.json\.gz](../docs/test-results/film-playback/timeline.json.gz) (SHA-256 `e6507ca95b68c97344ca1eac8bf6726e2803576dfe2037efc2c90e9b22e56e41`); [docs/test-results/film-playback/verification\.json](../docs/test-results/film-playback/verification.json) (SHA-256 `2681da60ea12e5fe5c0f593e3bfe71cbfa4f255501126cdfac97727e130ce00c`).
 
 Limitations: Synthetic sources\. The audio tap is inside the browser\. No exact decoded-frame comparison, device latency test or finished movie render\.
+
+### film-mix-three-cuts
+
+Context: **Cue mixing and version recovery** (`film-mix`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Half level at the master, no muted source, correct ramp on seek, native Lese readback and 20 restored author files\. Only the episode changed during the guarded save\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --mix.
+
+Evidence: [docs/test-results/film-mix/EP01-C003-timeline\.json](../docs/test-results/film-mix/EP01-C003-timeline.json) (SHA-256 `4627a27ae6d81f09e6ce805e2fa52db09dab4372a9227bb6a00a77448d51820c`); [docs/test-results/film-mix/Last Train\.viento\.zip](../docs/test-results/film-mix/Last%20Train.viento.zip) (SHA-256 `4ea3757f345ae11551cb666e8ba6cdb5561a3dc177d26308a40767d0e0a42e40`); [docs/test-results/film-mix/README\.md](../docs/test-results/film-mix/README.md) (SHA-256 `2fff17f6717cea0280d1eeb2ca036ad495e22de924262b853f2027f7e0bcd72a`); [docs/test-results/film-mix/browser\.json\.gz](../docs/test-results/film-mix/browser.json.gz) (SHA-256 `6f560cb61fdaa9016cb237fb315aebf0e17c7f5d28280685b4a64b7f2211f844`); [docs/test-results/film-mix/console\.json\.gz](../docs/test-results/film-mix/console.json.gz) (SHA-256 `3266b7edc0037c8eb38b2fe8a68f652955ce9cf3de2b035825cbc8db927b373d`); [docs/test-results/film-mix/episode\.json\.gz](../docs/test-results/film-mix/episode.json.gz) (SHA-256 `38cf1407b0b8247c41e1407ccdf8653357cb3092d4d6b96b7aa2c2083d237c3a`); [docs/test-results/film-mix/mix-en\.png](../docs/test-results/film-mix/mix-en.png) (SHA-256 `f0ff925699272a2c6cbff5e780cbd23d3f41f6845cb0122ee4b81e58e29de1b4`); [docs/test-results/film-mix/mix-zh-CN-390\.png](../docs/test-results/film-mix/mix-zh-CN-390.png) (SHA-256 `64c36bff2da185c0eb6361546856eab4b7ca368952dd0711269631cd5d3bc2c5`); [docs/test-results/film-mix/tests\.tap\.gz](../docs/test-results/film-mix/tests.tap.gz) (SHA-256 `23cbe58f6781abd669125a374fa2e877cff340a9c5b779d67972f6f1d0595cfc`); [docs/test-results/film-mix/timeline\.json\.gz](../docs/test-results/film-mix/timeline.json.gz) (SHA-256 `efcc3d732160f18cf9ca3d5da646e598622443fac8e9cafb0dbb5ebf3b4efaea`); [docs/test-results/film-mix/verification\.json](../docs/test-results/film-mix/verification.json) (SHA-256 `93bed1cc097061f3dafe9214cfa283c9b737f789d672fa8ba89c143ec235f34d`).
+
+Limitations: Synthetic media\. No physical output timing, independent audio track, final movie rendering or installed application acceptance\.
+
+### film-audio-four-cuts
+
+Context: **Overlapping tracks and version recovery** (`film-audio-tracks`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Applied one pointer move and cancelled another\. Frame 23 aligned all lanes with the three active recording offsets\. C004 survived restoring 20 author files\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --tracks.
+
+Evidence: [docs/test-results/film-audio-tracks/EP01-C004-timeline\.json](../docs/test-results/film-audio-tracks/EP01-C004-timeline.json) (SHA-256 `de715f7c9fd7876f536ead64bd91b0bb1594f36f2f7cc9f40aebc6c5aae42e6f`); [docs/test-results/film-audio-tracks/Last Train\.viento\.zip](../docs/test-results/film-audio-tracks/Last%20Train.viento.zip) (SHA-256 `b3f12036936b9bca6368e2dc5178a1d41554a62aebc420f45205ae76511852c2`); [docs/test-results/film-audio-tracks/README\.md](../docs/test-results/film-audio-tracks/README.md) (SHA-256 `be6b300da8c47daf1ae9965284dcc6072afd2bcf19675c0db898ced699ac7833`); [docs/test-results/film-audio-tracks/browser\.json\.gz](../docs/test-results/film-audio-tracks/browser.json.gz) (SHA-256 `cd5080c53ee72dcf8263b0d55e830682fac9d892116b05255f835b7fe856c869`); [docs/test-results/film-audio-tracks/console\.json\.gz](../docs/test-results/film-audio-tracks/console.json.gz) (SHA-256 `9c88a7ce413c6548ade00c2f91b4e6f8f3c8709cb6ac280427f3a65809d4d54f`); [docs/test-results/film-audio-tracks/episode\.json\.gz](../docs/test-results/film-audio-tracks/episode.json.gz) (SHA-256 `bcead3369f199847183a47ccfeae82039df3fdff8fcef9c652ff4be7cf011e37`); [docs/test-results/film-audio-tracks/mix\.json\.gz](../docs/test-results/film-audio-tracks/mix.json.gz) (SHA-256 `de21e99817b4343517f71df73004a9b66c0e665528cca475e855c795c89e0cd7`); [docs/test-results/film-audio-tracks/tests\.tap\.gz](../docs/test-results/film-audio-tracks/tests.tap.gz) (SHA-256 `ec87c6bad2615def04a8e9b1216db444a9e9685fb3e8dafadcdc7eb88d14f519`); [docs/test-results/film-audio-tracks/timeline\.json\.gz](../docs/test-results/film-audio-tracks/timeline.json.gz) (SHA-256 `7bc7d7b398ca0e1204d8da572c611e42aba46f5f9b986b1c4f7949868588ed38`); [docs/test-results/film-audio-tracks/tracks-en\.png](../docs/test-results/film-audio-tracks/tracks-en.png) (SHA-256 `76551e9317eea8f06c16a69afc30fcf917dfd47abd665f14e6b4358d80c21c10`); [docs/test-results/film-audio-tracks/tracks-overlap\.png](../docs/test-results/film-audio-tracks/tracks-overlap.png) (SHA-256 `e5ce8ed2dbbec0eadf01b1d186c784e0ec42476025931ece4fd0ed64ce1a2ab2`); [docs/test-results/film-audio-tracks/tracks-zh-CN-390\.png](../docs/test-results/film-audio-tracks/tracks-zh-CN-390.png) (SHA-256 `81908493a09ef5296fab0e5f0f0146086ba5d0d9e0379ce3fad580ce387c8c90`); [docs/test-results/film-audio-tracks/verification\.json](../docs/test-results/film-audio-tracks/verification.json) (SHA-256 `61f60d004d66d6b34954cb0600ec755bdcd3ff3e92c7fce38c4d648cde087045`).
+
+Limitations: Synthetic audio and browser playback\. No installed build, final mixdown or hardware latency measurement\.
+
+### film-layers-five-cuts
+
+Context: **Captions and simultaneous pictures** (`film-layers`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Frame 23 paired the title, muted video, still and caption with three active sounds\. The native VM agreed on the stack\. All 20 author files survived export and import\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --layers.
+
+Evidence: [docs/test-results/film-layers/EP01-C005-timeline\.json](../docs/test-results/film-layers/EP01-C005-timeline.json) (SHA-256 `93806ab1b54bbab1fce1ca1c98d083a8cda2a9c9bf5a433177c1b1ade448960d`); [docs/test-results/film-layers/Last Train\.viento\.zip](../docs/test-results/film-layers/Last%20Train.viento.zip) (SHA-256 `54f2cc2d39e7593e2cb10389e4f5d02c96533c98f304ea3c7a79cafa4e0ce2e0`); [docs/test-results/film-layers/README\.md](../docs/test-results/film-layers/README.md) (SHA-256 `0d682f519ffc1c73fde7b1df7f117d8d2e04e72ceaa86a6fff15d8d5d9a85dc3`); [docs/test-results/film-layers/browser\.json\.gz](../docs/test-results/film-layers/browser.json.gz) (SHA-256 `650f3ccb93e376fcffa58cb13bb4f6868179dafe13ba74a4d8735724508fe3a4`); [docs/test-results/film-layers/console\.json\.gz](../docs/test-results/film-layers/console.json.gz) (SHA-256 `22594151bfa4cd0f94601c1f7e9c7a3ee7fdc730cdde3cc1497640fffbe91919`); [docs/test-results/film-layers/episode\.json\.gz](../docs/test-results/film-layers/episode.json.gz) (SHA-256 `14850010f4ea2a9ac1c15578dad00d8c433136bb38b5fe676f594a9ec2b78fb9`); [docs/test-results/film-layers/layers-editor-zh-CN-390\.png](../docs/test-results/film-layers/layers-editor-zh-CN-390.png) (SHA-256 `af402653f4c5e1b4e5955f9d108d97e451c33e75726e0de03da23a237d3ee6ed`); [docs/test-results/film-layers/layers-en\.png](../docs/test-results/film-layers/layers-en.png) (SHA-256 `161218f6da8560a459b43bd4edb37fa8848f19904d48aba04e9a28aaaeef9bb8`); [docs/test-results/film-layers/layers-guides\.png](../docs/test-results/film-layers/layers-guides.png) (SHA-256 `d1811bcf9fbfa52ba9650a12981f31a41d908f57b60901ae2f27b1690ab10c40`); [docs/test-results/film-layers/layers-ja-390\.png](../docs/test-results/film-layers/layers-ja-390.png) (SHA-256 `71e5bdd352a70615208f5c93e0eb91b3828090057b52df9801d2359c465ca5ee`); [docs/test-results/film-layers/layers-placeholder\.png](../docs/test-results/film-layers/layers-placeholder.png) (SHA-256 `4b7d6ae8fc804ebd72c8541cc94c3c1e3c4a0c6c52e75d7768d65def5fbe1712`); [docs/test-results/film-layers/mix\.json\.gz](../docs/test-results/film-layers/mix.json.gz) (SHA-256 `3d41ec86a2f8fda2295192fd904ec2b9365cb77d76a082157dabb481f84e2abd`); [docs/test-results/film-layers/tests\.tap\.gz](../docs/test-results/film-layers/tests.tap.gz) (SHA-256 `9adfffeee1ba28529baf3b475ac12fb9d1c00eb9ea9a1576ee859f5644bb62bb`); [docs/test-results/film-layers/timeline\.json\.gz](../docs/test-results/film-layers/timeline.json.gz) (SHA-256 `c1ecea526557dd889495697ac1868bab505d3da145237fc86b75fc9f4e0844ce`); [docs/test-results/film-layers/tracks\.json\.gz](../docs/test-results/film-layers/tracks.json.gz) (SHA-256 `d49db22ce541c08eaf7a996c21fc9a67623329f5b4732c8ea8201a891bef7a19`); [docs/test-results/film-layers/verification\.json](../docs/test-results/film-layers/verification.json) (SHA-256 `f0287da3530b4b9edfff103d21aa5b164d14e9be13fc5105d73502c090d7833f`).
+
+Limitations: Synthetic footage, browser layout and playback\. No physical display timing, installed build or rendered movie\.
+
+### film-motion-six-cuts
+
+Context: **Animated layers across two picture transitions** (`film-motion`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The title and inset followed sampled poses\. A dissolve reached half opacity at 23 and the wipe revealed half of the incoming picture at 30\. Native reads agreed\. All 20 author files survived transfer\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --motion.
+
+Evidence: [docs/test-results/film-motion/EP01-C006-timeline\.json](../docs/test-results/film-motion/EP01-C006-timeline.json) (SHA-256 `12abbbedc62f09ac15356834106b7e5077b8adacca248efcdc605fd603edd08f`); [docs/test-results/film-motion/Last Train\.viento\.zip](../docs/test-results/film-motion/Last%20Train.viento.zip) (SHA-256 `8d0de21652ccbb42f0f259f2851977573c3626fd63265844a0434a730aac85f8`); [docs/test-results/film-motion/README\.md](../docs/test-results/film-motion/README.md) (SHA-256 `16d5e75608cf8498ece27432e65ca1e0ba7b18edbabad6e3ae64b89956a61e14`); [docs/test-results/film-motion/browser\.json\.gz](../docs/test-results/film-motion/browser.json.gz) (SHA-256 `927371c92ad9da57a137640dc065a3d2539fed8e48b8b39bb4ba2afa429936d2`); [docs/test-results/film-motion/console\.json\.gz](../docs/test-results/film-motion/console.json.gz) (SHA-256 `e6fc82a493e357ec605c6c2c1326178cc5277689e1817eaf3d68f2bb3885988f`); [docs/test-results/film-motion/episode\.json\.gz](../docs/test-results/film-motion/episode.json.gz) (SHA-256 `0749a014423b2f33a2fa92a57c06d0e69c39d4356764751863aaefedb533e2f0`); [docs/test-results/film-motion/layers\.json\.gz](../docs/test-results/film-motion/layers.json.gz) (SHA-256 `db6f41b205f1483a05362dd89fb59ef457f15cbe17384b72f84300fc2f03bfda`); [docs/test-results/film-motion/mix\.json\.gz](../docs/test-results/film-motion/mix.json.gz) (SHA-256 `31205f2e17a045bb0a842461a883317a51e30cf94abe4ea2149d210ae12388d5`); [docs/test-results/film-motion/motion-console\.json\.gz](../docs/test-results/film-motion/motion-console.json.gz) (SHA-256 `15c096e463eca463bd6553e27301dba819243008c8a1a1111a0214030620550a`); [docs/test-results/film-motion/motion-contrast-23\.png](../docs/test-results/film-motion/motion-contrast-23.png) (SHA-256 `dbd0d570450545f18a2f779a660de13e672b59037c46ac9e52c4b3f902cf86d6`); [docs/test-results/film-motion/motion-contrast-30\.png](../docs/test-results/film-motion/motion-contrast-30.png) (SHA-256 `25e0c4335397f9edcf1b9d29e0a2aa14228339e7c9648f9787541eb04b85ae68`); [docs/test-results/film-motion/motion-editor-en-390\.png](../docs/test-results/film-motion/motion-editor-en-390.png) (SHA-256 `ba8c0ea5f5ab104ec8f98d6d5f603c567ce21f9ad070897525e703e75fc88126`); [docs/test-results/film-motion/motion-editor-zh-CN\.png](../docs/test-results/film-motion/motion-editor-zh-CN.png) (SHA-256 `a7f46546539d5549d74f9be891c8f6c3b6ed830fcd46d094803b60b501ffddbd`); [docs/test-results/film-motion/motion-guides\.png](../docs/test-results/film-motion/motion-guides.png) (SHA-256 `d2c018091fa31a976bd8023e885fed2f256526e313da0e4ee8baba4c1656bbb8`); [docs/test-results/film-motion/motion-transition-ja-390\.png](../docs/test-results/film-motion/motion-transition-ja-390.png) (SHA-256 `f7e247c1e568487d48fb4260e3e9bf8033c87ec4255eb738d2207f7a3c6599f1`); [docs/test-results/film-motion/tests\.tap\.gz](../docs/test-results/film-motion/tests.tap.gz) (SHA-256 `3db0a70bdee49fe0a9812327a7d47474549b594671fbc068768dc2ab94e6a268`); [docs/test-results/film-motion/timeline\.json\.gz](../docs/test-results/film-motion/timeline.json.gz) (SHA-256 `2648306b58298981879c907278488e9aa38ab1c99fa08f9edac09a35e8cbd996`); [docs/test-results/film-motion/tracks\.json\.gz](../docs/test-results/film-motion/tracks.json.gz) (SHA-256 `ca77bd270b85b956ae94fe1241f93a68306f7db4bc1582ee88208fa96eaff2f1`); [docs/test-results/film-motion/verification\.json](../docs/test-results/film-motion/verification.json) (SHA-256 `8d44a18512c8aaea8c936af4c227135456a1596e1cb6bc8bb74109e0c860eb16`).
+
+Limitations: Flat synthetic sources in Chrome\. No exported movie, physical device or installed build test\.
+
+### film-render-six-cuts
+
+Context: **Saved cut to local H\.264 and AAC** (`film-render`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The editor download and CLI output matched byte for byte\. Decoding confirmed 68 frames and the expected subtitle and audio windows\. Native Lese read the cancelled and finished jobs\. Twenty author files stayed unchanged\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --render.
+
+Evidence: [docs/test-results/film-render/EP01-C006\.mp4](../docs/test-results/film-render/EP01-C006.mp4) (SHA-256 `8ab0bf9f69574c429d5d7f1f5cc7ceb0fdffd1808c9897e275327cd15824c869`); [docs/test-results/film-render/README\.md](../docs/test-results/film-render/README.md) (SHA-256 `1bee4b0f718ad39b4c849d32d695ad324544da1eed2bad4f0a2376d45182ad80`); [docs/test-results/film-render/browser\.json\.gz](../docs/test-results/film-render/browser.json.gz) (SHA-256 `30a4ce55a56349817e3079084e80d93e3326fc65e73bd5e57e096c6b71f93c3b`); [docs/test-results/film-render/console\.json\.gz](../docs/test-results/film-render/console.json.gz) (SHA-256 `325eb466b347480a2da5c6bd4ecd8fbf28090c234ebe12d3014d7b7e99b7fba5`); [docs/test-results/film-render/measurements\.json](../docs/test-results/film-render/measurements.json) (SHA-256 `ccf77101ff65edf4aeb1227e98c7b0e6906cfb18d435839eb624280c48d54d11`); [docs/test-results/film-render/motion\.json\.gz](../docs/test-results/film-render/motion.json.gz) (SHA-256 `f13dd3aeff12ba025669eb8cb630f0f3e6adf8f6f110d9ac2d6aba8fc43c800b`); [docs/test-results/film-render/playback\.json\.gz](../docs/test-results/film-render/playback.json.gz) (SHA-256 `27213069f23dab5259dd10ccac402484561ad5a04617f3e600a1d30fd286227e`); [docs/test-results/film-render/render-en-390\.png](../docs/test-results/film-render/render-en-390.png) (SHA-256 `9e1c49657d2759fcf25ee71c27b1dcd1b0c24d56dcd6d326689a054e69871af9`); [docs/test-results/film-render/render-ja-390\.png](../docs/test-results/film-render/render-ja-390.png) (SHA-256 `2955d7558a2a607882e32c279026853f43548ca232089b5adf64b2ccb0fa0ac9`); [docs/test-results/film-render/render-running\.png](../docs/test-results/film-render/render-running.png) (SHA-256 `5d89554dcb0db36715403def96959f7e896937b53330a003770579b75ae6ebc5`); [docs/test-results/film-render/render-zh-CN\.png](../docs/test-results/film-render/render-zh-CN.png) (SHA-256 `4a6ca2135a598714d5efeff39edbc597d22d4e2a33f2b90c4205a93aba5b41e3`); [docs/test-results/film-render/tests\.tap\.gz](../docs/test-results/film-render/tests.tap.gz) (SHA-256 `32e2a2ee64c2ce6447ed5fd9e638b1102d6505b56e2edfdde0939c4adf824a7f`); [docs/test-results/film-render/verification\.json](../docs/test-results/film-render/verification.json) (SHA-256 `bee97a5dd97f8b72902f2d787687ab61603d3e5b7ab358bc0bca681ab396efaf`).
+
+Limitations: Linux local service and synthetic footage\. No installed build, physical device, continuous queue or production mastering test\.
+
+### film-delivery-seven-cuts
+
+Context: **Verified movie return, comparison and delivery** (`film-delivery`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The editor imported C006 and C007 and compared two movies\. A complete master review enabled delivery\. All four ZIP checksums passed, command line export matched and a full restore recovered all 24 author files\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt; --delivery.
+
+Evidence: [docs/test-results/film-delivery/EP01-C007-delivery\.zip](../docs/test-results/film-delivery/EP01-C007-delivery.zip) (SHA-256 `00617ab532e5084490ea8b8691dab3a606c91eabb7848977edb841b98a26e8c6`); [docs/test-results/film-delivery/Last Train\.viento\.zip](../docs/test-results/film-delivery/Last%20Train.viento.zip) (SHA-256 `674346ffbb2fc137819c9d8959e9795907b347edea386d7687a5eaf33bc1ec52`); [docs/test-results/film-delivery/README\.md](../docs/test-results/film-delivery/README.md) (SHA-256 `023524d09cb2d0ffbfc5a5c9a533e73b154acc71da8214676a8eaf5ce5f0541c`); [docs/test-results/film-delivery/browser\.json\.gz](../docs/test-results/film-delivery/browser.json.gz) (SHA-256 `393982b04e5a8c96f77f58fde50f89135a3777fd0ba895e0427058103a7b3b4b`); [docs/test-results/film-delivery/compare-en-390\.png](../docs/test-results/film-delivery/compare-en-390.png) (SHA-256 `8d4ee3d89ae734c5cf943b6711b3cb73a355c250fcce71274fc9edd5272aeba4`); [docs/test-results/film-delivery/compare-ja-390\.png](../docs/test-results/film-delivery/compare-ja-390.png) (SHA-256 `ae4244916b8e57f517227f0cc560a499dedc7e20864ed458c4f4ca809f89051c`); [docs/test-results/film-delivery/compare-zh-CN\.png](../docs/test-results/film-delivery/compare-zh-CN.png) (SHA-256 `cdbf4fd4ac8eb963646c78fe7233198b1887cbcc7ddd72bc505ebab8e5d78de1`); [docs/test-results/film-delivery/console-no-render\.json\.gz](../docs/test-results/film-delivery/console-no-render.json.gz) (SHA-256 `8fda8eebcfbe83c614afd4011bd0fabd255760f1949b4e49709653da26db2cb7`); [docs/test-results/film-delivery/console\.json\.gz](../docs/test-results/film-delivery/console.json.gz) (SHA-256 `ae084e5f0da2d4ea24b3a3ea3e160bb66ce96212f66d1912547c03d8c00acc56`); [docs/test-results/film-delivery/episode\.json\.gz](../docs/test-results/film-delivery/episode.json.gz) (SHA-256 `419913ce383c173cad03320035419ddb03490e44fc389c456f95d113a4e6be28`); [docs/test-results/film-delivery/lese-restore\.json](../docs/test-results/film-delivery/lese-restore.json) (SHA-256 `673141ccf47d0eab02e6236abd13023967f26e94209fdeff5c8b350eb34cf83d`); [docs/test-results/film-delivery/master-en\.png](../docs/test-results/film-delivery/master-en.png) (SHA-256 `5b5832ec058ab945290833020fd58d8114f3311cdf2f8dc823030783c68e7c97`); [docs/test-results/film-delivery/render\.json\.gz](../docs/test-results/film-delivery/render.json.gz) (SHA-256 `3f0b68927fd9ea1d6c91592bf389897c7aec1b573e5da8f4ebb30be47184d226`); [docs/test-results/film-delivery/return-movie\.png](../docs/test-results/film-delivery/return-movie.png) (SHA-256 `09952b6eca92583f25abc2c73a31333f1228eaa6207e144e8af5d0adca970936`); [docs/test-results/film-delivery/tests\.tap\.gz](../docs/test-results/film-delivery/tests.tap.gz) (SHA-256 `63c4eaf835a360f432f10c11bc41a9815a2ce5cf375556c7c7dc935e4e562483`); [docs/test-results/film-delivery/timeline\.json\.gz](../docs/test-results/film-delivery/timeline.json.gz) (SHA-256 `6cef26709ad54c7e08c081e54ae7f632a0888d5e52b21cd32002155a26cfe76e`); [docs/test-results/film-delivery/verification\.json](../docs/test-results/film-delivery/verification.json) (SHA-256 `d5ae432491c5244021c163facda63193f64140cade46a2fa44aefd09e0a466ad`).
+
+Limitations: Short synthetic media and browser playback on one Linux host\. No installed build, physical device, third-party approval or external delivery test\.
+
+### film-architecture-separation
+
+Context: **Film module boundaries** (`film-architecture`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The editor, Lese and CLI agreed on the saved master\. Replaying the previous archive produced the original ZIP with renderer imports blocked\. Independent rendering reproduced all bytes of its 64-frame movie\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node --test scripts/tests/film-module-boundary\.test\.mjs scripts/tests/film-editor\.test\.mjs scripts/tests/film-output\.test\.mjs.
+
+Evidence: [docs/test-results/film-architecture/README\.md](../docs/test-results/film-architecture/README.md) (SHA-256 `202afa772cb535646b9ddb6efe3194160cc382292ab0643f90cf07d9537793d7`); [docs/test-results/film-architecture/console\.json\.gz](../docs/test-results/film-architecture/console.json.gz) (SHA-256 `2ef65ef29bf18dd8cf9e9110999d604f86602f88c8684eaabe2ca8a8cf66d34a`); [docs/test-results/film-architecture/delivery\.json\.gz](../docs/test-results/film-architecture/delivery.json.gz) (SHA-256 `bbec6dda49e0a6b24f1858d4521dd2b486ea553f68be504ed37c45909340b898`); [docs/test-results/film-architecture/episode\.json\.gz](../docs/test-results/film-architecture/episode.json.gz) (SHA-256 `24ceca5c991aad3ff784feb316d64604b181d6cd64e69ccf3f25adae442b3267`); [docs/test-results/film-architecture/isolation\.json](../docs/test-results/film-architecture/isolation.json) (SHA-256 `fc4f6c5819a929debf4cb01856cbfa13f9f4eabbbcf1048836da174c3f793430`); [docs/test-results/film-architecture/layers\.json\.gz](../docs/test-results/film-architecture/layers.json.gz) (SHA-256 `cc21374722821e36e5913491cfdee95571e489c10e2972b680b86e6325911775`); [docs/test-results/film-architecture/lese-restore\.json](../docs/test-results/film-architecture/lese-restore.json) (SHA-256 `06c16270867e87813cc093ba7f0c20fbda9132bde781c6faa737ab23373b4a4d`); [docs/test-results/film-architecture/mix\.json\.gz](../docs/test-results/film-architecture/mix.json.gz) (SHA-256 `df5883ce1504a876af79029008bed5f5dc2f90782dce16649b7896633966ba12`); [docs/test-results/film-architecture/motion\.json\.gz](../docs/test-results/film-architecture/motion.json.gz) (SHA-256 `07054eb5044f808ff8b543c9163da2e2e74f8e5b2d922487eb741ba239c31686`); [docs/test-results/film-architecture/playback\.json\.gz](../docs/test-results/film-architecture/playback.json.gz) (SHA-256 `5c70e6d88342803e49b0b3db00840feaee291fe1f6250053b150d81d07059a4b`); [docs/test-results/film-architecture/render\.json\.gz](../docs/test-results/film-architecture/render.json.gz) (SHA-256 `bef89d789253ee217921014c2c9d50bc69f43710679797285452db544a087859`); [docs/test-results/film-architecture/tests\.tap\.gz](../docs/test-results/film-architecture/tests.tap.gz) (SHA-256 `97169a655b22d17b4c3b6a115439b4b94a8ff7ae353707b31d70d7c215b80e86`); [docs/test-results/film-architecture/timeline\.json\.gz](../docs/test-results/film-architecture/timeline.json.gz) (SHA-256 `f7730ff2d922d57c265442907067b179ea7575e51db6db17a57d9d941715676b`); [docs/test-results/film-architecture/tracks\.json\.gz](../docs/test-results/film-architecture/tracks.json.gz) (SHA-256 `50594a837885510a7f1dea0c28fe73a7a657ddf1b110fd4c1d25f0c42f50b56c`); [docs/test-results/film-architecture/verification\.json](../docs/test-results/film-architecture/verification.json) (SHA-256 `8137bbb896d4e39e0bf966b32111913eafd99f8383fdd3992c8c971703cf2b71`).
+
+Limitations: Short synthetic cuts on one Linux system\. No new installed desktop, mobile, alternate codec or long-production verification\.
+
+### project-architecture-workflows
+
+Context: **Scene, assembly, build and inspection boundaries** (`project-architecture`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The saved scene and assembly entered review separately\. The exported Godot project ran its selected second member offline\. The Rust worker checked the original target through repair and recheck\. Real Bevy tests verified generation, entry execution and offline delivery\. Browser exercises covered 2D and 3D preview ownership\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node --test scripts/tests/project-module-boundaries\.test\.mjs scripts/tests/project-assembly-editor\.test\.mjs scripts/tests/project-build-observations\.test\.mjs scripts/tests/project-build-artifacts\.test\.mjs.
+
+Evidence: [docs/test-results/project-architecture/README\.md](../docs/test-results/project-architecture/README.md) (SHA-256 `daca3f9fed630ee59233d71b6959d28ef02f37ddfa83303ab398231feda0d931`); [docs/test-results/project-architecture/browser-checks\.json\.gz](../docs/test-results/project-architecture/browser-checks.json.gz) (SHA-256 `435ac328946cdc10f1f9642911d07dc1eaa99b3ced01337d85167dcd7912a321`); [docs/test-results/project-architecture/focused\.tap\.gz](../docs/test-results/project-architecture/focused.tap.gz) (SHA-256 `f45cff3ee9800560d6c80e245878d3ac9ddbc51f68af5a29d2d86e0e2ce87d13`); [docs/test-results/project-architecture/sources\.json\.gz](../docs/test-results/project-architecture/sources.json.gz) (SHA-256 `bcec207a7a830640120207260c1d9ed6197cdcbba9067e8b5622435d7d760ddc`); [docs/test-results/project-architecture/tests\.tap\.gz](../docs/test-results/project-architecture/tests.tap.gz) (SHA-256 `3c15839268bf8a430e9a0483f0ce14fd6c505172d0854a8cf2c9a351c3eaaa44`); [docs/test-results/project-architecture/verification\.json](../docs/test-results/project-architecture/verification.json) (SHA-256 `6286d48b6732070f2d23a160d953d3d2ae4c9da18111b8163aea558ec553f746`).
+
+Limitations: Local HTTP editor, virtual display and software WebGL checks\. No installed desktop, Android, physical touch or hardware GPU verification\.
+
+### editor-architecture-workflows
+
+Context: **Editor drafts, save and control sessions** (`editor-architecture`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Seven Chrome workflows covered author drafts, one new document, conflicts and cancellation, independent scene previews, cross-file diagnostics, return to the same assembly and a single explicit property apply through the Rust worker\. A relocated Godot archive used its recorded capabilities and completed its physics trace with the author and build directories offline\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/editor-workflow-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-architecture/README\.md](../docs/test-results/editor-architecture/README.md) (SHA-256 `8b4c566635a2e3a46154d10c1ad8a835b97767c3da8f4fefb8c014c4ba9a4bd5`); [docs/test-results/editor-architecture/browser-checks\.json\.gz](../docs/test-results/editor-architecture/browser-checks.json.gz) (SHA-256 `b6623723ab7c0b7d74a2fd8e3951ece8b8f41316e314251d814a49cff9bc54b6`); [docs/test-results/editor-architecture/engine-a\.tap\.gz](../docs/test-results/editor-architecture/engine-a.tap.gz) (SHA-256 `5245ccf4bae32268cbee05d4607ba8eb7a0cfcda21faf18ffdf9f267024530ce`); [docs/test-results/editor-architecture/engine-b\.tap\.gz](../docs/test-results/editor-architecture/engine-b.tap.gz) (SHA-256 `4028440a303014f7bda17fed8a9eaddf6fd54fc665f043e39a714f4846beebcf`); [docs/test-results/editor-architecture/focused\.tap\.gz](../docs/test-results/editor-architecture/focused.tap.gz) (SHA-256 `9cb16c848bd617128079aa9afb4f4ec219f757ff18350a8b71bdfef11cbe8e04`); [docs/test-results/editor-architecture/planar\.tap\.gz](../docs/test-results/editor-architecture/planar.tap.gz) (SHA-256 `ae1a90b8a4852463a00d63ecc99f85fa5d546853cc0e8bcc4872b893c6891191`); [docs/test-results/editor-architecture/rest\.tap\.gz](../docs/test-results/editor-architecture/rest.tap.gz) (SHA-256 `b8e49b59b87efa813588e343a366d797b4d1f83b7ee19a30b6d48563369775a7`); [docs/test-results/editor-architecture/sources\.json\.gz](../docs/test-results/editor-architecture/sources.json.gz) (SHA-256 `3773e6d0f7b3f01b852a00f8bb9d98ec66ae3b46aafeb7093cc57a4405f9434a`); [docs/test-results/editor-architecture/tests\.tap\.gz](../docs/test-results/editor-architecture/tests.tap.gz) (SHA-256 `f24034d2b678c011c35e72f2792f226f5421eee837149539c375bb6a4e81840b`); [docs/test-results/editor-architecture/verification\.json](../docs/test-results/editor-architecture/verification.json) (SHA-256 `feb311ff07693e60ec0acf24581a84591ba4237f392b7588fa9b60ad86d4dde4`); [docs/test-results/editor-architecture/windows\.tap\.gz](../docs/test-results/editor-architecture/windows.tap.gz) (SHA-256 `de5f35a0037ece138e59d06591105b914c46018b4df13a090e7a93ce4b3b5545`).
+
+Limitations: Local editing host and disposable projects\. Mobile recovery used the controller harness\. No installed desktop or physical Android device check\.
+
+### navigation-architecture-workflows
+
+Context: **Source navigation and read cancellation** (`navigation-architecture`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Eight Chrome workflows covered editing, three scene preview paths, cross-file review and repair, 3D declarations and a confirmed Lese proposal\. Controlled tests exercised delayed reads, reentrant navigation and focus changes\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs.
+
+Evidence: [docs/test-results/navigation-architecture/README\.md](../docs/test-results/navigation-architecture/README.md) (SHA-256 `4299d150210ed35b207fa21f659bdd2af102ce15e95986ae2da61db27640d637`); [docs/test-results/navigation-architecture/browser-checks\.json\.gz](../docs/test-results/navigation-architecture/browser-checks.json.gz) (SHA-256 `9b897538e6936126857e919c83a7303f859fd6d38668f133fbb27cfa988876b1`); [docs/test-results/navigation-architecture/focused\.tap\.gz](../docs/test-results/navigation-architecture/focused.tap.gz) (SHA-256 `2330cc1c29304d7cac15e2e4726c014dc6685e3899f767f250f3930c71884b7f`); [docs/test-results/navigation-architecture/sources\.json\.gz](../docs/test-results/navigation-architecture/sources.json.gz) (SHA-256 `8f7e9a59425d964bc6f758d5d2cb3c600a4fff1cf41973f8758e2335140e1366`); [docs/test-results/navigation-architecture/tests\.tap\.gz](../docs/test-results/navigation-architecture/tests.tap.gz) (SHA-256 `a5ec20c3c7ae7b13f74856719e938ef059c25b59d4527526866d12e8f51846a3`); [docs/test-results/navigation-architecture/verification\.json](../docs/test-results/navigation-architecture/verification.json) (SHA-256 `521e88c2af929983ae13ed6d33b9677425af678db24c19fe79536cb14501b7fd`).
+
+Limitations: Race ordering used controlled transports and callbacks\. No installed desktop, physical Android device or hardware GPU validation\.
+
+### lifecycle-architecture-workflows
+
+Context: **Project lifecycle, module assembly and editor controls** (`lifecycle-architecture`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Repeated startup retained a dirty selection and the original module set\. Chrome exercised nine editor, module, scene, build and Lese workflows\. Controlled tests covered overlapping reads, partial startup, busy controls and mobile recovery\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/studio-system-smoke\.mjs.
+
+Evidence: [docs/test-results/lifecycle-architecture/README\.md](../docs/test-results/lifecycle-architecture/README.md) (SHA-256 `728b7879c4df8832112f64a32b94060b84c670533887476af0ec6902cbaa78de`); [docs/test-results/lifecycle-architecture/browser-checks\.json\.gz](../docs/test-results/lifecycle-architecture/browser-checks.json.gz) (SHA-256 `51b107ff4b1439240354a9a3a8e6786eaa5b3daf4d25dce81a8c801b56b19062`); [docs/test-results/lifecycle-architecture/focused\.tap\.gz](../docs/test-results/lifecycle-architecture/focused.tap.gz) (SHA-256 `05713096068361e3011005f6cd5fd42e13378be9b123cd17f37c629eb6710bb3`); [docs/test-results/lifecycle-architecture/sources\.json\.gz](../docs/test-results/lifecycle-architecture/sources.json.gz) (SHA-256 `23092baaee516681734289a93255274fefc8b7c74d08243cb99d2ec90dfb0dbb`); [docs/test-results/lifecycle-architecture/tests\.tap\.gz](../docs/test-results/lifecycle-architecture/tests.tap.gz) (SHA-256 `56b63368c63ca0e5403453a4748bffe7717ef6f5f363b38ddbbc43b4416edd84`); [docs/test-results/lifecycle-architecture/verification\.json](../docs/test-results/lifecycle-architecture/verification.json) (SHA-256 `5e0841afa9ebc8980b0e2fdfec88ee02d9459cd0c7e0c39788800de9a56cfa85`).
+
+Limitations: The mobile entry and close handlers used fixtures\. No installed desktop or physical Android run and no live module unloading\.
+
+### document-coordination-workflows
+
+Context: **Document session, save and preview** (`document-coordination`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Nine Chrome workflows checked save conflict handling, saved and draft scene previews, cross-file rechecks and Lese Apply\. Controlled reads exercised foreign catalogs, delayed diagnostics, recovery after remapping and malformed reloads\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/editor-workflow-smoke\.mjs.
+
+Evidence: [docs/test-results/document-coordination/README\.md](../docs/test-results/document-coordination/README.md) (SHA-256 `49327f2bfc2ef53ec1a54e78b736eeda2b2bed085cb50dd970543b6c0d9de63b`); [docs/test-results/document-coordination/browser-checks\.json\.gz](../docs/test-results/document-coordination/browser-checks.json.gz) (SHA-256 `e8b9bb0283e718ba0249b774932f6b45f2152f1cf65511811b0225fd1e7c4a89`); [docs/test-results/document-coordination/focused\.tap\.gz](../docs/test-results/document-coordination/focused.tap.gz) (SHA-256 `7c7199dcf2a1aedc4c26a7457cf0c42429d537b0b9ef6444c8231ef346b0c1d8`); [docs/test-results/document-coordination/sources\.json\.gz](../docs/test-results/document-coordination/sources.json.gz) (SHA-256 `ced09780df77bf4daedd45faef9e766d628a7f9050c08c7740282ee7c18592e5`); [docs/test-results/document-coordination/tests\.tap\.gz](../docs/test-results/document-coordination/tests.tap.gz) (SHA-256 `9a244f45f4682890f9c1f9801162472ba8b2349de214972dadb6b8c861cc4d54`); [docs/test-results/document-coordination/verification\.json](../docs/test-results/document-coordination/verification.json) (SHA-256 `dc4a688e9d4c4be2e02155a17ea5986a42c5f257a0658cd2e6137c1cff89b6fe`).
+
+Limitations: Malformed responses and interrupted reads used controlled fixtures\. Desktop installation, Android devices and hardware graphics were outside the run\.
+
+### document-catalog-workflows
+
+Context: **Document directory and presentation** (`document-catalog`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome opened flat and typed catalogs, matched child paragraphs and nested fields, followed a one-sided link in both directions and preserved the dirty selection with no catalog writes\. Controlled tests retired a pending directory batch\. The broader workflows covered saved-source Lese Apply\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/document-catalog-smoke\.mjs.
+
+Evidence: [docs/test-results/document-catalog/README\.md](../docs/test-results/document-catalog/README.md) (SHA-256 `e135dc2990d3284ff3462cdd0511f2292061b6d7b5a021dfda82c6408f5c765d`); [docs/test-results/document-catalog/browser-checks\.json\.gz](../docs/test-results/document-catalog/browser-checks.json.gz) (SHA-256 `cc749e4ff0725eb8a8ef8779494b7e7628ed7231392359542a31e7e4a10b115b`); [docs/test-results/document-catalog/focused\.tap\.gz](../docs/test-results/document-catalog/focused.tap.gz) (SHA-256 `0fcaaa4d7d13869656f8776afc9004f6eae446fd130459b83947a5818802201a`); [docs/test-results/document-catalog/sources\.json\.gz](../docs/test-results/document-catalog/sources.json.gz) (SHA-256 `1f26576f5e883815a2a60d9b4d0851196d3de9594365ca997cb542cbfbab6034`); [docs/test-results/document-catalog/tests\.tap\.gz](../docs/test-results/document-catalog/tests.tap.gz) (SHA-256 `cdf2d86ea4ed1d6c6bee9bda8087b40360bb44be59a8e499835820c8783c008d`); [docs/test-results/document-catalog/verification\.json](../docs/test-results/document-catalog/verification.json) (SHA-256 `555bdf2b725d57fed43dcb4893339de6ee8d4f24b5f478e60552e39583877611`).
+
+Limitations: The historical fixture uses representative documents\. The full original asset collection, installed desktop application and Android devices were outside the run\.
+
+### editor-diagnostics-workflows
+
+Context: **Catalog recovery and recent errors** (`editor-diagnostics`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The Chrome editor retried failed primary and fallback catalog reads, retained a filter across languages, requested the real index with a cache-busting URL and cleared recent errors without a write\. Controlled tests covered delayed responses, repeated codes and project isolation\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/editor-diagnostics-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-diagnostics/README\.md](../docs/test-results/editor-diagnostics/README.md) (SHA-256 `8c047ef282d680b791658a650cfcfa25477f77cefa516d1228eafd8ce7883817`); [docs/test-results/editor-diagnostics/browser-checks\.json\.gz](../docs/test-results/editor-diagnostics/browser-checks.json.gz) (SHA-256 `f4d2bf795fbbca796525c4e22cc2d32fe5725a47ca1560d826d151e3d90f5aca`); [docs/test-results/editor-diagnostics/focused\.tap\.gz](../docs/test-results/editor-diagnostics/focused.tap.gz) (SHA-256 `97a9cda7cbde1f7156a748df612038ad6b2bbd0425819ed86f8fe3c8a030754b`); [docs/test-results/editor-diagnostics/sources\.json\.gz](../docs/test-results/editor-diagnostics/sources.json.gz) (SHA-256 `a65597f77a538dd792c76921f11ee335416a1bfb9cea3bde178ec5e50cdc444e`); [docs/test-results/editor-diagnostics/tests\.tap\.gz](../docs/test-results/editor-diagnostics/tests.tap.gz) (SHA-256 `158977a4b3259a2131bcea63f3a35bb6c07fc7379251dcdfdf3f53ff549179f1`); [docs/test-results/editor-diagnostics/verification\.json](../docs/test-results/editor-diagnostics/verification.json) (SHA-256 `a72cf0b5aa5ecdee028978d1fdfef300a0e9bed41d02294f6aa950c2825c9df3`).
+
+Limitations: Chrome supplied the failed responses\. The recovery used a real local project server\. Installed desktop and Android applications were outside the run\.
+
+### editor-creation-workflows
+
+Context: **Document creation and input modes** (`editor-creation`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome opened New from a script, switched to a character template, blocked an invalid path and retained a field edit when the author declined a second switch\. After one creation and a reload, paragraph and field edits preserved the original byte order mark, CRLF and trailing spaces on the guarded update\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/editor-creation-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-creation/README\.md](../docs/test-results/editor-creation/README.md) (SHA-256 `2f71a53d4708883df182327e30aba6428c610ad348302fec0346b517ec2d918a`); [docs/test-results/editor-creation/browser-checks\.json\.gz](../docs/test-results/editor-creation/browser-checks.json.gz) (SHA-256 `fd3dbabd10d64150085af13cd7a4294e41ce8af525ae5b8668e788c49e1a70a5`); [docs/test-results/editor-creation/focused\.tap\.gz](../docs/test-results/editor-creation/focused.tap.gz) (SHA-256 `a96559fbb428bdc4a8afd347faca100ddee429cefff95fd974f8d2341f820659`); [docs/test-results/editor-creation/sources\.json\.gz](../docs/test-results/editor-creation/sources.json.gz) (SHA-256 `09c44e5e6ac53e92baa2b7eaeb46e139ebc3f83e14fe5447e6b92ea5d2bb4ec0`); [docs/test-results/editor-creation/tests\.tap\.gz](../docs/test-results/editor-creation/tests.tap.gz) (SHA-256 `44bfa30ed622c767c4b7a9d959fda02a776fde53d77582682ed13dc62611b231`); [docs/test-results/editor-creation/verification\.json](../docs/test-results/editor-creation/verification.json) (SHA-256 `92179799099ba379cbe2b37809651a8aa6e6589aeea57ee24555353fa5bac051`).
+
+Limitations: The browser used a disposable project\. Controlled tests supplied delayed responses\. The installed desktop and Android applications were outside this run\.
+
+### editor-scene-workflows
+
+Context: **Scene tools and the source editor** (`editor-scene`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome applied reviewed 2D and 3D patches to unsaved source, preserved revision checks during ordinary Save and recovered the original behavior draft after script editing\. Controlled tests changed the document and project mid-operation, cancelled requests and attempted competing draft replacements\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.9 working tree; observation date: 2026-12-13. Command: node scripts/tests/scene-source-layout-smoke\.mjs &amp;&amp; node scripts/tests/scene-composition-overrides-smoke\.mjs &amp;&amp; node scripts/tests/scene3d-transform-smoke\.mjs &amp;&amp; node scripts/tests/scene-existing-script-return-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-scene/README\.md](../docs/test-results/editor-scene/README.md) (SHA-256 `4cdbb25ea624ebece5deb82fd16b295b8fe8eeb896e7678e165302da6c84327f`); [docs/test-results/editor-scene/browser-checks\.json\.gz](../docs/test-results/editor-scene/browser-checks.json.gz) (SHA-256 `79577743e951993eb2fa9a3f2090e7bddfd33adbc5e5db698d02427b8d351f8e`); [docs/test-results/editor-scene/focused\.tap\.gz](../docs/test-results/editor-scene/focused.tap.gz) (SHA-256 `8c59886bc3054e2a94202f912e732ea33b649f0628bf461a18fdda8172c0066b`); [docs/test-results/editor-scene/sources\.json\.gz](../docs/test-results/editor-scene/sources.json.gz) (SHA-256 `0ac6a2b437ccc937f93244b4dd102431e60c9ef3b02084d37f0a4f7fe96f686d`); [docs/test-results/editor-scene/tests\.tap\.gz](../docs/test-results/editor-scene/tests.tap.gz) (SHA-256 `74ab5e8d4c05dd440264c7ee896942af680c094f38f826ef2e325920ee7c1c36`); [docs/test-results/editor-scene/verification\.json](../docs/test-results/editor-scene/verification.json) (SHA-256 `475ccb8ebf880d23342b75e3838db35a789a7f5004bc3aa8fd4427b0f952872f`).
+
+Limitations: The browser used disposable projects\. WebGL used software rendering\. The script handoff is in memory\. The installed desktop and Android applications were outside this run\.
 
 ## Local gates
 

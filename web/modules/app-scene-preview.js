@@ -1,7 +1,7 @@
 import { createScenePreviewImageResources, modelProvenance } from './scene-preview-image-resources.js';
 import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '../../engine/scene-animation-sprite-layout.mjs';
 import { setupScenePreviewAnimation } from './app-scene-preview-animation.js';
-import { sceneStructureActors } from '../../engine/scene-structure.mjs';
+import * as scenePreviewModel from '../../engine/scene-preview-model.mjs';
 import { createSceneOutline } from './app-scene-outline.js';
 import { sceneActorIdentity } from '../../engine/scene-identity.mjs';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
@@ -10,7 +10,6 @@ import { createScenePreviewCanvas } from './app-scene-preview-canvas.js';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 
 const PREVIEW_API = SCENE_PREVIEW_API_PATH;
-const previewUUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const diagnosticLabels = {
   'composition-document-invalid': '场景配方有误，请检查片段、放置和局部覆盖。',
   build_scene_required: '请选择已登记且可读取的场景文档。',
@@ -75,52 +74,35 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   let animationAvailable = false;
   let available = false, visible = false, sceneId = '', requestEpoch = 0, controller = null, model = null, selected = null, disposed = false;
   let state = 'empty', errorKey = '', diagnostics = [], imageErrors = [], images = new Map(), imageResources = null;
-  let selectedGroup = null, compositionOverrideOpening = false, compositionLayoutOpening = false, compositionBatchOpening = false, compositionFragmentOpening = false, compositionPlacementOpening = false, compositionStructureOpening = false, compositionPlacementsOpening = false, compositionGroupsOpening = false, compositionDefinitionsOpening = false;
-  const compositionOpening = () => compositionOverrideOpening || compositionLayoutOpening || compositionBatchOpening || compositionFragmentOpening || compositionPlacementOpening || compositionStructureOpening || compositionPlacementsOpening || compositionGroupsOpening || compositionDefinitionsOpening;
+  let selectedGroup = null, compositionOpening = false;
   let sceneSourceSignature = '';
   let inspectorSignature = '', loadingKind = 'saved', diagnosticsOrigin = null, pendingPreview = null, loadingDraftToken = null, wantedDraft = false, modelReleased = false, modelDraftToken = null, draftLayoutOpening = false;
-  const revisionPattern = /^sha256:[a-f0-9]{64}$/;
-  const canPreviewDraft = () => { const context = getContext(); return context.canPreviewDraft === true && !context.creating && !context.busy; };
+  let outlineModel = null;
+  const canPreviewDraft = () => scenePreviewModel.canPreviewDraft(getContext());
   const isComposition = () => Boolean(model?.composition || getContext().previewKind === 'composition');
   const canEditDraftLayout = () => Boolean(!isComposition() && model?.draft && state === 'ready' && visible && available && !disposed
     && canPreviewDraft() && getContext().editable && getContext().canEditDraftLayout === true && getContext().sceneDraftToken === modelDraftToken);
-  const canEditComposition = (capability, requireSelection = true) => {
-    const context = getContext();
-    return Boolean(model?.composition && state === 'ready' && available && visible && !disposed
-      && (!requireSelection || selected && model.actors.some(actor => sceneActorIdentity(actor) === selected)) && context[capability] === true
-      && context.compositionSourceWritable === true && context.editable && !context.creating && !context.busy
-      && context.sceneDraftPath === model.scene.sourcePath
-      && (context.dirty ? model.draft && context.sceneDraftToken === modelDraftToken : !model.draft));
-  };
-  const canEditCompositionOverride = () => canEditComposition('canEditCompositionOverride');
-  const canEditCompositionLayout = () => canEditComposition('canEditCompositionLayout');
-  const canEditCompositionBatchLayout = () => canEditComposition('canEditCompositionBatchLayout', false);
-  const canEditCompositionFragment = () => canEditComposition('canEditCompositionFragment');
-  const canEditCompositionPlacement = () => canEditComposition('canEditCompositionPlacement');
-  const canEditCompositionStructure = () => canEditComposition('canEditCompositionStructure', false);
-  const canEditCompositionPlacements = () => canEditComposition('canEditCompositionPlacements', false);
-  const canEditCompositionGroups = () => canEditComposition('canEditCompositionGroups', false);
-  const canEditCompositionDefinitions = () => canEditComposition('canEditCompositionDefinitions', false);
-  function renderCompositionOverride() {
-    const actor = model?.actors.find(item => sceneActorIdentity(item) === selected), context = getContext();
-    const button = el('scenePreviewCompositionOverride'); button.hidden = !model?.composition || !actor;
-    button.disabled = compositionOpening() || !canEditCompositionOverride();
-    const layout = el('scenePreviewCompositionLayout'); layout.hidden = button.hidden;
-    layout.disabled = compositionOpening() || !canEditCompositionLayout();
-    const structure = el('scenePreviewCompositionStructure'); structure.hidden = !model?.composition;
-    structure.disabled = compositionOpening() || !canEditCompositionStructure();
-    const definitions = el('scenePreviewCompositionDefinitions'); definitions.hidden = !model?.composition;
-    definitions.disabled = compositionOpening() || !canEditCompositionDefinitions();
-    const groups = el('scenePreviewCompositionGroups'); groups.hidden = !model?.composition;
-    groups.disabled = compositionOpening() || !canEditCompositionGroups();
-    const placements = el('scenePreviewCompositionPlacements'); placements.hidden = !model?.composition;
-    placements.disabled = compositionOpening() || !canEditCompositionPlacements();
-    const batch = el('scenePreviewCompositionBatchLayout'); batch.hidden = !model?.composition;
-    batch.disabled = compositionOpening() || !canEditCompositionBatchLayout();
-    const fragment = el('scenePreviewCompositionFragment'); fragment.hidden = button.hidden;
-    fragment.disabled = compositionOpening() || !canEditCompositionFragment();
-    const placement = el('scenePreviewCompositionPlacement'); placement.hidden = button.hidden;
-    placement.disabled = compositionOpening() || !canEditCompositionPlacement();
+  const compositionEditors = [
+    ['Override', editCompositionOverride, '实例覆盖编辑暂不可用，请重新预览当前配方后重试。'],
+    ['Layout', editCompositionLayout, '实例布局调整暂不可用，请重新预览当前配方后重试。'],
+    ['Definitions', editCompositionDefinitions, '片段定义管理暂不可用，请重新预览当前配方后重试。'],
+    ['Groups', editCompositionGroups, '组织分组编辑暂不可用，请重新预览当前配方后重试。'],
+    ['Placements', editCompositionPlacements, '放置结构编辑暂不可用，请重新预览当前配方后重试。'],
+    ['Structure', editCompositionStructure, '片段结构编辑暂不可用，请重新预览当前配方后重试。'],
+    ['BatchLayout', editCompositionBatchLayout, '配方批次布局暂不可用，请重新预览当前配方后重试。'],
+    ['Fragment', editCompositionFragment, '共享片段编辑暂不可用，请重新预览当前配方后重试。'],
+    ['Placement', editCompositionPlacement, '整组偏移编辑暂不可用，请重新预览当前配方后重试。'],
+  ];
+  const compositionReady = () => state === 'ready' && available && visible && !disposed;
+  const compositionEdits = context => scenePreviewModel.compositionEdits(model, context, modelDraftToken, selected);
+  function renderCompositionEditors() {
+    const context = getContext(), edits = compositionEdits(context);
+    for (const [name] of compositionEditors) {
+      const button = el('scenePreviewComposition' + name);
+      button.hidden = !edits[name].visible;
+      button.disabled = compositionOpening || !compositionReady() || !edits[name].allowed;
+    }
+    const button = el('scenePreviewCompositionOverride');
     const hint = el('scenePreviewCompositionOverrideHint');
     hint.hidden = button.hidden || !button.disabled;
     hint.textContent = t(context.compositionSourceWritable && context.dirty
@@ -134,7 +116,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     setSample: sample => canvas.setVisualSample?.(sample), setInstanceSamples: samples => canvas.setInstanceVisualSamples?.(samples), onActiveChange: () => render(),
   }) : { setAvailable() {}, setVisible() {}, setPreview() {}, reset() {}, stop() {}, isActive: () => false, destroy() {} };
   const release = id => {
-    if (!previewUUID.test(id || '')) return;
+    if (!scenePreviewModel.isPreviewId(id)) return;
     try { void fetchJsonApiRequest(`${PREVIEW_API}?previewId=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' } }, 5000, t('释放场景预览')).catch(() => {}); }
     catch { /* Local decoded ownership must retire even if host cleanup fails. */ }
   };
@@ -153,7 +135,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   function cancelRequest() { requestEpoch++; controller?.abort(); controller = null; disposePending(); }
   function reset() {
     const previousModel = model, previousReleased = modelReleased, previousImages = images, previousResources = imageResources;
-    model = null; modelReleased = true; imageResources = null; images = new Map();
+    model = null; outlineModel = null; modelReleased = true; imageResources = null; images = new Map();
     selected = null; selectedGroup = null; diagnostics = []; imageErrors = [];
     state = 'empty'; errorKey = ''; diagnosticsOrigin = null; inspectorSignature = '';
     // Cleanup is independent of a failed renderer. Revoke requests and all
@@ -166,8 +148,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
   }
   async function navigate(location, origin = modelOrigin()) {
     animation.stop();
-    const target = origin?.draft && location.sourcePath === origin.sourcePath
-      ? { ...location, sourceRevision: origin.draft.sourceRevision, previewDraft: true } : location;
+    const target = scenePreviewModel.sourceTarget(location, origin);
     try { await openSource(target.sourcePath, target); }
     catch { errorKey = '无法打开原文，请返回编辑器查找该文档。'; render(); }
   }
@@ -213,7 +194,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     }
   }
   function renderSelection() {
-    renderCompositionOverride();
+    renderCompositionEditors();
     const actors = model?.actors || [], actor = actors.find(item => sceneActorIdentity(item) === selected);
     const provenance = Array.isArray(model?.sourceLocations?.actors) ? model.sourceLocations.actors.find(item => sceneActorIdentity(item) === sceneActorIdentity(actor)) : null;
     const group = model?.sceneStructure?.groups?.find(item => item.groupId === selectedGroup);
@@ -308,7 +289,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     }
     el('scenePreviewSummary').textContent = model ? `${t('{0} × {1} · {2} 个角色', ...model.scene.viewport, model.actors.length)} · ${model.composition ? t('配方：{0} 个片段 · {1} 次放置', model.composition.fragmentCount, model.composition.placementCount) : t('快照：{0}', model.snapshotId)}` : '';
     el('scenePreviewCanvas').hidden = !model || !visible; el('scenePreviewHelp').hidden = !model || !visible;
-    outline.setModel({ groups: model?.sceneStructure?.groups || [], actors: model ? sceneStructureActors(model.sceneStructure, model.actors) : [] });
+    outline.setModel(outlineModel || {});
     renderSelection();
     const issues = el('scenePreviewDiagnostics'); issues.replaceChildren();
     if (diagnostics.length) issues.append(node('li', t(diagnosticsOrigin?.kind === 'draft' ? '以下诊断来自本次草稿。' : '以下诊断来自已保存内容。'), 'build-hint'));
@@ -354,9 +335,7 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     loadingKind = kind; state = 'loading'; errorKey = ''; diagnostics = []; diagnosticsOrigin = null; render();
     const ownsRequest = () => epoch === requestEpoch && !signal.aborted && sceneId === requestedScene && visible && available && !disposed;
     const assertDraftContext = () => {
-      if (kind !== 'draft') return;
-      if (getContext().sceneDraftToken !== draftToken) throw Object.assign(new Error('Draft changed'), { draftChanged: true });
-      if (!canPreviewDraft()) throw Object.assign(new Error('Draft unavailable'), { draftUnavailable: true });
+      if (kind === 'draft') scenePreviewModel.assertDraftContext(getContext(), draftToken);
     };
     let draft = null, candidate = null;
     try {
@@ -364,35 +343,19 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
         draft = await getDraft(requestedScene);
         if (!ownsRequest()) return;
         assertDraftContext();
-        if (!draft || typeof draft.sourcePath !== 'string' || !revisionPattern.test(draft.baseSourceRevision || '') || typeof draft.content !== 'string') {
-          throw Object.assign(new Error('Draft unavailable'), { draftUnavailable: true });
-        }
-        // Detach the request from the editor's mutable draft object before any I/O.
-        draft = { sourcePath: draft.sourcePath, baseSourceRevision: draft.baseSourceRevision, content: draft.content };
       }
+      const request = scenePreviewModel.prepareScenePreviewRequest({
+        sceneId: requestedScene, kind, draft, animationAvailable, composition: isComposition(),
+      });
+      draft = request.draft;
       const { payload } = await fetchJsonApiRequest(PREVIEW_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sceneId: requestedScene, ...(draft ? { draft } : {}), ...(kind === 'saved' && animationAvailable && !isComposition() ? { includeAnimation: true } : {}) }), signal }, 30000, t('读取场景预览'));
+        body: JSON.stringify(request), signal }, 30000, t('读取场景预览'));
       if (!ownsRequest()) { release(payload?.previewId); return; }
-      try { assertDraftContext(); } catch (error) { release(payload?.previewId); throw error; }
-      if (!payload?.ok || payload.format !== 'viento-scene-preview' || ![1, 2].includes(payload.schemaVersion) || !previewUUID.test(payload.previewId || '') || payload.scene?.objectId !== requestedScene || !Array.isArray(payload.actors) || !Array.isArray(payload.resources)
-        || payload.actors.some(actor => !previewUUID.test(actor?.objectId || '') || (payload.schemaVersion === 2 ? !previewUUID.test(actor.instanceId || '') : Object.hasOwn(actor, 'instanceId')))
-        || new Set(payload.actors.map(sceneActorIdentity)).size !== payload.actors.length
-        || (kind === 'draft' ? payload.scene.sourcePath !== draft.sourcePath || payload.draft?.baseSourceRevision !== draft.baseSourceRevision
-          || !revisionPattern.test(payload.draft?.sourceRevision || '') || Object.hasOwn(payload, 'sceneEditing') : Object.hasOwn(payload, 'draft'))) {
-        release(payload?.previewId); throw Object.assign(new Error('Invalid preview response'), { payload });
-      }
-      const composition = payload.composition;
-      if (getContext().previewKind === 'composition' && !composition || composition && (
-        composition.format !== 'viento-scene-composition-preview' || composition.schemaVersion !== 1
-        || composition.recipeObjectId !== requestedScene || composition.sourcePath !== payload.scene.sourcePath
-        || !revisionPattern.test(composition.sourceRevision || '') || composition.sourceRevision !== payload.scene.sourceRevision
-        || !Number.isInteger(composition.fragmentCount) || composition.fragmentCount < 1 || composition.fragmentCount > 32
-        || !Number.isInteger(composition.placementCount) || composition.placementCount < 1 || composition.placementCount > 128
-        || kind === 'draft' && composition.sourceRevision !== payload.draft.sourceRevision)) {
-        release(payload.previewId); throw Object.assign(new Error('Invalid composition preview response'), { payload });
-      }
-      try { sceneStructureActors(payload.sceneStructure, payload.actors); }
-      catch (error) { release(payload.previewId); throw error; }
+      let nextOutline;
+      try {
+        assertDraftContext();
+        nextOutline = scenePreviewModel.resolveScenePreview(request, payload, getContext().previewKind === 'composition');
+      } catch (error) { release(payload?.previewId); throw error; }
       candidate = { payload, images: new Map(), imageErrors: [] }; pendingPreview = candidate;
       let spriteLayout = null;
       if (kind === 'saved' && animationAvailable && !isComposition()) {
@@ -425,8 +388,8 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       model = payload; modelDraftToken = kind === 'draft' ? draftToken : null; modelReleased = false;
       imageResources = candidate.imageResources; candidate.imageResources = null;
       images = nextImages; candidate.images.clear(); imageErrors = candidate.imageErrors; pendingPreview = null;
-      if (!model.actors.some(actor => sceneActorIdentity(actor) === selected)) selected = null;
-      if (!model.sceneStructure?.groups?.some(group => group.groupId === selectedGroup)) selectedGroup = null;
+      outlineModel = nextOutline;
+      ({ selected, selectedGroup } = scenePreviewModel.retainSceneSelection(outlineModel, selected, selectedGroup));
       try { canvas.setScene(model); canvas.setImages(images); canvas.select(selected); canvas.setVisible(true); }
       finally {
         if (!previousReleased) release(previousModel?.previewId);
@@ -436,10 +399,11 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
     } catch (error) {
       if (!ownsRequest()) return;
       if (pendingPreview === candidate) disposePending();
+      // A failed request can arrive before the view learns that the editor
+      // changed. Only the owning draft may publish navigable diagnostics.
+      try { assertDraftContext(); } catch (stale) { error = stale; }
       diagnostics = error.payload?.diagnostics || error.payload?.data?.diagnostics || [];
-      const failureDraft = error.payload?.draft || error.payload?.data?.draft;
-      diagnosticsOrigin = { kind, sourcePath: draft?.sourcePath || model?.scene.sourcePath,
-        draft: kind === 'draft' && revisionPattern.test(failureDraft?.sourceRevision || '') ? failureDraft : null };
+      diagnosticsOrigin = scenePreviewModel.diagnosticOrigin(kind, draft?.sourcePath || model?.scene.sourcePath, error.payload);
       if (kind === 'draft') {
         state = diagnostics.length ? 'invalid' : 'error';
         errorKey = error.draftChanged ? '草稿已变化，请重新预览。'
@@ -496,126 +460,31 @@ export function setupScenePreview({ container, getContext = () => ({}), getDraft
       if (isCurrent()) errorKey = '草稿布局编辑暂不可用，请重新预览当前草稿后重试。';
     } finally { draftLayoutOpening = false; if (!disposed) render(); }
   });
-  el('scenePreviewCompositionOverride').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionOverride()) return;
-    const openingModel = model, instanceId = selected, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionOverride() && model === openingModel && selected === instanceId
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionOverrideOpening = true; render();
+  // Keep one opening attempt across all recipe tools. Only layout editors
+  // borrow a drawable lease, and every handoff rechecks its source owner.
+  async function openCompositionEditor(name, edit, failure) {
+    if (compositionOpening || !compositionReady()) return;
+    const context = getContext(), access = compositionEdits(context)[name];
+    if (!access.allowed) return;
+    const openingModel = model, actorId = selected || null, epoch = requestEpoch, token = context.sceneDraftToken;
+    const isCurrent = () => {
+      if (!compositionReady() || requestEpoch !== epoch || model !== openingModel || access.needsActor && selected !== actorId) return false;
+      const current = getContext();
+      return current.sceneDraftToken === token && compositionEdits(current)[name].allowed;
+    };
+    compositionOpening = true; render();
     try {
-      const opened = await editCompositionOverride({ model: openingModel, instanceId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '实例覆盖编辑暂不可用，请重新预览当前配方后重试。';
+      const input = { model: openingModel, isCurrent, ...(name === 'Override' ? { instanceId: actorId } : { actorId }) };
+      const opened = name === 'Layout' || name === 'BatchLayout'
+        ? await withImageResources(edit, { ...input, images }) : await edit(input);
+      if (opened === false && isCurrent()) errorKey = failure;
     } catch {
-      if (isCurrent()) errorKey = '实例覆盖编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionOverrideOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionLayout').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionLayout()) return;
-    const openingModel = model, actorId = selected, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionLayout() && model === openingModel && selected === actorId
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionLayoutOpening = true; render();
-    try {
-      const opened = await withImageResources(editCompositionLayout, { model: openingModel, images, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '实例布局调整暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '实例布局调整暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionLayoutOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionDefinitions').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionDefinitions()) return;
-    const openingModel = model, actorId = selected || null, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionDefinitions() && model === openingModel
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionDefinitionsOpening = true; render();
-    try {
-      const opened = await editCompositionDefinitions({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '片段定义管理暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '片段定义管理暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionDefinitionsOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionGroups').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionGroups()) return;
-    const openingModel = model, actorId = selected || null, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionGroups() && model === openingModel
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionGroupsOpening = true; render();
-    try {
-      const opened = await editCompositionGroups({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '组织分组编辑暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '组织分组编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionGroupsOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionPlacements').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionPlacements()) return;
-    const openingModel = model, actorId = selected || null, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionPlacements() && model === openingModel
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionPlacementsOpening = true; render();
-    try {
-      const opened = await editCompositionPlacements({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '放置结构编辑暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '放置结构编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionPlacementsOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionStructure').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionStructure()) return;
-    const openingModel = model, actorId = selected || null, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    // Actor selection is a view preference. The structure editor owns the whole recipe source.
-    const isCurrent = () => canEditCompositionStructure() && model === openingModel
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionStructureOpening = true; render();
-    try {
-      const opened = await editCompositionStructure({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '片段结构编辑暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '片段结构编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionStructureOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionBatchLayout').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionBatchLayout()) return;
-    const openingModel = model, actorId = selected, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    // Selection belongs to the child view. Its owner is the complete recipe
-    // preview and source session, independent of the parent's current row.
-    const isCurrent = () => canEditCompositionBatchLayout() && model === openingModel
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionBatchOpening = true; render();
-    try {
-      const opened = await withImageResources(editCompositionBatchLayout, { model: openingModel, images, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '配方批次布局暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '配方批次布局暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionBatchOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionFragment').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionFragment()) return;
-    const openingModel = model, actorId = selected, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionFragment() && model === openingModel && selected === actorId
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionFragmentOpening = true; render();
-    try {
-      const opened = await editCompositionFragment({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '共享片段编辑暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '共享片段编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionFragmentOpening = false; if (!disposed) render(); }
-  });
-  el('scenePreviewCompositionPlacement').addEventListener('click', async () => {
-    if (compositionOpening() || !canEditCompositionPlacement()) return;
-    const openingModel = model, actorId = selected, epoch = requestEpoch, token = getContext().sceneDraftToken;
-    const isCurrent = () => canEditCompositionPlacement() && model === openingModel && selected === actorId
-      && requestEpoch === epoch && getContext().sceneDraftToken === token;
-    compositionPlacementOpening = true; render();
-    try {
-      const opened = await editCompositionPlacement({ model: openingModel, actorId, isCurrent });
-      if (opened === false && isCurrent()) errorKey = '整组偏移编辑暂不可用，请重新预览当前配方后重试。';
-    } catch {
-      if (isCurrent()) errorKey = '整组偏移编辑暂不可用，请重新预览当前配方后重试。';
-    } finally { compositionPlacementOpening = false; if (!disposed) render(); }
-  });
+      if (isCurrent()) errorKey = failure;
+    } finally { compositionOpening = false; if (!disposed) render(); }
+  }
+  for (const [name, edit, failure] of compositionEditors) {
+    el('scenePreviewComposition' + name).addEventListener('click', () => openCompositionEditor(name, edit, failure));
+  }
   const unsubscribe = onLanguageChange(() => { if (!disposed) { render(); outline.refresh(); } }); render();
   return {
     setAnimationAvailable(value) {

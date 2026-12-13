@@ -1,8 +1,8 @@
+import { editorCapabilities } from '../../engine/editor-lifecycle.mjs';
+import { physicsEditor } from './helpers/editor-physics-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import '../adapters/node-studio-core.mjs';
 import { createScenePhysics2DSourceHost } from '../../web/modules/app-scene-physics2d-source.js';
 import { createScenePhysics2DProposal } from '../../engine/scene-physics2d-edit.mjs';
@@ -168,33 +168,31 @@ test('malformed source hash receipts never reach the spatial service', async () 
   }
 });
 
-const runtime = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
-const wiring = runtime.slice(runtime.indexOf('  const physicsSourceHost = createScenePhysics2DSourceHost({'), runtime.indexOf('  const animationStateScriptSourceHost'));
 test('actual runtime wires spatial data through its own optional port without saving or touching editor state', async () => {
-  const h = fixture(), requests = [], doc = { path: 'physics', _sourceCachedText: h.original };
-  const state = { isEditing: true, isCreating: false, editInputMode: 'source', activeEditPath: 'physics', activeEditSource: h.state.sourcePath };
-  const context = vm.createContext({ state, editorLoadToken: 1, scenePreviewDraftEpoch: 1,
-    scenePhysics2DSpaceAvailable: true, inspectScenePhysics2DSpace: async payload => { requests.push({ ...payload }); return structuredClone(h.raw); },
-    scenePhysics2DTargetsAvailable: false, inspectScenePhysics2DTargets: async () => assert.fail('spatial view must not require target lookup'),
-    editSessionBaselineContent: h.original, editSessionVersion: revision(h.original), createScenePhysics2DSourceHost,
-    getActiveDoc: () => doc, canonicalizeSourcePath: value => value, getCurrentEditContent: () => h.original,
-    isEditModeActive: () => true, isEditorBusy: () => false, supportsStudioCoreScenePhysics2D: () => true,
-    editEditorEl: { focus() { assert.fail('readonly observation cannot move editor focus'); } },
-    setSourceEditorContent() { assert.fail('readonly observation cannot write draft'); }, refreshEditSessionDirtyState() { assert.fail('readonly observation cannot alter dirty state'); },
-    refreshEditButtons() { assert.fail('readonly observation cannot change save state'); }, setEditorStatus() {}, t: value => value, crypto: webcrypto, TextEncoder });
-  const host = vm.runInContext(wiring + '\nphysicsSourceHost', context), source = await host.getSource();
-  assert.ok(isScenePhysics2DSpace(await host.getSpace(source))); assert.deepEqual(requests, [{ sceneObjectId: id(1) }]);
-  assert.equal(context.editSessionBaselineContent, h.original); assert.equal(context.editSessionVersion, revision(h.original)); assert.equal(doc._sourceCachedText, h.original);
-  context.scenePhysics2DSpaceAvailable = false; assert.equal(host.getContext().spaceAvailable, false);
+  const h = fixture(), requests = [];
+  const editor = await physicsEditor(h.original, { path: h.state.sourcePath,
+    inspectSpace: async payload => { requests.push({ ...payload }); return structuredClone(h.raw); } });
+  const { host } = editor;
+  const before = editor.draft(), source = await host.getSource();
+  assert.ok(isScenePhysics2DSpace(await host.getSpace(source)));
+  assert.deepEqual(requests, [{ sceneObjectId: id(1) }]);
+  assert.equal(before, null);
+  assert.equal(editor.draft(), null);
+  assert.equal(editor.state.activeEditSourceVersion, revision(h.original));
+  assert.equal(editor.content(), h.original);
+  assert.equal(editor.doc._sourceCachedText, h.original);
+  assert.equal(editor.editor.scrollTop, 80);
+  assert.equal(editor.editor.selectionStart, 10);
+  editor.setSpace(false);
+  assert.equal(host.getContext().spaceAvailable, false);
   await assert.rejects(host.getSpace(source), error => error.errorCode === 'scene_physics2d_space_unavailable');
-  assert.doesNotMatch(wiring, /fetch\s*\(|saveEdit|setEditSessionClean|buildProject|inspectSceneAnimation|inspectSceneAudio/);
+  assert.equal(requests.length, 1);
+  assert.equal(editor.draft(), null);
 });
 
 test('runtime availability uses strict spatial capability and its own backend availability', () => {
-  const assignment = runtime.split('\n').find(line => line.includes('scenePhysics2DSpaceAvailable = normalizedDetection.'));
-  assert.ok(assignment);
   for (const available of [false, true]) for (const flag of [undefined, false, true, 1, 'true']) {
-    const context = vm.createContext({ scenePhysics2DSpaceAvailable: true, normalizedDetection: { available }, detection: { payload: { scenePhysics2DSpace: flag, scenePhysics2DTargets: true } } });
-    vm.runInContext(assignment, context); assert.equal(context.scenePhysics2DSpaceAvailable, available === true && flag === true);
+    const has = editorCapabilities({ available, payload: { scenePhysics2DSpace: flag, scenePhysics2DTargets: true } });
+    assert.equal(has('scenePhysics2DSpace'), available === true && flag === true);
   }
 });

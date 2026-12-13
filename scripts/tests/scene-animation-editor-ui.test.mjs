@@ -1,3 +1,4 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import { setupSceneAnimationTrackCopy } from '../../web/modules/app-scene-animation-track-copy.js';
 import { setupSceneAnimationRetime } from '../../web/modules/app-scene-animation-retime.js';
 import { setupSceneAnimationUsage } from '../../web/modules/app-scene-animation-usage.js';
@@ -7,13 +8,11 @@ import { captureSceneAnimationTargets, isSceneAnimationTargets, sceneAnimationTa
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { readSceneAnimationDocument, createSceneAnimationProposal, isSceneAnimationProposal, retimeSceneAnimationDraft, copySceneAnimationTrackDraft } from '../../engine/scene-animation-edit.mjs';
 import { createSceneAnimationPlayer } from '../../web/modules/scene-animation-player.js';
 import { renderSceneAnimationSample } from '../../web/modules/scene-animation-preview.js';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -128,15 +127,14 @@ test('locale changes preserve form nodes focus incomplete input approval and sam
   h.set('Duration', '1e'); h.language('ja'); assert.equal(input.value, '1e'); assert.equal(h.el('Apply').disabled, true);
 });
 test('animation is an optional isolated Studio module with authoring and preview capabilities', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8'); const calls = [], registry = createStudioModuleRegistry(); let refreshes = 0;
-  const sandbox = vm.createContext({ createStudioModuleRegistry: () => ({ plan: (profile, options) => registry.plan(copy(profile), copy(options)) }),
+  const calls = []; let refreshes = 0;
+  const setupStudioSystem = createStudioAssembly({
     setupSettings: async () => {}, setupWorldBrowser: () => ({}), setupProjectBuild: () => ({}), setupProjectSettings: () => ({}), setupExport: () => ({}), setupMediaEditor: () => ({}),
     setupSceneAnimation: options => { calls.push(options); return { refresh: () => refreshes++ }; } });
-  vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), sandbox);
-  const ports = { getContext() {}, getSource() {}, applyDraft() {} }; const system = await sandbox.setupStudioSystem({ ports: { sceneAnimation: ports } });
+  const ports = { getContext() {}, getSource() {}, applyDraft() {} }; const system = await setupStudioSystem({ ports: { sceneAnimation: ports } });
   assert.equal(calls.length, 1); assert.equal(Object.isFrozen(calls[0]), true); assert.equal(calls[0].applyDraft, ports.applyDraft); assert.equal(calls[0].sceneAudio, undefined);
   system.refreshMedia(); assert.equal(refreshes, 1); const caps = system.snapshot().plan.capabilities; assert.equal(caps.filter(cap => cap.moduleId === 'org.viento.scene-animation').length, 2);
-  await sandbox.setupStudioSystem({ features: { sceneAnimation: false }, ports: { sceneAnimation: ports } }); assert.equal(calls.length, 1);
+  await setupStudioSystem({ features: { sceneAnimation: false }, ports: { sceneAnimation: ports } }); assert.equal(calls.length, 1);
 });
 
 

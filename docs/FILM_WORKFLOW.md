@@ -4,7 +4,7 @@
 
 The film starter, introduced in source 0.3.0, shares definitions, objects, documents, assets and migration with game projects. Package ID is `org.viento.oc-film`, independently versioned at 1.0.0. Current source/install distinctions are in [Status](STATUS.md).
 
-Use standard Film for scripts, storyboards and production notes. For an ordered shot list, linked media, sound cues, edit handoff and review of an external cut, follow [Make a vertical narrative Short](FILM_SHORTS.md). The preset adds a ninth document type, **Episode brief**. Both options keep production data independent of game engines.
+Use standard Film for scripts, storyboards and production notes. For an ordered shot list, linked media, sound cues, timeline editing, MP4 export and review, follow [Make a vertical narrative Short](FILM_SHORTS.md). The preset adds a ninth document type, **Episode brief**. Both options keep production data independent of game engines.
 
 ## Create a film project
 
@@ -37,7 +37,11 @@ Insert registered/imported images, video and audio through the ordinary [media e
 
 Share scripts/storyboards using document exports, migrate the whole project with .viento.zip, reuse selected objects/assets with resource packages, or export individual original media. An author archive is not a movie; selecting Film does not automatically run a Godot/Bevy build.
 
-The [Shorts timeline](FILM_TIMELINE.md) supports non-destructive picture editing and [continuous preview with sound cues](FILM_TIMELINE.md#play-across-clips). Studio exports a frame-based sequence and can review a registered MP4. Independent multitrack mixing and rendering have a [separate development track](ROADMAP.md#film-editing-and-rendering). This parallel template does not add requirements to the two-game 0.5.0 milestone. See [Templates](PROJECT_TEMPLATES.md), [Roadmap](ROADMAP.md) and the scoped [film evidence](test-results/film-template/README.md).
+The [Shorts timeline](FILM_TIMELINE.md) supports non-destructive picture editing and [continuous preview with sound cues](FILM_TIMELINE.md#play-across-clips). The [cue mixer](FILM_TIMELINE.md#mix-a-sound-cue) changes the sound of a cut while preserving the storyboard. Studio exports a frame-based sequence and can review a registered MP4. [Independent audio clips](FILM_TIMELINE.md#place-independent-audio-tracks) can cross shots and overlap. [Captions and compositing](FILM_TIMELINE.md#add-captions-and-overlays) combine a subtitle lane, titles and inset images or videos in the episode canvas. [Keyframes and transitions](FILM_TIMELINE.md#animate-layers-and-transition-between-shots) animate layer rectangles and opacity and blend picture clips on the same clock.
+
+In Studio 0.4.0, [render the latest saved cut as an MP4 on Linux](FILM_TIMELINE.md#render-an-mp4-on-linux). Choose **Import for review** before leaving the timeline, or register an externally produced MP4 in Media. [Compare it with a saved candidate](FILM_SHORTS.md#compare-two-movies), record the viewing notes and designate the chosen master. [Download the delivery ZIP](FILM_SHORTS.md#deliver-a-saved-master) for the recipient and keep the full author archive for future edits.
+
+This parallel template does not add requirements to the two-game 0.5.0 milestone. See [Templates](PROJECT_TEMPLATES.md), [Roadmap](ROADMAP.md) and the scoped [film evidence](test-results/film-template/README.md).
 
 <!-- Compatibility anchors for links into the retained Chinese guide. -->
 <a id="影视创作工作流"></a>

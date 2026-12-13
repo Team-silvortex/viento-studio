@@ -1,58 +1,19 @@
+import { assertSpatialPorts } from './helpers/editor-spatial-ports.mjs';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { createHash, webcrypto } from 'node:crypto';
-import { createScene3DPropertiesProposal, isScene3DPropertiesProposal, prepareScene3DPropertiesApply } from '../../engine/scene3d-properties.mjs';
-import { createScene3DEnvironmentProposal, isScene3DEnvironmentProposal, prepareScene3DEnvironmentApply } from '../../engine/scene3d-environment.mjs';
-import { createScene3DObjectsProposal, isScene3DObjectsProposal, prepareScene3DObjectsApply } from '../../engine/scene3d-objects.mjs';
-import { createScene3DTransformProposal, isScene3DTransformProposal, prepareScene3DTransformApply } from '../../engine/scene3d-transform.mjs';
+import { assertSceneIsolation, editorSceneFixture, revision } from './helpers/editor-scene-fixture.mjs';
+import { createScene3DPropertiesProposal } from '../../engine/scene3d-properties.mjs';
+import { createScene3DEnvironmentProposal } from '../../engine/scene3d-environment.mjs';
+import { createScene3DObjectsProposal } from '../../engine/scene3d-objects.mjs';
+import { createScene3DTransformProposal } from '../../engine/scene3d-transform.mjs';
 
-// Run the real runtime reader and application functions with real native-backed
-// authoring domains. This fixture supplies editor storage and digest scheduling.
-const runtime = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
 const original = '\ufeff' + (await fs.readFile(new URL('../../examples/scene3d/scene.json', import.meta.url), 'utf8')).replaceAll('\n', '\r\n');
 const sourceModel = JSON.parse(original.slice(1)), instanceId = sourceModel.objects[0].instanceId;
-const revision = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;
-const readonly = runtime.slice(runtime.indexOf('let scene3DSourceReadEpoch'), runtime.indexOf('\nasync function applySceneCompositionOverrideDraft'));
-const host = runtime.slice(runtime.indexOf('let scene3DTransformReadEpoch'), runtime.indexOf('\nasync function applySceneSourceLayoutDraft'));
-assert.ok(readonly.length > 100 && host.length > 100, 'the actual runtime source boundaries must exist');
 const conflict = value => value?.errorCode === 'scene3d_properties_conflict';
 
-function fixture() {
-  let content = original, busy = false, editable = true, doc = { path: 'scene', _sourceCachedText: original };
-  let digestCount = 0, gateAt = 0, release;
-  const state = { isEditing: true, isCreating: false, editInputMode: 'source', activeEditPath: 'scene',
-    activeEditSource: 'documents/scene.json', editHasUnsavedChanges: false };
-  const editor = { value: original, selectionStart: 17, selectionEnd: 27, scrollTop: 73, focusCount: 0,
-    setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }, focus() { this.focusCount++; } };
-  const statuses = [], context = vm.createContext({ state, editorLoadToken: 3, scenePreviewDraftEpoch: 7, TextEncoder,
-    editSessionBaselineContent: original, editSessionVersion: revision(original), editEditorEl: editor,
-    isScene3DPropertiesProposal, prepareScene3DPropertiesApply, isScene3DEnvironmentProposal, prepareScene3DEnvironmentApply,
-    isScene3DTransformProposal, prepareScene3DTransformApply, isScene3DObjectsProposal, prepareScene3DObjectsApply,
-    getActiveDoc: () => doc, isEditModeActive: () => editable, isEditorBusy: () => busy,
-    canonicalizeSourcePath: value => value || '', getCurrentEditContent: () => content,
-    setSourceEditorContent(value) { content = value; editor.value = value; },
-    refreshEditSessionDirtyState() { state.editHasUnsavedChanges = content !== context.editSessionBaselineContent; context.scenePreviewDraftEpoch++; },
-    refreshEditButtons() {}, t: value => value, setEditorStatus: value => statuses.push(value),
-    crypto: { subtle: { async digest(algorithm, bytes) {
-      if (++digestCount === gateAt) await new Promise(resolve => { release = resolve; });
-      return webcrypto.subtle.digest(algorithm, bytes);
-    } } },
-  });
-  vm.runInContext(readonly + '\n' + host, context);
-  return { context, state, editor, statuses,
-    source: () => context.getScene3DTransformSourceSnapshot(), flags: () => context.scene3DTransformSourceContext(),
-    apply: (proposal, guard) => context.applyScene3DPropertiesDraft(proposal, guard), content: () => content, doc: () => doc,
-    setContent(value) { content = value; editor.value = value; }, setBusy: value => { busy = value; },
-    setEditable: value => { editable = value; }, setDoc: value => { doc = value; },
-    blockNext(offset = 1) { gateAt = digestCount + offset; release = undefined; },
-    async waitBlocked() {
-      for (let n = 0; n < 100 && !release; n++) await new Promise(resolve => setTimeout(resolve, 2));
-      assert.equal(typeof release, 'function', 'the requested real digest boundary was reached');
-    }, release: () => release() };
-}
+const fixture = () => editorSceneFixture(original, 'applyScene3DPropertiesDraft');
 
 const values = { name: '  箱 / Box / 🦊 "quoted" \\ path  ', color: '#AbCdEf' };
 const review = async (h, next = values) => createScene3DPropertiesProposal(await h.source(), { instanceId, values: next });
@@ -83,7 +44,7 @@ test('name and color apply only to the owned unsaved source, retaining saved sta
   assert.equal(receipt.applied, true); assert.equal(receipt.content, p.afterContent); assert.equal(receipt.sourcePath, p.sourcePath);
   assert.notEqual(receipt.sourceToken, owner); assert.equal(receipt.sourceToken, h.flags().sourceToken);
   assert.equal(h.content(), p.afterContent); assert.equal(h.state.editHasUnsavedChanges, true);
-  assert.equal(h.context.editSessionBaselineContent, original); assert.equal(h.context.editSessionVersion, revision(original));
+  assert.equal(h.context.documentSession.baseline.content, original); assert.equal(h.context.documentSession.baseline.version, revision(original));
   assert.equal(h.doc()._sourceCachedText, original); assert.equal(h.editor.selectionStart, 17);
   assert.equal(h.editor.selectionEnd, 27); assert.equal(h.editor.scrollTop, 73);
   const expected = structuredClone(sourceModel); Object.assign(expected.objects[0], values);
@@ -112,7 +73,7 @@ test('all four source authoring domains revoke previously reviewed sibling inten
     const h = fixture(), p = proposals(await h.source()); await apply(h, first, p[first]);
     await assert.rejects(apply(h, second, p[second]), e => e.errorCode === errorCode(second));
     assert.equal(h.content(), p[first].afterContent); assert.equal(h.doc()._sourceCachedText, original);
-    assert.equal(h.context.editSessionBaselineContent, original); pairs++;
+    assert.equal(h.context.documentSession.baseline.content, original); pairs++;
   }
   assert.equal(pairs, 12);
 });
@@ -125,10 +86,10 @@ test('cancel and replaced editor ownership reject properties at all three actual
     if (change === 'cancel') current = false;
     if (change === 'bytes') h.setContent(original + ' ');
     if (change === 'doc') h.setDoc({ ...h.doc() });
-    if (change === 'load') h.context.editorLoadToken++;
-    if (change === 'baseline') h.context.editSessionBaselineContent += ' ';
-    if (change === 'version') h.context.editSessionVersion = revision(original + '\t');
-    if (change === 'epoch') h.context.scenePreviewDraftEpoch++;
+    if (change === 'load') h.context.documentSession.token++;
+    if (change === 'baseline') h.context.documentSession.baseline.content += ' ';
+    if (change === 'version') h.context.documentSession.baseline.version = revision(original + '\t');
+    if (change === 'epoch') h.context.documentSession.epoch++;
     if (change === 'path') h.state.activeEditSource = 'documents/other.json';
     if (change === 'activePath') h.state.activeEditPath = 'other';
     if (change === 'busy') h.setBusy(true);
@@ -145,10 +106,10 @@ test('author source reader refuses replacement during either digest and retains 
   for (const boundary of [1, 2]) for (const change of ['doc', 'load', 'bytes', 'version', 'baseline', 'busy', 'path', 'activePath', 'mode']) {
     const h = fixture(); h.blockNext(boundary); const pending = h.source(); await h.waitBlocked();
     if (change === 'doc') h.setDoc({ ...h.doc() });
-    if (change === 'load') h.context.editorLoadToken++;
+    if (change === 'load') h.context.documentSession.token++;
     if (change === 'bytes') h.setContent(original + ' ');
-    if (change === 'version') h.context.editSessionVersion = revision(original + ' ');
-    if (change === 'baseline') h.context.editSessionBaselineContent += ' ';
+    if (change === 'version') h.context.documentSession.baseline.version = revision(original + ' ');
+    if (change === 'baseline') h.context.documentSession.baseline.content += ' ';
     if (change === 'busy') h.setBusy(true);
     if (change === 'path') h.state.activeEditSource = 'documents/other.json';
     if (change === 'activePath') h.state.activeEditPath = 'other';
@@ -158,7 +119,7 @@ test('author source reader refuses replacement during either digest and retains 
   const h = fixture(); h.setContent(original + '\t '); const s = await h.source();
   assert.equal(s.baseSourceRevision, revision(original)); assert.equal(s.sourceRevision, revision(original + '\t '));
   const p = createScene3DPropertiesProposal(s, { instanceId, values }); await h.apply(p);
-  assert.ok(h.content().endsWith('\t ')); assert.equal(h.context.editSessionBaselineContent, original);
+  assert.ok(h.content().endsWith('\t ')); assert.equal(h.context.documentSession.baseline.content, original);
 });
 
 test('replay fails and restoring original properties produces a clean draft without resetting saved version or cache', async () => {
@@ -166,13 +127,12 @@ test('replay fails and restoring original properties produces a clean draft with
   const back = await review(h, { name: sourceModel.objects[0].name, color: sourceModel.objects[0].color });
   const receipt = await h.apply(back);
   assert.equal(h.content(), original); assert.equal(h.state.editHasUnsavedChanges, false); assert.equal(receipt.content, original);
-  assert.equal(h.context.editSessionBaselineContent, original); assert.equal(h.context.editSessionVersion, revision(original));
+  assert.equal(h.context.documentSession.baseline.content, original); assert.equal(h.context.documentSession.baseline.version, revision(original));
   assert.equal(h.doc()._sourceCachedText, original); assert.equal(h.statuses.at(-1), '3D属性修改已应用；文本与已保存版本一致。');
-  const other = fixture(); other.context.editSessionVersion = `sha256:${'0'.repeat(64)}`; assert.equal(await other.source(), null);
+  const other = fixture(); other.context.documentSession.baseline.version = `sha256:${'0'.repeat(64)}`; assert.equal(await other.source(), null);
 });
 
-test('properties wrapper and shared source application retain memory-only authority and readonly preview has no apply port', () => {
-  assert.doesNotMatch(host, /fetch\s*\(|\.request\s*\(|saveEdit|setEditSessionClean|_sourceCachedText\s*=|WebGL|buildProject|applySceneComposition/);
-  assert.match(runtime, /scene3dProperties:\s*\{ getContext: scene3DTransformSourceContext, getSource: getScene3DTransformSourceSnapshot, applyDraft: applyScene3DPropertiesDraft \}/);
-  assert.match(runtime, /scene3d:\s*\{ getContext: scene3DSourceContext, getSource: getScene3DSourceSnapshot, locateSource: locateScene3DSource \}/);
+test('properties wrapper and shared source application retain memory-only authority and readonly preview has no apply port', async () => {
+  await assertSceneIsolation();
+  await assertSpatialPorts('scene3dProperties', 'applyScene3DPropertiesDraft');
 });

@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepareScriptDraft} from '../../engine/script-authoring.mjs';
+import { transactionHash } from '../lib/world-transaction-state.mjs';
 import {editorHarness,deferred} from './editor-harness.mjs';
 const clone=value=>structuredClone(value);
 async function harness(options={}) {
  const reads=[],writes=[],templates=[];
  const h=await editorHarness({readDocSource:async input=>{reads.push(input);return {content:'old',version:'1'};},
   loadTemplateContent:async input=>{templates.push(input);return options.template?options.template(input):'ordinary template';},
-  writeDoc:async input=>{writes.push(input);return options.write?options.write(input):{version:'saved-script'};}});
+  writeDoc: async input => {
+    writes.push(input);
+    await options.beforeWrite?.(input);
+    return { ok: true, path: input.pathValue, version: transactionHash(input.content) };
+  }});
  h.state.workspace={version:options.version||3,paths:{documents:options.version===2?'design-data':'documents'},documentTypes:[{id:'notes',label:'Notes',directory:'notes',parserProfile:'structured',template:'notes.md',templateSource:'templates/notes.md'}]};
  h.runtime.rebuildIndexForDoc=async()=>{};h.runtime.logRuntimeErrorOrMessage=(_label,error)=>error.message;
  const context=()=>{const {sourceToken,documentRoot,documentTypes}=h.runtime.scriptCreateContext();return clone({sourceToken,documentRoot,documentTypes});};
@@ -21,6 +26,7 @@ for(const version of [2,3])for(const starterId of ['godot-node','godot-character
  assert.equal(h.reads.length+h.writes.length+h.templates.length,0);assert.deepEqual(h.state.workspace,before);
  assert.equal(result.focus(),true);assert.equal(result.focus(),false);
  await h.runtime.saveCurrentDoc();assert.equal(h.writes.length,1);assert.equal(h.writes[0].content,p.content);assert.equal(h.writes[0].pathValue,p.sourcePath);assert.equal(h.writes[0].documentType,'notes');assert.equal(h.writes[0].isCreate,true);
+ assert.equal(h.state.activeEditSourceVersion, transactionHash(p.content));
  assert.equal(h.state.isCreating,false);assert.equal(h.state.editHasUnsavedChanges,false);assert.equal(h.state.activeEditSource,p.sourcePath);assert.equal(result.focus(),false);
 });
 test('empty generic projects can create the first script without requiring an active document or script type',async()=>{
@@ -61,7 +67,7 @@ test('serialized and forged proposals cannot acquire source write authority',asy
  const h=await harness(),p=h.prepare();for(const bad of [clone(p),{...p,content:'foreign'},null])assert.throws(()=>h.runtime.createScriptDraft(bad));assert.equal(h.state.isCreating,false);assert.equal(h.writes.length,0);
 });
 test('failed ordinary create keeps exact TXT path, selected project type and modified source draft for retry',async()=>{
- let attempts=0;const h=await harness({write:()=>{if(++attempts===1)throw Error('occupied path');return{version:'saved'};}});h.runtime.createScriptDraft(h.prepare());h.source.value+='\n# author text\n';h.runtime.refreshEditSessionDirtyState();
+ let attempts=0;const h=await harness({beforeWrite:()=>{if(++attempts===1)throw Error('occupied path');}});h.runtime.createScriptDraft(h.prepare());h.source.value+='\n# author text\n';h.runtime.refreshEditSessionDirtyState();
  await h.runtime.saveCurrentDoc();assert.equal(h.state.isCreating,true);assert.equal(h.state.editHasUnsavedChanges,true);assert.match(h.source.value,/# author text/);assert.match(h.element('docEditStatus').textContent,/occupied path/);
  await h.runtime.saveCurrentDoc();assert.equal(h.writes.length,2);assert.equal(h.writes[0].pathValue,h.writes[1].pathValue);assert.equal(h.writes[1].documentType,'notes');assert.equal(h.state.isCreating,false);
 });

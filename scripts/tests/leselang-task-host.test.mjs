@@ -1,3 +1,4 @@
+import { createProjectTaskReader } from '../lib/project-task-reader.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -36,11 +37,11 @@ test('real Rust VM and the ordinary reader inspect the exact same owned Node tas
   for (let count = 0; count < 1000; count++) { head = build.currentTask(); if (head?.status !== 'running') break; await delay(5); }
   assert.equal(head.status, 'succeeded'); assert.equal(head.buildId, null); assert.equal(head.snapshotId, null);
   let worldReads = 0, writes = 0; const queries = [];
+  const queryTask = createProjectTaskReader(build);
   control = createLeselangService({ queryWorld: () => { worldReads++; assert.fail('Owned task reader must not use World'); },
     executeWorldCommand: () => { writes++; assert.fail('Task scope owns no author write'); },
     canReadTasks: () => true,
-    queryTaskOutput: request => { queries.push(request); return request.type === 'current' ? build.currentTask() : build.readOutput({ jobId: request.jobId,
-      logAfter: request.logAfter, eventAfter: 0, logLimit: request.type === 'logs' ? 256 : 0, eventLimit: 0 }); },
+    queryTaskOutput: request => { queries.push(request); return queryTask(request); },
     runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }) }),
   });
   const catalog = await control.catalog({ scope: 'host-task' }); assert.equal(catalog.currentTask.jobId, head.jobId);
@@ -66,13 +67,7 @@ test('native diagnostic and a fresh review preserve an assembly when a non-entry
   const build = createProjectBuildService(author, { enabled: true, tool: '', cacheRoot: path.join(temporary, 'cache') });
   const service = createLeselangService({ queryWorld, canReadTasks: () => true,
     executeWorldCommand: () => assert.fail('The VM only reads task and World state.'),
-    queryTaskOutput({ type, jobId, index, ...filters }) {
-      if (type === 'current') return build.currentTask();
-      if (type === 'diagnosticChanges') return build.readDiagnosticChanges(jobId, filters.previousJobId);
-      if (type === 'diagnosticSources') return build.readDiagnosticSources(jobId, filters.previousJobId);
-      if (type === 'diagnosticIndices') return build.readDiagnosticIndices(jobId, filters);
-      assert.equal(type, 'diagnostic'); return build.readDiagnostic(jobId, index);
-    },
+    queryTaskOutput: createProjectTaskReader(build),
     runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }) }),
   });
   t.after(async () => { service.dispose(); await build.close(); });

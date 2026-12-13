@@ -1,19 +1,6 @@
-import { normalizeValue, normalizeLabel, toDisplayValue } from './app-helpers.js';
-import { renderKvTableRows, renderListBlock, renderTableBlock } from './app-render.js';
+import { normalizeValue, normalizeLabel, toDisplayValue } from '../../engine/document-display-values.mjs';
+import { renderKvTableRows, renderListBlock, renderTableBlock, hasRenderableToken } from './app-render-parts.js';
 import { renderMedia, renderMediaText } from './app-media-render.js';
-
-const RENDER_PLACEHOLDERS = new Set(['-', '—', '——', '———', '暂无', '未填写', '无', '未知', '待补充', '待完善', 'null', 'none', 'n/a', 'na']);
-
-function hasRenderableToken(value) {
-  if (value === null || value === undefined) return false;
-  if (typeof value === 'string') {
-    const text = normalizeValue(value).replace(/\s+/g, '');
-    return !!text && !RENDER_PLACEHOLDERS.has(text.toLowerCase());
-  }
-  if (Array.isArray(value)) return value.some(hasRenderableToken);
-  if (typeof value === 'object') return Object.keys(value).length > 0;
-  return true;
-}
 
 function renderStructuredBlocks(blocks, options = {}) {
   if (!Array.isArray(blocks) || options.renderMode === 'card-only') return null;

@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -84,7 +85,7 @@ try {
  await call('Emulation.clearDeviceMetricsOverride');await evaluate("(await import('/web/i18n/index.js')).applyLanguage('zh-CN')");await settleFrames();
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-removal'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-removal'));assertScene3DRegistry(system);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
  report.core=await evaluate("(await import('/engine/studio-core.mjs')).getStudioCoreMetadata()");assert.equal(report.core.ready,true);assert.equal(report.core.backend,'rust-wasm');
  const ids=scene.objects.map(object=>object.instanceId);let saved=original;const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const formSet=async(suffix,value,event=true)=>evaluate("(()=>{const e=document.querySelector("+JSON.stringify('#scene3dRemoval'+suffix)+");e.value="+JSON.stringify(String(value))+";"+(event?"e.dispatchEvent(new Event('input',{bubbles:true}));":"")+"})()");
@@ -107,7 +108,7 @@ try {
 
  // 1. Default admission has no implicit selection or source write.
  await open();const first=await pixels();assert.ok(first?.nonBackground>1000);assert.equal(first.error,0);report.gpu=first;await close();await removalOpen();assert.deepEqual(await selectedIds(),[]);assert.equal(await disabled('#scene3dRemovalCheck'),true);assert.equal(await disabled('#scene3dRemovalApply'),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dRemovalReview')).display"),'none');assert.match(await evaluate("document.querySelector('#scene3dRemovalCapacity').textContent"),/6 → 6/);assert.equal(await evaluate("document.querySelector('#scene3dRemovalObjects span').textContent"),scene.objects[0].name);assert.equal(await evaluate("document.querySelector('#scene3dRemovalObjects b')"),null);await removalClose();assert.equal(await sourceValue(),sourceBefore);assert.equal(await readSource(),original);
- step('default-cancel','The real 17-module/33-capability editor mounts a ninth native author domain with no preselected IDs and no approval. Cancel leaves draft and disk untouched. Literal authored names render as text. Actual WebGL2 readPixels, renderer, vendor and error are recorded; a software implementation is explicitly identified by those fields.');
+ step('default-cancel','The editor loads native removal controls with no preselected IDs and no approval. Cancel leaves draft and disk untouched. Literal authored names render as text. Actual WebGL2 readPixels, renderer, vendor and error are recorded; a software implementation is explicitly identified by those fields.');
 
  // 2. Canonical source order and complete preview remain stable across language.
  const runPatterns=[[ids[0]],[ids[2]],[ids[5]],[ids[3],ids[2]],[ids[4],ids[2],ids[0]]];for(const selected of runPatterns){await removalOpen();for(const id of selected)await select(id);await formSet('Search','Copper');await check();await enabled('#scene3dRemovalApply');const candidate=await verifyReview(original,selected);assert.ok(candidate.startsWith('\ufeff')&&candidate.includes('\r\n')&&candidate.includes('"obj\\u0065cts"'));await check();assert.equal(await reviewedSource(),candidate);

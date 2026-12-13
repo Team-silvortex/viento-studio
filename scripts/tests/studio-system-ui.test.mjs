@@ -1,11 +1,8 @@
+import { createStudioAssembly } from '../../web/modules/app-studio-assembly.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
-import { sceneAuthoringHost, sceneAuthoringAvailability } from '../../engine/scene-authoring-availability.mjs';
-import { createStudioModuleRegistry } from '../../engine/studio-modules.mjs';
+import { sceneAuthoringHost } from '../../engine/scene-authoring-availability.mjs';
 
-const source = await fs.readFile(new URL('../../web/modules/app-studio-system.js', import.meta.url), 'utf8');
 const copy = value => JSON.parse(JSON.stringify(value));
 const id = name => `org.viento.${name}`;
 const profile = (required = [], optional = []) => ({ format: 'viento-studio-profile', schemaVersion: 1,
@@ -13,9 +10,7 @@ const profile = (required = [], optional = []) => ({ format: 'viento-studio-prof
   optional: optional.map(capability => typeof capability === 'string' ? { capability, apiVersion: 1 } : capability) });
 function deferred() { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
 
-// Assembly tests execute the actual composition root with explicit view-port
-// doubles. The real registry receives JSON DTOs at the VM boundary; no product
-// validator is weakened and these tests do not claim browser rendering.
+// Use real registration and availability logic with explicit view doubles.
 function fixture(options = {}) {
   const events = [], calls = new Map(), worldAvailability = [], buildAvailability = [], exports = [], mediaRefreshes = [];
   const controllers = {
@@ -31,16 +26,13 @@ function fixture(options = {}) {
     events.push(name); calls.set(name, [...(calls.get(name) || []), injected]);
     return Object.hasOwn(options.controllers || {}, name) ? options.controllers[name] : controllers[name];
   };
-  const registry = createStudioModuleRegistry();
-  const context = vm.createContext({
-    createStudioModuleRegistry: () => ({ plan: (requested, planned) => registry.plan(copy(requested), copy(planned)) }),
+  const setupStudioSystem = createStudioAssembly({
     async setupSettings(injected) { events.push('settings-start'); calls.set('settings', [injected]);
       if (options.settingsReady) await options.settingsReady; events.push('settings-complete'); },
     ...factories, ...options.factories,
   });
-  vm.runInContext(source.replace(/^import[^\n]*\n/gm, '').replace('export async function', 'async function'), context);
   return { events, calls, controllers, worldAvailability, buildAvailability, exports, mediaRefreshes,
-    setup: input => context.setupStudioSystem(input), snapshot: system => copy(system.snapshot()) };
+    setup: setupStudioSystem, snapshot: system => copy(system.snapshot()) };
 }
 
 test('settings finish before localized areas mount, with the document authority already host-owned', async () => {
@@ -171,7 +163,7 @@ test('host capability refresh fails closed for non-booleans and revokes previous
 
 test('World keeps its own launcher and per-command authoring offers when Build is not mounted', async () => {
   const shared = {}, observed = [];
-  const h = fixture({ factories: { setupSceneAuthorTools: () => shared, sceneAuthoringAvailability },
+  const h = fixture({ factories: { setupSceneAuthorTools: () => shared },
     controllers: { world: { setSceneAuthoring(rows) { observed.push(rows); } } } });
   const system = await h.setup({ features: { build: false } });
   const host = { ...sceneAuthoringHost(), projectBuild: false, sceneAnimationCreation: false };
@@ -190,7 +182,7 @@ test('World keeps its own launcher and per-command authoring offers when Build i
 });
 
 test('World and Build share dialogs but cannot enable a missing inspection service', async () => {
-  const shared = {}, h = fixture({ factories: { setupSceneAuthorTools: () => shared, sceneAuthoringAvailability } });
+  const shared = {}, h = fixture({ factories: { setupSceneAuthorTools: () => shared } });
   const system = await h.setup();
   system.updateCapabilities({ ...sceneAuthoringHost(), projectBuild: true, sceneBehaviorCreation: false });
   assert.equal(h.calls.get('world')[0].sceneAuthorTools, h.calls.get('build')[0].sceneAuthorTools);
@@ -320,7 +312,7 @@ test('behavior directory reads are an explicit host grant independent of relatio
 
 test('saved scene animation preview requires both its module and explicit host grants without granting writes', async () => {
   for (const [ports,features,expected] of [[{}, {}, false],[{sceneAnimation:{}}, {}, true],[{sceneAnimation:{}}, {sceneAnimation:false}, false]]) {
-    const h=fixture(),system=await h.setup({ports,features});system.updateCapabilities({scenePreview:true,sceneAnimationPreview:true});
+    const h=fixture({ factories: { setupSceneAnimation: () => ({}) } }),system=await h.setup({ports,features});system.updateCapabilities({scenePreview:true,sceneAnimationPreview:true});
     assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,expected);assert.equal(h.buildAvailability.at(-1)[0],false);assert.deepEqual(h.buildAvailability.at(-1)[1],[]);
     system.updateCapabilities({scenePreview:false,sceneAnimationPreview:true});assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,false);
     system.updateCapabilities({scenePreview:true,sceneAnimationPreview:'true'});assert.equal(h.buildAvailability.at(-1)[2].sceneAnimationPreview,false);

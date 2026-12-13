@@ -9,7 +9,9 @@ import { SCENE_PHYSICS2D_TARGETS_API_PATH } from '../../engine/scene-physics2d-t
 import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
 import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
 import { SCENE_COMPOSITION_CREATE_API_PATH } from '../../engine/scene-composition-create.mjs';
-import { FILM_EPISODE_PATH } from '../../engine/film-episode.mjs';
+import { FILM_DELIVERY_PATH, FILM_RENDER_PATH, FILM_EPISODE_PATH } from '../../engine/film-contract.mjs';
+import { filmHttpRoutes } from './film-http-routes.mjs';
+import { isLocalEditorRequest } from './local-editor-request.mjs';
 import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
 import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
 import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
@@ -53,16 +55,7 @@ const SECURITY_AUDIT_ENABLED = process?.env?.DOC_API_SECURITY_AUDIT === '1';
 const WRITE_METHODS = new Set([API_METHODS.POST, API_METHODS.PUT]);
 const REBUILD_METHODS = new Set([API_METHODS.POST]);
 
-// Build can launch a native process; ordinary web editing does not otherwise
-// require loopback or an Origin header. Validate the socket, never proxy headers.
-export function isLocalBuildRequest(request) {
-  const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-  if (!loopback.has(request.socket?.remoteAddress)) return false;
-  const host = request.headers?.host, port = request.socket?.localPort;
-  if (![`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`].includes(host)) return false;
-  if (request.headers.origin && request.headers.origin !== `http://${host}`) return false;
-  return !['cross-site'].includes(request.headers['sec-fetch-site']);
-}
+export { isLocalEditorRequest as isLocalBuildRequest };
 
 function sanitizeClientIdentity(rawIdentity = '') {
   if (typeof rawIdentity !== 'string') {
@@ -262,6 +255,7 @@ function applyRateLimit(response, request, pathname = '') {
   // request allowance used for saving or navigating the user's documents.
   const previewImage = pathname === SCENE_PREVIEW_API_PATH && request.method === API_METHODS.GET;
   const clientId = `${getClientIdentity(request)}${previewImage ? ':scene-preview-images'
+    : pathname === FILM_RENDER_PATH ? ':film-render'
     : pathname === SCENE_PREVIEW_API_PATH ? ':scene-preview'
     : pathname === API_PATHS.MEDIA_INSERT ? ':media-preview'
     : pathname === PROJECT_BUILD_API_PATH && request.method === API_METHODS.GET ? ':build-status' : ''}`;
@@ -335,7 +329,7 @@ function isMutatingWriteRequest(pathname, method = '') {
   if ([LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply].includes(pathname) && method === API_METHODS.POST) return true;
   if ([FILM_EPISODE_PATH, SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === SCENE_PREVIEW_API_PATH && ['POST', 'DELETE'].includes(method)) return true;
-  if ([SCENE_AUTHOR_DOCUMENT_API_PATH, PROJECT_BUILD_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
+  if ([SCENE_AUTHOR_DOCUMENT_API_PATH, PROJECT_BUILD_API_PATH, FILM_RENDER_PATH, FILM_DELIVERY_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === RESOURCE_PACKAGE_API && method === API_METHODS.POST) return true;
   if (pathname === WORLD_COMMAND_API_PATH && method === API_METHODS.POST) return true;
   if (pathname === API_PATHS.EXPORT && method === API_METHODS.POST) return true;
@@ -412,7 +406,7 @@ async function handleExport(response, request, requestUrl, service, requestId = 
       });
     } else {
       const payload = await readRequestJsonBody(request);
-      if (payload?.kind === 'backend-project' && (!service.projectBuild || !isLocalBuildRequest(request))) {
+      if (payload?.kind === 'backend-project' && (!service.projectBuild || !isLocalEditorRequest(request))) {
         sendApiError(response, 403, 'Project delivery requires a local editor session.', { errorCode: 'build_local_only' }, requestId);
         return 403;
       }
@@ -758,21 +752,7 @@ async function handleApiRequest({
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
       },
     },
-    [FILM_EPISODE_PATH]: {
-      [API_METHODS.POST]: async () => {
-        const controller = new AbortController(), abort = () => controller.abort();
-        response.once('close', abort);
-        try {
-          if (!service.filmEpisode || !isLocalBuildRequest(request)) throw Object.assign(new Error('Film requires a local editor session.'), { statusCode: 403, errorCode: 'film_episode_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid film query.'), { statusCode: 400, errorCode: 'film_episode_invalid' });
-          const data = await service.filmEpisode(await readRequestJsonBody(request), { signal: controller.signal });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, data, requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-        finally { response.off('close', abort); }
-      },
-    },
+    ...filmHttpRoutes({ request, response, requestUrl, requestId, service, mapServiceErrorToHttp }),
     [SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH]: {
       [API_METHODS.POST]: async () => {
         try {
@@ -957,7 +937,7 @@ async function handleApiRequest({
             sendApiError(response, 400, 'Duplicate world query parameter', { errorCode: 'world_query_invalid' }, requestId);
             return 400;
           }
-          const access = query.command === 'object.actions' ? { local: isLocalBuildRequest(request) } : undefined;
+          const access = query.command === 'object.actions' ? { local: isLocalEditorRequest(request) } : undefined;
           sendApiResponse(response, await service.queryWorld(query, access), requestId);
           return 200;
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
@@ -1010,19 +990,27 @@ async function handleApiRequest({
   if (!handlers) {
     return false;
   }
-  if (Object.values(LESELANG_API_PATHS).includes(pathname) && (!service.leselangControl || !isLocalBuildRequest(request))) {
+  if (Object.values(LESELANG_API_PATHS).includes(pathname) && (!service.leselangControl || !isLocalEditorRequest(request))) {
     sendApiError(response, 403, 'Leselang requires a local editor session.', { errorCode: 'leselang_local_only' });
     return true;
   }
-  if (pathname === SCENE_AUTHOR_DOCUMENT_API_PATH && (!service.sceneAuthorDocuments || !isLocalBuildRequest(request))) {
+  if (pathname === FILM_DELIVERY_PATH && (!service.filmDelivery || !isLocalEditorRequest(request))) {
+    sendApiError(response, 403, 'Film delivery requires a local editor session.', { errorCode: 'film_delivery_local_only' });
+    return true;
+  }
+  if (pathname === FILM_RENDER_PATH && (!service.filmRender || !isLocalEditorRequest(request))) {
+    sendApiError(response, 403, 'Film rendering requires a local editor session.', { errorCode: 'film_render_local_only' });
+    return true;
+  }
+  if (pathname === SCENE_AUTHOR_DOCUMENT_API_PATH && (!service.sceneAuthorDocuments || !isLocalEditorRequest(request))) {
     sendApiError(response, 403, 'Scene documents require a local editor session.', { errorCode: 'scene_author_document_local_only' });
     return true;
   }
-  if (pathname === PROJECT_BUILD_API_PATH && (!service.projectBuild || !isLocalBuildRequest(request))) {
+  if (pathname === PROJECT_BUILD_API_PATH && (!service.projectBuild || !isLocalEditorRequest(request))) {
     sendApiError(response, 403, 'Project builds require a local editor session.', { errorCode: 'build_local_only' });
     return true;
   }
-  if (pathname === SCENE_PREVIEW_API_PATH && (!service.scenePreview || !isLocalBuildRequest(request))) {
+  if (pathname === SCENE_PREVIEW_API_PATH && (!service.scenePreview || !isLocalEditorRequest(request))) {
     sendApiError(response, 403, 'Scene previews require a local editor session.', { errorCode: 'scene_preview_local_only' });
     return true;
   }
@@ -1068,7 +1056,7 @@ async function handleApiRequest({
       return true;
     }
 
-    const needsAuth = isMutatingWriteRequest(pathname, method);
+    const needsAuth = pathname === FILM_RENDER_PATH || isMutatingWriteRequest(pathname, method);
     const tokenFromRequest = needsAuth ? extractAuthToken(request) : '';
     if (needsAuth && !isTokenAllowed(tokenFromRequest)) {
       if (!tokenFromRequest) {

@@ -3,7 +3,7 @@
 
 Viento Studio connects **definitions → projections → scene implementation → assembly/build → project delivery**, with author source and stable metadata at the center. This document explains ownership, data flow, and extension boundaries. Use [Project workflow](PROJECT_WORKFLOW.md) for operations, the [portable engine API](../engine/README.md) for interfaces, and [Studio modules](STUDIO_MODULES.md) for GUI composition.
 
-Source is **0.3.9**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. The locally verified **0.2.0 Linux** installation does not establish installation of newer features. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
+Source is **0.4.0**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. The locally verified **0.2.0 Linux** installation does not establish installation of newer features. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
 
 The current priority is a usable end-to-end creation paradigm. A future ns-nova native Studio replaces JS/Node/Web/Tauri implementations. What survives is author meaning, stable identity, command effects, provenance/revision, build/session/delivery contracts, and acceptance fixtures—not DOM state, implementation language, or HTTP routes. Maintaining two permanent GUIs or a permanent JS platform is not the goal. See [progressive native ownership](#progressive-native-ownership) and [ADR 0009](adr/0009-progressive-native-studio.md) for the current migration decision; [ADR 0008](adr/0008-native-nuis-and-bootstrap-runtime.md) and the [long-term design](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎) retain the original direction.
 
@@ -122,6 +122,21 @@ The source-layout path runs its two stateless Rust operations, `sceneSource.insp
 
 Portable contracts preserve declared values/effects, revisions, source coordinates, review/apply and unknown-outcome behavior. JS object brands, closures, DOM nodes, route names and WASM memory pointers are carrier details. A future host may use scoped handles internally; an arbitrary serialized handle or DTO never becomes write authority. Lese, GUI and CLI continue to use the same domain services and publishers. Backend movement alone adds no Lese grant; semantic changes require synchronized typed operations and tests.
 
+## Scene and project editor boundaries
+
+The editor runs a sequence of independent checks. The preview identifies a source, assembly review fixes the intended author edit, and the build host captures saved inputs. Running a build and inspecting a result each require their own identities.
+
+| Operation | Portable decision | Host responsibility |
+| --- | --- | --- |
+| 2D preview | [Scene request and response model](../engine/scene-preview-model.mjs) checks draft ownership, actor identity, composition and selection. | Acquire the draft, retain images, draw, cancel old requests and navigate to the permitted source. |
+| 3D preview | [3D preview model](../engine/scene3d-preview-model.mjs) captures a source token and builds an object index from the parsed scene. | Parse through Studio Core, render the viewport and handle gestures. Navigation only applies to the current document. |
+| Project assembly | [Assembly editor](../engine/project-assembly-editor.mjs) handles ordered membership, entry selection, map references, reviewed source and receipt matching. | Keep the dialog session, show the exact source, dispatch a confirmed save once and reconcile an uncertain response by reading. |
+| Runtime observations | [Build observations](../engine/project-build-observations.mjs) match the selected target, backend descriptor, build, snapshot, job and frozen members. | The build panel owns invalidation, polling, display and navigation. |
+
+Returning from input-map creation may advance the World revision. The assembly editor checks the document type, original paths, member revisions and existing map before it restores the held draft. It keeps the original baseline, clears the old review and waits for the author to choose a map. An unchanged loaded assembly keeps its original bytes through review, including line endings and any byte order mark.
+
+See the [module checks and workflow results](test-results/project-architecture/README.md).
+
 ## Scene preview image ownership
 
 The portable image-resource owner separates decoded preview-image ownership from layout rendering. `engine/scene-preview-image-resources.mjs` owns opaque drawables through independent leases and an injected disposer; it imports no DOM, image decoder, filesystem or execution backend. `web/modules/scene-preview-image-resources.js` binds those leases to the exact `previewId`, `snapshotId`, scene UUID and source revision, and supplies browser canvas cleanup. Missing source revision is represented explicitly as `null`; conflicting available revisions are rejected.
@@ -145,6 +160,8 @@ Saved build-plan and backend diagnostics use a document-batched range adapter. I
 A local twelve-case profile found the warm WASM bridge slower than generic JS indexing in every case. This slice establishes shared native semantics and source conformance, not a latency, RSS, GPU or project-capacity improvement. Native timing samples used a debug core binary and include pipe/process costs; WASM used a release build. See [World usage](WORLD_PROJECTION.md#saved-json-source-locations) and [scoped evidence](test-results/native-json-source-query/README.md).
 
 ## Task output transport and read-only control
+
+The editor wires [a task reader](../scripts/lib/project-task-reader.mjs) to six read methods on the build service. The [Lese task scope](../scripts/lib/leselang-task-service.mjs) validates its eight typed operations against that reader and rechecks the task identity on completion. The shared control service admits a single request and owns VM disposal. Cancelling an inspection releases that request while the build continues.
 
 The task-output service separates raw build-task output from the status DTO. The existing `/api/project-build` status remains unchanged by default; `?raw=0` removes only `job.logs` and `job.events` before cloning and adds an explicit output-reference marker. Catalogs, diagnostics, tool state and complete domain observations retain their current contracts. This is not a complete job-summary or runtime-observation delta protocol.
 
@@ -206,6 +223,106 @@ Source/section/field draft → document-store → Node or Android Rust storage
 Editable prefixes come from validated definitions. Static `data/index.json` and live `/api/index` are different read routes sharing source/registration constraints. Save success and index refresh success are independent: retain a successful save if refresh fails, allow refresh retry. Conflicts preserve draft; field edits replace only provable source ranges.
 
 Android `mobile/platform.mjs` passes workspace UUID/logical path to `mobile_storage`; Rust verifies SHA-256 revision, directory scope, shared lock, atomic replacement. Creation has persistent intent and refuses recovery over different existing bytes. This grants no automatic mobile World/media/build support. Desktop close checks unsaved drafts and can retain an editor when returning to library; Android keeps per-project local WebView recovery drafts. See [desktop](../desktop/README.md), [mobile](../mobile/README.md).
+
+### Project lifecycle and editor views
+
+Each page owns one [project lifecycle](../engine/editor-lifecycle.mjs). Concurrent calls to `initApp` share the first startup promise and feature selection. Once mounted, an editor can refresh the project or retry a failed index read without registering its modules and event listeners again.
+
+1. A capability probe may supersede an older probe. Only the current response can change the enabled tools. A cancelled request stops before the health fallback.
+2. The lifecycle checks the incoming workspace, document types and edited source before committing a replacement. A new draft keeps its selected type. An index that would remove it leaves the previous workspace and draft in place.
+3. The host installs the project, rows, source lookups and edit selection together. Only then does it notify modules. If an observer starts a newer refresh, the older one stops before redrawing. A project switch clears the previous filter and preview. Template caches and authored category labels belong to one accepted index.
+4. The [editor view model](../engine/editor-view.mjs) derives controls, input modes and busy states without passing document text to the renderer. The [web view](../web/modules/app-editor-view.js) updates controls in place. [Page events](../web/modules/app-editor-events.js) route interactions to the current session and guard unsaved work on exit.
+
+The [mobile entry point](../mobile/editor.js) waits for startup and recovery before writing its per-project draft. Returning to the library before that point leaves the recovery copy in storage. A page restored from the browser cache can keep saving its draft. A discarded page cannot publish late recovery results.
+
+See [module assembly](STUDIO_MODULES.md#view-ports-and-diagnostics) and [lifecycle checks](test-results/lifecycle-architecture/README.md).
+
+### Scene tools and the source editor
+
+Scene tools can inspect source, select a field or propose a draft change. The [module bindings](../engine/editor-module-ports.mjs) give each tool only the callbacks for its job. The read-only 3D preview receives a path, text and a token. [Navigation](../engine/editor-scene-navigation.mjs) recalculates the UTF-16 range from the selected instance and checks the editor again before moving focus. A 3D authoring tool also needs the revisions of the saved baseline and the live draft.
+
+1. [Source selection](../engine/editor-workspace.mjs) checks the active row, registered path and input mode. Behavior, physics, animation, audio and script tools read that selection through their [source ports](../engine/editor-source-ports.mjs). The [scene source](../engine/editor-scene-source.mjs) also tracks the project, catalog generation, editing session, original version and exact text. A replacement can invalidate an in-flight review even at the same path with identical bytes.
+2. The [operation coordinator](../engine/editor-scene-operations.mjs) captures plain 2D requests before the first asynchronous read. The layout tool requires a dirty source and may dispatch worker tasks. The eight composition operations can start from a clean recipe. Each of the nine 3D operations checks its own issued proposal before inspecting it. The coordinator verifies ownership after hashing, after domain preparation and after asking the originating view whether the review is still active.
+3. The [editor adapter](../web/modules/app-editor-scene.js) replaces text in memory, restores selection and both scroll offsets, and refreshes the dirty state. A later focus request is valid only for the resulting draft. Ordinary **Save** still checks the original version. A new [script or composition](../engine/editor-scene-creation.mjs) goes through the normal creation flow.
+
+The [behavior script handoff](../engine/editor-scene-script.mjs) retains one draft in memory during a trip to the script editor. A return ticket identifies the original workspace, source, saved version and selection. A changed baseline or a newer draft blocks restoration. A script save receipt only informs the return workflow. The receipt cannot issue a second save.
+
+See the [scene tool checks](test-results/editor-scene/README.md) for the browser workflows, concurrent edits and limitations.
+
+### Document creation and input modes
+
+The [creation coordinator](../engine/editor-creation.mjs) opens a single draft for **New**, recovery and prepared scripts, input maps and scene compositions. Each tool checks its proposal before handing it over. A generated draft starts with an empty baseline and stays unsaved until the author chooses **Save**. The [form](../web/modules/app-document-create.js) displays the type and path, remembers a preference and handles focus. The existing [save coordinator](../engine/editor-save.mjs) owns writes and conflict handling.
+
+- [Creation paths](../engine/editor-creation-paths.mjs) resolve the type against the current project. An explicit type tab takes precedence over the selected document and the saved preference. The editor checks the UTF-8 length with the implied extension while the author types. It appends the extension to the visible path at save time. Projects without a type registry retain their historical directories.
+- [Templates](../engine/editor-templates.mjs) can supply inline text or a file. The cache belongs to one accepted index and includes successful empty reads. A failed read leaves a blank draft with a warning and can be retried. A refresh restarts a pending read only for the same untouched creation session. The previous reader preview never becomes the recovery draft.
+- [Input modes](../engine/editor-input.mjs) keep source, paragraph and field edits in one session. A field response must still match the session, path, type, input mode and source. Changing the target of a field draft brings its current text back to source and leaves focus in the path box. The [input view](../web/modules/app-editor-input.js) owns the controls, labels, selection and media insertion. The [source draft](../engine/source-draft.mjs) preserves original line endings across those controls.
+
+See the [creation and reopening checks](test-results/editor-creation/README.md).
+
+### Catalog retry and recent errors
+
+The [project lifecycle](../engine/editor-lifecycle.mjs) decides which read may publish. The [index view](../web/modules/app-index-load.js) presents loading, failure and recovery. After a normal retry fails, **Clear cache and retry** adds a cache-busting query parameter to each candidate URL for that read. It leaves stored projects, drafts and the source cache intact. A second click during a pending retry cannot start another read.
+
+The [request module](../engine/editor-request-errors.mjs) interprets status codes, retry delays and service messages for both request adapters and the editor. The [diagnostic history](../engine/editor-diagnostics.mjs) keeps up to 12 recent groups. Repeated service codes share one row. Its message, status and request ID all come from the latest occurrence. Counts, three recent times and three source labels retain context.
+
+The [error panel](../web/modules/app-editor-diagnostics.js) and [page labels](../web/modules/app-editor-labels.js) redraw independently of request execution. Filter IDs distinguish service codes, HTTP statuses and untagged errors across languages. Removing the last match releases that filter. A successful refresh of the same project keeps the history. Switching projects clears it.
+
+See the [retry and diagnostic checks](test-results/editor-diagnostics/README.md).
+
+### Document directory and presentation
+
+The accepted index supplies the same row objects to the editor and the [document catalog](../engine/document-catalog.mjs). The catalog derives groups, type counts and searchable text from that snapshot. A new workspace or row array retires its query cache. A match in a nested document surfaces every reachable top-level owner. Either end of an explicit ownership link is enough to navigate both ways. Missing parents and isolated cycles keep a visible entry.
+
+The [directory](../web/modules/app-document-directory.js) coordinates text composition, tabs and selection. The [list](../web/modules/app-document-list.js) draws up to 120 top-level rows per batch, including their child links. A new filter cancels unfinished batches. An empty result leaves the active draft and its selection intact.
+
+The [body model](../engine/document-presentation.mjs) chooses saved source, structured blocks or plain paragraphs and accounts for values already shown in cards. The [document view](../web/modules/app-document-view.js) owns the title, links, cards, gallery and body. Shared [rendering primitives](../web/modules/app-render-parts.js) are independent of the page controller.
+
+Project-defined types and authored layouts take priority. Only older, untyped rows with known categories use the [Viento presentation](../web/modules/app-viento-presentation.js). The [historical catalog](../engine/viento-catalog.mjs) can join an unambiguous hero and story by name when a flat index supplies no ownership information. Standalone chapters stay separate.
+
+See the [catalog and presentation checks](test-results/document-catalog/README.md).
+
+### Editor session and command ownership
+
+The host supplies the selected document, exact text, input mode and pending work. The following modules can run without a browser or a storage adapter.
+
+| Decision | Module | Host responsibility |
+| --- | --- | --- |
+| Which document survives a refresh | [Workspace index](../engine/editor-workspace.mjs) resolves source paths and selects a document using the visible rows and their descendants. | Prepare the next index before replacing workspace settings or list rows. Keep the previous index if a reused row ID would redirect the draft. |
+| Whether an edit is pending | [Document session](../engine/editor-session.mjs) tracks input identity, edit mode, recovery, the draft's original revision and the most recent verified file contents. | Supply source, block or field input. Store v1 recovery records within the project and render the text-free status summary. |
+| Which bytes a save can send | [Save coordinator](../engine/editor-save.mjs) keeps a single command through conflict resolution, confirmation, publication and refresh. | Validate inputs, prompt for decisions, send the command and update the matching document on confirmation. |
+| Which preview can update the editor | [Preview coordinator](../engine/editor-preview.mjs) checks the workspace, accepted catalog, session, source and draft before returning a snapshot. It tracks rebuild completion separately from persistence. | Hash the baseline, request indexing, present the accepted catalog and draw the preview. |
+| Which Lese result can enter review | [Control session](../engine/leselang-control-session.mjs) tracks the catalog, operation scope, caller inputs, proposal and receipt. | Supply the editor context, show the review and delegate execution and publication to the trusted host. |
+
+A successful save may arrive after the index assigned a new ID to the same source. The editor resolves that source again before applying the receipt. Once the current workspace has an ID, a refresh that cannot establish the same owner leaves the current draft in place and suspends Save until the original index returns. Recovery checks both the source lookup and the selected row before opening the file. Only the session opened by that recovery can consume the draft. A different workspace, source or intervening draft invalidates the pending action. A malformed receipt leaves the draft intact and skips the index rebuild. Force overwrite still requires an explicit second confirmation. The existing storage policy for force writes remains in effect.
+
+### Recovery, save and preview
+
+Suppose a draft started at revision 1 and the editor reads revision 2 on reopening. Recovery keeps revision 1 for the next conditional write. A catalog refresh carries revision 2 into the replacement row so discarding the draft returns to the most recent verified file. A conflict reload can replace the draft only after a successful read for the same source with a usable version. [Editor feedback](../web/modules/app-editor-feedback.js) translates the current prompt, displays counts and owns the progress timer. Repainting the same draft leaves recovery storage alone.
+
+Scene draft preview requires unsaved edits. Composition tools require source mode and may also inspect clean text. Both can reuse a digest of the same immutable baseline. Each checks its own live context again after hashing. A retired request cannot attach diagnostics to a different draft. The last valid image can stay visible while edits to that image remain disabled.
+
+A successful write and its follow-up index refresh have separate outcomes. If another catalog read supersedes the refresh, the earlier request cannot announce success. After a failed refresh, retry indexing directly. The editor keeps the confirmed save revision. A workspace mismatch suspends draft previews, rebuilds and writes until the original workspace returns.
+
+See the [document workflow checks](test-results/document-coordination/README.md) and the [earlier editor checks](test-results/editor-architecture/README.md).
+
+### Source navigation and read cancellation
+
+The [navigator](../engine/editor-navigation.mjs) captures the requested file, revision, field, range and diagnostic before it waits for a read. It checks the current document and caller again before applying the result. The host supplies the catalog, source text, hashing, editor activation and focus. The same decisions run in a [test without a browser](../scripts/tests/editor-navigation.test.mjs).
+
+| Entry point | What must still match | What the editor does |
+| --- | --- | --- |
+| File link | The source lookup and catalog row identify the same document. | Use the ordinary document switch and its discard prompt. |
+| Saved field or diagnostic | The exact saved revision and an independent [UTF-16 range](../engine/source-location.mjs) authorize selection. | Translate raw offsets to displayed text. A stale or approximate link can open the document without highlighting a guessed field. |
+| Next issue in another file | Both the old editor and the reviewed task remain current until the destination revision is verified. | Read once before switching. A failed check keeps the previous file and caret. |
+| Draft preview | The same editor still contains the observed text. | Hash the in-memory draft without a file read. The 3D tool derives its own declaration range and shares navigation and focus ownership. |
+
+The initiating dialog can close after locating a field. The host then checks the editor again before and after moving focus. A newer interaction or navigation supersedes that handoff. A modal can defer focus without consuming the handoff.
+
+The [read coordinator](../engine/editor-reads.mjs) tracks the catalog, source, navigation, template and fields independently. Replacing a request stops its transport where supported. An older result cannot update the cache or release its replacement even when the transport ignores cancellation. Changing documents leaves a catalog refresh running. Cancelling the catalog stops fallback attempts, while an individual endpoint timeout still permits fallback.
+
+[Source ports](../engine/editor-source-ports.mjs) give behavior, audio, animation, physics and animation state scripts access to the active source and a draft handoff. Only audio gets a byte digest for media. Script usage can inspect and navigate. The host preserves selection and scrolling when replacing a draft. Saving and [Lese publication](LESELANG_CONTROL.md#use-the-console) keep their separate confirmation rules.
+
+See [navigation checks](test-results/navigation-architecture/README.md) for the tested paths and limitations.
 
 <a id="world-查询语义命令与事务"></a>
 ## World queries, commands, and transactions
@@ -296,6 +413,12 @@ Saved source/registration → barriers/revision recheck/resource freeze
 Operations/platform/plans/capabilities and host implementation trust are independent. Generator `backend.sha256`, `executionAdapter`, tool version/binary digest, and every inventory byte must match. Legacy compatibility is explicit; never switch backends silently. Godot offers declared headless/window/capture; Bevy data imageless ECS; Bevy Rust separately compiles frozen TXT using temporary `--locked --offline` Cargo. Author language is not a sandbox. No embedded viewport/offscreen/GPU/native backend exists. See [Middleware](BACKEND_MIDDLEWARE.md), [Bevy](BEVY_BACKEND.md).
 
 Saved preview has an independent lifecycle with frozen model/short-lived image bytes. `sceneEditing`, source locations, organization are preview sidebands, not executable plan/save grants. One-source `captureSceneDraftPreview` limits **128 KiB UTF-8**, SHA-256 baseline, clones observation/rederives; no executable snapshot. Failure preserves last valid view with provenance; build still reads disk.
+
+### Generated projects and frozen builds
+
+The [build service](../scripts/lib/project-build-service.mjs) owns the active task, tool checks, cancellation and delivery lifetime. The [artifact catalog](../scripts/lib/project-build-artifacts.mjs) owns history, selection, retention and the inventory for delivery. An entry from a prior session requires explicit selection and verification before execution. A held project stays protected while a download is active.
+
+The [frozen project reader](../scripts/adapters/node-frozen-project.mjs) restores the saved build record and snapshot, checks the backend and digest and reconstructs the target plan without the author workspace. Both the runtime and the manifest inspector use it. This lets catalog inspection verify an existing project without importing the build dispatcher. Each backend still verifies its own generated files.
 
 ### Runtime camera and framing
 
@@ -642,7 +765,28 @@ Official [navigation starters](SCENE_NAVIGATION.md) use existing visit ports. On
 <a id="影视模板与执行能力分离"></a>
 ### Film templates
 
-[Film](FILM_WORKFLOW.md) contributes eight ordinary author starters via the shared declarative catalog. Native creation copies types/templates/provenance digest; opening never rereads app catalog. Scenes/outlines use prose, storyboards generic structured data. Type `scene` grants no game identity; estimated duration is not a timeline. Stable media IDs/export/import and character-owned background remain. No old package/digest/schema/transaction/runtime capability is changed. Shot execution/render delivery need independent contracts.
+[Film](FILM_WORKFLOW.md) contributes eight authoring starters through the shared catalog. Native creation copies the types, templates and provenance digest into the project. Reopening a project reads its own definitions. Scenes and outlines use prose, storyboards use structured data, and a film scene carries no game runtime identity. The [Shorts timeline](FILM_TIMELINE.md) stores each cut in the episode, separately from estimated storyboard durations.
+
+#### Film module boundaries
+
+| Responsibility | Entry point | Dependency rule |
+| --- | --- | --- |
+| Wire names and limits | [Film contract](../engine/film-contract.mjs) | A data-only module shared by the server, clients and local adapters. |
+| Edit and review decisions | [Editor actions](../engine/film-editor.mjs), [handoff](../engine/film-handoff.mjs) and [delivery](../engine/film-delivery.mjs) | Plain data in and out. The host reads the World between planning and resolving an action. |
+| Interactive editor | [Episode dialog](../web/modules/app-film-episode.js) and [film requests](../web/modules/app-film-service.js) | The dialog owns selection, playback, drafts and cancellation. Film and document requests share [authentication](../web/modules/app-api-auth.js). |
+| Local editor | [Film host](../scripts/lib/film-host.mjs) and [HTTP routes](../scripts/lib/film-http-routes.mjs) | One episode reader per project. The document router enforces session and access policy. Each download holds a file lease until the response ends. |
+| Movie output | [Render jobs](../scripts/lib/film-render-jobs.mjs) and [local binding](../scripts/lib/film-render-service.mjs) | The job service owns admission, source snapshots, progress, cancellation and cleanup. The host supplies the availability check and renderer. |
+| Recipient ZIP | [Delivery service](../scripts/lib/film-delivery-service.mjs) and [output files](../scripts/lib/film-output.mjs) | Packaging reads the approved movie without an encoder. Both CLI commands stage files outside the project and asset store and refuse to replace a destination. |
+| Automation | [Lese film entry](../scripts/lib/leselang-film-service.mjs) | Only the selected catalog is registered. Timeline queries share a saved snapshot within one run. The host exposes episode reads and optional live job status. |
+
+**What stays stable across a host change**
+
+- The editor captures the target before asynchronous work. It checks the World, episode revision and media again before returning a draft. Applying a draft still requires an explicit Save. The latest saved cut determines render and review identity. A stale cut blocks output even if its storyboard still passes.
+- For [MP4 export](FILM_TIMELINE.md#render-an-mp4-on-linux), the host copies verified media to a private directory and rechecks the saved inputs after rendering. The Linux adapter samples the preview frame and gain functions, draws with Cairo and Pango, encodes with FFmpeg and checks the streams with FFprobe. A different renderer can use the same job lifecycle. The browser verifies the downloaded movie against its hash.
+- [Import for review](FILM_SHORTS.md#review-the-actual-cut) registers or reuses the completed movie once under the media registry lock. The World revision can advance. The fresh source, cut, fingerprint and registered video must still match. The editor rebuilds its report from the new directory. Only an explicit review can append a receipt.
+- Historical receipts resolve against the original cut fingerprints. Delivery requires a contiguous sequence from candidate through master for the same movie and sources. The host rebuilds the plan from saved content and rechecks the bytes before serving a ZIP. [Lese](LESELANG_CONTROL.md#inspect-reviews-and-delivery) can inspect eligibility. The operator controls the actual export.
+
+[Dependency and workflow checks](test-results/film-architecture/README.md) exercise these boundaries with both enabled and disabled local rendering.
 
 <a id="菜单按钮目标的作者辅助"></a>
 ### Menu-target author helper

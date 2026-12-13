@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -75,7 +76,8 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);
+ assertScene3DRegistry(system);
+ assert.ok(system.plan.requests.some(item => item.capability === 'scene.preview.scene3d' && item.moduleId === 'org.viento.scene3d' && item.required));
  assert.ok(system.plan.requests.every(item=>item.status==='supported'));const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const search=async value=>evaluate(`(()=>{const e=document.querySelector('#scene3dSearch');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  const ids=()=>evaluate("Array.from(document.querySelectorAll('#scene3dObjects button'),e=>e.dataset.instanceId)");
@@ -90,7 +92,7 @@ try {
  const locate=async(expected,id)=>{await enabled('#scene3dLocate');await click('#scene3dLocate');await wait(()=>evaluate("!document.querySelector('#scene3dDialog').open"),'readonly exact source navigation closes modal');await mappedSelection(expected,id);await assertSource(expected);};
  const last=scene.objects[127].instanceId;await open();assert.equal((await ids()).length,128);assert.match(await evaluate("document.querySelector('#scene3dMatches').textContent"),/128 \/ 128/);
  const first=await pixels();assert.ok(first.nonBackground>1000);report.gpu=first;assert.equal(await evaluate("document.querySelector('#scene3dNoResults').hidden"),true);assert.equal(await evaluate("document.querySelector('#scene3dSelectionHidden').hidden"),true);await assertSource(original);
- report.steps.push('Actual twelve-module/twenty-eight-capability runtime loads 128 native-admitted boxes with stable UUID rows, matching/total counts and UTF-16 declaration pointers. BOM/CRLF source includes escaped object keys and preceding astral Unicode. Real WebGL2 readPixels records explicit renderer identity.');
+ report.steps.push('The registered 3D preview loads 128 boxes checked by the native parser with stable UUID rows, matching/total counts and UTF-16 declaration pointers. BOM/CRLF source includes escaped object keys and preceding astral Unicode. Real WebGL2 readPixels records explicit renderer identity.');
 
  await search('  ÉLITE  ');assert.deepEqual(await ids(),[last]);assert.equal(await evaluate("document.querySelector('#scene3dSearch').value"),'  ÉLITE  ');await select(last);
  assert.equal(await evaluate("document.activeElement?.dataset.instanceId"),last);await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});assert.equal(await evaluate("document.activeElement?.dataset.instanceId"),last);

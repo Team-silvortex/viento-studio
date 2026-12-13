@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import vm from 'node:vm';
+import { docTransportHarness } from './doc-transport-harness.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
@@ -240,19 +239,16 @@ test('polling, language changes, close and untrusted titles preserve local case 
 });
 
 test('the author-document transport uses the existing API token in headers only and leaves envelope bytes intact', async () => {
-  const source = (await fs.readFile(new URL('../../web/modules/app-doc-service.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
-  const calls = [], returned = { id: documentId, version }; let token = '  secret\r\n-token  ';
-  const storage = { getItem(key) { assert.equal(key, 'doc-api-token'); return token; } };
-  const context = vm.createContext({ window: { localStorage: storage }, localStorage: storage, PROJECT_BUILD_API_PATH: '/api/project-build', t: key => key,
-    fetchJsonApiRequest: async (url, options, timeout, label) => { calls.push({ url, options, timeout, label }); return { payload: returned }; } });
-  vm.runInContext(source, context);
+  const returned = { id: documentId, version }; let token = '  secret\r\n-token  ';
+  const { calls, transport } = await docTransportHarness({
+    PROJECT_BUILD_API_PATH: '/api/project-build', payload: returned, getToken: () => token,
+  });
   const body = { action: 'case-save', sceneId, sceneVersion, content: originalContent(), sourcePath: 'content/case.json', documentType: 'oc' };
-  assert.equal(await context.requestProjectBuildDocument(body), returned);
-  assert.equal(calls[0].url, '/api/project-build'); assert.equal(calls[0].options.headers.Authorization, 'Bearer secret-token');
-  assert.deepEqual(JSON.parse(calls[0].options.body), body); assert.ok(!calls[0].options.body.includes('secret-token'));
-  token = ''; await context.requestProjectBuildDocument({ action: 'case-load', documentId });
-  assert.equal(calls[1].options.headers.Authorization, undefined); assert.equal(calls[1].options.headers['Content-Type'], 'application/json');
+  assert.equal(await transport.requestProjectBuildDocument(body), returned);
+  assert.equal(calls[0][0], '/api/project-build'); assert.equal(calls[0][1].headers.Authorization, 'Bearer secret-token');
+  assert.deepEqual(JSON.parse(calls[0][1].body), body); assert.ok(!calls[0][1].body.includes('secret-token'));
+  token = ''; await transport.requestProjectBuildDocument({ action: 'case-load', documentId });
+  assert.equal(calls[1][1].headers.Authorization, undefined); assert.equal(calls[1][1].headers['Content-Type'], 'application/json');
 });
 
 test('project temporary editing preserves a loaded scene case and its saved revision', async () => {

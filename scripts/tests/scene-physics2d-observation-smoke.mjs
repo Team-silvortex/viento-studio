@@ -25,7 +25,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],jobs:[]
   'Observation covers built-in finite character sweeps only. It does not claim persistent contact, sensor, grounded-state or general script-controlled body observation.',
   'No source authoring action is saved. A disposable unsaved draft tests navigation protection.'
 ]};
-const sources=['engine/project-physics2d-trace.mjs','engine/project-runtime-events.mjs','engine/scene-physics2d.mjs','scripts/adapters/node-project-build.mjs','scripts/lib/project-build-service.mjs',
+const sources=['engine/project-build-observations.mjs','engine/project-physics2d-trace.mjs','engine/project-runtime-events.mjs','engine/scene-physics2d.mjs','scripts/adapters/node-project-build.mjs','scripts/lib/project-build-service.mjs',
   'scripts/backends/godot4-adapter.mjs','scripts/backends/godot4-physics-observation.mjs','scripts/backends/godot4/physics-observation-runtime.gd','scripts/backends/godot4/project-physics-observation-runtime.gd',
   'web/modules/app-project-build.js','web/modules/app-project-physics-observation.js','web/project-physics-observation.css','web/index.html','web/i18n/en.js','web/i18n/ja.js','scripts/tests/helpers/scene-physics2d-author-fixture.mjs','scripts/tests/scene-physics2d-observation-smoke.mjs'];
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
@@ -56,7 +56,10 @@ try{
   const click=selector=>evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`),fill=(selector,value,event='change')=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));})()`);
   const enabled=selector=>wait(()=>evaluate(`document.querySelector(${JSON.stringify(selector)})?.disabled===false`),selector+' enabled');
   const screenshot=async name=>{const image=await call('Page.captureScreenshot',{format:'png'});await fs.writeFile(path.join(output,name),Buffer.from(image.data,'base64'));report.screenshots.push(name);};
-  const panelVisible=()=>wait(()=>evaluate(`document.querySelector('#projectPhysicsObservationPanel')?.hidden===false`),'physics observation panel');
+  // The service can finish before the editor consumes its last status poll.
+  // An open panel may still be displaying the waiting or recording state.
+  const panelVisible=()=>wait(()=>evaluate(`document.querySelector('#projectPhysicsObservationPanel')?.hidden===false
+    && document.querySelector('#projectPhysicsObservationStatus')?.dataset.phase==='finished'`),'completed physics observation panel');
   captureFailure=async()=>{await screenshot('failure.png');report.pageFailure=await evaluate(`({text:document.body.innerText,source:document.querySelector('#docSourceEditor')?.value})`);report.serviceFailure=await state();};
   const perform=async(selector,kind)=>{const previous=(await state()).job?.id;await enabled(selector);await click(selector);let job;await wait(async()=>{job=(await state()).job;return job?.kind===kind&&job.id!==previous&&job.status!=='running';},kind+' completion',90000);report.jobs.push(job);assert.equal(job.status,'succeeded',JSON.stringify(job));return job;};
   await call('Runtime.enable');await call('Page.enable');report.browser=(await call('Browser.getVersion')).product;await call('Page.navigate',{url:`${base}/web/?mode=edit`});
@@ -69,7 +72,7 @@ try{
   const shown=await evaluate(`Array.from(document.querySelectorAll('#projectPhysicsObservationMotion dd'),e=>({text:e.textContent,exact:e.title}))`);assert.equal(shown[3].exact,`[${collision.requestedMotion.join(', ')}]`);assert.equal(shown[4].exact,`[${collision.displacement.join(', ')}]`);
   assert.match(await evaluate(`document.querySelector('#projectPhysicsObservationContacts').textContent`),new RegExp(collision.contacts[0].collider.bodyId));
   await evaluate(`document.querySelector('#projectPhysicsObservationDetail').scrollIntoView({block:'center'})`);await screenshot('physics-observation-desktop.png');
-  report.sample=collision;report.steps.push('Real browser plan → Godot 0.23.0 build → finite headless run exposes 60 independently validated samples; a native wall sweep displays requested and actual displacement, contact identity, point and normal.');
+  report.sample=collision;report.steps.push('Real browser plan → Godot build → finite headless run exposes 60 independently validated samples; a native wall sweep displays requested and actual displacement, contact identity, point and normal.');
   await fill('#projectPhysicsObservationStep',`${collision.visitIndex}:${collision.sceneId}:${collision.stepIndex}`);assert.equal(await evaluate(`document.querySelector('#projectPhysicsObservationSample').options.length`),1);await fill('#projectPhysicsObservationStep','');
   await click('#projectPhysicsObservationNext');assert.notEqual(await evaluate(`document.querySelector('#projectPhysicsObservationSample').value`),String(collision.sequence));await click('#projectPhysicsObservationPrevious');assert.equal(await evaluate(`document.querySelector('#projectPhysicsObservationSample').value`),String(collision.sequence));
   report.steps.push('Instance filtering, visit/step filtering and previous/next selection operate on the same admitted records without running commands or changing actor positions.');

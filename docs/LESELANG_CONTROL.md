@@ -11,7 +11,7 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.3.9** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) adds twelve reads and six pure previews. All existing World signatures and grants remain available.
+The default World catalog in **0.4.0** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -49,6 +49,8 @@ This path supports saved JSON up to 128 KiB UTF-8 and Pointers up to 1,024 UTF-1
 Three reads share `project.capabilities` through the saved-World port: `studio.project.capabilities.summary()`, `studio.project.capabilities.page(offset: 0)` and `studio.project.capability.summary(capability: "document.edit")`. They expose declaration requirements and registered providers only, explicitly reporting `hostAvailabilityVerified:false`. The directory is the sorted union of registered/requested IDs with at most 16 per page, so missing requested providers remain discoverable. Complete JSON scalars retain the 4 KiB limit; no proposal or author write is produced. Entry/callback/final revision checks and read grants remain. See [project requirements](PROJECT_CAPABILITIES.md#lese-control) for results and examples.
 
 ## Host-task read scope
+
+The [task adapter](../scripts/lib/project-task-reader.mjs) maps these operations to the same bounded output and diagnostic readers used by the editor. It has no command, run, cancel, project selection or assembly save port. [Task inspection](../scripts/lib/leselang-task-service.mjs) shares the VM session limit with other scopes. Cancelling the inspection leaves the underlying build alone. The [workflow checks](test-results/project-architecture/README.md) cover the browser and Rust worker together.
 
 Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. Source 0.3.8 adds two file queries, bringing the total to eight. The six earlier signatures are unchanged. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
 
@@ -269,6 +271,26 @@ npm run leselang:prepare -- --source /absolute/path/to/leselang --output /absolu
 
 Reads/runs can stop. Once ordinary World publishing starts, the UI awaits the result and blocks repeated apply. Read-only editing policy permits queries only. Android, static browsing, and remote hosts do not gain local process execution.
 
+The [control session](../engine/leselang-control-session.mjs) binds a run to its operation scope, saved World revision, editor source token and input text. A read-only catalog or a read-only run cannot yield a proposal eligible for application, even if the editor becomes writable before the reply arrives. Two runs with identical input still have separate request identities.
+
+**Apply proposal** consumes the review before the request goes out. A missing receipt, conflicting status values or a different proposal ID leaves the result unconfirmed. Check the saved project and reload the catalog before deciding what to do next. The [editor workflow evidence](test-results/editor-architecture/README.md) covers a real Rust worker and the existing publication path. Document draft recovery and ordinary Save remain local editor operations.
+
+Catalog reads and runs use an independent [read slot](../engine/editor-reads.mjs). Editing the inputs, changing scope or cancelling a run retires the pending read. A late result cannot populate the next review. Apply has no cancellation signal. Once dispatched, it still needs a matching receipt.
+
+The [navigation checks](test-results/navigation-architecture/README.md) exercise the console with the Rust worker. File selection, caret movement and draft focus remain local to the editor. The console retains the existing saved-source and diagnostic queries. This change adds no operation, grant or access to unsaved text.
+
+The [project lifecycle](ARCHITECTURE.md#project-lifecycle-and-editor-views) includes the accepted catalog generation in the console's source identity. If a different workspace tries to replace a protected session, Studio retains the editor, suspends new console requests and invalidates the previous review. After the original workspace returns, read its catalog again before preparing a new proposal. A delayed capability probe cannot restore a revoked grant. The [lifecycle checks](test-results/lifecycle-architecture/README.md) cover this boundary and a real Rust worker run. Operation names, permissions and the Apply receipt contract are unchanged.
+
+The [document coordinators](ARCHITECTURE.md#recovery-save-and-preview) preserve the console's existing source and busy checks. Local recovery, conflict decisions and unsaved scene previews remain editor actions. Lese still works through the same typed host operations and does not receive the draft or a force-save grant. The [document workflow run](test-results/document-coordination/README.md) includes the real Rust worker and one confirmed Apply.
+
+[Directory search](ARCHITECTURE.md#document-directory-and-presentation), active tabs and the choice of cards are local editor state. Filtering rows does not narrow or extend a Lese grant. Typed operations continue to use the saved project and its revisions. The [catalog checks](test-results/document-catalog/README.md) include the Rust worker and one confirmed Apply.
+
+The editor's [catalog retry](ARCHITECTURE.md#catalog-retry-and-recent-errors) repeats only the failed index read. Clearing recent errors affects the local display. Neither action runs a Lese program, replays Apply or changes a grant. The [diagnostic checks](test-results/editor-diagnostics/README.md) include the existing Rust worker flow.
+
+[New and input modes](ARCHITECTURE.md#document-creation-and-input-modes) manage a local unsaved draft. Template reads, suggested filenames and switching between fields, paragraphs and source add no Lese operation or permission. Ordinary Save publishes through the existing document service. After saving, read the updated catalog and revisions before preparing a proposal. The [creation checks](test-results/editor-creation/README.md) cover the GUI and a separate confirmed Apply through the Rust worker.
+
+[Scene draft handoff](ARCHITECTURE.md#scene-tools-and-the-source-editor) coordinates local editor actions. Applying a reviewed layout or transform changes the in-memory draft. A behavior script return ticket belongs to the current editor. Neither action grants Lese access to unsaved text or authorizes a write. The existing typed operations, grants, source revisions and explicit Apply remain in force. The [scene tool checks](test-results/editor-scene/README.md) include the separate Rust worker flow, denied reads, stale revisions and cancellation.
+
 <a id="十六个宿主操作"></a>
 <a id="the-16-host-operations"></a>
 <a id="the-22-host-operations"></a>
@@ -387,7 +409,7 @@ The result is complete parameter JSON, never a proposal or author write. Both in
 
 Select **Film episodes (read-only)** in Lese control. Discover the registry with `node scripts/leselang.mjs --root <workspace> --scope film --catalog` or `GET /api/leselang?scope=film`. Use the same CLI scope with `--source <program.lese> --expected-revision <revision>`. HTTP runs carry `scope` set to `film`, `expectedWorldId` and `expectedRevision`. Grant `studio.world.read` and omit `allowProposals`. Reads use saved documents and check their revisions. Restart after a conflict.
 
-Every operation has the prefix `studio.film.`. Use the object ID from the directory, independent of the author label such as `EP01`. Offsets, frame values and frame rate components are integers. Offsets and frames start at zero. Other arguments are strings.
+Every operation has the prefix `studio.film.`. Use the object ID from the directory, independent of the author label such as `EP01`. Offsets, frame values, frame rate components, gain percentages and fade lengths are integers. Offsets and frames start at zero. Audio and layer frame values, box percentages, font sizes and opacity are integers. The mute and backdrop flags are boolean. Other arguments are strings.
 
 | Operation and arguments | Result |
 | --- | --- |
@@ -413,13 +435,130 @@ The [timeline](FILM_TIMELINE.md) operations below also use `studio.film.`. Every
 | `clip.replace(clip_id, asset_id)` | Preview a registered image or video replacement, or an empty ID for a placeholder |
 | `clip.split(clip_id, at)` | Preview both parts at an absolute interior source frame |
 | `cut.frame(cut_id, frame)` | JSON with cut revision context, shot and clip ID, source and sequence position, media identity and count of recorded cues active at that frame |
-| `cut.audio.page(cut_id, frame, offset)` | JSON strings with cue, clip, kind, audio asset ID, recording offset and remaining seconds in the clip |
+| `cut.audio.page(cut_id, frame, offset)` | JSON strings with cue, clip, kind, audio asset ID, recording offset and remaining seconds in the clip. Adjusted cues include their mix and the linear gain at the requested instant. |
+| `cue.summary(cut_id, cue_id)` | Read the saved cue, recording, timing and effective mix, including defaults |
+| `cue.mix(cue_id, gain_percent, muted, fade_in_ms, fade_out_ms)` | Preview one override against the latest cut. Returns the proposed version, parent, source revision and effective mix. |
 
-These last two reads use the [sequence preview](FILM_TIMELINE.md#play-across-clips) model. Supply a zero-based integer `frame` strictly below `totalFrames`. A cue is active at its exact onset and excluded at its end. Results describe scheduled intent, independent of device availability or duration of the decoded file. Neither query moves the live playhead, starts audio or writes a file. Stale plans and unavailable clip references must be corrected first.
+The frame and audio page reads use the [sequence preview](FILM_TIMELINE.md#play-across-clips) model. Supply a zero-based integer `frame` strictly below `totalFrames`. A cue is active at its exact onset and excluded at its end. Results describe scheduled intent, independent of device availability or duration of the decoded file. Neither query moves the live playhead, starts audio or writes a file. Stale plans and unavailable clip references must be corrected first.
 
-The five timeline previews return a bounded JSON summary and the affected clips. Each call starts from saved state. Previews do not accumulate or write a version. A stale plan requires regeneration. A blocked plan needs corrections before editing. The [timeline verification](test-results/film-timeline/README.md) compares these reads and previews to saved GUI edits.
+Independent audio operations also start with `episode_object_id`. Use `dialogue`, `music`, `ambient` or `foley` for `kind`. Audio clip IDs are local to a cut.
+
+| Operation and remaining arguments | Result |
+| --- | --- |
+| `audio.page(cut_id, offset)` | Saved clips, including their asset revisions, mix, track mute and ranges inside the picture. Historical placements remain readable when media changes. |
+| `audio.put(audio_clip_id, kind, asset_id, start_frame, source_in, source_out)` | Preview insertion with an empty clip ID or update an existing clip. The existing mix stays in place. Source out is exclusive. |
+| `audio.mix(audio_clip_id, gain_percent, muted, fade_in_ms, fade_out_ms)` | Preview level, mute and fades for a saved clip with current media. |
+| `audio.remove(audio_clip_id)` | Preview removal by ID. An empty lane disappears from the saved model. |
+| `audio.mute(kind, muted)` | Preview muting or unmuting an occupied lane. |
+
+`cut.summary` includes `audioClipCount`. `cut.audio.page` reports independent entries by `audioClipId` alongside shot-based entries by `cueId`. It includes muted entries with zero gain. The [four-cut example](test-results/film-audio-tracks/README.md) returns three sounds at frame 23. To preview adding music to the three-cut example, pass the saved episode object ID and the audio asset ID.
+
+```lese
+fn main(id: string, asset: string) = studio.film.audio.put(episode_object_id: id, audio_clip_id: "", kind: "music", asset_id: asset, start_frame: 16, source_in: 1, source_out: 9)
+```
+
+For a [recorded cue](FILM_TIMELINE.md#mix-a-sound-cue), pass its exact ID and use the same ranges as the editor. Both mix operations require a valid cut with current sources. This pure example previews the settings in the [third cut](test-results/film-mix/README.md) when run on the two-cut sample.
+
+```lese
+fn main(id: string) = studio.film.cue.mix(episode_object_id: id, cue_id: "C01", gain_percent: 50, muted: false, fade_in_ms: 100, fade_out_ms: 150)
+```
+
+The five picture previews return a bounded JSON summary and the affected clips. Each call starts from saved state. Previews do not accumulate or write a version. A stale plan requires regeneration. A blocked plan needs corrections before editing. The [timeline verification](test-results/film-timeline/README.md) compares these reads and previews to saved GUI edits.
 
 Pages return `string_list` values with up to 64 entries. Scalar results have a 4096-byte limit. An oversized draft fails explicitly. The operation never returns a truncated replacement. The caller can inspect the order and preview a move. To change the file, use the [episode editor](FILM_SHORTS.md), review the draft and save normally. Film scope provides no grant for writing, exporting, reviewing or publishing. See [verification](test-results/film-shorts/README.md).
+
+### Captions and compositing
+
+Use `studio.film.` with `episode_object_id` first. Read a saved cut by ID or use an empty `cut_id` for the latest. Each edit previews a single change against the latest saved cut. Supply an empty `layer_id` to add text or media, or the existing ID to edit it without changing its kind. Use the [timeline editor](FILM_TIMELINE.md#add-captions-and-overlays) to apply and save.
+
+| Operation and remaining arguments | Result |
+| --- | --- |
+| `layers.page(cut_id, offset)` | Read layers in back-to-front order with zero-based index, content, placement, timing, visible duration, source revision and media pins where applicable. |
+| `layer.text(layer_id, kind, text, start_frame, end_frame)` | Preview a `caption` or `text` layer. The end frame is exclusive. |
+| `layer.media(layer_id, kind, asset_id, start_frame, end_frame, source_in, fit)` | Preview an `image` or `video` with `contain` or `cover`. For images use source frame 0. An explicit media selection pins the registered revision. |
+| `layer.place(layer_id, x, y, width, height, opacity)` | Preview a box in whole percentages from the top left of the canvas and opacity from 0 to 100. |
+| `layer.style(layer_id, font_size, color, backdrop)` | Preview text in project pixels with a `#rrggbb` color and a boolean backdrop flag. |
+| `layer.move(layer_id, direction)` | Preview a single step toward the `front` or `back` within the overlay stack. Captions remain above the stack. |
+| `layer.remove(layer_id)` | Preview removal and return `removedLayerId`. |
+
+`cut.summary.layerCount` counts all authored layers. `cut.frame` returns the active `layerCount` and ordered `layerIds`. A layer result that would exceed the 4,096-byte string limit omits the entire text field and reports `textOmitted` and `textLength` in UTF-16 code units. Each preview leaves the saved source and playhead unchanged.
+
+In the [five-cut example](test-results/film-layers/README.md), this read returns the title, inset video, image and caption in that order, with three scheduled sounds.
+
+```lese
+fn main(id: string) = studio.film.cut.frame(episode_object_id: id, cut_id: "C005", frame: 23)
+```
+
+## Film motion scope
+
+Choose **Film motion (read-only)**, use `node scripts/leselang.mjs --root <workspace> --scope film-motion --catalog` or request `GET /api/leselang?scope=film-motion`. Use the same saved World and revision rules as [Film episodes](#film-episode-scope), with `studio.world.read`. No operation applies, saves or plays the result. Each preview starts with the latest saved cut.
+
+The 22-entry catalog shares eight reads with Film episodes. Use `episodes.page`, `cuts.page`, `cut.summary`, `cut.diagnostics`, `clips.page`, `clip.summary`, `layers.page` and `cut.frame` with the same arguments. Counts include `keyframeCount` and `transitionCount` in the cut summary. During a blend, `cut.frame` reports `transition` with the incoming clip, outgoing clip, outgoing source frame and progress. The picture and audio counts retain their original meanings.
+
+All names below start with `studio.film.` and take `episode_object_id` first. Page offsets count entries. Keyframe offsets count frames from the layer start. Use an empty `cut_id` to select the latest saved version.
+
+| Operation and remaining arguments | Result |
+| --- | --- |
+| `keyframes.page(cut_id, offset)` | Stored layer IDs, local offsets, rectangles, opacities and easing modes, ordered by layer ID and offset. |
+| `transitions.page(cut_id, offset)` | Stored transitions in picture order. |
+| `poses.page(cut_id, frame, offset)` | Active layers at an absolute timeline frame, back to front, with fractional percentages and media source frames. |
+| `keyframe.linear(layer_id, offset, x, y, width, height, opacity)` | Preview a new or replacement point with linear interpolation. |
+| `keyframe.smooth(layer_id, offset, x, y, width, height, opacity)` | Preview smoothstep easing into the point. |
+| `keyframe.hold(layer_id, offset, x, y, width, height, opacity)` | Preview a discrete switch at the point. |
+| `keyframe.remove(layer_id, offset)` | Preview removal of the exact point. |
+| `transition.put(clip_id, kind, duration_frames, tail)` | Preview `dissolve` or `wipe` at an incoming clip. Set the preceding picture to `hold` or `continue`. |
+| `transition.remove(clip_id)` | Preview restoring a hard cut. |
+| `reviews.page(offset)` | Saved receipts in document order with zero-based indices, stage, cut ID, source revision, movie ID, digest and availability. |
+| `review.compare(left_index, right_index)` | Two distinct saved receipt rows with `sameEdit` and `sameMovie` flags. |
+| `delivery.plan()` | Latest saved decision and movie identities when eligible, otherwise a reason or a source conflict. |
+| `render.plan()` | Latest saved cut ID, timeline fingerprint, source and World revisions, World ID, canvas size, rate, frame count, duration in seconds and asset count. |
+| `render.status(job_id)` | Local job status, completed and total frames, cut ID, source revision, timeline fingerprint and available result metadata. |
+
+In the [six-cut sample](test-results/film-motion/README.md) the following read returns four active layers at the midpoint of the dissolve. The CLI uses the same `--source`, `--arg` and `--expected-revision` options as the film scope.
+
+```lese
+fn main(id: string) = studio.film.poses.page(episode_object_id: id, cut_id: "C006", frame: 23, offset: 0)
+```
+
+To preview a different target for the title at sequence frame 24, use offset 8 because the title starts at frame 16. Complete the edit through [Keyframes and transitions](FILM_TIMELINE.md#animate-layers-and-transition-between-shots).
+
+```lese
+fn main(id: string) = studio.film.keyframe.smooth(episode_object_id: id, layer_id: "L002", offset: 8, x: 10, y: 2, width: 80, height: 18, opacity: 70)
+```
+
+### Inspect a render plan or job
+
+With **Film motion (read-only)** selected, load **Inspect render plan**. Set `episode_object_id` to the registered episode UUID and run. For the [six-cut example](FILM_TIMELINE.md#render-an-mp4-on-linux), expect C006, 68 frames and 24 fps. The CLI can run this same query without a renderer. A plan checks the saved cut and registered references. The local renderer checks media bytes and decoding when the author starts a job.
+
+```lese
+fn main(episode_object_id: string) = studio.film.render.plan(episode_object_id: episode_object_id)
+```
+
+For a live check, leave the timeline open and copy the **Render job ID**. In a second tab on the same local editor, load **Check render job status**. Supply the episode UUID and that job ID. Run again to get a fresh observation.
+
+```lese
+fn main(episode_object_id: string, job_id: string) = studio.film.render.status(episode_object_id: episode_object_id, job_id: job_id)
+```
+
+Both operations return a bounded JSON string. The status can be `running`, `completed`, `cancelled` or `failed`. A completed job supplies `bytes` and `sha256`. A failed job may supply `errorCode`. Results omit filenames, paths and download links. Lese cannot start, cancel, release or download a movie. Stopping a Lese run stops only that query.
+
+- A changed episode revision, cut, fingerprint or frame count blocks the old result with `film_render_conflict`. Refresh the catalog after a World revision conflict.
+- An unknown, released or expired job, or one belonging to another episode, returns `leselang_directory_entry_missing`.
+- Without a job service, including in the standalone Lese CLI, the catalog marks the status read unavailable with `film_render_status_unavailable`. Calling it reports `leselang_domain_unavailable`.
+
+The Film catalog does not probe the local encoder. The Film motion catalog checks job status availability when requested. Within a run, timeline reads and edit previews share one captured episode per object. Progress is read live on every status call. Closing the job service revokes status access. Saved plan and delivery queries still work with rendering disabled. See the [module checks](test-results/film-architecture/README.md).
+
+### Inspect reviews and delivery
+
+Select **Film motion (read-only)**, then **List review receipts**, **Compare reviewed versions** or **Check delivery eligibility**. In [the restored seven-cut project](test-results/film-delivery/README.md), use the episode registration UUID `5b0ee832-c7fe-47ee-87fb-d19225634090`. Receipt indices start at zero. The storyboard receipt is index 0 and the two cut candidates have indices 1 and 2. The editor displays record numbers starting at 1.
+
+```text
+fn main(id: string) = studio.film.review.compare(episode_object_id: id, left_index: 1, right_index: 2)
+```
+
+`sameMovie` compares registered content hashes and `sameEdit` compares edit fingerprints. Identical video bytes can belong to different edits. A blank cut ID indicates a storyboard receipt or an edit that could not be matched to a retained cut. History omits movie names, local paths, notes and URLs.
+
+`delivery.plan` returns `eligible: true` only for a saved master or later stage in a complete current review cycle. It returns the World and source revisions, cut and movie identities, decision and review count. An earlier stage returns `eligible: false`. Stale sources or an inconsistent chain can raise a conflict. These reads check registered identities. The editor and CLI validate actual file bytes during [package creation](FILM_SHORTS.md#deliver-a-saved-master). The three queries work without a rendering service and cannot import, sign off, export or publish a movie.
 
 ## Menu edit scope
 

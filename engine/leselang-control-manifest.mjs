@@ -1,6 +1,7 @@
 // Discovery metadata is separate from the SDK's strict operation signatures.
 // This describes current host readiness; it never grants execution authority.
 import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
+  LESELANG_FILM_MOTION_SCOPE, LESELANG_FILM_MOTION_OPERATIONS,
   LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
 
 const policy = (name, effect, requirements = [], command) => Object.freeze({ name, effect,
@@ -103,8 +104,8 @@ export function describeLeselangMenuControl({ runtimeAvailable = false, behavior
   };
 }
 
-// Shot moves return source drafts. Timeline previews describe exact frame
-// changes to a saved cut. Neither path publishes a draft or approves a cut.
+// Shot moves return source drafts. Timeline previews describe changes to
+// picture, audio or layers. No Film operation publishes or approves a cut.
 export const LESELANG_FILM_OPERATION_POLICIES = Object.freeze([
   policy('studio.film.episodes.page', 'read', ['filmEpisode']),
   policy('studio.film.episode.summary', 'read', ['filmEpisode']),
@@ -124,21 +125,61 @@ export const LESELANG_FILM_OPERATION_POLICIES = Object.freeze([
   policy('studio.film.clip.split', 'pure', ['filmEpisode']),
   policy('studio.film.cut.frame', 'read', ['filmEpisode']),
   policy('studio.film.cut.audio.page', 'read', ['filmEpisode']),
+  policy('studio.film.cue.summary', 'read', ['filmEpisode']),
+  policy('studio.film.cue.mix', 'pure', ['filmEpisode']),
+  policy('studio.film.audio.page', 'read', ['filmEpisode']),
+  policy('studio.film.audio.put', 'pure', ['filmEpisode']),
+  policy('studio.film.audio.mix', 'pure', ['filmEpisode']),
+  policy('studio.film.audio.remove', 'pure', ['filmEpisode']),
+  policy('studio.film.audio.mute', 'pure', ['filmEpisode']),
+  policy('studio.film.layers.page', 'read', ['filmEpisode']),
+  policy('studio.film.layer.text', 'pure', ['filmEpisode']),
+  policy('studio.film.layer.media', 'pure', ['filmEpisode']),
+  policy('studio.film.layer.place', 'pure', ['filmEpisode']),
+  policy('studio.film.layer.style', 'pure', ['filmEpisode']),
+  policy('studio.film.layer.move', 'pure', ['filmEpisode']),
+  policy('studio.film.layer.remove', 'pure', ['filmEpisode']),
 ]);
-if (LESELANG_FILM_OPERATION_POLICIES.length !== LESELANG_FILM_OPERATIONS.length
-  || LESELANG_FILM_OPERATIONS.some(({ name }, index) => LESELANG_FILM_OPERATION_POLICIES[index].name !== name)) {
-  throw new Error('Every film operation requires an explicit control policy.');
+export const LESELANG_FILM_MOTION_OPERATION_POLICIES = Object.freeze([
+  ...LESELANG_FILM_OPERATION_POLICIES.filter(({ name }) => LESELANG_FILM_MOTION_OPERATIONS.some(row => row.name === name)),
+  policy('studio.film.keyframes.page', 'read', ['filmEpisode']),
+  policy('studio.film.transitions.page', 'read', ['filmEpisode']),
+  policy('studio.film.poses.page', 'read', ['filmEpisode']),
+  policy('studio.film.keyframe.linear', 'pure', ['filmEpisode']),
+  policy('studio.film.keyframe.smooth', 'pure', ['filmEpisode']),
+  policy('studio.film.keyframe.hold', 'pure', ['filmEpisode']),
+  policy('studio.film.keyframe.remove', 'pure', ['filmEpisode']),
+  policy('studio.film.transition.put', 'pure', ['filmEpisode']),
+  policy('studio.film.transition.remove', 'pure', ['filmEpisode']),
+  policy('studio.film.render.plan', 'read', ['filmEpisode']),
+  policy('studio.film.render.status', 'read', ['filmEpisode', 'filmRenderStatus']),
+  policy('studio.film.reviews.page', 'read', ['filmEpisode']),
+  policy('studio.film.review.compare', 'read', ['filmEpisode']),
+  policy('studio.film.delivery.plan', 'read', ['filmEpisode']),
+]);
+for (const [policies, operations] of [[LESELANG_FILM_OPERATION_POLICIES, LESELANG_FILM_OPERATIONS],
+  [LESELANG_FILM_MOTION_OPERATION_POLICIES, LESELANG_FILM_MOTION_OPERATIONS]]) {
+  if (policies.length !== operations.length || operations.some(({ name }, index) => policies[index].name !== name)) {
+    throw new Error('Every film operation requires an explicit control policy.');
+  }
 }
-export function describeLeselangFilmControl({ runtimeAvailable = false, filmEpisodeAvailable = false } = {}) {
+export function describeLeselangFilmControl({ scope = LESELANG_FILM_SCOPE, runtimeAvailable = false,
+  filmEpisodeAvailable = false, filmRenderStatusAvailable = false } = {}) {
+  const policies = scope === LESELANG_FILM_MOTION_SCOPE ? LESELANG_FILM_MOTION_OPERATION_POLICIES : LESELANG_FILM_OPERATION_POLICIES;
   const reasons = [];
   if (runtimeAvailable !== true) reasons.push('runtime_unavailable');
   if (filmEpisodeAvailable !== true) reasons.push('film_episode_unavailable');
   return {
-    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_FILM_SCOPE, snapshot: 'saved-world',
-    operations: LESELANG_FILM_OPERATION_POLICIES.map(({ name, effect }) => ({ name, effect,
-      available: reasons.length === 0, unavailableReasons: [...reasons] })),
+    schemaVersion: 1, coverage: 'incremental', scope, snapshot: 'saved-world',
+    operations: policies.map(({ name, effect, requirements }) => {
+      const unavailableReasons = [...reasons];
+      if (requirements.includes('filmRenderStatus') && filmRenderStatusAvailable !== true) {
+        unavailableReasons.push('film_render_status_unavailable');
+      }
+      return { name, effect, available: unavailableReasons.length === 0, unavailableReasons };
+    }),
     proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
-    unmapped: ['author-writes', 'export', 'approval', 'rendering'],
+    unmapped: ['author-writes', 'export', 'approval', 'rendering', 'job-cancellation', 'download'],
   };
 }
 

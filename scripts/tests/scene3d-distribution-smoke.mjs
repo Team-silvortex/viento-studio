@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -77,7 +78,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d-distribution'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
+ assert.ok(system.initializedModules.includes('org.viento.scene3d-distribution'));assertScene3DRegistry(system);assert.ok(system.plan.requests.every(item=>item.status==='supported'));
  const [one,two,three,four]=scene.objects.map(object=>object.instanceId);let saved=original;const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const formSet=async(suffix,value,event=true)=>evaluate("(()=>{const e=document.querySelector("+JSON.stringify('#scene3dDistribution'+suffix)+");e.value="+JSON.stringify(String(value))+";"+(event?"e.dispatchEvent(new Event("+JSON.stringify(suffix==='Axis'?'change':'input')+",{bubbles:true}));":"")+"})()");
  const selectedIds=()=>evaluate("Array.from(document.querySelectorAll('#scene3dDistributionObjects input:checked'),e=>e.dataset.instanceId)");
@@ -96,7 +97,7 @@ try {
  await distributionOpen();assert.deepEqual(await selectedIds(),[]);assert.equal(await evaluate("document.querySelector('#scene3dDistributionAxis').value"),'x');assert.equal(await evaluate("document.querySelector('#scene3dDistributionCheck').disabled"),true);assert.equal(await evaluate("document.querySelector('#scene3dDistributionApply').disabled"),true);assert.equal(await evaluate("getComputedStyle(document.querySelector('#scene3dDistributionReview')).display"),'none');assert.equal(await evaluate("document.querySelector('#scene3dDistributionAnchor')"),null);
  assert.equal(await evaluate("document.querySelector('#scene3dDistributionObjects span').textContent"),scene.objects[0].name);assert.equal(await evaluate("document.querySelector('#scene3dDistributionObjects b')"),null);
  for(const id of [one,two]){await select(id);assert.equal(await evaluate("document.querySelector('#scene3dDistributionCheck').disabled"),true);}await distributionClose();
- report.steps.push('Real seventeen-module/thirty-three-capability HTTP editor mounts independent authored-axis even distribution. No objects are preselected; X is the sole default and there is no reference control. Fewer than three objects cannot enable Check or Apply. Native source includes BOM/CRLF, an escaped objects key and literal Unicode/CRLF names. Readonly preview draws actual WebGL2 pixels with software renderer recorded.');
+ report.steps.push('The HTTP editor mounts independent authored-axis even distribution. No objects are preselected; X is the sole default and there is no reference control. Fewer than three objects cannot enable Check or Apply. Native source includes BOM/CRLF, an escaped objects key and literal Unicode/CRLF names. Readonly preview draws actual WebGL2 pixels with software renderer recorded.');
 
  await distributionOpen();await selectThree();assert.match(await evaluate("document.querySelector('#scene3dDistributionSelection').textContent"),/筛选结果外的已选对象：2/);await check();await enabled('#scene3dDistributionApply');const cancelled=await reviewedSource(),candidate=decode(cancelled);
  assert.deepEqual(candidate.objects[0],scene.objects[0]);assert.deepEqual(candidate.objects[1],scene.objects[1]);assert.deepEqual(candidate.objects[2].position,[0,...scene.objects[2].position.slice(1)]);assert.deepEqual(candidate.objects[3],scene.objects[3]);
@@ -136,7 +137,7 @@ try {
  report.steps.push('A legitimate distributed draft still uses ordinary editor Save preconditions. External disk modification opens the existing conflict dialog; Cancel preserves external disk bytes and unsaved reviewed candidate independently. Distribution never implicitly saves or writes metadata.');
 
  const injection=await call('Page.addScriptToEvaluateOnNewDocument',{source:"(()=>{const old=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl2'?null:old.call(this,kind,...args);};})()"});await call('Page.navigate',{url:base+'/web/?mode=edit&no-webgl=1'});await wait(()=>state('appState.editBackendAvailable'),'renderer-independent editor');await enabled('#docEditBtn');await click('#docEditBtn');await wait(()=>state('appState.isEditing'),'renderer-independent edit');await enabled('#docEditSourceModeBtn');await click('#docEditSourceModeBtn');await open();assert.equal(await evaluate("document.querySelector('#scene3dFallback').hidden"),false);await close();await distributionOpen();await changingSelection();await check();await enabled('#scene3dDistributionApply');await screenshot('distribution-without-webgl.png');await distributionClose();assert.equal(await readSource(),external);await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});
- report.steps.push('Explicit WebGL2-unavailable injection affects drawing only. Independent native even-distribution review remains available alongside all seventeen modules, without renderer, World, backend or implicit Save authority.');
+ report.steps.push('Explicit WebGL2-unavailable injection affects drawing only. Independent native even-distribution review remains available alongside the other registered modules, without renderer, World, backend or implicit Save authority.');
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.svgRequests,[]);assert.deepEqual(report.cspViolations,[]);report.modules=[...new Set(report.modules)].sort();assert.ok(report.modules.includes('/web/modules/app-scene3d-distribution.js'));
  report.sourcesFinal=Object.fromEntries(await Promise.all(sources.map(async name=>[name,hash(await fs.readFile(path.join(appRoot,name)))])));report.sourceStableDuringProof=JSON.stringify(report.sourcesFinal)===JSON.stringify(report.sources);assert.equal(report.sourceStableDuringProof,true);report.ok=true;report.status='passed';
 } catch(error){await captureFailure?.().catch(()=>{});report.status='failed';report.failure=String(error.stack||error);process.exitCode=1;}

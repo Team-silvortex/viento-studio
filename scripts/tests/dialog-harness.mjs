@@ -1,3 +1,5 @@
+import { extractPayloadErrorMessage, requestAttempt } from '../../engine/editor-request-errors.mjs';
+import { loadDocTransport } from './doc-transport-harness.mjs';
 import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
 import { filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
 import { BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
@@ -298,6 +300,9 @@ export async function dialogHarness(module, overrides = {}) {
       editSceneCamera2DSource: (content, camera) => overrides.editSceneCamera2DSource(content, JSON.parse(JSON.stringify(camera))),
     } : {}),
   });
+  if (module === 'app-project-assembly') runtime.assemblyEditor = await import('../../engine/project-assembly-editor.mjs');
+  if (module === 'app-project-build') runtime.buildObservations = await import('../../engine/project-build-observations.mjs');
+  if (module === 'app-scene-preview') runtime.scenePreviewModel = await import('../../engine/scene-preview-model.mjs');
   if (['app-scene-preview', 'app-scene-layout', 'app-scene-outline'].includes(module)) {
     const outlineSource = (await fs.readFile(new URL('../../web/modules/app-scene-outline.js', import.meta.url), 'utf8'))
       .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
@@ -389,8 +394,13 @@ export async function dialogHarness(module, overrides = {}) {
       .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
     vm.runInContext(packages, runtime);
   }
-  const source = (await fs.readFile(new URL(`../../web/modules/${module}.js`, import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
-  vm.runInContext(source, runtime);
+  if (module === 'app-services') Object.assign(runtime, { extractPayloadErrorMessage, requestAttempt });
+  if (module === 'app-doc-service') {
+    await loadDocTransport(runtime);
+  } else {
+    const source = (await fs.readFile(new URL(`../../web/modules/${module}.js`, import.meta.url), 'utf8'))
+      .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(source, runtime);
+  }
   return { runtime, document, element: document.getElementById, timers };
 }

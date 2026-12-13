@@ -6,7 +6,7 @@ const original = '\uFEFF# 原文\r\n\r\n保留格式。  \r\n';
 const edited = original.replace('保留格式。', '保存后的正文。');
 
 async function indexHarness() {
-  const files = new Map(), writes = [], errors = [], retries = [];
+  const files = new Map(), writes = [], errors = [];
   let index = [], workspace = { name: '原项目' }, pendingWrite = null;
   const h = await editorHarness({
     readDocSource: async ({ pathValue }) => ({ ...files.get(pathValue.replace(/^docs-standard\//, '')) }),
@@ -22,19 +22,9 @@ async function indexHarness() {
   files.set(h.doc.sourcePath, { content: original, version: '1' });
   h.state.workspace = workspace;
   // Keep the production index replacement, selection, editor and save paths.
-  // Stub only presentation/search inputs unrelated to this unfiltered fixture.
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'renderTabsNow', 'getSearchIndex',
-    'renderHeroBanner', 'renderSectionCards', 'renderGallery', 'markActiveItem', 'updateLeftPanelStatsFromGroups']) h.runtime[name] = () => {};
-  h.runtime.getHeroImagesForDisplay = () => [];
-  h.runtime.getVisibleDocs = (docs) => docs;
-  h.runtime.getHeroDisplayDocs = (docs) => docs;
-  h.runtime.getCachedGroupsByFilteredDocs = () => [];
-  h.runtime.renderList = () => ({});
-  h.runtime.getTabCounts = () => ({});
   h.runtime.formatTime = () => '';
-  h.runtime.showLoadRetry = (message) => retries.push(message);
   h.runtime.logRuntimeErrorOrMessage = (_label, error) => { errors.push(error); return error.message; };
-  return { ...h, files, writes, errors, retries,
+  return { ...h, files, writes, errors,
     setIndex(docs, nextWorkspace = workspace) { index = docs; workspace = nextWorkspace; },
     pauseWrite() { pendingWrite = deferred(); return pendingWrite; },
   };
@@ -54,14 +44,14 @@ test('index refresh: reusing a catalog ID for another source cannot redirect a d
   const documents = h.state.docs, workspace = h.state.workspace;
   h.setIndex([catalogEntry(otherPath, h.doc.path)], { name: '不应应用的新配置' });
   await h.runtime.loadData();
+  assert.equal(h.element('docLoadRetryBtn').hidden, false);
+  assert.match(h.element('status').textContent, /正在编辑/);
   h.setIndex([catalogEntry(h.doc.sourcePath)]);
   await h.runtime.saveCurrentDoc();
   assert.equal(h.writes[0].pathValue, h.doc.sourcePath);
   assert.equal(h.writes[0].expectedVersion, '1');
   assert.equal(h.files.get(otherPath).content, original);
   assert.equal(h.files.get(h.doc.sourcePath).content, edited);
-  assert.equal(h.retries.length, 1);
-  assert.match(h.retries[0], /正在编辑/);
   // Repeat with a dirty editor to check rejection is atomic for data/config.
   h.source.value += '还没有保存'; h.runtime.refreshEditSessionDirtyState();
   const currentDocuments = h.state.docs, currentWorkspace = h.state.workspace;
@@ -170,3 +160,97 @@ for (const mode of ['source', 'blocks']) {
     assert.deepEqual(h.errors, []);
   });
 }
+
+test('an identified draft can save again after the original workspace index returns', async () => {
+  const h = await indexHarness();
+  h.state.workspace = { id: 'original' };
+  await h.runtime.enterEditMode();
+  h.source.value = edited;
+  h.runtime.refreshEditSessionDirtyState();
+  const sameFile = [catalogEntry(h.doc.sourcePath)];
+  h.setIndex(sameFile, { id: 'other' });
+  await h.runtime.loadData();
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.state.editHasUnsavedChanges, true);
+  h.setIndex(sameFile, { id: 'original' });
+  await h.runtime.retryLoadData();
+  await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.writes[0].content, edited);
+  assert.equal(h.state.activeEditSourceVersion, '2');
+  assert.equal(h.state.editHasUnsavedChanges, false);
+});
+
+test('a recovered lock survives remapping while discard shows the newer verified read', async () => {
+  const h = await indexHarness(), path = h.doc.sourcePath;
+  const disk = original.replace('原文', '来自磁盘的新版本');
+  h.files.set(path, { content: disk, version: '2' });
+  const stored = { format: 'viento-editor-draft', version: 1, creating: false, path,
+    documentType: 'rule', content: edited, baselineContent: original, baselinePath: '', expectedVersion: '1' };
+  assert.equal(await h.runtime.restoreEditorDraft(stored), true);
+  h.setIndex([catalogEntry(path)]);
+  assert.equal(await h.runtime.loadData(), true);
+  const recovered = h.runtime.captureEditorDraft();
+  assert.equal(recovered.content, edited);
+  assert.equal(recovered.baselineContent, original);
+  assert.equal(recovered.expectedVersion, '1');
+  h.runtime.exitEditMode({ skipUnsavedConfirm: true });
+  assert.equal(h.runtime.getSourceEditorContent(), disk);
+  assert.equal(h.runtime.getActiveDoc()._sourceVersion, '2');
+  assert.deepEqual(h.writes, []);
+});
+
+test('a superseded rebuild cannot claim success, change status or publish a draft to a foreign project', async () => {
+  const h = await indexHarness(), path = h.doc.sourcePath;
+  const workspace = h.state.workspace = { id: 'original' };
+  await h.runtime.enterEditMode();
+  h.source.value += 'draft';
+  h.runtime.refreshEditSessionDirtyState();
+  const started = deferred(), late = deferred();
+  let rebuilds = 0;
+  h.runtime.rebuildDocIndex = async () => { rebuilds++; };
+  h.runtime.loadDocIndexPayload = () => { started.resolve(); return late.promise; };
+  const first = h.runtime.rebuildIndexForDoc(h.doc);
+  await started.promise;
+  assert.equal(await h.runtime.rebuildIndexForDoc(h.doc), false);
+  const docs = [catalogEntry(path)];
+  h.runtime.loadDocIndexPayload = () => ({ payload: { workspace: { id: 'foreign' }, docs } });
+  assert.equal(await h.runtime.loadData(), false);
+  late.resolve({ payload: { workspace, docs } });
+  assert.equal(await first, false);
+  assert.equal(h.state.isRebuilding, false);
+  assert.match(h.element('docEditStatus').textContent, /目录不属于/);
+  assert.equal(await h.runtime.getScenePreviewDraft(path), null);
+  assert.equal(await h.runtime.getSceneCompositionSource(path), null);
+  assert.equal(await h.runtime.rebuildIndexForDoc(h.doc), false);
+  assert.equal(rebuilds, 1);
+  h.runtime.loadDocIndexPayload = () => ({ payload: { workspace, docs } });
+  assert.equal(await h.runtime.loadData(), true);
+  assert.equal((await h.runtime.getScenePreviewDraft(path)).content, h.runtime.getCurrentEditContent());
+  assert.equal(await h.runtime.rebuildIndexForDoc(h.runtime.getActiveDoc()), true);
+  assert.equal(rebuilds, 2);
+  assert.deepEqual(h.writes, []);
+});
+
+test('a fresh catalog retires in-flight preview and composition snapshots even when the same file stays active', async () => {
+  const h = await indexHarness(), path = h.doc.sourcePath;
+  await h.runtime.enterEditMode();
+  h.source.value += 'draft';
+  h.runtime.refreshEditSessionDirtyState();
+  let digests = 0;
+  const first = deferred();
+  h.runtime.crypto = { subtle: { digest: () => { digests++; return first.promise; } } };
+  const draft = h.runtime.getScenePreviewDraft(path);
+  const recipe = h.runtime.getSceneCompositionSource(path);
+  assert.equal(digests, 1);
+  h.setIndex([catalogEntry(path)]);
+  assert.equal(await h.runtime.loadData(), true);
+  first.resolve(new Uint8Array(32));
+  assert.equal(await draft, null);
+  assert.equal(await recipe, null);
+  const fresh = await h.runtime.getSceneCompositionSource(path);
+  assert.equal(fresh.content, h.runtime.getCurrentEditContent());
+  assert.equal(digests, 1);
+  assert.deepEqual(h.writes, []);
+});

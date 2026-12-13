@@ -1,11 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
-import { inspectProjectAssembly, validateProjectAssembly } from '../../engine/project-assembly.mjs';
-import { getCreatePathError } from '../../engine/document-contract.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 const id = n => `${String(n).padStart(8,'0')}-1111-4111-8111-111111111111`, sha = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
@@ -13,7 +11,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 async function settle() { for(let i=0;i<3;i++){await flushDialogs();await new Promise(resolve=>setTimeout(resolve,2));} }
 async function harness(options={}) {
  const context={editable:true,dirty:false,creating:false,busy:false,visible:true,session:'one',sourceToken:'one',sceneId:id(1),...options.context},calls=[],applied=[],busy=[],languages=[];let catalog={worldId:'world:'+'a'.repeat(64),baseRevision:sha('base'),scenes:[1,2].map(n=>({id:id(n),title:'Scene '+n,path:`documents/scenes/${n}.json`,version:sha('scene'+n)})),documents:[],defaults:{documentsPath:'documents',documentType:'document',documentTypes:[{id:'document',label:'文档'}]}},documents=new Map(),saveGate=null;
- const h=await dialogHarness('app-project-assembly',{crypto:webcrypto,inspectProjectAssembly,validateProjectAssembly:value=>validateProjectAssembly(copy(value)),getCreatePathError,onLanguageChange:fn=>languages.push(fn)});
+ const h=await dialogHarness('app-project-assembly',{onLanguageChange:fn=>languages.push(fn)});
  if(options.t)h.runtime.t=options.t;
  const persist=(payload)=>{const documentId=payload.documentId||id(90),value=JSON.parse(payload.content.replace(/^\uFEFF/,'')),row={worldId:catalog.worldId,baseRevision:sha('next'),id:documentId,path:payload.sourcePath||documents.get(documentId)?.path,documentType:payload.documentType||'document',title:value.title,version:sha(payload.content),valid:true,diagnostics:[],content:payload.content,definition:value};documents.set(documentId,row);catalog.baseRevision=row.baseRevision;catalog.documents=[copy(row)];return copy(row);};
  const controller=h.runtime.setupProjectAssembly({getContext:()=>context,requestInputMapCreation:options.requestInputMapCreation,setBusy:value=>busy.push(value),request:async payload=>{calls.push(copy(payload));if(options.request)return options.request(payload);if(payload.action==='assembly-list')return copy(catalog);if(payload.action==='assembly-load')return copy(documents.get(payload.documentId));saveGate=deferred();return saveGate.promise;},applied:async value=>{applied.push(copy(value));await options.applied?.(value);}});

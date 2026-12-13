@@ -3,8 +3,8 @@ import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { canonicalJson, createWorldProjection } from '../../engine/world-projection.mjs';
-import { createBuildTargetPlan, buildTargetIdentity, scenePlans, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
+import { canonicalJson } from '../../engine/world-projection.mjs';
+import { buildTargetIdentity, scenePlans, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
 import { createSceneRuntimeObservation } from '../../engine/scene-runtime-query.mjs';
 import { createProjectRuntimeObservation } from '../../engine/project-runtime-query.mjs';
 import { createProjectCausalAnchors } from '../../engine/project-causal-anchors.mjs';
@@ -20,6 +20,7 @@ import { resolveContainedPath } from '../lib/contained-path.mjs';
 import { resolveAssetRoot } from '../lib/workspace.mjs';
 import { DEFAULT_EXECUTION_BACKEND, createExecutionBackendRegistry, assertBackendOperation,
   executionAdapterFingerprint, validateGeneratedExecutionProject, executionPhaseDiagnostics, attachFrozenDiagnosticSources } from './node-execution-backends.mjs';
+import { readFrozenProjectBuild } from './node-frozen-project.mjs';
 import { createBackendProjectManifest } from './node-backend-project.mjs';
 import { PROJECT_RETENTION_PIN, createProjectRetentionPin, pinProjectFile } from './node-backend-project-retention.mjs';
 import { validateGameProgressProfile, gameProgressIdentity } from '../../engine/game-progress.mjs';
@@ -28,6 +29,8 @@ import { GAME_PROGRESS_RUNTIME_CAPABILITY, validateGameProgressRuntimeAnchor, se
 import { startGameProgressRuntimeService } from '../lib/game-progress-runtime-service.mjs';
 import { appStoragePaths } from '../lib/app-storage.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
+
+export { readFrozenProjectBuild };
 
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const within = (root, target) => { const relative = path.relative(root, target); return relative === '' || relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative); };
@@ -203,25 +206,6 @@ export async function buildProject({ root, scene, targetId, godot, tool = godot,
     }
     return { ok: false, status, diagnostics: [item] };
   }
-}
-
-// Author suites need the same restored frozen semantics before scheduling any
-// member. This reads no author workspace and starts no tool or runtime session.
-export async function readFrozenProjectBuild(buildDirectory, { backendId, backendRegistry = createExecutionBackendRegistry(), signal } = {}) {
-  buildDirectory = await fs.realpath(buildDirectory);
-  const read = async (name, limit) => readBuildFile(await resolveContainedPath(buildDirectory, path.join(buildDirectory, name)), limit, signal);
-  const build = JSON.parse(await read('build.json', 4 * 1024 * 1024));
-  const snapshot = JSON.parse(await read('snapshot.json', 80 * 1024 * 1024));
-  if (build.format !== 'viento-build-record' || build.schemaVersion !== 1 || build.status !== 'succeeded'
-    || typeof build.backend?.id !== 'string' || snapshot.format !== 'viento-build-snapshot' || snapshot.schemaVersion !== 1
-    || build.snapshotId !== `sha256:${buildHash(canonicalJson(snapshot))}`) throw buildError('runtime_build_invalid', 'Select a successful build with an intact snapshot.');
-  if (backendId !== undefined && backendId !== build.backend.id) throw buildError('runtime_backend_changed', 'The selected execution backend differs from this frozen build.');
-  const adapter = backendRegistry.resolve(build.backend.id);
-  const projection = await createWorldProjection(snapshot.source, { digest: buildHash });
-  const restored = createBuildTargetPlan({ source: snapshot.source, projection }, buildTargetIdentity(snapshot.plan)?.objectId);
-  if (!restored.ok || canonicalJson(restored.plan) !== canonicalJson(snapshot.plan)
-    || restored.plan.resources.reduce((sum, item) => sum + item.size, 0) > 128 * 1024 * 1024) throw buildError('runtime_build_invalid', 'The frozen build target plan is invalid.');
-  return { buildDirectory, build, snapshot, adapter, plan:restored.plan };
 }
 
 // Trusted host configuration is captured before the first await. Runtime HTTP

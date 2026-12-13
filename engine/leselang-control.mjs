@@ -84,11 +84,61 @@ export const LESELANG_FILM_OPERATIONS = Object.freeze([
   operation('studio.film.clip.split', { episode_object_id: 'string', clip_id: 'string', at: 'integer' }, 'string'),
   operation('studio.film.cut.frame', { episode_object_id: 'string', cut_id: 'string', frame: 'integer' }, 'string'),
   operation('studio.film.cut.audio.page', { episode_object_id: 'string', cut_id: 'string', frame: 'integer', offset: 'integer' }, 'string_list'),
+  operation('studio.film.cue.summary', { episode_object_id: 'string', cut_id: 'string', cue_id: 'string' }, 'string'),
+  operation('studio.film.cue.mix', { episode_object_id: 'string', cue_id: 'string', gain_percent: 'integer',
+    muted: 'boolean', fade_in_ms: 'integer', fade_out_ms: 'integer' }, 'string'),
+  operation('studio.film.audio.page', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  // The native registry accepts at most eight typed inputs per operation.
+  operation('studio.film.audio.put', { episode_object_id: 'string', audio_clip_id: 'string', kind: 'string',
+    asset_id: 'string', start_frame: 'integer', source_in: 'integer', source_out: 'integer' }, 'string'),
+  operation('studio.film.audio.mix', { episode_object_id: 'string', audio_clip_id: 'string', gain_percent: 'integer',
+    muted: 'boolean', fade_in_ms: 'integer', fade_out_ms: 'integer' }, 'string'),
+  operation('studio.film.audio.remove', { episode_object_id: 'string', audio_clip_id: 'string' }, 'string'),
+  operation('studio.film.audio.mute', { episode_object_id: 'string', kind: 'string', muted: 'boolean' }, 'string'),
+  operation('studio.film.layers.page', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.layer.text', { episode_object_id: 'string', layer_id: 'string', kind: 'string', text: 'string',
+    start_frame: 'integer', end_frame: 'integer' }, 'string'),
+  operation('studio.film.layer.media', { episode_object_id: 'string', layer_id: 'string', kind: 'string', asset_id: 'string',
+    start_frame: 'integer', end_frame: 'integer', source_in: 'integer', fit: 'string' }, 'string'),
+  operation('studio.film.layer.place', { episode_object_id: 'string', layer_id: 'string', x: 'integer', y: 'integer',
+    width: 'integer', height: 'integer', opacity: 'integer' }, 'string'),
+  operation('studio.film.layer.style', { episode_object_id: 'string', layer_id: 'string', font_size: 'integer',
+    color: 'string', backdrop: 'boolean' }, 'string'),
+  operation('studio.film.layer.move', { episode_object_id: 'string', layer_id: 'string', direction: 'string' }, 'string'),
+  operation('studio.film.layer.remove', { episode_object_id: 'string', layer_id: 'string' }, 'string'),
+]);
+// Keep the full 32-operation Film catalog stable. Motion reuses the same
+// saved-cut queries and gives each easing its own eight-input signature.
+export const LESELANG_FILM_MOTION_SCOPE = 'film-motion';
+export const isLeselangFilmScope = scope => scope === LESELANG_FILM_SCOPE || scope === LESELANG_FILM_MOTION_SCOPE;
+const motionReads = new Set(['studio.film.episodes.page', 'studio.film.cuts.page', 'studio.film.cut.summary',
+  'studio.film.cut.diagnostics', 'studio.film.clips.page', 'studio.film.clip.summary', 'studio.film.cut.frame',
+  'studio.film.layers.page']);
+const keyframeParameters = { episode_object_id: 'string', layer_id: 'string', offset: 'integer',
+  x: 'integer', y: 'integer', width: 'integer', height: 'integer', opacity: 'integer' };
+export const LESELANG_FILM_MOTION_OPERATIONS = Object.freeze([
+  ...LESELANG_FILM_OPERATIONS.filter(row => motionReads.has(row.name)),
+  operation('studio.film.keyframes.page', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.transitions.page', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.poses.page', { episode_object_id: 'string', cut_id: 'string', frame: 'integer', offset: 'integer' }, 'string_list'),
+  operation('studio.film.keyframe.linear', keyframeParameters, 'string'),
+  operation('studio.film.keyframe.smooth', keyframeParameters, 'string'),
+  operation('studio.film.keyframe.hold', keyframeParameters, 'string'),
+  operation('studio.film.keyframe.remove', { episode_object_id: 'string', layer_id: 'string', offset: 'integer' }, 'string'),
+  operation('studio.film.transition.put', { episode_object_id: 'string', clip_id: 'string', kind: 'string',
+    duration_frames: 'integer', tail: 'string' }, 'string'),
+  operation('studio.film.transition.remove', { episode_object_id: 'string', clip_id: 'string' }, 'string'),
+  operation('studio.film.render.plan', { episode_object_id: 'string' }, 'string'),
+  operation('studio.film.render.status', { episode_object_id: 'string', job_id: 'string' }, 'string'),
+  operation('studio.film.reviews.page', { episode_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.review.compare', { episode_object_id: 'string', left_index: 'integer', right_index: 'integer' }, 'string'),
+  operation('studio.film.delivery.plan', { episode_object_id: 'string' }, 'string'),
 ]);
 export function leselangWorldReadOperations(scope) {
   if (scope === LESELANG_ACTION_SCOPE) return LESELANG_ACTION_OPERATIONS;
   if (scope === LESELANG_MENU_SCOPE) return LESELANG_MENU_OPERATIONS;
   if (scope === LESELANG_FILM_SCOPE) return LESELANG_FILM_OPERATIONS;
+  if (scope === LESELANG_FILM_MOTION_SCOPE) return LESELANG_FILM_MOTION_OPERATIONS;
 }
 export const isLeselangWorldReadScope = scope => leselangWorldReadOperations(scope) !== undefined;
 export const LESELANG_TASK_OPERATIONS = Object.freeze([
@@ -173,11 +223,13 @@ export function leselangObject(snapshot, id) {
   if (!object) throw leselangError('leselang_object_missing', 'The saved object is unavailable.', 404);
   return object;
 }
-export function leselangPage(items, offset) {
+export function leselangPage(items, offset, encode = item => item) {
   if (typeof offset !== 'bigint' || offset < 0n || offset > 18446744073709551615n) invalid();
   if (offset >= BigInt(items.length)) return [];
   const result = []; let bytes = 0;
-  for (const value of items.slice(Number(offset), Number(offset) + LESELANG_LIMITS.page)) {
+  const end = Math.min(items.length, Number(offset) + LESELANG_LIMITS.page);
+  for (let index = Number(offset); index < end; index++) {
+    const value = encode(items[index], index);
     leselangText(value);
     const length = encoder.encode(value).length;
     if (bytes + length > LESELANG_LIMITS.scalarBytes) break;

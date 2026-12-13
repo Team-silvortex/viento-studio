@@ -1,5 +1,10 @@
 // A linear picture edit on an explicit sequence time base. The plan is only
 // sampled when generating a cut. Saved edits never reflow with the storyboard.
+import { orderFilmTransitions, validateFilmMotion } from './film-motion.mjs';
+import { filmLayerIssues, validateFilmLayers } from './film-layers.mjs';
+import { validateFilmAudio, filmAudioIssues } from './film-audio-tracks.mjs';
+import { filmMixIssues, validateFilmMix } from './film-mix.mjs';
+
 export const FILM_RATES = Object.freeze([[24,1],[25,1],[30,1],[50,1],[60,1],[24000,1001],[30000,1001],[60000,1001]]
   .map(([numerator, denominator]) => Object.freeze({ numerator, denominator })));
 export const FILM_CUT_LIMITS = Object.freeze({ versions: 128, clips: 512, sourceFrames: 60 * 86400 });
@@ -19,9 +24,13 @@ function checkRate(rate) {
   if (!FILM_RATES.some(r => r.numerator === rate.numerator && r.denominator === rate.denominator)) fail('rate');
 }
 function validateCut(cut) {
-  shape(cut, ['id','parentId','planFingerprint','rate','clips']);
+  const optional = ['mix', 'audioTracks', 'layers', 'keyframes', 'transitions'].filter(k => cut && Object.hasOwn(cut, k));
+  shape(cut, ['id','parentId','planFingerprint','rate','clips', ...optional]);
+  if (optional.includes('layers')) validateFilmLayers(cut.layers);
+  if (optional.includes('mix')) validateFilmMix(cut.mix);
   if (!id(cut.id) || (cut.parentId !== '' && !id(cut.parentId)) || !revision(cut.planFingerprint)) fail('shape');
   checkRate(cut.rate);
+  if (optional.includes('audioTracks')) validateFilmAudio(cut.audioTracks, cut.rate);
   if (!Array.isArray(cut.clips) || !cut.clips.length || cut.clips.length > FILM_CUT_LIMITS.clips) fail('limit');
   const seen = new Set();
   for (const clip of cut.clips) {
@@ -32,6 +41,7 @@ function validateCut(cut) {
     if (!Number.isSafeInteger(clip.sourceIn) || !Number.isSafeInteger(clip.sourceOut)
       || clip.sourceIn < 0 || clip.sourceOut <= clip.sourceIn || clip.sourceOut > FILM_CUT_LIMITS.sourceFrames) fail('range');
   }
+  validateFilmMotion(cut);
   return cut;
 }
 
@@ -54,7 +64,13 @@ export function nextFilmCut(edited, parent = null) {
   const index = parent ? Number(parent.id.slice(1)) + 1 : 1;
   if (!Number.isSafeInteger(index) || index < 1 || index > FILM_CUT_LIMITS.versions) fail('limit');
   return validateCut({ ...edited, id: number('C', index), parentId: parent?.id ?? '',
-    rate: { ...edited.rate }, clips: edited.clips.map(clip => ({ ...clip })) });
+    rate: { ...edited.rate }, clips: edited.clips.map(clip => ({ ...clip })),
+    ...(edited.keyframes && { keyframes: edited.keyframes.map(key => ({ ...key })) }),
+    ...(edited.transitions && { transitions: edited.transitions.map(row => ({ ...row })) }),
+    ...(edited.layers && { layers: edited.layers.map(layer => ({ ...layer })) }),
+    ...(edited.mix && { mix: edited.mix.map(row => ({ ...row })) }),
+    ...(edited.audioTracks && { audioTracks: edited.audioTracks.map(track =>
+      ({ ...track, clips: track.clips.map(clip => ({ ...clip })) })) }) });
 }
 
 // Round cumulative boundaries once, not every duration independently. A very
@@ -110,7 +126,8 @@ export function editFilmCut(cut, command, directory) {
       break;
     default: fail('shape');
   }
-  return validateCut({ ...cut, rate: { ...cut.rate }, clips });
+  return validateCut({ ...cut, rate: { ...cut.rate }, clips,
+    ...(cut.transitions && { transitions: orderFilmTransitions(clips, cut.transitions) }) });
 }
 
 export function inspectFilmCut(cut, handoff, directory) {
@@ -118,7 +135,9 @@ export function inspectFilmCut(cut, handoff, directory) {
   const issues = [];
   const shots = new Set(handoff.episode.shots.map(shot => shot.id));
   const assets = new Map(directory.assets.map(item => [item.id, item]));
+  issues.push(...filmLayerIssues(cut, assets));
   if (cut.planFingerprint !== handoff.fingerprint) issues.push({ code: 'stale', path: '/planFingerprint' });
+  else issues.push(...filmMixIssues(cut, handoff.episode.cues), ...filmAudioIssues(cut, handoff.episode, assets));
   cut.clips.forEach((clip, index) => {
     if (!shots.has(clip.shotId)) issues.push({ code: 'shot', path: '/clips/' + index + '/shotId' });
     if (!clip.assetId) return;

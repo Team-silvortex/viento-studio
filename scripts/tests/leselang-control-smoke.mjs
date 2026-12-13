@@ -1,4 +1,5 @@
-import { LESELANG_OPERATIONS, LESELANG_MENU_OPERATIONS, LESELANG_FILM_OPERATIONS } from '../../engine/leselang-control.mjs';
+import { LESELANG_OPERATIONS, LESELANG_MENU_OPERATIONS, LESELANG_FILM_OPERATIONS,
+  LESELANG_FILM_MOTION_OPERATIONS } from '../../engine/leselang-control.mjs';
 // Actual Chrome -> Studio transport -> native Rust Lese worker -> saved World.
 // This smoke uses a disposable synthetic registered workspace, never a user's
 // project or installed application. Evidence output must be a new /tmp folder.
@@ -105,6 +106,42 @@ try {
   assert.deepEqual(episodes.result.value, []); assert.deepEqual(await fingerprints(), before);
   report.steps.push('The Film catalog runs episode discovery in the native worker, returning an empty list on a non-film project.');
   await screenshot('film-1440.png');
+  await input('#leselangControlScope', 'film-motion', 'change'); await enabled('#leselangControlRun');
+  const motion = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)");
+  assert.equal(motion.control.scope, 'film-motion'); assert.deepEqual(motion.operations, LESELANG_FILM_MOTION_OPERATIONS);
+  assert.equal(await evaluate("document.querySelector('#leselangControlApply').hidden"), true);
+  await click('#leselangControlRun'); await enabled('#leselangControlRun');
+  assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#leselangControlResult').textContent).result.value"), []);
+  await input('#leselangControlExample', 'keyframeSmooth', 'change'); await click('#leselangControlLoadExample');
+  assert.match(await evaluate("document.querySelector('#leselangControlSource').value"), /film\.keyframe\.smooth\(/);
+  report.motion = { operations: motion.operations.length, render: motion.control.operations.filter(row => row.name.startsWith('studio.film.render.')) };
+  // A host without a codec still offers saved review and delivery inspection.
+  const renderEnabled = await evaluate("(await (await fetch('/api/capabilities')).json()).filmRender");
+  assert.equal(typeof renderEnabled, 'boolean');
+  assert.deepEqual(report.motion.render.map(row => [row.name, row.effect, row.available]),
+    [['studio.film.render.plan', 'read', true], ['studio.film.render.status', 'read', renderEnabled]]);
+  for (const [example, method, args] of [['renderPlan', 'plan', { episode_object_id:'' }], ['renderStatus', 'status', { episode_object_id:'', job_id:'' }]]) {
+    await input('#leselangControlExample', example, 'change'); await click('#leselangControlLoadExample');
+    await wait(() => evaluate("document.querySelector('#leselangControlSource').value.includes('studio.film.render." + method + "(')"), example);
+    assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#leselangControlArguments').value)"), args);
+    assert.equal(await evaluate("document.querySelector('#leselangControlApply').hidden"), true);
+  }
+  await screenshot('film-render-1440.png');
+  assert.deepEqual(await fingerprints(), before);
+  report.motion.delivery = motion.control.operations.slice(-3);
+  assert.deepEqual(report.motion.delivery.map(row => [row.name, row.effect, row.available]), [
+    ['studio.film.reviews.page', 'read', true], ['studio.film.review.compare', 'read', true],
+    ['studio.film.delivery.plan', 'read', true],
+  ]);
+  for (const [example, method] of [['reviewsPage', 'reviews.page'], ['reviewCompare', 'review.compare'], ['deliveryPlan', 'delivery.plan']]) {
+    await input('#leselangControlExample', example, 'change'); await click('#leselangControlLoadExample');
+    await wait(() => evaluate("document.querySelector('#leselangControlSource').value.includes('studio.film." + method + "(')"), example);
+    assert.deepEqual(await evaluate("JSON.parse(document.querySelector('#leselangControlArguments').value)"), { episode_object_id:'' });
+    assert.equal(await evaluate("document.querySelector('#leselangControlApply').hidden"), true);
+  }
+  await screenshot('film-delivery-1440.png');
+  assert.deepEqual(await fingerprints(), before);
+  report.steps.push('Film motion lists saved episodes and exposes ' + motion.operations.length + ' operations. Keyframe, render, review history, comparison and delivery plan examples load without an Apply action.');
   await input('#leselangControlScope', 'world', 'change'); await enabled('#leselangControlRun');
   assert.equal(await evaluate("document.querySelector('#leselangControlSource').value"), 'fn main() = studio.world.summary()');
   assert.equal(await evaluate("document.querySelector('#leselangControlReport').hidden"), true);

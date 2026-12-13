@@ -1,0 +1,113 @@
+{
+  "history": {
+    "source": "fn main(id: string) = studio.film.reviews.page(episode_object_id: id, offset: 0)",
+    "status": "verified",
+    "values": [
+      {
+        "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+        "index": 0,
+        "cutId": "",
+        "assetId": "f7a36361-964f-4f2a-a1b4-454beb1245d2",
+        "assetRevision": "sha256:e71c15c3caef3a8e410db98e19d658fa2bf1f5f5a3df975230dfe5d9544a1eeb",
+        "decision": "candidate",
+        "version": "v1",
+        "fingerprint": "sha256:4a85c6ddee3c0880ed7a6b3d46b11671165569cc727957634a03169bcc277cac",
+        "current": false,
+        "available": true
+      },
+      {
+        "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+        "index": 1,
+        "cutId": "C006",
+        "assetId": "a4191c28-617a-4258-9495-1f7524d79eef",
+        "assetRevision": "sha256:8ab0bf9f69574c429d5d7f1f5cc7ceb0fdffd1808c9897e275327cd15824c869",
+        "decision": "candidate",
+        "version": "v1",
+        "fingerprint": "sha256:f71867b68c43742c845ab2f43ccd3609c0f6dedd03d5d45936a0554e159e5206",
+        "current": false,
+        "available": true
+      },
+      {
+        "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+        "index": 2,
+        "cutId": "C007",
+        "assetId": "880590c3-3d79-471d-9853-8b62f4969283",
+        "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+        "decision": "candidate",
+        "version": "v1",
+        "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+        "current": false,
+        "available": true
+      },
+      {
+        "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+        "index": 3,
+        "cutId": "C007",
+        "assetId": "880590c3-3d79-471d-9853-8b62f4969283",
+        "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+        "decision": "approved",
+        "version": "v1",
+        "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+        "current": false,
+        "available": true
+      },
+      {
+        "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+        "index": 4,
+        "cutId": "C007",
+        "assetId": "880590c3-3d79-471d-9853-8b62f4969283",
+        "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+        "decision": "master",
+        "version": "v1",
+        "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+        "current": true,
+        "available": true
+      }
+    ]
+  },
+  "pair": {
+    "source": "fn main(id: string) = studio.film.review.compare(episode_object_id: id, left_index: 1, right_index: 2)",
+    "status": "verified",
+    "values": {
+      "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+      "left": {
+        "index": 1,
+        "cutId": "C006",
+        "assetId": "a4191c28-617a-4258-9495-1f7524d79eef",
+        "assetRevision": "sha256:8ab0bf9f69574c429d5d7f1f5cc7ceb0fdffd1808c9897e275327cd15824c869",
+        "decision": "candidate",
+        "version": "v1",
+        "fingerprint": "sha256:f71867b68c43742c845ab2f43ccd3609c0f6dedd03d5d45936a0554e159e5206",
+        "current": false,
+        "available": true
+      },
+      "right": {
+        "index": 2,
+        "cutId": "C007",
+        "assetId": "880590c3-3d79-471d-9853-8b62f4969283",
+        "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+        "decision": "candidate",
+        "version": "v1",
+        "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+        "current": false,
+        "available": true
+      },
+      "sameMovie": false,
+      "sameEdit": false
+    }
+  },
+  "plan": {
+    "source": "fn main(id: string) = studio.film.delivery.plan(episode_object_id: id)",
+    "status": "verified",
+    "values": {
+      "sourceRevision": "sha256:fb26cdb1d2f8bd535675aab945c744c0c559733b9c432aa0ee226bb11b3c4150",
+      "eligible": true,
+      "cutId": "C007",
+      "fingerprint": "sha256:20a9021b458fb808056a7366d331b5d2257dc9d263508d63edfcdb3ff333b2ee",
+      "decision": "master",
+      "assetId": "880590c3-3d79-471d-9853-8b62f4969283",
+      "assetRevision": "sha256:3b1c266184ef93e1ded2de7daca2f2a2563eac47911e42b4e1f139ca85a81753",
+      "reviewCount": 3
+    }
+  }
+}

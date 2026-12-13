@@ -22,15 +22,7 @@ async function languageHarness(overrides = {}) {
     writeDoc: async (payload) => { writes.push(payload); return { version: '2' }; },
     ...overrides,
   });
-  const helpers = stripImports(await fs.readFile(new URL('../../web/modules/app-helpers.js', import.meta.url), 'utf8'))
-    .replace(/export\s*\{[^}]+\};\s*$/, '');
-  Object.assign(h.runtime, vm.runInContext(`(() => { ${helpers}\nreturn { getVisibleDocs, getHeroDisplayDocs, getSearchIndex, getTabCounts, renderTabs, getDisplayCategory, groupDocs }; })()`, h.runtime));
-  // The actual settings, i18n, filtering, load and editor controllers share one
-  // DOM. Only network, catalog presentation and file I/O are simulated.
-  for (const name of ['renderHeroBanner', 'renderSectionCards', 'renderGallery', 'markActiveItem',
-    'updateLeftPanelStatsFromGroups', 'resetDocListButtonCache']) h.runtime[name] = () => {};
-  h.runtime.getHeroImagesForDisplay = () => [];
-  h.runtime.renderList = () => { ui.element('docList').textContent = 'catalog fixture'; return {}; };
+  // The editor and directory share the settings controller and translated DOM.
   h.runtime.formatTime = (value) => value || '';
   h.runtime.logRuntimeErrorOrMessage = (_label, error) => { errors.push(error.message); return error.message; };
   h.runtime.rebuildIndexForDoc = async () => {};

@@ -1,3 +1,4 @@
+import { createProjectTaskReader } from './project-task-reader.mjs';
 import { createScenePhysics2DSpaceService } from './scene-physics2d-space-service.mjs';
 import { createScriptUsageService } from './script-usage-service.mjs';
 import { createSceneAnimationUsageService } from './scene-animation-usage-service.mjs';
@@ -46,7 +47,7 @@ import { sceneAuthoringHost } from '../../engine/scene-authoring-availability.mj
 import { createProjectBuildService } from './project-build-service.mjs';
 import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs';
 import { createScenePreviewService } from './scene-preview-service.mjs';
-import { createFilmEpisodeService } from './film-episode-service.mjs';
+import { createFilmHost } from './film-host.mjs';
 import { createLeselangService } from './leselang-service.mjs';
 import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
 import { gameProgressIdentity, validateGameProgressIdentity } from '../../engine/game-progress.mjs';
@@ -138,25 +139,12 @@ function createDocumentService(options = {}) {
     }
     return read({ signal: request.signal });
   };
-  const filmEpisode = createFilmEpisodeService(PROJECT_ROOT);
-  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand, filmEpisode,
+  const film = createFilmHost(PROJECT_ROOT, options);
+  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand, ...film.controls,
     canReadProgress: () => progressStore !== null,
     queryProgressSnapshot: progressQuery(progressStore?.read),
     queryProgressRecovery: progressStore ? progressQuery(progressStore.reviewRecovery) : undefined,
-    queryTaskOutput: request => {
-      if (request.type === 'current') return projectBuild.currentTask();
-      if (request.type === 'diagnostic') return projectBuild.readDiagnostic(request.jobId, request.index);
-      if (request.type === 'diagnosticChanges') return projectBuild.readDiagnosticChanges(request.jobId, request.previousJobId);
-      if (request.type === 'diagnosticSources') return projectBuild.readDiagnosticSources(request.jobId, request.previousJobId);
-      if (request.type === 'diagnosticIndices') {
-        const { jobId, previousJobId, change, severity, sourcePath } = request;
-        return projectBuild.readDiagnosticIndices(jobId, { previousJobId, change, severity,
-          ...(sourcePath === undefined ? {} : { sourcePath }) });
-      }
-      if (request.type !== 'summary' && request.type !== 'logs') throw new TypeError('Invalid trusted task inspection.');
-      return projectBuild.readOutput({ jobId: request.jobId, logAfter: request.logAfter ?? 0, eventAfter: 0,
-        logLimit: request.type === 'logs' ? 256 : 0, eventLimit: 0 });
-    },
+    queryTaskOutput: createProjectTaskReader(projectBuild),
     canReadTasks: () => projectBuildEnabled === true,
     inspectBehaviorCreation: payload => sceneBehaviorCreation.inspect(payload),
     inspectPhysics2DCreation: payload => scenePhysics2DCreation.inspect(payload),
@@ -170,6 +158,7 @@ function createDocumentService(options = {}) {
       sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioDirectory: true, sceneAnimationDirectory: true,
       sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true,
       scenePhysics2DTargets: true, scenePhysics2DSpace: true, projectBuild: projectBuildEnabled,
+      ...film.capabilities(),
       scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true };
   }
 
@@ -352,7 +341,7 @@ function createDocumentService(options = {}) {
     sceneBehaviorCreation,
     sceneAudioCreation,
     sceneAudioDirectory,
-    filmEpisode,
+    ...film.services,
     sceneBehaviorReferenceDirectory,
     sceneAnimationDirectory,
     sceneAudioUsage,

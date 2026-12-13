@@ -29,7 +29,7 @@ async function setup(t, cuts = [], plan = handoff) {
   document.body.append(container);
   const edits = [], pending = [], history = [];
   let lang = {};
-  const api = setupFilmTimeline({ container, episode: { ...episode, cuts }, directory, handoff: plan,
+  const api = setupFilmTimeline({ container, episode: { ...plan.episode, cuts }, directory, handoff: plan,
     translate: (key, ...args) => (lang[key] || key).replace(/\{(\d+)\}/g, (_, i) => args[i]),
     onChange: item => edits.push(item), onPending: flag => pending.push(flag), onHistory: flag => history.push(flag) });
   t.after(() => api.dispose());
@@ -184,6 +184,86 @@ test('changed media must be explicitly rebound and stale storyboard versions can
 
 test('timeline messages have English and Japanese counterparts', async () => {
   const raw = await readFile(new URL('../../web/modules/app-film-timeline.js', import.meta.url), 'utf8');
+  for (const [, key] of raw.matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)) {
+    assert.ok(en[key], 'en ' + key); assert.ok(ja[key], 'ja ' + key);
+  }
+});
+
+const recorded = { ...episode, cues: [
+  { ...episode.cues[0], id:'talk', assetId:'audio' },
+  { ...episode.cues[0], id:'echo', assetId:'audio', startMs:250 },
+  { ...episode.cues[0], id:'note' },
+] };
+
+test('mix changes lock tentative trims, navigation and playback, then stage exactly one edit', async t => {
+  const h = await setup(t, [cut], { ...handoff, episode: recorded });
+  const player = id => h.container.querySelector('#filmPlay' + id);
+  h.click('MixOpen');
+  assert.deepEqual(h.el('MixCue').children.map(opt => opt.value), ['talk','echo']);
+  h.set('MixCue', 'echo');
+  h.set('MixGain', 201);
+  assert.equal(h.el('MixGain').getAttribute('aria-invalid'), 'true');
+  h.set('MixGain', '50');
+  h.set('MixIn', '250');
+  h.set('MixOut', '1');
+  h.el('MixIn').focus();
+  for (const locale of [en, ja, {}]) {
+    h.locale(locale);
+    assert.equal(h.el('MixIn').value, '250');
+    assert.equal(h.el('MixIn').ownerDocument.activeElement, h.el('MixIn'));
+    assert.equal(h.el('MixOut').getAttribute('aria-invalid'), 'true');
+    assert.ok(h.el('MixHint').textContent.includes('250'));
+    for (const id of ['MixOpen','MixLocate','MixApply','Version','Generate','Undo','MixCue','Clip1','In','Out','SetLast','Split']) {
+      assert.ok(h.el(id).disabled, id);
+    }
+    for (const id of ['Toggle','Seek','Edit']) assert.ok(player(id).disabled, id);
+  }
+  assert.equal(h.edits.length, 0);
+  h.set('MixOut', 0);
+  assert.ok(!h.el('MixApply').disabled);
+  h.click('MixApply');
+  assert.deepEqual(h.pending, [true,false]);
+  assert.equal(h.edits.length, 1);
+  assert.deepEqual(h.edits[0].mix, [{cueId:'echo', gainPercent:50, muted:false, fadeInMs:250, fadeOutMs:0}]);
+  assert.equal(h.el('MixCue').value, 'echo');
+  assert.equal(h.el('MixGain').value, '50');
+  h.set('MixCue','talk');
+  assert.equal(h.el('MixGain').value, '100');
+  h.click('Undo');
+  assert.equal(h.edits.at(-1), null);
+  assert.equal(cut.mix, undefined);
+});
+
+test('trimmed-out cues keep their mix through undo and only visible cues can be located', async t => {
+  const h = await setup(t, [cut], { ...handoff, episode: recorded });
+  h.click('MixOpen');
+  h.set('MixIn', 90);
+  h.click('MixApply');
+  h.set('In', 15);
+  for (const id of ['MixGain','MixIn','MixReset','MixLocate','MixCue']) assert.ok(h.el(id).disabled);
+  h.click('Trim');
+  assert.ok(h.el('MixLocate').disabled);
+  assert.match(h.el('MixHint').textContent, /已被裁掉/);
+  assert.equal(h.edits.at(-1).mix[0].fadeInMs, 90);
+  h.click('Undo');
+  assert.ok(!h.el('MixLocate').disabled);
+  h.click('MixReset'); h.click('MixCancel');
+  assert.equal(h.el('MixIn').value, '90');
+  const prior = h.el('MixReset');
+  h.set('Version','C001');
+  prior.click();
+  assert.equal(h.el('MixIn').value, '0');
+  assert.ok(h.el('MixReset').disabled);
+  h.set('Version','current');
+  assert.equal(h.el('MixIn').value, '90');
+  h.click('MixReset'); h.click('MixApply');
+  assert.equal(h.edits.at(-1).mix, undefined);
+});
+
+test('no recorded audio means no mixer, and mixer text has both translations', async t => {
+  const h = await setup(t,[cut]);
+  assert.equal(h.el('MixOpen'),null);
+  const raw = await readFile(new URL('../../web/modules/app-film-mixer.js', import.meta.url), 'utf8');
   for (const [, key] of raw.matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)) {
     assert.ok(en[key], 'en ' + key); assert.ok(ja[key], 'ja ' + key);
   }

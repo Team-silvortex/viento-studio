@@ -1,37 +1,24 @@
+import { editorHarness } from './editor-harness.mjs';
+import { assertSpatialPorts, assertSourceInputBinding } from './helpers/editor-spatial-ports.mjs';
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import { createScene3DSourceLocation, scene3DSourceDisplaySelection } from '../../engine/scene3d-navigation.mjs';
+import { assertSceneIsolation, editorSceneFixture } from './helpers/editor-scene-fixture.mjs';
 
-const runtime = await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8');
-const source = runtime.slice(runtime.indexOf('let scene3DSourceReadEpoch'), runtime.indexOf('\nasync function applySceneCompositionOverrideDraft'));
 const sample = JSON.parse(await fs.readFile(new URL('../../examples/scene3d/scene.json', import.meta.url), 'utf8'));
 sample.name = '箱🦊\r\nSample'; sample.objects[0].name = '🦊 Object';
 const original = '\ufeff' + JSON.stringify(sample, null, '\t').replaceAll('\n', '\r\n') + '\r\n \t', target = sample.objects[0].instanceId;
-const display = content => content.replace(/\r\n|\r/g, '\n');
+
 function fixture() {
-  let content = original, doc = { path: 'scene', _sourceCachedText: original }, busy = false, editable = true, gate = null;
-  const state = { isEditing: true, isCreating: false, editInputMode: 'source', activeEditPath: 'scene', activeEditSource: 'documents/scene.json', editHasUnsavedChanges: false };
-  const editor = { value: display(original), selectionStart: 7, selectionEnd: 13, scrollTop: 51, clientHeight: 200, focusCount: 0, scrollCount: 0,
-    setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }, focus() { this.focusCount++; }, scrollIntoView() { this.scrollCount++; } };
-  const statuses = [], context = vm.createContext({ state, editorLoadToken: 3, scenePreviewDraftEpoch: 7, sourceNavigationToken: 2,
-    editSessionBaselineContent: original, editSessionVersion: 'original-version', editEditorEl: editor, createScene3DSourceLocation, scene3DSourceDisplaySelection,
-    getCurrentEditContent: () => content, getActiveDoc: () => doc, isEditModeActive: () => editable, isEditorBusy: () => busy,
-    canonicalizeSourcePath: value => value || '', getComputedStyle: () => ({ lineHeight: '24px' }), t: (value, replacement) => value.replace('{0}', replacement),
-    setEditorStatus: value => statuses.push(value) });
-  vm.runInContext(source, context);
-  const read = context.getScene3DSourceSnapshot;
-  context.getScene3DSourceSnapshot = async () => { const snapshot = await read(); if (gate) await gate.promise; return snapshot; };
-  return { context, state, editor, statuses, content: () => content, doc: () => doc,
-    source: () => read(), locate: (snapshot, options = {}) => context.locateScene3DSource(snapshot, { instanceId: target, ...options }),
-    setContent(value) { content = value; editor.value = display(value); }, setDoc(value) { doc = value; }, setBusy(value) { busy = value; }, setEditable(value) { editable = value; },
-    block() { let release; const promise = new Promise(resolve => { release = resolve; }); gate = { promise, release }; }, release() { gate.release(); gate = null; } };
+  const h = editorSceneFixture(original);
+  h.locate = (snapshot, options = {}) => h.context.locateScene3DSource(snapshot, { instanceId: target, ...options });
+  return h;
 }
 const selection = h => [h.editor.selectionStart, h.editor.selectionEnd, h.editor.scrollTop, h.editor.focusCount];
 const unchanged = h => {
-  assert.equal(h.context.editSessionBaselineContent, original); assert.equal(h.context.editSessionVersion, 'original-version');
+  assert.equal(h.context.documentSession.baseline.content, original); assert.equal(h.context.documentSession.baseline.version, 'original-version');
   assert.equal(h.doc()._sourceCachedText, original); assert.equal(h.state.editHasUnsavedChanges, false);
 };
 
@@ -49,7 +36,7 @@ test('unsaved source is navigated exactly without normalizing bytes or saving it
   h.setContent(dirty); h.state.editHasUnsavedChanges = true;
   const receipt = await h.locate(await h.source()); assert.equal(receipt.located, true);
   assert.deepEqual(JSON.parse(dirty.slice(h.editor.selectionStart, h.editor.selectionEnd)), sample.objects[0]); assert.equal(h.content(), dirty);
-  assert.equal(h.context.editSessionBaselineContent, original); assert.equal(h.doc()._sourceCachedText, original); assert.equal(h.state.editHasUnsavedChanges, true);
+  assert.equal(h.context.documentSession.baseline.content, original); assert.equal(h.doc()._sourceCachedText, original); assert.equal(h.state.editHasUnsavedChanges, true);
 });
 
 test('stale bytes token path and caller-provided ranges are refused without moving the cursor', async () => {
@@ -68,24 +55,36 @@ test('stale bytes token path and caller-provided ranges are refused without movi
 test('cancel and all source owner replacements across actual readonly await leave selection untouched', async () => {
   for (const change of ['cancel', 'bytes', 'value', 'doc', 'load', 'epoch', 'request', 'baseline', 'version', 'busy', 'path', 'activePath', 'mode', 'editable', 'creating']) {
     const h = fixture(), snapshot = await h.source(), before = selection(h); let current = true;
-    h.block(); const pending = h.locate(snapshot, { isCurrent: () => current }); await Promise.resolve();
+    // Intervene in the same turn, before the real snapshot await can resume.
+    const pending = h.locate(snapshot, { isCurrent: () => current });
     if (change === 'cancel') current = false;
     if (change === 'bytes') h.setContent(original + ' ');
     if (change === 'value') h.editor.value += ' ';
     if (change === 'doc') h.setDoc({ ...h.doc() });
-    if (change === 'load') h.context.editorLoadToken++;
-    if (change === 'epoch') h.context.scenePreviewDraftEpoch++;
-    if (change === 'request') h.context.sourceNavigationToken++;
-    if (change === 'baseline') h.context.editSessionBaselineContent += ' ';
-    if (change === 'version') h.context.editSessionVersion = 'reloaded';
+    if (change === 'load') h.context.documentSession.token++;
+    if (change === 'epoch') h.context.documentSession.epoch++;
+    if (change === 'request') h.context.sourceNavigator.claim();
+    if (change === 'baseline') h.context.documentSession.baseline.content += ' ';
+    if (change === 'version') h.context.documentSession.baseline.version = 'reloaded';
     if (change === 'busy') h.setBusy(true);
     if (change === 'path') h.state.activeEditSource = 'documents/other.json';
     if (change === 'activePath') h.state.activeEditPath = 'other';
     if (change === 'mode') h.state.editInputMode = 'fields';
     if (change === 'editable') h.setEditable(false);
     if (change === 'creating') h.state.isCreating = true;
-    h.release(); assert.equal(await pending, false, change); assert.deepEqual(selection(h), before, change); assert.equal(h.statuses.length, 0);
+    assert.equal(await pending, false, change); assert.deepEqual(selection(h), before, change); assert.equal(h.statuses.length, 0);
   }
+});
+
+test('a new catalog generation invalidates old selections and pending focus even with identical source', async () => {
+  const h = fixture(), snapshot = await h.source();
+  const receipt = await h.locate(snapshot), before = selection(h);
+  h.state.generation++;
+  assert.equal(receipt.focus(), false);
+  assert.equal(await h.locate(snapshot), false);
+  assert.deepEqual(selection(h), before);
+  assert.deepEqual(h.writes, []);
+  assert.equal((await h.locate(await h.source())).located, true);
 });
 
 test('approval callbacks cannot change ownership at any of three gates and still authorize cursor movement', async () => {
@@ -104,11 +103,11 @@ test('returned focus is valid after modal approval closes but cannot steal focus
     const h = fixture(), result = await h.locate(await h.source());
     if (change === 'bytes') h.setContent(original + ' ');
     if (change === 'doc') h.setDoc({ ...h.doc() });
-    if (change === 'load') h.context.editorLoadToken++;
-    if (change === 'epoch') h.context.scenePreviewDraftEpoch++;
-    if (change === 'request') h.context.sourceNavigationToken++;
-    if (change === 'baseline') h.context.editSessionBaselineContent += ' ';
-    if (change === 'version') h.context.editSessionVersion = 'reloaded';
+    if (change === 'load') h.context.documentSession.token++;
+    if (change === 'epoch') h.context.documentSession.epoch++;
+    if (change === 'request') h.context.sourceNavigator.claim();
+    if (change === 'baseline') h.context.documentSession.baseline.content += ' ';
+    if (change === 'version') h.context.documentSession.baseline.version = 'reloaded';
     if (change === 'busy') h.setBusy(true);
     if (change === 'path') h.state.activeEditSource = 'documents/other.json';
     if (change === 'activePath') h.state.activeEditPath = 'other';
@@ -118,9 +117,9 @@ test('returned focus is valid after modal approval closes but cannot steal focus
 });
 
 test('new source-navigation requests supersede waiting requests even when the source bytes are identical', async () => {
-  const h = fixture(), snapshot = await h.source(); h.block(); const older = h.locate(snapshot);
-  await Promise.resolve(); const newer = h.locate(snapshot, { instanceId: sample.objects[1].instanceId });
-  h.release(); assert.equal(await older, false); const receipt = await newer; assert.equal(receipt.located, true);
+  const h = fixture(), snapshot = await h.source(); const older = h.locate(snapshot);
+  const newer = h.locate(snapshot, { instanceId: sample.objects[1].instanceId });
+  assert.equal(await older, false); const receipt = await newer; assert.equal(receipt.located, true);
   assert.deepEqual(JSON.parse(h.editor.value.slice(h.editor.selectionStart, h.editor.selectionEnd)), sample.objects[1]);
 });
 
@@ -128,26 +127,51 @@ test('ineligible active editor never grants selection or source write capability
   for (const change of [h => h.setEditable(false), h => h.setBusy(true), h => { h.state.activeEditPath = 'other'; }, h => { h.state.editInputMode = 'fields'; },
     h => { h.state.isCreating = true; }, h => { h.state.activeEditSource = 'documents/scene.md'; }]) {
     const h = fixture(), snapshot = await h.source(), before = selection(h); change(h);
+    assert.equal(await h.source(), null);
     assert.equal(await h.locate(snapshot), false); assert.deepEqual(selection(h), before); assert.equal(h.content(), original);
   }
 });
 
 test('readonly snapshot remains strict three-field and runtime port adds only selection navigation', async () => {
   const h = fixture(); assert.deepEqual(Object.keys(await h.source()).sort(), ['content', 'sourcePath', 'token']);
-  assert.match(runtime, /scene3d:\s*\{ getContext: scene3DSourceContext, getSource: getScene3DSourceSnapshot, locateSource: locateScene3DSource \}/);
-  assert.doesNotMatch(source, /fetch\s*\(|\.request\s*\(|applyDraft|saveEdit|setSourceEditorContent|setEditSessionClean|refreshEditSessionDirtyState|_sourceCachedText\s*=|WebGL|buildProject/);
+  await assertSpatialPorts();
+  await assertSceneIsolation();
 });
 
-test('ordinary source input refreshes independent views through the root without changing editor selection or granting write ports', () => {
-  const start = runtime.indexOf('function handleSourceInput() {'), end = runtime.indexOf('\nfunction handleCreatePathKeydown', start);
-  assert.ok(start > 0 && end > start);
-  assert.match(runtime, /editEditorEl\.addEventListener\('input', handleSourceInput\)/);
-  const handler = runtime.slice(start, end); let inSession = true, dirty = 0, refresh = 0;
-  const context = vm.createContext({ sourceIndentationController: null, sourcePositionController: null, sourceDiagnosticController: null, sourceSearchController: null, isInEditSession: () => inSession, refreshEditSessionDirtyState: () => { dirty++; },
-    studioSystem: { refreshMedia: () => { refresh++; } } });
-  vm.runInContext(handler + '\nthis.onInput = handleSourceInput;', context);
-  context.onInput(); assert.equal(dirty, 1); assert.equal(refresh, 1);
-  inSession = false; context.onInput(); assert.equal(dirty, 1); assert.equal(refresh, 1);
-  inSession = true; context.studioSystem = null; context.onInput(); assert.equal(dirty, 2); assert.equal(refresh, 1);
-  assert.doesNotMatch(handler, /getSource|locateSource|applyDraft|saveEdit|setSourceEditorContent|setSelectionRange|fetch|WebGL/);
+test('ordinary source input refreshes independent views through the root without changing editor selection or granting write ports', async () => {
+  await assertSourceInputBinding();
+  const writes = [];
+  const h = await editorHarness({ writeDoc: async request => writes.push(request) });
+  h.source.value = 'Source';
+  h.source.setSelectionRange(1, 4);
+  const context = h.runtime;
+  let dirty = 0, refresh = 0;
+  context.refreshEditSessionDirtyState = () => { dirty++; };
+  context.refreshMedia = () => { refresh++; };
+  vm.runInContext('studioSystem = { refreshMedia };', context);
+  h.state.isEditing = true;
+  context.handleSourceInput(); assert.equal(dirty, 1); assert.equal(refresh, 1);
+  h.state.isEditing = false;
+  context.handleSourceInput(); assert.equal(dirty, 1); assert.equal(refresh, 1);
+  h.state.isEditing = true;
+  vm.runInContext('studioSystem = null;', context);
+  context.handleSourceInput(); assert.equal(dirty, 2); assert.equal(refresh, 1);
+  assert.equal(h.source.value, 'Source');
+  assert.deepEqual([h.source.selectionStart, h.source.selectionEnd], [1, 4]);
+  assert.deepEqual(writes, []);
+  assert.doesNotMatch(context.handleSourceInput.toString(), /getSource|locateSource|applyDraft|saveEdit|setSourceEditorContent|setSelectionRange|fetch|WebGL/);
+});
+
+test('3D navigation respects intervening input and verifies ownership again after native focus', async () => {
+  const h = fixture(), snapshot = await h.source(), before = selection(h);
+  const pending = h.locate(snapshot); h.context.interaction++;
+  assert.equal(await pending, false); assert.deepEqual(selection(h), before);
+  const result = await h.locate(snapshot);
+  h.context.document.querySelector = () => ({});
+  assert.equal(result.focus(), false); assert.equal(h.editor.focusCount, 0);
+  h.context.document.querySelector = () => null;
+  h.editor.focus = () => { h.context.interaction++; h.editor.setSelectionRange(2, 3); };
+  assert.equal(result.focus(), false);
+  assert.deepEqual([h.editor.selectionStart, h.editor.selectionEnd], [2, 3]);
+  assert.equal(result.focus(), false);
 });

@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { assertScene3DRegistry } from './helpers/scene3d-registry.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -81,7 +82,7 @@ try {
 
  const decode=content=>JSON.parse(content.replace(/^\ufeff/,'')),visible=content=>content.replace(/\r\n?/g,'\n');
  const system=await evaluate("(await import('/web/modules/app-runtime.js')).getStudioSystemSnapshot()");report.system=system;
- assert.ok(system.initializedModules.includes('org.viento.scene3d'));assert.equal(system.initializedModules.length,17);assert.equal(system.plan.capabilities.length,33);
+ assert.ok(system.initializedModules.includes('org.viento.scene3d'));assertScene3DRegistry(system);
  const sourceBefore=await sourceValue();assert.equal(sourceBefore,visible(original));
  const search=async value=>evaluate(`(()=>{const e=document.querySelector('#scene3dSearch');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  const ids=()=>evaluate("Array.from(document.querySelectorAll('#scene3dObjects button'),e=>e.dataset.instanceId)");
@@ -109,7 +110,7 @@ try {
  const [copper,mint,rear,front,coincidentFirst,coincidentLast]=scene.objects;
  await open();assert.deepEqual(await ids(),scene.objects.map(o=>o.instanceId));const native=await evaluate(`(await import('/engine/scene3d.mjs')).parseScene3DSource(${JSON.stringify(original)}).model.objects`);assert.deepEqual(native,scene.objects);
  const initial=await pixels();assert.ok(initial.nonBackground>1000);report.gpu=initial;assert.equal(initial.error,0);await assertSource(original);
- report.steps.push('Actual twelve-module/twenty-eight-capability HTTP runtime renders six native-admitted boxes. Fixture covers mixed-axis rotated nonuniform boxes, front/rear occlusion and fully coincident boxes; native UUIDs are verified against source independently of the UI list. Real WebGL2 readPixels records its software renderer.');
+ report.steps.push('The HTTP runtime renders six native-admitted boxes. Fixture covers mixed-axis rotated nonuniform boxes, front/rear occlusion and fully coincident boxes; native UUIDs are verified against source independently of the UI list. Real WebGL2 readPixels records its software renderer.');
 
  await search('Copper');await pickPoint(await project(mint));await assertSelected(mint.instanceId);assert.deepEqual(await ids(),[copper.instanceId]);assert.equal(await evaluate("document.querySelector('#scene3dSelectionHidden').hidden"),false);assert.equal(await evaluate("document.querySelector('#scene3dSearch').value"),'Copper');
  const blankBounds=await bounds();await pickPoint({x:blankBounds.left+8,y:blankBounds.top+8});await assertSelected(mint.instanceId);
@@ -131,11 +132,17 @@ try {
  await evaluate("document.querySelector('#scene3dDialog').scrollTop=0");await settleFrames();const beforeScroll=await bounds(),narrowAuthor=await pixels();
  const scrolled=await evaluate("(()=>{const d=document.querySelector('#scene3dDialog');d.scrollTop=70;return{scrollTop:d.scrollTop,maxScroll:d.scrollHeight-d.clientHeight};})()");assert.ok(scrolled.scrollTop>=50);await settleFrames();const afterScroll=await bounds();
  assert.equal(afterScroll.width,beforeScroll.width);assert.equal(afterScroll.height,beforeScroll.height);assert.ok(beforeScroll.top-afterScroll.top>=50);report.positionOnlyScroll={before:beforeScroll,after:afterScroll,...scrolled};
- await pickPoint(await project(front));await assertSelected(front.instanceId);await selectFromList(copper.instanceId);const narrowCopperAuthor=await pixels();await doublePoint(await project(copper));await assertSelected(copper.instanceId);assert.match(await evaluate("document.querySelector('#scene3dStatus').textContent"),/已聚焦/);assert.notEqual((await pixels()).hash,narrowCopperAuthor.hash);await selectFromList(mint.instanceId);await reset();assert.deepEqual(await pixels(),narrowAuthor);
+ await pickPoint(await project(front));await assertSelected(front.instanceId);await selectFromList(copper.instanceId);
+ // Selecting the list row scrolls the canvas above the narrow dialog. Return
+ // to the measured scroll position and verify the real pointer target.
+ await evaluate(`document.querySelector('#scene3dDialog').scrollTop=${scrolled.scrollTop}`);await settleFrames();
+ const narrowCopperPoint=await project(copper);
+ assert.equal(await evaluate(`document.elementFromPoint(${narrowCopperPoint.x},${narrowCopperPoint.y})?.id`),'scene3dCanvas');
+ const narrowCopperAuthor=await pixels();await doublePoint(narrowCopperPoint);await assertSelected(copper.instanceId);assert.match(await evaluate("document.querySelector('#scene3dStatus').textContent"),/已聚焦/);assert.notEqual((await pixels()).hash,narrowCopperAuthor.hash);await selectFromList(mint.instanceId);await reset();assert.deepEqual(await pixels(),narrowAuthor);
  for(const language of ['zh-CN','en','ja']){await evaluate(`(await import('/web/i18n/index.js')).applyLanguage(${JSON.stringify(language)})`);await delay(100);await evaluate("document.querySelector('#scene3dDialog').scrollTop=0");await settleFrames();
   assert.equal(await evaluate("document.documentElement.scrollWidth>innerWidth||document.querySelector('#scene3dDialog').scrollWidth>document.querySelector('#scene3dDialog').clientWidth"),false);
   await pickPoint(await project(front));await assertSelected(front.instanceId);assert.deepEqual(await ids(),[copper.instanceId]);assert.equal(await evaluate("document.querySelector('#scene3dSearch').value"),'Copper');assert.equal(await evaluate("document.querySelector('#scene3dSelectionHidden').hidden"),false);
-  const help=await evaluate("(async()=>{const {t}=await import('/web/i18n/index.js');return{actual:document.querySelector('#scene3dGestures').textContent,expected:t('单击方块选择，双击聚焦；拖动旋转视角，滚轮缩放。Y轴向上，右手坐标系，欧拉旋转XYZ。')};})()");assert.equal(help.actual,help.expected);(report.gestureTranslations||=[]).push({language,...help});await screenshot(`picking-${language}-390.png`);
+  const help=await evaluate("(async()=>{const {t}=await import('/web/i18n/index.js');return{actual:document.querySelector('#scene3dGestures').textContent,expected:t('旋转模式下单击选择、双击聚焦。平移模式、Shift+拖动或鼠标中键只移动视角，不选择对象；滚轮缩放。双指拖动平移，捏合缩放；松开任一手指结束。')};})()");assert.equal(help.actual,help.expected);(report.gestureTranslations||=[]).push({language,...help});await screenshot(`picking-${language}-390.png`);
  }
  await call('Emulation.clearDeviceMetricsOverride');await evaluate("(await import('/web/i18n/index.js')).applyLanguage('zh-CN')");await settleFrames();await assertSource(original);
  report.steps.push('Chinese, English and Japanese at 390 px preserve the same filter and stable canvas-selected UUID outside results. A normal modal scroll changes only canvas position, not dimensions; real taps and native double-click still select and focus, including native pointer-capture release/lost-capture order. Public list selection restores the reference UUID before Reset, which restores identical narrow author-camera pixels in that same selection state. True taps also work after responsive redraws; gesture help is translated and the layout has no horizontal overflow.');

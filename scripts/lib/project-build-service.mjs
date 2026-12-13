@@ -2,12 +2,11 @@ import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticSource
 import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
 import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from '../../engine/project-job-output.mjs';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
-import { assertBuildSelection, matchesBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { assertBuildSelection, matchesBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash } from '../adapters/node-build-snapshot.mjs';
 import { isSavedTargetIdentity } from '../../engine/saved-target.mjs';
 import { captureSavedQueryData } from '../../engine/saved-query-data.mjs';
 import { buildProject, runProjectBuild, readFrozenProjectBuild, projectBuildCacheRoot } from '../adapters/node-project-build.mjs';
@@ -22,12 +21,11 @@ import { queryProjectRuntimeObservation } from '../../engine/project-runtime-que
 import { validateSceneControlProgram, validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
 import { validateProjectPhysics2DInputReplay } from '../../engine/project-physics2d-input-replay.mjs';
 import { validateProjectPhysics2DReplayCase, evaluateProjectPhysics2DReplayCase } from '../../engine/project-physics2d-replay-case.mjs';
-import { validateProjectPhysics2DReplayPlan, getProjectPhysics2DReplayTargets } from '../../engine/project-physics2d-replay-contract.mjs';
+import { validateProjectPhysics2DReplayPlan } from '../../engine/project-physics2d-replay-contract.mjs';
 import { validateRuntimeCase, validateRuntimeCasePlan, evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { buildTargetIdentity, summarizeBuildTargetPlan, entryScenePlan, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
 import { inspectBuildDocument } from '../../engine/build-target-document.mjs';
-import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 import { createProjectAssemblyDocumentService } from './project-assembly-documents.mjs';
 import { createRuntimeCaseDocumentService } from './runtime-case-documents.mjs';
 import { createPhysicsReplayDocumentService } from './physics-replay-documents.mjs';
@@ -37,11 +35,7 @@ import { createPhysicsReplayCaseDocumentService } from './physics-replay-case-do
 import { createRuntimeCaseSuiteDocumentService, captureRuntimeCaseSuite } from './runtime-case-suites.mjs';
 import { summarizeRuntimeCaseSuite } from '../../engine/runtime-case-suite.mjs';
 import { readRuntimeCaseReport } from './runtime-case-reports.mjs';
-import { planBackendProjectDelivery } from '../adapters/node-backend-project-delivery.mjs';
-import { inspectBackendProject } from '../adapters/node-backend-project.mjs';
-import { PROJECT_RETENTION_PIN, assertProjectOwnership, inspectProjectRetention } from '../adapters/node-backend-project-retention.mjs';
-import { createBackendProjectCatalog, assertCatalogProject } from '../adapters/node-backend-project-catalog.mjs';
-import { resolveContainedPath } from './contained-path.mjs';
+import { createProjectBuildArtifacts } from './project-build-artifacts.mjs';
 
 const services = new Set();
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
@@ -100,223 +94,19 @@ export function createProjectBuildService(root, {
     const pending = operation(); caseOperations.add(pending);
     try { return await pending; } finally { caseOperations.delete(pending); }
   };
-  let closed = false, closePromise, job = null, active = null, latestBuild = null;
+  let closed = false, closePromise, job = null, active = null;
   // Only the immediately preceding plan may be compared. Keep the detached
   // diagnostic keys private, never the old job, source or execution logs.
   let previousPlan = null, planWorkspaceId = null;
   let probe = null, candidateKey, deliveryOperation = null;
   let toolStatus = createExecutionToolStatus({ backendId, status: 'unchecked' });
-  let scenes = [], previewDocuments = [], catalogAt = 0, catalogRead, catalogObserved = false, catalogDiagnostic = null;
-  const builds = new Map(), ownedOutputs = [], projects = new Map();
+  let scenes = [], previewDocuments = [], catalogAt = 0, catalogRead, workspaceId = null, catalogDiagnostic = null;
   const memberReports = new Map();
-  const namespace = path.join(cacheRoot, 'editor', buildHash(path.resolve(root)).slice(0, 24), backendId);
-  const projectCatalog = createBackendProjectCatalog({ namespace, backendId });
-  let projectCatalogRead = null, projectCatalogObserved = false, projectCatalogDiagnostic = null, workspaceId = null, selectionEpoch = 0;
-
-  function publicProjects() {
-    return [...projects.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
-      .map(({ directory, retentionPin, catalogEntry, ...summary }) => clone(summary));
-  }
-
-  function catalogFailure(error) {
-    projectCatalogDiagnostic = { code: error.errorCode || 'backend_project_catalog_unavailable' };
-  }
-
-  async function readProjectCatalog({ refresh = false } = {}) {
-    if (projectCatalogObserved && !refresh) return;
-    if (!projectCatalogRead) projectCatalogRead = (async () => {
-      try {
-        const catalog = await projectCatalog.read();
-        if (closed) return;
-        const storedIds = new Set(catalog.entries.map(entry => entry.buildId));
-        // A refresh reconciles only restored rows, never current write receipts.
-        // Active jobs keep the frozen entry they already admitted until exit.
-        if (!active && !deliveryOperation) for (const [id, summary] of projects) {
-          if (summary.origin !== 'previous-session' || storedIds.has(id)) continue;
-          projects.delete(id); builds.delete(id);
-          if (latestBuild?.id === id) latestBuild = null;
-        }
-        for (const entry of catalog.entries) {
-          const existing = projects.get(entry.buildId);
-          if (existing && (existing.origin === 'current-session' || active || deliveryOperation
-            || canonicalJson(existing.catalogEntry) === canonicalJson(entry))) continue;
-          if (existing) {
-            builds.delete(entry.buildId);
-            if (latestBuild?.id === entry.buildId) latestBuild = null;
-          }
-          projects.set(entry.buildId, { id: entry.buildId, sceneId: entry.targetId ?? entry.sceneId, backendId,
-            ...(entry.targetKind === 'project' ? { targetKind: 'project', targetId: entry.targetId } : {}),
-            snapshotId: entry.snapshotId, title: entry.title, createdAt: entry.createdAt, status: 'succeeded',
-            origin: 'previous-session', availability: 'unchecked', retention: 'preserved',
-            retentionReason: 'backend_project_previous_session', catalogEntry: entry,
-            directory: path.join(namespace, entry.directory) });
-        }
-        projectCatalogDiagnostic = null;
-      } catch (error) { catalogFailure(error); }
-      finally { projectCatalogObserved = true; }
-    })().finally(() => { projectCatalogRead = null; });
-    await projectCatalogRead;
-  }
-
-  async function persistProject(summary, project) {
-    try {
-      const entry = await projectCatalog.capture({ buildDirectory: summary.directory, project,
-        manifestSha256: summary.retentionPin.files.get('backend-project.json').sha256,
-        title: summary.title, createdAt: summary.createdAt, retentionPin: summary.retentionPin });
-      await projectCatalog.upsert(entry); summary.catalogEntry = entry; projectCatalogDiagnostic = null;
-    } catch (error) { catalogFailure(error); }
-  }
-
-  async function assertProjectScope(summary) {
-    if (!summary.catalogEntry) return;
-    // Observe only the small workspace identity, never author bodies or assets.
-    // Offline sources keep their last observed identity; a readable replacement
-    // at the same path must not inherit another workspace's frozen projects.
-    let currentWorkspaceId = workspaceId;
-    try {
-      let file;
-      for (const relative of ['workspace.json', '.viento/workspace.json']) {
-        try {
-          file = await resolveContainedPath(root, path.join(root, relative));
-          await fs.lstat(file); break;
-        } catch (error) { if (error.code !== 'ENOENT') throw error; }
-        file = null;
-      }
-      if (file) {
-        const header = JSON.parse(await readBuildFile(file, 4 * 1024 * 1024));
-        if (header.format !== 'viento-workspace' || !uuid(header.id) || header.compatibilityGuard) throw new Error('Invalid workspace identity.');
-        currentWorkspaceId = header.id;
-      }
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw fail('backend_project_workspace_changed', 'The author workspace identity cannot be verified.', 409);
-    }
-    if (currentWorkspaceId && currentWorkspaceId !== summary.catalogEntry.workspaceId) {
-      throw fail('backend_project_workspace_changed', 'This backend project belongs to a different author workspace.', 409);
-    }
-  }
-
-  async function assertRunnableEntry(entry) {
-    await assertProjectScope(entry);
-    if (entry.retentionPin) await assertProjectOwnership(entry.retentionPin);
-    else await assertCatalogProject(entry.catalogEntry);
-  }
-
-  function frozenBuildEntry(summary, frozenPlan) {
-    if (frozenPlan.kind === 'project') {
-      let physicsReplayAvailable = false;
-      try {
-        validateProjectPhysics2DReplayPlan(frozenPlan, { backendId, capabilities: adapter.descriptor.capabilities });
-        physicsReplayAvailable = true;
-      } catch { /* A valid build may legitimately not support this optional replay. */ }
-      const entryScene = frozenPlan.scenes.find(scene => scene.scene.objectId === frozenPlan.entrySceneId);
-      let controlPlan = null;
-      if (adapter.descriptor.capabilities.includes('project.control-replay')
-        && adapter.descriptor.capabilities.includes('runtime.control-replay')
-        && entryScene && [1, 2].includes(entryScene.schemaVersion)
-        && !entryScene.behaviors && !entryScene.audio && !entryScene.animation && !entryScene.physics) {
-        const candidate = { format: entryScene.format, kind: entryScene.kind, schemaVersion: entryScene.schemaVersion,
-          scene: { objectId: entryScene.scene.objectId, sourcePath: entryScene.scene.sourcePath },
-          actors: entryScene.actors.map(actor => ({ objectId: actor.objectId, ...(actor.instanceId ? { instanceId: actor.instanceId } : {}) })) };
-        try {
-          validateSceneControlPlan(candidate, { format: 'viento-runtime-control', schemaVersion: 1, fixedDelta: 0.25,
-            steps: [{ left: false, right: false, up: false, down: false }] });
-          controlPlan = candidate;
-        } catch { /* An admitted build need not support optional entry replay. */ }
-      }
-      const entry = { id: summary.id, sceneId: summary.sceneId, targetId: summary.sceneId, targetKind: 'project', backendId,
-        snapshotId: summary.snapshotId, title: summary.title, planSchemaVersion: frozenPlan.schemaVersion,
-        entrySceneId: frozenPlan.entrySceneId, sceneCount: frozenPlan.scenes.length, physicsReplayAvailable,
-        physicsReplayInstancesAvailable: physicsReplayAvailable && adapter.descriptor.capabilities.includes('physics.input-replay-instances2d'),
-        ...(physicsReplayAvailable && adapter.descriptor.capabilities.includes('physics.input-replay-instances2d') ? {
-          physicsReplayTargets: getProjectPhysics2DReplayTargets(frozenPlan).map(target => {
-            const actor = entryScene.actors.find(value => value.instanceId === target.instanceId);
-            return { ...target, name: (actor?.name || target.objectId).replace(/\s+/gu, ' ').trim().slice(0, 160) || target.objectId };
-          }) } : {}),
-        controlReplayAvailable: Boolean(controlPlan),
-        ...(controlPlan ? { controlSceneId: controlPlan.scene.objectId, controlSourcePath: controlPlan.scene.sourcePath,
-          controlPlanSchemaVersion: controlPlan.schemaVersion, controlActorCount: controlPlan.actors.length,
-          ...(controlPlan.schemaVersion === 2 && adapter.descriptor.capabilities.includes('runtime.control-replay.instances')
-            ? { controlTargets: entryScene.actors.map(actor => ({ instanceId: actor.instanceId, objectId: actor.objectId,
-              name: (actor.name || actor.objectId).replace(/\s+/gu, ' ').trim().slice(0, 160) || actor.objectId })) } : {}) } : {}),
-        // Navigation uses the approved frozen member list, never the mutable
-        // author catalog or identities supplied by the running process.
-        scenes: frozenPlan.scenes.map(scene => ({ sceneId: scene.scene.objectId,
-          title: String(scene.scene.title || scene.scene.objectId).slice(0, 4096),
-          sourcePath: scene.scene.sourcePath, sourceRevision: scene.scene.sourceRevision,
-          planSchemaVersion: scene.schemaVersion,
-          runtimeProtocolVersion: adapter.descriptor.plans.find(item => item.kind === 'scene2d'
-            && item.schemaVersion === scene.schemaVersion)?.runtimeProtocolVersion ?? null })),
-        actorCount: frozenPlan.scenes.reduce((sum, scene) => sum + scene.actors.length, 0) };
-      return { public: entry, owned: { ...entry, directory: summary.directory, controlPlan, physicsReplayPlan: physicsReplayAvailable ? frozenPlan : null, retentionPin: summary.retentionPin, catalogEntry: summary.catalogEntry } };
-    }
-    const entry = { id: summary.id, sceneId: summary.sceneId, backendId, snapshotId: summary.snapshotId, title: summary.title,
-      planSchemaVersion: frozenPlan.schemaVersion, actorCount: frozenPlan.actors.length };
-    const controlPlan = { format: frozenPlan.format, kind: frozenPlan.kind, schemaVersion: frozenPlan.schemaVersion,
-      scene: { objectId: frozenPlan.scene.objectId, sourcePath: frozenPlan.scene.sourcePath },
-      actors: frozenPlan.actors.map(actor => ({ objectId: actor.objectId, ...(actor.instanceId ? { instanceId: actor.instanceId } : {}) })) };
-    if (frozenPlan.schemaVersion === 2 && adapter.descriptor.capabilities.includes('runtime.control-replay.instances')) {
-      entry.controlTargets = frozenPlan.actors.map(actor => ({ instanceId: actor.instanceId, objectId: actor.objectId,
-        name: (actor.name || actor.objectId).replace(/\s+/gu, ' ').trim().slice(0, 160) || actor.objectId }));
-    }
-    return { public: entry, owned: { ...entry, directory: summary.directory, controlPlan,
-      retentionPin: summary.retentionPin, catalogEntry: summary.catalogEntry } };
-  }
-
-  async function inspectProject(summary) {
-    await assertRunnableEntry(summary);
-    const result = await inspectBackendProject({ buildDirectory: summary.directory, backendId, backendRegistry,
-      expectedBuildId: summary.id, expectedSnapshotId: summary.snapshotId,
-      expectedManifestSha256: summary.retentionPin?.files.get('backend-project.json')?.sha256 || summary.catalogEntry.manifestSha256 });
-    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    if (projects.get(summary.id) !== summary) throw fail('build_artifact_missing', 'This backend project is no longer available.', 404);
-    if (result.buildDirectory !== summary.directory || summary.catalogEntry && (result.project.source.workspaceId !== summary.catalogEntry.workspaceId
-      || backendProjectSourceIdentity(result.project).objectId !== summary.sceneId || result.project.source.sourcePath !== summary.catalogEntry.sourcePath)) {
-      throw fail('backend_project_owner_changed', 'The recorded backend project identity changed.', 409);
-    }
-    await assertRunnableEntry(summary);
-    summary.availability = 'verified';
-    return result;
-  }
-
-  async function pruneProjects() {
-    // Only this host instance's trusted write receipts authorize deletion.
-    // Files added or edited outside the host, and run reports, stay visible.
-    while (ownedOutputs.length > 3) {
-      const entry = ownedOutputs.shift();
-      const inspection = await inspectProjectRetention(entry.retentionPin);
-      if (!inspection.complete) {
-        entry.retention = 'preserved'; entry.retentionReason = inspection.reason;
-        continue;
-      }
-      try {
-        await assertProjectOwnership(entry.retentionPin);
-        const quarantine = path.join(path.dirname(entry.directory), `.viento-prune-${randomUUID()}`);
-        await fs.rename(entry.directory, quarantine);
-        entry.directory = quarantine; entry.retentionPin.directory = quarantine;
-        const runnable = builds.get(entry.id);
-        if (runnable) runnable.directory = quarantine;
-        if (entry.catalogEntry) {
-          const project = JSON.parse(await readBuildFile(path.join(quarantine, 'backend-project.json'), 4 * 1024 * 1024));
-          await persistProject(entry, project);
-          if (runnable) runnable.catalogEntry = entry.catalogEntry;
-        }
-        // Rename first, then verify again: edits arriving during the first
-        // inspection stay in a visible retained directory instead of vanishing.
-        const after = await inspectProjectRetention(entry.retentionPin);
-        if (!after.complete) {
-          entry.retention = 'preserved'; entry.retentionReason = after.reason;
-          continue;
-        }
-        await assertProjectOwnership(entry.retentionPin);
-        await fs.rm(entry.directory, { recursive: true });
-        projects.delete(entry.id); builds.delete(entry.id);
-        if (latestBuild?.id === entry.id) latestBuild = null;
-        try { await projectCatalog.remove(entry.id); } catch (error) { catalogFailure(error); }
-      } catch {
-        entry.retention = 'preserved'; entry.retentionReason = 'backend_project_cleanup_failed';
-      }
-    }
-  }
+  const artifacts = createProjectBuildArtifacts(root, {
+    cacheRoot, backendId, backendRegistry, descriptor: adapter.descriptor, readFrozen: readFrozenProjectBuild,
+    isClosed: () => closed, isHeld: () => Boolean(active || deliveryOperation), getWorkspaceId: () => workspaceId,
+    deliveryEnabled: enabled && deliveryEnabled,
+  });
 
   async function toolState() {
     const candidate = await readExecutionToolCandidate(adapter, { toolPath: tool, enabled, platform: process.platform });
@@ -361,7 +151,7 @@ export function createProjectBuildService(root, {
         result.push(scene); previews.push({ ...scene, kind: 'scene' });
       }
       scenes = result; previewDocuments = previews; catalogAt = Date.now();
-      catalogObserved = true; catalogDiagnostic = null;
+      catalogDiagnostic = null;
       return observed;
     })().finally(() => { catalogRead = null; });
     const observed = await catalogRead;
@@ -372,7 +162,7 @@ export function createProjectBuildService(root, {
   async function status({ refresh = false, raw = true } = {}) {
     if (typeof raw !== 'boolean') throw fail('build_request_invalid', 'Select a valid output mode.');
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    await readProjectCatalog({ refresh });
+    await artifacts.readCatalog({ refresh });
     const tool = await toolState();
     let observed;
     if (tool.supported) {
@@ -381,29 +171,19 @@ export function createProjectBuildService(root, {
         // Already-owned frozen artifacts and runtime observations remain usable
         // if the author source goes offline. Cached discovery cannot authorize
         // a new author build; command admission below always reads afresh.
-        if ((!catalogObserved || !latestBuild && !(job?.kind === 'run' && builds.has(job.buildId))) && !projects.size) throw error;
+        if (!artifacts.hasProjects()) throw error;
         catalogDiagnostic = { code: 'build_catalog_unavailable' };
       }
     }
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    const visibleScenes = clone(scenes);
-    if (tool.supported) for (const summary of projects.values()) {
-      if (summary.catalogEntry && (!workspaceId || summary.catalogEntry.workspaceId === workspaceId)
-        && !visibleScenes.some(scene => scene.id === summary.sceneId)) visibleScenes.push({ id: summary.sceneId,
-        sourcePath: summary.catalogEntry.sourcePath, title: summary.title, frozenOnly: true,
-        ...(summary.targetKind === 'project' ? { kind: 'project' } : {}) });
-    }
     // Validate the live task against the very same author read that supplied
     // this catalog. A cached poll conveys no proof of a saved revision.
     const verified = refresh && job?.selection
       ? { selectionCurrent: Boolean(observed && matchesBuildSelection(observed, job.selection)) } : {};
     return { ...tool, ...verified, assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
-      scenes: visibleScenes, previewDocuments: clone(previewDocuments), catalogDiagnostic: clone(catalogDiagnostic),
+      ...artifacts.status(scenes, tool.supported), previewDocuments: clone(previewDocuments), catalogDiagnostic: clone(catalogDiagnostic),
       job: raw || job === null ? clone(job) : clone({ ...Object.fromEntries(Object.entries(job).filter(([key]) => !['logs', 'events'].includes(key))),
-        output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } }), latestBuild: clone(latestBuild), projects: publicProjects(),
-      projectManagement: { format: 'viento-backend-project-management', schemaVersion: 1, scope: 'host-catalog',
-        retentionLimit: 3, preservedCount: [...projects.values()].filter(entry => entry.retention === 'preserved').length,
-        previousSessions: 'explicit-verify', ...(enabled && deliveryEnabled ? { delivery: 'viento-build-delivery-v1' } : {}), catalogDiagnostic: clone(projectCatalogDiagnostic) } };
+        output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } }) };
   }
 
   function currentTask() {
@@ -517,8 +297,8 @@ export function createProjectBuildService(root, {
       let result;
       const sceneId = job.sceneId;
       if (payload.action === 'suite-run') {
-        const entry=builds.get(payload.buildId);
-        await assertRunnableEntry(entry);
+        const entry=artifacts.runnable(payload.buildId);
+        await artifacts.verify(entry);
         result=await executeRuntimeCaseSuite({capture:payload.capture,plan:payload.frozenPlan,authorRoot:root,buildDirectory:entry.directory,
           buildId:entry.id,snapshotId:entry.snapshotId,tool,backendId,backendRegistry,cacheRoot,signal:controller.signal,onProgress:ownedProgress});
         job.suite=clone(result.record.suite);
@@ -532,30 +312,16 @@ export function createProjectBuildService(root, {
         result = { ok: !errors, status: errors ? 'failed' : 'succeeded', diagnostics };
         if (result.ok) job.plan = { snapshotId: captured.snapshotId, ...summarizeBuildTargetPlan(captured.plan) };
       } else if (payload.action === 'build') {
-        const output = path.join(namespace, job.id);
+        const output = artifacts.outputDirectory(job.id);
         result = await buildProject({ root, targetId: sceneId, tool, backendId, backendRegistry, output, signal: controller.signal,
           expectedSnapshotId: payload.expectedSnapshotId, timeoutMs: executionTimeoutMs, onProgress: ownedProgress });
-        if (result.buildDirectory) {
-          const summary = { id: result.record.buildId, sceneId, backendId, snapshotId: result.record.snapshotId,
-            ...(job.targetKind === 'project' ? { targetKind: 'project', targetId: sceneId } : {}),
-            title: scenes.find(scene => scene.id === sceneId)?.title || sceneId,
-            status: result.record.status, createdAt: job.createdAt, origin: 'current-session', availability: result.ok ? 'verified' : 'unavailable',
-            retention: 'automatic', retentionReason: null,
-            directory: result.buildDirectory, retentionPin: result[PROJECT_RETENTION_PIN] };
-          ownedOutputs.push(summary); projects.set(summary.id, summary);
-        }
-        if (result.ok) {
-          const summary = projects.get(result.record.buildId);
-          const project = JSON.parse(await readBuildFile(path.join(result.buildDirectory, 'backend-project.json'), 4 * 1024 * 1024, controller.signal));
-          await persistProject(summary, project);
-          const frozenPlan = JSON.parse(await readBuildFile(path.join(result.buildDirectory, 'snapshot.json'), 80 * 1024 * 1024, controller.signal)).plan;
-          const entry = frozenBuildEntry(summary, frozenPlan);
-          builds.set(entry.public.id, entry.owned); latestBuild = entry.public; job.buildId = entry.public.id;
-        }
-        await pruneProjects();
+        const id = await artifacts.record(result, { sceneId, targetKind: job.targetKind, createdAt: job.createdAt,
+          title: scenes.find(scene => scene.id === sceneId)?.title || sceneId, signal: controller.signal });
+        if (id) job.buildId = id;
+        await artifacts.prune();
       } else {
-        const entry = builds.get(payload.buildId);
-        await assertRunnableEntry(entry);
+        const entry = artifacts.runnable(payload.buildId);
+        await artifacts.verify(entry);
         result = await runProjectBuild({ buildDirectory: entry.directory, tool, backendId, backendRegistry, signal: controller.signal,
           expectedBuildId:entry.id,expectedSnapshotId:entry.snapshotId,
           headless: payload.mode === 'headless', smoke: payload.mode === 'headless',
@@ -585,7 +351,7 @@ export function createProjectBuildService(root, {
       job.status = (payload.runtimeCase || payload.physicsControlProgram || payload.physicsReplayCase || payload.action==='suite-run') && result.record ? result.record.status
         : controller.signal.aborted ? 'cancelled' : terminal.has(result.status) ? result.status : 'failed';
       if (payload.action!=='suite-run' && job.verification && job.status !== 'succeeded') job.verification.evaluation = clone(evaluateRuntimeCase(
-        builds.get(payload.buildId).controlPlan, job.verification.definition, job.control?.samples || [], { complete: false }));
+        artifacts.runnable(payload.buildId).controlPlan, job.verification.definition, job.control?.samples || [], { complete: false }));
       if (job.physicsVerification && job.status !== 'succeeded') job.physicsVerification.evaluation = { status: 'incomplete', checks: [] };
       const reported = result.record?.diagnostics || result.diagnostics || [];
       // Keep blocking errors visible when optional suggestions fill the UI
@@ -623,7 +389,7 @@ export function createProjectBuildService(root, {
         job.suite.summary=summarizeRuntimeCaseSuite(job.suite.entries.map(row=>row.state));
       }
       if (payload.action!=='suite-run' && job.verification) job.verification.evaluation = clone(evaluateRuntimeCase(
-        builds.get(payload.buildId).controlPlan, job.verification.definition, [], { complete: false }));
+        artifacts.runnable(payload.buildId).controlPlan, job.verification.definition, [], { complete: false }));
       if (job.physicsVerification) job.physicsVerification.evaluation = { status: 'incomplete', checks: [] };
       job.diagnostics = [{ severity: 'error', code: controller.signal.aborted ? 'build_cancelled' : error.errorCode || 'build_failed',
         message: controller.signal.aborted ? 'Build operation cancelled.' : 'Cannot complete this build operation.',
@@ -642,9 +408,9 @@ export function createProjectBuildService(root, {
     const state=await toolState();
     if(!state.supported)throw fail('build_platform_unsupported','Project builds are not enabled on this host.',403);
     if(!state.available)throw fail('build_tool_required','Configure the selected backend tool before running.',422);
-    const entry=builds.get(request.buildId);
+    const entry=artifacts.runnable(request.buildId);
     if(!entry)throw fail('build_artifact_missing','This build is no longer available.',404);
-    await assertRunnableEntry(entry);
+    await artifacts.verify(entry);
     const frozen=await readFrozenProjectBuild(entry.directory,{backendId,backendRegistry});
     if(frozen.build.buildId!==entry.id||frozen.build.snapshotId!==entry.snapshotId||buildTargetIdentity(frozen.plan)?.objectId!==entry.sceneId) {
       throw fail('runtime_build_invalid','The owned frozen build changed.',422);
@@ -670,7 +436,7 @@ export function createProjectBuildService(root, {
     // is allocated. Competing requests and a concurrent close recheck here.
     if(closed)throw fail('build_service_closed','Build service is closing.',503);
     if(active||probe||deliveryOperation)throw fail('build_busy','A build task or tool check is already active.',409);
-    if(builds.get(request.buildId)!==entry)throw fail('build_artifact_missing','This build is no longer available; rebuild the scene.',404);
+    if(artifacts.runnable(request.buildId)!==entry)throw fail('build_artifact_missing','This build is no longer available; rebuild the scene.',404);
     const controller=new AbortController(),entries=capture.cases.map(item=>({documentId:item.documentId,title:item.title,
       sourceVersion:item.sourceVersion,state:'queued',executionStatus:null,sessionId:null,checkCount:item.document.case.checks.length,
       reportAvailable:false,passedChecks:0,failedChecks:0,unavailableChecks:0}));
@@ -718,34 +484,16 @@ export function createProjectBuildService(root, {
     if (payload.action === 'inspect-project' || payload.action === 'select-project') {
       const requestId = payload.buildId, selecting = payload.action === 'select-project';
       if (!uuid(requestId)) throw fail('build_request_invalid', 'Select a recorded backend project.');
-      await readProjectCatalog();
+      await artifacts.readCatalog();
       if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-      const summary = projects.get(requestId);
-      if (!summary || summary.status !== 'succeeded') throw fail('build_artifact_missing', 'This successful backend project is no longer available.', 404);
-      if (selecting && (active || probe || deliveryOperation)) throw fail('build_busy', 'A build task or tool check is already active.', 409);
-      const selectionOwner = selecting ? { epoch: ++selectionEpoch, latestBuild, job } : null;
+      const selectedJob = job;
+      const guard = () => {
+        if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+        if (selectedJob !== job) throw fail('backend_project_selection_changed', 'The runtime project selection changed during verification.', 409);
+      };
       return caseOperation(async () => {
-        try {
-          const result = await inspectProject(summary);
-          if (!selecting) return result;
-          const frozen = await readFrozenProjectBuild(summary.directory, { backendId, backendRegistry });
-          if (frozen.build.buildId !== summary.id || frozen.build.snapshotId !== summary.snapshotId || buildTargetIdentity(frozen.plan)?.objectId !== summary.sceneId) {
-            throw fail('backend_project_changed', 'The frozen backend project changed during selection.', 409);
-          }
-          await assertRunnableEntry(summary);
-          if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-          if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
-          if (selectionOwner.epoch !== selectionEpoch || selectionOwner.latestBuild !== latestBuild || selectionOwner.job !== job) {
-            throw fail('backend_project_selection_changed', 'The runtime project selection changed during verification.', 409);
-          }
-          if (projects.get(requestId) !== summary) throw fail('build_artifact_missing', 'This backend project is no longer available.', 404);
-          const entry = frozenBuildEntry(summary, frozen.plan);
-          builds.set(requestId, entry.owned); latestBuild = entry.public;
-          return status();
-        } catch (error) {
-          if (!['build_busy', 'build_service_closed', 'backend_project_selection_changed'].includes(error.errorCode)) summary.availability = 'unavailable';
-          throw error;
-        }
+        const inspection = await artifacts.review(requestId, selecting ? guard : undefined);
+        return selecting ? status() : inspection;
       });
     }
     if (payload.action === 'assembly-list') return caseOperation(() => assemblyDocuments.list());
@@ -847,28 +595,29 @@ export function createProjectBuildService(root, {
     const tool = await toolState();
     if (!tool.supported) throw fail('build_platform_unsupported', 'Project builds are not enabled on this host.', 403);
     if (payload.action !== 'plan' && !tool.available) throw fail('build_tool_required', 'Configure the selected backend tool on the local host before building.', 422);
+    const controlBuild = payload.action === 'run' ? artifacts.runnable(payload.buildId) : undefined;
     if (payload.action === 'run') {
-      if (!uuid(payload.buildId) || !builds.has(payload.buildId)) throw fail('build_artifact_missing', 'This build is no longer available; rebuild the scene.', 404);
+      if (!uuid(payload.buildId) || !controlBuild) throw fail('build_artifact_missing', 'This build is no longer available; rebuild the scene.', 404);
       if (!['headless', 'window'].includes(payload.mode)) throw fail('build_request_invalid', 'Invalid runtime mode.');
       const diagnostics = checkExecutionBackendSupport(adapter.descriptor, { operation: payload.mode === 'headless' ? 'headlessLogic' : 'windowPreview', platform: process.platform });
       if (diagnostics.length) throw fail(diagnostics[0].code, diagnostics[0].message, 422);
-      if (physicsControlProgram && payload.physicsReplaySceneId && payload.physicsReplaySceneId !== builds.get(payload.buildId).entrySceneId) {
+      if (physicsControlProgram && payload.physicsReplaySceneId && payload.physicsReplaySceneId !== controlBuild.entrySceneId) {
         throw fail('runtime_physics_replay_scene_mismatch', 'The physics replay belongs to a different frozen entry scene.', 422);
       }
-      if (physicsControlProgram && !builds.get(payload.buildId).physicsReplayAvailable) {
+      if (physicsControlProgram && !controlBuild.physicsReplayAvailable) {
         throw fail('runtime_physics2d_input_unsupported', 'This frozen project does not support physics input replay.', 422);
       }
       if (physicsControlProgram) {
-        try { validateProjectPhysics2DReplayPlan(builds.get(payload.buildId).physicsReplayPlan,
+        try { validateProjectPhysics2DReplayPlan(controlBuild.physicsReplayPlan,
           { backendId, capabilities: adapter.descriptor.capabilities, program: physicsControlProgram }); }
         catch (error) { throw fail(error.errorCode || 'runtime_physics2d_input_unsupported', 'Physics input does not match this frozen build.', 422); }
       }
       if (physicsReplayCase) {
-        try { physicsReplayCase = validateProjectPhysics2DReplayCase(physicsReplayCase, builds.get(payload.buildId).physicsReplayPlan); }
+        try { physicsReplayCase = validateProjectPhysics2DReplayCase(physicsReplayCase, controlBuild.physicsReplayPlan); }
         catch (error) { throw fail(error.errorCode || 'runtime_physics2d_case_invalid', 'Physics verification does not match this frozen build.', 422); }
         payload.physicsReplayCase = physicsReplayCase;
       }
-      const controlBuild = builds.get(payload.buildId), projectControl = controlBuild.targetKind === 'project';
+      const projectControl = controlBuild.targetKind === 'project';
       if (runtimeCase && projectControl && (controlBuild.planSchemaVersion !== 1
         || !adapter.descriptor.capabilities.includes('project.runtime-case')
         || !adapter.descriptor.capabilities.includes('project.control-replay') || !controlBuild.controlReplayAvailable)) {
@@ -890,7 +639,7 @@ export function createProjectBuildService(root, {
         throw fail('runtime_control_unsupported', 'This build does not support finite control replay.', 422);
       }
       if (controlProgram) {
-        try { controlProgram = validateSceneControlPlan(builds.get(payload.buildId).controlPlan, controlProgram); }
+        try { controlProgram = validateSceneControlPlan(controlBuild.controlPlan, controlProgram); }
         catch (error) { throw fail(error.errorCode || 'runtime_control_invalid', 'Control replay does not match this frozen build.', 422); }
       }
       if (runtimeCase) {
@@ -902,7 +651,7 @@ export function createProjectBuildService(root, {
           || runtimeCase.program.schemaVersion === 2 && !adapter.descriptor.capabilities.includes('runtime.control-replay.instances')) {
           throw fail('runtime_case_unsupported', 'This backend does not support this verification program.', 422);
         }
-        try { runtimeCase = validateRuntimeCasePlan(builds.get(payload.buildId).controlPlan, runtimeCase); }
+        try { runtimeCase = validateRuntimeCasePlan(controlBuild.controlPlan, runtimeCase); }
         catch (error) { throw fail(error.errorCode || 'runtime_case_invalid', 'Runtime verification does not match this frozen build.', 422); }
       }
     } else {
@@ -935,12 +684,12 @@ export function createProjectBuildService(root, {
       && (!job.selection || !payload.selection || job.selection.worldId === payload.selection.worldId)
       ? captureDiagnosticBaseline(job) : null;
     planWorkspaceId = payload.action === 'plan' ? workspaceId : null;
-    job = { id: randomUUID(), kind: payload.action, sceneId: payload.sceneId || builds.get(payload.buildId).sceneId,
+    job = { id: randomUUID(), kind: payload.action, sceneId: payload.sceneId || controlBuild.sceneId,
       ...(previousPlan ? { previousPlanJobId: previousPlan.jobId } : {}),
       backendId,
       ...(payload.selection ? { selection: payload.selection } : {}),
-      ...((payload.targetKind || builds.get(payload.buildId)?.targetKind) === 'project' ? { targetKind: 'project', targetId: payload.sceneId || builds.get(payload.buildId).sceneId } : {}),
-      ...(payload.action === 'run' ? { buildId: builds.get(payload.buildId).id, snapshotId: builds.get(payload.buildId).snapshotId } : {}),
+      ...((payload.targetKind || controlBuild?.targetKind) === 'project' ? { targetKind: 'project', targetId: payload.sceneId || controlBuild.sceneId } : {}),
+      ...(payload.action === 'run' ? { buildId: controlBuild.id, snapshotId: controlBuild.snapshotId } : {}),
       status: 'running', phase: payload.action === 'run' ? 'tool' : 'snapshot', createdAt: new Date().toISOString(),
       diagnostics: [], events: [], logs: '', retention: createJobRetention(), plan: null, runtime: null,
       ...(physicsControlProgram ? { physicsControl: { program: clone(physicsControlProgram),
@@ -950,7 +699,7 @@ export function createProjectBuildService(root, {
       ...(physicsReplayCase ? { physicsVerification: { definition: clone(physicsReplayCase), sha256: `sha256:${buildHash(canonicalJson(physicsReplayCase))}`,
         evaluation: { status: 'incomplete', checks: [] } } } : {}),
       ...(runtimeCase ? { verification: { definition: clone(runtimeCase), sha256: `sha256:${buildHash(canonicalJson(runtimeCase))}`,
-        evaluation: clone(evaluateRuntimeCase(builds.get(payload.buildId).controlPlan, runtimeCase, [], { complete: false })) } } : {}) };
+        evaluation: clone(evaluateRuntimeCase(controlBuild.controlPlan, runtimeCase, [], { complete: false })) } } : {}) };
     // Start on a microtask after registering the owner; normal HTTP completion
     // does not cancel this task. Reopening the panel resumes observing it.
     active = { controller, promise: null };
@@ -986,25 +735,7 @@ export function createProjectBuildService(root, {
       finish();
     };
     try {
-      await readProjectCatalog();
-      controller.signal.throwIfAborted();
-      const summary = projects.get(request.buildId);
-      if (!summary || summary.status !== 'succeeded') throw fail('build_artifact_missing', 'This successful backend project is no longer available.', 404);
-      const inspection = await inspectProject(summary);
-      if (!inspection.inspection.recorded || inspection.project.snapshotId !== request.expectedSnapshotId
-        || inspection.inspection.manifestSha256 !== request.expectedManifestSha256) {
-        throw fail('backend_project_delivery_changed', 'Review the current backend project before delivery.', 409);
-      }
-      const assertCurrent = async checkSignal => {
-        controller.signal.throwIfAborted(); checkSignal?.throwIfAborted();
-        if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-        if (projects.get(summary.id) !== summary || summary.directory !== inspection.buildDirectory) {
-          throw fail('backend_project_delivery_changed', 'The backend project changed during delivery.', 409);
-        }
-        await assertRunnableEntry(summary);
-        controller.signal.throwIfAborted(); checkSignal?.throwIfAborted();
-      };
-      const plan = await planBackendProjectDelivery({ inspection, assertCurrent, signal: controller.signal });
+      const plan = await artifacts.deliveryPlan(request, controller.signal);
       return { ...plan, signal: controller.signal, dispose };
     } catch (error) { dispose(); throw error; }
   }
@@ -1015,7 +746,7 @@ export function createProjectBuildService(root, {
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }
     if (probe) probe.controller.abort();
     if (deliveryOperation) deliveryOperation.controller.abort();
-    closePromise = Promise.allSettled([active?.promise, probe?.promise, deliveryOperation?.promise, projectCatalogRead, sceneAuthorDocuments.close(), ...caseOperations]).finally(() => { memberReports.clear();services.delete(service); });
+    closePromise = Promise.allSettled([active?.promise, probe?.promise, deliveryOperation?.promise, artifacts.pending(), sceneAuthorDocuments.close(), ...caseOperations]).finally(() => { memberReports.clear();services.delete(service); });
     return closePromise;
   } };
   services.add(service);

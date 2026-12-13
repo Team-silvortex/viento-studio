@@ -76,7 +76,6 @@ for (const [status, code, mode, hint] of [
     },
     rebuildDocIndex: async () => { if (++rebuilds === 1) throw failure(); },
   });
-  runtime.renderRuntimeErrorPanel = () => {};
   runtime.loadData = async () => {};
   const original = '# 标题\r\n\r\n原文\r\n';
   begin(original, '1');
@@ -174,7 +173,6 @@ test('a failed index reload after saving is reported as a rebuild failure while 
   const { runtime, state, source, doc, element, begin } = await editorHarness({
     rebuildDocIndex: async () => ({}), loadDocIndexPayload: async () => { throw new Error('索引读取连接中断'); },
   });
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'showLoadRetry']) runtime[name] = () => {};
   runtime.logRuntimeErrorOrMessage = (_label, error) => error.message;
   begin('原文', '1'); source.value = '已保存的内容';
   await runtime.saveCurrentDoc();
@@ -190,7 +188,7 @@ test('a failed index reload after saving is reported as a rebuild failure while 
 
 test('an invalid replacement index preserves the current document list and project types', async () => {
   const { runtime, state, doc, begin } = await editorHarness({ loadDocIndexPayload: async () => ({ payload: { workspace: { name: '不能应用' }, docs: {} } }) });
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'showLoadRetry', 'logRuntimeErrorOrMessage']) runtime[name] = () => {};
+  runtime.logRuntimeErrorOrMessage = () => {};
   state.workspace = { name: '原项目' };
   const workspace = state.workspace, documents = state.docs;
   begin('未保存的正文');
@@ -268,8 +266,7 @@ async function sourceLoadingHarness() {
     },
     writeDoc: async (payload) => { writes.push(payload); return { version: '3' }; },
   });
-  for (const name of ['renderHeroBanner', 'renderSectionCards', 'renderGallery', 'markActiveItem']) h.runtime[name] = () => {};
-  h.runtime.getHeroImagesForDisplay = () => [];
+  for (const name of ['markActiveItem']) h.runtime[name] = () => {};
   h.runtime.rebuildIndexForDoc = async () => {};
   h.runtime.logRuntimeErrorOrMessage = (_label, error) => { errors.push(error); return h.runtime.getFriendlyRequestError(error); };
   h.runtime.updateEditorForDoc(h.doc);
@@ -278,8 +275,6 @@ async function sourceLoadingHarness() {
 
 async function replaceSourceIndex(h, replacement) {
   h.runtime.loadDocIndexPayload = async () => ({ payload: { docs: [replacement] } });
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'renderTabsNow', 'getSearchIndex']) h.runtime[name] = () => {};
-  h.runtime.getTabCounts = () => ({}); h.runtime.formatTime = () => '';
   h.runtime.renderFilteredDocs = () => h.runtime.selectDoc(replacement.path);
   await h.runtime.loadData();
 }
@@ -791,10 +786,8 @@ test('first index refresh maps a created source to its catalog ID without closin
   const sourcePath = 'design-data/design-rules/新建：规则.md';
   const catalogDoc = { path: 'rule/新建：规则', source: { path: `docs-standard/${sourcePath}` }, category: 'rule', content: '新建正文' };
   runtime.loadDocIndexPayload = async () => ({ payload: { docs: [catalogDoc] } });
-  for (const name of ['setLoadingState', 'setListSkeletonState', 'hideLoadRetry', 'renderTabsNow', 'getSearchIndex', 'renderHeroBanner', 'renderSectionCards', 'renderGallery', 'markActiveItem']) runtime[name] = () => {};
-  runtime.getTabCounts = () => ({});
+  runtime.markActiveItem = () => {};
   runtime.formatTime = () => '';
-  runtime.getHeroImagesForDisplay = () => [];
   runtime.renderFilteredDocs = () => runtime.selectDoc(catalogDoc.path, { allowDuringWrite: true });
   runtime.rebuildIndexForDoc = async () => runtime.loadData(sourcePath, { preferredSourcePath: sourcePath, allowDuringWrite: true });
   await runtime.enterCreateMode();

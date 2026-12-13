@@ -7,7 +7,7 @@ import { applyLanguage } from '../../web/i18n/index.js';
 import { createFieldEditor } from '../../web/modules/app-field-editor.js';
 
 const original = '\uFEFF# 属性\r\n\r\n## 基础\r\n生命： 100  \r\n开关：true\r\n姓名：小春\r\n\r\n故事原文。  \r\n';
-async function setup(overrides = {}) {
+async function setup(overrides = {}, sourcePath) {
   const ui = await dialogHarness('app-services'), writes = [];
   const h = await editorHarness({ document: ui.document, window: ui.runtime.window,
     readDocSource: async () => ({ content: original, version: '1' }),
@@ -16,6 +16,10 @@ async function setup(overrides = {}) {
   h.doc._sourceCachedText = original; h.runtime.rebuildIndexForDoc = async () => {};
   h.runtime.logRuntimeErrorOrMessage = (_label, error) => error.message;
   const source = ui.element('docSourceEditor');
+  if (sourcePath) {
+    h.doc.sourcePath = sourcePath;
+    h.runtime.rebuildDocPathCaches(h.state.docs);
+  }
   await h.runtime.enterEditMode();
   return { ...h, document: ui.document, element: ui.element, source, writes, fields: () => ui.element('docFieldEditor').querySelectorAll('.doc-field-input') };
 }
@@ -97,13 +101,13 @@ test('field save conflicts retain dirty values and reloading the latest source d
 
 test('grouped JSON rows retain source identities despite a different visual order', async () => {
   const source = '{"title":"原标题", "stats":{"hp":1}, "notes":"原文"}\n';
-  const h = await setup({ readDocSource: async () => ({ content: source, version: '1' }) });
-  h.doc.sourcePath = 'design-data/角色.json';
+  const h = await setup({ readDocSource: async () => ({ content: source, version: '1' }) }, 'design-data/角色.json');
   await h.runtime.enterFieldEditMode();
   assert.deepEqual(h.fields().map(input => input.id), ['docFieldValue-0', 'docFieldValue-2', 'docFieldValue-1']);
   h.element('docFieldValue-1').value = '25'; h.element('docFieldValue-1').dispatch('input');
   h.element('docFieldValue-2').value = '修改后的说明'; h.element('docFieldValue-2').dispatch('input');
   await h.runtime.saveCurrentDoc();
+  assert.equal(h.writes[0].pathValue, 'design-data/角色.json');
   assert.equal(h.writes[0].content, source.replace('"hp":1', '"hp":25').replace('原文', '修改后的说明'));
 });
 

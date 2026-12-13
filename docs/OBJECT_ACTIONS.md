@@ -1,6 +1,6 @@
 # What can I do with this object?
 
-**Source 0.3.9** · [World queries](WORLD_PROJECTION.md) · [Export](EXPORT.md) · [Lese control](LESELANG_CONTROL.md) · [Test results](test-results/object-actions/README.md)
+**Source 0.4.0** · [World queries](WORLD_PROJECTION.md) · [Export](EXPORT.md) · [Lese control](LESELANG_CONTROL.md) · [Test results](test-results/object-actions/README.md)
 
 Open **World & objects**, select a saved object, then expand **Actions and outputs** under its identity and source revision. The first click reads the list. Collapse and reopen it to check again after changing tools. The panel leaves the current draft alone.
 
