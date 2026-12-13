@@ -1,6 +1,7 @@
 // Saved reference identities only. Choosing a value grants no runtime or write authority.
 import { inspectSceneBehaviors } from './scene-behaviors.mjs';
 import { validateProjectInputMap } from './project-input-map.mjs';
+import { projectSharedStateKey } from './project-shared-state.mjs';
 import { normalizeSourcePath } from './source-path.mjs';
 
 export const SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH = '/api/scene-behavior-reference-directory';
@@ -52,6 +53,31 @@ function describe(input, named = false, json = true) {
 function uniqueDescriptors(values) {
   if (new Set(values.map(value => value.objectId)).size !== values.length || new Set(values.map(value => value.sourcePath)).size !== values.length) fail();
 }
+function captureMember(input, current) {
+  if (!Object.hasOwn(input, 'recovery')) return describe(input, true);
+  const { recovery, ...identity } = record(input, [...namedKeys, 'recovery']);
+  const member = describe(identity, true), instances = new Set(), keys = new Set();
+  let bindings = 0;
+  member.recovery = array(recovery, 1, 32).map(raw => {
+    const row = record(raw, ['instanceId', 'name', 'courseBindingId', 'healthKey', 'maxHealth']);
+    const { instanceId, name, courseBindingId, healthKey, maxHealth } = row;
+    if (!uuid(instanceId) || instances.has(instanceId) || !text(name, 160) || !name.trim() || /[\x00-\x1f\x7f]/.test(name)) fail();
+    if (member.objectId === current.scene.objectId && !current.instances.some(actor => actor.instanceId === instanceId && actor.name === name)) fail();
+    instances.add(instanceId);
+    if (courseBindingId !== null) {
+      const key = uuid(courseBindingId) && 'course.' + courseBindingId + '.revive';
+      if (!key || keys.has(key)) fail();
+      keys.add(key); bindings++;
+    }
+    if (healthKey !== null) {
+      if (!projectSharedStateKey(healthKey) || keys.has(healthKey) || !Number.isInteger(maxHealth) || maxHealth < 1 || maxHealth > 1000000) fail();
+      keys.add(healthKey); bindings++;
+    } else if (maxHealth !== null || courseBindingId === null) fail();
+    if (bindings > 32) fail();
+    return row;
+  });
+  return member;
+}
 function directory(raw, sceneObjectId) {
   if (!uuid(sceneObjectId)) fail();
   const value = record(raw, ['format', 'schemaVersion', 'worldId', 'revision', 'scene', 'instances', 'assemblies', 'selectedAssembly']);
@@ -79,7 +105,7 @@ function directory(raw, sceneObjectId) {
     const selected = record(value.selectedAssembly, [...namedKeys, 'members', 'inputMap', 'actions']);
     const { members, inputMap, actions, ...identity } = selected, descriptor = describe(identity, true);
     if (!value.assemblies.some(assembly => same(assembly, descriptor, namedKeys))) fail();
-    const capturedMembers = array(members, 1, 32).map(member => describe(member, true));
+    const capturedMembers = array(members, 1, 32).map(member => captureMember(member, value));
     uniqueDescriptors(capturedMembers);
     if (!capturedMembers.some(member => same(member, value.scene, sceneKeys))
       || capturedMembers.some(member => member.objectId === descriptor.objectId || member.sourcePath === descriptor.sourcePath)) fail();

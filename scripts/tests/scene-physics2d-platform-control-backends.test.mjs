@@ -64,7 +64,7 @@ async function captured(f) {
   const before = structuredClone(captured.plan), generated = await adapter.generate(captured.plan);
   assert.deepEqual(captured.plan, before);
   assert.ok(generated.backend.capabilities.includes('physics.platform-control2d'));
-  assert.equal(generated.backend.version, '0.40.0');
+  assert.equal(generated.backend.version, adapter.descriptor.version);
   return { ...f, captured, generated };
 }
 async function stage(f) {

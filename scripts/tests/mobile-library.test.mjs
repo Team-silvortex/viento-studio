@@ -1,3 +1,4 @@
+import { setupProjectTemplatePicker } from '../../desktop/ui/project-template-picker.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -21,6 +22,7 @@ async function libraryHarness(handler) {
     if (args.action === 'list') return [];
     return handler(args);
   } } };
+  h.runtime.setupProjectTemplatePicker = setupProjectTemplatePicker;
   const source = (await fs.readFile(new URL('../../mobile/library.js', import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '');
   await vm.runInContext(`(async () => { ${source} })()`, h.runtime);
   return { ...h, calls, language: value => { applyLanguage(value); languageChanged(); } };
@@ -64,4 +66,25 @@ test('mobile creation stays unavailable when the catalogue fails to load and rec
   h.element('mobileRetry').click(); await flushDialogs();
   assert.equal(form.querySelector('button').disabled, false);
   assert.equal(h.element('projectTemplate').value, 'org.viento.blank');
+});
+
+test('mobile submits the explicit Film preset once and keeps its identity after failed creation', async t => {
+  t.after(() => applyLanguage('zh-CN'));
+  const create = deferred();
+  const h = await libraryHarness(args => args.action === 'templates' ? PROJECT_TEMPLATE_CATALOG : create.promise);
+  const base = h.element('projectTemplate'), preset = h.element('projectPreset');
+  base.value = 'org.viento.oc-film'; base.dispatch('change');
+  preset.value = 'org.viento.oc-film.shorts'; preset.dispatch('change');
+  h.language('ja');
+  assert.equal(preset.children.at(-1).textContent, '縦型ドラマ Shorts');
+  assert.match(h.element('templateDescription').textContent, /30 秒/);
+  h.element('workspaceName').value = 'Single episode';
+  h.element('createWorkspace').dispatch('submit');
+  assert.equal(preset.disabled, true);
+  h.element('createWorkspace').dispatch('submit');
+  assert.equal(h.calls.filter(c => c.args.action === 'create').length, 1);
+  assert.equal(h.calls.at(-1).args.payload.templateId, 'org.viento.oc-film.shorts');
+  create.reject(new Error('disk unavailable')); await flushDialogs();
+  assert.equal(preset.disabled, false);
+  assert.equal(preset.value, 'org.viento.oc-film.shorts');
 });

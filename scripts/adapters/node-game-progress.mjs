@@ -1,10 +1,11 @@
 // Host-owned durable progress. Never an author writer, build cache or runtime
 // ledger. The portable contract has no paths; only this adapter selects them.
 import fs from 'node:fs/promises';
-import { constants, renameSync } from 'node:fs';
+import { constants, renameSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
+import { leaseProgressLock, sealProgressLock, parseProgressLock, matchProgressJournal } from './node-game-progress-journal.mjs';
 import { appStoragePaths } from '../lib/app-storage.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { copyProjectRuntimeData } from '../../engine/project-runtime-contracts.mjs';
@@ -22,8 +23,8 @@ function record(input, required, optional = []) {
 }
 const signalValue = value => { if (value !== undefined && !(value instanceof AbortSignal)) throw fail('game_progress_request_invalid'); return value; };
 const aborted = signal => { if (signal?.aborted) throw fail('game_progress_cancelled', 'The progress operation was cancelled before publication.'); };
-const physical = stat => ({ dev: stat.dev.toString(), ino: stat.ino.toString() });
-const same = (a, b) => a.dev === b.dev && a.ino === b.ino;
+const physical = stat => ({ dev: stat.dev.toString(), ino: stat.ino.toString(), birth: stat.birthtimeNs.toString() });
+const same = (a, b) => a.dev === b.dev && a.ino === b.ino && a.birth === b.birth;
 const tempName = name => /^\.progress-[a-f0-9-]{36}\.tmp$/.test(name);
 async function syncDirectory(directory) {
   const handle = await fs.open(directory, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
@@ -127,14 +128,24 @@ export function createGameProgressStore(options) {
         await lockIdentity(); if (Date.now() >= deadline) throw fail('game_progress_busy', 'Another or unconfirmed progress owner holds this slot.');
         await delay(20); continue;
       }
-      const owned = { handle, identity: physical(await handle.stat({ bigint: true })) };
-      try { await handle.writeFile(JSON.stringify({ format: 'viento-game-progress-lock', schemaVersion: 1, owner: randomUUID() }) + '\n'); await handle.sync(); await syncDirectory(namespace); await assertNamespace(); return owned; }
+      const owned = { handle, identity: physical(await handle.stat({ bigint: true })), owner: randomUUID() };
+      try {
+        owned.leased = await leaseProgressLock(handle) === 'held';
+        const bytes = Buffer.from(JSON.stringify({ format: 'viento-game-progress-lock', schemaVersion: 1, owner: owned.owner }) + '\n');
+        await handle.writeFile(bytes); owned.bytes = bytes;
+        await handle.sync(); await syncDirectory(namespace); await assertNamespace();
+        return owned;
+      }
       catch (error) { try { await release(owned); } catch { /* Never remove a replaced owner. */ } throw error; }
     }
   }
   async function release(owned) {
-    try { await assertNamespace(); const found = await lockIdentity(); if (!found || !same(found, owned.identity)) throw fail('game_progress_storage_changed'); await fs.unlink(lock); await syncDirectory(namespace); }
-    finally { await owned.handle.close(); }
+    try {
+      await assertNamespace();
+      const found = await regularBytes(lock, { limit: 4096 });
+      if (!found || !same(found.physical, owned.identity) || owned.bytes && !owned.bytes.equals(found.bytes)) throw fail('game_progress_storage_changed');
+      await fs.unlink(lock); await syncDirectory(namespace);
+    } finally { await owned.handle.close(); }
   }
   async function reviewSave(options) {
     const input = record(options, ['expectedRevision', 'entries'], ['commitId', 'signal']);
@@ -150,6 +161,7 @@ export function createGameProgressStore(options) {
     if (!receipt || receipt.consumed) throw fail('game_progress_proposal_invalid', 'Use a fresh proposal reviewed by this store; dispatched proposals are never replayed.');
     receipt.consumed = true; const proposal = await validateGameProgressSaveProposal(input.proposal, { digest });
     if (canonicalJson(proposal.profile) !== canonicalJson(profile)) throw fail('game_progress_proposal_invalid');
+    const nextBytes = Buffer.from(proposal.next.text);
     let owned, temporary, temporaryIdentity, published = false, result, failure;
     const hook = async phase => { await fault(phase); };
     try {
@@ -158,29 +170,39 @@ export function createGameProgressStore(options) {
       if (!['missing', 'ready'].includes(current.status)) throw fail('game_progress_blocked');
       if (current.revision !== proposal.expectedRevision || proposal.next.record.generation !== (current.generation || 0) + 1) throw fail('game_progress_conflict', 'The saved progress revision changed; reread and review again.');
       const previous = await regularBytes(target);
-      temporary = path.join(namespace, `.progress-${randomUUID()}.tmp`);
+      if ((previous ? 'sha256:' + sha(previous.bytes) : null) !== proposal.expectedRevision) throw fail('game_progress_conflict');
+      temporary = path.join(namespace, `.progress-${owned.owner}.tmp`);
       const handle = await fs.open(temporary, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW || 0), 0o600);
-      try { temporaryIdentity = physical(await handle.stat({ bigint: true })); await handle.writeFile(proposal.next.text, 'utf8'); await handle.sync(); }
+      try { temporaryIdentity = physical(await handle.stat({ bigint: true })); await handle.writeFile(nextBytes); await handle.sync(); }
       finally { await handle.close(); }
+      if (owned.leased) {
+        await assertNamespace(); aborted(signal);
+        const header = await regularBytes(lock, { limit: 4096 });
+        if (!header || !same(header.physical, owned.identity) || !header.bytes.equals(owned.bytes)) throw fail('game_progress_storage_changed');
+        await sealProgressLock(owned, namespaceIdentity, profile, previous,
+          { physical: temporaryIdentity, bytes: nextBytes });
+        await syncDirectory(namespace);
+      }
       await hook('after-temp-sync'); aborted(signal); await assertNamespace();
       const latest = await regularBytes(target), staged = await regularBytes(temporary);
       if (Boolean(previous) !== Boolean(latest) || previous && (!previous.bytes.equals(latest.bytes) || !same(previous.physical, latest.physical))
-        || !staged || !same(staged.physical, temporaryIdentity) || !staged.bytes.equals(Buffer.from(proposal.next.text))) throw fail('game_progress_conflict');
+        || !staged || !same(staged.physical, temporaryIdentity) || !staged.bytes.equals(nextBytes)) throw fail('game_progress_conflict');
       const currentLock = await lockIdentity(); if (!currentLock || !same(currentLock, owned.identity)) throw fail('game_progress_storage_changed');
       await hook('before-publish'); aborted(signal); await assertNamespace();
       // Recheck after the final await/injected fault. Trusted peers hold the
       // same slot lock; arbitrary external writers are rejected when observed.
       const finalPrevious = await regularBytes(target), finalStaged = await regularBytes(temporary);
       if (Boolean(previous) !== Boolean(finalPrevious) || previous && (!previous.bytes.equals(finalPrevious.bytes) || !same(previous.physical, finalPrevious.physical))
-        || !finalStaged || !same(finalStaged.physical, temporaryIdentity) || !finalStaged.bytes.equals(Buffer.from(proposal.next.text))) throw fail('game_progress_conflict');
-      if (!same(await lockIdentity() || {}, owned.identity)) throw fail('game_progress_storage_changed');
+        || !finalStaged || !same(finalStaged.physical, temporaryIdentity) || !finalStaged.bytes.equals(nextBytes)) throw fail('game_progress_conflict');
+      const finalLock = await regularBytes(lock, { limit: 4096 });
+      if (!finalLock || !same(finalLock.physical, owned.identity) || owned.bytes && !finalLock.bytes.equals(owned.bytes)) throw fail('game_progress_storage_changed');
       // No await may separate the final cancellation check from publication.
       // renameSync is this host's commit linearization point: abort callbacks
       // cannot run between this check and the rename.
       aborted(signal); renameSync(temporary, target); temporary = null; published = true;
       await hook('after-publish'); await syncDirectory(namespace); await hook('after-directory-sync');
       const stored = await regularBytes(target); await assertNamespace();
-      if (!stored || !same(stored.physical, temporaryIdentity) || !stored.bytes.equals(Buffer.from(proposal.next.text))) throw fail('game_progress_storage_changed');
+      if (!stored || !same(stored.physical, temporaryIdentity) || !stored.bytes.equals(nextBytes)) throw fail('game_progress_storage_changed');
       const snapshot = await inspectGameProgress({ profile, text: proposal.next.text }, { digest });
       await hook('before-receipt');
       if (signal?.aborted) throw fail('game_progress_apply_unknown');
@@ -188,8 +210,12 @@ export function createGameProgressStore(options) {
     } catch (error) { failure = error; }
     finally {
       if (temporary && temporaryIdentity) {
-        try { await assertNamespace(); const found = await regularBytes(temporary); if (!found || !same(found.physical, temporaryIdentity)) throw fail('game_progress_storage_changed'); await fs.unlink(temporary); }
-        catch (error) { failure ||= error; }
+        try {
+          await assertNamespace();
+          const found = await regularBytes(temporary);
+          if (!found || !same(found.physical, temporaryIdentity) || !found.bytes.equals(nextBytes)) throw fail('game_progress_storage_changed');
+          await fs.unlink(temporary);
+        } catch (error) { failure ||= error; }
       }
       if (owned) { try { await release(owned); } catch (error) { failure ||= error; } }
     }
@@ -201,11 +227,124 @@ export function createGameProgressStore(options) {
     }
     return result;
   }
-  async function reviewRecovery(options = {}) {
-    const snapshot = await read(options);
-    return Object.freeze({ format: 'viento-game-progress-recovery-review', schemaVersion: 1, snapshot, recoverable: false,
-      reason: ['busy', 'interrupted'].includes(snapshot.status) ? 'Unconfirmed locks or pending files have no provable ownership; automatic recovery is unavailable.' : 'No independently recoverable pending operation is recorded.' });
+  const recoveries = new WeakSet();
+  const unavailable = () => fail('game_progress_recovery_unavailable', 'Review a confirmed interrupted save before recovering it.');
+  const changed = () => fail('game_progress_recovery_changed', 'The reviewed save changed. Inspect the slot again.');
+  function reviewResult(snapshot, reason, match = null) {
+    return Object.freeze({ format: 'viento-game-progress-recovery-review', schemaVersion: 1, snapshot,
+      recoverable: Boolean(match), reason, action: match?.action ?? null, evidence: match?.evidence ?? null,
+      commitId: match?.commitId ?? null, generation: match?.snapshot.generation ?? null, revision: match?.snapshot.revision ?? null });
   }
-  async function applyRecovery() { throw fail('game_progress_recovery_unavailable', 'No safe automatic recovery is available; unknown locks and pending files are preserved.'); }
+  // Read only the expected candidate, and only after binding the directory,
+  // profile and lock inode. A second pending file has no known disposition.
+  async function probeRecovery(owned, signal) {
+    aborted(signal);
+    const directory = await assertNamespace();
+    const file = await regularBytes(lock, { limit: 4096 });
+    if (!file || !same(file.physical, owned.identity)) return null;
+    const journal = parseProgressLock(file, directory, profile);
+    if (!journal) return null;
+    const name = '.progress-' + journal.owner + '.tmp';
+    let count = 0;
+    for await (const entry of await fs.opendir(namespace)) {
+      if (++count > 32 || !['progress.json', '.progress.lock', name].includes(entry.name)) return null;
+    }
+    const temporary = path.join(namespace, name);
+    const pending = await regularBytes(temporary), previous = await regularBytes(target);
+    const match = await matchProgressJournal({ journal, profile, previous, pending });
+    if (!match) return null;
+    await assertNamespace();
+    const finalLock = await regularBytes(lock, { limit: 4096 });
+    aborted(signal);
+    if (!finalLock || !same(finalLock.physical, owned.identity) || !file.bytes.equals(finalLock.bytes)) return null;
+    return { ...match, temporary };
+  }
+  async function withRecoveryLock(signal, run) {
+    aborted(signal);
+    if (!await assertNamespace()) return null;
+    // Do not contend for a fresh writer's descriptor before it has
+    // acquired its lease and durably identified the pending candidate.
+    const marker = await regularBytes(lock, { limit: 4096 });
+    if (!parseProgressLock(marker, namespaceIdentity, profile)) return null;
+    const identity = marker.physical;
+    const handle = await fs.open(lock, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
+    try {
+      const stat = await handle.stat({ bigint: true });
+      if (!stat.isFile() || stat.nlink !== 1n || !same(identity, physical(stat))) throw changed();
+      const lease = await leaseProgressLock(handle);
+      aborted(signal);
+      if (lease !== 'held') return await run(null, lease);
+      return await run({ handle, identity }, lease);
+    } finally { await handle.close(); }
+  }
+  async function reviewRecovery(options = {}) {
+    const { signal } = record(options, [], ['signal']);
+    const snapshot = await read({ signal });
+    aborted(signal);
+    if (snapshot.status !== 'busy') return reviewResult(snapshot, snapshot.status === 'interrupted'
+      ? 'The pending file has no confirmed owner. It will be preserved.' : 'No interrupted save can be confirmed.');
+    try {
+      const result = await withRecoveryLock(signal, async (owned, lease) => {
+        if (!owned) return reviewResult(snapshot, lease === 'busy'
+          ? 'A writer or recovery is still active.' : 'This host cannot confirm exclusive ownership.');
+        const match = await probeRecovery(owned, signal);
+        if (!match) return null;
+        const review = reviewResult(snapshot, match.action === 'publish'
+          ? 'Publish the verified pending save over the unchanged previous revision.'
+          : 'The candidate is already committed. Acknowledge it without rewriting progress.', match);
+        recoveries.add(review);
+        return review;
+      });
+      aborted(signal);
+      if (result) return result;
+    } catch (error) {
+      aborted(signal);
+      if (!['game_progress_file_limit', 'game_progress_storage_changed', 'ENOENT', 'ELOOP'].includes(error.errorCode || error.code)) {
+        throw fail('game_progress_storage_unavailable');
+      }
+    }
+    return reviewResult(snapshot, 'The lock or pending save could not be verified. All files will be preserved.');
+  }
+  async function applyRecovery(options = {}) {
+    const { review, signal } = record(options, [], ['review', 'signal']);
+    signalValue(signal);
+    if (!recoveries.delete(review)) throw unavailable();
+    let mutated = false;
+    try {
+      const result = await withRecoveryLock(signal, async (owned, lease) => {
+        if (!owned) throw lease === 'busy' ? fail('game_progress_busy') : unavailable();
+        const verify = async action => {
+          const match = await probeRecovery(owned, signal);
+          if (!match || match.evidence !== review.evidence || match.action !== action || match.commitId !== review.commitId
+            || match.snapshot.revision !== review.revision || match.snapshot.generation !== review.generation) throw changed();
+          return match;
+        };
+        await verify(review.action);
+        await fault('before-recovery');
+        const match = await verify(review.action);
+        if (match.action === 'publish') {
+          aborted(signal); renameSync(match.temporary, target); mutated = true;
+          await fault('after-recovery-publish');
+        }
+        await syncDirectory(namespace);
+        await fault('before-recovery-release');
+        await verify('acknowledge');
+        aborted(signal); unlinkSync(lock); mutated = true;
+        await syncDirectory(namespace);
+        return Object.freeze({ status: 'recovered', outcome: 'recovered', action: match.action,
+          snapshot: match.snapshot, commitId: match.commitId });
+      });
+      if (!result) throw changed();
+      aborted(signal);
+      return result;
+    } catch (error) {
+      if (mutated) return Object.freeze({ status: 'unknown', outcome: 'unknown', commitId: review.commitId,
+        errorCode: 'game_progress_recovery_unknown', diagnostics: [{ code: 'game_progress_recovery_unknown',
+          message: 'The recovery may have committed. Inspect the slot again before taking any further action.' }] });
+      if (error.errorCode) throw error;
+      if (['ENOENT', 'ELOOP'].includes(error.code)) throw changed();
+      throw fail('game_progress_storage_unavailable');
+    }
+  }
   return Object.freeze({ read, reviewSave, applySave, reviewRecovery, applyRecovery });
 }

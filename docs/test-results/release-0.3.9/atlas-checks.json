@@ -1,0 +1,74 @@
+{
+  "function-atlas": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 235,
+    "implementations": 717,
+    "bindings": 933,
+    "cells": 3732,
+    "dependencyEdges": 739,
+    "workflows": 216,
+    "historicalChains": 50,
+    "referencedFiles": 3672
+  },
+  "function-atlas-review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 235,
+      "implementations": 717,
+      "bindings": 933,
+      "cells": 3732,
+      "evidence": 4507,
+      "dependencies": 739,
+      "workflows": 216
+    },
+    "reviewCounts": {
+      "contexts": 42,
+      "observations": 48,
+      "gates": 16,
+      "sourceMembership": 1,
+      "crossProjectEdges": 2
+    },
+    "gateStates": {
+      "open": 4,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "readyGates": [
+      "sustained-play",
+      "portable-author-games"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "tests": {
+    "files": [
+      "scripts/tests/function-atlas-review-view.test.mjs",
+      "scripts/tests/function-atlas-review.test.mjs",
+      "scripts/tests/function-atlas-view.test.mjs",
+      "scripts/tests/function-atlas.test.mjs"
+    ],
+    "results": {
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "sha256": {
+    "docs/function-atlas.json": "9ba7e1c294a62a1924ebb62463bcff2cf57396eaf7549736fc3f1038dfad6f22",
+    "docs/function-atlas-review.json": "cc646c48e8c1082ac6af30df7bba29957faf8b24c8062264704277930af27da2"
+  }
+}

@@ -1,3 +1,4 @@
+import { setupProjectTemplatePicker } from './project-template-picker.js';
 import { t, getLanguage, onLanguageChange, translateMessage } from './i18n/index.js';
 import { setupSettings } from './i18n/settings.js';
 const byId = (id) => document.getElementById(id);
@@ -5,6 +6,7 @@ const status = byId('status');
 const invoke = window.__TAURI__?.core?.invoke;
 let busy = false;
 let currentLibrary;
+const templatePicker = setupProjectTemplatePicker(document, t);
 
 function setStatus(message, error = false) {
   status.textContent = message;
@@ -20,7 +22,7 @@ function updateControls() {
     });
   }
   byId('workspaceName').disabled = busy;
-  byId('projectTemplate').disabled = busy;
+  templatePicker.lock(busy);
   byId('createBtn').disabled ||= !currentLibrary?.projectTemplates?.templates?.length;
 }
 
@@ -50,7 +52,7 @@ async function refresh() {
 function renderLibrary() {
   const library = currentLibrary;
   if (!library) return;
-  renderProjectTemplates();
+  templatePicker.render(library.projectTemplates);
   byId('appVersion').textContent = library.version;
   document.title = t`Viento Studio ${library.version} · 作品库`;
   const list = byId('workspaces');
@@ -87,24 +89,6 @@ function renderLibrary() {
   updateControls();
 }
 
-function renderProjectTemplates() {
-  const select = byId('projectTemplate'), catalog = currentLibrary.projectTemplates;
-  const selected = select.value;
-  select.replaceChildren();
-  for (const template of catalog?.templates || []) {
-    const option = document.createElement('option');
-    option.value = template.packageId; option.textContent = t(template.label);
-    select.appendChild(option);
-  }
-  select.value = catalog?.templates.some((item) => item.packageId === selected) ? selected : catalog?.defaultTemplate || '';
-  updateTemplateDescription();
-}
-
-function updateTemplateDescription() {
-  const template = currentLibrary?.projectTemplates?.templates.find((item) => item.packageId === byId('projectTemplate').value);
-  byId('templateDescription').textContent = template ? t(template.description) : '';
-}
-
 async function run(message, action) {
   if (busy) return;
   setBusy(true); setStatus(message);
@@ -126,13 +110,12 @@ async function openChosen(command, args = {}) {
 
 byId('createBtn').addEventListener('click', () => { byId('createDialog').showModal(); if (!byId('workspaceName').dataset.edited) byId('workspaceName').value = t('我的作品库'); byId('workspaceName').select(); });
 byId('workspaceName').addEventListener('input', () => { byId('workspaceName').dataset.edited = 'true'; });
-byId('projectTemplate').addEventListener('change', updateTemplateDescription);
 byId('cancelCreateBtn').addEventListener('click', () => byId('createDialog').close());
 byId('createForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const name = byId('workspaceName').value.trim();
-  const templateId = byId('projectTemplate').value;
-  if (busy || currentLibrary?.active || !name || !currentLibrary?.projectTemplates?.templates.some((item) => item.packageId === templateId)) return;
+  const templateId = templatePicker.selectedId();
+  if (busy || currentLibrary?.active || !name || !templateId) return;
   byId('createDialog').close();
   void run(t('正在创建作品库…'), () => openChosen('new_workspace', { name, templateId }));
 });

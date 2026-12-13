@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { newFilmEpisode } from '../../engine/film-episode.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,11 +16,17 @@ import { createMobilePlatform } from '../../mobile/platform.mjs';
 import english from '../../web/i18n/en.js';
 import japanese from '../../web/i18n/ja.js';
 
+// Independent expectation for the self-contained native snapshot and its digest.
+function expandedPreset({ baseTemplate, documentTypes, templates, ...metadata }) {
+  const base = catalog.templates.find(item => item.packageId === baseTemplate);
+  return { ...base, ...metadata, documentTypes: [...base.documentTypes, ...documentTypes], templates: { ...base.templates, ...templates } };
+}
+
 test('builtin project packages are closed, parseable and independent of the physical workspace layout', () => {
   assert.deepEqual(Object.keys(WORKSPACE_LAYOUT), ['paths', 'assetStores']);
   assert.equal(catalog.format, 'viento-project-template-catalog');
   assert.equal(catalog.version, 1);
-  const packages = [...catalog.templates, ...catalog.compatibilityTemplates];
+  const packages = [...catalog.templates, ...catalog.compatibilityTemplates, ...catalog.presets.map(expandedPreset)];
   assert.equal(new Set(packages.map(item => item.packageId)).size, packages.length);
   assert.deepEqual(catalog.templates.map(item => item.packageId), [
     'org.viento.blank', 'org.viento.oc-game', 'org.viento.oc-literature', 'org.viento.oc-drama', 'org.viento.oc-film', 'org.viento.software-design',
@@ -47,6 +54,7 @@ test('builtin project packages are closed, parseable and independent of the phys
 
 test('adding film preserves every existing starter and compatibility package exactly', () => {
   const expected = {
+    'org.viento.oc-film': '3f5b734e248497dee8318536fe88c1d74412b84a8f71339e3a0f4242233f5c8c',
     'org.viento.blank': 'ea28edcb46ca9807a6547970f2769a98e337bd932f07593a5a7a41e250e4ee18',
     'org.viento.oc-game': 'f8349c5f930f50a276ae4a150b68a9343052f69e67b7cb4489149c9862d9465c',
     'org.viento.oc-literature': '80fb30367da7d98bfee47c28580bcb4b4c39cee17f55da744f9ac0e055274b2e',
@@ -59,6 +67,22 @@ test('adding film preserves every existing starter and compatibility package exa
     assert.ok(packages.has(id), id);
     assert.equal(createHash('sha256').update(canonicalJson(packages.get(id))).digest('hex'), digest, id);
   }
+});
+
+test('Film → Shorts inherits all film types and adds only a standalone episode card with editable delivery defaults', () => {
+  const shorts = catalog.presets.find(row => row.packageId === 'org.viento.oc-film.shorts');
+  assert.equal(shorts.baseTemplate, 'org.viento.oc-film');
+  const snapshot = expandedPreset(shorts);
+  assert.deepEqual(snapshot.documentTypes.map(row => row.id),
+    ['document', 'character', 'outline', 'scene', 'shot', 'location', 'production-plan', 'prop', 'episode']);
+  assert.deepEqual(shorts.documentTypes, [{ id: 'episode', label: '单集制作卡', directory: 'episodes', parserProfile: 'structured', template: 'episode.json' }]);
+  const card = JSON.parse(shorts.templates['episode.json']);
+  assert.deepEqual(card, newFilmEpisode());
+  assert.deepEqual([card.format, card.schemaVersion, card.width, card.height, card.budgetMs], ['viento-film-episode', 1, 1080, 1920, 30000]);
+  assert.equal(card.seriesId, '');
+  assert.deepEqual([card.shots, card.cues, card.assets, card.reviews], [[], [], [], []]);
+  assert.equal(snapshot.studioProfile, undefined);
+  assert.equal(Object.keys(snapshot.templates).length, 9);
 });
 
 test('film uses ordinary prose and structured document types without requesting a game runtime', () => {
@@ -164,7 +188,9 @@ test('native project selection, field editing and archive restore use a self-con
   assert.deepEqual(offered.templates, catalog.templates.map(({ packageId, version, label, description }) => ({ packageId, version, label, description })));
   assert.ok(!offered.templates.some(item => item.packageId === catalog.legacyTemplate));
   const packages = new Map();
-  for (const template of catalog.templates) {
+  assert.deepEqual(offered.presets, catalog.presets.map(({ baseTemplate, packageId, version, label, description }) =>
+    ({ baseTemplate, packageId, version, label, description })));
+  for (const template of [...catalog.templates, ...catalog.presets.map(expandedPreset)]) {
     const workspace = await call('create', { payload: { name: template.label, templateId: template.packageId } });
     assert.deepEqual(workspace.documentTypes, template.documentTypes);
     assert.deepEqual(workspace.projectTemplate, { packageId: template.packageId, version: template.version,
@@ -186,14 +212,16 @@ test('native project selection, field editing and archive restore use a self-con
     ['org.viento.oc-game', 'item', '\uFEFF# 解谜道具\r\n自定义容量：0\r\n用途：解谜\r\n'],
     ['org.viento.oc-literature', 'chapter', '\uFEFF# 旅途\r\n\r\n她说：别走。\r\n\r\n他说：我会回来。\r\n'],
     ['org.viento.oc-drama', 'scene', '\uFEFF# 第一场\r\n\r\n（灯光亮起）\r\n\r\n人物甲：别走。\r\n\r\n人物乙：我会回来。\r\n'],
+    ['org.viento.oc-film.shorts', 'episode', catalog.presets[0].templates['episode.json']],
     ['org.viento.oc-film', 'scene', '\uFEFF# 雨夜来客\r\n\r\nINT. 车站 - 夜\r\n\r\n00:00:01:12\r\n\r\n人物甲：别走。\r\n\r\n人物乙：我会回来。\r\n\r\n人物甲：我等你。\r\n'],
   ]) {
     const work = packages.get(packageId), type = work.documentTypes.find(item => item.id === typeId);
-    const sourcePath = `documents/${type.directory}/example.md`;
+    const sourcePath = `documents/${type.directory}/example.${type.template.split('.').at(-1)}`;
     await call('save', { workspaceId: work.id, payload: { path: sourcePath, content, create: true, documentType: typeId } });
     const beforeIndex = await createMobilePlatform({ invoke: library.invoke, workspaceId: work.id }).index();
     assert.equal(beforeIndex.docs[0].raw, content);
     if (type.parserProfile === 'prose') assert.deepEqual(Object.keys(beforeIndex.docs[0].fields), ['_header']);
+    else if (typeId === 'episode') assert.equal(beforeIndex.docs[0].documentType, 'episode');
     else assert.equal(beforeIndex.docs[0].fields.自定义容量, '0');
     const archive = path.join(library.root, `${typeId}.viento.zip`);
     await call('exportArchive', { workspaceId: work.id, path: archive });

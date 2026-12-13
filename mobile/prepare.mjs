@@ -26,6 +26,10 @@ export async function prepareMobile() {
     }
     await fs.mkdir(path.join(stage, 'scripts/lib'), { recursive: true });
     for (const file of ['doc-api-contract.mjs', 'media-format.mjs', 'document-values.mjs']) await fs.copyFile(path.join(root, 'scripts/lib', file), path.join(stage, 'scripts/lib', file));
+    // Share only the declarative picker, never the desktop library bridge.
+    await fs.mkdir(path.join(stage, 'desktop/ui'), { recursive: true });
+    const picker = 'desktop/ui/project-template-picker.js';
+    await fs.copyFile(path.join(root, picker), path.join(stage, picker));
     await fs.mkdir(path.join(stage, 'mobile'));
     for (const file of ['platform.mjs', 'library.js', 'editor.js', 'drafts.mjs', 'mobile.css']) await fs.copyFile(path.join(mobile, file), path.join(stage, 'mobile', file));
     const library = (await fs.readFile(path.join(mobile, 'index.html'), 'utf8')).replaceAll('__VIENTO_VERSION__', release.version);

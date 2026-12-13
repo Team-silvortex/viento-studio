@@ -9,7 +9,8 @@ import yazl from 'yazl';
 import { portablePath, readWorkspace, readRegistry, resolveAssetRoot, walkFiles, assertPortableFileTree } from './workspace.mjs';
 import { workspacePaths, resolveDocumentDefinition } from './project-layout.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
-import { collectDocumentMedia, mediaKindForName, mediaUrl } from './media-format.mjs';
+import { collectDocumentMediaDependencies } from '../../engine/document-media-dependencies.mjs';
+import { mediaKindForName, mediaUrl } from './media-format.mjs';
 import { collectAssetImageRefs } from './image-index.mjs';
 import { parseSourceContent } from '../standardize-docs/doc-factory.mjs';
 import { buildDocumentLayout } from '../standardize-docs/layout.mjs';
@@ -220,11 +221,12 @@ export async function planExport(root, options = {}, signal) {
       signal?.throwIfAborted();
       entry.expected = { size: raw.length, sha256: digest(raw) };
       pinned?.verify(item.sourcePath, item.descriptor.id, entry.expected.sha256);
-      const parsed = parseSourceContent(raw.toString('utf8'), item.sourcePath, resolveDocumentDefinition(manifest, item.sourcePath, item.descriptor));
+      const content = raw.toString('utf8');
+      const parsed = parseSourceContent(content, item.sourcePath, resolveDocumentDefinition(manifest, item.sourcePath, item.descriptor));
       if (parsed.parseError) throw exportError(userMessage`正文解析失败，请修正格式后导出：${item.sourcePath}`);
       // Match the reference index: declarations and legacy image paths also
       // carry assets, even when the layout has no inline player or image.
-      const media = collectDocumentMedia(parsed.blocks);
+      const media = collectDocumentMediaDependencies(parsed.blocks, item.sourcePath, content);
       const references = [
         ...(item.descriptor.assetBindings || []).map((binding) => `asset:${binding.assetId}`),
         ...media.urls,

@@ -39,7 +39,27 @@ Use stable machine-readable TAP for targeted work:
 node --test --test-concurrency=2 --test-reporter=tap scripts/tests/version.test.mjs scripts/tests/source-archive.test.mjs
 ```
 
+## Film Shorts
+
+Follow the [Shorts verification record](test-results/film-shorts/README.md) to repeat the preset selector, episode authoring, Lese and archive checks. The test creates its own PNG, WAV and short MP4 input and verifies the restored files. Keep production acceptance and in-app rendering separate from this fixture.
+
+For a [rough cut and version recovery check](test-results/film-timeline/README.md), run `node scripts/tests/film-timeline-smoke.mjs "$CHROME"` against the saved Shorts fixture. This checks actual source seeking, trims, splitting, moves, undo and redo, two saved versions, cue ranges, Lese and a second archive restore.
+
+For [continuous preview](test-results/film-playback/README.md) run `node scripts/tests/film-playback-smoke.mjs "$CHROME"`. It opens the two-cut workspace, samples real browser audio and checks that playback, Lese frame inspection and reopening preserve the author files.
+
 ## Mainline editor and Lese
+
+For [Sky Crossing](test-results/from-blank-platformer/README.md), run `from-blank-platformer-smoke.mjs` with Chrome and the native Lese worker. Pass its output directory to `from-blank-platformer-native-smoke.mjs`. Add `--window` to check the moving platform in an isolated X display. Verify source hashes, exact collider paths and repeatable replay samples before comparing the two captured frames.
+
+For [character health](test-results/character-health/README.md), run `character-health-smoke.mjs` with Chrome and then with `--proposal`, its output directory and the Rust archive tool. Pass the original browser output and tool to `character-health-native-smoke.mjs`. Add `--window` to check sensor entry, HUD pixels, audio and animation commands, retry before and after activation, menu exit and completion after a fall. Only the health binding is authored from the motion workspace in the browser. The native test composes the integration project from saved files before export.
+
+For the [full platformer](test-results/full-blank-platformer/README.md) with [named recovery and button ordering](test-results/menu-recovery-order/README.md), add `--second-chance` after the Chrome path in `from-blank-platformer-smoke.mjs`. Pass the resulting directory to `second-chance-replay-smoke.mjs` after the Chrome path and before the archive tool. The latter restores the downloaded ZIP, opens another editor and drives both previews on a private display. It checks the author files, workspace marker and build inventory separately from the indexes that Studio creates on first open.
+
+For the [course loop](test-results/platformer-course/README.md), use the three `platformer-course-*.mjs` drivers. The editor starts from the retained motion workspace. A separate native worker proposal and a desktop archive import each verify the saved behavior. Use the project smoke for the second destination scene. The finite physics replay targets a single scene.
+
+Follow the [interrupted-save and relaunch checks](test-results/game-progress-recovery/README.md) for the Linux CLI, native Lese reads and windowed Continue. Use disposable slots for both sides of the rename. Verify unchanged author and frozen inputs.
+
+Run [the four-scene repair cycle](test-results/game-progress-recovery/README.md#four-scene-repair-cycle) with a protocol 4 worker. Distinguish repeated filenames by full document path and follow each saved change back to the same assembly until no issue remains.
 
 For [continuation after a saved repair](test-results/build-diagnostic-continuation/README.md), run `world-build-repair-smoke.mjs` with `--mixed` and `world-build-cross-source-smoke.mjs`. Check that F8 opens the surviving color issue even when a new size issue comes first. In the assembly, check the still-invalid speed field, the cleared file and the absence of a recommendation without a save. The dialog tests cover input during a pending review. The native task tests use the same selection rule with VM reads.
 

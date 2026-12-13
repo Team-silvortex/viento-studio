@@ -6,25 +6,25 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `65b41b4bc67152e908cd2a4577b9beb1dcf7eff172e7dde81281fc8b70809120`.
+Baseline atlas SHA-256: `9ba7e1c294a62a1924ebb62463bcff2cf57396eaf7549736fc3f1038dfad6f22`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 232 |
-| implementations | 706 |
-| bindings | 922 |
-| cells | 3688 |
-| evidence | 4426 |
-| dependencies | 736 |
-| workflows | 208 |
+| functions | 235 |
+| implementations | 717 |
+| bindings | 933 |
+| cells | 3732 |
+| evidence | 4507 |
+| dependencies | 739 |
+| workflows | 216 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 34 |
-| observations | 36 |
+| contexts | 42 |
+| observations | 48 |
 | gates | 16 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
@@ -55,13 +55,13 @@ Version scope: 2026-12-07 development acceptance on 0\.3\.3 working tree, subseq
 
 `full-blank-games` · workload: Complete Crystal Courtyard and a separate platformer, each with its own author project · backend: Primary Godot 2D path; no Bevy or 3D parity requirement · host: Built-in Studio authoring, ordinary source editor and explicit save/review · platform: Linux source workflow first; current installed acceptance is a different context · control: GUI and affected shared Lese semantics; no implied full automated author · artifact: Complete portable author closures with corresponding build/run records.
 
-Version scope: Complete first top-down game accepted on the 2026-12-07 source 0\.3\.5 working tree; separate platformer and full two-game archive/recovery gates remain open
+Version scope: First game on the 2026-12-07 source 0\.3\.5 working tree and second game on the 2026-12-13 source 0\.3\.8 working tree\. Installed acceptance and complete migration failure handling remain separate\.
 
 ### Cross-launch game progress
 
 `progress-storage` · workload: At least one game progress item with identity, version and recovery outcomes · backend: Game runtime adapter, independently of author source and build cache · host: Explicit save-storage owner and actual exit/relaunch · platform: First Linux reference games; other hosts need their own evidence · control: Effect-specific progress operations; not existing session-only shared state · artifact: Versioned progress data separate from author archives, runtime observations and tools.
 
-Version scope: Runtime progress/recovery remains unaccepted; independent CLI/storage/read-control foundation is recorded in its own context and does not seed session shared state
+Version scope: 0\.3\.8 working tree, 13 December 2026\. Node-hosted Godot on Linux with an explicit slot and a local filesystem supporting flock\.
 
 ### Bounded sustained reference-game play
 
@@ -236,6 +236,54 @@ Version scope: 0\.3\.7 working tree, 13 December 2026
 `build-diagnostic-continuation` · workload: Repair speed while introducing a size issue, revisit an unresolved occurrence and clear one selected file in a two-scene assembly\. · backend: Local plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Save, Review target again, F8, Back to problems and existing task reads · artifact: Current diagnostic index, reason, exact range, retained scope and focus in three languages.
 
 Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Repeated cross-file repair in one assembly
+
+`four-scene-repair` · workload: Four scenes in two matching pairs, six saved repairs and a clean seventh plan · backend: Local plan checks · host: Chrome 159, Node 24 and the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Select the original assembly, save, recheck and follow current diagnostics in the editor and task reads · artifact: Source paths and ranges, plan identities, issue counts and final author bytes.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### First motion setup in a second Blank project
+
+`blank-platformer-motion` · workload: One character and three uses of one platform definition with independent movement and collision · backend: Godot 4\.7\.2 and the desktop Rust archive tool · host: Chrome 159, Node 24 and the native Rust Lese worker · platform: Linux x86\_64 · control: Save one reviewed collection, reopen the source, review the assembly, replay input twice and test a window · artifact: Editable Sky Crossing archive, native contacts and two window captures.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### One playable course and a separate destination test
+
+`platformer-course` · workload: A reviewed course binding added to the Blank-derived Sky Crossing workspace · backend: Godot 4\.7\.2 · host: Chrome 159, Node 24, the Rust archive tool and the native Lese worker · platform: Linux x86\_64 · control: Save, reopen, inspect, propose independently, restore, build and play with X11 input · artifact: Portable author archive, saved-revision reads, three visits, event identity, screenshots and destination receipt.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Targeted damage, feedback and retry
+
+`character-health-retry` · workload: A health binding added to Runner, then combined with the earlier course in a separate fixture · backend: Godot 4\.7\.2 · host: Chrome 159, Node 24, the Rust archive tool and the native Lese worker · platform: Linux x86\_64 · control: Create, review, reopen, propose independently, compose author data, restore, build and play with X11 input · artifact: Portable two-member project, revision checks, HUD pixels, event and media commands and two keyboard sessions.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Named recovery and initial menu focus
+
+`menu-recovery-order` · workload: Second Chance from Blank and an existing menu in a separate project · backend: Godot 4\.7\.2 · host: Chrome 159, Node 24, desktop archive library and native Rust Lese worker · platform: Linux x86\_64 · control: Select a saved character, stage recovery, reorder the menu, review, save, restore and replay · artifact: Two scene author workspace, console checks and two keyboard routes.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Shorts planning and handoff
+
+`film-shorts` · workload: Last Train, two shots and a sound cue · backend: Local authoring service and imported H\.264 fixture · host: Chrome 159, Node 24, native Rust project and Lese tools · platform: Linux x86\_64 · control: Plan, reorder, save, query, export, review and restore · artifact: Episode, storyboard, handoff, candidate receipt and workspace archive.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Shorts rough cut from saved shots
+
+`film-timeline` · workload: Last Train, two source shots, three clips and two edited versions · backend: Local authoring service and browser media seeking · host: Chrome 159, Node 24, native project and Lese tools · platform: Linux x86\_64 · control: Generate, trim, split, reorder, undo, replace, compare, inspect and restore · artifact: Two edit exports and full project with both cuts.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
+
+### Read-only preview across two saved cuts
+
+`film-playback` · workload: Last Train C001 and C002, a still, a short video and an audio cue · backend: Browser media and Web Audio using the local media service · host: Chrome 159, Node 24, native archive and Rust Lese worker · platform: Linux x86\_64 · control: Play, pause, scrub, mute, change versions, query and reopen · artifact: Existing two-cut archive and 20 unchanged author files.
+
+Version scope: 0\.3\.8 working tree, 13 December 2026
 
 ## Scoped observations
 
@@ -671,12 +719,156 @@ Evidence: [docs/test-results/build-diagnostic-continuation/README\.md](../docs/t
 
 Limitations: Recommendation requires an explicit save and comparable plan reports\. The host owns focus and source navigation\.; No installed desktop, mobile or Bevy runtime acceptance\.
 
+### interrupted-save-relaunch
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+After SIGKILL, read-only CLI and Rust VM review agreed\. Explicit publish and acknowledgement restored 42 and 84 in fresh relocated Godot processes\. A windowed Continue restored one crystal and two health without double counting\. Author and frozen hashes stayed identical\. Invalid, stale, active and uncertain cases retained their protections\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/game-progress-workflow-smoke\.mjs &lt;run&gt;/slot &amp;&amp; node scripts/tests/game-progress-runtime-smoke\.mjs &lt;run&gt;/hosted --recovery &amp;&amp; node scripts/tests/topdown-progress-native-smoke\.mjs &lt;run&gt;/menu --recovery.
+
+Evidence: [docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) (SHA-256 `88092046c5436bd940e001a7c4d71b631f5470a2747ffef28611f76b86b3e419`); [docs/test-results/game-progress-recovery/hosted\.json\.gz](../docs/test-results/game-progress-recovery/hosted.json.gz) (SHA-256 `f06c3d537b1b8539783a49e00119c091d14622d37ca3c11336e21e4634a22f70`); [docs/test-results/game-progress-recovery/lese\.tap\.gz](../docs/test-results/game-progress-recovery/lese.tap.gz) (SHA-256 `9d444df9bc4788843cabba73b681ab362e0b6ebf2a4ee58fcf355b1101e42a6e`); [docs/test-results/game-progress-recovery/menu\.json\.gz](../docs/test-results/game-progress-recovery/menu.json.gz) (SHA-256 `4adb996cb63d5c0951e10ec4b8c7f2e96297d41dd051d66d9cd0183b2de0b778`); [docs/test-results/game-progress-recovery/progress\.tap\.gz](../docs/test-results/game-progress-recovery/progress.tap.gz) (SHA-256 `14179e29468b890dd9b4da776857d46255278cd7dddf8646222c3448438fa6af`); [docs/test-results/game-progress-recovery/slot\.json\.gz](../docs/test-results/game-progress-recovery/slot.json.gz) (SHA-256 `69aedad6debd20ef96573d3186252617cfdae69ce9a670e8d7a7a14fca97222e`); [docs/test-results/game-progress-recovery/verification\.json](../docs/test-results/game-progress-recovery/verification.json) (SHA-256 `103bcfa4b768f9772d7f71b9571e352731f9ec8635154f1a40538e1015a9a457`).
+
+Limitations: Linux local filesystem with an exclusive flock lease and cooperating hosts\. No power-loss, other OS, installed Studio or standalone claim\.; Disposable store writers were interrupted\. The runtime restored selected values at spawn\. Lese has no recovery write\.
+
+### four-scene-clean-recheck
+
+Context: **Repeated cross-file repair in one assembly** (`four-scene-repair`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor and native task reads tracked six saves and seven plans for the same assembly\. The final clean plan offered no stale recommendation and all four sources matched their original valid bytes\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-repair-cycle-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) (SHA-256 `88092046c5436bd940e001a7c4d71b631f5470a2747ffef28611f76b86b3e419`); [docs/test-results/game-progress-recovery/editor\.tap\.gz](../docs/test-results/game-progress-recovery/editor.tap.gz) (SHA-256 `ade1175b55339a9d1d24016f65288778976172697814b7d2523163938f115251`); [docs/test-results/game-progress-recovery/repair\.json\.gz](../docs/test-results/game-progress-recovery/repair.json.gz) (SHA-256 `d956fe3c9a84c1ce176ba10d1ab4f2b9e6052f40742f726be77e13fff62fa752`); [docs/test-results/game-progress-recovery/verification\.json](../docs/test-results/game-progress-recovery/verification.json) (SHA-256 `103bcfa4b768f9772d7f71b9571e352731f9ec8635154f1a40538e1015a9a457`).
+
+Limitations: Local browser and source workflow only\. No build, deployment or installed editor claim\.
+
+### sky-crossing-motion
+
+Context: **First motion setup in a second Blank project** (`blank-platformer-motion`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+One Studio save created all four bodies\. Rust worker reads matched the saved source\. Two 30-step Godot runs matched\. Player and platform moved 39 pixels together after release\. Two archive restores retained all author hashes and the final plan matched the reviewed snapshot\. A new build of the second restore reproduced all 30 samples including exact contact source ranges\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/from-blank-platformer-smoke\.mjs /absolute/path/to/chrome &amp;&amp; node scripts/tests/from-blank-platformer-native-smoke\.mjs &lt;browser-output&gt; --window &amp;&amp; node scripts/tests/from-blank-platformer-archive-smoke\.mjs /absolute/path/to/workspace-archive &lt;native-output&gt;.
+
+Evidence: [docs/test-results/from-blank-platformer/README\.md](../docs/test-results/from-blank-platformer/README.md) (SHA-256 `9ccd185a3675ad282ee01ebce52d6bcb0b64aa27387f704ee26392a87a737035`); [docs/test-results/from-blank-platformer/Sky Crossing\.viento\.zip](../docs/test-results/from-blank-platformer/Sky%20Crossing.viento.zip) (SHA-256 `ccd6e258c329aba3668d51fe3f0b2ae3535d4e15e1c704f56d78e59558b2083c`); [docs/test-results/from-blank-platformer/author\.tap\.gz](../docs/test-results/from-blank-platformer/author.tap.gz) (SHA-256 `755fa26c83b54814b9af19d214771ae0ad95ce985b281d874059ba54f927e949`); [docs/test-results/from-blank-platformer/browser\.json\.gz](../docs/test-results/from-blank-platformer/browser.json.gz) (SHA-256 `89f5f2a278b349b12d9fef91ba9475d97a0b777e10b50e25898c2fe41e55b5f2`); [docs/test-results/from-blank-platformer/carry\.png](../docs/test-results/from-blank-platformer/carry.png) (SHA-256 `4b34d2ba24d1c26e8fb424fb9f12eeadecef94d718b37e502853b7f789873a20`); [docs/test-results/from-blank-platformer/landing\.png](../docs/test-results/from-blank-platformer/landing.png) (SHA-256 `d894bc6f0d4a1df3e5a5b5fd6ff72887b01496850843063942c778a1c8df2780`); [docs/test-results/from-blank-platformer/leseFull\.tap\.gz](../docs/test-results/from-blank-platformer/leseFull.tap.gz) (SHA-256 `489145d94539caafd6608dc05a5ba4c07b0e8020a7440aaa291e3d6ec7dd0831`); [docs/test-results/from-blank-platformer/native\.json\.gz](../docs/test-results/from-blank-platformer/native.json.gz) (SHA-256 `042cd9c274f714fa2a14ccd6e86e96266d35afd13f54b4fce7807df025a7a37b`); [docs/test-results/from-blank-platformer/platformFinal\.tap\.gz](../docs/test-results/from-blank-platformer/platformFinal.tap.gz) (SHA-256 `d19f9161f7c97e884e051991110f7eba6079074acbc6535419cefc7903ae6b4a`); [docs/test-results/from-blank-platformer/verification\.json](../docs/test-results/from-blank-platformer/verification.json) (SHA-256 `d578d9b2438da8670f20e62d7ec193d11768f4addf6ac9cdfd6410a6b97a051f`).
+
+Limitations: Blank was initialized by the harness\. Desktop exchange used the Rust archive tool directly\. No installed editor or standalone game acceptance\.; Lift movement was visible\. Riding the lift and the complete platformer loop still need verification\.
+
+### course-death-respawn-finish
+
+Context: **One playable course and a separate destination test** (`platformer-course`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The imported workspace retained 16 author files and the reviewed snapshot\. A fall before activation returned to X 120\. A second fall after activation returned to X 296\. Six events named the same binding and instance\. The completed project paused once\. A separate fixture entered another scene\. The VM proposal preserved the GUI behavior bytes\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/platformer-course-smoke\.mjs &lt;chrome&gt; &amp;&amp; node scripts/tests/platformer-course-lese-smoke\.mjs &lt;browser-output&gt; &lt;archive-tool&gt; &amp;&amp; node scripts/tests/platformer-course-native-smoke\.mjs &lt;browser-output&gt; &lt;archive-tool&gt; --window.
+
+Evidence: [docs/test-results/platformer-course/README\.md](../docs/test-results/platformer-course/README.md) (SHA-256 `c476e988d2a8f39b3c41c96db26de31a861c87b50d20dc2dc33dda84a6efdb96`); [docs/test-results/platformer-course/Sky Crossing\.viento\.zip](../docs/test-results/platformer-course/Sky%20Crossing.viento.zip) (SHA-256 `d856ed7cad3d48d512e7f1b81100654b57f65bbdef97252973dc963361091ded`); [docs/test-results/platformer-course/active\.png](../docs/test-results/platformer-course/active.png) (SHA-256 `fe63c879920aa6d40c110817c64ff4ff316b8e6d39f90b1301dbd7d52ca85303`); [docs/test-results/platformer-course/after\.png](../docs/test-results/platformer-course/after.png) (SHA-256 `e92352bda5f61a1b2aaa0eba14f076359f3668dea20bdc5e73cb54bd20b207de`); [docs/test-results/platformer-course/browser\.json\.gz](../docs/test-results/platformer-course/browser.json.gz) (SHA-256 `5fdf722b5f420577a2e9cba6d23b37c7581a608f978bfd79df648f1ca05f0062`); [docs/test-results/platformer-course/finish\.png](../docs/test-results/platformer-course/finish.png) (SHA-256 `ccdbee2b90dedd3fc94c1e61d500d787151561a72f6570fc562d91b4e0ea1542`); [docs/test-results/platformer-course/jump\.png](../docs/test-results/platformer-course/jump.png) (SHA-256 `b3e41c2ae52b5a3822a0bcad70b88ef444df4e691fbb8ca6917d524937fbfc8b`); [docs/test-results/platformer-course/lese\.json\.gz](../docs/test-results/platformer-course/lese.json.gz) (SHA-256 `38bdc281a50fd73321e1c49f04143953964c02c33eea676a6b5ab75c0365d8fd`); [docs/test-results/platformer-course/native\.json\.gz](../docs/test-results/platformer-course/native.json.gz) (SHA-256 `b7039c08cb767dee5276f842187137aa3113f478fa8de135ba78f1701f7ad19e`); [docs/test-results/platformer-course/tests\.tap\.gz](../docs/test-results/platformer-course/tests.tap.gz) (SHA-256 `6c4aa1f2efd1ea7488da0d2e29b39cc85f067ef94db9f63c7eee2b3479bbd90e`); [docs/test-results/platformer-course/verification\.json](../docs/test-results/platformer-course/verification.json) (SHA-256 `b7830592d8be016bb76189f3ef3719be2903757bd8ff27f6c257547acfcdbcc3`).
+
+Limitations: One session checkpoint per binding\. The archive test used the desktop Rust tool\. The window used a private X display\.; The second scene belongs to a test fixture\. The full platformer still needs damage and integrated presentation and audio\.
+
+### character-health-recovery
+
+Context: **Targeted damage, feedback and retry** (`character-health-retry`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The GUI and VM wrote the same health binding bytes\. The composed portable project restored 46 author files\. Two separate entries caused damage and depletion\. The HUD, audio commands, animation completion, loss menu, retry at X 296, fall and finish were verified\. A separate session retried at X 120 and exited from the loss menu\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/character-health-smoke\.mjs &lt;chrome&gt; &amp;&amp; node scripts/tests/character-health-smoke\.mjs --proposal &lt;browser-output&gt; &lt;archive-tool&gt; &amp;&amp; node scripts/tests/character-health-repair-smoke\.mjs &lt;chrome&gt; &lt;browser-output&gt; &lt;archive-tool&gt; &amp;&amp; node scripts/tests/character-health-native-smoke\.mjs &lt;browser-output&gt; &lt;archive-tool&gt; --window.
+
+Evidence: [docs/test-results/character-health/README\.md](../docs/test-results/character-health/README.md) (SHA-256 `673f0ad4788da42fa152d4470ab81332e2caad11762409beeadb584ccece6325`); [docs/test-results/character-health/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/character-health/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `445193eb1b48f5336a8d32a28826640992024c037c9073779d8a7172f4d1ff13`); [docs/test-results/character-health/browser\.json\.gz](../docs/test-results/character-health/browser.json.gz) (SHA-256 `87c52656d7e7a097e191ebf144ca8d6a5e86de3f84ae3222e560993013a8b871`); [docs/test-results/character-health/early\.png](../docs/test-results/character-health/early.png) (SHA-256 `7042b03df4a6a5e0163dafa8468e26c4e0e6637fe71c0e5e835a77c054a726ab`); [docs/test-results/character-health/failure\.png](../docs/test-results/character-health/failure.png) (SHA-256 `67d2275664805a2fc5a5d828b7ae539bd82bab05a079c01e1d5859288f39d159`); [docs/test-results/character-health/finish\.png](../docs/test-results/character-health/finish.png) (SHA-256 `abd81fc7fbcbcc525ea2969ec3a8e156d79bdb6d7d60dc3c44786d648d0b75a5`); [docs/test-results/character-health/hit\.png](../docs/test-results/character-health/hit.png) (SHA-256 `0a5af32effe8cd2849410b05619a5f037d2d33ee47849703ee9abe969b8d6d6e`); [docs/test-results/character-health/lese\.json\.gz](../docs/test-results/character-health/lese.json.gz) (SHA-256 `c92ebe0060fff380528981d4857e5ea26db1faf66dba97e7a1da49b4f675d954`); [docs/test-results/character-health/native\.json\.gz](../docs/test-results/character-health/native.json.gz) (SHA-256 `043bca1b1ec0fb00efaee6e185f854cb1428844737ec533bd835cbe2f5512c17`); [docs/test-results/character-health/repair\.json\.gz](../docs/test-results/character-health/repair.json.gz) (SHA-256 `6b42aff015246c4ff0b8cd4557e56a6e1495ae9d18cb9694ba737b8c672bb194`); [docs/test-results/character-health/retry\.png](../docs/test-results/character-health/retry.png) (SHA-256 `b165c433a5e97536a1d21689cb08d0c6d31e29712e36b8ab3fa7562ca8ef0b8d`); [docs/test-results/character-health/tests\.tap\.gz](../docs/test-results/character-health/tests.tap.gz) (SHA-256 `5e1e69c012363e4017c8ad65cbda1616a3c860037167ed561d29ef51b3563010`); [docs/test-results/character-health/verification\.json](../docs/test-results/character-health/verification.json) (SHA-256 `309ede03dfaaf6d5bb6a036076b1fc46c384e434f4afd366339879d055d4adf5`); [docs/test-results/character-health/windows\.tap\.gz](../docs/test-results/character-health/windows.tap.gz) (SHA-256 `3538ee74e0ad6a4f48e4645ca47db181223a750f9242dd2a4dae6d02171abe1a`).
+
+Limitations: The fixture combined two saved author runs and existing resources\. A full Studio-only pass is pending\.; The private display test checks audio commands\. Physical output, persistent saves and installed delivery are outside its scope\.
+
+### full-platformer-editor
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+From the official empty template, Studio saved 20 documents, three media assets, five physics bodies, two scenes and seven bindings\. The native worker matched 21 parameter and menu edits\. Studio reopened the data and exported a complete editable ZIP\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/from-blank-platformer-smoke\.mjs &lt;chrome&gt; --second-chance.
+
+Evidence: [docs/test-results/full-blank-platformer/README\.md](../docs/test-results/full-blank-platformer/README.md) (SHA-256 `2a5da035511407d74d6f95d589702b9248faef4baacee77f2b45b4bbaddc5ec3`); [docs/test-results/full-blank-platformer/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/full-blank-platformer/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `6dfda8509b53f3ce01b4463758e459420e0e6b1cb1c0063a07a273dc54a853e5`); [docs/test-results/full-blank-platformer/browser\.json\.gz](../docs/test-results/full-blank-platformer/browser.json.gz) (SHA-256 `95dcd066b9c98d0fc6f242d3985cb9942b322a52bc69217183bf6960f3acb14e`); [docs/test-results/full-blank-platformer/early\.png](../docs/test-results/full-blank-platformer/early.png) (SHA-256 `c4362eed9c505b75abb65f3efaa2607c74ceed4252afdb601c5c19292e4e7fec`); [docs/test-results/full-blank-platformer/failure\.png](../docs/test-results/full-blank-platformer/failure.png) (SHA-256 `01baeb511aa26f66337584ffd476db5a356793e28ea8d7d8fbad565dff07210f`); [docs/test-results/full-blank-platformer/finish\.png](../docs/test-results/full-blank-platformer/finish.png) (SHA-256 `abd81fc7fbcbcc525ea2969ec3a8e156d79bdb6d7d60dc3c44786d648d0b75a5`); [docs/test-results/full-blank-platformer/health-hud\.png](../docs/test-results/full-blank-platformer/health-hud.png) (SHA-256 `f56ec311f46872a3ae33e6f2b1e99af3a72c8f93dcb8a5b4b43bf5cafd4a0b6f`); [docs/test-results/full-blank-platformer/hit\.png](../docs/test-results/full-blank-platformer/hit.png) (SHA-256 `cd7d064dc2aa1bfa2cbfd1682e6ff431d163112738fc391bd487c072740d5664`); [docs/test-results/full-blank-platformer/play\.json\.gz](../docs/test-results/full-blank-platformer/play.json.gz) (SHA-256 `0f7ae17d983e7c0c99f17ba50d9d79a33e9a24284211302028ff44951cb3c014`); [docs/test-results/full-blank-platformer/retry\.png](../docs/test-results/full-blank-platformer/retry.png) (SHA-256 `b165c433a5e97536a1d21689cb08d0c6d31e29712e36b8ab3fa7562ca8ef0b8d`); [docs/test-results/full-blank-platformer/tests\.tap\.gz](../docs/test-results/full-blank-platformer/tests.tap.gz) (SHA-256 `01e4b4624c57e4ffd273193b341f05b5e84d77fd58203b010b88fd8c970a858a`); [docs/test-results/full-blank-platformer/verification\.json](../docs/test-results/full-blank-platformer/verification.json) (SHA-256 `975421ecdf3f709cdde8856666d5b0d1ab2246410866f59a66cf8d920bfd0970`).
+
+Limitations: The harness initialized the empty layout\. Lese checked drafts and saved facts while the UI performed the writes\.
+
+### full-platformer-restored
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The desktop importer restored all 48 author files\. The editor reviewed and built the same snapshot\. Two GUI previews verified sensor damage, HUD pixels, media commands, loss, retry before and after checkpoint activation, a fall, completion and menu exit\. All 155 tracked build files remained unchanged\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/second-chance-replay-smoke\.mjs &lt;chrome&gt; &lt;browser-output&gt; &lt;archive-tool&gt;.
+
+Evidence: [docs/test-results/full-blank-platformer/README\.md](../docs/test-results/full-blank-platformer/README.md) (SHA-256 `2a5da035511407d74d6f95d589702b9248faef4baacee77f2b45b4bbaddc5ec3`); [docs/test-results/full-blank-platformer/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/full-blank-platformer/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `6dfda8509b53f3ce01b4463758e459420e0e6b1cb1c0063a07a273dc54a853e5`); [docs/test-results/full-blank-platformer/browser\.json\.gz](../docs/test-results/full-blank-platformer/browser.json.gz) (SHA-256 `95dcd066b9c98d0fc6f242d3985cb9942b322a52bc69217183bf6960f3acb14e`); [docs/test-results/full-blank-platformer/early\.png](../docs/test-results/full-blank-platformer/early.png) (SHA-256 `c4362eed9c505b75abb65f3efaa2607c74ceed4252afdb601c5c19292e4e7fec`); [docs/test-results/full-blank-platformer/failure\.png](../docs/test-results/full-blank-platformer/failure.png) (SHA-256 `01baeb511aa26f66337584ffd476db5a356793e28ea8d7d8fbad565dff07210f`); [docs/test-results/full-blank-platformer/finish\.png](../docs/test-results/full-blank-platformer/finish.png) (SHA-256 `abd81fc7fbcbcc525ea2969ec3a8e156d79bdb6d7d60dc3c44786d648d0b75a5`); [docs/test-results/full-blank-platformer/health-hud\.png](../docs/test-results/full-blank-platformer/health-hud.png) (SHA-256 `f56ec311f46872a3ae33e6f2b1e99af3a72c8f93dcb8a5b4b43bf5cafd4a0b6f`); [docs/test-results/full-blank-platformer/hit\.png](../docs/test-results/full-blank-platformer/hit.png) (SHA-256 `cd7d064dc2aa1bfa2cbfd1682e6ff431d163112738fc391bd487c072740d5664`); [docs/test-results/full-blank-platformer/play\.json\.gz](../docs/test-results/full-blank-platformer/play.json.gz) (SHA-256 `0f7ae17d983e7c0c99f17ba50d9d79a33e9a24284211302028ff44951cb3c014`); [docs/test-results/full-blank-platformer/retry\.png](../docs/test-results/full-blank-platformer/retry.png) (SHA-256 `b165c433a5e97536a1d21689cb08d0c6d31e29712e36b8ab3fa7562ca8ef0b8d`); [docs/test-results/full-blank-platformer/tests\.tap\.gz](../docs/test-results/full-blank-platformer/tests.tap.gz) (SHA-256 `01e4b4624c57e4ffd273193b341f05b5e84d77fd58203b010b88fd8c970a858a`); [docs/test-results/full-blank-platformer/verification\.json](../docs/test-results/full-blank-platformer/verification.json) (SHA-256 `975421ecdf3f709cdde8856666d5b0d1ab2246410866f59a66cf8d920bfd0970`).
+
+Limitations: The desktop importer ran without the library dialog\. These short sessions used a Godot tool and a private X display\. Speaker output, installation, standalone packaging and sustained play were outside this run\.
+
+### menu-recovery-studio
+
+Context: **Named recovery and initial menu focus** (`menu-recovery-order`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome added recovery by character and moved Retry first\. Lese matched both edits\. Reopening a separate existing menu and reversing a move preserved the complete menu text\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/from-blank-platformer-smoke\.mjs &lt;chrome&gt; --second-chance &amp;&amp; node scripts/tests/scene-behavior-create-menu-smoke\.mjs &lt;chrome&gt;.
+
+Evidence: [docs/test-results/menu-recovery-order/README\.md](../docs/test-results/menu-recovery-order/README.md) (SHA-256 `298286b1b5098e6299d1ab62b03b17e88b7195acd5f523cadc3f87bd6c65eb41`); [docs/test-results/menu-recovery-order/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `5973f70c460edb32a8d0280f29125b296fc97ed6acc491c97986cb85db7c3b50`); [docs/test-results/menu-recovery-order/browser\.json\.gz](../docs/test-results/menu-recovery-order/browser.json.gz) (SHA-256 `0a48311bda67ca226471975f967fd230007889be7629024ffaf1f7435ba491ce`); [docs/test-results/menu-recovery-order/button-order\.png](../docs/test-results/menu-recovery-order/button-order.png) (SHA-256 `3fd5b790e4da66c7220fb24ad4d70de5859a71e47ffa08382d4adcac2abb1cd9`); [docs/test-results/menu-recovery-order/console\.json\.gz](../docs/test-results/menu-recovery-order/console.json.gz) (SHA-256 `fd9f835c34bfb7705746542d027571eea461b73bef39a5cdfbee218e5c4b2f93`); [docs/test-results/menu-recovery-order/existing-summary\.json\.gz](../docs/test-results/menu-recovery-order/existing-summary.json.gz) (SHA-256 `4576e497b5e80d7471a517b37360ecbe951e423b13510fe524a01738ac03d2d7`); [docs/test-results/menu-recovery-order/play\.json\.gz](../docs/test-results/menu-recovery-order/play.json.gz) (SHA-256 `51ffa0468965395d56c61be46ee314cecc8a29fd0159d8cdd23037ae6c52aef5`); [docs/test-results/menu-recovery-order/recovery\.png](../docs/test-results/menu-recovery-order/recovery.png) (SHA-256 `813ea660998af5e4e7dc2a037e894a5730d817d26debf547d0e23b064eaa9ddb`); [docs/test-results/menu-recovery-order/tests\.tap\.gz](../docs/test-results/menu-recovery-order/tests.tap.gz) (SHA-256 `6692adb4ea41115a6a16c4e7833edd4a2750fab0a5fe5691fdd53816494de07b`); [docs/test-results/menu-recovery-order/verification\.json](../docs/test-results/menu-recovery-order/verification.json) (SHA-256 `558c48c0303ccdea7c7dd53dd29e48f572fc85324477183700d418287efc9cb5`).
+
+Limitations: Exact saved course and character health starters only\. Application requires ordinary review\.
+
+### menu-recovery-play
+
+Context: **Named recovery and initial menu focus** (`menu-recovery-order`). Categories: **R / A**. Outcome: **passed**. Provenance: **executed**.
+
+The exported project retained 48 author files\. Two previews returned Runner to x = 120 or x = 296 with full health\. Enter chose Retry and Down then Enter selected Exit\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/second-chance-replay-smoke\.mjs &lt;chrome&gt; &lt;author-output&gt; &lt;archive-tool&gt;.
+
+Evidence: [docs/test-results/menu-recovery-order/README\.md](../docs/test-results/menu-recovery-order/README.md) (SHA-256 `298286b1b5098e6299d1ab62b03b17e88b7195acd5f523cadc3f87bd6c65eb41`); [docs/test-results/menu-recovery-order/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `5973f70c460edb32a8d0280f29125b296fc97ed6acc491c97986cb85db7c3b50`); [docs/test-results/menu-recovery-order/browser\.json\.gz](../docs/test-results/menu-recovery-order/browser.json.gz) (SHA-256 `0a48311bda67ca226471975f967fd230007889be7629024ffaf1f7435ba491ce`); [docs/test-results/menu-recovery-order/button-order\.png](../docs/test-results/menu-recovery-order/button-order.png) (SHA-256 `3fd5b790e4da66c7220fb24ad4d70de5859a71e47ffa08382d4adcac2abb1cd9`); [docs/test-results/menu-recovery-order/console\.json\.gz](../docs/test-results/menu-recovery-order/console.json.gz) (SHA-256 `fd9f835c34bfb7705746542d027571eea461b73bef39a5cdfbee218e5c4b2f93`); [docs/test-results/menu-recovery-order/existing-summary\.json\.gz](../docs/test-results/menu-recovery-order/existing-summary.json.gz) (SHA-256 `4576e497b5e80d7471a517b37360ecbe951e423b13510fe524a01738ac03d2d7`); [docs/test-results/menu-recovery-order/play\.json\.gz](../docs/test-results/menu-recovery-order/play.json.gz) (SHA-256 `51ffa0468965395d56c61be46ee314cecc8a29fd0159d8cdd23037ae6c52aef5`); [docs/test-results/menu-recovery-order/recovery\.png](../docs/test-results/menu-recovery-order/recovery.png) (SHA-256 `813ea660998af5e4e7dc2a037e894a5730d817d26debf547d0e23b064eaa9ddb`); [docs/test-results/menu-recovery-order/tests\.tap\.gz](../docs/test-results/menu-recovery-order/tests.tap.gz) (SHA-256 `6692adb4ea41115a6a16c4e7833edd4a2750fab0a5fe5691fdd53816494de07b`); [docs/test-results/menu-recovery-order/verification\.json](../docs/test-results/menu-recovery-order/verification.json) (SHA-256 `558c48c0303ccdea7c7dd53dd29e48f572fc85324477183700d418287efc9cb5`).
+
+Limitations: Desktop archive library restore and short Godot sessions on a private display\. Installation and sustained play are separate\.
+
+### film-shorts-handoff
+
+Context: **Shorts planning and handoff** (`film-shorts`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome created an episode with two shots, checked the saved order and cue using Lese, downloaded the storyboard and manifest, played a silent test MP4, saved a candidate and restored 20 author files under a different root\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-episode-smoke\.mjs &lt;chrome&gt;.
+
+Evidence: [docs/test-results/film-shorts/EP01-handoff\.json](../docs/test-results/film-shorts/EP01-handoff.json) (SHA-256 `68bbe173f8f3c30c7ed04aa41f93416c816953b1f10eccec6415ec2fc2ab9451`); [docs/test-results/film-shorts/EP01-storyboard\.md](../docs/test-results/film-shorts/EP01-storyboard.md) (SHA-256 `9005615118e1696e6d6dc397b187a1b42d8a682ec0b8eace5f74dd3e1bf85fd6`); [docs/test-results/film-shorts/Last Train\.viento\.zip](../docs/test-results/film-shorts/Last%20Train.viento.zip) (SHA-256 `7430146fe354b8e2e4b2679195f07768a51fb3be204231802ceada20bd2b5e25`); [docs/test-results/film-shorts/README\.md](../docs/test-results/film-shorts/README.md) (SHA-256 `a639d6d565cb8b135f0605ed66c281bf096e425fa987e4ac1c35d56c35e3ef53`); [docs/test-results/film-shorts/browser\.json\.gz](../docs/test-results/film-shorts/browser.json.gz) (SHA-256 `108a34d036e610fc099bcb0ac6d8129f83a9fa4e5b779b688d05e92ebf3d5979`); [docs/test-results/film-shorts/console\.json\.gz](../docs/test-results/film-shorts/console.json.gz) (SHA-256 `33f9c57bf0afcdbb58275a795fe3a892ebc63f87a527ff782049eb27d930e592`); [docs/test-results/film-shorts/desktop-template-zh\.png](../docs/test-results/film-shorts/desktop-template-zh.png) (SHA-256 `015ea8c6abb4624532679121844decf984828525806b6b2db9a60f16ed41b767`); [docs/test-results/film-shorts/native\.log\.gz](../docs/test-results/film-shorts/native.log.gz) (SHA-256 `de792c1c30575aa599d07dd560987eda53c205e21c8c29d9586864ac3f159492`); [docs/test-results/film-shorts/picker\.json\.gz](../docs/test-results/film-shorts/picker.json.gz) (SHA-256 `816158bfbb4c22a4772fbdd2777f19d25e63e0bca263ea4398229d271e3776ef`); [docs/test-results/film-shorts/shots-390\.png](../docs/test-results/film-shorts/shots-390.png) (SHA-256 `8f96c09bbb9ff13523c3ceb139af7d0f2699b6f7a7f9670b81215903ba280aca`); [docs/test-results/film-shorts/shots-en\.png](../docs/test-results/film-shorts/shots-en.png) (SHA-256 `3f2cd0fd547ecc5608123bb51b9fdaff745d6568ed8ac64c8a30a119af9a2ba8`); [docs/test-results/film-shorts/tests\.tap\.gz](../docs/test-results/film-shorts/tests.tap.gz) (SHA-256 `6c5e2ee8ab278491a96a6929dcca668634c25f6ec8769e990472b50ff55fac88`); [docs/test-results/film-shorts/verification\.json](../docs/test-results/film-shorts/verification.json) (SHA-256 `473023e266ba19a4ef0279678bd9f84b767d0d258273c6c825ecbef82bb4020b`); [docs/test-results/film-shorts/video\.png](../docs/test-results/film-shorts/video.png) (SHA-256 `555978a7901892184c158bb1d8e64aa189ca6e7218e4c229c7f41c616032d616`).
+
+Limitations: Synthetic media\. No finished-film render, master approval, installed application or Android device test\.
+
+### film-timeline-two-cuts
+
+Context: **Shorts rough cut from saved shots** (`film-timeline`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome edited 132 and 68 frame cuts, sought source frame 5 at sequence frame 25 and verified two downloads\. The native worker inspected both cuts\. All 20 author files survived relocation\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-timeline-smoke\.mjs &lt;chrome&gt;.
+
+Evidence: [docs/test-results/film-timeline/EP01-C001-timeline\.json](../docs/test-results/film-timeline/EP01-C001-timeline.json) (SHA-256 `4202e2e3051db8f14e82edb8d403c9305c3cfc31f1dfd249ce52161badde91c1`); [docs/test-results/film-timeline/EP01-C002-timeline\.json](../docs/test-results/film-timeline/EP01-C002-timeline.json) (SHA-256 `364490a929837d83ff6773c51554539d447f0a3b86e0dfe4b955b759df0fc630`); [docs/test-results/film-timeline/Last Train\.viento\.zip](../docs/test-results/film-timeline/Last%20Train.viento.zip) (SHA-256 `8745bc3cc972c14d0f489d525fc18d5e3acd7cb2ccf0f464a94e1feec642dcca`); [docs/test-results/film-timeline/README\.md](../docs/test-results/film-timeline/README.md) (SHA-256 `de80f72f1635cfc6e3a089b4f9d1c6598cebe06c19ba1b878d13bec24ced29e1`); [docs/test-results/film-timeline/browser\.json\.gz](../docs/test-results/film-timeline/browser.json.gz) (SHA-256 `f74b888e901b18091cbf58d41ec51c08983bd88ec5dcfb7488d70008903ea602`); [docs/test-results/film-timeline/console\.json\.gz](../docs/test-results/film-timeline/console.json.gz) (SHA-256 `ef8bed1a53e2dce1785a8996bebaa1b08c30093974035efd569058f59a6301d5`); [docs/test-results/film-timeline/episode\.json\.gz](../docs/test-results/film-timeline/episode.json.gz) (SHA-256 `8d5f26f1c4609cc66f66bb2492de843c3d6b0e0cd9b2fb38ced0334d30a37d82`); [docs/test-results/film-timeline/tests\.tap\.gz](../docs/test-results/film-timeline/tests.tap.gz) (SHA-256 `45d5c52d3ecf1aa966aef4f999daffbf9dfa4ea9e4b56f5331d4260f4bfe9c26`); [docs/test-results/film-timeline/timeline-en\.png](../docs/test-results/film-timeline/timeline-en.png) (SHA-256 `fd7a6a4fc8699642b923cfd0aa74dcd1fae3cf3b79c5b69880d64dfde606d99a`); [docs/test-results/film-timeline/timeline-zh-CN-390\.png](../docs/test-results/film-timeline/timeline-zh-CN-390.png) (SHA-256 `dcb281032d6c04688dc51b689df01db377dbfe2b6122527e6467ed9159dbd27c`); [docs/test-results/film-timeline/timeline\.png](../docs/test-results/film-timeline/timeline.png) (SHA-256 `b2cab878c5207441e32d456f47318e5baee274abf8859b4da9bf38dc83a64bcc`); [docs/test-results/film-timeline/verification\.json](../docs/test-results/film-timeline/verification.json) (SHA-256 `12876b04f4bc707be4d09ea848b153b345ae8622f9a1be3e8fe85e42485d6ec9`).
+
+Limitations: Synthetic fixtures\. Browser time seeking does not prove exact decoded frame identity, continuous playback, mixing or rendering\.
+
+### film-playback-two-cuts
+
+Context: **Read-only preview across two saved cuts** (`film-playback`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome crossed the cut boundaries to frames 67 and 131\. Resuming C002 at frame 25 scheduled the tone at offset 5/24 s for 3/24 s\. Lese frame readings and project hashes matched\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.8 working tree; observation date: 2026-12-13. Command: node scripts/tests/film-playback-smoke\.mjs &lt;chrome&gt;.
+
+Evidence: [docs/test-results/film-playback/README\.md](../docs/test-results/film-playback/README.md) (SHA-256 `e95ce2e39f13a1c81d9f060305098bbddbec1b73703899cca8d2173a3f9560ce`); [docs/test-results/film-playback/browser\.json\.gz](../docs/test-results/film-playback/browser.json.gz) (SHA-256 `4b75b930bbed2b33cb8533a3f35838b341ebd247b6b46e683df3c0d51bd73be8`); [docs/test-results/film-playback/console\.json\.gz](../docs/test-results/film-playback/console.json.gz) (SHA-256 `1621a590198d62496c80f61d33f9e935494834f8c939b1198b943ef4d1215e97`); [docs/test-results/film-playback/episode\.json\.gz](../docs/test-results/film-playback/episode.json.gz) (SHA-256 `a73a38457e642d254e970114d7fb351c79eae4fc893f75dfb63b1478e28beb4e`); [docs/test-results/film-playback/playhead-en\.png](../docs/test-results/film-playback/playhead-en.png) (SHA-256 `e3db9f8ebe68f2133badaa7279ddb6ee9bd778b528da791c8d2e0c1d4d8b51ad`); [docs/test-results/film-playback/playhead-zh-CN-390\.png](../docs/test-results/film-playback/playhead-zh-CN-390.png) (SHA-256 `f63ebf09dd6fd3ed0a1dc4b8925d9c101a5d4d75b2a27e84c10cf98f759ccd80`); [docs/test-results/film-playback/playhead\.png](../docs/test-results/film-playback/playhead.png) (SHA-256 `fb5ac5c23143ef16ff106b1d5148078c62e23741688ca38a260bc050791615c5`); [docs/test-results/film-playback/tests\.tap\.gz](../docs/test-results/film-playback/tests.tap.gz) (SHA-256 `d1701a6e576bf1e6e06fe74c8180c47ecb7c65eba2ab9ebc63b2338af7370919`); [docs/test-results/film-playback/timeline\.json\.gz](../docs/test-results/film-playback/timeline.json.gz) (SHA-256 `e6507ca95b68c97344ca1eac8bf6726e2803576dfe2037efc2c90e9b22e56e41`); [docs/test-results/film-playback/verification\.json](../docs/test-results/film-playback/verification.json) (SHA-256 `2681da60ea12e5fe5c0f593e3bfe71cbfa4f255501126cdfac97727e130ce00c`).
+
+Limitations: Synthetic sources\. The audio tap is inside the browser\. No exact decoded-frame comparison, device latency test or finished movie render\.
+
 ## Local gates
 
 | State | Count |
 | --- | ---: |
-| open | 6 |
-| passed | 8 |
+| open | 4 |
+| passed | 10 |
 | failed | 0 |
 | blocked | 0 |
 | unreviewed | 2 |
@@ -798,29 +990,29 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ### Cross-launch progress and recovery
 
-`progress-contract` · context `progress-storage` · state **open** · permission **settled**.
+`progress-contract` · context `progress-storage` · state **passed** · permission **settled**.
 
-Functions: runtime\.project\_shared\_state, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress. Workflows: project-shared-state-to-delivery, game-progress-storage-cli-vm, game-progress-hosted-godot, topdown-progress-continue. Dependencies: full-blank-first-game. Required evidence: I, R. Observations: None recorded.
+Functions: runtime\.project\_shared\_state, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress. Workflows: project-shared-state-to-delivery, game-progress-storage-cli-vm, game-progress-hosted-godot, topdown-progress-continue. Dependencies: full-blank-first-game. Required evidence: I, R. Observations: interrupted-save-relaunch.
 
 Acceptance: A separately versioned progress store survives exit/relaunch and defines missing/corrupt/foreign/incompatible/interrupted outcomes without modifying author source or build cache\.
 
-Next falsifiable step: Demonstrate explicit recovery of an interrupted save and relaunch the game from that slot\. Preserve live and unknown owners, incompatible content, author files and frozen inputs\.
+Next falsifiable step: Exercise a second independently authored project and verify standalone storage separately\.
 
-Reason / boundary: Separate storage and hosted Godot checks establish slot publication and process relaunch\. A separate windowed game context demonstrates Continue, safe spawn and conflicts\. Recovery from an interrupted writer is still unverified\.
+Reason / boundary: Separate, versioned Linux slots survive relaunch\. A verified interrupted transaction can be explicitly published or acknowledged\. Unverified evidence remains protected\. Fresh Godot runs, windowed Continue and native reads retained author and frozen inputs\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ### Second reference game and reuse
 
-`platformer-from-blank` · context `full-blank-games` · state **open** · permission **settled**.
+`platformer-from-blank` · context `full-blank-games` · state **passed** · permission **settled**.
 
-Functions: scene\.physics2d\_character\_motion, runtime\.physics2d\_platform\_motion, authoring\.scene\_retry, scene\.authoring\_workflow. Workflows: scene-physics2d-character-motion, scene-physics2d-platform-motion. Dependencies: full-blank-first-game, progress-contract. Required evidence: I, R, A. Observations: None recorded.
+Functions: scene\.physics2d\_character\_motion, runtime\.physics2d\_platform\_motion, authoring\.scene\_retry, scene\.authoring\_workflow, authoring\.scene\_restart, authoring\.project\_pause, runtime\.project\_events, scene\.hud2d, runtime\.project\_audio\_controls, runtime\.project\_animation\_controls, authoring\.project\_menu, media\.embed-play, storage\.full-archive, build\.project\_assembly, studio\.leselang\_behavior\_creation, studio\.leselang\_task\_reads. Workflows: scene-physics2d-character-motion, scene-physics2d-platform-motion, from-blank-platformer-motion, platformer-course, character-health-retry, full-blank-platformer. Dependencies: full-blank-first-game, progress-contract. Required evidence: I, R, A. Observations: full-platformer-editor, full-platformer-restored.
 
 Acceptance: Author a separate platformer in Studio with gravity/jump, platforms, damage/death, checkpoints, completion and reused menus/HUD/audio/animation; preserve its own portable project and run record\.
 
-Next falsifiable step: Use the second real level to discover necessary reuse/physics authoring gaps\.
+Next falsifiable step: Verify failure recovery for both complete author archives and collect sustained-play evidence separately\.
 
-Reason / boundary: Individual platform physics slices are not a complete authored platformer\.
+Reason / boundary: The second reference project was authored through Studio from Blank\. Its own downloaded workspace rebuilt and played both routes after desktop restore\. The editor and Lese checks preserve instance and task identity\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -846,9 +1038,9 @@ Functions: storage\.full-archive, backend\.project\_delivery, build\.project\_as
 
 Acceptance: Save/reopen, cancel/conflict/missing-resource/interruption paths and restore/rebuild both complete author archives at new roots, checking identities and media/font bytes\.
 
-Next falsifiable step: Repeat existing migration contracts on the complete games, rather than inferring closure from small fixtures\.
+Next falsifiable step: Test both complete editor exports for cancellation, conflict, missing media, interruption and exact restoration before rebuilding\.
 
-Reason / boundary: Generated source ZIP, author archive and runtime progress are different artifacts\.
+Reason / boundary: The second author ZIP restored and rebuilt successfully\. Both games still need migration failure cases, asset and font closure and recovery at new roots\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -910,7 +1102,8 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ## Actionable next gates
 
-- **Cross-launch progress and recovery** (`progress-contract`): Demonstrate explicit recovery of an interrupted save and relaunch the game from that slot\. Preserve live and unknown owners, incompatible content, author files and frozen inputs\.
+- **Thirty-minute bounded game sessions** (`sustained-play`): Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
+- **Portable complete author closures** (`portable-author-games`): Test both complete editor exports for cancellation, conflict, missing media, interruption and exact restoration before rebuilding\.
 
 ## Source membership, separate from maturity
 

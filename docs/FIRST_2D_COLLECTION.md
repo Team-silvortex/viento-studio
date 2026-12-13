@@ -1,6 +1,6 @@
 # Build a first 2D collection prototype
 
-Use a blank workspace and the built-in editors to create a moving character, a physical collectible and a live score display. This is a small authoring task for source 0.3.8: one collectible, two scenes and no imported media. The [editable Crystal Courtyard reference](../examples/topdown-collect/README.md) is the source of two explicitly reused ordinary scripts, not a prepared scene or project to copy.
+Use a blank workspace and the built-in editors to create a moving character, a physical collectible and a live score display. This is a small authoring task for source 0.3.9: one collectible, two scenes and no imported media. The [editable Crystal Courtyard reference](../examples/topdown-collect/README.md) is the source of two explicitly reused ordinary scripts, not a prepared scene or project to copy.
 
 This task uses direct definition references. [Game projections](OBJECT_PROJECTIONS.md) remain available when one OC needs several representations. It does not cover victory/loss, a gate, menus, cross-launch progress, standalone export or installed Studio acceptance. See [Status](STATUS.md), [Roadmap](ROADMAP.md) and the [current scoped verification](test-results/scene-physics2d-multibody-creation/README.md).
 

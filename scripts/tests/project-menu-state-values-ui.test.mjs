@@ -62,7 +62,58 @@ test('disabled ownership, dispose and the row limit cannot create state changes'
   const old = h.el('Apply'); h.context.enabled = false; h.controller.refresh(); old.dispatch('click'); assert.equal(h.calls.length, 0); h.controller.dispose(); old.dispatch('click'); assert.equal(h.calls.length, 0);
 });
 
+function recoveryFixture(h) {
+  h.context.sceneId = 'hall';
+  h.context.items[0].targetSceneId = 'level';
+  h.context.members = [
+    { objectId: 'hall', name: 'Hall', recovery: [{ instanceId: 'guard', name: 'Guard', healthKey: 'hp', maxHealth: 5, courseBindingId: null }] },
+    { objectId: 'level', name: 'Bridge', recovery: [
+      { instanceId: 'one', name: 'Runner', healthKey: 'health', maxHealth: 8, courseBindingId: 'race' },
+      { instanceId: 'two', name: 'Runner', healthKey: null, maxHealth: null, courseBindingId: 'other' },
+    ] },
+  ];
+  h.context.itemsJson = JSON.stringify(h.context.items);
+}
+
+test('choosing a destination character stages recovery with other typed edits intact and applies once', async t => {
+  const h = await fixture(t); recoveryFixture(h);
+  h.set('Select', 'again'); await h.click('Load');
+  assert.equal(h.el('RecoveryUse').disabled, true);
+  const options = h.el('RecoveryActor').children;
+  assert.notEqual(options[1].textContent, options[2].textContent);
+  h.set('RecoveryActor', 'one'); assert.equal(h.el('RecoveryMode').value, 'both');
+  h.set('Row0Value', '1e-'); assert.equal(h.el('RecoveryUse').disabled, true);
+  await h.click('RecoveryUse'); assert.equal(h.el('Row0Value').value, '1e-');
+  h.set('Row0Value', '1'); h.set('Row2Value', 'sky');
+  h.language('ja'); assert.equal(h.el('RecoveryActor').value, 'one');
+  await h.click('RecoveryUse');
+  assert.equal(h.calls.length, 0); assert.equal(h.controller.dirty(), true);
+  assert.equal(h.el('Load').disabled, true); assert.equal(h.el('Discard').hidden, false);
+  await h.click('Apply');
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(JSON.parse(h.calls[0].valuesJson), { health: 8, door_open: false, name: 'sky', 'course.race.revive': true });
+});
+
+test('single capabilities, mode choice, stale sources and explicit discard never lose a draft silently', async t => {
+  const h = await fixture(t); recoveryFixture(h);
+  h.set('Select', 'again'); await h.click('Load');
+  h.set('RecoveryActor', 'two'); assert.equal(h.el('RecoveryMode').value, 'checkpoint'); assert.equal(h.el('RecoveryMode').disabled, true);
+  h.set('RecoveryActor', 'one'); h.set('RecoveryMode', 'checkpoint'); await h.click('RecoveryUse');
+  assert.equal(h.el('Row3Value').value, '3'); assert.equal(h.el('Row6Key').value, 'course.race.revive');
+  h.context.members[1].recovery[0].maxHealth = 4;
+  h.controller.refresh(); assert.equal(h.el('Apply').disabled, true);
+  h.context.enabled = false; h.context.members = []; h.controller.refresh();
+  await h.click('Discard'); assert.equal(h.controller.dirty(), false); assert.equal(h.calls.length, 0);
+  h.context.enabled = true; recoveryFixture(h); h.controller.refresh();
+  h.set('Select', 'restart'); await h.click('Load');
+  assert.deepEqual(h.el('RecoveryActor').children.map(row => row.value), ['', 'guard']);
+  h.set('RecoveryActor', 'guard'); assert.equal(h.el('RecoveryMode').value, 'health');
+  await h.click('RecoveryUse'); await h.click('Apply');
+  assert.deepEqual(JSON.parse(h.calls[0].valuesJson), { hp: 5 });
+});
+
 test('every typed-state fixed message has English and Japanese text', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-project-menu-state-values.js', import.meta.url), 'utf8');
+  const source = (await Promise.all(['state-values', 'recovery'].map(name =>
+    fs.readFile(new URL('../../web/modules/app-project-menu-' + name + '.js', import.meta.url), 'utf8')))).join('\n');
   const keys = [...source.matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)].map(match => match[1]); for (const key of keys) { assert.ok(en[key], 'en: ' + key); assert.ok(ja[key], 'ja: ' + key); }
 });

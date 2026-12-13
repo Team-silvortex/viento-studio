@@ -1,3 +1,4 @@
+import { setupProjectTemplatePicker } from '../../desktop/ui/project-template-picker.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -28,6 +29,7 @@ async function libraryHarness(active = true, handlers = {}) {
     } },
     event: { listen: async (name, handler) => { events.set(name, handler); return () => events.delete(name); } },
   };
+  h.runtime.setupProjectTemplatePicker = setupProjectTemplatePicker;
   const source = await fs.readFile(new URL('../../desktop/ui/app.js', import.meta.url), 'utf8');
   await vm.runInContext(`(async () => { ${stripImports(source)} })()`, h.runtime);
   return { ...h, calls, events,
@@ -161,4 +163,33 @@ test('the chosen project template survives translations and picker cancellation 
   assert.equal(select.value, 'org.viento.software-design');
   assert.equal(select.disabled, false);
   assert.equal(h.calls.some(({ name }) => name === 'launch_workspace'), false);
+});
+
+test('a Film preset survives language changes and a cancelled folder picker but does not leak into another starter', async () => {
+  const picker = deferred();
+  const h = await libraryHarness(false, { new_workspace: () => picker.promise });
+  const base = h.element('projectTemplate'), preset = h.element('projectPreset'), panel = h.element('projectPresetField');
+  h.element('createBtn').click();
+  assert.equal(panel.hidden, true);
+  base.value = 'org.viento.oc-film'; base.dispatch('change');
+  assert.equal(panel.hidden, false);
+  assert.equal(preset.value, '');
+  assert.deepEqual(preset.children.map(option => option.textContent), ['通用', '竖屏剧情 Shorts']);
+  preset.value = 'org.viento.oc-film.shorts'; preset.dispatch('change');
+  h.events.get('language-changed')({ payload: 'en' });
+  assert.equal(preset.value, 'org.viento.oc-film.shorts');
+  assert.equal(preset.children.at(-1).textContent, 'Vertical narrative Shorts');
+  assert.match(h.element('templateDescription').textContent, /1080 × 1920/);
+  h.element('createForm').dispatch('submit');
+  assert.equal(preset.disabled, true);
+  assert.equal(h.calls.at(-1).args.templateId, 'org.viento.oc-film.shorts');
+  picker.resolve(null); await flushDialogs();
+  assert.equal(preset.value, 'org.viento.oc-film.shorts');
+  h.element('createBtn').click();
+  base.value = 'org.viento.oc-game'; base.dispatch('change');
+  assert.equal(panel.hidden, true); assert.equal(preset.disabled, true); assert.equal(preset.value, '');
+  preset.value = 'org.viento.oc-film.shorts'; h.element('createForm').dispatch('submit');
+  assert.equal(h.calls.filter(c => c.name === 'new_workspace').length, 1);
+  base.value = 'org.viento.oc-film'; base.dispatch('change');
+  assert.equal(preset.value, '');
 });

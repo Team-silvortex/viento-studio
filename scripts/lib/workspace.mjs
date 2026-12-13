@@ -159,10 +159,10 @@ export async function walkFiles(root, { signal } = {}) {
   } catch (error) { signal?.throwIfAborted(); throw error; }
 }
 
-export async function fingerprint(file) {
+export async function fingerprint(file, { signal } = {}) {
   const before = await fsp.stat(file);
   const hash = createHash('sha256');
-  for await (const bytes of fs.createReadStream(file)) hash.update(bytes);
+  for await (const bytes of fs.createReadStream(file, { signal })) hash.update(bytes);
   const after = await fsp.stat(file);
   if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new Error(`读取时文件发生变化：${file}`);
   return { size: before.size, sha256: hash.digest('hex') };

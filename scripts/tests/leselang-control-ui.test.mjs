@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS } from '../../engine/leselang-control.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
 import en from '../../web/i18n/en.js';
@@ -16,7 +17,7 @@ const appliedResult = () => ({ status: 'applied', proposalId: 'proposal-one', re
 const settle = async () => { for (let n = 0; n < 3; n++) await flushDialogs(); };
 async function harness(t, options = {}) {
   let language = 'zh-CN'; const listeners = [], calls = [], busy = [], notifications = [];
-  const h = await dialogHarness('app-leselang-control', { t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
+  const h = await dialogHarness('app-leselang-control', { LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE, t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
     onLanguageChange: listener => { listeners.push(listener); return () => listeners.splice(listeners.indexOf(listener), 1); } });
   const state = { available: true, editable: true, dirty: false, creating: false, busy: false, sourceToken: 'one', ...options.context };
   const controller = h.runtime.setupLeselangControl({ getContext: () => state, setBusy: value => { busy.push(value); },
@@ -273,4 +274,117 @@ test('physics source edits revoke review and an unknown apply consumes approval 
  const p=physicsProposal(),h=await harness(t,{result:runResult([p])});await h.open();await h.run();h.input('Arguments','{"changed":"yes"}');h.click('Apply');await settle();assert.equal(h.calls.length,2);assert.equal(h.el('Apply').disabled,true);
  const n=await harness(t,{request:input=>{if(input.action==='catalog')return catalog();if(input.action==='run')return runResult([p]);throw Error('lost apply response');}});
  await n.open();await n.run();await n.apply();assert.equal(n.el('Apply').disabled,true);n.click('Apply');await settle();assert.equal(n.calls.length,3);assert.match(n.el('Status').textContent,/重新读取/);
+});
+
+const menuCatalog = () => ({ ...catalog(), scope: 'menu-edit', canPropose: false, operations: LESELANG_MENU_OPERATIONS });
+async function selectScope(h, value) {
+  h.el('Scope').value = value; h.el('Scope').dispatch('change'); await settle();
+}
+
+test('film scopes all storyboard and cut examples to saved episodes and keeps its draft independent from menu and World', async t => {
+  const h = await harness(t, { request: input => {
+    if (input.action === 'catalog') return input.scope === 'film'
+      ? { ...catalog(), scope: input.scope, canPropose: false, operations: LESELANG_FILM_OPERATIONS }
+      : input.scope ? menuCatalog() : catalog();
+    assert.equal(input.action, 'run');
+    return { ...runResult(), scope: input.scope };
+  } });
+  await h.open(); await selectScope(h, 'film');
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog', scope: 'film' });
+  assert.equal(h.el('Apply').hidden, true); assert.equal(h.el('Apply').disabled, true);
+  assert.match(h.el('Availability').textContent, /已保存的单集/);
+  assert.match(h.el('Source').value, /film\.episodes\.page/);
+  assert.equal(h.element('leselangControlDialog').dataset.dirty, 'false');
+  h.runtime.window.confirm = () => true;
+  const examples = ['episodes', 'episode', 'issues', 'shots', 'shot', 'shotMove',
+    'cuts', 'cut', 'cutIssues', 'clips', 'clip', 'cutCreate', 'clipTrim', 'clipMove', 'clipReplace', 'clipSplit', 'cutFrame', 'cutAudio'];
+  assert.equal(examples.length, LESELANG_FILM_OPERATIONS.length);
+  for (const [index, key] of examples.entries()) {
+    h.el('Example').value = key; h.click('LoadExample');
+    const schema = LESELANG_FILM_OPERATIONS[index];
+    const source = h.el('Source').value, args = JSON.parse(h.el('Arguments').value);
+    assert.ok(source.includes(schema.name + '('));
+    assert.deepEqual(Object.keys(args), Object.keys(schema.parameters).filter(key => schema.parameters[key] === 'string'));
+    for (const [name, type] of Object.entries(schema.parameters)) {
+      if (type === 'integer') assert.match(source, new RegExp(name + ': [0-9]+[,)]'));
+    }
+    await h.run();
+    assert.deepEqual(h.calls.at(-1).payload, { action: 'run', scope: 'film', source,
+      arguments: args, expectedWorldId: world().id, expectedRevision: world().revision });
+    assert.equal(h.el('Report').hidden, false);
+  }
+  h.el('Example').value = 'shotMove'; h.click('LoadExample');
+  h.input('Arguments', '{"shot_id":"S21"}'); h.language('en'); h.language('ja');
+  await selectScope(h, 'menu-edit');
+  assert.match(h.el('Source').value, /menu\.recovery\.page/); assert.equal(h.el('Report').hidden, true);
+  await selectScope(h, 'film'); assert.equal(h.el('Arguments').value, '{"shot_id":"S21"}');
+  assert.equal(h.el('Example').value, 'shotMove'); assert.equal(h.el('Report').hidden, true);
+});
+
+test('menu-edit reads the scoped catalog, keeps separate drafts, revokes proposals and never requests permission to write', async t => {
+  const h = await harness(t, { request: input => {
+    if (input.action === 'catalog') return input.scope ? menuCatalog() : catalog();
+    if (input.action === 'run') return input.scope ? { ...runResult(), scope: 'menu-edit' } : runResult([proposal()]);
+    assert.fail('A scoped run cannot apply.');
+  } });
+  await h.open(); assert.equal(h.el('Scope').value, 'world');
+  h.input('Source', 'fn main() = 1'); await h.run(); assert.equal(h.el('Apply').disabled, false);
+  await selectScope(h, 'menu-edit');
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog', scope: 'menu-edit' });
+  assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Apply').hidden, true);
+  assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Report').hidden, true);
+  assert.match(h.el('Source').value, /menu\.recovery\.page/);
+  assert.match(h.el('Operations').textContent, /menu\.move/);
+  assert.match(h.el('Availability').textContent, /不会创建提案/);
+  h.runtime.window.confirm = () => true;
+  for (const [example, suffix] of [['recovery', 'recovery.page'], ['character', 'recovery.summary'], ['move', 'move'], ['recover', 'recover']]) {
+    h.el('Example').value = example; h.click('LoadExample');
+    assert.ok(h.el('Source').value.includes('studio.behavior.creation.menu.' + suffix + '('));
+    const schema = LESELANG_MENU_OPERATIONS.find(row => row.name.endsWith('.' + suffix));
+    const args = JSON.parse(h.el('Arguments').value);
+    assert.deepEqual(Object.keys(args), Object.keys(schema.parameters).filter(key => key !== 'offset'));
+    await h.run();
+    assert.deepEqual(h.calls.at(-1).payload, { action: 'run', scope: 'menu-edit', source: h.el('Source').value,
+      arguments: args, expectedWorldId: world().id, expectedRevision: world().revision });
+    assert.equal(h.el('Report').hidden, false);
+  }
+  h.input('Arguments', '{"actor":"玩家"}'); h.language('en'); h.language('ja');
+  await selectScope(h, 'world');
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog' });
+  assert.equal(h.el('Source').value, 'fn main() = 1'); assert.equal(h.el('Apply').hidden, false);
+  assert.equal(h.el('Apply').disabled, true); h.el('Apply').dispatch('click');
+  await selectScope(h, 'menu-edit');
+  assert.equal(h.el('Arguments').value, '{"actor":"玩家"}'); assert.equal(h.el('Example').value, 'recover');
+  assert.ok(!h.calls.some(call => call.payload.action === 'apply'));
+});
+
+test('switching scopes aborts pending reads and runs, ignores late responses and cannot interrupt application', async t => {
+  for (const phase of ['catalog', 'run']) {
+    const pending = deferred(), h = await harness(t, { request: input => input.scope ? menuCatalog()
+      : input.action === phase ? pending.promise : catalog() });
+    await h.open(); if (phase === 'run') h.click('Run');
+    const signal = h.calls.at(-1).signal;
+    await selectScope(h, 'menu-edit'); assert.equal(signal.aborted, true);
+    pending.resolve(phase === 'catalog' ? catalog() : runResult([proposal()])); await settle();
+    assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Report').hidden, true);
+    assert.match(h.el('Operations').textContent, /menu\.recover/); assert.equal(h.busy.at(-1), false);
+  }
+  const pending = deferred(), h = await harness(t, { request: input => input.action === 'catalog' ? catalog()
+    : input.action === 'run' ? runResult([proposal()]) : pending.promise });
+  await h.open(); await h.run(); h.click('Apply'); assert.equal(h.el('Scope').disabled, true);
+  await selectScope(h, 'menu-edit'); assert.equal(h.el('Scope').value, 'world'); assert.equal(h.calls.length, 3);
+  pending.resolve(appliedResult()); await settle(); assert.equal(h.notifications.length, 1);
+});
+
+test('menu-edit rejects mismatched catalogs, reports and unexpected proposals even for an editable World', async t => {
+  for (const response of [catalog(), { ...menuCatalog(), canPropose: true }]) {
+    const h = await harness(t, { request: input => input.scope ? response : catalog() });
+    await h.open(); await selectScope(h, 'menu-edit'); assert.equal(h.el('Run').disabled, true);
+  }
+  for (const response of [runResult(), { ...runResult([proposal()]), scope: 'menu-edit' }]) {
+    const h = await harness(t, { request: input => input.action === 'run' ? response : input.scope ? menuCatalog() : catalog() });
+    await h.open(); await selectScope(h, 'menu-edit'); await h.run();
+    assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Report').hidden, true);
+    assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Diagnostic').hidden, false);
+  }
 });

@@ -235,10 +235,11 @@ test('real portable ZIP retains platform carry and media after original paths go
   }}finally{await new Promise(resolve=>{archive.reader.once('close',resolve);archive.close()});}
   assert.deepEqual(await hashes(f.author),before);await fs.rename(f.author,f.author+'.offline');await fs.rename(output,output+'.offline');
   const backend = built.record.backend;
-  assert.equal(backend.version, '0.37.0');
+  // The ZIP is built by the current adapter. Direct generator fixtures above still assert their historical version.
+  assert.equal(backend.version, adapter.descriptor.version);
   assert.ok(backend.capabilities.includes('physics.character-intent2d'));
   assert.ok(backend.capabilities.includes('runtime.execution-frames'));
-  const observed=await execute(f,path.join(moved,'project'),{scriptCheck:true,backend});carried(observed,f,{backend,expectedVersion:'0.37.0'});
+  const observed=await execute(f,path.join(moved,'project'),{scriptCheck:true,backend});carried(observed,f,{backend,expectedVersion:adapter.descriptor.version});
   assert.equal(observed.reader.events.filter(frame=>frame.event==='audio-command'&&frame.bindingId===f.audioBindingId).length,1);record('portable-relocation',f,observed,before,backend);
   if(reportPath){const destination=path.join(path.dirname(reportPath),path.basename(reportPath,'.json')+'-platform-motion.zip');await fs.copyFile(zip,destination,fs.constants.COPYFILE_EXCL);evidence.at(-1).zip={path:destination,sha256:hash(await fs.readFile(zip))};}
 });

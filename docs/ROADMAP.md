@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.3.8](RELEASE_0.3.8.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
+Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.3.9](RELEASE_0.3.9.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
 
 [Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
@@ -17,6 +17,7 @@ Progress scope updated **2026-12-13**. The mainline follows **definitions → pr
 | [0.3.6 source release](RELEASE_0.3.6.md) | Explicit choices across starters, [first game from Blank](FIRST_2D_GAME.md), [hosted save and Continue](GAME_PROGRESS.md#continue-crystal-courtyard) and scoped Lese reads | [Scoped author/VM/Godot acceptance](test-results/full-blank-topdown/README.md); generated-source ZIP relocation passes separately from still-open author-archive, sustained-play and installed gates |
 | [0.3.7 source release](RELEASE_0.3.7.md) | [Saved object actions](OBJECT_ACTIONS.md), independent scene tools, selected export and build review, [diagnostic repair](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again), comparison and navigation | [Source verification](test-results/release-0.3.7/README.md) and scoped browser, native VM and Godot checks. Generation and execution stay explicit. |
 | [0.3.8 source release](RELEASE_0.3.8.md) | [Cross-file review](PROJECT_BUILD.md#visit-another-file-from-the-source-editor), [continuation after repair](PROJECT_BUILD.md#continue-after-a-repair) and two file queries in Lese | [Source verification](test-results/release-0.3.8/README.md). Source navigation and task submission remain explicit. |
+| [0.3.9 source release](RELEASE_0.3.9.md) | [Second game from Blank](SECOND_2D_GAME.md), recovery, named retry and [Film timeline preview](FILM_TIMELINE.md) | [Source verification](test-results/release-0.3.9/README.md) with separate installation and sustained-play gates |
 | 0.4: sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
 | 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 
@@ -46,23 +47,27 @@ In 0.3.8, [source rechecks](PROJECT_BUILD.md#keep-filters-when-rechecking) retai
 
 [Rechecking after a save](test-results/build-diagnostic-continuation/README.md) now highlights the edited issue if it remains, then prioritizes surviving matches over new ones. Enter or F8 opens the suggested location. A selected file that clears keeps its scope and offers **Next file**.
 
+The [four-scene repair cycle](test-results/game-progress-recovery/README.md#four-scene-repair-cycle) follows duplicate reports to a clean plan. Source 0.3.9 also verifies [interrupted saves and Continue](test-results/game-progress-recovery/README.md) on the Linux host. The CLI requires an explicit review and apply. Lese can inspect a decision. Unverified files remain protected.
+
+The [second game](SECOND_2D_GAME.md) now passes [ordinary Studio creation, export and restored preview](test-results/full-blank-platformer/README.md). A new Blank project produced the level, feedback, menu and checkpoint loop through editor controls. The desktop archive library restored the same snapshot for two preview sessions.
+
 ## Next work
 
-1. **Recover an interrupted save safely.** [Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard) now has New Game, manual save and Continue on the hosted Godot route. The [playable run](test-results/topdown-progress/README.md) and [port fixture](test-results/game-progress-runtime/README.md) have separate evidence. The next task is to distinguish a known interrupted publication from a live or unknown writer. Preserve unknown locks and pending candidates. Require an explicit decision based on current storage evidence before a recovery can change anything. The `progress-contract` gate stays open.
-2. **Establish bounded sustained execution.** Admission, scheduling quota and retained observations need separate ownership. A larger timeout or an unbounded ledger cannot replace the missing thirty-minute capability. Then author the platformer and repeat full save/migration tasks on both games.
+1. **Verify both author archives.** Repeat restoration at new roots and check missing assets, conflicts, cancellation and interruption. Keep generated engine projects and player saves separate from editable workspaces.
+2. **Establish bounded sustained execution.** Admission, scheduling quota and retained observations need separate ownership. A larger timeout or an unbounded ledger cannot replace the missing thirty-minute capability.
 3. **Prepare delivery and candidate acceptance.** Investigate pinned exporter/templates/font feasibility early, then prove standalone Linux x86_64 games and repeat complete creation/delivery in the actual current installed Studio candidate. Source membership and a short Godot run do not satisfy those gates.
 
 The [complete tutorial](FIRST_2D_GAME.md) joins **32 ordinarily saved documents, nine imported assets, four scenes, fourteen instances, eleven physics bodies, three animation tracks and seventeen bindings**. It covers real collection/gate/damage/outcomes, keyboard/mouse menus, pause/focus/release and in-play restart. Three reference TXT programs are explicitly entered in the ordinary source editor; five scripts use existing official starters. Actual native execution uses the same fresh author closure, with seven visits/eighteen stages in each original and relocated generated-source ZIP window. Complete author-archive restoration is still a separate acceptance task.
 
 Continue improving concrete author interruptions as repeated game tasks expose them. First animation still creates one track, followed by saved-source track copying and ordinary Save; the paused-menu String is explicitly authored. Preserve each editor's draft, source revisions, review and save owner. The [smaller collection tutorial](FIRST_2D_COLLECTION.md) and earlier helper reports retain their original limited scopes; none is relabelled as this complete run.
 
-The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The [0.3.8 control surface](LESELANG_CONTROL.md) keeps 32 saved-World operations and separates two `object-actions` reads, eight `host-task` reads and three `game-progress` reads. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
+The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The [0.3.9 control surface](LESELANG_CONTROL.md) keeps 32 saved-World operations and separates two `object-actions` reads, eight `host-task` reads, four `game-progress` reads, four `menu-edit` operations and eighteen `film` operations. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
 
 ## 0.4 work packages
 
 | Package | Contract to establish | Acceptance |
 | --- | --- | --- |
-| Cross-launch progress | Hosted Crystal Courtyard reloads two selected values through the in-game menu. The editor does not grant progress by default. | Demonstrate safe interrupted-write recovery, then relaunch through the same menu. Preserve author and frozen build bytes. |
+| Cross-launch progress | Hosted Crystal Courtyard reloads two selected values through the in-game menu. The editor does not grant progress by default. | Repeat [verified recovery and relaunch](GAME_PROGRESS.md#recover-an-interrupted-save) in the second game. Check standalone storage independently. |
 | Bounded sustained execution | Separate admission, scheduling quota and retained observations; monotonic identities, FIFO, deduplication, pending requests and causal provenance | Continue beyond old cumulative budgets with bounded memory/ledgers; runaway recursion is rejected rather than hidden |
 | Platformer and reuse | Checkpoint/death/retry scope; physics, animation, sound and reusable placement | A second actual author project proves level creation; add only reuse facilities required by the two games |
 | Standalone distribution | Pinned exporter/tool/templates/target, cancellation and artifact inventory; fonts, licenses and runtime use | Start on clean Linux x86_64 without engine tools; display Chinese/Japanese text using declared packaged fonts |
@@ -117,11 +122,22 @@ Start only when a real versioned ns-nova/yalivia tool is callable. Prove build, 
 
 A GPU slice needs a real parallel workload, resource ownership/synchronization, device identity, GPU time, transfer volume, peak memory and failure cleanup. Device handles never enter author packages. Window, offscreen, embedded viewport and compute support are separate capabilities; WebGL or software rendering does not establish native-GUI or hardware-compute acceptance.
 
+## Film editing and rendering
+
+The goal is to take an episode through **built-in final editing, mixing and rendering**. Film shares author identities, media storage, review, tasks and handoff with Studio. It has its own timing and composition model. Keep the model independent of Scene2D, any particular codec or renderer, and the eventual native host. No change to the two-game 0.5.0 acceptance criteria.
+
+1. **Episode planning in 0.3.9.** [Shorts](FILM_SHORTS.md) captures causal shots, planned milliseconds, dialogue, prop continuity and sound cues. A verifiable [example](test-results/film-shorts/README.md) crosses handoff, playback of an externally made MP4, candidate review and archive restore. Static checks cannot judge a film.
+2. **Rough cuts in 0.3.9.** The [editable timeline](FILM_TIMELINE.md) derives a linear picture track from the saved plan. The [two-cut check](test-results/film-timeline/README.md) preserves the source shots, previous version and neighbors when replacing the middle clip. It covers explicit rational time, source seeking, trimming, splitting, reordering, undo, projected cues and archive recovery.
+3. **Preview and finish the edit.** [Continuous playback checks](test-results/film-playback/README.md) cover two cuts, seeking, pause, mute and registered audio offsets in Chrome. Next, add proxies, precise decoder frame stepping and independent overlapping picture, caption, dialogue, music and effects tracks. Support keyframes, fades and mix automation. Compare the same time selections in preview and output, including phone readability, sync at cut boundaries and audio levels.
+4. **Render and deliver.** Run a backend-neutral render job from a frozen edit and source manifest. Expose progress, cancellation, validated resume, frame and audio checks, encoding and muxing. Keep renders separate from sources and caches. Link the resulting file hash to a fresh review, keep prior masters, and require explicit decisions for approval and publication. Give Lese the same typed read, preview and job controls as the host at each step.
+
+Real-production acceptance remains open. Use the QD EP03 three-beat prop continuity case to test a middle-shot replacement, then EP04 to test reality versus imagination and changing music. Review each actual export muted and with sound. Keep production footage, characters and branding out of the preset.
+
 ## Completion rules
 
 Every slice needs an isolated author task, built-in steps, actual backend results and a portable project. Missing resources, stale source, conflicts, cancellation, timeout and process exit must be observable and recoverable. Distinguish author data, saves, tools, caches, sessions and deliverables. Keep source/browser/native/standalone/installed evidence separate and preserve older reports.
 
-Film planning remains a parallel author template; executable shots, timelines, editing and rendering need separate contracts. Full TileMap/terrain, rigid bodies, rotating platforms, skeletal animation, networking and Bevy/3D parity are not default 0.5.0 requirements unless the reference games demonstrate a need.
+Full TileMap/terrain, rigid bodies, rotating platforms, skeletal animation, networking and Bevy/3D parity are not default 0.5.0 requirements unless the reference games demonstrate a need.
 
 Earlier staged plans and detailed iteration history remain in the [roadmap snapshot](history/roadmap-2026-10-25.md) and [long-term architecture design](NEXT_ARCHITECTURE.zh-CN.md). Their V0–V6/V-M0–V-M5 labels are design history, not replacements for the product milestones above.
 
@@ -151,5 +167,7 @@ Earlier staged plans and detailed iteration history remain in the [roadmap snaps
 
 
 ### First-physics authoring continuation
+
+Source 0.3.9 brings [gravity, one-way boxes and moving platforms](SCENE_PHYSICS2D.md#build-a-crossing-from-blank) into the first collection review. The existing Lese summary can show the saved format and motion counts. The proposed source still requires review and explicit application.
 
 Source 0.3.5 removes the moving-collection pilot's required first-physics Save/Open/append detour. Create Player and Token bodies in one initial form, review the complete collection, then publish one existing transaction. The same bounded capability is available through two Lese directory reads and one reviewed first-physics proposal. [Scoped acceptance](test-results/scene-physics2d-multibody-creation/README.md) joins the revised ordinary author task to a real Godot collection run; it does not close full victory/loss, gate, restart/menu, sustained-play or delivery gates. Existing-body field editing remains its own review/draft/ordinary-Save workflow. The saved-World operation registry now reaches 32 entries; plan further control scopes before adding more.

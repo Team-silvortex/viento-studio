@@ -1,7 +1,7 @@
 """Drive one ordinary hosted Godot window on a private Xvfb display.
 
 Pass the CLI and its arguments after the script name. Each stdin line is one
-JSON action (key + ms, wait, capture, or finish). Only protocol records go to
+JSON action (key or chord + ms, wait, capture, or finish). Only protocol records go to
 stdout. The final record contains the CLI's original stdout and stderr.
 """
 import ctypes as c
@@ -105,7 +105,7 @@ def delay(ms):
     time.sleep(ms / 1000)
 
 
-def drive(process, env, window):
+def drive(process, env, window, sequence=None):
     x = c.CDLL("libX11.so.6")
     xt = c.CDLL("libXtst.so.6")
     x.XOpenDisplay.argtypes = [c.c_char_p]
@@ -143,26 +143,33 @@ def drive(process, env, window):
             return
         check_focus()
         emit(ready=True)
-        for action in actions(process):
+        for action in actions(process) if sequence is None else sequence:
             if action == {"finish": True}:
                 process.wait(timeout=30)
                 return
-            if set(action) == {"key", "ms"}:
+            if set(action) in ({"key", "ms"}, {"chord", "ms"}):
                 check_focus()
-                symbol = x.XStringToKeysym(action["key"].encode("ascii"))
-                code = x.XKeysymToKeycode(display, symbol)
-                key(code, True)
+                names = action["chord"] if "chord" in action else [action["key"]]
+                if not isinstance(names, list) or not 1 <= len(names) <= 4:
+                    raise ValueError("Expected one to four simultaneous keys")
+                pressed = []
                 try:
+                    for name in names:
+                        symbol = x.XStringToKeysym(name.encode("ascii"))
+                        code = x.XKeysymToKeycode(display, symbol)
+                        key(code, True)
+                        pressed.append(code)
                     delay(action["ms"])
                 finally:
-                    key(code, False)
+                    for code in reversed(pressed):
+                        key(code, False)
             elif set(action) == {"wait"}:
                 delay(action["wait"])
             elif set(action) == {"capture"}:
                 check_focus()
                 capture(env, window, action["capture"])
             else:
-                raise ValueError("Expected key + ms, wait, capture, or finish")
+                raise ValueError("Expected key or chord + ms, wait, capture, or finish")
             time.sleep(.15)
             emit(done=True)
     finally:
@@ -176,6 +183,20 @@ def main():
                                "-screen", "0", "1280x800x24"], stdout=subprocess.PIPE)
     try:
         env = private_display(server)
+        if sys.argv[1:] == ["--editor"]:
+            # The editor service owns the game process. Accept one complete
+            # input sequence per launch, only on this private display.
+            emit(display=env["DISPLAY"])
+            for line in sys.stdin:
+                sequence = json.loads(line)
+                if not isinstance(sequence, list) or sequence[-1:] != [{"finish": True}]:
+                    raise ValueError("Expected one complete window sequence")
+                window = wait_for_window(server, env)
+                if not window:
+                    raise RuntimeError("Private display exited before preview")
+                drive(server, env, window, sequence[:-1])
+                emit(session=True)
+            return
         # File-backed capture prevents long run records from filling a pipe.
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             process = subprocess.Popen(sys.argv[1:], stdin=subprocess.DEVNULL, stdout=out, stderr=err, env=env)

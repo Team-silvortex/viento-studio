@@ -29,7 +29,8 @@ const write = (name, data) => fs.writeFile(path.join(directory, name), JSON.stri
 const sources = [driver, 'scripts/tests/topdown-progress-native-smoke.mjs', 'scripts/project-build.mjs',
   'scripts/lib/game-progress-runtime-service.mjs', 'scripts/backends/godot4/progress-runtime.gd',
   'scripts/backends/godot4/progress-transport.gd', 'scripts/adapters/node-project-build.mjs',
-  'scripts/adapters/node-game-progress.mjs', 'engine/game-progress.mjs', 'engine/game-progress-runtime.mjs',
+  'scripts/adapters/node-game-progress.mjs', 'scripts/adapters/node-game-progress-journal.mjs', 'scripts/game-progress.mjs',
+  'engine/game-progress.mjs', 'engine/game-progress-runtime.mjs',
   'scripts/leselang.mjs', 'scripts/lib/leselang-progress-service.mjs', 'engine/leselang-progress-control.mjs'];
 const hashes = async (where, names) => Object.fromEntries(await Promise.all(names.map(async name =>
   [name, hash(await fs.readFile(path.join(where, name)))])));
@@ -181,6 +182,47 @@ assert.deepEqual(conflict.progress.initial, full);
 assert.deepEqual(conflict.progress.receipts, [{ requestId: 1, status: 'rejected', errorCode: 'game_progress_conflict' }]);
 assert.deepEqual(await store.read(), competing);
 report.competing = competing;
+
+if (process.argv.includes('--recovery')) {
+  // Use values earned by the first player, in the real slot after the
+  // conflict. Only the disposable storage writer is interrupted.
+  const proposal = await store.reviewSave({ expectedRevision: competing.revision, entries: checkpoint.entries });
+  const interrupted = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { createGameProgressStore } from './scripts/adapters/node-game-progress.mjs';
+    const input = JSON.parse(process.argv[1]);
+    const store = createGameProgressStore({ profile: input.profile, dataRoot: process.argv[2],
+      fault(phase) { if (phase === 'after-temp-sync') process.kill(process.pid, 'SIGKILL'); } });
+    const { commitId, entries } = input.next.record;
+    const proposal = await store.reviewSave({ expectedRevision: input.expectedRevision, commitId, entries });
+    await store.applySave({ proposal });`, JSON.stringify(proposal), dataRoot], { cwd: root, env, timeout: 10000 });
+  assert.equal(interrupted.signal, 'SIGKILL');
+  assert.equal((await store.read()).status, 'busy');
+  const before = await inventory(dataRoot), args = ['--profile', profileFile, '--data-root', dataRoot];
+  const receipt = cli('scripts/game-progress.mjs', ['--command', 'review-recovery', ...args]);
+  assert.equal(receipt.review.action, 'publish');
+  assert.equal(receipt.review.revision, proposal.next.revision);
+  const program = path.join(directory, 'recovery.lese');
+  await fs.writeFile(program, 'fn main() = studio.progress.recovery.review()');
+  const result = cli('scripts/leselang.mjs', [...scope, '--source', program]);
+  assert.equal(result.status, 'verified'); assert.deepEqual(result.proposals, []);
+  const decision = JSON.parse(result.report.result.value);
+  assert.equal(decision.action, 'publish'); assert.equal(decision.evidence, receipt.review.evidence);
+  assert.equal(decision.candidateRevision, proposal.next.revision);
+  report.vm.push(result);
+  assert.deepEqual(await inventory(dataRoot), before);
+  await write('review.json', receipt);
+  const applied = cli('scripts/game-progress.mjs', ['--command', 'apply-recovery', ...args, '--review', path.join(directory, 'review.json')]);
+  assert.equal(applied.outcome, 'recovered');
+  assert.equal(applied.snapshot.revision, proposal.next.revision);
+  assert.deepEqual(applied.snapshot.entries, checkpoint.entries);
+  const continued = await run('recovered', [screen('recovered-menu'), ...enter, ...pickup, screen('recovered-game')]);
+  assert.deepEqual(continued.progress.initial, applied.snapshot);
+  assert.deepEqual(continued.progress.receipts, []);
+  assert.deepEqual(continued.state, resumed.state);
+  assert.ok(continued.events.every(e => e.name !== 'game.collect'));
+  assert.deepEqual(await store.read(), applied.snapshot);
+  report.recovery = { signal: interrupted.signal, review: receipt.review, applied, sessionId: continued.sessionId };
+}
 
 const invalid = await seed(entries([302,302], 2));
 report.invalid = invalid;

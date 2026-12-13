@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { editorHarness } from './editor-harness.mjs';
-import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
+import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE } from '../../engine/leselang-control.mjs';
 
 const stop = new Error('captured independent Studio module ports');
 async function fixture() {
@@ -61,7 +61,7 @@ test('the real control HTTP transport uses fixed routes, bearer headers and call
   const source = (await fs.readFile(new URL('../../web/modules/app-doc-service.js', import.meta.url), 'utf8'))
     .replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '').replaceAll('export ', '');
   const calls = [], storage = { getItem: () => ' control-token ' };
-  const context = vm.createContext({ LESELANG_API_PATHS, window: { localStorage: storage }, localStorage: storage,
+  const context = vm.createContext({ LESELANG_API_PATHS, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE, window: { localStorage: storage }, localStorage: storage,
     fetchJsonApiRequest: async (...args) => { calls.push(args); return { payload: { received: true } }; } });
   vm.runInContext(source, context);
   const signal = new AbortController().signal;
@@ -75,5 +75,16 @@ test('the real control HTTP transport uses fixed routes, bearer headers and call
     else { assert.equal(options.method, 'POST'); assert.equal(options.headers['Content-Type'], 'application/json'); assert.deepEqual(JSON.parse(options.body), payload); }
   }
   await assert.rejects(context.requestLeselangControl({ action: 'constructor' }), /Unknown Leselang action/);
-  assert.equal(calls.length, 3);
+  await context.requestLeselangControl({ action: 'catalog', scope: 'menu-edit' }, { signal });
+  const [url, options] = calls.at(-1);
+  assert.equal(url, '/api/leselang?scope=menu-edit');
+  assert.equal(options.signal, signal); assert.equal(options.headers.Authorization, 'Bearer control-token');
+  assert.equal(options.method, undefined); assert.equal(options.body, undefined);
+  for (const payload of [{ scope: 'other' }, { scope: 'menu-edit', root: '/tmp' }, { allowProposals: true }]) {
+    await assert.rejects(context.requestLeselangControl({ action: 'catalog', ...payload }), /Unknown Leselang catalog scope/);
+  }
+  await context.requestLeselangControl({ action: 'catalog', scope: 'film' }, { signal });
+  assert.equal(calls.at(-1)[0], '/api/leselang?scope=film');
+  assert.equal(calls.at(-1)[1].signal, signal);
+  assert.equal(calls.length, 5);
 });

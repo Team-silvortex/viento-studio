@@ -3,7 +3,7 @@
 
 English is the canonical guide. [简体中文：preserved original](SCENE_PHYSICS2D.zh-CN.md). See [Status](STATUS.md) for source/installed/platform acceptance, and [Build protocol selection](PROJECT_BUILD.md#当前项目协议选择) for the current adapter. Historical reports retain their original versions.
 
-This guide describes source **0.3.8**; the last locally accepted Linux installation remains **0.2.0**.
+This guide covers source **0.3.9** and the initial motion controls. The last locally accepted Linux installation remains **0.2.0**.
 
 Physics is an independent declaration linked to a saved Scene2D scene. Rust validates it, the neutral plan pins identities/capabilities, and Godot maps it to native physics nodes. Static obstacles, characters, sensors, stop/slide, gravity/jump, one-way/drop-through, horizontal/vertical moving platforms, per-character intent ports and gameplay event bridges are supported. Both Bevy channels explicitly reject these physics capabilities.
 
@@ -14,12 +14,31 @@ Existing declarations follow **edit → Check physics changes → complete befor
 
 1. Save/register Scene2D schema 2/3 with stable instance UUIDs. Characters may use `controls: "arrows"` and scene `speed`; static/sensor instances must effectively have `controls: "none"`, `speed: 0`.
 2. Choose **Build and run → Scene physics**. Select an instance, existing document type, unused JSON path, body kind, shape, offset and layer/mask. Defaults are a character, 32×32 box, zero offset and layer/mask 1. Use **Add initial body** for another unbound saved instance; switch the initial-body list to edit its own settings. **Remove selected body** affects only this unsaved collection. Review requires 1–128 bodies with unique body and instance IDs.
-3. Review the full collection JSON and both relations, then **Save physics and relations** once. It atomically creates the physics source/registration and updates the scene registration, preserving scene source/resources.
+3. Set [movement and platform options](#build-a-crossing-from-blank) on each body. Choose **Review 2D physics**, inspect the complete JSON and both relations, then **Save physics and relations** once. It atomically creates the physics source/registration and updates the scene registration, preserving scene source/resources.
 4. Open the physics source and **Edit 2 D physics** to add/remove bodies or edit fields. Existing edits apply only to the ordinary draft until Save.
 5. Add the scene to a [project assembly](PROJECT_ASSEMBLY.md), check/build and run. The build canvas is static; the physics spatial view displays geometry without solving physics.
 
+### Build a crossing from Blank
+
+Source 0.3.9 lets you configure the first set of bodies before saving the physics document. Try the [Sky Crossing workspace](test-results/from-blank-platformer/Sky%20Crossing.viento.zip) or start in **Blank** and create two definitions named Runner and Platform. In a 960 × 540 scene, place one Runner and three instances of Platform. Give Runner arrow controls and speed 220. Leave each Platform at zero speed with controls disabled. Save the scene.
+
+Open **Scene physics** and use **Add initial body** for each additional instance. All four bodies use boxes, zero offset and layer and mask 1. Match their dimensions to the scene instances. Each list entry identifies an independent body. Check the full instance ID in the selector when a definition appears more than once.
+
+| Instance | Center | Box size | First physics settings |
+| --- | --- | --- | --- |
+| Runner | 120, 388 | 32 × 40 | Character, **Gravity and jumping**, gravity 980, jump speed 420, maximum fall speed 1100 |
+| Ground | 180, 456 | 360 × 32 | Static body, solid and stationary |
+| Crossing | 460, 388 | 144 × 20 | Static body, **One-way platform**, margin 3, **Horizontal back-and-forth**, X offset 128, speed 64 |
+| Lift | 760, 348 | 156 × 24 | Static body, solid, **Vertical back-and-forth**, Y offset −96, speed 48 |
+
+Selecting gravity also selects slide. One-way and travel fields apply only to static boxes. The list shows each instance's active motion. Switching rows keeps the draft. Changing a reviewed value requires another review, even on a row you later leave.
+
+Save the reviewed collection, create a project assembly from this scene, then build with Godot and open the game window. Wait for Runner to land. Move right, jump with Space near the edge and land on the green moving platform. Release the direction key to observe carriage. The [recorded check](test-results/from-blank-platformer/README.md) covers this crossing and independent lift motion. Continue with [checkpoint, fall recovery and finish](SCENE_BEHAVIORS.md#author-a-platformer-course) or [open the playable version](test-results/platformer-course/Sky%20Crossing.viento.zip).
+
 <a id="首次创建的保存边界"></a>
 ### First-creation save boundary
+
+The first declaration uses the lowest schema required by its active fields. Stop uses 1, slide 2, gravity 3, one-way 4, horizontal travel 5 and vertical travel 6. Editing an existing declaration never lowers its version. The complete source must fit 64 KiB. The form reduces indentation before falling back to compact JSON and never drops a body to fit.
 
 Creation needs registered Scene2D schema 2/3, stable instances and definitions, not an installed engine or pre-existing audio/animation/behaviors. Preview/cancel writes nothing. An existing declaration provides navigation, not duplicate creation. Uncertain replies require **Reload project** and checking the same identity, exact source and relations before another write.
 
@@ -30,7 +49,7 @@ The recoverable three-file transaction checks declaration and saved/World revisi
 
 `studio.physics2d.creation.summary` and `studio.physics2d.creation.targets.page` inspect the same saved directory. Target pages contain complete JSON strings with instance/definition IDs, names and source paths. `studio.physics2d.propose_create` takes explicit scene identity, document type, source path and complete physics JSON. It needs `studio.physics2d.propose`, request opt-in and host proposal policy; it never applies during VM execution. Review source, identity and both registration changes in **Lese control**, then explicitly apply the proposal ID. See [control contract](LESELANG_CONTROL.md#first-physics-creation).
 
-The existing 4 KiB String/aggregate budgets remain, so this control path does not promise the GUI's 128-body maximum. Existing-body edits and advanced motion authoring are not newly mapped. Full static/sensor motion validation remains a build check.
+The existing 4 KiB String/aggregate budgets remain, so this control path does not promise the GUI's 128-body maximum. The [motion summary](LESELANG_CONTROL.md#first-physics-creation) reports schema and active feature counts when space allows. A first-creation proposal can include all four motion settings. Editing existing bodies through Lese remains outside this scope. Full static/sensor motion validation remains a build check.
 
 <a id="编辑已有物理声明"></a>
 ## Edit an existing declaration
@@ -51,7 +70,7 @@ Godot projects requested movement onto contact tangents for at most four native 
 <a id="配置角色的重力与跳跃"></a>
 ## Configure gravity and jumping
 
-Set a character to **Gravity and jump**, which selects slide and explicitly upgrades to at least schema 3. Scene `speed` remains horizontal speed; positive Y is downward. Example fields:
+Set a character to **Gravity and jumping**, which selects slide and explicitly upgrades to at least schema 3. Scene `speed` remains horizontal speed; positive Y is downward. Example fields:
 
 ```json
 "collisionResponse": "slide",

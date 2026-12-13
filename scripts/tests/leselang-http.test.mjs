@@ -213,16 +213,20 @@ test('real router preserves complete behavior creation review and unknown apply 
 });
 
 
-test('object-actions accepts a bare discovery scope on catalog and retains the authenticated run boundary', async () => {
-  const f = fixture(), scope = 'object-actions';
+for (const scope of ['object-actions', 'menu-edit', 'film']) test(`${scope} accepts only its bare catalog scope and authenticated runs`, async () => {
+  const f = fixture();
   f.service.leselangControl.catalog = async options => { f.calls.push({ kind: 'catalog', options }); return { supported: true, scope }; };
-  const catalog = await f.request(LESELANG_API_PATHS.catalog + '?scope=object-actions');
+  const catalog = await f.request(LESELANG_API_PATHS.catalog + '?scope=' + scope);
   assert.equal(catalog.status, 200); assert.deepEqual(f.calls[0].options, { scope });
   assert.match(catalog.headers.get('cache-control'), /no-store/);
   for (const suffix of ['&scope=host-task', '&root=/tmp', '&tool=x', '&gameId=bad']) {
-    assert.equal((await f.request(LESELANG_API_PATHS.catalog + '?scope=object-actions' + suffix)).status, 400);
+    assert.equal((await f.request(LESELANG_API_PATHS.catalog + '?scope=' + scope + suffix)).status, 400);
   }
-  const payload = { ...program, scope, source: 'fn main(object: string) = studio.object.actions(object_id: object)', arguments: { object: 'test' } };
+  const payload = { ...program, scope, source: scope === 'film'
+    ? 'fn main(object: string) = studio.film.episode.summary(episode_object_id: object)'
+    : scope === 'menu-edit'
+    ? 'fn main(object: string) = studio.behavior.creation.menu.recovery.page(scene_object_id: object, assembly_object_id: object, member_scene_id: object, offset: 0)'
+    : 'fn main(object: string) = studio.object.actions(object_id: object)', arguments: { object: 'test' } };
   assert.equal((await f.request(LESELANG_API_PATHS.run, { method: 'POST', payload })).status, 401);
   assert.equal((await f.request(LESELANG_API_PATHS.run, { method: 'POST', payload, headers: auth })).status, 200);
   assert.deepEqual(f.calls[1].input, payload); assert.equal(f.calls.length, 2);

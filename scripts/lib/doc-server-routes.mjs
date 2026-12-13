@@ -9,6 +9,7 @@ import { SCENE_PHYSICS2D_TARGETS_API_PATH } from '../../engine/scene-physics2d-t
 import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
 import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
 import { SCENE_COMPOSITION_CREATE_API_PATH } from '../../engine/scene-composition-create.mjs';
+import { FILM_EPISODE_PATH } from '../../engine/film-episode.mjs';
 import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
 import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
 import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
@@ -24,7 +25,7 @@ import {
 } from './doc-api-contract.mjs';
 import { appendFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
-import { LESELANG_API_PATHS, LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE } from '../../engine/leselang-control.mjs';
+import { LESELANG_API_PATHS, LESELANG_TASK_SCOPE, isLeselangWorldReadScope } from '../../engine/leselang-control.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
@@ -332,7 +333,7 @@ function isTokenAllowed(rawToken) {
 
 function isMutatingWriteRequest(pathname, method = '') {
   if ([LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply].includes(pathname) && method === API_METHODS.POST) return true;
-  if ([SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
+  if ([FILM_EPISODE_PATH, SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === SCENE_PREVIEW_API_PATH && ['POST', 'DELETE'].includes(method)) return true;
   if ([SCENE_AUTHOR_DOCUMENT_API_PATH, PROJECT_BUILD_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === RESOURCE_PACKAGE_API && method === API_METHODS.POST) return true;
@@ -581,13 +582,14 @@ async function handleLeselang(response, request, requestUrl, service, action, re
     const query = requestUrl.searchParams;
     let catalogOptions;
     if (requestUrl.search) {
-      const keys = [LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE].includes(query.get('scope')) ? ['scope']
-        : query.get('scope') === 'game-progress' ? ['scope', 'gameId', 'assemblyId', 'slotId', 'contentVersion'] : [];
+      const scope = query.get('scope');
+      const keys = scope === LESELANG_TASK_SCOPE || isLeselangWorldReadScope(scope) ? ['scope']
+        : scope === 'game-progress' ? ['scope', 'gameId', 'assemblyId', 'slotId', 'contentVersion'] : [];
       if (action !== 'catalog' || !keys.length || [...query.keys()].length !== keys.length
         || keys.some(key => query.getAll(key).length !== 1 || !query.get(key))) {
         throw Object.assign(new Error('Invalid Leselang catalog scope.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
       }
-      catalogOptions = { scope: query.get('scope') };
+      catalogOptions = { scope };
       if (catalogOptions.scope === 'game-progress') {
         const version = query.get('contentVersion');
         if (!/^[1-9][0-9]{0,9}$/.test(version) || Number(version) > 1000000000) {
@@ -754,6 +756,21 @@ async function handleApiRequest({
           sendApiResponse(response, await service.sceneAnimationDirectory.inspect(await readRequestJsonBody(request)), requestId);
           return 200;
         } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
+      },
+    },
+    [FILM_EPISODE_PATH]: {
+      [API_METHODS.POST]: async () => {
+        const controller = new AbortController(), abort = () => controller.abort();
+        response.once('close', abort);
+        try {
+          if (!service.filmEpisode || !isLocalBuildRequest(request)) throw Object.assign(new Error('Film requires a local editor session.'), { statusCode: 403, errorCode: 'film_episode_unavailable' });
+          if (requestUrl.search) throw Object.assign(new Error('Invalid film query.'), { statusCode: 400, errorCode: 'film_episode_invalid' });
+          const data = await service.filmEpisode(await readRequestJsonBody(request), { signal: controller.signal });
+          response.setHeader('Cache-Control', 'no-store');
+          sendApiResponse(response, data, requestId);
+          return 200;
+        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
+        finally { response.off('close', abort); }
       },
     },
     [SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH]: {

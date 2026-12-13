@@ -1,6 +1,8 @@
 // Identity-allocated first-physics drafts. Rust owns format validation; these
 // pure plans own neither scene lookup, files, simulation nor rendering.
 import { inspectScenePhysics2D } from './scene-physics2d-core.mjs';
+import { SCENE_PHYSICS2D_MAX_BYTES } from './scene-physics2d.mjs';
+import { minimumScenePhysics2DVersion, physics2DOptionalFields } from './scene-physics2d-authoring.mjs';
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 const invalid = () => { throw new TypeError('Expected exact physics2d creation data.'); };
 function record(value, fields) {
@@ -19,10 +21,23 @@ function array(value, minimum, maximum) {
 function vector(value) {
   return array(value, 2, 2).map(number => { if (typeof number !== 'number' || !Number.isFinite(number)) invalid(); return number; });
 }
+const bodyKeys = ['bodyId', 'instanceId', 'kind', 'shape', 'offset', 'layer', 'mask'];
 function captureBody(input) {
-  const hasResponse = input !== null && typeof input === 'object' && Object.hasOwn(input, 'collisionResponse');
-  const raw = record(input, ['bodyId', 'instanceId', 'kind', 'shape', 'offset', 'layer', 'mask', ...(hasResponse ? ['collisionResponse'] : [])]);
-  if (hasResponse && (raw.kind !== 'character' || !['stop', 'slide'].includes(raw.collisionResponse))) invalid();
+  const raw = record(input, [...bodyKeys, ...physics2DOptionalFields(input)]);
+  const options = {};
+  if (Object.hasOwn(raw, 'collisionResponse')) {
+    if (raw.kind !== 'character' || !['stop', 'slide'].includes(raw.collisionResponse)) invalid();
+    if (raw.collisionResponse === 'slide') options.collisionResponse = 'slide';
+  }
+  if (Object.hasOwn(raw, 'characterMotion')) {
+    options.characterMotion = record(raw.characterMotion, ['kind', 'gravity', 'jumpSpeed', 'maxFallSpeed']);
+  }
+  if (Object.hasOwn(raw, 'oneWay')) options.oneWay = record(raw.oneWay, ['margin']);
+  if (Object.hasOwn(raw, 'platformMotion')) {
+    const kind = raw.platformMotion && Object.getOwnPropertyDescriptor(raw.platformMotion, 'kind')?.value;
+    if (!['horizontal', 'vertical'].includes(kind)) invalid();
+    options.platformMotion = record(raw.platformMotion, ['kind', kind === 'vertical' ? 'offsetY' : 'offsetX', 'speed']);
+  }
   if (['bodyId', 'instanceId', 'kind'].some(key => typeof raw[key] !== 'string')
     || typeof raw.layer !== 'number' || typeof raw.mask !== 'number') invalid();
   // Capture the discriminator before choosing exact shape fields; no getter
@@ -35,15 +50,24 @@ function captureBody(input) {
   if (shape.kind === 'box') shape.size = vector(shape.size);
   else if (typeof shape.radius !== 'number' || !Number.isFinite(shape.radius)) invalid();
   return { id: raw.bodyId, instanceId: raw.instanceId, kind: raw.kind, shape, offset: vector(raw.offset), layer: raw.layer, mask: raw.mask,
-    ...(raw.collisionResponse === 'slide' ? { collisionResponse: 'slide' } : {}) };
+    ...options };
 }
 function result(action) {
   try {
     const { sceneObjectId, bodies } = action();
     if (typeof sceneObjectId !== 'string') invalid();
     const { document } = inspectScenePhysics2D({ format: 'viento-scene-physics2d',
-      schemaVersion: bodies.some(body => body.collisionResponse === 'slide') ? 2 : 1, sceneObjectId, bodies });
-    return freeze({ ok: true, content: JSON.stringify(document, null, 2) + '\n', diagnostics: [] });
+      schemaVersion: minimumScenePhysics2DVersion(bodies), sceneObjectId, bodies });
+    // The saved source has the same 64 KiB ceiling as the inspected value.
+    // Keep whole bodies even when indentation alone would exceed it.
+    const encoder = new TextEncoder();
+    for (const indent of [2, 1, 0]) {
+      const content = JSON.stringify(document, null, indent) + (indent ? '\n' : '');
+      if (encoder.encode(content).length <= SCENE_PHYSICS2D_MAX_BYTES) {
+        return freeze({ ok: true, content, diagnostics: [] });
+      }
+    }
+    invalid();
   } catch (error) {
     return freeze({ ok: false, content: null, diagnostics: [{ severity: 'error', code: error?.errorCode === 'studio_core_unavailable' ? error.errorCode : 'build_physics_invalid',
       message: 'Expected allocated scene/body/instance identities and complete bounded physics settings.', propertyPath: '' }] });
@@ -56,8 +80,7 @@ export function createScenePhysics2DCreationBodiesDraft(input) {
 // Keep the existing single-body entry point as a strict convenience wrapper.
 export function createScenePhysics2DCreationDraft(input) {
   return result(() => {
-    const hasResponse = input !== null && typeof input === 'object' && Object.hasOwn(input, 'collisionResponse');
-    const { sceneObjectId, ...body } = record(input, ['sceneObjectId', 'bodyId', 'instanceId', 'kind', 'shape', 'offset', 'layer', 'mask', ...(hasResponse ? ['collisionResponse'] : [])]);
+    const { sceneObjectId, ...body } = record(input, ['sceneObjectId', ...bodyKeys, ...physics2DOptionalFields(input)]);
     return { sceneObjectId, bodies: [captureBody(body)] };
   });
 }

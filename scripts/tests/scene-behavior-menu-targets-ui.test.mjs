@@ -82,7 +82,7 @@ test('advisory capture rejects getters and serializers without invoking them', a
   assert.equal(calls, 0);
 });
 
-test('missing, duplicate, renamed, mistyped or paused rows leave manual editing intact and never read a directory', async t => {
+test('missing, duplicate, renamed, mistyped or incompatible paused rows leave manual editing intact and never read a directory', async t => {
   for (const change of [h => { h.state.rows.splice(1, 1); }, h => { h.state.rows.push(h.row('items_json', menu())); }, h => { h.state.rows[1].type.value = 'number'; },
     h => { h.state.rows[1].key.value = 'other'; }, h => { h.state.rows[2].value.value = 'paused'; }, h => { h.state.rows.push(h.row('display_mode', 'scene')); }]) {
     const h = await fixture(t); change(h); h.controller.refresh(); const before = h.values(); assert.equal(h.container.hidden, false); assert.equal(h.el('Load').disabled, true);
@@ -220,6 +220,12 @@ test('ordinary parent review is untouched by directory reads and revoked only by
   const proposal = proposals.at(-1), nextItems = originalValue.bindings[0].parameters.items_json.replace('"targetSceneId":"' + id(2) + '"', '"targetSceneId":"' + id(4) + '"'); assert.equal(proposal.bindings[0].parameters.items_json, nextItems); assert.deepEqual(proposal.bindings[1], originalValue.bindings[1]); assert.ok(proposal.afterContent.startsWith('\ufeff')); assert.ok(proposal.afterContent.endsWith('\r\n'));
   const expected = original.replace(JSON.stringify(originalValue.bindings[0].parameters.title), JSON.stringify('Changed title')).replace(JSON.stringify(originalValue.bindings[0].parameters.items_json), JSON.stringify(nextItems)); assert.equal(proposal.afterContent, expected);
   await click('Close'); assert.equal(content, original); assert.equal(applied.length, 0); assert.equal(await controller.open(), true); assert.equal(el('Param1Value').value, menu().replaceAll('\r\n', '\n')); assert.equal(el('Param0Value').value, 'Menu'); assert.equal(reads.length, 3);
+  await click('MenuTargetsLoad'); await select('Assembly', id(20)); await select('Order', 'exit');
+  await click('MenuTargetsMoveUp'); await click('MenuTargetsMoveUp'); assert.equal(reads.length, 7);
+  assert.equal(menuEl('Order').value, 'exit'); assert.equal(menuEl('MoveUp').disabled, true);
+  await click('Check'); const moved = proposals.at(-1);
+  assert.deepEqual(JSON.parse(moved.bindings[0].parameters.items_json).map(item => item.id), ['exit', 'go', 'again']);
+  assert.deepEqual(moved.bindings[1], originalValue.bindings[1]); assert.equal(content, original);
 });
 
 test('every fixed menu helper message has English and Japanese text', async () => {
@@ -236,6 +242,9 @@ test('existing typed state values load without edits; semantic no-op preserves r
   valueNode(h, 'Apply').click(); await h.settle(); assert.equal(h.reads.length, 3); assert.equal(h.applied.length, 0); assert.deepEqual(h.values(), before); assert.match(h.el('Status').textContent, /状态值未变化/);
   valueSet(h, 'Row1Value', '5'); valueNode(h, 'Add').click(); valueSet(h, 'Row2Key', 'door_open'); valueSet(h, 'Row2Type', 'boolean', 'change'); valueSet(h, 'Row2Value', 'false', 'change'); assert.deepEqual(h.values(), before);
   valueNode(h, 'Apply').click(); await h.settle(); assert.equal(h.applied.length, 1); assert.equal(h.applied[0].target, h.state.rows[1]); assert.deepEqual(JSON.parse(h.state.rows[1].rawValue)[1].values, { progress: 0, health: 5, door_open: false }); assert.deepEqual(h.values().filter((_, i) => i !== 1), before.filter((_, i) => i !== 1));
+  assert.equal(h.el('Assembly').value, id(20)); assert.equal(h.el('Order').value, 'again');
+  h.el('MoveUp').click(); await h.settle(); assert.equal(h.reads.length, 5);
+  const first = JSON.parse(h.state.rows[1].rawValue)[0]; assert.equal(first.id, 'again'); assert.equal(first.values.health, 5);
 });
 
 test('existing restart buttons accept Unicode text and explicit Clear without requiring a navigation target', async t => {
@@ -254,4 +263,46 @@ test('existing state insertion rechecks saved membership and rejects typed ABA, 
     const pending = deferred(), h = await fixture(t, { read: (source, request, count) => count === 3 ? pending.promise : directory(source, request.assemblyObjectId) }); await loadValues(h); valueSet(h, 'Row1Value', '9'); const before = h.values(); valueNode(h, 'Apply').click(); await h.settle(); mutate(h); pending.resolve(directory(h.state.source, id(20))); await h.settle(); assert.deepEqual(h.values(), before); assert.equal(h.applied.length, 0);
   }
   const h = await fixture(t, { read: (source, request, count) => directory(source, request.assemblyObjectId, raw => { if (count === 3) raw.selectedAssembly.members[1].sourceRevision = revision('changed'); }) }); await loadValues(h); valueSet(h, 'Row1Value', '9'); const before = h.values(); valueNode(h, 'Apply').click(); await h.settle(); assert.deepEqual(h.values(), before); assert.equal(h.applied.length, 0);
+});
+
+test('saved menu reorders all commands, retains target and input fields, and restores raw source on reverse moves', async t => {
+  const h = await fixture(t), before = h.values(); await h.ready();
+  h.choose(); h.newItem(); h.select('Order', 'exit'); h.language('ja');
+  assert.deepEqual(h.el('Order').children.map(item => item.value), ['go', 'again', 'exit']);
+  assert.equal(h.container.querySelector('b'), null); assert.equal(h.el('MoveDown').disabled, true);
+  for (const direction of ['Up', 'Up', 'Down', 'Down']) {
+    h.el('Move' + direction).click(); await h.settle();
+    assert.equal(h.el('Order').value, 'exit'); assert.equal(h.el('Assembly').value, id(20));
+    assert.equal(h.el('Item').value, 'go'); assert.equal(h.el('Target').value, id(4));
+    assert.equal(h.el('NewLabel').value, 'Try again'); assert.equal(h.el('Command').value, 'retry');
+    assert.match(h.state.rows[1].rawValue, /"progress":0e0/);
+  }
+  assert.deepEqual(JSON.parse(h.applied[1].value).map(item => item.id), ['exit', 'go', 'again']);
+  assert.deepEqual(h.values(), before); assert.equal(h.reads.length, 6);
+});
+
+test('saved menu exposes pause-only sorting and no target edits for a valid resume/finish pair', async t => {
+  const h = await fixture(t, { items: '[{"id":"exit","label":"Exit","command":"finish"},{"id":"back","label":"Back","command":"resume"}]' });
+  h.state.rows[2].value.value = 'paused'; h.controller.refresh(); await h.ready();
+  assert.equal(h.el('Append').hidden, true); assert.equal(h.el('Use').hidden, true);
+  assert.equal(h.el('Target').disabled, true); h.el('Append').dispatch('click'); h.el('Use').dispatch('click');
+  await h.settle(); assert.equal(h.reads.length, 2);
+  h.select('Order', 'back'); h.el('MoveUp').click(); await h.settle();
+  assert.deepEqual(JSON.parse(h.state.rows[1].rawValue).map(item => item.command), ['resume', 'finish']);
+});
+
+test('saved sorting respects pending value edits, selection, source and membership changes', async t => {
+  for (const mode of ['directory', 'pending', 'detached', 'selection']) {
+    const wait = deferred(), h = await fixture(t, { read: (s, r, n) => n === 3 ? wait.promise : directory(s, r.assemblyObjectId) });
+    await loadValues(h); h.select('Order', 'again'); assert.equal(h.el('MoveUp').disabled, false);
+    valueSet(h, 'Row1Value', '6'); assert.equal(h.el('MoveUp').disabled, true); assert.equal(h.el('Load').disabled, true);
+    h.el('MoveUp').dispatch('click'); h.language('en'); await h.settle();
+    assert.equal(valueNode(h, 'Row1Value').value, '6'); assert.equal(h.reads.length, 2);
+    valueNode(h, 'Discard').click(); h.el('MoveUp').click(); await h.settle(); assert.equal(h.reads.length, 3);
+    if (mode === 'pending') { h.state.pending = true; h.controller.refresh(); h.state.pending = false; h.controller.refresh(); }
+    if (mode === 'detached') h.el('Order').remove();
+    if (mode === 'selection') { h.select('Order', 'exit'); h.select('Order', 'again'); }
+    wait.resolve(directory(h.state.source, id(20), raw => { if (mode === 'directory') raw.selectedAssembly.members.reverse(); }));
+    await h.settle(); assert.equal(h.applied.length, 0, mode); assert.equal(h.state.rows[1].rawValue, menu());
+  }
 });

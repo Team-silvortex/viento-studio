@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](SCENE_BEHAVIORS.zh-CN.md) preserves the exact preceding guide; earlier iteration notes remain in [history](history/scene-behaviors-2026-10-25.md).
 
-The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.8; local installation remains 0.2.0. See [Status](STATUS.md).
+The workflow is **save TXT → bind to scene instances → edit parameters/signals → build/run → inspect frozen provenance**. Current source is 0.3.9; local installation remains 0.2.0. See [Status](STATUS.md).
 
 Behavior declarations are independent registered JSON; source is ordinary registered TXT. Neither is embedded in OC definitions or Scene2D actors. Explicit behaviors in Scene2D v2/v3 use plan/runtime 3; behavior-free scenes retain plan/runtime 1/2. Godot/GDScript and Bevy/Rust share declaration editing but use distinct execution adapters. Selecting a declaration backend never switches the host or translates code.
 
@@ -35,9 +35,71 @@ Starter text changes only the new draft, not type templates, bindings, parameter
 | Godot character motion intent | Gravity character with `controls: none`; action parameters and visit-local requests, actual solver determines movement/jump |
 | Godot planar motion intent | No-gravity character with `controls: none`; four explicit actions, normal stop/slide solver |
 | Godot one-way drop-through | Gravity character, rising edge of `drop_action` (default `ui_down`), own port rather than node/collision-layer edits |
+| [Godot character health and damage](#character-health-and-recovery) | One character, one session state key, targeted damage and separate hurt and depletion events |
+| [Godot checkpoint, fall recovery and finish](#author-a-platformer-course) | One gravity character per binding, one checkpoint, a separate respawn point, a fall line and a finish area |
 | Godot retry / same-scene restart / pause / menu | Exact official source has explicit parameter helpers; see below and dedicated guides |
 
 Project-only starters return safely outside projects. Event-animation ready does not publish/play; whole-scene autoplay and explicit instance initial-stop remain separate. It unsubscribes on exit and does nothing on old ports without clip selection. Animation completion does not mean a loop, manual seek, or stop completed naturally. Motion requests during pause are refused; accepted requests wait for a resumed project step or are discarded with the binding. See [Physics](SCENE_PHYSICS2D.md), [Animation](SCENE_ANIMATION.md), [Events](PROJECT_EVENTS.md), and [script-authoring evidence](test-results/script-authoring/).
+
+## Author a platformer course
+
+[Import the playable Sky Crossing workspace](test-results/platformer-course/Sky%20Crossing.viento.zip) to try the complete route. To author it yourself, begin with the [motion-only scene](SCENE_PHYSICS2D.md#build-a-crossing-from-blank). Use a project assembly with Godot. The script relies on the project's state, restart and pause services.
+
+1. Choose **New script → Godot / Checkpoint, fall recovery and finish**. Review and save the ordinary TXT draft as `documents/scripts/course.txt`.
+2. Open **Build and run**, select the saved scene and choose **Add scene behavior**. Use Godot/GDScript and bind the script to the **Runner** instance. If the scene already has behaviors, [edit the existing list](#edit-existing-behavior-bindings).
+3. Choose **Fill missing parameters**. In the typed parameter editor load `spawn_x`, enter `296` and apply the value to the draft. Review the complete behavior and its relations again, then save.
+4. Review the assembly, build it and open the game window. Walk left off the ground before activating the checkpoint to test the original start. Walk right through the flag and off the edge to test the second spawn. Jump right onto the moving platform. Jump again as it approaches the finish.
+
+| Parameter | Example | Meaning |
+| --- | --- | --- |
+| `checkpoint_x`, `checkpoint_y` | 292, 420 | Center of the activation area |
+| `spawn_x`, `spawn_y` | 296, 398 | Player center on the first frame after a checkpoint death. The starter defaults to X = 300. Place the point clear of solids and over safe ground. |
+| `fall_y` | 580 | Death occurs when the actor center reaches or crosses this Y coordinate. Positive Y points down. |
+| `finish_x`, `finish_y` | 760, 292 | Center of the finish area |
+| `zone_width`, `zone_height` | 88, 136 | Full width and height of each trigger rectangle in scene units |
+| `target_scene_id` | empty | Show the result and pause here. Escape closes the session. To advance instead, [fill this String by member name](#connect-named-references-during-first-creation) with another scene in this assembly. |
+
+The script sweeps the actor center between consecutive physics positions. A player can enter the finish directly. The checkpoint changes the respawn location and is optional to reach the finish. Each activation, death, respawn and completion publishes `course.checkpoint`, `course.death`, `course.respawn` or `course.complete` respectively. The payload is the player instance ID. Other behaviors may subscribe to these ordinary [project events](PROJECT_EVENTS.md).
+
+A death restarts the **whole scene**. New bodies reset velocity and contacts, and platforms restart their travel. State keys under `course.<bindingId>.` keep the checkpoint, death count, one-use respawn request and completion flag separate per binding. The next visit consumes the request once. Entering after completion clears that binding's prior run. The host still enforces the session visit budget. Closing the session clears this state.
+
+The official script supports one checkpoint per player binding. Review checks the gravity character, duplicate bindings, positive zone sizes, separated areas, fall line and destination. It cannot guarantee a safe landing on moving geometry. The parameter helper accepts the original text with optional BOM and uniform CRLF. Source-specific build checks rely on the exact original LF text. Editing the TXT makes it an ordinary custom script. Keep an original copy for comparison.
+
+[Editor and native checks](test-results/platformer-course/README.md) · [Control the same draft with Lese](LESELANG_CONTROL.md#platformer-course-parameters)
+
+## Character health and recovery
+
+[Import Sky Crossing – Second Chance](test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip) for a working two-scene example or [create it from Blank](SECOND_2D_GAME.md). Open the assembly in **Build and run**. Walk right onto the spikes, wait, then walk through the checkpoint and back. Press Enter to retry. To avoid the first hit, jump over the spikes with Space.
+
+### Connect a character and a hazard
+
+1. Add a character body to the player. Either planar movement or platformer movement works. Use **New script → Godot / Character health and damage** and save the TXT. Bind it to the player in a Godot project assembly. Fill the six defaults and review the binding. In the sample, `max_health` is 2.
+2. Place a sensor on the hazard and include the character's layer in its mask. Bind `godot-physics-sensor` to that sensor. Set `entered_event` to `hazard.entered` and leave `exited_event` empty. The sensor sends the entering instance ID once per entry. Standing still does no further damage.
+3. Build the **assembly** so the scripts can use project state and events. One controller accepts only its own instance ID. Each accepted hit subtracts `damage` and clamps the result at zero. The controller publishes the hurt event after the write. On a lethal hit it also publishes the depleted event. Further hits at zero do nothing.
+
+| Parameter | Default | How to choose it |
+| --- | --- | --- |
+| `health_key` | `health` | Use a different key for each character in the scene. The same key carries state across visits and scenes. |
+| `max_health` | 3 | Initial value when the key is absent. Set the same maximum on the HUD bar. |
+| `damage` | 1 | Amount per hit. Both numeric settings accept whole numbers from 1 to 1,000,000. |
+| `damage_event` | `hazard.entered` | Match the sensor's entry event. Several hazards may share it. |
+| `hurt_event` | `health.hurt` | Use for feedback on each hit, including the last. |
+| `depleted_event` | `health.depleted` | Use for a transition to a loss scene. |
+
+Choose three different event names. Keys and names start with an ASCII letter and allow letters, digits, dots, underscores and hyphens up to 64 characters. The script checks the current value on every hit, so a separate healing behavior can write the same key. Only a whole number from zero through the maximum is valid. Closing the session clears this state.
+
+### Show damage and offer a retry
+
+- Bind a HUD label and bar to the same state key. Use zero as the lower bound and the character maximum as the upper bound.
+- Give an effect track to `godot-project-event-audio`. Set `event_name` to the hurt event, `track_id` to the track and `instance_id` to the player.
+- Bind `godot-project-animation-event` to the player and choose the hurt event and a short instance clip. Use distinct hurt event names for different players. This animation subscriber listens by name and does not filter the payload. A loss transition can interrupt the last clip.
+- Bind `godot-event-scene-switch` to the depleted event. Set `payload_filter` to the player ID and `target_scene_id` to the loss scene in this assembly. Add a scene menu there with **Retry** targeting the level and **Finish** to exit.
+
+**Retry must restore health explicitly.** Re-entering a scene preserves partial health and zero. In the menu's [character recovery controls](PROJECT_MENU.md#configure-character-recovery), choose the character and restore full health. Choose both options to use the [course checkpoint](#author-a-platformer-course) as well. For a two-point character with the default key, the resulting values are `{"health":2,"course.<bindingId>.revive":true}`. Studio fills in the course binding ID. The next visit consumes that flag and uses the active checkpoint or original start. Falling alone preserves existing health.
+
+For action-based retry and restart, edit `state_values_json`. Their default health value is 100. Assembly review flags a reset outside the target character's range and points to the responsible parameter, including menu `items_json`. Omitted keys retain their prior values. Review also checks character identity, key collisions and parameter types. Starter-specific checks use the exact original LF script. Parameter discovery additionally accepts a BOM and uniform CRLF.
+
+[Windowed checks and limitations](test-results/character-health/README.md) · [Edit the same draft through Lese](LESELANG_CONTROL.md#character-health-parameters)
 
 <a id="原文缩进编辑"></a>
 ## Indentation
@@ -120,7 +182,7 @@ The portable `scene-behavior-create-plan.mjs` plans already assigned identities,
 
 Each binding has its own raw **Parameters JSON**, initially `{}`. Only strings, finite numbers, and booleans are allowed; for example `{"action_name":"pause","enabled":false,"speed":0}`. Existing name/string/32-parameter/32-KiB limits apply. Binding switches, language changes, and script round trips retain raw inputs, escapes, numeric spelling, and identities.
 
-Recognized official retry/restart/pause/menu or supported generated-state sources show a **Script parameter interface**. Only **Fill missing parameters** appends missing defaults; selection/read does not fill anything, and existing values/types/unknown keys remain. Custom/modified/future sources remain editable with the generic typed form or raw JSON. Defaults do not create maps, select navigation targets, or initialize state. Actual changes invalidate review; unchanged/failed fills preserve it.
+Recognized official course/retry/restart/pause/menu or supported generated-state sources show a **Script parameter interface**. Only **Fill missing parameters** appends missing defaults; selection/read does not fill anything, and existing values/types/unknown keys remain. Custom/modified/future sources remain editable with the generic typed form or raw JSON. Defaults do not create maps, select navigation targets, or initialize state. Actual changes invalidate review; unchanged/failed fills preserve it.
 
 The **Typed behavior parameters** form also works with custom TXT sources that have no recognized interface. Choose **New parameter**, enter a name, select Text/Number/Boolean and a value, then **Insert parameter draft**. To change or remove an existing parameter, select it and **Load selected parameter** first. Loading does not edit JSON. Numeric input is text until it is a complete finite JSON number; an unfinished `1e-` is retained locally.
 
@@ -141,7 +203,7 @@ Read, selection, same-value, and failed actions preserve input/review. A real ch
 
 Source 0.3.5 includes the scene-name menu helper in first behavior creation. Save the official Godot menu TXT and a project assembly containing the current scene first. Choose that script, prepare String parameters `items_json` and `display_mode: "scene"`, then **Read menu target catalog** and explicitly choose an assembly. Names, paths and full UUIDs distinguish same-name members; selection changes no text.
 
-Choose an existing navigation button and another member, then **Fill selected button target**; or enter a unique button ID, label, `scene`/`retry` command and target, then **Append navigation button**. The helper edits only the outer `items_json` String token, retaining other parameter text and every existing nested item/initial value. Appending preserves existing order; a new retry has `values: {}`. Use the typed [menu state-value editor](PROJECT_MENU.md#edit-retry-and-restart-state-values) to enter explicit score/health overrides before the first Save; it also supports an existing restart item. It never infers resets or changes a finish/resume item into navigation.
+Choose an existing navigation button and another member, then **Fill selected button target**; or enter a unique button ID, label, `scene`/`retry` command and target, then **Append navigation button**. The helper edits only the outer `items_json` String token, retaining other parameter text and every existing nested item/initial value. Appending preserves existing order; a new retry has `values: {}`. Use the typed [menu state-value editor](PROJECT_MENU.md#edit-retry-and-restart-state-values) to enter explicit score/health overrides before the first Save; it also supports an existing restart item. It never infers resets or changes a finish/resume item into navigation. For a playable retry, [pick a character and move the button](PROJECT_MENU.md#configure-character-recovery) before review. The same controls are available when editing an existing menu.
 
 Reads, selection, same-target and failed edits preserve review. Actual changes revoke approval and require **Review new behavior → Save behavior and relationships**. Parameter or owner changes discard the helper's old directory; read it again. Each insertion rechecks saved dependencies. Source/session/binding/script/instance/backend changes, late responses, pending review/save and replaced controls cannot publish a stale edit. Paused mode, invalid/duplicate parameters and invalid menus remain manual; the shared eight-item and scalar budgets still apply.
 
@@ -322,7 +384,7 @@ For a supported saved state-table TXT, **States and animation clips → Read sta
 <a id="根据脚本接口修复参数"></a>
 ## Repair parameters from a recognized interface
 
-The current binding's **Script parameter interface** recognizes versioned, exact generated state-table sources and exact official retry/restart/pause/menu text. It does not infer arbitrary GDScript/Rust or unknown versions. State-table parameters are `clip_<state-key>`; diagnostics distinguish missing/undeclared/duplicate/type/UUID problems.
+The current binding's **Script parameter interface** recognizes versioned, exact generated state-table sources and exact official course/retry/restart/pause/menu text. It does not infer arbitrary GDScript/Rust or unknown versions. State-table parameters are `clip_<state-key>`; diagnostics distinguish missing/undeclared/duplicate/type/UUID problems.
 
 After renaming state `attack` to `strike`, explicitly choose `clip_strike` beside the old `clip_attack` and **Rename and retain value**. Existing targets, duplicates, and incompatible types cannot receive it. There is no guessed state migration or automatic deletion.
 
@@ -381,7 +443,7 @@ Official menu TXT explicitly fills `title`, `items_json`, and `display_mode`, pr
 <a id="按名称连接菜单按钮"></a>
 ## Connect menu buttons by member name
 
-For official menu `scene` mode with the three Strings, read the saved reference catalog, explicitly choose an assembly/member, and replace a `scene`/`retry` target or append a button. New retry `values:{}` resets nothing. Explicitly choose a retry/restart in the typed state-value editor, load existing overrides and add boolean/number/text rows; Fill changes only that button’s values after saved-source revalidation. Only current `items_json` changes; other entries/raw bindings remain. Review/apply/save as usual. See [Menu helper](PROJECT_MENU.md#按名称连接菜单按钮) and [evidence](test-results/menu-target-authoring/README.md).
+Load the saved assembly to connect a scene or retry button by name. New retry buttons start with empty values. Choose **Load current button values** to [configure character recovery](PROJECT_MENU.md#configure-character-recovery) or add typed overrides. After inserting the values, adjust [button order](PROJECT_MENU.md#change-button-order), then check, review, apply and save. Paused menus support ordering only.
 
 <a id="创建脚本后返回场景"></a>
 ## Create a script and return to first behavior setup

@@ -4,11 +4,11 @@
 
 The film starter, introduced in source 0.3.0, shares definitions, objects, documents, assets and migration with game projects. Package ID is `org.viento.oc-film`, independently versioned at 1.0.0. Current source/install distinctions are in [Status](STATUS.md).
 
-It supports **planning, scripts, storyboards and resource organization**. Editing timelines, executable camera sequencing, synchronized shot playback, frame rendering and final film output are not connected. Production/delivery plans are documents, not tool commands.
+Use standard Film for scripts, storyboards and production notes. For an ordered shot list, linked media, sound cues, edit handoff and review of an external cut, follow [Make a vertical narrative Short](FILM_SHORTS.md). The preset adds a ninth document type, **Episode brief**. Both options keep production data independent of game engines.
 
 ## Create a film project
 
-In the library choose New → Film, a name and a location. Source/asset directories start empty; eight types/templates are copied into the project. Blank remains the default and existing projects are unchanged.
+In the library choose New → Film, keep the standard production preset, then choose a name and location. Source/asset directories start empty; eight types/templates are copied into the project. Blank remains the default and existing projects are unchanged.
 
 | Type | Suggested directory | Parser | Purpose |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Insert registered/imported images, video and audio through the ordinary [media e
 
 Share scripts/storyboards using document exports, migrate the whole project with .viento.zip, reuse selected objects/assets with resource packages, or export individual original media. An author archive is not a movie; selecting Film does not automatically run a Godot/Bevy build.
 
-Executable shot sequences/time/camera/audio/preview/rendering need separate neutral contracts and backend implementations. This parallel template does not add requirements to the two-game 0.5.0 milestone. See [Templates](PROJECT_TEMPLATES.md), [Roadmap](ROADMAP.md) and the scoped [film evidence](test-results/film-template/README.md).
+The [Shorts timeline](FILM_TIMELINE.md) supports non-destructive picture editing and [continuous preview with sound cues](FILM_TIMELINE.md#play-across-clips). Studio exports a frame-based sequence and can review a registered MP4. Independent multitrack mixing and rendering have a [separate development track](ROADMAP.md#film-editing-and-rendering). This parallel template does not add requirements to the two-game 0.5.0 milestone. See [Templates](PROJECT_TEMPLATES.md), [Roadmap](ROADMAP.md) and the scoped [film evidence](test-results/film-template/README.md).
 
 <!-- Compatibility anchors for links into the retained Chinese guide. -->
 <a id="影视创作工作流"></a>

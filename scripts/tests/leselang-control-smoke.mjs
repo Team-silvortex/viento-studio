@@ -1,4 +1,4 @@
-import { LESELANG_OPERATIONS } from '../../engine/leselang-control.mjs';
+import { LESELANG_OPERATIONS, LESELANG_MENU_OPERATIONS, LESELANG_FILM_OPERATIONS } from '../../engine/leselang-control.mjs';
 // Actual Chrome -> Studio transport -> native Rust Lese worker -> saved World.
 // This smoke uses a disposable synthetic registered workspace, never a user's
 // project or installed application. Evidence output must be a new /tmp folder.
@@ -86,6 +86,30 @@ try {
   report.summary = await evaluate("JSON.parse(document.querySelector('#leselangControlResult').textContent)"); assert.equal(report.summary.profile, 'lese.operations'); assert.equal(report.summary.result.type, 'string');
   assert.equal(JSON.parse(report.summary.result.value).id, view.worldId); assert.ok(report.summary.fuel_remaining >= 0);
   assert.deepEqual(await fingerprints(), before); report.steps.push(`Actual module assembly exposes ${LESELANG_OPERATIONS.length} declared operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.`);
+
+  await input('#leselangControlScope', 'menu-edit', 'change'); await enabled('#leselangControlRun');
+  const menu = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)");
+  assert.equal(menu.control.scope, 'menu-edit'); assert.deepEqual(menu.operations, LESELANG_MENU_OPERATIONS);
+  assert.equal(await evaluate("document.querySelector('#leselangControlApply').hidden"), true);
+  await input('#leselangControlExample', 'recover', 'change'); await click('#leselangControlLoadExample');
+  await wait(() => evaluate("document.querySelector('#leselangControlSource').value.includes('menu.recover(')"), 'recovery example');
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#leselangControlArguments').value).mode"), 'both');
+  await screenshot('menu-edit-1440.png');
+  await input('#leselangControlScope', 'film', 'change'); await enabled('#leselangControlRun');
+  const film = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)");
+  assert.equal(film.control.scope, 'film'); assert.deepEqual(film.operations, LESELANG_FILM_OPERATIONS);
+  assert.ok(film.control.operations.every(item => item.available));
+  assert.equal(await evaluate("document.querySelector('#leselangControlApply').hidden"), true);
+  await click('#leselangControlRun'); await enabled('#leselangControlRun');
+  const episodes = await evaluate("JSON.parse(document.querySelector('#leselangControlResult').textContent)");
+  assert.deepEqual(episodes.result.value, []); assert.deepEqual(await fingerprints(), before);
+  report.steps.push('The Film catalog runs episode discovery in the native worker, returning an empty list on a non-film project.');
+  await screenshot('film-1440.png');
+  await input('#leselangControlScope', 'world', 'change'); await enabled('#leselangControlRun');
+  assert.equal(await evaluate("document.querySelector('#leselangControlSource').value"), 'fn main() = studio.world.summary()');
+  assert.equal(await evaluate("document.querySelector('#leselangControlReport').hidden"), true);
+  assert.deepEqual(await fingerprints(), before);
+  report.steps.push('Menu editing loads four read-only operations and its own draft. Switching back restores only the original World draft.');
 
   await input('#leselangControlSource', 'fn main() = studio.unknown()'); await click('#leselangControlRun'); await enabled('#leselangControlRun');
   assert.equal(await evaluate("document.querySelector('#leselangControlReview').hidden"), true);

@@ -46,6 +46,7 @@ import { sceneAuthoringHost } from '../../engine/scene-authoring-availability.mj
 import { createProjectBuildService } from './project-build-service.mjs';
 import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs';
 import { createScenePreviewService } from './scene-preview-service.mjs';
+import { createFilmEpisodeService } from './film-episode-service.mjs';
 import { createLeselangService } from './leselang-service.mjs';
 import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
 import { gameProgressIdentity, validateGameProgressIdentity } from '../../engine/game-progress.mjs';
@@ -131,14 +132,17 @@ function createDocumentService(options = {}) {
   // discover another game's slots or turn progress reads into World writes.
   const progressStore = options.gameProgress ? createGameProgressStore(options.gameProgress) : null;
   const progressIdentity = options.gameProgress ? gameProgressIdentity(options.gameProgress.profile) : null;
-  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand,
+  const progressQuery = read => async (identity, request = {}) => {
+    if (!progressStore || canonicalJson(validateGameProgressIdentity(identity)) !== canonicalJson(progressIdentity)) {
+      throw createError(403, 'This progress identity is not granted by the host.', {}, 'leselang_progress_forbidden');
+    }
+    return read({ signal: request.signal });
+  };
+  const filmEpisode = createFilmEpisodeService(PROJECT_ROOT);
+  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand, filmEpisode,
     canReadProgress: () => progressStore !== null,
-    queryProgressSnapshot: async (identity, request = {}) => {
-      if (!progressStore || canonicalJson(validateGameProgressIdentity(identity)) !== canonicalJson(progressIdentity)) {
-        throw createError(403, 'This progress identity is not granted by the host.', {}, 'leselang_progress_forbidden');
-      }
-      return progressStore.read({ signal: request.signal });
-    },
+    queryProgressSnapshot: progressQuery(progressStore?.read),
+    queryProgressRecovery: progressStore ? progressQuery(progressStore.reviewRecovery) : undefined,
     queryTaskOutput: request => {
       if (request.type === 'current') return projectBuild.currentTask();
       if (request.type === 'diagnostic') return projectBuild.readDiagnostic(request.jobId, request.index);
@@ -348,6 +352,7 @@ function createDocumentService(options = {}) {
     sceneBehaviorCreation,
     sceneAudioCreation,
     sceneAudioDirectory,
+    filmEpisode,
     sceneBehaviorReferenceDirectory,
     sceneAnimationDirectory,
     sceneAudioUsage,

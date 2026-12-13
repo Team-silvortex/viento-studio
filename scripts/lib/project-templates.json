@@ -401,6 +401,27 @@
       }
     }
   ],
+  "presets": [
+    {
+      "baseTemplate": "org.viento.oc-film",
+      "packageId": "org.viento.oc-film.shorts",
+      "version": "1.0.0",
+      "label": "竖屏剧情 Shorts",
+      "description": "在影视模板基础上增加单集制作卡，规划分镜、素材和声音，记录审片结果。默认竖屏 1080 × 1920、30 秒，可调整。",
+      "documentTypes": [
+        {
+          "id": "episode",
+          "label": "单集制作卡",
+          "directory": "episodes",
+          "parserProfile": "structured",
+          "template": "episode.json"
+        }
+      ],
+      "templates": {
+        "episode.json": "{\n  \"format\": \"viento-film-episode\",\n  \"schemaVersion\": 1,\n  \"episodeId\": \"EP01\",\n  \"version\": \"v1\",\n  \"title\": \"\",\n  \"language\": \"\",\n  \"width\": 1080,\n  \"height\": 1920,\n  \"budgetMs\": 30000,\n  \"goal\": \"\",\n  \"leadId\": \"\",\n  \"seriesId\": \"\",\n  \"previous\": \"\",\n  \"ending\": \"\",\n  \"shots\": [],\n  \"cues\": [],\n  \"noVoice\": false,\n  \"noMusic\": false,\n  \"assets\": [],\n  \"reviews\": []\n}\n"
+      }
+    }
+  ],
   "compatibilityTemplates": [
     {
       "format": "viento-project-template",

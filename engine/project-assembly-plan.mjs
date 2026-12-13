@@ -1,3 +1,5 @@
+import { inspectProjectCharacterHealthReferences } from './project-character-health-diagnostics.mjs';
+import { inspectProjectPlatformerCourseReferences } from './project-platformer-course-diagnostics.mjs';
 import { inspectProjectMenuReferences } from './project-menu-diagnostics.mjs';
 import { inspectProjectPauseReferences } from './project-pause-diagnostics.mjs';
 import { inspectProjectSceneNavigationReferences } from './project-scene-navigation-diagnostics.mjs';
@@ -54,6 +56,10 @@ export function createProjectAssemblyPlan(observed, targetRef) {
   if (retryDiagnostics.length) return { ok: false, plan: null, diagnostics: retryDiagnostics };
   const restartDiagnostics = inspectProjectSceneRestartReferences(scenes, source.documents);
   if (restartDiagnostics.length) return { ok: false, plan: null, diagnostics: restartDiagnostics };
+  const courseDiagnostics = inspectProjectPlatformerCourseReferences(scenes, source.documents);
+  if (courseDiagnostics.length) return { ok: false, plan: null, diagnostics: courseDiagnostics };
+  const healthDiagnostics = inspectProjectCharacterHealthReferences(scenes, source.documents);
+  if (healthDiagnostics.length) return { ok: false, plan: null, diagnostics: healthDiagnostics };
   const menuDiagnostics = inspectProjectMenuReferences(scenes, source.documents);
   if (menuDiagnostics.length) return { ok: false, plan: null, diagnostics: menuDiagnostics };
   const pauseDiagnostics = inspectProjectPauseReferences(scenes, source.documents);

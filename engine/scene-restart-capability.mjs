@@ -1,5 +1,6 @@
 // Only an exact, bound official source declares this optional requirement.
 // Custom source is never interpreted; trusted backends separately expose ports.
+import { GODOT_PLATFORMER_COURSE_SCRIPT } from './godot-platformer-course-script.mjs';
 import { GODOT_ACTION_SCENE_RESTART_SCRIPT } from './godot-scene-restart-script.mjs';
 export const SCENE_RESTART_CAPABILITY = 'project.scene-restart';
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
@@ -18,7 +19,7 @@ export function sceneRestartCapabilities(behaviors) {
   }
   return rows(own(behaviors, 'bindings'), 32).some(binding => {
     const id = own(own(binding, 'implementation'), 'sourceObjectId');
-    return uuid(id) && sources.get(id) === GODOT_ACTION_SCENE_RESTART_SCRIPT;
+    return uuid(id) && (sources.get(id) === GODOT_ACTION_SCENE_RESTART_SCRIPT || sources.get(id) === GODOT_PLATFORMER_COURSE_SCRIPT);
   })
     ? [SCENE_RESTART_CAPABILITY] : [];
 }

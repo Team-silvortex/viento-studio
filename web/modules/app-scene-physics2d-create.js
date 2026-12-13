@@ -1,4 +1,4 @@
-import { supportsStudioCoreScenePhysics2DResponse } from '../../engine/studio-core.mjs';
+import { supportsStudioCoreScenePhysics2DResponse, supportsStudioCoreScenePhysics2DMotion, supportsStudioCoreScenePhysics2DOneWay, supportsStudioCoreScenePhysics2DPlatformMotion, supportsStudioCoreScenePhysics2DPlatformVertical } from '../../engine/studio-core.mjs';
 import { createScenePhysics2DCreationBodiesDraft } from '../../engine/scene-physics2d-create-plan.mjs';
 import { captureScenePhysics2DCreationContext, createScenePhysics2DCreationRequest, validateScenePhysics2DCreationResult, confirmScenePhysics2DCreation } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
@@ -28,9 +28,33 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
       <p id="scenePhysics2DCreateTargetIdentity" class="scene-physics2d-create-wide scene-physics2d-create-note"></p>
       <label><span data-i18n="物理体类型"></span><select id="scenePhysics2DCreateKind"></select></label>
       <label><span data-i18n="碰撞形状"></span><select id="scenePhysics2DCreateShape"></select></label>
-      <label id="scenePhysics2DCreateResponseField"><span data-i18n="角色碰撞响应"></span><select id="scenePhysics2DCreateResponse" aria-describedby="scenePhysics2DCreateResponseHint scenePhysics2DCreateResponseUnavailable"><option value="stop" data-i18n="碰撞后停止"></option><option value="slide" data-i18n="沿碰撞面滑动"></option></select></label>
+      <label id="scenePhysics2DCreateMotionField" hidden><span data-i18n="角色移动方式"></span><select id="scenePhysics2DCreateMotion" aria-describedby="scenePhysics2DCreateMotionBounds">
+        <option value="free" data-i18n="自由平面"></option><option id="scenePhysics2DCreatePlatformer" value="platformer" data-i18n="重力与跳跃"></option></select></label>
+      <label id="scenePhysics2DCreateResponseField"><span data-i18n="角色碰撞响应"></span><select id="scenePhysics2DCreateResponse" aria-describedby="scenePhysics2DCreateResponseHint scenePhysics2DCreateResponseUnavailable"><option value="stop" data-i18n="碰撞后停止"></option><option id="scenePhysics2DCreateSlide" value="slide" data-i18n="沿碰撞面滑动"></option></select></label>
       <p id="scenePhysics2DCreateResponseHint" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="停止会截断本步移动；滑动会保留沿碰撞面的移动。仅影响角色逻辑碰撞，不改写视觉偏移或运行空间图模拟。"></p>
       <p id="scenePhysics2DCreateResponseUnavailable" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。" hidden></p>
+      <p id="scenePhysics2DCreateMotionUnavailable" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="当前核心不支持此运动格式；旧格式的自由平面物理参数仍可编辑。" hidden></p>
+      <div id="scenePhysics2DCreateMotionFields" class="scene-physics2d-create-grid scene-physics2d-create-wide" hidden>
+        <label><span data-i18n="重力（单位/秒²）"></span><input id="scenePhysics2DCreateGravity" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreateMotionBounds" /></label>
+        <label><span data-i18n="起跳速度（单位/秒）"></span><input id="scenePhysics2DCreateJumpSpeed" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreateMotionBounds" /></label>
+        <label><span data-i18n="最大下落速度（单位/秒）"></span><input id="scenePhysics2DCreateMaxFallSpeed" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreateMotionBounds" /></label>
+        <p id="scenePhysics2DCreateMotionBounds" class="scene-physics2d-create-note" data-i18n="重力 1–20000，起跳速度 0–4000（0 禁用跳跃），最大下落速度 1–4000。自动启用滑动，水平速度和控制方式沿用场景实例。"></p>
+      </div>
+      <label id="scenePhysics2DCreateOneWayField" hidden><span data-i18n="静态碰撞方式"></span><select id="scenePhysics2DCreateOneWay" aria-describedby="scenePhysics2DCreateOneWayBounds">
+        <option value="solid" data-i18n="普通碰撞"></option><option id="scenePhysics2DCreateOneWayOption" value="one-way" data-i18n="单向平台"></option></select></label>
+      <label id="scenePhysics2DCreatePlatformMotionField" hidden><span data-i18n="平台移动方式"></span><select id="scenePhysics2DCreatePlatformMotion" aria-describedby="scenePhysics2DCreatePlatformBounds">
+        <option value="none" data-i18n="保持静止"></option><option id="scenePhysics2DCreatePlatformHorizontal" value="horizontal" data-i18n="水平往返"></option><option id="scenePhysics2DCreatePlatformVertical" value="vertical" data-i18n="垂直往返"></option></select></label>
+      <p id="scenePhysics2DCreateOneWayUnavailable" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="当前核心不支持单向平台格式；旧格式的物理参数仍可编辑。" hidden></p>
+      <p id="scenePhysics2DCreatePlatformMotionUnavailable" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="当前核心不支持移动平台格式；旧格式的物理参数仍可编辑。" hidden></p>
+      <p id="scenePhysics2DCreatePlatformVerticalUnavailable" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="当前核心不支持垂直平台；水平平台及其他受支持的参数仍可编辑。" hidden></p>
+      <label id="scenePhysics2DCreateOneWayMarginField" hidden><span data-i18n="穿透容差（场景单位）"></span><input id="scenePhysics2DCreateOneWayMargin" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreateOneWayBounds" /></label>
+      <p id="scenePhysics2DCreateOneWayBounds" class="scene-physics2d-create-note" data-i18n="容差 1–64。角色可从下方穿过平台，从上方落到平台上。" hidden></p>
+      <div id="scenePhysics2DCreatePlatformMotionFields" class="scene-physics2d-create-grid scene-physics2d-create-wide" hidden>
+        <label id="scenePhysics2DCreatePlatformMotionXField"><span data-i18n="终点水平偏移（场景单位）"></span><input id="scenePhysics2DCreatePlatformMotionX" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreatePlatformBounds" /></label>
+        <label id="scenePhysics2DCreatePlatformMotionYField"><span data-i18n="终点垂直偏移（场景单位）"></span><input id="scenePhysics2DCreatePlatformMotionY" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreatePlatformBounds" /></label>
+        <label><span data-i18n="平台速度（单位/秒）"></span><input id="scenePhysics2DCreatePlatformMotionSpeed" type="text" inputmode="decimal" maxlength="32" aria-describedby="scenePhysics2DCreatePlatformBounds" /></label>
+        <p id="scenePhysics2DCreatePlatformBounds" class="scene-physics2d-create-wide scene-physics2d-create-note" data-i18n="从场景实例位置出发，偏移绝对值为 1–8192，负值向左或向上。平台速度为 1–2000，场景实例速度保持为 0。"></p>
+      </div>
       <label id="scenePhysics2DCreateWidthField"><span data-i18n="矩形宽度"></span><input id="scenePhysics2DCreateWidth" type="text" inputmode="decimal" maxlength="32" /></label>
       <label id="scenePhysics2DCreateHeightField"><span data-i18n="矩形高度"></span><input id="scenePhysics2DCreateHeight" type="text" inputmode="decimal" maxlength="32" /></label>
       <label id="scenePhysics2DCreateRadiusField"><span data-i18n="圆形半径"></span><input id="scenePhysics2DCreateRadius" type="text" inputmode="decimal" maxlength="32" /></label>
@@ -53,25 +77,54 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   let enabled = false, disposed = false, epoch = 0, owner = null, catalog = null, draft = null, baseline = '', preview = null;
   let activeBodyId = '', allocatedBodyIds = new Set();
   let phase = '', pendingWrite = null, needsRefresh = false, busyOwned = false, message = '', details = '', opener = null;
-  const fields = ['Type', 'Path', 'Instance', 'Kind', 'Response', 'Shape', 'Width', 'Height', 'Radius', 'OffsetX', 'OffsetY', 'Layer', 'Mask'];
+  const defaults = { Kind: 'character', Response: 'stop', Shape: 'box', Width: '32', Height: '32', Radius: '16', OffsetX: '0', OffsetY: '0', Layer: '1', Mask: '1',
+    Motion: 'free', Gravity: '980', JumpSpeed: '360', MaxFallSpeed: '1200', OneWay: 'solid', OneWayMargin: '1',
+    PlatformMotion: 'none', PlatformMotionX: '120', PlatformMotionY: '120', PlatformMotionSpeed: '60' };
+  const bodyFields = ['Instance', ...Object.keys(defaults)], fields = ['Type', 'Path', ...bodyFields];
   const kindLabels = { character: '角色物理体', static: '静态物理体', sensor: '传感器物理体' };
   const responseAvailable = () => typeof supportsStudioCoreScenePhysics2DResponse === 'function' && supportsStudioCoreScenePhysics2DResponse();
-  const bodyFields = fields.filter(name => !['Type', 'Path'].includes(name));
+  const capabilities = () => {
+    const response = responseAvailable();
+    return { response, motion: response && typeof supportsStudioCoreScenePhysics2DMotion === 'function' && supportsStudioCoreScenePhysics2DMotion(),
+      oneWay: typeof supportsStudioCoreScenePhysics2DOneWay === 'function' && supportsStudioCoreScenePhysics2DOneWay(),
+      horizontal: typeof supportsStudioCoreScenePhysics2DPlatformMotion === 'function' && supportsStudioCoreScenePhysics2DPlatformMotion(),
+      vertical: typeof supportsStudioCoreScenePhysics2DPlatformVertical === 'function' && supportsStudioCoreScenePhysics2DPlatformVertical() };
+  };
+  const staticBox = body => body.Kind === 'static' && body.Shape === 'box';
+  function unavailable() {
+    const support = capabilities();
+    for (const body of draft.bodies) {
+      if (body.Kind === 'character') {
+        if (body.Response === 'slide' && !support.response) return '当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。';
+        if (body.Motion === 'platformer' && !support.motion) return '当前核心不支持此运动格式；旧格式的自由平面物理参数仍可编辑。';
+      }
+      if (staticBox(body)) {
+        if (body.OneWay === 'one-way' && !support.oneWay) return '当前核心不支持单向平台格式；旧格式的物理参数仍可编辑。';
+        if (body.PlatformMotion === 'horizontal' && !support.horizontal) return '当前核心不支持移动平台格式；旧格式的物理参数仍可编辑。';
+        if (body.PlatformMotion === 'vertical' && !support.vertical) return '当前核心不支持垂直平台；水平平台及其他受支持的参数仍可编辑。';
+      }
+    }
+    return '';
+  }
   const activeBody = () => draft?.bodies.find(body => body.bodyId === activeBodyId);
   const circle = () => el('Shape').value === 'circle';
   const raw = () => Object.fromEntries(fields.map(name => [name, el(name).value]));
   const signature = () => {
     const value = raw(), bodyValues = Object.fromEntries(bodyFields.map(name => [name, value[name]]));
     return JSON.stringify({ Type: value.Type, Path: value.Path, bodies: (draft?.bodies || []).map(body => {
-      const { Response, ...captured } = body.bodyId === activeBodyId ? { ...body, ...bodyValues } : body;
-      return { ...captured, ...(captured.Kind === 'character' ? { Response } : {}) };
+      const row = body.bodyId === activeBodyId ? { ...body, ...bodyValues } : body;
+      const { Response, Motion, Gravity, JumpSpeed, MaxFallSpeed, OneWay, OneWayMargin, PlatformMotion, PlatformMotionX, PlatformMotionY, PlatformMotionSpeed, ...captured } = row;
+      if (row.Kind === 'character') return { ...captured, Response, Motion, ...(Motion === 'platformer' ? { Gravity, JumpSpeed, MaxFallSpeed } : {}) };
+      if (staticBox(row)) return { ...captured, OneWay, ...(OneWay === 'one-way' ? { OneWayMargin } : {}), PlatformMotion,
+        ...(PlatformMotion === 'horizontal' ? { PlatformMotionX, PlatformMotionSpeed } : PlatformMotion === 'vertical' ? { PlatformMotionY, PlatformMotionSpeed } : {}) };
+      return captured;
     }) });
   };
   const eligible = () => { const c = getContext(); return Boolean(!disposed && enabled && c.editable && !c.dirty && !c.creating && !c.busy && c.visible === true && uuid(c.sceneId) && typeof c.session === 'string'); };
   const owns = (generation = epoch, acceptToken = false) => { const c = getContext(); return Boolean(generation === epoch && dialog.open && owner && !owner.invalidated && eligible()
     && c.sceneId === owner.sceneId && c.session === owner.session && (acceptToken || c.sourceToken === owner.sourceToken)); };
   const canEdit = () => Boolean(!phase && !pendingWrite && !needsRefresh && catalog?.status === 'empty' && draft && owns());
-  const approval = () => preview && preview.catalog === catalog && preview.signature === signature() && (responseAvailable() || !draft.bodies.some(body => body.Kind === 'character' && body.Response !== 'stop'));
+  const approval = () => preview && preview.catalog === catalog && preview.signature === signature() && !unavailable();
   const dirty = () => Boolean(pendingWrite || preview || draft && catalog?.status !== 'ready' && signature() !== baseline);
   const hostBusy = value => { if (busyOwned !== value) { busyOwned = value; setBusy(value); } };
   function capture() {
@@ -84,12 +137,19 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     const bodyId = crypto.randomUUID(), used = new Set([draft?.objectId, catalog.scene.objectId, ...catalog.targets.flatMap(target => [target.instanceId, target.objectId]), ...allocatedBodyIds]);
     if (!uuid(bodyId) || used.has(bodyId)) throw Error('Invalid stable physics body identity.');
     allocatedBodyIds.add(bodyId);
-    return { bodyId, Instance: instanceId, Kind: 'character', Response: 'stop', Shape: 'box', Width: '32', Height: '32', Radius: '16', OffsetX: '0', OffsetY: '0', Layer: '1', Mask: '1' };
+    return { bodyId, Instance: instanceId, ...defaults };
   }
   function renderBodies() {
     options(el('Bodies'), draft.bodies.map((body, index) => {
       const target = catalog.targets.find(target => target.instanceId === body.Instance);
-      return [body.bodyId, t('{0} · {1} · {2}', index + 1, target?.name || body.Instance, t(kindLabels[body.Kind] || '物理体类型'))];
+      const labels = [t(kindLabels[body.Kind] || '物理体类型')];
+      if (body.Kind === 'character' && body.Motion === 'platformer') labels.push(t('重力与跳跃'));
+      if (staticBox(body)) {
+        if (body.OneWay === 'one-way') labels.push(t('单向平台'));
+        if (body.PlatformMotion === 'horizontal') labels.push(t('水平往返'));
+        if (body.PlatformMotion === 'vertical') labels.push(t('垂直往返'));
+      }
+      return [body.bodyId, t('{0} · {1} · {2}', index + 1, target?.name || body.Instance, labels.join(' · '))];
     }), activeBodyId);
     el('BodiesLabel').textContent = t('初始物理体（{0}/128）', draft.bodies.length);
   }
@@ -109,7 +169,7 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
       .map(target => [target.instanceId, t('{0} · 实例 {1}', target.name, target.instanceId)]), body?.Instance || '');
     options(el('Kind'), Object.entries(kindLabels).map(([id, label]) => [id, t(label)]), body?.Kind || '');
     options(el('Shape'), [['box', t('矩形')], ['circle', t('圆形')]], body?.Shape || '');
-    for (const name of ['Response', 'Width', 'Height', 'Radius', 'OffsetX', 'OffsetY', 'Layer', 'Mask']) if (el(name).value !== (body?.[name] || '')) el(name).value = body?.[name] || '';
+    for (const name of bodyFields) if (el(name).value !== (body?.[name] || '')) el(name).value = body?.[name] || '';
   }
   function update() {
     if (disposed) return;
@@ -121,9 +181,33 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     el('Bodies').disabled = !canEdit() || !draft?.bodies.length;
     el('Add').disabled = !canEdit() || draft.bodies.length >= 128 || !nextTarget();
     el('Remove').disabled = !canEditBody;
-    const character = el('Kind').value === 'character';
-    el('ResponseField').hidden = !character; el('ResponseHint').hidden = !character; el('ResponseUnavailable').hidden = !character || responseAvailable();
-    el('Response').disabled = !canEditBody || !character || !responseAvailable();
+    const support = capabilities(), character = el('Kind').value === 'character', platformer = character && el('Motion').value === 'platformer';
+    el('ResponseField').hidden = !character; el('ResponseHint').hidden = !character || platformer;
+    el('ResponseUnavailable').hidden = !character || support.response;
+    el('Slide').disabled = !support.response;
+    el('Response').disabled = !canEditBody || !character || platformer || !support.response && el('Response').value !== 'slide';
+    el('MotionField').hidden = !character; el('MotionFields').hidden = !platformer;
+    el('MotionUnavailable').hidden = !character || support.motion;
+    // Keep the fallback choice available if the host loses a feature mid-draft.
+    el('Platformer').disabled = !support.motion;
+    el('Motion').disabled = !canEditBody || !character || !support.motion && !platformer;
+    for (const name of ['Gravity', 'JumpSpeed', 'MaxFallSpeed']) el(name).disabled = !canEditBody || !platformer || !support.motion;
+    const platform = el('Kind').value === 'static' && el('Shape').value === 'box', oneWay = platform && el('OneWay').value === 'one-way';
+    const horizontal = platform && el('PlatformMotion').value === 'horizontal', vertical = platform && el('PlatformMotion').value === 'vertical';
+    el('OneWayField').hidden = !platform; el('OneWayMarginField').hidden = !oneWay; el('OneWayBounds').hidden = !oneWay;
+    el('OneWayUnavailable').hidden = !platform || support.oneWay; el('OneWayOption').disabled = !support.oneWay;
+    el('OneWay').disabled = !canEditBody || !platform || !support.oneWay && !oneWay;
+    el('OneWayMargin').disabled = !canEditBody || !oneWay || !support.oneWay;
+    el('PlatformMotionField').hidden = !platform;
+    el('PlatformHorizontal').disabled = !support.horizontal; el('PlatformVertical').disabled = !support.vertical;
+    el('PlatformMotionUnavailable').hidden = !platform || support.horizontal || support.vertical;
+    el('PlatformVerticalUnavailable').hidden = !platform || support.vertical || !support.horizontal;
+    el('PlatformMotion').disabled = !canEditBody || !platform || !support.horizontal && !support.vertical && !horizontal && !vertical;
+    el('PlatformMotionFields').hidden = !horizontal && !vertical;
+    el('PlatformMotionXField').hidden = !horizontal; el('PlatformMotionYField').hidden = !vertical;
+    el('PlatformMotionX').disabled = !canEditBody || !horizontal || !support.horizontal;
+    el('PlatformMotionY').disabled = !canEditBody || !vertical || !support.vertical;
+    el('PlatformMotionSpeed').disabled = !canEditBody || !(horizontal && support.horizontal || vertical && support.vertical);
     el('WidthField').hidden = circle(); el('HeightField').hidden = circle(); el('RadiusField').hidden = !circle();
     el('Width').disabled = !canEditBody || circle(); el('Height').disabled = !canEditBody || circle(); el('Radius').disabled = !canEditBody || !circle();
     el('TargetIdentity').textContent = body ? t('场景实例：{0}', body.Instance) : '';
@@ -131,11 +215,16 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
     el('Empty').hidden = catalog?.status !== 'empty' || catalog.targets.length > 0;
     el('Scene').textContent = catalog ? t('场景：{0} · {1}', catalog.scene.sourcePath, catalog.scene.objectId) : '';
     el('Identity').textContent = draft ? t('新文档身份：{0} · 物理体身份：{1}', draft.objectId, body?.bodyId || '—') : '';
-    el('Check').hidden = existing; el('Save').hidden = existing; el('Check').disabled = !canEdit() || !catalog.targets.length || !draft.bodies.length; el('Save').disabled = !canEdit() || !approval();
+    if (preview && !pendingWrite) {
+      const issue = unavailable();
+      if (issue) { preview = null; message = issue; }
+    }
+    const reviewed = approval();
+    el('Check').hidden = existing; el('Save').hidden = existing; el('Check').disabled = !canEdit() || !catalog.targets.length || !draft.bodies.length; el('Save').disabled = !canEdit() || !reviewed;
     el('Open').hidden = !existing; el('Open').disabled = Boolean(phase || pendingWrite || needsRefresh) || !existing || !owns();
     el('Refresh').disabled = Boolean(phase) || !owns(); el('Close').disabled = phase === 'apply'; el('Cancel').disabled = phase === 'apply';
-    el('Review').hidden = !approval(); el('SourceText').textContent = approval() ? preview.request.content : ''; el('Relations').replaceChildren();
-    if (approval()) {
+    el('Review').hidden = !reviewed; el('SourceText').textContent = reviewed ? preview.request.content : ''; el('Relations').replaceChildren();
+    if (reviewed) {
       const request = preview.request;
       const values = [`${catalog.scene.objectId} → references [physics2d] → ${request.objectId}`, `${request.objectId} → references → ${catalog.scene.objectId}`];
       for (const value of values) { const item = document.createElement('li'); item.textContent = value; el('Relations').append(item); }
@@ -193,30 +282,39 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
       || draft.bodies.some(body => !catalog.targets.some(target => target.instanceId === body.Instance))
       || new Set(draft.bodies.map(body => body.Instance)).size !== draft.bodies.length) fail('请选择当前工程中的文档类型和不重复的场景实例，至少保留一个物理体。');
     if (!draft.Path.startsWith(catalog.documentRoot + '/') || !/\.json$/.test(draft.Path) || getCreatePathError(draft.Path)) fail('请使用正文目录内可迁移的 JSON 文件路径。');
+    const issue = unavailable(); if (issue) fail(issue);
     const bodies = draft.bodies.map(body => {
       if (!['character', 'static', 'sensor'].includes(body.Kind) || !['box', 'circle'].includes(body.Shape)) fail('请选择有效的物理体类型和碰撞形状。');
-      if (body.Kind === 'character' && body.Response !== 'stop' && !responseAvailable()) fail('当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。');
+      const character = body.Kind === 'character', platform = staticBox(body);
+      if (character && (!['stop', 'slide'].includes(body.Response) || !['free', 'platformer'].includes(body.Motion)
+        || body.Motion === 'platformer' && body.Response !== 'slide')
+        || platform && (!['solid', 'one-way'].includes(body.OneWay) || !['none', 'horizontal', 'vertical'].includes(body.PlatformMotion))) fail('请检查碰撞与运动设置，确认数值在允许范围内。');
       return { bodyId: body.bodyId, instanceId: body.Instance, kind: body.Kind,
-        ...(body.Kind === 'character' && body.Response !== 'stop' ? { collisionResponse: body.Response } : {}),
+        ...(character && body.Response === 'slide' ? { collisionResponse: body.Response } : {}),
+        ...(character && body.Motion === 'platformer' ? { characterMotion: { kind: 'platformer', gravity: number(body.Gravity),
+          jumpSpeed: number(body.JumpSpeed), maxFallSpeed: number(body.MaxFallSpeed) } } : {}),
+        ...(platform && body.OneWay === 'one-way' ? { oneWay: { margin: number(body.OneWayMargin) } } : {}),
+        ...(platform && body.PlatformMotion === 'horizontal' ? { platformMotion: { kind: 'horizontal', offsetX: number(body.PlatformMotionX), speed: number(body.PlatformMotionSpeed) } } : {}),
+        ...(platform && body.PlatformMotion === 'vertical' ? { platformMotion: { kind: 'vertical', offsetY: number(body.PlatformMotionY), speed: number(body.PlatformMotionSpeed) } } : {}),
         shape: body.Shape === 'circle' ? { kind: 'circle', radius: number(body.Radius) } : { kind: 'box', size: [number(body.Width), number(body.Height)] },
         offset: [number(body.OffsetX), number(body.OffsetY)], layer: number(body.Layer), mask: number(body.Mask) };
     });
     const planned = createScenePhysics2DCreationBodiesDraft({ sceneObjectId: catalog.scene.objectId, bodies });
-    if (!planned.ok) fail('物理设置无效，请检查形状尺寸、偏移、层和检测掩码。');
+    if (!planned.ok) fail('请检查碰撞与运动设置，确认数值在允许范围内。');
     return createScenePhysics2DCreationRequest(catalog, { objectId: draft.objectId, documentType: draft.Type, sourcePath: draft.Path, content: planned.content });
   }
   async function run(mode) {
     if (!canEdit() || mode === 'apply' && !approval()) { if (!phase && preview && !approval()) { invalidate(); update(); } return; }
     let requested; try { requested = mode === 'apply' ? { ...copy(preview.request), mode } : request(); }
     catch (error) { preview = null; message = error.uiKey || '物理设置无效，请检查形状尺寸、偏移、层和检测掩码。'; details = error.message || ''; update(); return; }
-    const generation = epoch, inputSignature = signature(), snapshot = catalog, responseRequired = draft.bodies.some(body => body.Kind === 'character' && body.Response === 'slide'); phase = mode; hostBusy(true); details = ''; message = mode === 'apply' ? '正在保存二维物理文档与关系…' : '正在审阅二维物理文档与关系…'; update();
+    const generation = epoch, inputSignature = signature(), snapshot = catalog; phase = mode; hostBusy(true); details = ''; message = mode === 'apply' ? '正在保存二维物理文档与关系…' : '正在审阅二维物理文档与关系…'; update();
     try {
       const sourceRevision = await digest(requested.content); if (!owns(generation) || signature() !== inputSignature || catalog !== snapshot) return;
       // Hashing yields to other work. Recheck the optional rule capability before
       // publishing either command; an already published write still reconciles.
-      if (responseRequired && !responseAvailable()) {
-        preview = null; message = '当前核心不支持角色滑动；已有停止行为及其他物理参数仍可编辑。'; return;
-      }
+      const issue = unavailable();
+      if (issue) { preview = null; message = issue; return; }
+      if (mode === 'apply' && !approval()) { invalidate(); return; }
       if (mode === 'apply') pendingWrite = { request: copy(requested), sourceRevision, result: null, notified: false };
       const result = await command(requested); if (!owns(generation) || signature() !== inputSignature || catalog !== snapshot) return;
       const valid = validateScenePhysics2DCreationResult(result, requested, snapshot, sourceRevision);
@@ -257,8 +355,11 @@ export function setupScenePhysics2DCreate({ getContext = () => ({}), setBusy = (
   }
   fields.forEach(name => { for (const event of ['input', 'change']) el(name).addEventListener(event, () => {
     if (!canEdit()) return;
+    if ((name === 'Kind' || name === 'Motion') && el('Kind').value === 'character' && el('Motion').value === 'platformer' && capabilities().motion) el('Response').value = 'slide';
     capture();
-    invalidate(); renderBodies(); update();
+    invalidate();
+    if (['Instance', 'Kind', 'Shape', 'Motion', 'OneWay', 'PlatformMotion'].includes(name)) renderBodies();
+    update();
   }); });
   el('Bodies').addEventListener('change', () => {
     if (!canEdit()) return;

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { captureSceneBehaviorCreateReferences, listSceneBehaviorCreateStringParameters } from '../../engine/scene-behavior-create-references.mjs';
 import { captureSceneBehaviorReferenceDirectory } from '../../engine/scene-behavior-reference-directory.mjs';
 import { inspectSceneBehaviorCreateMenu as inspect, proposeSceneBehaviorCreateMenuTarget as target,
-  proposeSceneBehaviorCreateMenuAppend as append } from '../../engine/scene-behavior-create-menu.mjs';
+  proposeSceneBehaviorCreateMenuAppend as append, proposeSceneBehaviorCreateMenuMove as moveItem } from '../../engine/scene-behavior-create-menu.mjs';
 import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
+import { proposeSceneBehaviorCreateMenuRecovery as recover } from '../../engine/project-menu-recovery.mjs';
 import { PROJECT_MENU_DEFAULT_ITEMS } from '../../engine/project-menu.mjs';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -29,6 +30,39 @@ const addition = (more = {}) => ({ ...context(), id: 'again', label: '再试行 
 const rejects = run => assert.throws(run, error => error instanceof TypeError);
 const decoded = value => parseJsonSource(value).value;
 const outer = value => locateJsonSource(parseJsonSource(value), '/items_json');
+
+test('recovery uses a branded destination and patches only requested literals in the button', () => {
+  const directory = raw(), player = { instanceId: id(9), name: 'Runner', healthKey: 'hp', maxHealth: 7, courseBindingId: id(8) };
+  directory.selectedAssembly.members[1].recovery = [player];
+  const catalog = captureSceneBehaviorCreateReferences(origin(), directory);
+  const initial = menu().replace('"n":1.0', '"\\u0068p" : 1.0');
+  const input = { content: content(initial), catalog, origin: origin(), itemId: 'retry', instanceId: id(9), health: true, checkpoint: true };
+  const result = recover(input), revive = 'course.' + id(8) + '.revive';
+  assert.equal(result.changed, true);
+  const expected = initial.replace(' : 1.0', ' : 7').replace('"\\u754c"}', '"\\u754c","' + revive + '":true}');
+  assert.equal(decoded(result.content).items_json, expected);
+  assert.equal(recover({ ...input, content: result.content }).changed, false);
+  assert.equal(decoded(recover({ ...input, checkpoint: false }).content).items_json, initial.replace(' : 1.0', ' : 7'));
+  assert.equal(decoded(recover({ ...input, health: false }).content).items_json, expected.replace(' : 7', ' : 1.0'));
+  for (const change of [{ itemId: 'go' }, { itemId: 'finish' }, { health: false, checkpoint: false }, { health: 1 },
+    { instanceId: id(2) }, { content: content(initial.replaceAll(id(6), id(7))) }, { catalog: structuredClone(catalog) },
+    { origin: { ...origin(), baseRevision: rev('8') } }, { extra: true }]) rejects(() => recover({ ...input, ...change }));
+  let reads = 0;
+  rejects(() => recover({ ...input, get instanceId() { reads++; return player.instanceId; } }));
+  assert.equal(reads, 0);
+});
+
+test('restart resolves the current scene only and checks the complete state budget before returning a proposal', () => {
+  const directory = raw();
+  directory.selectedAssembly.members[0].recovery = [{ instanceId: id(4), name: 'Actor', healthKey: 'hp', maxHealth: 8, courseBindingId: null }];
+  const catalog = captureSceneBehaviorCreateReferences(origin(), directory);
+  const restart = values => content(JSON.stringify([{ id: 'restart', label: 'Start again', command: 'restart', values }]));
+  const input = { content: restart({ flag: false }), catalog, origin: origin(), itemId: 'restart', instanceId: id(4), health: true, checkpoint: false };
+  assert.deepEqual(JSON.parse(decoded(recover(input).content).items_json)[0].values, { flag: false, hp: 8 });
+  rejects(() => recover({ ...input, checkpoint: true }));
+  rejects(() => recover({ ...input, content: restart(Object.fromEntries(Array.from({ length: 16 }, (_, i) => ['v' + i, i]))) }));
+  rejects(() => recover({ ...input, content: restart({ memo: 'a'.repeat(4092) }) }));
+});
 
 test('inspection uses selected branded saved membership and returns the existing frozen menu result', () => {
   const input = context(), before = input.content, result = inspect(input);
@@ -87,7 +121,7 @@ test('foreign worlds, source revisions and object revisions invalidate all propo
     rejects(() => inspect(input)); rejects(() => target({ ...change(), ...input })); rejects(() => append({ ...addition(), ...input }));
   }
 });
-test('scene display mode and an existing String items_json are mandatory; ambiguous decoded names fail', () => {
+test('compatible display mode and an existing String items_json are mandatory; ambiguous decoded names fail', () => {
   for (const source of ['{}', '{"display_mode":"scene"}', content(menu(), { display_mode: 'paused' }), content(menu(), { display_mode: false }),
     content(menu(), { items_json: 1 }), content(menu(), { items_json: false }), content(menu(), { items_json: [] }),
     content().replace('"display_mode":"scene"', '"display_mode":"scene","\\u0064isplay_mode":"scene"'),
@@ -153,4 +187,26 @@ test('oversized outer text is rejected before JSON parsing or coercion', () => {
   JSON.parse = function(value, ...args) { if (typeof value === 'string' && value.length > 32768) large++; return parse(value, ...args); };
   try { rejects(() => inspect(context({ content: source }))); } finally { JSON.parse = parse; }
   assert.equal(large, 0);
+});
+
+test('first-menu moves retain outer and inner token spellings, including escaped quotes, Unicode and CRLF', () => {
+  const source = '\uFEFF' + content().replace('"items_json"', '"\\u0069tems_json"').replaceAll('\\"', '\\u0022')
+    .replace('😀', '\\ud83d\\ude00').replace('Retry', '\\u0052etry').replace('Exit', '\\u0045xit');
+  const input = { ...context({ content: source }), itemId: 'finish', direction: 'up' };
+  const result = moveItem(input), reordered = decoded(result.content).items_json;
+  assert.deepEqual(decoded(reordered).map(item => item.id), ['go', 'finish', 'retry']);
+  assert.ok(reordered.includes('"tiny":1e-10,"zero":-0,"text":"\\u754c"'));
+  assert.ok(Object.isFrozen(result)); assert.equal(result.changed, true);
+  assert.equal(moveItem({ ...input, content: result.content, direction: 'down' }).content, source);
+  rejects(() => moveItem({ ...input, catalog: catalog(false) }));
+  rejects(() => moveItem({ ...input, origin: { ...origin(), baseRevision: rev('1') } }));
+  rejects(() => moveItem({ ...input, index: 2 }));
+});
+
+test('first-menu paused order admits resume and finish without enabling navigation or state edits', () => {
+  const items = '[{"id":"resume","command":"resume","label":"Resume"},{"id":"exit","command":"finish","label":"Exit"}]';
+  const value = context({ content: content(items, { display_mode: 'paused' }) });
+  assert.deepEqual(inspect(value).targets, []); assert.equal(inspect(value).canAppend, false);
+  assert.equal(decoded(decoded(moveItem({ ...value, itemId: 'exit', direction: 'up' }).content).items_json)[0].id, 'exit');
+  rejects(() => append({ ...addition(), ...value }));
 });

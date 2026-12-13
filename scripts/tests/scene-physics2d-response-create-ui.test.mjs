@@ -16,8 +16,13 @@ async function harness(options = {}) {
   const fixture = await physics2dPureFixture(); let capability = options.capability !== false; let catalog = copy(options.catalog || fixture.context), locale = 'zh-CN', uuidCount = 0;
   const context = { editable:true, dirty:false, creating:false, busy:false, visible:true, sceneId:fixture.context.scene.objectId, session:'one', sourceToken:'source-one', ...options.context };
   const requests = [], reads = [], applied = [], opened = [], busy = [], languages = [];
+  const features = { motion: true, oneWay: true, horizontal: true, vertical: true, ...options.features };
   const h = await dialogHarness('app-scene-physics2d-create', { crypto: { subtle:options.subtle || webcrypto.subtle, randomUUID:() => { uuidCount++; return id(100 + uuidCount); } },
     supportsStudioCoreScenePhysics2DResponse:() => capability,
+    supportsStudioCoreScenePhysics2DMotion:() => features.motion,
+    supportsStudioCoreScenePhysics2DOneWay:() => features.oneWay,
+    supportsStudioCoreScenePhysics2DPlatformMotion:() => features.horizontal,
+    supportsStudioCoreScenePhysics2DPlatformVertical:() => features.vertical,
     createScenePhysics2DCreationBodiesDraft:bridge(createScenePhysics2DCreationBodiesDraft), captureScenePhysics2DCreationContext:bridge(captureScenePhysics2DCreationContext),
     createScenePhysics2DCreationRequest:bridge(createScenePhysics2DCreationRequest), validateScenePhysics2DCreationResult:bridge(validateScenePhysics2DCreationResult), confirmScenePhysics2DCreation:bridge(confirmScenePhysics2DCreation),
     t:(key,...args) => (locale === 'en' ? en[key] || key : locale === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_,i) => String(args[i])), onLanguageChange:fn => languages.push(fn) });
@@ -45,6 +50,7 @@ async function harness(options = {}) {
   const review = async () => { click('Check'); await settle(); const pending = requests.at(-1); assert.ok(pending,'review command issued'); pending.resolve(await receipt(pending.request)); await settle(); };
   return {...h,el,click,set,controller,context,fixture,requests,reads,applied,opened,busy,receipt,markCreated,review,
     open:async()=>{const opened=controller.open(context.sceneId);await settle();return opened;},getCatalog:()=>copy(catalog),setCatalog:value=>{catalog=copy(value);},uuidCount:()=>uuidCount,
+    feature:(name, value)=>{features[name]=value;languages.forEach(fn=>fn());},
     language:value=>{locale=value;languages.forEach(fn=>fn());}, capability:value=>{capability=value;languages.forEach(fn=>fn());}};
 }
 
@@ -117,4 +123,118 @@ test('inactive slide bodies require response capability for the entire collectio
   assert.equal(h.el('ResponseField').hidden, true); await h.review(); assert.equal(JSON.parse(h.requests[0].request.content).schemaVersion, 2);
   const count = h.requests.length; block = true; h.click('Save'); await settle(); h.capability(false); gate.resolve(); await settle();
   assert.equal(h.requests.length, count); assert.equal(h.el('Save').disabled, true); assert.match(h.el('Status').textContent, /不支持角色滑动/);
+});
+
+test('gravity and moving one-way platform are reviewed together and saved with the same body IDs and bytes', async t => {
+  const h = await harness(); t.after(() => h.controller.dispose()); await h.open();
+  const first = h.el('Bodies').value;
+  assert.equal(h.el('Motion').value, 'free'); assert.equal(h.el('MotionFields').hidden, true);
+  h.set('Motion', 'platformer', 'change');
+  assert.equal(h.el('Response').value, 'slide'); assert.equal(h.el('Response').disabled, true);
+  assert.equal(h.el('MotionFields').hidden, false);
+  h.set('Gravity', '1200'); h.set('JumpSpeed', '0'); h.set('MaxFallSpeed', '780');
+  h.click('Add'); const second = h.el('Bodies').value;
+  assert.equal(h.el('Motion').value, 'free'); assert.equal(h.el('Response').value, 'stop');
+  h.set('Kind', 'static', 'change'); h.set('OneWay', 'one-way', 'change'); h.set('OneWayMargin', '3');
+  h.set('PlatformMotion', 'vertical', 'change'); h.set('PlatformMotionY', '-92'); h.set('PlatformMotionSpeed', '83');
+  assert.equal(h.el('MotionField').hidden, true); assert.equal(h.el('PlatformMotionYField').hidden, false);
+  assert.equal(h.el('PlatformMotionX').disabled, true);
+  const [characterRow, platformRow] = h.el('Bodies').querySelectorAll('option');
+  assert.match(characterRow.textContent, /重力与跳跃/);
+  assert.match(platformRow.textContent, /单向平台.*垂直往返/);
+  await h.review();
+  const preview = h.requests[0].request, value = JSON.parse(preview.content);
+  assert.equal(value.schemaVersion, 6);
+  const [actor, elevator] = value.bodies;
+  assert.equal(actor.id, first); assert.equal(elevator.id, second); assert.equal(actor.collisionResponse, 'slide');
+  assert.deepEqual(actor.characterMotion, { kind: 'platformer', gravity: 1200, jumpSpeed: 0, maxFallSpeed: 780 });
+  assert.deepEqual(elevator.oneWay, { margin: 3 });
+  assert.deepEqual(elevator.platformMotion, { kind: 'vertical', offsetY: -92, speed: 83 });
+  for (const lang of ['en', 'ja', 'zh-CN']) {
+    h.language(lang); h.set('Bodies', first, 'change'); assert.equal(h.el('Gravity').value, '1200');
+    h.set('Bodies', second, 'change'); assert.equal(h.el('PlatformMotionY').value, '-92');
+    assert.equal(h.el('Save').disabled, false); assert.equal(h.el('SourceText').textContent, preview.content);
+  }
+  h.click('Save'); await settle();
+  const write = h.requests[1]; assert.equal(write.request.content, preview.content); assert.equal(write.request.objectId, preview.objectId);
+  h.feature('vertical', false); write.resolve(await h.markCreated(write.request)); await settle();
+  assert.equal(h.requests.length, 2); assert.equal(h.applied.length, 1); assert.equal(h.el('Open').disabled, false);
+});
+
+test('hidden settings stay per body and never contribute fields, validation or format upgrades', async t => {
+  const h = await harness(); t.after(() => h.controller.dispose()); await h.open();
+  h.set('Motion', 'platformer'); h.set('Gravity', '-'); h.set('Kind', 'static');
+  h.set('OneWay', 'one-way'); h.set('OneWayMargin', '2');
+  h.set('PlatformMotion', 'vertical'); h.set('PlatformMotionY', '-');
+  h.set('PlatformMotion', 'horizontal'); h.set('PlatformMotionX', '-150');
+  await h.review();
+  let value = JSON.parse(h.requests.at(-1).request.content);
+  assert.equal(value.schemaVersion, 5);
+  assert.deepEqual(value.bodies[0].platformMotion, { kind: 'horizontal', offsetX: -150, speed: 60 });
+  assert.deepEqual(value.bodies[0].oneWay, { margin: 2 }); assert.equal(value.bodies[0].characterMotion, undefined);
+  h.set('Shape', 'circle'); assert.equal(h.el('Save').disabled, true); assert.equal(h.el('PlatformMotionField').hidden, true);
+  assert.equal(h.el('OneWay').disabled, true); await h.review();
+  value = JSON.parse(h.requests.at(-1).request.content);
+  assert.equal(value.schemaVersion, 1); assert.equal(Object.keys(value.bodies[0]).length, 7);
+  h.set('Shape', 'box'); assert.equal(h.el('PlatformMotionX').value, '-150'); h.set('Kind', 'sensor');
+  await h.review(); assert.equal(JSON.parse(h.requests.at(-1).request.content).schemaVersion, 1);
+  h.set('Kind', 'character'); assert.equal(h.el('Gravity').value, '-'); assert.equal(h.el('Response').value, 'slide');
+  h.set('Motion', 'free'); assert.equal(h.el('Response').disabled, false);
+  await h.review(); assert.equal(JSON.parse(h.requests.at(-1).request.content).schemaVersion, 2);
+});
+
+test('invalid motion modes and values never reach preview and a changed motion value invalidates a silent save', async t => {
+  const h = await harness(); t.after(() => h.controller.dispose()); await h.open();
+  const reject = async () => { h.click('Check'); await settle(); assert.equal(h.requests.length, 0); assert.equal(h.el('Save').disabled, true); };
+  h.set('Motion', 'fly'); await reject(); h.set('Motion', 'platformer');
+  h.set('Gravity', '1e'); await reject(); h.set('Gravity', '20001'); await reject();
+  h.set('Gravity', '980'); h.set('Response', 'stop'); await reject();
+  h.set('Kind', 'static'); h.set('OneWay', 'up'); await reject();
+  h.set('OneWay', 'one-way'); h.set('OneWayMargin', '65'); await reject();
+  h.set('OneWayMargin', '1'); h.set('PlatformMotion', 'diagonal'); await reject();
+  h.set('PlatformMotion', 'vertical'); h.set('PlatformMotionY', '0'); await reject();
+  h.set('PlatformMotionY', '120'); h.set('PlatformMotionSpeed', '2001'); await reject();
+  h.set('PlatformMotionSpeed', '60'); await h.review();
+  h.el('PlatformMotionY').value = '240'; h.click('Save'); await settle();
+  assert.equal(h.requests.length, 1); assert.equal(h.el('Save').disabled, true);
+});
+
+test('missing motion capabilities gate only their controls and a compatible fallback remains available', async t => {
+  const h = await harness({ features: { motion: false, oneWay: false, vertical: false } });
+  t.after(() => h.controller.dispose()); await h.open();
+  assert.equal(h.el('Motion').disabled, true); assert.equal(h.el('Response').disabled, false);
+  h.set('Motion', 'platformer'); h.click('Check'); await settle(); assert.equal(h.requests.length, 0);
+  h.set('Kind', 'static'); assert.equal(h.el('OneWay').disabled, true);
+  assert.equal(h.el('PlatformVertical').disabled, true); assert.equal(h.el('PlatformHorizontal').disabled, false);
+  h.set('OneWay', 'one-way'); h.click('Check'); await settle(); assert.equal(h.requests.length, 0);
+  h.set('OneWay', 'solid'); h.set('PlatformMotion', 'vertical'); h.click('Check'); await settle(); assert.equal(h.requests.length, 0);
+  h.set('PlatformMotion', 'horizontal'); await h.review(); assert.equal(JSON.parse(h.requests[0].request.content).schemaVersion, 5);
+  h.feature('horizontal', false); assert.equal(h.el('Save').disabled, true); assert.equal(h.el('PlatformMotion').disabled, false);
+  h.feature('horizontal', true); assert.equal(h.el('Save').disabled, true, 'lost support retires the reviewed preview');
+  h.set('PlatformMotion', 'none'); await h.review(); assert.equal(JSON.parse(h.requests.at(-1).request.content).schemaVersion, 1);
+});
+
+for (const feature of ['motion', 'oneWay', 'horizontal', 'vertical']) test('inactive ' + feature + ' capability is checked again after hashing', async t => {
+  let block = false; const gate = deferred();
+  const h = await harness({ subtle: { async digest(...args) { if (block) await gate.promise; return webcrypto.subtle.digest(...args); } } });
+  t.after(() => h.controller.dispose()); await h.open();
+  if (feature === 'motion') h.set('Motion', 'platformer');
+  else {
+    h.set('Kind', 'static');
+    if (feature === 'oneWay') h.set('OneWay', 'one-way'); else h.set('PlatformMotion', feature);
+  }
+  h.click('Add'); h.set('Kind', 'sensor'); await h.review();
+  block = true; h.click('Save'); await settle(); h.feature(feature, false); gate.resolve(); await settle();
+  assert.equal(h.requests.length, 1); assert.equal(h.applied.length, 0); assert.equal(h.el('Save').disabled, true);
+  assert.match(h.el('Status').textContent, /不支持/);
+  block = false; h.feature(feature, true); await h.review(); assert.equal(h.el('Save').disabled, false);
+});
+
+test('a capability drop and return during hashing cannot revive a retired motion review', async t => {
+  let block = false; const gate = deferred();
+  const h = await harness({ subtle: { async digest(...args) { if (block) await gate.promise; return webcrypto.subtle.digest(...args); } } });
+  t.after(() => h.controller.dispose()); await h.open(); h.set('Motion', 'platformer'); await h.review();
+  block = true; h.click('Save'); await settle(); h.feature('motion', false); h.feature('motion', true); gate.resolve(); await settle();
+  assert.equal(h.requests.length, 1); assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('Motion').value, 'platformer'); assert.equal(h.el('Check').disabled, false);
 });

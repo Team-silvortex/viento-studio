@@ -5,12 +5,16 @@ import { hasAnimationStateScriptMarker, readAnimationStateScriptSource } from '.
 import { hasGodotProjectPauseParameterDeclaration, discoverGodotProjectPauseParameterContract } from './godot-project-pause-parameters.mjs';
 import { hasGodotSceneRestartParameterDeclaration, discoverGodotSceneRestartParameterContract } from './godot-scene-restart-parameters.mjs';
 import { hasGodotSceneRetryParameterDeclaration, discoverGodotSceneRetryParameterContract } from './godot-scene-retry-parameters.mjs';
+import { hasGodotPlatformerCourseParameterDeclaration, discoverGodotPlatformerCourseParameterContract } from './godot-platformer-course-parameters.mjs';
+import { hasGodotCharacterHealthParameterDeclaration, discoverGodotCharacterHealthParameterContract } from './godot-character-health-parameters.mjs';
 import { captureScriptParameterContract } from './script-parameter-interface.mjs';
 
 // Candidate detection only schedules optional inspection; it grants no contract.
-export const hasScriptParameterDeclaration = content => hasGodotProjectMenuParameterDeclaration(content) || hasGodotProjectPauseParameterDeclaration(content) || hasGodotSceneRestartParameterDeclaration(content) || hasGodotSceneRetryParameterDeclaration(content) || hasAnimationStateScriptMarker(content);
-// The exact retry provider is pure. Only the existing animation provider needs
-// the optional native/WASM core; hosts keep that loader independently lazy.
+export const hasScriptParameterDeclaration = content => hasGodotProjectMenuParameterDeclaration(content)
+  || hasGodotProjectPauseParameterDeclaration(content) || hasGodotSceneRestartParameterDeclaration(content)
+  || hasGodotSceneRetryParameterDeclaration(content) || hasGodotPlatformerCourseParameterDeclaration(content)
+  || hasGodotCharacterHealthParameterDeclaration(content) || hasAnimationStateScriptMarker(content);
+// Only animation discovery needs the optional native/WASM core.
 export const requiresScriptParameterCore = content => hasAnimationStateScriptMarker(content);
 export function discoverScriptParameterContract(content) {
   const menu = discoverGodotProjectMenuParameterContract(content);
@@ -21,6 +25,10 @@ export function discoverScriptParameterContract(content) {
   if (restart) return restart;
   const retry = discoverGodotSceneRetryParameterContract(content);
   if (retry) return retry;
+  const course = discoverGodotPlatformerCourseParameterContract(content);
+  if (course) return course;
+  const health = discoverGodotCharacterHealthParameterContract(content);
+  if (health) return health;
   if (!hasAnimationStateScriptMarker(content)) return null;
   let status = 'ready', parameters = [];
   try {

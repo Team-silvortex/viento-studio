@@ -12,6 +12,7 @@ import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const outputArgument = process.argv[2], godot = process.env.VIENTO_GODOT_BIN, worker = process.env.VIENTO_LESELANG_WORKER;
 assert.ok(outputArgument && path.isAbsolute(outputArgument), 'Pass a fresh absolute /tmp evidence directory.');
+const recovery = process.argv.includes('--recovery');
 const output = path.resolve(outputArgument);
 assert.ok(output.startsWith('/tmp/'), 'Evidence stays beneath /tmp.');
 assert.ok(godot && path.isAbsolute(godot) && worker && path.isAbsolute(worker), 'Set trusted absolute cached VIENTO_GODOT_BIN and VIENTO_LESELANG_WORKER.');
@@ -31,7 +32,7 @@ async function inventory(directory) {
 }
 const fixedSources = ['engine/project-shared-state.mjs', 'engine/project-runtime-events.mjs',
   'scripts/lib/build-process.mjs', 'scripts/adapters/node-project-build.mjs', 'scripts/backends/godot4-adapter.mjs', 'scripts/project-build.mjs',
-  'scripts/leselang.mjs', 'engine/leselang-control.mjs',
+  'scripts/leselang.mjs', 'scripts/game-progress.mjs', 'engine/leselang-control.mjs',
   'engine/godot-project-pause-script.mjs', 'engine/project-pause-observation.mjs',
   'scripts/backends/godot4/project-pause-runtime.gd', 'scripts/backends/godot4/project-pause-input.gd',
   ...['project-menu', 'project-pause', 'scene-retry', 'scene-restart'].map(layer => 'scripts/backends/godot4-' + layer + '-inventory.mjs'),
@@ -45,7 +46,8 @@ for (const directory of ['engine', 'scripts/adapters', 'scripts/lib', 'scripts/b
 const sources = [...new Set([...fixedSources, ...progressSources])].sort();
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sources.map(async name => [name, hash(await fs.readFile(path.join(root, name)))])));
 const report = { schemaVersion: 1, startedAt: new Date().toISOString(), testedCommit: null,
-  scope: 'Explicit Node-hosted generated-Godot progress: real separate processes and relocated frozen build, authored read to ordinary session writes, explicit save receipts and separate real-VM reads. No standalone storage, graphical authoring or actionable interrupted recovery.',
+  scope: 'Explicit Node-hosted generated-Godot progress: real separate processes and relocated frozen build, authored read to ordinary session writes, explicit save receipts and separate real-VM reads. No standalone storage or graphical authoring.' +
+    (recovery ? ' Includes explicit recovery after killing a separate Node slot writer.' : ''),
   sourcesBefore: await sourceHashes(), calls: [], runs: [], vmRuns: [], checks: [] };
 const env = { ...process.env, XDG_DATA_HOME: path.join(output, 'host-data'), XDG_CONFIG_HOME: path.join(output, 'host-config'),
   XDG_CACHE_HOME: path.join(output, 'host-cache'), GODOT_SILENCE_ROOT_WARNING: '1', LIBGL_ALWAYS_SOFTWARE: '1' };
@@ -171,18 +173,103 @@ assert.match(foreignRejected.stdout + foreignRejected.stderr, /progress|assembly
 assert.deepEqual(await inventory(dataRoot), protectedBefore); report.rejections = {smoke:smokeRejected,foreign:foreignRejected};
 const leseArgs = ['--scope','game-progress','--progress-profile',profileFile,'--data-root',dataRoot];
 const catalog = cli('scripts/leselang.mjs', [...leseArgs,'--catalog'], 0, 'progress-catalog');
-assert.equal(catalog.operations.length,3); assert.equal(catalog.progress.generation,3); assert.equal(catalog.canPropose,false);
+assert.equal(catalog.operations.length,4); assert.equal(catalog.progress.generation,3); assert.equal(catalog.canPropose,false);
+async function vmRead(name, source, revision) {
+  const filename = path.join(output, name + '.lese');
+  await fs.writeFile(filename, source);
+  const pin = revision ? ['--expected-revision', revision] : [];
+  const result = cli('scripts/leselang.mjs', [...leseArgs, '--source', filename, ...pin], 0, 'vm-' + name);
+  assert.equal(result.status, 'verified');
+  assert.equal(result.report.effects, 1);
+  assert.deepEqual(result.proposals, []);
+  report.vmRuns.push({ name, result });
+  return result.report.result;
+}
+const readScore = 'fn main() = studio.progress.value.read(key: "best_score")';
 for (const [name,source,check] of [
   ['summary','fn main() = studio.progress.summary()', result => {const value=JSON.parse(result.value);assert.equal(value.generation,3);assert.equal(value.status,'ready');}],
   ['keys','fn main() = studio.progress.keys.page(offset: 0)', result => assert.deepEqual(result.value,['best_score'])],
-  ['value','fn main() = studio.progress.value.read(key: "best_score")', result => assert.deepEqual(JSON.parse(result.value),{key:'best_score',type:'number',value:3})],
+  ['value',readScore, result => assert.deepEqual(JSON.parse(result.value),{key:'best_score',type:'number',value:3})],
 ]) {
-  const filename = path.join(output,name+'.lese'); await fs.writeFile(filename,source);
-  const result = cli('scripts/leselang.mjs',[...leseArgs,'--source',filename,'--expected-revision',(await progress.read()).revision],0,'vm-'+name);
-  assert.equal(result.status,'verified');assert.equal(result.report.effects,1);assert.deepEqual(result.proposals,[]);check(result.report.result);
-  report.vmRuns.push({name,result});
+  check(await vmRead(name, source, catalog.progress.revision));
 }
 assert.deepEqual(await inventory(dataRoot), protectedBefore);
+
+// Kill only a disposable writer. An exception would run finally and would
+// not exercise an unclosed operation across a real process boundary.
+async function interruptAndRelaunch(phase, action, score) {
+  const before = await progress.read();
+  const proposal = await progress.reviewSave({ expectedRevision: before.revision, entries: [{ key: 'best_score', value: score }] });
+  const { record, revision } = proposal.next;
+  const writer = `
+    import { createGameProgressStore } from './scripts/adapters/node-game-progress.mjs';
+    const [phase, dataRoot, profile, request] = process.argv.slice(1);
+    const store = createGameProgressStore({ profile: JSON.parse(profile), dataRoot,
+      fault(step) { if (step === phase) process.kill(process.pid, 'SIGKILL'); } });
+    const proposal = await store.reviewSave(JSON.parse(request));
+    await store.applySave({ proposal });`;
+  const request = { expectedRevision: before.revision, entries: record.entries, commitId: record.commitId };
+  const killed = spawnSync(process.execPath, ['--input-type=module', '-e', writer, phase, dataRoot, json(f.profile), json(request)],
+    { cwd: root, env, timeout: 15000, encoding: 'utf8' });
+  assert.ifError(killed.error);
+  assert.equal(killed.signal, 'SIGKILL', killed.stderr);
+  const interrupted = await inventory(dataRoot);
+  const target = path.join('game-progress', f.profile.gameId, f.profile.assemblyId, f.profile.slotId, 'progress.json');
+  assert.equal('sha256:' + interrupted[target], action === 'publish' ? before.revision : revision);
+  const inode = (await fs.stat(path.join(dataRoot, target), { bigint: true })).ino;
+  assert.equal((await progress.read()).status, 'busy');
+  const denied = cli('scripts/project-build.mjs', withProgress(relocated), 1, action + '-blocked-run');
+  assert.match(denied.stdout, /game_progress_runtime_start_blocked/);
+  const slot = ['--profile', profileFile, '--data-root', dataRoot];
+  const receipt = cli('scripts/game-progress.mjs', ['--command', 'review-recovery', ...slot], 0, action + '-review');
+  const { review } = receipt;
+  assert.equal(receipt.ok, true);
+  assert.equal(review.recoverable, true);
+  assert.equal(review.action, action);
+  assert.equal(review.commitId, record.commitId);
+  assert.equal(review.generation, before.generation + 1);
+  assert.equal(review.revision, revision);
+  const summary = JSON.parse((await vmRead(action + '-review', 'fn main() = studio.progress.recovery.review()')).value);
+  assert.deepEqual(summary, { format: 'viento-game-progress-recovery-summary', schemaVersion: 1,
+    identity: before.identity, status: 'busy', revision: null, recoverable: true, action, evidence: review.evidence,
+    commitId: record.commitId, generation: record.generation, candidateRevision: revision });
+  assert.deepEqual(await inventory(dataRoot), interrupted, 'A blocked game and both reviews must preserve every slot byte.');
+
+  const file = action + '-review.json';
+  await write(file, receipt);
+  const args = ['--command', 'apply-recovery', ...slot, '--review', path.join(output, file)];
+  const applied = cli('scripts/game-progress.mjs', args, 0, action + '-apply');
+  assert.equal(applied.ok, true);
+  assert.equal(applied.outcome, 'recovered');
+  assert.equal(applied.action, action);
+  assert.equal(applied.commitId, record.commitId);
+  const recovered = await progress.read();
+  assert.deepEqual(applied.snapshot, recovered);
+  assert.equal(recovered.revision, revision);
+  assert.equal(recovered.generation, record.generation);
+  assert.deepEqual(recovered.entries, record.entries);
+  const committed = await inventory(dataRoot);
+  const sameFile = (await fs.stat(path.join(dataRoot, target), { bigint: true })).ino === inode;
+  assert.equal(sameFile, action === 'acknowledge', 'Acknowledgement must preserve the already published file.');
+  cli('scripts/game-progress.mjs', args, 1, action + '-replay-refused');
+  assert.deepEqual(await inventory(dataRoot), committed);
+
+  const name = 'relaunch-after-' + action;
+  const accepted = checkAdmitted(cli('scripts/project-build.mjs', withProgress(relocated), 0, name), score, score + 1, recovered);
+  const stored = await progress.read();
+  assert.equal(stored.generation, recovered.generation + 1);
+  assert.equal(stored.revision, accepted.result.record.progress.receipts[0].revision);
+  assert.deepEqual(stored.entries, [{ key: 'best_score', value: score + 1 }]);
+  const finalValue = await vmRead(name, readScore, stored.revision);
+  assert.deepEqual(JSON.parse(finalValue.value), { key: 'best_score', type: 'number', value: score + 1 });
+  report.runs.push({ name, ...accepted, stored });
+  report.recoveries.push({ phase, signal: killed.signal, before, interrupted, review, recovered, committed, sameFile, stored });
+}
+if (recovery) {
+  report.recoveries = [];
+  await interruptAndRelaunch('after-temp-sync', 'publish', 42);
+  await interruptAndRelaunch('after-publish', 'acknowledge', 84);
+}
 report.authorAfter = await inventory(f.author); assert.deepEqual(report.authorAfter,authorBefore);
 report.frozenAfter = await frozenInventory(buildDirectory); assert.deepEqual(report.frozenAfter,frozenBefore);
 report.relocatedFrozenAfter = await frozenInventory(relocated); assert.deepEqual(report.relocatedFrozenAfter,frozenBefore);
@@ -193,7 +280,11 @@ report.checks = ['Default dormant client is disabled with no save/directory side
   'The second durable launch requests project pause after normal gameplay ticks, refuses a state mutation, receives the save receipt while paused and closes without advancing game time or ticks',
   'Every granted visit rejects progress reads, receipt access and saves during author exit',
   'Original and relocated frozen generated files remain exact, with original author/build unavailable during relocated execution',
-  'Explicit progress is rejected for smoke and a foreign assembly; player bytes stay unchanged','Three actual Rust VM reads observe the final slot without write authority',
-  'All tested author/source/frozen bytes are preserved; no runtime ledger bootstrap, generated patch, standalone progress or recovery claim'];
+  'Explicit progress is rejected for smoke and a foreign assembly; player bytes stay unchanged','Three actual Rust VM reads observe the third generation without write authority',
+  'All tested author/source/frozen bytes are preserved; no runtime ledger bootstrap, generated patch or standalone progress claim'];
+if (recovery) report.checks.push(
+  'Two SIGKILL interruptions blocked ordinary play. CLI and Rust VM reviews agreed and preserved the complete slot.',
+  'Explicit recovery published a synced candidate or acknowledged an existing commit. Reusing either review failed without changing any slot bytes.',
+  'Two fresh relocated Godot runs restored 42 and 84, saved 43 and 85 respectively and matched the Rust VM reads.');
 report.status='passed';report.ok=true;report.finishedAt=new Date().toISOString();await write('verification.json',report);
 console.log(json({ok:true,output,actualGodotRuntimeProcesses:report.runs.length+1,persistentRuns:report.runs.length,actualRustVmReads:report.vmRuns.length,cliProcesses:report.calls.length}));

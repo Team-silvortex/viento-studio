@@ -35,6 +35,8 @@ import { createProjectPhysics2DTraceReader } from '../../engine/project-physics2
 import { createSceneAudioEventReader } from '../../engine/scene-audio-events.mjs';
 import { PHYSICS_INSTANCE_INPUT_REPLAY_CAPABILITY } from './godot4-physics-instance-input-replay-projection.mjs';
 import { executeGodotPhysicsInputReplay } from './godot4-physics-input-replay.mjs';
+import { inspectProjectCharacterHealthReferences } from '../../engine/project-character-health-diagnostics.mjs';
+import { inspectProjectPlatformerCourseReferences } from '../../engine/project-platformer-course-diagnostics.mjs';
 import { validateProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
 import { generateGodotPhysicsPlanarIntentProject, godotPhysicsPlanarIntentAssemblyScripts, PLANAR_INTENT_CAPABILITY } from './godot4-physics-planar-intent.mjs';
 import { applyGodotInputMap } from './godot4-input-map.mjs';
@@ -81,6 +83,15 @@ async function generate(plan) {
   if (detached.kind === 'scene2d' && detached.requiredCapabilities.includes(PROJECT_PAUSE_CAPABILITY)) throw buildError('build_project_pause_requires_project', 'Pause currently requires a project assembly.');
   if (detached.kind === 'scene2d' && detached.requiredCapabilities.includes(SCENE_RESTART_CAPABILITY)) throw buildError('build_scene_restart_requires_project', 'Restart currently requires a project assembly.');
   if (detached.kind === 'scene2d' && Object.hasOwn(detached, 'hud2d')) throw buildError('build_hud2d_requires_project', 'HUD2D currently requires a project assembly.');
+  // Inspect the complete project here. Historical projection layers remove
+  // gravity fields before validating and generating the earlier physics layouts.
+  if (detached.kind === 'project') {
+    const [issue] = inspectProjectPlatformerCourseReferences(detached.scenes);
+    if (issue) throw buildError(issue.code, issue.message, issue);
+  }
+  const project = detached.kind === 'project';
+  const [healthIssue] = inspectProjectCharacterHealthReferences(project ? detached.scenes : [detached], [], { project });
+  if (healthIssue) throw buildError(healthIssue.code, healthIssue.message, healthIssue);
   let hudPlan = null;
   if (detached.kind === 'project' && detached.scenes?.some(scene => Object.hasOwn(scene, 'hud2d'))) {
     hudPlan = validateProjectAssemblyPlan(detached);
@@ -134,7 +145,8 @@ async function fingerprint() {
     ...['', '-projection', '-inventory'].map(suffix => [`scripts/backends/godot4-scene-restart${suffix}.mjs`, new URL(`./godot4-scene-restart${suffix}.mjs`, import.meta.url)]),
     ['scripts/backends/godot4/restart-project-runtime.gd', new URL('./godot4/restart-project-runtime.gd', import.meta.url)],
     ['engine/scene-restart-capability.mjs', new URL('../../engine/scene-restart-capability.mjs', import.meta.url)],
-    ...['godot-scene-restart-script', 'project-scene-restart-diagnostics'].map(name => [`engine/${name}.mjs`, new URL(`../../engine/${name}.mjs`, import.meta.url)]),
+    ...['godot-scene-restart-script', 'project-scene-restart-diagnostics', 'godot-platformer-course-script', 'project-platformer-course-diagnostics',
+      'project-starter-bindings', 'godot-character-health-script', 'project-character-health-diagnostics'].map(name => [`engine/${name}.mjs`, new URL(`../../engine/${name}.mjs`, import.meta.url)]),
     ['scripts/backends/godot4/retry-project-runtime.gd', new URL('./godot4/retry-project-runtime.gd', import.meta.url)],
     ...['godot-scene-retry-script', 'project-scene-retry-diagnostics'].map(name => [`engine/${name}.mjs`, new URL(`../../engine/${name}.mjs`, import.meta.url)]),
     ...['godot4-physics-planar-intent.mjs', 'godot4-physics-planar-intent-projection.mjs', 'godot4-physics-planar-intent-inventory.mjs',

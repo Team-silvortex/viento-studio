@@ -1,12 +1,12 @@
 # Game progress storage
 
-Source 0.3.8 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
+Source 0.3.9 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
 
 [Workflow](PROJECT_WORKFLOW.md) · [Roadmap](ROADMAP.md) · [Lese control](LESELANG_CONTROL.md)
 
 Game progress is player-owned data with an explicit identity and compatibility version. Author documents, frozen builds, temporary runtime projects, session observations and cached tools have different owners. Saving progress must not modify or implicitly archive any of them.
 
-Use the [storage CLI](#cli) to inspect a slot or review and apply a replacement directly. A bound GDScript behavior can restore selected values and request a save during play. [Lese](#lese-read-scope) can read the same committed slot under a separate grant. The [Crystal Courtyard example](#continue-crystal-courtyard) offers a game-specific Continue menu. Full scene restoration, standalone saves and [interrupted-save recovery](#diagnostics-and-recovery) remain open.
+Use the [storage CLI](#cli) to inspect a slot or review and apply a replacement directly. A bound GDScript behavior can restore selected values and request a save during play. [Lese](#lese-read-scope) can read the same committed slot under a separate grant. The [Crystal Courtyard example](#continue-crystal-courtyard) offers a game-specific Continue menu. Source 0.3.9 adds [explicit interrupted-save recovery](#recover-an-interrupted-save) on Linux. Full scene restoration and standalone saves remain open.
 
 ## Profile and identity
 
@@ -162,17 +162,45 @@ The storage tests establish their tested process-interruption and concurrency bo
 | Corrupt | Invalid bytes, malformed envelope, invalid values or exceeded limits | Preserve bytes; reject a normal write |
 | Foreign | Envelope belongs to another game, assembly or slot | Preserve it; do not adopt or overwrite it |
 | Incompatible | Version or selected-key contract does not match | Report the incompatibility; require an explicit future migration/branch decision |
-| `busy` | An unconfirmed slot lock prevents a conclusive normal operation | Preserve the owner; do not infer stale ownership from a PID or elapsed time |
-| Interrupted | A pending candidate without a confirmed owning operation remains | Preserve the evidence and require explicit recovery |
+| `busy` | A lock prevents a normal read or save | Request a recovery review. A live or unverified owner keeps the slot blocked. |
+| Interrupted | A pending candidate without a confirmed owning operation remains | Preserve the files. This candidate cannot be applied. |
 | Conflict | Committed revision changed since review | Reject the stale apply; inspect and review again |
 | Unknown publication | Rename may have succeeded but no normal receipt is confirmed | Reread the exact slot; never replay the dispatched proposal |
 | Operation failure | Unsafe path, unreadable storage or unsupported host failure | Return a diagnostic; never fall back to author data or another save |
 
-Recovery inspection is read-only in this slice. A lock that cannot be confirmed as belonging to the current operation is `busy`; the host does not guess ownership from a PID, elapsed time or a missing process. A pending candidate without a conclusive committed result is `interrupted`. Both remain protected.
+### Recover an interrupted save
 
-The Node API's `reviewRecovery` reports diagnosis with `recoverable: false`; `applyRecovery` is explicitly unsupported, and the CLI exposes no recovery mutation command. No automatic lock removal, candidate promotion, reset or repair is implemented. A usable recovery workflow is a later task, and these protected diagnostics do not close the cross-launch progress/recovery gate.
+Use this workflow when a local save was interrupted and **Inspect** returns `busy`. Close the game and use the same profile and persistent player data directory as the affected run. Save the review outside the slot, in a private file.
 
-Do not use recovery as an implicit reset, rollback to a default value, migration from another profile, or acknowledgement of an unobserved save. Preserve the affected slot for an explicit later recovery decision instead of deleting its files to make a normal save succeed.
+```sh
+node scripts/game-progress.mjs --command review-recovery \
+  --profile /absolute/profile.json --data-root /absolute/player-data \
+  > /absolute/private/recovery.json
+```
+
+Read `review.recoverable`, `reason`, `action`, `commitId`, `generation` and `revision` before deciding. Review alone leaves the slot unchanged. The normal game and storage read stay blocked until recovery completes.
+
+| Decision | What an explicit apply does |
+| --- | --- |
+| `publish` | The previous revision is unchanged and the complete pending save matches the transaction. Replace the previous file with those exact bytes. |
+| `acknowledge` | The exact candidate is already in place. Confirm it and release the verified lock. The file, revision and generation stay unchanged. |
+| `recoverable: false` | Stop. The slot may be active, the proof may be incomplete, or no recovery may be needed. Preserve the files. |
+
+Only if you accept the proposed action, use the complete review file once. Inspect the slot again before relaunching.
+
+```sh
+node scripts/game-progress.mjs --command apply-recovery \
+  --profile /absolute/profile.json --data-root /absolute/player-data \
+  --review /absolute/private/recovery.json
+node scripts/game-progress.mjs --command inspect \
+  --profile /absolute/profile.json --data-root /absolute/player-data
+```
+
+A successful receipt has `outcome: "recovered"`. Compare the inspected revision and generation with the review. For an unknown outcome, inspect first. If still blocked, obtain a fresh review. A rename may already have succeeded. Never replay a save to resolve an uncertain reply.
+
+The Node API uses `const review = await store.reviewRecovery({ signal })` followed by `store.applyRecovery({ review, signal })` only after an explicit decision. Apply consumes a local review once. The CLI reconstructs a fresh review and requires an exact match with the supplied document before applying. Cancellation before a change preserves the files. Loss of confirmation after a change reports `unknown`.
+
+This route covers cooperating local Linux hosts with `/usr/bin/flock`. The writer holds the kernel lock on its open descriptor. After syncing the candidate, it records a checksummed transaction bound to the directory, lock, original bytes, candidate and exact profile. Recovery must acquire exclusive ownership and verify the files again. File age and process IDs never decide ownership. Earlier locks, unsealed saves, unrelated pending files, changed profiles and unavailable locking support remain protected. Hosts without this facility can still save normally. Keep private player data on a trusted local filesystem.
 
 ## CLI
 
@@ -202,27 +230,30 @@ An isolated acceptance run must use a fresh temporary data root. One actual proc
 
 ## Lese read scope
 
-The independent `game-progress` scope exposes three operations under `studio.progress.read`. The [Lese guide](LESELANG_CONTROL.md#game-progress-read-scope) shows how to check the exact revision from a Godot save receipt.
+The independent `game-progress` scope exposes four operations under `studio.progress.read`. The [Lese guide](LESELANG_CONTROL.md#game-progress-read-scope) shows how to check the exact revision from a Godot save receipt.
 
 | Operation | Result |
 | --- | --- |
 | `studio.progress.summary()` | Identity, storage status, revision, generation, key count and diagnostics |
 | `studio.progress.keys.page(offset)` | A bounded page of keys from a ready save |
 | `studio.progress.value.read(key)` | One typed scalar encoded as JSON, or no value if the key is absent from a ready save |
+| `studio.progress.recovery.review()` | Read the proposed action, commit identity, generation and candidate digest. No pending values or write authority. |
 
 The Lese scalar limit of 4096 UTF-8 bytes includes the result wrapper and JSON escaping. Some valid stored strings exceed that limit when encoded. The operation rejects oversized results without truncating the value.
 
-The catalog is available through `node scripts/leselang.mjs --scope game-progress --progress-profile /absolute/profile.json --data-root /absolute/player-data --catalog`. Programs use the same arguments with `--source /absolute/program.lese` in place of `--catalog`; `--expected-revision` can pin an exact save revision or `missing`. Every run binds the exact four-field identity and inspection revision; `null` means an absent save, never a wildcard for a damaged or locked slot.
+The catalog is available through `node scripts/leselang.mjs --scope game-progress --progress-profile /absolute/profile.json --data-root /absolute/player-data --catalog`. Programs use the same arguments with `--source /absolute/program.lese` in place of `--catalog`; `--expected-revision` can pin an exact save revision or `missing`. Every run binds the exact four-field identity and inspection revision; `null` alone means a missing save. A host may explicitly select `busy` or `interrupted` with a null revision for [read-only review](LESELANG_CONTROL.md#read-an-interrupted-save-decision).
 
 A caller needs the explicit read capability and host-provided profile/root binding. The local document service exposes these reads only when trusted startup options supply `gameProgress: {profile, dataRoot?}`; ordinary editor startup has no such binding or grant. The independent CLI supplies its explicit profile/root selection. GUI progress controls are not included. It cannot acquire a filesystem path, choose another store, write a value, apply a proposal, remove a lock or run recovery through a read operation.
 
-The saved-World catalogue and task-read catalogue keep their existing scopes. The three progress reads do not imply full author automation or runtime control. Real VM acceptance must include allowed and denied reads, unknown operations, strict arguments and cancellation where supported by the host.
+The saved-World catalogue and task-read catalogue keep their existing scopes. The four progress reads do not imply full author automation or runtime control. Real VM acceptance must include allowed and denied reads, unknown operations, strict arguments and cancellation where supported by the host.
 
 ## Evidence boundary
 
+[Interrupted-save verification](test-results/game-progress-recovery/README.md) covers both sides of the rename, a fresh hosted game process, the native Lese worker and the limits of the Linux storage tests.
+
 The [storage acceptance record](test-results/game-progress-storage/README.md) and [storage results](test-results/game-progress-storage/verification.json) cover the contract, local store, independent CLI and read control. That run included seventeen CLI calls, seven Rust VM reads and an actual SIGKILL after candidate sync. The ten-file suite passed 140 tests without skips.
 
-The [runtime acceptance record](test-results/game-progress-runtime/README.md) and [runtime results](test-results/game-progress-runtime/verification.json) cover a separate authored Godot fixture, save receipts, relaunch, relocation of the frozen build and independent Lese queries. The `progress-contract` gate remains open for safe recovery. The fixture does not exercise the Crystal Courtyard menu. These runs do not establish a complete World checkpoint, an installed Studio workflow or standalone game storage.
+The [runtime acceptance record](test-results/game-progress-runtime/README.md) and [runtime results](test-results/game-progress-runtime/verification.json) cover a separate authored Godot fixture, save receipts, relaunch, relocation of the frozen build and independent Lese queries. That original fixture did not exercise recovery or the Crystal Courtyard menu. These runs do not establish a complete World checkpoint, an installed Studio workflow or standalone game storage.
 
 The [Crystal Courtyard run](test-results/topdown-progress/README.md) covers New Game, explicit save, Continue, uncollected and already collected crystals, health, gate restoration, conflict and invalid game values. It exercises the hosted in-game UI on a private Linux display.
 

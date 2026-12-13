@@ -4,6 +4,8 @@ import { GODOT_ACTION_SCENE_RESTART_SCRIPT } from './godot-scene-restart-script.
 import { GODOT_ACTION_SCENE_RETRY_SCRIPT } from './godot-scene-retry-script.mjs';
 import { GODOT_ACTION_SCENE_SWITCH_SCRIPT, GODOT_EVENT_SCENE_SWITCH_SCRIPT } from './godot-scene-navigation-scripts.mjs';
 import { GODOT_PLANAR_INTENT_SCRIPT } from './godot-planar-intent-script.mjs';
+import { GODOT_PLATFORMER_COURSE_SCRIPT } from './godot-platformer-course-script.mjs';
+import { GODOT_CHARACTER_HEALTH_SCRIPT } from './godot-character-health-script.mjs';
 import { GODOT_CHARACTER_INTENT_SCRIPT } from './godot-character-intent-script.mjs';
 import { GODOT_PLATFORM_CONTROL_SCRIPT } from './godot-platform-control-script.mjs';
 import { GODOT_PLATFORM_ENDPOINT_EVENTS_SCRIPT } from './godot-platform-endpoint-events-script.mjs';
@@ -107,6 +109,10 @@ const starters = freeze([
     description: '绑定到 controls 为 none 且启用重力与跳跃的角色实例。可在行为参数中设置 left_action、right_action 和 jump_action，默认使用 ui_left、ui_right 和 ui_accept；动作必须已在 Godot 注册，模板不会创建按键映射。每次物理回调提交左右输入与跳跃按键上升沿；每个项目步只采纳该角色首个请求，未收到请求时横向输入归零；不缓存空中跳跃。', content: GODOT_CHARACTER_INTENT_SCRIPT },
   { id: 'godot-planar-intent', languageId: 'gdscript', backendId: 'org.viento.godot4', label: 'Godot / 平面运动意图',
     description: '绑定到 controls 为 none 且未启用重力的角色实例。left_action、right_action、up_action、down_action 默认使用 ui_left、ui_right、ui_up、ui_down，动作须已注册；模板不创建按键映射。每次物理回调提交二维方向，下一项目步只采纳该角色首个请求，对角线统一归一化，未提交时归零。只提供运动意图，不直接修改位置或绕过碰撞；退出时停止处理。', content: GODOT_PLANAR_INTENT_SCRIPT },
+  { id: 'godot-platformer-course', languageId: 'gdscript', backendId: 'org.viento.godot4', label: 'Godot / 检查点、掉落复活与通关',
+    description: '绑定到启用重力与跳跃的角色实例。用 checkpoint_x、checkpoint_y 和 finish_x、finish_y 指定检查点与终点的中心，用 zone_width、zone_height 设置两个区域的大小。角色落到 fall_y 下方时死亡。激活检查点后，角色在 spawn_x、spawn_y 处复活。target_scene_id 可填另一成员场景的 UUID，留空则在本场景显示通关。', content: GODOT_PLATFORMER_COURSE_SCRIPT },
+  { id: 'godot-character-health', languageId: 'gdscript', backendId: 'org.viento.godot4', label: 'Godot / 角色生命值与受伤',
+    description: '绑定到角色物理体，给每个角色设置独立的 health_key。触发区可用 hazard.entered 发送角色实例编号。每次命中扣除 damage 并发布 hurt_event。生命值归零时还会发布 depleted_event，可连接失败场景。重试时把生命值重置为 max_health。', content: GODOT_CHARACTER_HEALTH_SCRIPT },
 ]);
 
 // Inspect own data descriptors before reading values. Unknown keys, accessors,

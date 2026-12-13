@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixture, write, node, serve, request } from './helpers.mjs';
 import { readRegistry, registerWorkspace, writeJson, assertPortableFileTree } from '../lib/workspace.mjs';
 import { PROJECT_DEFAULTS } from '../lib/project-layout.mjs';
+import { newFilmAsset, newFilmCue, newFilmEpisode, newFilmShot } from '../../engine/film-episode.mjs';
 import { savedTargetIdentity } from '../../engine/saved-target.mjs';
 import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
 import { exportFileName, planExport, writeExportZip } from '../lib/export-package.mjs';
@@ -246,6 +247,73 @@ test('explicit audio bindings export a player even when the source does not embe
   assert.equal((html.match(/<audio controls/g) || []).length, 1);
   assert.match(html, /关联素材/);
   assert.match(html, new RegExp(`assets/${audio.id}.m4a`));
+});
+
+
+test('a saved film episode indexes and shares only the assets identified by shot, cue, register and review rows', async t => {
+  const { root, documents, image, audio, video } = await project(t);
+  const source = documents + '/episodes/card.json', revision = 'sha256:' + 'a'.repeat(64);
+  const register = (await readRegistry(root)).assets.find(asset => asset.location.path === '未引用.wav');
+  await write(root, '外置素材/草稿.jpg', Buffer.from('unrelated file'));
+  await registerWorkspace(root);
+  const unrelated = (await readRegistry(root)).assets.find(asset => asset.location.path === '草稿.jpg');
+  const episode = {
+    ...newFilmEpisode(), leadId: unrelated.id,
+    shots: [{ ...newFilmShot('A'), assetId: image.id }, { ...newFilmShot('B'), assetId: image.id }],
+    cues: [{ ...newFilmCue('cue'), shotId: 'A', assetId: audio.id }],
+    assets: [newFilmAsset(register.id)],
+    reviews: [{ version: 'v1', fingerprint: revision, assetId: video.id, assetRevision: revision,
+      silent: 'ok', sound: 'ok', decision: 'candidate', url: '', sources: [{ id: unrelated.id, revision }] }],
+  };
+  const raw = '\uFEFF' + JSON.stringify(episode, null, 2).replaceAll('\n', '\r\n') + '\r\n';
+  await write(root, source, raw);
+  await registerWorkspace(root);
+  const registry = await readRegistry(root), registered = registry.documents.find(item => item.sourcePath === source);
+  assert.deepEqual(registered.assetBindings, []);
+  await node(root, ['scripts/standardize-docs.mjs']);
+  await node(root, ['scripts/build-static-doc-site.mjs']);
+  const index = JSON.parse(await fs.readFile(path.join(root, '.viento/cache/indexes/documents.json'), 'utf8'));
+  const assets = [image, audio, video, register], ids = assets.map(asset => asset.id).sort();
+  assert.deepEqual(index.docs.find(doc => doc.id === registered.id).assetRefs.sort(), ids);
+  for (const format of ['markdown', 'html']) {
+    const plan = await planExport(root, { kind: 'document', format, path: source, includeChildren: false });
+    assert.equal(plan.assetCount, 4);
+    const output = path.join(root, 'episode-' + format + '.zip');
+    await writeExportZip(plan, output);
+    const { files, manifest } = unzip(await fs.readFile(output));
+    assert.deepEqual(manifest.assets.map(asset => asset.id).sort(), ids);
+    assert.equal(files.get('sources/' + source).toString(), raw);
+    const body = files.get(format === 'html' ? 'index.html' : 'document.md').toString();
+    for (const asset of assets) {
+      const entry = 'assets/' + asset.id + path.extname(asset.location.path);
+      assert.ok(body.includes(entry));
+      assert.deepEqual(files.get(entry), await fs.readFile(path.join(root, '外置素材', asset.location.path)));
+      assert.ok(files.has('metadata/assets/' + asset.id + '.json'));
+    }
+  }
+  assert.deepEqual(await readRegistry(root), registry);
+  episode.cues[0].assetId = randomUUID();
+  await write(root, source, JSON.stringify(episode));
+  await assert.rejects(planExport(root, { kind: 'document', format: 'html', path: source }), /素材引用未登记/);
+});
+
+test('raw assetId values stay inert in ordinary, ambiguous, malformed or future documents', async t => {
+  const { root, documents, image } = await project(t);
+  const episode = { ...newFilmEpisode(), assets: [newFilmAsset(image.id)] };
+  const source = JSON.stringify(episode);
+  for (const [name, content] of [
+    ['ordinary.json', JSON.stringify({ ...episode, format: 'custom' })],
+    ['future.json', JSON.stringify({ ...episode, schemaVersion: 2 })],
+    ['invalid.json', JSON.stringify({ ...episode, cues: 'none' })],
+    ['duplicate.json', source.replace('"schemaVersion":1', '"schemaVersion":2,"schemaVersion":1')],
+    ['nested.json', JSON.stringify({ episode })],
+    ['other.yaml', source],
+  ]) {
+    const file = documents + '/' + name;
+    await write(root, file, content);
+    const plan = await planExport(root, { kind: 'document', format: 'markdown', path: file });
+    assert.equal(plan.assetCount, 0, name);
+  }
 });
 
 for (const extension of ['md', 'txt', 'json', 'yaml']) test(`sharing carries declared asset IDs recognized by the ${extension} reference index`, async (t) => {

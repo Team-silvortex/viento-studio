@@ -28,6 +28,12 @@ New projects default to the blank package. Desktop and Android native hosts read
 | `org.viento.oc-film` | Film overview, character, story outline, screenplay scene, storyboard, location, production plan, prop | Markdown |
 | `org.viento.software-design` | Document, component, interface, workflow, verification | Markdown / YAML |
 
+### Film production presets
+
+On desktop and mobile, choose Film to see **Production preset**. Keeping standard Film uses the existing eight-type package and digest. [Vertical narrative Shorts](FILM_SHORTS.md) creates `org.viento.oc-film.shorts` version 1.0.0. It adds `episode` under `documents/episodes` with the structured `episode.json` template. Both choices start with empty author and asset directories.
+
+The catalog keeps six top-level choices. The optional `presets` list names a `baseTemplate` and contributes additional types and template files. Native creation expands and validates the package, then saves its own complete snapshot and provenance. The project has no live dependency on the parent starter. Opening an older project leaves its templates unchanged.
+
 Character backgrounds belong to the character templates. Literature outlines and chapters, drama acts and scenes, and film outlines and screenplay scenes use `prose`, preserving colons in dialogue. Game types use generic fields and sections rather than a fixed game's statistics.
 
 New projects initially have no source documents or registrations. Each gets its own UUID, type definitions, and template copies. Reusing a type ID or template filename across projects does not share mutable configuration or import another project's content.

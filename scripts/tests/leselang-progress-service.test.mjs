@@ -42,7 +42,7 @@ function fixture(t, options = {}) {
     grants.push(settings.grants()); const host = createNodeOperationHost({ ...settings, registry });
     return { execute: (...args) => host.execute(...args), async verify(...args) { const result = await host.verify(...args); await options.afterVerify?.(controls); return result; }, close: () => host.close() };
   } });
-  const service = createLeselangService({ queryWorld: async request => { worldReads.push(request); assert.fail('Progress must not read author World'); }, executeWorldCommand: async request => { commands.push(request); assert.fail('Progress must not publish author commands'); },
+  const service = createLeselangService({ queryProgressRecovery: options.recovery, queryWorld: async request => { worldReads.push(request); assert.fail('Progress must not read author World'); }, executeWorldCommand: async request => { commands.push(request); assert.fail('Progress must not publish author commands'); },
     ...(options.missingPort ? {} : { queryProgressSnapshot }), ...(options.defaultPolicy ? {} : { canReadProgress: () => permitted }), runtime, timeoutMs: 3000 });
   t.after(() => service.dispose()); return { service, controls, reads, commands, worldReads, dispatches, grants };
 }
@@ -202,7 +202,8 @@ test('known nonready discovery leaves diagnostic summary available and marks key
   const f = fixture(t, { runtime: fakeRuntime(), snapshot: { ...snapshot(), status: 'busy', revision: null, generation: null, entries: [], diagnostics: [{ code: 'game_progress_busy', message: 'Inspect owner.' }] } });
   const result = await f.service.catalog(catalog()); assert.equal(result.available, true);
   assert.equal(result.control.operations[0].available, true);
-  assert.ok(result.control.operations.slice(1).every(op => !op.available && op.unavailableReasons.includes('progress_not_ready')));
+  assert.ok(result.control.operations.slice(1, 3).every(op => !op.available && op.unavailableReasons.includes('progress_not_ready')));
+  assert.deepEqual(result.control.operations[3].unavailableReasons, ['progress_recovery_unavailable']);
   assert.equal(result.progress.keyCount, null);
 });
 
@@ -220,5 +221,122 @@ test('native VM callback cancellation and grant loss abandon only reads and publ
     pending.resolve(snapshot());
     await assert.rejects(running, action === 'cancel' ? errorCode('leselang_cancelled') : callbackError('leselang_progress_read_forbidden'));
     assert.deepEqual(f.worldReads, []); assert.deepEqual(f.commands, []);
+  }
+});
+
+const recoveryOp = 'studio.progress.recovery.review';
+const blocked = (status = 'busy') => ({ ...snapshot(), status, revision: null, generation: null, entries: [],
+  diagnostics: [{ code: 'game_progress_' + status, message: 'Inspect the slot.' }] });
+const recoveryInput = (status = 'busy') => input('fn main() = studio.progress.recovery.review()', { expectedRevision: null, expectedStatus: status });
+const review = (patch = {}) => ({ format: 'viento-game-progress-recovery-review', schemaVersion: 1, snapshot: blocked(),
+  reason: 'Private host explanation.', recoverable: true, action: 'publish', commitId: id(9), generation: 2,
+  evidence: 'sha256:'+'b'.repeat(64), revision, ...patch });
+
+test('recovery review requires an explicit blocked status, trusted port and live grant', async t => {
+  const runtime = fakeRuntime({ operation: recoveryOp });
+  const noPort = fixture(t, { runtime, snapshot: blocked() });
+  await assert.rejects(noPort.service.run(recoveryInput()), callbackError('leselang_progress_recovery_unavailable'));
+  let reads = 0;
+  const f = fixture(t, { runtime, snapshot: blocked(), recovery: () => { reads++; return review(); } });
+  const result = await f.service.catalog(catalog());
+  assert.equal(result.control.operations.at(-1).available, true);
+  assert.equal(reads, 0);
+  await assert.rejects(f.service.run(input(undefined, { expectedRevision: null })), errorCode('leselang_progress_changed'));
+  await assert.rejects(f.service.run(recoveryInput('interrupted')), errorCode('leselang_progress_changed'));
+  f.controls.permitted = false;
+  await assert.rejects(f.service.run(recoveryInput()), errorCode('leselang_progress_read_forbidden'));
+  assert.equal(reads, 0);
+});
+
+test('recovery rejects malformed and unbound host reviews without forwarding local details', async t => {
+  const raw = review(); let accesses = 0;
+  Object.defineProperty(raw, 'action', { enumerable: true, get() { accesses++; return 'publish'; } });
+  for (const malformed of [raw, review({ path: '/private' }), review({ snapshot: snapshot() }), review({ recoverable: false }),
+    review({ action: 'discard' }), review({ evidence: null }), review({ generation: 0 }), review({ commitId: 'invalid' })]) {
+    const f = fixture(t, { snapshot: blocked(), recovery: () => malformed, runtime: fakeRuntime({ operation: recoveryOp }) });
+    await assert.rejects(f.service.run(recoveryInput()), errorCode('leselang_progress_invalid'));
+  }
+  assert.equal(accesses, 0);
+  const wrong = fixture(t, { snapshot: blocked(), recovery: () => review({ snapshot: { ...blocked(), identity: { ...identity(), slotId: 'other' } } }) });
+  await assert.rejects(wrong.service.run(recoveryInput()), errorCode('leselang_progress_changed'));
+});
+
+test('native recovery review returns only pinned metadata and never exposes a candidate as loaded', native, async t => {
+  for (const action of ['publish', 'acknowledge', null]) {
+    const state = action ? blocked() : blocked('interrupted');
+    const data = action ? review({ action }) : review({ snapshot: state, recoverable: false, action, commitId: null, generation: null, evidence: null, revision: null });
+    let reads = 0;
+    const f = fixture(t, { snapshot: state, recovery: (selected, { signal }) => {
+      reads++; assert.deepEqual(selected, identity()); assert.ok(signal instanceof AbortSignal); return data;
+    } });
+    const result = await f.service.run(recoveryInput(state.status));
+    assert.equal(reads, 3); assert.equal(result.report.effects, 1); assert.deepEqual(result.proposals, []);
+    assert.deepEqual(JSON.parse(result.report.result.value), { format: 'viento-game-progress-recovery-summary', schemaVersion: 1,
+      identity: identity(), status: state.status, revision: null, recoverable: Boolean(action), action,
+      commitId: data.commitId, generation: data.generation, evidence: data.evidence, candidateRevision: data.revision });
+    assert.deepEqual(f.dispatches, [recoveryOp]); assert.deepEqual(f.commands, []); assert.deepEqual(f.grants, [['studio.progress.read']]);
+    await assert.rejects(f.service.run({ ...recoveryInput(state.status), source: 'fn main() = studio.progress.value.read(key: "score")' }),
+      callbackError('leselang_progress_unreadable'));
+  }
+});
+
+test('native recovery review rejects a different interrupted publication between admission, callback and final result', native, async t => {
+  for (const at of [2, 3]) {
+    let reads = 0; const current = review();
+    const f = fixture(t, { snapshot: blocked(), recovery: () => {
+      if (++reads === at) current.evidence = 'sha256:'+'c'.repeat(64);
+      return current;
+    } });
+    await assert.rejects(f.service.run(recoveryInput()), callbackError('leselang_progress_changed'));
+    assert.equal(reads, at);
+  }
+});
+
+test('consumer cancellation, disposal and grant loss cannot publish a late recovery read', async t => {
+  for (const action of ['cancel', 'dispose', 'revoke']) {
+    const pending = deferred(), entered = deferred(); let reads = 0;
+    const f = fixture(t, { snapshot: blocked(), runtime: fakeRuntime({ operation: recoveryOp }), recovery: (_, { signal }) => {
+      if (++reads === 2) { entered.resolve(signal); return pending.promise; }
+      return review();
+    } });
+    const controller = new AbortController();
+    const running = f.service.run(recoveryInput(), { signal: controller.signal });
+    const signal = await entered.promise;
+    if (action === 'cancel') controller.abort();
+    else if (action === 'dispose') f.service.dispose();
+    else { f.controls.permitted = false; pending.resolve(review()); }
+    await assert.rejects(running, action === 'revoke' ? callbackError('leselang_progress_read_forbidden') : errorCode('leselang_cancelled'));
+    if (action !== 'revoke') { assert.ok(signal.aborted); pending.resolve(review()); }
+    assert.equal(reads, 2);
+  }
+});
+
+test('native progress CLI keeps an unknown writer and distinguishes a blocked slot from missing', native, async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-progress-recovery-cli-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const profile = { format: 'viento-game-progress-profile', schemaVersion: 1, ...identity(), keys: ['score'] };
+  const profilePath = path.join(directory, 'profile.json'), source = path.join(directory, 'review.lese');
+  const slot = path.join(directory, 'game-progress', profile.gameId, profile.assemblyId, profile.slotId);
+  await fs.writeFile(profilePath, JSON.stringify(profile));
+  await fs.writeFile(source, recoveryInput().source);
+  const args = ['--scope', 'game-progress', '--progress-profile', profilePath, '--data-root', directory, '--source', source];
+  const previous = process.env.VIENTO_LESELANG_WORKER;
+  process.env.VIENTO_LESELANG_WORKER = worker;
+  try {
+    const missing = JSON.parse((await runLeselang(args)).report.result.value);
+    assert.equal(missing.status, 'missing'); assert.equal(missing.recoverable, false);
+    await assert.rejects(fs.access(slot), { code: 'ENOENT' });
+    await fs.mkdir(slot, { recursive: true });
+    const lock = path.join(slot, '.progress.lock');
+    await fs.writeFile(lock, 'Undetermined writer');
+    await assert.rejects(runLeselang([...args, '--expected-revision', 'missing']), errorCode('leselang_progress_changed'));
+    const result = await runLeselang(args);
+    assert.equal(result.status, 'verified');
+    assert.deepEqual(JSON.parse(result.report.result.value), { ...missing, status: 'busy' });
+    assert.deepEqual(await fs.readdir(slot), ['.progress.lock']);
+    assert.equal(await fs.readFile(lock, 'utf8'), 'Undetermined writer');
+  } finally {
+    if (previous === undefined) delete process.env.VIENTO_LESELANG_WORKER;
+    else process.env.VIENTO_LESELANG_WORKER = previous;
   }
 });

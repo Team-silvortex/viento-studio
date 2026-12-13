@@ -22,6 +22,48 @@ struct Catalog {
     templates: Vec<ProjectTemplate>,
     #[serde(default)]
     compatibility_templates: Vec<ProjectTemplate>,
+    #[serde(default)]
+    presets: Vec<ProjectPreset>,
+}
+
+// Presets extend one visible starter. Only the flattened, self-contained
+// snapshot participates in provenance and workspace creation.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ProjectPreset {
+    base_template: String,
+    package_id: String,
+    version: String,
+    label: String,
+    description: String,
+    document_types: Vec<Value>,
+    templates: BTreeMap<String, String>,
+}
+
+impl ProjectPreset {
+    fn expand(&self, bases: &[ProjectTemplate]) -> Result<ProjectTemplate> {
+        let base = bases
+            .iter()
+            .find(|base| base.package_id == self.base_template)
+            .ok_or("制作预设缺少基础工程模板")?;
+        if self.document_types.is_empty()
+            || self
+                .templates
+                .keys()
+                .any(|key| base.templates.contains_key(key))
+        {
+            return Err("制作预设必须新增文档类型并保留原模板".into());
+        }
+        let mut combined = base.clone();
+        combined.package_id = self.package_id.clone();
+        combined.version = self.version.clone();
+        combined.label = self.label.clone();
+        combined.description = self.description.clone();
+        combined.document_types.extend(self.document_types.clone());
+        combined.templates.extend(self.templates.clone());
+        combined.validate()?;
+        Ok(combined)
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -139,7 +181,11 @@ impl ProjectTemplate {
 }
 
 fn catalog() -> Result<Catalog> {
-    let catalog: Catalog = serde_json::from_str(CATALOG).map_err(io_error)?;
+    parse_catalog(CATALOG)
+}
+
+fn parse_catalog(source: &str) -> Result<Catalog> {
+    let catalog: Catalog = serde_json::from_str(source).map_err(io_error)?;
     if catalog.format != "viento-project-template-catalog" || catalog.version != 1 {
         return Err("工程模板目录格式无效".into());
     }
@@ -162,6 +208,12 @@ fn catalog() -> Result<Catalog> {
     {
         return Err("工程模板目录缺少默认模板".into());
     }
+    for preset in &catalog.presets {
+        if !ids.insert(&preset.package_id) {
+            return Err("工程模板标识重复".into());
+        }
+        preset.expand(&catalog.templates)?;
+    }
     Ok(catalog)
 }
 
@@ -171,11 +223,22 @@ pub fn list() -> Result<Value> {
         "templates": catalog.templates.iter().map(|template| json!({
             "packageId": template.package_id, "version": template.version,
             "label": template.label, "description": template.description,
+        })).collect::<Vec<_>>(),
+        "presets": catalog.presets.iter().map(|preset| json!({
+            "baseTemplate": preset.base_template, "packageId": preset.package_id,
+            "version": preset.version, "label": preset.label, "description": preset.description,
         })).collect::<Vec<_>>() }))
 }
 
 pub fn select(id: &str) -> Result<ProjectTemplate> {
     let catalog = catalog()?;
+    if let Some(preset) = catalog
+        .presets
+        .iter()
+        .find(|preset| preset.package_id == id)
+    {
+        return preset.expand(&catalog.templates);
+    }
     catalog
         .templates
         .into_iter()
@@ -302,6 +365,50 @@ mod tests {
             let template: ProjectTemplate = serde_json::from_value(value).unwrap();
             assert_eq!(template.studio_profile, Some(profile));
             assert!(template.validate().is_err());
+        }
+    }
+
+    #[test]
+    fn shorts_preserves_the_base_and_expands_an_independent_snapshot() {
+        let film = select("org.viento.oc-film").unwrap();
+        let shorts = select("org.viento.oc-film.shorts").unwrap();
+        assert_eq!(
+            film.provenance()["digest"],
+            "sha256:3f5b734e248497dee8318536fe88c1d74412b84a8f71339e3a0f4242233f5c8c"
+        );
+        assert_eq!(&shorts.document_types[..8], film.document_types);
+        assert_eq!(shorts.document_types[8]["id"], "episode");
+        assert_eq!(shorts.templates.len(), 9);
+        for (name, content) in &film.templates {
+            assert_eq!(&shorts.templates[name], content);
+        }
+        let definition: Value = serde_json::from_str(&shorts.templates["episode.json"]).unwrap();
+        assert_eq!(definition["format"], "viento-film-episode");
+        assert_eq!(definition["budgetMs"], 30000);
+        assert_eq!(
+            list().unwrap()["presets"][0]["baseTemplate"],
+            film.package_id
+        );
+        assert_ne!(film.provenance(), shorts.provenance());
+    }
+
+    #[test]
+    fn presets_cannot_replace_a_base_or_another_presets_files() {
+        for (pointer, value) in [
+            ("/packageId", json!("org.viento.blank")),
+            ("/baseTemplate", json!("org.viento.oc-narrative")),
+            ("/baseTemplate", json!("org.viento.oc-film.shorts")),
+            ("/documentTypes/0/id", json!("shot")),
+            ("/documentTypes/0/directory", json!("shots")),
+            ("/documentTypes", json!([])),
+            (
+                "/templates",
+                json!({"episode.json":"{}", "scene.md":"overwritten"}),
+            ),
+        ] {
+            let mut raw: Value = serde_json::from_str(CATALOG).unwrap();
+            *raw["presets"][0].pointer_mut(pointer).unwrap() = value;
+            assert!(parse_catalog(&raw.to_string()).is_err(), "{pointer}");
         }
     }
 

@@ -46,7 +46,7 @@ async function stage(f, generated = f.generated) {
   }
   return directory;
 }
-async function execute(f, directory, { scriptCheck = false, mode = 'headlessLogic', capture, smoke = true } = {}) {
+async function execute(f, directory, { scriptCheck = false, mode = 'headlessLogic', capture, smoke = true, backend = f.generated.backend } = {}) {
   const identified = await adapter.identify(tool);
   for (const phase of scriptCheck ? adapter.buildPhases : adapter.runtimePhases) {
     const result = await adapter.executePhase({ phase, directory, tool: identified, timeoutMs: 60000 });
@@ -57,24 +57,24 @@ async function execute(f, directory, { scriptCheck = false, mode = 'headlessLogi
   if (reportPath) await fs.appendFile(reportPath.replace(/\.json$/, '-stdout.log'), result.stdout + result.stderr + '\n');
   assert.equal(result.status, 'succeeded', result.stdout + result.stderr);
   assert.deepEqual(adapter.diagnostics(result, f.captured.plan), [], result.stdout + result.stderr);
-  const reader = adapter.createEventReader(f.captured.plan, { smoke, capabilities: f.generated.backend.capabilities });
+  const reader = adapter.createEventReader(f.captured.plan, { smoke, capabilities: backend.capabilities });
   reader.push(result.stdout); const ended = reader.finish(); assert.deepEqual(ended.diagnostics, [], result.stdout);
   const snapshot = reader.snapshot?.(); if (snapshot) assert.equal(snapshot.phase, 'finished');
-  return { result, reader, snapshot, tool: identified };
+  return { result, reader, snapshot, tool: identified, backend };
 }
 function samples(output, f) { return output.snapshot.samples.filter(sample => sample.instanceId === f.instanceId); }
 function publications(output, bindingId) { return output.reader.events.filter(frame => frame.event === 'event-publish' && (!bindingId || frame.bindingId === bindingId)); }
 function exitActors(output) { return output.reader.events.find(frame => frame.event === 'scene-exit').actors; }
 function record(name, f, output, before) {
-  evidence.push({ name, backend: f.generated.backend, tool: output.tool, samples: output.snapshot?.samples || [], probes: facts(output), publications: publications(output),
+  evidence.push({ name, backend: output.backend, tool: output.tool, samples: output.snapshot?.samples || [], probes: facts(output), publications: publications(output),
     audio: output.reader.events.filter(frame => frame.event === 'audio-command'), animation: output.reader.events.filter(frame => frame.event === 'animation-command'),
     finalActors: output.reader.events.filter(frame => frame.event === 'scene-exit').map(frame => ({ visitIndex: frame.visitIndex, actors: frame.actors })),
     authorFiles: Object.keys(before).length, authorSha256: hash(JSON.stringify(before)) });
 }
 function facts(output, tag = 'ENDPOINT_PROBE:') { return output.result.stdout.split('\n').filter(line => line.startsWith(tag)).map(line => JSON.parse(line.slice(tag.length))); }
 function endpoints(output, f) { return publications(output, f.platformPublisherBindingId); }
-function assertEndpoints(output, f) {
-  assert.equal(f.generated.backend.version, '0.31.0'); assert.ok(f.generated.backend.capabilities.includes('physics.platform-events2d'));
+function assertEndpoints(output, f, expectedVersion = '0.31.0') {
+  assert.equal(output.backend.version, expectedVersion); assert.ok(output.backend.capabilities.includes('physics.platform-events2d'));
   assert.deepEqual(endpoints(output, f).map(frame => frame.name), [f.destinationEvent, f.originEvent]);
   assert.ok(endpoints(output, f).every(frame => frame.value === f.platformInstanceId));
 }
@@ -221,7 +221,9 @@ test('real portable ZIP retains endpoint author events and media after original 
     const file=path.join(moved,entry.fileName);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,Buffer.concat(chunks));
   }}finally{await new Promise(resolve=>{archive.reader.once('close',resolve);archive.close()});}
   assert.deepEqual(await hashes(f.author),before);await fs.rename(f.author,f.author+'.offline');await fs.rename(output,output+'.offline');
-  const observed=await execute(f,path.join(moved,'project'),{scriptCheck:true});assertEndpoints(observed,f);
+  // Read the relocated build with its own adapter capabilities.
+  const observed = await execute(f, path.join(moved, 'project'), { scriptCheck: true, backend: built.record.backend });
+  assertEndpoints(observed, f, adapter.descriptor.version);
   assert.equal(observed.reader.events.filter(frame=>frame.event==='audio-command'&&frame.bindingId===f.audioBindingId).length,1);record('portable-relocation',f,observed,before);
   if(reportPath){const destination=path.join(path.dirname(reportPath),path.basename(reportPath,'.json')+'-platform-events.zip');await fs.copyFile(zip,destination,fs.constants.COPYFILE_EXCL);evidence.at(-1).zip={path:destination,sha256:hash(await fs.readFile(zip))};}
 });
@@ -235,7 +237,7 @@ test('real window capture keeps platform endpoint events and the independent sta
 test('real endpoint wrapping leaves the frozen .30 character solver and platform carry samples unchanged',real,async t=>{
   const f=await captured(await scenePhysics2DPlatformEventsAuthor(t,{enabled:false,consumers:false})),before=await hashes(f.author);
   const old=await generateGodotPhysicsPlatformMotionProject(f.captured.plan);
-  const baseline=await execute(f,await stage(f,old)),current=await execute(f,await stage(f));
+  const baseline=await execute(f,await stage(f,old),{backend:old.backend}),current=await execute(f,await stage(f));
   assert.deepEqual(current.snapshot.samples,baseline.snapshot.samples);
   assert.deepEqual(exitActors(current),exitActors(baseline));assert.deepEqual(await hashes(f.author),before);
   record('frozen-030-motion-exact-native-samples',f,current,before);

@@ -21,6 +21,8 @@ const cleanups = [];
 const sourceFiles = ['scripts/lib/project-templates.json', 'scripts/lib/project-layout.mjs', 'engine/project.mjs', 'engine/parser.mjs',
   'src-tauri/src/project_templates.rs', 'src-tauri/src/workspace.rs', 'src-tauri/src/mobile_storage.rs', 'src-tauri/src/mobile_archive.rs',
   'mobile/platform.mjs', 'mobile/library.js', 'mobile/editor.js', 'desktop/ui/app.js', 'web/i18n/en.js', 'web/i18n/ja.js',
+  'desktop/ui/project-template-picker.js', 'desktop/ui/index.html', 'desktop/ui/style.css',
+  'mobile/index.html', 'mobile/mobile.css', 'mobile/prepare.mjs',
   'scripts/tests/project-templates-smoke.mjs', 'scripts/tests/mobile-native-harness.mjs', 'scripts/tests/mobile-browser.mjs'];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceFiles.map(async file => [file, hash(await fs.readFile(file))])));
@@ -131,9 +133,14 @@ try {
   assert.equal(await evaluate(`document.querySelector('#projectTemplate').value`), 'org.viento.blank');
   assert.deepEqual(await evaluate(`Array.from(document.querySelector('#projectTemplate').options, option => option.textContent)`), ['空白工程', '游戏', '文学', '戏剧', '影视', '软件设计']);
   await input('#projectTemplate', 'org.viento.oc-film', 'change');
+  assert.equal(await evaluate(`document.querySelector('#projectPreset').value`), '');
+  await input('#projectPreset', 'org.viento.oc-film.shorts', 'change');
+  assert.equal(await evaluate(`document.querySelector('#projectPreset').selectedOptions[0].textContent`), '竖屏剧情 Shorts');
   await screenshot('desktop-template-zh.png');
   await evaluate(`window.__TAURI__.core.invoke('set_language', {language:'en'})`);
   assert.deepEqual(await evaluate(`Array.from(document.querySelector('#projectTemplate').options, option => option.textContent)`), ['Blank project', 'Game', 'Literature', 'Drama', 'Film & television', 'Software design']);
+  assert.equal(await evaluate(`document.querySelector('#projectPreset').selectedOptions[0].textContent`), 'Vertical narrative Shorts');
+  assert.match(await evaluate(`document.querySelector('#templateDescription').textContent`), /1080 × 1920/);
   await screenshot('desktop-template-en.png');
   await click('#cancelCreateBtn');
   assert.equal(calls.some(item => item.command === 'new_workspace'), false);
@@ -148,6 +155,18 @@ try {
     assert.equal(created.projectTemplate.packageId, `org.viento.oc-${kind}`);
     assert.ok(created.documentTypes.some(type => type.id === { game: 'ability', literature: 'chapter', drama: 'act', film: 'shot' }[kind]));
   }
+  await wait(() => evaluate(`document.querySelector('#createBtn')?.disabled === false`), 'desktop settled');
+  await click('#createBtn');
+  await input('#projectTemplate', 'org.viento.oc-film', 'change');
+  await input('#projectPreset', 'org.viento.oc-film.shorts', 'change');
+  await input('#workspaceName', 'Independent Shorts');
+  await evaluate(`document.querySelector('#createForm').requestSubmit()`);
+  await wait(() => calls.filter(item => item.command === 'launch_workspace').length === 5, 'desktop preset create');
+  assert.equal(calls.filter(item => item.command === 'new_workspace').at(-1).args.templateId, 'org.viento.oc-film.shorts');
+  const shorts = (await library.invoke('mobile_storage', { action: 'list' })).find(work => work.name === 'Independent Shorts');
+  assert.equal(shorts.projectTemplate.packageId, 'org.viento.oc-film.shorts');
+  assert.equal(shorts.documentTypes.at(-1).template, 'episode.json');
+  report.steps.push('Desktop Film → Shorts retains the preset across language switches and creates a distinct native snapshot.');
   report.steps.push('Desktop: six choices without legacy OC, Chinese/English labels, cancel, and native creation of game/literature/drama/film projects');
 
   await call('Emulation.setDeviceMetricsOverride', { width: 430, height: 920, deviceScaleFactor: 1, mobile: true });
@@ -243,6 +262,30 @@ try {
   assert.equal(reopenedFilm.find(doc => doc.documentType === 'shot').raw, shot.raw);
   report.film = { workspaceId: film.id, initialDocumentCount: 0, screenplay: {id: film.document.id, raw: screenplayDraft, fields: film.document.fields}, storyboard: {id: shot.id, raw: shot.raw, fields: shot.fields}, reopened: reopenedFilm, viewport: {width:390,height:844} };
   report.steps.push('Film: Japanese 390px creation from an empty project; screenplay retains repeated dialogue/timecode as prose; storyboard uses field editing; both documents reopen with stable identities and exact GUI draft content. Media is separately tested through the desktop HTTP host.');
+  await call('Page.navigate', { url: `${mobileUrl}/?new=shorts` });
+  await wait(() => evaluate(`location.search.includes('new=shorts') && document.querySelector('#projectTemplate')?.options.length === 6 && !document.querySelector('#projectTemplate').disabled`), 'mobile Shorts selection');
+  await input('#projectTemplate', 'org.viento.oc-film', 'change');
+  await input('#projectPreset', 'org.viento.oc-film.shorts', 'change');
+  assert.equal(await evaluate(`document.querySelector('#projectPreset').selectedOptions[0].textContent`), '縦型ドラマ Shorts');
+  assert.equal(await evaluate(`document.documentElement.scrollWidth > innerWidth`), false);
+  await input('#workspaceName', 'Single episode');
+  await screenshot('mobile-shorts-ja.png');
+  await evaluate(`document.querySelector('#createWorkspace').requestSubmit()`);
+  await wait(() => evaluate(`location.pathname === '/editor.html' && (await import('/web/modules/app-state.js')).appState.workspace?.name === 'Single episode' && document.querySelector('#docCreateBtn')?.disabled === false`), 'new Shorts editor');
+  await click('#docCreateBtn');
+  await wait(() => evaluate(`(await import('/web/modules/app-state.js')).appState.isCreating && !(await import('/web/modules/app-state.js')).appState.isLoadingTemplate`), 'new Shorts document');
+  await input('#docCreateTypeSelect', 'episode', 'change');
+  await wait(() => evaluate(`document.querySelector('#docSourceEditor').value.includes('viento-film-episode')`), 'episode template');
+  assert.match(await evaluate(`document.querySelector('#docCreatePathInput').value`), /episodes\/[^/]+\.json$/);
+  const episodeSource = await evaluate(`document.querySelector('#docSourceEditor').value`);
+  assert.equal(JSON.parse(episodeSource).budgetMs, 30000);
+  await click('#docSaveBtn');
+  await wait(() => evaluate(`!(await import('/web/modules/app-state.js')).appState.isCreating && (await import('/web/modules/app-state.js')).appState.docs[0]?.documentType === 'episode'`), 'saved episode');
+  const episode = await evaluate(`import('/web/modules/app-state.js').then(({appState}) => ({workspace:appState.workspace.id,id:appState.docs[0].id}))`);
+  await call('Page.navigate', { url: `${mobileUrl}/editor.html?mode=edit&workspace=${episode.workspace}&reopened=shorts` });
+  await wait(() => evaluate(`location.search.includes('reopened=shorts') && (await import('/web/modules/app-state.js')).appState.docs[0]?.id === ${JSON.stringify(episode.id)}`), 'reopened episode');
+  assert.equal(await evaluate(`(await import('/web/modules/app-state.js')).appState.docs[0].raw`), episodeSource);
+  report.steps.push('Mobile Film → Shorts created an independent episode card with 30 second defaults, then saved and reopened the exact JSON with stable identity.');
   await call('Page.navigate', { url: `${mobileUrl}/?new=software` });
   await wait(() => evaluate(`location.search.includes('new=software') && document.querySelector('#projectTemplate')?.options.length === 6 && !document.querySelector('#projectTemplate').disabled`), 'return to mobile library');
   await input('#projectTemplate', 'org.viento.software-design', 'change');

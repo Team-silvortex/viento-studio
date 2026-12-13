@@ -18,8 +18,8 @@ import { createSceneBehaviorReferenceDirectoryService } from '../lib/scene-behav
 import { behaviorFixture, fingerprint, sceneId } from './helpers/world-behavior-create-fixture.mjs';
 import { captureSceneBehaviorCreateReferences } from '../../engine/scene-behavior-create-references.mjs';
 import { proposeSceneBehaviorCreateMenuValues } from '../../engine/scene-behavior-create-menu.mjs';
-import { LESELANG_OPERATIONS, LESELANG_TASK_OPERATIONS } from '../../engine/leselang-control.mjs';
-import { describeLeselangControl } from '../../engine/leselang-control-manifest.mjs';
+import { LESELANG_OPERATIONS, LESELANG_TASK_OPERATIONS, LESELANG_MENU_OPERATIONS, captureLeselangRun } from '../../engine/leselang-control.mjs';
+import { describeLeselangControl, describeLeselangMenuControl } from '../../engine/leselang-control-manifest.mjs';
 
 const worker = process.env.VIENTO_LESELANG_TEST_WORKER;
 const available = typeof worker === 'string' && path.isAbsolute(worker)
@@ -211,5 +211,103 @@ test('real Rust CLI exposes the new pure operation through existing ports withou
   const result = await promisify(execFile)(process.execPath, args, { env: { ...process.env, VIENTO_LESELANG_WORKER: worker } });
   const run = JSON.parse(result.stdout); assert.equal(run.status, 'verified'); assert.deepEqual(run.proposals, []);
   assert.deepEqual(items(run.report.result.value)[1].values, { score: 0, health: 3 });
+  assert.deepEqual(await fingerprint(f.root), before);
+});
+
+const scope = 'menu-edit';
+const actor = { instanceId: '00000000-0000-4000-8000-000000000088', name: 'Hero',
+  courseBindingId: '00000000-0000-4000-8000-000000000089', healthKey: 'player.hp', maxHealth: 7 };
+const revive = 'course.' + actor.courseBindingId + '.revive';
+const recovery = [actor, ...Array.from({ length: 30 }, (_, i) => ({
+  instanceId: '00000000-0000-4000-8000-' + String(i + 100).padStart(12, '0'), name: 'Companion ' + i,
+  courseBindingId: null, healthKey: 'hp' + i, maxHealth: 2,
+}))];
+function withRecovery(raw) {
+  raw.selectedAssembly.members.find(row => row.objectId === targetId).recovery = recovery;
+  return raw;
+}
+function menuRequest(view, operation, { offset, ...args }) {
+  const inputs = { scene_object_id: sceneId, assembly_object_id: assemblyId, ...args };
+  const signature = Object.keys(inputs).map(key => key + ': string').join(', ');
+  const params = Object.keys(inputs).map(key => key + ': ' + key);
+  if (offset !== undefined) params.push('offset: ' + offset);
+  const source = 'fn main(' + signature + ') = studio.behavior.creation.menu.' + operation + '(' + params.join(', ') + ')';
+  return { scope, source, arguments: inputs, expectedWorldId: view.worldId, expectedRevision: view.revision };
+}
+const recover = (parameters = fragment(), mode = 'both') => ({ parameters, item_id: 'retry', instance_id: actor.instanceId, mode });
+const move = (parameters = fragment(), direction = 'down') => ({ parameters, item_id: 'retry', direction });
+
+test('menu-edit keeps the 32-op World catalog stable, requires both directories and admits no proposal opt-in', () => {
+  assert.equal(LESELANG_OPERATIONS.length, 32);
+  assert.equal(LESELANG_MENU_OPERATIONS.length, 4);
+  const manifest = describeLeselangMenuControl();
+  assert.deepEqual(manifest.operations.map(row => row.effect), ['read', 'read', 'pure', 'pure']);
+  for (const row of manifest.operations) assert.deepEqual(row.unavailableReasons,
+    ['runtime_unavailable', 'behavior_creation_unavailable', 'behavior_references_unavailable']);
+  assert.deepEqual(manifest.proposals, { requestOptIn: false, maxPerRun: 0, programApply: false });
+  const request = menuRequest({ worldId: 'test', revision }, 'move', move());
+  assert.equal(captureLeselangRun(request).scope, scope);
+  for (const allowProposals of [true, false]) assert.throws(() => captureLeselangRun({ ...request, allowProposals }), diagnostic('leselang_request_invalid'));
+});
+
+test('real Rust VM discovers a large recovery directory separately, merges selected fields and moves complete buttons', native, async t => {
+  const f = await fixture(t, { references: withRecovery }), before = await fingerprint(f.root);
+  const info = await f.service.catalog({ scope });
+  assert.equal(info.scope, scope); assert.equal(info.canPropose, false);
+  assert.deepEqual(info.operations, LESELANG_MENU_OPERATIONS);
+  assert.ok(info.control.operations.every(row => row.available));
+  const run = async (operation, args) => {
+    const response = await f.service.run(menuRequest(f.view, operation, args));
+    assert.equal(response.scope, scope); assert.equal(response.status, 'verified'); assert.deepEqual(response.proposals, []);
+    return response.report.result.value;
+  };
+  const { scope: ignored, ...memberRequest } = menuRequest(f.view, 'member.summary', { member_scene_id: targetId });
+  const summary = JSON.parse((await f.service.run(memberRequest)).report.result.value);
+  assert.equal(summary.objectId, targetId); assert.equal(Object.hasOwn(summary, 'recovery'), false);
+  assert.deepEqual(await run('recovery.page', { member_scene_id: sceneId, offset: 0 }), []);
+  assert.deepEqual(await run('recovery.page', { member_scene_id: targetId, offset: 0 }), recovery.map(row => row.instanceId));
+  assert.deepEqual(JSON.parse(await run('recovery.summary', { member_scene_id: targetId, instance_id: actor.instanceId })), actor);
+  const expected = items(fragment())[0].values;
+  const hp = await run('recover', recover(fragment(), 'health'));
+  assert.deepEqual(items(hp)[0].values, { ...expected, 'player.hp': 7 });
+  const all = await run('recover', recover(hp, 'checkpoint'));
+  assert.deepEqual(items(all)[0].values, { ...expected, 'player.hp': 7, [revive]: true });
+  assert.equal(await run('recover', recover(all)), all);
+  const moved = await run('move', move(all));
+  assert.deepEqual(items(moved), [items(all)[1], items(all)[0], items(all)[2]]);
+  assert.equal(await run('move', move(moved, 'up')), all);
+  assert.ok(f.grants.length && f.grants.every(row => row.length === 1 && row[0] === 'studio.world.read'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM rejects foreign actors, unavailable modes, overflow, invalid moves and stale or ungranted menu-edit runs', native, async t => {
+  const f = await fixture(t, { references: withRecovery });
+  for (const args of [{ ...recover(), item_id: 'restart' }, { ...recover(), instance_id: recovery[1].instanceId }, recover(fragment(), 'none')]) {
+    await assert.rejects(f.service.run(menuRequest(f.view, 'recover', args)), diagnostic('leselang_execution_failed'));
+  }
+  const full = fragment() + ' '.repeat(4096 - Buffer.byteLength(fragment()));
+  await assert.rejects(f.service.run(menuRequest(f.view, 'recover', recover(full))), diagnostic('leselang_scalar_limit'));
+  await assert.rejects(f.service.run(menuRequest(f.view, 'move', move(fragment(), 'left'))), diagnostic('leselang_execution_failed'));
+  await assert.rejects(f.service.run(menuRequest(f.view, 'member.summary', { member_scene_id: targetId })), diagnostic('leselang_execution_failed'));
+  const denied = await fixture(t, { grants: [] });
+  await assert.rejects(denied.service.run(menuRequest(denied.view, 'move', move())), diagnostic('leselang_execution_failed'));
+  assert.equal(denied.reads.references, 0);
+  const stale = await fixture(t, { query: (value, count) => count === 2 ? { ...value, revision } : value });
+  await assert.rejects(stale.service.run(menuRequest(stale.view, 'move', move())), diagnostic('leselang_world_changed'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(denied.calls, []); assert.deepEqual(stale.calls, []);
+});
+
+test('real Rust CLI moves a button in menu-edit only at the expected saved revision', native, async t => {
+  const f = await fixture(t), request = menuRequest(f.view, 'move', move());
+  const file = path.join(f.root, 'menu-move.lese'); await fs.writeFile(file, request.source);
+  const before = await fingerprint(f.root);
+  const args = [new URL('../leselang.mjs', import.meta.url).pathname, '--root', f.root, '--scope', scope, '--source', file];
+  for (const [key, value] of Object.entries(request.arguments)) args.push('--arg', key + '=' + value);
+  const run = (...extra) => promisify(execFile)(process.execPath, [...args, ...extra], { env: { ...process.env, VIENTO_LESELANG_WORKER: worker } });
+  const result = JSON.parse((await run('--expected-revision', f.view.revision)).stdout);
+  assert.equal(result.scope, scope); assert.deepEqual(result.proposals, []);
+  assert.deepEqual(items(result.report.result.value).map(row => row.id), ['restart', 'retry', 'finish']);
+  await assert.rejects(run('--allow-proposals'), /read-only/);
+  await assert.rejects(run('--expected-revision', revision), /leselang_world_changed|changed/i);
   assert.deepEqual(await fingerprint(f.root), before);
 });

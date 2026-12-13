@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectProjectMenuTargets as inspect, editProjectMenuItemTarget as edit,
+import { inspectProjectMenuTargets as inspect, editProjectMenuItemTarget as edit, moveProjectMenuItem as moveItem,
   appendProjectMenuNavigationItem as append, PROJECT_MENU_ITEM_EDIT_LIMITS as limits } from '../../engine/project-menu-item-edit.mjs';
 import { parseProjectMenuItems, PROJECT_MENU_DEFAULT_ITEMS as defaults } from '../../engine/project-menu.mjs';
 import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
@@ -187,4 +187,33 @@ test('original overlay payload boundaries and numeric lexemes survive target-onl
   }
   const over = navigation([move({ command: 'retry', values: { text: 'x'.repeat(4093) } })]);
   rejects(() => inspect(over, context()), 'menu');
+});
+
+test('moves by stable ID swap only adjacent raw objects, including every command and full menus', () => {
+  const shift = (items, itemId, direction) => moveItem(items, { ...context(), itemId, direction });
+  const parsed = parseJsonSource(raw);
+  for (const [index, id] of ['start', 'retry', 'restart'].entries()) {
+    const left = locateJsonSource(parsed, '/' + index), right = locateJsonSource(parsed, '/' + (index + 1));
+    const next = shift(raw, id, 'down');
+    assert.equal(next, raw.slice(0, left.start) + raw.slice(right.start, right.end)
+      + raw.slice(left.end, right.start) + raw.slice(left.start, left.end) + raw.slice(right.end));
+    assert.equal(shift(next, id, 'up'), raw);
+  }
+  const full = JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ id: 'exit' + i, command: 'finish', label: 'Exit' })));
+  assert.deepEqual(JSON.parse(shift(full, 'exit7', 'up')).slice(-2).map(item => item.id), ['exit7', 'exit6']);
+});
+
+test('moves reject invalid commands, indexes, extra fields, stale membership and out-of-range changes', () => {
+  const input = { ...context(), itemId: 'retry', direction: 'up' };
+  for (const [changes, reason] of [[{ direction: 'first' }, 'direction'], [{ itemId: 1 }, 'item'], [{ itemId: 'absent' }, 'item'],
+    [{ itemId: 'start' }, 'boundary'], [{ itemId: 'finish', direction: 'down' }, 'boundary'], [{ sceneIds: [a, c] }, 'menu'],
+    [{ index: 1 }, 'fields'], [{ get itemId() { throw Error('getter'); } }, 'fields']]) {
+    const copy = Object.defineProperties({ ...input }, Object.getOwnPropertyDescriptors(changes));
+    rejects(() => moveItem(raw, copy), reason);
+  }
+  rejects(() => moveItem(raw.replace('"command":"restart"', '"command":"resume"'), input), 'menu');
+  rejects(() => moveItem(' '.repeat(4096) + raw, input), 'limit');
+  const paused = '[{"command":"finish","id":"finish","label":"Exit"},{"command":"resume","id":"resume","label":"Resume"}]';
+  assert.equal(JSON.parse(moveItem(paused, { ...input, itemId: 'resume' }, 'paused'))[0].id, 'resume');
+  rejects(() => moveItem(paused, { ...input, itemId: 'resume' }), 'menu');
 });

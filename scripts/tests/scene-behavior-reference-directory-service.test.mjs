@@ -5,6 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { createSceneBehaviorReferenceDirectoryService } from '../lib/scene-behavior-reference-directory-service.mjs';
+import { GODOT_CHARACTER_HEALTH_SCRIPT } from '../../engine/godot-character-health-script.mjs';
+import { GODOT_PLATFORMER_COURSE_SCRIPT } from '../../engine/godot-platformer-course-script.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
 
 const id = n => `c011ec70-2026-4113-8113-${String(n).padStart(12, '0')}`;
@@ -172,4 +174,75 @@ test('snapshot fences and source limits preserve explicit service error classes'
     } });
     await assert.rejects(service.inspect({ sceneObjectId: sceneId, assemblyObjectId: null }), error(expected, status));
   }
+});
+
+const behaviorPath = 'documents/behaviors/level.json', physicsPath = 'documents/physics/level.json';
+const coursePath = 'documents/scripts/controller.txt', healthPath = 'documents/scripts/zone.txt';
+async function recoveryFixture(t) {
+  const f = await fixture(t);
+  await f.write(coursePath, GODOT_PLATFORMER_COURSE_SCRIPT);
+  await f.write(healthPath, GODOT_CHARACTER_HEALTH_SCRIPT);
+  await f.edit(behaviorPath, value => {
+    value.bindings = value.bindings.slice(0, 2).map(binding => ({ ...binding, instanceId: id(301), parameters: {} }));
+  });
+  await f.edit(physicsPath, value => {
+    value.schemaVersion = 3;
+    value.bodies[0].characterMotion = { kind: 'platformer', gravity: 980, jumpSpeed: 420, maxFallSpeed: 1100 };
+  });
+  const members = async () => (await f.service.inspect({ sceneObjectId: id(33), assemblyObjectId: assemblyId })).selectedAssembly.members;
+  return { ...f, members, level: async () => (await members()).find(member => member.objectId === sceneId) };
+}
+
+test('the selected destination offers only its saved character identities and effective recovery defaults without writes', async t => {
+  const f = await recoveryFixture(t), before = await tree(f.root);
+  const name = (await f.inspect()).instances.find(instance => instance.instanceId === id(301)).name;
+  const expected = { instanceId: id(301), name, courseBindingId: id(410), healthKey: 'health', maxHealth: 3 };
+  const members = await f.members();
+  assert.deepEqual(members.filter(member => Object.hasOwn(member, 'recovery')).map(member => member.objectId), [sceneId]);
+  assert.deepEqual((await f.level()).recovery, [expected]);
+  assert.deepEqual((await f.inspect(assemblyId)).selectedAssembly.members[1].recovery, [expected]);
+  assert.deepEqual(await tree(f.root), before);
+  await f.edit(behaviorPath, value => { value.bindings[1].parameters = { health_key: 'runner.hp', max_health: 2 }; });
+  await f.write(coursePath, GODOT_PLATFORMER_COURSE_SCRIPT + '\n');
+  assert.deepEqual((await f.level()).recovery, [{ ...expected, courseBindingId: null, healthKey: 'runner.hp', maxHealth: 2 }]);
+  await f.write(coursePath, GODOT_PLATFORMER_COURSE_SCRIPT);
+  await f.write(healthPath, '# custom\n' + GODOT_CHARACTER_HEALTH_SCRIPT);
+  assert.deepEqual((await f.level()).recovery, [{ ...expected, healthKey: null, maxHealth: null }]);
+});
+
+test('invalid, ambiguous or unlinked recovery authoring never supplies hints or blocks ordinary member selection', async t => {
+  const f = await recoveryFixture(t);
+  for (const [file, change] of [
+    [behaviorPath, v => { v.bindings.push({ ...v.bindings[0], bindingId: id(412) }); }],
+    [behaviorPath, v => { v.bindings.push({ ...v.bindings[1], bindingId: id(413), parameters: { health_key: 'other' } }); }],
+    [behaviorPath, v => { v.bindings[0].instanceId = id(302); }],
+    [behaviorPath, v => { v.bindings[1].instanceId = id(999); }],
+    [behaviorPath, v => { v.bindings[1].parameters.max_health = 0; }],
+    [behaviorPath, v => { v.bindings[1].parameters.health_key = 'course.' + id(410) + '.revive'; }],
+    [behaviorPath, v => { v.bindings[0].parameters.target_scene_id = id(999); }],
+    [behaviorPath, v => { v.bindings.forEach(binding => { binding.implementation.language = 'other'; }); }],
+    [physicsPath, v => { delete v.bodies[0].characterMotion; }],
+    [physicsPath, v => { v.sceneObjectId = id(33); }],
+    [recordPath(id(41)), v => { v.relations = v.relations.filter(link => link.targetId !== id(110)); }],
+    [recordPath(id(70)), v => { v.relations = []; }],
+  ]) {
+    const original = await f.read(file);
+    await f.edit(file, change);
+    assert.equal(Object.hasOwn(await f.level(), 'recovery'), false, String(change));
+    await f.write(file, original);
+  }
+});
+
+test('a repeated character definition keeps its individual recovery bindings and distinct health keys', async t => {
+  const f = await recoveryFixture(t);
+  await f.edit(scenePath, model => { model.actors.push({ ...model.actors[0], instanceId: id(321) }); });
+  await f.edit(physicsPath, v => { v.bodies.push({ ...v.bodies[0], id: id(721), instanceId: id(321) }); });
+  await f.edit(behaviorPath, v => {
+    v.bindings.push({ ...v.bindings[1], instanceId: id(321), bindingId: id(421), parameters: { health_key: 'other' } });
+  });
+  const rows = (await f.level()).recovery;
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[1], { instanceId: id(321), name: rows[0].name, courseBindingId: null, healthKey: 'other', maxHealth: 3 });
+  await f.edit(behaviorPath, v => { delete v.bindings[2].parameters.health_key; });
+  assert.equal(Object.hasOwn(await f.level(), 'recovery'), false);
 });

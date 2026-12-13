@@ -11,6 +11,7 @@
 .scene-physics2d-create-feedback p { margin:6px 0; overflow-wrap:anywhere; }
 .scene-physics2d-create-footer { flex:none; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #33536a; }
 .scene-physics2d-create-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.scene-physics2d-create-grid > .scene-physics2d-create-note { margin:0; align-self:center; }
 .scene-physics2d-create-wide { grid-column:1/-1; }
 .scene-physics2d-create-dialog fieldset { margin:14px 0; padding:12px; min-width:0; border:1px solid #33536a; }
 .scene-physics2d-create-dialog label { display:grid; gap:5px; min-width:0; }

@@ -62,6 +62,7 @@ import { renderHeroBanner, refreshHeroBannerLabels, buildCommonCards, getHeroCar
 import { renderStructuredBlocks, hasRenderableToken } from './app-structured.js';
 import { getDocTemplate, DOC_TYPE_TEMPLATE_DEFS } from './app-type-templates.js';
 import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from './app-editor-draft.js';
+import { setupFilmEpisodeEditor } from './app-film-episode.js';
 import { setupStudioSystem } from './app-studio-system.js';
 import { sourceLocationSelection } from './app-source-location.js';
 import { prepareSceneSourceLayoutApply } from '../../engine/scene-source-layout.mjs';
@@ -109,7 +110,7 @@ import {
   requestLeselangControl,
 } from './app-doc-service.js';
 
-let studioSystem = null;
+let studioSystem = null, filmEditor = null;
 let leselangControlAvailable = false, leselangBusy = false;
 let leselangObservation = null, leselangGeneration = 0;
 let sceneScriptReturnHost = null;
@@ -834,6 +835,7 @@ function setStaticUiTexts(initial = true) {
 }
 
 function refreshLanguageUi() {
+  filmEditor?.translate();
   // Update labels in place: source/blocks, selection, undo history and the
   // editing session must not be recreated just to change interface language.
   setStaticUiTexts(false);
@@ -1553,6 +1555,7 @@ function invalidateEditorLoads() {
 }
 
 function syncEditorBusyUi() {
+  filmEditor?.refresh();
   const busy = isEditorBusy();
   const writeBusy = isEditorWriteBusy();
   syncEditorLayout();
@@ -3568,6 +3571,7 @@ function setEditorStatus(message = '') {
 }
 
 function setEditButtons({ isEditing, isCreating, canEdit }) {
+  filmEditor?.refresh();
   const editModeAvailable = isEditModeActive();
   const isCreateMode = !!isCreating;
   const saveText = isCreateMode ? t('创建文档') : PAGE_UI_TEXTS.saveButtonText;
@@ -6178,6 +6182,22 @@ async function initApp(options = {}) {
       return inspectSceneAnimationDirectory(payload);
     },
   };
+  if (editActionsEl && !filmEditor) filmEditor = setupFilmEpisodeEditor({
+    host: editActionsEl,
+    getContext() {
+      if (!isEditModeActive() || !isInEditSession() || state.editInputMode !== 'source') return null;
+      const creating = state.isCreating, doc = getActiveDoc();
+      if ((creating ? state.activeCreateType : doc?.category) !== 'episode') return null;
+      return { creating, workspace: state.workspace, busy: isEditorBusy(), content: getSourceEditorContent(),
+        path: creating ? getCreateInputPath() : getSourcePathKey(doc), version: editSessionVersion,
+        baseline: editSessionBaselineContent, token: [editorLoadToken, sourceEditorContentEpoch, scenePreviewDraftEpoch, editSessionVersion].join(':') };
+    },
+    applyDraft(content) {
+      setSourceEditorContent(content);
+      refreshEditSessionDirtyState(); refreshEditButtons();
+      setEditorStatus(t('单集已应用到原文草稿，请保存文档。'));
+    },
+  });
   studioSystem = await setupStudioSystem({
     settings: options.settings,
     features: options.features,

@@ -1,3 +1,4 @@
+import { setupProjectTemplatePicker } from '../desktop/ui/project-template-picker.js';
 import { t, onLanguageChange, translatePage } from '../web/i18n/index.js';
 import { translateDiagnostic } from '../web/i18n/diagnostics.js';
 import { setupSettings } from '../web/i18n/settings.js';
@@ -8,7 +9,7 @@ const status = document.getElementById('mobileStatus');
 const form = document.getElementById('createWorkspace'), input = document.getElementById('workspaceName');
 const list = document.getElementById('workspaces'), retry = document.getElementById('mobileRetry');
 const importButton = document.getElementById('importWorkspace');
-const templateSelect = document.getElementById('projectTemplate');
+const templatePicker = setupProjectTemplatePicker(document, t);
 let templateCatalog;
 let works = [], busy = false, loaded = false, message = null;
 let retryAction = refresh;
@@ -26,8 +27,8 @@ function render() {
     ? translateDiagnostic(message, message.key) : t(message.key, ...message.values);
   input.disabled = busy;
   form.querySelector('button').disabled = busy || !templateCatalog?.templates?.length;
-  templateSelect.disabled = busy || !templateCatalog?.templates?.length;
-  renderProjectTemplates();
+  templatePicker.render(templateCatalog);
+  templatePicker.lock(busy);
   importButton.disabled = busy;
   retry.disabled = busy;
   list.setAttribute('aria-busy', String(busy));
@@ -44,18 +45,6 @@ function render() {
     row.append(button, exportButton);
     return row;
   }));
-}
-function renderProjectTemplates() {
-  const selected = templateSelect.value;
-  templateSelect.replaceChildren();
-  for (const template of templateCatalog?.templates || []) {
-    const option = document.createElement('option');
-    option.value = template.packageId; option.textContent = t(template.label);
-    templateSelect.appendChild(option);
-  }
-  templateSelect.value = templateCatalog?.templates.some((item) => item.packageId === selected) ? selected : templateCatalog?.defaultTemplate || '';
-  const template = templateCatalog?.templates.find((item) => item.packageId === templateSelect.value);
-  document.getElementById('templateDescription').textContent = template ? t(template.description) : '';
 }
 async function refresh() {
   if (busy) return;
@@ -87,8 +76,8 @@ async function transfer(action, work) {
 }
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const templateId = templateSelect.value;
-  if (busy || !input.value.trim() || !templateCatalog?.templates.some((item) => item.packageId === templateId)) return;
+  const templateId = templatePicker.selectedId();
+  if (busy || !input.value.trim() || !templateId) return;
   busy = true; retry.hidden = true; message = null; render();
   try {
     const work = await invoke('mobile_storage', { action: 'create', payload: { name: input.value.trim(), templateId } });
@@ -97,7 +86,6 @@ form.addEventListener('submit', async (event) => {
   finally { busy = false; render(); }
 });
 retry.addEventListener('click', () => retryAction());
-templateSelect.addEventListener('change', renderProjectTemplates);
 importButton.addEventListener('click', () => transfer('import'));
 onLanguageChange(render);
 await setupSettings();

@@ -1,5 +1,6 @@
 // Only an exact, bound official source declares this optional requirement.
 // Custom source is never interpreted; trusted backends separately expose ports.
+import { GODOT_PLATFORMER_COURSE_SCRIPT } from './godot-platformer-course-script.mjs';
 import { GODOT_ACTION_PROJECT_PAUSE_SCRIPT } from './godot-project-pause-script.mjs';
 export const PROJECT_PAUSE_CAPABILITY = 'project.pause';
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
@@ -18,7 +19,7 @@ export function scenePauseCapabilities(behaviors) {
   }
   return rows(own(behaviors, 'bindings'), 32).some(binding => {
     const id = own(own(binding, 'implementation'), 'sourceObjectId');
-    return uuid(id) && sources.get(id) === GODOT_ACTION_PROJECT_PAUSE_SCRIPT;
+    return uuid(id) && (sources.get(id) === GODOT_ACTION_PROJECT_PAUSE_SCRIPT || sources.get(id) === GODOT_PLATFORMER_COURSE_SCRIPT);
   })
     ? [PROJECT_PAUSE_CAPABILITY] : [];
 }

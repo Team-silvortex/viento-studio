@@ -1,0 +1,128 @@
+{
+  "format": "viento-film-handoff",
+  "schemaVersion": 1,
+  "fingerprint": "sha256:4a85c6ddee3c0880ed7a6b3d46b11671165569cc727957634a03169bcc277cac",
+  "episode": {
+    "format": "viento-film-episode",
+    "schemaVersion": 1,
+    "episodeId": "EP01",
+    "version": "v1",
+    "title": "Last Train",
+    "language": "en",
+    "width": 1080,
+    "height": 1920,
+    "budgetMs": 30000,
+    "goal": "The gate opens just in time.",
+    "leadId": "",
+    "seriesId": "",
+    "previous": "",
+    "ending": "",
+    "shots": [
+      {
+        "id": "S02",
+        "sceneId": "a801e2b0-000a-4e48-bca9-d915f1fdd01c",
+        "required": true,
+        "durationMs": 3000,
+        "frame": "",
+        "before": "The gate is closed.",
+        "action": "The train arrives.",
+        "result": "The bell sounds.",
+        "camera": "",
+        "dialogue": "",
+        "speakerId": "",
+        "continuity": "",
+        "assetId": "",
+        "propId": "",
+        "locationId": ""
+      },
+      {
+        "id": "S01",
+        "sceneId": "a801e2b0-000a-4e48-bca9-d915f1fdd01c",
+        "required": true,
+        "durationMs": 3000,
+        "frame": "",
+        "before": "The bell sounds.",
+        "action": "The clerk opens the gate.",
+        "result": "The passenger boards.",
+        "camera": "",
+        "dialogue": "",
+        "speakerId": "",
+        "continuity": "",
+        "assetId": "0a10cdae-ea9f-4bad-8233-4e729f2fe348",
+        "propId": "",
+        "locationId": ""
+      }
+    ],
+    "cues": [
+      {
+        "id": "C01",
+        "shotId": "S02",
+        "kind": "foley",
+        "startMs": 0,
+        "endMs": 400,
+        "fade": "",
+        "assetId": "35b098b7-3c4b-4b78-8ae6-44af778ef70c",
+        "note": ""
+      }
+    ],
+    "noVoice": false,
+    "noMusic": false,
+    "assets": [
+      {
+        "assetId": "0a10cdae-ea9f-4bad-8233-4e729f2fe348",
+        "version": "v1",
+        "origin": "Local test fixture",
+        "usage": "Test only"
+      },
+      {
+        "assetId": "35b098b7-3c4b-4b78-8ae6-44af778ef70c",
+        "version": "v1",
+        "origin": "Local test fixture",
+        "usage": "Test only"
+      }
+    ]
+  },
+  "references": [
+    {
+      "id": "0a10cdae-ea9f-4bad-8233-4e729f2fe348",
+      "kind": "image",
+      "name": "station.png",
+      "path": "media/images/0a10cdae-ea9f-4bad-8233-4e729f2fe348.png",
+      "revision": "sha256:ffdd87b2761a956f17d06c25a378ecdd3de39fa8633957d680d8bb5bec50c9d0"
+    },
+    {
+      "id": "35b098b7-3c4b-4b78-8ae6-44af778ef70c",
+      "kind": "audio",
+      "name": "bell.wav",
+      "path": "media/audio/35b098b7-3c4b-4b78-8ae6-44af778ef70c.wav",
+      "revision": "sha256:836adfcb3b3c7a48e8b9d29a14f2648da7d1ba0230998133774583f9d3e33337"
+    },
+    {
+      "id": "a801e2b0-000a-4e48-bca9-d915f1fdd01c",
+      "type": "scene",
+      "name": "station",
+      "sourcePath": "documents/scenes/station.md",
+      "revision": "sha256:7b0e011d1edeb9afbc990a6afc790f485d210bf21c03989870407ed42d3703c0"
+    }
+  ],
+  "timing": {
+    "basis": "estimated",
+    "unit": "ms",
+    "cueOrigin": "shot-start",
+    "totalMs": 6000,
+    "timeline": [
+      {
+        "order": 1,
+        "shotId": "S02",
+        "startMs": 0,
+        "endMs": 3000
+      },
+      {
+        "order": 2,
+        "shotId": "S01",
+        "startMs": 3000,
+        "endMs": 6000
+      }
+    ]
+  }
+}

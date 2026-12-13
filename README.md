@@ -10,7 +10,7 @@ The native direction is **Nuislang, ns-nova, and yalivia runtime**. The current 
 
 ## What works today
 
-**[Viento Studio 0.3.8](docs/RELEASE_0.3.8.md)** lets you [inspect matching problems across files](docs/PROJECT_BUILD.md#visit-another-file-from-the-source-editor) without losing the original scene or assembly. Save a fix and [review the same target again](docs/PROJECT_BUILD.md#continue-after-a-repair). Studio highlights the next matching issue. Press **F8** to inspect it. See [source verification](docs/test-results/release-0.3.8/README.md) and [installation status](docs/STATUS.md).
+**[Viento Studio 0.3.9](docs/RELEASE_0.3.9.md)** adds a [second 2D game from Blank](docs/SECOND_2D_GAME.md) and a [Shorts editor](docs/FILM_SHORTS.md) with an editable picture track and synchronized sound cues. Try the [two-cut workspace](docs/test-results/film-timeline/Last%20Train.viento.zip), or see [source verification](docs/test-results/release-0.3.9/README.md) and [installation status](docs/STATUS.md).
 
 For a complete example, start with the [first game from Blank](docs/FIRST_2D_GAME.md) or try [opt-in player saves](docs/GAME_PROGRESS.md) in a hosted Godot project.
 
@@ -20,12 +20,13 @@ For a complete example, start with the [first game from Blank](docs/FIRST_2D_GAM
 | Projections | Separate RPG, visual-novel, literary and theatrical projections of one OC, preserving identity and property provenance |
 | 2D authoring | Instances, groups, layout drafts, composition recipes, behavior bindings, audio, animation, physics, runtime camera and HUD |
 | Project execution | Godot scene assembly, input mapping, shared session state, events, navigation, retry, restart, pause/resume and keyboard/mouse menus |
+| Film production | [Plan an episode](docs/FILM_SHORTS.md), [cut and preview a sequence](docs/FILM_TIMELINE.md), export an edit manifest or review a registered MP4. |
 | Reference game | [Crystal Courtyard](examples/topdown-collect/README.md) includes collection, gates, damage, win and loss conditions, menus, retry and an optional [Save and Continue workflow](docs/GAME_PROGRESS.md#continue-crystal-courtyard). |
-| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) offers 32 default World operations plus separate scopes for [two object action reads](docs/OBJECT_ACTIONS.md#read-through-lese), [eight task reads](docs/LESELANG_CONTROL.md#host-task-read-scope) and [three player progress reads](docs/GAME_PROGRESS.md#lese-read-scope). Writes require a reviewed proposal and explicit application. |
+| Studio control | [LeseLang](docs/LESELANG_CONTROL.md) offers 32 default World operations plus separate scopes for [two object action reads](docs/OBJECT_ACTIONS.md#read-through-lese), [eight task reads](docs/LESELANG_CONTROL.md#host-task-read-scope) [four player progress reads](docs/GAME_PROGRESS.md#lese-read-scope), [four menu operations](docs/LESELANG_CONTROL.md#menu-edit-scope) and [eighteen film operations](docs/LESELANG_CONTROL.md#film-episode-scope). Writes require a reviewed proposal and explicit application. |
 | Delivery | Author archives, selective resource packages, individual original media and inventoried backend source-project archives |
-| Other experiments | Film planning templates, independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
+| Other experiments | Independent Scene3D authoring and Godot export, Bevy data/Rust headless channels |
 
-Godot output still requires the corresponding engine tools. Bevy does not inherit Godot's graphics, audio, animation or physics support. Embedded game viewports, external IDE/LSP integration, interrupted-save recovery, sustained play and standalone game distribution are not complete. See [the 0.5.0 acceptance gates](docs/MILESTONE_0.5.0.md).
+Godot output still requires the corresponding engine tools. Bevy does not inherit Godot's graphics, audio, animation or physics support. Source 0.3.9 adds [explicit interrupted-save recovery](docs/GAME_PROGRESS.md#recover-an-interrupted-save) for the hosted Linux workflow. Embedded game viewports, external IDE/LSP integration, sustained play and standalone game distribution remain incomplete. See [the 0.5.0 acceptance gates](docs/MILESTONE_0.5.0.md).
 
 ## Run from source
 

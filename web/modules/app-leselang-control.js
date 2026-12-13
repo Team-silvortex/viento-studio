@@ -1,3 +1,4 @@
+import { LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE } from '../../engine/leselang-control.mjs';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 
 // The host owns the Rust VM, saved World and proposal ledger. This controller
@@ -17,7 +18,10 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
   dialog.innerHTML = `<header class="leselang-control-header"><h2 id="leselangControlTitle" data-i18n="Lese 控制"></h2><button id="leselangControlClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="关闭控制台"></button></header>
     <div class="leselang-control-body"><p data-i18n="使用原生 Rust 虚拟机控制 Studio 工程。运行只读取已保存的 World 或生成修改提案；应用提案前不会保存。"></p>
     <p id="leselangControlWorld" class="leselang-control-note"></p><p id="leselangControlAvailability" role="status"></p>
-    <div class="leselang-control-toolbar"><label><span data-i18n="控制示例"></span><select id="leselangControlExample"><option value="summary" data-i18n="读取工程概况"></option><option value="objects" data-i18n="列出对象"></option><option value="property" data-i18n="提出字段修改"></option><option value="behavior" data-i18n="创建行为提案"></option></select></label><button id="leselangControlLoadExample" type="button" class="doc-btn doc-btn-ghost" data-i18n="载入示例"></button><button id="leselangControlRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取操作目录"></button></div>
+    <div class="leselang-control-toolbar">
+      <label><span data-i18n="操作范围"></span><select id="leselangControlScope"><option value="world" data-i18n="工程控制"></option><option value="${LESELANG_MENU_SCOPE}" data-i18n="菜单编辑（只读）"></option><option value="${LESELANG_FILM_SCOPE}" data-i18n="影视单集（只读）"></option></select></label>
+      <label><span data-i18n="控制示例"></span><select id="leselangControlExample"></select></label>
+      <button id="leselangControlLoadExample" type="button" class="doc-btn doc-btn-ghost" data-i18n="载入示例"></button><button id="leselangControlRefresh" type="button" class="doc-btn doc-btn-ghost" data-i18n="重新读取操作目录"></button></div>
     <div class="leselang-control-editors"><label><span data-i18n="Lese 源码"></span><textarea id="leselangControlSource" rows="12" spellcheck="false" autocapitalize="off" aria-describedby="leselangControlDraftHint"></textarea></label>
     <label><span data-i18n="命名参数（JSON，可留空）"></span><textarea id="leselangControlArguments" rows="6" spellcheck="false" autocapitalize="off" aria-describedby="leselangControlDraftHint"></textarea></label></div>
     <p id="leselangControlDraftHint" class="leselang-control-note" data-i18n="参数对象最多包含 8 个文本值。关闭会保留草稿；修改输入或切换来源会撤销旧提案。"></p>
@@ -28,7 +32,40 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     <footer class="leselang-control-footer"><button id="leselangControlRun" type="button" class="doc-btn" data-i18n="运行并审阅"></button><button id="leselangControlApply" type="button" class="doc-btn" data-i18n="应用提案"></button><button id="leselangControlCancel" type="button" class="doc-btn doc-btn-ghost" data-i18n="停止本次运行"></button></footer>`;
   document.body.append(dialog);
   const el = suffix => dialog.querySelector('#leselangControl' + suffix);
+  function readExample(operation, args, page = false) {
+    // Named runtime inputs are text. Keep typed frame and rate literals in the program.
+    const inputs = Object.fromEntries(Object.entries(args).filter(([, value]) => typeof value === 'string'));
+    const params = Object.keys(inputs).map(key => key + ': string').join(', ');
+    const call = Object.entries(args).map(([key, value]) => key + ': ' + (typeof value === 'number' ? value : key));
+    if (page) call.push('offset: 0');
+    return { source: `fn main(${params}) = studio.${operation}(${call.join(', ')})`,
+      arguments: JSON.stringify(inputs, null, 2) };
+  }
+  const menuExample = (operation, values, page) =>
+    readExample('behavior.creation.menu.' + operation, { scene_object_id: '', assembly_object_id: '', ...values }, page);
   const examples = {
+    episodes: readExample('film.episodes.page', {}, true),
+    episode: readExample('film.episode.summary', { episode_object_id: '' }),
+    issues: readExample('film.episode.diagnostics', { episode_object_id: '' }, true),
+    shots: readExample('film.shots.page', { episode_object_id: '' }, true),
+    shot: readExample('film.shot.summary', { episode_object_id: '', shot_id: 'S01' }),
+    shotMove: readExample('film.shot.move', { episode_object_id: '', shot_id: 'S01', direction: 'down' }),
+    cuts: readExample('film.cuts.page', { episode_object_id: '' }, true),
+    cut: readExample('film.cut.summary', { episode_object_id: '', cut_id: '' }),
+    cutIssues: readExample('film.cut.diagnostics', { episode_object_id: '', cut_id: '' }, true),
+    clips: readExample('film.clips.page', { episode_object_id: '', cut_id: '' }, true),
+    clip: readExample('film.clip.summary', { episode_object_id: '', cut_id: '', clip_id: 'V001' }),
+    cutCreate: readExample('film.cut.create', { episode_object_id: '', numerator: 24, denominator: 1 }),
+    clipTrim: readExample('film.clip.trim', { episode_object_id: '', clip_id: 'V001', source_in: 0, source_out: 24 }),
+    clipMove: readExample('film.clip.move', { episode_object_id: '', clip_id: 'V001', direction: 'down' }),
+    clipReplace: readExample('film.clip.replace', { episode_object_id: '', clip_id: 'V001', asset_id: '' }),
+    clipSplit: readExample('film.clip.split', { episode_object_id: '', clip_id: 'V001', at: 12 }),
+    cutFrame: readExample('film.cut.frame', { episode_object_id: '', cut_id: '', frame: 0 }),
+    cutAudio: readExample('film.cut.audio.page', { episode_object_id: '', cut_id: '', frame: 0 }, true),
+    recovery: menuExample('recovery.page', { member_scene_id: '' }, true),
+    character: menuExample('recovery.summary', { member_scene_id: '', instance_id: '' }),
+    move: menuExample('move', { parameters: '', item_id: 'retry', direction: 'up' }),
+    recover: menuExample('recover', { parameters: '', item_id: 'retry', instance_id: '', mode: 'both' }),
     summary: { source: 'fn main() = studio.world.summary()', arguments: '' },
     objects: { source: 'fn main() = studio.objects.page(search: "", type_ref: "", offset: 0)', arguments: '' },
     property: { source: 'fn main(object_id: string, property_path: string, value: string) = studio.property.propose_set(object_id: object_id, property_path: property_path, value: value)', arguments: '{\n  "object_id": "",\n  "property_path": "",\n  "value": ""\n}' },
@@ -37,16 +74,49 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
         content: JSON.stringify({ format: 'viento-scene-behaviors', schemaVersion: 1, sceneObjectId: '', bindings: [{ bindingId: '', instanceId: '',
           implementation: { backendId: 'org.viento.godot4', language: 'gdscript', sourceObjectId: '' }, parameters: { clip_id: '' }, events: [] }] }, null, 2) }, null, 2) },
   };
-  el('Source').value = examples.summary.source; el('Arguments').value = ''; el('Example').value = 'summary';
+  const labels = {
+    world: { summary: '读取工程概况', objects: '列出对象', property: '提出字段修改', behavior: '创建行为提案' },
+    [LESELANG_FILM_SCOPE]: { episodes: '列出单集', episode: '查看单集概况', issues: '检查单集问题', shots: '列出镜头顺序',
+      shot: '查看镜头与声音提示', shotMove: '预览镜头调序',
+      cuts: '列出剪辑版本',
+      cut: '查看剪辑概况',
+      cutIssues: '检查剪辑问题',
+      clips: '列出片段顺序',
+      clip: '查看片段与帧范围',
+      cutCreate: '从分镜预览粗剪',
+      clipTrim: '预览裁剪片段',
+      clipMove: '预览片段调序',
+      clipReplace: '预览替换画面素材',
+      clipSplit: '预览拆分片段',
+      cutFrame: '定位剪辑帧与源帧',
+      cutAudio: '列出指定帧的声音提示',
+    },
+    [LESELANG_MENU_SCOPE]: { recovery: '列出可恢复的角色', character: '读取角色复活配置', move: '移动菜单按钮', recover: '填入复活配置' },
+  };
+  // Keep only input drafts per scope. Never restore a prior report, catalog or proposal.
+  const defaults = { world: 'summary', [LESELANG_MENU_SCOPE]: 'recovery', [LESELANG_FILM_SCOPE]: 'episodes' };
+  const drafts = Object.fromEntries(Object.entries(defaults).map(([key, example]) => [key, { example, ...examples[example] }]));
+  let scope = 'world';
+  const readOnlyScope = () => scope !== 'world';
+  const draft = () => ({ example: el('Example').value, source: el('Source').value, arguments: el('Arguments').value });
+  function restoreDraft() {
+    el('Scope').value = scope;
+    el('Example').replaceChildren(...Object.entries(labels[scope]).map(([value, key]) => {
+      const option = document.createElement('option'); option.value = value; option.dataset.i18n = key; option.textContent = t(key); return option;
+    }));
+    el('Example').value = drafts[scope].example;
+    el('Source').value = drafts[scope].source; el('Arguments').value = drafts[scope].arguments;
+  }
+  restoreDraft();
   let disposed = false, phase = '', busyOwned = false, epoch = 0, abort = null, owner = null, catalog = null, review = null, report = null;
   let status = '读取目录后可运行控制代码。', diagnostic = '', opener = null, receipt = null;
   const snapshot = () => ({ sourceToken: getContext().sourceToken });
   const sameOwner = () => owner && getContext().sourceToken === owner.sourceToken;
   const contextReady = () => { const c = getContext(); return !disposed && c.available === true && !c.dirty && !c.creating && !c.busy; };
-  const signature = () => JSON.stringify([el('Source').value, el('Arguments').value]);
+  const signature = () => JSON.stringify([scope, el('Source').value, el('Arguments').value]);
   const current = generation => !disposed && dialog.open && generation === epoch && sameOwner() && contextReady();
-  const worldReady = () => catalog?.supported === true && typeof catalog.world?.id === 'string' && catalog.world.id.length > 0 && typeof catalog.world?.revision === 'string' && catalog.world.revision.length > 0;
-  const approved = () => review && sameOwner() && review.signature === signature() && worldReady()
+  const worldReady = () => catalog?.supported === true && catalog.scope === (readOnlyScope() ? scope : undefined) && typeof catalog.world?.id === 'string' && catalog.world.id.length > 0 && typeof catalog.world?.revision === 'string' && catalog.world.revision.length > 0;
+  const approved = () => !readOnlyScope() && review && sameOwner() && review.signature === signature() && worldReady()
     && review.worldId === catalog.world.id && review.revision === catalog.world.revision;
   const hostBusy = value => { if (busyOwned !== value) { busyOwned = value; setBusy(value); } };
   const stringify = value => { const text = JSON.stringify(value, null, 2); return text === undefined ? '' : text; };
@@ -86,7 +156,13 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     const c = getContext(), running = phase === 'catalog' || phase === 'run', writing = phase === 'apply';
     button.hidden = c.available !== true; button.disabled = writing;
     translatePage(dialog); button.textContent = t('Lese 控制');
-    dialog.dataset.dirty = String(Boolean(review) || el('Source').value !== examples.summary.source || el('Arguments').value !== ''); dialog.setAttribute('aria-busy', String(Boolean(phase)));
+    drafts[scope] = draft();
+    dialog.dataset.dirty = String(Boolean(review) || Object.entries(drafts).some(([key, value]) => {
+      const initial = examples[defaults[key]];
+      return value.source !== initial.source || value.arguments !== initial.arguments;
+    }));
+    dialog.setAttribute('aria-busy', String(Boolean(phase)));
+    el('Scope').disabled = writing; el('Apply').hidden = readOnlyScope();
     el('Source').disabled = writing; el('Arguments').disabled = writing; el('Example').disabled = writing; el('LoadExample').disabled = writing;
     el('Close').disabled = writing; el('Refresh').disabled = Boolean(phase) || !contextReady();
     el('Run').disabled = Boolean(phase) || !contextReady() || !sameOwner() || !worldReady() || catalog.available !== true;
@@ -95,6 +171,8 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     el('World').textContent = worldReady() ? t('已保存 World：{0} · 修订：{1}', catalog.world.id, catalog.world.revision) : t('仅使用已保存的工程状态。');
     el('Availability').textContent = !contextReady() ? t('请先保存或取消当前编辑，并等待工程操作完成。')
       : catalog?.available === false ? t('LeseLang 运行环境尚未配置，请按设置指南准备后刷新。')
+      : scope === LESELANG_FILM_SCOPE ? t('影视操作只读取已保存的单集。调序和剪辑预览不会保存。查询帧和声音不会移动播放头或发声。')
+      : scope === LESELANG_MENU_SCOPE ? t('菜单编辑只返回查询结果或参数文本，不会创建提案或保存工程。')
       : c.editable !== true ? t('当前工程为只读；可查询，但不能应用修改提案。') : '';
     el('Operations').textContent = catalog ? stringify({ profile: catalog.profile, protocolVersion: catalog.protocolVersion, runtime: catalog.runtime, control: catalog.control, operations: catalog.operations, limits: catalog.limits }) : '';
     el('Report').hidden = !report; el('Result').textContent = report ? stringify(report) : '';
@@ -127,10 +205,13 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     revoke('正在读取 Lese 操作目录…'); owner = snapshot(); catalog = null; receipt = null;
     const generation = epoch; abort = new AbortController(); phase = 'catalog'; hostBusy(true); render();
     try {
-      const next = await request({ action: 'catalog' }, { signal: abort.signal });
+      const next = await request(readOnlyScope() ? { action: 'catalog', scope } : { action: 'catalog' }, { signal: abort.signal });
       if (!current(generation)) return;
-      if (next?.supported !== true || !Array.isArray(next.operations) || typeof next.available !== 'boolean' || typeof next.world?.id !== 'string' || !next.world.id || typeof next.world?.revision !== 'string' || !next.world.revision) throw Error('Invalid Lese control catalog.');
-      catalog = next; status = next.available ? '操作目录已读取。运行只读取或生成提案。' : 'Lese 运行环境尚未准备。草稿已保留。';
+      if (next?.supported !== true || next.scope !== (readOnlyScope() ? scope : undefined) || (readOnlyScope() && next.canPropose !== false)
+        || !Array.isArray(next.operations) || typeof next.available !== 'boolean' || typeof next.world?.id !== 'string' || !next.world.id || typeof next.world?.revision !== 'string' || !next.world.revision) throw Error('Invalid Lese control catalog.');
+      catalog = next; status = !next.available ? 'Lese 运行环境尚未准备。草稿已保留。'
+        : scope === LESELANG_FILM_SCOPE ? '影视操作目录已读取。'
+        : scope === LESELANG_MENU_SCOPE ? '菜单操作目录已读取。' : '操作目录已读取。运行只读取或生成提案。';
     } catch (error) { if (current(generation)) { status = '无法读取操作目录。草稿已保留。'; diagnostic = errorDetails(error); } }
     finally { if (generation === epoch && !disposed) { phase = ''; abort = null; hostBusy(false); render(); } }
   }
@@ -147,11 +228,12 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     revoke('正在原生虚拟机中运行…'); receipt = null; const generation = epoch, input = signature(), world = { ...catalog.world };
     abort = new AbortController(); phase = 'run'; hostBusy(true); render();
     try {
-      const next = await request({ action: 'run', source: el('Source').value, arguments: args, expectedWorldId: world.id, expectedRevision: world.revision, allowProposals: getContext().editable === true }, { signal: abort.signal });
+      const next = await request({ action: 'run', source: el('Source').value, arguments: args, expectedWorldId: world.id, expectedRevision: world.revision,
+        ...(readOnlyScope() ? { scope } : { allowProposals: getContext().editable === true }) }, { signal: abort.signal });
       if (!current(generation) || signature() !== input) return;
-      if (next?.status !== 'verified' || next.world?.id !== world.id || next.world?.revision !== world.revision || !Array.isArray(next.proposals) || next.proposals.length > 1 || !next.report || typeof next.report !== 'object') throw Error('Invalid Lese control report.');
+      if (next?.status !== 'verified' || next.scope !== (readOnlyScope() ? scope : undefined) || next.world?.id !== world.id || next.world?.revision !== world.revision || !Array.isArray(next.proposals) || next.proposals.length > 1 || !next.report || typeof next.report !== 'object') throw Error('Invalid Lese control report.');
       if (next.proposals.length) {
-        if (getContext().editable !== true) throw Error('A read-only run cannot create a proposal.');
+        if (readOnlyScope() || getContext().editable !== true) throw Error('A read-only run cannot create a proposal.');
         const p = next.proposals[0];
         validateProposal(p, world);
         review = { proposal: JSON.parse(JSON.stringify(p)), signature: input, worldId: world.id, revision: world.revision };
@@ -188,14 +270,23 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     opener = document.activeElement || button; owner = snapshot(); dialog.showModal(); el('Source').focus(); render(); readCatalog(); return true;
   }
   function inputChanged() { if (phase === 'apply') return; revoke(); render(); }
+  function changeScope() {
+    const next = el('Scope').value;
+    if (!dialog.open || phase === 'apply' || !Object.hasOwn(drafts, next) || next === scope) { el('Scope').value = scope; return; }
+    drafts[scope] = draft();
+    revoke('读取目录后可运行控制代码。'); catalog = null; receipt = null;
+    scope = next; restoreDraft(); render(); readCatalog();
+  }
   function loadExample() {
     if (phase === 'apply') return;
-    const example = examples[el('Example').value]; if (!example) return;
+    if (!Object.hasOwn(labels[scope], el('Example').value)) return;
+    const example = examples[el('Example').value];
     if ((el('Source').value !== example.source || el('Arguments').value !== example.arguments) && !window.confirm(t('载入示例会替换当前源码和参数草稿，是否继续？'))) return;
     el('Source').value = example.source; el('Arguments').value = example.arguments; inputChanged(); el('Source').focus();
   }
   button.addEventListener('click', open); el('Close').addEventListener('click', close); el('Refresh').addEventListener('click', readCatalog);
   el('Run').addEventListener('click', run); el('Apply').addEventListener('click', apply); el('Cancel').addEventListener('click', () => { if (phase === 'catalog' || phase === 'run') { revoke('本次读取或运行已停止。草稿已保留，未应用提案。'); render(); } });
+  el('Scope').addEventListener('change', changeScope);
   el('LoadExample').addEventListener('click', loadExample);
   for (const name of ['Source', 'Arguments']) el(name).addEventListener('input', inputChanged);
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });

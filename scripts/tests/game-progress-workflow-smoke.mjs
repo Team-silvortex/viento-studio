@@ -1,5 +1,5 @@
 // Independent process/VM acceptance for durable progress storage only.
-// Does not claim runtime bootstrap, a graphical checkpoint editor or recovery.
+// Does not claim runtime bootstrap, a graphical checkpoint editor or automatic recovery.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ await fs.mkdir(output, { recursive: true }); assert.deepEqual(await fs.readdir(o
 assert.ok((await fs.realpath(output)).startsWith('/tmp/'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = ['engine/game-progress.mjs', 'engine/leselang-progress-control.mjs', 'engine/leselang-control.mjs',
-  'scripts/adapters/node-game-progress.mjs', 'scripts/game-progress.mjs', 'scripts/leselang.mjs', 'scripts/lib/leselang-service.mjs',
+  'scripts/adapters/node-game-progress.mjs', 'scripts/adapters/node-game-progress-journal.mjs', 'scripts/game-progress.mjs', 'scripts/leselang.mjs', 'scripts/lib/leselang-service.mjs',
   'scripts/lib/leselang-progress-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/tests/game-progress-workflow-smoke.mjs'];
 const inventory = async root => {
   const found = {};
@@ -64,7 +64,7 @@ await fs.mkdir(env.XDG_CACHE_HOME, { recursive: true });
 await fs.copyFile(path.join(repo, 'docs/test-results/full-blank-topdown/native/full-blank-topdown.viento-build.zip'), path.join(env.XDG_CACHE_HOME, 'copied-game.viento-build.zip'));
 await fs.rm(env.XDG_CACHE_HOME, { recursive: true }); assert.deepEqual(inspect(), head);
 const lese = ['--scope', 'game-progress', '--progress-profile', profileFile];
-const catalog = cli('scripts/leselang.mjs', [...lese, '--catalog']); assert.equal(catalog.operations.length, 3); assert.equal(catalog.progress.revision, head.revision);
+const catalog = cli('scripts/leselang.mjs', [...lese, '--catalog']); assert.equal(catalog.operations.length, 4); assert.equal(catalog.progress.revision, head.revision);
 assert.equal(catalog.progress.entries, undefined); assert.equal(catalog.canPropose, false);
 for (const [name, source, arguments_, verify] of [
   ['summary', 'fn main() = studio.progress.summary()', [], result => assert.equal(JSON.parse(result.value).revision, head.revision)],
@@ -98,11 +98,14 @@ const killed = spawnSync(process.execPath, ['--input-type=module', '-e', code], 
 assert.equal(killed.signal, 'SIGKILL');
 const crashDir = path.join(dataRoot, 'game-progress', profile.gameId, profile.assemblyId, 'crash'), crashBefore = await inventory(crashDir);
 const crashed = createGameProgressStore({ profile: crashProfile, dataRoot }); const busy = await crashed.read(); assert.equal(busy.status, 'busy');
-const recovery = await crashed.reviewRecovery(); assert.equal(recovery.recoverable, false);
+const recovery = await crashed.reviewRecovery();
+if (process.platform === 'linux' && await fs.access('/usr/bin/flock', fs.constants.X_OK).then(() => true, () => false)) {
+  assert.equal(recovery.recoverable, true); assert.equal(recovery.action, 'publish');
+} else assert.equal(recovery.recoverable, false);
 await assert.rejects(crashed.applyRecovery(), { errorCode: 'game_progress_recovery_unavailable' }); assert.deepEqual(await inventory(crashDir), crashBefore);
 report.crash = { exitCode: killed.status, signal: killed.signal, snapshot: busy, recovery, preservedFiles: crashBefore, automaticRecovery: false };
 report.checks.push('Read after deleting private generated-source cache copy', 'Seven actual Rust VM read runs; unchanged World catalogue; no proposal/write grant',
-  'Stale apply and stale VM revision rejected', 'Raw UTF-8 BOM changes byte revision', 'Post-publication acknowledgement loss returns unknown and cannot replay', 'Actual SIGKILL leaves diagnosed busy ownership and preserves every orphan byte');
+  'Stale apply and stale VM revision rejected', 'Raw UTF-8 BOM changes byte revision', 'Post-publication acknowledgement loss returns unknown and cannot replay', 'Actual SIGKILL leaves a busy slot, preserving all evidence until explicit recovery');
 report.authorAfter = await inventory(author); assert.deepEqual(report.authorAfter, authorBefore);
 report.sourcesAfter = await sourceHashes(); assert.deepEqual(report.sourcesAfter, report.sourcesBefore);
 report.node = process.version; report.worker = { path: process.env.VIENTO_LESELANG_WORKER, sha256: hash(await fs.readFile(process.env.VIENTO_LESELANG_WORKER)) };

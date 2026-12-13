@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-13",
+  "platform": "Linux x86_64",
+  "version": "0.3.9",
+  "baseCommit": "693f77419874c5034b7994b703ee3c22b561c75b",
+  "tools": {
+    "node": "v24.21.0",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "browser": "Chrome/159.0.8154.58"
+  },
+  "environment": {
+    "godot": "4.7.2-viento-audiofix1",
+    "bevy": "0.19.1, Viento runtime 0.3.0",
+    "cargoOffline": true,
+    "cargoJobs": 2,
+    "incremental": false,
+    "debugInfo": false,
+    "tauriConfig": {
+      "bundle": {
+        "externalBin": [],
+        "resources": null
+      }
+    }
+  },
+  "runNotes": "Counts are per suite and overlap. The application check used a prepared Studio core and native Lese worker. Browser runs used prebuilt archive and mobile helpers. The archive suite used newly built helpers. Log hashes cover the uncompressed text with local paths normalized.",
+  "core": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "crates/viento-studio-core/Cargo.toml",
+      "--target-dir",
+      "<verification>/<target>"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:28:38.593085+00:00",
+    "finishedAt": "2026-12-13T04:28:39.393713+00:00",
+    "seconds": 0.8,
+    "peakSampledGroupRssBytes": 49885184,
+    "guardStop": null,
+    "summary": [
+      "test result: ok. 376 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+      "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "log": "core.log.gz",
+    "logSha256": "8fc17b90e672f9b047ec4e132eb2202b23935df5c2d616421307c9894b7ead29",
+    "pass": 425,
+    "ignored": 0
+  },
+  "tauri": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "src-tauri/Cargo.toml"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:28:39.394774+00:00",
+    "finishedAt": "2026-12-13T04:30:59.948038+00:00",
+    "seconds": 140.55,
+    "peakSampledGroupRssBytes": 1728040960,
+    "guardStop": null,
+    "summary": [
+      "test result: ok. 57 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.23s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "log": "desktop.log.gz",
+    "logSha256": "2b657964bbeb712c7841e42ab3c72d3f13a3309096394aa14f7ca35b18dc84c2",
+    "pass": 63,
+    "ignored": 1
+  },
+  "helpers": {
+    "command": [
+      "cargo",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "src-tauri/Cargo.toml",
+      "--example",
+      "workspace-archive",
+      "--example",
+      "mobile-storage"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:30:59.948974+00:00",
+    "finishedAt": "2026-12-13T04:31:47.378223+00:00",
+    "seconds": 47.43,
+    "peakSampledGroupRssBytes": 1767460864,
+    "guardStop": null,
+    "summary": [],
+    "log": "archive-build.log.gz",
+    "logSha256": "b2a16b145ddff99e2cfb227501059c69fc7689fcc6353836117bcb62c8e49fa1"
+  },
+  "compat": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "--test-reporter=tap",
+      "scripts/tests/predecessor-compatibility.test.mjs",
+      "scripts/tests/export.test.mjs",
+      "scripts/tests/export-metrics-lifecycle.test.mjs",
+      "scripts/tests/archive-registry.test.mjs",
+      "scripts/tests/mobile-archive.test.mjs",
+      "scripts/tests/mobile-platform.test.mjs"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:31:47.379098+00:00",
+    "finishedAt": "2026-12-13T04:32:00.269876+00:00",
+    "seconds": 12.89,
+    "peakSampledGroupRssBytes": 484057088,
+    "guardStop": null,
+    "summary": {
+      "tests": 96,
+      "pass": 96,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": "compatibility.tap.gz",
+    "logSha256": "326c5a65dd7869847c077ab3b632101d96836df4a0d8917b142cf7f7788e412e"
+  },
+  "backends": {
+    "command": [
+      "xvfb-run",
+      "-a",
+      "-s",
+      "-screen 0 1580x900x24",
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "scripts/tests/godot4-adapter.test.mjs",
+      "scripts/tests/bevy-adapter.test.mjs",
+      "scripts/tests/project-assembly.test.mjs",
+      "scripts/tests/project-assembly-snapshot.test.mjs",
+      "scripts/tests/project-assembly-workflow.test.mjs",
+      "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+      "scripts/tests/project-build.test.mjs",
+      "scripts/tests/project-build-service.test.mjs",
+      "scripts/tests/project-animation-preflight-workflow.test.mjs",
+      "scripts/tests/scene-physics2d-build-integration.test.mjs",
+      "scripts/tests/scene-physics2d-frozen-compatibility.test.mjs",
+      "scripts/tests/scene-draft-preview.test.mjs",
+      "scripts/tests/scene-preview-service.test.mjs",
+      "scripts/tests/project-snapshot.test.mjs",
+      "scripts/tests/godot-character-health-native.test.mjs",
+      "scripts/tests/godot-character-health-parameters.test.mjs",
+      "scripts/tests/godot-platformer-course-native.test.mjs",
+      "scripts/tests/godot-platformer-course-parameters.test.mjs",
+      "scripts/tests/project-character-health-diagnostics.test.mjs",
+      "scripts/tests/project-platformer-course-diagnostics.test.mjs",
+      "scripts/tests/platform-endpoint-event-starter.test.mjs",
+      "scripts/tests/scene-physics2d-motion-create-plan.test.mjs",
+      "scripts/tests/scene-physics2d-drop-through-backends.test.mjs",
+      "scripts/tests/scene-physics2d-platform-events-backends.test.mjs",
+      "scripts/tests/scene-physics2d-platform-motion-backends.test.mjs",
+      "scripts/tests/scene-physics2d-platform-control-backends.test.mjs",
+      "scripts/tests/project-menu-item-edit.test.mjs",
+      "scripts/tests/project-menu-state-values-ui.test.mjs",
+      "scripts/tests/scene-behavior-create-menu.test.mjs",
+      "scripts/tests/scene-behavior-create-menu-ui.test.mjs",
+      "scripts/tests/leselang-menu-state-values.test.mjs",
+      "scripts/tests/leselang-progress-control.test.mjs",
+      "scripts/tests/leselang-progress-service.test.mjs",
+      "scripts/tests/godot4-game-progress.test.mjs",
+      "scripts/tests/godot4-progress-transport-native.test.mjs",
+      "scripts/tests/topdown-progress-title-native.test.mjs",
+      "scripts/tests/game-progress-host.test.mjs",
+      "scripts/tests/game-progress-runtime-host.test.mjs",
+      "scripts/tests/game-progress-runtime-service.test.mjs",
+      "scripts/tests/game-progress-runtime.test.mjs",
+      "scripts/tests/game-progress-store-boundary.test.mjs",
+      "scripts/tests/game-progress-store.test.mjs",
+      "scripts/tests/game-progress.test.mjs"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:28:59.024985+00:00",
+    "finishedAt": "2026-12-13T04:42:35.782359+00:00",
+    "seconds": 816.76,
+    "peakSampledGroupRssBytes": 551858176,
+    "guardStop": null,
+    "summary": {
+      "tests": 476,
+      "pass": 476,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": "backends.tap.gz",
+    "logSha256": "21f5e463ce5e6f8cb7529e396cd90bfb0cacd5a555f84fb2cd28efd2484f40f2"
+  },
+  "app": {
+    "command": [
+      "node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T04:29:28.388148+00:00",
+    "finishedAt": "2026-12-13T04:41:44.504313+00:00",
+    "seconds": 736.12,
+    "peakSampledGroupRssBytes": 765247488,
+    "guardStop": null,
+    "summary": {
+      "tests": 11082,
+      "pass": 10412,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 670,
+      "todo": 0
+    },
+    "changedInputs": [],
+    "inputs": 2456,
+    "nodeVersion": "v24.21.0",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+    "log": "application-tests.tap.gz",
+    "logSha256": "cf6e3b5cb2de021a9b264f1408425e641a5ce79c4d2141cfc01d23dd65a4f942",
+    "testFiles": 988,
+    "syntaxChecks": 2016
+  },
+  "browserChecks": {
+    "picker": {
+      "command": [
+        "node",
+        "scripts/tests/project-templates-smoke.mjs",
+        "<chrome>"
+      ],
+      "status": "passed",
+      "passed": 6
+    },
+    "console": {
+      "command": [
+        "node",
+        "scripts/tests/leselang-control-smoke.mjs",
+        "<chrome>"
+      ],
+      "status": "passed",
+      "passed": 8
+    },
+    "film-playback": {
+      "command": [
+        "node",
+        "scripts/tests/film-playback-smoke.mjs",
+        "<chrome>"
+      ],
+      "status": "passed",
+      "passed": 9
+    },
+    "film-episode": {
+      "command": [
+        "node",
+        "scripts/tests/film-episode-smoke.mjs",
+        "<chrome>"
+      ],
+      "status": "passed",
+      "passed": 10
+    },
+    "film-timeline": {
+      "command": [
+        "node",
+        "scripts/tests/film-timeline-smoke.mjs",
+        "<chrome>"
+      ],
+      "status": "passed",
+      "passed": 8
+    },
+    "game-browser-report": {
+      "command": [
+        "node",
+        "scripts/tests/from-blank-platformer-smoke.mjs",
+        "<chrome>",
+        "--second-chance"
+      ],
+      "status": "passed",
+      "passed": 13
+    },
+    "game-browser-play": {
+      "command": [
+        "node",
+        "scripts/tests/second-chance-replay-smoke.mjs",
+        "<chrome>",
+        "<blank-export>",
+        "<workspace-archive>"
+      ],
+      "status": "passed",
+      "tasks": 4,
+      "frames": 11,
+      "authorFiles": 48,
+      "frozenFiles": 155
+    }
+  },
+  "exampleArchives": {
+    "command": [
+      "<workspace-archive>",
+      "verify",
+      "<archive>"
+    ],
+    "helperSha256": "9845d8e5a991e54e8cb8198c22e5b2599431ddb897375be70040a289cc5d6a69",
+    "samples": {
+      "docs/test-results/character-health/Sky Crossing - Second Chance.viento.zip": {
+        "sha256": "445193eb1b48f5336a8d32a28826640992024c037c9073779d8a7172f4d1ff13",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/film-shorts/Last Train.viento.zip": {
+        "sha256": "7430146fe354b8e2e4b2679195f07768a51fb3be204231802ceada20bd2b5e25",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/film-timeline/Last Train.viento.zip": {
+        "sha256": "8745bc3cc972c14d0f489d525fc18d5e3acd7cb2ccf0f464a94e1feec642dcca",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/from-blank-platformer/Sky Crossing.viento.zip": {
+        "sha256": "ccd6e258c329aba3668d51fe3f0b2ae3535d4e15e1c704f56d78e59558b2083c",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/full-blank-platformer/Sky Crossing - Second Chance.viento.zip": {
+        "sha256": "6dfda8509b53f3ce01b4463758e459420e0e6b1cb1c0063a07a273dc54a853e5",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/menu-recovery-order/Sky Crossing - Second Chance.viento.zip": {
+        "sha256": "5973f70c460edb32a8d0280f29125b296fc97ed6acc491c97986cb85db7c3b50",
+        "restoredAndVerified": true
+      },
+      "docs/test-results/platformer-course/Sky Crossing.viento.zip": {
+        "sha256": "d856ed7cad3d48d512e7f1b81100654b57f65bbdef97252973dc963361091ded",
+        "restoredAndVerified": true
+      }
+    }
+  },
+  "newSuites": {
+    "files": [
+      "scripts/tests/film-episode-form.test.mjs",
+      "scripts/tests/film-episode.test.mjs",
+      "scripts/tests/film-playback-audio.test.mjs",
+      "scripts/tests/film-playback.test.mjs",
+      "scripts/tests/film-timeline-form.test.mjs",
+      "scripts/tests/film-timeline.test.mjs",
+      "scripts/tests/godot-character-health-native.test.mjs",
+      "scripts/tests/godot-character-health-parameters.test.mjs",
+      "scripts/tests/godot-platformer-course-native.test.mjs",
+      "scripts/tests/godot-platformer-course-parameters.test.mjs",
+      "scripts/tests/leselang-film.test.mjs",
+      "scripts/tests/project-character-health-diagnostics.test.mjs",
+      "scripts/tests/project-platformer-course-diagnostics.test.mjs",
+      "scripts/tests/scene-physics2d-motion-create-plan.test.mjs"
+    ],
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=2",
+      "<files>"
+    ],
+    "new-light": {
+      "summary": {
+        "tests": 84,
+        "pass": 72,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 12,
+        "todo": 0
+      },
+      "log": "new-light.tap.gz",
+      "logSha256": "3241829a002f59fa7719989badea46e6f0999e2680a9b07c73a6084109cbf621"
+    },
+    "new-full": {
+      "summary": {
+        "tests": 84,
+        "pass": 84,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "new-full.tap.gz",
+      "logSha256": "74ca165a0d6d0150b60670a1ef13728e76d78386e2b6cf5a0fba2cb4cd223bdc"
+    }
+  }
+}

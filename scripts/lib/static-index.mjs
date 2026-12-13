@@ -15,7 +15,7 @@ import {
 import { PROJECT_ROOT, STANDARD_ROOT, toPosix, trimName } from './paths.mjs';
 import { collectStandardPaths } from './standard-cache.mjs';
 import { attachDocumentHierarchy } from './document-model.mjs';
-import { collectDocumentMedia } from './media-format.mjs';
+import { collectDocumentMediaDependencies } from '../../engine/document-media-dependencies.mjs';
 import { buildDocumentLayout } from '../standardize-docs/layout.mjs';
 
 function toSafeString(value, fallback = '') {
@@ -302,7 +302,7 @@ function classify(relativePath) {
 function collectRegisteredReferences(standardDoc, sourcePath, assetCatalog) {
   const registration = assetCatalog.bySource.get(sourcePath.replace(/^docs-standard\//, ''));
   const assetRefs = new Set((registration?.assetBindings || []).map((link) => link.assetId));
-  const media = collectDocumentMedia(standardDoc.blocks);
+  const media = collectDocumentMediaDependencies(standardDoc.blocks, sourcePath, standardDoc.raw);
   const paths = new Set(collectAssetImageRefs(media.text, sourcePath, assetCatalog));
   for (const url of media.urls) {
     if (url.startsWith('/asset-files/')) assetRefs.add(url.slice('/asset-files/'.length));

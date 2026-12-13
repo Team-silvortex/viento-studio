@@ -1,6 +1,7 @@
 // Discovery metadata is separate from the SDK's strict operation signatures.
 // This describes current host readiness; it never grants execution authority.
-import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
+import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
+  LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
 
 const policy = (name, effect, requirements = [], command) => Object.freeze({ name, effect,
   requirements: Object.freeze(requirements), ...(command ? { command } : {}) });
@@ -73,6 +74,71 @@ export function describeLeselangActionControl({ runtimeAvailable = false } = {})
       unavailableReasons: runtimeAvailable === true ? [] : ['runtime_unavailable'] })),
     proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
     unmapped: ['export', 'build', 'execution', 'author-writes'],
+  };
+}
+
+// Edits return a complete typed parameter fragment to the caller. Publication
+// stays on the ordinary, separately authorized behavior creation path.
+export const LESELANG_MENU_OPERATION_POLICIES = Object.freeze([
+  policy('studio.behavior.creation.menu.recovery.page', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.recovery.summary', 'read', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.move', 'pure', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.creation.menu.recover', 'pure', ['behaviorCreation', 'behaviorReferences']),
+]);
+if (LESELANG_MENU_OPERATION_POLICIES.length !== LESELANG_MENU_OPERATIONS.length
+  || LESELANG_MENU_OPERATIONS.some(({ name }, index) => LESELANG_MENU_OPERATION_POLICIES[index].name !== name)) {
+  throw new Error('Every menu-edit operation requires an explicit control policy.');
+}
+export function describeLeselangMenuControl({ runtimeAvailable = false, behaviorCreationAvailable = false,
+  behaviorReferencesAvailable = false } = {}) {
+  const reasons = [];
+  if (runtimeAvailable !== true) reasons.push('runtime_unavailable');
+  if (behaviorCreationAvailable !== true) reasons.push('behavior_creation_unavailable');
+  if (behaviorReferencesAvailable !== true) reasons.push('behavior_references_unavailable');
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_MENU_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_MENU_OPERATION_POLICIES.map(({ name, effect }) => ({ name, effect,
+      available: reasons.length === 0, unavailableReasons: [...reasons] })),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+  };
+}
+
+// Shot moves return source drafts. Timeline previews describe exact frame
+// changes to a saved cut. Neither path publishes a draft or approves a cut.
+export const LESELANG_FILM_OPERATION_POLICIES = Object.freeze([
+  policy('studio.film.episodes.page', 'read', ['filmEpisode']),
+  policy('studio.film.episode.summary', 'read', ['filmEpisode']),
+  policy('studio.film.episode.diagnostics', 'read', ['filmEpisode']),
+  policy('studio.film.shots.page', 'read', ['filmEpisode']),
+  policy('studio.film.shot.summary', 'read', ['filmEpisode']),
+  policy('studio.film.shot.move', 'pure', ['filmEpisode']),
+  policy('studio.film.cuts.page', 'read', ['filmEpisode']),
+  policy('studio.film.cut.summary', 'read', ['filmEpisode']),
+  policy('studio.film.cut.diagnostics', 'read', ['filmEpisode']),
+  policy('studio.film.clips.page', 'read', ['filmEpisode']),
+  policy('studio.film.clip.summary', 'read', ['filmEpisode']),
+  policy('studio.film.cut.create', 'pure', ['filmEpisode']),
+  policy('studio.film.clip.trim', 'pure', ['filmEpisode']),
+  policy('studio.film.clip.move', 'pure', ['filmEpisode']),
+  policy('studio.film.clip.replace', 'pure', ['filmEpisode']),
+  policy('studio.film.clip.split', 'pure', ['filmEpisode']),
+  policy('studio.film.cut.frame', 'read', ['filmEpisode']),
+  policy('studio.film.cut.audio.page', 'read', ['filmEpisode']),
+]);
+if (LESELANG_FILM_OPERATION_POLICIES.length !== LESELANG_FILM_OPERATIONS.length
+  || LESELANG_FILM_OPERATIONS.some(({ name }, index) => LESELANG_FILM_OPERATION_POLICIES[index].name !== name)) {
+  throw new Error('Every film operation requires an explicit control policy.');
+}
+export function describeLeselangFilmControl({ runtimeAvailable = false, filmEpisodeAvailable = false } = {}) {
+  const reasons = [];
+  if (runtimeAvailable !== true) reasons.push('runtime_unavailable');
+  if (filmEpisodeAvailable !== true) reasons.push('film_episode_unavailable');
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_FILM_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_FILM_OPERATION_POLICIES.map(({ name, effect }) => ({ name, effect,
+      available: reasons.length === 0, unavailableReasons: [...reasons] })),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+    unmapped: ['author-writes', 'export', 'approval', 'rendering'],
   };
 }
 

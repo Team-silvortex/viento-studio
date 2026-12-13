@@ -270,6 +270,25 @@ try {
   for(const[key,next]of Object.entries(finalRetryValues)){const row=existingRows.find(row=>row.key===key);assert.ok(row);await fill('#'+row.id+'Value',String(next),typeof next==='boolean'?'change':'input');}
   const existingParameters=()=>evaluate("Object.fromEntries(Array.from(document.querySelectorAll('#sceneBehaviorsParameters input[id$=\"Name\"]')).map((row,index)=>[row.value,document.querySelector('#sceneBehaviorsParam'+index+'Value').value]))");
   await applyValues('sceneBehaviorMenuValues',finalRetryValues,existingParameters);assert.deepEqual(await authorTree(author),beforeExisting);
+  // A state edit keeps the original catalog and selects the button for ordering.
+  // Moving away and back must preserve the complete decoded menu source.
+  const beforeOrder = (await existingParameters()).items_json;
+  const originalIds = JSON.parse(beforeOrder).map(item => item.id);
+  assert.equal(originalIds.at(-1), 'retry');
+  await enabled(existingPrefix + 'MoveUp');
+  assert.equal(await value(existingPrefix + 'Order'), 'retry');
+  await click(existingPrefix + 'MoveUp');
+  await enabled(existingPrefix + 'MoveDown');
+  const shifted = JSON.parse((await existingParameters()).items_json);
+  assert.deepEqual(shifted.map(item => item.id), [...originalIds.slice(0, -2), 'retry', originalIds.at(-2)]);
+  assert.deepEqual(shifted.at(-2).values, finalRetryValues);
+  await click(existingPrefix + 'MoveDown');
+  await wait(async () => (await existingParameters()).items_json === beforeOrder, 'existing item source round trip');
+  await enabled(existingPrefix + 'MoveUp');
+  assert.equal(await value(existingPrefix + 'Assembly'), assembly.id);
+  assert.equal(await value(existingPrefix + 'Order'), 'retry');
+  assert.deepEqual(await authorTree(author), beforeExisting);
+  report.steps.push('The reopened menu retained its selection after state insertion. Moving Retry up and back preserved the exact menu text before normal review and save.');
   await enabled('#sceneBehaviorsCheck');await click('#sceneBehaviorsCheck');await enabled('#sceneBehaviorsApply');
   const candidate=await evaluate("document.querySelector('#sceneBehaviorsAfter').textContent"),beforeBindings=bindingBytes(beforeExistingSource),afterBindings=bindingBytes(candidate);
   for(const[id,raw]of Object.entries(beforeBindings))if(id!==behaviors.start.bindingId)assert.equal(afterBindings[id],raw,'unrelated binding bytes unchanged');

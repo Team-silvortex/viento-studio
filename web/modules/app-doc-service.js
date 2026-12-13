@@ -9,6 +9,7 @@ import { SCENE_ANIMATION_TARGETS_API_PATH } from '../../engine/scene-animation-t
 import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
 import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
 import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
+import { FILM_EPISODE_PATH } from '../../engine/film-episode.mjs';
 import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
 import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
 import { SCENE_BEHAVIOR_CREATION_API_PATH } from '../../engine/scene-behavior-creation-contract.mjs';
@@ -19,7 +20,7 @@ import { API_PATHS, API_REQUEST_KEYS, DOC_CAPABILITIES_FIELDS } from '../../scri
 import { fetchJsonApiRequest, fetchTextApiRequest, fetchWithTimeout, makeRequestError, safeParseJsonResponse, withCacheBust } from './app-services.js';
 import { RESOURCE_PACKAGE_API } from '../../engine/resource-package.mjs';
 import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-state.js';
-import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
+import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
@@ -66,6 +67,12 @@ export async function inspectSceneAudioDirectory(payload) {
   }), 45000, t('读取场景音轨'))).payload;
 }
 
+export async function readFilmDirectory(episodeObjectId = null, { signal, verifyAssetIds = [] } = {}) {
+  return (await fetchJsonApiRequest(FILM_EPISODE_PATH, withAuthHeaders({
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ episodeObjectId, ...(verifyAssetIds.length ? { verifyAssetIds } : {}) }), signal,
+  }), 45000, t('单集制作卡'))).payload;
+}
+
 export async function inspectSceneBehaviorReferenceDirectory(payload) {
   return (await fetchJsonApiRequest(SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
@@ -98,9 +105,14 @@ export async function requestProjectBuildDocument(payload) {
 
 export async function requestLeselangControl({ action, ...payload }, { signal } = {}) {
   if (!Object.hasOwn(LESELANG_API_PATHS, action)) throw new TypeError('Unknown Leselang action.');
+  let route = LESELANG_API_PATHS[action];
+  if (action === 'catalog' && Object.keys(payload).length) {
+    if (![LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE].includes(payload.scope) || Object.keys(payload).length !== 1) throw new TypeError('Unknown Leselang catalog scope.');
+    route += '?scope=' + payload.scope;
+  }
   const options = action === 'catalog' ? { signal } : { method: 'POST', signal,
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
-  return (await fetchJsonApiRequest(LESELANG_API_PATHS[action], withAuthHeaders(options), 45000, 'Lese')).payload;
+  return (await fetchJsonApiRequest(route, withAuthHeaders(options), 45000, 'Lese')).payload;
 }
 
 export async function requestWorldCommand(payload) {

@@ -57,6 +57,40 @@ export const LESELANG_ACTION_OPERATIONS = Object.freeze([
   operation('studio.object.actions', { object_id: 'string' }, 'string'),
   operation('studio.object.build_review', { object_id: 'string' }, 'string'),
 ]);
+export const LESELANG_MENU_SCOPE = 'menu-edit';
+export const LESELANG_MENU_OPERATIONS = Object.freeze([
+  operation('studio.behavior.creation.menu.recovery.page', { scene_object_id: 'string', assembly_object_id: 'string', member_scene_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.behavior.creation.menu.recovery.summary', { scene_object_id: 'string', assembly_object_id: 'string', member_scene_id: 'string', instance_id: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.move', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', direction: 'string' }, 'string'),
+  operation('studio.behavior.creation.menu.recover', { scene_object_id: 'string', assembly_object_id: 'string', parameters: 'string', item_id: 'string', instance_id: 'string', mode: 'string' }, 'string'),
+]);
+export const LESELANG_FILM_SCOPE = 'film';
+export const LESELANG_FILM_OPERATIONS = Object.freeze([
+  operation('studio.film.episodes.page', { offset: 'integer' }, 'string_list'),
+  operation('studio.film.episode.summary', { episode_object_id: 'string' }, 'string'),
+  operation('studio.film.episode.diagnostics', { episode_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.shots.page', { episode_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.shot.summary', { episode_object_id: 'string', shot_id: 'string' }, 'string'),
+  operation('studio.film.shot.move', { episode_object_id: 'string', shot_id: 'string', direction: 'string' }, 'string'),
+  operation('studio.film.cuts.page', { episode_object_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.cut.summary', { episode_object_id: 'string', cut_id: 'string' }, 'string'),
+  operation('studio.film.cut.diagnostics', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.clips.page', { episode_object_id: 'string', cut_id: 'string', offset: 'integer' }, 'string_list'),
+  operation('studio.film.clip.summary', { episode_object_id: 'string', cut_id: 'string', clip_id: 'string' }, 'string'),
+  operation('studio.film.cut.create', { episode_object_id: 'string', numerator: 'integer', denominator: 'integer' }, 'string'),
+  operation('studio.film.clip.trim', { episode_object_id: 'string', clip_id: 'string', source_in: 'integer', source_out: 'integer' }, 'string'),
+  operation('studio.film.clip.move', { episode_object_id: 'string', clip_id: 'string', direction: 'string' }, 'string'),
+  operation('studio.film.clip.replace', { episode_object_id: 'string', clip_id: 'string', asset_id: 'string' }, 'string'),
+  operation('studio.film.clip.split', { episode_object_id: 'string', clip_id: 'string', at: 'integer' }, 'string'),
+  operation('studio.film.cut.frame', { episode_object_id: 'string', cut_id: 'string', frame: 'integer' }, 'string'),
+  operation('studio.film.cut.audio.page', { episode_object_id: 'string', cut_id: 'string', frame: 'integer', offset: 'integer' }, 'string_list'),
+]);
+export function leselangWorldReadOperations(scope) {
+  if (scope === LESELANG_ACTION_SCOPE) return LESELANG_ACTION_OPERATIONS;
+  if (scope === LESELANG_MENU_SCOPE) return LESELANG_MENU_OPERATIONS;
+  if (scope === LESELANG_FILM_SCOPE) return LESELANG_FILM_OPERATIONS;
+}
+export const isLeselangWorldReadScope = scope => leselangWorldReadOperations(scope) !== undefined;
 export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.current', {}, 'optional_string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.summary', { job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
@@ -105,13 +139,13 @@ export function captureLeselangArguments(input) {
 export function captureLeselangCatalog(value = {}) {
   const data = captureLeselangRecord(value, [], ['scope']);
   if (!Object.hasOwn(data, 'scope')) return Object.freeze({});
-  if (![LESELANG_TASK_SCOPE, LESELANG_ACTION_SCOPE].includes(data.scope)) invalid();
+  if (data.scope !== LESELANG_TASK_SCOPE && !isLeselangWorldReadScope(data.scope)) invalid();
   return Object.freeze({ scope: data.scope });
 }
 export function captureLeselangRun(value) {
   const scope = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'scope') : undefined;
-  const actionRead = scope?.value === LESELANG_ACTION_SCOPE;
-  if (scope && !actionRead) {
+  const scopedRead = isLeselangWorldReadScope(scope?.value);
+  if (scope && !scopedRead) {
     const data = captureLeselangRecord(value, ['scope', 'source', 'arguments', 'expectedJobId']);
     if (data.scope !== LESELANG_TASK_SCOPE || data.expectedJobId !== null && (typeof data.expectedJobId !== 'string'
       || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.expectedJobId))) invalid();
@@ -119,14 +153,14 @@ export function captureLeselangRun(value) {
       arguments: captureLeselangArguments(data.arguments), expectedJobId: data.expectedJobId });
   }
   const fields = ['source', 'arguments', 'expectedWorldId', 'expectedRevision'];
-  const data = actionRead ? captureLeselangRecord(value, [...fields, 'scope']) : captureLeselangRecord(value, fields, ['allowProposals']);
-  if (actionRead && data.scope !== LESELANG_ACTION_SCOPE) invalid();
+  const data = scopedRead ? captureLeselangRecord(value, [...fields, 'scope']) : captureLeselangRecord(value, fields, ['allowProposals']);
+  if (scopedRead && data.scope !== scope.value) invalid();
   const source = leselangText(data.source, LESELANG_LIMITS.sourceBytes, { nonempty: true });
   const expectedWorldId = leselangText(data.expectedWorldId, 200, { nonempty: true });
   if (typeof data.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(data.expectedRevision)) invalid();
   if (Object.hasOwn(data, 'allowProposals') && typeof data.allowProposals !== 'boolean') invalid();
   return Object.freeze({ source, arguments: captureLeselangArguments(data.arguments), expectedWorldId,
-    expectedRevision: data.expectedRevision, ...(actionRead ? { scope: LESELANG_ACTION_SCOPE } : { allowProposals: data.allowProposals === true }) });
+    expectedRevision: data.expectedRevision, ...(scopedRead ? { scope: data.scope } : { allowProposals: data.allowProposals === true }) });
 }
 export function captureLeselangApply(value) {
   const data = captureLeselangRecord(value, ['proposalId']);

@@ -106,6 +106,7 @@ export async function editorHarness(overrides = {}) {
     createSceneAnimationSourceHost: () => ({ getContext() {}, getSource() {}, getTargets() {}, applyDraft() {} }),
     createSceneAudioSourceHost: () => ({ getContext() {}, getSource() {}, applyDraft() {} }),
     createSceneBehaviorSourceHost: () => ({ getContext() {}, getSource() {}, applyDraft() {} }),
+    setupFilmEpisodeEditor: () => ({ refresh() {}, translate() {} }),
     setupStudioSystem: async () => ({ refreshMedia() {}, updateCapabilities() {}, updateProject() {}, snapshot: () => ({}) }),
     refreshHeroBannerLabels() {},
     toDisplayValue: (value) => String(value ?? ''),

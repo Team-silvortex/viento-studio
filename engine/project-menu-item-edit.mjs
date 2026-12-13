@@ -9,7 +9,7 @@ const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const ID = /^[a-z][a-z0-9_]{0,47}$/;
 const full = (pattern, value) => typeof value === 'string' && pattern.exec(value)?.[0] === value;
 const invalid = (reason, detail) => {
-  throw Object.assign(new TypeError('Expected a valid menu and an explicit, available navigation target.'), {
+  throw Object.assign(new TypeError('Expected a valid menu and an explicit, available item edit.'), {
     errorCode: 'project_menu_item_edit_invalid', reason, ...(detail ? { detail } : {}),
   });
 };
@@ -69,12 +69,34 @@ function location(content, pointer) {
   return range;
 }
 
-/** Inspect scene/retry targets in one complete scene-mode menu. */
-export function inspectProjectMenuTargets(itemsJson, input) {
-  const options = context(record(input, ['sceneIds', 'currentSceneId'])), items = parse(itemsJson, options);
+/** Paused menus can be reordered but have no navigation targets. */
+export function inspectProjectMenuTargets(itemsJson, input, displayMode = 'scene') {
+  const options = context(record(input, ['sceneIds', 'currentSceneId'])), items = parse(itemsJson, { ...options, displayMode });
   const targets = items.flatMap((item, index) => ['scene', 'retry'].includes(item.command)
     ? [Object.freeze({ id: item.id, label: item.label, command: item.command, targetSceneId: item.targetSceneId, index })] : []);
-  return Object.freeze({ items, targets: Object.freeze(targets), canAppend: items.length < PROJECT_MENU_LIMITS.items });
+  return Object.freeze({ items, targets: Object.freeze(targets), canAppend: displayMode === 'scene' && items.length < PROJECT_MENU_LIMITS.items });
+}
+
+// Expose the exact pair of UTF-16 ranges as well as the validated result so
+// first creation can lift the same operation through its enclosing JSON String.
+export function projectMenuItemMovePlan(itemsJson, input, displayMode = 'scene') {
+  const value = record(input, ['itemId', 'direction', 'sceneIds', 'currentSceneId']);
+  const options = { ...context(value), displayMode }, items = parse(itemsJson, options);
+  if (!full(ID, value.itemId)) invalid('item');
+  if (!['up', 'down'].includes(value.direction)) invalid('direction');
+  const index = items.findIndex(item => item.id === value.itemId);
+  if (index < 0) invalid('item');
+  const first = value.direction === 'up' ? index - 1 : index;
+  if (first < 0 || first + 1 >= items.length) invalid('boundary');
+  const left = location(itemsJson, '/' + first), right = location(itemsJson, '/' + (first + 1));
+  const next = itemsJson.slice(0, left.start) + itemsJson.slice(right.start, right.end)
+    + itemsJson.slice(left.end, right.start) + itemsJson.slice(left.start, left.end) + itemsJson.slice(right.end);
+  return Object.freeze({ itemsJson: result(next, options), offsets: Object.freeze([left.start, left.end, right.start, right.end]) });
+}
+
+/** Move by stable ID without reprinting either item or its separator. */
+export function moveProjectMenuItem(itemsJson, input, displayMode = 'scene') {
+  return projectMenuItemMovePlan(itemsJson, input, displayMode).itemsJson;
 }
 
 /** Replace only the selected existing target String token, retaining all other bytes. */

@@ -129,3 +129,34 @@ test('reference selection accepts only exact data and never coerces author value
     assert.throws(() => sceneBehaviorReferenceValue(value, selection), invalid);
   assert.equal(calls, 0);
 });
+
+test('member recovery targets are bounded, frozen data, never getters or an additional reference operation', () => {
+  let reads = 0;
+  const candidate = { instanceId: id(8), name: 'Player', courseBindingId: id(4), healthKey: 'lives', maxHealth: 5 };
+  const input = raw();
+  input.selectedAssembly.members[0].recovery = [{ ...candidate }];
+  const value = catalog(input), row = value.selectedAssembly.members[0].recovery[0];
+  assert.ok(Object.isFrozen(row)); assert.ok(Object.isFrozen(value.selectedAssembly.members[0].recovery));
+  input.selectedAssembly.members[0].recovery[0].maxHealth = 20;
+  assert.deepEqual(row, candidate);
+  assert.throws(() => sceneBehaviorReferenceValue(value, { kind: 'recovery', value: id(4) }), invalid);
+  const other = { ...candidate, instanceId: id(10) };
+  for (const entries of [[], null, [candidate, candidate], [candidate, { ...other, healthKey: 'other' }],
+    [candidate, { ...other, courseBindingId: null }], Array.from({ length: 33 }, () => candidate),
+    ...[{ instanceId: id(77) }, { name: 'Other' }, { name: '\n' }, { name: ' ' }, { name: 'x'.repeat(161) },
+      { courseBindingId: 'invalid' }, { healthKey: null, maxHealth: null, courseBindingId: null },
+      { healthKey: null }, { healthKey: 'constructor' }, { healthKey: 'course.' + id(4) + '.revive' },
+      { maxHealth: null }, { maxHealth: 0 }, { maxHealth: 1.5 }, { maxHealth: 1000001 }, { content: 'private' }]
+      .map(fields => [{ ...candidate, ...fields }])]) {
+    const forged = raw(); forged.selectedAssembly.members[0].recovery = entries;
+    assert.throws(() => catalog(forged), invalid);
+  }
+  for (const target of ['member', 'list', 'row']) {
+    const forged = raw(), member = forged.selectedAssembly.members[0];
+    member.recovery = [{ ...candidate }];
+    const [container, key] = { member: [member, 'recovery'], list: [member.recovery, '0'], row: [member.recovery[0], 'name'] }[target];
+    Object.defineProperty(container, key, { enumerable: true, get() { reads++; return 'Player'; } });
+    assert.throws(() => catalog(forged), invalid);
+  }
+  assert.equal(reads, 0);
+});

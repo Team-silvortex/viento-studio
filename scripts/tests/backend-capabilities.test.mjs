@@ -218,7 +218,7 @@ test('UI support convenience is explicit, operation-specific and fail closed', (
 test('portable middleware executes in an isolated JavaScript realm without host globals', async () => {
   const source = await fs.readFile(new URL('../../engine/backend-capabilities.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source.replace(/^\s*\/\/.*$/gmu, ''), /(?:from\s+['"]node:|\b(?:process|Buffer|window)\b|(?<!\.)\bdocument\b)/u);
-  const [jsonSource, pathSource, cameraSource, hudSource, stateSource, canonicalSource, runtimeSource, navigationSource, retrySource, restartSource, restartCapabilitySource, pauseSource, pauseCapabilitySource, menuSource, menuCapabilitySource] = await Promise.all(['json-source', 'source-path', 'scene-camera2d', 'scene-hud2d', 'project-shared-state', 'canonical-json', 'project-runtime-contracts', 'godot-scene-navigation-scripts', 'godot-scene-retry-script', 'godot-scene-restart-script', 'scene-restart-capability', 'godot-project-pause-script', 'scene-pause-capability', 'godot-project-menu-script', 'scene-menu-capability']
+  const [jsonSource, pathSource, cameraSource, hudSource, stateSource, canonicalSource, runtimeSource, navigationSource, retrySource, restartSource, courseSource, restartCapabilitySource, pauseSource, pauseCapabilitySource, menuSource, menuCapabilitySource] = await Promise.all(['json-source', 'source-path', 'scene-camera2d', 'scene-hud2d', 'project-shared-state', 'canonical-json', 'project-runtime-contracts', 'godot-scene-navigation-scripts', 'godot-scene-retry-script', 'godot-scene-restart-script', 'godot-platformer-course-script', 'scene-restart-capability', 'godot-project-pause-script', 'scene-pause-capability', 'godot-project-menu-script', 'scene-menu-capability']
     .map(name => fs.readFile(new URL(`../../engine/${name}.mjs`, import.meta.url), 'utf8')));
   const script = value => value.replace(/^import[\s\S]*?from ['"][^'"]+['"];?\n/gmu, '').replace(/^export /gm, '');
   const context = vm.createContext({ TextEncoder });
@@ -241,6 +241,7 @@ test('portable middleware executes in an isolated JavaScript realm without host 
       ${script(retrySource)}; return {GODOT_ACTION_SCENE_RETRY_SCRIPT}; })();
     const restartApi = (() => { const {GODOT_ACTION_SCENE_RETRY_SCRIPT} = retryApi;
       ${script(restartSource)}; return {GODOT_ACTION_SCENE_RESTART_SCRIPT}; })();
+    const GODOT_PLATFORMER_COURSE_SCRIPT = (() => { ${script(courseSource)}; return GODOT_PLATFORMER_COURSE_SCRIPT; })();
     const restartCapabilityApi = (() => { const {GODOT_ACTION_SCENE_RESTART_SCRIPT} = restartApi;
       ${script(restartCapabilitySource)}; return {sceneRestartCapabilities}; })();
     const pauseApi = (() => { ${script(pauseSource)}; return {GODOT_ACTION_PROJECT_PAUSE_SCRIPT}; })();

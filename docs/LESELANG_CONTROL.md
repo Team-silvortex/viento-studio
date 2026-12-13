@@ -11,14 +11,14 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-Source **0.3.8** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
+The default World catalog in **0.3.9** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) adds twelve reads and six pure previews. All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
 | Understand saved projects | World summary/error presence; registered capability requirements; object search/paging/provenance; bounded field reads | Detailed diagnostics, complete source, relations/resources |
 | Change fields | One reviewed `property.set` proposal with explicit host apply | Multi-object batches, arbitrary source/property-path writes |
 | First scene behavior | Instance/script/animation and menu-member catalogs, pure clip/menu/scalar edits, one `behavior.create` proposal | Existing behavior editing, script round trip, track/action helpers |
-| First scene physics | Saved creation status and named target pages; one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
+| First scene physics | Saved creation status, motion counts, named targets and one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
 | Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
 | Observe host tasks | Current task, retention, logs, individual diagnostics, plan comparisons, [counts by file](#read-changes-by-file) and [indices by file](#filter-diagnostic-indices-by-source-file) | Task start/cancel, raw event bodies, complete runtime/build results |
@@ -32,7 +32,7 @@ Use the [World command contract](../engine/world-command-contract.mjs) and [loca
 
 The [full from-blank tutorial](FIRST_2D_GAME.md) and [acceptance record](test-results/full-blank-topdown/README.md) now join the ordinary GUI workflow into a complete short collection game. Its **89 real Rust VM runs** read saved identities/directories and compare exact complete pure parameter fragments against the same GUI author context. They produce **no proposal or author write**. Ordinary GUI review/Save publishes the 32 documents; native Godot execution is a separate observation of their saved result.
 
-The existing **32 saved-World operations and three separately granted task reads** remain unchanged, as do worker protocol 4, the official SDK pin, grants and all three reviewed publishers. These results do not map projection/scene/media/audio/animation/camera/HUD creation, input-map/assembly publication, existing-body editing, build start/cancel or export. They do not establish an independently Lese-authored game, a model/assistant, browser Lese WASM or a new native Studio host. The registry is full; further controls need deliberate scopes and effect-specific admission.
+The original authoring check used **32 saved-World operations and three separately granted task reads**. The current [task scope](#host-task-read-scope) has eight reads. Worker protocol 4, the official SDK pin, grants and all three reviewed publishers remain unchanged. These results do not map projection/scene/media/audio/animation/camera/HUD creation, input-map/assembly publication, existing-body editing, build start/cancel or export. They do not establish an independently Lese-authored game, a model/assistant, browser Lese WASM or a new native Studio host. The registry is full; further controls need deliberate scopes and effect-specific admission.
 
 The independent progress foundation below now covers typed scalar reads, identity/version compatibility, diagnostics and cancellation. The local review/apply CLI and the explicitly enabled [Godot run host](GAME_PROGRESS.md#run-a-godot-project-with-progress) can publish through the same store. Lese can inspect a committed slot under its own grant. It cannot initiate a runtime save, replay an uncertain write or recover a slot.
 
@@ -199,7 +199,7 @@ For [selected build review](OBJECT_ACTIONS.md#review-the-selected-build), `studi
 
 ## Game-progress read scope
 
-Source 0.3.6 adds an independent **three-operation** `game-progress` registry: `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The 32 saved-World operations and the [eight task reads in 0.3.8](#host-task-read-scope) have separate registries and grants.
+Source 0.3.6 introduced three reads in the independent `game-progress` registry, `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The 32 saved-World operations and the [eight task reads in 0.3.8](#host-task-read-scope) have separate registries and grants.
 
 The document service enables the scope only when trusted host options bind `gameProgress: {profile, dataRoot?}`. Ordinary startup grants none. Alternatively, use the independent CLI with `--scope game-progress --progress-profile /absolute/profile.json`, optional `--data-root /absolute/player-data`, and `--catalog` or `--source /absolute/program.lese`. A program cannot select paths, another identity or a grant. Exact game/assembly/slot/content identity and inspection revision are checked at entry, callbacks and final verification; `--expected-revision missing` means an absent save, never any unreadable state. Only a ready snapshot exposes keys/typed scalar values; summary retains protected diagnostics.
 
@@ -211,9 +211,21 @@ node scripts/leselang.mjs --scope game-progress \
   --source /absolute/read-score.lese --expected-revision 'sha256:<64 lowercase hex>'
 ```
 
-A changed slot fails the revision check. The read observes durable data and cannot access the live scene, request a save, recover a slot or start a run. The three operations, worker protocol, SDK pin and author publishers stay unchanged. See [result shapes](GAME_PROGRESS.md#lese-read-scope), [storage and failure tests](test-results/game-progress-storage/README.md) and the [separate runtime workflow](test-results/game-progress-runtime/README.md).
+A changed slot fails the revision check. The read observes durable data and cannot access the live scene, request a save, recover a slot or start a run. The three original signatures, worker protocol, SDK pin and author publishers stay unchanged. See [result shapes](GAME_PROGRESS.md#lese-read-scope), [storage and failure tests](test-results/game-progress-storage/README.md) and the [separate runtime workflow](test-results/game-progress-runtime/README.md).
 
 [Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard) uses this read scope unchanged. After the first save, the [windowed test](test-results/topdown-progress/README.md) runs the real Rust VM against that exact revision for `collected` (string of instance IDs) and `health` (number). Both calls return zero proposals. The game chooses New Game or Continue and owns the save request. Saved-World reads can separately inspect the title, controller and sensor sources.
+
+### Read an interrupted save decision
+
+Source 0.3.9 adds a fourth read under `studio.progress.read`. Use a trusted host with the optional `queryProgressRecovery(identity, { signal })` port, or run this program through the CLI above with the same profile and root. Omit `--expected-revision` to let the CLI observe the blocked status. An explicit `missing` still requires an absent save.
+
+```lese
+fn main() = studio.progress.recovery.review()
+```
+
+The JSON string includes the identity, status, committed inspection revision, `recoverable`, `action`, `evidence`, `commitId`, `generation` and `candidateRevision`. A blocked slot has no readable committed revision. A negative review returns null action and candidate fields. The VM receives no candidate values, paths or ability to release a lock.
+
+For a blocked slot, a programmatic run sets `expectedRevision: null` and `expectedStatus: "busy"` or `"interrupted"`. The host checks the current observation at admission, on a recovery read and before returning a verified result. A changed transaction invalidates the read even when the slot still says `busy`. The [storage CLI](GAME_PROGRESS.md#recover-an-interrupted-save) requires its own complete review and an explicit decision. The VM result cannot authorize recovery.
 
 <a id="准备本机执行工具"></a>
 ## Prepare the local execution tool
@@ -371,6 +383,68 @@ fn main(scene: string, assembly: string, parameters: string, target: string) =
 
 The result is complete parameter JSON, never a proposal or author write. Both input/output have the existing 4096-byte bound; other raw source is retained. Callers may put the result in an explicit complete behavior declaration, then separately use the existing `behavior.propose_create` review/apply path. No new proposal capability, publisher, runtime/author format or engine tool is introduced. Missing reference ports report `behavior_references_unavailable` independently of runtime/proposal readiness. [Acceptance](test-results/scene-behavior-create-menu/README.md) distinguishes the real GUI author task, native VM and actual engine checks.
 
+## Film episode scope
+
+Select **Film episodes (read-only)** in Lese control. Discover the registry with `node scripts/leselang.mjs --root <workspace> --scope film --catalog` or `GET /api/leselang?scope=film`. Use the same CLI scope with `--source <program.lese> --expected-revision <revision>`. HTTP runs carry `scope` set to `film`, `expectedWorldId` and `expectedRevision`. Grant `studio.world.read` and omit `allowProposals`. Reads use saved documents and check their revisions. Restart after a conflict.
+
+Every operation has the prefix `studio.film.`. Use the object ID from the directory, independent of the author label such as `EP01`. Offsets, frame values and frame rate components are integers. Offsets and frames start at zero. Other arguments are strings.
+
+| Operation and arguments | Result |
+| --- | --- |
+| `episodes.page(offset)` | List of saved episode object IDs |
+| `episode.summary(episode_object_id)` | JSON string with source revision, episode identity, dimensions, estimate, budget and counts |
+| `episode.diagnostics(episode_object_id, offset)` | List of JSON strings containing issue code and field path |
+| `shots.page(episode_object_id, offset)` | Shot IDs in saved order |
+| `shot.summary(episode_object_id, shot_id)` | JSON string with zero-based index, shot and its cues |
+| `shot.move(episode_object_id, shot_id, direction)` | Pure preview of the complete source with one adjacent move, `up` or `down` |
+
+The [timeline](FILM_TIMELINE.md) operations below also use `studio.film.`. Every call starts with `episode_object_id`. A blank `cut_id` selects the active version. Use the exact clip ID for editing, since several clips can share a shot ID.
+
+| Operation and remaining arguments | Result |
+| --- | --- |
+| `cuts.page(offset)` | Saved version IDs in creation order |
+| `cut.summary(cut_id)` | JSON with parent ID, active flag, time base, plan status, source revision, frame and clip counts, issues and cue counts when available |
+| `cut.diagnostics(cut_id, offset)` | JSON issue strings with code and path, including plan errors when blocked |
+| `clips.page(cut_id, offset)` | Clip IDs in sequence order |
+| `clip.summary(cut_id, clip_id)` | JSON with the clip, shot and media identity, source range and timeline frames |
+| `cut.create(numerator, denominator)` | Preview a new cut from the saved plan, including the first clip |
+| `clip.trim(clip_id, source_in, source_out)` | Preview a half-open source frame range |
+| `clip.move(clip_id, direction)` | Preview one adjacent move using `up` or `down` |
+| `clip.replace(clip_id, asset_id)` | Preview a registered image or video replacement, or an empty ID for a placeholder |
+| `clip.split(clip_id, at)` | Preview both parts at an absolute interior source frame |
+| `cut.frame(cut_id, frame)` | JSON with cut revision context, shot and clip ID, source and sequence position, media identity and count of recorded cues active at that frame |
+| `cut.audio.page(cut_id, frame, offset)` | JSON strings with cue, clip, kind, audio asset ID, recording offset and remaining seconds in the clip |
+
+These last two reads use the [sequence preview](FILM_TIMELINE.md#play-across-clips) model. Supply a zero-based integer `frame` strictly below `totalFrames`. A cue is active at its exact onset and excluded at its end. Results describe scheduled intent, independent of device availability or duration of the decoded file. Neither query moves the live playhead, starts audio or writes a file. Stale plans and unavailable clip references must be corrected first.
+
+The five timeline previews return a bounded JSON summary and the affected clips. Each call starts from saved state. Previews do not accumulate or write a version. A stale plan requires regeneration. A blocked plan needs corrections before editing. The [timeline verification](test-results/film-timeline/README.md) compares these reads and previews to saved GUI edits.
+
+Pages return `string_list` values with up to 64 entries. Scalar results have a 4096-byte limit. An oversized draft fails explicitly. The operation never returns a truncated replacement. The caller can inspect the order and preview a move. To change the file, use the [episode editor](FILM_SHORTS.md), review the draft and save normally. Film scope provides no grant for writing, exporting, reviewing or publishing. See [verification](test-results/film-shorts/README.md).
+
+## Menu edit scope
+
+In **Lese control**, choose **Menu editing (read-only)**. The console keeps a separate source and arguments draft per scope. Switching drops the previous report and proposal. The [menu editor](PROJECT_MENU.md#configure-character-recovery) and this scope share the directory and parameter rules.
+
+Use `node scripts/leselang.mjs --root <workspace> --scope menu-edit --catalog` or `GET /api/leselang?scope=menu-edit`. A run uses `scope: "menu-edit"`, `expectedWorldId` and `expectedRevision`. The CLI reads the World identity at the selected root and accepts `--expected-revision`. These operations require `studio.world.read`. Omit `allowProposals`. The scope has no Apply operation.
+
+Every operation below has prefix `studio.behavior.creation.menu.` and starts with `scene_object_id` and `assembly_object_id`. Use the scene that owns the menu. All arguments are strings except the integer page offset.
+
+| Operation | Remaining arguments | Result |
+| --- | --- | --- |
+| `recovery.page` | `member_scene_id`, `offset` | A `string_list` of eligible instance IDs for that member |
+| `recovery.summary` | `member_scene_id`, `instance_id` | JSON string with `instanceId`, `name`, `courseBindingId`, `healthKey` and `maxHealth`. Unavailable capabilities have null fields. |
+| `recover` | `parameters`, `item_id`, `instance_id`, `mode` | Complete parameters with `health`, `checkpoint` or `both` merged into the button's overrides |
+| `move` | `parameters`, `item_id`, `direction` | Complete parameters after one adjacent move `up` or `down` |
+
+```lese
+fn main(scene: string, assembly: string, parameters: string, player: string) =
+  studio.behavior.creation.menu.recover(
+    scene_object_id: scene, assembly_object_id: assembly, parameters: parameters,
+    item_id: "retry", instance_id: player, mode: "both")
+```
+
+Pass the returned parameter string to the next edit at the same revision. Review the final fragment through the normal behavior workflow. Neither edit saves author data. Invalid members, incompatible modes, moves beyond either end, stale revisions and oversized results fail without a proposal. See the [editor and native worker checks](test-results/menu-recovery-order/README.md).
+
 ## First physics creation
 
 The first-physics slice appends three operations without changing the existing worker, SDK, profile, source formats or the preceding 29 signatures/grants:
@@ -385,7 +459,39 @@ The two reads use `studio.world.read`; publication uses the distinct `studio.phy
 
 The ordinary domain preview validates all bodies/target membership, source paths, source/object/World revisions and both relationships. VM exit, grant and saved-state verification must pass before a proposal appears. **Lese control** displays complete JSON and both registration changes; only a separate host apply of its ID publishes the same recoverable three-file transaction as GUI Save. No program-callable apply exists. The one-proposal-per-run limit covers property, behavior and physics together; an unknown apply consumes the proposal and must be checked by rereading.
 
-Existing 4 KiB String/aggregate budgets remain. Pages retain original target order and reject oversized complete entries/results rather than truncating them. A valid 128-body GUI source may exceed the VM source/result budget; a large-scene batch publisher is not implemented. Complete first-create JSON may contain any currently admitted native physics fields, including existing motion fields; this slice verifies the basic character/sensor route and adds no structured gravity/platform helpers. Existing physics editing and wider engine automation remain unmapped. The SDK's fixed 32-operation saved-World registry is now full; task reads keep their own separate scope. See [authoring guide](SCENE_PHYSICS2D.md#lese-first-creation) and [scoped acceptance](test-results/scene-physics2d-multibody-creation/README.md).
+Existing 4 KiB String/aggregate budgets remain. Pages retain original target order and reject oversized complete entries/results rather than truncating them. A valid 128-body GUI source may exceed the VM source/result budget; a large-scene batch publisher is not implemented. Complete first-create JSON can include `characterMotion`, `oneWay` and either axis of `platformMotion`. A platformer character needs explicit `collisionResponse: "slide"` in this JSON. Existing physics editing and wider engine automation remain unmapped. The SDK's fixed 32-operation saved-World registry is now full; task reads keep their own separate scope. See [authoring guide](SCENE_PHYSICS2D.md#lese-first-creation) and [scoped acceptance](test-results/scene-physics2d-multibody-creation/README.md).
+
+Source 0.3.9 extends `studio.physics2d.creation.summary` without allocating another World operation. `featureVersions` maps `collisionResponse`, `characterMotion`, `oneWay`, `horizontal` and `vertical` to their first supported document versions (2–6). On a saved manifest, `manifest.schemaVersion` records the actual format. `manifest.motionCounts` counts bodies with gravity, one-way collision, horizontal travel and vertical travel. A one-way moving box contributes to two counts. These fields describe data formats. Check backend support separately in the project plan.
+
+For example, pass the saved scene UUID as `scene`.
+
+```lese
+fn main(scene: string) = studio.physics2d.creation.summary(scene_object_id: scene)
+```
+
+In [Sky Crossing](SCENE_PHYSICS2D.md#build-a-crossing-from-blank), schema 6 has counts `{"characterMotion":1,"oneWay":1,"horizontal":1,"vertical":1}`. The host checks the saved source digest before reporting counts. If the extended summary exceeds 4,096 UTF-8 bytes, it omits all new fields together and returns the complete original summary if that fits. Treat missing counts as unknown. A result that still exceeds the limit fails explicitly. [Browser and native worker verification](test-results/from-blank-platformer/README.md) covers creation, exact readback and the scope limits.
+
+### Platformer course parameters
+
+Before the first behavior save, read `studio.behavior.creation.instance.summary` and `studio.behavior.creation.source.summary` for the chosen character and the saved [course starter](SCENE_BEHAVIORS.md#author-a-platformer-course). The saved script revision and ten defaults identify the editable interface. Supply the complete draft parameter fragment as the second argument.
+
+```lese
+fn main(scene: string, parameters: string) = studio.behavior.creation.parameters.set(scene_object_id: scene, parameters: parameters, parameter: "spawn_x", value_type: "number", value: "296")
+```
+
+The returned fragment preserves the other fields. Recheck the whole binding before proposing `studio.behavior.propose_create`. Apply remains an explicit host action with its own grant and revision checks. After saving, use `studio.object.summary` and `studio.object.source_location` on the behavior document. In the [recorded example](test-results/platformer-course/README.md), `/bindings/0/instanceId`, `/bindings/0/implementation/sourceObjectId` and `/bindings/0/parameters/spawn_x` resolve to the exact saved literals. Use the actual binding index for other projects.
+
+This workflow uses existing operations and permissions. The worker reads saved author data and prepares edits. Godot owns the live player, session checkpoint and scene transitions.
+
+### Character health parameters
+
+Use the [same first-binding flow](#platformer-course-parameters) with the saved `godot-character-health` script. Check the selected instance and source revision, fill the six declared defaults and edit the draft. For a two-point character the worker call is
+
+```lese
+fn main(scene: string, parameters: string) = studio.behavior.creation.parameters.set(scene_object_id: scene, parameters: parameters, parameter: "max_health", value_type: "number", value: "2")
+```
+
+Review the result before proposing creation. After an explicit apply, check the saved instance, script and each parameter via `studio.object.source_location`. The [native worker test](test-results/character-health/README.md) verifies the same behavior bytes as the browser, refuses changed script revisions and revoked grants, and leaves a cancelled proposal unwritten. That check covers the health binding. The [complete editor run](test-results/full-blank-platformer/README.md) independently recreated all seven bindings. Lese matched 19 parameter changes, one menu addition and one retry state edit. The restored project also verified the saved assembly selection and four task summaries. The editor performed the writes. Live health, sound and animation remain Godot operations. No new control operation or permission is required.
 
 <a id="运行提案与应用的边界"></a>
 ## Run, proposal, and apply boundaries

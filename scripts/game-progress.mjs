@@ -10,7 +10,7 @@ import { validateGameProgressSaveProposal } from '../engine/game-progress.mjs';
 import { createGameProgressStore } from './adapters/node-game-progress.mjs';
 import { createHash } from 'node:crypto';
 const digest = text => createHash('sha256').update(text).digest('hex');
-const invalid = () => Object.assign(new Error('Use an explicit inspect, review or apply command with its documented inputs.'), { errorCode: 'game_progress_cli_invalid' });
+const invalid = () => Object.assign(new Error('Use inspect, review, apply, review-recovery or apply-recovery with its documented inputs.'), { errorCode: 'game_progress_cli_invalid' });
 async function jsonFile(file, maximum) {
   if (typeof file !== 'string' || !path.isAbsolute(file)) throw invalid();
   const handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
@@ -33,13 +33,26 @@ export async function runGameProgressCommand(argv, { signal } = {}) {
   for (const token of tokens) if (token.kind === 'option') { if (seen.has(token.name)) throw invalid(); seen.add(token.name); }
   const allowed = {
     inspect: ['command', 'profile', 'data-root'],
+    'review-recovery': ['command', 'profile', 'data-root'],
+    'apply-recovery': ['command', 'profile', 'data-root', 'review'],
     review: ['command', 'profile', 'data-root', 'entries', 'expected-revision', 'commit-id'],
     apply: ['command', 'profile', 'data-root', 'review'],
   }[values.command];
   if (!allowed || Object.keys(values).some(key => !allowed.includes(key)) || !values.profile) throw invalid();
-  if (values.command === 'review' && (!values.entries || values['expected-revision'] === undefined) || values.command === 'apply' && !values.review) throw invalid();
+  if (values.command === 'review' && (!values.entries || values['expected-revision'] === undefined) || ['apply', 'apply-recovery'].includes(values.command) && !values.review) throw invalid();
   const profile = await jsonFile(values.profile, 65536), store = createGameProgressStore({ profile, ...(values['data-root'] !== undefined ? { dataRoot: values['data-root'] } : {}) });
   if (values.command === 'inspect') return { ok: true, snapshot: await store.read({ signal }) };
+  if (values.command === 'review-recovery') return { ok: true, review: await store.reviewRecovery({ signal }) };
+  if (values.command === 'apply-recovery') {
+    const receipt = await jsonFile(values.review, 196608);
+    if (!receipt || Object.keys(receipt).sort().join(',') !== 'ok,review' || receipt.ok !== true || receipt.review?.recoverable !== true) throw invalid();
+    const review = await store.reviewRecovery({ signal });
+    if (!review.recoverable || canonicalJson(review) !== canonicalJson(receipt.review)) {
+      throw Object.assign(new Error('The recovery review no longer matches this slot. Inspect it again.'), { errorCode: 'game_progress_recovery_changed' });
+    }
+    const result = await store.applyRecovery({ review, signal });
+    return { ok: result.outcome === 'recovered', ...result };
+  }
   if (values.command === 'review') {
     const entries = await jsonFile(values.entries, 65536), expectedRevision = values['expected-revision'] === 'missing' ? null : values['expected-revision'];
     const proposal = await store.reviewSave({ expectedRevision, entries, ...(values['commit-id'] ? { commitId: values['commit-id'] } : {}), signal });

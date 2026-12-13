@@ -55,7 +55,7 @@ test('first menu is exact-capability and official-contract gated and never reads
   }
 });
 
-test('scene mode and existing unique String items_json are required without repairing manual JSON', async t => {
+test('a recognized mode and existing unique String items_json are required without repairing manual JSON', async t => {
   for (const content of ['{}', '{"items_json":"[]","display_mode":"overlay"}', '{"items_json":1,"display_mode":"scene"}', '{"items_json":"[]","display_mode":"scene","items_json":"[]"}', '{"items_json":"[]","display_mode":"scene","nested":{}}', '{"items_json":']) {
     const h = await helperFixture(t, { context: { content } }); assert.equal(h.el('Load').disabled, true); h.el('Load').dispatch('click'); await settle(); assert.equal(h.reads.length, 0); assert.equal(h.state.content, content); assert.equal(h.approved(), true);
   }
@@ -239,5 +239,63 @@ test('actual first-create parent revokes review only after effective typed state
   const h = await parentFixture(t); h.set('Parameters', stateParameters()); await h.click('Check'); const before = h.el('Parameters').value; await h.load();
   const value = suffix => h.element('sceneBehaviorCreateMenuValues' + suffix); value('Select').value = 'again'; value('Select').dispatch('change'); value('Load').click(); await settle(); assert.equal(h.el('Save').disabled, false);
   value('Row1Value').value = '5'; value('Row1Value').dispatch('input'); assert.equal(h.el('Parameters').value, before); assert.equal(h.el('Save').disabled, false); value('Apply').click(); await settle(); assert.equal(h.el('Save').disabled, true); const changed = h.el('Parameters').value; assert.notEqual(changed, before);
-  await h.click('Check'); assert.equal(h.el('Save').disabled, false); await h.click('Save'); assert.equal(h.commands.at(-1).mode, 'apply'); assert.equal(JSON.parse(JSON.parse(h.commands.at(-1).content).bindings[0].parameters.items_json)[0].values.health, 5);
+  assert.equal(h.menu('Assembly').value, id(20)); assert.equal(h.menu('Order').value, 'again');
+  assert.equal(h.menu('Order').children[1].textContent, '2. Restart · restart');
+  h.menu('MoveDown').click(); await settle(); assert.equal(h.reads.length, 4);
+  await h.click('Check'); assert.equal(h.el('Save').disabled, false); await h.click('Save');
+  assert.equal(h.commands.at(-1).mode, 'apply');
+  const items = JSON.parse(JSON.parse(h.commands.at(-1).content).bindings[0].parameters.items_json);
+  assert.equal(items[1].id, 'again'); assert.equal(items[1].values.health, 5);
+});
+
+test('actual first-menu editor moves the exit button, requires review again, and saves that exact order', async t => {
+  const h = await parentFixture(t); await h.click('Check'); await h.load();
+  assert.deepEqual(h.menu('Order').children.map(option => option.value), ['start', 'resume']);
+  assert.equal(h.menu('MoveUp').disabled, true); h.select('Order', 'resume');
+  assert.equal(h.menu('MoveDown').disabled, true); assert.equal(h.el('Save').disabled, false);
+  h.menu('MoveUp').click(); await settle();
+  assert.equal(h.el('Save').disabled, true); assert.equal(h.commands.length, 1);
+  assert.equal(h.menu('Assembly').value, id(20)); assert.equal(h.menu('Order').value, 'resume');
+  assert.equal(h.menu('MoveUp').disabled, true); assert.equal(h.menu('MoveDown').disabled, false);
+  assert.deepEqual(h.menu('Order').children.map(option => option.value), ['resume', 'start']);
+  await h.click('Check'); await h.click('Save');
+  assert.equal(h.commands.at(-1).mode, 'apply');
+  const items = JSON.parse(JSON.parse(h.commands.at(-1).content).bindings[0].parameters.items_json);
+  assert.deepEqual(items.map(item => item.command), ['finish', 'scene']);
+});
+
+test('fresh order keeps selection and unfinished navigation fields but protects unapplied values and stale review', async t => {
+  const h = await helperFixture(t, { context: { content: stateParameters() } }); await stateLoad(h);
+  h.select('Order', 'restart'); h.select('NewLabel', 'Draft label'); h.select('Command', 'retry');
+  assert.equal(h.el('MoveUp').disabled, false); stateInput(h, 'Row1Value', '7');
+  for (const suffix of ['Load', 'Assembly', 'Order', 'MoveUp', 'Append']) assert.equal(h.el(suffix).disabled, true, suffix);
+  h.el('MoveUp').dispatch('click'); h.el('Load').dispatch('click'); h.language('ja'); await settle();
+  assert.equal(h.el('ValuesRow1Value').value, '7'); assert.equal(h.reads.length, 2); assert.equal(h.approved(), true);
+  h.el('ValuesDiscard').click(); h.el('MoveUp').click(); await settle();
+  assert.equal(h.approved(), false); assert.equal(h.el('Order').value, 'restart'); assert.equal(h.el('NewLabel').value, 'Draft label');
+  assert.equal(h.el('Command').value, 'retry'); h.el('MoveDown').click(); await settle();
+  assert.equal(h.state.content, stateParameters()); assert.equal(h.reads.length, 4);
+});
+
+test('first-menu moves ignore stale membership, owner replacement, detached buttons and selection ABA', async t => {
+  for (const mode of ['directory', 'owner', 'detached', 'selection']) {
+    const wait = deferred(), h = await helperFixture(t, { read: (r, n) => n === 3 ? wait.promise : directory(r.assemblyObjectId) });
+    await h.load(); await h.assembly(); h.el('MoveDown').click(); await settle();
+    const raw = directory(id(20));
+    if (mode === 'directory') raw.selectedAssembly.members[1].sourceRevision = revision('changed');
+    if (mode === 'owner') { h.state.session = {}; h.controller.refresh(); }
+    if (mode === 'detached') h.el('MoveDown').remove();
+    if (mode === 'selection') { h.select('Order', 'resume'); h.select('Order', 'start'); }
+    wait.resolve(raw); await settle(); assert.equal(h.applied.length, 0, mode); assert.equal(h.approved(), true);
+  }
+});
+
+test('first paused menu reorders resume and finish without exposing or accepting scene navigation edits', async t => {
+  const items = '[{"id":"exit","label":"Exit","command":"finish"},{"id":"back","label":"Back","command":"resume"}]';
+  const content = JSON.stringify({ items_json: items, display_mode: 'paused' });
+  const h = await helperFixture(t, { context: { content } }); await h.load(); await h.assembly();
+  assert.equal(h.el('Target').disabled, true); assert.equal(h.el('Append').hidden, true);
+  h.el('Append').dispatch('click'); h.el('Use').dispatch('click'); await settle(); assert.equal(h.reads.length, 2);
+  h.el('MoveDown').click(); await settle(); assert.equal(h.applied.length, 1);
+  assert.deepEqual(JSON.parse(JSON.parse(h.state.content).items_json).map(item => item.command), ['resume', 'finish']);
 });

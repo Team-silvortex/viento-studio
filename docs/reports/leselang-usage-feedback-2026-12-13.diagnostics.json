@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-13",
+  "scope": "Viento Studio 0.3.8 working tree, protocol 4, lese.operations. In-memory read-only host. No app data, file mutations or upstream 0.4.0 execution.",
+  "baseCommit": "693f77419874c5034b7994b703ee3c22b561c75b",
+  "node": "v24.21.0",
+  "pin": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "sourceSha256": {
+    "engine/leselang-control.mjs": "635039f231acd1232c47f731a093886f96725c533c9509cb34aff9c493043e5f",
+    "engine/leselang-progress-control.mjs": "ed8b44072ac5b670058d7fdfb2812c3aba85847ea53364b705df7b42a0369b90",
+    "engine/build-diagnostic-changes.mjs": "a1a0d4cca192ffb388ab3314812f3e34b838fcdb9b38ae564d47ba31f05a11a1",
+    "scripts/lib/leselang-progress-service.mjs": "db7c0d92ded94cb3be28a3b12384b545d2715424908e69841b4a72d136b9a680",
+    "scripts/lib/leselang-runtime.mjs": "e1cb44c37b41c323a5ca5d7c1e29890d9c0c3afaac4f116184bd99bed238567e",
+    "scripts/vendor/leselang/node/index.js": "0a3d5dd030e10a90c861e182f08a43832cf8cd4717c6c63e347e5244ffc6a40a",
+    "scripts/vendor/leselang/operations/index.js": "629aeac2d7e5bd5f26cafe5a0a10bf866d5ea373644d69201434f949b79bea24"
+  },
+  "registries": {
+    "world": {
+      "declarations": 32,
+      "result": "accepted"
+    },
+    "host-task": {
+      "declarations": 8,
+      "result": "accepted"
+    },
+    "object-actions": {
+      "declarations": 2,
+      "result": "accepted"
+    },
+    "game-progress": {
+      "declarations": 4,
+      "result": "accepted"
+    },
+    "world-plus-one": {
+      "declarations": 33,
+      "result": "invalid_operation_array"
+    }
+  },
+  "programs": [
+    {
+      "label": "review",
+      "source": "fn main() = studio.progress.recovery.review()",
+      "driftAt": null,
+      "observationReads": 3,
+      "dispatches": [
+        "studio.progress.recovery.review"
+      ],
+      "result": "verified",
+      "effects": 1,
+      "proposals": 0,
+      "fields": [
+        "format",
+        "schemaVersion",
+        "identity",
+        "status",
+        "revision",
+        "recoverable",
+        "action",
+        "evidence",
+        "commitId",
+        "generation",
+        "candidateRevision"
+      ]
+    },
+    {
+      "label": "different-scope",
+      "source": "fn main() = studio.task.current()",
+      "driftAt": null,
+      "observationReads": 1,
+      "dispatches": [],
+      "carrier": "node_worker_failed: catalog expression operation signature rejected",
+      "result": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_worker_failed",
+          "message": "The Leselang progress read did not complete."
+        }
+      ]
+    },
+    {
+      "label": "typo",
+      "source": "fn main() = studio.progress.recovery.reveiw()",
+      "driftAt": null,
+      "observationReads": 1,
+      "dispatches": [],
+      "carrier": "node_worker_failed: catalog expression operation signature rejected",
+      "result": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_worker_failed",
+          "message": "The Leselang progress read did not complete."
+        }
+      ]
+    },
+    {
+      "label": "wrong-type",
+      "source": "fn main() = studio.progress.value.read(key: 1)",
+      "driftAt": null,
+      "observationReads": 1,
+      "dispatches": [],
+      "carrier": "node_worker_failed: catalog expression control source rejected",
+      "result": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_worker_failed",
+          "message": "The Leselang progress read did not complete."
+        }
+      ]
+    },
+    {
+      "label": "changed-on-callback",
+      "source": "fn main() = studio.progress.recovery.review()",
+      "driftAt": 2,
+      "observationReads": 2,
+      "dispatches": [
+        "studio.progress.recovery.review"
+      ],
+      "carrier": "node_worker_failed: JavaScript uncertain: operation_failed",
+      "result": "leselang_execution_failed",
+      "diagnostics": [
+        {
+          "code": "leselang_progress_changed",
+          "message": "Saved progress changed; read its identity and revision again."
+        }
+      ]
+    },
+    {
+      "label": "changed-before-delivery",
+      "source": "fn main() = studio.progress.recovery.review()",
+      "driftAt": 3,
+      "observationReads": 3,
+      "dispatches": [
+        "studio.progress.recovery.review"
+      ],
+      "result": "leselang_progress_changed"
+    }
+  ],
+  "sizes": {
+    "method": "Synthetic receipts matching scripts/tests/leselang-task-service.test.mjs. UTF-8 bytes of complete JSON.stringify(value). Host functions only, no transport overhead or VM timing.",
+    "twoRows": {
+      "encodedBytes": 4569,
+      "nextOffset": null,
+      "status": "leselang_scalar_limit",
+      "message": "This result exceeds the 4096-byte operation budget; request a smaller directory entry."
+    },
+    "pages": [
+      {
+        "encodedBytes": 2411,
+        "nextOffset": 1,
+        "status": "accepted"
+      },
+      {
+        "encodedBytes": 2414,
+        "nextOffset": null,
+        "status": "accepted"
+      }
+    ],
+    "oversizedRow": {
+      "encodedBytes": 4514,
+      "nextOffset": null,
+      "status": "leselang_scalar_limit",
+      "message": "This result exceeds the 4096-byte operation budget; request a smaller directory entry."
+    },
+    "indices": {
+      "encodedBytes": 4400,
+      "status": "leselang_scalar_limit",
+      "message": "This result exceeds the 4096-byte operation budget; request a smaller directory entry."
+    }
+  },
+  "repeated": "Two independent runs returned identical captured observations. Each run used six separate calls to the native worker via the Viento progress service.",
+  "discovery": {
+    "legacyDescribe": {
+      "flag": "--describe",
+      "exitCode": 0,
+      "profile": "javascript.registered"
+    },
+    "scalarDescribe": {
+      "flag": "--describe-operations",
+      "exitCode": 1,
+      "observation": "The pinned binary printed usage. No scalar capability manifest was returned."
+    }
+  },
+  "fixture": {
+    "scope": "game-progress",
+    "capability": "studio.progress.read",
+    "expectedStatus": "busy",
+    "expectedRevision": null,
+    "hostRead": "Synthetic review with action publish, generation 2, owner evidence b repeated 64 times as a sha256 digest. For drift cases only, replace b by c on the numbered review read. No storage or write port was provided.",
+    "carrier": "Captured at createNodeOperationHost.execute, before Viento progress error handling. Registry construction used inert handlers. The 33rd entry was studio.object.actions.",
+    "measurements": "Use sourcesReceipt and indexReceipt from scripts/tests/leselang-task-service.test.mjs with the actual diagnosticSourcesPage and leselangJson host functions. The two-row case uses 春 × 700 and 空 × 700, one issue each. The single-row case uses 文 × 1400. The index list combines 文 × 1070 with 0..255. Paths are synthetic strings."
+  },
+  "regression": {
+    "runner": "node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-task-service.test.mjs scripts/tests/leselang-progress-service.test.mjs",
+    "env": "VIENTO_LESELANG_TEST_WORKER points at the pinned Rust worker",
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      "progress discovery needs no World capture, worker launch or value exposure",
+      "missing host port and default or non-true independent grants never read progress",
+      "entry matches all four identity fields and an exact revision before VM creation",
+      "host snapshots reject raw bytes paths duplicate keys and accessors without execution",
+      "callbacks and final receipt reject status or value drift even with the same revision",
+      "scope final verification and live progress policy remain authoritative",
+      "standalone and shared host serialize scope runs without reading author World or tasks",
+      "consumer cancellation abandons a pending read and releases admission without cancelling a store task",
+      "disposal during pending host creation closes the late host exactly once without execution",
+      "host failures expose controlled progress errors without local paths or raw bytes",
+      "native Rust VM reads summary keys and complete typed false zero empty and Unicode values",
+      "native nonready summary diagnoses but keys and values never become empty save data",
+      "native operation admission rejects World and host task reads including cold branches before callbacks",
+      "native complete scalar JSON overflow fails without truncating a stored value",
+      "explicit local progress CLI catalog uses a whitelist profile and no World root",
+      "native local progress CLI pins a reviewed saved slot and preserves author profile and program bytes",
+      "known nonready discovery leaves diagnostic summary available and marks keys and values unavailable",
+      "a read-only carrier close error does not hide a verified result or wedge future admission",
+      "native VM callback cancellation and grant loss abandon only reads and publish no late result",
+      "recovery review requires an explicit blocked status, trusted port and live grant",
+      "recovery rejects malformed and unbound host reviews without forwarding local details",
+      "native recovery review returns only pinned metadata and never exposes a candidate as loaded",
+      "native recovery review rejects a different interrupted publication between admission, callback and final result",
+      "consumer cancellation, disposal and grant loss cannot publish a late recovery read",
+      "native progress CLI keeps an unknown writer and distinguishes a blocked slot from missing",
+      "task discovery needs no World capture, worker launch or author publication",
+      "hosts without the shared task port advertise unavailable rather than a fabricated empty job",
+      "strict task-read policy denies discovery reads and run admission independently of World grants",
+      "native Rust VM: current summary logs read one exact host task and preserve complete author bytes",
+      "native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds",
+      "native logs never round a u64 cursor or split a surrogate pair at page edges",
+      "native no-job read returns none and a new owner before verification invalidates it",
+      "native wrong or replaced job IDs never read another output owner",
+      "native final verification binds job backend build snapshot and kind while allowing live state advancement",
+      "native task scope cannot execute World or proposal operations and World scope cannot gain task authority",
+      "native Rust compiler refuses a lost task grant before any operation callback",
+      "native pending task reads cancel only their VM consumer and do not cancel the execution job",
+      "native disposal and policy revocation during a read publish no late result",
+      "native malformed receipts and failed application verification do not publish a task report",
+      "native task summaries omit full plans raw event records and game/runtime state",
+      "native plan observations keep absent admitted build IDs stable when a result plan appears",
+      "native terminal job output may drain without granting job-cancellation authority",
+      "native task diagnostic retains the assembly target and separate member location without raw output",
+      "native task diagnostic rejects invalid indexes, missing rows and changed identities before publication",
+      "a cancelled or denied native diagnostic read never cancels a task or issues an author command",
+      "native task comparison checks both plan identities and validates a complete bounded partition",
+      "native diagnostic changes reject stale jobs, mismatched or partial receipts and ineligible tasks",
+      "native source summaries page over one owned comparison including unlocated and resolved-only rows",
+      "native source summaries preserve full UTF-8 paths when the byte budget shortens a page",
+      "native source summaries reject invalid offsets, stale identities and malformed receipts",
+      "native diagnosticChanges discards cancelled or denied reads without changing either plan",
+      "native diagnosticSources discards cancelled or denied reads without changing either plan",
+      "native diagnostic navigator binds the requested group and severity to the current task without exposing source",
+      "native source navigation returns exact paths and whole lists within the VM byte budget",
+      "native source navigation rejects empty or malformed paths before reading and rejects missing or mismatched response paths",
+      "native diagnostic navigation rejects unsupported filters and tasks before reading the diagnostic list",
+      "native diagnostic navigation rejects stale tasks, changed filters and malformed index lists",
+      "cancelled or denied navigation preserves the task and author source without a path",
+      "cancelled or denied navigation preserves the task and author source with a path"
+    ]
+  }
+}

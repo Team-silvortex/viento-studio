@@ -26,18 +26,35 @@ For a new behavior, Studio offers this helper **before the first Save**, using t
 
 Select an official menu binding, fill three String parameters, explicitly choose scene mode. **Connect menu buttons by scene name** uses saved scene/assembly catalog:
 
-1. **Read menu target catalog**, explicitly choose an assembly containing current scene; no automatic first selection.
+1. **Load menu targets**, explicitly choose an assembly containing current scene; no automatic first selection.
 2. For an existing scene/retry item choose item and a different target member, **Fill selected button target**. Preserve command/label/values.
 3. To append, enter unique ID/label, scene or retry, target; **Append navigation button**. New retry explicitly has values:{}; use the typed state-value editor below to enter actual score/health overrides, with no inferred defaults.
 4. Only items_json input changes; Check → full Review → Apply draft → normal Save. Read/select/cancel does not modify parameters/review, changed value requires review again.
 
-Before fill reread/check current scene source and complete catalog. Interface recognition uses current session; final behavior check revalidates all script dependencies. Changed source/binding/parameter/assembly/revision preserves input and requires reread. Invalid JSON/missing-duplicate parameters/paused mode stay manual, no automatic repairs. Target edit changes exactly one String token; append preserves every existing byte, escapes/number spelling/newlines/initial values. All item/String/byte limits still apply. No new execution grant/host action/protocol; generic String-reference helper stays independent. See [target-authoring evidence](test-results/menu-target-authoring/README.md).
+Before fill reread/check current scene source and complete catalog. Interface recognition uses current session; final behavior check revalidates all script dependencies. Changed source/binding/parameter/assembly/revision preserves input and requires reread. Invalid JSON or missing or duplicate parameters need manual repair. Navigation targets require scene mode. Target edit changes exactly one String token; append preserves every existing byte, escapes/number spelling/newlines/initial values. All item/String/byte limits still apply. No new execution grant/host action/protocol; generic String-reference helper stays independent. See [target-authoring evidence](test-results/menu-target-authoring/README.md).
+
+## Configure character recovery
+
+Both new and existing official menus support recovery. Save the destination scene's 2D character body and official Godot course or health behavior first. Load the menu targets, select the assembly and follow these steps.
+
+1. Under **Menu state initial values**, choose a retry or restart button and select **Load current button values**. Retry lists characters in the destination scene. Restart uses the current scene.
+2. In **Character recovery**, select the character instance. Choose **Restore full health**, **Return to checkpoint**, or both. The options reflect the saved bindings. Before checkpoint activation, a checkpoint return starts at the original spawn.
+3. Choose **Add to state draft**. Health uses the saved key and maximum. The course option sets its one-shot revive flag. Other values, including overrides from earlier edits, remain in the draft. Remove a row explicitly to drop an old override.
+4. Review the rows, then choose **Insert button state values**. To abandon a pending state edit, choose **Discard state draft**. You can now move the selected button. Review and save the resulting behavior as usual.
+
+Recovery settings copy the current values. Reapply them after changing the destination, course binding or health settings. Only exact, valid saved starters qualify for discovery. Custom scripts can still use [typed state values](#edit-retry-and-restart-state-values).
+
+## Change button order
+
+Select a row under **Menu button order** and choose **Move up** or **Move down**. The first button receives initial keyboard focus. Each move swaps adjacent items and keeps the selected button, including its target, label, values and original JSON spelling. A pending state draft blocks moves until you insert or discard it. Valid paused menus can reorder Resume and Finish. They have no recovery or navigation controls.
+
+Ordering changes the current draft. Check and review the result before saving. If the saved sources change, reload the catalog and review the current values again. See the [editor and keyboard checks](test-results/menu-recovery-order/README.md) and [Lese menu editing](LESELANG_CONTROL.md#menu-edit-scope).
 
 ## Edit retry and restart state values
 
-Studio offers **Menu state initialization values** to both first behavior creation and the existing menu helper. Read/select the saved assembly as above, explicitly choose a retry or restart button, then **Load current button values**. Add rows with a key, boolean/number/text type and an explicit value. False, zero and empty text remain actual values. The editor never guesses score, health or other gameplay defaults.
+Studio offers **Menu state initial values** to both first behavior creation and the existing menu helper. Read/select the saved assembly as above, explicitly choose a retry or restart button, then **Load current button values**. Add rows with a key, boolean/number/text type and an explicit value. False, zero and empty text remain actual values. The editor never guesses score, health or other gameplay defaults.
 
-Local row edits preserve the menu parameters and existing review. **Fill button state values** rechecks the saved directory and contributes only the selected item's values to the ordinary parameter draft. A changed result requires fresh review; a semantically identical result preserves original literals and review. First creation uses its explicit save; existing behavior uses Check → Review → Apply to source draft → ordinary Save. Remove/clear affects only the local rows until Fill, including an explicit empty object that removes all overrides from that button.
+Local row edits preserve the menu parameters and existing review. **Insert button state values** rechecks the saved directory and contributes only the selected item's values to the ordinary parameter draft. A changed result requires fresh review; a semantically identical result preserves original literals and review. First creation uses its explicit save; existing behavior uses Check → Review → Apply to source draft → ordinary Save. Remove/clear affects only the local rows until Fill, including an explicit empty object that removes all overrides from that button.
 
 Only retry/restart entries in scene mode accept this helper. The existing limits remain: at most 16 keys, finite numeric/boolean/valid Unicode text scalars, no menu control characters and 4096 neutral payload bytes, plus the enclosing menu/String budgets. Other items, target IDs, labels and commands remain intact. Decoded menu source outside the selected values token stays intact; the enclosing parameter fragment changes only its `items_json` String token. Lese's pure [set_values](LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits) uses the same rule and returns complete parameters without saving. See [scoped acceptance](test-results/menu-state-values-authoring/README.md).
 

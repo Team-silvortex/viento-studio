@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of maintained guides. Linked `*.zh-CN.md` companions preserve the pre-conversion Chinese references. Versioned reports, ADRs, original evidence and long-term design retain their original language; they do not override current scope. The [0.3.8 source release](RELEASE_0.3.8.md) covers cross-file review, returning to a report and continuing after a saved repair. See [0.3.8 verification](test-results/release-0.3.8/README.md). The [0.3.7 source release](RELEASE_0.3.7.md) covers saved object actions and the path from build review through repair and recheck. See [source verification](test-results/release-0.3.7/README.md) for its scope. The last locally accepted Linux installation remains **0.2.0**. The [0.3.6 release](RELEASE_0.3.6.md) and [verification](test-results/release-0.3.6/README.md) document an earlier source version. The [0.3.3 release](RELEASE_0.3.3.md) and its [verification](test-results/release-0.3.3/README.md) remain versioned history.
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.3.9 source release](RELEASE_0.3.9.md) covers the second platformer, recovery and film editing. See [verification](test-results/release-0.3.9/README.md) and [installation status](STATUS.md). Previous release notes cover [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 
@@ -25,7 +25,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Export a document, whole project or original media | [Export](EXPORT.md) |
 | Reuse selected objects, assets and dependencies | [Resource packages](RESOURCE_PACKAGES.md) |
 | Locate project files, metadata, assets and caches | [Workspace layout](WORKSPACE_LAYOUT.md), [local storage](LOCAL_DATA_STORAGE.md) |
-| Plan characters, scripts, shots and production | [Film workflow](FILM_WORKFLOW.md) |
+| Plan characters, scripts, shots and production | [Film workflow](FILM_WORKFLOW.md) · [Shorts, handoff and review](FILM_SHORTS.md) · [Edit a timeline](FILM_TIMELINE.md) |
 
 ## 2D authoring
 
@@ -33,6 +33,10 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | --- | --- |
 | Author a complete first game from blank: definitions, projection, media, scenes, menus and gameplay | [First complete 2D game](FIRST_2D_GAME.md), [scoped acceptance](test-results/full-blank-topdown/README.md), [verification](test-results/full-blank-topdown/verification.json) |
 | Build a moving Player, one collectible and a live score from a blank template | [First 2D collection prototype](FIRST_2D_COLLECTION.md), [scoped evidence](test-results/from-blank-collect/README.md) |
+| Create and play a complete platformer from Blank | [Second 2D game](SECOND_2D_GAME.md), [editable workspace](test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip), [restored previews](test-results/menu-recovery-order/README.md) |
+| Create a platformer scene from Blank | [Sky Crossing walkthrough](SCENE_PHYSICS2D.md#build-a-crossing-from-blank), [portable workspace](test-results/from-blank-platformer/Sky%20Crossing.viento.zip), [checks](test-results/from-blank-platformer/README.md) |
+| Add damage, a health bar and a loss menu | [Character behavior](SCENE_BEHAVIORS.md#character-health-and-recovery), [playable workspace](test-results/character-health/Sky%20Crossing%20-%20Second%20Chance.viento.zip), [checks](test-results/character-health/README.md) |
+| Add a checkpoint, fall recovery and completion | [Course walkthrough](SCENE_BEHAVIORS.md#author-a-platformer-course), [playable workspace](test-results/platformer-course/Sky%20Crossing.viento.zip), [verification](test-results/platformer-course/README.md) |
 | Create all initial physics bodies in one reviewed Save, or propose through Lese | [2D physics](SCENE_PHYSICS2D.md#first-creation-save-boundary), [scoped evidence](test-results/scene-physics2d-multibody-creation/README.md) |
 | Study an editable game with menus, pause, restart and outcomes | [Crystal Courtyard](../examples/topdown-collect/README.md), [combined-flow evidence](test-results/topdown-game-flow/README.md) |
 | Navigate the scene tools and their write boundaries | [Scene authoring](SCENE_AUTHORING.md), [function mapping](FUNCTION_MAPPING_2D.md) |
@@ -63,7 +67,7 @@ English is the primary language of maintained guides. Linked `*.zh-CN.md` compan
 | Use the data/Rust headless alternatives | [Bevy](BEVY_BACKEND.md) |
 | Try independent 3D authoring and Godot source export | [Scene3D](SCENE3D.md) |
 
-Generated source-project ZIPs require their engine tools. The first complete from-blank game has source/browser/Godot acceptance. Generated Godot projects can opt into player progress during interactive CLI runs. Lese can inspect the same slot with a separate read grant. Crystal Courtyard offers Continue in that hosted run. Interrupted-save recovery remains open. Sustained play, full author-archive recovery, the platformer, standalone games and a current installed candidate keep separate gates; see the [Roadmap](ROADMAP.md).
+Generated source-project ZIPs require their engine tools. The first complete from-blank game has source/browser/Godot acceptance. Generated Godot projects can opt into player progress during interactive CLI runs. Lese can inspect the same slot with a separate read grant. Crystal Courtyard offers Continue in that hosted run. On Linux, source 0.3.9 adds [review and recovery](GAME_PROGRESS.md#recover-an-interrupted-save) for verified interruptions, with [relaunch evidence](test-results/game-progress-recovery/README.md). Sustained play, full author-archive recovery, the platformer, standalone games and a current installed candidate keep separate gates; see the [Roadmap](ROADMAP.md).
 
 ## World semantics and Studio control
 
@@ -91,7 +95,7 @@ Read-only live build-task inspection uses a [separate Lese task scope](LESELANG_
 | Understand shared scene-preview image lifetime across layout editors | [Image ownership](ARCHITECTURE.md#scene-preview-image-ownership), [handoffs](SCENE_AUTHORING.md#preview-image-handoffs), [scoped evidence](test-results/scene-preview-image-resources/README.md) |
 | Locate saved JSON source across editor diagnostics, CLI and Lese | [Source query](WORLD_PROJECTION.md#saved-json-source-locations), [native domain](ARCHITECTURE.md#native-json-source-location-domain), [evidence](test-results/native-json-source-query/README.md) |
 | Portable semantic APIs | [Engine](../engine/README.md) |
-| Review LeseLang integration experience and proposed improvements | [Usage feedback, 2026-12-07 (Chinese)](reports/leselang-usage-feedback-2026-12-07.md) |
+| Review LeseLang integration experience and proposed improvements | [Registry selection, paging and final verification, 2026-12-13](reports/viento-leselang-feedback-2026-12-13.md) · [Earlier feedback, 2026-12-07 (Chinese)](reports/leselang-usage-feedback-2026-12-07.md) |
 | Local Node service and maintenance commands | [Scripts](../scripts/README.md) |
 | Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md), [repository storage and source delivery](DEVELOPMENT_STORAGE.md) |
 | Android private storage, import/export and device limits | [Mobile](../mobile/README.md) |

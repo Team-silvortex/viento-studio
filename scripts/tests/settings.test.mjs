@@ -1,3 +1,4 @@
+import { setupProjectTemplatePicker } from '../../desktop/ui/project-template-picker.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -79,6 +80,7 @@ test('the library subscribes before its initial language read and retains newer 
     } },
     event: { listen: async (name, handler) => { events.set(name, handler); return () => events.delete(name); } },
   };
+  h.runtime.setupProjectTemplatePicker = setupProjectTemplatePicker;
   const source = await fs.readFile(new URL('../../desktop/ui/app.js', import.meta.url), 'utf8');
   const ready = vm.runInContext(`(async () => { ${stripImports(source)} })()`, h.runtime);
   await flushDialogs();

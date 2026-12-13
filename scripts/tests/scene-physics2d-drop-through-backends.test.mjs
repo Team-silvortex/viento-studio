@@ -111,7 +111,7 @@ ${exit || '\tpass'}
 `, {}, instanceId);
 }
 function dropped(output, f, { stationary = true } = {}) {
-  assert.equal(f.generated.backend.version, '0.37.0');
+  assert.equal(f.generated.backend.version, adapter.descriptor.version);
   assert.ok(f.generated.backend.capabilities.includes(capability));
   assert.ok(f.generated.backend.capabilities.includes('physics.character-intent2d'));
   assert.equal(output.snapshot.samples.length, 60);

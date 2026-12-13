@@ -1,6 +1,7 @@
 // Source-safe physics declaration edits. Rust owns body rules; the host owns
 // source identity, ordinary draft writes, scene lookup and Save authority.
 import { inspectScenePhysics2D } from './scene-physics2d-core.mjs';
+import { minimumScenePhysics2DVersion, physics2DOptionalFields } from './scene-physics2d-authoring.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 import { normalizeSourcePath } from './source-path.mjs';
@@ -178,12 +179,8 @@ function candidateBodies(before, inputs) {
   const originals = new Map(before.bodies.map((body, index) => [body.id, index]));
   let lastIndex = -1, appended = false;
   return inputs.map(input => {
-    const hasResponse = input !== null && typeof input === 'object' && Object.hasOwn(input, 'collisionResponse');
-    const hasMotion = input !== null && typeof input === 'object' && Object.hasOwn(input, 'characterMotion');
-    const hasOneWay = input !== null && typeof input === 'object' && Object.hasOwn(input, 'oneWay');
-    const hasPlatformMotion = input !== null && typeof input === 'object' && Object.hasOwn(input, 'platformMotion');
-    const body = record(input, [...bodyKeys, ...(hasResponse ? ['collisionResponse'] : []), ...(hasMotion ? ['characterMotion'] : []), ...(hasOneWay ? ['oneWay'] : []), ...(hasPlatformMotion ? ['platformMotion'] : [])]), index = originals.get(body.id);
-    if (hasResponse && (body.kind !== 'character' || !['stop', 'slide'].includes(body.collisionResponse))) fail();
+    const body = record(input, [...bodyKeys, ...physics2DOptionalFields(input)]), index = originals.get(body.id);
+    if (Object.hasOwn(body, 'collisionResponse') && (body.kind !== 'character' || !['stop', 'slide'].includes(body.collisionResponse))) fail();
     // The old default never upgrades a schema-1 document or adds redundant data.
     if (before.schemaVersion === 1 && body.collisionResponse === 'stop') delete body.collisionResponse;
     if (index === undefined) appended = true;
@@ -219,8 +216,7 @@ function bodiesPatch(content, parsed, before, after, formatting) {
 async function patch(content, edit) {
   const before = await readScenePhysics2DDocument(content), fields = record(edit, ['bodies']);
   const bodies = candidateBodies(before, fields.bodies);
-  const candidate = { ...before, schemaVersion: Math.max(before.schemaVersion, bodies.some(body => body.platformMotion?.kind === 'vertical') ? 6 : bodies.some(body => Object.hasOwn(body, 'platformMotion')) ? 5 : bodies.some(body => Object.hasOwn(body, 'oneWay')) ? 4 : bodies.some(body => Object.hasOwn(body, 'characterMotion')) ? 3
-    : bodies.some(body => body.collisionResponse === 'slide') ? 2 : 1), bodies };
+  const candidate = { ...before, schemaVersion: Math.max(before.schemaVersion, minimumScenePhysics2DVersion(bodies)), bodies };
   await inspect(candidate); safeSerialization();
   const parsed = parseJsonSource(content), formatting = style(content, parsed);
   const sameRows = before.bodies.length === candidate.bodies.length && before.bodies.every((body, index) => body.id === candidate.bodies[index].id);
