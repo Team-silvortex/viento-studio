@@ -293,6 +293,16 @@ Feature files use descriptive names under scripts/tests/: scene-physics2d-*, sce
 
 Xvfb/Mesa and XTest or other injected input must be labeled as such. Headless success is not rendered-window, physical-keyboard, hardware-GPU or speaker evidence. Audio acknowledgement verifies its declared backend state, not device output.
 
+### Godot project window output
+
+On Linux, set `VIENTO_GODOT_BIN`, `VIENTO_STUDIO_CORE_BIN`, `VIENTO_LESELANG_WORKER` and `CHROME` to the prepared executables. The [window probe](../scripts/tests/project-window-output-smoke.mjs) changes the title script only in a temporary copy of Crystal Courtyard. It selects the assembly in World, reviews and builds it, then opens the window from the editor. It checks the session, GUI and native Lese log against the same final marker. See [results and limits](test-results/project-window-output/README.md).
+
+```sh
+node --test scripts/tests/project-window-output.test.mjs
+LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 xvfb-run -a -s '-screen 0 1280x960x24 -nolisten tcp' \
+  node scripts/tests/project-window-output-smoke.mjs "$CHROME"
+```
+
 ## Bevy channels
 
 ```sh
@@ -311,12 +321,20 @@ Offline commands require a populated dependency cache. Data runner and Rust auth
 npm run desktop:prepare
 npm run desktop:test -- --locked
 cargo build --manifest-path src-tauri/Cargo.toml --locked --example workspace-archive --example mobile-storage
-VIENTO_TEST_ARCHIVE_BINARY="$PWD/src-tauri/target/debug/examples/workspace-archive" \
+export VIENTO_TEST_ARCHIVE_BINARY="$PWD/src-tauri/target/debug/examples/workspace-archive"
 VIENTO_MOBILE_STORE_BIN="$PWD/src-tauri/target/debug/examples/mobile-storage" \
 npm run check -- --app-only
 ```
 
 Adjust paths for custom Cargo output. Helpers call actual Rust archive/private-storage code; they do not enter the APK. Check source/BOM/newlines, UUID/ownership/types/templates/media, corruption, concurrent changes and cleanup. Rust unit tests alone do not enable the application suite's missing-binary round trips.
+
+Run the [two-game migration check](test-results/portable-author-games/README.md) with the native core, Lese worker and Godot configured as above. Use absolute paths for Chrome and the archive tool.
+
+```sh
+node scripts/tests/portable-author-games-smoke.mjs "$CHROME" "$VIENTO_TEST_ARCHIVE_BINARY"
+```
+
+The driver works on temporary copies. It stops a test writer between source creation and registration, exercises recovery in the editor and imports the browser downloads with the desktop archive tool. The printed directory contains the ZIPs, screenshots and `results.json`.
 
 ## Linux native windows
 

@@ -131,7 +131,7 @@ export function createStudioAssembly(bindings) {
       if (scriptReturn) buildPorts.requestScriptCreation = intent => scriptReturn.request(intent);
       behaviorBuild = mount('build', buildPorts);
       mount('project');
-      const exports = mount('export');
+      const exports = mount('export', { ...injected.export, recoveryReview: world?.recoveryReview });
       if (typeof exports?.exportDocument === 'function') world?.setDocumentExport?.(request => exports.exportDocument(request));
       const mediaPorts = { ...injected.media };
       delete mediaPorts.exportAsset;

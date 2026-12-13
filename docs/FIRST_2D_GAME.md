@@ -2,6 +2,8 @@
 
 Create Crystal Courtyard through Studio's ordinary editors: saved definitions → a game projection → scenes and facilities → behavior bindings → project assembly → build and run. The game has three collectibles, a locked physical gate, damage, victory/failure scenes, menus, pause, restart, animation and sound. Start with the official **Blank** template, rather than copying the prepared reference project.
 
+To inspect the finished tutorial, [download the editable Blank project](test-results/portable-author-games/Full%20from%20blank%20Crystal%20Courtyard.viento.zip?raw=true) and [import the archive](EXPORT.md#complete-author-archives). This copy uses the original title menu.
+
 This **0.3.5 working-tree workflow was accepted on 2026-12-07** within the [recorded source-authoring and Godot scope](test-results/full-blank-topdown/README.md): one real Chrome author task saves 32 documents and nine assets, and the same exact author files supply the original and relocated native gameplay runs. The earlier [first collection task](FIRST_2D_COLLECTION.md) remains a smaller, separately recorded route. Current installation, persistent saves, sustained play and standalone distribution have their own [0.5.0 gates](MILESTONE_0.5.0.md).
 
 The prepared example now also includes [optional checkpoints](GAME_PROGRESS.md#continue-crystal-courtyard). This tutorial keeps the standard title menu. Its controller and sensors work without a progress grant. The separate checkpoint profile and custom title depend on the example's registered identities.

@@ -195,9 +195,11 @@ To share the selected JSON as a reading copy, use [World document export](OBJECT
 <a id="运行记录与留存"></a>
 ## Runtime records and retention
 
-Execution outcome and retained raw detail are independent. The UI keeps the latest 32768 UTF-16 log units and128 raw event summaries, with total/retained/removed counts. Cropping avoids splitting surrogate pairs. Removed detail does not reverse success or mean its business event never happened.
+For a Godot assembly, **Window** in the editor or `--window --interactive` on the CLI can now run past 1 MiB of cumulative output. The [run log](BACKEND_MIDDLEWARE.md#interactive-project-output) retains up to 1 MiB across both pipes, including earlier errors. Excessive bursts can still stop the process. The editor's five-minute window timeout and gameplay budgets still apply. If a frozen build reports `runtime_adapter_changed`, regenerate it from the saved project.
 
-Interactive project sessions (`smoke:false`) retain128 raw frames plus `eventRetention`/independent `lifecycle`; bounded smoke/replay retains complete records within 4096 frames. Pure readers default to4096 but hosts may choose smaller windows. Current callbacks still receive every newly admitted frame. Semantic state/event/audio/animation/causal ledgers do not disappear with raw tails. Suite transitions clear the previous case's detail, preserving removal counts. Legacy hosts without retention metadata make no completeness claim.
+The UI keeps the latest 32,768 UTF-16 log units and 128 raw event summaries with total, retained and removed counts. Cropping avoids splitting surrogate pairs. Removing older detail preserves the execution outcome and the effects of admitted events.
+
+Interactive project sessions (`smoke:false`) retain 128 raw frames plus `eventRetention`/independent `lifecycle`; bounded smoke/replay retains complete records within 4096 frames. Pure readers default to4096 but hosts may choose smaller windows. Current callbacks still receive every newly admitted frame. Semantic state/event/audio/animation/causal ledgers do not disappear with raw tails. Suite transitions clear the previous case's detail, preserving removal counts. Legacy hosts without retention metadata make no completeness claim.
 
 Godot project session/task interfaces also expose:
 

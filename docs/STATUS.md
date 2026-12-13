@@ -9,6 +9,7 @@ Progress scope updated **2026-12-13**. This page describes implemented scope and
 | Layer | Current scope |
 | --- | --- |
 | Source release | [0.4.1](RELEASE_0.4.1.md) improves source editing, build review and input-map handoffs. Try the [Night Ferry scene](../README.md#move-the-ferry) or inspect the [source verification](test-results/release-0.4.1/README.md). |
+| Author migration (working tree) | [Both games](test-results/portable-author-games/README.md) preserved all 132 author files and rebuilt at new roots. The editor now [links interrupted exports to recovery](EXPORT.md#complete-author-archives). |
 | Editor source | [Opening an existing document](ARCHITECTURE.md#opening-an-existing-document) now installs the source and revision before focus. A replaced directory entry releases the pending editor read. See [source checks](test-results/editor-source/README.md). |
 | Source navigation | [Cancel a same-file lookup](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and continue inspecting the original report. Verified conflict reloads and new files stay visible on exit. [Local checks](test-results/editor-navigation/README.md) cover the editor and native Lese reads. |
 | Assembly drafts | [Create an input map and return](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) keeps the editor, build target and assembly form separate. [Source checks](test-results/editor-input-map/README.md) include Chrome, the Rust Lese worker and the generated Godot project after relocation. |
@@ -160,7 +161,9 @@ This continuation retained its then-current 27 saved-World and three task Lese o
 
 ## Remaining release gates
 
-Both from-blank author tasks pass in their Linux source-editor and Godot contexts. Next demonstrate bounded sustained execution, verify complete author-archive recovery, package standalone Linux x86_64 games with font/license closure, and repeat both full creation/delivery tasks in a current installed Studio candidate. Both games still require actual thirty-minute sessions before 0.5.0 acceptance.
+[Interactive Godot window output](test-results/project-window-output/README.md) passed the Linux source-editor check beyond 1 MiB. The session preserved the end marker and the editor and Lese agreed on the remaining task log. The run used a temporary title script and measured log handling only.
+
+Both from-blank author tasks pass in their Linux source-editor and Godot contexts. Next demonstrate bounded sustained execution, package standalone Linux x86_64 games with font/license closure, and repeat both full creation/delivery tasks in a current installed Studio candidate. Both games still require actual thirty-minute sessions before 0.5.0 acceptance.
 
 Author archives, generated source-project ZIPs, standalone games and Studio installers are distinct deliverables. A backend audio acknowledgement does not prove sound reached a speaker; an unresolved callback request does not prove the callback has not executed. Use the [middleware contracts](BACKEND_MIDDLEWARE.md) and scoped evidence to interpret observations.
 

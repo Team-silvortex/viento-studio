@@ -139,6 +139,34 @@ test('World GUI stages different objects, guards the queue on exit and preserves
   assert.match(h.element('worldCommandStatus').textContent, /整批修改已保存/);
 });
 
+test('recovery navigation rechecks the active host and reads current World state without applying anything', async () => {
+  let reads = 0;
+  const h = await harness({ fetchJsonApiRequest: async () => {
+    reads++;
+    throw Object.assign(new Error('pending'), { payload: { errorCode: 'world_recovery_required' } });
+  } });
+  h.element('worldClose').click();
+  const review = h.controller.recoveryReview;
+  assert.equal(review.available(), false);
+  assert.equal(review.open(), false);
+  h.controller.setAvailable(true, ['world.recover']);
+  assert.equal(review.available(), true);
+  h.current.busy = true;
+  assert.equal(review.open(), false);
+  h.current.busy = false;
+  h.controller.setAvailable(false);
+  assert.equal(review.open(), false);
+  h.controller.setAvailable(true, ['world.recover']);
+  const before = reads;
+  assert.equal(review.open(), true);
+  assert.equal(review.open(), false);
+  await flushDialogs();
+  assert.equal(reads, before + 1);
+  assert.equal(h.element('worldBrowserDialog').open, true);
+  assert.equal(h.element('worldRecover').hidden, false);
+  assert.deepEqual(h.calls, []);
+});
+
 test('World GUI exposes recovery on an unfinished transaction and never resubmits staged edits automatically', async () => {
   let pending = true;
   const h = await harness({ fetchJsonApiRequest: async () => { throw Object.assign(new Error('pending'), { payload: { errorCode: pending ? 'world_recovery_required' : 'world_unavailable' } }); } });

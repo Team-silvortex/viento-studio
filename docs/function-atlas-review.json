@@ -4,7 +4,7 @@
     "date": "2026-12-13",
     "sourceVersion": "0.3.5",
     "sourceCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
-    "atlasSha256": "48cfb6e7881988dd71ba5c54c60749669da25d93b3a10e310c529a40aff43533",
+    "atlasSha256": "8b18bebdce261e692cdcc216ffc2a0299d9d339fd4840f1b3ce095dc553f0d1c",
     "scope": "Local review of 0.3.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu. Earlier scores and observations retain their own context. Developer storage records a separate workflow. Interrupted-save recovery and current installation remain open. A separate workload audit compares six starter fixtures and checks browser composition in drama projects. Existing gates and scores stay unchanged. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace. The atlas includes packaging evidence for source 0.3.6. Source membership remains pinned to the reviewed 0.3.5 commit. Source 0.3.7 adds packaging references for the reviewed object-action and build-diagnostic workflows. Their execution records retain the original working-tree revisions."
   },
   "contexts": [
@@ -50,7 +50,7 @@
       "platform": "Linux source workflow first; current installed acceptance is a different context",
       "control": "GUI and affected shared Lese semantics; no implied full automated author",
       "artifact": "Complete portable author closures with corresponding build/run records",
-      "versionScope": "First game on the 2026-12-07 source 0.3.5 working tree and second game on the 2026-12-13 source 0.3.8 working tree. Installed acceptance and complete migration failure handling remain separate."
+      "versionScope": "Blank authoring on 0.3.5 and 0.3.8 working trees, followed by the two-project archive check on the 0.4.1 working tree. Installed acceptance is separate."
     },
     {
       "id": "progress-storage",
@@ -4224,6 +4224,101 @@
         "The browser used disposable projects. WebGL used software rendering. The script handoff is in memory. The installed desktop and Android applications were outside this run."
       ],
       "command": "node scripts/tests/scene-source-layout-smoke.mjs && node scripts/tests/scene-composition-overrides-smoke.mjs && node scripts/tests/scene3d-transform-smoke.mjs && node scripts/tests/scene-existing-script-return-smoke.mjs"
+    },
+    {
+      "id": "portable-blank-game-archives",
+      "context": "full-blank-games",
+      "evidenceTypes": [
+        "I",
+        "R",
+        "A"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.4.1 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/portable-author-games/README.md",
+          "sha256": "e9e6b61c3460b779c04b0abbedd505413ec49e4a01fd8cc5f29e54019e15487a"
+        },
+        {
+          "path": "docs/test-results/portable-author-games/verification.json",
+          "sha256": "3262c471c259fa295528e32f50536c0b0ffe47ce2d9362925d466f2a44e97d3f"
+        },
+        {
+          "path": "docs/test-results/portable-author-games/results.json",
+          "sha256": "f163f9b8784756822727878c8d80cffb20b37fcfe63b93031b8e69961e9c6f3f"
+        },
+        {
+          "path": "docs/test-results/portable-author-games/tests.tap.gz",
+          "sha256": "1197941dac66d7f77d91d07438a02b6140d9e07a9428f68bffc2f9706c5f8fb0"
+        },
+        {
+          "path": "docs/test-results/portable-author-games/Full from blank Crystal Courtyard.viento.zip",
+          "sha256": "8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2"
+        },
+        {
+          "path": "docs/test-results/portable-author-games/Sky Crossing - Second Chance.viento.zip",
+          "sha256": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c"
+        }
+      ],
+      "scope": "Both projects passed guarded save, reopen, conflict, cancellation, missing and changed audio, interrupted publication and explicit rollback. Two imports per ZIP preserved all 132 files, protected local edits and matched the original Lese identities, plans and Godot build snapshots.",
+      "limitations": [
+        "Linux source editor with the desktop Rust archive tool outside the Library file picker.",
+        "No bundled fonts in either game. Standalone fonts, installed Studio, Android, player saves and sustained play are separate."
+      ],
+      "command": "node scripts/tests/portable-author-games-smoke.mjs \"$CHROME\" \"$VIENTO_TEST_ARCHIVE_BINARY\""
+    },
+    {
+      "id": "interactive-project-window-output",
+      "context": "sustained-games",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "recorded",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.4.1 working tree",
+      "observedAt": "2026-12-13",
+      "refs": [
+        {
+          "path": "docs/test-results/project-window-output/README.md",
+          "sha256": "9339bf0c0a10e7f776ca38656841988fddf3df497a1c24d60cf0d27fcf39c64e"
+        },
+        {
+          "path": "docs/test-results/project-window-output/verification.json",
+          "sha256": "ae4a16ea0f2174ab8037823ef09cc7d490f05168420c418db2f4fd841a2b15ed"
+        },
+        {
+          "path": "docs/test-results/project-window-output/before.json",
+          "sha256": "ee80fe355f576120a2b456b4d82cb7479320c0562730286b84d8820c55a547b1"
+        },
+        {
+          "path": "docs/test-results/project-window-output/after.json",
+          "sha256": "88a8007ec72c03a421281020638de7a8d19fd3cc30fe77a3eacf49b7ff54d5e2"
+        },
+        {
+          "path": "docs/test-results/project-window-output/cli.json",
+          "sha256": "549d00f3af52d96f6ca524b3b7e60732aeff8800fe07b7ec6fc07fb3e97de434"
+        },
+        {
+          "path": "docs/test-results/project-window-output/window.tap.gz",
+          "sha256": "463a0d126cf91b110e0d5a98c8c55f7363286d17299eb8686e7c9d607a36af51"
+        },
+        {
+          "path": "docs/test-results/project-window-output/tool-probes.tap.gz",
+          "sha256": "9a9c921e44758e77b860f791d51a13fcbc947394bf30b8aeea1835e4ed58a84c"
+        }
+      ],
+      "scope": "Linux source editor and CLI completed the same short title-screen probe after 1 MiB of paced output. The editor, saved session and native Lese worker retained the final marker.",
+      "limitations": [
+        "Temporary Crystal Courtyard title behavior under Xvfb and software rendering.",
+        "No thirty-minute play, second game, cumulative gameplay threshold crossing or overall memory acceptance."
+      ],
+      "command": "xvfb-run -a node scripts/tests/project-window-output-smoke.mjs \"$CHROME\""
     }
   ],
   "gates": [
@@ -4563,10 +4658,12 @@
         "I",
         "R"
       ],
-      "observations": [],
+      "observations": [
+        "interactive-project-window-output"
+      ],
       "acceptance": "Both actual games run for at least thirty minutes beyond old cumulative event/state thresholds with bounded ledgers/memory, causal identity and runaway rejection.",
       "next": "Separate admission, scheduling quota and retained observations; then record actual complete sessions.",
-      "reason": "Short smoke runs, larger timeouts and unbounded histories do not satisfy sustained execution.",
+      "reason": "The interactive output check covers a process limit only. Cumulative gameplay admission and the editor window timeout still constrain both games.",
       "owner": null,
       "reviewer": null
     },
@@ -4588,15 +4685,17 @@
         "platformer-from-blank"
       ],
       "permission": "settled",
-      "state": "open",
+      "state": "passed",
       "requiredEvidence": [
         "R",
         "A"
       ],
-      "observations": [],
+      "observations": [
+        "portable-blank-game-archives"
+      ],
       "acceptance": "Save/reopen, cancel/conflict/missing-resource/interruption paths and restore/rebuild both complete author archives at new roots, checking identities and media/font bytes.",
-      "next": "Test both complete editor exports for cancellation, conflict, missing media, interruption and exact restoration before rebuilding.",
-      "reason": "The second author ZIP restored and rebuilt successfully. Both games still need migration failure cases, asset and font closure and recovery at new roots.",
+      "next": "Repeat with the installed candidate. Verify runtime fonts and licensing in the standalone distribution gate.",
+      "reason": "Both editor exports restored and rebuilt under new roots after explicit failure handling. All registered media bytes matched and neither input included fonts.",
       "owner": null,
       "reviewer": null
     },

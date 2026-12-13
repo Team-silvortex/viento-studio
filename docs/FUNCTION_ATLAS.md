@@ -22,12 +22,12 @@
 | 架构区域 | 11 |
 | 功能 | 241 |
 | 实现单元（含规划占位） | 743 |
-| 已审查实现关系 | 959 |
-| 显式评分单元 | 3836 |
+| 已审查实现关系 | 960 |
+| 显式评分单元 | 3840 |
 | 语义依赖边 | 750 |
 | 工作流切片 | 222 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 3880 |
+| 引用并校验指纹的文件 | 3892 |
 
 ## 评分锚点
 
@@ -109,7 +109,7 @@
 | [预览、布局和保真保存](function-atlas.html#workflow=W05) | [Scene2D v2 独立实例与定义复用](#scene.instances_v2) → [Scene2D v3 逻辑分组、共享大纲与后代选择](#scene.groups_v3) → [无需引擎的已保存场景预览](#scene.saved_preview) → [共享 Rust 布局规则与原子位置校验](#core.layout_rust) → [Rust布局草稿、原子批次与撤销历史](#core.history_migration) → [Rust 核心 WASM 接入与分发资源](#core.wasm_bridge) → [Rust布局检查、保存与未知结果工作流](#core.save_state_migration) → [布局草稿、多选与显式事务保存](#scene.layout_draft) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) | 缺口尚未梳理 | 逻辑组后代选择映射为既有实例批次；Rust管位置/历史/保存阶段，JS保留作者组结构及实际事务，非组空间变换或设备验收。 只从保存态进入布局；原文只读草稿预览另列独立工作流。 |
 | [构建与真实Godot运行](function-atlas.html#workflow=W06) | [Scene2D v2 独立实例与定义复用](#scene.instances_v2) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) → [执行后端能力、可信注册与通用编排](#execution.backend_middleware) → [Godot 4 工程生成与运行协议](#runtime.godot_generated_project) → [构建工作台、诊断、取消与进程回收](#build.workbench_lifecycle) | 缺口尚未梳理 | Linux本机服务；旧v1/v2冻结重放保持，显式行为plan3另列行为工作流。0\.0\.8源码中间层严格区分能力/可信host/具体Godot；没有独立游戏发行，descriptor变化需重新批准。 |
 | [媒体创作与原始资源取回](function-atlas.html#workflow=W07) | [图片／视频／音频导入、引用、草稿预览与播放](#media.embed-play) → [为对象追加已登记素材用途](#world.resource-bind) → [单个登记素材原始字节再导出](#resource.original-export) → [导出准备、下载、原生保存及清理](#export.jobs-delivery) | 缺口尚未梳理 | 原文件导出不转码；登记和媒体播放各有验证范围。 |
-| [跨工程复用与完整迁移](function-atlas.html#workflow=W08) | [选择式资源包依赖闭包、冲突预览与追加导入](#resource.package) → [完整工程归档和恢复](#storage.full-archive) → [Android SAF 完整工程迁移](#host.android-transfer) | 缺口尚未梳理 | 选择包是复用，完整包是迁移；Android只接完整包。 |
+| [跨工程复用与完整迁移](function-atlas.html#workflow=W08) | [选择式资源包依赖闭包、冲突预览与追加导入](#resource.package) → [完整工程归档和恢复](#storage.full-archive) → [Android SAF 完整工程迁移](#host.android-transfer) | 缺口尚未梳理 | Selective packages support reuse\. Complete archives restore editable projects\. The browser export can point to World recovery and the desktop Library imports the intact ZIP\. Android handles complete archives separately\. |
 | [阅读分享与下载生命周期](function-atlas.html#workflow=W09) | [通用解析、静态索引与阅读](#authoring.parse-index) → [文档阅读分享包与受控下载生命周期](#export.document-share) → [导出准备、下载、原生保存及清理](#export.jobs-delivery) | 缺口尚未梳理 | 可取消/清理与原生保存回执；不替代工程备份。 |
 | [Android离线编辑与恢复](function-atlas.html#workflow=W10) | [Android 无 Node 编辑宿主](#host.android-editing) → [Android 草稿和新建恢复](#host.android-draft-recovery) → [Android SAF 完整工程迁移](#host.android-transfer) | 缺口尚未梳理 | 无Node；未接媒体/World/场景构建；模拟器不等于真机。 |
 | [源码验证、打包和清理](function-atlas.html#workflow=W11) | [契约检查、回归与证据保存](#quality.validation-support) → [Rust 核心 WASM 接入与分发资源](#core.wasm_bridge) → [源码、桌面与移动资源交付](#delivery.packaging) → [构建缓存与磁盘清理](#delivery.generated-cleanup) | 缺口尚未梳理 | 构建准备和源码验证不能自动获得安装/多平台成熟度。 |
@@ -678,7 +678,7 @@
 
 `storage.full-archive` · 宿主与存储 · 源码交付
 
-入口：作品库 backup_workspace / restore_workspace；POST /api/export kind=project；Android 完整包入口
+入口：Library backup_workspace / restore_workspace, editor POST /api/export kind=workspace and Android archive transfer
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
@@ -687,8 +687,9 @@
 | Android 宿主 | **mobile\_archive\.rs**；Android请求/存储/迁移适配；只覆盖已声明移动子集。 | 4 / 4 / 3 / 3 | [docs/test-results/release-0\.0\.4/results\.json](../docs/test-results/release-0.0.4/results.json)、[docs/test-results/release-0\.0\.6/results\.json](../docs/test-results/release-0.0.6/results.json)、[docs/test-results/scene-selection/results\.json](../docs/test-results/scene-selection/results.json) |
 | 桌面宿主 | **ZIP严格双头验证与两个原生导入入口**；桌面归档拒绝双头歧义后才解析与恢复，正常作者数据路径和身份规则保持。 | 4 / 4 / 3 / 2 | [docs/test-results/zip-security-2026-11-04/README\.md](../docs/test-results/zip-security-2026-11-04/README.md)、[docs/SECURITY\_ZIP\_2026-11-04\.md](../docs/SECURITY_ZIP_2026-11-04.md) |
 | Android 宿主 | **ZIP严格双头验证与两个原生导入入口**；移动预检在暂存目录与项目发布前拒绝同类归档，宿主互通验证不外推设备验收。 | 4 / 4 / 3 / 2 | [docs/test-results/zip-security-2026-11-04/README\.md](../docs/test-results/zip-security-2026-11-04/README.md)、[docs/SECURITY\_ZIP\_2026-11-04\.md](../docs/SECURITY_ZIP_2026-11-04.md) |
+| 交互与渲染 | **app-export\.js**；Guide complete archive downloads to the desktop Library and hand interrupted writes to a fresh World review\. Recovery and retry stay explicit\. | 4 / 4 / 3 / 2 | [docs/test-results/portable-author-games/README\.md](../docs/test-results/portable-author-games/README.md)、[docs/test-results/portable-author-games/results\.json](../docs/test-results/portable-author-games/results.json)、[docs/test-results/portable-author-games/verification\.json](../docs/test-results/portable-author-games/verification.json) |
 
-平台：Tauri桌面导入／导出、本机浏览器仅完整包导出，恢复使用桌面宿主、Android私有目录与SAF完整包迁移。边界：最新 Rust 核心轮次未提供归档和移动存储辅助程序，该 19 项跳过不能覆盖旧证据；多 GiB 实作容量、空间耗尽和断电未验收；大作品测试按配置忽略；2026-11-04后续ZIP安全修复以9.0.5显式验证双头一致性，宿主MSRV1.88；新增实现单独记录，旧安装与旧评分不证明该补丁已交付设备。。
+平台：Tauri桌面导入／导出、本机浏览器仅完整包导出，恢复使用桌面宿主、Android私有目录与SAF完整包迁移。边界：最新 Rust 核心轮次未提供归档和移动存储辅助程序，该 19 项跳过不能覆盖旧证据；多 GiB 实作容量、空间耗尽和断电未验收；大作品测试按配置忽略；2026-11-04后续ZIP安全修复以9.0.5显式验证双头一致性，宿主MSRV1.88；新增实现单独记录，旧安装与旧评分不证明该补丁已交付设备。；Both Blank games passed Linux editor migration and reconstruction in the 0.4.1 working tree. The reviewed recovery link is local source work. Installed Studio and standalone game delivery remain separate.。
 
 下一步：每次增加作者数据类型，补齐跨宿主往返与失败恢复。
 
@@ -899,7 +900,7 @@
 | 交互与渲染 | **app-project-build\.js**；根据完整纯描述符按操作开放任务入口；descriptor/后端变化撤销旧计划和产物批准，保留dirty/会话/异步归属与三语界面。 | 4 / 4 / 3 / 3 | [docs/test-results/backend-middleware/results\.json](../docs/test-results/backend-middleware/results.json)、[docs/test-results/backend-middleware/browser/browser\.json](../docs/test-results/backend-middleware/browser/browser.json)、[docs/test-results/backend-middleware/packaged-resources\.json](../docs/test-results/backend-middleware/packaged-resources.json) |
 | 执行后端 | **Bevy Rust 独立适配器：固定工具链、离线编译、诊断与临时回收**；新增可信Rust执行实现消费原七操作契约；仅plan3和无头构建，能力与旧数据实现分开。 | 3 / 3 / 3 / 2 | [docs/test-results/bevy-rust-behaviors/browser-1791891439479/browser\.json](../docs/test-results/bevy-rust-behaviors/browser-1791891439479/browser.json)、[docs/test-results/bevy-rust-behaviors/app-check\.log](../docs/test-results/bevy-rust-behaviors/app-check.log)、[docs/test-results/bevy-rust-behaviors/adapter-final-after-json\.log](../docs/test-results/bevy-rust-behaviors/adapter-final-after-json.log) |
 
-平台：Linux本机编辑服务、移动打包纯能力模块不代表Android执行服务、新版Tauri窗口/新安装和设备未验收。边界：0.0.8源码执行中间层独立于作者、plan和runtime格式；精确纯数据描述符分别声明build/headlessLogic/windowPreview/windowCapture/offscreenRender/embeddedViewport/gpuCompute，未知或不支持请求失败关闭。；宿主固定可信适配器、阶段及工具；HTTP和工程文件不能提交后端代码、可执行文件或输出路径，host固定选择已注册Godot/Bevy，网页没有选择器。；通用执行器消费中立files/resourceFiles/来源/产物契约，发布前检查相对路径、碰撞、入口和预算；Godot参数、环境、文件约定和缓存保留在具体适配器。；新构建/会话增加独立executionAdapter指纹；历史backend生成器摘要与协议不改；仅显式接受legacy的已知Godot允许旧记录缺新字段，其余冻结回放检查仍执行。；Godot4产品仅Linux及四种操作；offscreenRender/embeddedViewport/gpuCompute为false。Bevy另有真实无图headless实现；替代夹具/命名空间扩展不代表Nuis/ns-nova/yalivia/GPU实现。；服务返回platform/full descriptor/job.backendId/latestBuild.backendId；UI按操作判断，描述符或后端变化撤销旧计划/产物批准。没有新安装或设备验收。；Godot descriptor0.5.0 保留显式behavior.bindings/behavior.gdscript与plan3；Bevy adapter/tool0.3.0；两者声明runtime.control-replay与runtime.control-replay.instances，全局仅无行为plan1/2有限headless，按实例仅冻结plan2；可选数据参数不增加RPC/Entity或第八种操作。；0.0.9已交付的显式工具身份检查由execution.tool_identity独立列出；GET无子进程，ready不授予执行权，实际build/run仍fresh identify及冻结工具/adapter/产物守护；本功能既有评分不因该增量提升。；0.1.2后工作树另登记org.viento.bevy-rust0.1.0：显式behavior.rust与plan／runtime3，只build／headlessLogic，不继承旧Bevy有限回放；新增适配行单独计工作树成熟度。；0.1.3之后项目级多Scene2D组装由build.project_assembly单列：新增项目计划／成员来源／闭包适配不改变本功能既有单场景评分和历史验收。。
+平台：Linux本机编辑服务、移动打包纯能力模块不代表Android执行服务、新版Tauri窗口/新安装和设备未验收。边界：0.0.8源码执行中间层独立于作者、plan和runtime格式；精确纯数据描述符分别声明build/headlessLogic/windowPreview/windowCapture/offscreenRender/embeddedViewport/gpuCompute，未知或不支持请求失败关闭。；宿主固定可信适配器、阶段及工具；HTTP和工程文件不能提交后端代码、可执行文件或输出路径，host固定选择已注册Godot/Bevy，网页没有选择器。；通用执行器消费中立files/resourceFiles/来源/产物契约，发布前检查相对路径、碰撞、入口和预算；Godot参数、环境、文件约定和缓存保留在具体适配器。；新构建/会话增加独立executionAdapter指纹；历史backend生成器摘要与协议不改；仅显式接受legacy的已知Godot允许旧记录缺新字段，其余冻结回放检查仍执行。；Godot4产品仅Linux及四种操作；offscreenRender/embeddedViewport/gpuCompute为false。Bevy另有真实无图headless实现；替代夹具/命名空间扩展不代表Nuis/ns-nova/yalivia/GPU实现。；服务返回platform/full descriptor/job.backendId/latestBuild.backendId；UI按操作判断，描述符或后端变化撤销旧计划/产物批准。没有新安装或设备验收。；Godot descriptor0.5.0 保留显式behavior.bindings/behavior.gdscript与plan3；Bevy adapter/tool0.3.0；两者声明runtime.control-replay与runtime.control-replay.instances，全局仅无行为plan1/2有限headless，按实例仅冻结plan2；可选数据参数不增加RPC/Entity或第八种操作。；0.0.9已交付的显式工具身份检查由execution.tool_identity独立列出；GET无子进程，ready不授予执行权，实际build/run仍fresh identify及冻结工具/adapter/产物守护；本功能既有评分不因该增量提升。；0.1.2后工作树另登记org.viento.bevy-rust0.1.0：显式behavior.rust与plan／runtime3，只build／headlessLogic，不继承旧Bevy有限回放；新增适配行单独计工作树成熟度。；0.1.3之后项目级多Scene2D组装由build.project_assembly单列：新增项目计划／成员来源／闭包适配不改变本功能既有单场景评分和历史验收。；The Godot interactive project run phase alone opts into a bounded output window. Cumulative output limits continue for other paths.。
 
 下一步：已有Rust作者通道独立登记；继续从真实共同需求定义资源、实时生命周期及目标平台接口，保持具体引擎命令和编译环境在适配器内。
 
@@ -3501,7 +3502,7 @@
 | 本机服务与适配 | **交互会话保留与任务留存统计**；宿主选择原始窗口并保存范围；失败/取消与suite计数保持真实。 | 4 / 4 / 4 / 2 | [docs/test-results/runtime-observation-retention/README\.md](../docs/test-results/runtime-observation-retention/README.md)、[docs/test-results/runtime-observation-retention/summary\.json](../docs/test-results/runtime-observation-retention/summary.json)、[docs/test-results/runtime-observation-retention/browser/browser-verification\.json](../docs/test-results/runtime-observation-retention/browser/browser-verification.json) |
 | 交互与渲染 | **三语日志及原始摘要留存说明**；展示已校验留存数量，保留语言/焦点与任务状态，不模拟执行完整性。 | 4 / 4 / 4 / 2 | [docs/test-results/runtime-observation-retention/README\.md](../docs/test-results/runtime-observation-retention/README.md)、[docs/test-results/runtime-observation-retention/summary\.json](../docs/test-results/runtime-observation-retention/summary.json)、[docs/test-results/runtime-observation-retention/browser/browser-verification\.json](../docs/test-results/runtime-observation-retention/browser/browser-verification.json) |
 
-平台：Linux本地HTTP/Chrome中英日390px；真实Godot4.7.2无头项目及取消/失败、0.2.5源码收录，实测完成于升版前工作树，本机安装仍0.2.0；浏览器使用合成任务，原生另行验收。边界：reader累计准入计数与原始数组分开；retainedEvents默认4096，可选1–4096，旧4096准入硬预算不变。每次push和onEvent收到全部新准入帧。；独立lifecycle记录合法ready/finished，不以已轮出的原始数组推断；交互项目session尾部128，有限smoke完整记录保持。；语义观察内部原始缓存为1；事件/媒体/状态/访问/因果完整账本仍独立，未裁剪其历史或改变来源。；工作台日志32768 UTF16单元且不从代理对中间截断；raw events128条。公开total/retained/dropped，suite清空与取消后排空继续计数。；三语显示原始摘要与业务项目事件账本的区别；旧宿主缺metadata不捏造完整性。；事件128、state1024、audio/animation256、visit64、输出及时间等执行上限仍有效。本切片不是持续运行协议，也未修改Godot生成器。。
+平台：Linux本地HTTP/Chrome中英日390px；真实Godot4.7.2无头项目及取消/失败、0.2.5源码收录，实测完成于升版前工作树，本机安装仍0.2.0；浏览器使用合成任务，原生另行验收。边界：reader累计准入计数与原始数组分开；retainedEvents默认4096，可选1–4096，旧4096准入硬预算不变。每次push和onEvent收到全部新准入帧。；独立lifecycle记录合法ready/finished，不以已轮出的原始数组推断；交互项目session尾部128，有限smoke完整记录保持。；语义观察内部原始缓存为1；事件/媒体/状态/访问/因果完整账本仍独立，未裁剪其历史或改变来源。；工作台日志32768 UTF16单元且不从代理对中间截断；raw events128条。公开total/retained/dropped，suite清空与取消后排空继续计数。；三语显示原始摘要与业务项目事件账本的区别；旧宿主缺metadata不捏造完整性。；事件128、state1024、audio/animation256、visit64、输出及时间等执行上限仍有效。本切片不是持续运行协议，也未修改Godot生成器。；Process UTF-8 byte retention, task UTF-16 offsets and runtime events have separate owners. Rotating logs never renews gameplay budgets.。
 
 下一步：按单次调度设计执行预算和当前队列容量，再设计带因果锚点的语义账本留存及新的持续运行合同。
 

@@ -27,7 +27,17 @@ The dependency order is **first game → restart/pause/input lifecycle → susta
 
 ## General workload direction
 
-The long-term product is a general workload IDE; content creation is the first implementation area. Preserve common project/type/template/command interfaces while extending each workload through its own views and backend adapters. The first bounded [capability-requirements query](PROJECT_CAPABILITIES.md) now exposes the existing profile planner to GUI/CLI/Lese without changing template packages. A broader workload schema and robotics/device integration are still separate design and acceptance work. This direction does not replace the current complete-2D-game and 0.5.0 exit gates.
+The goal is a **native, extensible IDE for storytelling, design and software development**. An author should be able to give an agent a goal, the permitted scope and a way to judge the result. Within that scope the agent should be able to plan, edit, run checks, fix problems and deliver the result on its own. The author can inspect the work, take over in the same project and hand it back.
+
+**How we will test that goal.** Give an agent a new music mix and ask it to make a review copy of *Last Train* while keeping the picture edit intact. It should save a separate cut, check sync and deliver a rendered movie with an editable timeline and a record of the checks. Reopen the original cut to verify it is unchanged. Repeat with the author moving the music two frames later before rendering. The agent must use that revision. Verify the two-frame shift in both the new timeline and the rendered audio while every picture cut stays on its original frame.
+
+**Where specialist tools fit.** Workload templates should describe the project structure, views, actions and build steps for each kind of work. Specialized modeling belongs in Kyuubiki and music production in Pavosava DAW. Studio should track which version of a model or mix a project uses and show which scenes or cuts need review when it changes. Editing, rendering and delivery stay in Studio. Direct connections to those tools and the broader template format are future work.
+
+**What works today.** Authors can already [place music on a timeline](FILM_TIMELINE.md#place-independent-audio-tracks) and [deliver a saved master](FILM_SHORTS.md#deliver-a-saved-master). [Lese control](LESELANG_CONTROL.md#coverage-and-control-gaps) exposes selected operations. The end-to-end agent workflow is a design target. The [0.5.0 gates](MILESTONE_0.5.0.md#required-exit-gates) still focus on creating and delivering complete 2D games. Robotics and device integration need separate designs and tests.
+
+### Shared capabilities in the current editor
+
+The [capability requirements query](PROJECT_CAPABILITIES.md) exposes the existing profile planner to the GUI, CLI and Lese without changing template packages.
 
 The first change from the [six-starter audit](reports/workload-architecture-2026-12-12.md#proposed-implementation-order) is [verified across six starters](test-results/workload-choices/README.md). Authors choose a projection subtemplate, and both creation dialogs request a document type when several exist. Source 0.3.7 offers [actions and outputs for the saved selection](OBJECT_ACTIONS.md). [Mixed-project checks](test-results/object-actions/README.md) cover a chapter with an explicitly added Scene2D and a drama scene alongside a playable one.
 
@@ -53,11 +63,14 @@ The [four-scene repair cycle](test-results/game-progress-recovery/README.md#four
 
 The [second game](SECOND_2D_GAME.md) now passes [ordinary Studio creation, export and restored preview](test-results/full-blank-platformer/README.md). A new Blank project produced the level, feedback, menu and checkpoint loop through editor controls. The desktop archive library restored the same snapshot for two preview sessions.
 
+The [two-game archive check](test-results/portable-author-games/README.md) now covers conflicts, cancellation, missing and changed media, interrupted writes and repeated import. Both restored workspaces rebuilt from the same saved identities on Linux. Repeat this check in the installed candidate.
+
+The [Godot window output check](test-results/project-window-output/README.md) passed with more than 1 MiB of paced output. The session log now rotates independently of runtime admission. Both games still need sustained play beyond the current event and state limits.
+
 ## Next work
 
-1. **Verify both author archives.** Repeat restoration at new roots and check missing assets, conflicts, cancellation and interruption. Keep generated engine projects and player saves separate from editable workspaces.
-2. **Establish bounded sustained execution.** Admission, scheduling quota and retained observations need separate ownership. A larger timeout or an unbounded ledger cannot replace the missing thirty-minute capability.
-3. **Prepare delivery and candidate acceptance.** Investigate pinned exporter/templates/font feasibility early, then prove standalone Linux x86_64 games and repeat complete creation/delivery in the actual current installed Studio candidate. Source membership and a short Godot run do not satisfy those gates.
+1. **Establish bounded sustained execution.** Admission, scheduling quota and retained observations need separate ownership. A larger timeout or an unbounded ledger cannot replace the missing thirty-minute capability.
+2. **Prepare delivery and candidate acceptance.** Investigate pinned exporter/templates/font feasibility early, then prove standalone Linux x86_64 games and repeat complete creation/delivery in the actual current installed Studio candidate. Source membership and a short Godot run do not satisfy those gates.
 
 The [complete tutorial](FIRST_2D_GAME.md) joins **32 ordinarily saved documents, nine imported assets, four scenes, fourteen instances, eleven physics bodies, three animation tracks and seventeen bindings**. It covers real collection/gate/damage/outcomes, keyboard/mouse menus, pause/focus/release and in-play restart. Three reference TXT programs are explicitly entered in the ordinary source editor; five scripts use existing official starters. Actual native execution uses the same fresh author closure, with seven visits/eighteen stages in each original and relocated generated-source ZIP window. Complete author-archive restoration is still a separate acceptance task.
 

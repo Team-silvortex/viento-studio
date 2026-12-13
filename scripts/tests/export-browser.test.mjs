@@ -42,7 +42,7 @@ async function browser(t, overrides = {}) {
     if (!event.defaultPrevented && button.tagName === 'A' && button.href) handoffs.push({ href: button.href, fileName: button.download });
     return event;
   };
-  const controller = h.runtime.setupExport({ getContext: () => ({ ...current }), setBusy: value => { current.busy = value; } });
+  const controller = h.runtime.setupExport({ getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, recoveryReview: overrides.recoveryReview });
   const editor = h.element('docSourceEditor'); editor.value = '\uFEFF# 原始正文\r\n'; editor.selectionStart = 2; editor.selectionEnd = 5;
   const displayedDraft = editor.value; // Textareas normalize CRLF on assignment.
   t.after(() => { assert.equal(editor.value, displayedDraft); assert.equal(editor.selectionStart, 2); assert.equal(editor.selectionEnd, 5); });
@@ -52,6 +52,61 @@ async function browser(t, overrides = {}) {
   }
   return { ...h, current, checks, requests, releases, handoffs, prepare, controller };
 }
+
+test('an interrupted export opens a fresh World review only on request and never resubmits the export', async t => {
+  let allowed = true, opens = 0;
+  const h = await browser(t, { recoveryReview: { available: () => allowed, open: () => { opens++; return allowed; } } });
+  const e = h.element, link = e('docExportRecoveryBtn');
+  e('docExportBtn').click();
+  for (const option of e('docExportOptions').querySelectorAll('input[name="exportKind"]')) option.checked = option.value === 'workspace';
+  assert.equal(link.hidden, true);
+  e('docExportStartBtn').click();
+  assert.equal(h.requests[0].payload.kind, 'workspace');
+  h.requests[0].reject(Object.assign(new Error('unfinished transaction'), { code: 'world_recovery_required', status: 409 }));
+  await flushDialogs();
+  assert.equal(opens, 0);
+  assert.equal(link.hidden, false);
+  assert.equal(e('docExportDownload').hidden, true);
+  for (const [language, expected] of [['zh-CN', /世界与对象/], ['en', /World and objects/], ['ja', /ワールドとオブジェクト/]]) {
+    applyLanguage(language);
+    assert.match(e('docExportMessage').textContent, expected);
+  }
+  allowed = false;
+  link.click();
+  assert.equal(e('docExportDialog').open, true);
+  assert.equal(link.hidden, true);
+  allowed = true;
+  applyLanguage('zh-CN');
+  link.click();
+  assert.equal(e('docExportDialog').open, false);
+  assert.equal(opens, 2);
+  assert.equal(h.requests.length, 1);
+  e('docExportBtn').click();
+  assert.equal(link.hidden, true);
+  e('docExportStartBtn').click();
+  h.requests[1].reject(Object.assign(new Error('file changed'), { code: 'export_failed', status: 409 }));
+  await flushDialogs();
+  assert.equal(link.hidden, true);
+  link.click();
+  assert.equal(opens, 2);
+  assert.deepEqual(h.handoffs, []);
+});
+
+test('without a recovery view export stays retryable and has no inactive navigation', async t => {
+  const h = await browser(t), e = h.element;
+  e('docExportBtn').click();
+  e('docExportStartBtn').click();
+  h.requests[0].reject(Object.assign(new Error('unfinished transaction'), { code: 'world_recovery_required' }));
+  await flushDialogs();
+  assert.equal(e('docExportRecoveryBtn').hidden, true);
+  assert.equal(e('docExportStartBtn').disabled, false);
+  e('docExportStartBtn').click();
+  h.requests[1].resolve(prepared);
+  await flushDialogs();
+  assert.equal(e('docExportDownload').hidden, false);
+  assert.equal(e('docExportRecoveryBtn').hidden, true);
+  e('docExportCloseBtn').click();
+});
 
 const worldReview = {
   path: 'documents/notes/summary.md', title: 'Saved note', format: 'markdown',
@@ -204,15 +259,40 @@ test('closing during a repeated check does not revoke an earlier browser handoff
   assert.equal(h.handoffs.length, 1); assert.deepEqual(h.releases, []); assert.equal(h.current.busy, false);
 });
 
+for (const [kind, fileName, instructions] of [
+  ['workspace', '角色.viento.zip', [/\.viento\.zip.*导入迁移包.*新文件夹/, /\.viento\.zip.*Import project archive.*new folder/, /移行用アーカイブを読み込む.*\.viento\.zip.*新しいフォルダー/]],
+  ['resources', '角色.viento-package.zip', [/资源包可在其他项目中导入/, /Import this package into another project/, /別のプロジェクトにインポート/]],
+]) test(`browser ${kind} download gives the right import instructions across language changes`, async t => {
+  const h = await browser(t, { loadResourcePackageCatalog: async () => ({ revision: 'catalog', entries: [
+    { id: 'hero', category: 'document', kind: 'document', name: '角色', path: 'documents/角色.md',
+      size: 100, status: 'available', problems: [], dependencies: [], children: [] },
+  ] }) });
+  h.element('docExportBtn').click();
+  const radios = h.element('docExportOptions').querySelectorAll('input[name="exportKind"]');
+  for (const radio of radios) radio.checked = radio.value === kind;
+  radios.find(radio => radio.checked).dispatch('change', { bubbles: true });
+  await flushDialogs();
+  h.element('docExportStartBtn').click();
+  assert.equal(h.requests[0].payload.kind, kind);
+  h.requests[0].resolve({ ...prepared, fileName }); await flushDialogs();
+  h.element('docExportDownload').click();
+  h.checks[0].resolve(); await flushDialogs();
+  for (const [index, language] of ['zh-CN', 'en', 'ja'].entries()) {
+    applyLanguage(language);
+    assert.match(h.element('docExportMessage').textContent, instructions[index]);
+  }
+  assert.deepEqual(h.handoffs, [{ href: '/api/export?id=prepared', fileName }]);
+});
+
 test('repeated activation checks once, locks options and translates status without changing the download name', async t => {
   const h = await browser(t); await h.prepare(); h.element('docExportDownload').click(); h.element('docExportDownload').click();
   assert.equal(h.checks.length, 1); assert.equal(h.handoffs.length, 0); assert.equal(h.element('docExportOptions').disabled, true);
   assert.equal(h.element('docExportCloseBtn').disabled, false); assert.match(h.element('docExportMessage').textContent, /检查/);
   applyLanguage('en'); assert.match(h.element('docExportMessage').textContent, /Checking/);
   h.checks[0].resolve(); await flushDialogs(); assert.equal(h.handoffs.length, 1);
-  assert.equal(h.handoffs[0].fileName, prepared.fileName); assert.match(h.element('docExportMessage').textContent, /Your browser is handling the download/);
+  assert.equal(h.handoffs[0].fileName, prepared.fileName); assert.match(h.element('docExportMessage').textContent, /Your browser is handling the download.*Extract the entire archive/);
   applyLanguage('ja');
-  assert.match(h.element('docExportMessage').textContent, /ブラウザーでダウンロードを開始/);
+  assert.match(h.element('docExportMessage').textContent, /ブラウザーでダウンロードを開始.*アーカイブ全体を展開/);
   assert.equal(h.handoffs[0].fileName, prepared.fileName);
   assert.equal(h.element('docExportOptions').disabled, false); assert.equal(h.document.querySelectorAll('a[download]').length, 0);
 });

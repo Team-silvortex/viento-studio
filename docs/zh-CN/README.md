@@ -1,8 +1,10 @@
 # <img src="../../desktop/icon.svg" alt="" width="38" height="38" align="top"> Viento Studio
 
-**写一次人物设定，让同一个角色走进游戏、小说和舞台。**
+**讲好每一个故事，让每一种设计落地，让每个项目从构想走向交付。**
 
-Viento Studio 是一款实验性的创作 IDE。你可以在同一个工程里写世界观、搭建能玩的 2D 场景，或把分镜剪成短片。设定、素材和制作文件都跟着工程走。
+Viento Studio 是一款实验性的多用途 IDE。现在你可以写一份人物设定，让同一个角色走进 2D 游戏、小说和舞台，也可以把分镜剪成短片。
+
+[我们的目标](../ROADMAP.md#general-workload-direction)是打造一款原生、可扩展的 IDE，让你既能亲手创作，也能把需求交给 Agent，由它在授权范围内独立完成设计、开发、验证和交付。你随时可以接手。
 
 **[从源码启动](#从源码启动)** · [夜渡](#移动渡船) · [游戏](#做一个-2d-游戏) · [短片](#剪一部短片) · [文档](../README.md) · [English](../../README.md)
 
@@ -68,7 +70,7 @@ npm run desktop:dev
 
 - **创作**　可[编辑原文或字段](../FIELD_EDITING.md)，也可以[插入媒体](../MEDIA_RESOURCES.md)。每个[工程](../WORKSPACE_LAYOUT.md)在应用目录之外保存自己的类型、模板、正文和素材。[Epic of Viento Line](../examples/README.md) 是独立的官方示例作品。
 - **分享**　[导出工程或指定资源](../PROJECT_WORKFLOW.md#7-share-reuse-or-migrate)。要让对方接着编辑，选 `.viento.zip`。只想把部分内容带到另一个工程，选 `.viento-package.zip`。
-- **架构**　当前的 [Web/Tauri 宿主](../ARCHITECTURE.md)可选用 [LeseLang](../LESELANG_CONTROL.md) 控制 Studio，写入前需审阅确认。[Bevy](../BEVY_BACKEND.md) 目前只支持无头运行。基于 Nuislang、ns-nova 和 yalivia 的原生界面与运行时仍在[规划中](../ROADMAP.md)。
+- **架构**　当前的 [Web/Tauri 宿主](../ARCHITECTURE.md)支持用 [LeseLang](../LESELANG_CONTROL.md#coverage-and-control-gaps) 控制部分操作，写入提案由你审阅并明确应用。[Bevy](../BEVY_BACKEND.md) 目前只支持无头运行。基于 Nuislang、ns-nova 和 yalivia 的原生界面与运行时仍在[规划中](../ROADMAP.md)。
 
 开发时可运行 `npm run check -- --app-only`，用临时工程完成[应用检查](../TESTING.md)。
 

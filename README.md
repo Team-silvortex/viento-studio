@@ -1,8 +1,10 @@
 # <img src="desktop/icon.svg" alt="" width="38" height="38" align="top"> Viento Studio
 
-**Write a character once. Give them a part in a game, a novel or a play.**
+**Tell every story well. Bring designs to life. Take software from idea to delivery.**
 
-Viento Studio is an experimental IDE for building fictional worlds, playable 2D scenes and short films. Your project keeps the writing, artwork and production files together.
+Viento Studio is an experimental multipurpose IDE. Today you can write a character once and give them a role in a game, a novel or a play. You can also turn a storyboard into a finished short film.
+
+[Our goal](docs/ROADMAP.md#general-workload-direction) is a native, extensible IDE where you can delegate an entire project to an agent, from the first brief to testing and delivery, and step in at any point.
 
 **[Run from source](#run-from-source)** · [Try Night Ferry](#move-the-ferry) · [Games](#build-a-2d-game) · [Film](#cut-a-short-film) · [Docs](docs/README.md) · [简体中文](docs/zh-CN/README.md)
 
@@ -75,7 +77,7 @@ npm run desktop:dev
 
 - **Authoring.** [Edit source or fields](docs/FIELD_EDITING.md) and [link media](docs/MEDIA_RESOURCES.md). Each [workspace](docs/WORKSPACE_LAYOUT.md) owns its types, templates, documents and assets outside the app. [Epic of Viento Line](docs/examples/README.md) is a separate example world.
 - **Sharing.** [Export a project or selected resources](docs/PROJECT_WORKFLOW.md#7-share-reuse-or-migrate). Choose `.viento.zip` for someone who will keep editing and `.viento-package.zip` for reuse in another project.
-- **Architecture.** The [Web/Tauri host](docs/ARCHITECTURE.md) supports optional [LeseLang control](docs/LESELANG_CONTROL.md) with reviewed writes. [Bevy](docs/BEVY_BACKEND.md) is headless. A native GUI and runtime with Nuislang, ns-nova and yalivia are [future work](docs/ROADMAP.md).
+- **Architecture.** The [Web/Tauri host](docs/ARCHITECTURE.md) offers [LeseLang control](docs/LESELANG_CONTROL.md#coverage-and-control-gaps) for selected tasks. You review and apply proposed changes. [Bevy](docs/BEVY_BACKEND.md) is headless. A native GUI and runtime with Nuislang, ns-nova and yalivia are [future work](docs/ROADMAP.md).
 
 <a id="参与开发"></a>
 

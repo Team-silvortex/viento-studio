@@ -9,11 +9,15 @@ The current priority is a usable end-to-end creation paradigm. A future ns-nova 
 
 ## General workload direction
 
-The accepted design direction treats content creation as the first workload of a general IDE. Project identity, document/type/template ownership and narrow domain services remain reusable; concrete scene/game execution belongs to its workload and backend adapters. Robotics, device simulation, additional workload-package fields and ecosystem interfaces require their own contracts and evidence. The [2026-12-07 design baseline](https://chatgpt.com/space/page_a83c43d4fc3481919ac5dfb50c2d4ad1) records intent and unresolved interfaces; it is not a release or implementation receipt. Existing 2D authoring and 0.5.0 gates remain in effect.
+The [product direction](ROADMAP.md#general-workload-direction) calls for a native, extensible IDE that an agent can operate from brief to delivery. Content creation is the first workload. The [2026-12-07 design baseline](https://chatgpt.com/space/page_a83c43d4fc3481919ac5dfb50c2d4ad1) describes the wider scope, including future robotics and device simulation.
+
+A project owns its documents, types, templates and asset identities. A workload adds views and actions. The GUI, CLI and [Lese](#leselang-controls-studio) share domain services where those operations are available. Engine adapters own execution. Today the host assembles [registered modules](STUDIO_MODULES.md#five-system-boundaries) at startup. There is no dynamic plugin loader.
+
+Future agents should use the same commands, revision checks, diagnostics and results as the editor. On handoff, the next participant needs the current source revision, pending changes and the last confirmed result. If an author edits the source, recheck the affected work against that revision before continuing. These rules should survive a change of GUI or backend.
 
 The [saved capability requirements](PROJECT_CAPABILITIES.md) expose the existing registered-module plan through one revision-bound World service for settings, CLI and Lese. Scope is registered declarations, with `hostAvailabilityVerified:false`; browser ports, actual tools and permissions remain independent. No new author workload schema or template migration is introduced.
 
-The [workload architecture audit](reports/workload-architecture-2026-12-12.md) traces six starters through registered objects, editor defaults, Lese, scene planning and document delivery. The [shared type chooser](../web/modules/document-type-choices.js) now gives projection and recipe creation the same policy. A sole type is unambiguous. With multiple types, the author chooses before review. The host remains responsible for validating each request. [Measured results](test-results/workload-choices/README.md) cover all six starters. Action discovery is still proposed.
+The [workload architecture audit](reports/workload-architecture-2026-12-12.md) traces six starters through registered objects, editor defaults, Lese, scene planning and document delivery. The [shared type chooser](../web/modules/document-type-choices.js) now gives projection and recipe creation the same policy. A sole type is unambiguous. With multiple types, the author chooses before review. The host remains responsible for validating each request. [Measured results](test-results/workload-choices/README.md) cover all six starters. [Action discovery](OBJECT_ACTIONS.md) now lists the applicable outputs for a saved object. [Lese can read that list](OBJECT_ACTIONS.md#read-through-lese). Starting a build or export remains a separate action.
 
 <a id="阅读与扩展入口"></a>
 ## Reading and extension map
@@ -190,6 +194,10 @@ New v3 projects declare types/layout in `workspace.json`, normally `documents/`,
 Character background belongs to its source or explicit `part-of` child; shared stories may have multiple owners. Do not add a competing writable property database.
 
 `scripts/lib/workspace-layout.json` defines defaults; `project-templates.json` defines starter packages. Native desktop/mobile creation copies type/template definitions plus versions/digests. Existing projects open without the original package. These are document templates, not executable project plugins or a package-upgrade framework. See [generic projects](GENERIC_PROJECTS.md), [layout](WORKSPACE_LAYOUT.md).
+
+### Export after an interrupted write
+
+The export service checks the World transaction state before publishing a package. On `world_recovery_required` the [export dialog](../web/modules/app-export.js) receives only a navigation option from [Studio assembly](../web/modules/app-studio-assembly.js). The [World panel](../web/modules/app-world-browser.js) checks current host support and reads the project again. Recovery still requires an explicit command there. The author starts any subsequent export. See [the two-game check](test-results/portable-author-games/README.md).
 
 ## Independent player progress
 

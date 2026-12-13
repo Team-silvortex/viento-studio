@@ -388,11 +388,12 @@
         "id": "storage.full-archive",
         "label": "完整工程归档和恢复",
         "group": "宿主与存储",
-        "entry": "作品库 backup_workspace / restore_workspace；POST /api/export kind=project；Android 完整包入口",
+        "entry": "Library backup_workspace / restore_workspace, editor POST /api/export kind=workspace and Android archive transfer",
         "boundary": [
           "最新 Rust 核心轮次未提供归档和移动存储辅助程序，该 19 项跳过不能覆盖旧证据",
           "多 GiB 实作容量、空间耗尽和断电未验收；大作品测试按配置忽略",
-          "2026-11-04后续ZIP安全修复以9.0.5显式验证双头一致性，宿主MSRV1.88；新增实现单独记录，旧安装与旧评分不证明该补丁已交付设备。"
+          "2026-11-04后续ZIP安全修复以9.0.5显式验证双头一致性，宿主MSRV1.88；新增实现单独记录，旧安装与旧评分不证明该补丁已交付设备。",
+          "Both Blank games passed Linux editor migration and reconstruction in the 0.4.1 working tree. The reviewed recovery link is local source work. Installed Studio and standalone game delivery remain separate."
         ],
         "next": "每次增加作者数据类型，补齐跨宿主往返与失败恢复。",
         "platforms": [
@@ -621,7 +622,8 @@
           "Godot descriptor0.5.0 保留显式behavior.bindings/behavior.gdscript与plan3；Bevy adapter/tool0.3.0；两者声明runtime.control-replay与runtime.control-replay.instances，全局仅无行为plan1/2有限headless，按实例仅冻结plan2；可选数据参数不增加RPC/Entity或第八种操作。",
           "0.0.9已交付的显式工具身份检查由execution.tool_identity独立列出；GET无子进程，ready不授予执行权，实际build/run仍fresh identify及冻结工具/adapter/产物守护；本功能既有评分不因该增量提升。",
           "0.1.2后工作树另登记org.viento.bevy-rust0.1.0：显式behavior.rust与plan／runtime3，只build／headlessLogic，不继承旧Bevy有限回放；新增适配行单独计工作树成熟度。",
-          "0.1.3之后项目级多Scene2D组装由build.project_assembly单列：新增项目计划／成员来源／闭包适配不改变本功能既有单场景评分和历史验收。"
+          "0.1.3之后项目级多Scene2D组装由build.project_assembly单列：新增项目计划／成员来源／闭包适配不改变本功能既有单场景评分和历史验收。",
+          "The Godot interactive project run phase alone opts into a bounded output window. Cumulative output limits continue for other paths."
         ],
         "next": "已有Rust作者通道独立登记；继续从真实共同需求定义资源、实时生命周期及目标平台接口，保持具体引擎命令和编译环境在适配器内。",
         "platforms": [
@@ -3761,7 +3763,8 @@
           "语义观察内部原始缓存为1；事件/媒体/状态/访问/因果完整账本仍独立，未裁剪其历史或改变来源。",
           "工作台日志32768 UTF16单元且不从代理对中间截断；raw events128条。公开total/retained/dropped，suite清空与取消后排空继续计数。",
           "三语显示原始摘要与业务项目事件账本的区别；旧宿主缺metadata不捏造完整性。",
-          "事件128、state1024、audio/animation256、visit64、输出及时间等执行上限仍有效。本切片不是持续运行协议，也未修改Godot生成器。"
+          "事件128、state1024、audio/animation256、visit64、输出及时间等执行上限仍有效。本切片不是持续运行协议，也未修改Godot生成器。",
+          "Process UTF-8 byte retention, task UTF-16 offsets and runtime events have separate owners. Rotating logs never renews gameplay budgets."
         ],
         "next": "按单次调度设计执行预算和当前队列容量，再设计带因果锚点的语义账本留存及新的持续运行合同。"
       },
@@ -6174,7 +6177,8 @@
           "scripts/lib/doc-server-routes.mjs",
           "scripts/adapters/node-project-build.mjs",
           "scripts/adapters/node-frozen-project.mjs",
-          "scripts/lib/project-build-artifacts.mjs"
+          "scripts/lib/project-build-artifacts.mjs",
+          "scripts/lib/process-output-window.mjs"
         ]
       },
       {
@@ -16910,7 +16914,10 @@
         "e4464",
         "e4465",
         "e4470",
-        "e4471"
+        "e4471",
+        "e4631",
+        "e4635",
+        "e4636"
       ]
     },
     {
@@ -16934,7 +16941,10 @@
         "e4464",
         "e4465",
         "e4470",
-        "e4471"
+        "e4471",
+        "e4631",
+        "e4635",
+        "e4636"
       ]
     },
     {
@@ -17624,7 +17634,13 @@
         "e450",
         "e4558",
         "e4560",
-        "e4564"
+        "e4564",
+        "e4638",
+        "e4639",
+        "e4640",
+        "e4641",
+        "e4642",
+        "e4643"
       ]
     },
     {
@@ -19803,7 +19819,13 @@
         "e491",
         "e492",
         "e497",
-        "e498"
+        "e498",
+        "e4638",
+        "e4639",
+        "e4640",
+        "e4641",
+        "e4642",
+        "e4643"
       ]
     },
     {
@@ -36600,7 +36622,13 @@
         "e3268",
         "e3269",
         "e3288",
-        "e3289"
+        "e3289",
+        "e4638",
+        "e4639",
+        "e4640",
+        "e4641",
+        "e4642",
+        "e4643"
       ]
     },
     {
@@ -40801,7 +40829,10 @@
         "e4112",
         "e4558",
         "e4560",
-        "e4565"
+        "e4565",
+        "e4640",
+        "e4641",
+        "e4642"
       ]
     },
     {
@@ -42488,6 +42519,26 @@
         "e4552",
         "e4553",
         "e4554"
+      ]
+    },
+    {
+      "id": "b961",
+      "architecture": "ui",
+      "function": "storage.full-archive",
+      "implementation": "i036",
+      "role": "Guide complete archive downloads to the desktop Library and hand interrupted writes to a fresh World review. Recovery and retry stay explicit.",
+      "evidence": [
+        "e115",
+        "e062",
+        "e119",
+        "e064",
+        "e4631",
+        "e4632",
+        "e4633",
+        "e4634",
+        "e4635",
+        "e4636",
+        "e4637"
       ]
     }
   ],
@@ -80851,6 +80902,46 @@
       ],
       "value": 2,
       "reason": "Verified in the working tree on a local Linux service. Installed builds and real production footage remain open."
+    },
+    {
+      "coordinates": [
+        "ui",
+        "storage.full-archive",
+        "i036",
+        "implementation"
+      ],
+      "value": 4,
+      "reason": "The editor distinguishes complete archives from reading copies and handles an interrupted write through World before a fresh export."
+    },
+    {
+      "coordinates": [
+        "ui",
+        "storage.full-archive",
+        "i036",
+        "verification"
+      ],
+      "value": 4,
+      "reason": "Two real author projects, missing or changed audio, explicit recovery, desktop archive import, native Lese and Godot reconstruction on Linux."
+    },
+    {
+      "coordinates": [
+        "ui",
+        "storage.full-archive",
+        "i036",
+        "decoupling"
+      ],
+      "value": 3,
+      "reason": "An optional view interface checks availability and opens World. The existing transaction service owns recovery."
+    },
+    {
+      "coordinates": [
+        "ui",
+        "storage.full-archive",
+        "i036",
+        "delivery"
+      ],
+      "value": 2,
+      "reason": "The recovery shortcut and corrected browser guidance are local working-tree changes since 0.4.1."
     }
   ],
   "evidence": [
@@ -108633,6 +108724,84 @@
       "kind": "report",
       "path": "docs/test-results/release-0.4.1/README.md",
       "note": "Source 0.4.1 covers editor handoffs, input-map returns, interrupted lookups, native Lese, archive exchange and the Night Ferry project."
+    },
+    {
+      "id": "e4631",
+      "kind": "test",
+      "path": "scripts/tests/portable-author-games-smoke.mjs",
+      "note": "Export both Blank games in Chrome, restore twice, compare author hashes, check Lese receipts and rebuild in a new editor."
+    },
+    {
+      "id": "e4632",
+      "kind": "test",
+      "path": "scripts/tests/helpers/check-portable-save.mjs",
+      "note": "Verify guarded saves, reopen, keep draft and reload after competing edits."
+    },
+    {
+      "id": "e4633",
+      "kind": "test",
+      "path": "scripts/tests/helpers/check-workspace-export.mjs",
+      "note": "Cancel at submission, reject missing and changed audio, interrupt object creation, then recover explicitly in World."
+    },
+    {
+      "id": "e4634",
+      "kind": "source",
+      "path": "web/modules/app-studio-assembly.js",
+      "note": "Provide the optional World review entry to Export without giving it a mutation command."
+    },
+    {
+      "id": "e4635",
+      "kind": "report",
+      "path": "docs/test-results/portable-author-games/README.md",
+      "note": "Linux working tree, both editable projects, four desktop restores, fresh Godot builds and explicit limitations."
+    },
+    {
+      "id": "e4636",
+      "kind": "report",
+      "path": "docs/test-results/portable-author-games/results.json",
+      "note": "Archive and asset hashes, plans, Lese reads and recovery results."
+    },
+    {
+      "id": "e4637",
+      "kind": "report",
+      "path": "docs/test-results/portable-author-games/verification.json",
+      "note": "Inputs, commands, helper and source hashes for the two-project check."
+    },
+    {
+      "id": "e4638",
+      "kind": "source",
+      "path": "scripts/lib/process-output-window.mjs",
+      "note": "Share replenishing byte credit across both pipes while bounding decoded text independently."
+    },
+    {
+      "id": "e4639",
+      "kind": "test",
+      "path": "scripts/tests/project-window-output.test.mjs",
+      "note": "Check rate, error and source retention, UTF-8, terminal outcomes and opt-in boundaries."
+    },
+    {
+      "id": "e4640",
+      "kind": "test",
+      "path": "scripts/tests/project-window-output-smoke.mjs",
+      "note": "Select the assembly in World and check the real Godot window, saved session and native Lese log."
+    },
+    {
+      "id": "e4641",
+      "kind": "report",
+      "path": "docs/test-results/project-window-output/README.md",
+      "note": "Reproduce the cumulative output failure, then verify the same project snapshot in the source editor and CLI."
+    },
+    {
+      "id": "e4642",
+      "kind": "report",
+      "path": "docs/test-results/project-window-output/after.json",
+      "note": "Run-phase byte counts, task retention, Lese offsets, snapshot identity and source preservation."
+    },
+    {
+      "id": "e4643",
+      "kind": "report",
+      "path": "docs/test-results/project-window-output/verification.json",
+      "note": "Commands, inputs and evidence hashes for the paced window test."
     }
   ],
   "dependencies": [
@@ -113231,7 +113400,7 @@
         "storage.full-archive",
         "host.android-transfer"
       ],
-      "boundary": "选择包是复用，完整包是迁移；Android只接完整包。"
+      "boundary": "Selective packages support reuse. Complete archives restore editable projects. The browser export can point to World recovery and the desktop Library imports the intact ZIP. Android handles complete archives separately."
     },
     {
       "id": "W09",
@@ -116711,26 +116880,26 @@
     "desktop/ui/index.html": "3e6121aa1921344254b44d5c9846570e04c455fa09ac05e434d0995ba96a6bee",
     "desktop/ui/project-template-picker.js": "c99f11158f34efa75fb0663d80195683cc108dfbfd722088bdc27f47d7c1cd53",
     "desktop/ui/style.css": "b80e5fdaf8cb997540a30b6d7f3bcaf8a03e3287e0e0772d7b9f12cd4d7b7d0f",
-    "docs/ARCHITECTURE.md": "8c2c82624b23b78da64e7acca792f508df2d4fc9c49e984e7795186e5e914aab",
-    "docs/BACKEND_MIDDLEWARE.md": "40f212ed0fab425ccba08c50360b8fa751882204e2d5a4c809dabce998865c8e",
+    "docs/ARCHITECTURE.md": "235a93385fedae89b2fbba14f5d68619eee2ecc26c0f3fd657798241c9ae8a66",
+    "docs/BACKEND_MIDDLEWARE.md": "51158ca8398587fc87fc3343f603ceb77cf15461bd1089f215c1b0a93f841af0",
     "docs/BACKEND_PROJECTS.md": "08603f76a603756a387f121c2a495f119c514b40d7528783b48ceca7d16864d7",
     "docs/BEVY_BACKEND.md": "8e0e087d906a5e2a76532083b9410067f2691fda976205dbc667cbe3e33b7efc",
     "docs/DEVELOPMENT_STORAGE.md": "f42eedd30535d958e2d5702f25d02dddcc515effa42c65ab206b79633866c692",
     "docs/DOCUMENTATION.md": "62733fcd788c14bbbf65e738108f283342f2b4383b77a79bf14278c30af6f9d2",
-    "docs/EXPORT.md": "c3bd4bf30fb7e252da7b226da211e61717ee83699c653c689b35cf46556b8221",
+    "docs/EXPORT.md": "a98839d5b53fb1379d30de01c25922673a6b0e6414c06ad8fb36c34aa64c62a4",
     "docs/FILM_WORKFLOW.md": "85371ec3f7bfdc9a9d0337778111905d356f0dc5f4c66e05a0635040240f3287",
     "docs/FIRST_2D_COLLECTION.md": "f5c1dc0ccebd2a10fd4be64fe8c57b3f6a8c8e580db110e2b1741234d5ed6da3",
     "docs/FUNCTION_MAPPING_2D.md": "58524c0d3e0fc41df63affb64a446bf54303a7374305a3f1c5184ed876c442db",
     "docs/FUNCTION_NETWORK.md": "3bf8534b9be6a6bc3ab4ffbb1ba75c92b11dfa01c7fa3bf41c95e184ca58d3b6",
     "docs/GAME_PROGRESS.md": "10c655c0a5916bca8382a46af9f5cc02ae1f72f33115facd97c418bc65d866cd",
-    "docs/LESELANG_CONTROL.md": "74fb9e065d2041a81f514c0c92911bfb07d695867b6559dcc2e3649456f17954",
-    "docs/MILESTONE_0.5.0.md": "af883382886e7c20cdbea0667ea5fc4020e08397d56d4f0b4af119bd314885f5",
+    "docs/LESELANG_CONTROL.md": "15b84fa0aabd6717f3150cca1542802f1d89a97bbaed84daf250f9c696b5edd0",
+    "docs/MILESTONE_0.5.0.md": "820f709914c69ac3f1010584c2f503a19023460d2cf715ddff8f4c55df17d523",
     "docs/NEXT_ARCHITECTURE.zh-CN.md": "d39ed92f8916c4911c1b8b9007adb5784173f8ff84be0bdf869681c0530093ad",
     "docs/OBJECT_ACTIONS.md": "e4454e5cb947a4993c8f5ab848f739982e7cc74bce84ed45eaa6006891bdf774",
     "docs/OBJECT_PROJECTIONS.md": "52cbe6f330b9c4d1561b39dfddcf55c0eef3ba2ff2147a444182eb8037880da2",
     "docs/PROJECT_ASSEMBLY.md": "37d6583bdb360a069eba6efd3f72876a58338ee3f4db0917eb38f3d54db3e102",
     "docs/PROJECT_AUDIO_CONTROLS.md": "7d36aa798e625ad899b3a6aea70fcef1fa62ff418bc8181360daa64276ea8dda",
-    "docs/PROJECT_BUILD.md": "2accbd6c3345a75a5d3b6f58f3d8db7152881123692daf619ffa01ad7b6c8fe4",
+    "docs/PROJECT_BUILD.md": "737cbaca88aca1f9db411c0e39d6ae2baef4e8c95b8294b2e09e43dbb893a49d",
     "docs/PROJECT_CAPABILITIES.md": "3b8ad07f52ce809a3d70ac4d09eb7b74f342f52367b11891b2b4a41fb6fd8d53",
     "docs/PROJECT_EVENTS.md": "eed29a2426647808e35b21f6715bcf0cbd799f5f59ef21d0f643afa911514ad7",
     "docs/PROJECT_MENU.md": "3b2a6566a4afc1bd530d41edd22b694dd23c7579ba05e0768ddecab77ae4a96e",
@@ -116764,7 +116933,7 @@
     "docs/RELEASE_0.3.7.md": "a101f1ccd6ab91d1562761779e6476a2fbf15ae7153539fcd72c45dd976c1d19",
     "docs/RELEASE_0.3.8.md": "aaadd4277c92213fd327f4f4ae2a43c1ba98052de8c39579f0716f251be6351b",
     "docs/RELEASE_0.3.9.md": "006f8b7cdf4d57a33f9eb670726e04ae288826408519d8d7ab6497ab2e4cd9b0",
-    "docs/ROADMAP.md": "4046f49d8823f58572dc7c7e2650eba16ed423b56c977718459b699ae66c2af8",
+    "docs/ROADMAP.md": "6e37bf5e29efda57dd2064953ef4164a254ed6ad9bce2bfc36b6fd11901b7542",
     "docs/RUNTIME_CASES.md": "941b12e3fa11bdd88c2252536cfddad2544346a677909ee50691d23a74d823b1",
     "docs/RUNTIME_CASE_REPORTS.md": "bdbab30bef2a6487ee0b10a3d16a49885dc2dfce48bad9652b0aa8c4be0af179",
     "docs/RUNTIME_CASE_SUITES.md": "d4575c71db82d5fa6581bdcbf4905f79f0bc5bc0281a6d96a573338b6cd3d6e2",
@@ -116783,7 +116952,7 @@
     "docs/SCENE_RESTART.md": "1d0907f3cf3e7f3dfd9ea80ceaa8cc8735a28292bc06429938cc909cdf654067",
     "docs/SCENE_RETRY.md": "5d3ea120cacfb7140184ed07dd89e28417cc7e87c704acc133ff861c3b605fdb",
     "docs/SECURITY_ZIP_2026-11-04.md": "a34a98275b1948f17829f294df5a04042243a9d1b312f950b9777111fd6c6591",
-    "docs/STATUS.md": "344beee7a843afc89ff9349764d0951647892e76e6c695e9a8ba0c58d2600257",
+    "docs/STATUS.md": "316007502023eaa06644fea3a91b809ab8108e3082f75f14b62d6d1f3426f2a2",
     "docs/STUDIO_MODULES.md": "aa87435116dc0197916fcb6bedac3b801730bcb3837f4ee28baa17a6188d3940",
     "docs/WORLD_TRANSACTIONS.md": "75d1f091758f7d3671ddff433130db55083ad4d13bb3f13a33f716c46a851dc1",
     "docs/adr/0008-native-nuis-and-bootstrap-runtime.md": "7fbaba85e92b981b584f0d7cefc525b70890bb4d951a5727797b2c46381fde60",
@@ -117033,6 +117202,9 @@
     "docs/test-results/physics-sample-diagram/model-evidence.json": "b19c365f32acc3d008ba6abcd4ad9e3b68369960a69c103bddae4aa317eaac5f",
     "docs/test-results/platformer-course/README.md": "c476e988d2a8f39b3c41c96db26de31a861c87b50d20dc2dc33dda84a6efdb96",
     "docs/test-results/platformer-course/verification.json": "b7830592d8be016bb76189f3ef3719be2903757bd8ff27f6c257547acfcdbcc3",
+    "docs/test-results/portable-author-games/README.md": "e9e6b61c3460b779c04b0abbedd505413ec49e4a01fd8cc5f29e54019e15487a",
+    "docs/test-results/portable-author-games/results.json": "f163f9b8784756822727878c8d80cffb20b37fcfe63b93031b8e69961e9c6f3f",
+    "docs/test-results/portable-author-games/verification.json": "3262c471c259fa295528e32f50536c0b0ffe47ce2d9362925d466f2a44e97d3f",
     "docs/test-results/project-animation-completion/README.md": "02e854ab1c84cf4ddde0e74c003283657646862fc430242ac9ba012df15de7e0",
     "docs/test-results/project-animation-controls/README.md": "7aa7522d6f16948ffb625e3b41926797b752aa2cbb9bf205688d1619e5a010b5",
     "docs/test-results/project-animation-controls/app-check-final.log": "aa0eec5a68fec627eb4eb2bb258a50fb3948aa4fdc26731dcfe491fbeaf24c00",
@@ -117153,6 +117325,9 @@
     "docs/test-results/project-shared-state/ui-results.json": "ac9b681a602eb5ac7fc50fa8ac70988175cd30d72f5bd06c6f672e2dad4865fa",
     "docs/test-results/project-snapshot-2026-09-23/results.json": "cb054dddc014f746f378cee71c841c96fc26d9b23fcc177f2760b774ec1162e0",
     "docs/test-results/project-templates/results.json": "11de2afd4ff7e8c2a42aa9dfb00d31917aaaa449e16c7f4aff5da26a88296962",
+    "docs/test-results/project-window-output/README.md": "9339bf0c0a10e7f776ca38656841988fddf3df497a1c24d60cf0d27fcf39c64e",
+    "docs/test-results/project-window-output/after.json": "88a8007ec72c03a421281020638de7a8d19fd3cc30fe77a3eacf49b7ff54d5e2",
+    "docs/test-results/project-window-output/verification.json": "ae4a16ea0f2174ab8037823ef09cc7d490f05168420c418db2f4fd841a2b15ed",
     "docs/test-results/release-0.0.10/atlas-delivery.json": "36fc66b4230811e40f908b217b0d085f294677142954f2d063f14bee89b7d764",
     "docs/test-results/release-0.0.10/results.json": "464e2d27522163f4fef1a62c285adc33560411cde8ccba0abd323ebbc450b28b",
     "docs/test-results/release-0.0.4/results.json": "8641bad8248398b216c97b702d9a5d9a37957f2ef40ffbf6652b6d5fabac8c33",
@@ -118793,7 +118968,7 @@
     "scripts/backends/bevy-rust/src/main.rs": "59c64d0ff86ee7d5e8adae1b431919cc2107577dc6122fa66c4b6b460de69379",
     "scripts/backends/bevy-rust/src/runtime.rs": "566e585520914e36850eca9318170993db38b4aa7379879eae32f0a2e91f6f7b",
     "scripts/backends/godot3d/runtime.gd": "2216b06d3cfb4214ad9df3a3eaaf33d27a83c325caba46ef8f2750f290bb5472",
-    "scripts/backends/godot4-adapter.mjs": "ad2a3abc844e8f61a01bd55c48f55a4b309cf482fbde43a1f342a3d849a17611",
+    "scripts/backends/godot4-adapter.mjs": "8d7d78504192a69c624cea6fc4e95feb1e2e2185f9e4254271c25014b736916e",
     "scripts/backends/godot4-animation-requests.mjs": "3a4ca5e1ef1a9c533fca2c8a7f932783968fc024f1fea4b39a9f5d29e54e1f4e",
     "scripts/backends/godot4-animation.mjs": "35075d9ddc4fd41b2eb0486fe3ee9dbcce0138ba00cce7f43c19acdaec829e7e",
     "scripts/backends/godot4-audio-requests.mjs": "c2bfa57171a5b484340f191d2fbbadbfc9e106a21b5210f7323f7cba57fab1f8",
@@ -118954,7 +119129,7 @@
     "scripts/lib/audio-wav.mjs": "ab25e190d01508f8822a67faee44c6918628d8aaf05a8d7ee63ce265284d8eeb",
     "scripts/lib/build-output-layout.json": "c3eadcb1084497e911b7e5bbc195bad6933a83f88dd04a41324b3af4a1391f58",
     "scripts/lib/build-output-policy.mjs": "e87ecd03bbb6ac235ce9c5cbd358c46fc5c179a6f393db5e12700320653eb841",
-    "scripts/lib/build-process.mjs": "2f9326df0412cef376d0459b7d6b77232811b7c0ad9fcd197181f19c3126c714",
+    "scripts/lib/build-process.mjs": "3b7d01a981b946ede8ac86cfa9d4c9003d1bdc73ab8df190df89ef6e2bc62890",
     "scripts/lib/desktop-session.mjs": "3c2e5c1e206110721ed90784589d03ba7c8b70faeb62c637723280165f0bfe10",
     "scripts/lib/doc-api-contract.mjs": "fb0333e2d1523f7d3c8eaff8858e895feacd74e61bd6924fa6f1a80910896b1c",
     "scripts/lib/doc-api-service.mjs": "9143046691b612cb041670e8e499e311a2e4f011ac87249be889885764908dda",
@@ -118994,6 +119169,7 @@
     "scripts/lib/media-assets.mjs": "a511e04450e434a16cfb7a96140c08f2021b04e358b226f7fa71c04285497602",
     "scripts/lib/media-insertion.mjs": "27ffea2efc1564656b003a08e4cd7a3f87ef9c77858cfbea19f3ff8cb5ff42c9",
     "scripts/lib/paths.mjs": "0a0e5325d12176c09e88ffe8bdf195b1d19cb7ca210650aeb3f2764e3bfd3848",
+    "scripts/lib/process-output-window.mjs": "01368a63619602999dc7dfd147366361e475bf3eee98544b07ddc845337c055a",
     "scripts/lib/project-assembly-documents.mjs": "9dbfd279d42a21708998366690535ed2fb2ba418e9ce7f23c812be408396c964",
     "scripts/lib/project-build-artifacts.mjs": "099c26e9e42205ad86b1f70c26586948a3b372bd8790e9c6c5147f1d0b6873b3",
     "scripts/lib/project-build-service.mjs": "504cd3aeadf41239ee20da57d5dc48095485bcbbace4993b2b657dea19ec4494",
@@ -119206,7 +119382,7 @@
     "scripts/tests/execution-tool-probe.test.mjs": "0e05351892e1a123931b7790d2a53850d896fdf731b2e8a0299b347d7398d479",
     "scripts/tests/execution-tool-status.test.mjs": "6a63ec8f41119e27daed76334b6584f5e697ab4255300207cfd8dfccb9174d68",
     "scripts/tests/export-bridge.test.mjs": "64b87229ab624c9f3f96e3244042cc288fb7bac377bbb0118a756f648cc037ab",
-    "scripts/tests/export-browser.test.mjs": "c6c279118a37ee295758f807fe2c9f0b4c42f8aeeeb5d5c15764ce4e75ed82b0",
+    "scripts/tests/export-browser.test.mjs": "4b7f57db5568de99d3ce3adc287a408e736210f0e1166a357651a135fdb33aae",
     "scripts/tests/export-cancellation.test.mjs": "334ba54cabb4fb9d71d3a6529273d8c2256734b45440d7ff998a410f938794a4",
     "scripts/tests/export-cleanup.test.mjs": "7f9553c65c3b8cd34a5668febb422aba8e3200886c0bfc9d332140911af11a7d",
     "scripts/tests/export-downloads.test.mjs": "7803131d5e321d0d3fc27ed704af03faf7e6a86c5bd4479b562fc31ea5def39d",
@@ -119275,7 +119451,7 @@
     "scripts/tests/godot-scene-restart-parameters.test.mjs": "9de03d2b5c9b1144178a50eed62930c0e5553f087281e5b93cd467df7e8ea79b",
     "scripts/tests/godot-scene-retry-native.test.mjs": "1fab5e8e2b938db67dbf22277b12ffcd0249fcd78f1daed5c603da931881234a",
     "scripts/tests/godot-scene-retry-parameters.test.mjs": "b14528d4c55e9bcf4794853fffb3e44bf8260824872b80ddb279687ec6274efd",
-    "scripts/tests/godot4-adapter.test.mjs": "fcbf5d569183ec51d02fce450eb4fff45c25c7023354fda10fb0fcbd040a68cc",
+    "scripts/tests/godot4-adapter.test.mjs": "49a0716896ed5766042b24cc9eb4a5e3a84869026e505d2b8366f4d975f9e4d8",
     "scripts/tests/godot4-behaviors.test.mjs": "addbed9b220c3ee298f0be51648c24b80b98d2473c3918aafc7b7e4eac87ceb4",
     "scripts/tests/godot4-camera2d-limits-native.test.mjs": "94e69da28c1121fdb5e1dbb69bd7f9eb80ee207157ef932d064021d18195e2f3",
     "scripts/tests/godot4-camera2d-limits.test.mjs": "2cbae566350ce14916bee996e26b93023e6206a1eda370e297124a0eba48941c",
@@ -119288,6 +119464,8 @@
     "scripts/tests/godot4-project.test.mjs": "2ef8af3f02ec3f6db8c80b73847672865f992257c0dee80f15ce759150bd3174",
     "scripts/tests/godot4-scene-restart.test.mjs": "f013723154dd16e97795dc58e2d9dbcae5fcb5f0c729e50413b7ca5e5805e2d4",
     "scripts/tests/godot4-scene-retry.test.mjs": "ac45949a26fef4ce8097ab089cc75e8d8a9a2ba4eede31d08d1c15e565597f0a",
+    "scripts/tests/helpers/check-portable-save.mjs": "21b8aecac5624d386e1d7947afbdcb755e516424d0e8f8d37afd62322d24c04e",
+    "scripts/tests/helpers/check-workspace-export.mjs": "b548df4d0f1e30552067f7617a78f269fed3db2fc0d1dfc1a89b7870a79d5d70",
     "scripts/tests/helpers/film-audio-tracks-browser.mjs": "f829e9c9bd0ba37971186700d0b68f1fdad6d8b1446be24ac4d29abbe7847544",
     "scripts/tests/helpers/film-delivery-browser.mjs": "ee710b392aff071916dd60be8430143a56f83a435b6608854bbb8b13d8c8c75c",
     "scripts/tests/helpers/film-layers-browser.mjs": "662f1616c972e1d4bd25984540a83a06262655e3cbdac2bbca7800b3de1396b9",
@@ -119392,6 +119570,7 @@
     "scripts/tests/platformer-course-lese-smoke.mjs": "f070c28b45b60a28cb295aaaf88d574328613305f0195263a5007c829f343e58",
     "scripts/tests/platformer-course-native-smoke.mjs": "d660868a0b760950c070be7611857acdc90b3790151eaad92b6e30dcc5feeb0d",
     "scripts/tests/platformer-course-smoke.mjs": "6ffda38a74ec35c232891f1e59d717ff2af02539ea9e1af4836e6a9bbf8b1960",
+    "scripts/tests/portable-author-games-smoke.mjs": "6c59aa3e5b9875760e5ea6ddea9bc85bdb3bdc242ff6413d6bb678b64c6113de",
     "scripts/tests/portable-engine.test.mjs": "90c17db812f222ac50c24b51b2b178d2c5bf585c41de0919bb2e870e925f1a0f",
     "scripts/tests/project-animation-authoring-smoke.mjs": "fd683ecfc101e5d41ec2c584248e970ebfb5a8f8c11423aea36b763cc7937358",
     "scripts/tests/project-animation-authoring-workflow.test.mjs": "06b339da4440ba9b93c872b2ce1e85e69bf43375ca3c06bbf71f81078be5ed13",
@@ -119581,6 +119760,8 @@
     "scripts/tests/project-state-observation-ui.test.mjs": "b7916e84fd490ea04ec2c255708b2bc3f4788533ea9d4928ed22994ae4682128",
     "scripts/tests/project-templates-smoke.mjs": "c79b120d6cda4d2cdefffa9ef000309814383f09ce9dc1c8ae1ae723ae22d637",
     "scripts/tests/project-templates.test.mjs": "b47358abe584e67edf3f0d6a145a8c118d9f86fb7904ff402043a27c12d85603",
+    "scripts/tests/project-window-output-smoke.mjs": "3ed13c971fdc764756f2ba26e6d3cc94c39dd1a752d578d50d933c064958cf3f",
+    "scripts/tests/project-window-output.test.mjs": "866306e8383b9ce759a73c5b24cff97b23c0df2fc403ffe3f60074ba204dba9b",
     "scripts/tests/projection-build.test.mjs": "39fdcff0a82acd2c9571ad40eb0d6e31579e69e06351c7e9ac314e344fbcbb6a",
     "scripts/tests/projection-edit.test.mjs": "01415c1dea793340e944045865194b0e2dc751cd6807a3c8635440608bcb9eef",
     "scripts/tests/request-lifecycle.test.mjs": "d740568f8d0e045d59be12535b1fdd9234e3e0ae05e2a66bbd4f5d21c3f38d47",
@@ -120237,7 +120418,7 @@
     "scripts/tests/world-behavior-create-pure.test.mjs": "ec20a7f53927efbab366ba20355c8fa3dc8280cd7abf6c811b8b1afd9e34687c",
     "scripts/tests/world-behavior-create-service.test.mjs": "b897594b1629ca67c7cdfc3414c4885d57bb71909d1865716f03173213d28ef7",
     "scripts/tests/world-behavior-create-transaction.test.mjs": "8b97e7b8bdaaf6a3c14353725b934f3779ab419131ee2e67e6683682ff9ebf4c",
-    "scripts/tests/world-browser.test.mjs": "3fb9c3d2a92785ad700c2ffdb2d05ef54d5e9c65205ab37e353f5fe2df2f2a17",
+    "scripts/tests/world-browser.test.mjs": "557bb5dd93fe76e58d83edfa7375675f01ebc2ae18b7d80e09001098b92c6e45",
     "scripts/tests/world-build-cross-source-smoke.mjs": "7de254e95d771e06fa2a3387708fc9585d7fcb719b1f2dff94dbd4d65f542e88",
     "scripts/tests/world-build-repair-cycle-smoke.mjs": "20bd2a95c4f680aac2a1da607ad1acd33cab968b3e918846d5fd6a95b12cc201",
     "scripts/tests/world-build-repair-smoke.mjs": "d8095cbd704ebbf4eae1b0dddc1bae262868ce4c61cc4d79ffce8f41e0256f54",
@@ -120292,10 +120473,10 @@
     "web/film-episode.css": "924f006ebe4bc9234079229f46a966028eaca8a7e47ffe139ba8b2f7ff7e67be",
     "web/film-playback.css": "2ddf9fd6b8c3495505b34f71985541a09816a021aeff5a31da805b2f50b3e754",
     "web/film-timeline.css": "291ae148c7aa8ee9f2df1cfc9a94d9f1f294d27890a77eb949b79af38398d931",
-    "web/i18n/en.js": "813a7968b7d2f7ade84e3e864d51727b074f7fcc7b99896b5258551bf5b3087a",
+    "web/i18n/en.js": "2b57d7a48e04e837674dccbd803482a253470284d599eedb4eb894e95616796a",
     "web/i18n/index.js": "74c86ed56017e915280972d1bceb0e06574b9dadaad73e92b4bb09a3c7017567",
-    "web/i18n/ja.js": "c3459d14532ee022537705e592fc42d8eb1735527cff20dbc3347b6ab8f9deb1",
-    "web/index.html": "c561a59f8315cbde01860126f6d5d8168ae93d74b887e7ac31976f755194f4c5",
+    "web/i18n/ja.js": "92faa685ff1b15c1ede28b19aac96db1efe84b197ddd72efb0f03079cc4fb052",
+    "web/index.html": "1c46c7ba9b526ce45ac6dd023ece5888fcfb9669bbd643aa5b3fa722a86f0aaf",
     "web/leselang-control.css": "a3b142f66d8dfad46db3fa59d91c372d53ff297342d3a37da08246c161679373",
     "web/modules/app-animation-state-condition-group.js": "0c1b02f720757ed756c2efc2e27ca04346760400dbafc8a5c9768f4ba1a592d5",
     "web/modules/app-animation-state-condition.js": "62ca96e0221d6eb0a5b72eac21bacdf888c55a3851c0d4de85ef4bb376067c1a",
@@ -120329,7 +120510,7 @@
     "web/modules/app-editor-scene.js": "190df05b7f350f43977a709aebb74c1b2befa2656f2fa0818679fb6aeace13d5",
     "web/modules/app-editor-source.js": "838343b754e6943fd74004dd0c63f29e6344dd81d1e788eb8ea871f486fdd37b",
     "web/modules/app-editor-view.js": "e49a2947acbd1efb915fc54d9a4a4901dec1ca46e973024f2e2a5017e02e2615",
-    "web/modules/app-export.js": "ea29d18d4e9b2b3dd82a35907533de35f4adc511806bbf7f18d43aa7413f3484",
+    "web/modules/app-export.js": "625438ad97e573572a32ec5b5f2a471673551ccccb1f410926a94344887bb60b",
     "web/modules/app-field-draft.js": "c39eaefce71275942a94761902d39799f94a701cadddcecde879203e4ba129ce",
     "web/modules/app-field-editor.js": "d280039f0e9a28cfd13fbff6c821c1e5e9a06b13d28518999499328be5836fd2",
     "web/modules/app-film-audio-tracks.js": "b62fe51079d91fd22d635fe855bb5902f7b90b4c2fadb0652c57da922d04a846",
@@ -120459,11 +120640,11 @@
     "web/modules/app-source-reveal.js": "45ed39671a100268ee8b7f171c341fda6970aa8bdece9b86cd8749e2d4ab56b6",
     "web/modules/app-source-search.js": "ce2f78e29b37dbb86f843816420e9f3e18c03f65d69c9d6b667d2da7f8eca7fd",
     "web/modules/app-structured.js": "1d47ceb549d536f911ba7ad75c9fb9e27b9ec9ea821930a9dc5d80227fe948f3",
-    "web/modules/app-studio-assembly.js": "a6cf46b49a95b23e3ac5b8f61cbe9400101c6dd3176ba2813981a8f6de00cb92",
+    "web/modules/app-studio-assembly.js": "e948d36643b55e5fc0c0a31eea23fa2c7d1525bb22dbfe176d67ed5a73e1885f",
     "web/modules/app-studio-core.js": "286ec389dd91ae6d71a354d80e541bbe639eaa427141ea3a55bf31f9788aedcf",
     "web/modules/app-studio-system.js": "610cb6f6e3b2a89d038e84d6b04942764b622727f88cb5c1ac4785fc6606dcd3",
     "web/modules/app-viento-presentation.js": "ef2c56874b13ff4acc2a83115eff3f35f61ed8465c0f995dab366dbc7b0b09a1",
-    "web/modules/app-world-browser.js": "971e3d518a9284508413142c43b99a9e8d8cc5460f63e3273acb18dcb475073b",
+    "web/modules/app-world-browser.js": "f2b5562f2acab4b810475cdfcf39af4c4f5eda52d460375b33e2d37fe256179a",
     "web/modules/app-world-scene-authoring.js": "dd05ae8917f49e3de69e70df3dee1d47571a7f9e836f5aec403279a0453aaf05",
     "web/modules/document-type-choices.js": "2073d7f9e9c0720e5b0f5221c3536039fb7b6c5b7e4a48c2b924a23c95a3940c",
     "web/modules/film-playback-audio.js": "05b549c74e5585bd0b1950f4e07edf544b682930a52ca1d5f90a50ca9824164f",

@@ -6,7 +6,7 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `48cfb6e7881988dd71ba5c54c60749669da25d93b3a10e310c529a40aff43533`.
+Baseline atlas SHA-256: `8b18bebdce261e692cdcc216ffc2a0299d9d339fd4840f1b3ce095dc553f0d1c`.
 
 ## Current inventory
 
@@ -15,16 +15,16 @@ Baseline atlas SHA-256: `48cfb6e7881988dd71ba5c54c60749669da25d93b3a10e310c529a4
 | architectures | 11 |
 | functions | 241 |
 | implementations | 743 |
-| bindings | 959 |
-| cells | 3836 |
-| evidence | 4630 |
+| bindings | 960 |
+| cells | 3840 |
+| evidence | 4643 |
 | dependencies | 750 |
 | workflows | 222 |
 
 | Review item | Count |
 | --- | ---: |
 | contexts | 58 |
-| observations | 64 |
+| observations | 66 |
 | gates | 16 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
@@ -55,7 +55,7 @@ Version scope: 2026-12-07 development acceptance on 0\.3\.3 working tree, subseq
 
 `full-blank-games` · workload: Complete Crystal Courtyard and a separate platformer, each with its own author project · backend: Primary Godot 2D path; no Bevy or 3D parity requirement · host: Built-in Studio authoring, ordinary source editor and explicit save/review · platform: Linux source workflow first; current installed acceptance is a different context · control: GUI and affected shared Lese semantics; no implied full automated author · artifact: Complete portable author closures with corresponding build/run records.
 
-Version scope: First game on the 2026-12-07 source 0\.3\.5 working tree and second game on the 2026-12-13 source 0\.3\.8 working tree\. Installed acceptance and complete migration failure handling remain separate\.
+Version scope: Blank authoring on 0\.3\.5 and 0\.3\.8 working trees, followed by the two-project archive check on the 0\.4\.1 working tree\. Installed acceptance is separate\.
 
 ### Cross-launch game progress
 
@@ -1151,12 +1151,36 @@ Evidence: [docs/test-results/editor-scene/README\.md](../docs/test-results/edito
 
 Limitations: The browser used disposable projects\. WebGL used software rendering\. The script handoff is in memory\. The installed desktop and Android applications were outside this run\.
 
+### portable-blank-game-archives
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Both projects passed guarded save, reopen, conflict, cancellation, missing and changed audio, interrupted publication and explicit rollback\. Two imports per ZIP preserved all 132 files, protected local edits and matched the original Lese identities, plans and Godot build snapshots\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.1 working tree; observation date: 2026-12-13. Command: node scripts/tests/portable-author-games-smoke\.mjs "$CHROME" "$VIENTO\_TEST\_ARCHIVE\_BINARY".
+
+Evidence: [docs/test-results/portable-author-games/README\.md](../docs/test-results/portable-author-games/README.md) (SHA-256 `e9e6b61c3460b779c04b0abbedd505413ec49e4a01fd8cc5f29e54019e15487a`); [docs/test-results/portable-author-games/verification\.json](../docs/test-results/portable-author-games/verification.json) (SHA-256 `3262c471c259fa295528e32f50536c0b0ffe47ce2d9362925d466f2a44e97d3f`); [docs/test-results/portable-author-games/results\.json](../docs/test-results/portable-author-games/results.json) (SHA-256 `f163f9b8784756822727878c8d80cffb20b37fcfe63b93031b8e69961e9c6f3f`); [docs/test-results/portable-author-games/tests\.tap\.gz](../docs/test-results/portable-author-games/tests.tap.gz) (SHA-256 `1197941dac66d7f77d91d07438a02b6140d9e07a9428f68bffc2f9706c5f8fb0`); [docs/test-results/portable-author-games/Full from blank Crystal Courtyard\.viento\.zip](../docs/test-results/portable-author-games/Full%20from%20blank%20Crystal%20Courtyard.viento.zip) (SHA-256 `8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2`); [docs/test-results/portable-author-games/Sky Crossing - Second Chance\.viento\.zip](../docs/test-results/portable-author-games/Sky%20Crossing%20-%20Second%20Chance.viento.zip) (SHA-256 `0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c`).
+
+Limitations: Linux source editor with the desktop Rust archive tool outside the Library file picker\.; No bundled fonts in either game\. Standalone fonts, installed Studio, Android, player saves and sustained play are separate\.
+
+### interactive-project-window-output
+
+Context: **Bounded sustained reference-game play** (`sustained-games`). Categories: **I / R**. Outcome: **recorded**. Provenance: **executed**.
+
+Linux source editor and CLI completed the same short title-screen probe after 1 MiB of paced output\. The editor, saved session and native Lese worker retained the final marker\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.1 working tree; observation date: 2026-12-13. Command: xvfb-run -a node scripts/tests/project-window-output-smoke\.mjs "$CHROME".
+
+Evidence: [docs/test-results/project-window-output/README\.md](../docs/test-results/project-window-output/README.md) (SHA-256 `9339bf0c0a10e7f776ca38656841988fddf3df497a1c24d60cf0d27fcf39c64e`); [docs/test-results/project-window-output/verification\.json](../docs/test-results/project-window-output/verification.json) (SHA-256 `ae4a16ea0f2174ab8037823ef09cc7d490f05168420c418db2f4fd841a2b15ed`); [docs/test-results/project-window-output/before\.json](../docs/test-results/project-window-output/before.json) (SHA-256 `ee80fe355f576120a2b456b4d82cb7479320c0562730286b84d8820c55a547b1`); [docs/test-results/project-window-output/after\.json](../docs/test-results/project-window-output/after.json) (SHA-256 `88a8007ec72c03a421281020638de7a8d19fd3cc30fe77a3eacf49b7ff54d5e2`); [docs/test-results/project-window-output/cli\.json](../docs/test-results/project-window-output/cli.json) (SHA-256 `549d00f3af52d96f6ca524b3b7e60732aeff8800fe07b7ec6fc07fb3e97de434`); [docs/test-results/project-window-output/window\.tap\.gz](../docs/test-results/project-window-output/window.tap.gz) (SHA-256 `463a0d126cf91b110e0d5a98c8c55f7363286d17299eb8686e7c9d607a36af51`); [docs/test-results/project-window-output/tool-probes\.tap\.gz](../docs/test-results/project-window-output/tool-probes.tap.gz) (SHA-256 `9a9c921e44758e77b860f791d51a13fcbc947394bf30b8aeea1835e4ed58a84c`).
+
+Limitations: Temporary Crystal Courtyard title behavior under Xvfb and software rendering\.; No thirty-minute play, second game, cumulative gameplay threshold crossing or overall memory acceptance\.
+
 ## Local gates
 
 | State | Count |
 | --- | ---: |
-| open | 4 |
-| passed | 10 |
+| open | 3 |
+| passed | 11 |
 | failed | 0 |
 | blocked | 0 |
 | unreviewed | 2 |
@@ -1308,27 +1332,27 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `sustained-play` · context `sustained-games` · state **open** · permission **settled**.
 
-Functions: runtime\.observation\_retention, execution\.backend\_middleware, runtime\.project\_shared\_state. Workflows: None recorded. Dependencies: full-blank-first-game, platformer-from-blank, progress-contract. Required evidence: I, R. Observations: None recorded.
+Functions: runtime\.observation\_retention, execution\.backend\_middleware, runtime\.project\_shared\_state. Workflows: None recorded. Dependencies: full-blank-first-game, platformer-from-blank, progress-contract. Required evidence: I, R. Observations: interactive-project-window-output.
 
 Acceptance: Both actual games run for at least thirty minutes beyond old cumulative event/state thresholds with bounded ledgers/memory, causal identity and runaway rejection\.
 
 Next falsifiable step: Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
 
-Reason / boundary: Short smoke runs, larger timeouts and unbounded histories do not satisfy sustained execution\.
+Reason / boundary: The interactive output check covers a process limit only\. Cumulative gameplay admission and the editor window timeout still constrain both games\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ### Portable complete author closures
 
-`portable-author-games` · context `full-blank-games` · state **open** · permission **settled**.
+`portable-author-games` · context `full-blank-games` · state **passed** · permission **settled**.
 
-Functions: storage\.full-archive, backend\.project\_delivery, build\.project\_assembly. Workflows: W08, project-assembly-to-delivery. Dependencies: full-blank-first-game, platformer-from-blank. Required evidence: R, A. Observations: None recorded.
+Functions: storage\.full-archive, backend\.project\_delivery, build\.project\_assembly. Workflows: W08, project-assembly-to-delivery. Dependencies: full-blank-first-game, platformer-from-blank. Required evidence: R, A. Observations: portable-blank-game-archives.
 
 Acceptance: Save/reopen, cancel/conflict/missing-resource/interruption paths and restore/rebuild both complete author archives at new roots, checking identities and media/font bytes\.
 
-Next falsifiable step: Test both complete editor exports for cancellation, conflict, missing media, interruption and exact restoration before rebuilding\.
+Next falsifiable step: Repeat with the installed candidate\. Verify runtime fonts and licensing in the standalone distribution gate\.
 
-Reason / boundary: The second author ZIP restored and rebuilt successfully\. Both games still need migration failure cases, asset and font closure and recovery at new roots\.
+Reason / boundary: Both editor exports restored and rebuilt under new roots after explicit failure handling\. All registered media bytes matched and neither input included fonts\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -1391,7 +1415,7 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 ## Actionable next gates
 
 - **Thirty-minute bounded game sessions** (`sustained-play`): Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
-- **Portable complete author closures** (`portable-author-games`): Test both complete editor exports for cancellation, conflict, missing media, interruption and exact restoration before rebuilding\.
+- **Clean Linux standalone game launch** (`standalone-games`): Investigate exporter/template/font feasibility alongside authoring; accept final delivery only for the completed games\.
 
 ## Source membership, separate from maturity
 

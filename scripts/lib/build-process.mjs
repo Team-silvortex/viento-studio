@@ -1,11 +1,13 @@
 import { spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
+import { createProcessOutputWindow } from './process-output-window.mjs';
 
 // One owner for process lifetime. POSIX children run in their own process group;
 // cancellation and timeouts also reap descendants that inherited the pipes.
-export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, onOutput, onStart, onStop } = {}) {
+export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, outputWindow, onOutput, onStart, onStop } = {}) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) throw new Error('Invalid process timeout');
   if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1 || maxOutputBytes > 16 * 1024 * 1024) throw new Error('Invalid process output limit');
+  const rolling = outputWindow === undefined ? null : createProcessOutputWindow(maxOutputBytes, outputWindow);
   return new Promise(resolve => {
     const started = Date.now();
     if (signal?.aborted) { resolve({ status: 'cancelled', exitCode: null, stdout: '', stderr: '', durationMs: 0 }); return; }
@@ -13,6 +15,7 @@ export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs 
     let status, stdout = '', stderr = '', size = 0, killTimer;
     let observerFailed = false;
     const decoders = { stdout: new StringDecoder('utf8'), stderr: new StringDecoder('utf8') };
+    const truncated = new Set();
     const kill = () => {
       try {
         if (process.platform === 'win32') child.kill('SIGKILL');
@@ -42,24 +45,36 @@ export function runBuildProcess(executable, args, { cwd, env, signal, timeoutMs 
     };
     const append = (stream, text) => {
       if (!text) return;
-      if (stream === 'stdout') stdout += text; else stderr += text;
+      if (rolling) {
+        if (!rolling.append(stream, text)) stop('output-limit');
+      } else if (stream === 'stdout') stdout += text; else stderr += text;
       observe(onOutput, { stream, text });
     };
     const capture = stream => data => {
-      const remaining = Math.max(0, maxOutputBytes - size); size += data.length;
-      append(stream, decoders[stream].write(data.subarray(0, remaining)));
-      if (size > maxOutputBytes) stop('output-limit');
+      const accepted = rolling ? rolling.take(data.length) : Math.min(data.length, maxOutputBytes - size);
+      if (!rolling) size += accepted;
+      if (accepted < data.length) truncated.add(stream);
+      append(stream, decoders[stream].write(data.subarray(0, accepted)));
+      if (accepted < data.length) stop('output-limit');
     };
     child.stdout.on('data', capture('stdout')); child.stderr.on('data', capture('stderr'));
     child.once('spawn', () => observe(onStart, { pid: child.pid }));
-    child.on('error', error => { status ||= 'unavailable'; stderr += error.code || 'spawn-error'; });
+    child.on('error', error => {
+      status ||= 'unavailable';
+      const message = error.code || 'spawn-error';
+      if (rolling) rolling.append('stderr', message); else stderr += message;
+    });
     child.once('close', (exitCode, exitSignal) => {
-      append('stdout', decoders.stdout.end()); append('stderr', decoders.stderr.end());
+      // A byte cutoff can split a valid character. Do not synthesize a
+      // replacement for that suffix, or suppress the other pipe's real EOF.
+      for (const stream of ['stdout', 'stderr']) {
+        if (!truncated.has(stream)) append(stream, decoders[stream].end());
+      }
       clearTimeout(timer); clearTimeout(killTimer); signal?.removeEventListener('abort', abort);
       // The group may still contain a child that closed its inherited pipes.
       if (process.platform !== 'win32' && child.pid) kill();
       resolve({ status: status || (exitCode === 0 ? 'succeeded' : 'failed'), exitCode, exitSignal,
-        stdout, stderr, durationMs: Date.now() - started });
+        ...(rolling ? rolling.result() : { stdout, stderr }), durationMs: Date.now() - started });
     });
   });
 }

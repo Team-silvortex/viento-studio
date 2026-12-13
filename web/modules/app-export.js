@@ -10,7 +10,14 @@ export function exportAvailability(context, kind) {
   return '';
 }
 
-export function setupExport({ getContext, setBusy, applied }) {
+function browserDownloadMessage(kind) {
+  if (kind === 'workspace') return t('下载已交给浏览器。请保留 .viento.zip 原包，在桌面版作品库选择“导入迁移包”，恢复到新文件夹。');
+  if (kind === 'resources') return t('下载已交给浏览器。资源包可在其他项目中导入。');
+  if (kind === 'asset') return t('下载已交给浏览器。文件保留原始格式，可以直接使用。');
+  return t('下载已交给浏览器。请先解压整个文件，再打开正文。');
+}
+
+export function setupExport({ getContext, setBusy, applied, recoveryReview }) {
   const byId = (id) => document.getElementById(id);
   const dialog = byId('docExportDialog');
   if (!dialog) return;
@@ -18,7 +25,8 @@ export function setupExport({ getContext, setBusy, applied }) {
   const start = byId('docExportStartBtn'), close = byId('docExportCloseBtn');
   const cancel = byId('docExportCancelBtn'), message = byId('docExportMessage');
   const download = byId('docExportDownload'), save = byId('docExportSaveBtn');
-  const back = byId('docExportBackBtn');
+  const back = byId('docExportBackBtn'), recovery = byId('docExportRecoveryBtn');
+  let interrupted = false;
   const native = new URL(location.href).searchParams.get('desktop') === '1';
   let controller, job, context, nativePending = false, downloadStarted = false;
   let session = 0;
@@ -28,6 +36,8 @@ export function setupExport({ getContext, setBusy, applied }) {
   let target = null;
   const kind = () => asset ? 'asset' : target ? 'document' : options.querySelector('input[name="exportKind"]:checked').value;
   const discard = () => {
+    interrupted = false;
+    recovery.hidden = true;
     if (job && !downloadStarted) void releaseExport(job.id).catch(() => {});
     job = null; download.hidden = true; save.hidden = true; downloadStarted = false;
   };
@@ -45,6 +55,7 @@ export function setupExport({ getContext, setBusy, applied }) {
   }
   function refresh() {
     if (!context) return;
+    recovery.hidden = !interrupted || !recoveryReview?.available();
     options.hidden = !!asset;
     back.hidden = !asset || !returnToSelection;
     back.disabled = nativePending || resources.locked;
@@ -144,8 +155,7 @@ export function setupExport({ getContext, setBusy, applied }) {
       link.download = prepared.fileName; link.hidden = true; dialog.append(link);
       try { link.click(); } finally { link.remove(); }
       downloadStarted = true;
-      message.textContent = asset ? t('下载已交给浏览器。文件保留原始格式，可以直接使用。')
-        : kind() === 'resources' ? t('下载已交给浏览器。资源包可在其他项目中导入。') : t('下载已交给浏览器。请先解压整个文件，再打开正文。');
+      message.textContent = browserDownloadMessage(kind());
     } catch (error) {
       if (requestSession !== session || job !== prepared || !dialog.open) return;
       if (requestController.signal.aborted) message.textContent = t('已取消下载，可以重试。');
@@ -189,6 +199,11 @@ export function setupExport({ getContext, setBusy, applied }) {
     discard(); message.textContent = ''; resources.show(kind() === 'resources', context.path); refresh();
   });
   close.addEventListener('click', closeDialog);
+  recovery.addEventListener('click', () => {
+    if (!dialog.open || !interrupted || controller || nativePending || resources.busy) return;
+    if (recoveryReview?.open()) closeDialog();
+    else refresh();
+  });
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeDialog(); });
   cancel.addEventListener('click', () => { controller?.abort(); resources.cancel(); });
   download.addEventListener('click', () => { void saveBrowser(); });
@@ -198,6 +213,7 @@ export function setupExport({ getContext, setBusy, applied }) {
     if (!requireCurrentTarget()) return;
     const current = getContext();
     if (exportAvailability(target ? { ...current, path: context.path } : current, kind()) || (kind() === 'resources' && !resources.ready)) return;
+    interrupted = false;
     const requestSession = session;
     const requestController = new AbortController(); controller = requestController;
     setBusy(true); refresh(); message.textContent = asset ? t('正在校验并准备原文件…') : t('正在整理正文与素材并校验文件…');
@@ -217,7 +233,10 @@ export function setupExport({ getContext, setBusy, applied }) {
     } catch (error) {
       if (requestSession === session && dialog.open) {
         if (requestController.signal.aborted) message.textContent = t('已取消导出，原始内容保留。');
-        else if (target && error.code === 'export_selection_conflict') target.conflict = true;
+        else if (error.code === 'world_recovery_required') {
+          interrupted = true;
+          message.textContent = t('工程存在未完成的提交，请先在世界与对象中恢复。');
+        } else if (target && error.code === 'export_selection_conflict') target.conflict = true;
         else message.textContent = t`导出失败：${asUiMessage(error.message)}`;
       }
     } finally { controller = null; setBusy(false); refresh(); }

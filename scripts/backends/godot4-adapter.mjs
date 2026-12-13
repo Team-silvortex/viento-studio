@@ -265,6 +265,8 @@ async function fingerprint() {
     ['engine/scene-behavior-events.mjs', new URL('../../engine/scene-behavior-events.mjs', import.meta.url)],
     ['engine/scene-runtime-events.mjs', new URL('../../engine/scene-runtime-events.mjs', import.meta.url)],
     ['scripts/backends/godot4-adapter.mjs', new URL('./godot4-adapter.mjs', import.meta.url)],
+    ['scripts/lib/build-process.mjs', new URL('../lib/build-process.mjs', import.meta.url)],
+    ['scripts/lib/process-output-window.mjs', new URL('../lib/process-output-window.mjs', import.meta.url)],
     ['engine/backend-capabilities.mjs', new URL('../../engine/backend-capabilities.mjs', import.meta.url)],
     ['scripts/adapters/node-execution-backends.mjs', new URL('../adapters/node-execution-backends.mjs', import.meta.url)],
     ['scripts/backends/godot4-behaviors.mjs', new URL('./godot4-behaviors.mjs', import.meta.url)],
@@ -314,7 +316,16 @@ async function fingerprint() {
   return { id: descriptor.id, contractVersion: 1, sha256: buildHash(JSON.stringify(identities)) };
 }
 
-async function executePhase({ phase, tool, directory, signal, timeoutMs = 30000, onOutput, mode = 'headlessLogic', smoke = true, capturePath, controlProgram, physicsControlProgram, progressEnvironment, onStop } = {}) {
+// Keep Godot's diagnostic line plus the full source lookup context used by
+// godotAssemblyDiagnostics and godotPhysicsDiagnostics. Protocol readers still
+// receive the original stream, including every line later dropped from disk.
+const projectWindowOutput = Object.freeze({
+  bytesPerSecond: 256 * 1024,
+  contextLines: 3,
+  preserveLine: line => /^\s*(?:SCRIPT ERROR:|ERROR:)/.test(line.replace(/\x1b\[[0-9;]*m/g, '')),
+});
+
+async function executePhase({ phase, targetKind, tool, directory, signal, timeoutMs = 30000, onOutput, mode = 'headlessLogic', smoke = true, capturePath, controlProgram, physicsControlProgram, progressEnvironment, onStop } = {}) {
   if (!['import', 'script-check', 'run'].includes(phase)) throw buildError('build_execution_unsupported', 'Godot does not support this execution phase.');
   if (physicsControlProgram !== undefined && (controlProgram !== undefined || phase !== 'run' || mode !== 'headlessLogic' || !smoke)) {
     throw buildError('runtime_physics2d_input_unsupported', 'Physics input replay requires a dedicated headless smoke run.');
@@ -346,6 +357,9 @@ async function executePhase({ phase, tool, directory, signal, timeoutMs = 30000,
   const options = { cwd: directory, env: { ...process.env, GODOT_SILENCE_ROOT_WARNING: '1',
       XDG_DATA_HOME: path.join(directory, '.host/data'), XDG_CONFIG_HOME: path.join(directory, '.host/config'), XDG_CACHE_HOME: path.join(directory, '.host/cache') },
     signal, timeoutMs, onOutput, onStop };
+  if (phase === 'run' && targetKind === 'project' && mode === 'windowPreview' && !smoke) {
+    options.outputWindow = projectWindowOutput;
+  }
   // Never inherit a previous run's grant into tools, smoke or ordinary launches.
   delete options.env.VIENTO_GAME_PROGRESS_ENDPOINT; delete options.env.VIENTO_GAME_PROGRESS_TOKEN;
   if (grantedProgress) {
@@ -472,7 +486,16 @@ async function cleanupProject(directory, { generatedFiles = [], resourceFiles = 
 export const GODOT4_EXECUTION_ADAPTER = Object.freeze({
   descriptor, contractVersion: 1, acceptsLegacyBuildRecords: true, buildPhases, runtimePhases,
   availability, identify: identifyGodot, generate, fingerprint, executePhase,
-  diagnostics: (result, plan) => (hasGodotPhysics(plan) ? godotPhysicsDiagnostics : plan.kind === 'project' ? godotAssemblyDiagnostics : plan.animation ? godotAnimationDiagnostics : plan.audio ? godotAudioDiagnostics : plan.schemaVersion === 3 ? godotBehaviorDiagnostics : godotDiagnostics)(result, plan),
+  diagnostics(result, plan) {
+    const diagnose = hasGodotPhysics(plan) ? godotPhysicsDiagnostics : plan.kind === 'project' ? godotAssemblyDiagnostics
+      : plan.animation ? godotAnimationDiagnostics : plan.audio ? godotAudioDiagnostics
+        : plan.schemaVersion === 3 ? godotBehaviorDiagnostics : godotDiagnostics;
+    // The parsers join the two pipes. Keep their lookahead on the same
+    // pipe even when compaction moves a scene path to the start of stderr.
+    const view = result.outputRetention
+      ? { ...result, stdout: result.stdout + '\n'.repeat(projectWindowOutput.contextLines) } : result;
+    return diagnose(view, plan);
+  },
   createEventReader: (input, options) => {
     if (input.kind === 'project') {
       const protocolVersion = options?.protocolVersion ?? (input.scenes.some(scene => scene.animation?.document.playbackScope === 'instance') ? 11 : createProjectAnimationStateCatalog(input).scenes.length ? 10 : input.scenes.some(scene => scene.animation) ? 7 : 4);

@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-13",
+  "platform": "Linux x86_64, Xvfb, software rendering",
+  "node": "v24.21.0",
+  "workingTreeBase": "830cddb9d61a3498888585eda9a87861d3492f19",
+  "commands": [
+    {
+      "command": "LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 xvfb-run -a -s '-screen 0 1280x960x24 -nolisten tcp' node scripts/tests/project-window-output-smoke.mjs \"$CHROME\"",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/project-build.mjs --command build --root \"$PROBE\" --target documents/projects/game.json --output \"$BUILD\" --timeout-ms 90000",
+      "exitCode": 0
+    },
+    {
+      "command": "LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 xvfb-run -a -s '-screen 0 1280x960x24 -nolisten tcp' node scripts/project-build.mjs --command run --build \"$BUILD\" --window --interactive --timeout-ms 90000",
+      "exitCode": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap --test-concurrency=2 scripts/tests/{project-window-output,backend-middleware,build-runtime-protocol,project-runtime-events,godot4-adapter,godot4-project,execution-tool-probe*,project-build*,project-job-output*,project-runtime-retention*,project-execution-*,leselang-task-*}.test.mjs",
+      "exitCode": 0,
+      "log": "window.tap.gz",
+      "tests": 380,
+      "pass": 377,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap --test-concurrency=2 scripts/tests/execution-tool-probe.integration.test.mjs",
+      "exitCode": 0,
+      "log": "tool-probes.tap.gz",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "environment": [
+    "VIENTO_STUDIO_CORE_BIN",
+    "VIENTO_GODOT_BIN",
+    "VIENTO_LESELANG_WORKER",
+    "VIENTO_LESELANG_TEST_WORKER",
+    "CHROME"
+  ],
+  "toolProbeRerun": [
+    "VIENTO_BEVY_BIN",
+    "VIENTO_BEVY_OLD_BIN"
+  ],
+  "sourceSha256": {
+    "scripts/lib/build-process.mjs": "3b7d01a981b946ede8ac86cfa9d4c9003d1bdc73ab8df190df89ef6e2bc62890",
+    "scripts/lib/process-output-window.mjs": "01368a63619602999dc7dfd147366361e475bf3eee98544b07ddc845337c055a",
+    "scripts/backends/godot4-adapter.mjs": "8d7d78504192a69c624cea6fc4e95feb1e2e2185f9e4254271c25014b736916e",
+    "scripts/tests/godot4-adapter.test.mjs": "49a0716896ed5766042b24cc9eb4a5e3a84869026e505d2b8366f4d975f9e4d8",
+    "scripts/tests/project-window-output.test.mjs": "866306e8383b9ce759a73c5b24cff97b23c0df2fc403ffe3f60074ba204dba9b",
+    "scripts/tests/project-window-output-smoke.mjs": "3ed13c971fdc764756f2ba26e6d3cc94c39dd1a752d578d50d933c064958cf3f",
+    "scripts/tests/helpers/world-build-browser.mjs": "0d38398bc7ca2467f7de93ddfd1564cfa4aad765ec81e6345e35798ba0874251"
+  },
+  "evidenceSha256": {
+    "README.md": "9339bf0c0a10e7f776ca38656841988fddf3df497a1c24d60cf0d27fcf39c64e",
+    "after.json": "88a8007ec72c03a421281020638de7a8d19fd3cc30fe77a3eacf49b7ff54d5e2",
+    "before.json": "ee80fe355f576120a2b456b4d82cb7479320c0562730286b84d8820c55a547b1",
+    "cli.json": "549d00f3af52d96f6ca524b3b7e60732aeff8800fe07b7ec6fc07fb3e97de434",
+    "tool-probes.tap.gz": "9a9c921e44758e77b860f791d51a13fcbc947394bf30b8aeea1835e4ed58a84c",
+    "window.tap.gz": "463a0d126cf91b110e0d5a98c8c55f7363286d17299eb8686e7c9d607a36af51"
+  }
+}

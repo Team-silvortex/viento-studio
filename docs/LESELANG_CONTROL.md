@@ -50,6 +50,8 @@ Three reads share `project.capabilities` through the saved-World port: `studio.p
 
 ## Host-task read scope
 
+For an interactive Godot project window, `studio.task.summary` and `studio.task.logs` follow the editor's 32,768-unit UTF-16 task tail. When a read reports a gap, resume at the returned offset. A run phase's [separate process window](BACKEND_MIDDLEWARE.md#interactive-project-output) counts UTF-8 bytes. Its counters cannot serve as task offsets. The [editor and native worker check](test-results/project-window-output/README.md) uses the existing read grant and the same job ID throughout.
+
 The [task adapter](../scripts/lib/project-task-reader.mjs) maps these operations to the same bounded output and diagnostic readers used by the editor. It has no command, run, cancel, project selection or assembly save port. [Task inspection](../scripts/lib/leselang-task-service.mjs) shares the VM session limit with other scopes. Cancelling the inspection leaves the underlying build alone. The [workflow checks](test-results/project-architecture/README.md) cover the browser and Rust worker together.
 
 Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. Source 0.3.8 adds two file queries, bringing the total to eight. The six earlier signatures are unchanged. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
@@ -192,6 +194,8 @@ Pairing happens before filtering so that hidden duplicates still count. The [nat
 The [review sessions](ARCHITECTURE.md#review-repair-and-source-navigation) keep pending lookups, editor interactions and focus local to one attempt. A cancelled or incomplete review can notify the editor once even when comparison is unavailable. The [browser and VM checks](test-results/build-review-session/README.md) reuse the existing task reads. Reopening a report, stepping through files and dismissing a return add no Lese operation or write grant.
 
 ## Object action read scope
+
+The [two-game archive check](test-results/portable-author-games/README.md) verifies `workspace.archive` availability and the same assembly identity before and after import. This read describes a supported output. ZIP verification, export, import and recovery still belong to the host. The new recovery shortcut only opens a view, so it adds no Lese operation or write grant.
 
 Source 0.3.7 introduced two reads alongside the three existing registries. The pinned SDK accepts 32 declarations per registry, all used by the default World surface. The separate `object-actions` registry exposes `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string` under `studio.world.read`. Existing World, host-task and game-progress signatures stay unchanged.
 

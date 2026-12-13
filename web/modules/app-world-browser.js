@@ -629,7 +629,20 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     }
     finally { if (current === generation) { busy = false; render(); } }
   }
-  button.addEventListener('click', () => { if (!button.hidden && !dialog.open) { dialog.showModal(); void refresh(); } });
+  function openWorld() {
+    if (button.hidden || button.disabled || dialog.open) return false;
+    dialog.showModal();
+    void refresh();
+    return true;
+  }
+  button.addEventListener('click', openWorld);
+  // Navigation only. The fresh World read decides whether to offer recovery.
+  const canReviewRecovery = () => recoverySupported && !busy && !getContext().busy && isProjectReady()
+    && !button.hidden && !button.disabled && !dialog.open;
+  const recoveryReview = Object.freeze({
+    available: canReviewRecovery,
+    open: () => canReviewRecovery() && openWorld(),
+  });
   el('worldRefresh').addEventListener('click', () => void refresh());
   el('worldRecover').addEventListener('click', () => void recover());
   el('worldCreate').addEventListener('click', () => {
@@ -652,7 +665,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
   el('worldSearch').maxLength = 200;
   el('worldSearch').addEventListener('input', renderList);
   onLanguageChange(() => { if (dialog.open) render(); });
-  return { setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
+  return { recoveryReview, setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
     setSceneAuthoring(rows) { sceneOffers = rows; },
     setAvailable(available, commands = []) {
       // Host capabilities can arrive before the first project index. Wait

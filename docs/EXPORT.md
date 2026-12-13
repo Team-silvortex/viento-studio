@@ -55,6 +55,12 @@ Export language is frozen at task start; source names/captions and bytes are not
 
 ## Complete author archives
 
+1. Save any drafts. Choose **Export → Complete project archive → Start export**. In a browser, choose **Download file** when preparation finishes.
+2. Keep the `.viento.zip` intact. In the desktop Library choose **Import project archive**, select the ZIP and choose a parent folder. Studio checks each file and creates a new project folder. Importing the same ZIP again preserves edits in the first copy.
+3. Open the restored project. For a game, select its assembly in **World & objects** and [review the build](OBJECT_ACTIONS.md#review-the-selected-build) before generating a new engine project. Try either [verified author archive](test-results/portable-author-games/README.md).
+
+If a write stopped before registration finished, Studio blocks the export. In the current source editor, **Go to World & objects** opens a fresh check when recovery is available. Choose **Recover unfinished commit** if offered, review the saved content and start another export. Opening the panel leaves your files alone. If a recording is missing or has changed, restore the registered file or resolve the media mismatch first.
+
 Complete archives retain the original workspace version and root layout. All external assets become portable assets/. Invalid/unfinished composition source remains exact author data; backup does not expand, repair or replace it. File/registration integrity still applies.
 
 Caches, session locks, export temporaries, local absolute bindings and the application itself are excluded; the compatibility marker is retained. Missing registered source/assets, bad fingerprints, unsafe filenames and source changes stop export. Snapshot checks also detect directories/manifests first created during preparation. Rebuildable cache is never a substitute for author data.

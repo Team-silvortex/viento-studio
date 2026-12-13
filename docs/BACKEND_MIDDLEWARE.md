@@ -113,6 +113,14 @@ After a successful author-directory read and owned frozen build, author-offline 
 
 [Finite cases](RUNTIME_CASES.md) combine control replay and portable assertions within existing operations. Pure admission checks direction program, frozen plan 2 targets/steps, explicit position tolerance/state; host supplies real admitted trace and completion. Independent `verification` distinguishes assertion mismatch from process failure; cancellation/protocol error cannot pass. HTTP data is admitted before task allocation. Godot/Bevy execute existing programs, without a new plan/trace/engine object interface. Bevy entry-project support has the extra bounds in [Bevy](BEVY_BACKEND.md#verify-the-frozen-entry).
 
+## Interactive project output
+
+For an interactive Godot assembly window, the adapter opts the run phase into a [bounded output window](../scripts/lib/process-output-window.mjs). Both pipes draw from one 1 MiB allowance. A monotonic clock restores up to 256 KiB of credit per second, capped at 1 MiB. A burst beyond the available credit stops the process with `output-limit`. Discarding stored lines earns no credit. Probes, imports, checks, headless runs, single scenes, smoke runs, captures and other backends keep their cumulative limits.
+
+The host sends every admitted complete character to the live observers. The run phase in `session.json` keeps at most 1 MiB of decoded UTF-8 text across both pipes. On overflow it trims complete ordinary lines toward 75% capacity, starting with the larger pipe. Godot errors and their next three lines stay together. Source lookup stops at the pipe boundary. If these records or an unfinished line leave no room, the phase fails. A byte cutoff discards any incomplete trailing character on that pipe.
+
+`outputRetention` records `unit` (`utf8-bytes`), `limit`, `total`, `retained`, `dropped` and `bytesPerSecond`. Counts describe decoded text. Admission measures raw bytes. The [editor and Lese task log](LESELANG_CONTROL.md#host-task-read-scope) has its own tail and offsets. Neither retention policy changes gameplay admission, elapsed time limits or lifecycle validation. See the [measured run](test-results/project-window-output/README.md).
+
 <a id="有限执行预算"></a>
 ## Finite execution budget
 

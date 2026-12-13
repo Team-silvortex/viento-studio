@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-13",
+  "platform": "Linux x86_64",
+  "workingTreeBase": "830cddb9d61a3498888585eda9a87861d3492f19",
+  "commands": [
+    {
+      "command": "node scripts/tests/portable-author-games-smoke.mjs \"$CHROME\" \"$VIENTO_TEST_ARCHIVE_BINARY\"",
+      "exitCode": 0
+    },
+    {
+      "command": "node --test --test-concurrency=2 --test-reporter=tap scripts/tests/{world-browser,studio-modules-composition,editor-dialogs,resource-package-browser,export*,asset-export*,archive-registry,world-transactions,leselang-control-manifest,leselang-object-actions,leselang-task-control,i18n*,editor-language}.test.mjs",
+      "exitCode": 0,
+      "passed": 334,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "initialFindings": [
+    "An intact author ZIP received instructions for extracting a reading copy.",
+    "A stopped writer produced an English HTTP 409 message in the Chinese export dialog with no link to recovery.",
+    "An initial browser test assumed automatic radio selection in the test harness. It now selects workspace explicitly.",
+    "The first cold build could take longer than the ordinary UI wait. The test now observes the build job before checking controls."
+  ],
+  "sourceSha256": {
+    "web/modules/app-export.js": "625438ad97e573572a32ec5b5f2a471673551ccccb1f410926a94344887bb60b",
+    "web/modules/app-studio-assembly.js": "e948d36643b55e5fc0c0a31eea23fa2c7d1525bb22dbfe176d67ed5a73e1885f",
+    "web/modules/app-world-browser.js": "f2b5562f2acab4b810475cdfcf39af4c4f5eda52d460375b33e2d37fe256179a",
+    "web/index.html": "1c46c7ba9b526ce45ac6dd023ece5888fcfb9669bbd643aa5b3fa722a86f0aaf",
+    "web/i18n/en.js": "2b57d7a48e04e837674dccbd803482a253470284d599eedb4eb894e95616796a",
+    "web/i18n/ja.js": "92faa685ff1b15c1ede28b19aac96db1efe84b197ddd72efb0f03079cc4fb052",
+    "scripts/tests/export-browser.test.mjs": "4b7f57db5568de99d3ce3adc287a408e736210f0e1166a357651a135fdb33aae",
+    "scripts/tests/world-browser.test.mjs": "557bb5dd93fe76e58d83edfa7375675f01ebc2ae18b7d80e09001098b92c6e45",
+    "scripts/tests/portable-author-games-smoke.mjs": "6c59aa3e5b9875760e5ea6ddea9bc85bdb3bdc242ff6413d6bb678b64c6113de",
+    "scripts/tests/helpers/check-portable-save.mjs": "21b8aecac5624d386e1d7947afbdcb755e516424d0e8f8d37afd62322d24c04e",
+    "scripts/tests/helpers/check-workspace-export.mjs": "b548df4d0f1e30552067f7617a78f269fed3db2fc0d1dfc1a89b7870a79d5d70",
+    "scripts/tests/helpers/world-build-browser.mjs": "0d38398bc7ca2467f7de93ddfd1564cfa4aad765ec81e6345e35798ba0874251",
+    "scripts/tests/helpers/second-chance-export.mjs": "150a9ac210580ee918e49cc174844397a6df98db4a2cc84de9a14a9ccb6fb2e7",
+    "scripts/tests/world-transaction-crash-worker.mjs": "3dcd3cd6336602de4c3bf69036d6e73718c79bbd2da48252a83332fca6126e6d",
+    "scripts/tests/helpers/world-behavior-create-fixture.mjs": "d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+    "scripts/lib/export-package.mjs": "7221ca1111359dced086d8c512f37f19f839d748649960252513ffb8c88ef5db",
+    "scripts/lib/export-service.mjs": "c0f50dbec8a8cfbbe8f34bb977cf5aeb2f0a94e52e3fd55487cb50eb453db037",
+    "src-tauri/src/workspace.rs": "388f1b0f9905ee561ba7a4cafe7b91d3b341635832dff757c5368eebbbeff880",
+    "src-tauri/examples/workspace-archive.rs": "d10b0a82925eebd0659fc762e663b32c84708a6e3234fc5447b28a4b1add6682",
+    "docs/test-results/full-blank-topdown/browser/browser.json.gz": "71ad7cd4990e46155112166711405fde997cf0b7647bfb084a2649c402be64f8",
+    "docs/test-results/menu-recovery-order/browser.json.gz": "0a48311bda67ca226471975f967fd230007889be7629024ffaf1f7435ba491ce",
+    "docs/test-results/menu-recovery-order/Sky Crossing - Second Chance.viento.zip": "5973f70c460edb32a8d0280f29125b296fc97ed6acc491c97986cb85db7c3b50"
+  },
+  "evidenceSha256": {
+    "Full from blank Crystal Courtyard.viento.zip": "8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+    "Sky Crossing - Second Chance.viento.zip": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "results.json": "f163f9b8784756822727878c8d80cffb20b37fcfe63b93031b8e69961e9c6f3f",
+    "tests.tap.gz": "1197941dac66d7f77d91d07438a02b6140d9e07a9428f68bffc2f9706c5f8fb0"
+  }
+}
