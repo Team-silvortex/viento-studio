@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](FUNCTION_MAPPING_2D.zh-CN.md) preserves the exact preceding table; release-by-release notes remain in [history](history/function-mapping-2d-2026-10-25.md).
 
-This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes source 0.3.7, including the [first game from Blank](FIRST_2D_GAME.md) and [hosted player progress](GAME_PROGRESS.md); the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
+This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes source 0.3.8, including the [first game from Blank](FIRST_2D_GAME.md) and [hosted player progress](GAME_PROGRESS.md); the locally accepted installation remains 0.2.0. See [Status](STATUS.md). Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
 
 Task entry: [Project workflow](PROJECT_WORKFLOW.md), [Build guide](PROJECT_BUILD.md). Interactive routes: [OC to runtime](function-atlas.html#workflow=oc-projection-composition-runtime), [Author to delivery](function-atlas.html#workflow=author-to-delivery), [Composition to delivery](function-atlas.html#workflow=composition-to-delivery), [Bevy data](function-atlas.html#workflow=bevy-data-delivery), [Bevy Rust](function-atlas.html#workflow=bevy-rust-fixed-step-delivery).
 
@@ -56,7 +56,7 @@ These are optional business paths, not a mandatory API sequence or one transacti
 | Runtime animation observation | Commands/completions/entry/snapshots → controller/target provenance | No full failed-condition log, active-state highlighting, or debugger |
 | Backend project management | Persistent catalog → inventory/details → explicit run selection | Generated output/cache never writes back to author data |
 | Generated delivery | Successful inventory → prepare → save/download ZIP | Tool/runtime remains a recipient requirement; editable migration is separate |
-| Lese control | Saved catalogs → bounded typed operations → one proposal → explicit host apply | 32 saved-World operations, six [task reads](LESELANG_CONTROL.md#host-task-read-scope) and two [object action reads](OBJECT_ACTIONS.md#read-through-lese). The host submits jobs. |
+| Lese control | Saved catalogs → bounded typed operations → one proposal → explicit host apply | 32 saved-World operations, eight [task reads](LESELANG_CONTROL.md#host-task-read-scope) and two [object action reads](OBJECT_ACTIONS.md#read-through-lese). The host submits jobs. |
 
 <a id="当前后端映射"></a>
 ## Backend support

@@ -25,7 +25,8 @@ async function harness(overrides = {}) {
     requestWorldCommand: payload => { const waiting = deferred(); calls.push({ payload, ...waiting }); return waiting.promise; },
     ...overrides,
   });
-  const controller = h.runtime.setupWorldBrowser({ sceneAuthorTools: overrides.sceneAuthorTools, getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
+  const controller = h.runtime.setupWorldBrowser({ sceneAuthorTools: overrides.sceneAuthorTools,
+    isProjectReady: overrides.isProjectReady, getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
   controller.setAvailable(true, ['property.set']);
   h.element('worldBrowserBtn').click(); await flushDialogs();
   const edit = () => h.element('worldInspector').querySelector('[aria-label="修改属性：生命"]')?.click();
@@ -33,6 +34,19 @@ async function harness(overrides = {}) {
   const preview = () => { h.element('worldPropertyPreview').click(); return calls.at(-1); };
   return { ...h, controller, calls, current, edit, type, preview, projection };
 }
+test('World waits for the project index even when host capabilities arrive first', async () => {
+  let ready = false;
+  const h = await harness({ isProjectReady: () => ready });
+  const button = h.element('worldBrowserBtn'), dialog = h.element('worldBrowserDialog');
+  assert.equal(button.hidden, true); assert.equal(dialog.open, false);
+  ready = true;
+  h.controller.setAvailable(false); assert.equal(button.hidden, true);
+  h.controller.setAvailable(true, ['property.set']); assert.equal(button.hidden, false);
+  button.click(); await flushDialogs();
+  assert.equal(dialog.open, true);
+  assert.ok(h.element('worldObjects').querySelector('button'));
+});
+
 const previewResult = { status: 'preview', change: { beforeText: '100', afterText: '125' } };
 
 test('World GUI previews the exact draft, invalidates an edited preview and retains conflicts without retrying', async () => {

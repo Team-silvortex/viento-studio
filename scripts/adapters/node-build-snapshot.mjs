@@ -52,12 +52,16 @@ export const buildSelectionConflict = () => buildError('build_selection_conflict
 
 // Check the actual registration and declaration at each read. Cached catalog
 // labels, path-derived objects and an assembly's entry scene cannot stand in.
-export function assertBuildSelection(observed, selection) {
+export function matchesBuildSelection(observed, selection) {
   const object = observed.projection.objects.find(item => item.id === selection.objectId);
   const target = selectSavedObject(observed, object);
-  if (!target || target.document.record?.id !== selection.objectId
-    || Object.keys(target.selection).some(key => target.selection[key] !== selection[key])
-    || !['scene2d', 'project'].includes(inspectBuildDocument(target.document)?.kind)) throw buildSelectionConflict();
+  return Boolean(target && target.document.record?.id === selection.objectId
+    && Object.keys(target.selection).every(key => target.selection[key] === selection[key])
+    && ['scene2d', 'project'].includes(inspectBuildDocument(target.document)?.kind));
+}
+
+export function assertBuildSelection(observed, selection) {
+  if (!matchesBuildSelection(observed, selection)) throw buildSelectionConflict();
 }
 
 export async function captureBuildSnapshot(root, sceneRef, { signal, selection } = {}) {

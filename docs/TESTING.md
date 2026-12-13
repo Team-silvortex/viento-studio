@@ -41,6 +41,22 @@ node --test --test-concurrency=2 --test-reporter=tap scripts/tests/version.test.
 
 ## Mainline editor and Lese
 
+For [continuation after a saved repair](test-results/build-diagnostic-continuation/README.md), run `world-build-repair-smoke.mjs` with `--mixed` and `world-build-cross-source-smoke.mjs`. Check that F8 opens the surviving color issue even when a new size issue comes first. In the assembly, check the still-invalid speed field, the cleared file and the absence of a recommendation without a save. The dialog tests cover input during a pending review. The native task tests use the same selection rule with VM reads.
+
+For [source editor file steps](test-results/build-diagnostic-editor-files/README.md), run `world-build-cross-source-smoke.mjs`. Check both directions in **All files** and with one file selected. Confirm that a single matching issue in each file still permits file navigation. Verify the exact selection, F8 order, returned file filter and original row focus. Exercise a dirty draft, a save and an external edit. The 390 px checks include an actual pointer click and three languages.
+
+For [matching file navigation](test-results/build-diagnostic-file-steps/README.md), run `world-build-cross-source-smoke.mjs`. The test pauses the initial index request and checks that World opens only after the project is ready. Start at **All files**, walk both directions, compare the indices with the native reads, then check the F8 destination and focus after returning. Repair the selected file and use **Next file** to reach the other match with the same filters.
+
+For [opening a file count](test-results/build-diagnostic-counts/README.md), start the two-file case with a search and filters that match nothing. Follow the remaining count in each file and restore the first selection. In the mixed case use `--mixed`, check both groups against `studio.task.source_diagnostic_indices` with all severities, press F8 and return to the original report row. Verify focus and both controls at 390 px in all three languages. No count action should submit another plan or save.
+
+For [changes by file](test-results/build-diagnostic-files/README.md), compare the expanded table and `studio.task.diagnostic_sources` across the two-file and mixed-problem browser cases. Check that file selection retains the other filters. A resolved-only file should reveal read-only history. A clean plan keeps its counts without any file navigation. Exercise the service with multiple pages, Unicode paths, duplicate occurrences, missing locations and a replaced task.
+
+For the [source file filter](test-results/build-diagnostic-source/README.md), run `world-build-cross-source-smoke.mjs` with a prepared protocol 4 worker. In a two-member assembly, check the same field in both files with `studio.task.source_diagnostic_indices`. Verify original row numbers, selection retention, a zero count after repairing one file and access to the remaining member through **Clear filters**. The host tests repeat the read while the author directory is offline.
+
+For [returning to the same report](test-results/build-diagnostic-return/README.md), run `world-build-cross-source-smoke.mjs`. Open and close the list in quick succession, narrow the search to zero matches and widen it again. Check focus, source selection and the F8 order. Edit a sibling scene externally while keeping the original task. Both the host’s refreshed selection check and the original Lese World request must reject reuse. Verify that no additional plan or save was submitted.
+
+For [diagnostic rechecks](test-results/build-diagnostic-recheck/README.md), run the mixed-problem and two-file browser cases with the native Lese worker. Verify that the filter values survive a comparable report while its indices come from the new task. Exercise the zero-match state, clear action, stale job and changed destination before checking generation separately.
+
 First-create parameter/name/audio/animation helpers have separate pure/source/UI/transport tests. Existing script-return and draft navigation require exact source/binding fidelity, stale source rejection, cancel/one-use context, new review and explicit save. A new UI draft path does not grant a new Lese domain operation.
 
 ```sh

@@ -1,6 +1,6 @@
 # Game progress storage
 
-Source 0.3.7 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
+Source 0.3.8 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
 
 [Workflow](PROJECT_WORKFLOW.md) · [Roadmap](ROADMAP.md) · [Lese control](LESELANG_CONTROL.md)
 

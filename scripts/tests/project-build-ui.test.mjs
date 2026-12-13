@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred, editorHarness } from './editor-harness.mjs';
 import { createObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
+import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/build-plan.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
@@ -795,6 +796,67 @@ test('rechecking the same target shows the adjacent plan changes through polling
   assert.equal(h.posts().length, 3);
 });
 
+test('only a saved, pinned plan location recommends a row and slow reviews respect intervening input', async () => {
+  for (const mode of ['saved', 'pointerdown', 'keydown', 'wheel', 'input', 'changed', 'unsaved', 'replaced']) {
+    const h = await selectionHarness();
+    const field = propertyPath => ({ code: 'build_actor_value', sourcePath: scenes[1].sourcePath, propertyPath,
+      sourceRevision: 'sha256:' + 'a'.repeat(64) });
+    const first = h.result('failed', { id: 'first', diagnostics: [field('/color'), field('/speed')] });
+    h.open(); await h.resolve(first);
+    const saved = captureBuildDiagnostic(first.job, 1);
+    const repaired = mode === 'changed' ? { ...saved, sourceRevision: 'sha256:' + 'c'.repeat(64) }
+      : mode === 'unsaved' ? undefined : saved;
+    h.element('projectBuildClose').click(); await flushDialogs();
+    assert.equal(h.open({ fromSource: true, previousJobId: 'first', repaired }), true);
+    const next = { id: 'second', previousPlanJobId: mode === 'replaced' ? 'another' : 'first' };
+    await h.resolve(h.result('running', next));
+    const close = h.element('projectBuildClose');
+    close.focus();
+    const interacted = ['pointerdown', 'keydown', 'wheel', 'input'].includes(mode);
+    if (interacted) h.element('projectBuildDialog').dispatch(mode);
+    h.setState(h.result('failed', { ...next, diagnostics: [field('/size'), field('/color')] }));
+    await h.tick();
+    const rows = h.element('projectBuildDiagnostics').children;
+    assert.deepEqual(rows.map(row => row.dataset.continuation), [undefined, mode === 'saved' || interacted ? 'remaining' : undefined], mode);
+    assert.ok(h.document.activeElement === (mode === 'saved' ? rows[1].querySelector('button') : close), mode);
+    close.focus(); await h.refresh();
+    assert.ok(h.document.activeElement === close);
+    assert.deepEqual(h.posts(), [h.command, h.command]);
+    assert.equal(h.opened.length, 0);
+  }
+});
+
+test('only an explicit source recheck transfers filters across a running plan, once and outside its request', async () => {
+  const h = await selectionHarness();
+  const item = suffix => h.element('projectBuildProblems' + suffix);
+  const values = () => ['Severity', 'Change', 'Search'].map(id => item(id).value);
+  const defaults = ['all', 'all', ''];
+  const field = propertyPath => ({ code: 'build_actor_value', sourcePath: scenes[1].sourcePath, propertyPath });
+  const close = async () => { h.element('projectBuildClose').click(); await flushDialogs(); };
+  const report = (id, previousPlanJobId, fields) => h.result('failed', { id, previousPlanJobId, diagnostics: fields.map(field) });
+  h.open(); await h.resolve(report('a', undefined, ['/speed'])); await close();
+  h.open(); await h.resolve(report('b', 'a', ['/speed', '/size']));
+  item('Severity').value = 'error'; item('Severity').dispatch('change');
+  item('Change').value = 'added'; item('Change').dispatch('change');
+  item('Search').value = '/size'; item('Search').dispatch('input');
+  await close();
+  h.open({ fromSource: true, previousJobId: 'b' });
+  await h.resolve(h.result('running', { id: 'c', previousPlanJobId: 'b' }));
+  assert.deepEqual(values(), defaults);
+  h.setState(report('c', 'b', ['/size'])); await h.tick();
+  assert.deepEqual(values(), ['error', 'added', '/size']);
+  assert.equal(item('Summary').dataset.total, '1'); assert.equal(item('Summary').dataset.matched, '0');
+  assert.equal(item('Next').disabled, true); assert.equal(item('ClearFilters').hidden, false);
+  item('ClearFilters').click(); await h.refresh();
+  assert.deepEqual(values(), defaults); assert.equal(item('Summary').dataset.matched, '1');
+  item('Search').value = '/speed'; item('Search').dispatch('input');
+  await h.refresh(); assert.equal(item('Search').value, '/speed');
+  await close();
+  h.open(); await h.resolve(report('d', 'c', ['/speed']));
+  assert.deepEqual(values(), defaults);
+  assert.deepEqual(h.posts(), Array(4).fill(h.command));
+});
+
 test('intervening jobs, interrupted checks, conflicts and truncated plans cannot report resolved problems', async () => {
   for (const [status, patch] of [
     ['succeeded', { previousPlanJobId: 'intervening' }], ['succeeded', { previousPlanJobId: undefined }],
@@ -804,10 +866,14 @@ test('intervening jobs, interrupted checks, conflicts and truncated plans cannot
     const h = await selectionHarness();
     h.open();
     await h.resolve(h.result('failed', { id: 'first', diagnostics: [{ code: 'build_actor_value' }] }));
+    const search = h.element('projectBuildProblemsSearch');
+    search.value = 'build_actor'; search.dispatch('input');
     h.element('projectBuildClose').click(); await flushDialogs();
     h.open({ fromSource: true, previousJobId: 'first' });
     await h.resolve(h.result(status, { id: 'second', previousPlanJobId: 'first', ...patch }));
     const totals = h.element('projectBuildProblemChanges');
+    assert.equal(search.value, '');
+    assert.equal(h.element('projectBuildProblemsClearFilters').hidden, true);
     assert.equal(totals.hidden, false); assert.equal(totals.dataset.resolved, undefined);
     assert.equal(h.element('projectBuildProblemsResolved').hidden, true);
   }
@@ -822,6 +888,7 @@ test('source navigation rechecks the host before switching files and cannot use 
     connectRepair: () => ({ setAvailable() {}, begin(value) { returns.push(value); } }) });
   h.element('projectBuildDiagnostics').querySelector('button').click(); await flushDialogs();
   const { navigation } = returns[0];
+  assert.equal(returns[0].back, null, 'an unpinned task requires an explicit recheck');
   assert.deepEqual([...navigation.indices], [0, 1]);
   const context = { isCurrent: () => true, signal: new AbortController().signal };
   for (const mutate of [
@@ -833,6 +900,7 @@ test('source navigation rechecks the host before switching files and cannot use 
   ]) {
     const changed = structuredClone(state); mutate(changed); h.setState(changed);
     assert.equal(await navigation.move(1, context), false);
+    assert.equal(await navigation.moveFile(1, context), false);
   }
   assert.equal(h.opened.length, 1);
   h.setState(state);
@@ -842,7 +910,175 @@ test('source navigation rechecks the host before switching files and cannot use 
   assert.equal(returns[1].diagnostic.index, 1);
   assert.equal(returns[1].diagnostic.targetId, scenes[0].id);
   assert.equal(returns[1].navigation, navigation);
+  assert.equal(navigation.files.position, 2);
+  assert.equal(await navigation.moveFile(-1, context), true);
+  assert.equal(h.opened[2][0], scenes[0].sourcePath);
+  assert.deepEqual([...navigation.indices], [0, 1]);
+  assert.equal(h.element('projectBuildProblemsSource').value, '');
   h.element('projectBuildBtn').click(); await flushDialogs();
   assert.equal(await navigation.move(0, context), false);
   assert.equal(h.calls.some(item => item.body), false);
+});
+
+async function inspectSavedReport({ project = false, oneFile = false } = {}) {
+  const targetKind = project ? 'project' : 'scene2d';
+  const target = project ? { id: 'assembly', title: 'Demo', kind: 'project', sourcePath: 'documents/projects/demo.json',
+    entrySceneId: scenes[0].id } : scenes[0];
+  const receipt = createObjectActions({ worldId: 'world', revision: 'sha256:' + 'a'.repeat(64),
+    objectId: target.id, sourceRevision: 'sha256:' + 'b'.repeat(64), targetKind },
+  { share: true, archive: true, build: 'unchecked' });
+  const { selection } = createBuildReviewRequest(receipt);
+  const diagnostics = scenes.map((scene, index) => ({ sourcePath: scene.sourcePath,
+    sourceRevision: index ? 'sha256:' + 'c'.repeat(64) : selection.sourceRevision,
+    code: 'build_actor_value', propertyPath: '/actors/0/speed', severity: project ? 'warning' : 'error' }));
+  const state = { ...initial(), selectionCurrent: true, scenes: project ? [target, ...scenes] : scenes,
+    job: job('plan', project ? 'succeeded' : 'failed', { sceneId: target.id, targetId: target.id, targetKind,
+      selection, diagnostics, plan: project ? { ...plan, kind: 'project', entrySceneId: target.entrySceneId,
+        snapshotId: 'sha256:' + '7'.repeat(64) } : null }) };
+  const reads = [], origins = [];
+  const live = { state, focus: 0, opened: { focus() {} } };
+  const h = await harness({ openSource: () => live.opened,
+    connectRepair: () => ({ setAvailable() {}, begin(item) { origins.push(item); } }),
+    overrides: { fetchJsonApiRequest: async (url, options) => {
+      assert.ok(!options.method && !options.body, 'return must only read');
+      reads.push(url);
+      return { payload: structuredClone(await live.state) };
+    } } });
+  const search = h.element('projectBuildProblemsSearch');
+  search.value = oneFile ? '/speed' : 'first.json'; search.dispatch('input');
+  const source = h.element('projectBuildProblemsSource');
+  if (oneFile) { source.value = scenes[0].sourcePath; source.dispatch('change'); }
+  h.element('projectBuildDiagnostics').querySelector('button').click(); await flushDialogs();
+  const origin = origins[0];
+  if (!oneFile) assert.equal(origin.navigation, null);
+  assert.equal(typeof origin.back, 'function');
+  reads.length = 0;
+  const back = (options = {}) => origin.back(0, { signal: new AbortController().signal, isCurrent: () => true,
+    focus(navigation) { live.focus++; live.navigation = navigation; }, leave() { return true; }, ...options });
+  return { ...h, live, reads, state, source, search, back, origins, dialog: h.element('projectBuildDialog') };
+}
+
+test('a single-file source walk commits the new scope only after a verified open and returns to that row', async () => {
+  const h = await inspectSavedReport({ project: true, oneFile: true });
+  const { navigation } = h.origins[0], context = { signal: new AbortController().signal, isCurrent: () => true };
+  assert.deepEqual([...navigation.indices], [0]);
+  assert.equal(navigation.files.next.index, 1);
+  assert.equal(await navigation.move(1, context), false, 'F8 cannot leave the selected file');
+  assert.equal(await navigation.moveFile(0, context), false);
+  assert.equal(h.reads.length, 0);
+  for (const result of [false, true]) {
+    h.live.opened = result;
+    assert.equal(await navigation.moveFile(1, context), false);
+    assert.equal(h.source.value, scenes[0].sourcePath);
+    assert.equal(navigation.files.position, 1);
+    assert.equal(h.origins.length, 1);
+  }
+  h.live.opened = { focus() {} };
+  assert.equal(await navigation.moveFile(-1, context), true);
+  assert.equal(h.source.value, scenes[1].sourcePath);
+  assert.equal(h.search.value, '/speed');
+  assert.deepEqual([...navigation.indices], [1]);
+  assert.equal(navigation.files.position, 2);
+  const next = h.origins[1];
+  assert.equal(next.diagnostic.targetId, 'assembly');
+  assert.equal(next.diagnostic.index, 1);
+  assert.equal(await h.back(), false, 'the previous row cannot resume the new source');
+  assert.equal(await next.back(1, { ...context, focus() {}, leave: () => true }), true);
+  assert.equal(h.document.activeElement, h.element('projectBuildDiagnostics').children[1].querySelector('button'));
+  assert.ok(h.reads.every(url => url === PROJECT_BUILD_API_PATH + '?raw=0&refresh=1'));
+});
+
+test('a changed review or a cancelled status read cannot retarget a file walk', async () => {
+  const h = await inspectSavedReport({ project: true, oneFile: true });
+  const { navigation } = h.origins[0];
+  for (const mutate of [
+    value => { value.selectionCurrent = false; },
+    value => { value.job.diagnostics[0].propertyPath = '/moved'; },
+    value => { value.job.diagnostics[1].sourceRevision = 'sha256:' + 'e'.repeat(64); },
+    value => { value.job.plan.snapshotId = 'sha256:' + '8'.repeat(64); },
+    value => { value.job.id = 'another-job'; },
+    value => { value.supported = false; },
+  ]) {
+    h.live.state = structuredClone(h.state); mutate(h.live.state);
+    assert.equal(await navigation.moveFile(1, { signal: new AbortController().signal, isCurrent: () => true }), false);
+  }
+  const waiting = deferred(), request = new AbortController();
+  h.live.state = waiting.promise;
+  const pending = navigation.moveFile(1, { signal: request.signal, isCurrent: () => true });
+  request.abort(); waiting.resolve(h.state);
+  assert.equal(await pending, false);
+  assert.equal(h.source.value, scenes[0].sourcePath);
+  assert.deepEqual([...navigation.indices], [0]);
+  assert.equal(h.opened.length, 1);
+  assert.equal(h.origins.length, 1);
+});
+
+test('returning to a saved report reuses the filtered row and reads the pinned target and task without replanning', async () => {
+  for (const project of [false, true]) {
+    const h = await inspectSavedReport({ project });
+    const { targetKind } = h.state.job;
+    h.live.state = { ...h.state, job: { ...h.state.job, logs: 'different output window' } };
+    assert.equal(await h.back(), true);
+    assert.deepEqual(h.reads, [PROJECT_BUILD_API_PATH + '?raw=0&refresh=1']);
+    assert.equal(h.dialog.open, true);
+    assert.equal(h.dialog.dataset.review, targetKind);
+    assert.equal(h.search.value, 'first.json');
+    assert.equal(h.document.activeElement, h.element('projectBuildDiagnostics').querySelector('button'));
+    h.element('projectBuildClose').click(); await flushDialogs();
+    assert.equal(h.live.focus, 1);
+  }
+});
+
+test('a report cannot return after a sibling edit, task replacement or a change to a filtered-out row or plan', async () => {
+  const h = await inspectSavedReport({ project: true });
+  for (const mutate of [
+    value => { value.selectionCurrent = false; },
+    value => { delete value.selectionCurrent; },
+    value => { value.job.id = 'replacement'; },
+    value => { value.backend.version = '9.0.0'; },
+    value => { value.scenes[0].sourcePath = 'moved.json'; },
+    value => { value.job.diagnostics[1].propertyPath = '/changed'; },
+    value => { value.job.diagnosticsIncomplete = true; },
+    value => { value.job.previousPlanJobId = 'unrelated'; },
+    value => { value.job.plan.snapshotId = 'sha256:' + '8'.repeat(64); },
+    value => { value.catalogDiagnostic = { code: 'build_catalog_invalid' }; },
+  ]) {
+    h.live.state = structuredClone(h.state); mutate(h.live.state);
+    assert.equal(await h.back(), false);
+    assert.equal(h.dialog.open, false);
+  }
+});
+
+test('closing the reopened report follows its latest filters, including a source hidden by a new search', async () => {
+  const h = await inspectSavedReport();
+  for (const query of ['', 'second.json', 'no matches', 'first.json']) {
+    assert.equal(await h.back(), true);
+    h.search.value = query; h.search.dispatch('input');
+    // The restored button can be activated before the native close event.
+    h.element('projectBuildClose').click();
+    if (!query) assert.deepEqual([...h.live.navigation.indices], [0, 1]);
+    else assert.equal(h.live.navigation, null);
+  }
+  await flushDialogs();
+  assert.equal(h.live.focus, 4, 'queued close events must not refocus the source');
+});
+
+test('late verification cannot reopen a report after cancellation or a newer Build session', async () => {
+  for (const interrupt of ['cancel', 'replace']) {
+    const h = await inspectSavedReport();
+    const pending = deferred(), request = new AbortController();
+    h.live.state = pending.promise;
+    const returning = h.back({ signal: request.signal });
+    await flushDialogs(); assert.equal(h.reads.length, 1);
+    if (interrupt === 'cancel') request.abort();
+    else {
+      h.live.state = h.state;
+      h.element('projectBuildBtn').click(); await flushDialogs();
+      h.element('projectBuildClose').click(); await flushDialogs();
+    }
+    pending.resolve(h.state);
+    assert.equal(await returning, false);
+    assert.equal(h.dialog.open, false);
+    assert.equal(h.live.focus, 0);
+  }
 });

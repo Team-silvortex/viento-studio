@@ -64,6 +64,8 @@ export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.diagnostic', { job_id: 'string', index: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.diagnostic_changes', { job_id: 'string', previous_job_id: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.diagnostic_indices', { job_id: 'string', previous_job_id: 'string', change: 'string', severity: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.source_diagnostic_indices', { job_id: 'string', previous_job_id: 'string', change: 'string', severity: 'string', source_path: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+  operation('studio.task.diagnostic_sources', { job_id: 'string', previous_job_id: 'string', offset: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
 ]);
 export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
 const invalid = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };

@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.3.7](RELEASE_0.3.7.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
+Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.3.8](RELEASE_0.3.8.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
 
 [Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
@@ -16,6 +16,7 @@ Progress scope updated **2026-12-13**. The mainline follows **definitions → pr
 | [0.3.5 source release](RELEASE_0.3.5.md) | Bounded backend/native services, saved requirements and reviewed authoring helpers; blank-template moving collection and multi-body first creation | Scoped browser/VM/Godot and regression evidence; full-game, installation and standalone gates remain open |
 | [0.3.6 source release](RELEASE_0.3.6.md) | Explicit choices across starters, [first game from Blank](FIRST_2D_GAME.md), [hosted save and Continue](GAME_PROGRESS.md#continue-crystal-courtyard) and scoped Lese reads | [Scoped author/VM/Godot acceptance](test-results/full-blank-topdown/README.md); generated-source ZIP relocation passes separately from still-open author-archive, sustained-play and installed gates |
 | [0.3.7 source release](RELEASE_0.3.7.md) | [Saved object actions](OBJECT_ACTIONS.md), independent scene tools, selected export and build review, [diagnostic repair](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again), comparison and navigation | [Source verification](test-results/release-0.3.7/README.md) and scoped browser, native VM and Godot checks. Generation and execution stay explicit. |
+| [0.3.8 source release](RELEASE_0.3.8.md) | [Cross-file review](PROJECT_BUILD.md#visit-another-file-from-the-source-editor), [continuation after repair](PROJECT_BUILD.md#continue-after-a-repair) and two file queries in Lese | [Source verification](test-results/release-0.3.8/README.md). Source navigation and task submission remain explicit. |
 | 0.4: sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
 | 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 
@@ -39,7 +40,11 @@ The first change from the [six-starter audit](reports/workload-architecture-2026
 
 [Filtered problem navigation](test-results/build-diagnostic-navigation/README.md) connects new and remaining issues to saved source locations. F8 and Shift+F8 follow the current selection. The native worker returns the same eligible row indices for change and severity.
 
-Next, preserve the author’s choice of filters across an explicit recheck where the new report still supports them. Rebuild the navigation order from the new task.
+In 0.3.8, [source rechecks](PROJECT_BUILD.md#keep-filters-when-rechecking) retain the author’s filters on comparable plans. A [two-file browser check](test-results/build-diagnostic-recheck/README.md) follows the same field across two scenes after the row numbers change. Authors can now [return to the same report](test-results/build-diagnostic-return/README.md) after inspecting an unchanged source. A changed project requires a new review. The [source file filter](test-results/build-diagnostic-source/README.md) narrows the list to one saved document. The editor and Lese keep the report’s original row numbers even when two scenes report the same field. [Changes by file](test-results/build-diagnostic-files/README.md) groups new, remaining and resolved issues. Selecting a file narrows current problems and historical labels together. Selecting a [new or remaining count](test-results/build-diagnostic-counts/README.md) opens the full group. Authors can inspect its source and restore their earlier filters.
+
+[File navigation](test-results/build-diagnostic-file-steps/README.md) now preserves search, severity and change filters when switching between matching files. After a repair clears one file, the author can proceed to the next match. [Source editor file steps](test-results/build-diagnostic-editor-files/README.md) now open the first eligible match in another file and preserve the original review target.
+
+[Rechecking after a save](test-results/build-diagnostic-continuation/README.md) now highlights the edited issue if it remains, then prioritizes surviving matches over new ones. Enter or F8 opens the suggested location. A selected file that clears keeps its scope and offers **Next file**.
 
 ## Next work
 
@@ -51,7 +56,7 @@ The [complete tutorial](FIRST_2D_GAME.md) joins **32 ordinarily saved documents,
 
 Continue improving concrete author interruptions as repeated game tasks expose them. First animation still creates one track, followed by saved-source track copying and ordinary Save; the paused-menu String is explicitly authored. Preserve each editor's draft, source revisions, review and save owner. The [smaller collection tutorial](FIRST_2D_COLLECTION.md) and earlier helper reports retain their original limited scopes; none is relabelled as this complete run.
 
-The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The [0.3.7 control surface](LESELANG_CONTROL.md) keeps 32 saved-World operations and separates two `object-actions` reads, six `host-task` reads and three `game-progress` reads. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
+The real Rust VM performs **89 saved reads/pure edits** against the GUI-authored project and checks complete parameter agreement. The [0.3.8 control surface](LESELANG_CONTROL.md) keeps 32 saved-World operations and separates two `object-actions` reads, eight `host-task` reads and three `game-progress` reads. In the authoring scope, input-map/assembly/scene/media/facility publication and build/delivery control remain unmapped. Complete GUI authoring is not a fully automated Lese author task. Every new progress or execution capability must include its affected shared domain and Lese boundary in the same slice.
 
 ## 0.4 work packages
 

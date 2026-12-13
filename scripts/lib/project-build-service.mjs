@@ -1,4 +1,4 @@
-import { captureDiagnosticBaseline, compareBuildDiagnostics } from '../../engine/build-diagnostic-changes.mjs';
+import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticSourceSummary } from '../../engine/build-diagnostic-changes.mjs';
 import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
 import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from '../../engine/project-job-output.mjs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
 import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
-import { assertBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { assertBuildSelection, matchesBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
 import { isSavedTargetIdentity } from '../../engine/saved-target.mjs';
 import { captureSavedQueryData } from '../../engine/saved-query-data.mjs';
 import { buildProject, runProjectBuild, readFrozenProjectBuild, projectBuildCacheRoot } from '../adapters/node-project-build.mjs';
@@ -334,7 +334,7 @@ export function createProjectBuildService(root, {
   async function readScenes({ refresh = false, selection } = {}) {
     if (!refresh && Date.now() - catalogAt < 3000) return;
     // The read proving a selection must start after this request arrived.
-    if (selection && catalogRead) await catalogRead;
+    if ((selection || refresh && job?.selection) && catalogRead) await catalogRead;
     if (!catalogRead) catalogRead = (async () => {
       const observed = await readWorldSnapshot(root);
       workspaceId = observed.source.workspace.id;
@@ -366,6 +366,7 @@ export function createProjectBuildService(root, {
     })().finally(() => { catalogRead = null; });
     const observed = await catalogRead;
     if (selection) assertBuildSelection(observed, selection);
+    return observed;
   }
 
   async function status({ refresh = false, raw = true } = {}) {
@@ -373,8 +374,9 @@ export function createProjectBuildService(root, {
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
     await readProjectCatalog({ refresh });
     const tool = await toolState();
+    let observed;
     if (tool.supported) {
-      try { await readScenes({ refresh }); }
+      try { observed = await readScenes({ refresh }); }
       catch (error) {
         // Already-owned frozen artifacts and runtime observations remain usable
         // if the author source goes offline. Cached discovery cannot authorize
@@ -391,7 +393,11 @@ export function createProjectBuildService(root, {
         sourcePath: summary.catalogEntry.sourcePath, title: summary.title, frozenOnly: true,
         ...(summary.targetKind === 'project' ? { kind: 'project' } : {}) });
     }
-    return { ...tool, assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
+    // Validate the live task against the very same author read that supplied
+    // this catalog. A cached poll conveys no proof of a saved revision.
+    const verified = refresh && job?.selection
+      ? { selectionCurrent: Boolean(observed && matchesBuildSelection(observed, job.selection)) } : {};
+    return { ...tool, ...verified, assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
       scenes: visibleScenes, previewDocuments: clone(previewDocuments), catalogDiagnostic: clone(catalogDiagnostic),
       job: raw || job === null ? clone(job) : clone({ ...Object.fromEntries(Object.entries(job).filter(([key]) => !['logs', 'events'].includes(key))),
         output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } }), latestBuild: clone(latestBuild), projects: publicProjects(),
@@ -412,11 +418,19 @@ export function createProjectBuildService(root, {
     assertCurrentJob(jobId);
     return captureBuildDiagnostic(job, index);
   }
-  function readDiagnosticChanges(jobId, previousJobId) {
+  function readComparedPlan(jobId, previousJobId) {
     assertCurrentJob(jobId);
-    const changes = previousPlan && previousPlan.jobId === previousJobId && compareBuildDiagnostics(previousPlan, job);
+    const current = previousPlan?.jobId === previousJobId && captureDiagnosticBaseline(job);
+    const changes = current && compareDiagnosticBaselines(previousPlan, current);
     if (!changes) throw fail('build_diagnostic_changes_unavailable', 'Choose consecutive completed plans for the same target.', 422);
-    return changes;
+    return { current, changes };
+  }
+  function readDiagnosticChanges(jobId, previousJobId) {
+    return readComparedPlan(jobId, previousJobId).changes;
+  }
+  function readDiagnosticSources(jobId, previousJobId) {
+    const { current, changes } = readComparedPlan(jobId, previousJobId);
+    return diagnosticSourceSummary(changes, previousPlan.rows, current.rows);
   }
   function readDiagnosticIndices(jobId, filters) {
     assertCurrentJob(jobId);
@@ -995,7 +1009,7 @@ export function createProjectBuildService(root, {
     } catch (error) { dispose(); throw error; }
   }
 
-  const service = { status, currentTask, readOutput, readDiagnostic, readDiagnosticChanges, readDiagnosticIndices, command, deliveryPlan, close() {
+  const service = { status, currentTask, readOutput, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices, command, deliveryPlan, close() {
     if (closePromise) return closePromise;
     closed = true; previousPlan = null;
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }

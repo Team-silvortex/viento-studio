@@ -19,7 +19,7 @@ const diagnosticLabels = {
   'resource-unavailable': '素材缺失或需要检查',
 };
 
-export function setupWorldBrowser({ sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
+export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
   getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
   const button = document.getElementById('worldBrowserBtn');
   if (!button) return { setAvailable() {} };
@@ -629,7 +629,7 @@ export function setupWorldBrowser({ sceneAuthorTools, getReferences, getAudioTra
     }
     finally { if (current === generation) { busy = false; render(); } }
   }
-  button.addEventListener('click', () => { if (!dialog.open) { dialog.showModal(); void refresh(); } });
+  button.addEventListener('click', () => { if (!button.hidden && !dialog.open) { dialog.showModal(); void refresh(); } });
   el('worldRefresh').addEventListener('click', () => void refresh());
   el('worldRecover').addEventListener('click', () => void recover());
   el('worldCreate').addEventListener('click', () => {
@@ -654,10 +654,23 @@ export function setupWorldBrowser({ sceneAuthorTools, getReferences, getAudioTra
   onLanguageChange(() => { if (dialog.open) render(); });
   return { setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
     setSceneAuthoring(rows) { sceneOffers = rows; },
-    setAvailable(available, commands = []) { button.hidden = !available; writable = commands.includes('property.set');
-    sceneAuthoring.configure(available ? commands : [], sceneOffers);
-    if (available) objectActions.sync(); else objectActions.clear();
-    batchSupported = commands.includes('changeset.apply'); recoverySupported = commands.includes('world.recover'); createSupported = commands.includes('object.create'); relationSupported = commands.includes('relation.add'); resourceSupported = commands.includes('resource.bind'); projectionSupported = commands.includes('projection.create'); projectionUpdateSupported = commands.includes('projection.update'); projectionCreator.setAvailable(available, commands);
-    if (dialog.open) objectActions.repaint();
-  } };
+    setAvailable(available, commands = []) {
+      // Host capabilities can arrive before the first project index. Wait
+      // for the accepted workspace before exposing World to the editor.
+      const ready = available && isProjectReady();
+      button.hidden = !ready;
+      writable = commands.includes('property.set');
+      sceneAuthoring.configure(ready ? commands : [], sceneOffers);
+      if (ready) objectActions.sync(); else objectActions.clear();
+      batchSupported = commands.includes('changeset.apply');
+      recoverySupported = commands.includes('world.recover');
+      createSupported = commands.includes('object.create');
+      relationSupported = commands.includes('relation.add');
+      resourceSupported = commands.includes('resource.bind');
+      projectionSupported = commands.includes('projection.create');
+      projectionUpdateSupported = commands.includes('projection.update');
+      projectionCreator.setAvailable(ready, commands);
+      if (dialog.open) objectActions.repaint();
+    },
+  };
 }

@@ -8,8 +8,8 @@ import { projectAssemblyAuthor } from './helpers/project-assembly-backend-fixtur
 import { json } from './helpers/world-behavior-create-fixture.mjs';
 import { openBuildEditor, wait } from './helpers/world-build-browser.mjs';
 
-// --mixed changes the field order under one diagnostic code, then fixes both
-// remaining fields in a second pass. The default test still edits just -17.
+// --mixed changes field order, rechecks a filtered report without editing,
+// then fixes both remaining fields. The default test still edits just -17.
 const mixed = process.argv.includes('--mixed');
 const output = path.resolve(process.env.VIENTO_WORLD_BUILD_REPAIR_REPORT || path.join(os.tmpdir(), 'viento-repair-' + Date.now()));
 assert.ok(output.startsWith(os.tmpdir() + path.sep), 'Use a fresh temporary directory for browser results.');
@@ -54,7 +54,7 @@ try {
     await call('Input.insertText', { text: replacement });
     assert.equal(await sourceText(), text.slice(0, index) + replacement + text.slice(index + token.length));
   }
-  async function saveAndWait(expected, count) {
+  async function saveAndWait(expected, count, planCount) {
     assert.equal(await sourceText(), normalized(expected));
     await click('#docSaveBtn');
     await wait(async () => report.saves[count - 1]?.finished && await fs.readFile(sourceFile, 'utf8') === expected, 'saved member bytes');
@@ -66,7 +66,7 @@ try {
     assert.equal(report.saves.length, count);
     const save = report.saves[count - 1];
     assert.equal(save.guarded, true); assert.equal(save.forced, false); assert.equal(save.status, 200);
-    assert.equal(posts().length, count);
+    assert.equal(posts().length, planCount);
   }
   async function verifyChanges(previous, current, expected) {
     const changes = await lese({ scope: 'host-task', expectedJobId: current.id,
@@ -84,6 +84,34 @@ try {
         + "]')).filter(row => row.checkVisibility()).map(row => +row.dataset.index)");
       assert.deepEqual(indices, changes[group]);
     }
+    const bySource = await lese({ scope: 'host-task', expectedJobId: current.id,
+      arguments: { job: current.id, prior: previous.id },
+      source: 'fn main(job: string, prior: string) = studio.task.diagnostic_sources(job_id: job, previous_job_id: prior, offset: 0)' });
+    assert.deepEqual(bySource, { jobId: current.id, previousJobId: previous.id, backendId: current.backendId,
+      targetId: assemblyId, targetKind: 'project', offset: 0, total: 1, nextOffset: null,
+      sources: [{ sourcePath, resolved: expected.resolved.length, remaining: expected.remaining.length, added: expected.added.length }] });
+    await ready('details#projectBuildProblemsBySource > summary');
+    if (!await evaluate("document.getElementById('projectBuildProblemsBySource').open")) {
+      await click('#projectBuildProblemsBySource > summary');
+    }
+    await ready('#projectBuildProblemsSourceRows > tr');
+    const rows = await evaluate("Array.from(document.querySelectorAll('tbody#projectBuildProblemsSourceRows > tr'),"
+      + "({dataset:d})=>({sourcePath:d.sourcePath,resolved:+d.resolved,remaining:+d.remaining,added:+d.added}))");
+    assert.deepEqual(rows, bySource.sources);
+    const buttons = await evaluate("Array.from(document.querySelectorAll('#projectBuildProblemsSourceRows td button'),"
+      + "b=>[b.dataset.change,Number(b.innerText)])");
+    assert.deepEqual(buttons, ['remaining', 'added'].filter(group => expected[group].length)
+      .map(group => [group, expected[group].length]));
+    if (!current.diagnostics.length) {
+      assert.equal(await shown('#projectBuildProblemsRestoreFilters'), false);
+      assert.equal(await shown('#projectBuildProblemsSteps'), false);
+      assert.equal(await shown('#projectBuildProblemsFilters'), false);
+      assert.equal(await evaluate("document.querySelectorAll('#projectBuildProblemsSourceRows :is(button:enabled,a[href])').length"), 0);
+      await evaluate("document.querySelector('#projectBuildProblemsBySource > summary').focus()");
+      await pressProblemKey(); await pressProblemKey(true);
+      assert.equal(await shown('#projectBuildDialog[open][data-review]'), true);
+      assert.deepEqual(await visible(), []);
+    }
     const resolved = '#projectBuildProblemsResolved';
     if (!await evaluate("document.querySelector('#projectBuildProblemsResolved').open")) await click(resolved + ' summary');
     await ready(resolved + ' li');
@@ -96,13 +124,21 @@ try {
     assert.equal(await evaluate("document.querySelectorAll('#projectBuildProblemsResolved button').length"), 0);
     await evaluate("document.querySelector('#projectBuildProblemChanges').scrollIntoView({block:'center'})");
     await capture('diagnostic-changes-' + (report.comparisons.length + 1) + '.png');
-    const labels = {};
+    const labels = {}, sourceLayouts = {};
     for (const locale of ['en', 'zh-CN', 'ja']) {
       await evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(locale) + ')');
       const layout = await evaluate("(() => {const s=document.querySelector('#projectBuildProblemChanges'), r=s.getBoundingClientRect();"
         + "return {text:s.innerText, fits:r.left>=0 && r.right<=innerWidth && s.scrollWidth<=s.clientWidth+1,"
         + "expanded:document.querySelector('#projectBuildProblemsResolved').open};})()");
       assert.ok(layout.fits && layout.expanded, json(layout)); labels[locale] = layout.text;
+      const detail = await evaluate("(() => {const e=document.getElementById('projectBuildProblemsBySource');"
+        + "e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {open:e.open,viewport:innerWidth,"
+        + "label:e.querySelector('summary').innerText,columns:e.querySelector('thead').innerText,"
+        + "fits:r.left>=0 && r.right<=innerWidth && e.scrollWidth<=e.clientWidth+1"
+        + " && Array.from(e.querySelectorAll('table,th,td')).every(c=>c.scrollWidth<=c.clientWidth+1)};})()");
+      assert.ok(detail.open && detail.viewport === 390 && detail.fits && detail.label && detail.columns, json(detail));
+      sourceLayouts[locale] = detail;
+      await capture('diagnostic-sources-' + (report.comparisons.length + 1) + '-' + locale + '-390.png');
       const heading = await evaluate("['projectBuildTitle','projectBuildClose'].map(id=>document.getElementById(id).textContent)");
       assert.deepEqual(heading, { en: ['Build review', 'Back to source'], 'zh-CN': ['构建审查', '返回原文'],
         ja: ['ビルドの確認', '原文に戻る'] }[locale]);
@@ -114,7 +150,11 @@ try {
       }
     }
     assert.equal(new Set(Object.values(labels)).size, 3);
-    report.comparisons.push({ changes, summary, oldRows, labels });
+    for (const key of ['label', 'columns']) assert.equal(new Set(Object.values(sourceLayouts).map(layout => layout[key])).size, 3);
+    report.comparisons.push({ changes, summary, oldRows, labels, bySource, sourceLayouts });
+    report.checks.push(current.diagnostics.length
+      ? 'The file summary matched all three native counts for one member with a resolved, remaining and new issue. Its localized title and columns fit at 390 px.'
+      : 'After all repairs the localized file summary stayed readable at 390 px, matched native counts and offered no stale source buttons or F8 steps.');
   }
   const pressProblemKey = async (previous = false) => {
     for (const type of ['keyDown', 'keyUp']) {
@@ -130,19 +170,189 @@ try {
     assert.ok(layout.every(e => e.visible && e.fits), json(layout));
     return layout;
   }
+  const fill = (suffix, value) => evaluate("(() => {const e=document.getElementById('projectBuildProblems" + suffix + "');"
+    + "e.value=" + JSON.stringify(value) + ";e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}));})()");
+  const visible = () => evaluate("Array.from(document.querySelectorAll('#projectBuildDiagnostics li'))"
+    + ".filter(e=>e.checkVisibility()).map(e=>+e.dataset.index)");
+
+  const continuations = () => evaluate("Array.from(document.querySelectorAll('#projectBuildDiagnostics li[data-continuation]'),"
+    + "row=>[Number(row.dataset.index),row.dataset.continuation])");
+  const filters = () => evaluate("['Change','Severity','Search'].map(id=>document.getElementById('projectBuildProblems'+id).value)");
+  const defaults = ['all', 'all', ''];
+  const clearFilters = '#projectBuildProblemsClearFilters';
+  const indicesRequest = (job, previous, group, level) => ({
+    scope: 'host-task', expectedJobId: job.id, arguments: { job: job.id, previous, group, level },
+    source: 'fn main(job: string, previous: string, group: string, level: string) = studio.task.diagnostic_indices('
+      + 'job_id: job, previous_job_id: previous, change: group, severity: level)',
+  });
+  async function followContinuation(current) {
+    const row = '#projectBuildDiagnostics li[data-index="1"]';
+    const button = row + '[data-continuation="remaining"] .project-problem-source:focus';
+    await ready('#projectBuildDialog[open][data-review] ' + button);
+    assert.deepEqual(await continuations(), [[1, 'remaining']]);
+    assert.deepEqual(await visible(), [0, 1]);
+    const layouts = report.continuation = {};
+    // The recheck finished in Japanese. Verify the automatic scroll before
+    // doing anything that could move focus or scroll the list for the user.
+    for (const locale of ['ja', 'en', 'zh-CN']) {
+      if (locale !== 'ja') await evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(locale) + ')');
+      assert.equal(await shown(button), true);
+      const layout = await evaluate("(() => {const b=document.activeElement,r=b.getBoundingClientRect();"
+        + "const reason=b.closest('li').querySelector('.project-problem-continuation'),s=reason.getBoundingClientRect();"
+        + "return {label:reason.innerText,visible:reason.checkVisibility(),viewport:innerWidth,"
+        + "fits:r.left>=0 && r.right<=innerWidth && s.left>=0 && s.right<=innerWidth,"
+        + "hit:b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};})()");
+      assert.ok(layout.label && layout.visible && layout.viewport === 390 && layout.fits && layout.hit, json(layout));
+      layouts[locale] = layout;
+      await capture('continuation-remaining-' + locale + '-390.png');
+    }
+    assert.equal(new Set(Object.values(layouts).map(layout => layout.label)).size, 3);
+    report.checks.push('After speed was repaired, the review focused remaining color ahead of new size. The reason was localized and the focused button reachable at 390 px in all three languages.');
+
+    // A generic jump to the first visible row would select size instead.
+    const { sourceRange, propertyPath } = current.diagnostics[1];
+    assert.equal(propertyPath, '/actors/0/color');
+    const start = normalized(firstSave.slice(0, sourceRange.start)).length;
+    const end = normalized(firstSave.slice(0, sourceRange.end)).length;
+    await pressProblemKey();
+    await wait(async () => {
+      const c = await cursor();
+      return c.focused && c.start === start && c.end === end && !(await editor()).loading;
+    }, 'F8 from the automatically focused color row');
+    assert.equal(await sourceText(), normalized(firstSave));
+    assert.match((await sourceText()).slice(start, end), /invalid/);
+    await click('#sourceReviewBack');
+    await ready('#projectBuildDialog[open][data-review] ' + row + ' .project-problem-source:focus');
+    assert.equal((await state()).job.id, current.id);
+    assert.deepEqual(await filters(), ['all', 'error', '/actors/0/']);
+    assert.equal(report.posts.length, 2); assert.equal(report.saves.length, 1);
+    assert.deepEqual(await authors(), report.after);
+    await fill('Search', '/color');
+    assert.deepEqual(await continuations(), []); assert.deepEqual(await visible(), [1]);
+    await fill('Search', '/actors/0/');
+    assert.deepEqual(await continuations(), []); assert.deepEqual(await visible(), [0, 1]);
+    report.checks.push('F8 selected the exact color range. Returning focused the same row without another plan or save. Manual filtering left no automatic marker.');
+  }
+  async function followCounts(previous, current) {
+    const button = group => '#projectBuildProblemsSourceRows td button[data-change="' + group + '"]';
+    const restore = '#projectBuildProblemsRestoreFilters';
+    const choices = async () => [...await filters(), await evaluate("document.getElementById('projectBuildProblemsSource').value")];
+    const original = await choices();
+    assert.deepEqual(original, ['all', 'error', '/actors/0/', '']);
+    assert.equal(await shown(restore), false);
+    const counts = report.countNavigation = { steps: [], layouts: {} };
+    for (const [group, index] of [['added', 0], ['remaining', 1]]) {
+      const result = await lese({ scope: 'host-task', expectedJobId: current.id,
+        arguments: { job: current.id, prior: previous.id, group, path: sourcePath },
+        source: 'fn main(job: string, prior: string, group: string, path: string) = studio.task.source_diagnostic_indices('
+          + 'job_id: job, previous_job_id: prior, change: group, severity: "all", source_path: path)' });
+      assert.deepEqual(result, { jobId: current.id, previousJobId: previous.id, backendId: current.backendId,
+        targetId: assemblyId, targetKind: 'project', severity: 'all', change: group, sourcePath, indices: [index] });
+      await click(button(group));
+      assert.equal(await evaluate('document.activeElement.id'), 'projectBuildProblemsSummary');
+      const selected = [group, 'all', '', sourcePath];
+      assert.deepEqual(await choices(), selected);
+      assert.deepEqual(await visible(), result.indices);
+      await ready(restore);
+
+      // Use the keyboard from the results summary. The filtered list has one
+      // item but the remaining diagnostic is still row 1 in the full report.
+      await pressProblemKey();
+      const { sourceRange, propertyPath } = current.diagnostics[index];
+      const start = normalized(firstSave.slice(0, sourceRange.start)).length;
+      const end = normalized(firstSave.slice(0, sourceRange.end)).length;
+      await wait(async () => {
+        const c = await cursor();
+        return c.focused && c.start === start && c.end === end && !(await editor()).loading;
+      }, 'F8 from ' + group + ' count to ' + propertyPath);
+      assert.equal(await sourceText(), normalized(firstSave));
+      await click('#sourceReviewBack');
+      await ready('#projectBuildDialog[open][data-review]');
+      await ready('#projectBuildDiagnostics li[data-index="' + index + '"] .project-problem-source:focus');
+      assert.deepEqual(await choices(), selected);
+      assert.deepEqual(await visible(), result.indices);
+      await ready(restore);
+      assert.equal((await state()).job.id, current.id);
+      counts.steps.push({ result, start, end, propertyPath });
+    }
+    report.checks.push('F8 from Added and Remaining opened the exact native size and color ranges. Returning kept the count filter and focused the original row each time.');
+
+    for (const locale of ['zh-CN', 'en', 'ja']) {
+      await evaluate("(await import('/web/i18n/index.js')).applyLanguage(" + JSON.stringify(locale) + ')');
+      const layout = await evaluate("Array.from(document.querySelectorAll('#projectBuildProblemsSourceRows td button,#projectBuildProblemsRestoreFilters'),"
+        + "b=>{b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();"
+        + "return {key:b.dataset.change||'restore',label:b.getAttribute('aria-label')||b.innerText,"
+        + "fits:innerWidth===390 && r.left>=0 && r.right<=innerWidth && b.scrollWidth<=b.clientWidth+1,"
+        + "hit:b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};})");
+      assert.deepEqual(layout.map(item => item.key), ['remaining', 'added', 'restore']);
+      assert.ok(layout.every(item => item.label && item.fits && item.hit), json(layout));
+      counts.layouts[locale] = layout;
+      await capture('restore-count-filters-' + locale + '-390.png');
+    }
+    for (const i of [0, 1, 2]) assert.equal(new Set(Object.values(counts.layouts).map(layout => layout[i].label)).size, 3);
+    await click(restore);
+    assert.ok(await evaluate("document.activeElement.matches(" + JSON.stringify(button('added')) + ")"));
+    assert.deepEqual(await choices(), original);
+    assert.deepEqual(await visible(), [0, 1]);
+    assert.equal(await shown(restore), false);
+    assert.equal(posts().length, 2); assert.equal(report.saves.length, 1);
+    assert.deepEqual(await authors(), report.after);
+    report.checks.push('The localized count and restore controls were reachable at 390 px. Restore returned to the first count and recovered the original filters without another plan or save.');
+  }
+  async function recheckFiltered(earlier, middle) {
+    // Size is new only once. The same filter must yield no matches on the
+    // next report, even though the field and its index are still present.
+    await fill('Search', '/size'); await fill('Severity', 'error'); await fill('Change', 'added');
+    const active = ['added', 'error', '/size'];
+    const original = indicesRequest(middle, earlier.id, 'added', 'error');
+    const before = await lese(original);
+    assert.deepEqual(before.indices, [0]); assert.deepEqual(await visible(), before.indices);
+    await click('#projectBuildProblemsNext');
+    await wait(() => evaluate("!document.querySelector('dialog[open]') && document.activeElement === document.querySelector('#docSourceEditor')"),
+      'filtered source focus before recheck');
+    await ready('#sourceReviewReturn');
+    await click('#sourceReviewReturn');
+    await ready('#projectBuildProblemChanges[data-remaining="2"]');
+    const { job } = await state();
+    assert.notEqual(job.id, middle.id); assert.equal(job.previousPlanJobId, middle.id);
+    assert.deepEqual(await continuations(), []);
+    assert.deepEqual(job.selection, middle.selection);
+    assert.equal(posts().length, 3); assert.deepEqual(posts()[2].payload, posts()[1].payload);
+    assert.deepEqual(await filters(), active);
+    const after = await lese(indicesRequest(job, middle.id, 'added', 'error'));
+    assert.equal(after.jobId, job.id); assert.equal(after.previousJobId, middle.id);
+    assert.deepEqual(after.indices, []); assert.deepEqual(await visible(), after.indices);
+    const stale = await evaluate("(await import('/web/modules/app-doc-service.js')).requestLeselangControl("
+      + JSON.stringify({ action: 'run', ...original }) + ").catch(e=>({status:e.status,code:e.code}))");
+    assert.deepEqual(stale, { status: 409, code: 'leselang_task_changed' });
+    assert.equal(await shown('#projectBuildProblemsEmpty'), true);
+    assert.ok(await evaluate("['Previous','Next'].every(id=>document.getElementById('projectBuildProblems'+id).disabled)"));
+    await evaluate("document.querySelector('#projectBuildProblemsSearch').focus()");
+    await pressProblemKey(); await pressProblemKey(true);
+    assert.equal(await shown('#projectBuildDialog[open]'), true);
+    await checkNavigationLayout(['projectBuildProblemsClearFilters']);
+    await capture('retained-no-match-zh-CN-390.png');
+    report.checks.push('A repeated review retained change, severity and search with zero matching rows. Both F8 directions stayed idle. Native indices used the new pair of jobs and the stale request was rejected.');
+
+    await click(clearFilters);
+    assert.deepEqual(await filters(), defaults); assert.equal(await shown(clearFilters), false);
+    assert.deepEqual(await visible(), [0, 1]);
+    await fill('Change', 'remaining'); await fill('Severity', 'error'); await fill('Search', '/actors/0/');
+    const remaining = await lese(indicesRequest(job, middle.id, 'remaining', 'error'));
+    assert.deepEqual(remaining.indices, [0, 1]); assert.deepEqual(await visible(), remaining.indices);
+    assert.equal(posts().length, 3); assert.equal(report.saves.length, 1);
+    assert.deepEqual(await authors(), report.after);
+    report.retainedFilters = { active, before, after, stale, remaining };
+    report.checks.push('Clear filters revealed both problems without another plan. The next filtered order matched the native remaining indices.');
+    return job;
+  }
   async function navigateProblems(earlier, middle) {
     const navigation = report.navigation = { filters: [], steps: [] };
-    const fill = (suffix, value) => evaluate("(() => {const e=document.getElementById('projectBuildProblems" + suffix + "');"
-      + "e.value=" + JSON.stringify(value) + ";e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}));})()");
-    const visible = () => evaluate("Array.from(document.querySelectorAll('#projectBuildDiagnostics li'))"
-      + ".filter(e=>e.checkVisibility()).map(e=>+e.dataset.index)");
     await ready('#projectBuildProblemsChange');
     await evaluate("(await import('/web/i18n/index.js')).applyLanguage('zh-CN')");
     for (const [change, indices] of [['added', [0]], ['remaining', [1]], ['all', [0, 1]]]) {
       const previousJobId = change === 'all' ? '' : earlier.id;
-      const result = await lese({ scope: 'host-task', expectedJobId: middle.id, arguments: { job: middle.id, previous: previousJobId },
-        source: 'fn main(job: string, previous: string) = studio.task.diagnostic_indices(job_id: job, previous_job_id: previous, change: "'
-          + change + '", severity: "all")' });
+      const result = await lese(indicesRequest(middle, previousJobId, change, 'all'));
       assert.deepEqual(result, { jobId: middle.id, previousJobId, backendId: middle.backendId, targetId: assemblyId,
         targetKind: 'project', severity: 'all', change, indices });
       await fill('Change', change);
@@ -162,10 +372,11 @@ try {
     }
     report.checks.push('Native diagnostic indices matched the visible new, remaining and all source rows. Search and severity intersected without changing global totals.');
 
+    const rechecked = await recheckFiltered(earlier, middle);
     await evaluate("document.querySelector('#projectBuildProblemsSearch').focus()");
     for (const [key, index] of [['F8', 0], ['Shift+F8', 1], ['F8', 0]]) {
       await pressProblemKey(key === 'Shift+F8');
-      const { sourceRange, propertyPath } = middle.diagnostics[index];
+      const { sourceRange, propertyPath } = rechecked.diagnostics[index];
       const start = normalized(firstSave.slice(0, sourceRange.start)).length;
       const end = normalized(firstSave.slice(0, sourceRange.end)).length;
       await wait(async () => {
@@ -182,7 +393,7 @@ try {
         navigation.source = await checkNavigationLayout(['sourceProblemPrevious', 'sourceProblemPosition', 'sourceProblemNext']);
       }
     }
-    assert.equal(await sourceText(), normalized(firstSave)); assert.equal(report.saves.length, 1); assert.equal(posts().length, 2);
+    assert.equal(await sourceText(), normalized(firstSave)); assert.equal(report.saves.length, 1); assert.equal(posts().length, 3);
     assert.deepEqual(await authors(), report.after);
     report.checks.push('F8 from the search field selected size. Shift+F8 and F8 wrapped between exact current color and size ranges at 390 pixels without a save or plan.');
     for (const [button, expected] of [['Previous', 1], ['Next', 0]]) {
@@ -193,9 +404,10 @@ try {
         return c.focused && c.start === position.start && c.end === position.end;
       }, 'source button to ' + position.propertyPath);
     }
-    assert.equal((await state()).job.id, middle.id); assert.equal(posts().length, 2);
+    assert.equal((await state()).job.id, rechecked.id); assert.equal(posts().length, 3);
     report.checks.push('Both source buttons navigated the same filtered order without starting any job.');
     await evaluate("(await import('/web/i18n/index.js')).applyLanguage('ja')");
+    return rechecked;
   }
   await click('#docList button[data-path*="scripts/checkpoint"]');
   await wait(async () => (await editor()).path?.includes('scripts/checkpoint'), 'unrelated source active');
@@ -203,6 +415,7 @@ try {
   const original = await select(assemblyId, targetPath, 'project');
   await click(review);
   await ready('#projectBuildDialog[open][data-review] .project-problem-source');
+  assert.deepEqual(await continuations(), []);
   assert.equal(posts().length, 1); assert.deepEqual(posts()[0].payload, original);
   const { job } = await state();
   assert.equal(job.targetId, assemblyId); assert.equal(job.kind, 'plan'); assert.equal(job.status, 'failed');
@@ -222,6 +435,10 @@ try {
   report.diagnostic = native;
   report.checks.push('A failed plan identified the non-entry member. The native task read matched its exact saved source range and assembly target.');
   await capture('failed-plan.png');
+  if (mixed) {
+    await fill('Search', '/actors/0/'); await fill('Severity', 'error');
+    assert.deepEqual(await visible(), [0, 1]);
+  }
 
   await click('#projectBuildDiagnostics li[data-index="' + index + '"] .project-problem-source');
   await ready('#sourceDiagnosticPanel[data-status="exact"]');
@@ -247,7 +464,7 @@ try {
   assert.deepEqual(await authors(), report.before);
   report.checks.push('The return action stayed disabled for the unsaved draft. No plan or save was dispatched by editing.');
 
-  await saveAndWait(firstSave, 1);
+  await saveAndWait(firstSave, 1, 1);
   report.after = await authors();
   assert.notEqual(report.before[sourcePath], report.after[sourcePath]);
   assert.deepEqual(report.after, { ...report.before, [sourcePath]: report.after[sourcePath] });
@@ -288,9 +505,15 @@ try {
     assert.ok([...job.diagnostics, ...middle.diagnostics].every(d => d.code === 'build_actor_value'));
     assert.notEqual(job.diagnostics[0].sourceRevision, middle.diagnostics[1].sourceRevision);
     assert.notEqual(job.diagnostics[0].sourceRange.start, middle.diagnostics[1].sourceRange.start);
+    assert.deepEqual(await filters(), ['all', 'error', '/actors/0/']);
+    await followContinuation(middle);
     await verifyChanges(job, middle, { resolved: [1], remaining: [1], added: [0] });
+    await followCounts(job, middle);
     report.checks.push('The browser and VM matched color across changed indices and offsets, reported speed resolved and marked size new.');
-    await navigateProblems(job, middle);
+    assert.deepEqual(await filters(), ['all', 'error', '/actors/0/']);
+    report.checks.push('Search and severity survived Save, recheck and language changes as the reported fields moved.');
+    await click(clearFilters);
+    previous = await navigateProblems(job, middle);
     await ready('#sourceDiagnosticPanel[data-status="exact"]');
     await wait(() => evaluate("document.activeElement === document.querySelector('#docSourceEditor') && !document.querySelector('dialog[open]')"),
       'open the newly reported field');
@@ -304,21 +527,20 @@ try {
     assert.deepEqual(await cursor(), beforeKeys);
     assert.equal(await sourceText(), draft); assert.equal((await editor()).dirty, true);
     assert.deepEqual(await authors(), report.after);
-    assert.equal(report.saves.length, 1); assert.equal(posts().length, 2);
+    assert.equal(report.saves.length, 1); assert.equal(posts().length, 3);
     await replaceFieldToken('color', 'invalid', '#ffffff');
-    await saveAndWait(repaired, 2);
+    await saveAndWait(repaired, 2, 3);
     assert.equal(await shown('#sourceProblemNext'), false);
     assert.equal(await shown('#sourceProblemPrevious'), false);
     report.checks.push('Dirty-source shortcuts protected the draft and caret. Save retired the previous navigation list before the next explicit review.');
     report.after = await authors();
     assert.deepEqual(report.after, { ...report.before, [sourcePath]: report.after[sourcePath] });
-    assert.equal((await state()).job.id, middle.id);
-    previous = middle;
+    assert.equal((await state()).job.id, previous.id);
     fresh = await commandFor(assemblyId, targetPath, 'project');
-    assert.notEqual(fresh.selection.revision, middle.selection.revision);
+    assert.notEqual(fresh.selection.revision, previous.selection.revision);
     await click('#sourceReviewReturn');
   }
-  const saves = mixed ? 2 : 1, plans = saves + 1;
+  const saves = mixed ? 2 : 1, plans = mixed ? 4 : 2;
   await ready('#projectBuildDialog[open][data-review] #projectBuildPlanSummary');
   await ready('#projectBuildReviewContinue');
   assert.equal(posts().length, plans); assert.deepEqual(posts().at(-1).payload, fresh);
@@ -327,8 +549,11 @@ try {
   assert.equal(current.targetId, assemblyId); assert.deepEqual(current.selection, fresh.selection);
   assert.equal(current.plan.kind, 'project'); assert.equal(current.plan.entrySceneId, entrySceneId);
   assert.equal(current.plan.sceneCount, 2); assert.deepEqual(current.diagnostics, []);
+  assert.deepEqual(await continuations(), []);
   assert.equal(await evaluate("document.querySelector('#projectBuildScene').value"), assemblyId);
   assert.equal(await shown('#projectBuildProblems'), true);
+  assert.deepEqual(await filters(), defaults);
+  assert.equal(await shown(clearFilters), false);
   await verifyChanges(previous, current, { resolved: previous.diagnostics.map((_, i) => i), remaining: [], added: [] });
   report.checks.push('The clean review listed the immediately preceding problems as resolved, without stale navigation. The native task read agreed.');
   assert.deepEqual(projects, []); assert.equal(latestBuild, null);

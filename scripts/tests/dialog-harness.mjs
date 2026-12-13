@@ -1,8 +1,8 @@
 import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
-import { filterDiagnosticRows, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
-import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
-import { captureDiagnosticBaseline, compareDiagnosticBaselines } from '../../engine/build-diagnostic-changes.mjs';
-import { matchesBuildReview } from '../../engine/build-review.mjs';
+import { filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
+import { BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
+import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticContinuation, diagnosticSourceSummary } from '../../engine/build-diagnostic-changes.mjs';
+import { matchesBuildReview, matchesReviewedReport } from '../../engine/build-review.mjs';
 import { savedTargetIdentity } from '../../engine/saved-target.mjs';
 import { captureObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
@@ -201,8 +201,8 @@ export async function dialogHarness(module, overrides = {}) {
   let timerId = 0;
   const runtime = vm.createContext({
     document, window, URL, URLSearchParams, Blob, TextEncoder,
-    filterDiagnosticRows, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut,
-    captureBuildDiagnostic, captureDiagnosticBaseline, compareDiagnosticBaselines, matchesBuildReview, savedTargetIdentity,
+    filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut,
+    BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic, captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticContinuation, diagnosticSourceSummary, matchesBuildReview, matchesReviewedReport, savedTargetIdentity,
     createBuildReviewRequest: value => createBuildReviewRequest(parameterData(value)),
     captureObjectActions: (value, expected) => captureObjectActions(parameterData(value), parameterData(expected)),
     captureProjectCapabilities: (value, expected) => captureProjectCapabilities(parameterData(value), parameterData(expected)),

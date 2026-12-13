@@ -6238,6 +6238,8 @@ async function initApp(options = {}) {
         openAuthorSource,
       },
       world: {
+        // The first accepted index sets workspace to an object or legacy null.
+        isProjectReady: () => state.workspace !== undefined,
         openSource: sourcePath => {
           const doc = getDocBySourcePath(sourcePath);
           if (!doc) return false;

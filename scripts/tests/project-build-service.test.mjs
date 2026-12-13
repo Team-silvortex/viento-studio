@@ -135,11 +135,16 @@ test('plan comparison retains one detached predecessor and never crosses workspa
   const delta = service.readDiagnosticChanges(second.id, first.id);
   assert.equal(delta.previousCount, 0); assert.equal(delta.currentCount, 0);
   assert.ok(Object.isFrozen(delta) && Object.isFrozen(delta.resolved));
+  const summary = service.readDiagnosticSources(second.id, first.id);
+  assert.deepEqual(summary, { jobId: second.id, previousJobId: first.id, backendId: delta.backendId,
+    targetId: delta.targetId, targetKind: delta.targetKind, sources: [] });
   const filters = { previousJobId: first.id, change: 'added', severity: 'all' };
   const visible = service.readDiagnosticIndices(second.id, filters);
   assert.deepEqual(visible.indices, []);
   assert.ok(Object.isFrozen(visible) && Object.isFrozen(visible.indices));
-  for (const key of ['change', 'previousJobId', 'severity']) {
+  const sourcePath = 'documents/scenes/missing.json';
+  assert.deepEqual(service.readDiagnosticIndices(second.id, { ...filters, sourcePath }), { ...visible, sourcePath });
+  for (const key of ['change', 'previousJobId', 'severity', 'sourcePath']) {
     const unsafe = { ...filters };
     let reads = 0;
     Object.defineProperty(unsafe, key, { get() { reads++; return filters[key]; } });
@@ -151,6 +156,8 @@ test('plan comparison retains one detached predecessor and never crosses workspa
   assert.throws(() => service.readDiagnosticChanges(second.id, first.id), { errorCode: 'build_job_missing' });
   assert.throws(() => service.readDiagnosticIndices(second.id, filters), { errorCode: 'build_job_missing' });
   assert.throws(() => service.readDiagnosticIndices(third.id, filters), missing);
+  assert.throws(() => service.readDiagnosticSources(second.id, first.id), { errorCode: 'build_job_missing' });
+  assert.throws(() => service.readDiagnosticSources(third.id, first.id), missing);
   assert.throws(() => service.readDiagnosticChanges(third.id, first.id), missing);
   assert.throws(() => service.readDiagnosticChanges(third.id, third.id), missing);
   const file = path.join(root, 'workspace.json');
@@ -162,6 +169,7 @@ test('plan comparison retains one detached predecessor and never crosses workspa
   await service.close();
   assert.throws(() => service.readDiagnosticChanges(other.id, third.id), { errorCode: 'build_service_closed' });
   assert.throws(() => service.readDiagnosticIndices(other.id, filters), { errorCode: 'build_service_closed' });
+  assert.throws(() => service.readDiagnosticSources(other.id, third.id), { errorCode: 'build_service_closed' });
 });
 
 test('World review: malformed or stale selections never replace a job or fall back to cached targets', { skip: process.platform !== 'linux' }, async t => {

@@ -1,0 +1,275 @@
+{
+  "date": "2026-12-13",
+  "platform": "Linux x86_64",
+  "version": "0.3.8",
+  "baseCommit": "6d1ce65ddab754ce71d0ae8d0d7c761e57924f58",
+  "tools": {
+    "node": "v24.21.0",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "browser": "Chrome/159.0.8154.58"
+  },
+  "environment": {
+    "nativeLeseWorkerProtocol": 4,
+    "godot": "4.7.2-viento-audiofix1",
+    "bevy": "0.19.1, Viento runtime 0.3.0",
+    "cargoOffline": true,
+    "cargoJobs": 2,
+    "incremental": false,
+    "debugInfo": false,
+    "tauriConfig": {
+      "bundle": {
+        "externalBin": [],
+        "resources": null
+      }
+    }
+  },
+  "runNotes": "Each run counts its own cases. Application checks used the native Studio core and Lese worker. Archive helpers and engine binaries were enabled only in dedicated suites. Log hashes cover the uncompressed texts with local paths normalized.",
+  "core": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "crates/viento-studio-core/Cargo.toml",
+      "--target-dir",
+      "<core-cache>"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:50:07.975488+00:00",
+    "finishedAt": "2026-12-13T00:50:08.787555+00:00",
+    "seconds": 0.81,
+    "peakSampledGroupRssBytes": 50106368,
+    "guardStop": null,
+    "summary": [
+      "test result: ok. 376 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+      "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "log": "core.log.gz",
+    "logSha256": "ccc7934e33ed6423beb63c64581bbff0940811abca01f4730158c5d47bec2df9",
+    "pass": 425,
+    "ignored": 0
+  },
+  "tauri": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "src-tauri/Cargo.toml"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:51:34.470138+00:00",
+    "finishedAt": "2026-12-13T00:54:01.731326+00:00",
+    "seconds": 147.26,
+    "peakSampledGroupRssBytes": 1716854784,
+    "guardStop": null,
+    "summary": [
+      "test result: ok. 55 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.19s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "log": "desktop.log.gz",
+    "logSha256": "eabe554a33a91edc996b1cc0b5c03b28435a520f1b8709889fc8a886ffe9b326",
+    "pass": 61,
+    "ignored": 1
+  },
+  "helpers": {
+    "command": [
+      "cargo",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "src-tauri/Cargo.toml",
+      "--example",
+      "workspace-archive",
+      "--example",
+      "mobile-storage"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:54:01.731896+00:00",
+    "finishedAt": "2026-12-13T00:54:50.048387+00:00",
+    "seconds": 48.32,
+    "peakSampledGroupRssBytes": 1771245568,
+    "guardStop": null,
+    "summary": [],
+    "log": "archive-build.log.gz",
+    "logSha256": "37544f6bcf663159b8f4f8162546fc774fa70086f842924f5ed92a6a58f9bec2"
+  },
+  "compat": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "--test-reporter=tap",
+      "scripts/tests/predecessor-compatibility.test.mjs",
+      "scripts/tests/export.test.mjs",
+      "scripts/tests/export-metrics-lifecycle.test.mjs",
+      "scripts/tests/archive-registry.test.mjs",
+      "scripts/tests/mobile-archive.test.mjs",
+      "scripts/tests/mobile-platform.test.mjs"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:54:50.048713+00:00",
+    "finishedAt": "2026-12-13T00:55:01.238499+00:00",
+    "seconds": 11.19,
+    "peakSampledGroupRssBytes": 457469952,
+    "guardStop": null,
+    "summary": {
+      "tests": 94,
+      "pass": 94,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": "compatibility.tap.gz",
+    "logSha256": "db2849b31b93966b171e7f1ee46f7dc02884f2f2b85fb48bf4bd49c96b83a8a5"
+  },
+  "backends": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "scripts/tests/godot4-adapter.test.mjs",
+      "scripts/tests/bevy-adapter.test.mjs",
+      "scripts/tests/project-assembly.test.mjs",
+      "scripts/tests/project-assembly-snapshot.test.mjs",
+      "scripts/tests/project-assembly-workflow.test.mjs",
+      "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+      "scripts/tests/project-build.test.mjs",
+      "scripts/tests/project-build-service.test.mjs",
+      "scripts/tests/project-animation-preflight-workflow.test.mjs",
+      "scripts/tests/scene-physics2d-build-integration.test.mjs",
+      "scripts/tests/scene-physics2d-frozen-compatibility.test.mjs",
+      "scripts/tests/scene-draft-preview.test.mjs",
+      "scripts/tests/scene-preview-service.test.mjs",
+      "scripts/tests/project-snapshot.test.mjs"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:53:19.689066+00:00",
+    "finishedAt": "2026-12-13T00:54:49.384886+00:00",
+    "seconds": 89.7,
+    "peakSampledGroupRssBytes": 468848640,
+    "guardStop": null,
+    "summary": {
+      "tests": 125,
+      "pass": 125,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": "backends.tap.gz",
+    "logSha256": "1af23fa97e0f8b487395260d3fe2d624a88a6cb684bdb01d8b9b54347594616f"
+  },
+  "app": {
+    "command": [
+      "node",
+      "scripts/check-project.mjs",
+      "--app-only"
+    ],
+    "exitCode": 0,
+    "startedAt": "2026-12-13T00:50:08.867157+00:00",
+    "finishedAt": "2026-12-13T01:01:04.445038+00:00",
+    "seconds": 655.58,
+    "peakSampledGroupRssBytes": 761638912,
+    "guardStop": null,
+    "summary": {
+      "tests": 10927,
+      "pass": 10259,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 668,
+      "todo": 0
+    },
+    "changedInputs": [
+      "engine/README.md"
+    ],
+    "inputs": 2391,
+    "nodeVersion": "v24.21.0",
+    "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+    "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+    "log": "application-tests.tap.gz",
+    "logSha256": "11b08c14565b25c35c0e5bb2d21600e887861ad0db849f8c273783b33e1ebfe1",
+    "documentationChange": {
+      "path": "engine/README.md",
+      "releaseSha256": "2d2ccc5a2899adb6e9821d65fa6833fd7dfeb9d3113556e1882f3365863e9908",
+      "change": "Updated the source version label from 0.3.7 to 0.3.8 while the application tests ran. All program and test inputs were unchanged."
+    },
+    "testFiles": 974,
+    "syntaxChecks": 1955
+  },
+  "browserChecks": {
+    "cross": {
+      "command": [
+        "node",
+        "scripts/tests/world-build-cross-source-smoke.mjs",
+        "<chrome>"
+      ],
+      "passed": 29
+    },
+    "scene": {
+      "command": [
+        "node",
+        "scripts/tests/scene-authoring-independent-smoke.mjs",
+        "<chrome>"
+      ],
+      "passed": 17
+    },
+    "export": {
+      "command": [
+        "node",
+        "scripts/tests/world-document-export-smoke.mjs",
+        "<chrome>"
+      ],
+      "passed": 7
+    },
+    "review": {
+      "command": [
+        "node",
+        "scripts/tests/world-build-review-smoke.mjs",
+        "<chrome>"
+      ],
+      "passed": 7
+    },
+    "repair": {
+      "command": [
+        "node",
+        "scripts/tests/world-build-repair-smoke.mjs",
+        "<chrome>"
+      ],
+      "passed": 10
+    },
+    "mixed": {
+      "command": [
+        "node",
+        "scripts/tests/world-build-repair-smoke.mjs",
+        "<chrome>",
+        "--mixed"
+      ],
+      "passed": 23
+    },
+    "generate": {
+      "command": [
+        "node",
+        "scripts/tests/world-build-review-smoke.mjs",
+        "<chrome>",
+        "--generate"
+      ],
+      "passed": 8
+    }
+  }
+}

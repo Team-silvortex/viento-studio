@@ -16,24 +16,25 @@
 .source-diagnostic-panel summary { cursor:pointer; width:fit-content; }
 .source-diagnostic-panel code, .source-diagnostic-panel pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
 .source-diagnostic-panel pre { margin:4px 0; }
-#sourceReviewPanel:not([hidden]) { display:flex; gap:8px; align-items:center; flex:0 0 auto; padding:9px 16px; border-top:1px solid #39575e; color:#d0e5e1; background:#10232d; font-size:13px; line-height:1.45; }
-#sourceReviewPanel > div { min-width:0; flex:1; overflow-wrap:anywhere; }
+#sourceReviewPanel:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:0 0 auto; padding:9px 16px; border-top:1px solid #39575e; color:#d0e5e1; background:#10232d; font-size:13px; line-height:1.45; }
+#sourceReviewPanel > div { min-width:0; flex:1 1 150px; overflow-wrap:anywhere; }
 #sourceReviewTarget { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #sourceReviewStatus { margin:2px 0 0; color:#b5cccf; font-size:12px; }
 #sourceReviewPanel .doc-btn { min-height:32px; white-space:normal; font-size:13px; }
-#sourceProblemSteps:not([hidden]) { display:flex; gap:6px; align-items:center; min-width:0; }
-#sourceProblemSteps .doc-btn { padding:5px 8px; }
-#sourceProblemPosition { text-align:center; font-size:12px; font-variant-numeric:tabular-nums; color:#b5cccf; }
+#sourceReviewSteps:not([hidden]) { display:flex; flex:1 1 100%; flex-wrap:wrap; gap:6px 16px; min-width:0; }
+#sourceReviewSteps > span:not([hidden]) { display:flex; flex:1 1 300px; justify-content:center; align-items:center; gap:6px; min-width:0; }
+#sourceReviewSteps .doc-btn { min-width:0; padding:5px 8px; overflow-wrap:anywhere; }
+#sourceProblemPosition, #sourceFilePosition { text-align:center; font-size:12px; font-variant-numeric:tabular-nums; color:#b5cccf; }
 @media(max-width:1000px) {
-  #sourceReviewPanel:not([hidden]):has(#sourceProblemSteps:not([hidden])) { flex-wrap:wrap; }
-  #sourceProblemSteps:not([hidden]) { flex:1 0 100%; order:1; justify-content:center; }
-  #sourceProblemSteps .doc-btn { flex:1; }
+  #sourceReviewSteps .doc-btn { flex:1; }
 }
+#sourceReviewBack[hidden] { display:none; }
 #sourceReviewReturn:not(:disabled) { background:#94e7c4; color:#10232d; border-color:#94e7c4; }
 @media(max-width:620px) {
-  #sourceReviewPanel:not([hidden]) { flex-wrap:wrap; padding:8px 10px; }
+  #sourceReviewPanel:not([hidden]) { padding:8px 10px; }
   #sourceReviewPanel > div { flex-basis:100%; }
-  #sourceReviewReturn { flex:1; }
+  #sourceReviewBack, #sourceReviewReturn { flex:1 1 0; min-width:0; }
+  #sourceReviewPanel .doc-btn { padding:6px 8px; overflow-wrap:anywhere; }
 }
 @media(max-width:480px) {
   .source-diagnostic-panel { padding:6px 10px; max-height:130px; }
@@ -44,6 +45,6 @@
   .is-writing .doc-edit-panel:has(.source-diagnostic-panel:not([hidden]), #sourceReviewPanel:not([hidden])),
   .is-writing .doc-editor-surface:has(.source-diagnostic-panel:not([hidden]), #sourceReviewPanel:not([hidden])) { flex:1 0 auto; }
   .is-writing .doc-editor-surface:has(.source-diagnostic-panel:not([hidden]), #sourceReviewPanel:not([hidden])) { min-height:380px; }
-  .doc-editor-wrap.source-diagnostic-container:has(#sourceProblemSteps:not([hidden])) > .doc-editor { max-height:clamp(150px,38dvh,350px); }
+  .doc-editor-wrap.source-diagnostic-container:has(#sourceReviewSteps:not([hidden])) > .doc-editor { max-height:clamp(150px,38dvh,350px); }
   .doc-editor-wrap.source-diagnostic-container:has(> .source-diagnostic-panel:not([hidden])) > .doc-editor { min-height:120px; }
 }

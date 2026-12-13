@@ -13,8 +13,8 @@ import { inspectSceneBehaviors } from '../../engine/scene-behaviors.mjs';
 import { proposeSceneBehaviorCreateScalarSet, proposeSceneBehaviorCreateScalarRemove } from '../../engine/scene-behavior-create-scalar-parameters.mjs';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
-import { validateDiagnosticChanges } from '../../engine/build-diagnostic-changes.mjs';
-import { validateDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
+import { diagnosticSourcesPage, validateDiagnosticChanges } from '../../engine/build-diagnostic-changes.mjs';
+import { isDiagnosticSourcePath, validateDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
 import { BUILD_DIAGNOSTIC_LIMIT, validateBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
@@ -154,6 +154,59 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
         sameTask(value, origin);
         return value;
       };
+      const diagnosticComparison = type => async ({ job_id, previous_job_id, offset }, context) => {
+        if (!origin || job_id !== origin.jobId) throw taskChanged();
+        const unavailable = () => leselangError('leselang_task_diagnostic_changes_unavailable',
+          'Choose consecutive completed plans for the same target.', 422);
+        if (origin.kind !== 'plan' || !['succeeded', 'failed'].includes(origin.status)
+          || !uuid(previous_job_id) || previous_job_id === job_id) throw unavailable();
+        const bySource = type === 'diagnosticSources';
+        const invalidOffset = () => leselangError('leselang_task_diagnostic_offset_invalid', 'Invalid diagnostic source offset.', 400);
+        if (bySource && (typeof offset !== 'bigint' || offset < 0n || offset > BigInt(2 * BUILD_DIAGNOSTIC_LIMIT))) throw invalidOffset();
+        let changes;
+        try {
+          const result = await taskQuery({ type, jobId: job_id, previousJobId: previous_job_id }, context.signal);
+          changes = bySource ? diagnosticSourcesPage(result, Number(offset)) : validateDiagnosticChanges(result);
+        } catch (error) {
+          if (error?.errorCode === 'build_job_missing') throw taskChanged();
+          if (error?.errorCode === 'build_diagnostic_changes_unavailable') throw unavailable();
+          if (bySource && error?.errorCode === 'build_diagnostic_offset_invalid') throw invalidOffset();
+          if (error?.errorCode?.startsWith('leselang_')) throw error;
+          throw leselangError('leselang_task_invalid', 'The diagnostic comparison is invalid.', 422);
+        }
+        if (changes.jobId !== job_id || changes.previousJobId !== previous_job_id || changes.backendId !== origin.backendId) throw taskChanged();
+        if (!uuid(changes.targetId)) throw leselangError('leselang_task_invalid', 'The comparison target is invalid.', 422);
+        return leselangJson(changes);
+      };
+      const diagnosticIndices = bySource => async ({ job_id, previous_job_id, change, severity, source_path }, context) => {
+        if (!origin || job_id !== origin.jobId) throw taskChanged();
+        const unavailable = () => leselangError('leselang_task_diagnostic_indices_unavailable',
+          'Choose a completed plan or build and its matching diagnostic filters.', 422);
+        if (!['plan', 'build'].includes(origin.kind) || !['succeeded', 'failed'].includes(origin.status)) throw unavailable();
+        if (bySource && !isDiagnosticSourcePath(source_path)
+          || !['all', 'added', 'remaining'].includes(change) || !['all', 'error', 'warning', 'info'].includes(severity)
+          || (change === 'all' ? previous_job_id !== '' : !uuid(previous_job_id) || previous_job_id === job_id)) {
+          throw leselangError('leselang_task_diagnostic_filter_invalid', 'Invalid task diagnostic filters.', 400);
+        }
+        if (change !== 'all' && origin.kind !== 'plan') throw unavailable();
+        const sourcePath = bySource ? source_path : undefined;
+        let result;
+        try {
+          const raw = await taskQuery({ type: 'diagnosticIndices', jobId: job_id, previousJobId: previous_job_id, change, severity,
+            ...(bySource ? { sourcePath } : {}) }, context.signal);
+          result = validateDiagnosticIndices(raw);
+        } catch (error) {
+          if (error?.errorCode === 'build_job_missing') throw taskChanged();
+          if (['build_diagnostic_changes_unavailable', 'build_diagnostic_indices_unavailable'].includes(error?.errorCode)) throw unavailable();
+          if (error?.errorCode?.startsWith('leselang_')) throw error;
+          throw leselangError('leselang_task_invalid', 'The diagnostic index list is invalid.', 422);
+        }
+        if (result.jobId !== job_id || result.previousJobId !== previous_job_id || result.backendId !== origin.backendId) throw taskChanged();
+        if (!uuid(result.targetId) || result.change !== change || result.severity !== severity || result.sourcePath !== sourcePath) {
+          throw leselangError('leselang_task_invalid', 'The diagnostic index list does not match the request.', 422);
+        }
+        return leselangJson(result);
+      };
       const handlers = {
         'studio.task.current': async (_, context) => { const value = await observedHead(context.signal); return value === null ? null : leselangJson(value); },
         'studio.task.summary': async ({ job_id }, context) => {
@@ -187,52 +240,10 @@ export function createLeselangService({ queryWorld, executeWorldCommand, inspect
           }
           return leselangJson(row);
         },
-        'studio.task.diagnostic_changes': async ({ job_id, previous_job_id }, context) => {
-          if (!origin || job_id !== origin.jobId) throw taskChanged();
-          const unavailable = () => leselangError('leselang_task_diagnostic_changes_unavailable',
-            'Choose consecutive completed plans for the same target.', 422);
-          if (origin.kind !== 'plan' || !['succeeded', 'failed'].includes(origin.status)
-            || !uuid(previous_job_id) || previous_job_id === job_id) throw unavailable();
-          let changes;
-          try {
-            const result = await taskQuery({ type: 'diagnosticChanges', jobId: job_id, previousJobId: previous_job_id }, context.signal);
-            changes = validateDiagnosticChanges(result);
-          } catch (error) {
-            if (error?.errorCode === 'build_job_missing') throw taskChanged();
-            if (error?.errorCode === 'build_diagnostic_changes_unavailable') throw unavailable();
-            if (error?.errorCode?.startsWith('leselang_')) throw error;
-            throw leselangError('leselang_task_invalid', 'The diagnostic comparison is invalid.', 422);
-          }
-          if (changes.jobId !== job_id || changes.previousJobId !== previous_job_id || changes.backendId !== origin.backendId) throw taskChanged();
-          if (!uuid(changes.targetId)) throw leselangError('leselang_task_invalid', 'The comparison target is invalid.', 422);
-          return leselangJson(changes);
-        },
-        'studio.task.diagnostic_indices': async ({ job_id, previous_job_id, change, severity }, context) => {
-          if (!origin || job_id !== origin.jobId) throw taskChanged();
-          const unavailable = () => leselangError('leselang_task_diagnostic_indices_unavailable',
-            'Choose a completed plan or build and its matching diagnostic filters.', 422);
-          if (!['plan', 'build'].includes(origin.kind) || !['succeeded', 'failed'].includes(origin.status)) throw unavailable();
-          if (!['all', 'added', 'remaining'].includes(change) || !['all', 'error', 'warning', 'info'].includes(severity)
-            || (change === 'all' ? previous_job_id !== '' : !uuid(previous_job_id) || previous_job_id === job_id)) {
-            throw leselangError('leselang_task_diagnostic_filter_invalid', 'Invalid task diagnostic filters.', 400);
-          }
-          if (change !== 'all' && origin.kind !== 'plan') throw unavailable();
-          let result;
-          try {
-            const raw = await taskQuery({ type: 'diagnosticIndices', jobId: job_id, previousJobId: previous_job_id, change, severity }, context.signal);
-            result = validateDiagnosticIndices(raw);
-          } catch (error) {
-            if (error?.errorCode === 'build_job_missing') throw taskChanged();
-            if (['build_diagnostic_changes_unavailable', 'build_diagnostic_indices_unavailable'].includes(error?.errorCode)) throw unavailable();
-            if (error?.errorCode?.startsWith('leselang_')) throw error;
-            throw leselangError('leselang_task_invalid', 'The diagnostic index list is invalid.', 422);
-          }
-          if (result.jobId !== job_id || result.previousJobId !== previous_job_id || result.backendId !== origin.backendId) throw taskChanged();
-          if (!uuid(result.targetId) || result.change !== change || result.severity !== severity) {
-            throw leselangError('leselang_task_invalid', 'The diagnostic index list does not match the request.', 422);
-          }
-          return leselangJson(result);
-        },
+        'studio.task.diagnostic_changes': diagnosticComparison('diagnosticChanges'),
+        'studio.task.diagnostic_indices': diagnosticIndices(false),
+        'studio.task.source_diagnostic_indices': diagnosticIndices(true),
+        'studio.task.diagnostic_sources': diagnosticComparison('diagnosticSources'),
       };
       const registry = createOperationRegistry(LESELANG_TASK_OPERATIONS.map(schema => ({ ...schema,
         async handle(args, context) {

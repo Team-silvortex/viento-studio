@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.7; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.3.8; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
 
@@ -46,7 +46,7 @@ See the [browser and native VM checks](test-results/world-build-repair/README.md
 
 ## Compare consecutive plan reports
 
-After **Review target again**, check the totals in **Current task problems**. These totals cover the entire plan even when the search or severity filter hides some rows.
+After **Review target again**, check the totals in **Current task problems**. These totals cover the entire plan even when filters hide some rows.
 
 | Group | What it means | What to do |
 | --- | --- | --- |
@@ -62,13 +62,38 @@ The local editor needs both consecutive reports for the same workspace, backend 
 
 [Reproduction and results](test-results/build-diagnostic-changes/README.md) · [Lese task reads](LESELANG_CONTROL.md#host-task-read-scope)
 
+### Compare changes by file
+
+Expand **Changes by file** under the report totals after a second review of the same scene or assembly. Each row shows how many problems disappeared, remained or first appeared in that file. Repeated reports at the same field count separately. The table covers both complete reports even when you narrow the list below it.
+
+| Source file | Resolved | Remaining | New |
+| --- | ---: | ---: | ---: |
+| `demo.json` | 1 | 1 | 0 |
+| `audio.json` | 0 | 1 | 0 |
+
+In this example, fixing the color in `demo.json` left a speed error in each file. Select **demo.json** to narrow the current list and the read-only history to that file. Select it again to see all files. Both actions preserve your search, severity and change filters.
+
+Files with current problems appear first, followed by files with only resolved issues. Choose a resolved file to expand its history while other files still have problems. No historical entry can open an outdated source range. If the entire report is clean, the table stays available for reference and the file buttons disappear. **No file** groups problems without a source path. Its counts are included in the totals.
+
+[Browser and native verification](test-results/build-diagnostic-files/README.md) · [Read changes by file in Lese](LESELANG_CONTROL.md#read-changes-by-file)
+
+### Open a count and return to your filters
+
+1. In **Changes by file**, choose a nonzero **Remaining** or **New** count. For example, select the **1** under **Remaining** for `audio.json` to see its speed error. Studio selects that file and change, clears search and includes all severities. Focus moves to the results summary.
+2. Press **F8** for the first matching saved location or **Shift+F8** for the last. A problem without a saved revision appears in the list but has no source shortcut. Use **Back to problems** after inspecting an unchanged source.
+3. Choose **Restore previous filters** to return to the original file, change, severity and search. You can follow several counts and still return to the first button you used. **Clear filters** shows the entire current report.
+
+Restore is available when the count changes your filters. Editing a filter, selecting a filename, clearing the filters or replacing the comparison ends that return path. A [comparable recheck](#keep-filters-when-rechecking) can carry over the active filters only. Resolved counts, zeros and the **No file** row are read-only.
+
+[Count navigation checks](test-results/build-diagnostic-counts/README.md) · [Follow the same count in Lese](LESELANG_CONTROL.md#follow-a-file-count)
+
 ## Navigate filtered problems
 
-In **Current task problems**, combine severity and a search term with the **Change** filter. **New** and **Remaining** appear when two consecutive plans can be compared. **All changes** restores the current list. Search also matches translated messages. The comparison totals always refer to the entire report.
+In **Current task problems**, combine severity and a search term with the **Change** filter. **New** and **Remaining** appear when two consecutive plans can be compared. **All changes** removes the change condition and leaves the other filters in place. Search also matches translated messages. The comparison totals always refer to the entire report.
 
 | Action | In the problems panel | In the source editor |
 | --- | --- | --- |
-| **F8** or **Next problem** | Open the first matching saved source | Move forward in the captured order |
+| **F8** or **Next problem** | Open the first matching saved source. F8 confirms a [focused recommendation](#continue-after-a-repair) when present. | Move forward in the captured order |
 | **Shift+F8** or **Previous problem** | Open the last matching saved source | Move backward in the captured order |
 | **Open source** on a row | Start at that specific problem | The position label counts only eligible rows |
 
@@ -76,7 +101,86 @@ The order follows the report, wraps at either end and skips resolved entries and
 
 The editor checks the task and destination revision before moving. If either has changed, review the target again. A location without an exact, current range can open the document without selecting a field. Unsaved edits block stepping. Saving retires the old order and keeps **Review target again** available. Navigation alone never saves, submits another plan or generates a project.
 
-[Browser and native VM checks](test-results/build-diagnostic-navigation/README.md) · [Read matching indices in Lese](LESELANG_CONTROL.md#read-navigable-diagnostic-indices)
+### Filter by source file
+
+Choose **Source file** to see problems for one document. For instance, both `demo.json` and `audio.json` can report an invalid `/speed`. Choose `demo.json`, search for `/speed` and press F8 to open the first matching saved location in that file. Choose **All files** to widen the search while keeping the other filters. **Clear filters** resets all four controls.
+
+- The number beside a file counts all its problems in the current report. The selector stays populated when other filters match nothing. Rows without a source path appear under **All files** only.
+- Matching uses the complete, case-sensitive path. The selector shows the parent directory when names repeat. A location without a saved revision still contributes to the count. F8 skips it.
+- A comparable recheck keeps your file selection. If the selected file has no reported problems left while another file still has issues, Studio shows a zero count and names the file. Use **Next file** to continue with the same filters when another file matches. The comparison table still covers the whole report. The read-only history follows the selected file.
+
+[Two-scene verification](test-results/build-diagnostic-source/README.md) · [Read the same file through Lese](LESELANG_CONTROL.md#filter-diagnostic-indices-by-source-file)
+
+### Move between matching files
+
+In **Current task problems**, select **Remaining**, **Error** and search for `/speed`. If two scene files match, choose **Next file** to inspect the first one. The position shows **File 1 / 2**. Choose **Next file** again to inspect the other scene without changing your search, severity or change group.
+
+| Starting point | Next file | Previous file |
+| --- | --- | --- |
+| All files | First matching file | Last matching file |
+| A selected file | Next match in report order, wrapping at the end | Previous match, wrapping at the start |
+| A file that disappeared after a repair | First remaining match | Last remaining match |
+
+The controls appear when the picker contains at least two paths, including a retained file with zero issues. The order follows the first appearance of each path in the complete current report. Multiple matching issues in a file count once. A path without a saved revision can still show problems. Entries with no path stay under **All files**. Both buttons are disabled when there is no other matching file.
+
+In the problems panel, the file buttons change the list only. Press **F8** to open the first eligible problem in the selected file. **Back to problems** returns to that row. If you started from a [file count](#open-a-count-and-return-to-your-filters), stepping between files keeps **Restore previous filters** available until you reach the original selection or edit a filter manually.
+
+[Two-file walkthrough](test-results/build-diagnostic-file-steps/README.md) · [Check the file order in Lese](LESELANG_CONTROL.md#list-files-with-navigable-matches)
+
+### Visit another file from the source editor
+
+Open a problem from a review and look for **Previous file** and **Next file** beside the source. Both buttons open the first matching saved location in the destination file. Hover over either button to see the full path. The file order follows the report and wraps in both directions.
+
+For example, search for `/speed` in a two-scene assembly. Open the error in `demo.json` and choose **Next file**. Studio selects the speed value in `audio.json` when the report has an exact range. **Previous file** takes you back to the speed issue in `demo.json` even when a color problem appears earlier in that file.
+
+| Starting scope | File buttons in the source editor | F8 and Shift+F8 |
+| --- | --- | --- |
+| All files | Keep **All files** and visit the adjacent matching file | Continue through matching problems across all files |
+| One file | Move the file filter to the destination after it opens | Step through the destination file’s matching problems |
+
+Search, severity and change stay in effect. If two files each have one eligible issue, you can switch files even when the problem buttons are hidden. A file with only unversioned issues remains visible in the problems panel but has no source destination.
+
+**Back to problems** returns to the current issue in the same verified report. Unsaved edits block both kinds of navigation. Saving ends the old walk. Choose **Review target again** to check the original scene or assembly with the active filters. If the destination changed externally, Studio keeps the current source and selection.
+
+[Browser and Rust VM checks](test-results/build-diagnostic-editor-files/README.md) · [Read the same destinations through Lese](LESELANG_CONTROL.md#list-files-with-navigable-matches)
+
+### Return to the same report
+
+Choose **Back to problems** above an unchanged source to inspect the same report again. Studio checks the saved project and current task without saving, planning or generating anything. The list keeps its file selection, search, severity, change filter and comparison totals. Focus returns to the row you opened. If a filter hides that row, focus goes to search.
+
+Choose **Back to source** to resume at the same selection. The next F8 or Shift+F8 uses the latest filters. The problem buttons need two eligible rows in the current scope. The file buttons need two eligible files across the matching report. Hiding the current row disables both groups. You can still return to the list and widen the search.
+
+This shortcut needs a complete, finished plan for a saved scene or assembly selected in World. A draft blocks it. Saving, a changed project revision (including a change to another scene), a replaced task or a changed backend invalidates the old report. Use **Review target again** to request a fresh plan. A generation error or a plan without a saved World selection also requires a fresh review.
+
+[Browser and native checks for returning to a report](test-results/build-diagnostic-return/README.md)
+
+### Keep filters when rechecking
+
+From a plan problem, open the source and choose **Review target again** after inspecting or saving your edits. When Studio can compare the two consecutive plans for the same target and the new report still has problems, it carries over **Source file**, **Change**, **Severity** and your search text. If you only inspected the source, F8 starts with the first eligible match. After a save, see [Continue after a repair](#continue-after-a-repair). Source ranges, positions and expanded rows from the previous plan are discarded.
+
+For example, filter for **New** errors containing `/size`. Recheck without changing that value and the same error now counts as **Remaining**. You will see zero matches even though the report still has errors. Use **Clear filters** to show all current problems and return focus to search. This makes no build request and leaves the source untouched.
+
+Starting a new review from World, switching backends, receiving an incomplete report or finishing with a clean plan resets the filters. A normal refresh leaves your latest choices alone. Filters stay in the editor and are never stored in the project or sent with the plan.
+
+[Recheck and cross-file verification](test-results/build-diagnostic-recheck/README.md) · [Browser and native VM checks](test-results/build-diagnostic-navigation/README.md) · [Read matching indices in Lese](LESELANG_CONTROL.md#read-navigable-diagnostic-indices)
+
+### Continue after a repair
+
+Open a problem from a saved scene or assembly plan. Edit the source, **Save**, then choose **Review target again**. Studio highlights one matching problem and focuses **Open source**. Press **Enter** or **F8** to open it at the new location. The review stays open until you choose where to go.
+
+| Label | How Studio chooses a location |
+| --- | --- |
+| **Still reported** | The issue you edited still appears in the new plan. Check it first, even if its line moved. |
+| **Next to review** | Follow the old report from the edited issue, wrapping once. Take the first surviving match with a saved location. |
+| **New issue to review** | No earlier issue qualifies. Take the first eligible new issue in the new report. |
+
+For example, you fix speed while color is still invalid. The new report lists a new size error first and color second. Studio highlights color. Press **F8** to inspect color or choose size directly. The list stays in report order.
+
+- The four filters still apply. If a selected file has no matches and another file does, focus moves to **Next file**. Choose it to switch files. **Clear filters** widens the search.
+- If you interact with the dialog while the check runs, Studio leaves focus alone. Editing a filter clears the highlight. A refresh never moves focus back.
+- A clean report, an unrelated or incomplete plan, or a recheck without a save has no recommendation. Saving does not start a review, and a review never opens a source automatically.
+
+[Browser and VM results](test-results/build-diagnostic-continuation/README.md) · [Follow the same issue through Lese](LESELANG_CONTROL.md#continue-after-a-saved-repair)
 
 ## Saved target and replay
 
@@ -355,7 +459,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Source 0.3.7 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
+Source 0.3.8 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |
@@ -428,7 +532,7 @@ Current behavior channels use limited GDScript and Rust. C# is deferred; Nuislan
 
 The panel lists only the current plan/build/run diagnostics, not continuous project-wide analysis. Task scene identity does not change with the picker. Empty task/no diagnostics/no filter match are distinct. Filter severity or literal path/field/code/message, matching translated and raw text. Expand original details; missing-source rows remain without navigation. Duplicates remain. Limit256 diagnostics.
 
-Equivalent refreshes retain search/focus/expanded state; a new task/backend/window session clears it. Use the [navigation buttons or shortcuts](#navigate-filtered-problems) on completed plan and build reports. After a saved edit, [review the original target again](#fix-a-diagnostic-and-review-again). Filtering/details/language changes never save/run anything.
+Equivalent refreshes retain the search term, focus and expanded rows. New tasks start with default filters except for a [comparable source recheck](#keep-filters-when-rechecking). Use the [navigation buttons or shortcuts](#navigate-filtered-problems) on completed plan and build reports. After a saved edit, [review the original target again](#fix-a-diagnostic-and-review-again). Filtering/details/language changes never save/run anything.
 
 <a id="配方接入二维构建"></a>
 ## Materialize a recipe for 2D building

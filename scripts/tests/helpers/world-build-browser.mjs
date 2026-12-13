@@ -20,7 +20,7 @@ export async function wait(check, label) {
   throw Error('Timed out waiting for ' + label);
 }
 
-async function openEditor(base, profile, fixture, output, report) {
+async function openEditor(base, profile, fixture, output, report, checkIndexStartup) {
   await fs.mkdir(profile);
   const chrome = spawn(process.argv[2] || '/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu',
     '--no-first-run', '--no-default-browser-check', '--user-data-dir=' + profile, '--remote-debugging-port=0',
@@ -38,7 +38,7 @@ async function openEditor(base, profile, fixture, output, report) {
   const socket = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
   await once(socket, 'open'); fixture.after(() => socket.close());
   const pending = new Map(), posts = new Map();
-  let sequence = 0;
+  let sequence = 0, pendingIndex;
   const call = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++sequence; pending.set(id, { resolve, reject });
     socket.send(JSON.stringify({ id, method, params }));
@@ -49,6 +49,7 @@ async function openEditor(base, profile, fixture, output, report) {
       const target = pending.get(id); pending.delete(id);
       if (error) target.reject(Error(error.message)); else target.resolve(result);
     } else if (method === 'Runtime.exceptionThrown') report.errors.push(params.exceptionDetails);
+    else if (method === 'Fetch.requestPaused') pendingIndex = params.requestId;
     else if (method === 'Network.requestWillBeSent') {
       const req = params.request;
       if (req.method !== 'POST') return;
@@ -81,13 +82,25 @@ async function openEditor(base, profile, fixture, output, report) {
   };
   await call('Runtime.enable'); await call('Page.enable'); await call('Network.enable');
   report.browser = (await call('Browser.getVersion')).product;
+  // Stop only the first project index request in this disposable editor.
+  // At this point the host has advertised World but no workspace is bound.
+  if (checkIndexStartup) await call('Fetch.enable', { patterns: [{ urlPattern: base + '/web/data/index.json*' }] });
   await call('Page.navigate', { url: base + '/web/?mode=edit' });
+  if (checkIndexStartup) {
+    await wait(() => pendingIndex, 'initial project index');
+    const early = await evaluate("document.getElementById('worldBrowserBtn').checkVisibility()");
+    await call('Fetch.continueRequest', { requestId: pendingIndex });
+    await call('Fetch.disable');
+    assert.equal(early, false, 'World appeared before the editor knew its workspace');
+    await ready('#worldBrowserBtn');
+    report.checks.push('World stayed hidden while the initial index was pending and became available once the project loaded.');
+  }
   return { call, evaluate, ready, click, capture };
 }
 
 // Both tests use the ordinary HTTP editor and compare its actual requests with
 // a native VM read. Only a test that opts in may use a configured engine.
-export async function openBuildEditor({ fixture, temporary, author, output, report, generate = false }) {
+export async function openBuildEditor({ fixture, temporary, author, output, report, generate = false, checkIndexStartup = false }) {
   const authors = async () => Object.fromEntries(Object.entries(await fingerprint(author)).filter(([file]) => !file.startsWith('.viento/')));
   const env = { ...process.env, VIENTO_APP_ROOT: app, VIENTO_WORKSPACE_ROOT: author, VIENTO_EXECUTION_BACKEND: 'org.viento.godot4',
     VIENTO_GODOT_BIN: generate ? process.env.VIENTO_GODOT_BIN : '', VIENTO_BEVY_BIN: '', VIENTO_DISABLE_PROJECT_BUILD: '0',
@@ -102,7 +115,7 @@ export async function openBuildEditor({ fixture, temporary, author, output, repo
   const initial = await state();
   assert.equal(initial.supported, true); assert.equal(initial.available, generate); assert.equal(initial.job, null);
   report.before = await authors();
-  const browser = await openEditor(base, path.join(temporary, 'chrome'), fixture, output, report);
+  const browser = await openEditor(base, path.join(temporary, 'chrome'), fixture, output, report, checkIndexStartup);
   const { evaluate, ready, click } = browser;
   const active = () => evaluate("(await import('/web/modules/app-state.js')).appState.activePath");
   const review = '[data-action-id="build.plan"] button[data-build-review]';

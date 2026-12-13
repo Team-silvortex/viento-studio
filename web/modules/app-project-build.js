@@ -28,7 +28,7 @@ import { fetchJsonApiRequest } from './app-services.js';
 import { createBuildReviewRequest } from '../../engine/object-actions.mjs';
 import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
 import { captureDiagnosticBaseline, compareDiagnosticBaselines } from '../../engine/build-diagnostic-changes.mjs';
-import { matchesBuildReview } from '../../engine/build-review.mjs';
+import { matchesBuildReview, matchesReviewedReport } from '../../engine/build-review.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
 import { setupSceneMaterialize } from './app-scene-materialize.js';
 import { setupScenePreview } from './app-scene-preview.js';
@@ -828,7 +828,13 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       || documents.find(item => item.sourcePath === getContext().path)?.id || documents[0]?.id || '';
     selections[activeTab] = selected;
   }
-  let dialogSession = 0, handledCloseSession = -1, sourceNavigationEpoch = 0, pendingSourceFocus = null;
+  let dialogSession = 0, problemSession = 0, handledCloseSession = -1, sourceNavigationEpoch = 0, pendingSourceFocus = null;
+  function beginDialogSession({ resumeReport = false } = {}) {
+    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    // A verified return keeps the problems view and the source walk, never
+    // the previous window's pending requests, focus tickets or other tools.
+    if (!resumeReport) problemSession = dialogSession;
+  }
   let errorMessage = '', errorDetails = '', plan = null, planScene = '', planJob = '', cancelling = false, invalidatedPlanJob = '', invalidatedSnapshot = '';
   let acceptedBackend = null, planBackend = '';
   const invalidatedBackendJobs = new Set(), invalidatedBuilds = new Set();
@@ -901,7 +907,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   async function resumeAssemblyFromInputMap(capsule, { isCurrent = () => true } = {}) {
     const suspended = suspendedAssemblyInputMap;
     if (!suspended || suspended.capsule !== capsule || dialog.open || !isCurrent() || !ready() || requestBusy || running() || checkingTool()) return false;
-    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    beginDialogSession();
     const session = dialogSession;
     const owns = () => suspendedAssemblyInputMap === suspended && dialogSession === session && dialog.open && isCurrent();
     let restored = false;
@@ -934,7 +940,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   async function resumeBehaviorCreation(capsule, { savedScript = null, isCurrent = () => true } = {}) {
     const suspended = suspendedBehaviorCreation;
     if (!suspended || suspended.capsule !== capsule || dialog.open || !isCurrent() || !ready() || requestBusy || running()) return false;
-    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    beginDialogSession();
     activeTab = 'build'; selected = suspended.sceneId; selections.build = selected;
     dialog.showModal(); render(); await refresh(true);
     if (suspendedBehaviorCreation !== suspended || !dialog.open || !isCurrent() || !ready() || errorMessage
@@ -1506,19 +1512,73 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       return { diagnostic, title: target.title, targetPath: target.sourcePath };
     } catch { return null; }
   }
-  // A source walk uses the filtered order captured on opening the row.
-  // Resolve each step against the live task before handing off to the editor.
-  function problemNavigation(origin, indices) {
-    if (!origin || !indices?.includes(origin.diagnostic.index) || indices.length < 2) return null;
-    const session = dialogSession, backend = acceptedBackend;
-    const { jobId, targetId, targetKind } = origin.diagnostic;
-    const current = () => available && !dialog.open && session === dialogSession && backend === acceptedBackend
+  // F8 stays inside the active list. File steps use the other matching paths
+  // in the same report and commit a new file filter only after a guarded open.
+  function problemReturn(origin, indices) {
+    if (!indices?.includes(origin.diagnostic.index)) return origin;
+    const session = problemSession, backend = acceptedBackend;
+    const { jobId, targetId, targetKind, selection } = origin.diagnostic;
+    const current = () => available && !dialog.open && session === problemSession && backend === acceptedBackend
       && data?.job?.id === jobId && !invalidatedBackendJobs.has(jobId) && !document.querySelector('dialog[open]');
-    const navigation = { indices, current, async move(index, { signal, isCurrent }) {
-      if (!current() || !isCurrent() || !indices.includes(index)) return false;
-      const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH + '?raw=0',
-        { signal, cache: 'no-store' }, 15000, t('读取构建状态'));
-      if (!isCurrent() || !current()) return false;
+    let sourceIndex = origin.diagnostic.index;
+    const pinned = selection && lastPlan?.jobId === jobId;
+    const report = { body: { targetId, selection }, kind: targetKind, path: origin.targetPath, jobId, backend: data.backend };
+    const activeNavigation = () => {
+      const order = navigation.indices;
+      return order.includes(sourceIndex) && (order.length > 1 || navigation.files) ? navigation : null;
+    };
+    // Only a refreshed host status can confirm all saved inputs, including
+    // sibling scenes. Reading a job or the open document alone cannot.
+    const back = pinned ? async (index, { signal, isCurrent, focus, leave }) => {
+      const owns = () => !signal.aborted && current() && isCurrent() && ready() && lastPlan?.jobId === jobId
+        && !requestBusy && !checkingTool() && !suspendedBehaviorCreation && !suspendedAssemblyInputMap;
+      if (!owns() || index !== sourceIndex) return false;
+      const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH + '?raw=0&refresh=1',
+        { signal, cache: 'no-store' }, 45000, t('读取构建状态'));
+      if (!owns()) return false;
+      const resumed = { ...report, title: origin.title, backendId: data.backend.id, isCurrent, leave, fromSource: true, resumedReport: true,
+        focus() {
+          if (!current() || !isCurrent()) return;
+          // The author may have changed filters before closing the report.
+          focus(activeNavigation());
+        } };
+      if (!payload?.supported || !matchesReviewedReport(resumed, data.job, payload)) return false;
+
+      beginDialogSession({ resumeReport: true });
+      review = resumed; dialog.dataset.review = targetKind;
+      activeTab = 'build'; selected = targetId;
+      dialog.showModal();
+      try {
+        accept(payload); errorMessage = ''; errorDetails = '';
+        render(); problems.focusDiagnostic(jobId, index);
+        return true;
+      } catch (error) {
+        dialog.close();
+        throw error;
+      }
+    } : null;
+    const fileTarget = direction => direction === 1 ? navigation.files?.next : direction === -1 ? navigation.files?.previous : null;
+    const navigation = {
+      get indices() { return problems.navigationIndices(jobId); },
+      get files() { return problems.fileSteps(jobId, sourceIndex); },
+      current,
+      move: (index, context) => move(index, context),
+      moveFile(direction, context) {
+        const destination = fileTarget(direction);
+        return destination ? move(destination.index, context, direction) : false;
+      },
+    };
+    async function move(index, { signal, isCurrent }, direction = 0) {
+      const from = sourceIndex;
+      const owns = () => !signal.aborted && current() && isCurrent() && sourceIndex === from
+        && (direction ? fileTarget(direction)?.index === index : navigation.indices.includes(index));
+      if (!owns()) return false;
+      const verifyReport = direction && pinned;
+      const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH + (verifyReport ? '?raw=0&refresh=1' : '?raw=0'),
+        { signal, cache: 'no-store' }, verifyReport ? 45000 : 15000, t('读取构建状态'));
+      if (!owns() || !payload?.supported) return false;
+      if (verifyReport && !matchesReviewedReport(report, data.job, payload)) return false;
+      if (direction && !pinned && canonicalJson(payload.job?.diagnostics) !== canonicalJson(data.job.diagnostics)) return false;
       const target = payload.scenes?.find(item => item.id === targetId);
       if (payload.job?.id !== jobId || backendSignature(payload.backend) !== backend || payload.catalogDiagnostic
         || !target || target.frozenOnly || target.sourcePath !== origin.targetPath
@@ -1528,16 +1588,18 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
         || canonicalJson(diagnostic) !== canonicalJson(captureBuildDiagnostic(data.job, index))) return false;
       const message = payload.job.diagnostics[index].message;
       const opened = await openSource(diagnostic.sourcePath, diagnostic, {
-        isCurrent: current, stepCurrent: isCurrent,
+        isCurrent: current, stepCurrent: owns,
         diagnostic: { code: diagnostic.code, severity: diagnostic.severity, messageKey: diagnosticLabel(diagnostic.code),
           detail: typeof message === 'string' ? message.slice(0, 8192) : '' },
       });
       if (typeof opened?.focus !== 'function' || !current()) return false;
-      repair.begin({ ...origin, diagnostic, navigation });
+      sourceIndex = index;
+      if (direction) problems.followFile(jobId, index);
+      repair.begin({ ...origin, diagnostic, navigation: activeNavigation(), back });
       opened.focus();
       return true;
-    } };
-    return navigation;
+    }
+    return { ...origin, back, navigation: activeNavigation() };
   }
   const problems = setupProjectProblems({
     container: el('projectBuildProblems'),
@@ -1545,7 +1607,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       const ctx = getContext();
       return { available: available && dialog.open && activeTab === 'build',
         blocked: !ctx.editable || ctx.dirty || ctx.creating || ctx.busy || requestBusy,
-        token: JSON.stringify([dialogSession, acceptedBackend, data?.job?.id || '']) };
+        token: JSON.stringify([problemSession, acceptedBackend, data?.job?.id || '']) };
     },
     async onOpen(row, { isCurrent, indices }) {
       const origin = diagnosticReturn(row);
@@ -1555,7 +1617,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       }], isCurrent);
       // A legacy true result can mean that a protected draft stayed open.
       if (origin && typeof opened?.focus === 'function') {
-        repair.begin({ ...origin, navigation: problemNavigation(origin, indices) });
+        repair.begin(problemReturn(origin, indices));
       }
       return opened;
     },
@@ -1579,6 +1641,11 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   }
   function renderProblems(job) {
     if (!job) { problems.setSnapshot(null); return; }
+    // Consume the transfer once. Later polls must respect edits and Clear filters.
+    const filters = job.status !== 'running' ? review?.filters : null;
+    const repairedIndex = filters ? review.repairedIndex : undefined;
+    const focusRepair = filters && !review.interacted && review.isCurrent();
+    if (filters) { review.filters = null; review.repairedIndex = undefined; }
     try {
       if (job.backendId !== data?.backend?.id) throw new Error('Problem task backend changed');
       problems.setSnapshot(createProjectProblemsSnapshot({
@@ -1589,7 +1656,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
           sourcePath: item.sourcePath ?? '', propertyPath: item.propertyPath ?? '', sourceRevision: item.sourceRevision ?? '',
           ...(item.sourceRange == null ? {} : { sourceRange: item.sourceRange }),
         })),
-      }), { backendLabel: data.backend.label, changes: problemChanges,
+      }), { backendLabel: data.backend.label, changes: problemChanges, filters, repairedIndex, focusRepair,
         sceneLabel: data.scenes.find(scene => scene.id === job.sceneId)?.title });
     } catch { problems.setSnapshot(null, { invalid: true }); }
   }
@@ -1981,14 +2048,26 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   });
   // Review is an explicit plan request. Never pass through the ordinary
   // picker defaults or consume an earlier plan for the same document.
-  function openReview({ receipt, title, path, isCurrent, leave, focus, fromSource = false, backendId, previousJobId, onReviewed }) {
+  function openReview({ receipt, title, path, isCurrent, leave, focus, fromSource = false, backendId, previousJobId, repaired, onReviewed }) {
     const context = getContext();
     if (!available || dialog.open || requestBusy || running() || checkingTool() || (backendId && data?.backend && backendId !== data.backend.id) || suspendedBehaviorCreation || suspendedAssemblyInputMap
       || !context.editable || context.busy || context.dirty || context.creating || !isCurrent()) return false;
     const body = createBuildReviewRequest(receipt);
+    // Capture before the new dialog session retires the previous task view.
+    // Keep this local to the source return, outside the plan request.
+    const filters = fromSource && previousJobId === lastPlan?.jobId ? problems.captureFilters(previousJobId) : null;
+    // Bind the saved edit to the exact diagnostic that opened the source.
+    // Only the old index survives locally until both reports can be paired.
+    let repairedIndex;
+    if (filters && repaired?.jobId === previousJobId && repaired.sourceRevision && data?.job?.id === previousJobId) {
+      try {
+        const original = captureBuildDiagnostic(data.job, repaired.index);
+        if (canonicalJson(original) === canonicalJson(repaired)) repairedIndex = original.index;
+      } catch { /* An expired location must not prevent an explicit review. */ }
+    }
     clearTimeout(timer); timer = null;
-    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
-    review = { body, kind: receipt.targetKind, title, path, isCurrent, leave, focus, fromSource, backendId, previousJobId, onReviewed, jobId: '' };
+    beginDialogSession();
+    review = { body, kind: receipt.targetKind, title, path, isCurrent, leave, focus, fromSource, backendId, previousJobId, onReviewed, filters, repairedIndex, jobId: '' };
     problemChanges = null;
     dialog.dataset.review = review.kind;
     activeTab = 'build'; selected = body.targetId;
@@ -1996,6 +2075,13 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     dialog.showModal(); dialog.scrollTop = 0;
     void dispatchTask(body);
     return true;
+  }
+  // A slow plan can finish after the author starts using the dialog.
+  // Keep the recommendation visible without taking over their focus.
+  for (const event of ['pointerdown', 'keydown', 'input', 'wheel']) {
+    dialog.addEventListener(event, () => {
+      if (review?.repairedIndex !== undefined) review.interacted = true;
+    }, { capture: true, passive: true });
   }
   function canContinueReview() {
     return Boolean(review && dialog.open && review.isCurrent() && !getContext().busy && !requestBusy && !errorMessage
@@ -2012,7 +2098,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   });
   button.addEventListener('click', () => { if (available && !dialog.open) {
     if (review) { requestEpoch++; requestBusy = false; endReview(); }
-    dialogSession++; sourceNavigationEpoch++; pendingSourceFocus = null;
+    beginDialogSession();
     render(); dialog.showModal(); void refresh();
   } });
   el('projectBuildAssembly').addEventListener('click', () => { if (data?.assemblyDocuments === true && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && !catalogUnavailable()) void assemblyEditor.open(projectTarget() && liveScene() ? selected : ''); });
@@ -2026,9 +2112,17 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   el('projectBuildManageBehavior').addEventListener('click', () => { if (!projectTarget() && behaviorDirectorySupported && activeTab === 'build' && !requestBusy && !running() && ready() && liveScene()) void behaviorLinks.open(selected); });
   el('projectBuildCreateBehavior').addEventListener('click', () => { if (!projectTarget() && behaviorCreationSupported && !requestBusy && !running() && ready() && liveScene()) void authorTools.open('behavior.create', selected); });
   el('projectBuildCreateScene').addEventListener('click', () => { if (!projectTarget() && creationSupported && !requestBusy && !running() && ready() && !catalogUnavailable()) authorTools.open('scene.create'); });
-  el('projectBuildClose').addEventListener('click', () => { if (delivery.close()) dialog.close(); });
-  dialog.addEventListener('cancel', event => { event.preventDefault(); if (delivery.close()) dialog.close(); });
-  dialog.addEventListener('close', () => {
+  function closeFromEditor() {
+    if (!delivery.close()) return;
+    dialog.close();
+    // Native focus returns to the source button before the queued close
+    // event. Publish the new order and retire the review before another click.
+    if (review?.resumedReport) finishDialogClose();
+  }
+  el('projectBuildClose').addEventListener('click', closeFromEditor);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); closeFromEditor(); });
+  dialog.addEventListener('close', finishDialogClose);
+  function finishDialogClose() {
     if (dialog.open || handledCloseSession === dialogSession) return;
     handledCloseSession = dialogSession;
     const origin = review;
@@ -2066,7 +2160,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     if (current) pending.focus();
     else if (origin) origin.focus();
     else if (!suspendedBehaviorCreation && !suspendedAssemblyInputMap) button.focus();
-  });
+  }
   const tabs = ['projectBuildTabPreview', 'projectBuildTabBuild'];
   function selectTab(index, focus = false) {
     if (review || !previewSupported || projectTarget() && index === 0) return;
@@ -2188,7 +2282,11 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   el('projectBuildWindow').addEventListener('click', () => void submit('run', 'window'));
   el('projectBuildCancel').addEventListener('click', () => void submit('cancel'));
   el('projectBuildRuntimeSearch').addEventListener('input', () => { runtimeSearch = el('projectBuildRuntimeSearch').value; renderRuntimeObjects(); });
-  onLanguageChange(render);
+  onLanguageChange(() => {
+    // Localized search can change which files match while the report is closed.
+    render();
+    repair?.refresh?.();
+  });
   return { openReview, suspendBehaviorCreation, resumeBehaviorCreation, discardBehaviorCreation, suspendAssemblyForInputMap, resumeAssemblyFromInputMap, discardAssemblyInputMap, setAvailable(value, commands = [], capabilities = {}) {
     creationSupported = commands.includes('scene.create'); updateSupported = commands.includes('scene.update');
     audioCreationSupported = value === true && commands.includes('audio.create');

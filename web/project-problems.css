@@ -2,7 +2,28 @@
 .project-problems [hidden] { display:none !important; }
 .project-problems-changes { margin:10px 0; padding:9px 12px; background:#e4f2ea; color:#174e39; font-size:14px; font-weight:600; line-height:1.6; overflow-wrap:anywhere; border-radius:8px; }
 .project-problems-changes:not([data-added]) { background:#edf2ef; color:#445d54; }
-.project-problems-resolved { margin-bottom:12px; }
+.project-problems-by-source, .project-problems-resolved { margin-bottom:12px; }
+.project-problems-by-source > div { margin-top:8px; max-height:260px; overflow:auto; border:1px solid #d1e1d9; border-radius:8px; }
+.project-problems-by-source table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+.project-problems-by-source :is(th,td) { box-sizing:border-box; padding:7px 6px; text-align:center; overflow-wrap:anywhere; }
+.project-problems-by-source thead th { position:sticky; top:0; background:#edf4ef; color:#334f45; font-weight:600; }
+.project-problems-by-source thead th:not(:first-child) { width:18%; max-width:120px; }
+.project-problems-by-source th:first-child { text-align:start; }
+.project-problems-by-source tbody tr { border-top:1px solid #dce8e1; }
+.project-problems-by-source tbody th { font-weight:500; }
+.project-problems-by-source tbody :is(th,td):has(button) { padding:0; }
+.project-problems-by-source button { display:block; width:100%; min-height:40px; padding:7px 6px; border:0; background:transparent; color:#175c50; font:inherit; text-align:start; cursor:pointer; overflow-wrap:anywhere; }
+.project-problems-by-source td button { padding-inline:1px; border-radius:6px; text-align:center; }
+.project-problems-by-source td button[data-change="added"] { color:#1c477a; }
+.project-problems-by-source td button[aria-pressed="true"] { background:#175c50; color:white; }
+.project-problems-by-source td button[aria-pressed="true"]:focus-visible { outline-color:white; outline-offset:-4px; }
+.project-problems-by-source button span, .project-problems-by-source td button { text-decoration:underline; text-underline-offset:2px; }
+.project-problems-by-source button:hover, .project-problems-by-source .is-selected { background:#d9eee4; }
+.project-problems-by-source .is-selected th { box-shadow:inset 3px 0 #157154; }
+.project-problems-by-source button:focus-visible { outline:2px solid #175c50; outline-offset:-2px; }
+.project-problems-by-source small { display:block; font-size:12px; color:#48635a; margin-top:3px; }
+.project-problems-by-source td { font-weight:600; }
+.project-problems-by-source td.is-zero { color:#63766f; font-weight:400; }
 .project-problems-resolved ul { margin:6px 0; padding:0; list-style:none; max-height:240px; overflow:auto; }
 .project-problems-resolved li { padding:6px 10px; border-inline-start:3px solid #509578; background:#edf4ef; font-size:13px; overflow-wrap:anywhere; }
 .project-problems-resolved li + li { margin-top:4px; }
@@ -12,18 +33,24 @@
 .project-problems-task { white-space:pre-line; overflow-wrap:anywhere; font-size:13px; line-height:1.6; color:#536d64; }
 .project-problems-task > p { margin-block:0 6px; }
 .project-problems-task .project-problem-details { margin-block:6px 12px; }
-.project-problems-filters { display:grid; grid-template-columns:minmax(120px, .35fr) minmax(0, 1fr); gap:6px 12px; align-items:center; }
-.project-problems-filters.has-changes { grid-template-columns:minmax(126px,.45fr) minmax(126px,.45fr) minmax(0,1fr); }
+.project-problems-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px 12px; }
+.project-problems-filters > div { display:grid; gap:6px; min-width:0; flex:1 1 126px; }
+.project-problems-filters .project-problems-wide { flex:2 1 235px; }
 .project-problems-filters label { font-size:13px; font-weight:600; }
-#projectBuildProblemsSeverityLabel { grid-column:1; grid-row:1; }
-#projectBuildProblemsChangeLabel { grid-column:2; grid-row:1; }
-#projectBuildProblemsSearchLabel { grid-column:-2; grid-row:1; }
+#projectBuildProblemsSource { text-overflow:ellipsis; }
 .project-problems-filters :is(input,select) { box-sizing:border-box; width:100%; min-width:0; padding:9px; font:inherit; color:#172b26; background:white; border:1px solid #94b4a2; border-radius:8px; }
 .project-problems-filters :disabled { opacity:.6; }
+.project-problems-source-steps { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr); gap:6px; align-items:center; max-width:420px; margin-top:12px; }
+.project-problems-source-steps .doc-btn { min-width:0; min-height:40px; padding:6px 3px; font-size:13px; white-space:normal; overflow-wrap:anywhere; }
+.project-problems-source-steps .doc-btn:disabled { opacity:.55; cursor:default; }
+.project-problems-source-steps span { text-align:center; font-size:13px; color:#3c5c50; font-variant-numeric:tabular-nums; text-wrap:balance; }
 .project-problems-steps { display:flex; flex-wrap:wrap; gap:8px; }
 .project-problems-steps .doc-btn { display:flex; align-items:center; justify-content:center; gap:8px; white-space:normal; }
 .project-problems-steps kbd { font:12px monospace; border:1px solid currentColor; border-radius:4px; padding:1px 4px; }
-.project-problems-summary { overflow-wrap:anywhere; font-size:13px; line-height:1.6; }
+.project-problems-results { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-block:12px; }
+.project-problems-summary { flex:1 1 auto; text-wrap:balance; margin:0; overflow-wrap:anywhere; font-size:13px; line-height:1.6; }
+.project-problems-summary:focus-visible { outline:2px solid #175c50; outline-offset:2px; border-radius:3px; }
+.project-problems-results .doc-btn { font-size:13px; }
 .project-problems #projectBuildDiagnostics { list-style:none; padding:0; display:grid; gap:10px; }
 .project-problem { min-width:0; padding:12px; border:1px solid #bdd1c4; border-inline-start-width:4px; border-radius:8px; overflow-wrap:anywhere; }
 .project-problem[data-severity="error"] { border-inline-start-color:#a32424; }
@@ -31,22 +58,25 @@
 .project-problem[data-severity="info"] { border-inline-start-color:#376c8a; }
 .project-problem-heading { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; margin-top:0; }
 .project-problem-heading code { font-size:12px; }
+.project-problem[data-continuation] { background:#eff9f3; box-shadow:inset 0 0 0 1px #238260; }
+.project-problem-continuation { padding:2px 7px; color:white; background:#196044; border-radius:5px; font-size:12px; font-weight:600; }
+.project-problem[data-continuation] .project-problem-source:focus-visible { outline:2px solid #196044; outline-offset:2px; }
 .project-problem-severity { font-weight:600; }
 .project-problem-message { line-height:1.6; }
 .project-problem-source { max-width:100%; }
 .project-problem-details { margin-top:12px; }
 .project-problem-details summary { cursor:pointer; font-size:13px; }
 .project-problem-details pre { box-sizing:border-box; max-width:100%; max-height:240px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; padding:10px; background:#edf2ef; border-radius:6px; }
-#projectBuildProblemsNavigationStatus { overflow-wrap:anywhere; }
+#projectBuildProblemsEmpty, #projectBuildProblemsNavigationStatus { overflow-wrap:anywhere; }
 @media(max-width:580px) {
-  .project-problems-filters.has-changes { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .project-problems-filters.has-changes #projectBuildProblemsSearchLabel,
-  .project-problems-filters.has-changes #projectBuildProblemsSearch { grid-column:1/-1; grid-row:auto; }
+  .project-problems-by-source thead th { font-size:12px; padding-inline:2px; }
+  .project-problems-by-source thead th:nth-child(2) { width:20%; }
+  .project-problems-by-source thead th:nth-child(3) { width:24%; }
+  .project-problems-by-source thead th:nth-child(4) { width:14%; }
+  .project-problems-filters .project-problems-wide { flex-basis:100%; }
   .project-problems-steps .doc-btn { flex:1 1 0; flex-direction:column; gap:3px; min-width:0; font-size:13px; }
 }
 @media(max-width:480px) {
-  .project-problems-filters { grid-template-columns:minmax(0,1fr); }
-  .project-problems-filters:not(.has-changes) label { grid-column:auto !important; grid-row:auto !important; }
   .project-problems-filters :is(input,select) { font-size:16px; }
   .project-problem { padding:10px; }
 }

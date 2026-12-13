@@ -241,7 +241,7 @@ Menus support clicks and keyboard focus/activation. In the acceptance driver, ke
 
 ## Lese control stays scoped to the author task
 
-The saved-World catalog remains **32 operations: 23 reads, six pure parameter edits and three proposal operations**. Three independent **host-task reads** remain in their separate scope; they do not start or cancel jobs. No worker, profile, grant or operation is added merely because this game combines existing editors.
+The saved-World catalog remains **32 operations: 23 reads, six pure parameter edits and three proposal operations**. The [eight host-task reads](LESELANG_CONTROL.md#host-task-read-scope) use a separate grant. Starting and cancelling jobs remain host actions. No worker, profile, grant or operation is added merely because this game combines existing editors.
 
 The author probe compares the same complete GUI parameter fragments with the real Rust VM: generic scalar edits, named-reference insertion, menu append and retry-state edits. After normal Save/reopen, VM reads check actual saved document identities and the physics creation directory. Those runs request no proposals and produce no author writes. The program does not create the entire game autonomously.
 

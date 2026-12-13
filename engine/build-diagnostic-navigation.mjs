@@ -2,6 +2,9 @@ import { BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic, readDiagnosticField as 
 import { validateDiagnosticChanges } from './build-diagnostic-changes.mjs';
 import { captureSavedQueryData } from './saved-query-data.mjs';
 import { createError } from './service-error.mjs';
+import { isDiagnosticSourcePath } from './project-problems.mjs';
+
+export { isDiagnosticSourcePath };
 
 const invalid = () => createError(422, 'Invalid diagnostic navigation request.', {}, 'build_diagnostic_indices_invalid');
 const unavailable = () => createError(422, 'Choose a completed plan or build and an available filter.', {}, 'build_diagnostic_indices_unavailable');
@@ -10,16 +13,63 @@ const validFilter = (change, severity) => ['all', 'added', 'remaining'].includes
   && ['all', 'error', 'warning', 'info'].includes(severity);
 const complete = task => ['plan', 'build'].includes(task?.kind) && ['succeeded', 'failed'].includes(task.status);
 
-// Keyword matching can be localized by the view first. Keep the indices of
-// the original report throughout, including repeated issues at one field.
-export function filterDiagnosticRows(rows, { change = 'all', severity = 'all', changes } = {}) {
-  if (!validFilter(change, severity)) throw invalid();
-  const group = change === 'all' ? null : new Set(changes?.[change]);
-  return rows.filter(row => (!group || group.has(row.index)) && (severity === 'all' || severity === row.severity));
+// File counts describe the entire report, including approximate locations
+// without a saved revision. Only stepping needs an exact saved identity.
+export function diagnosticSourceCounts(rows) {
+  const counts = new Map();
+  for (const { sourcePath } of rows) {
+    if (sourcePath) counts.set(sourcePath, (counts.get(sourcePath) ?? 0) + 1);
+  }
+  return counts;
 }
 
+// Keep the picker's report order even if a file's first matching issue
+// comes later. A filtered-out selection is an anchor, never a destination.
+export function diagnosticSourceNavigation(counts, matchingRows, sourcePath) {
+  const matches = new Set(matchingRows.map(row => row.sourcePath));
+  const order = [...counts.keys()].filter(path => path === sourcePath || matches.has(path));
+  const anchor = order.includes(sourcePath) ? sourcePath : null;
+  const selected = anchor !== null && matches.has(anchor);
+  const position = selected ? order.indexOf(anchor) + 1 : 0;
+  const total = order.length - (anchor !== null && !selected ? 1 : 0);
+  const step = direction => {
+    const path = diagnosticStep(order, anchor, direction);
+    return path === anchor ? null : path;
+  };
+  return Object.freeze({ position, total, previous: step(-1), next: step(1) });
+}
+
+// Keyword matching can be localized by the view first. Keep the indices of
+// the original report throughout, including repeated issues at one field.
+export function filterDiagnosticRows(rows, { change = 'all', severity = 'all', sourcePath, changes } = {}) {
+  if (!validFilter(change, severity) || sourcePath !== undefined && !isDiagnosticSourcePath(sourcePath)) throw invalid();
+  const group = change === 'all' ? null : new Set(changes?.[change]);
+  return rows.filter(row => (sourcePath === undefined || sourcePath === row.sourcePath)
+    && (!group || group.has(row.index)) && (severity === 'all' || severity === row.severity));
+}
+
+const navigable = row => row.sourcePath && row.sourceRevision;
+
 export function navigableDiagnosticIndices(task, rows) {
-  return Object.freeze(complete(task) ? rows.filter(row => row.sourcePath && row.sourceRevision).map(row => row.index) : []);
+  return Object.freeze(complete(task) ? rows.filter(navigable).map(row => row.index) : []);
+}
+
+// File order comes from the whole report. A localized filter can return
+// detached rows, so bind each match to its original index and saved source.
+export function diagnosticFileSteps(task, rows, matchingRows, index) {
+  if (!complete(task) || !Number.isSafeInteger(index) || index < 0) return null;
+  const matches = new Map(matchingRows.map(row => [row.index, row]));
+  const first = new Map();
+  let current;
+  for (const row of rows) {
+    const match = matches.get(row.index);
+    if (!navigable(row) || match?.sourcePath !== row.sourcePath || match.sourceRevision !== row.sourceRevision) continue;
+    if (row.index === index) current = row.sourcePath;
+    if (!first.has(row.sourcePath)) first.set(row.sourcePath, { index: row.index, sourcePath: row.sourcePath });
+  }
+  if (!current || first.size < 2) return null;
+  const { position, total, previous, next } = diagnosticSourceNavigation(diagnosticSourceCounts(rows), [...first.values()], current);
+  return Object.freeze({ position, total, previous: Object.freeze(first.get(previous)), next: Object.freeze(first.get(next)) });
 }
 
 export function diagnosticStep(indices, index, direction) {
@@ -35,16 +85,20 @@ export function diagnosticShortcut(key) {
   return key.shiftKey ? -1 : 1;
 }
 
-function checkFilter({ change, severity, previousJobId }, jobId) {
+function checkFilter(value, jobId) {
+  const { change, severity, previousJobId } = value;
+  if (Object.hasOwn(value, 'sourcePath') && !isDiagnosticSourcePath(value.sourcePath)) throw invalid();
   if (!validFilter(change, severity) || (change === 'all' ? previousJobId !== ''
     : !identity(previousJobId) || previousJobId === jobId)) throw invalid();
 }
 
 // The host supplies the comparison for the two owned jobs. The caller can
-// select a group, never an arbitrary set of indices or source locations.
+// narrow by exact report path. The path is a filter on existing rows only,
+// never a request to open a file or resolve a location outside the task.
 export function captureDiagnosticIndices(job, filters, changes) {
   const query = captureSavedQueryData(filters, invalid);
-  if (!query || typeof query !== 'object' || Array.isArray(query) || Object.keys(query).length !== 3) throw invalid();
+  if (!query || typeof query !== 'object' || Array.isArray(query)
+    || Object.keys(query).length !== (Object.hasOwn(query, 'sourcePath') ? 4 : 3)) throw invalid();
   if (!job) throw unavailable();
   const jobId = field(job, 'id'), backendId = field(job, 'backendId'), targetId = field(job, 'sceneId');
   const targetKind = field(job, 'targetKind', 'scene2d');
@@ -68,7 +122,8 @@ export function captureDiagnosticIndices(job, filters, changes) {
 
 export function validateDiagnosticIndices(input) {
   const value = captureSavedQueryData(input, invalid);
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 8) throw invalid();
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || Object.keys(value).length !== (Object.hasOwn(value, 'sourcePath') ? 9 : 8)) throw invalid();
   const { jobId, backendId, targetId, targetKind, indices } = value;
   checkFilter(value, jobId);
   if (![jobId, backendId, targetId].every(identity) || !['scene2d', 'project'].includes(targetKind)

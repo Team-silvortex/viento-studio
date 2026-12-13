@@ -6,7 +6,7 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `6b6e4ed3afaac9b647bf4b5402d771f573c7705d5be15746d83e5eb7c9e8cd55`.
+Baseline atlas SHA-256: `65b41b4bc67152e908cd2a4577b9beb1dcf7eff172e7dde81281fc8b70809120`.
 
 ## Current inventory
 
@@ -17,14 +17,14 @@ Baseline atlas SHA-256: `6b6e4ed3afaac9b647bf4b5402d771f573c7705d5be15746d83e5eb
 | implementations | 706 |
 | bindings | 922 |
 | cells | 3688 |
-| evidence | 4389 |
+| evidence | 4426 |
 | dependencies | 736 |
 | workflows | 208 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 26 |
-| observations | 28 |
+| contexts | 34 |
+| observations | 36 |
 | gates | 16 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
@@ -188,6 +188,54 @@ Version scope: 0\.3\.6 working tree, 13 December 2026
 `build-diagnostic-navigation` · workload: Filter a two-scene project report, open size, step to color and back, check an unsaved edit and retire the order after Save\. · backend: Local plan checks, separate explicit Godot 4\.7\.2-viento-audiofix1 generation regression · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Problems view, source editor and the independent read-only task scope · artifact: Ordered task indices, selected source ranges and an explicitly rechecked assembly plan.
 
 Version scope: 0\.3\.6 working tree, 13 December 2026
+
+### Recheck with the current problem filters
+
+`build-diagnostic-recheck` · workload: Save a repair, retain the active filters across comparable plans, clear a zero-match filter and visit the same property in two member files\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Problems view, source return and read-only task operations · artifact: Filtered task indices, selected ranges, guarded member saves and a separate reviewed snapshot generation.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Return to the same saved plan
+
+`build-diagnostic-return` · workload: Open two assembly members, return to the filtered report, change filters and reject reuse after an external sibling edit\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Current report, source editor and independent task and World reads · artifact: Verified selection, same job and ordered rows, source ranges and filter changes.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Filter problems by exact saved file
+
+`build-diagnostic-source` · workload: Inspect the same field in two assembly members, repair one, retain its zero count and reveal the remaining issue\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Source file selector and read-only task queries · artifact: Original row indices, file counts, guarded saves and source ranges.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Compare two plan reports by file
+
+`build-diagnostic-files` · workload: Review a two-member assembly, repair one member, switch file filters and inspect the resolved history and a separate clean report\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Changes by file table and paged read-only task comparisons · artifact: Per-file counts, retained filters, guarded saves and read-only labels.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Follow a file count to current source
+
+`build-diagnostic-counts` · workload: Compare two plans, select new and remaining counts, open saved locations with F8 and restore the original filters after inspecting multiple groups\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: File count buttons, restore action and existing read-only task operations · artifact: Current report indices, source selections, restored filters and keyboard focus.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Walk matching files after a build review
+
+`build-diagnostic-file-steps` · workload: Delay the initial project index, open World, review two scenes, move between matching files, inspect saved source and repair one file\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Previous file, Next file, F8 and existing read-only task operations · artifact: Report order, original row indices, current issue focus and restored filters.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Switch matching files in the source editor
+
+`build-diagnostic-editor-files` · workload: Open the same speed field in two assembly members, walk six destinations, return to the original report, check a draft, save and handle an external edit\. · backend: Local project plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Source file buttons, F8, saved report return and existing task reads · artifact: Original issue indices, selected ranges, file scope, unchanged author bytes during file steps.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
+
+### Continue a review after a saved repair
+
+`build-diagnostic-continuation` · workload: Repair speed while introducing a size issue, revisit an unresolved occurrence and clear one selected file in a two-scene assembly\. · backend: Local plans and separate Godot 4\.7\.2-viento-audiofix1 generation · host: Chrome 159 and Node 24 local editor with the protocol 4 Rust Lese worker · platform: Linux x86\_64 · control: Save, Review target again, F8, Back to problems and existing task reads · artifact: Current diagnostic index, reason, exact range, retained scope and focus in three languages.
+
+Version scope: 0\.3\.7 working tree, 13 December 2026
 
 ## Scoped observations
 
@@ -526,6 +574,102 @@ Tested source revision: Unknown / not recorded; source version: 0\.3\.6 working 
 Evidence: [docs/test-results/build-diagnostic-navigation/README\.md](../docs/test-results/build-diagnostic-navigation/README.md) (SHA-256 `8416d1e4dd768c6647d23e918bb7efa980f228fa2fb8d669cc9513df6b4c5ac1`); [docs/test-results/build-diagnostic-navigation/godot\.json\.gz](../docs/test-results/build-diagnostic-navigation/godot.json.gz) (SHA-256 `0805f3114bd27e77cb34cd6587283bb9648f1884302f3016204efeb824110b31`); [docs/test-results/build-diagnostic-navigation/http\.tap\.gz](../docs/test-results/build-diagnostic-navigation/http.tap.gz) (SHA-256 `7f23330d788f1e10ee85a61a92593c49ce2153ae8782df06ec69b10ca48d7112`); [docs/test-results/build-diagnostic-navigation/lese\.tap\.gz](../docs/test-results/build-diagnostic-navigation/lese.tap.gz) (SHA-256 `b2afb8fd9b5c8e1c1a03ff9a5201eca72c43f0ac66534a86e5bf27e15476998f`); [docs/test-results/build-diagnostic-navigation/mixed\.json\.gz](../docs/test-results/build-diagnostic-navigation/mixed.json.gz) (SHA-256 `8788ac3f61cf841151d1480304586b3f5d598c511cba5b029d4950e18292dffc`); [docs/test-results/build-diagnostic-navigation/simple\.json\.gz](../docs/test-results/build-diagnostic-navigation/simple.json.gz) (SHA-256 `767fd6201f45fddbdd2056128c8249699a63d58e38a31d770b564614c65ee116`); [docs/test-results/build-diagnostic-navigation/ui\.tap\.gz](../docs/test-results/build-diagnostic-navigation/ui.tap.gz) (SHA-256 `8fdd28ec54df826ba267fb0dfb5175f285813de3eaf7b7046a0f59b17ee9646f`); [docs/test-results/build-diagnostic-navigation/verification\.json](../docs/test-results/build-diagnostic-navigation/verification.json) (SHA-256 `d92eecfec0ed5bbd5ae1e03c3b151e25aa3841853f69bfe6ecab2e8976f81905`).
 
 Limitations: The Chrome walk used one non-entry scene\. Cross-document guard checks ran in the editor harness\.; No installed desktop, mobile, Bevy or game runtime navigation acceptance\.
+
+### retain-filters-rebuild-source-order
+
+Context: **Recheck with the current problem filters** (`build-diagnostic-recheck`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Four Chrome sessions covered a zero-match recheck, clearing filters, exact selection in two different files and explicit generation\. Native Lese agreed on the new indices and rejected the stale task\. An external edit stopped the next file switch\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-recheck/README\.md](../docs/test-results/build-diagnostic-recheck/README.md) (SHA-256 `0eec2a24a08faf6a5d973df0e310a2419e7646232490a79da2afcfd099128fd3`); [docs/test-results/build-diagnostic-recheck/cross\.json\.gz](../docs/test-results/build-diagnostic-recheck/cross.json.gz) (SHA-256 `8b6a8070795cc899cd90cecb9b06ab096d06f57a1064db341c40d81e9ef4c190`); [docs/test-results/build-diagnostic-recheck/generate\.json\.gz](../docs/test-results/build-diagnostic-recheck/generate.json.gz) (SHA-256 `4bfb17cf120ffa830144e1471326588d805515973a508006ef55746505991214`); [docs/test-results/build-diagnostic-recheck/http\.tap\.gz](../docs/test-results/build-diagnostic-recheck/http.tap.gz) (SHA-256 `ecadffe4ae5ec0706fdfc68ba886e7d1e24bdbcb0cced8992bd6203729d28ccd`); [docs/test-results/build-diagnostic-recheck/lese\.tap\.gz](../docs/test-results/build-diagnostic-recheck/lese.tap.gz) (SHA-256 `0afe743583054f2f0bf4cab60ed271d0a3df296ea1531ead35df9c0e9b6622b9`); [docs/test-results/build-diagnostic-recheck/mixed\.json\.gz](../docs/test-results/build-diagnostic-recheck/mixed.json.gz) (SHA-256 `48ed80562540155b484fa64ed720822bf6ba2e8952daa818fd1926c9bff512e7`); [docs/test-results/build-diagnostic-recheck/simple\.json\.gz](../docs/test-results/build-diagnostic-recheck/simple.json.gz) (SHA-256 `1faed80413e845ea279b5a6a0431a3fe1112d9e599aad229f3f23d0cf7f32c16`); [docs/test-results/build-diagnostic-recheck/ui\.tap\.gz](../docs/test-results/build-diagnostic-recheck/ui.tap.gz) (SHA-256 `5dc2b9c70012582b97e3587f4930a5745ff20d72d063c525e0100ce29dd7e12a`); [docs/test-results/build-diagnostic-recheck/verification\.json](../docs/test-results/build-diagnostic-recheck/verification.json) (SHA-256 `b7d45a6bf65b83c19529c213eb4337a4aad568b4306cbf59858f835fc0766606`).
+
+Limitations: Filters are local to the editor\. The VM can reuse change and severity with fresh task IDs\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### restore-current-problems-without-planning
+
+Context: **Return to the same saved plan** (`build-diagnostic-return`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Five successful browser returns kept the same source selection without a save or plan request\. A hidden row focused search\. Filter edits changed the source order\. The original World receipt and refreshed host status rejected a sibling edit even though Lese could still read the same task\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-return/README\.md](../docs/test-results/build-diagnostic-return/README.md) (SHA-256 `ae76b6e5f9d298373ac7a329c10e6aaed92b652ef63db5c1612a9e10a2f809bb`); [docs/test-results/build-diagnostic-return/cross\.json\.gz](../docs/test-results/build-diagnostic-return/cross.json.gz) (SHA-256 `232ccf28cbb504d8da2fe8a5729a18f241653db03192c38bf9e3db2f99a102d4`); [docs/test-results/build-diagnostic-return/generate\.json\.gz](../docs/test-results/build-diagnostic-return/generate.json.gz) (SHA-256 `178c8bf685b003402912da9aae9e5e4dfad645f995fd6af84f0d0d513ebe043c`); [docs/test-results/build-diagnostic-return/http\.tap\.gz](../docs/test-results/build-diagnostic-return/http.tap.gz) (SHA-256 `83b70e20a6e2ab463bec2250eeda4afcb3d395dd4c9b1ff9c60c94d6acb73d50`); [docs/test-results/build-diagnostic-return/lese\.tap\.gz](../docs/test-results/build-diagnostic-return/lese.tap.gz) (SHA-256 `d96e3dd31fc31c31a4baea93c23a7c978359f514f125c8a84d3aa51157f06fbe`); [docs/test-results/build-diagnostic-return/mixed\.json\.gz](../docs/test-results/build-diagnostic-return/mixed.json.gz) (SHA-256 `c101e82643e7b0dd9aa6ea4104dad721ec9a4c64b45b73546d669c9e572cfdbb`); [docs/test-results/build-diagnostic-return/simple\.json\.gz](../docs/test-results/build-diagnostic-return/simple.json.gz) (SHA-256 `0c7fa07aff3a124ed34f60f77473c576df7b402cc9a4b9fb811ae2dedf72f961`); [docs/test-results/build-diagnostic-return/ui\.tap\.gz](../docs/test-results/build-diagnostic-return/ui.tap.gz) (SHA-256 `4a203718f1d5bda410e19d3b83bcce015d0590e89bc34614f48c18280d822f0c`); [docs/test-results/build-diagnostic-return/verification\.json](../docs/test-results/build-diagnostic-return/verification.json) (SHA-256 `ff7f81b7e1bb4cf523723e96f01d703d6d2cbdf06ffd2dd353a0fa8b5289c53d`).
+
+Limitations: Only complete terminal plans with a saved World selection can return\. The filters and focus stay local to the editor\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### scope-diagnostics-to-one-file
+
+Context: **Filter problems by exact saved file** (`build-diagnostic-source`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor and Rust VM returned the same original indices for each file\. A comparable review retained the selected path and reported zero matches after repair\. The worker also read existing task rows while the project directory was offline\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-source/README\.md](../docs/test-results/build-diagnostic-source/README.md) (SHA-256 `a3570afbfbddde330819378dcfa5bdfb68b8ce436f3844dd290d5d07de4ac806`); [docs/test-results/build-diagnostic-source/cross\.json\.gz](../docs/test-results/build-diagnostic-source/cross.json.gz) (SHA-256 `59152915f900a606a22ac05d4e3284f8a770ea4aac05799151a2ec88f1614149`); [docs/test-results/build-diagnostic-source/extra\.tap\.gz](../docs/test-results/build-diagnostic-source/extra.tap.gz) (SHA-256 `dd81c65b306bca526d48b53b6c580c53856d4aa39b50df45aac4953a4eacb7ca`); [docs/test-results/build-diagnostic-source/generate\.json\.gz](../docs/test-results/build-diagnostic-source/generate.json.gz) (SHA-256 `7afb40ade3472188b16fee1917b3a5e29277af33a6b9bfd1c308564e456742db`); [docs/test-results/build-diagnostic-source/http\.tap\.gz](../docs/test-results/build-diagnostic-source/http.tap.gz) (SHA-256 `2cfe9bbfa93657270a5694c66de3433f3238541f6a84ec5add348b3237ba27b7`); [docs/test-results/build-diagnostic-source/lese\.tap\.gz](../docs/test-results/build-diagnostic-source/lese.tap.gz) (SHA-256 `7e2a9ce5b6ef390c20ce6bcc3b705b3564cde5b1f7aecbbd2200f34eed88f14b`); [docs/test-results/build-diagnostic-source/mixed\.json\.gz](../docs/test-results/build-diagnostic-source/mixed.json.gz) (SHA-256 `0bf3b37b2b6e39cbfc0fc191b4cb5313ba4210f1e3fd233f3e8eeb30f908d2f4`); [docs/test-results/build-diagnostic-source/simple\.json\.gz](../docs/test-results/build-diagnostic-source/simple.json.gz) (SHA-256 `3a4699fc798f809e1709a685b1401a6413f0f340dbba754e1929b07c8912ce63`); [docs/test-results/build-diagnostic-source/ui\.tap\.gz](../docs/test-results/build-diagnostic-source/ui.tap.gz) (SHA-256 `d5c2ad36255351fa9d57e709485071d7a49ec89690206e68332d5aad1bb2027b`); [docs/test-results/build-diagnostic-source/verification\.json](../docs/test-results/build-diagnostic-source/verification.json) (SHA-256 `148b06de951a044904a6ace518d89ec9036711518e8e6d9bbbc4079287bf1f65`).
+
+Limitations: The file selector counts all reported rows for each file\. Stepping and the task read require a saved revision\. Local text search is separate\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### compare-consecutive-plans-by-file
+
+Context: **Compare two plan reports by file** (`build-diagnostic-files`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome and the Rust VM agreed on both file comparisons\. A repaired file retained its read-only history\. The 390 px checks covered Chinese, English and Japanese\. Domain tests exercised two disjoint reports with 512 groups and worker tests covered pagination and UTF-8 size limits\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-files/README\.md](../docs/test-results/build-diagnostic-files/README.md) (SHA-256 `376872d01788d2b13a270b7e08f4748af93673e2cd2848ca8f248df0501cbb84`); [docs/test-results/build-diagnostic-files/cross\.json\.gz](../docs/test-results/build-diagnostic-files/cross.json.gz) (SHA-256 `0deb3f99bf9c184fbefe5ae4948e2c128c7e8cb011f45c5a97adb9d503226d6d`); [docs/test-results/build-diagnostic-files/extra\.tap\.gz](../docs/test-results/build-diagnostic-files/extra.tap.gz) (SHA-256 `e23e4a5366a3b06519073c1cb1fb9f6524feba55e53de1e983fe1598d338c478`); [docs/test-results/build-diagnostic-files/generate\.json\.gz](../docs/test-results/build-diagnostic-files/generate.json.gz) (SHA-256 `3e90f2bc19b8cbce87b0382326da8746e7f8a922090ea7740c1b5ed56ee55662`); [docs/test-results/build-diagnostic-files/http\.tap\.gz](../docs/test-results/build-diagnostic-files/http.tap.gz) (SHA-256 `a101de6419df6ed60f4ecf723cc838a0ebae998821232d11a17574bfcdcc5c11`); [docs/test-results/build-diagnostic-files/lese\.tap\.gz](../docs/test-results/build-diagnostic-files/lese.tap.gz) (SHA-256 `8936f7ddfd5c8d7a22289f0207dd10291a102f6fbd48a60c2c47fed003aa02fe`); [docs/test-results/build-diagnostic-files/mixed\.json\.gz](../docs/test-results/build-diagnostic-files/mixed.json.gz) (SHA-256 `648820603354ebb27c934acb8e53a2b7601c4b8ed3cc8c74ca4a13d32c18fb60`); [docs/test-results/build-diagnostic-files/simple\.json\.gz](../docs/test-results/build-diagnostic-files/simple.json.gz) (SHA-256 `fbc4c8d8f089959f44a7baacd37ab9c059173bec01b2bdadafa30e37545b1f7f`); [docs/test-results/build-diagnostic-files/ui\.tap\.gz](../docs/test-results/build-diagnostic-files/ui.tap.gz) (SHA-256 `0d8b4ee69d35308fd48bc16f6893459bd74f31199411d13ab293d06fb7efc542`); [docs/test-results/build-diagnostic-files/verification\.json](../docs/test-results/build-diagnostic-files/verification.json) (SHA-256 `417416db88e7c6f8aa674c265b71dfb1eb7e5e1d4104950fc9aa4fb73c52f2f1`).
+
+Limitations: Comparisons require two adjacent completed plans for one target\. The VM returns whole rows within its scalar budget\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### open-count-and-restore-filters
+
+Context: **Follow a file count to current source** (`build-diagnostic-counts`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The browser and the Rust VM agreed on both groups in one file and the same field in two files\. F8 opened the original locations\. Restore returned all four filters and focus\. Chinese, English and Japanese controls were reachable at 390 px\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-repair-smoke\.mjs /absolute/path/to/chrome --mixed.
+
+Evidence: [docs/test-results/build-diagnostic-counts/README\.md](../docs/test-results/build-diagnostic-counts/README.md) (SHA-256 `8e742bd960177bb833afae3d0d2af57870510f65f67f0c7394c8175910a89e8b`); [docs/test-results/build-diagnostic-counts/cross\.json\.gz](../docs/test-results/build-diagnostic-counts/cross.json.gz) (SHA-256 `85c234a03bc13838acc964ccc6c927918dfd9869a938f226e742caf0d60d01ea`); [docs/test-results/build-diagnostic-counts/extra\.tap\.gz](../docs/test-results/build-diagnostic-counts/extra.tap.gz) (SHA-256 `83e23e0b3aaf6f96488c05d137d8468ef21db6ac60ac50274c9e77c4e4e4adb0`); [docs/test-results/build-diagnostic-counts/generate\.json\.gz](../docs/test-results/build-diagnostic-counts/generate.json.gz) (SHA-256 `9421b67f0f16b608ffb225511079f47c9e7d7376ae1db62192259eb66556ba27`); [docs/test-results/build-diagnostic-counts/http\.tap\.gz](../docs/test-results/build-diagnostic-counts/http.tap.gz) (SHA-256 `c6f77a88ef7ff14205e2dad030928ce016ec272e73b68db5a2b56f16054cc813`); [docs/test-results/build-diagnostic-counts/lese\.tap\.gz](../docs/test-results/build-diagnostic-counts/lese.tap.gz) (SHA-256 `d294b64935bcf2b9a4b3ff0ecf51494e1772648015817892c42d30f387923fa0`); [docs/test-results/build-diagnostic-counts/mixed\.json\.gz](../docs/test-results/build-diagnostic-counts/mixed.json.gz) (SHA-256 `a1406eddaa62e1a671665384f6c64b287109564832d35c3fb912859eeb179939`); [docs/test-results/build-diagnostic-counts/simple\.json\.gz](../docs/test-results/build-diagnostic-counts/simple.json.gz) (SHA-256 `ed94844a27974048d12e0ea952db3a8d38f6eb47e37a9874b1fd747021a27473`); [docs/test-results/build-diagnostic-counts/ui\.tap\.gz](../docs/test-results/build-diagnostic-counts/ui.tap.gz) (SHA-256 `d412fbf42bbda1e569ea66fbe53687266a82e2cfece94a6c1074d05928291aca`); [docs/test-results/build-diagnostic-counts/verification\.json](../docs/test-results/build-diagnostic-counts/verification.json) (SHA-256 `747cdc5bfbb7699fc7046e84865353f39e86b1903496f5796bf39c3cf6496c1d`).
+
+Limitations: Only current issues with a saved path and revision can open source\. Search, focus and filter restoration are editor state\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### visit-matching-diagnostic-files
+
+Context: **Walk matching files after a build review** (`build-diagnostic-file-steps`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+World waited for a delayed first index\. Both directions followed report order with three filters retained\. The second file moved from diagnostic index 1 to 0 after a repair\. Chrome and the Rust VM agreed on eligible rows\. Controls fit 390 px in three languages\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-file-steps/README\.md](../docs/test-results/build-diagnostic-file-steps/README.md) (SHA-256 `58ebc42c0a743de5c735514b576454119fad85a08f0b04031d85178ea4a9c0de`); [docs/test-results/build-diagnostic-file-steps/cross\.json\.gz](../docs/test-results/build-diagnostic-file-steps/cross.json.gz) (SHA-256 `90374802943d8b5535e0599c6a184cb815b92eb6d130c4b96ac5dcdc100d5c0c`); [docs/test-results/build-diagnostic-file-steps/extra\.tap\.gz](../docs/test-results/build-diagnostic-file-steps/extra.tap.gz) (SHA-256 `1d4ddaa83863268c97c0285e746c3547976ef927f4e2a3d83b27b5fbca848b3b`); [docs/test-results/build-diagnostic-file-steps/generate\.json\.gz](../docs/test-results/build-diagnostic-file-steps/generate.json.gz) (SHA-256 `73b66a94a5b2a13c025bf20da5afb540ee84f0357fb4a8d66738f4b9ce39b5d3`); [docs/test-results/build-diagnostic-file-steps/http\.tap\.gz](../docs/test-results/build-diagnostic-file-steps/http.tap.gz) (SHA-256 `719d176e09eae8431829507d2c3dc545edf9fb50c825d31f73258d4cab9c1bbb`); [docs/test-results/build-diagnostic-file-steps/lese\.tap\.gz](../docs/test-results/build-diagnostic-file-steps/lese.tap.gz) (SHA-256 `1c2873fabcb9219c98240dfd16f11fada30c1daf7b414315f58734a1d5ab8ddc`); [docs/test-results/build-diagnostic-file-steps/mixed\.json\.gz](../docs/test-results/build-diagnostic-file-steps/mixed.json.gz) (SHA-256 `a9413759a2ba11ab53d88858c823116899eee58dc21679330d65d54a7fec7363`); [docs/test-results/build-diagnostic-file-steps/simple\.json\.gz](../docs/test-results/build-diagnostic-file-steps/simple.json.gz) (SHA-256 `1173d61c68e294fa297e9a15386d78cc751fc219153479c60d5b4959d1b8cb9d`); [docs/test-results/build-diagnostic-file-steps/ui\.tap\.gz](../docs/test-results/build-diagnostic-file-steps/ui.tap.gz) (SHA-256 `2d255bfcaf64c21f4f80e8887541747d991d190f7ce37b2b787fb0d27863c69c`); [docs/test-results/build-diagnostic-file-steps/verification\.json](../docs/test-results/build-diagnostic-file-steps/verification.json) (SHA-256 `fde7ed11b1c5808a2290b3bc11053b596bfd7142764446d147cd8a8dd3bbb46e`).
+
+Limitations: File cycling and localized search belong to the editor\. Only current saved locations can open source\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### visit-matching-files-from-source
+
+Context: **Switch matching files in the source editor** (`build-diagnostic-editor-files`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The source editor selected the two speed values in both directions\. File-scoped return kept the destination and row focus\. All files retained the report F8 order\. Dirty or changed source blocked switching\. The 390 px checks covered Chinese, English and Japanese controls\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-editor-files/README\.md](../docs/test-results/build-diagnostic-editor-files/README.md) (SHA-256 `1f2c392c71a63815cd84b2fe1d0c07c8e15332293b9a4ad326785991e7f7648b`); [docs/test-results/build-diagnostic-editor-files/cross\.json\.gz](../docs/test-results/build-diagnostic-editor-files/cross.json.gz) (SHA-256 `0b0b442f6dca845681561f20d7e7bca613ffd35e7be76f9af1e141e9811e4f61`); [docs/test-results/build-diagnostic-editor-files/extra\.tap\.gz](../docs/test-results/build-diagnostic-editor-files/extra.tap.gz) (SHA-256 `074e72a6a28ca9cd97608a88a3ddf5b22774a48f6dbe4d2d893c79c750ca6323`); [docs/test-results/build-diagnostic-editor-files/generate\.json\.gz](../docs/test-results/build-diagnostic-editor-files/generate.json.gz) (SHA-256 `8411e9b75502b9851da793197d97bde18d743969f876747262d782bf4b146c8c`); [docs/test-results/build-diagnostic-editor-files/http\.tap\.gz](../docs/test-results/build-diagnostic-editor-files/http.tap.gz) (SHA-256 `9a3b1e46723b755f4ff74a388b16fc89b3466b4bd6b91516e56257fcff9941d6`); [docs/test-results/build-diagnostic-editor-files/lese\.tap\.gz](../docs/test-results/build-diagnostic-editor-files/lese.tap.gz) (SHA-256 `9748fb57629a04e8fb4771da9a50efce27314158e8238fac2de402941096750d`); [docs/test-results/build-diagnostic-editor-files/mixed\.json\.gz](../docs/test-results/build-diagnostic-editor-files/mixed.json.gz) (SHA-256 `b8805dde09da8333a6aeef399f9f117393a7e7f6f24a771e5b930578b59a4da9`); [docs/test-results/build-diagnostic-editor-files/simple\.json\.gz](../docs/test-results/build-diagnostic-editor-files/simple.json.gz) (SHA-256 `b29de7942a4b740f225d147e88a06ad9ebfeea57d59f76cbd2c70756e09f74b1`); [docs/test-results/build-diagnostic-editor-files/ui\.tap\.gz](../docs/test-results/build-diagnostic-editor-files/ui.tap.gz) (SHA-256 `5c25366707bcd07c11a6c9d09f2dd12d3698a0da561c07015488bf72561b828a`); [docs/test-results/build-diagnostic-editor-files/verification\.json](../docs/test-results/build-diagnostic-editor-files/verification.json) (SHA-256 `b0b39ec338fbda09b2cd13a9d49715bc675963531059e6ee77b5170d739b8dd4`).
+
+Limitations: Only matching saved locations can open source\. The Rust VM reads diagnostic metadata and leaves editor navigation to the host\.; No installed desktop, mobile or Bevy runtime acceptance\.
+
+### focus-next-issue-after-save
+
+Context: **Continue a review after a saved repair** (`build-diagnostic-continuation`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+A remaining color issue received focus ahead of new size\. F8 selected color in the saved text\. A recheck kept an unresolved speed issue in view and a later save cleared one file without changing the file selection\. The native worker supplied current rows and eligible indices to the shared comparison rule\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.3\.7 working tree; observation date: 2026-12-13. Command: node scripts/tests/world-build-repair-smoke\.mjs /absolute/path/to/chrome --mixed &amp;&amp; node scripts/tests/world-build-cross-source-smoke\.mjs /absolute/path/to/chrome.
+
+Evidence: [docs/test-results/build-diagnostic-continuation/README\.md](../docs/test-results/build-diagnostic-continuation/README.md) (SHA-256 `528f4136d3f94a3342b36a6f46e4ad0a9b4bc14a334c9405e0a15b0beb982ee5`); [docs/test-results/build-diagnostic-continuation/cross\.json\.gz](../docs/test-results/build-diagnostic-continuation/cross.json.gz) (SHA-256 `419e4362b518e16ef4136b4a6f81135bbb493f52eb71c22b30a8556bb33e3e4d`); [docs/test-results/build-diagnostic-continuation/extra\.tap\.gz](../docs/test-results/build-diagnostic-continuation/extra.tap.gz) (SHA-256 `6b1a5f33433f45c72fa8a3cb29d39d9060915311a6279f7612f78fa157bd1000`); [docs/test-results/build-diagnostic-continuation/generate\.json\.gz](../docs/test-results/build-diagnostic-continuation/generate.json.gz) (SHA-256 `45fa855d46a197cbae7566c9ccefc71d894dbd9db7c83d8057c66d780949837e`); [docs/test-results/build-diagnostic-continuation/http\.tap\.gz](../docs/test-results/build-diagnostic-continuation/http.tap.gz) (SHA-256 `2dff09ec151fda8d5168305570ed6bc693704008aedf01d871da40b4888ba17a`); [docs/test-results/build-diagnostic-continuation/lese\.tap\.gz](../docs/test-results/build-diagnostic-continuation/lese.tap.gz) (SHA-256 `f223b134e92c8dacceadc02158e31558829252d452bdd4d9e8b7c48e4dd1230f`); [docs/test-results/build-diagnostic-continuation/mixed\.json\.gz](../docs/test-results/build-diagnostic-continuation/mixed.json.gz) (SHA-256 `6c4e0a5fb58e8da179540777ffbede6d37875a14eaa7eb7aa591a738b2bc514f`); [docs/test-results/build-diagnostic-continuation/simple\.json\.gz](../docs/test-results/build-diagnostic-continuation/simple.json.gz) (SHA-256 `93f5682239d0a3796fa6b08becf69c91fcbb57f567c1357160ab19ba3f760e98`); [docs/test-results/build-diagnostic-continuation/ui\.tap\.gz](../docs/test-results/build-diagnostic-continuation/ui.tap.gz) (SHA-256 `1043a9f31bc988341edbb3114ff0253cfb5b0dba3d34e8b716af8a7a60daa33d`); [docs/test-results/build-diagnostic-continuation/verification\.json](../docs/test-results/build-diagnostic-continuation/verification.json) (SHA-256 `e0cb8aa763ed2acd343fe61978801fe96ff2bc9d6278213f974ddb1e9db61bdb`).
+
+Limitations: Recommendation requires an explicit save and comparable plan reports\. The host owns focus and source navigation\.; No installed desktop, mobile or Bevy runtime acceptance\.
 
 ## Local gates
 

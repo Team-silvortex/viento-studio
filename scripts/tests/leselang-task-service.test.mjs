@@ -57,7 +57,7 @@ const withJob = (operation, offset = '0') => `fn main(job: string) = studio.task
 test('task discovery needs no World capture, worker launch or author publication', async t => {
   const f = await fixture(t, { runtime: { describe: async () => ({ id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 }), createHost() { assert.fail('Catalog cannot start VM'); } } });
   const result = await f.service.catalog({ scope: 'host-task' }); assert.equal(result.scope, 'host-task'); assert.equal(result.available, true);
-  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 6); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
+  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 8); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
   assert.ok(result.control.operations.every(op => op.available)); assert.deepEqual(f.worldReads, []); await f.unchanged();
 });
 
@@ -306,33 +306,102 @@ test('native diagnostic changes reject stale jobs, mismatched or partial receipt
   await replaced.unchanged();
 });
 
-test('native comparison cancellation and revoked permission discard late results without changing either plan', native, async t => {
-  const entered = deferred(), pending = deferred(), controller = new AbortController();
-  const f = await changesFixture(t, { query: (request, _, read) => {
-    if (request.type !== 'diagnosticChanges') return read(request);
-    entered.resolve(); return pending.promise;
-  } });
-  const running = f.service.run(changesRequest(f), { signal: controller.signal });
-  await entered.promise; controller.abort(); await assert.rejects(running, errorCode('leselang_cancelled'));
-  pending.resolve(difference());
-  f.controls.setPermitted(false);
-  await assert.rejects(f.service.run(changesRequest(f)), errorCode('leselang_task_read_forbidden'));
-  assert.deepEqual(f.calls.map(row => row.type), ['current', 'diagnosticChanges']);
-  assert.deepEqual(f.controls.job, planWithProblem()); await f.unchanged();
-  const revoked = await changesFixture(t, { receipt(row, request, controls) {
-    if (request.type === 'diagnosticChanges') controls.setPermitted(false);
-    return row;
-  } });
-  await assert.rejects(revoked.service.run(changesRequest(revoked)), diagnostic('leselang_task_read_forbidden'));
-  await revoked.unchanged();
+const sourcesRequest = (f, offset = 0, previous = id(8), jobId = id(1)) => f.input(
+  'fn main(job: string, previous: string) = studio.task.diagnostic_sources(job_id: job, previous_job_id: previous, offset: ' + offset + ')',
+  { arguments: { job: jobId, previous } });
+const sourceCounts = (sourcePath, resolved = 0, remaining = 0, added = 1) => ({ sourcePath, resolved, remaining, added });
+const sourcesReceipt = (sources = [sourceCounts('documents/scenes/demo.json', 1, 1, 0)]) => ({
+  jobId: id(1), previousJobId: id(8), backendId: 'org.viento.godot4', targetId: id(3), targetKind: 'project', sources });
+const sourcesFixture = (t, { sources, ...options } = {}) => fixture(t, { job: planWithProblem(),
+  query: (request, _, read) => request.type === 'diagnosticSources' ? sourcesReceipt(sources) : read(request), ...options });
+
+test('native source summaries page over one owned comparison including unlocated and resolved-only rows', native, async t => {
+  const sources = [sourceCounts('', 1, 1, 0), ...Array.from({ length: 32 }, (_, i) => sourceCounts('documents/scenes/' + i + '.json')),
+    sourceCounts('documents/scenes/old.json', 2, 0, 0)];
+  const f = await sourcesFixture(t, { sources });
+  for (const [offset, nextOffset] of [[0, 16], [16, 32], [32, null], [34, null]]) {
+    const result = await f.service.run(sourcesRequest(f, offset));
+    assert.equal(result.status, 'verified'); assert.equal(result.report.effects, 1); assert.deepEqual(result.proposals, []);
+    assert.ok(Buffer.byteLength(result.report.result.value) <= 4096);
+    assert.deepEqual(JSON.parse(result.report.result.value), { ...sourcesReceipt(sources.slice(offset, offset + 16)),
+      offset, total: sources.length, nextOffset });
+    const { signal, ...query } = f.calls.at(-2);
+    assert.ok(signal instanceof AbortSignal);
+    assert.deepEqual(query, { type: 'diagnosticSources', jobId: id(1), previousJobId: id(8) });
+  }
+  assert.deepEqual(f.grants, Array.from({ length: 4 }, () => ['studio.task.read']));
+  assert.deepEqual(f.worldReads, []); await f.unchanged();
 });
 
+test('native source summaries preserve full UTF-8 paths when the byte budget shortens a page', native, async t => {
+  const sources = [sourceCounts('春'.repeat(700)), sourceCounts('空'.repeat(700))];
+  const f = await sourcesFixture(t, { sources });
+  for (const offset of [0, 1]) {
+    const result = await f.service.run(sourcesRequest(f, offset));
+    assert.ok(Buffer.byteLength(result.report.result.value) <= 4096);
+    assert.deepEqual(JSON.parse(result.report.result.value), { ...sourcesReceipt([sources[offset]]),
+      offset, total: 2, nextOffset: offset === 0 ? 1 : null });
+  }
+  const oversized = await sourcesFixture(t, { sources: [sourceCounts('文'.repeat(1400))] });
+  await assert.rejects(oversized.service.run(sourcesRequest(oversized)), diagnostic('leselang_scalar_limit'));
+  await f.unchanged(); await oversized.unchanged();
+});
+
+test('native source summaries reject invalid offsets, stale identities and malformed receipts', native, async t => {
+  const f = await sourcesFixture(t);
+  for (const offset of [513, '18446744073709551615']) {
+    await assert.rejects(f.service.run(sourcesRequest(f, offset)), diagnostic('leselang_task_diagnostic_offset_invalid'));
+  }
+  await assert.rejects(f.service.run(sourcesRequest(f, 0, id(1))), diagnostic('leselang_task_diagnostic_changes_unavailable'));
+  await assert.rejects(f.service.run(sourcesRequest(f, 0, id(8), id(9))), diagnostic('leselang_task_changed'));
+  assert.ok(f.calls.every(row => row.type === 'current'));
+  await assert.rejects(f.service.run(sourcesRequest(f, 2)), diagnostic('leselang_task_diagnostic_offset_invalid'));
+  assert.equal(f.calls.filter(row => row.type === 'diagnosticSources').length, 1);
+  await f.unchanged();
+  for (const [patch, code] of [[{ previousJobId: id(4) }, 'leselang_task_changed'], [{ jobId: id(9) }, 'leselang_task_changed'],
+    [{ backendId: 'wrong' }, 'leselang_task_changed'], [{ targetId: 'not-a-uuid' }, 'leselang_task_invalid'],
+    [{ sources: [sourceCounts('bad', -1)] }, 'leselang_task_invalid'], [{ offset: 0 }, 'leselang_task_invalid']]) {
+    const g = await sourcesFixture(t, { receipt: (row, request) => request.type === 'diagnosticSources' ? { ...row, ...patch } : row });
+    await assert.rejects(g.service.run(sourcesRequest(g)), diagnostic(code)); await g.unchanged();
+  }
+  const changed = await sourcesFixture(t, { afterVerify: controls => controls.setJob({ ...planWithProblem(), id: id(5) }) });
+  await assert.rejects(changed.service.run(sourcesRequest(changed)), errorCode('leselang_task_changed'));
+  await changed.unchanged();
+});
+
+for (const [type, setup, requestFor, receipt] of [['diagnosticChanges', changesFixture, changesRequest, difference],
+  ['diagnosticSources', sourcesFixture, sourcesRequest, sourcesReceipt]]) {
+  test('native ' + type + ' discards cancelled or denied reads without changing either plan', native, async t => {
+    const entered = deferred(), pending = deferred(), controller = new AbortController();
+    const f = await setup(t, { query: (request, _, read) => {
+      if (request.type !== type) return read(request);
+      entered.resolve(); return pending.promise;
+    } });
+    const running = f.service.run(requestFor(f), { signal: controller.signal });
+    await entered.promise; controller.abort(); await assert.rejects(running, errorCode('leselang_cancelled'));
+    pending.resolve(receipt());
+    f.controls.setPermitted(false);
+    await assert.rejects(f.service.run(requestFor(f)), errorCode('leselang_task_read_forbidden'));
+    assert.deepEqual(f.calls.map(row => row.type), ['current', type]);
+    assert.deepEqual(f.controls.job, planWithProblem()); await f.unchanged();
+    const revoked = await setup(t, { receipt(row, request, controls) {
+      if (request.type === type) controls.setPermitted(false);
+      return row;
+    } });
+    await assert.rejects(revoked.service.run(requestFor(revoked)), diagnostic('leselang_task_read_forbidden'));
+    await revoked.unchanged();
+  });
+}
+
 const indicesRequest = (f, overrides = {}) => f.input(
-  'fn main(job: string, previous: string, group: string, level: string) = studio.task.diagnostic_indices(job_id: job, previous_job_id: previous, change: group, severity: level)',
+  overrides.path === undefined
+    ? 'fn main(job: string, previous: string, group: string, level: string) = studio.task.diagnostic_indices(job_id: job, previous_job_id: previous, change: group, severity: level)'
+    : 'fn main(job: string, previous: string, group: string, level: string, path: string) = studio.task.source_diagnostic_indices(job_id: job, previous_job_id: previous, change: group, severity: level, source_path: path)',
   { arguments: { job: id(1), previous: id(8), group: 'remaining', level: 'error', ...overrides } });
 const indexReceipt = request => ({ jobId: request.jobId, previousJobId: request.previousJobId,
   backendId: 'org.viento.godot4', targetId: id(3), targetKind: 'project',
-  change: request.change, severity: request.severity, indices: [0] });
+  change: request.change, severity: request.severity, indices: [0],
+  ...(request.sourcePath === undefined ? {} : { sourcePath: request.sourcePath }) });
 const indicesFixture = (t, options = {}) => fixture(t, { job: planWithProblem(),
   query: (request, _, read) => request.type === 'diagnosticIndices' ? indexReceipt(request) : read(request), ...options });
 
@@ -353,6 +422,38 @@ test('native diagnostic navigator binds the requested group and severity to the 
   assert.ok(Buffer.byteLength(full.report.result.value) <= 4096);
   assert.deepEqual(JSON.parse(full.report.result.value).indices, indices);
   await largest.unchanged();
+});
+
+test('native source navigation returns exact paths and whole lists within the VM byte budget', native, async t => {
+  const sourcePath = 'documents/scenes/春 の 海🌊.json';
+  const indices = Array.from({ length: 256 }, (_, i) => i);
+  const f = await indicesFixture(t, { receipt: (row, request) => request.type === 'diagnosticIndices' ? { ...row, indices } : row });
+  const result = await f.service.run(indicesRequest(f, { path: sourcePath }));
+  const { signal, ...query } = f.calls[1];
+  assert.ok(signal instanceof AbortSignal);
+  assert.deepEqual(query, { type: 'diagnosticIndices', jobId: id(1), previousJobId: id(8), change: 'remaining', severity: 'error', sourcePath });
+  assert.deepEqual(JSON.parse(result.report.result.value), { ...indexReceipt(query), indices });
+  assert.ok(Buffer.byteLength(result.report.result.value) <= 4096);
+  assert.deepEqual(result.proposals, []); assert.deepEqual(f.grants, [['studio.task.read']]);
+  await assert.rejects(f.service.run(indicesRequest(f, { path: '文'.repeat(1070) })), diagnostic('leselang_scalar_limit'));
+  assert.deepEqual(f.worldReads, []); await f.unchanged();
+});
+
+test('native source navigation rejects empty or malformed paths before reading and rejects missing or mismatched response paths', native, async t => {
+  const f = await indicesFixture(t);
+  for (const path of ['', '/root/file', '../other', 'doc/./item', 'doc//item', 'C:/root/file', 'doc\\item', 'doc\nitem']) {
+    await assert.rejects(f.service.run(indicesRequest(f, { path })), diagnostic('leselang_task_diagnostic_filter_invalid'));
+  }
+  assert.ok(f.calls.every(row => row.type === 'current')); await f.unchanged();
+  for (const sourcePath of [undefined, 'documents/scenes/Demo.json']) {
+    const changed = await indicesFixture(t, { receipt(row, request) {
+      if (request.type !== 'diagnosticIndices') return row;
+      const { sourcePath: ignored, ...other } = row;
+      return sourcePath === undefined ? other : { ...other, sourcePath };
+    } });
+    await assert.rejects(changed.service.run(indicesRequest(changed, { path: 'documents/scenes/demo.json' })), diagnostic('leselang_task_invalid'));
+    await changed.unchanged();
+  }
 });
 
 test('native diagnostic navigation rejects unsupported filters and tasks before reading the diagnostic list', native, async t => {
@@ -382,23 +483,25 @@ test('native diagnostic navigation rejects stale tasks, changed filters and malf
   await replaced.unchanged();
 });
 
-test('cancelled or denied native navigation never submits a plan or changes the author source', native, async t => {
-  const entered = deferred(), pending = deferred(), controller = new AbortController();
-  const f = await indicesFixture(t, { query: (request, _, read) => {
-    if (request.type !== 'diagnosticIndices') return read(request);
-    entered.resolve(); return pending.promise;
-  } });
-  const running = f.service.run(indicesRequest(f), { signal: controller.signal });
-  await entered.promise; controller.abort(); await assert.rejects(running, errorCode('leselang_cancelled'));
-  pending.resolve(indexReceipt(f.calls[1]));
-  f.controls.setPermitted(false);
-  await assert.rejects(f.service.run(indicesRequest(f)), errorCode('leselang_task_read_forbidden'));
-  assert.deepEqual(f.calls.map(row => row.type), ['current', 'diagnosticIndices']);
-  assert.deepEqual(f.controls.job, planWithProblem()); await f.unchanged();
-  const revoked = await indicesFixture(t, { receipt(row, request, controls) {
-    if (request.type === 'diagnosticIndices') controls.setPermitted(false);
-    return row;
-  } });
-  await assert.rejects(revoked.service.run(indicesRequest(revoked)), diagnostic('leselang_task_read_forbidden'));
-  await revoked.unchanged();
-});
+for (const filters of [{}, { path: 'documents/scenes/demo.json' }]) {
+  test('cancelled or denied navigation preserves the task and author source ' + (filters.path ? 'with a path' : 'without a path'), native, async t => {
+    const entered = deferred(), pending = deferred(), controller = new AbortController();
+    const f = await indicesFixture(t, { query: (request, _, read) => {
+      if (request.type !== 'diagnosticIndices') return read(request);
+      entered.resolve(); return pending.promise;
+    } });
+    const running = f.service.run(indicesRequest(f, filters), { signal: controller.signal });
+    await entered.promise; controller.abort(); await assert.rejects(running, errorCode('leselang_cancelled'));
+    pending.resolve(indexReceipt(f.calls[1]));
+    f.controls.setPermitted(false);
+    await assert.rejects(f.service.run(indicesRequest(f, filters)), errorCode('leselang_task_read_forbidden'));
+    assert.deepEqual(f.calls.map(row => row.type), ['current', 'diagnosticIndices']);
+    assert.deepEqual(f.controls.job, planWithProblem()); await f.unchanged();
+    const revoked = await indicesFixture(t, { receipt(row, request, controls) {
+      if (request.type === 'diagnosticIndices') controls.setPermitted(false);
+      return row;
+    } });
+    await assert.rejects(revoked.service.run(indicesRequest(revoked, filters)), diagnostic('leselang_task_read_forbidden'));
+    await revoked.unchanged();
+  });
+}

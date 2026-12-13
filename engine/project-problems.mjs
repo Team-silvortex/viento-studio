@@ -45,9 +45,9 @@ const text = (value, maximum, empty = false) => typeof value === 'string'
 const identity = (value, empty = false) => text(value, 160, empty) && !/[\u0000-\u001f\u007f]/.test(value);
 const pointer = value => text(value, 2048, true) && (value === '' || value.startsWith('/'));
 const revision = value => typeof value === 'string' && (value === '' || /^sha256:[a-f0-9]{64}$/.test(value));
-const sourcePath = value => text(value, 4096, true) && (value === '' || !value.includes('\\')
+export const isDiagnosticSourcePath = value => text(value, 4096) && !value.includes('\\')
   && !/[\u0000-\u001f\u007f]/.test(value) && !/^[a-z]:/i.test(value)
-  && !value.split('/').some(part => !part || part === '.' || part === '..'));
+  && !value.split('/').some(part => !part || part === '.' || part === '..');
 
 function taskSnapshot(input) {
   const value = record(input, taskKeys);
@@ -60,7 +60,7 @@ function taskSnapshot(input) {
 function rowSnapshot(input, index, indexed) {
   const value = record(input, indexed ? ['index', ...rowKeys] : rowKeys, ['sourceRange']);
   if (indexed && value.index !== index || !text(value.code, 160) || !severities.includes(value.severity)
-    || !text(value.messageKey, 2000) || !text(value.detail, 8192, true) || !sourcePath(value.sourcePath)
+    || !text(value.messageKey, 2000) || !text(value.detail, 8192, true) || (value.sourcePath !== '' && !isDiagnosticSourcePath(value.sourcePath))
     || !pointer(value.propertyPath) || !revision(value.sourceRevision)) throw invalid();
   let sourceRange;
   if (Object.hasOwn(value, 'sourceRange')) {

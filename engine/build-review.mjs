@@ -19,3 +19,19 @@ export function matchesBuildReview({ body, kind, path, jobId, backend }, state) 
   return /^sha256:[0-9a-f]{64}$/.test(plan?.snapshotId) && (plan.kind ?? 'scene2d') === kind
     && (kind !== 'project' || Boolean(plan.entrySceneId && plan.entrySceneId === target.entrySceneId));
 }
+
+// Reopening a finished report is stricter than polling a running review.
+// Every row matters because the editor retains the whole filtered order.
+// Logs and output references may differ between compact and full status.
+export function matchesReviewedReport(review, previous, state) {
+  const job = state?.job;
+  if (state?.selectionCurrent !== true || !Array.isArray(state.scenes) || !previous || previous.id !== review.jobId
+    || !['failed', 'succeeded'].includes(previous.status) || job?.status !== previous.status
+    || previous.kind !== 'plan' || previous.diagnosticsIncomplete || job.diagnosticsIncomplete
+    || !Array.isArray(previous.diagnostics) || !previous.diagnostics.length
+    || previous.previousPlanJobId !== job.previousPlanJobId
+    || !matchesBuildReview(review, state)) return false;
+  return canonicalJson(previous.selection) === canonicalJson(job.selection)
+    && canonicalJson(previous.plan) === canonicalJson(job.plan)
+    && canonicalJson(previous.diagnostics) === canonicalJson(job.diagnostics);
+}

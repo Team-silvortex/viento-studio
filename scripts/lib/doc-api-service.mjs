@@ -143,9 +143,11 @@ function createDocumentService(options = {}) {
       if (request.type === 'current') return projectBuild.currentTask();
       if (request.type === 'diagnostic') return projectBuild.readDiagnostic(request.jobId, request.index);
       if (request.type === 'diagnosticChanges') return projectBuild.readDiagnosticChanges(request.jobId, request.previousJobId);
+      if (request.type === 'diagnosticSources') return projectBuild.readDiagnosticSources(request.jobId, request.previousJobId);
       if (request.type === 'diagnosticIndices') {
-        const { jobId, previousJobId, change, severity } = request;
-        return projectBuild.readDiagnosticIndices(jobId, { previousJobId, change, severity });
+        const { jobId, previousJobId, change, severity, sourcePath } = request;
+        return projectBuild.readDiagnosticIndices(jobId, { previousJobId, change, severity,
+          ...(sourcePath === undefined ? {} : { sourcePath }) });
       }
       if (request.type !== 'summary' && request.type !== 'logs') throw new TypeError('Invalid trusted task inspection.');
       return projectBuild.readOutput({ jobId: request.jobId, logAfter: request.logAfter ?? 0, eventAfter: 0,

@@ -11,7 +11,7 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-Source **0.3.7** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
+Source **0.3.8** has **32 saved-World VM operations: 23 reads, six pure parameter edits, and three proposal operations**. The original sixteen signatures/grants remain unchanged; four menu-directory reads, two pure menu edits and one saved-source location read are added. The source-location slice preserves its preceding 22 signatures; three later project-capability reads preserve all preceding 23 signatures and grants. The menu state-value edit appends one pure operation while retaining the preceding 26 signatures/grants and the independent task scope. Two generic scalar parameter edits then append operations 28–29 while preserving the preceding 27 signatures/grants. Two first-physics directory reads and one separately granted physics creation proposal then append operations 30–32, preserving all preceding 29 signatures/grants. Studio domain commands are not all mapped.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Source **0.3.7** has **32 saved-World VM operations: 23 reads, six pure paramete
 | First scene physics | Saved creation status and named target pages; one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
 | Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
-| Observe host tasks | Independent current-task, state/retention and bounded log reads | Task start/cancel, raw event bodies, complete runtime/build results |
+| Observe host tasks | Current task, retention, logs, individual diagnostics, plan comparisons, [counts by file](#read-changes-by-file) and [indices by file](#filter-diagnostic-indices-by-source-file) | Task start/cancel, raw event bodies, complete runtime/build results |
 | Observe player progress | Three separately granted reads of a committed slot, including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery, run control and GUI commands |
 | Assemble, validate, deliver | Saved identity, source location and [applicable actions](OBJECT_ACTIONS.md#read-through-lese) | Input-map creation/update, assembly publication, build plan/run, export/delivery |
 | Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
@@ -50,7 +50,7 @@ Three reads share `project.capabilities` through the saved-World port: `studio.p
 
 ## Host-task read scope
 
-Source 0.3.5 introduced three independent task reads. Source 0.3.7 adds individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
+Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. Source 0.3.8 adds two file queries, bringing the total to eight. The six earlier signatures are unchanged. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
 
 | Typed task operation | Result | Boundaries |
 | --- | --- | --- |
@@ -59,7 +59,9 @@ Source 0.3.5 introduced three independent task reads. Source 0.3.7 adds individu
 | `studio.task.logs(job_id, offset)` | JSON String containing one validated output receipt | At most 256 UTF-16 log units; events disabled; complete JSON within 4 KiB |
 | `studio.task.diagnostic(job_id, index)` | JSON String describing one diagnostic and the original target | Current completed plan or build, zero-based index 0–255 within the diagnostic count, complete JSON within 4 KiB |
 | `studio.task.diagnostic_changes(job_id, previous_job_id)` | JSON String with both job IDs, backend, target ID and kind, counts and grouped indices | Two consecutive complete plan reports for the same saved target. At most 256 rows per report and 4 KiB per result |
+| `studio.task.diagnostic_sources(job_id, previous_job_id, offset)` | JSON String with counts grouped by source path and a continuation offset | Consecutive plans only. Up to 16 complete rows per page within the 4 KiB limit. |
 | `studio.task.diagnostic_indices(job_id, previous_job_id, change, severity)` | JSON String with identity, filters and ordered current indices | Completed plan or build, up to 256 indices and 4 KiB per result. Change groups require comparable plans. |
+| `studio.task.source_diagnostic_indices(job_id, previous_job_id, change, severity, source_path)` | The same receipt plus `sourcePath` | One exact relative path from a diagnostic. The same task, comparison and size limits apply. |
 
 Submit this request to `/api/leselang/run`.
 
@@ -98,6 +100,35 @@ For an earlier report ordered as color, speed and a new one ordered as size, col
 
 The read uses `studio.task.read`. It cannot reopen earlier tasks, return historical source text or run a plan. The service rejects a replaced job, stale predecessor, incompatible target, incomplete report or revoked grant. Canceling the read leaves the plan alone. See [comparison rules](PROJECT_BUILD.md#compare-consecutive-plan-reports) and [native and browser results](test-results/build-diagnostic-changes/README.md).
 
+### Read changes by file
+
+Use the same `expectedJobId` and arguments as the [plan comparison](#compare-two-plans-through-lese). The first page starts at zero.
+
+```lese
+fn main(job: string, previous: string) = studio.task.diagnostic_sources(job_id: job, previous_job_id: previous, offset: 0)
+```
+
+The response identifies the same job pair, backend and target. Each row in `sources` has a `sourcePath` and three integer counts, `resolved`, `remaining` and `added`. The empty path groups problems that have no file. Paths with current problems appear in first-occurrence order, followed by paths found only in the resolved history. Include all three groups when checking the totals, even for a file that no longer has current issues.
+
+`total` counts file groups across pages. Pass the returned `nextOffset` as the integer `offset` until it is `null`. A page has at most 16 rows and may end earlier for long paths. If one row cannot fit in the 4 KiB JSON result, the read returns `leselang_scalar_limit`. It never shortens a path. An offset equal to `total` returns an empty final page. Negative offsets and values beyond `total` are rejected.
+
+Use [indices for one file](#filter-diagnostic-indices-by-source-file) to inspect current locations. The counts cover all rows, including entries that cannot be opened. Reading a page needs only `studio.task.read` and leaves the saved files and running tasks untouched. [Browser and Rust VM evidence](test-results/build-diagnostic-files/README.md) covers the same assembly before and after a repair.
+
+### Follow a file count
+
+To reproduce [opening a count in Studio](PROJECT_BUILD.md#open-a-count-and-return-to-your-filters), keep the same job pair and `expectedJobId` throughout the read.
+
+1. Choose a `sources` row from `studio.task.diagnostic_sources` with a nonempty `sourcePath` and a positive `added` or `remaining` count.
+2. Pass that path and group to `studio.task.source_diagnostic_indices`. Use `severity: "all"` to include every severity.
+
+```lese
+fn main(job: string, prior: string, group: string, path: string) = studio.task.source_diagnostic_indices(job_id: job, previous_job_id: prior, change: group, severity: "all", source_path: path)
+```
+
+3. Read each returned index with `studio.task.diagnostic` on the current job. A single match can have index `1` or higher. Counts include rows without a saved revision, so there may be fewer navigable indices than issues. Resolved counts refer to the earlier report and have no current index.
+
+These calls use the existing `studio.task.read` grant. Search, focus and restoring a previous filter selection stay in the editor. [Browser and Rust VM results](test-results/build-diagnostic-counts/README.md) cover both groups and two files with the same field.
+
 ### Read navigable diagnostic indices
 
 For the same job IDs as the [comparison request](#compare-two-plans-through-lese), this program returns new errors with a saved source location.
@@ -115,11 +146,50 @@ fn main(job: string, previous: string) = studio.task.diagnostic_indices(job_id: 
 
 The result includes `jobId`, `previousJobId`, `targetId`, `targetKind`, `backendId`, `change`, `severity` and `indices`. The zero-based indices keep report order and separate duplicate occurrences. Pass each index to `studio.task.diagnostic` against the same job. An empty list is a valid result. A replaced task or missing comparison rejects the request.
 
+To [return to the same report](PROJECT_BUILD.md#return-to-the-same-report), check both the task and the original saved project. Under `host-task`, pin the host request to the original `expectedJobId` for `studio.task.current()` and read the row with `studio.task.diagnostic`. Under `object-actions`, call `studio.object.build_review` for the original target with `expectedWorldId` and `expectedRevision` from the row’s `selection`. Compare the returned selection with the original. Discard the prepared request. These separate reads use `studio.task.read` and `studio.world.read`. A task can remain readable after a sibling file changes. The original World check then fails. [Native and editor checks](test-results/build-diagnostic-return/README.md) exercise this case.
+
+When the host rechecks a plan, reuse `change` and `severity` with the **new** job ID. For a change group, use the new report’s `previousPlanJobId` as `previous_job_id`. An issue counted as `added` on one pass can appear under `remaining` on the next. Read the new indices even when the selection and revision are identical. Reusing an expired current job or comparing nonadjacent jobs is rejected. [Recheck examples and results](test-results/build-diagnostic-recheck/README.md) cover both cases.
+
 The host grants `studio.task.read` and returns no document text. The [editor](PROJECT_BUILD.md#navigate-filtered-problems) also supports localized text search, cursor movement and keyboard shortcuts. Those actions belong to the view. The VM cannot move the editor caret or dispatch a job. See [verified navigation](test-results/build-diagnostic-navigation/README.md).
+
+### Filter diagnostic indices by source file
+
+Supply the complete `sourcePath` from a diagnostic as `path`. The following program selects the remaining errors in one assembly member. Set `expectedJobId` to the current job and supply its `previousPlanJobId` as `prior`.
+
+```lese
+fn main(job: string, prior: string, path: string) = studio.task.source_diagnostic_indices(job_id: job, previous_job_id: prior, change: "remaining", severity: "error", source_path: path)
+```
+
+For a single report, use `change: "all"` and `previous_job_id: ""`. To include all files, use `studio.task.diagnostic_indices`. An empty `source_path` is invalid. Paths are case sensitive, relative to the project and compared literally. The operation reads only task rows in memory. It does not open a file, verify its current contents or start a review.
+
+The receipt echoes `sourcePath` and returns original zero-based indices. With identical errors in `documents/scenes/demo.json` and `documents/scenes/audio.json`, the second member can return `[1]` even when it has just one match. Pass `1` to `studio.task.diagnostic` for that job. An empty array means there are no matching navigable rows. The 4 KiB VM limit applies to the complete serialized response, including the path. An oversized result is rejected in full. [Browser and Rust VM verification](test-results/build-diagnostic-source/README.md) covers both members and a repair that clears one file.
+
+### List files with navigable matches
+
+For a comparable pair of plans, page through `studio.task.diagnostic_sources` in the order returned. For each nonempty path with current issues, call `studio.task.source_diagnostic_indices` with the desired severity and change. Use the same current job throughout. The index call takes the predecessor for `added` and `remaining`, and an empty predecessor for `all`.
+
+Keep files with nonempty index lists in table order. Read a location with `studio.task.diagnostic` using its original index. After a repair, obtain a fresh pair of reports before repeating the walk. A diagnostic in the second file can move from index `1` to `0` when the first file clears.
+
+These existing reads use `studio.task.read`. The [editor](PROJECT_BUILD.md#move-between-matching-files) also supports localized search and displays rows without a saved revision. Those rows have no navigable indices. File selection, cycling and keyboard focus are local to the view. [Rust VM and browser checks](test-results/build-diagnostic-file-steps/README.md) cover both files and the subsequent repair.
+
+For the [source editor’s file buttons](PROJECT_BUILD.md#visit-another-file-from-the-source-editor), take the first navigable index in each retained file. The next and previous destinations are neighbors in that file order, with wraparound. The current problem can be any eligible row in its file.
+
+Use `studio.task.diagnostic` with the destination’s original index to check its path, revision and reported range. A host that applies a keyword filter must intersect the rows with that filter before choosing the first eligible row. The VM leaves the caret and GUI filters under editor control. [Verification](test-results/build-diagnostic-editor-files/README.md) compares task reads with the shared destination calculation and the browser’s source selections.
+
+### Continue after a saved repair
+
+A host can reproduce the [editor’s recommendation](PROJECT_BUILD.md#continue-after-a-repair) with the existing `studio.task.read` grant. The VM reads the reports. The host keeps the author’s choice and controls navigation.
+
+1. While the original job is current, retain the selected diagnostic index and the ordered `code`, `sourcePath` and `propertyPath` values for **every** occurrence. Use `studio.task.diagnostic` for each row. The old job expires when the next one starts.
+2. After a successful save and an explicit recheck, call `studio.task.diagnostic_changes` with the new and original job IDs. Stop if the plans cannot be compared. Read every new diagnostic under the new job ID.
+3. Obtain eligible current indices with `studio.task.diagnostic_indices` or `studio.task.source_diagnostic_indices`. Apply any host search to that subset. Pass the two complete row lists, original index and eligible indices to [`diagnosticContinuation`](../engine/build-diagnostic-changes.mjs).
+4. The result is empty or identifies a current index and a reason (`unresolved`, `remaining` or `added`). Use only the new revision and range. Discard the choice if the job changes.
+
+Pairing happens before filtering so that hidden duplicates still count. The [native worker checks](test-results/build-diagnostic-continuation/README.md) cover changed offsets, surviving issues, a cleared file and an expired job. No new operation or write permission is required.
 
 ## Object action read scope
 
-Source 0.3.7 adds two reads alongside the three existing registries. The pinned SDK accepts 32 declarations per registry, all used by the default World surface. The separate `object-actions` registry exposes `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string` under `studio.world.read`. Existing World, host-task and game-progress signatures stay unchanged.
+Source 0.3.7 introduced two reads alongside the three existing registries. The pinned SDK accepts 32 declarations per registry, all used by the default World surface. The separate `object-actions` registry exposes `studio.object.actions(object_id: string) -> string` and `studio.object.build_review(object_id: string) -> string` under `studio.world.read`. Existing World, host-task and game-progress signatures stay unchanged.
 
 [CLI and HTTP examples](OBJECT_ACTIONS.md#read-through-lese) use a saved object ID and verify the World and source revisions. The actions result contains ordered outputs and [scene authoring availability](OBJECT_ACTIONS.md#scene-authoring-without-build). The same seven command and reason pairs appear in HTTP, CLI and native worker results for saved Scene2D objects, including when Build is disabled. Documents and assemblies return an empty `authoring` list. This read exposes no new write operation or permission. Discovery checks no tool version, starts no job and issues zero proposals. The host rejects `allowProposals` in this scope. The console continues to use the default World registry.
 
@@ -129,7 +199,7 @@ For [selected build review](OBJECT_ACTIONS.md#review-the-selected-build), `studi
 
 ## Game-progress read scope
 
-Source 0.3.6 adds an independent **three-operation** `game-progress` registry: `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The existing **32 saved-World operations and three host-task reads** keep their own registries and grants; this is not a combined 38-operation catalog or new global capacity limit.
+Source 0.3.6 adds an independent **three-operation** `game-progress` registry: `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The 32 saved-World operations and the [eight task reads in 0.3.8](#host-task-read-scope) have separate registries and grants.
 
 The document service enables the scope only when trusted host options bind `gameProgress: {profile, dataRoot?}`. Ordinary startup grants none. Alternatively, use the independent CLI with `--scope game-progress --progress-profile /absolute/profile.json`, optional `--data-root /absolute/player-data`, and `--catalog` or `--source /absolute/program.lese`. A program cannot select paths, another identity or a grant. Exact game/assembly/slot/content identity and inspection revision are checked at entry, callbacks and final verification; `--expected-revision missing` means an absent save, never any unreadable state. Only a ready snapshot exposes keys/typed scalar values; summary retains protected diagnostics.
 

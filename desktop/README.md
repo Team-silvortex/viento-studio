@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-Current source is **0.3.7**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
+Current source is **0.3.8**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
 
 ## Host and data
 
