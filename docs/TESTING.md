@@ -77,6 +77,42 @@ The service tests use a substitute encoder for cancellation, conflicts, cleanup 
 
 ## Mainline editor and Lese
 
+For the [assembly and input-map round trip](test-results/editor-input-map/README.md), configure the Rust Studio core and Lese worker first. The browser test initializes a temporary blank project. Use the resulting project directly for the Godot check on Linux with Xvfb.
+
+```sh
+node --test --test-concurrency=2 scripts/tests/assembly-input-map-*.test.mjs \
+  scripts/tests/project-input-map-{host,ui}.test.mjs scripts/tests/project-assembly-ui.test.mjs \
+  scripts/tests/leselang-assembly-input-map-return.test.mjs
+out=$(mktemp -d /tmp/viento-input-map.XXXXXXXX)
+VIENTO_CREATE_MENU_INPUT_RETURN=1 VIENTO_CREATE_MENU_OUTPUT="$out/editor" \
+  node scripts/tests/scene-behavior-create-menu-smoke.mjs /path/to/chrome
+VIENTO_GODOT_BIN=/path/to/godot xvfb-run -a -s '-screen 0 1580x900x24' \
+  node scripts/tests/menu-target-authoring-native-smoke.mjs "$out/editor" "$out/native"
+```
+
+Check that the first cancellation keeps the original assembly. After saving the new document, return and choose it explicitly. Compare the selected document ID with the saved assembly and the Lese source location for `/actions`. Both engine runs should observe presses and releases of P and R.
+
+For [opening an existing document](test-results/editor-source/README.md), use Node and Chrome.
+
+```sh
+node --test scripts/tests/editor-source-lifecycle.test.mjs scripts/tests/editor-read-host.test.mjs \
+  scripts/tests/editor-runtime.test.mjs scripts/tests/editor-index-refresh.test.mjs
+node scripts/tests/editor-workflow-smoke.mjs /path/to/chrome
+```
+
+The browser driver supplies an older response for one preview in a temporary project. The **Edit** button reads the real file. Check the text, revision and clean state at the first focus event. Continue through the save conflicts, reload and reopen. The controlled tests hold the earlier read open while replacing the directory row and starting a second read.
+
+For [interrupted source navigation](test-results/editor-navigation/README.md), run these checks with the local core, Rust Lese worker and Chrome.
+
+```sh
+node --test scripts/tests/editor-navigation.test.mjs scripts/tests/source-location-ui.test.mjs \
+  scripts/tests/build-repair-ui.test.mjs scripts/tests/editor-source-lifecycle.test.mjs scripts/tests/editor-index-refresh.test.mjs
+node scripts/tests/world-build-cross-source-smoke.mjs
+node scripts/tests/world-build-repair-cycle-smoke.mjs
+```
+
+Hold the response for a second lookup of the same field. Tab must unlock the problem row while the reply is still pending. Check the original selection and diagnostic after returning, then open the previous file. The controlled tests also delay a draft digest and a cross-file read. The editor workflow checks the reloaded text after exiting and reopening.
+
 For [scene tools and the source editor](test-results/editor-scene/README.md), start with the local Rust core and Chrome. Set `VIENTO_GODOT_BIN` to the absolute path of Godot for the final command.
 
 ```sh
@@ -197,6 +233,8 @@ For the [full platformer](test-results/full-blank-platformer/README.md) with [na
 For the [course loop](test-results/platformer-course/README.md), use the three `platformer-course-*.mjs` drivers. The editor starts from the retained motion workspace. A separate native worker proposal and a desktop archive import each verify the saved behavior. Use the project smoke for the second destination scene. The finite physics replay targets a single scene.
 
 Follow the [interrupted-save and relaunch checks](test-results/game-progress-recovery/README.md) for the Linux CLI, native Lese reads and windowed Continue. Use disposable slots for both sides of the rename. Verify unchanged author and frozen inputs.
+
+For [Build and source session checks](test-results/build-review-session/README.md), run `build-review-session.test.mjs`, `build-repair-ui.test.mjs`, `project-build-ui.test.mjs` and `project-module-boundaries.test.mjs` from `scripts/tests/` with `node --test`. Interrupt each lookup, repeat a review against unchanged bytes and refresh after cancellation. Check that only the live attempt can update the source status or move focus. The browser drivers and native prerequisites are listed in the acceptance record.
 
 Run [the four-scene repair cycle](test-results/game-progress-recovery/README.md#four-scene-repair-cycle) with a protocol 4 worker. Distinguish repeated filenames by full document path and follow each saved change back to the same assembly until no issue remains.
 

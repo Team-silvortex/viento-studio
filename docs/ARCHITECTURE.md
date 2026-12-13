@@ -3,7 +3,7 @@
 
 Viento Studio connects **definitions → projections → scene implementation → assembly/build → project delivery**, with author source and stable metadata at the center. This document explains ownership, data flow, and extension boundaries. Use [Project workflow](PROJECT_WORKFLOW.md) for operations, the [portable engine API](../engine/README.md) for interfaces, and [Studio modules](STUDIO_MODULES.md) for GUI composition.
 
-Source is **0.4.0**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. The locally verified **0.2.0 Linux** installation does not establish installation of newer features. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
+Source is **0.4.1**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. The locally verified **0.2.0 Linux** installation does not establish installation of newer features. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
 
 The current priority is a usable end-to-end creation paradigm. A future ns-nova native Studio replaces JS/Node/Web/Tauri implementations. What survives is author meaning, stable identity, command effects, provenance/revision, build/session/delivery contracts, and acceptance fixtures—not DOM state, implementation language, or HTTP routes. Maintaining two permanent GUIs or a permanent JS platform is not the goal. See [progressive native ownership](#progressive-native-ownership) and [ADR 0009](adr/0009-progressive-native-studio.md) for the current migration decision; [ADR 0008](adr/0008-native-nuis-and-bootstrap-runtime.md) and the [long-term design](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎) retain the original direction.
 
@@ -237,6 +237,16 @@ The [mobile entry point](../mobile/editor.js) waits for startup and recovery bef
 
 See [module assembly](STUDIO_MODULES.md#view-ports-and-diagnostics) and [lifecycle checks](test-results/lifecycle-architecture/README.md).
 
+### Opening an existing document
+
+A directory preview can show indexed text while the source loads. **Edit** always requests the file again. The [source coordinator](../engine/editor-source.mjs) checks the project generation, editor session, selected row and source path before accepting a reply. Replacing a row releases the waiting editor even when the path is unchanged and the old request has not finished. A late reply cannot unlock the next read or change its status.
+
+The [source cache](../engine/editor-source-cache.mjs) keeps exact author text with the revision from the same read. Empty text is valid. The display fallback and the catalog timestamp cannot authorize a save. The coordinator installs the text and baseline before the [source view](../web/modules/app-editor-source.js) gives the editor focus. Typing from the first focus event therefore belongs to the new draft.
+
+**Reload** in a save conflict checks the original draft and the latest file revision before replacing any input. A cancelled or superseded reload keeps the draft. A successful reload installs the accepted text for display on exit, even on the first conflict. Normal reads leave structured document cards intact. A confirmed creation publishes its own directory row, count and cards before the index refresh starts. Navigation uses its own read channel and checks the same reply format before selecting a range.
+
+See [source lifecycle checks](test-results/editor-source/README.md) for the browser workflow and controlled late responses.
+
 ### Scene tools and the source editor
 
 Scene tools can inspect source, select a field or propose a draft change. The [module bindings](../engine/editor-module-ports.mjs) give each tool only the callbacks for its job. The read-only 3D preview receives a path, text and a token. [Navigation](../engine/editor-scene-navigation.mjs) recalculates the UTF-16 range from the selected instance and checks the editor again before moving focus. A 3D authoring tool also needs the revisions of the saved baseline and the live draft.
@@ -413,6 +423,26 @@ Saved source/registration → barriers/revision recheck/resource freeze
 Operations/platform/plans/capabilities and host implementation trust are independent. Generator `backend.sha256`, `executionAdapter`, tool version/binary digest, and every inventory byte must match. Legacy compatibility is explicit; never switch backends silently. Godot offers declared headless/window/capture; Bevy data imageless ECS; Bevy Rust separately compiles frozen TXT using temporary `--locked --offline` Cargo. Author language is not a sandbox. No embedded viewport/offscreen/GPU/native backend exists. See [Middleware](BACKEND_MIDDLEWARE.md), [Bevy](BEVY_BACKEND.md).
 
 Saved preview has an independent lifecycle with frozen model/short-lived image bytes. `sceneEditing`, source locations, organization are preview sidebands, not executable plan/save grants. One-source `captureSceneDraftPreview` limits **128 KiB UTF-8**, SHA-256 baseline, clones observation/rederives; no executable snapshot. Failure preserves last valid view with provenance; build still reads disk.
+
+### Review, repair and source navigation
+
+The [navigation session](../engine/editor-navigation-session.mjs) owns the loading indicator and checks which editor still owns a draft. It advances the document session when the verified source opens. Starting a lookup keeps the current source token, so an interrupted same-file read leaves the search, selection and diagnostic attached. An open problems report retains its return action during that lookup. Changing the editing session or source revision still retires it.
+
+The [navigator](../engine/editor-navigation.mjs) verifies content and maps source ranges. Its [read slot](../engine/editor-reads.mjs) lets the caller stop waiting for a cancelled read or digest, including a cross-file preflight. A late response cannot unlock a second request. A transport may finish later. The [navigation view](../web/modules/app-editor-navigation.js) translates notices, restores the previous status and hands focus back after the dialog closes. These lookups have no write or build port.
+
+See [interrupted lookup checks](test-results/editor-navigation/README.md).
+
+A scene or assembly can be the review target while a different document is open for repair. Three portable modules keep the original target separate from the current file. They run in the editor process and take host callbacks for reads, selection and focus.
+
+| Owner | Decisions | Host boundary |
+| --- | --- | --- |
+| [Build review](../engine/build-review-session.mjs) | Bind the plan to the saved selection, backend and acknowledged job. Compare adjacent reports. Consume a saved-row hint and the completion callback once. | The Build window sends requests, checks the active window and shows the result. The author decides whether to enter Build and run. |
+| [Report navigation](../engine/build-report-navigation.mjs) | Check the original task and row, serialize file steps and report returns, and advance the cursor only after a confirmed source open. | The problems view supplies filtered indices and file destinations. The host fetches status and opens the report or source. |
+| [Source repair](../engine/build-repair-session.mjs) | Track the saved revision and each attempt independently. Resolve the original target against the current directory and request its available actions. | The source editor owns Save. The repair panel translates messages, handles shortcuts and restores focus. |
+
+F8 validates the destination row. Returning to a pinned report or stepping between its files also refreshes all saved inputs, including sibling scenes. A successful file switch ends the old editor session. Its read guard expires at selection while the report guard still covers the new row and focus. An interrupted plan can have no comparison baseline and still deliver one completion.
+
+See [author workflow](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and [session checks](test-results/build-review-session/README.md).
 
 ### Generated projects and frozen builds
 
@@ -599,11 +629,20 @@ The earlier [first collection task](FIRST_2D_COLLECTION.md) exercised these boun
 
 ### Assembly draft and new input-map continuation
 
-Assembly and input-map controllers retain separate drafts and save owners. The GUI coordinator suspends the current assembly settings, opens the existing input-map editor in explicit new-document mode, and records only that an ordinary source draft was prepared. Return waits for a clean, idle editor and rereads the saved catalog. It does not hold a World write lock, publish an assembly, select the newly saved map or navigate to an old main-editor document on cancellation.
+Four portable modules coordinate this round trip. The [Studio wiring](../web/modules/app-studio-assembly.js) connects them through callbacks.
 
-An explicit return rereads the assembly catalog and validates the continuation's workspace/session/source ownership before restoring title, location/type, ordered members, entry and the original map choice. The new saved map is a catalog candidate only; the previous assembly approval is revoked. Failure preserves the pending settings. Existing input-map validation, ordinary document Save and the assembly service's fresh revision/dependency checks remain authoritative. The continuation is in-memory, with no new persisted format, transaction or runtime protocol.
+| Owner | Scope |
+| --- | --- |
+| [Document editor](../engine/editor-input-map.mjs) | Separates **Edit** from **Create**, validates the reviewed destination and returns changes to the current source draft. Ordinary Save owns publication. |
+| [Return coordinator](../engine/assembly-input-map-return.mjs) | Holds a private ticket, the original workspace ID and the state of one return attempt. The [panel](../web/modules/app-assembly-input-map-return.js) receives button availability and a message. |
+| [Build selection](../engine/project-build-assembly-return.mjs) | Reopens the original target and checks its ID, kind, source path and availability after a fresh directory read. An empty initial target is valid. |
+| [Assembly editor](../engine/project-assembly-return.mjs) | Keeps a detached copy of the form and its saved baseline. Checks the fresh catalog against the original members, document type, source and selected map. Restores the form without reusing an earlier review. |
 
-No DOM operation is exposed to Lese. Its then-current 27 saved-World operations and three task reads retain their signatures/grants; ordinary saved-map identity and `/actions` source-location reads can be verified through the real Rust VM. Input-map/assembly publication remains a control gap, not an implicit third publisher. See [author steps](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft), [control boundaries](LESELANG_CONTROL.md#incremental-assistant-integration) and [scoped evidence](test-results/assembly-input-map-return/README.md).
+A successful map save can advance the World revision. It adds a candidate to the catalog. The author still chooses the map, reviews the assembly and saves it separately. Cancelling the picker preserves the previous choice. A failed save leaves the map in the source editor.
+
+Each explicit return captures the current clean editor. A change of source, project or editing permission observed during a read retires that attempt, even if the old values reappear. The coordinator allows its own directory reads while unrelated work blocks return. Failed checks preserve the private ticket for another attempt. Once the assembly accepts the form, the two callers consume their tickets even if focus moves immediately afterwards. Closing Studio loses these in-memory settings.
+
+See [author steps](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft), [Lese scope](LESELANG_CONTROL.md#incremental-assistant-integration), [round-trip checks](test-results/editor-input-map/README.md) and the [original walkthrough](test-results/assembly-input-map-return/README.md).
 
 <a id="动画创作状态表与运行观察"></a>
 ## Animation authoring, state tables, and observation

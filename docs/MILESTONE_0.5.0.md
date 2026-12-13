@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](MILESTONE_0.5.0.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-13. The source version is 0.4.0. The last locally accepted Linux installation is 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
+These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-13. The source version is 0.4.1. The last locally accepted Linux installation is 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
 
 ## Two reference games
 

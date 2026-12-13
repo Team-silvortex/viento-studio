@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createObjectActions } from '../../engine/object-actions.mjs';
+import { createBuildRepairSession } from '../../engine/build-repair-session.mjs';
 import { resolveBuildRepairTarget } from '../../engine/build-repair.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
@@ -49,7 +50,7 @@ async function fixture(acceptReview = () => true) {
   const calls = [], reviews = [];
   let language = 'zh-CN', repaint, clears = 0;
   const h = await dialogHarness('app-build-repair', {
-    resolveBuildRepairTarget, t: (...args) => formatMessage(language, ...args),
+    t: (...args) => formatMessage(language, ...args),
     onLanguageChange(callback) { repaint = callback; },
     fetchJsonApiRequest(url, options) { const waiting = deferred(); calls.push({ url, options, ...waiting }); return waiting.promise; },
   });
@@ -392,6 +393,26 @@ test('back to problems returns the exact row without a new plan and keeps the di
   assert.equal(request.isCurrent(), false); assert.equal(h.panel.hidden, true);
 });
 
+test('cancelling a location lookup in the open report keeps its return and filter handoff', async () => {
+  const h = await fixture();
+  let report;
+  const back = reportLink(h, (_, options) => { report = options; return true; });
+  back.click();
+  await flushDialogs();
+  h.update({ busy: true, locating: true, interaction: 2 });
+  assert.equal(back.disabled, true);
+  assert.equal(report.isCurrent(), true);
+  assert.equal(report.leave(), false);
+  report.focus(null);
+  h.update({ busy: false, locating: false });
+  report.focus({ indices: [1], files: fileOrder, moveFile: assert.fail });
+  assert.equal(h.document.activeElement, back);
+  assert.equal(h.element('sourceFileSteps').hidden, false);
+  h.update({ busy: true, locating: true, session: 2 });
+  assert.equal(report.isCurrent(), false);
+  assert.equal(h.panel.hidden, true);
+});
+
 test('saved, stale or rechecked sources cannot reopen the original report', async () => {
   const h = await fixture(), navigation = { indices: [1, 4], files: fileOrder, moveFile: assert.fail };
   const back = reportLink(h, assert.fail, navigation, rev('f')), files = h.element('sourceFileSteps');
@@ -454,4 +475,102 @@ test('a failed step allows an independent return, while a stale report retires b
     assert.equal(h.launch.disabled, false); assert.equal(h.calls.length, 0);
     assert.equal(h.reviews.length, 0); assert.equal(reads, 1);
   }
+});
+
+test('editing gestures supersede either read of a recheck without consuming the saved row', async () => {
+  for (const duringActions of [false, true]) {
+    const h = await fixture();
+    const row = { ...diagnostic, index: 1, count: 2 };
+    h.host.begin({ diagnostic: row, targetPath, title: 'Two rooms' }); h.save();
+    h.launch.click();
+    if (duringActions) await h.answer(directory());
+    const pending = h.calls.at(-1);
+    h.update({ interaction: 1 });
+    assert.equal(pending.options.signal.aborted, true);
+    assert.equal(h.launch.disabled, false);
+    h.launch.click();
+    pending.resolve({ payload: duringActions ? actions() : directory() });
+    await flushDialogs();
+    assert.equal(h.calls.length, duringActions ? 3 : 2);
+    assert.equal(h.reviews.length, 0); assert.equal(h.launch.disabled, true);
+    await h.answer(directory()); await h.answer(actions());
+    assert.equal(h.reviews.length, 1); assert.equal(h.reviews[0].repaired, row);
+  }
+});
+
+test('a recheck guards both reads even without a repaint and keeps interactions after opening', async () => {
+  for (const duringActions of [false, true]) {
+    const h = await fixture(); h.save(); h.launch.click();
+    if (duringActions) await h.answer(directory());
+    h.ctx.interaction = 1;
+    await h.answer(duringActions ? actions() : directory());
+    assert.equal(h.calls.length, duringActions ? 2 : 1);
+    assert.equal(h.reviews.length, 0); assert.equal(h.launch.disabled, false);
+    const review = await requestReview(h);
+    h.update({ interaction: 2 });
+    assert.equal(review.isCurrent(), true);
+    review.onReviewed('fresh', 2);
+    assert.match(h.panel.textContent, /报告了 2 个问题/);
+  }
+});
+
+test('a repeated review of the same source accepts one result and only its own callbacks', async () => {
+  const h = await fixture();
+  const first = await requestReview(h), second = await requestReview(h);
+  assert.equal(first.isCurrent(), false);
+  h.element('docSourceEditor').focus();
+  first.onReviewed('late', 0); first.focus(); first.leave();
+  assert.equal(h.document.activeElement, h.element('docSourceEditor'));
+  assert.equal(h.panel.hidden, false); assert.equal(h.clears(), 0);
+  assert.equal(second.isCurrent(), true);
+  second.onReviewed('live', 1); second.onReviewed('duplicate', 0);
+  assert.equal(h.clears(), 1); assert.match(h.panel.textContent, /报告了 1 个问题/);
+  second.focus(); assert.equal(h.document.activeElement, h.launch);
+  h.element('docSourceEditor').focus(); second.focus();
+  assert.equal(h.document.activeElement, h.element('docSourceEditor'));
+  assert.equal((await requestReview(h)).previousJobId, 'live');
+});
+
+test('a rejected review or replaced report cannot refocus or dismiss a newer return', async () => {
+  const h = await fixture(() => false), reports = [];
+  const back = reportLink(h, (_, context) => { reports.push(context); return true; });
+  const busy = await requestReview(h);
+  assert.equal(busy.isCurrent(), false);
+  back.click(); await flushDialogs(); back.click(); await flushDialogs();
+  assert.equal(reports.length, 2);
+  h.element('docSourceEditor').focus();
+  busy.onReviewed('late', 0); busy.focus(); busy.leave();
+  reports[0].focus({ indices: [1, 2] }); reports[0].leave();
+  assert.equal(reports[0].isCurrent(), false); assert.equal(reports[1].isCurrent(), true);
+  assert.equal(h.document.activeElement, h.element('docSourceEditor'));
+  assert.equal(h.element('sourceProblemSteps').hidden, true);
+  assert.equal(h.clears(), 0); assert.equal(h.panel.hidden, false);
+  reports[1].focus({ indices: [1, 4] });
+  assert.equal(h.document.activeElement, back);
+  assert.equal(h.element('sourceProblemSteps').hidden, false);
+});
+
+test('the repair session keeps an observed invalidation revoked without a view or a changed source revision', async () => {
+  const ctx = { workspaceId: 'project-a', path: memberPath, session: 1, epoch: 0, version: rev('c'),
+    editing: true, sourceMode: true, interaction: 0 };
+  const reads = [], reviews = [];
+  const session = createBuildRepairSession({
+    getContext: () => ctx, modal: () => false, present() {}, focus: assert.fail, clearDiagnostic: assert.fail,
+    async read(query) { reads.push(query); return query.command === 'object.list' ? directory() : actions(); },
+    openReview(review) { reviews.push(review); return true; },
+  });
+  session.setAvailable(true);
+  session.begin({ diagnostic, targetPath, title: 'Two rooms' });
+  const ticket = session.captureSave();
+  session.saved(ticket, ctx.path, rev('e')); ctx.version = rev('e');
+  await session.recheck();
+  const [review] = reviews;
+  assert.equal(review.isCurrent(), true);
+  ctx.busy = true; assert.equal(review.isCurrent(), false);
+  ctx.busy = false; assert.equal(review.isCurrent(), false);
+  review.focus(); review.onReviewed('late', 0); review.leave();
+  await session.recheck();
+  assert.equal(reviews[1].previousJobId, diagnostic.jobId);
+  assert.equal(reviews[1].isCurrent(), true);
+  assert.deepEqual(reads.map(query => query.command), ['object.list', 'object.actions', 'object.list', 'object.actions']);
 });

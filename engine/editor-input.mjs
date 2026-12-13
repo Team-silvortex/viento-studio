@@ -54,11 +54,10 @@ export function createEditorInput(host) {
     const previous = state.editInputMode;
     const showFields = mode === 'fields' && view.fields() && (options.fieldReady || previous === 'fields');
     const next = showFields ? 'fields' : mode === 'blocks' && canUseBlocks(doc) ? 'blocks' : 'source';
-    if (previous !== next && previous !== 'source' && !options.skipBlockToSourceRestore) replace(content());
+    if (previous !== next && previous !== 'source') replace(content());
     state.editInputMode = next;
     if (next === 'blocks' && (previous !== next || blockPath !== doc.path || !blocks)) renderBlocks(doc);
     if (next === 'source') {
-      if (doc && options.forceSourceRefresh && !state.isCreating) host.preview(doc);
       host.status(mode === 'blocks' ? host.labels.granularEditUnavailable : '');
     }
     host.changed();

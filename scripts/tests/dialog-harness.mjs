@@ -2,11 +2,9 @@ import { extractPayloadErrorMessage, requestAttempt } from '../../engine/editor-
 import { loadDocTransport } from './doc-transport-harness.mjs';
 import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
 import { filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut } from '../../engine/build-diagnostic-navigation.mjs';
-import { BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
-import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticContinuation, diagnosticSourceSummary } from '../../engine/build-diagnostic-changes.mjs';
-import { matchesBuildReview, matchesReviewedReport } from '../../engine/build-review.mjs';
+import { diagnosticContinuation, diagnosticSourceSummary } from '../../engine/build-diagnostic-changes.mjs';
 import { savedTargetIdentity } from '../../engine/saved-target.mjs';
-import { captureObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
+import { captureObjectActions } from '../../engine/object-actions.mjs';
 import { captureProjectCapabilities } from '../../engine/project-capabilities.mjs';
 import { captureProjectJobOutputRequest, validateProjectJobOutput } from '../../engine/project-job-output.mjs';
 import { createScenePreviewImageResources, modelProvenance, retainScenePreviewImages } from '../../web/modules/scene-preview-image-resources.js';
@@ -39,7 +37,7 @@ import { setupAnimationStateGraph } from '../../web/modules/app-animation-state-
 import { createAnimationStateGraph, layoutAnimationStateGraph } from '../../engine/animation-state-graph.mjs';
 import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '../../engine/scene-animation-sprite-layout.mjs';
 import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
-import { createProjectProblemsSnapshot, filterProjectProblems } from '../../engine/project-problems.mjs';
+import { filterProjectProblems } from '../../engine/project-problems.mjs';
 import { createSceneAuthoringWorkflow } from '../../engine/scene-authoring-workflow.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
@@ -204,8 +202,7 @@ export async function dialogHarness(module, overrides = {}) {
   const runtime = vm.createContext({
     document, window, URL, URLSearchParams, Blob, TextEncoder,
     filterDiagnosticRows, diagnosticSourceCounts, diagnosticSourceNavigation, diagnosticFileSteps, navigableDiagnosticIndices, diagnosticStep, diagnosticShortcut,
-    BUILD_DIAGNOSTIC_LIMIT, captureBuildDiagnostic, captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticContinuation, diagnosticSourceSummary, matchesBuildReview, matchesReviewedReport, savedTargetIdentity,
-    createBuildReviewRequest: value => createBuildReviewRequest(parameterData(value)),
+    diagnosticContinuation, diagnosticSourceSummary, savedTargetIdentity,
     captureObjectActions: (value, expected) => captureObjectActions(parameterData(value), parameterData(expected)),
     captureProjectCapabilities: (value, expected) => captureProjectCapabilities(parameterData(value), parameterData(expected)),
     captureProjectJobOutputRequest: value => captureProjectJobOutputRequest(parameterData(value)),
@@ -232,7 +229,7 @@ export async function dialogHarness(module, overrides = {}) {
     evaluateRuntimeCase: (plan, value, samples, options = {}) => evaluateRuntimeCase(JSON.parse(JSON.stringify(plan)), JSON.parse(JSON.stringify(value)), JSON.parse(JSON.stringify(samples)), JSON.parse(JSON.stringify(options))),
     validateRuntimeCaseSuite: value => validateRuntimeCaseSuite(JSON.parse(JSON.stringify(value))),
     summarizeRuntimeCaseSuite: value => summarizeRuntimeCaseSuite(JSON.parse(JSON.stringify(value))),
-    validateRuntimeCaseReport, createProjectProblemsSnapshot, filterProjectProblems,
+    validateRuntimeCaseReport, filterProjectProblems,
     location: { href: 'http://127.0.0.1/web/' },
     t, getLanguage, translateMessage, uiMessage, asUiMessage, diagnosticMessage, translateDiagnostic, isComposingInput, translatePage() {}, onLanguageChange() {},
     setTimeout: (callback) => { timers.set(++timerId, callback); return timerId; },
@@ -300,6 +297,29 @@ export async function dialogHarness(module, overrides = {}) {
       editSceneCamera2DSource: (content, camera) => overrides.editSceneCamera2DSource(content, JSON.parse(JSON.stringify(camera))),
     } : {}),
   });
+  if (module === 'app-assembly-input-map-return') {
+    const { createAssemblyInputMapReturn } = await import('../../engine/assembly-input-map-return.mjs');
+    runtime.createAssemblyInputMapReturn = createAssemblyInputMapReturn;
+  }
+  if (module === 'app-input-map') {
+    const { reviewInputMap } = await import('../../engine/editor-input-map.mjs');
+    runtime.reviewInputMap = (owner, fields) => reviewInputMap(owner, JSON.parse(JSON.stringify(fields)));
+  }
+  if (module === 'app-project-assembly') {
+    const { createProjectAssemblyReturn } = await import('../../engine/project-assembly-return.mjs');
+    runtime.createProjectAssemblyReturn = createProjectAssemblyReturn;
+  }
+  if (module === 'app-build-repair') {
+    const { createBuildRepairSession } = await import('../../engine/build-repair-session.mjs');
+    runtime.createBuildRepairSession = createBuildRepairSession;
+  }
+  if (module === 'app-project-build') {
+    const { createBuildAssemblyReturn } = await import('../../engine/project-build-assembly-return.mjs');
+    runtime.createBuildAssemblyReturn = createBuildAssemblyReturn;
+    const { createBuildReviewSession } = await import('../../engine/build-review-session.mjs');
+    runtime.createBuildReviewSession = createBuildReviewSession;
+    Object.assign(runtime, await import('../../engine/build-report-navigation.mjs'));
+  }
   if (module === 'app-project-assembly') runtime.assemblyEditor = await import('../../engine/project-assembly-editor.mjs');
   if (module === 'app-project-build') runtime.buildObservations = await import('../../engine/project-build-observations.mjs');
   if (module === 'app-scene-preview') runtime.scenePreviewModel = await import('../../engine/scene-preview-model.mjs');

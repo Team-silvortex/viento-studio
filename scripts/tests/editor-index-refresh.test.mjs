@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deferred, editorHarness } from './editor-harness.mjs';
+import { deferred, editorHarness, Element } from './editor-harness.mjs';
 
 const original = '\uFEFF# 原文\r\n\r\n保留格式。  \r\n';
 const edited = original.replace('保留格式。', '保存后的正文。');
@@ -116,6 +116,38 @@ for (const overlapping of [false, true]) {
     assert.deepEqual(h.errors, []);
   });
 }
+
+test('a confirmed creation publishes its row, cards and count even when the index is offline', async () => {
+  const writes = [], reads = [];
+  const h = await editorHarness({
+    writeDoc: async request => { writes.push(request); return { version: '2' }; },
+    readDocSource: async request => { reads.push(request); throw new Error('unexpected read'); },
+    rebuildDocIndex: async () => { throw new Error('offline'); },
+    getDocumentCards: doc => [Object.assign(new Element(), { textContent: 'card for ' + doc.name })],
+    createDocButton: doc => Object.assign(new Element(), { textContent: doc.name }),
+  });
+  h.runtime.logRuntimeErrorOrMessage = (_label, error) => error.message;
+  h.doc.name = 'before.md';
+  h.runtime.directory.render(h.doc.path);
+  h.runtime.documentView.show(h.doc);
+  assert.equal(h.element('sectionCards').textContent, 'card for before.md');
+  const sourcePath = 'design-data/design-rules/after.md';
+  await h.runtime.enterCreateMode();
+  h.element('docCreatePathInput').value = sourcePath;
+  h.runtime.replaceMediaDraftSource(edited);
+  await h.runtime.saveCurrentDoc();
+  assert.match(h.element('docEditStatus').textContent, /offline/);
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  h.runtime.exitEditMode();
+  assert.equal(h.element('docTitle').textContent, 'after.md');
+  assert.equal(h.element('sectionCards').textContent, 'card for after.md');
+  assert.equal(h.element('docContent').textContent, edited);
+  assert.match(h.element('docList').textContent, /before\.md/);
+  assert.match(h.element('docList').textContent, /after\.md/);
+  assert.match(h.element('status').textContent, /2/);
+  assert.equal(writes.length, 1);
+  assert.equal(reads.length, 0);
+});
 
 test('index refresh: a new file keeps its saved source and version when assigned its first catalog ID', async () => {
   const h = await indexHarness();

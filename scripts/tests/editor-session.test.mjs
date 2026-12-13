@@ -10,7 +10,7 @@ const input = () => ({ editing: true, creating: false, mode: 'source', path: 'do
   content: source, documentType: 'document', baseline: editorBaseline(source, version) });
 
 test('portable editor decisions stay independent of presentation, storage and unrelated controllers', async () => {
-  for (const file of ['editor-session', 'editor-save', 'editor-preview', 'editor-workspace', 'leselang-control-session']) {
+  for (const file of ['editor-session', 'editor-save', 'editor-source', 'editor-source-cache', 'editor-preview', 'editor-workspace', 'leselang-control-session']) {
     await exclude('engine/' + file + '.mjs', /^(?!engine\/|yaml$|node_modules\/yaml\/)/);
     if (file.startsWith('editor-')) await exclude('engine/' + file + '.mjs', /\/(?:leselang-|scene|project-build-|film-)/);
   }

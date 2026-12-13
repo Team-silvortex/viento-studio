@@ -1,12 +1,12 @@
 # Documentation
 
-[Retained Chinese reference](README.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
+[Studio homepage](../README.md) · [简体中文主页](zh-CN/README.md) · [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
 Start with the task you want to complete. A **workspace** is an independent author project; older UI labels may call it a work or library. The mainline is **definitions → projections → scenes → assembly/build → delivery**.
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.0 source release](RELEASE_0.4.0.md) covers film rendering, version review, delivery and editor architecture. See [verification](test-results/release-0.4.0/README.md) and [installation status](STATUS.md). Previous release notes cover [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.1 source release](RELEASE_0.4.1.md) covers source editing, interrupted build lookups, input-map drafts and the [Night Ferry example](../README.md#move-the-ferry). See [verification](test-results/release-0.4.1/README.md) and [installation status](STATUS.md). Previous release notes cover [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 

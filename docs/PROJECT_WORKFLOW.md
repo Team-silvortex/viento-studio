@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 The game-creation path is **setting → projection → scene implementation → assembly and packaging → project delivery**. Documents, fields, projections, and scene forms edit author data; engines consume saved declarations. Registered Scene2D is the executable mainline. Saved compositions can create independent Scene2D documents; Scene3D has separate authoring/export. Literature, drama, film planning, and reference projects can stop at sharing or migration without a game build.
 
-Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.4.0. The local installed application remains 0.2.0.
+Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.4.1. The local installed application remains 0.2.0.
 
 <a id="日常工作流"></a>
 ## Everyday authoring
@@ -67,9 +67,9 @@ Text fields accept media markers. An existing structured media `src` may be repl
 <a id="6-保存并检查结果"></a>
 ### 6. Save and inspect the result
 
-Use **Save changes**, `Ctrl/Cmd+S`, or `Ctrl/Cmd+Enter` in field editing. Conflicts preserve the draft; inspect the newest saved version before resolving them.
+Use **Save changes**, `Ctrl/Cmd+S`, or `Ctrl/Cmd+Enter` in field editing. When a save conflicts, **Keep draft** retains the draft. **Load latest (discard draft)** replaces it with the latest verified file. Leaving the editor then shows that text. The next save uses the revision you loaded.
 
-Source persistence and index/preview refresh are separate. “Saved, but refresh failed” means retry refresh instead of overwriting the source again. The preceding valid catalog remains available. Template saves also wait for index refresh.
+If a save succeeds and the index refresh fails, retry the refresh. Studio already has the saved file. A newly created document appears in the directory with its own title and content. Other entries and derived information can still reflect the preceding index. Template saves also wait for index refresh.
 
 Build and export read saved content. Returning to the desktop library retains the window draft but does not save it. Android interruption-recovery copies are not complete backups.
 

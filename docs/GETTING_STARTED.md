@@ -15,7 +15,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-Current source is **0.4.0**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
+Current source is **0.4.1**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
 
 ## Start the desktop host
 
@@ -30,6 +30,8 @@ npm run desktop:dev
 Preparation downloads and verifies a pinned Node sidecar, prepares resources, and compiles the host. In the library, choose New, enter a name and location, and select a starter package. You may also open an existing folder or import an archive.
 
 Blank, game, literature, theatre, film and software-design packages are available. Blank is the default and starts without documents. Types and templates are copied into the workspace and become independently editable. These packages do not replace existing content or automatically create a runnable game. Packaging and cleanup are covered by the [desktop guide](../desktop/README.md). A packaged desktop application includes Node; its users do not need the development toolchain.
+
+To try a first edit, import [Night Ferry](showcase/night-ferry.viento.zip?raw=true) into a new directory. Follow [the scene walkthrough](../README.md#move-the-ferry) to drag, undo and save a layout without installing Godot.
 
 ## Open an existing workspace in a browser
 

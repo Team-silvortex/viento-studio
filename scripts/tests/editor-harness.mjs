@@ -2,17 +2,22 @@ import { createSceneScriptReturnHost } from '../../web/modules/app-scene-script-
 import { createEditorScene } from '../../web/modules/app-editor-scene.js';
 import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
 import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
-import { revealSourceOffset } from '../../web/modules/app-source-reveal.js';
+import { createEditorNavigationView } from '../../web/modules/app-editor-navigation.js';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';
-import { createSourceNavigator, sourceFocus } from '../../engine/editor-navigation.mjs';
+import { createSourceNavigator } from '../../engine/editor-navigation.mjs';
+import { createEditorNavigationSession } from '../../engine/editor-navigation-session.mjs';
 import { API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion } from '../lib/doc-api-contract.mjs';
 import { getDocTemplate } from '../../web/modules/app-type-templates.js';
 import { t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage } from '../../web/i18n/index.js';
 import { isComposingInput } from '../../web/modules/app-keyboard.js';
 import { diagnosticMessage } from '../../web/i18n/diagnostics.js';
 import { createEditorSourcePorts } from '../../engine/editor-source-ports.mjs';
+import { createEditorInputMap } from '../../engine/editor-input-map.mjs';
+import { createEditorSource } from '../../engine/editor-source.mjs';
+import { cacheEditorSource, forgetEditorSource } from '../../engine/editor-source-cache.mjs';
+import { createEditorSourceView } from '../../web/modules/app-editor-source.js';
 import { createEditorReads } from '../../engine/editor-reads.mjs';
 import { createEditorView } from '../../web/modules/app-editor-view.js';
 import { editorViewState } from '../../engine/editor-view.mjs';
@@ -105,8 +110,9 @@ export async function editorHarness(overrides = {}) {
     createDocumentFragment: () => new Element('fragment'),
   };
   const context = vm.createContext({
+    createEditorInputMap, createEditorSource, cacheEditorSource, forgetEditorSource, createEditorSourceView,
     ...editorWorkspace, ...editorSession, ...editorSave, createEditorPreview, createEditorFeedback, createEditorModulePorts, bindEditorEvents, createProjectLifecycle, createEditorView, editorViewState, createEditorSourcePorts, createEditorReads,
-    URL, Set, Map, console, crypto: webcrypto, TextEncoder, createSourceNavigator, sourceFocus, revealSourceOffset, setTimeout, clearTimeout, setInterval, clearInterval, document, AbortController,
+    URL, Set, Map, console, crypto: webcrypto, TextEncoder, createSourceNavigator, createEditorNavigationSession, createEditorNavigationView, setTimeout, clearTimeout, setInterval, clearInterval, document, AbortController,
     location: { href: 'http://127.0.0.1/web/?mode=edit', search: '?mode=edit' },
     history: { replaceState() {} },
     localStorage: { getItem: () => null, setItem() {} },
@@ -168,6 +174,7 @@ export async function editorHarness(overrides = {}) {
   const runtimeSource = stripImports(await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8')).replace('export { initApp, getStudioSystemSnapshot };', '');
   vm.runInContext(`${stateSource}\nconst state = appState;\n${runtimeSource}\n` +
     'globalThis.state = state; globalThis.directory = directory; globalThis.documentView = documentView; globalThis.diagnostics = diagnostics;' +
+    'globalThis.editorSource = editorSource; globalThis.inputMap = inputMap;' +
     'globalThis.creation = creation; globalThis.inputs = inputs; globalThis.paths = paths;' +
     'Object.assign(globalThis, sceneDrafts, { getScenePreviewDraft: editorPreview.draft, getSceneCompositionSource: editorPreview.composition,' +
     'sceneScriptReturnContext: sceneScript.context, prepareExistingBehaviorScript: sceneScript.prepare, restoreExistingBehaviorScript: sceneScript.restore,' +

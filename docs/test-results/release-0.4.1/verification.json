@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "version": "0.4.1",
+  "baseCommit": "cd3e0e4aa1592f04424185529a39943f3a723c33",
+  "date": "2026-12-13",
+  "platform": "linux-x86_64",
+  "nodeVersion": "v24.21.0",
+  "coreSha256": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+  "workerSha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+  "inputCount": 2583,
+  "preflight": [
+    "Versions { version: '0.4.1', buildVersion: '0.4.1' }",
+    "Syntax passed 2183",
+    "API contract preflight passed"
+  ],
+  "versionTests": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "application": {
+    "command": "node --test --test-reporter=tap --test-concurrency=6 scripts/tests/*.test.mjs",
+    "fileCount": 1035,
+    "result": {
+      "tests": 11467,
+      "pass": 10797,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 670,
+      "todo": 0
+    },
+    "startedAt": "2026-12-13T13:20:25.620444+00:00",
+    "finishedAt": "2026-12-13T13:26:14.246907+00:00",
+    "changedInputs": []
+  },
+  "native": {
+    "core": {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "crates/viento-studio-core/Cargo.toml"
+      ],
+      "startedAt": "2026-12-13T13:20:35.549026+00:00",
+      "finishedAt": "2026-12-13T13:20:36.641958+00:00",
+      "exitCode": 0,
+      "result": {
+        "pass": 425,
+        "fail": 0,
+        "ignored": 0
+      }
+    },
+    "tauri": {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "src-tauri/Cargo.toml"
+      ],
+      "startedAt": "2026-12-13T13:20:36.643125+00:00",
+      "finishedAt": "2026-12-13T13:24:00.547863+00:00",
+      "exitCode": 0,
+      "result": {
+        "pass": 63,
+        "fail": 0,
+        "ignored": 1
+      }
+    },
+    "helpers": {
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "src-tauri/Cargo.toml",
+        "--example",
+        "workspace-archive",
+        "--example",
+        "mobile-storage"
+      ],
+      "startedAt": "2026-12-13T13:24:00.549011+00:00",
+      "finishedAt": "2026-12-13T13:25:12.203641+00:00",
+      "exitCode": 0
+    },
+    "compat": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "--test-reporter=tap",
+        "scripts/tests/predecessor-compatibility.test.mjs",
+        "scripts/tests/export.test.mjs",
+        "scripts/tests/export-metrics-lifecycle.test.mjs",
+        "scripts/tests/archive-registry.test.mjs",
+        "scripts/tests/mobile-archive.test.mjs",
+        "scripts/tests/mobile-platform.test.mjs"
+      ],
+      "startedAt": "2026-12-13T13:25:12.204713+00:00",
+      "finishedAt": "2026-12-13T13:25:31.095408+00:00",
+      "exitCode": 0,
+      "result": {
+        "tests": 96,
+        "pass": 96,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "engines": {
+    "command": "xvfb-run -a -s '-screen 0 1580x900x24' node --test --test-concurrency=2 --test-reporter=tap scripts/tests/{godot4-adapter,bevy-adapter,project-assembly,project-assembly-snapshot,project-assembly-workflow,bevy-project-assembly-workflow,project-build,project-build-service,project-animation-preflight-workflow,scene-physics2d-build-integration,scene-physics2d-frozen-compatibility,scene-draft-preview,scene-preview-service,project-snapshot,film-template-workflow}.test.mjs",
+    "godot": "Godot_v4.7.2-viento-audiofix1_linux.x86_64",
+    "bevy": "viento-bevy-runtime-0.3.0-0f15d7ad897a",
+    "result": {
+      "tests": 126,
+      "pass": 126,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "browserChecks": {
+    "editor-diagnostics": 7,
+    "editor-workflow": 13,
+    "leselang-control": 9,
+    "scene-behavior-create-menu": 5,
+    "scene-draft-preview": 5,
+    "scene-existing-script-return": 4,
+    "scene3d-navigation": 8,
+    "world-build-cross-source": 30,
+    "world-build-repair-cycle": 8,
+    "world-build-repair": 24
+  }
+}

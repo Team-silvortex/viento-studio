@@ -1,6 +1,6 @@
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { PROJECT_INPUT_MAP_KEYS, inspectProjectInputMap, validateProjectInputMap } from '../../engine/project-input-map.mjs';
-import { getCreatePathError } from '../../engine/document-contract.mjs';
+import { reviewInputMap } from '../../engine/editor-input-map.mjs';
 
 // The host owns the editor buffer. This view can only request an explicitly
 // reviewed in-memory draft; it has no document save or build authority.
@@ -38,7 +38,7 @@ export function setupInputMap({ getContext, applyDraft }) {
   const dirty = () => session && sig() !== baseline;
   function options(select, rows, chosen) { select.replaceChildren(...rows.map(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; return option; })); select.value = chosen; }
   function render() {
-    translatePage(dialog); button.textContent = t('输入映射'); button.hidden = !getContext().mode; button.disabled = !getContext().mode;
+    translatePage(dialog); button.textContent = t('输入映射'); button.hidden = button.disabled = !getContext().mode;
     if (!dialog.open || !session) return;
     const valid = current(), row = actions[selected];
     options(el('Actions'), actions.map((action, index) => [String(index), action.name || t('未命名动作')]), String(selected));
@@ -76,10 +76,7 @@ export function setupInputMap({ getContext, applyDraft }) {
   function check() {
     if (!current()) return false; review = null; error = '';
     try {
-      const model = validateProjectInputMap({ format: 'viento-input-map', schemaVersion: 1, actions: copy(rawActions()) });
-      if (session.mode === 'create' && (!el('Path').value.startsWith(session.documentRoot + '/') || getCreatePathError(el('Path').value) || !/\.json$/i.test(el('Path').value) || !session.documentTypes.some(item => item.id === el('Type').value))) throw Error('invalid path');
-      const before = session.mode === 'edit' ? session.content : '';
-      const after = session.mode === 'edit' && JSON.stringify(model) === JSON.stringify(inspectProjectInputMap(before)) ? before : JSON.stringify(model, null, 2) + '\n';
+      const { before, after } = reviewInputMap(session, { actions: rawActions(), path: el('Path').value, type: el('Type').value });
       review = { signature: sig(), before, after }; message = '请审阅完整原文；应用后仍需普通保存。'; render(); return true;
     } catch { error = '输入映射无效：检查动作名称、重复按键和保存位置。'; render(); return false; }
   }

@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "name": "original",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    },
+    {
+      "name": "offline",
+      "ok": true,
+      "visits": 5,
+      "stages": 5,
+      "events": 21,
+      "screenshots": 5
+    }
+  ],
+  "sourcesBefore": {
+    "scripts/tests/menu-target-authoring-native-smoke.mjs": "569a178fc607b2d2129d7055be61f2c9188452eff3bd591720002aeac5009960",
+    "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
+    "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
+    "scripts/backends/godot4-adapter.mjs": "ad2a3abc844e8f61a01bd55c48f55a4b309cf482fbde43a1f342a3d849a17611",
+    "scripts/backends/godot4/project-menu-runtime.gd": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "scripts/backends/godot4/project-menu-input.gd": "eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+    "engine/project-menu.mjs": "a43d975b23a8c1ce2df5f2b90a7b1c115af94dd5cb1771520e505576b00b0d7c",
+    "engine/godot-project-menu-script.mjs": "9755fb365cb3d240c10014455cf726c1c7382b49a409d65ca534a9251fa66853",
+    "engine/project-menu-item-edit.mjs": "f7bf834b7a6033c131603dc4342665e087cad64af6716d6f8e3e8a8752cc9e3f"
+  },
+  "limitations": [
+    "Xvfb/Mesa with XTest mouse and keyboard, not physical-device or installed-app validation.",
+    "The new read-only observer assumes no optional animation/audio/HUD controller, calls the inherited ready once, and adds an independent input/snapshot child. It never calls gameplay ports or advances the project clock. Generated runtime and author source remain unchanged.",
+    "Three-scene authoring slice; not a complete game-from-blank claim."
+  ]
+}

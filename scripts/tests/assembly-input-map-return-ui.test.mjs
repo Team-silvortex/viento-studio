@@ -42,3 +42,59 @@ test('unready editors cannot suspend and another project cannot resume an older 
 test('dispose retires pending return and detached controls and callbacks cannot dispatch',async t=>{
  const gate=deferred();let guard;const h=await fixture(t,{resume:async request=>{guard=request.isCurrent;await gate.promise;return guard();}});h.controller.request();h.closePicker();const back=h.el('Return');back.click();await settle();h.controller.dispose();assert.equal(guard(),false);gate.resolve();await settle();h.requests[0].onCreated();h.requests[0].onCancel();back.click();assert.equal(h.calls.filter(x=>x==='resume').length,1);assert.equal(h.controller.request(),false);
 });
+
+test('observed loss of return ownership stays revoked after values recover and a fresh return can retry', async t => {
+  for (const changed of [{ workspaceId: 'another' }, { nonWorldBusy: true }, { dirty: true }, { editable: false },
+    { content: 'other' }, { sourceToken: 'new' }, { creating: true }]) {
+    const gate = deferred();
+    let guard, attempts = 0;
+    const h = await fixture(t, { resume: async request => {
+      if (++attempts > 1) return true;
+      guard = request.isCurrent;
+      await gate.promise;
+      return guard();
+    } });
+    h.controller.request();
+    h.closePicker();
+    h.el('Return').click();
+    await settle();
+    const before = { ...h.context };
+    Object.assign(h.context, changed);
+    h.controller.refresh();
+    Object.assign(h.context, before);
+    h.controller.refresh();
+    assert.equal(guard(), false);
+    gate.resolve();
+    await settle();
+    assert.equal(h.el('Tools').hidden, false);
+    assert.equal(h.el('Return').disabled, false);
+    await h.back();
+    assert.equal(h.el('Tools').hidden, true);
+    assert.equal(attempts, 2);
+  }
+});
+
+test('a completed assembly restore consumes the panel ticket even if focus moves immediately afterwards', async t => {
+  const h = await fixture(t, { resume: request => {
+    assert.equal(request.isCurrent(), true);
+    h.context.sourceToken = 'after-commit';
+    return true;
+  } });
+  h.controller.request();
+  h.closePicker();
+  await h.back();
+  assert.equal(h.el('Tools').hidden, true);
+  assert.equal(h.controller.request(), true);
+  assert.deepEqual(h.calls, ['suspend', 'resume', 'suspend']);
+});
+
+test('another editor operation cannot start a return even if the World busy flag is clear', async t => {
+  const h = await fixture(t);
+  h.controller.request();
+  h.closePicker();
+  h.context.nonWorldBusy = true;
+  h.controller.refresh();
+  assert.equal(h.el('Return').disabled, true);
+  await h.back();
+  assert.deepEqual(h.calls, ['suspend']);
+});

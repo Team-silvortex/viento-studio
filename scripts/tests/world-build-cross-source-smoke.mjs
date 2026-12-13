@@ -210,8 +210,38 @@ try {
   for (const index of [0, 2]) assert.equal(new Set(Object.values(report.editorFileLayouts).map(layout => layout[index].label)).size, 3);
   await moveEditorFile('Next', first, 1, false, report.editorFileLayouts['zh-CN'][2]);
   report.checks.push('The editor file buttons were reachable in three languages at 390 px. A mouse click opened the second member at its exact speed.');
-  await returnToReport(first, [1, 2], 2, 'all');
+  const diagnostic = () => evaluate("document.querySelector('#sourceDiagnosticPanel[data-status=exact]')?.innerText");
+  const previousDiagnostic = await diagnostic();
+  assert.ok(previousDiagnostic?.includes(members[1]) && previousDiagnostic.includes('/actors/0/speed'));
+  await returnToReport(first, [1, 2], 2, 'all', '', async () => {
+    // Hold one real source reply after the server responds. Tabbing away
+    // should unlock the row without needing that reply to reach the editor.
+    const row = '#projectBuildDiagnostics li[data-index="2"] .project-problem-source';
+    await evaluate(`(() => {
+      const fetch = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await fetch(...args);
+        const url = new URL(response.url);
+        if (url.pathname === '/api/doc' && url.searchParams.get('path')?.endsWith(${JSON.stringify(members[1])})) {
+          window.fetch = fetch;
+          await new Promise(resolve => { window.__resumeDiagnostic = resolve; });
+        }
+        return response;
+      };
+    })()`);
+    await click(row);
+    await wait(() => evaluate("typeof window.__resumeDiagnostic === 'function'"), 'held diagnostic source reply');
+    try {
+      assert.equal(await evaluate('document.querySelector(' + JSON.stringify(row) + ').disabled'), true);
+      for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      await ready(row);
+    } finally {
+      await evaluate('(() => { window.__resumeDiagnostic(); delete window.__resumeDiagnostic; })()');
+    }
+  });
+  assert.equal(await diagnostic(), previousDiagnostic);
   await moveEditorFile('Previous', first, 0, false);
+  report.checks.push('Tab cancelled a delayed same-file lookup. The original diagnosis and selection survived the late reply, and Previous file still worked.');
   assert.deepEqual(await authors(), report.before);
   report.checks.push('Moving back to the first file skipped its unrelated color and selected speed. The report kept both files and the original row indices.');
   await returnToReport(first, [1, 2], 1, 'all', '', async () => {

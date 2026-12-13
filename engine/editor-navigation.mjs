@@ -79,18 +79,24 @@ export function createSourceNavigator(host) {
     if (!source) return false;
     if (!source.available) return host.notice('draft-mode');
     const owns = () => current() && source.current();
-    const revision = await host.revision(source.content);
-    if (!approved() || !owns()) return false;
+    const read = host.reads.begin();
+    let revision;
+    try {
+      revision = await read.wait(() => host.revision(source.content));
+      if (!read.current() || !approved() || !owns()) return false;
+    } finally { read.finish(); }
     const selection = sourceLocationSelection(source.content, target, revision);
     if (selection.status !== 'exact') return host.notice(selection.status === 'stale' ? 'draft-stale' : 'draft-unavailable');
     return host.present(target, selection, null, owns);
   }
 
-  async function verify(path, current, signal) {
-    const info = await host.read(path, signal);
-    if (!current() || info?.error || typeof info?.content !== 'string') return null;
-    const revision = await host.revision(info.content);
-    return current() ? { info, revision } : null;
+  function verify(path, current, read) {
+    return read.wait(async () => {
+      const info = await host.read(path, read.signal);
+      if (!current() || info?.error || typeof info?.content !== 'string') return null;
+      const revision = await host.revision(info.content);
+      return current() ? { info, revision } : null;
+    });
   }
 
   async function open(path, { location, author, diagnostic, isCurrent = () => true, stepCurrent } = {}) {
@@ -115,7 +121,7 @@ export function createSourceNavigator(host) {
       if (!target.matches || !ready()) return false;
       const read = host.reads.begin();
       try {
-        verified = await verify(sourcePath, () => read.current() && ready(), read.signal);
+        verified = await verify(sourcePath, () => read.current() && ready(), read);
         if (!read.current() || !verified || verified.revision !== target.sourceRevision || !ready()) return false;
       } finally { read.finish(); }
     }
@@ -137,13 +143,13 @@ export function createSourceNavigator(host) {
     const live = () => approved() && read.current() && owns();
     try {
       if (!live()) return false;
-      if (!verified) verified = await verify(sourcePath, () => live() && !host.dirty(), read.signal);
+      if (!verified) verified = await verify(sourcePath, () => live() && !host.dirty(), read);
       if (!live()) return false;
       if (host.dirty()) return fail('dirty');
       if (!verified || author && verified.revision !== target.sourceRevision) return fail();
       const { info, revision } = verified;
       const selection = author ? { status: 'source' } : sourceLocationSelection(info.content, target, revision);
-      host.activate(doc, sourcePath, info, Boolean(stepCurrent));
+      if (!editor.activate(doc, sourcePath, info, Boolean(stepCurrent))) return false;
       const unchanged = () => owns() && !host.dirty() && host.editing(doc, info.content);
       if (!live() || !unchanged()) return false;
       return host.present(target, selection, diagnosticAt(target, selection), unchanged);

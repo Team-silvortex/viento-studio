@@ -62,3 +62,62 @@ test('assembly receives a declared continuation function only; absent or invalid
   for (const requestInputMapCreation of [undefined, false, 'forged']) { const h = await fixture({ requestInputMapCreation }); assert.deepEqual(Object.keys(h.ports).sort(), oldKeys); }
   const callback = () => true, h = await fixture({ requestInputMapCreation: callback }); assert.equal(h.ports.requestInputMapCreation, callback); assert.deepEqual(Object.keys(h.ports).sort(), [...oldKeys, 'requestInputMapCreation'].sort());
 });
+
+test('return rejects replaced, frozen or unreadable targets before opening the retained assembly', async () => {
+  const h = await fixture({ scenes: [scene()] });
+  const capsule = h.controller.suspendAssemblyForInputMap();
+  for (const next of [
+    status([{ ...scene(), sourcePath: 'documents/scenes/moved.json' }]),
+    status([{ ...scene(), kind: 'project' }]),
+    status([{ ...scene(), frozenOnly: true }]),
+    { ...status([scene()]), assemblyDocuments: false },
+    { ...status([scene()]), catalogDiagnostic: { code: 'build_catalog_unavailable' } },
+  ]) {
+    h.setState(next);
+    assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule), false);
+    assert.equal(h.element('projectBuildDialog').open, false);
+  }
+  assert.equal(h.calls.some(row => row[0] === 'resume'), false);
+  h.setState(status([scene()]));
+  assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule), true);
+});
+
+test('the assembly directory cannot return to a different selected build target', async () => {
+  const other = { ...scene(), id: sceneId.slice(0, -1) + '2', sourcePath: 'documents/scenes/other.json' };
+  const started = deferred(), gate = deferred();
+  const h = await fixture({ scenes: [scene(), other], resume: async request => {
+    started.resolve(request);
+    await gate.promise;
+    return request.isCurrent();
+  } });
+  const capsule = h.controller.suspendAssemblyForInputMap();
+  const returning = h.controller.resumeAssemblyFromInputMap(capsule);
+  const request = await started.promise;
+  assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule), false);
+  assert.equal(h.controller.discardAssemblyInputMap(capsule), false);
+  const picker = h.element('projectBuildScene');
+  picker.value = other.id; picker.dispatch('change');
+  assert.equal(request.isCurrent(), false);
+  picker.value = sceneId; picker.dispatch('change');
+  assert.equal(request.isCurrent(), false);
+  gate.resolve();
+  assert.equal(await returning, false);
+  assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule), true);
+  assert.equal(picker.value, sceneId);
+  assert.equal(request.isCurrent(), false);
+});
+
+test('a committed child return consumes the ticket even if the outer context changes before notification', async () => {
+  let current = true;
+  const h = await fixture({ scenes: [scene()], resume: request => {
+    assert.equal(request.isCurrent(), true);
+    current = false;
+    return true;
+  } });
+  const capsule = h.controller.suspendAssemblyForInputMap();
+  assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule, { isCurrent: () => current }), true);
+  h.element('projectBuildClose').click();
+  assert.equal(await h.controller.resumeAssemblyFromInputMap(capsule), false);
+  assert.equal(h.controller.discardAssemblyInputMap(capsule), false);
+  assert.deepEqual(h.calls, [['suspend'], ['resume']]);
+});

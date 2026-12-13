@@ -4,17 +4,27 @@ import { dependencies, exclude } from './helpers/module-boundaries.mjs';
 import { createProjectTaskReader } from '../lib/project-task-reader.mjs';
 
 test('preview, assembly and observation models only depend on portable code', async () => {
-  for (const file of ['scene-preview-model', 'scene3d-preview-model', 'project-assembly-editor', 'project-build-observations']) {
+  for (const file of ['scene-preview-model', 'scene3d-preview-model', 'project-assembly-editor', 'project-build-observations',
+    'editor-input-map', 'assembly-input-map-return', 'project-assembly-return', 'project-build-assembly-return',
+    'build-review-session', 'build-report-navigation', 'build-repair-session']) {
     await exclude('engine/' + file + '.mjs', /^(?!engine\/|\.\.\/node_modules\/yaml\/|node_modules\/yaml\/|yaml$)/);
   }
   await exclude('engine/scene-preview-model.mjs', /scene3d-|project-build-/);
   await exclude('engine/scene3d-preview-model.mjs', /scene-preview-model|project-build-/);
   await exclude('engine/project-assembly-editor.mjs', /project-build-|project-runtime-|backend-|scene3d-/);
+  for (const name of ['assembly-input-map-return', 'project-build-assembly-return']) {
+    await exclude('engine/' + name + '.mjs', /\/(?:editor-|project-assembly-|project-input-map|project-runtime-|backend-)/);
+  }
+  await exclude('engine/project-assembly-return.mjs', /\/(?:editor-|project-build-|project-runtime-|backend-)/);
+  await exclude('engine/editor-input-map.mjs', /\/(?:project-assembly-|project-build-|editor-save|document-store)/);
+  for (const name of ['build-review-session', 'build-report-navigation', 'build-repair-session']) {
+    await exclude('engine/' + name + '.mjs', /\/(?:editor-|project-assembly-|project-runtime-|backend-|project-build-observations|document-store)/);
+  }
   await exclude('engine/project-build-observations.mjs', /-preview-model|assembly-editor/);
 });
 
 test('assembly and preview panels never load the build dialog or a backend adapter', async () => {
-  for (const file of ['app-project-assembly', 'app-scene-preview', 'app-scene3d-preview']) {
+  for (const file of ['app-project-assembly', 'app-assembly-input-map-return', 'app-input-map', 'app-scene-preview', 'app-scene3d-preview']) {
     await exclude('web/modules/' + file + '.js', /app-project-build\.js$|^scripts\/(?:adapters|backends)\//);
   }
 });

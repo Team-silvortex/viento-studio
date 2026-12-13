@@ -13,9 +13,25 @@ export function createReadSlot() {
     const controller = new AbortController();
     active = controller;
     previous?.abort();
+    const { signal } = controller;
+    const current = () => active === controller;
+
+    // The transport or a local digest may ignore abort. End the caller's
+    // wait anyway, and keep a rejection handler on the abandoned work.
+    async function wait(operation) {
+      if (!current()) return null;
+      let cancel;
+      const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
+      signal.addEventListener('abort', cancel, { once: true });
+      try {
+        return await Promise.race([cancelled, operation()]);
+      } finally {
+        signal.removeEventListener('abort', cancel);
+      }
+    }
+
     return Object.freeze({
-      signal: controller.signal,
-      current: () => active === controller,
+      signal, current, wait,
       finish() {
         if (active !== controller) return false;
         active = null;

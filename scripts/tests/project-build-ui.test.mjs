@@ -631,6 +631,35 @@ async function selectionHarness() {
   return { ...h, open, state, result, command, posts };
 }
 
+test('refreshing an interrupted review settles the source once even without a comparison baseline', async () => {
+  for (const [status, fields] of [
+    ['cancelled', {}], ['timeout', {}],
+    ['failed', { diagnostics: [{ code: 'build_selection_conflict' }] }],
+    ['failed', { diagnosticsIncomplete: true, diagnostics: [{ code: 'build_actor_value' }] }],
+  ]) {
+    const h = await selectionHarness(), calls = [];
+    assert.equal(h.open({ fromSource: true, previousJobId: 'first', onReviewed: (...args) => calls.push(args) }), true);
+    await h.resolve(h.result(status, { ...fields, id: 'second' }));
+    await h.refresh(); await h.refresh();
+    assert.deepEqual(calls, [['second', undefined]], status);
+    assert.deepEqual(h.posts(), [h.command]);
+  }
+});
+
+test('a pending file change cannot race a second step or a report return from the same source', async () => {
+  const h = await inspectSavedReport({ project: true, oneFile: true });
+  const { navigation } = h.origins[0], context = { signal: new AbortController().signal, isCurrent: () => true };
+  const waiting = deferred();
+  h.live.state = waiting.promise;
+  const results = [navigation.moveFile(1, context), navigation.moveFile(1, context), h.back()];
+  waiting.resolve(h.state);
+  assert.deepEqual(await Promise.all(results), [true, false, false]);
+  assert.deepEqual(h.reads, [PROJECT_BUILD_API_PATH + '?raw=0&refresh=1']);
+  assert.equal(h.dialog.open, false);
+  assert.equal(h.source.value, scenes[1].sourcePath);
+  assert.equal(h.origins.length, 2);
+});
+
 test('World review bypasses preview and prior choices, preserving an explicit, snapshot-bound Build handoff', async () => {
   const h = await selectionHarness();
   h.element('projectBuildBtn').click(); await flushDialogs();

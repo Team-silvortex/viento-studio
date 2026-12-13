@@ -63,7 +63,7 @@ async function openBrowser(base, profile) {
   const socket = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
   await once(socket, 'open');
   fixture.after(() => socket.close());
-  const pending = new Map(), posts = new Map();
+  const pending = new Map(), posts = new Map(), previews = [];
   let sequence = 0, loads = 0;
   const call = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++sequence;
@@ -78,6 +78,7 @@ async function openBrowser(base, profile) {
       if (error) request.reject(Error(error.message));
       else request.resolve(result);
     } else if (method === 'Runtime.exceptionThrown') report.errors.push(params.exceptionDetails);
+    else if (method === 'Fetch.requestPaused') previews.push(params);
     else if (method === 'Page.loadEventFired') loads++;
     else if (method === 'Page.javascriptDialogOpening') {
       report.dialogs.push(params.type);
@@ -127,8 +128,10 @@ async function openBrowser(base, profile) {
   await call('Page.enable');
   await call('Network.enable');
   report.browser = (await call('Browser.getVersion')).product;
+  // Only the first script preview is controlled. Edit and every later read use the real server.
+  await call('Fetch.enable', { patterns: [{ urlPattern: base + API_PATHS.DOC + '*checkpoint.txt*' }] });
   await navigate(false);
-  return { evaluate, click, ready, key, navigate, value, call, fill };
+  return { evaluate, click, ready, key, navigate, value, call, fill, previews };
 }
 
 async function exercise(browser, root, original) {
@@ -138,8 +141,9 @@ async function exercise(browser, root, original) {
     'busy:s.isSaving||s.isRebuilding||s.isLoadingSource||s.isLoadingTemplate,version:s.activeEditSourceVersion,creating:s.isCreating}))(' + state + ')');
   const idle = () => wait(async () => !(await readState()).busy, 'idle editor');
   const authors = async () => Object.fromEntries(Object.entries(await fingerprint(root)).filter(([name]) => !name.startsWith('.viento/')));
-  const openScript = async () => {
+  const openScript = async beforeEdit => {
     await click(script);
+    if (beforeEdit) await beforeEdit();
     await click('#docEditBtn');
     await ready('#sourcePositionOpen');
     await savedIdle();
@@ -159,8 +163,30 @@ async function exercise(browser, root, original) {
     assert.equal(await value(source), display(content));
   };
 
-  await openScript();
+  await openScript(async () => {
+    await wait(() => browser.previews.length, 'initial script preview');
+    const [{ request, requestId }] = browser.previews;
+    assert.equal(request.method, 'GET');
+    const path = new URL(request.url).searchParams.get(keys.path);
+    assert.ok(path.endsWith(sourcePath));
+    const content = '# Older cached preview';
+    const body = { ok: true, path, content, version: hash(content) };
+    await call('Fetch.fulfillRequest', { requestId, responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Cache-Control', value: 'no-store' }],
+      body: Buffer.from(JSON.stringify(body)).toString('base64') });
+    await wait(async () => await value(source) === content, 'old preview in the source surface');
+    await call('Fetch.disable');
+    assert.equal(browser.previews.length, 1);
+    // Observe the synchronous focus event. Sampling after click misses a transient stale or dirty draft.
+    await evaluate(`((s, e) => e.addEventListener('focus', () => {
+      e.dataset.firstFocus = JSON.stringify({ value: e.value, dirty: s.editHasUnsavedChanges,
+        editing: s.isEditing, version: s.activeEditSourceVersion });
+    }, { once: true }))(${state}, document.querySelector('${source}'))`);
+  });
   const { path: target, version } = await readState();
+  const first = await evaluate(`JSON.parse(document.querySelector('${source}').dataset.firstFocus || 'null')`);
+  assert.deepEqual(first, { value: display(original), dirty: false, editing: true, version: hash(original) });
+  steps.push('Edit replaced an older preview with the verified script and its clean revision before the first focus event.');
   assert.match(target, /scripts\/checkpoint/);
   assert.equal(version, hash(original));
   await assertDraft(original, false);
@@ -234,7 +260,13 @@ async function exercise(browser, root, original) {
   await assertDraft(external, false);
   assert.equal((await readState()).version, hash(external));
   assert.deepEqual(await authors(), externalTree);
-  steps.push('Reload selected the external revision and reset the draft baseline.');
+  await leaveEditor();
+  assert.equal(await evaluate("document.querySelector('#docContent').textContent"), external);
+  await openScript();
+  await assertDraft(external, false);
+  assert.equal((await readState()).version, hash(external));
+  assert.equal(requests.length, 4);
+  steps.push('Reload showed the external bytes after leaving the editor. Reopening kept their clean revision without an extra write.');
   await insert(' # after reload');
   await click('#docSaveBtn');
   await savedIdle();

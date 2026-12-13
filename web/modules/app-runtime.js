@@ -3,6 +3,9 @@ import { bindEditorEvents } from './app-editor-events.js';
 import { createProjectLifecycle } from '../../engine/editor-lifecycle.mjs';
 import { editorViewState } from '../../engine/editor-view.mjs';
 import { createEditorView } from './app-editor-view.js';
+import { createEditorSource } from '../../engine/editor-source.mjs';
+import { cacheEditorSource, forgetEditorSource } from '../../engine/editor-source-cache.mjs';
+import { createEditorSourceView } from './app-editor-source.js';
 import { createEditorReads } from '../../engine/editor-reads.mjs';
 import { createEditorSourcePorts } from '../../engine/editor-source-ports.mjs';
 import { createEditorSaveCoordinator, resolveEditorConflict } from '../../engine/editor-save.mjs';
@@ -14,7 +17,7 @@ import {
 } from '../../engine/editor-workspace.mjs';
 import { sceneSourceTasks } from './scene-source-tasks.js';
 import { createSceneScriptReturnHost } from './app-scene-script-return-host.js';
-import { inspectProjectInputMap } from '../../engine/project-input-map.mjs';
+import { createEditorInputMap } from '../../engine/editor-input-map.mjs';
 import { createScriptUsageSourceHost } from './app-script-usage-source.js';
 import { createAnimationStateScriptSourceHost } from './app-animation-state-script-source.js';
 import { createScenePhysics2DSourceHost } from './app-scene-physics2d-source.js';
@@ -25,7 +28,7 @@ import { setupSourceSearch } from './app-source-search.js';
 import { setupSourceHistory } from './app-source-history.js';
 import { setupBuildRepair } from './app-build-repair.js';
 import { setupSourceDiagnostic } from './app-source-diagnostic.js';
-import { revealSourceOffset } from './app-source-reveal.js';
+import { createEditorNavigationView } from './app-editor-navigation.js';
 import { setupSourcePosition } from './app-source-position.js';
 import { setupSourceIndentation } from './app-source-indentation.js';
 import { createSceneAudioSourceHost } from './app-scene-audio-source.js';
@@ -50,7 +53,7 @@ import {
 } from './app-state.js';
 import {
   readCatalog, applyImageFallbackChain, createDetailsGroup, markActiveItem, formatTime, createDocButton,
-  resetDocListButtonCache, getRenderedDocListButtons, getDocListButtonCacheVersion, getDocListButtonMeta, toDisplayValue,
+  resetDocListButtonCache, getRenderedDocListButtons, getDocListButtonCacheVersion, getDocListButtonMeta,
 } from './app-helpers.js';
 import {
   renderDocumentBanner, refreshDocumentBannerLabels, buildCommonCards, getDocumentCards, getDocumentImages,
@@ -68,7 +71,8 @@ import { createInputView } from './app-editor-input.js';
 import { createDocumentForm } from './app-document-create.js';
 import { setupFilmEpisodeEditor } from './app-film-episode.js';
 import { setupStudioSystem } from './app-studio-system.js';
-import { createSourceNavigator, sourceFocus } from '../../engine/editor-navigation.mjs';
+import { createSourceNavigator } from '../../engine/editor-navigation.mjs';
+import { createEditorNavigationSession } from '../../engine/editor-navigation-session.mjs';
 import { createEditorScene } from './app-editor-scene.js';
 import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
 import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
@@ -77,7 +81,7 @@ import { createRequestMessages, enrichRequestError, normalizeEditBackendState, p
 import { createEditorDiagnosticsView } from './app-editor-diagnostics.js';
 import { catalogUrls, createIndexLoadView } from './app-index-load.js';
 import { renderEditorLabels } from './app-editor-labels.js';
-import { API_ERRORS, getCreatePathError, normalizeDocumentVersion } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_ERRORS } from '../../scripts/lib/doc-api-contract.mjs';
 import {
   detectEditBackendAvailability,
   loadDocIndexPayload,
@@ -111,11 +115,7 @@ let sourcePositionController = null;
 let sourceDiagnosticController = null;
 let buildRepairController = null;
 let sourceSearchController = null;
-let sourceInteractionEpoch = 0;
-function markSourceInteraction() {
-  sourceInteractionEpoch++;
-  editorReads.navigation.cancel();
-}
+function markSourceInteraction() { navigationSession.interrupt(); }
 const editorReads = createEditorReads();
 
 const {
@@ -177,7 +177,7 @@ function refreshLanguageUi() {
   if (doc) documentView.relabel(doc);
   inputView.relabel();
   if (editStatusEl) editStatusEl.textContent = translateMessage(editStatusEl.textContent);
-  if (!state.isCreating && editPathEl) editPathEl.textContent = doc ? `${APP_RUNTIME_TEXTS.editPath.sourcePrefix}${canonicalizeSourcePath(getSourcePath(doc))}` : APP_RUNTIME_TEXTS.editPath.sourceMissing;
+  if (!state.isCreating && doc) sourceView.label(doc);
   refreshEditButtons();
   updateEditUnsavedUi();
   setModeUi();
@@ -265,10 +265,6 @@ function getCurrentEditDraftContent() {
   return getCurrentEditContent();
 }
 
-function normalizeEditSessionVersion(rawVersion) {
-  return normalizeDocumentVersion(rawVersion);
-}
-
 const feedback = createEditorFeedback(domElements, {
   messages: APP_ERROR_MESSAGES, labels: APP_REQUEST_LABELS, t, language: getLanguage,
   translate: translateMessage, status: message => setEditorStatus(message),
@@ -279,16 +275,10 @@ function resolveSaveConflictAction(action) { feedback.resolve(action); }
 
 function handleSaveConflict(doc, payload, isCurrent = () => true) {
   return resolveEditorConflict(payload, {
-    isCurrent,
+    ...editorSource.conflict(doc, isCurrent),
     choose: async (value, force) => {
       const key = await openSaveConflictDialog(value, force ? { mode: 'force' } : undefined);
       return ({ 1: 'reload', 2: 'keep', 3: 'force' })[key] || 'cancel';
-    },
-    reload: current => syncDocEditorSource(doc, { conflict: true, current }),
-    replace(latest) {
-      state.activeEditSourceVersion = latest.version;
-      fillSourcePreview(doc, latest.sourcePath, { skipSync: true });
-      setEditInputMode('source', { doc, skipBlockToSourceRestore: true, forceSourceRefresh: true });
     },
     notice: saveNotice,
   });
@@ -500,7 +490,7 @@ const inputs = createEditorInput({
   state, view: inputView, slot: editorReads.fields, labels: APP_ERROR_MESSAGES, doc: getActiveDoc,
   editable: isEditModeActive, busy: isEditorBusy, session: () => documentSession.token,
   changed: refreshEditSessionDirtyState, controls: syncEditorBusyUi, refresh: refreshEditButtons,
-  idle: () => editorView.inputs(currentEditorView()), preview: doc => fillSourcePreview(doc, getSourcePath(doc)),
+  idle: () => editorView.inputs(currentEditorView()),
   createPath: () => creation.complete(creation.path()), checkPath: () => creation.validate(true).isValid,
   readFields: (...args) => loadDocumentFields(...args), status: setEditorStatus,
   fieldStatus(kind, error) {
@@ -548,7 +538,6 @@ function resizeBlockEditors() { if (state.editInputMode === 'blocks') inputView.
 function getCreateInputPath() { return creation.path(); }
 function enterCreateMode() { return creation.enter(); }
 function updateCreatePathValidation(showStatus) { return creation.validate(showStatus); }
-function documentCreateContext() { return creation.context(); }
 
 function normalizeDisplayValue(value) {
   return (value ?? '').toString().trim();
@@ -564,57 +553,6 @@ function isEditableSourcePath(sourcePath) {
     typeof sourcePath === 'string'
     && [`${paths.getProjectDocumentsPath()}/`, `docs-standard/${paths.getProjectDocumentsPath()}/`].some((prefix) => sourcePath.startsWith(prefix))
   );
-}
-
-function getEditableFallbackContent(doc) {
-  if (typeof doc?.content === 'string') {
-    return doc.content;
-  }
-
-  if (Array.isArray(doc?.sections) && doc.sections.length > 0) {
-    return doc.sections
-      .map((item) => `${normalizeDisplayValue(item?.key ?? '')}: ${toDisplayValue(item?.value)}`.trim())
-      .filter(Boolean)
-      .join('\n\n');
-  }
-
-  if (Array.isArray(doc?.blocks) && doc.blocks.length > 0) {
-    return doc.blocks
-      .map((block) => {
-        if (!block || typeof block !== 'object') {
-          return '';
-        }
-        if (block.type === 'paragraph' || block.type === 'heading') {
-          return normalizeDisplayValue(block.text || block.title || '');
-        }
-        if (block.type === 'json') {
-          return JSON.stringify(block.value, null, 2);
-        }
-        if (block.type === 'code') return block.value ?? '';
-        if (block.type === 'table' && Array.isArray(block.rows)) {
-          return JSON.stringify(block.rows, null, 2);
-        }
-        if (block.type === 'list' && Array.isArray(block.items)) {
-          return block.items.map(toDisplayValue).join('\n');
-        }
-        if (block.type === 'kv' && block.key) {
-          return `${block.key}: ${toDisplayValue(block.value)}`;
-        }
-        return '';
-      })
-      .filter(Boolean)
-      .join('\n\n');
-  }
-
-  return '';
-}
-
-function syncEditSessionBaseline(nextVersion = '') {
-  if (!isInEditSession()) {
-    return;
-  }
-  const cleanContent = getCurrentEditDraftContent();
-  setEditSessionClean(cleanContent, nextVersion || state.activeEditSourceVersion);
 }
 
 function resetDocEditorState() {
@@ -720,7 +658,7 @@ async function handleWorldApplied(result) {
   for (const sourcePath of affectedPaths) {
     const doc = getDocBySourcePath(sourcePath);
     if (state.isEditing && canonicalizeSourcePath(state.activeEditSource) === canonicalizeSourcePath(sourcePath)) applyEditMode(doc, false);
-    if (doc) for (const key of ['_sourceCachedText', '_sourceRenderedText', '_sourceVersion']) delete doc[key];
+    if (doc) forgetEditorSource(doc);
   }
   if (!changes.length && state.isEditing) applyEditMode(getActiveDoc(), false);
   const sourceFilter = changes.length === 1 && !['relation.add', 'resource.bind'].includes(changes[0].kind) ? toRebuildFilter(changes[0].sourcePath) : '';
@@ -728,140 +666,53 @@ async function handleWorldApplied(result) {
   await loadData(state.activePath, { forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
 }
 
-let inputMapObservation = null, inputMapGeneration = 0;
-function inputMapContext({ create = false } = {}) {
-  const doc = getActiveDoc(), creating = documentCreateContext();
-  const path = state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '';
-  const content = state.isEditing && !state.isCreating ? getCurrentEditContent() : '';
-  let valid = false;
-  if (/\.json$/i.test(path)) { try { inspectProjectInputMap(content); valid = true; } catch {} }
-  const canEdit = valid && isEditModeActive() && state.isEditing && state.editInputMode === 'source'
-    && state.activeEditPath === doc?.path && !isEditorBusy();
-  const canCreate = creating.editable && !creating.busy && !creating.dirty && !creating.creating;
-  const mode = create ? canCreate ? 'create' : '' : canEdit ? 'edit' : canCreate ? 'create' : '';
-  const observed = [canEdit, canCreate, doc, path, content, state.activeEditPath, state.editInputMode, documentSession.token,
-    documentSession.baseline.content, documentSession.baseline.version, creating.sourceToken];
-  if (!inputMapObservation || observed.some((value, index) => value !== inputMapObservation[index])) { inputMapObservation = observed; inputMapGeneration++; }
-  return { mode, token: `input-map:${inputMapGeneration}`, path, content, documentRoot: creating.documentRoot, documentTypes: creating.documentTypes };
-}
-function applyInputMapDraft(proposal, { isCurrent = () => true } = {}) {
-  const conflict = () => { throw Object.assign(new Error('Input map no longer owns this editor session.'), { errorCode: 'input_map_authoring_conflict' }); };
-  const owner = inputMapContext({ create: proposal?.mode === 'create' });
-  if (!proposal || typeof isCurrent !== 'function' || !isCurrent() || !owner.mode || proposal.mode !== owner.mode || proposal.token !== owner.token) conflict();
-  inspectProjectInputMap(proposal.content);
-  if (owner.mode === 'create') {
-    if (proposal.before !== '' || typeof proposal.sourcePath !== 'string' || !proposal.sourcePath.startsWith(owner.documentRoot + '/')
-      || !/\.json$/i.test(proposal.sourcePath) || getCreatePathError(proposal.sourcePath)
-      || !owner.documentTypes.some(item => item.id === proposal.documentType)) conflict();
-    if (!isCurrent() || inputMapContext({ create: true }).token !== owner.token) conflict();
-    return creation.prepared({ sourcePath: proposal.sourcePath, documentType: proposal.documentType, content: proposal.content },
-      t('输入映射草稿已准备好；保存后才会登记到工程。'));
-  }
-  if (proposal.before !== owner.content || proposal.sourcePath !== owner.path || !isCurrent() || inputMapContext().token !== owner.token) conflict();
-  setSourceEditorContent(proposal.content); refreshEditSessionDirtyState(); refreshEditButtons();
-  setEditorStatus(t('输入映射修改已应用到原文草稿；尚未保存。'));
-  return Object.freeze({ applied: true, sourcePath: owner.path, content: proposal.content, focus() { editEditorEl?.focus?.({ preventScroll: true }); } });
+function nonWorldBusy() {
+  return Boolean(filmRenderBusy || leselangBusy || state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting
+    || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields);
 }
 
-function assemblyInputMapReturnContext() {
-  const context = documentCreateContext();
-  return { editable: context.editable, busy: context.busy, dirty: context.dirty, creating: context.creating,
-    nonWorldBusy: Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
-    workspaceId: state.workspace?.id || '', sourceToken: `${documentSession.token}:${inputs.epoch}:${documentSession.epoch}`,
-    sourcePath: state.isCreating ? getCreateInputPath() : canonicalizeSourcePath(state.activeEditSource || getSourcePath(getActiveDoc())), content: getCurrentEditContent() };
-}
-
-async function fetchEditableSource(pathValue, signal) {
-  if (projectLifecycle.mismatch) return { error: new Error(workspaceMismatchMessage()) };
-  if (!isEditModeActive()) {
-    return { error: APP_ERROR_MESSAGES.noEditablePath };
-  }
-  try {
-    const payload = await readDocSource({
-      docApiUrl: DOC_API_URL,
-      pathValue, signal,
-      requestTimeoutMs: DATA_INDEX_REQUEST_TIMEOUT_MS,
-      requestLabel: APP_REQUEST_LABELS.readSource,
-    });
-    if (typeof payload?.content !== 'string' || payload.ok === false || payload.path !== undefined
-      && (typeof payload.path !== 'string' || canonicalizeSourcePath(payload.path) !== canonicalizeSourcePath(pathValue))) {
-      return { error: APP_ERROR_MESSAGES.requestInvalidResponse };
-    }
-    return {
-      content: payload.content,
-      lastModified: typeof payload?.lastModified === 'string' ? payload.lastModified : '',
-      version: normalizeEditSessionVersion(payload?.version),
-    };
-  } catch (error) {
-    // The caller checks that this request is still current before reporting it.
-    return { error };
-  }
-}
-
-function fillSourcePreview(doc, sourcePath, options = {}) {
-  const sourceContent = typeof doc._sourceCachedText === 'string' ? doc._sourceCachedText : getEditableFallbackContent(doc);
-  const sourceVersion = typeof doc._sourceVersion === 'string' ? doc._sourceVersion : '';
-  if (editPathEl) {
-    editPathEl.textContent = sourcePath
-      ? t`源文件：${canonicalizeSourcePath(sourcePath)}`
-      : `${APP_RUNTIME_TEXTS.editPath.sourcePrefix}${APP_RUNTIME_TEXTS.editPath.sourceMissing}`;
-    editPathEl.setAttribute('title', canonicalizeSourcePath(sourcePath));
-  }
-  if (editEditorEl) {
-    setSourceEditorContent(sourceContent);
-  }
-  if (!options.skipSync && isInEditSession() && getActiveDoc()?.path === doc?.path && !state.isCreating) {
-    syncEditSessionBaseline(sourceVersion);
-  }
-}
-
-async function enterEditMode() {
-  if (!isEditModeActive() || isEditorBusy()) {
-    return;
-  }
-  const doc = getDocByPath(state.activePath);
-  if (!doc) {
-    return;
-  }
-  const sourcePath = getSourcePath(doc);
-  if (!isEditableSourceAvailable(sourcePath)) {
-    return;
-  }
-
-  const requestToken = documentSession.advance();
-  state.isLoadingSource = true;
-  setEditorStatus(APP_ERROR_MESSAGES.loadingSource);
-  refreshEditButtons();
-  const sourceInfo = await syncDocEditorSource(doc);
-  if (requestToken !== documentSession.token || state.activePath !== doc.path || !isEditModeActive() || state.isCreating) return;
-  state.isLoadingSource = false;
-  if (!sourceInfo || sourceInfo.error) {
-    if (sourceInfo?.error) setEditorStatus(sourceInfo.error);
+const inputMap = createEditorInputMap({
+  readEditor: readEditorDraft, creationContext: creation.context, nonWorldBusy,
+  prepare: proposal => creation.prepared(proposal, t('输入映射草稿已准备好；保存后才会登记到工程。')),
+  replace(content) {
+    setSourceEditorContent(content);
+    refreshEditSessionDirtyState();
     refreshEditButtons();
-    return;
-  }
-  activateSourceEditor(doc, sourcePath);
-  return requestToken;
-}
+    setEditorStatus(t('输入映射修改已应用到原文草稿；尚未保存。'));
+  },
+  focus: () => editEditorEl?.focus?.({ preventScroll: true }),
+});
 
-function activateSourceEditor(doc, sourcePath, { focus = true } = {}) {
-  state.activeEditPath = doc.path;
-  state.activeEditSource = sourcePath;
-  state.activeEditSourceVersion = normalizeEditSessionVersion(
-    doc._sourceVersion || doc._sourceLastModified || doc.lastModified,
-  );
-  inputs.reset();
-  applyEditMode(doc, true, { focus });
-  if (editEditorEl) {
-    fillSourcePreview(doc, sourcePath);
-    editEditorEl.setSelectionRange?.(0, 0);
-    editEditorEl.scrollTop = 0;
-    if (focus) editEditorEl.focus();
-  }
-  syncEditSessionBaseline();
-  studioSystem?.refreshMedia();
-}
+const sourceView = createEditorSourceView({
+  state, replace: setSourceEditorContent, elements: domElements, labels: APP_RUNTIME_TEXTS.editPath, t,
+  editable: isEditModeActive, canEdit: canUserEditDoc, panel: setEditorPanelVisibility, status: setEditorStatus,
+  refresh: refreshEditButtons, controls: setEditButtons, permissions: syncDocListEditPermissions, edit: applyEditMode,
+});
 
+const editorSource = createEditorSource({
+  state, inputs, session: documentSession, slot: editorReads.source, document: getActiveDoc, generation: () => projectLifecycle.generation,
+  inSession: isInEditSession, busy: isEditorBusy, allowed: path => !projectLifecycle.mismatch && isEditableSourceAvailable(path),
+  request: (pathValue, signal) => readDocSource({
+    docApiUrl: DOC_API_URL, pathValue, signal, requestTimeoutMs: DATA_INDEX_REQUEST_TIMEOUT_MS,
+    requestLabel: APP_REQUEST_LABELS.readSource,
+  }),
+  invalid: () => APP_ERROR_MESSAGES.requestInvalidResponse,
+  describe: error => logRuntimeErrorOrMessage(APP_REQUEST_LABELS.readSource, error) || getFriendlyRequestError(error),
+  status: setEditorStatus,
+  loading(active) {
+    state.isLoadingSource = active;
+    if (active) setEditorStatus(APP_ERROR_MESSAGES.loadingSource);
+    else if (editStatusEl?.textContent === APP_ERROR_MESSAGES.loadingSource) setEditorStatus('');
+    refreshEditButtons();
+  },
+  open: sourceView.open, preview: sourceView.preview,
+});
+
+function enterEditMode() { return editorSource.enter(); }
+function activateSourceEditor(doc, path, info, stepping) {
+  editorSource.activate(doc, path, info, { focus: false, stepping });
+}
+function updateEditorForDoc(doc) { sourceView.update(doc); }
 
 const editorPreview = createEditorPreview(documentSession, {
   context: () => ({
@@ -886,7 +737,7 @@ const editorPreview = createEditorPreview(documentSession, {
   failed: showRefreshFailure,
 });
 
-function readSceneEditor() {
+function readEditorDraft() {
   return {
     document: getActiveDoc(), source: state.activeEditSource, editPath: state.activeEditPath,
     editing: state.isEditing, creating: state.isCreating, mode: state.editInputMode,
@@ -898,7 +749,7 @@ function readSceneEditor() {
 }
 
 const sceneDrafts = createEditorScene({
-  readEditor: readSceneEditor, digest: sourceDigest, sourceTasks: sceneSourceTasks,
+  readEditor: readEditorDraft, digest: sourceDigest, sourceTasks: sceneSourceTasks,
   editor: editEditorEl, document, style: editor => globalThis.getComputedStyle?.(editor),
   claim: () => sourceNavigator.claim(), replace: setSourceEditorContent, status: setEditorStatus, t,
   refresh() { refreshEditSessionDirtyState(); refreshEditButtons(); },
@@ -915,8 +766,24 @@ const sceneCreators = createSceneDraftCreators(creation, kind => kind === 'scrip
   ? t('脚本草稿已准备好。可继续编辑，点击保存后才会登记到工程。')
   : t('场景配方草稿已准备好。可继续编辑，点击保存后才会登记到工程。'));
 
+const navigationView = createEditorNavigationView({
+  document, editor: editEditorEl, statusElement: editStatusEl, status: setEditorStatus, busy: isEditorBusy, t,
+  loadingText: () => normalizeDisplayValue(APP_ERROR_MESSAGES.loadingSource),
+  show: diagnostic => sourceDiagnosticController?.show(diagnostic),
+  revealSteps: () => buildRepairController?.revealSteps(),
+  position: () => sourcePositionController?.refresh(),
+});
+const navigationSession = createEditorNavigationSession({
+  session: documentSession, reads: editorReads, readEditor: readEditorDraft, editable: isEditModeActive,
+  activate: (...args) => activateSourceEditor(...args),
+  loading(active) {
+    state.isLoadingSource = active;
+    navigationView.loading(active);
+    refreshEditButtons();
+  },
+});
 const sourceNavigator = createSourceNavigator({
-  interaction: () => sourceInteractionEpoch,
+  interaction: navigationSession.interaction,
   reads: editorReads.navigation,
   bySource: getDocBySourcePath,
   byPath: path => projectLifecycle.mismatch ? null : getDocByPath(path),
@@ -924,93 +791,15 @@ const sourceNavigator = createSourceNavigator({
   select: (doc, deferSourceRead) => selectDoc(doc.path, { deferSourceRead }),
   dirty: () => isInEditSession() && (state.editHasUnsavedChanges || state.isCreating),
   ready: path => isEditableSourceAvailable(path) && !isEditorBusy(),
-  read: fetchEditableSource,
+  read: editorSource.read,
   revision: sourceContentRevision,
-  loading: beginSourceNavigation,
-  draft: navigationDraft,
-  activate(doc, path, info, stepping) {
-    cacheEditorSource(doc, path, info);
-    // Reuse the textarea and undo stack within an unchanged source.
-    if (!stepping || state.activeEditPath !== doc.path || state.editInputMode !== 'source'
-      || getCurrentEditContent() !== info.content) activateSourceEditor(doc, path, { focus: false });
-  },
+  loading: navigationSession.begin,
+  draft: navigationSession.draft,
   editing: (doc, content) => state.isEditing && state.activeEditPath === doc.path && state.editInputMode === 'source'
     && doc._sourceCachedText === content && getCurrentEditContent() === content,
-  notice(reason) {
-    const message = {
-      'draft-mode': '草稿来源定位需要源码模式；当前内容已保留。',
-      'draft-stale': '草稿已变化，请重新预览后定位；当前内容和光标已保留。',
-      'draft-unavailable': '草稿没有可精确定位的字段范围；当前内容和光标已保留。',
-      'author-unavailable': '无法打开已创建的行为原文，请刷新目录后重试。',
-      dirty: '当前文档有未保存草稿，已保留内容和光标；请保存或取消修改后再定位来源。',
-      unavailable: '已打开文档，但无法精确定位来源。请刷新构建或场景预览后重试。',
-    }[reason];
-    setEditorStatus(t(message));
-    return true;
-  },
-  present: presentSourceNavigation,
+  notice: navigationView.notice,
+  present: navigationView.present,
 });
-
-function beginSourceNavigation(signal) {
-  const token = documentSession.advance(), previous = editStatusEl?.textContent;
-  editorReads.source.cancel();
-  if (signal.aborted || token !== documentSession.token) return null;
-  signal.addEventListener('abort', finish, { once: true });
-  state.isLoadingSource = true;
-  const loading = normalizeDisplayValue(APP_ERROR_MESSAGES.loadingSource);
-  setEditorStatus(loading);
-  refreshEditButtons();
-  function finish() {
-    signal.removeEventListener('abort', finish);
-    if (documentSession.token !== token || !state.isLoadingSource) return;
-    state.isLoadingSource = false;
-    if (editStatusEl?.textContent === loading) setEditorStatus(previous === loading ? '' : previous);
-    refreshEditButtons();
-  }
-  return { current: () => token === documentSession.token && isEditModeActive(), finish };
-}
-
-function navigationDraft(path) {
-  const doc = getActiveDoc(), token = documentSession.token, epoch = documentSession.epoch;
-  const owns = () => token === documentSession.token && epoch === documentSession.epoch && getActiveDoc() === doc
-    && isEditModeActive() && state.isEditing && !state.isCreating && !isEditorBusy()
-    && canonicalizeSourcePath(state.activeEditSource) === path;
-  if (!owns()) return null;
-  if (state.editInputMode !== 'source') return { available: false };
-  const content = getCurrentEditContent(), value = editEditorEl.value;
-  return { available: true, content, current: () => owns() && state.editInputMode === 'source'
-    && getCurrentEditContent() === content && editEditorEl.value === value };
-}
-
-function presentSourceNavigation(target, selection, diagnostic, current) {
-  const value = editEditorEl.value, exact = selection.status === 'exact';
-  const { start = 0, end = 0 } = selection;
-  const reveal = () => {
-    editEditorEl.setSelectionRange?.(start, end);
-    revealSourceOffset(editEditorEl, value, start);
-  };
-  if (exact) {
-    reveal();
-    setEditorStatus(t(target.mode === 'draft' ? '已定位草稿字段：{0}' : '已定位来源字段：{0}', target.propertyPath || '/'));
-  } else if (selection.status === 'source') {
-    editEditorEl.setSelectionRange?.(0, 0);
-    setEditorStatus(t('已打开行为原文，可继续编辑参数与信号。'));
-  } else if (selection.status === 'stale') setEditorStatus(t('原文已变化，已打开当前文档；请刷新构建或场景预览后重新定位。'));
-  else if (selection.status === 'approximate') setEditorStatus(t('该字段没有独立的原文位置，已打开来源文档，未选择近似范围。'));
-  else setEditorStatus(t('已打开文档，但无法精确定位来源。请刷新构建或场景预览后重试。'));
-  if (diagnostic) sourceDiagnosticController?.show(diagnostic);
-  return { focus: sourceFocus({
-    current: () => current() && editEditorEl.value === value,
-    blocked: () => isEditorBusy() || document.querySelector?.('dialog[open]'),
-    focus: () => editEditorEl.focus({ preventScroll: true }),
-    reveal() {
-      reveal();
-      editEditorEl.scrollIntoView?.({ block: 'nearest' });
-      if (diagnostic) buildRepairController?.revealSteps();
-      sourcePositionController?.refresh();
-    },
-  }) };
-}
 
 async function openAuthorSource(sourcePath, { sourceRevision, isCurrent = () => true } = {}) {
   if (typeof sourceRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(sourceRevision)
@@ -1146,9 +935,8 @@ const editorSave = createEditorSaveCoordinator(documentSession, {
     if (command.isCreate) return openCreatedDocument(command, version);
     const doc = getActiveDoc();
     buildRepairController?.saved(ticket.repair, getSourcePathKey(doc), version);
-    doc._sourceRenderedText = command.content;
     state.activeEditSource = getSourcePath(doc);
-    cacheEditorSource(doc, state.activeEditSource, { content: command.content, version });
+    cacheEditorSource(doc, { content: command.content, version }, { render: true });
     setEditSessionClean(command.content, version);
     setEditorStatus(APP_ERROR_MESSAGES.saveSuccess);
     applyEditMode(doc, true);
@@ -1179,8 +967,9 @@ function openCreatedDocument({ pathValue: sourcePath, documentType, content }, v
   // Keep the persisted file usable even if rebuilding the catalog fails.
   const doc = normalizeDocFromIndex({
     path: sourcePath, sourcePath, name: sourcePath.split('/').pop(), category: documentType,
-    content, _sourceCachedText: content, _sourceVersion: version,
+    content,
   });
+  cacheEditorSource(doc, { content, version }, { render: true });
   const previous = getDocBySourcePath(sourcePath);
   state.docs = state.docs.filter(item => item !== previous).concat(doc);
   rebuildDocPathCaches(state.docs);
@@ -1191,12 +980,13 @@ function openCreatedDocument({ pathValue: sourcePath, documentType, content }, v
   state.activeEditPath = doc.path;
   state.activeEditSource = sourcePath;
   setEditSessionClean(content, version);
-  fillSourcePreview(doc, sourcePath);
+  sourceView.preview(doc);
   applyEditMode(doc, true);
-  documentView.metadata(doc);
-  setEditorStatus(APP_ERROR_MESSAGES.createSuccess);
   directory.clear();
   state.activeTab = 'all';
+  documentView.show(doc);
+  directory.render(doc.path, { preserveSelection: true });
+  setEditorStatus(APP_ERROR_MESSAGES.createSuccess);
   return doc;
 }
 
@@ -1247,80 +1037,6 @@ function updateEmptyProject() {
   if (titleEl) titleEl.textContent = state.workspace.name || t('新的作品');
   if (subtitleEl) subtitleEl.textContent = t('从第一份档案开始，建立你的角色、故事与世界。');
   if (contentEl) contentEl.textContent = canCreate ? t('点击“新建文档”，选择类型和模板开始写作。') : (hasEditableBackend() ? t('切换到“编辑”，即可新建第一份文档。') : t('这个项目还没有文档。'));
-}
-
-function cacheEditorSource(doc, sourcePath, sourceInfo) {
-  doc._editorSource = sourcePath;
-  doc._sourceCachedText = sourceInfo.content;
-  doc._sourceLastModified = sourceInfo.lastModified || '';
-  doc._sourceVersion = sourceInfo.version || '';
-}
-
-async function syncDocEditorSource(doc, { conflict = false, current = () => true } = {}) {
-  const session = documentSession.token, sourcePath = getSourcePath(doc);
-  if (!sourcePath) return null;
-  const request = editorReads.source.begin();
-  try {
-    if (!request.current()) return null;
-    const sourceInfo = await fetchEditableSource(sourcePath, request.signal);
-    // Reloading the catalog may replace a row without changing its path.
-    if (!request.current() || session !== documentSession.token || !isEditModeActive() || state.activePath !== doc.path
-      || getDocByPath(doc.path) !== doc || getSourcePath(doc) !== sourcePath || !current()) return null;
-    if (sourceInfo?.error) {
-      return { error: logRuntimeErrorOrMessage(APP_REQUEST_LABELS.readSource, sourceInfo.error) };
-    }
-    if (conflict && !sourceInfo.version) return { error: APP_ERROR_MESSAGES.requestInvalidResponse };
-    cacheEditorSource(doc, sourcePath, sourceInfo);
-    return { sourcePath, content: sourceInfo.content, version: sourceInfo.version };
-  } finally {
-    request.finish();
-  }
-}
-
-function updateEditorForDoc(doc) {
-  const sourcePath = getSourcePath(doc);
-  const canEdit = canUserEditDoc(doc);
-  const isCurrentDocEditable = canEdit && isEditModeActive();
-
-  setEditorPanelVisibility(isEditModeActive());
-  if (isInEditSession() && (state.isCreating || state.activeEditPath === doc.path)) {
-    refreshEditButtons();
-    return;
-  }
-  setEditorStatus('');
-
-  if (!isEditModeActive()) {
-    if (editPathEl) {
-      editPathEl.textContent = APP_RUNTIME_TEXTS.editPath.browseMode;
-    }
-    if (editEditorEl) {
-      setSourceEditorContent('');
-    }
-    setEditButtons({
-      isEditing: false,
-      isCreating: false,
-      canEdit: false,
-    });
-    return;
-  }
-
-  if (isCurrentDocEditable) {
-    fillSourcePreview(doc, sourcePath);
-  } else {
-    if (editPathEl) {
-      editPathEl.textContent = APP_RUNTIME_TEXTS.editPath.nonEditableDoc;
-    }
-    if (editEditorEl) {
-      setSourceEditorContent('');
-    }
-  }
-
-  setEditButtons({
-    isEditing: state.isEditing && state.activeEditPath === doc.path,
-    isCreating: false,
-    canEdit,
-  });
-  syncDocListEditPermissions();
 }
 
 const documentView = createDocumentView({
@@ -1400,33 +1116,10 @@ function selectDoc(pathValue, options = {}) {
     return;
   }
 
-  if (!isInEditSession() && isEditModeActive() && isEditableSourcePath(getSourcePath(doc))) {
-    if (doc._sourceCachedText === undefined && !options.deferSourceRead) {
-      setEditorStatus(APP_ERROR_MESSAGES.loadingSource);
-      syncDocEditorSource(doc)
-        .then((result) => {
-          if (!result || !isEditModeActive() || state.activePath !== doc.path || getDocByPath(doc.path) !== doc || isInEditSession()) {
-            return;
-          }
-          if (result?.error) {
-            setEditorStatus(result.error);
-            return;
-          }
-          fillSourcePreview(doc, getSourcePath(doc));
-          setEditorStatus('');
-        })
-        .catch((error) => {
-          if (isEditModeActive() && state.activePath === doc.path && getDocByPath(doc.path) === doc && !isInEditSession()) {
-            const message = logRuntimeErrorOrMessage(APP_REQUEST_LABELS.readSource, error) || getFriendlyRequestError(error);
-            setEditorStatus(t`${APP_REQUEST_LABELS.readSource}失败：${message}`);
-          }
-        });
-    }
-  }
-
   try {
     documentView.show(doc);
     updateEditorForDoc(doc);
+    if (!options.deferSourceRead) void editorSource.preview(doc);
     setModeUi();
     markActiveItem();
   } catch (error) {
@@ -1465,10 +1158,7 @@ const projectLifecycle = createProjectLifecycle({
     editingSource: state.isEditing && !state.isCreating ? state.activeEditSource || getSourcePath(getActiveDoc()) : '',
     activePath: state.activePath, activeEditPath: state.activeEditPath, blockDraftSourcePath: inputs.blockPath, baseline: documentSession.saved,
   }),
-  restoreBaseline(doc, baseline) {
-    doc._sourceCachedText = baseline.content;
-    doc._sourceVersion = baseline.version;
-  },
+  restoreBaseline: cacheEditorSource,
   invalidate(session) {
     if (session) invalidateEditorLoads();
     else {
@@ -1558,7 +1248,7 @@ function initApp(options) {
 
 function editorTools() {
   const sourcePorts = createEditorSourcePorts({
-    readEditor: readSceneEditor, digestBytes, writeDraft: sceneDrafts.writeDraft, focus: sceneDrafts.focus,
+    readEditor: readEditorDraft, digestBytes, writeDraft: sceneDrafts.writeDraft, focus: sceneDrafts.focus,
   });
   const behaviorSourceHost = createSceneBehaviorSourceHost({
     ...sourcePorts.behavior(() => ({
@@ -1604,7 +1294,7 @@ function editorTools() {
   });
   sceneScriptReturnHost = createSceneScriptReturnHost({ getContext: sceneScript.context, openSource: sceneScript.open });
   return {
-    inputMap: { getContext: inputMapContext, applyDraft: applyInputMapDraft, assemblyReturn: { getContext: assemblyInputMapReturnContext } },
+    inputMap,
     scripts: {
       getContext: creation.context, createDraft: sceneCreators.script,
       editStateTable: animationStateScriptSourceHost, usage: scriptUsageSourceHost,
@@ -1655,8 +1345,7 @@ function editorModulePorts() {
     getContext: () => ({
       workspace: state.workspace, editable: isEditModeActive() && !projectLifecycle.mismatch, dirty: state.editHasUnsavedChanges,
       creating: state.isCreating, busy: isEditorBusy(),
-      nonWorldBusy: Boolean(filmRenderBusy || leselangBusy || state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting
-        || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
+      nonWorldBusy: nonWorldBusy(),
       path: canonicalizeSourcePath(getSourcePath(getActiveDoc())),
       sceneDraftPath: state.isEditing && !state.isCreating ? canonicalizeSourcePath(state.activeEditSource) : '',
       sceneDraftWritable: state.isEditing && !state.isCreating && state.editInputMode === 'source' && state.editHasUnsavedChanges,
@@ -1682,10 +1371,10 @@ function editorModulePorts() {
           clearDiagnostic: () => sourceDiagnosticController?.clear(),
           getContext: () => ({
             workspaceId: state.workspace?.id, path: canonicalizeSourcePath(state.activeEditSource),
-            session: documentSession.token, epoch: documentSession.epoch, interaction: sourceInteractionEpoch, version: documentSession.baseline.version,
+            session: documentSession.token, epoch: documentSession.epoch, interaction: navigationSession.interaction(), version: documentSession.baseline.version,
             editing: isEditModeActive() && state.isEditing && !state.isCreating && state.activeEditPath === state.activePath,
             sourceMode: state.editInputMode === 'source', dirty: state.editHasUnsavedChanges,
-            busy: isEditorBusy(), saving: state.isSaving,
+            busy: isEditorBusy(), saving: state.isSaving, locating: navigationSession.pending,
           }),
         });
         return buildRepairController;

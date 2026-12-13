@@ -645,6 +645,58 @@ test('late, externally changed or unavailable destinations leave the current fil
   }
 });
 
+for (const phase of ['read', 'hash', 'draft', 'step']) {
+  test('cancelling a pending ' + phase + ' releases the caller before the old result and preserves the active editor', async () => {
+    const slow = deferred(), started = deferred();
+    const hashing = phase === 'hash' || phase === 'draft';
+    const h = await harness({
+      read: () => {
+        if (hashing) return { content: source, version: '1' };
+        started.resolve();
+        return slow.promise;
+      },
+      ...(hashing ? { crypto: { subtle: { digest() { started.resolve(); return slow.promise; } } } } : {}),
+    });
+    h.begin(source, digest(source));
+    const token = h.runtime.sourceEditorContext().sourceToken;
+    const path = phase === 'step' ? h.addDoc().sourcePath : h.doc.sourcePath;
+    const pending = h.runtime.openBuildSource(path, { ...location(source, path), previewDraft: phase === 'draft' },
+      phase === 'step' ? { stepCurrent: () => true } : null);
+    await started.promise;
+    h.source.setSelectionRange(4, 8);
+    h.runtime.markSourceInteraction();
+    const outcome = await Promise.race([pending, flush().then(() => 'still waiting')]);
+    slow.reject(new Error('obsolete response'));
+    await pending;
+    await flush();
+    assert.equal(outcome, false);
+    assert.equal(h.runtime.sourceEditorContext().sourceToken, token);
+    assert.equal(h.state.activePath, h.doc.path);
+    assert.equal(h.runtime.getCurrentEditContent(), source);
+    assert.deepEqual([h.source.selectionStart, h.source.selectionEnd], [4, 8]);
+    assert.equal(h.state.isLoadingSource, false);
+    assert.equal(h.writes.length, 0);
+  });
+}
+
+test('a failed same-file lookup keeps the editor session until a verified replacement actually opens', async () => {
+  const next = deferred();
+  const h = await harness({ read: () => h.reads.length === 1 ? { ok: false } : next.promise });
+  h.begin(source, digest(source));
+  const token = () => h.runtime.sourceEditorContext().sourceToken;
+  const initial = token();
+  assert.equal(await h.runtime.openBuildSource(h.doc.sourcePath, location()), true);
+  assert.equal(token(), initial);
+  const pending = h.runtime.openBuildSource(h.doc.sourcePath, location());
+  assert.equal(token(), initial);
+  next.resolve({ content: source, version: digest(source) });
+  const result = await pending;
+  opened(result);
+  assert.notEqual(token(), initial);
+  assert.equal(result.focus(), true);
+  assert.equal(selected(h), '160');
+});
+
 test('new user input cancels a pending saved-source read immediately and keeps the current selection', async () => {
   const read = deferred(), h = await harness({ read: () => read.promise });
   h.begin(source, digest(source)); h.runtime.setEditorStatus('Ready');
@@ -706,7 +758,8 @@ test('a source preload abort that navigates away cannot leave the editor busy', 
     return pending.promise;
   } });
   const other = h.addDoc();
-  const first = h.runtime.syncDocEditorSource(h.doc);
+  delete h.doc._sourceCachedText;
+  const first = h.runtime.editorSource.preview(h.doc);
   const interrupted = h.runtime.openBuildSource(h.doc.sourcePath, location());
   pending.resolve({ content: source, version: 'obsolete' });
   assert.equal(await first, null);

@@ -83,7 +83,9 @@ Check the mapping, review its complete JSON and apply it to an ordinary source d
 
 Canceling the new map also permits an explicit return, without creating a map or navigating to a different main-editor document. A stale source, changed workspace/session, unavailable catalog or failed restore keeps the pending assembly settings for retry or explicit discard. A map already saved remains an independent author document if the continuation is discarded; discarding assembly settings does not delete it.
 
-This is a single in-memory GUI continuation, not persisted recovery across reloads or a transaction combining the two saves. It adds no runtime behavior, automatic dependency choice or Lese navigation operation. Input-map and assembly publication remain [explicit Lese control gaps](LESELANG_CONTROL.md#coverage-and-control-gaps). See the [scoped workflow evidence](test-results/assembly-input-map-return/README.md).
+If **Return to project assembly** is unavailable, finish or cancel the current source draft and wait for other work to finish. After a failed map save, correct the problem and retry the ordinary save. If the project or active source changed during a return, check the original project and target before trying again. A moved or changed member may need attention before the assembly can reopen.
+
+Keep Studio open during this round trip. The retained assembly settings live only in this session. Input-map and assembly publication remain [explicit Lese control gaps](LESELANG_CONTROL.md#coverage-and-control-gaps). See the [current verification](test-results/editor-input-map/README.md) and [original workflow](test-results/assembly-input-map-return/README.md).
 
 
 <a id="构建和运行边界"></a>

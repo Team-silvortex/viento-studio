@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.4.0](RELEASE_0.4.0.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
+Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.4.1](RELEASE_0.4.1.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
 
 [Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
@@ -19,6 +19,7 @@ Progress scope updated **2026-12-13**. The mainline follows **definitions → pr
 | [0.3.8 source release](RELEASE_0.3.8.md) | [Cross-file review](PROJECT_BUILD.md#visit-another-file-from-the-source-editor), [continuation after repair](PROJECT_BUILD.md#continue-after-a-repair) and two file queries in Lese | [Source verification](test-results/release-0.3.8/README.md). Source navigation and task submission remain explicit. |
 | [0.3.9 source release](RELEASE_0.3.9.md) | [Second game from Blank](SECOND_2D_GAME.md), recovery, named retry and [Film timeline preview](FILM_TIMELINE.md) | [Source verification](test-results/release-0.3.9/README.md) with separate installation and sustained-play gates |
 | [0.4.0 source release](RELEASE_0.4.0.md) | [Film editing and rendering](FILM_TIMELINE.md), [review and delivery](FILM_SHORTS.md#deliver-a-saved-master) and [scene draft handoff](ARCHITECTURE.md#scene-tools-and-the-source-editor) | [Source verification](test-results/release-0.4.0/README.md). The sustained-play and standalone game delivery gates remain open. |
+| [0.4.1 source release](RELEASE_0.4.1.md) | [Source editing](ARCHITECTURE.md#opening-an-existing-document), [interrupted lookups](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and [input-map drafts](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) | [Source verification](test-results/release-0.4.1/README.md) and an [editable example](../README.md#move-the-ferry) |
 | 0.4.x sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
 | 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 

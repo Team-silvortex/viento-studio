@@ -472,6 +472,26 @@ try {
   if (mixed) report.checks.push('The first ordinary Save fixed speed, retained invalid color and introduced a size error. All three share one diagnostic code.');
   else report.checks.push('One revision-checked Save changed only the member speed. Its BOM, CRLF, the registry and assembly stayed intact. No automatic recheck occurred.');
 
+  // Issue both gestures in one turn so the World response cannot win a timing race.
+  const superseded = await evaluate(`(() => {
+    const button = document.querySelector('#sourceReviewReturn');
+    button.click();
+    const pending = button.disabled && document.querySelector('#sourceReviewPanel').getAttribute('aria-busy') === 'true';
+    const editor = document.querySelector('#docSourceEditor');
+    editor.focus(); editor.click(); editor.setSelectionRange(1, 4);
+    return pending;
+  })()`);
+  assert.equal(superseded, true);
+  await ready('#sourceReviewReturn');
+  assert.equal(await evaluate(`(() => {
+    const editor = document.querySelector('#docSourceEditor');
+    return !document.querySelector('dialog[open]') && document.activeElement === editor
+      && editor.selectionStart === 1 && editor.selectionEnd === 4;
+  })()`), true);
+  assert.equal(posts().length, 1); assert.equal((await state()).job.id, job.id);
+  assert.deepEqual(await authors(), report.after);
+  report.checks.push('A source click during the pending lookup kept the new selection and focus. No plan started or author bytes changed.');
+
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await wait(() => evaluate("document.querySelector('#docSourceEditor').closest('.is-sidebar-collapsed') !== null"), 'sidebar collapsed after resize');
   for (const language of ['zh-CN', 'en', 'ja']) {

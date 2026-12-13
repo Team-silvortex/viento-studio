@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.4.0; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.4.1; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
 
@@ -40,9 +40,13 @@ Track status through `GET /api/project-build?raw=0`. The existing `cancel` actio
 3. Choose **Review target again**. Studio checks the saved file, original target and backend, then requests a fresh plan. For example, fixing `/actors/0/speed` in a non-entry scene checks the whole assembly again, including its entry scene. A later picker selection has no effect.
 4. Check the new problems or choose **Back to source**. A clean plan clears the previous highlight. **Go to Build and run** transfers a successful plan for explicit generation and execution.
 
+If you resume working in the source editor while Studio is checking the saved file or looking up actions, Studio drops the pending lookup. Choose **Review target again** when ready. Once the review opens, the Build panel owns the task. Refreshing an interrupted review keeps the source status from that attempt.
+
+If **Open source** is still locating a field in the current document, press Tab to cancel the lookup. Close the problems list to return to the original diagnostic and selection. You can continue with F8 or the file buttons without waiting for the old reply. F8 and the file buttons check the destination before switching files. Clicking another document directly in the list selects that document first.
+
 If another editor changes the saved source, inspect both versions before saving again. Refresh **World & objects** and select the original target again if its identity or registration changes. Studio keeps this shortcut only for the current editor session. **Dismiss**, switching documents or disabling Build clears it. Runtime problems, frozen-only targets and rows without a saved location do not offer this shortcut.
 
-See the [browser and native VM checks](test-results/world-build-repair/README.md) and the [read-only task interface](LESELANG_CONTROL.md#host-task-read-scope).
+See the [browser and native VM checks](test-results/world-build-repair/README.md), [review session checks](test-results/build-review-session/README.md) and the [read-only task interface](LESELANG_CONTROL.md#host-task-read-scope).
 
 ## Compare consecutive plan reports
 
@@ -459,7 +463,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Source 0.4.0 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
+Source 0.4.1 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |

@@ -32,6 +32,12 @@ const worker = await getLeselangTool(); assert.equal(worker.available, true, 'Pr
 const hash = value => createHash('sha256').update(value).digest('hex');
 const sourceNames = ['engine/project-menu-item-edit.mjs','engine/project-menu.mjs','engine/godot-project-menu-script.mjs','engine/godot-project-menu-parameters.mjs','engine/script-authoring.mjs','engine/script-parameter-interface.mjs','engine/script-parameter-discovery.mjs','engine/scene-behaviors.mjs','engine/scene-behaviors-edit.mjs','engine/json-source.mjs','web/modules/app-scene-behavior-menu-targets.js','web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-parameters.js','web/modules/app-scene-behavior-references.js','web/modules/app-script-create.js','web/modules/app-scene-behavior-create.js','web/modules/app-project-build.js','web/modules/app-project-assembly.js','web/modules/app-scene-create.js','web/modules/app-runtime.js','web/modules/app-state.js','web/modules/app-doc-service.js','scripts/lib/scene-behavior-reference-directory-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/scene-behaviors.css','web/scene-behavior-menu-targets.css','web/i18n/en.js','web/i18n/ja.js'];
 sourceNames.push('web/modules/app-assembly-input-map-return.js','web/modules/app-studio-system.js','web/modules/app-input-map.js','web/modules/app-project-menu-state-values.js','engine/scene-behavior-create-menu.mjs','engine/scene-behavior-create-references.mjs','web/modules/app-scene-behavior-create-menu.js','web/scene-behavior-create.css','engine/leselang-control.mjs','engine/leselang-control-manifest.mjs','scripts/lib/leselang-service.mjs','scripts/lib/leselang-runtime.mjs','scripts/tests/scene-behavior-create-menu-smoke.mjs');
+sourceNames.push(
+  'engine/editor-input-map.mjs', 'engine/assembly-input-map-return.mjs',
+  'engine/project-assembly-return.mjs', 'engine/project-build-assembly-return.mjs',
+  'engine/project-assembly-editor.mjs', 'engine/project-input-map.mjs', 'engine/editor-source.mjs',
+  'engine/editor-source-cache.mjs', 'web/modules/app-editor-source.js',
+);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};
@@ -164,10 +170,19 @@ try {
   await fill('#projectAssemblyEntry',startScene.id,'change');const beforeAssembly=await authorTree(author);await click('#projectAssemblyCheck');await enabled('#projectAssemblySave');assert.deepEqual(await authorTree(author),beforeAssembly);
   if(inputMapReturnTrial){
     const fields=()=>evaluate(`({name:document.querySelector('#projectAssemblyName').value,path:document.querySelector('#projectAssemblyPath').value,type:document.querySelector('#projectAssemblyType').value,entry:document.querySelector('#projectAssemblyEntry').value,map:document.querySelector('#projectAssemblyInputMap').value,members:Array.from(document.querySelector('#projectAssemblyMembers').options).map(o=>o.value),selected:document.querySelector('#projectAssemblyMembers').value})`);
-    const held=await fields();assert.equal(held.map,'');
+    const activeSource = () => evaluate(`(() => {
+      const s = window.__referenceState;
+      return { path: s.activeEditSource, row: s.activeEditPath, selected: s.activePath, version: s.activeEditSourceVersion,
+        editing: s.isEditing, creating: s.isCreating, dirty: s.editHasUnsavedChanges,
+        text: document.querySelector('#docSourceEditor').value };
+    })()`);
+    const held = await fields(), originalSource = await activeSource();
+    assert.equal(held.map, '');
     const begin=async()=>{await enabled('#projectAssemblyCreateInputMap');await click('#projectAssemblyCreateInputMap');await enabled('#inputMapCheck');assert.equal(await evaluate("document.querySelector('#projectAssemblyDialog').open||document.querySelector('#projectBuildDialog').open"),false);};
     const back=async()=>{await enabled('#assemblyInputMapReturn');await click('#assemblyInputMapReturn');await wait(()=>evaluate("document.querySelector('#projectAssemblyDialog').open&&!document.querySelector('#projectAssemblyCheck').disabled"),'returned assembly ready');};
-    await begin();await click('#inputMapCancel');await back();assert.deepEqual(await fields(),held);assert.equal(await evaluate("document.querySelector('#projectAssemblySave').disabled"),true);assert.deepEqual(await authorTree(author),beforeAssembly);
+    await begin();await click('#inputMapCancel');await back();
+    assert.deepEqual(await activeSource(), originalSource, 'cancelling the picker keeps the current document');
+    assert.deepEqual(await fields(),held);assert.equal(await evaluate("document.querySelector('#projectAssemblySave').disabled"),true);assert.deepEqual(await authorTree(author),beforeAssembly);
     await begin();await fill('#inputMapPath','documents/input/pause-and-restart.json');await fill('#inputMapType','document','change');
     async function action(name,key){await fill('#inputMapName',name);await fill('#inputMapKeyChoice',key,'change');await click('#inputMapAddKey');await fill('#inputMapKeys','KeyA','change');await click('#inputMapRemoveKey');}
     await action('pause','KeyP');await click('#inputMapAddAction');await action('restart_game','KeyR');
@@ -175,16 +190,33 @@ try {
     await click('#inputMapCheck');await enabled('#inputMapApply');const mapSource=await evaluate("document.querySelector('#inputMapAfter').textContent");assert.deepEqual(JSON.parse(mapSource).actions,[{name:'pause',keys:['KeyP']},{name:'restart_game',keys:['KeyR']}]);
     await click('#inputMapApply');await wait(()=>evaluate("!document.querySelector('#inputMapDialog').open&&window.__referenceState.isCreating"),'ordinary map source draft');assert.deepEqual(await authorTree(author),beforeAssembly);assert.equal(await evaluate("document.querySelector('#assemblyInputMapReturn').disabled"),true);
     await saveOrdinary('documents/input/pause-and-restart.json');createdInputMap=await record('documents/input/pause-and-restart.json');assert.equal(await fs.readFile(path.join(author,createdInputMap.sourcePath),'utf8'),mapSource);await stage('ordinary input map saved while assembly draft held');
-    await back();assert.deepEqual(await fields(),held,'all held fields preserved; no automatic input-map choice');assert.equal(await evaluate("document.querySelector('#projectAssemblySave').disabled"),true);assert.equal(await evaluate("Array.from(document.querySelector('#projectAssemblyInputMap').options).filter(o=>o.value==="+JSON.stringify(createdInputMap.id)+").length"),1);
+    const savedMap = await activeSource();
+    assert.ok([createdInputMap.sourcePath, 'docs-standard/' + createdInputMap.sourcePath].includes(savedMap.path));
+    assert.equal(savedMap.row, savedMap.selected);
+    assert.ok(savedMap.editing && !savedMap.creating && !savedMap.dirty);
+    assert.equal(savedMap.text, mapSource.replaceAll('\r\n', '\n'));
+    assert.equal(savedMap.version, 'sha256:' + hash(mapSource));
+    await back();
+    assert.deepEqual(await activeSource(), savedMap, 'resuming the assembly leaves the saved map in the editor');
+    assert.deepEqual(await fields(),held,'all held fields preserved; no automatic input-map choice');assert.equal(await evaluate("document.querySelector('#projectAssemblySave').disabled"),true);assert.equal(await evaluate("Array.from(document.querySelector('#projectAssemblyInputMap').options).filter(o=>o.value==="+JSON.stringify(createdInputMap.id)+").length"),1);
     await fill('#projectAssemblyInputMap',createdInputMap.id,'change');await click('#projectAssemblyCheck');await enabled('#projectAssemblySave');const chosen=await fields();
     const beforeCancel=await authorTree(author);await begin();assert.equal(await evaluate("document.querySelector('#inputMapCreateFields').hidden"),false,'active saved map still opens a new map');assert.equal(await value('#inputMapPath'),'documents/input/input-map.json');await click('#inputMapCancel');await back();assert.deepEqual(await fields(),chosen,'saved loaded choice survives a cancelled second create');assert.deepEqual(await authorTree(author),beforeCancel);assert.equal(await evaluate("document.querySelector('#projectAssemblySave').disabled"),true);
+    assert.deepEqual(await activeSource(), savedMap, 'a second cancelled create keeps the saved map and revision');
     await click('#projectAssemblyCheck');await enabled('#projectAssemblySave');await screenshot('assembly-returned.png');
-    report.inputMapReturn={ok:true,record:createdInputMap,content:mapSource,sourceRevision:'sha256:'+hash(mapSource),initialHeld:held,chosen,explicitSelection:true,firstCancelPreserved:true,secondCreateWasForced:true,secondCancelPreservedChoice:true,noAutomaticSave:true,oldReviewRetired:true,mainSourceNotNavigated:true};
+    report.inputMapReturn={ok:true,record:createdInputMap,content:mapSource,sourceRevision:'sha256:'+hash(mapSource),initialHeld:held,chosen,explicitSelection:true,firstCancelPreserved:true,secondCreateWasForced:true,secondCancelPreservedChoice:true,noAutomaticSave:true,oldReviewRetired:true,mainSourceNotNavigated:true,returnedSource:{path:savedMap.path,version:savedMap.version}};
     report.steps.push('Unsaved assembly → cancelled new input map → explicit return; ordinary new pause/restart map Save → return with title/path/type/order/entry/member/map choice preserved and old review retired; saved-map source still forces a separate create; only explicit map choice + new review permit assembly Save.');
   }
   await click('#projectAssemblySave');await wait(async()=>{try{return(await readRegistry(author)).documents.some(row=>row.sourcePath==='documents/projects/trial.json');}catch{return false;}},'assembly saved');
   assembly=await record('documents/projects/trial.json');await enabled('#projectAssemblyCancel');await click('#projectAssemblyCancel');await wait(()=>evaluate("!document.querySelector('#projectAssemblyDialog').open"),'assembly creator closed');await stage('three-member assembly saved');
 
+  if (inputMapReturnTrial) {
+    const saved = JSON.parse(await fs.readFile(path.join(author, assembly.sourcePath), 'utf8'));
+    assert.equal(saved.inputMapId, createdInputMap.id, 'explicit map choice survives assembly publication');
+    assert.deepEqual(saved.sceneIds, report.inputMapReturn.chosen.members);
+    assert.equal(saved.entrySceneId, report.inputMapReturn.chosen.entry);
+    assert.equal(await fs.readFile(path.join(author, createdInputMap.sourcePath), 'utf8'), report.inputMapReturn.content);
+    report.inputMapReturn.savedInputMapId = saved.inputMapId;
+  }
   await closeBuild();
   const beforeBehaviors=await authorTree(author), twin=path.join(temporary,'lese'); await fs.cp(author,twin,{recursive:true});
   const menuControl=suffix=>'#sceneBehaviorCreateMenu'+suffix;
@@ -305,12 +337,31 @@ try {
   report.identities={definition:definition.id,startScene:startScene.id,gameScene:gameScene.id,resultScene:resultScene.id,menuScript:scriptRecord.id,sentinelScript:auxiliaryRecord.id,assembly:assembly.id};
   report.plan={ok:true,snapshotId:captured.snapshotId,assemblyId:assembly.id,title:'Menu targets trial',sceneCount:3};report.authorFinal={path:finalDirectory,hashes:finalSaved,registeredDocuments:expectedDocuments,registeredAssets:0};
   const twinEnv={...env,VIENTO_WORKSPACE_ROOT:twin,XDG_CACHE_HOME:path.join(temporary,'lese-cache'),XDG_CONFIG_HOME:path.join(temporary,'lese-config'),XDG_DATA_HOME:path.join(temporary,'lese-data')};await runCommand(process.execPath,[path.join(appRoot,'scripts/ops/rebuild.mjs')],{cwd:appRoot,env:twinEnv});const twinBase=await serve(fixture,appRoot,twinEnv);
-  await call('Page.navigate',{url:twinBase+'/web/?mode=edit'});await wait(()=>evaluate("document.readyState==='complete'&&(await import('/web/modules/app-state.js')).appState.editBackendAvailable&&!!document.querySelector('#leselangControlBtn')"),'twin editor ready');await evaluate("window.__referenceState=(await import('/web/modules/app-state.js')).appState");await wait(()=>evaluate(`window.__referenceState.docs.length===${inputMapReturnTrial?8:7}&&!!window.__referenceState.activePath&&!window.__referenceState.isLoadingSource&&!window.__referenceState.isLoadingFields`),'twin initial source ready');await enabled('#docEditBtn');await click('#docEditBtn');await enabled('#docEditSourceModeBtn');await click('#docEditSourceModeBtn');await enabled('#docSourceEditor');await wait(()=>evaluate("window.__referenceState.isEditing&&!window.__referenceState.isLoadingSource&&!window.__referenceState.isLoadingFields&&!window.__referenceState.editHasUnsavedChanges"),'twin saved edit baseline ready');await enabled('#leselangControlBtn');await click('#leselangControlBtn');await enabled('#leselangControlRun');
+  const beforeBehaviorCount = (await readRegistry(twin)).documents.length;
+  assert.equal(beforeBehaviorCount + Object.keys(behaviors).length, expectedDocuments);
+  await call('Page.navigate',{url:twinBase+'/web/?mode=edit'});
+  await wait(()=>evaluate(`location.origin===${JSON.stringify(new URL(twinBase).origin)}&&document.readyState==='complete'&&(await import('/web/modules/app-state.js')).appState.editBackendAvailable&&!!document.querySelector('#leselangControlBtn')`),'twin editor ready');
+  await evaluate("window.__referenceState=(await import('/web/modules/app-state.js')).appState");await wait(()=>evaluate(`window.__referenceState.docs.length===${beforeBehaviorCount}&&!!window.__referenceState.activePath&&!window.__referenceState.isLoadingSource&&!window.__referenceState.isLoadingFields`),'twin initial source ready');await enabled('#docEditBtn');await click('#docEditBtn');await enabled('#docEditSourceModeBtn');await click('#docEditSourceModeBtn');await enabled('#docSourceEditor');await wait(()=>evaluate("window.__referenceState.isEditing&&!window.__referenceState.isLoadingSource&&!window.__referenceState.isLoadingFields&&!window.__referenceState.editHasUnsavedChanges"),'twin saved edit baseline ready');await enabled('#leselangControlBtn');await click('#leselangControlBtn');await enabled('#leselangControlRun');
   const lese=async(source,args)=>{await fill('#leselangControlSource',source);await fill('#leselangControlArguments',JSON.stringify(args,null,2));await enabled('#leselangControlRun');await click('#leselangControlRun');await wait(()=>evaluate("document.querySelector('#leselangControlDialog').getAttribute('aria-busy')==='false'"),'real native Lese run');const text=await evaluate("document.querySelector('#leselangControlResult').textContent");assert.ok(text,await evaluate("document.querySelector('#leselangControlDiagnostic').textContent"));return JSON.parse(text);};
   const runs=[];
-  if(inputMapReturnTrial){const result=await lese('fn main(object: string) = studio.object.source_location(object_id: object, property_path: "/actions")',{object:createdInputMap.id});const located=JSON.parse(result.result.value);assert.equal(located.objectId,createdInputMap.id);assert.equal(located.sourcePath,createdInputMap.sourcePath);assert.equal(located.sourceRevision,report.inputMapReturn.sourceRevision);assert.deepEqual(JSON.parse(report.inputMapReturn.content.slice(located.location.start,located.location.end)),JSON.parse(report.inputMapReturn.content).actions);report.inputMapReturn.leseLocation=located;await screenshot('lese-input-map-location.png');}
+  if (inputMapReturnTrial) {
+    const before = await authorTree(twin);
+    const result = await lese('fn main(object: string) = studio.object.source_location(object_id: object, property_path: "/actions")', { object: createdInputMap.id });
+    const located = JSON.parse(result.result.value);
+    assert.equal(located.objectId, createdInputMap.id);
+    assert.equal(located.sourcePath, createdInputMap.sourcePath);
+    assert.equal(located.sourceRevision, report.inputMapReturn.sourceRevision);
+    assert.equal(located.location.exact, true);
+    assert.equal(located.location.propertyPath, '/actions');
+    assert.equal(located.location.encoding, 'utf-16');
+    assert.deepEqual(JSON.parse(report.inputMapReturn.content.slice(located.location.start, located.location.end)), JSON.parse(report.inputMapReturn.content).actions);
+    assert.deepEqual(await authorTree(twin), before, 'Lese navigation only reads the saved input map');
+    report.inputMapReturn.leseLocation = located;
+    await screenshot('lese-input-map-location.png');
+  }
 
-  for(const[name,scene]of[['start',startScene],['game',gameScene],['result',resultScene]]){
+  const targets = [['start', startScene], ['game', gameScene], ['result', resultScene]];
+  for (const [index, [name, scene]] of targets.entries()) {
     const before=await authorTree(twin);const available=await lese('fn main(scene: string) = studio.behavior.creation.menu.assemblies.page(scene_object_id: scene, offset: 0)',{scene:scene.id});assert.deepEqual(available.result.value,[assembly.id]);
     const members=await lese('fn main(scene: string, assembly: string) = studio.behavior.creation.menu.members.page(scene_object_id: scene, assembly_object_id: assembly, offset: 0)',{scene:scene.id,assembly:assembly.id});assert.deepEqual(new Set(members.result.value),new Set([startScene.id,gameScene.id,resultScene.id]));
     let parameters=initialParameters;const appendLese=async(id,label,command,target)=>{const result=await lese('fn main(scene: string, assembly: string, parameters: string, item: string, label: string, command: string, target: string) = studio.behavior.creation.menu.append(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: item, label: label, command: command, target_scene_id: target)',{scene:scene.id,assembly:assembly.id,parameters,item:id,label,command,target});parameters=result.result.value;runs.push({name,kind:'append',result});};
@@ -323,7 +374,15 @@ try {
     }
     assert.deepEqual(JSON.parse(parameters),behaviors[name].parameters);assert.deepEqual(await authorTree(twin),before,'real Lese discovery/fill has no writes');
     const proposal=await lese('fn main(scene: string, path: string, content: string) = studio.behavior.propose_create(scene_object_id: scene, document_type: "document", source_path: path, content: content)',{scene:scene.id,path:behaviors[name].record.sourcePath,content:behaviors[name].content});await enabled('#leselangControlApply');assert.equal(await evaluate("document.querySelector('#leselangControlProposalContent').textContent"),behaviors[name].content);assert.deepEqual(await authorTree(twin),before);if(name==='start')await screenshot('lese-first-menu-review.png');
-    await click('#leselangControlApply');await wait(async()=>{try{return(await readRegistry(twin)).documents.length===8+['start','game','result'].indexOf(name);}catch{return false;}},'explicit Lese behavior apply');await wait(()=>evaluate("document.querySelector('#leselangControlDialog').getAttribute('aria-busy')==='false'"),'Lese applied refresh');assert.equal(await fs.readFile(path.join(twin,behaviors[name].record.sourcePath),'utf8'),behaviors[name].content);
+    await click('#leselangControlApply');
+    await wait(async () => {
+      try {
+        const rows = (await readRegistry(twin)).documents;
+        return rows.length === beforeBehaviorCount + index + 1
+          && rows.some(row => row.sourcePath === behaviors[name].record.sourcePath);
+      } catch { return false; }
+    }, 'explicit Lese behavior apply for ' + name);
+    await wait(()=>evaluate("document.querySelector('#leselangControlDialog').getAttribute('aria-busy')==='false'"),'Lese applied refresh');assert.equal(await fs.readFile(path.join(twin,behaviors[name].record.sourcePath),'utf8'),behaviors[name].content);
     const replay=await fetch(twinBase+'/api/leselang/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proposalId:proposal.result.value})});assert.equal(replay.status,404);await enabled('#leselangControlRefresh');await click('#leselangControlRefresh');await enabled('#leselangControlRun');
   }
   const twinPlan=await captureBuildSnapshot(twin,assembly.id);assert.equal(twinPlan.ok,true,JSON.stringify(twinPlan.diagnostics));const twinSaved=await authorTree(twin),twinEvidence=path.join(output,'lese');await fs.mkdir(twinEvidence);const twinFinal=path.join(twinEvidence,'author-final');await fs.mkdir(twinFinal);for(const name of Object.keys(twinSaved)){const target=path.join(twinFinal,name);await fs.mkdir(path.dirname(target),{recursive:true});await fs.copyFile(path.join(twin,name),target);}await fs.writeFile(path.join(twinEvidence,'browser.json'),JSON.stringify({ok:true,identities:report.identities,plan:{...report.plan,snapshotId:twinPlan.snapshotId},authorFinal:{path:twinFinal,hashes:twinSaved},menu:{expectedRetryValues:finalRetryValues}},null,2)+'\n');
