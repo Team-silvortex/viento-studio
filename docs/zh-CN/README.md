@@ -37,6 +37,12 @@ Viento Studio 是一款实验性的多用途 IDE。现在你可以写一份人�
 
 可以[从空白工程开始](../FIRST_2D_GAME.md)，也可以给游戏[加上存档和继续功能](../GAME_PROGRESS.md)。在 Linux 上试玩这两个工程需要 **Godot 4**。导出的引擎工程可以继续编辑，运行时仍需 Godot。
 
+## 打开已有工程
+
+在 Linux 作品库选择 **打开源码文件夹**，可以[跨文件检索、逐项选择替换和审阅保存](../SOURCE_WORKSPACE.md)。选中文件后，点左侧的 **ƒ** 打开[语言服务](../LANGUAGE_SERVICES.md)，按 **F12** 查找定义。选用本地语言工具前请先核对配置。
+
+选择 **打开 Godot 工程** 并选中 `project.godot`，可以[从报错跳回源码、修复并再次运行](../GODOT_PROJECT_PREVIEW.md)。确认保存会更改原工程，运行使用临时副本。请只运行可信工程。
+
 ## 剪一部短片
 
 从 *LAST TRAIN* 到 *NEXT STOP*，两个版本差在哪儿？导入[《末班车》工程](../test-results/film-delivery/Last%20Train.viento.zip?raw=true)，打开 `documents/episodes/platform.json`，选择 **源码编辑 → 单集制作卡**。工程保留了七版剪辑和两版成片，画面和提示音都很简单。
@@ -76,4 +82,4 @@ npm run desktop:dev
 
 [参与开发](../../.github/CONTRIBUTING.md) · [0.5.0 目标](../MILESTONE_0.5.0.md) · [反馈问题](https://github.com/Team-silvortex/viento-studio/issues) · [安全反馈](../../.github/SECURITY.md) · [GPLv3](../../LICENSE)
 
-[0.4.1 更新说明](../RELEASE_0.4.1.md) · [源码验证](../test-results/release-0.4.1/README.md) · [历史记录](../history/README.md) · [英文文档维护约定](../DOCUMENTATION.md) · [0.3.2 中文存档](../../README.zh-CN.md)
+[0.4.2 更新说明](../RELEASE_0.4.2.md) · [源码与桌面验收](../test-results/release-0.4.2/README.md) · [历史记录](../history/README.md) · [英文文档维护约定](../DOCUMENTATION.md) · [0.3.2 中文存档](../../README.zh-CN.md)

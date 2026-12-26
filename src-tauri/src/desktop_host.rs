@@ -28,11 +28,26 @@ fn release_version() -> &'static str {
     include_str!("../../VERSION").trim()
 }
 
+mod godot;
+
+enum EditorTarget {
+    Workspace { recent: Recent, _lock: fs::File },
+    Godot(godot::Project),
+    SourceFolder { folder: PathBuf, name: String },
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum ActiveEditor {
+    Workspace(Recent),
+    Godot { name: String, godot: bool },
+    SourceFolder { name: String, source: bool },
+}
+
 struct Engine {
     id: String,
     child: CommandChild,
-    workspace: Recent,
-    _lock: fs::File,
+    target: EditorTarget,
     terminated: oneshot::Receiver<()>,
 }
 
@@ -204,7 +219,9 @@ where
 #[serde(rename_all = "camelCase")]
 struct LibraryState {
     recent: Vec<Recent>,
-    active: Option<Recent>,
+    active: Option<ActiveEditor>,
+    godot_preview: bool,
+    source_folder: bool,
     version: String,
     build_version: String,
     examples: Vec<String>,
@@ -219,7 +236,17 @@ fn library_state(app: AppHandle, window: WebviewWindow) -> Result<LibraryState> 
         .lock()
         .map_err(|e| e.to_string())?
         .as_ref()
-        .map(|engine| engine.workspace.clone());
+        .map(|engine| match &engine.target {
+            EditorTarget::Workspace { recent, .. } => ActiveEditor::Workspace(recent.clone()),
+            EditorTarget::SourceFolder { name, .. } => ActiveEditor::SourceFolder {
+                name: name.clone(),
+                source: true,
+            },
+            EditorTarget::Godot(project) => ActiveEditor::Godot {
+                name: project.name.clone(),
+                godot: true,
+            },
+        });
     let recent = workspace::read_settings(&settings_path(&app)?)?.recent;
     let examples = recent
         .iter()
@@ -236,6 +263,8 @@ fn library_state(app: AppHandle, window: WebviewWindow) -> Result<LibraryState> 
         .map(|item| item.path.clone())
         .collect();
     Ok(LibraryState {
+        godot_preview: cfg!(target_os = "linux"),
+        source_folder: cfg!(target_os = "linux"),
         recent,
         active,
         version: release_version().into(),
@@ -256,7 +285,11 @@ async fn choose_workspace(app: AppHandle, window: WebviewWindow) -> Result<Optio
         rfd::AsyncFileDialog::new()
             .set_parent(&window)
             .set_directory(directory)
-            .set_title(lang.text("选择作品项目文件夹", "Choose a project folder", "プロジェクトフォルダーを選択"))
+            .set_title(lang.text(
+                "选择作品项目文件夹",
+                "Choose a project folder",
+                "プロジェクトフォルダーを選択",
+            ))
             .pick_folder()
     })
     .await?
@@ -276,14 +309,20 @@ async fn new_workspace(
     let state = app.state::<DesktopState>();
     let _operation = operation(&state)?;
     require_closed_editor(&app)?;
-    if let Some(id) = &template_id { workspace::project_templates::select(id)?; }
+    if let Some(id) = &template_id {
+        workspace::project_templates::select(id)?;
+    }
     let directory = storage_directory(&app, "workspaces")?;
     let lang = language(&app);
     let Some(folder) = select_path(&app, move || {
         rfd::AsyncFileDialog::new()
             .set_parent(&window)
             .set_directory(directory)
-            .set_title(lang.text("选择新作品库的保存位置", "Choose a location for the new library", "新しいライブラリの保存先を選択"))
+            .set_title(lang.text(
+                "选择新作品库的保存位置",
+                "Choose a location for the new library",
+                "新しいライブラリの保存先を選択",
+            ))
             .set_can_create_directories(true)
             .pick_folder()
     })
@@ -311,9 +350,17 @@ async fn restore_workspace(app: AppHandle, window: WebviewWindow) -> Result<Opti
         rfd::AsyncFileDialog::new()
             .set_parent(&parent)
             .set_directory(backups)
-            .set_title(lang.text("选择 Viento 迁移包", "Choose a Viento project archive", "Viento の移行用アーカイブを選択"))
+            .set_title(lang.text(
+                "选择 Viento 迁移包",
+                "Choose a Viento project archive",
+                "Viento の移行用アーカイブを選択",
+            ))
             .add_filter(
-                lang.text("Viento 迁移包", "Viento project archive", "Viento 移行用アーカイブ"),
+                lang.text(
+                    "Viento 迁移包",
+                    "Viento project archive",
+                    "Viento 移行用アーカイブ",
+                ),
                 &["zip"],
             )
             .pick_file()
@@ -366,7 +413,11 @@ async fn backup_workspace(
             ))
             .set_file_name(format!("{}-{}.viento.zip", manifest.name, workspace::now()))
             .add_filter(
-                lang.text("Viento 迁移包", "Viento project archive", "Viento 移行用アーカイブ"),
+                lang.text(
+                    "Viento 迁移包",
+                    "Viento project archive",
+                    "Viento 移行用アーカイブ",
+                ),
                 &["zip"],
             )
             .save_file()
@@ -424,7 +475,10 @@ async fn save_editor_export(
             .map_err(|e| e.to_string())?
             .as_ref()
             .filter(|engine| engine.id == engine_id)
-            .map(|engine| PathBuf::from(&engine.workspace.path))
+            .and_then(|engine| match &engine.target {
+                EditorTarget::Workspace { recent, .. } => Some(PathBuf::from(&recent.path)),
+                EditorTarget::Godot(_) | EditorTarget::SourceFolder { .. } => None,
+            })
             .ok_or("作品已关闭")?;
         let editor = app.get_webview_window("editor").ok_or("编辑窗口已关闭")?;
         let job_id = id.clone();
@@ -629,8 +683,8 @@ fn receive_close_state(app: &AppHandle, id: &str, busy: bool, dirty: bool) {
 }
 const CLOSE_SCRIPT: &str = r#"(async () => {
   const id = __VIENTO_CLOSE_ID__;
-  const panel = document.querySelector('#docEditPanel');
-  const indicator = document.querySelector('#docEditDirtyIndicator');
+  const panel = document.querySelector('#docEditPanel') || document.querySelector('#sourceEditor');
+  const indicator = document.querySelector('#docEditDirtyIndicator') || document.querySelector('#editState');
   if (!panel || !indicator || !document.body) return;
   const busy = panel.getAttribute('aria-busy') === 'true' || !!document.querySelector('dialog[data-viento-close-guard="true"][aria-busy="true"], #sceneAudioDialog[aria-busy="true"], #scriptCreateDialog[aria-busy="true"], #sceneBehaviorCreateDialog[aria-busy="true"], #sceneBehaviorsDialog[aria-busy="true"], #sceneBehaviorLinksDialog[aria-busy="true"], #sceneMaterializeDialog[aria-busy="true"], #sceneCompositionCreateDialog[aria-busy="true"], #projectSettingsDialog[aria-busy="true"], #worldBrowserDialog[aria-busy="true"], #sceneCreateDialog[aria-busy="true"], #sceneLayoutDialog[aria-busy="true"], #objectProjectionDialog[aria-busy="true"]');
   const dirty = indicator.classList.contains('is-unsaved') || !!document.querySelector('dialog[data-viento-close-guard="true"][data-dirty="true"], #sceneAudioDialog[data-dirty="true"], #scriptCreateDialog[data-dirty="true"], #sceneBehaviorCreateDialog[data-dirty="true"], #sceneBehaviorsDialog[data-dirty="true"], #sceneBehaviorLinksDialog[data-dirty="true"], #sceneMaterializeDialog[data-dirty="true"], #sceneCompositionCreateDialog[data-dirty="true"], #projectSettingsDialog[data-dirty="true"], #worldBrowserDialog[data-dirty="true"], #sceneCreateDialog[data-dirty="true"], #sceneLayoutDialog[data-dirty="true"], #objectProjectionDialog[data-dirty="true"]');
@@ -653,6 +707,7 @@ fn request_close(app: &AppHandle, exit: bool) {
             return;
         }
     }
+    // Both World and source editors can own unsaved changes.
     if let Some(editor) = app.get_webview_window("editor") {
         let _ = editor.show();
         let _ = editor.set_focus();
@@ -721,17 +776,99 @@ async fn start_editor(app: &AppHandle, root: &Path) -> Result<()> {
         .open(lock_path)
         .map_err(|e| e.to_string())?;
     FileExt::try_lock_exclusive(&lock).map_err(|_| "这个作品库已在另一个桌面会话中打开")?;
+    launch_editor(
+        app,
+        EditorTarget::Workspace {
+            recent,
+            _lock: lock,
+        },
+    )
+    .await
+}
+
+#[tauri::command]
+async fn launch_source_folder(app: AppHandle, window: WebviewWindow) -> Result<bool> {
+    home_only(&window)?;
+    let state = app.state::<DesktopState>();
+    let _operation = operation(&state)?;
+    require_closed_editor(&app)?;
+    if !cfg!(target_os = "linux") {
+        return Err("Source folders require Linux.".into());
+    }
+    let lang = language(&app);
+    let Some(folder) = select_path(&app, move || {
+        rfd::AsyncFileDialog::new()
+            .set_parent(&window)
+            .set_title(lang.text(
+                "选择源码文件夹",
+                "Choose a source folder",
+                "ソースフォルダーを選択",
+            ))
+            .pick_folder()
+    })
+    .await?
+    else {
+        return Ok(false);
+    };
+    let name = folder
+        .file_name()
+        .and_then(|part| part.to_str())
+        .filter(|_| folder.symlink_metadata().is_ok_and(|info| info.is_dir()))
+        .ok_or("Invalid source folder")?
+        .to_owned();
+    launch_editor(&app, EditorTarget::SourceFolder { folder, name }).await?;
+    Ok(true)
+}
+
+#[tauri::command]
+async fn launch_godot(app: AppHandle, window: WebviewWindow) -> Result<bool> {
+    home_only(&window)?;
+    let state = app.state::<DesktopState>();
+    let _operation = operation(&state)?;
+    require_closed_editor(&app)?;
+    let Some(project) = godot::choose(&app, window).await? else {
+        return Ok(false);
+    };
+    launch_editor(&app, EditorTarget::Godot(project)).await?;
+    Ok(true)
+}
+
+async fn launch_editor(app: &AppHandle, target: EditorTarget) -> Result<()> {
     let runtime = runtime_root(app)?;
     let token = Uuid::new_v4().simple().to_string();
     let id = Uuid::new_v4().to_string();
-    let (mut events, child) = app
+    let sidecar = app
         .shell()
         .sidecar("viento-node")
-        .map_err(|e| e.to_string())?
-        .arg(runtime.join("scripts/desktop-server.mjs"))
-        .current_dir(root)
+        .map_err(|e| e.to_string())?;
+    let (sidecar, title) = match &target {
+        EditorTarget::Workspace { recent, .. } => (
+            sidecar
+                .arg(runtime.join("scripts/desktop-server.mjs"))
+                .current_dir(&recent.path)
+                .env("VIENTO_WORKSPACE_ROOT", &recent.path),
+            recent.name.clone(),
+        ),
+        EditorTarget::SourceFolder { folder, name } => (
+            sidecar
+                .arg(runtime.join("scripts/source-folder.mjs"))
+                .arg("--desktop")
+                .current_dir(&runtime)
+                .env("VIENTO_SOURCE_FOLDER", folder),
+            format!("{name} · Source"),
+        ),
+        EditorTarget::Godot(project) => (
+            sidecar
+                .arg(runtime.join("scripts/godot-preview.mjs"))
+                .arg("--desktop")
+                .current_dir(&runtime)
+                .env("VIENTO_GODOT_PROJECT", &project.file)
+                .env("VIENTO_GODOT_BIN", &project.tool),
+            format!("{} · Godot", project.name),
+        ),
+    };
+    let (mut events, child) = sidecar
         .env("VIENTO_APP_ROOT", &runtime)
-        .env("VIENTO_WORKSPACE_ROOT", root)
         .env("VIENTO_SESSION_TOKEN", &token)
         .env("VIENTO_PREFERENCES_PATH", preferences_path(app)?)
         .env("PORT", "0")
@@ -751,8 +888,7 @@ async fn start_editor(app: &AppHandle, root: &Path) -> Result<()> {
     *state.engine.lock().map_err(|e| e.to_string())? = Some(Engine {
         id: id.clone(),
         child,
-        workspace: recent.clone(),
-        _lock: lock,
+        target,
         terminated,
     });
     let (ready_tx, ready_rx) = oneshot::channel::<Result<u16>>();
@@ -873,11 +1009,7 @@ async fn start_editor(app: &AppHandle, root: &Path) -> Result<()> {
         .parse::<tauri::Url>()
         .map_err(|e| e.to_string())?;
     let editor = WebviewWindowBuilder::new(app, "editor", WebviewUrl::External(url))
-        .title(format!(
-            "{} · Viento Studio {}",
-            recent.name,
-            release_version()
-        ))
+        .title(format!("{} · Viento Studio {}", title, release_version()))
         .inner_size(1280.0, 820.0)
         .min_inner_size(760.0, 540.0)
         .center()
@@ -937,6 +1069,8 @@ pub fn run() {
             restore_workspace,
             backup_workspace,
             launch_workspace,
+            launch_godot,
+            launch_source_folder,
             reveal_workspace,
             resume_editor,
             close_editor

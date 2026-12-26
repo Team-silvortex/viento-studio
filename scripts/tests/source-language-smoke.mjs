@@ -1,0 +1,196 @@
+// Exercise the same two authenticated source sessions as the Library. This
+// opt-in flow needs a trusted TypeScript library and a native Lese worker.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { sourceCommand } from '../source-folder.mjs';
+import { previewCommand } from '../godot-preview.mjs';
+import { sourceFixture } from './helpers/source-folder.mjs';
+import { wait, viewer } from './helpers/source-browser.mjs';
+
+const cleanup = [], errors = [];
+async function smoke() {
+  assert.ok(process.env.VIENTO_TYPESCRIPT_LIB);
+  const f = await sourceFixture({ after: action => cleanup.push(action) });
+  const folder = path.join(f.folder, 'project');
+  const original = '\ufeffimport {score} from "./logic"\r\nexport const value:string=score(3)\r\n';
+  const library = 'export function score(x:number){ return 2*x }\n';
+  const json = '\ufeff{"score":9007199254740993,"name":"🚉"}\r\n';
+  await f.write('project/index.ts', original);
+  await f.write('project/logic.ts', library);
+  await f.write('project/levels.json', json);
+  const app = await sourceCommand(['--folder', folder]);
+  cleanup.push(() => app.close());
+  const { click, ready, text, evaluate, call, reload, open } = await viewer(path.join(f.root, 'browser'), app.url, cleanup, errors, '#startEdit');
+  const key = async (key, code, modifiers = 0) => {
+    for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key, code, modifiers });
+  };
+  const input = 'document.querySelector("#sourceInput")';
+  const value = () => evaluate(input + '.value');
+  const selected = () => evaluate('((a) => a.value.slice(a.selectionStart, a.selectionEnd))(' + input + ')');
+  const position = (name, length = 0) => evaluate('((a) => { const i = a.value.lastIndexOf(' + JSON.stringify(name)
+    + '); a.focus(); a.setSelectionRange(i, i + ' + length + ') })(' + input + ')');
+  const action = name => click('[data-language-action="' + name + '"]');
+  const file = async name => {
+    await click('#showFiles');
+    await evaluate('Array.from(document.querySelectorAll("#files .file")).find(b => b.textContent.includes(' + JSON.stringify(name) + ')).click()');
+    await wait(async () => await text('#path') === name, name);
+    await ready('#findButton');
+  };
+  const captured = async name => {
+    if (process.env.TEST_OUT) {
+      const { writeFile } = await import('node:fs/promises');
+      const { data } = await call('Page.captureScreenshot', { format: 'png' });
+      await writeFile(path.join(process.env.TEST_OUT, 'language-' + name + '.png'), Buffer.from(data, 'base64'));
+    }
+  };
+  try {
+    assert.equal(await text('#path'), 'index.ts');
+    await click('#startEdit');
+    await position('score');
+    // Move before a real request can finish, including an ABA round trip.
+    await evaluate('((a) => { const i = a.selectionStart; a.dispatchEvent(new KeyboardEvent("keydown",'
+      + '{key:"F12", bubbles:true})); a.setSelectionRange(0,0); '
+      + 'a.dispatchEvent(new Event("selectionchange")); a.setSelectionRange(i,i); })(' + input + ')');
+    await wait(() => evaluate('document.querySelector("#cancelLanguage").hidden'), 'moved caret cancels jump');
+    assert.equal(await text('#path'), 'index.ts');
+    await action('diagnostics');
+    await click('#cancelLanguage');
+    await ready('[data-language-action="diagnostics"]');
+    await position('score');
+    await key('F12', 'F12');
+    await wait(async () => await text('#path') === 'logic.ts' && await selected() === 'score', 'definition across files');
+    await key('o', 'KeyO', 10);
+    await ready('#languageRows button');
+    assert.match(await text('#languageRows'), /score/);
+    await click('#languageRows button');
+    await wait(async () => await selected() === 'score', 'outline selection');
+    await position('2*x', 3);
+    await call('Input.insertText', { text: 'String(x)' });
+    await click('#back');
+    if (await text('#path') !== 'index.ts') await click('#back');
+    await wait(async () => await text('#path') === 'index.ts', 'back to caller');
+    await ready('#sourceInput');
+    await key('m', 'KeyM', 10);
+    await ready('[data-language-action="diagnostics"]');
+    assert.equal(await text('#languageRows'), '');
+    assert.match(await text('#languageStatus'), /未报告|No problems|報告/);
+    await position('string', 6);
+    await call('Input.insertText', { text: 'number' });
+    await action('diagnostics');
+    await ready('#languageRows [data-severity="error"]');
+    assert.match(await text('#languageRows'), /TS2322/);
+    await captured('diagnostic');
+    for (const [locale, title] of [['en', 'Language services'], ['ja', '言語サービス'], ['zh-CN', '语言服务']]) {
+      await click('#settingsBtn');
+      await evaluate('document.querySelector("#languageSelect").value = ' + JSON.stringify(locale)
+        + '; document.querySelector("#languageSelect").dispatchEvent(new Event("change"))');
+      await wait(async () => await text('.language-head strong') === title, locale);
+      await click('#settingsDialog button');
+      assert.match(await text('#languageRows'), /TS2322/);
+    }
+    await click('#languageRows button');
+    await wait(async () => await selected() === 'value', 'diagnostic range');
+    await action('format');
+    await ready('#stageFormat');
+    assert.ok(await evaluate('document.querySelector("#leseFormat").hidden'));
+    const dirty = await value();
+    await click('#stageFormat');
+    await ready('#undoReplace');
+    assert.match(await value(), /value: number =/);
+    await click('#undoReplace');
+    await wait(async () => await value() === dirty, 'undo into dirty draft');
+    assert.equal(await f.read('project/index.ts'), original);
+    assert.equal(await f.read('project/logic.ts'), library);
+    // An edit invalidates a request even when its bytes are put back.
+    await action('diagnostics');
+    await position('number', 6);
+    await call('Input.insertText', { text: 'string' });
+    await position('string', 6);
+    await call('Input.insertText', { text: 'number' });
+    await wait(() => evaluate('document.querySelector("#cancelLanguage").hidden'), 'retired analysis');
+    await file('levels.json');
+    await click('#showLanguage');
+    await action('format');
+    await ready('#stageFormat');
+    assert.doesNotMatch(await text('#languageRows'), /TS2322/);
+    await captured('format');
+    // Explicitly discard the two disposable drafts before requesting a
+    // saved-only observation. The navigation guard must remain in place.
+    await click('#refresh');
+    await click('#discardConfirm');
+    await ready('#refresh');
+    await ready('#startEdit');
+    assert.equal(await text('#path'), 'levels.json');
+    await action('format');
+    await click('#leseFormat');
+    await ready('#undoReplace');
+    assert.equal(await f.read('project/levels.json'), json);
+    await click('#reviewEdit');
+    await ready('#confirmSave');
+    assert.equal(await f.read('project/levels.json'), json);
+    await click('#confirmSave');
+    await ready('#undoSave');
+    const saved = '\ufeff{\r\n  "score": 9007199254740993,\r\n  "name": "🚉"\r\n}\r\n';
+    assert.equal(await f.read('project/levels.json'), saved);
+    await reload('#startEdit');
+    await file('levels.json');
+    await click('#showLanguage');
+    await action('format');
+    await ready('[data-language-action="format"]');
+    assert.ok(await evaluate('document.querySelector("#languageProposal").hidden'));
+    await click('#undoSave');
+    await ready('#reviewEdit');
+    await click('#reviewEdit');
+    await click('#confirmSave');
+    await wait(async () => await f.read('project/levels.json') === json, 'restore original bytes');
+    await ready('#undoSave');
+    await file('levels.json');
+    await click('#showLanguage');
+    await action('format');
+    await ready('#leseFormat');
+    const worker = process.env.VIENTO_LESELANG_WORKER;
+    try {
+      process.env.VIENTO_LESELANG_WORKER = path.join(f.root, 'missing-worker');
+      await click('#leseFormat');
+      await wait(async () => (await text('#languageStatus')).includes('Lese'), 'missing worker notice');
+      await click('#stageFormat');
+      await ready('#undoReplace');
+      assert.equal(await value(), saved.slice(1).replaceAll('\r\n', '\n'));
+      await click('#undoReplace');
+      assert.equal(await f.read('project/levels.json'), json);
+    } finally {
+      if (worker === undefined) delete process.env.VIENTO_LESELANG_WORKER;
+      else process.env.VIENTO_LESELANG_WORKER = worker;
+    }
+    await f.write('demo/project.godot', 'config_version=5\n[application]\nconfig/name="Station"\nrun/main_scene="res://main.tscn"\n');
+    await f.write('demo/main.tscn', '[gd_scene format=3]\n[node name="Station" type="Node"]');
+    await f.write('demo/main.gd', 'extends Node\nfunc _ready():\n    proceed()\n');
+    await f.write('demo/routes.gd', 'class_name Routes\nstatic func proceed():\n    pass\n');
+    const game = await previewCommand(['--project', path.join(f.folder, 'demo/project.godot'), '--read-only']);
+    cleanup.push(() => game.close());
+    await open(game.url, '#refresh');
+    await file('main.gd');
+    await click('#showLanguage');
+    await action('symbols');
+    await ready('#languageRows button');
+    assert.match(await text('#languageRows'), /_ready/);
+    await evaluate('new Promise(done => { document.addEventListener("selectionchange", () => done(true), { once: true });'
+      + 'window.getSelection().collapse(document.querySelector("#code [data-line=\\"3\\"]").firstChild, 5) })');
+    await key('F12', 'F12');
+    await wait(async () => await text('#path') === 'routes.gd', 'read-only declaration jump');
+    assert.equal(await evaluate('window.getSelection().toString()'), 'proceed');
+    assert.ok(await evaluate('document.querySelector("#startEdit").hidden'));
+    await captured('declarations');
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ browser: (await call('Browser.getVersion')).product,
+      definition: true, caretMoved: true, cancel: true, dirtyDependency: true, diagnosticRange: true, undoDraft: true, stale: true,
+      locales: ['en', 'ja', 'zh-CN'], verifiedProposal: true, absentWorker: true, reviewedSave: true, restoredBytes: true, readOnlyGodot: true }));
+  } catch (error) {
+    console.error(await evaluate('["path","languageStatus","languageRows","editMessage","error"].map(id=>document.getElementById(id)?.textContent?.slice(0,100))').catch(() => []), errors);
+    await captured('error').catch(() => {});
+    throw error;
+  }
+}
+
+try { await smoke(); }
+finally { for (const clean of cleanup.reverse()) await clean(); }

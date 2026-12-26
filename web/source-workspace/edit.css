@@ -1,0 +1,81 @@
+:root { --edit-line: 22px; }
+#sourceEditor > .bar { flex: none; flex-wrap: wrap; padding-block: 5px; }
+#path { flex: 1 1 90px; overflow: hidden; }
+#editState { margin: 0; }
+#editState.is-unsaved { color: #ffda97; border-color: #755c39; background: #342c22; }
+#editState.is-unsaved::before { content: '●'; font-size: 9px; margin-right: 5px; }
+#startEdit { color: #adf2d5; background: #153539; border-color: #35615e; }
+#editPane, #writing { display: flex; flex: 1; min-height: 0; min-width: 0; }
+#editPane { flex-direction: column; }
+#writing { background: #0a1421; }
+.input-stack { position: relative; display: flex; flex: 1; min-width: 0; overflow: hidden; }
+#editHighlight { position: absolute; top: 0; left: 0; margin: 0; color: #e4efff; pointer-events: none; user-select: none; }
+#editHighlight > div { height: var(--edit-line); }
+#sourceInput, #lineNumbers, #editHighlight {
+  font: 13px/var(--edit-line) var(--mono);
+  padding: 12px 16px;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+#sourceInput {
+  z-index: 1;
+  margin: 0;
+  resize: none;
+  color: #e4efff;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  caret-color: #94fbcc;
+}
+@media (forced-colors: none) {
+  #editHighlight:not([hidden]) + #sourceInput { color: transparent; }
+}
+@media (forced-colors: active) { #editHighlight { display: none; } }
+#sourceInput:focus { outline: none; box-shadow: inset 0 0 0 1px #37546e; }
+#sourceInput::selection { background: #2b5678; color: #fff; }
+.gutter { width: 74px; background: #0e1a2b linear-gradient(#213954, #213954) 0 var(--active-row, -24px) / 100% var(--edit-line) no-repeat; border-right: 1px solid #25374a; overflow: hidden; user-select: none; }
+#lineNumbers { padding-left: 0; text-align: right; color: #8299b5; }
+.edit-info, .edit-flash { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 5px 12px; }
+.edit-info { justify-content: end; color: var(--dim); border-top: 1px solid var(--rule); }
+#caret { color: #c0d4ef; margin-right: auto; }
+.edit-flash { background: #123236; color: #a9edd8; border-bottom: 1px solid #255153; }
+.edit-flash.warning { background: #392d22; color: #ffdaa9; border-bottom-color: #574435; }
+#editMessage { flex: 1; overflow-wrap: anywhere; }
+.edit-flash button { padding: 4px 8px; }
+#editReview { width: min(900px, 95%); max-height: 95vh; }
+#editReview h2, #discardDraft h2, #lineProposal h2 { font-size: 19px; }
+#editReview p, #lineProposal p, #discardDraft p { margin: 10px 0; overflow-wrap: anywhere; }
+#reviewPath, #discardPath, #lineLocation, #lineContent { font-family: var(--mono); color: #b4d9ff; }
+#editSummary, #reviewTrust p, #lineProposal p { font-size: 13px; color: var(--dim); }
+#reviewEntry { display: block; font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
+.changes { margin: 14px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.changes section { display: flex; flex-direction: column; padding: 10px; border-radius: 7px; background: #2b222c; border: 1px solid #5a3843; }
+.changes section + section { background: #112e2e; border-color: #31554f; }
+.changes h3 { font-size: 12px; color: #ffb6b6; margin: 0 0 8px; }
+.changes section + section h3 { color: var(--accent); }
+.changes pre { flex: 1; min-height: 3.3em; max-height: 33vh; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; tab-size: 4; font-size: 13px; }
+#editReview .dialog-actions { flex-wrap: wrap; }
+#editReview .dialog-actions > button:first-child { margin-right: auto; }
+#lineProposal { width: min(700px, 95%); }
+#lineContent { margin-top: 6px; tab-size: 4; }
+.lese-actions { flex-wrap: wrap; max-height: 60%; overflow-y: auto; }
+.lese-actions small { flex: 1 1 140px; }
+@media (max-width: 920px) {
+  .gutter { width: 54px; }
+  .edit-info > span:last-child { display: none; }
+  .edit-info { font-size: 11px; }
+  #sourceEditor > .bar { gap: 3px; }
+  #sourceEditor > .bar button { font-size: 12px; padding-inline: 6px; }
+  #editReview { padding: 16px; }
+  #editReview .dialog-actions { position: sticky; bottom: 0; background: var(--surface); padding: 4px; }
+}
+@media (max-width: 680px) {
+  .changes { grid-template-columns: minmax(0, 1fr); }
+  #path { flex: 1 1 65%; }
+  .edit-flash { flex-wrap: wrap; }
+}

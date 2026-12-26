@@ -2,9 +2,11 @@
 
 English is the maintained documentation language. The [retained Chinese reference](PROJECT_BUILD.zh-CN.md) preserves the exact previous guide; earlier selection experiments remain in [history](history/project-build-2026-10-25.md).
 
-This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. Current source is 0.4.1; installed 0.2.0 is separate. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
+This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
 Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
+
+For a project already authored in Godot, [open its project.godot file](GODOT_PROJECT_PREVIEW.md) from the Linux Library. Follow errors between drafts, find occurrences across files, review a batch and rerun a disposable copy. A confirmed save writes the reviewed files to the selected project.
 
 ## Review from World
 
@@ -465,7 +467,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Source 0.4.1 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
+Source 0.4.2 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |

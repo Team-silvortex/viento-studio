@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](ROADMAP.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-13**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current source is [0.4.1](RELEASE_0.4.1.md). The last locally accepted Linux installation is 0.2.0. A source release, a working feature and a completed milestone are separate outcomes.
+Progress scope updated **2026-12-26**. The mainline follows **definitions → projections → scene implementation → assembly/build → delivery** for 2D projects. The current release is [0.4.2](RELEASE_0.4.2.md). See [installation status](STATUS.md#versions-and-delivery). A source release, a working feature and a completed milestone are separate outcomes.
 
 [Status](STATUS.md) · [Workflow](PROJECT_WORKFLOW.md) · [0.5.0 acceptance](MILESTONE_0.5.0.md)
 
@@ -20,6 +20,7 @@ Progress scope updated **2026-12-13**. The mainline follows **definitions → pr
 | [0.3.9 source release](RELEASE_0.3.9.md) | [Second game from Blank](SECOND_2D_GAME.md), recovery, named retry and [Film timeline preview](FILM_TIMELINE.md) | [Source verification](test-results/release-0.3.9/README.md) with separate installation and sustained-play gates |
 | [0.4.0 source release](RELEASE_0.4.0.md) | [Film editing and rendering](FILM_TIMELINE.md), [review and delivery](FILM_SHORTS.md#deliver-a-saved-master) and [scene draft handoff](ARCHITECTURE.md#scene-tools-and-the-source-editor) | [Source verification](test-results/release-0.4.0/README.md). The sustained-play and standalone game delivery gates remain open. |
 | [0.4.1 source release](RELEASE_0.4.1.md) | [Source editing](ARCHITECTURE.md#opening-an-existing-document), [interrupted lookups](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and [input-map drafts](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) | [Source verification](test-results/release-0.4.1/README.md) and an [editable example](../README.md#move-the-ferry) |
+| [0.4.2](RELEASE_0.4.2.md) | [Source folders](SOURCE_WORKSPACE.md), [existing Godot projects](GODOT_PROJECT_PREVIEW.md) and [language providers](LANGUAGE_SERVICES.md) | [Linux desktop and source checks](test-results/release-0.4.2/README.md) cover editing and project handoff. Standalone game delivery remains open. |
 | 0.4.x sustained play and delivery candidate | Persistent progress, bounded sustained execution, platformer reference, standalone export and fonts | Two games each played for thirty minutes with restart recovery; clean Linux x86_64 launch without Godot/Cargo |
 | 0.5.0: stable authoring and delivery | Defect convergence, full regression, interruption recovery, portability, localization and installed candidate | Every [milestone gate](MILESTONE_0.5.0.md#required-exit-gates) passes with reproducible author projects, tools, artifacts and evidence |
 
@@ -124,7 +125,7 @@ The next bounded native domain is now present: [saved JSON source-location queri
 | Narrative execution | Explicit time/order/conditions for dialogue, appearance and timelines, built on existing state/events/audio/animation |
 | Scene3D | Separate real tasks for models, transforms, projections, behavior and assembly; must not block 2D |
 | Bevy | One real shared requirement at a time; validate each declared capability independently rather than demanding Godot parity |
-| LSP/external IDE | Document URI/version/source ranges, diagnostics and protected draft application; late responses and conflicts tested |
+| LSP/external IDE | [Source sessions](LANGUAGE_SERVICES.md) now check document identity, ranges, diagnostics, draft-only formatting, late replies and conflicts. Extend this to World scripts and external editor handoff. |
 | Live build/embedded viewport | Backend patch/safe-point/session/recovery contract first; unsupported changes require an explicit rebuild |
 | Scale and disk | Isolated large projects, artifact ownership and disk budgets before cache cleanup or limit increases |
 | Other platforms | Actual host/toolchain/device/signing verification; no inheritance of Linux evidence |

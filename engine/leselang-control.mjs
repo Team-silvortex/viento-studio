@@ -151,6 +151,12 @@ export const LESELANG_TASK_OPERATIONS = Object.freeze([
   operation('studio.task.source_diagnostic_indices', { job_id: 'string', previous_job_id: 'string', change: 'string', severity: 'string', source_path: 'string' }, 'string', LESELANG_TASK_READ_CAPABILITY),
   operation('studio.task.diagnostic_sources', { job_id: 'string', previous_job_id: 'string', offset: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
 ]);
+// This surface belongs to a local preview session. It has no World target
+// or completed build plan, and cannot acquire the host's execution port.
+export const LESELANG_PREVIEW_TASK_OPERATIONS = Object.freeze([
+  ...LESELANG_TASK_OPERATIONS.filter(({ name }) => ['studio.task.current', 'studio.task.summary', 'studio.task.logs'].includes(name)),
+  operation('studio.task.preview_result', { job_id: 'string', index: 'integer' }, 'string', LESELANG_TASK_READ_CAPABILITY),
+]);
 export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
 const invalid = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };
 const encoder = new TextEncoder();

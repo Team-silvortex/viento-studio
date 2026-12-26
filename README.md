@@ -40,6 +40,10 @@ A [player projection](docs/OBJECT_PROJECTIONS.md) gives a character game-specifi
 
 [Start with a blank project](docs/FIRST_2D_GAME.md) or [add Save and Continue](docs/GAME_PROGRESS.md). Playing these projects on Linux requires **Godot 4**. Studio exports an editable engine project that still needs Godot to run.
 
+Working with code and configuration? Choose **Library → Open source folder** on Linux. [Search across files, review a batch and undo a save](docs/SOURCE_WORKSPACE.md) directly in an existing directory. [Follow declarations and check diagnostics](docs/LANGUAGE_SERVICES.md) with built-in and optional local tools.
+
+Already have a Godot 4 game? Choose **Library → Open Godot project** on Linux. [Follow errors across files, search drafts, review selected fixes and run again](docs/GODOT_PROJECT_PREVIEW.md). Confirmed saves change the selected files. Runs use a temporary copy. Only run projects you trust.
+
 ## Cut a short film
 
 What changed between *LAST TRAIN* and *NEXT STOP*? Import [Last Train](docs/test-results/film-delivery/Last%20Train.viento.zip?raw=true), open `documents/episodes/platform.json` and choose **Source → Episode brief**. There are seven saved cuts and two rendered movies. The sample uses simple graphics and a short tone.
@@ -85,4 +89,4 @@ Run `npm run check -- --app-only` for the [application checks](docs/TESTING.md) 
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.1 release notes](docs/RELEASE_0.4.1.md) · [Source checks](docs/test-results/release-0.4.1/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.2 release notes](docs/RELEASE_0.4.2.md) · [Source and desktop checks](docs/test-results/release-0.4.2/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)

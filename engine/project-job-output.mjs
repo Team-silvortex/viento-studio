@@ -23,7 +23,9 @@ function owner(value, internal = false) {
   const buildId = field(value, 'buildId', internal) ?? null, snapshotId = field(value, 'snapshotId', internal) ?? null;
   const kind = field(value, 'kind'), status = field(value, 'status'), phase = field(value, 'phase');
   if (!uuid(jobId) || !text(backendId, 128) || buildId !== null && !uuid(buildId) || snapshotId !== null && !text(snapshotId, 256)
-    || !['plan', 'build', 'run', 'suite'].includes(kind) || !['running', 'succeeded', 'failed', 'cancelled', 'timeout'].includes(status) || !text(phase, 64)) fail();
+    || !['plan', 'build', 'run', 'suite', 'godot-preview'].includes(kind)
+    || kind === 'godot-preview' && (backendId !== 'org.viento.godot4' || buildId !== null || !/^sha256:[0-9a-f]{64}$/.test(snapshotId))
+    || !['running', 'succeeded', 'failed', 'cancelled', 'timeout'].includes(status) || !text(phase, 64)) fail();
   return { jobId, backendId, buildId, snapshotId, kind, status, phase };
 }
 function retention(value, kind) {

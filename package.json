@@ -24,6 +24,8 @@
     "workspace": "node scripts/workspace.mjs",
     "world": "node scripts/world.mjs",
     "project:build": "node scripts/project-build.mjs",
+    "source:open": "node scripts/source-folder.mjs",
+    "godot:preview": "node scripts/godot-preview.mjs",
     "core:build": "node scripts/build-studio-core.mjs",
     "core:test": "cargo test --manifest-path crates/viento-studio-core/Cargo.toml --locked",
     "pretest": "node scripts/build-studio-core.mjs",
@@ -48,7 +50,7 @@
     "acorn": "8.18.0",
     "ajv": "8.20.0"
   },
-  "version": "0.4.1",
+  "version": "0.4.2",
   "repository": {
     "type": "git",
     "url": "https://github.com/Team-silvortex/viento-studio.git"

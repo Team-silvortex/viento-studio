@@ -4,14 +4,14 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 **Lese control** reads saved World/object/field/scene data, fills animation and menu parameters, and prepares field-change, first-behavior or first-physics proposals. Explicit host application uses the existing `property.set`, `behavior.create` or `physics2d.create` publisher. Execution uses the native Rust LeseLang compiler/VM; this console does not call a model.
 
-This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 introduced the separated runtime adapter and operation effects/readiness; source 0.3.6 adds the independent progress reads described below. There is still no AI dialog, full automation, or Lese WASM execution. The local installed app remains 0.2.0. See [Status](STATUS.md).
+This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rust. The two control slices shipped in source 0.3.2. Source 0.3.3 introduced the separated runtime adapter and operation effects/readiness; source 0.3.6 adds the independent progress reads described below. There is still no AI dialog, full automation, or Lese WASM execution. See [Status](STATUS.md) for local installation checks.
 
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.4.1** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
+The default World catalog in **0.4.2** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ The default World catalog in **0.4.1** has **32 operations** with 23 reads, six 
 | First scene physics | Saved creation status, motion counts, named targets and one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
 | Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
 | Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
+| Edit a source folder | [Inspect files and searches](#inspect-a-source-folder) or [inspect language results and propose formatting](#inspect-a-language-result) | VM save, recovery, execution or access to unsaved drafts |
+| Repair an existing Godot project | [File info, paged text and line proposals](#suggest-a-godot-source-change) plus [saved matches and selected replacements](#search-a-godot-project-and-propose-replacements) | VM save, recovery and run control |
 | Observe host tasks | Current task, retention, logs, individual diagnostics, plan comparisons, [counts by file](#read-changes-by-file) and [indices by file](#filter-diagnostic-indices-by-source-file) | Task start/cancel, raw event bodies, complete runtime/build results |
 | Observe player progress | Three separately granted reads of a committed slot, including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery, run control and GUI commands |
 | Assemble, validate, deliver | Saved identity, source location and [applicable actions](OBJECT_ACTIONS.md#read-through-lese) | Input-map creation/update, assembly publication, build plan/run, export/delivery |
@@ -192,6 +194,115 @@ A host can reproduce the [editor’s recommendation](PROJECT_BUILD.md#continue-a
 Pairing happens before filtering so that hidden duplicates still count. The [native worker checks](test-results/build-diagnostic-continuation/README.md) cover changed offsets, surviving issues, a cleared file and an expired job. No new operation or write permission is required.
 
 The [review sessions](ARCHITECTURE.md#review-repair-and-source-navigation) keep pending lookups, editor interactions and focus local to one attempt. A cancelled or incomplete review can notify the editor once even when comparison is unavailable. The [browser and VM checks](test-results/build-review-session/README.md) reuse the existing task reads. Reopening a report, stepping through files and dismissing a return add no Lese operation or write grant.
+
+### Read an existing project preview
+
+An [existing Godot project](GODOT_PROJECT_PREVIEW.md) has its own local session. Discover the four available reads with `GET /api/leselang?scope=host-task` on that authenticated session. The host grants only `studio.task.read`. Use the current job UUID for both `expectedJobId` and the named `job` argument to `POST /api/leselang/run`. Discovery can return a null current task before the first run.
+
+| Operation | Result |
+| --- | --- |
+| `studio.task.current()` | Optional job identity, status, phase and retained output counts |
+| `studio.task.summary(job_id: job)` | Current task and output metadata |
+| `studio.task.logs(job_id: job, offset: 0)` | Up to 256 UTF-16 units with cursor and gap metadata |
+| `studio.task.preview_result(job_id: job, index: 0)` | Status, phase, engine version, error code and a single indexed problem with a relative source location when available |
+
+```lese
+fn main(job: string) = studio.task.preview_result(job_id: job, index: 0)
+```
+
+Check `status: "verified"` and decode `report.result.value` as JSON. A preview has `kind: "godot-preview"`, a source snapshot digest, and a null build ID. The first page can carry an early failure with zero problems. Follow `next` until it is null. Problem indices range from 0 to 63. A large message can set `truncated` to fit the 4,096-byte scalar budget while retaining the source location. Running tasks can gain more problems.
+
+One preview host accepts one Lese inspection at a time. A stale job is rejected, and cancelling an inspection leaves the game running. This scope exposes no project path selection, source bytes, game launch, task cancellation, build comparison, proposal or apply operation. Existing saved-World and build-task registries retain their previous operations.
+
+### Suggest a Godot source change
+
+Use this scope in an [existing-project session](GODOT_PROJECT_PREVIEW.md#repair-a-problem-and-rerun). In the **Lese** tab choose **Read source info** or select a line and choose **Suggest line edit**. Enter the proposed line and choose **Create draft**. The host checks the expected text and opens the result in the ordinary editor for review. Saving, running and stopping stay with the host.
+
+Discover `GET /api/leselang?scope=godot-source`. Use the authenticated `GET /api/godot/project` response to select a zero-based `index` in `project.files`. Match the current `reviewId` and `snapshotId`. Send `scope: "godot-source"`, `expectedReviewId`, `expectedSnapshotId`, `index`, `source` and named string `arguments` to `POST /api/leselang/run`. Read requests can use `arguments: {}`. A refresh, new job or successful save can replace the review even when a particular file has identical bytes.
+
+| Operation | Grant | Result |
+| --- | --- | --- |
+| `studio.godot.source_info()` | `studio.godot.read` | Selected file identity, relative path, UTF-16 length and host proposal availability |
+| `studio.godot.source(offset: 0)` | `studio.godot.read` | Up to 512 UTF-16 units of original text, including the signature and line endings. Use `next` until null. |
+| `studio.godot.propose_line(line: 3, expected: original, replacement: revised)` | Both `studio.godot.read` and `studio.godot.propose` | One proposed replacement at a one-based line number. Supply the entire line including indentation, without BOM or line terminator. |
+
+For a proposal opt in with `allowProposals: true`. This example takes the original and replacement as named string arguments. Pass those values separately from the Lese program.
+
+```lese
+fn main(original: string, revised: string) = studio.godot.propose_line(line: 3, expected: original, replacement: revised)
+```
+
+Check `status: "verified"`, match the returned `source` to the selection and inspect `proposals`. The host rechecks the grant, review and file after VM verification. Read-only sessions and active games disable proposals. Selection changes, permission loss or cancellation invalidate pending results. If no compatible worker is available, manual editing remains available in a writable session.
+
+## Search a Godot project and propose replacements
+
+Open [Find in files](GODOT_PROJECT_PREVIEW.md#find-in-files) and choose **Ask Lese** after selecting the occurrences to change. This option works on saved sources. Save or discard unsaved changes before invoking it. Manual search and replacement can also operate on drafts.
+
+Discover `GET /api/leselang?scope=godot-search` in the authenticated session. Use the same `expectedReviewId`, `expectedSnapshotId`, `source` and named string `arguments` as the single-file scope. Set `scope` to `godot-search`. Supply a query like `{"text":"broken_call","path":"scripts/","matchCase":true,"wholeWord":true}` in place of the file index. The query is bound by the caller. The source and search grants are independent.
+
+| Operation | Grant | Result |
+| --- | --- | --- |
+| `studio.godot.search_info()` | `studio.godot.search.read` | Result digest, number of matches, files matched and scanned, skipped files, truncation flag and selection count |
+| `studio.godot.match(id: 0)` | `studio.godot.search.read` | Zero-based occurrence ID and file index, relative path, exact matched text, one-based line and display column, selection flag |
+| `studio.godot.propose_replace(replacement: value)` | Both `studio.godot.search.read` and `studio.godot.search.propose` | One replacement for the selected IDs, returned as a draft proposal after verification |
+
+Use `search_info` first. Read matches with IDs from zero through `count - 1`. If `truncated` is true, narrow the query before relying on a complete count. To propose, include `allowProposals: true`, the returned `expectedDigest` (the value of `digest`) and an explicit nonempty `selection` array of unique match IDs. Provide a named string argument such as `{"value":"print"}`.
+
+```lese
+fn main(value: string) = studio.godot.propose_replace(replacement: value)
+```
+
+Require a verified result and compare the returned proposal's review, snapshot, digest, selection and replacement with the request. The proposal contains affected file identities and a change count. A stale snapshot, changed match, cancelled execution or revoked permission invalidates the observation. The host rechecks the match table and prepares drafts through the ordinary replacement service. The author still reviews and confirms the save. The VM receives no unsaved buffers, filesystem paths outside the project, publication tickets or execution controls.
+
+## Inspect a source folder
+
+Open a [source folder](SOURCE_WORKSPACE.md) and choose **Lese** in the toolbar for **Read source info** or **Suggest line edit**. **Find in files → Ask Lese** proposes a replacement for a checked selection. Manual search can include drafts. The VM works on saved sources.
+
+Use the authenticated `GET /api/workspace/project` response to capture `reviewId` and `snapshotId`. Discover each scope with `GET /api/leselang?scope=source-file` or `GET /api/leselang?scope=source-search`. A call to `POST /api/leselang/run` carries `scope`, `expectedReviewId`, `expectedSnapshotId`, program `source` and named string `arguments`. Supply an empty object for a program without arguments.
+
+| Scope | Operation | Required grants | Verified observation or proposal |
+| --- | --- | --- | --- |
+| `source-file` | `studio.source.info()` | `studio.source.read` | Relative path, file index, revision and text size |
+| `source-file` | `studio.source.page(offset: 0)` | `studio.source.read` | Up to 512 UTF-16 units of original text. Follow `next` until null. |
+| `source-file` | `studio.source.propose_line(line: 3, expected: old, replacement: value)` | File read and `studio.source.propose` | One complete line replacement with the original checked |
+| `source-search` | `studio.source.search_info()` | `studio.source.search.read` | Digest, counts, skipped files, truncation and selection size |
+| `source-search` | `studio.source.match(id: 1)` | `studio.source.search.read` | One saved occurrence with relative path, line, column, text and selection state |
+| `source-search` | `studio.source.propose_replace(replacement: value)` | Search read and `studio.source.search.propose` | One candidate covering the IDs selected by the caller |
+
+For a file, send the zero-based `index` from `project.files`. Line numbers start at one. Omit the signature and line terminator from `expected`. For a search, send a complete `query` such as `{"text":"SignalLoop","path":"","matchCase":true,"wholeWord":true}`. Call `search_info`, decode `report.result.value` as JSON, then inspect zero-based match IDs. Narrow a truncated search before relying on its counts.
+
+A proposal also requires `allowProposals: true`. A replacement needs the search digest in `expectedDigest` and the host's explicit, nonempty `selection` of unique IDs. For example, use `{"value":"StoryLoop"}` as the arguments to this program.
+
+```lese
+fn main(value: string) = studio.source.propose_replace(replacement: value)
+```
+
+Check `status: "verified"` and match the result to the reviewed selection before opening the single proposal in drafts. The host rechecks permissions and the observed source after execution. Cancellation, a changed selection or a lost grant invalidates the proposal. Read-only sessions disable proposals. A folder has no `host-task` scope, game command or programmatic apply. Godot sessions retain their independent `godot-source` and `godot-search` names.
+
+## Inspect a language result
+
+Both source profiles support `GET /api/leselang?scope=source-language` with a separate read grant. Use the authenticated project's `languages` table to choose an available action. The [language service](LANGUAGE_SERVICES.md) analyzes saved indexed inputs once for the host-selected query. The program cannot pick a tool, pass arguments to it, read dirty tabs, launch an engine or apply a change.
+
+| Operation | Required grants | Result |
+| --- | --- | --- |
+| `studio.language.info()` | `studio.language.read` | Result identity, action, provider, version, document and row counts, truncation and change count |
+| `studio.language.item(id: 0)` | `studio.language.read` | One zero-based result ID with relative path, index, version, label, one-based UTF-16 range and severity where applicable |
+| `studio.language.propose_format()` | Read plus `studio.language.propose` | One candidate based on the exact saved source, only when the formatter reports a change |
+
+Send `POST /api/leselang/run` with the same review and snapshot fields as a file observation. For example, choose an indexed script and fill in this request with the current identifiers and index.
+
+```json
+{
+  "scope": "source-language",
+  "expectedReviewId": "<reviewId>",
+  "expectedSnapshotId": "<snapshotId>",
+  "query": { "index": 0, "action": "symbols", "line": 1, "column": 1 },
+  "source": "fn main() = studio.language.item(id: 0)",
+  "arguments": {}
+}
+```
+
+Choose `symbols`, `definition` or `diagnostics` for observations. `format` requires `allowProposals: true` and an editable session. In the panel, choose **Preview formatting → Ask Lese** with all drafts saved. The host reproduces the candidate and the editor compares it to the preview before filling the draft. A new observation, revision change, cancellation or revoked permission can retire a result. Each VM run gets one observation, so check the returned identity on every call. A verified proposal still requires the ordinary review and confirmation.
 
 ## Object action read scope
 

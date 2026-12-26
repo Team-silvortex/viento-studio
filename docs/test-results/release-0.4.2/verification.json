@@ -1,0 +1,144 @@
+{
+  "version": "0.4.2",
+  "date": "2026-12-26",
+  "previousHead": "2a35172987b3b1dc98ded79492b195e1ec88d83a",
+  "platform": "Linux x86_64",
+  "installerVersions": {
+    "androidVersionCode": 1004002,
+    "macOSBundleVersion": "1.4.2"
+  },
+  "buildTools": [
+    "v24.21.0",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "applicationPreflight": {
+    "javascriptFiles": 2260,
+    "apiContract": true,
+    "testFiles": 1045,
+    "concurrency": 2
+  },
+  "suites": {
+    "application": {
+      "tests": 11576,
+      "pass": 10871,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 705,
+      "todo": 0
+    },
+    "version": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "compatibility": {
+      "tests": 96,
+      "pass": 96,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 207,
+      "pass": 207,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "core": {
+      "pass": 425,
+      "fail": 0,
+      "ignored": 0
+    },
+    "desktop": {
+      "pass": 63,
+      "fail": 0,
+      "ignored": 1
+    }
+  },
+  "focusedFiles": [
+    "scripts/tests/source-language-lese.test.mjs",
+    "scripts/tests/source-language-ports.test.mjs",
+    "scripts/tests/source-language.test.mjs",
+    "scripts/tests/source-folder.test.mjs",
+    "scripts/tests/godot-preview-http.test.mjs",
+    "scripts/tests/godot-preview.test.mjs",
+    "scripts/tests/godot-source-control.test.mjs",
+    "scripts/tests/godot-source-edit.test.mjs",
+    "scripts/tests/godot-source-workspace.test.mjs",
+    "scripts/tests/desktop-close.test.mjs",
+    "scripts/tests/desktop-library.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/function-atlas-review-view.test.mjs",
+    "scripts/tests/function-atlas-review.test.mjs",
+    "scripts/tests/function-atlas-view.test.mjs",
+    "scripts/tests/function-atlas.test.mjs",
+    "scripts/tests/studio-core-draft.test.mjs",
+    "scripts/tests/studio-core-save.test.mjs"
+  ],
+  "overlappingChecks": true,
+  "releaseInputCount": 2763,
+  "package": {
+    "name": "Viento-Studio_0.4.2_amd64.AppImage",
+    "bytes": 130836984,
+    "sha256": "3a67fe02e2914ab736687663eae4378f5fa6e40ed4401536e50f0b98f4985d4a",
+    "runtimeFiles": 1335,
+    "differentRuntimeFiles": [],
+    "embeddedNode": "v24.20.0",
+    "studioCoreSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424",
+    "launcherRuntimeSha256": "2f4ab6d88b275db1eef83f584d6d7f8b4404e6acd2e58bce12642b1a55192848",
+    "launcherCodeMatchesBase": true,
+    "nativeBinarySha256": "8677164aece8f9ede26b5c6569fa09474aadf6d5cc4c85dd556ce346ab44aa49",
+    "sidecarSha256": "1c5171622968b26c7b0136260db1d49820c026f2710c2c795a79ca01dc0c378b"
+  },
+  "localDesktop": {
+    "previous": "0.2.0",
+    "current": "0.4.2",
+    "launch": "Existing Linux desktop entry, mount-free AppImage launch under restricted permissions",
+    "desktopEntryValidated": true,
+    "rollbackVerified": true,
+    "priorAuthorFilesUnchanged": true,
+    "installedSessions": {
+      "typescript": {
+        "diagnostic": "TS2322",
+        "selected": "value",
+        "crossFileDefinition": "score",
+        "diskUnchangedBeforeConfirmation": true,
+        "formatted": "logic.ts",
+        "otherFileUnchanged": true
+      },
+      "godot": {
+        "engine": "4.7.2 audiofix1",
+        "runs": [
+          "STATION_READY",
+          "STATION_READY2",
+          "STATION_READY"
+        ],
+        "unchangedBeforeConfirmation": true,
+        "fileCount": 3,
+        "undoRestoresExactBytes": true
+      }
+    }
+  },
+  "files": {
+    "README.md": "58d925f71ed4ea092f80d005f5c4097b9e090725ec7197d2e4797ecf22981981",
+    "application.tap.gz": "c1f42de418cb4f7b308b3943cb67088a945a15fee172f06f0cb686f5aae79623",
+    "compatibility.tap.gz": "6669d1794206fed5f66976f3b4c3ce2a34e2773eddf2e3192c39ea14df0bbc37",
+    "core.log.gz": "cf3f93adaeb6e95c455f445275fdf983d013111e26513201100461164707419d",
+    "desktop.log.gz": "0c0a7a2d7b5d9635c5937e6b73c454df826cbbec0e54ea1b7b4fdcb66e55f9bd",
+    "focused.tap.gz": "8561af479d8d39a7a229733d17e8b6b3d72b92d89ecfc6a1c3580eaaa8e375a6",
+    "godot-rerun.png": "1df720ff5623911da11d1c9087b241a605e32c6f32f597eab346e118e2e6e871",
+    "godot-restored.png": "7dff67c535911a93ce4607c982ca894c143a549116d08bf6b0b34669524cba73",
+    "godot-review.png": "3ec9020bbe981c42bbe73ea8458b17085cbca495fd7270e81cee29c2df5826c9",
+    "library.png": "1c27fca91bbf2b7354b16cf66a386c0326b0e710210db076abfad76f3df8f6d6",
+    "source-inputs.json.gz": "7860eea5f1e0744c753f8b7aefa0c5e2ce34143c56a10ff7ff7b7a5e47c9e0a8",
+    "source-location.png": "4415e8fbb0e657e2f4fe88fa7e09434ba7db329062304a8055e76a536f8e8296",
+    "source-review.png": "3d0534841a2869001b21ae7c4002e10c9e7e54ef8d59c1a600cf07bdef568834",
+    "version.tap.gz": "ac85d3f033f3d5babf25740cc959d032dd96b9a38d34d5bba903b888121eb169"
+  }
+}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { createSceneAudioCreationDraft } from '../../engine/scene-audio-create-plan.mjs';
 import { createSceneAudioCreationRequest, captureSceneAudioCreationContext, confirmSceneAudioCreation, validateSceneAudioCreationResult } from '../../engine/scene-audio-creation-contract.mjs';
@@ -89,7 +90,7 @@ test('occupied portable aliases source links and resource links preserve foreign
 });
 
 test('external resource store supports creation without moving or writing its WAV', async t => {
-  const f = await audioFixture(t), external = await fs.mkdtemp('/tmp/viento-audio-external-'); t.after(() => fs.rm(external, { recursive: true, force: true }));
+  const f = await audioFixture(t), external = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-audio-external-')); t.after(() => fs.rm(external, { recursive: true, force: true }));
   await fs.rename(path.join(f.root, f.assetPath), path.join(external, 'tone.wav')); await fs.mkdir(path.join(f.root, '.viento'), { recursive: true });
   await fs.writeFile(path.join(f.root, '.viento/local.json'), json({ version: 1, assetStores: { main: external } }));
   const bytes = await fs.readFile(path.join(external, 'tone.wav'));
@@ -97,7 +98,7 @@ test('external resource store supports creation without moving or writing its WA
 });
 
 test('a resource-store switch while staging preserves the author change and publishes no declaration', async t => {
-  const f = await audioFixture(t), external = await fs.mkdtemp('/tmp/viento-audio-switched-'); t.after(() => fs.rm(external, { recursive: true, force: true }));
+  const f = await audioFixture(t), external = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-audio-switched-')); t.after(() => fs.rm(external, { recursive: true, force: true }));
   await fs.copyFile(path.join(f.root, f.assetPath), path.join(external, 'tone.wav'));
   const original = fs.rename; let changed = false;
   fs.rename = async (from, to) => {

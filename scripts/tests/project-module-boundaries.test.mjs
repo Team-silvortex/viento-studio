@@ -4,11 +4,13 @@ import { dependencies, exclude } from './helpers/module-boundaries.mjs';
 import { createProjectTaskReader } from '../lib/project-task-reader.mjs';
 
 test('preview, assembly and observation models only depend on portable code', async () => {
-  for (const file of ['scene-preview-model', 'scene3d-preview-model', 'project-assembly-editor', 'project-build-observations',
+  for (const file of ['source-workspace', 'source-language', 'source-declarations', 'source-contract', 'source-folder', 'source-limits', 'source-text', 'leselang-source', 'godot-project-preview', 'leselang-godot-source', 'godot-project-diagnostics', 'leselang-preview-result',
+    'scene-preview-model', 'scene3d-preview-model', 'project-assembly-editor', 'project-build-observations',
     'editor-input-map', 'assembly-input-map-return', 'project-assembly-return', 'project-build-assembly-return',
     'build-review-session', 'build-report-navigation', 'build-repair-session']) {
     await exclude('engine/' + file + '.mjs', /^(?!engine\/|\.\.\/node_modules\/yaml\/|node_modules\/yaml\/|yaml$)/);
   }
+  await exclude('engine/source-workspace.mjs', /godot|bevy|project-build|scene-|leselang/);
   await exclude('engine/scene-preview-model.mjs', /scene3d-|project-build-/);
   await exclude('engine/scene3d-preview-model.mjs', /scene-preview-model|project-build-/);
   await exclude('engine/project-assembly-editor.mjs', /project-build-|project-runtime-|backend-|scene3d-/);
@@ -21,6 +23,19 @@ test('preview, assembly and observation models only depend on portable code', as
     await exclude('engine/' + name + '.mjs', /\/(?:editor-|project-assembly-|project-runtime-|backend-|project-build-observations|document-store)/);
   }
   await exclude('engine/project-build-observations.mjs', /-preview-model|assembly-editor/);
+});
+
+test('source sessions, folder tools and the shared editor have no engine or build dependency', async () => {
+  for (const entry of ['scripts/source-folder.mjs', 'scripts/lib/source-workspace.mjs',
+    'scripts/lib/leselang-source-control.mjs', 'web/source-workspace/folder.js']) {
+    await exclude(entry, /godot|bevy|project-build|scene-|project-task|\/backends\//);
+  }
+  await exclude('scripts/lib/source-workspace.mjs', /\/adapters\/|node:fs|node:path|node:child_process|leselang/);
+  await exclude('scripts/lib/source-language.mjs', /\/adapters\/|node:fs|node:path|node:child_process|leselang|godot|bevy/);
+  await exclude('web/source-workspace/shell.js', /^(?:scripts|node:)|\/adapters\//);
+  const engineView = await dependencies('web/godot-preview/app.js');
+  assert.ok(engineView.includes('web/source-workspace/shell.js'));
+  assert.ok((await dependencies('scripts/lib/godot-preview-service.mjs')).includes('scripts/lib/source-workspace.mjs'));
 });
 
 test('assembly and preview panels never load the build dialog or a backend adapter', async () => {

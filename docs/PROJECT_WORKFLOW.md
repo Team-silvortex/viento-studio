@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 The game-creation path is **setting → projection → scene implementation → assembly and packaging → project delivery**. Documents, fields, projections, and scene forms edit author data; engines consume saved declarations. Registered Scene2D is the executable mainline. Saved compositions can create independent Scene2D documents; Scene3D has separate authoring/export. Literature, drama, film planning, and reference projects can stop at sharing or migration without a game build.
 
-Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). Current source is 0.4.1. The local installed application remains 0.2.0.
+Desktop and the local browser editing service share this guide. Android supports creation, editing/saving, and full-project migration, but has not connected asset access, project-type configuration, World, or build panels; see [Mobile](../mobile/README.md). See [Status](STATUS.md) for tested versions.
 
 <a id="日常工作流"></a>
 ## Everyday authoring
@@ -137,7 +137,7 @@ Forms do not migrate scene/backend/language or automatically repair dependencies
 
 An existing behavior form can also **Create a script and return** while retaining valid unsaved raw JSON and the full local binding form. After ordinary script save or picker cancellation, return explicitly; Studio checks the original saved baseline, restores the source/form, and requires fresh review. Failed saves or changed baselines block return without discarding the retained drafts. A new script is not automatically linked or bound. See [Existing-behavior continuation](SCENE_BEHAVIORS.md#create-a-script-and-return-to-an-existing-behavior-draft).
 
-External IDE/LSP integration is still planned: document URI, language, version, source range, diagnostics, and guarded draft changes should share these source rules. External generated-project edits are not automatically imported back.
+For existing sources, the [language service contract](LANGUAGE_SERVICES.md#provider-and-host-contract) binds diagnostics, locations and draft-only formatting to reviewed text. Integrating that interface into World script authoring and external IDEs remains planned. Edits to generated projects still require a separate import decision.
 
 <a id="工程起始模板包"></a>
 ## Observe build task output

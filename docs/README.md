@@ -6,13 +6,14 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.1 source release](RELEASE_0.4.1.md) covers source editing, interrupted build lookups, input-map drafts and the [Night Ferry example](../README.md#move-the-ferry). See [verification](test-results/release-0.4.1/README.md) and [installation status](STATUS.md). Previous release notes cover [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.2 release](RELEASE_0.4.2.md) opens existing source trees and Godot projects with shared language tools. See [source and desktop verification](test-results/release-0.4.2/README.md) and [installation status](STATUS.md). Previous release notes cover [editor navigation and Night Ferry](RELEASE_0.4.1.md), [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 
 | Task | Guide |
 | --- | --- |
 | Start a host, create a project, try a disposable example | [Get started](GETTING_STARTED.md) |
+| Work with an existing source tree | [Source folders](SOURCE_WORKSPACE.md), [language services](LANGUAGE_SERVICES.md), [Godot projects](GODOT_PROJECT_PREVIEW.md) |
 | Configure project-owned types and templates | [Generic projects](GENERIC_PROJECTS.md), [templates](PROJECT_TEMPLATES.md) |
 | Edit and save source or individual values | [Workflow](PROJECT_WORKFLOW.md), [field editing](FIELD_EDITING.md) |
 | Insert images, video and audio | [Media](MEDIA_RESOURCES.md), [audio reference syntax](AUDIO_RESOURCES.md) |

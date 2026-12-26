@@ -2,14 +2,14 @@
 
 [Retained Chinese reference](STATUS.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-Progress scope updated **2026-12-13**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
+Progress scope updated **2026-12-26**. This page describes implemented scope and delivery boundaries; the [roadmap](ROADMAP.md) and [0.5.0 gates](MILESTONE_0.5.0.md) describe work still required.
 
 ## Versions and delivery
 
 | Layer | Current scope |
 | --- | --- |
-| Source release | [0.4.1](RELEASE_0.4.1.md) improves source editing, build review and input-map handoffs. Try the [Night Ferry scene](../README.md#move-the-ferry) or inspect the [source verification](test-results/release-0.4.1/README.md). |
-| Author migration (working tree) | [Both games](test-results/portable-author-games/README.md) preserved all 132 author files and rebuilt at new roots. The editor now [links interrupted exports to recovery](EXPORT.md#complete-author-archives). |
+| Source release | [0.4.2](RELEASE_0.4.2.md) adds [source folders](SOURCE_WORKSPACE.md), [existing Godot projects](GODOT_PROJECT_PREVIEW.md) and [shared language services](LANGUAGE_SERVICES.md). See [release verification](test-results/release-0.4.2/README.md). |
+| Author migration | [Both games](test-results/portable-author-games/README.md) preserved all 132 author files and rebuilt at new roots. The editor now [links interrupted exports to recovery](EXPORT.md#complete-author-archives). |
 | Editor source | [Opening an existing document](ARCHITECTURE.md#opening-an-existing-document) now installs the source and revision before focus. A replaced directory entry releases the pending editor read. See [source checks](test-results/editor-source/README.md). |
 | Source navigation | [Cancel a same-file lookup](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and continue inspecting the original report. Verified conflict reloads and new files stay visible on exit. [Local checks](test-results/editor-navigation/README.md) cover the editor and native Lese reads. |
 | Assembly drafts | [Create an input map and return](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) keeps the editor, build target and assembly form separate. [Source checks](test-results/editor-input-map/README.md) include Chrome, the Rust Lese worker and the generated Godot project after relocation. |
@@ -29,11 +29,11 @@ Progress scope updated **2026-12-13**. This page describes implemented scope and
 | Cross-project authoring | [Verified across six starters](test-results/workload-choices/README.md). A new projection requires a subtemplate choice. Projection and 2D recipe creation select a document type automatically only in single-type projects. Saved projections retain their original template and type. |
 | Current authoring and backend scope | [First-game authoring from Blank](FIRST_2D_GAME.md); first-create menu targets, typed retry/restart state overrides and scalar parameters; multi-body first physics; separate Lese scopes for saved World, object actions, tasks and player progress, host-owned concurrent captures; asynchronous Worker source-layout operations; shared preview-image leases; bounded task output and scoped build cleanup |
 | Studio control scope | The default World registry retains 23 reads, six pure edits and three proposals. Separate scopes offer two object action reads, eight task reads, four opt-in game-progress reads, four menu operations and 32 film operations. The separate [Film motion catalog](LESELANG_CONTROL.md#film-motion-scope) shares eight film reads and adds three motion reads, six previews and two [render queries](LESELANG_CONTROL.md#inspect-a-render-plan-or-job), plus three [review and delivery reads](LESELANG_CONTROL.md#inspect-reviews-and-delivery). Only explicit application can publish a proposal. |
-| Last locally accepted Linux installation | **0.2.0**; later source changes are not implied to be installed |
-| Godot adapter | **0.50.0** in source 0.4.1, with independent progress port 1 for project builds. The 0.3.5 source release used adapter 0.49.0. |
+| Last locally accepted Linux installation | [**0.4.2** on Linux x86_64](test-results/release-0.4.2/README.md#installed-checks), upgraded from [0.2.0](test-results/native-installed-0.2.0/README.md). The existing launcher opened the Library, a source folder and a Godot project. |
+| Godot adapter | **0.50.0** in source 0.4.2, with independent progress port 1 for project builds. The 0.3.5 source release used adapter 0.49.0. |
 | Lese execution | Explicitly prepared native Rust worker, carrier protocol 4; no enabled official WASM/JSPI integration or AI chat assistant |
 
-The [0.4.1 release notes](RELEASE_0.4.1.md) and [verification record](test-results/release-0.4.1/README.md) describe this source delivery. Previous [0.4.0](RELEASE_0.4.0.md), [0.3.9](RELEASE_0.3.9.md), [0.3.8](RELEASE_0.3.8.md), [0.3.7](RELEASE_0.3.7.md), [0.3.6](RELEASE_0.3.6.md), [0.3.5](RELEASE_0.3.5.md) and [0.3.3](RELEASE_0.3.3.md) reports retain their original scope. The installation listed above remains unchanged.
+The [0.4.2 release notes](RELEASE_0.4.2.md) and [verification record](test-results/release-0.4.2/README.md) describe this delivery. Previous [0.4.1](RELEASE_0.4.1.md), [0.4.0](RELEASE_0.4.0.md), [0.3.9](RELEASE_0.3.9.md), [0.3.8](RELEASE_0.3.8.md), [0.3.7](RELEASE_0.3.7.md), [0.3.6](RELEASE_0.3.6.md), [0.3.5](RELEASE_0.3.5.md) and [0.3.3](RELEASE_0.3.3.md) reports retain their original scope. The installation listed above remains unchanged.
 
 The [first backend ownership slice](test-results/world-snapshot-backend/README.md) shares only active saved captures, preserving fresh later reads, cancellation ownership and source/transaction checks. It remains a Node implementation; that saved-read slice does not implement a native World rewrite, asynchronous core or persistent cache.
 
@@ -48,6 +48,16 @@ The bounded cached module bytes and separate worker/WASM instance add memory cos
 Source 0.3.5 shares decoded preview images with saved/source Scene2D layout and single/batch recipe layout through separate parent, temporary handoff and editor leases. An editor retains before asynchronous opening; replacement, cancellation, failure and closure release only that owner. Final release clears each distinct drawable, including when renderer cleanup fails. Exact preview/snapshot/scene/source provenance prevents a lease from being used for a different capture.
 
 The portable owner handles opaque resources and bounded metadata; the browser adapter still owns canvas disposal. Browser fetching, decoding/resampling, the 16M target-pixel budget and per-view 32MiB tint caches remain. This removes layout-image copies without claiming native image processing, GPU execution, a cross-snapshot cache or a measured peak-memory reduction. Author formats, Save, module/capability counts and Lese's preceding operations/grants remain unchanged. See [architecture](ARCHITECTURE.md#scene-preview-image-ownership) and [scoped evidence](test-results/scene-preview-image-resources/README.md).
+
+## Source folders
+
+Studio 0.4.2 on Linux can [open a source folder](SOURCE_WORKSPACE.md) from the Library or CLI. Source folders and Godot projects share tabs, literal search, selected replacements, file and batch review, recovery and session undo. The [folder checks](test-results/source-workspace/README.md) cover a desktop debug build, browser, local service and [Lese file and search proposals](LESELANG_CONTROL.md#inspect-a-source-folder). Engine execution remains specific to the Godot entry.
+
+Both windows offer [language services](LANGUAGE_SERVICES.md) for indexed files and drafts. The built-in declaration index and JSON tools work without configuration. Local TypeScript, rust-analyzer and clangd are opt-in. [Linux checks](test-results/language-services/README.md) cover the development build and local tools. [Installed checks](test-results/release-0.4.2/README.md#installed-checks) cover the TypeScript workflow. External editor control and World script integration remain open.
+
+## Existing Godot projects
+
+Studio 0.4.2 on Linux supports [editing and running existing Godot 4 projects](GODOT_PROJECT_PREVIEW.md) from the Library and CLI. [Local checks](test-results/godot-project-preview/README.md) cover linked diagnostics, multiple drafts, literal cross-file search, selected replacements, one-file or batch review, rollback, interrupted-save recovery, session undo and reruns. Lese can propose a line or a replacement for an approved set of saved matches. The [installed Linux run](test-results/release-0.4.2/README.md#installed-checks) reproduced a script change and undo with the local Godot editor. Conversion and external platform integration remain outside this check.
 
 ## Bounded task output and Lese reads
 
@@ -151,7 +161,7 @@ This continuation retained its then-current 27 saved-World and three task Lese o
 
 | Host or backend | Evidence and limits |
 | --- | --- |
-| Linux desktop | Actual installed 0.2.0 evidence is retained separately. Current browser/native source tests do not update that installation |
+| Linux desktop | [Installed 0.4.2](test-results/release-0.4.2/README.md#installed-checks) covers the Library, a TypeScript diagnostic and reviewed format, and a Godot script edit, rerun and undo. Clean-machine delivery, physical GPU testing and a repeat of both full authoring workflows remain open. |
 | Local browser | Main authoring and build service; read-only browsing is separate. Requires an existing workspace and host-configured tools |
 | Windows/macOS | Packaging configuration exists; native interaction, signing and current installer acceptance need their own machines |
 | Android preview | Private workspace storage, editing, migration and three-language UI have separate device/emulator records; not the desktop Node/build/media workflow |

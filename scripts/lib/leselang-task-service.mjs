@@ -9,14 +9,16 @@ import { captureProjectJobTask, validateProjectJobOutput } from '../../engine/pr
 import { captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
 import { describeLeselangTaskControl } from '../../engine/leselang-control-manifest.mjs';
 import {
-  LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS,
+  LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_PREVIEW_TASK_OPERATIONS,
   LESELANG_TASK_READ_CAPABILITY, LESELANG_TASK_LIMITS, captureLeselangRecord, leselangError, leselangJson,
 } from '../../engine/leselang-control.mjs';
+import { previewTaskResult } from '../../engine/leselang-preview-result.mjs';
 import { freeze, copy, checkSignal, cancelled, diagnostic } from './leselang-execution.mjs';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 
-export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runtime, timeoutMs }) {
+export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runtime, timeoutMs, previewOnly = false }) {
+  const operations = previewOnly ? LESELANG_PREVIEW_TASK_OPERATIONS : LESELANG_TASK_OPERATIONS;
   const taskAllowed = () => {
     try { return typeof queryTaskOutput === 'function' && canReadTasks() === true; } catch { return false; }
   };
@@ -55,9 +57,9 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
     checkSignal(signal);
     const canRead = taskAllowed(), currentTask = canRead ? await readTaskHead(signal) : null;
     const control = describeLeselangTaskControl({ runtimeAvailable: execution.available,
-      taskOutputAvailable: typeof queryTaskOutput === 'function', canReadTasks: canRead });
+      taskOutputAvailable: typeof queryTaskOutput === 'function', canReadTasks: canRead, previewOnly });
     return { supported: true, scope: LESELANG_TASK_SCOPE, available: execution.available && canRead, runtime: execution,
-      profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(LESELANG_TASK_OPERATIONS),
+      profile: LESELANG_PROFILE, protocolVersion: execution.protocolVersion ?? null, operations: copy(operations),
       control, currentTask, canPropose: false, limits: { sourceBytes: LESELANG_LIMITS.sourceBytes,
         argumentBytes: LESELANG_LIMITS.argumentBytes, argumentTotalBytes: LESELANG_LIMITS.argumentTotalBytes,
         arguments: LESELANG_LIMITS.arguments, ...LESELANG_TASK_LIMITS } };
@@ -149,6 +151,15 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
             retention: { logs: meta(value.logs), events: meta(value.events) } });
         },
         'studio.task.logs': async ({ job_id, offset }, context) => leselangJson(await output(job_id, offset, true, context.signal)),
+        'studio.task.preview_result': async ({ job_id, index }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          return previewTaskResult(index, async offset => {
+            let value;
+            try { value = await taskQuery({ type: 'previewResult', jobId: job_id, index: offset }, context.signal); }
+            catch (error) { if (error?.errorCode === 'godot_job_missing') throw taskChanged(); throw error; }
+            return value;
+          }, task => { const head = taskHead(task); sameTask(head, origin); return head; });
+        },
         'studio.task.diagnostic': async ({ job_id, index }, context) => {
           if (!origin || job_id !== origin.jobId) throw taskChanged();
           if (typeof index !== 'bigint' || index < 0n || index >= BigInt(BUILD_DIAGNOSTIC_LIMIT)) {
@@ -178,7 +189,7 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
         'studio.task.source_diagnostic_indices': diagnosticIndices(true),
         'studio.task.diagnostic_sources': diagnosticComparison('diagnosticSources'),
       };
-      const registry = createOperationRegistry(LESELANG_TASK_OPERATIONS.map(schema => ({ ...schema,
+      const registry = createOperationRegistry(operations.map(schema => ({ ...schema,
         async handle(args, context) {
           try { assertTaskRead(context.signal); const value = await handlers[schema.name](args, context); calls++; return value; }
           catch (error) { callbackDiagnostic = diagnostic(error); throw error; }

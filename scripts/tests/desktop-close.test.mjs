@@ -23,6 +23,25 @@ async function closeHarness() {
   return harness;
 }
 
+test('desktop close protects folder and Godot source drafts and in-flight saves without the document editor', async () => {
+  for (const [dirty, busy] of [[true, false], [true, true], [false, true], [false, false]]) {
+    const { runtime, document, element } = await closeHarness();
+    document.body.inert = false;
+    element('docEditDirtyIndicator').remove();
+    element('docEditPanel').remove();
+    const panel = document.createElement('section'), state = document.createElement('span');
+    panel.id = 'sourceEditor'; state.id = 'editState';
+    panel.setAttribute('aria-busy', String(busy));
+    if (dirty) state.classList.add('is-unsaved');
+    document.body.appendChild(panel); panel.appendChild(state);
+    const id = randomUUID(), sent = [];
+    runtime.fetch = async (url, options) => { sent.push({ url, ...JSON.parse(options.body) }); return { ok: true }; };
+    await vm.runInContext(closeScript.replace('__VIENTO_CLOSE_ID__', JSON.stringify(id)), runtime);
+    assert.deepEqual(sent, [{ url: '/__desktop/close-response', id, busy, dirty }]);
+    assert.equal(document.body.inert, true);
+  }
+});
+
 test('desktop close reports document and template drafts and busy operations without discarding input', async () => {
   for (const scenario of ['clean', 'source', 'template', 'property', 'scene', 'saving', 'applying', 'command', 'scene-saving', 'projection', 'projection-saving', 'layout', 'layout-saving', 'composition-create', 'composition-create-reading', 'materialize', 'materialize-saving']) {
     const { runtime, document, element } = await closeHarness();

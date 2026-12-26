@@ -303,6 +303,56 @@ LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 xvfb-run -a -s '-screen 0 1280x960x
   node scripts/tests/project-window-output-smoke.mjs "$CHROME"
 ```
 
+## Source folders
+
+Use Linux, Node.js 24, `/proc` and `flock`. The [fixture](../scripts/tests/helpers/source-folder.mjs) creates a temporary directory. The VM and [browser test](../scripts/tests/source-folder-smoke.mjs) use a local Lese protocol 4 worker. A graphical Godot session is only needed for the separate preview check below.
+
+```sh
+export VIENTO_LESELANG_TEST_WORKER=/absolute/path/to/leselang-agent-worker
+node --test --test-concurrency=2 scripts/tests/source-folder.test.mjs \
+  scripts/tests/desktop-library.test.mjs scripts/tests/desktop-close.test.mjs \
+  scripts/tests/project-module-boundaries.test.mjs
+export VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER"
+env -u VIENTO_GODOT_BIN node scripts/tests/source-folder-smoke.mjs /usr/bin/google-chrome
+```
+
+For a desktop pass, follow [the two-file change](SOURCE_WORKSPACE.md#try-a-two-file-change) in a disposable folder. Cancel closing with dirty drafts, verify both files are unchanged, review each path, confirm and compare the exact bytes. Closing should return to the Library without adding a recent project. See [observations and limits](test-results/source-workspace/README.md).
+
+## Source language services
+
+Use Node.js 24 on Linux. The portable contracts, CLI, temporary standard I/O server, lifecycle and access policy tests run without additional language tools. Set any available absolute test paths to enable the corresponding real tools. Use the existing Lese protocol 4 worker for the VM and browser passes. Optional tool checks report skips when no test path is provided.
+
+```sh
+export VIENTO_TEST_TYPESCRIPT=/opt/typescript/lib/typescript.js
+export VIENTO_TEST_RUST_ANALYZER=/opt/tools/rust-analyzer
+export VIENTO_TEST_CLANGD=/opt/llvm/bin/clangd
+export VIENTO_LESELANG_TEST_WORKER=/absolute/path/to/leselang-agent-worker
+node --test --test-concurrency=2 scripts/tests/source-language*.test.mjs \
+  scripts/tests/source-folder.test.mjs scripts/tests/project-module-boundaries.test.mjs
+
+VIENTO_TYPESCRIPT_LIB="$VIENTO_TEST_TYPESCRIPT" VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER" \
+  node scripts/tests/source-language-smoke.mjs /usr/bin/google-chrome
+```
+
+For a desktop pass, launch the Linux debug app with the same `VIENTO_TYPESCRIPT_LIB`. From **Open source folder**, select two files where an imported function returns the wrong type. Inspect the error with **Ctrl+Shift+M**, click the row and press **F12** on the call. Verify the selection in the other tab, preview formatting and confirm that disk content is unchanged. See [instructions and limits](LANGUAGE_SERVICES.md) and the [scoped report](test-results/language-services/README.md).
+
+## Existing Godot projects
+
+The [preview guide](GODOT_PROJECT_PREVIEW.md) describes launch, edit and trust boundaries. Tests create a disposable project and use a simulated executable for process checks on Linux. Saving uses `/usr/bin/flock` and `/proc`. Enable the Rust worker for task inspection and source proposals.
+
+```sh
+export VIENTO_LESELANG_TEST_WORKER=/absolute/path/to/leselang-agent-worker
+node --test --test-concurrency=2 scripts/tests/godot-preview*.test.mjs \
+  scripts/tests/godot-source-*.test.mjs scripts/tests/desktop-close.test.mjs
+export VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER"
+export VIENTO_GODOT_BIN=/absolute/path/to/Godot
+xvfb-run -a node scripts/tests/godot-preview-smoke.mjs /usr/bin/google-chrome
+```
+
+Use a working audio session and a Godot 4 editor. The browser check rejects a stale launch, repairs a parse error and follows a runtime error to a second script. It exercises a verified Lese line repair, undo, reload, live errors and an external conflict. A second pass breaks two scripts, leaves an identical comment untouched and uses both a Lese proposal and a manual selection. It checks draft search, single and batch review, rerun output and exact undo by fingerprint.
+
+The [workspace tests](../scripts/tests/godot-source-workspace.test.mjs) also inject a failed rename, interrupt the writer in a child process and check recovery after an external edit. The [verification record](test-results/godot-project-preview/README.md) separates these checks from native file selection.
+
 ## Bevy channels
 
 ```sh

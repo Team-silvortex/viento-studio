@@ -34,7 +34,7 @@ function lineIndex(length, firstContentOffset, starts) {
   });
 }
 
-export function createSourceLineIndex(text) {
+export function createSourceLineIndex(text, { skipBom = true } = {}) {
   // Check the size before scanning or allocating the private line-start table.
   if (typeof text !== 'string' || text.length > maximumLength) invalid();
   let lineCount = 1;
@@ -49,5 +49,5 @@ export function createSourceLineIndex(text) {
   for (let offset = 0, line = 1; offset < text.length; offset++) {
     if (text.charCodeAt(offset) === 10) starts[line++] = offset + 1;
   }
-  return lineIndex(text.length, text.charCodeAt(0) === 0xfeff ? 1 : 0, starts);
+  return lineIndex(text.length, skipBom && text.charCodeAt(0) === 0xfeff ? 1 : 0, starts);
 }

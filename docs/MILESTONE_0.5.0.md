@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](MILESTONE_0.5.0.zh-CN.md) · [Documentation policy](DOCUMENTATION.md)
 
-These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-13. The source version is 0.4.1. The last locally accepted Linux installation is 0.2.0. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
+These are acceptance gates, not a claim that the work is complete or a promised release date. Progress scope updated 2026-12-26. See [Status](STATUS.md#versions-and-delivery) for source and installation versions. The [roadmap](ROADMAP.md) owns sequence; this page owns release acceptance.
 
 ## Two reference games
 
@@ -22,7 +22,7 @@ Both must be created mainly in Studio. Writing GDScript or other supported behav
 | Sustained execution | Each game actually played for at least thirty minutes, beyond old 128-event/1024-state cumulative thresholds; bounded memory and ledgers, runaway logic blocked | [Window log rotation](test-results/project-window-output/README.md) passed a short source-editor check. Preview duration and cumulative semantic budgets still limit actual play |
 | Save and migration | Real save/reopen/cancel/conflict/missing-resource/interruption paths; both author archives restored and rebuilt at new roots | [Passed on the Linux source editor](test-results/portable-author-games/README.md) for both Blank games, including interrupted writes, repeat import, rejected incomplete packages and exact reconstruction. Installed-candidate acceptance remains separate |
 | Standalone distribution | Games start on clean Linux x86_64 without Godot/Cargo; pinned tools/templates, complete inventory/digests, cancellation/failure never produce false success | `.viento-build.zip` is a generated source project and does not meet this gate |
-| Installed candidate and regression | Repeat both creation/delivery tasks in the current installed Studio candidate; both generated games again receive thirty-minute sessions; three languages and recovery paths work | Prior 0.2.0 installation and browser/native development evidence are independent, earlier scopes |
+| Installed candidate and regression | Repeat both creation/delivery tasks in the current installed Studio candidate; both generated games again receive thirty-minute sessions; three languages and recovery paths work | [Linux 0.4.2 source editing](test-results/release-0.4.2/README.md) covers a narrower workflow. Both full creation and delivery runs remain open. |
 
 The first standalone target is **Linux x86_64**. Windows/macOS/Android and other backends require separate scope and evidence. Studio's Chinese, English and Japanese UI must be checked. Games must declare, package, actually use and have permission to distribute their Chinese/Japanese fonts; development-machine fonts cannot stand in for this closure.
 

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Viento Studio</title>
+  <link rel="stylesheet" href="/source-workspace/preview.css">
+  <link rel="stylesheet" href="/source-workspace/edit.css">
+  <link rel="stylesheet" href="/source-workspace/workspace.css">
+  <link rel="stylesheet" href="/i18n/settings.css">
+</head>
+<body class="source-folder">
+  <header class="toolbar">
+    <div class="mark" aria-hidden="true">V</div>
+    <div class="title"><small>VIENTO STUDIO <b> / </b> SOURCE</small><h1 id="title"></h1></div>
+    <button id="library" class="quiet" hidden data-i18n="作品库"></button>
+    <button id="settingsBtn" class="quiet" data-i18n="设置"></button>
+    <button id="recover" class="stop" hidden data-i18n="检查未完成的保存"></button>
+    <button id="refresh" disabled><span aria-hidden="true">↻</span> <span data-i18n="刷新工程"></span></button>
+    <button id="toggleLese" class="quiet" aria-controls="lese" aria-expanded="false">Lese</button>
+  </header>
+  <div id="error" role="alert" hidden></div>
+  <main>
+    <!-- source-panels -->
+    <section class="output" id="lese" aria-label="Lese" hidden>
+      <div class="lese-actions">
+        <strong>Lese</strong>
+        <button id="cancelRead" hidden class="stop" data-i18n="取消读取"></button>
+        <button id="sourceInfo" disabled data-i18n="读取源码信息"></button>
+        <button id="proposeLine" disabled data-i18n="提议修改此行"></button>
+        <small data-i18n="Lese 只读取已保存的源码，修改会先进入草稿。"></small>
+      </div>
+      <pre id="taskResult" dir="ltr" aria-live="polite"></pre>
+    </section>
+  </main>
+  <footer>
+    <span id="status" role="status"></span>
+    <span id="folderHint" data-i18n="Ctrl+Shift+F 跨文件查找 · Ctrl+Shift+S 审阅全部"></span>
+    <code id="revision"></code>
+  </footer>
+  <!-- source-dialogs -->
+  <script type="module" src="/source-workspace/folder.js"></script>
+</body>
+</html>

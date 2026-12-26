@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { readRequestJsonBody } from './doc-server.mjs';
+import { readRequestJsonBody } from './http-json.mjs';
 import fs from 'node:fs/promises';
 import { isSupportedLanguage } from '../../web/i18n/languages.js';
 
@@ -8,11 +8,12 @@ function equalsSecret(value, expected) {
   return timingSafeEqual(Buffer.from(value), Buffer.from(expected));
 }
 
-export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, { exports } = {}) {
+export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, { exports, preview = false, desktop = true } = {}) {
   if (!token) return null;
   if (!/^[a-f\d-]{32,64}$/i.test(token)) throw new Error('Invalid desktop session token');
   const emit = (event) => console.log(`VIENTO_EVENT ${JSON.stringify(event)}`);
   return async (req, res, pathname) => {
+    const cookieName = preview ? 'viento-preview-' + req.socket.localPort : 'viento-session';
     const origin = `http://127.0.0.1:${req.socket.localPort}`;
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -22,11 +23,11 @@ export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, {
     if (req.headers.host !== origin.slice(7) || (req.headers.origin && req.headers.origin !== origin)) return reject(403, 'Invalid desktop origin');
     if (pathname.startsWith('/__desktop/session/') && req.method === 'GET'
       && equalsSecret(pathname.slice('/__desktop/session/'.length), token)) {
-      res.setHeader('Set-Cookie', `viento-session=${token}; HttpOnly; SameSite=Strict; Path=/`);
-      res.writeHead(302, { Location: '/?mode=edit&desktop=1' }); res.end(); return true;
+      res.setHeader('Set-Cookie', `${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`);
+      res.writeHead(302, { Location: desktop ? '/?mode=edit&desktop=1' : '/' }); res.end(); return true;
     }
-    const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('viento-session='));
-    if (!equalsSecret(cookie?.slice('viento-session='.length), token)) return reject(401, 'Desktop session required');
+    const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith(cookieName + '='));
+    if (!equalsSecret(cookie?.slice(cookieName.length + 1), token)) return reject(401, 'Desktop session required');
     if (pathname === '/__desktop/library' && req.method === 'POST') {
       emit({ type: 'library' }); res.writeHead(204); res.end(); return true;
     }

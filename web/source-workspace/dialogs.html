@@ -1,0 +1,60 @@
+  <dialog id="discardDraft" aria-labelledby="discardTitle">
+    <form method="dialog">
+      <h2 id="discardTitle" data-i18n="放弃未保存的修改？"></h2>
+      <p id="discardPath"></p>
+      <div class="dialog-actions">
+        <button value="keep" autofocus data-i18n="继续编辑"></button>
+        <button class="stop" id="discardConfirm" value="discard" data-i18n="放弃草稿"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editReview" aria-labelledby="reviewTitle">
+    <form method="dialog">
+      <h2 id="reviewTitle"></h2>
+      <div id="reviewFiles" role="group" data-i18n-aria-label="本次修改的文件" hidden></div>
+      <p id="reviewPath" dir="ltr"></p>
+      <div class="review-summary">
+        <div id="editSummary"></div>
+        <div id="changeNav" hidden>
+          <button type="button" class="quiet" id="previousChange" data-i18n-aria-label="上一处修改">↑</button>
+          <output id="changeIndex"></output>
+          <button type="button" class="quiet" id="nextChange" data-i18n-aria-label="下一处修改">↓</button>
+        </div>
+      </div>
+      <div class="changes">
+        <section><h3 data-i18n="磁盘原文"></h3><pre id="sourceBefore" dir="ltr" tabindex="0"></pre></section>
+        <section><h3 data-i18n="当前草稿"></h3><pre id="sourceAfter" dir="ltr" tabindex="0"></pre></section>
+      </div>
+      <p id="reviewMode"></p>
+      <div class="dialog-actions">
+        <button value="back" autofocus data-i18n="返回编辑"></button>
+        <button id="confirmRebase" value="rebase" data-i18n="以磁盘版本为基准保留草稿" hidden></button>
+        <button id="confirmSave" value="save" data-i18n="确认保存"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="recoveryDialog" aria-labelledby="recoveryTitle">
+    <form method="dialog">
+      <h2 id="recoveryTitle" data-i18n="恢复中断的批量保存？"></h2>
+      <p data-i18n="将已写入的文件还原到这次保存前的版本。检测到外部修改时会停止恢复。"></p>
+      <ul id="recoveryFiles"></ul>
+      <p id="recoveryConflict" hidden data-i18n="请先另存外部修改，手动还原标记文件并核对摘要，然后重新检查。"></p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus data-i18n="取消"></button>
+        <button class="stop" id="confirmRecovery" data-i18n="确认还原"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="lineProposal" aria-labelledby="lineTitle">
+    <form method="dialog">
+      <h2 id="lineTitle" data-i18n="用 Lese 生成单行草稿"></h2>
+      <p id="lineLocation" dir="ltr"></p>
+      <label for="lineContent" data-i18n="替换内容"></label>
+      <input id="lineContent" dir="ltr" spellcheck="false" autocomplete="off">
+      <p data-i18n="Lese 会核对当前行的原文。生成草稿后仍需审阅保存。"></p>
+      <div class="dialog-actions">
+        <button value="back" data-i18n="取消"></button>
+        <button id="confirmLine" class="accent" value="draft" data-i18n="生成草稿"></button>
+      </div>
+    </form>
+  </dialog>

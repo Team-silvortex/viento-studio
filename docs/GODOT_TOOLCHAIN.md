@@ -4,6 +4,8 @@
 
 The trusted host selects Godot using VIENTO_GODOT_BIN. Author projects cannot nominate/replace executables. Tools live in external cache/tool directories and are not author assets or members of generated-project ZIPs.
 
+For [existing Godot projects](GODOT_PROJECT_PREVIEW.md), the Linux desktop offers a native picker when no editor is configured. Cancelling executable selection opens a read-only viewer with cross-file search. The CLI accepts `--godot`. It can search, review, save and recover a batch without launching Godot. Add `--read-only` when opening to disable changes. Running requires a trusted editor outside the selected project.
+
 ## Audio-shutdown revision
 
 The local viento_audiofix1_ed1daf0bf revision is based on Godot 4.7.2 commit ed1daf0bf001b61586d9930840f2f1394092c079 and backports the final five-line change from upstream PR #122742. It clears remaining playback references after audio drivers stop, addressing the recorded WAV/PlaybackWAV shutdown leak. This is a local backport, not a claim that the upstream PR merged. It changes neither Viento protocols, author data nor generated scripts.

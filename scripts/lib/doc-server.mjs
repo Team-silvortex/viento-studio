@@ -1,3 +1,4 @@
+import { normalizeNumericConfigValue, readRequestJsonBody } from './http-json.mjs';
 import { normalizeSourcePath as safePathFromQuery } from '../../engine/source-path.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -11,7 +12,6 @@ import { resolveContainedPath } from './contained-path.mjs';
 import { resolveAssetRoot, resolveAssetRequest, registeredAssetCatalog } from './workspace.mjs';
 import {
   API_RESPONSE,
-  API_RESPONSE_DEFAULTS,
   normalizeDocumentVersion,
 } from './doc-api-contract.mjs';
 
@@ -56,23 +56,6 @@ const MIME_TYPES = new Map([
 const PROJECT_ROOT_REAL = path.resolve(PROJECT_ROOT);
 const README_PATHS = ['README.md', `${DOCUMENTS_PATH}/README.md`];
 const INDEX_BUILD_CONCURRENCY = normalizeNumericConfigValue('DOC_API_INDEX_BUILD_CONCURRENCY', 16, 1);
-
-function normalizeNumericConfigValue(name, fallback, min = 0) {
-  const raw = process.env[name];
-  if (!raw) {
-    return fallback;
-  }
-
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed <= min) {
-    return fallback;
-  }
-
-  return parsed;
-}
-
-const DEFAULT_MAX_JSON_BODY_BYTES = 1024 * 1024;
-const MAX_JSON_BODY_BYTES = normalizeNumericConfigValue('DOC_API_MAX_BODY_BYTES', DEFAULT_MAX_JSON_BODY_BYTES);
 
 function resolvePort(argv = process.argv.slice(2)) {
   const envPort = process.env.PORT;
@@ -139,92 +122,6 @@ async function resolveEditableFilePath(relativePath, options = {}) {
     return { ...fallbackCandidate, exists: false };
   }
   return null;
-}
-
-async function readRequestJsonBody(request, { strictUtf8 = false, signal } = {}) {
-  return await new Promise((resolve, reject) => {
-    const bodyChunks = [];
-    let bodyBytes = 0;
-    let finished = false;
-    const rawContentLength = request?.headers?.['content-length'] || request?.headers?.['Content-Length'];
-    const contentLength = Number(rawContentLength);
-    if (Number.isFinite(contentLength) && Number.isInteger(contentLength) && contentLength > MAX_JSON_BODY_BYTES) {
-      const error = new Error('request body too large');
-      error.statusCode = 413;
-      error.errorCode = API_RESPONSE_DEFAULTS.payloadTooLargeErrorPrefix;
-      error.payload = {
-        receivedBytes: contentLength,
-        maxBytes: MAX_JSON_BODY_BYTES,
-      };
-      reject(error);
-      request.pause();
-      return;
-    }
-
-    const finishError = (error) => {
-      if (finished) {
-        return;
-      }
-      finished = true;
-      signal?.removeEventListener('abort', onAbort);
-      reject(error);
-    };
-
-    function onAbort() {
-      const error = new Error('request body read cancelled');
-      error.statusCode = 409; error.errorCode = 'request_cancelled';
-      finishError(error);
-    }
-    const onError = (error) => finishError(error || new Error('request stream error'));
-
-    const onData = (chunk) => {
-      if (finished) {
-        return;
-      }
-
-      bodyBytes += chunk.length;
-      if (bodyBytes > MAX_JSON_BODY_BYTES) {
-        const error = new Error('request body too large');
-        error.statusCode = 413;
-        error.errorCode = API_RESPONSE_DEFAULTS.payloadTooLargeErrorPrefix;
-        error.payload = {
-          receivedBytes: bodyBytes,
-          maxBytes: MAX_JSON_BODY_BYTES,
-        };
-        finishError(error);
-        request.pause();
-        return;
-      }
-
-      bodyChunks.push(chunk);
-    };
-
-    const onEnd = () => {
-      if (finished) {
-        return;
-      }
-
-      try {
-        const bytes = Buffer.concat(bodyChunks);
-        let body;
-        if (strictUtf8) {
-          try { body = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); }
-          catch { throw new SyntaxError('JSON request body is not valid UTF-8.'); }
-        } else body = bytes.toString('utf8');
-        const value = body.trim() ? JSON.parse(body) : {};
-        finished = true; signal?.removeEventListener('abort', onAbort);
-        resolve(value);
-      } catch (error) {
-        finishError(error);
-      }
-    };
-
-    if (signal?.aborted) { onAbort(); return; }
-    signal?.addEventListener('abort', onAbort, { once: true });
-    request.on('data', onData);
-    request.on('end', onEnd);
-    request.on('error', onError);
-  });
 }
 
 function setSecurityHeaders(response = {}) {

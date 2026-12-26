@@ -1,6 +1,6 @@
 # Project assemblies and entry scenes
 
-English is the maintained documentation language. The [retained Chinese reference](PROJECT_ASSEMBLY.zh-CN.md) preserves the exact previous guide. This page describes current source capabilities, not an installed-device claim; the local installation remains 0.2.0 unless [Status](STATUS.md) says otherwise.
+English is the maintained documentation language. The [retained Chinese reference](PROJECT_ASSEMBLY.zh-CN.md) preserves the exact previous guide. This guide describes the source workflow. [Status](STATUS.md) records which platforms and installations have been tested.
 
 An assembly makes **1–32 saved Scene2D documents** one build target with an explicit entry scene. Godot supports running and switching members. The Bevy data channel checks every simple member and runs only the entry headlessly; it cannot consume project input maps. Bevy Rust behavior projects do not support assemblies.
 

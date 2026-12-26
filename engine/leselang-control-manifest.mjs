@@ -2,7 +2,7 @@
 // This describes current host readiness; it never grants execution authority.
 import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
   LESELANG_FILM_MOTION_SCOPE, LESELANG_FILM_MOTION_OPERATIONS,
-  LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS } from './leselang-control.mjs';
+  LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_PREVIEW_TASK_OPERATIONS } from './leselang-control.mjs';
 
 const policy = (name, effect, requirements = [], command) => Object.freeze({ name, effect,
   requirements: Object.freeze(requirements), ...(command ? { command } : {}) });
@@ -187,10 +187,14 @@ export function describeLeselangFilmControl({ scope = LESELANG_FILM_SCOPE, runti
 // read port into execution, cancellation or author publication authority.
 export const LESELANG_TASK_OPERATION_POLICIES = Object.freeze(LESELANG_TASK_OPERATIONS.map(({ name }) =>
   policy(name, 'read', ['taskOutput'])));
-export function describeLeselangTaskControl({ runtimeAvailable = false, taskOutputAvailable = false, canReadTasks = false } = {}) {
+export function describeLeselangTaskControl({
+  runtimeAvailable = false, taskOutputAvailable = false, canReadTasks = false, previewOnly = false,
+} = {}) {
+  const policies = previewOnly ? LESELANG_PREVIEW_TASK_OPERATIONS.map(({ name }) => policy(name, 'read', ['taskOutput']))
+    : LESELANG_TASK_OPERATION_POLICIES;
   return {
     schemaVersion: 1, coverage: 'incremental', scope: LESELANG_TASK_SCOPE, snapshot: 'current-host-task',
-    operations: LESELANG_TASK_OPERATION_POLICIES.map(({ name, effect }) => {
+    operations: policies.map(({ name, effect }) => {
       const unavailableReasons = [];
       if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
       if (taskOutputAvailable !== true) unavailableReasons.push('task_output_unavailable');

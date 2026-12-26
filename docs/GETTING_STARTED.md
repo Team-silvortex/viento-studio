@@ -12,10 +12,12 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | --- | --- |
 | Use an existing desktop installation | Open the library from the application icon; its installed version determines its features |
 | Use current source features or create/import workspaces | Start the desktop development host below |
+| Edit a folder of existing source files on Linux | [Open source folder](SOURCE_WORKSPACE.md) in the Library or use `npm run source:open -- --folder /path/to/code` |
+| Edit and run an existing Godot 4 game on Linux | [Open Godot project](GODOT_PROJECT_PREVIEW.md) and choose its `project.godot` |
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-Current source is **0.4.1**; the last locally accepted Linux installation is **0.2.0**. Source, installation and validation scope are distinguished in [Status](STATUS.md#versions-and-delivery).
+For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). The [0.4.2 release](RELEASE_0.4.2.md) adds two Linux Library entries for existing code.
 
 ## Start the desktop host
 
@@ -27,7 +29,7 @@ npm ci
 npm run desktop:dev
 ```
 
-Preparation downloads and verifies a pinned Node sidecar, prepares resources, and compiles the host. In the library, choose New, enter a name and location, and select a starter package. You may also open an existing folder or import an archive.
+Preparation downloads and verifies a pinned Node sidecar, prepares resources, and compiles the host. In the library, choose New, enter a name and location, and select a starter package. For an existing Viento project, choose **Open library** or import its archive.
 
 Blank, game, literature, theatre, film and software-design packages are available. Blank is the default and starts without documents. Types and templates are copied into the workspace and become independently editable. These packages do not replace existing content or automatically create a runnable game. Packaging and cleanup are covered by the [desktop guide](../desktop/README.md). A packaged desktop application includes Node; its users do not need the development toolchain.
 

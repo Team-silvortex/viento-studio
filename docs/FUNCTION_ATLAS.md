@@ -1,6 +1,6 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-12-13**。源码版本 **0.4.1**；审查基线为提交 `cd3e0e4aa1592f04424185529a39943f3a723c33`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-26**。源码版本 **0.4.2**；审查基线为提交 `2a35172987b3b1dc98ded79492b195e1ec88d83a`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
@@ -20,14 +20,14 @@
 | 项目 | 数量 |
 | --- | ---: |
 | 架构区域 | 11 |
-| 功能 | 241 |
-| 实现单元（含规划占位） | 743 |
-| 已审查实现关系 | 960 |
-| 显式评分单元 | 3840 |
-| 语义依赖边 | 750 |
-| 工作流切片 | 222 |
+| 功能 | 244 |
+| 实现单元（含规划占位） | 760 |
+| 已审查实现关系 | 978 |
+| 显式评分单元 | 3912 |
+| 语义依赖边 | 755 |
+| 工作流切片 | 225 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 3892 |
+| 引用并校验指纹的文件 | 3981 |
 
 ## 评分锚点
 
@@ -324,6 +324,9 @@
 | [Sample a pose → set keyframes → blend shots → verify a frame → save and restore](function-atlas.html#workflow=film-motion) | [Non-destructive picture timeline](#film.picture_timeline) → [Timed captions and multi-picture compositing](#film.visual_layers) → [Layer keyframes and picture transitions](#film.motion) → [Film playhead, cross-clip preview and synchronized cue audio](#film.timeline_playback) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) → [完整工程归档和恢复](#storage.full-archive) | 本次未登记额外缺口（不表示完成） | Synthetic inputs on the local editor in Chrome\. No movie export or physical display measurements\. |
 | [Check the saved cut → render → inspect progress → download → verify → release](function-atlas.html#workflow=film-render) | [Non-destructive picture timeline](#film.picture_timeline) → [Layer keyframes and picture transitions](#film.motion) → [Film playhead, cross-clip preview and synchronized cue audio](#film.timeline_playback) → [Export the saved timeline as MP4](#film.movie_render) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) | 本次未登记额外缺口（不表示完成） | Synthetic C006 and a local Linux editor\. No automated review, registration or publication\. |
 | [Return the movie → compare two versions → designate a master → deliver and restore](function-atlas.html#workflow=film-delivery) | [Export the saved timeline as MP4](#film.movie_render) → [Shorts planning, edit handoff and review](#film.episode_authoring) → [Compare review movies and deliver a master](#film.master_delivery) → [Studio LeseLang 保存态查询与审阅式字段控制](#studio.leselang_control) → [完整工程归档和恢复](#storage.full-archive) | 本次未登记额外缺口（不表示完成） | One synthetic production on a local Linux editor\. A recipient ZIP and an editable author archive serve separate purposes\. |
+| [Open an existing project → follow problems across tabs → search and select changes → review a batch → save and rerun](function-atlas.html#workflow=existing-godot-preview) | [桌面会话、服务进程与关闭保护](#host.desktop-session) → [Edit existing sources across a directory](#studio.source_workspace) → [Repair sources across an existing Godot project and rerun](#runtime.godot_project_preview) → [Bounded current-job raw output independent of status polling](#studio.project_job_output) → [Independent read-only Lese host-task scope](#studio.leselang_task_reads) | 本次未登记额外缺口（不表示完成） | Linux source build\. Manual edits and selection work without Lese\. The optional VM sees saved matches only\. Publication is recoverable\. Runs use trusted temporary copies\. |
+| [Open an existing folder → check saved matches → edit selected drafts → review → confirm → undo](function-atlas.html#workflow=plain-source-folder) | [桌面会话、服务进程与关闭保护](#host.desktop-session) → [Edit existing sources across a directory](#studio.source_workspace) | 本次未登记额外缺口（不表示完成） | Linux development host\. Manual drafts work independently of the optional VM\. Source editing covers existing files only\. No job or project registration\. |
+| [Open sources → analyze a file and related drafts → follow the result → preview formatting → review](function-atlas.html#workflow=source-language-review) | [桌面会话、服务进程与关闭保护](#host.desktop-session) → [Edit existing sources across a directory](#studio.source_workspace) → [Analyze an indexed source and review formatting in drafts](#studio.source_language) | 本次未登记额外缺口（不表示完成） | On-demand Linux source tools only\. The provider decides supported actions\. VM requests are saved-only\. Draft review stays explicit\. |
 
 ## 功能与实现切片
 
@@ -4662,6 +4665,66 @@
 平台：Local Linux editor in Chrome, English, Japanese and Chinese、CLI packaging, native Lese VM and workspace archive helper。边界：Import registers the movie independently of source Save. Recording any review stage requires a separate explicit decision.；Synchronized browser playback uses elapsed time and stops at the shorter end. The editor checks both media registrations.；Only a saved master or a later decision in the same valid cycle can produce a ZIP. It includes the current review notes. No automatic publication or signed approvals.。
 
 下一步：Measure playback drift on longer media and real devices and evaluate external feedback on review packages.
+
+<a id="runtime.godot_project_preview"></a>
+### Repair sources across an existing Godot project and rerun
+
+`runtime.godot_project_preview` · 场景与构建 · 源码交付
+
+入口：Library or CLI → inspect project.godot → follow diagnostics or search → select matches and edit drafts → review one file or a batch → save and rerun
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Project metadata and portable source contracts**；Resolve the configured Godot entry and indexed references while reusing draft revisions, match selection, limits and text fidelity\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
+| 桌面宿主 | **Library admission and editor lifecycle**；Choose native paths, track generated Library modules and protect pending saves and background drafts on close\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
+| 本机服务与适配 | **Godot session over shared source storage**；Attach job admission and preview commands to reviewed source reads, search, publication, recovery and session undo\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
+| 执行后端 | **Godot editor import and existing-game window**；Stage the reviewed project and user directories, then verify the tool, import and start the configured game\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
+| 交互与渲染 | **Godot navigation, diagnostics and save-and-run extension**；Mount scene and configuration shortcuts, problems, the trust prompt and a rerun action on the shared editor\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
+| 本机服务与适配 | **Godot task reader and source observation profile**；Keep four task reads and the existing Godot file and saved search vocabulary on a single inspection slot\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview-http\.test\.mjs](../scripts/tests/godot-preview-http.test.mjs) |
+
+平台：Linux x86_64 desktop and Node.js 24 local session, /proc and flock for saving、Godot 4 editor, graphical session, optional Rust Lese worker。边界：The host selects the project and executable. Each run uses a verified private copy and fresh user data. Trusted project code has the current user’s permissions.；One reviewed save covers up to 32 owned text files and 4 MiB per version. Each rename is atomic. Interrupted batches require explicit recovery. The last confirmed set can be restored as drafts in the session.；The Rust VM reads a job, an indexed file or a saved search. One opt-in line or selection proposal can fill drafts. Saving, recovery and process control remain explicit host actions.；Godot owns execution and engine diagnostics. No conversion to a World, standalone export, external platform services or Android execution.。
+
+下一步：Measure repeated searches in large Godot trees and compare name lookup with engine-reported locations.
+
+<a id="studio.source_workspace"></a>
+### Edit existing sources across a directory
+
+`studio.source_workspace` · 工程与工作台 · 源码交付
+
+入口：Library → Open source folder or source:open → browse or search → fill drafts → review → confirm → undo or inspect recovery
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Portable source model**；Capture draft identities, validate budgets, select literal matches, preserve line separators and compute changed regions\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 本机服务与适配 | **Source session, search and command hosts**；Keep one reviewed index, validate selected occurrences and accept a one-use save ticket\. HTTP and CLI share the same session operations\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 存储与事务 | **Indexed Linux store and recoverable writer**；Check the entire proposed index, pin the original files, lock the directory and preserve interrupted batches for explicit restoration\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 交互与渲染 | **Shared source editor and plain folder view**；Navigate tabs, search drafted text, compare external changes, review selected edits, inspect receipts and stage undo\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
+| 本机服务与适配 | **Selected-file and saved-search Lese controls**；Expose six typed file and search operations with separate read and proposal grants under the active host vocabulary\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 本机服务与适配 | **Plain folder admission and local commands**；Index supported text files, skip generated outputs and nested projects, and offer reviewed source operations without engine commands\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 桌面宿主 | **Library admission and editor lifecycle**；Choose a Linux source directory and guard editor switching, dirty close and resume without registering a Viento project\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
+
+平台：Linux x86_64 desktop or Node.js 24 on Linux, /proc and flock for saving、Optional Lese protocol 4 worker。边界：The plain folder profile admits supported existing files without project registration, task routes, engine launch or code execution. Managed roots require their dedicated entry.；Up to 32 tabs and 32 files per review, 1 MiB per buffer and 4 MiB per version. The host checks the index and file identities. Individual renames are atomic and interrupted batches need explicit recovery.；Manual search includes drafts. Lese has separate file and saved search reads and opt-in proposals. Only an explicit host confirmation publishes changes. Drafts and one previous save are session state.；The editor works with existing files. Android, file creation, renaming and repository operations are outside this release.。
+
+下一步：Measure repeated searches in large source trees. See the separate language-service workflow for provider limits and draft checks.
+
+<a id="studio.source_language"></a>
+### Analyze an indexed source and review formatting in drafts
+
+`studio.source_language` · 工程与工作台 · 源码交付
+
+入口：Source folder or Godot project → language services → outline, definition or diagnostics → inspect the source → preview formatting → draft → review
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Language provider and source position model**；Resolve extension-specific actions, normalize UTF-16 positions, index named declarations and check single-document formatting ranges\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
+| 本机服务与适配 | **Reviewed language queries and result lifetime**；Capture indexed files and draft versions, bound work, recheck the review and validate the last result before navigation or draft handoff\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
+| 本机服务与适配 | **Local compiler and standard I/O adapters**；Analyze strict JSON, run TypeScript on virtual buffers and translate a subset of LSP with a private source mirror for Rust and C-family tools\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
+| 交互与渲染 | **Source language actions and navigation**；Show only available actions, resolve result ranges in the ordinary reader and return formatter changes to undoable drafts\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
+| 本机服务与适配 | **Typed saved language observations**；Expose studio\.language\.info, item and propose\_format on a distinct grant pair, bound to one saved document and action\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language-lese\.test\.mjs](../scripts/tests/source-language-lese.test.mjs) |
+
+平台：Linux x86_64 desktop or Node.js 24 on Linux、Optional TypeScript compiler library, rust-analyzer, clangd and Lese protocol 4 worker。边界：An extension and action select a registered provider. The built-in name index finds declarations. Strict JSON has diagnostics and formatting. GDScript runtime checks stay with Godot.；Optional TypeScript uses virtual files. One-shot standard I/O servers receive source-only mirrors. Rust uses one synthetic crate. The C family uses fallback settings. External tools must be trusted.；At most 256 documents and 8 MiB per language input, 256 result rows and a 15 second analysis deadline. A response references a review, a saved snapshot and the exact draft overlay.；The language scope can read saved observations and propose one formatter result. Review and confirmation remain with the source editor. External IDE control and integration into World documents remain open.。
+
+下一步：Test reusable document sessions and tracked updates on large projects before adding further language actions or external editor handoff.
 
 ## 旧功能链路映射
 

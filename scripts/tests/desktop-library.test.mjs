@@ -10,14 +10,14 @@ import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { PROJECT_TEMPLATE_CATALOG } from '../lib/project-layout.mjs';
 
 const stripImports = (source) => source.replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '');
-async function libraryHarness(active = true, handlers = {}) {
+async function libraryHarness(active = true, handlers = {}, capabilities = {}) {
   const h = await dialogHarness('../i18n/settings', { formatMessage, supportedLanguages, isSupportedLanguage });
   const html = await fs.readFile(new URL('../../desktop/ui/index.html', import.meta.url), 'utf8');
   h.document.body.innerHTML = html.match(/<body\b[^>]*>([\s\S]*?)<script/)[1];
   const catalogue = await fs.readFile(new URL('../../web/i18n/index.js', import.meta.url), 'utf8');
   vm.runInContext(stripImports(catalogue).replaceAll('export ', ''), h.runtime);
   const recent = ['current', 'other'].map((name) => ({ name, path: `/projects/${name}`, lastOpened: 0 }));
-  let state = { version: 'test', recent, active: active ? recent[0] : null, projectTemplates: PROJECT_TEMPLATE_CATALOG };
+  let state = { version: 'test', recent, active: active ? recent[0] : null, projectTemplates: PROJECT_TEMPLATE_CATALOG, ...capabilities };
   const calls = [], events = new Map();
   h.runtime.window.__TAURI__ = {
     core: { invoke: async (name, args) => {
@@ -37,6 +37,61 @@ async function libraryHarness(active = true, handlers = {}) {
     setActive: async (active) => { state = { ...state, active: active ? recent[0] : null }; await events.get('library-changed')(); },
   };
 }
+
+test('opening a source folder is independent of engine availability and the World registry', async () => {
+  const hidden = await libraryHarness(false, {}, { godotPreview: true });
+  assert.equal(hidden.element('sourceBtn').hidden, true);
+  const selecting = deferred();
+  const h = await libraryHarness(false, { launch_source_folder: () => selecting.promise }, { sourceFolder: true });
+  assert.equal(h.element('sourceBtn').hidden, false);
+  assert.equal(h.element('godotBtn').hidden, true);
+  h.element('sourceBtn').click();
+  assert.equal(h.element('openBtn').disabled, true);
+  assert.equal(h.element('sourceBtn').disabled, true);
+  selecting.resolve(false);
+  await flushDialogs();
+  assert.equal(h.calls.filter(call => call.name === 'launch_source_folder').length, 1);
+  assert.equal(h.element('sourceBtn').disabled, false);
+  const folder = await libraryHarness(false, {}, { sourceFolder: true, active: { source: true, name: 'Paper' } });
+  assert.equal(folder.element('sourceBtn').disabled, true);
+  assert.equal(folder.element('workspaceHint').hidden, false);
+  assert.equal(folder.element('godotHint').hidden, true);
+  assert.equal(folder.element('resumeBtn').textContent, '继续编辑');
+  assert.match(folder.element('activeName').textContent, /Paper/);
+  assert.ok(folder.rows().every(row => row[2].disabled));
+  folder.events.get('language-changed')({ payload: 'en' });
+  assert.equal(folder.element('sourceBtn').textContent, 'Open source folder');
+  folder.events.get('language-changed')({ payload: 'ja' });
+  assert.equal(folder.element('sourceBtn').textContent, 'ソースフォルダーを開く');
+});
+
+test('native Godot previews share the one-editor guard and never become a recent World', async () => {
+  const hidden = await libraryHarness(false);
+  assert.equal(hidden.element('godotBtn').hidden, true);
+  const selecting = deferred();
+  const h = await libraryHarness(false, { launch_godot: () => selecting.promise }, { godotPreview: true });
+  assert.equal(h.element('godotBtn').hidden, false);
+  h.element('godotBtn').click();
+  assert.equal(h.element('openBtn').disabled, true);
+  assert.equal(h.element('godotBtn').disabled, true);
+  selecting.resolve(false);
+  await flushDialogs();
+  assert.equal(h.calls.filter(call => call.name === 'launch_godot').length, 1);
+  assert.equal(h.element('godotBtn').disabled, false);
+  const preview = await libraryHarness(false, {}, { godotPreview: true, active: { godot: true, name: 'Station' } });
+  assert.equal(preview.element('godotHint').hidden, false);
+  assert.equal(preview.element('workspaceHint').hidden, true);
+  assert.equal(preview.element('resumeBtn').textContent, '返回预览');
+  assert.equal(preview.element('closeEditorBtn').textContent, '关闭预览');
+  preview.events.get('language-changed')({ payload: 'en' });
+  assert.equal(preview.element('resumeBtn').textContent, 'Back to preview');
+  assert.match(preview.element('activeName').textContent, /Station/);
+  assert.ok(preview.rows().every(row => row[2].disabled));
+  assert.equal(preview.element('godotBtn').disabled, true);
+  assert.equal(preview.element('closeEditorBtn').disabled, false);
+  await preview.setActive(false);
+  assert.equal(preview.element('godotBtn').disabled, false);
+});
 
 test('an active editor blocks new/open/import and other projects across backup completion and language changes', async () => {
   const backup = deferred();

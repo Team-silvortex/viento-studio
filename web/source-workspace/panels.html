@@ -1,0 +1,121 @@
+    <aside>
+      <div class="explorer-switch">
+        <button id="showFiles" aria-pressed="true" aria-controls="explorer"><span data-i18n="工程文件"></span> <small id="fileCount"></small></button>
+        <button id="showSearch" aria-pressed="false" aria-controls="projectSearch" aria-keyshortcuts="Control+Shift+F" data-i18n-title="跨文件查找 (Ctrl+Shift+F)">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/></svg>
+          <span data-i18n="跨文件查找"></span>
+        </button>
+        <button id="showLanguage" aria-pressed="false" aria-controls="languagePanel" data-i18n-aria-label="语言服务" data-i18n-title="语言服务">
+          <span aria-hidden="true">ƒ</span><span class="service-title" data-i18n="语言服务"></span>
+        </button>
+      </div>
+      <section id="languagePanel" hidden data-i18n-aria-label="语言服务">
+        <div class="language-head">
+          <strong data-i18n="语言服务"></strong>
+          <small id="languageProvider"></small>
+          <code id="languageFile" dir="ltr"></code>
+        </div>
+        <div id="languageActions">
+          <button data-language-action="symbols" aria-keyshortcuts="Control+Shift+O"><span data-i18n="符号大纲"></span><kbd>Ctrl+Shift+O</kbd></button>
+          <button data-language-action="definition" aria-keyshortcuts="F12"><span data-i18n="转到定义"></span><kbd>F12</kbd></button>
+          <button data-language-action="diagnostics" aria-keyshortcuts="Control+Shift+M"><span data-i18n="检查问题"></span><kbd>Ctrl+Shift+M</kbd></button>
+          <button data-language-action="format"><span data-i18n="预览格式化"></span></button>
+        </div>
+        <div class="language-summary">
+          <output id="languageStatus" aria-live="polite"></output>
+          <button id="cancelLanguage" class="stop" hidden data-i18n="取消"></button>
+        </div>
+        <div id="languageRows"></div>
+        <div id="languageProposal" hidden>
+          <button id="stageFormat" class="accent" data-i18n="填入草稿"></button>
+          <button id="leseFormat" data-i18n="Lese 提议"></button>
+        </div>
+      </section>
+      <div id="explorer">
+      <div class="explorer-head">
+        <div id="counts"></div>
+        <input type="search" spellcheck="false" id="filter" data-i18n-placeholder="筛选文件名或路径" data-i18n-aria-label="筛选文件名或路径">
+        <div class="segments" id="kinds" role="group" data-i18n-aria-label="文件类型">
+          <button data-kind="all" aria-pressed="true" data-i18n="全部"></button>
+        </div>
+      </div>
+      <div id="files"></div>
+      </div>
+      <section id="projectSearch" hidden data-i18n-aria-label="跨文件查找">
+        <form id="searchForm">
+          <div class="search-line">
+            <input type="search" id="searchText" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
+              data-i18n-placeholder="查找文本" data-i18n-aria-label="查找文本">
+            <button id="searchSubmit" type="submit" data-i18n="查找"></button>
+            <button id="cancelSearch" type="button" class="stop" hidden data-i18n="取消"></button>
+          </div>
+          <div class="search-line">
+            <button type="button" id="matchCase" aria-pressed="false" data-i18n-title="区分大小写" data-i18n-aria-label="区分大小写">Aa</button>
+            <button type="button" id="wholeWord" aria-pressed="false" data-i18n-title="全词匹配" data-i18n-aria-label="全词匹配">ab</button>
+            <input id="searchPath" maxlength="256" spellcheck="false" autocomplete="off" dir="ltr"
+              data-i18n-placeholder="路径包含" data-i18n-aria-label="路径包含">
+          </div>
+          <div class="search-line" id="replaceLine">
+            <input id="replacement" maxlength="4096" spellcheck="false" autocomplete="off" dir="ltr"
+              data-i18n-placeholder="替换为，留空删除" data-i18n-aria-label="替换内容">
+          </div>
+        </form>
+        <div class="search-line" id="searchSummary">
+          <input id="allHits" type="checkbox" hidden data-i18n-aria-label="全选当前结果">
+          <output id="searchCount" aria-live="polite"></output>
+          <button id="previousHit" class="quiet" hidden data-i18n-aria-label="上一处" aria-keyshortcuts="Shift+F4">↑</button>
+          <button id="nextHit" class="quiet" hidden data-i18n-aria-label="下一处" aria-keyshortcuts="F4">↓</button>
+        </div>
+        <div id="searchNote" role="status" hidden></div>
+        <div id="searchHits"></div>
+        <div id="searchActions" hidden>
+          <small id="selectionCount"></small>
+          <div class="search-line">
+            <button id="draftSelection" class="accent" data-i18n="替换到草稿"></button>
+            <button id="leseSelection" data-i18n="Lese 提议"></button>
+          </div>
+        </div>
+      </section>
+    </aside>
+    <section class="reader" id="sourceEditor" aria-busy="false" data-i18n-aria-label="工程源码">
+      <div class="draft-strip" id="draftStrip" hidden>
+        <div id="draftTabs" role="group" data-i18n-aria-label="已打开的草稿"></div>
+        <button id="reviewAll" aria-keyshortcuts="Control+Shift+S" data-i18n-title="审阅全部 (Ctrl+Shift+S)" hidden></button>
+      </div>
+      <div class="bar">
+        <button id="back" class="quiet nav" disabled data-i18n-title="后退 (Alt+←)" data-i18n-aria-label="后退 (Alt+←)">←</button>
+        <button id="forward" class="quiet nav" disabled data-i18n-title="前进 (Alt+→)" data-i18n-aria-label="前进 (Alt+→)">→</button>
+        <code id="path" dir="ltr"></code>
+        <span class="badge" id="editState"></span>
+        <button id="undoSave" hidden data-i18n="撤销上次保存"></button>
+        <button id="findButton" class="quiet" disabled data-i18n="查找" aria-controls="finder" aria-expanded="false"></button>
+        <button id="startEdit" disabled data-i18n="编辑源码"></button>
+        <button id="stopEdit" class="quiet" hidden data-i18n="取消编辑"></button>
+        <button id="reviewEdit" class="accent" hidden data-i18n="审阅保存" data-i18n-title="审阅保存 (Ctrl+S)"></button>
+      </div>
+      <div class="edit-flash" id="editNotice" hidden>
+        <span role="status" id="editMessage"></span>
+        <button id="undoReplace" hidden></button>
+        <button id="compareSource" hidden data-i18n="对比磁盘版本"></button>
+        <button id="querySave" hidden data-i18n="核对保存结果"></button>
+        <button id="hideNotice" class="quiet" data-i18n-aria-label="关闭">×</button>
+      </div>
+      <div id="finder" hidden>
+        <input type="search" id="query" spellcheck="false" data-i18n-placeholder="查找当前文件" data-i18n-aria-label="查找当前文件">
+        <output id="matches"></output>
+        <button id="previous" data-i18n-aria-label="上一处">↑</button><button id="next" data-i18n-aria-label="下一处">↓</button>
+        <button id="hideFind" data-i18n-aria-label="关闭">×</button>
+      </div>
+      <div id="sourcePane" tabindex="0"><pre id="code"></pre><p id="sourceNote" role="status"></p></div>
+      <div id="editPane" hidden>
+        <div id="writing">
+          <div class="gutter" aria-hidden="true"><pre id="lineNumbers"></pre></div>
+          <div class="input-stack">
+            <pre id="editHighlight" aria-hidden="true" dir="ltr"></pre>
+            <textarea id="sourceInput" wrap="off" dir="ltr" spellcheck="false" autocapitalize="off" autocorrect="off"
+              autocomplete="off" data-i18n-aria-label="编辑工程源码"></textarea>
+          </div>
+        </div>
+        <div class="edit-info"><span id="caret"></span><span id="encoding"></span><span data-i18n="Ctrl+S 审阅保存"></span></div>
+      </div>
+    </section>

@@ -60,7 +60,14 @@ function renderLibrary() {
   byId('count').textContent = t`${library.recent.length} 个作品库`;
   byId('emptyState').hidden = library.recent.length !== 0;
   byId('activeSession').hidden = !library.active;
-  byId('activeName').textContent = library.active ? t`正在编辑：${library.active.name}` : '';
+  byId('sourceBtn').hidden = library.sourceFolder !== true;
+  byId('godotBtn').hidden = library.godotPreview !== true;
+  byId('workspaceHint').hidden = !!library.active?.godot;
+  byId('godotHint').hidden = !library.active?.godot;
+  byId('resumeBtn').textContent = library.active?.godot ? t('返回预览') : t('继续编辑');
+  byId('closeEditorBtn').textContent = library.active?.godot ? t('关闭预览') : t('关闭编辑窗口');
+  byId('activeName').textContent = library.active?.godot ? t('正在预览 {0}', library.active.name)
+    : library.active ? t`正在编辑：${library.active.name}` : '';
   for (const item of library.recent) {
     const row = document.createElement('article');
     row.className = 'workspace';
@@ -120,9 +127,15 @@ byId('createForm').addEventListener('submit', (event) => {
   void run(t('正在创建作品库…'), () => openChosen('new_workspace', { name, templateId }));
 });
 byId('openBtn').addEventListener('click', () => run(t('请选择作品库文件夹…'), () => openChosen('choose_workspace')));
+byId('godotBtn').addEventListener('click', () => run(t('请选择 project.godot…'), async () => {
+  if (!await invoke('launch_godot')) return t('已取消');
+}));
+byId('sourceBtn').addEventListener('click', () => run(t('请选择源码文件夹…'), async () => {
+  if (!await invoke('launch_source_folder')) return t('已取消');
+}));
 byId('importBtn').addEventListener('click', () => run(t('正在导入迁移包并逐文件校验…'), () => openChosen('restore_workspace')));
-byId('resumeBtn').addEventListener('click', () => run(t('正在返回编辑器…'), () => invoke('resume_editor')));
-byId('closeEditorBtn').addEventListener('click', () => run(t('请在编辑窗口确认关闭…'), () => invoke('close_editor')));
+byId('resumeBtn').addEventListener('click', () => run(currentLibrary?.active?.godot ? t('正在返回预览…') : t('正在返回编辑器…'), () => invoke('resume_editor')));
+byId('closeEditorBtn').addEventListener('click', () => run(currentLibrary?.active?.godot ? t('正在关闭预览…') : t('请在编辑窗口确认关闭…'), () => invoke('close_editor')));
 
 await setupSettings(invoke ? {
   load: () => invoke('get_language'),

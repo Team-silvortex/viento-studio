@@ -1,0 +1,18 @@
+# Source language services verification
+
+Linux x86_64 · 2026-12-26 · development tree after 0.4.1
+
+All projects were temporary. The [reproduction steps](../../TESTING.md#source-language-services) use local tools. The product ships no compiler, language server or game assets with this change.
+
+| Surface | Inputs and action | Observed result |
+| --- | --- | --- |
+| Linux Tauri debug build | Opened a TypeScript folder through the Library, requested diagnostics, clicked the error and pressed F12 on the call. | The selected text was `value` for the type error, then `score` in the imported module. Formatting showed before and after text. With the Lese worker unavailable, manual draft handoff and review kept the file unchanged until confirmation. Confirming saved the formatted function and the window closed normally. |
+| [Both browser entries](../../../scripts/tests/source-language-smoke.mjs) | Chrome 159 with a temporary profile. Changed an imported function's return type in a draft, moved the caret during a jump, cancelled a second operation and immediately started another. | The diagnostic tracked the dirty dependency and stayed visible across English, Japanese and Chinese UI changes. The jump selected its exact range. Late results stayed retired. Undo formatting restored the previous dirty text. Read-only GDScript navigation selected the declaration in another file without running Godot. |
+| [Lese](../../../scripts/tests/source-language-lese.test.mjs) | Native Rust protocol 4 worker, saved file, result row, formatting proposal, revoked and absent grants, stale review, superseded result and cancellation. | Verified source identities and exact proposal. Unauthorized or stale work returned no usable proposal. A missing worker left the manual preview usable. The browser reviewed a JSON change, confirmed it, reloaded and restored the original bytes including BOM, CRLF and a large integer. |
+| [Language tools](../../../scripts/tests/source-language-ports.test.mjs) | TypeScript 6.0.3, rust-analyzer 0.3.3121 standalone and clangd 19.0.0. | All three resolved a cross-file call and reported a type error. TypeScript and clangd produced draft edits. Rust used a full diagnostic pull after indexing. |
+| [Transport](../../../scripts/tests/helpers/language-stdio-fixture.mjs) | Fragmented frames, obsolete and current document versions, external target, unsolicited edit request, wrong encoding, bad range, overlapping edits, process exit and cancellation. | The adapter accepted the mapped location, rejected the server edit and discarded the stale diagnostic. The temporary mirror was removed on success, abort and failure. |
+| [Host and CLI](../../../scripts/tests/source-language.test.mjs) | Duplicate review contents, timeouts, slow provider cleanup, overlapping actions, an intervening refresh, disk changes outside the analyzed files and mixed delimiters. | One provider ran at a time. A short handoff retained a single waiting action. No result could be used as a save ticket. Both source CLIs returned locations for the reviewed index. |
+
+A separate directory held 256 disposable GDScript files totaling 8 MiB on disk. With an unsaved caller, declaration lookup resolved the last file. Adding a 257th file or increasing a dependency beyond the total byte budget rejected the multi-file request. A single-file outline still worked, with a fresh result identity on every request.
+
+This pass covers a Linux debug build and disposable source sessions. It does not certify an installed Studio package, Android, a connected Godot language server, Cargo project discovery, external editor synchronization or authoring inside World documents.

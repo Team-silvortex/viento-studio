@@ -1,7 +1,7 @@
 <a id="项目运行菜单"></a>
 # Runtime project menus
 
-Runtime menus entered source **0.3.0**; this guide follows source **0.3.3**, including its reference-game composition. The locally verified installation remains **0.2.0**. Menu setup uses ordinary TXT, behavior parameters, review, and normal save, separate from [read-only HUD](SCENE_HUD2D.md). Browser authoring, real-window keys/mouse, restart, and relocated ZIP each have distinct [menu evidence](test-results/project-menu/README.md); the exact preceding document is retained in [Chinese](PROJECT_MENU.zh-CN.md).
+Runtime menus entered source **0.3.0**; this guide follows source **0.3.3**, including its reference-game composition. See [installation status](STATUS.md#versions-and-delivery). Menu setup uses ordinary TXT, behavior parameters, review, and normal save, separate from [read-only HUD](SCENE_HUD2D.md). Browser authoring, real-window keys/mouse, restart, and relocated ZIP each have distinct [menu evidence](test-results/project-menu/README.md); the exact preceding document is retained in [Chinese](PROJECT_MENU.zh-CN.md).
 
 <a id="配置入口"></a>
 ## Configure a menu

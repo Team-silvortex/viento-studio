@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-Current source is **0.4.1**; the last locally accepted Linux x86_64 AppImage remains **0.2.0**. Source tests do not update or certify that installation. See [Status](../docs/STATUS.md), [Get started](../docs/GETTING_STARTED.md) and the [installed record](../docs/test-results/native-installed-0.2.0/README.md).
+The [0.4.2 release](../docs/RELEASE_0.4.2.md) includes source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [desktop checks](../docs/test-results/release-0.4.2/README.md) for the tested scope and [Get started](../docs/GETTING_STARTED.md) for development.
 
 ## Host and data
 
@@ -12,7 +12,9 @@ Create a blank/game/literature/theatre/film/software project, open an existing f
 
 Complete .viento.zip archives preserve manifest/source/templates/metadata/all assets, including external stores. Restore validates to a new folder without replacing an existing workspace. Offline/missing/mismatched registered data fails while retaining an old backup. .viento/cache is rebuildable; local bindings/recovery/compatibility markers are distinct. See [Layout](../docs/WORKSPACE_LAYOUT.md).
 
-One desktop session opens one workspace. Returning to the library retains the editor draft; opening/creating/importing another project is blocked until the current editor closes. The host checks before picker display and before writes, avoiding creation followed by a rejected switch.
+The Linux Library also opens [source folders](../docs/SOURCE_WORKSPACE.md) and [existing Godot projects](../docs/GODOT_PROJECT_PREVIEW.md). The desktop host passes the chosen target to the corresponding local session. These sessions stay outside the Viento recent list and workspace backup bridge.
+
+One desktop session opens one editor at a time. Returning to the Library retains drafts. Close the current editor before opening, creating or importing another project. The host checks before picker display and before writes, avoiding creation followed by a rejected switch.
 
 ## Develop and package
 
