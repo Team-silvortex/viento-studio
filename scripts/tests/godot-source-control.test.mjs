@@ -8,6 +8,7 @@ import { createTaskOutputControl } from '../lib/leselang-output-control.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { replaceSourceLine } from '../../engine/source-text.mjs';
 import { godotSourcePage } from '../../engine/leselang-godot-source.mjs';
+import { LESELANG_PROFILE } from '../../engine/leselang-control.mjs';
 import { linux, nativeProject, brokenScript, validScript, review } from './helpers/native-godot-project.mjs';
 
 const script = 'scripts/start.gd';
@@ -172,23 +173,46 @@ test('a verified VM proposal cannot outlive a changed file or a revoked grant du
   }
 });
 
-test('in-flight source observations reject a revoked selection, respect abort and drain before owner reuse', linux, async t => {
+test('a missing Lese worker rejects a Godot observation before reading source', linux, async t => {
+  const f = await nativeProject(t);
+  const app = createGodotPreviewService({ project: f.project });
+  t.after(() => app.close());
+  const view = await app.inspect();
+  const source = t.mock.fn(app.source);
+  const control = createTaskOutputControl({ ...app, source }, {
+    canReadSource: () => true,
+    runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: false, reason: 'not_installed' }) }),
+  });
+  t.after(() => control.close());
+  await assert.rejects(control.run(request(view)), { errorCode: 'leselang_worker_unavailable' });
+  assert.equal(source.mock.callCount(), 0);
+});
+
+test('in-flight source observations respect abort and drain before owner reuse', linux, async t => {
   const f = await nativeProject(t);
   const app = createGodotPreviewService({ project: f.project });
   t.after(() => app.close());
   const view = await app.inspect();
   const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  // Cancellation happens after admission but before the VM starts. Keep
+  // this path independent of the user's tool cache and the optional Rust VM.
+  const createHost = t.mock.fn();
   const control = createTaskOutputControl({ ...app, async source(...args) {
     entered.resolve(); await release.promise; return app.source(...args);
-  } }, { canReadSource: () => true });
+  } }, { canReadSource: () => true, runtime: {
+    describe: async () => ({ id: 'test-source', profile: LESELANG_PROFILE, available: true }),
+    createHost,
+  } });
   t.after(() => control.close());
   const cancel = new AbortController();
   const pending = control.run(request(view), { signal: cancel.signal });
-  await entered.promise;
-  cancel.abort();
-  await assert.rejects(control.run(request(view)), { errorCode: 'leselang_busy' });
-  release.resolve();
+  try {
+    await Promise.race([entered.promise, pending]);
+    cancel.abort();
+    await assert.rejects(control.run(request(view)), { errorCode: 'leselang_busy' });
+  } finally { release.resolve(); }
   await assert.rejects(pending, { errorCode: 'leselang_cancelled' });
+  assert.equal(createHost.mock.callCount(), 0);
   await control.close();
   await assert.rejects(control.run(request(view)), { errorCode: 'leselang_closed' });
 });
