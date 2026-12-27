@@ -46271,7 +46271,8 @@
         "e4217",
         "e4868",
         "e4975",
-        "e4976"
+        "e4976",
+        "e4984"
       ]
     },
     {
@@ -46346,7 +46347,8 @@
         "e4583",
         "e4573",
         "e4975",
-        "e4976"
+        "e4976",
+        "e4984"
       ]
     },
     {
@@ -47044,7 +47046,8 @@
         "e4980",
         "e4981",
         "e4982",
-        "e4983"
+        "e4983",
+        "e4984"
       ]
     }
   ],
@@ -119229,6 +119232,12 @@
       "kind": "report",
       "path": "docs/test-results/release-0.4.3/clean-home.tap.gz",
       "note": "Empty home and no local worker. The suggestion explains why it cannot run, preserves the goal and leaves manual editing available. Tests requiring optional tools are listed as skipped."
+    },
+    {
+      "id": "e4984",
+      "kind": "test",
+      "path": "scripts/tests/helpers/leselang-inspection-runtime.mjs",
+      "note": "Isolate the availability of the execution runtime from the availability of host operations in preflight tests. No VM can start through this adapter."
     }
   ],
   "dependencies": [
@@ -130702,6 +130711,7 @@
     "scripts/tests/helpers/inspection-fixture.mjs": "e0eb13629464faed163592b65627755cae012020ced65f729448a3bb88275b8d",
     "scripts/tests/helpers/interrupt-preview-save.mjs": "f92735c3cf53a096a837f83a1d2116b689d631ea28941fa9fe5ae1a9196bba09",
     "scripts/tests/helpers/language-stdio-fixture.mjs": "e29a5e84b36e5043a020efc9082012e4e52c5a070388d68ef250dd87bda77961",
+    "scripts/tests/helpers/leselang-inspection-runtime.mjs": "21d191c0f76b8ff2f9204f4658ac0dd6f650351d7e7aa5571898ca27bca1d6e8",
     "scripts/tests/helpers/linux-player-root.py": "faadc0cb6309da65ecde523b5e1c4452a0e6b53d32942afdc1a609a2cd034ac3",
     "scripts/tests/helpers/menu-targets-keyboard.py": "f9bf2bb8c69736b5fbd0712b7c091f54f780524c1c2adf98ae582a6d2e2381af",
     "scripts/tests/helpers/menu-targets-observer.gd": "428d83f39adb3b722e8973ce309a4571724a380bf2a2529ee92a07b3c2b1b41a",
@@ -130761,7 +130771,7 @@
     "scripts/tests/json-source.test.mjs": "224c1016f8665e92ec496324c150aa669703f3bee4ba90662cf83681ba98f59e",
     "scripts/tests/leselang-animation-create.test.mjs": "7526c35c82149d024db84413f842094171455954025b433766800f523c4efee9",
     "scripts/tests/leselang-assembly-input-map-return.test.mjs": "a26d32e08c73c7d780d320e8457bc811f4759a1b18d72d3f00e35dea1a888e30",
-    "scripts/tests/leselang-assembly-input.test.mjs": "0be8703d0e919f4d700e8d5466f28e53ad9e632617c4f24931e7753d7ea0fb34",
+    "scripts/tests/leselang-assembly-input.test.mjs": "e94fc44472e7c9de777485ae66b370f9d5e4a3648c6e99b29a15771b6fcd6cb8",
     "scripts/tests/leselang-behavior-state.test.mjs": "7f980d35918087bf13c1520012795a9b801f34222b681ae724517d72548ebbda",
     "scripts/tests/leselang-console-examples.test.mjs": "913da32234d8da1a928fa4a52aee15a6631006f524da3aa5e06dee2ccc6b068f",
     "scripts/tests/leselang-control-manifest.test.mjs": "c6e7b8beacd6f89df6cd4aa4fedddaca4ad02acfeb42e46fa442ce2eb1a0350e",
@@ -130775,7 +130785,7 @@
     "scripts/tests/leselang-http.test.mjs": "9772f8da25ffb83112564eeb8865e6557a169065cc6bd894d22844524168ad74",
     "scripts/tests/leselang-input-action.test.mjs": "1c7ef5fa207c57275df4640ac63316c490aa612ac4ece68b0e4611280cf3548c",
     "scripts/tests/leselang-input-bindings.test.mjs": "c99c93ffaef5f367aa67e06df7a0e22f610378eacfaaeeeeb70249a0fffacc20",
-    "scripts/tests/leselang-input-map-create.test.mjs": "d6b53c660750c405ad725e3062f6e2933e8710a619eefa115855d9ef0a808f05",
+    "scripts/tests/leselang-input-map-create.test.mjs": "6639b373c904bba3ea20dc16a94970feefb925513c5bcf3c032b17ab199313d3",
     "scripts/tests/leselang-input-map.test.mjs": "de36e15207b7e745e9d76d14ed0f55c39531e9540b6f22b422a0723f76e7907b",
     "scripts/tests/leselang-menu-state-values.test.mjs": "9e7a5bf26698b0c3cd8a24dc68d6250e0c13228aaa23a30be6eb5084eff1fa0f",
     "scripts/tests/leselang-menu.test.mjs": "4e917dd90f9a9526eb8e6d789b82e55628a0fa47b829cdb44cd05aa31f7a0300",
@@ -131739,7 +131749,7 @@
     "scripts/tests/world-projection.test.mjs": "5db8934cf53a84f25f67809f46974dfd9c63633c1dea0c4357f08fc1d4e1dd71",
     "scripts/tests/world-property-author-smoke.mjs": "5ce2c1a4b6cc5efc97ba073e061fee34953e0fd2650686f3bb781ec87c816b04",
     "scripts/tests/world-property-author.test.mjs": "b00399e43c4ff0a21aab54c9f27a7d56808a910734bfe3f7423fe10dfc746677",
-    "scripts/tests/world-property-readability.test.mjs": "bb5cde880a1328b4f06748577a0a2c61c3d81cbcf089c06940f8d4e07b5bb9c9",
+    "scripts/tests/world-property-readability.test.mjs": "99e2803a6339035e09a6e6c8a6feef103989041f00158f88c0a23c4d5256e38e",
     "scripts/tests/world-read-services.test.mjs": "5336d1a06b6cfd5fc762bb8c2f2e5a6949a5c75568296f02993723fe51d43ef7",
     "scripts/tests/world-relations.test.mjs": "da20b22803f664b59984215d1595342d18d0c58809d5a3fdc453a4a32d3202de",
     "scripts/tests/world-resources.test.mjs": "c778acc9681fcc6856eb9306f2a65d36481b59c6671526db2cc3343243b1362c",

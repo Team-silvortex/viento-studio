@@ -14,6 +14,7 @@ import { createLeselangService } from '../lib/leselang-service.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { write } from './helpers.mjs';
+import { inspectionOnly } from './helpers/leselang-inspection-runtime.mjs';
 import { fingerprint } from './helpers/world-behavior-create-fixture.mjs';
 import { reviewInputMap } from '../../engine/editor-input-map.mjs';
 import { PROJECT_INPUT_MAP_KEYS } from '../../engine/project-input-map.mjs';
@@ -59,7 +60,7 @@ async function setup(t, opts = {}) {
     },
     canPropose: () => opts.allowed !== false,
     now: opts.now,
-    runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }),
+    runtime: opts.runtime ?? createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }),
       createHost: options => createNodeOperationHost({ ...options, grants: () => {
         const list = opts.grant ?? options.grants(); grants.push(list); return list;
       } }) }),
@@ -85,14 +86,26 @@ test('map creation has an independent scope and requires a host inspection port'
   assert.notEqual(createGrant, rebindGrant);
   assert.deepEqual(operations.map(o => o.capability), [readGrant, readGrant, readGrant, readGrant, createGrant]);
   assert.deepEqual(captureLeselangCatalog({ scope }), { scope });
-  const f = await setup(t, { missing: true });
+  const f = await setup(t, { missing: true, runtime: inspectionOnly(true) });
   const cat = await f.service.catalog({ scope });
+  assert.equal(cat.runtime.available, true);
   assert.equal(cat.canPropose, false); assert.equal(cat.available, false);
   assert.ok(cat.control.operations.every(o => o.unavailableReasons.includes('input_creation_unavailable')));
   assert.equal(captureLeselangRun(f.request()).allowProposals, true);
   assert.throws(() => captureLeselangRun({ ...f.request(), allowProposals: 1 }));
   assert.throws(() => captureLeselangRun({ ...f.request(), content: '{}' }));
-  await assert.rejects(f.run(), diagnostic('leselang_input_creation_unavailable'));
+  await assert.rejects(f.run(), { errorCode: 'leselang_input_creation_unavailable' });
+  assert.deepEqual(f.commands, []);
+});
+
+test('input map creation distinguishes an unavailable runtime from a missing host', async t => {
+  const f = await setup(t, { runtime: inspectionOnly(false) });
+  const catalog = await f.service.catalog({ scope });
+  assert.equal(catalog.available, false);
+  assert.ok(catalog.control.operations.every(row => !row.available &&
+    row.unavailableReasons.includes('runtime_unavailable') && !row.unavailableReasons.includes('input_creation_unavailable')));
+  await assert.rejects(f.run(), { errorCode: 'leselang_worker_unavailable' });
+  assert.deepEqual(f.commands, []);
 });
 
 test('real VM previews the ordinary form bytes and registers one new input map only after approval', native, async t => {

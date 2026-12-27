@@ -4,20 +4,12 @@ import fs from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { native, propertyFixture } from './helpers/leselang-property-fixture.mjs';
-import { LESELANG_PROFILE } from '../../engine/leselang-control.mjs';
+import { inspectionOnly } from './helpers/leselang-inspection-runtime.mjs';
 import { createPropertyDraftPort } from '../../engine/leselang-property-port.mjs';
 import { canSetObjectProperty, canRelateObject } from '../../engine/world-command-contract.mjs';
 import { queryWorldProjection } from '../../engine/world-query.mjs';
 
 const title = '纸船邮局';
-// Preparing the form reads the runtime description. Only submitting a
-// program needs a worker, exercised separately by the native tests.
-function inspectionOnly(available) {
-  return {
-    describe: async () => ({ id: 'form-test', profile: LESELANG_PROFILE, available }),
-    createHost() { assert.fail('An empty reply must never start a VM'); },
-  };
-}
 
 async function open(t, value = title, ports = {}) {
   const content = '# 纸船邮局\n\n场景名称：' + value + '\n灯塔：白色\n';

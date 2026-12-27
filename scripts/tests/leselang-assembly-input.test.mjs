@@ -13,6 +13,7 @@ import { createLeselangService } from '../lib/leselang-service.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { write } from './helpers.mjs';
+import { inspectionOnly } from './helpers/leselang-inspection-runtime.mjs';
 import { fingerprint } from './helpers/world-behavior-create-fixture.mjs';
 import { createProjectAssemblyDocumentService } from '../lib/project-assembly-documents.mjs';
 import { validateAssemblyInputReview, validateAssemblyInputResult } from '../../engine/assembly-input-review.mjs';
@@ -71,7 +72,7 @@ async function setup(t, opts = {}) {
     },
     canPropose: () => opts.allowed !== false,
     now: opts.now,
-    runtime: createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }),
+    runtime: opts.runtime ?? createNodeLeselangRuntime({ resolveTool: async () => ({ available: true, executable: worker, protocolVersion: 4 }),
       createHost: options => createNodeOperationHost({ ...options, grants: () => {
         const list = opts.grant ?? options.grants(); grants.push(list); return list;
       } }) }),
@@ -99,16 +100,28 @@ async function setup(t, opts = {}) {
 }
 
 test('assembly input registry needs its own host and has no World, build or arbitrary file commands', async t => {
-  const f = await setup(t, { missing: true });
+  const f = await setup(t, { missing: true, runtime: inspectionOnly(true) });
   assert.equal(LESELANG_OPERATIONS.length, 32);
   assert.equal(operations.length, 9);
   assert.deepEqual(captureLeselangCatalog({ scope }), { scope });
   assert.equal(captureLeselangRun(f.request()).scope, scope);
   const catalog = await f.service.catalog({ scope });
+  assert.equal(catalog.runtime.available, true);
   assert.equal(catalog.available, false); assert.equal(catalog.canPropose, false);
   assert.ok(catalog.control.operations.every(row => !row.available && row.unavailableReasons.includes('assembly_documents_unavailable')));
   assert.equal(catalog.control.operations.filter(row => row.command === 'assembly.input_map').length, 2);
-  await assert.rejects(f.run(), diagnostic('leselang_assembly_unavailable'));
+  await assert.rejects(f.run(), { errorCode: 'leselang_assembly_unavailable' });
+  assert.deepEqual(f.saves, []);
+});
+
+test('assembly input selection distinguishes an unavailable runtime from a missing host', async t => {
+  const f = await setup(t, { runtime: inspectionOnly(false) });
+  const catalog = await f.service.catalog({ scope });
+  assert.equal(catalog.available, false);
+  assert.ok(catalog.control.operations.every(row => !row.available &&
+    row.unavailableReasons.includes('runtime_unavailable') && !row.unavailableReasons.includes('assembly_documents_unavailable')));
+  await assert.rejects(f.run(), { errorCode: 'leselang_worker_unavailable' });
+  assert.deepEqual(f.saves, []);
 });
 
 test('real VM selects, clears and restores one map via a single explicit assembly save per review', native, async t => {
