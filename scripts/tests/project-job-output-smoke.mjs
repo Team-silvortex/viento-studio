@@ -1,5 +1,6 @@
 // Actual HTTP editor + Chrome with a controlled host-tool fixture; not a Godot logic benchmark.
 // VIENTO_JOB_OUTPUT_EVIDENCE=/empty/path VIENTO_LESELANG_WORKER=/worker node scripts/tests/project-job-output-smoke.mjs [chrome]
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -14,7 +15,7 @@ import { buildHash } from '../adapters/node-build-snapshot.mjs';
 const appRoot=fileURLToPath(new URL('../../',import.meta.url));
 const output=path.resolve(process.env.VIENTO_JOB_OUTPUT_EVIDENCE||path.join(os.tmpdir(),`viento-job-output-${Date.now()}`));
 await fs.mkdir(output,{recursive:true});if((await fs.readdir(output)).length)throw Error('Use a new empty evidence directory.');
-const sources=['engine/project-job-output.mjs','engine/leselang-control.mjs','engine/leselang-control-manifest.mjs','scripts/lib/project-build-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/leselang-service.mjs','web/modules/app-project-build.js','web/modules/app-project-job-output.js','scripts/tests/project-job-output-smoke.mjs'];
+const sources=editorHostInputs(['engine/project-job-output.mjs','engine/leselang-control.mjs','engine/leselang-control-manifest.mjs','scripts/lib/project-build-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/leselang-service.mjs','web/modules/app-project-build.js','web/modules/app-project-job-output.js','scripts/tests/project-job-output-smoke.mjs']);
 const hashes=async()=>Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 const report={startedAt:new Date().toISOString(),assertions:0,errors:[],steps:[],limitations:['Actual local HTTP editor, real Chrome and real Rust Lese compiler/VM; a deterministic host executable emits admitted protocol1 events and gated logs. This fixture is not a real Godot engine or a runtime-logic/GPU/RSS/throughput test.','Response measurements count UTF-8 JSON data bytes, excluding HTTP headers and runtime domain observation size changes. No whole-project capacity claim.','Lese task mode is exercised through the existing HTTP endpoint; the graphical Lese source dialog remains a saved-World editor.']};
 const check=(actual,expected,label)=>{assert.deepEqual(actual,expected,label);report.assertions++;};

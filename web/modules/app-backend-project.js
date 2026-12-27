@@ -1,4 +1,5 @@
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
+import { PLAYER_TARGET, PLAYER_KIND } from '../../engine/standalone-player.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { validateBackendProjectManifest, backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 
@@ -16,7 +17,8 @@ export function setupBackendProject({ container, request, getState, onChange = (
     <p id="backendProjectRetention" class="build-hint"></p><p id="backendProjectSelection" class="build-hint"></p>
     <section id="backendProjectDetails" hidden aria-labelledby="backendProjectDetailsTitle">
       <div class="build-actions"><h3 id="backendProjectDetailsTitle" data-i18n="后端工程详情"></h3><button id="backendProjectClose" type="button" class="doc-btn doc-btn-ghost" data-i18n="关闭工程详情"></button></div>
-      <button id="backendProjectDeliver" type="button" class="doc-btn" data-i18n="交付工程" hidden></button><p id="backendProjectDeliveryHint" class="build-hint" hidden></p>
+      <div class="build-actions"><button id="backendProjectPlayer" type="button" class="doc-btn" data-i18n="导出 Linux 独立游戏" hidden></button>
+      <button id="backendProjectDeliver" type="button" class="doc-btn doc-btn-ghost" data-i18n="交付工程" hidden></button></div><p id="backendProjectDeliveryHint" class="build-hint" hidden></p>
       <p id="backendProjectStatus" role="status" aria-live="polite"></p><p id="backendProjectError" role="alert" hidden></p>
       <div id="backendProjectContent"></div>
     </section></section>`;
@@ -240,6 +242,8 @@ export function setupBackendProject({ container, request, getState, onChange = (
     const canDeliver = Boolean(response && owns() && response.inspection.recorded && response.inspection.manifestSha256);
     const deliverySupported = state.projectManagement?.delivery === 'viento-build-delivery-v1' && typeof onDeliver === 'function';
     el('Deliver').hidden = !canDeliver; el('Deliver').disabled = busy || state.busy === true || !deliverySupported;
+    el('Player').hidden = !(canDeliver && deliverySupported && canPackage(state));
+    el('Player').disabled = el('Player').hidden || busy || state.busy === true;
     el('DeliveryHint').hidden = !canDeliver; el('DeliveryHint').textContent = t(deliverySupported ? '交付已核对的生成工程；接收方仍需相应运行工具。' : '当前宿主不支持工程交付；仍可查看工程详情。');
     el('Content').replaceChildren();
     if (response && owns()) renderProject();
@@ -322,11 +326,16 @@ export function setupBackendProject({ container, request, getState, onChange = (
   el('Select').addEventListener('change', () => { if (busy) return; clear(); selected = el('Select').value; render(); });
   el('Inspect').addEventListener('click', () => void open());
   el('Activate').addEventListener('click', () => void activate());
-  el('Deliver').addEventListener('click', () => {
+  const canPackage = state => state.playerTarget === PLAYER_TARGET && response?.project?.schemaVersion === 2
+    && response.project.backend.id === 'org.viento.godot4' && response.project.source.planKind === 'project';
+  function deliver(kind) {
     if (disposed || busy || getState().busy === true || !response || !owns() || !response.inspection.recorded || !response.inspection.manifestSha256
       || getState().projectManagement?.delivery !== 'viento-build-delivery-v1' || typeof onDeliver !== 'function') return;
-    onDeliver(response, Object.freeze({ ...origin }));
-  });
+    if (kind === PLAYER_KIND && !canPackage(getState())) return;
+    onDeliver(response, Object.freeze({ ...origin }), kind);
+  }
+  el('Deliver').addEventListener('click', () => deliver('backend-project'));
+  el('Player').addEventListener('click', () => deliver(PLAYER_KIND));
   el('Close').addEventListener('click', () => { clear(); render(); el('Inspect').focus(); onChange(); });
   const unsubscribe = onLanguageChange(render); render();
   return { open, activate, render, isBusy: () => busy, closed() { clear(); render(); }, dispose() { if (disposed) return; clear(); disposed = true; unsubscribe?.(); container.replaceChildren(); }, destroy() { this.dispose(); } };

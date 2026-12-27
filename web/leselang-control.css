@@ -1,3 +1,4 @@
+@import url('./input-impact.css');
 .leselang-control-dialog{box-sizing:border-box;width:min(1050px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);padding:0;border:1px solid var(--border,#37566b);border-radius:16px;background:#101c2b;color:var(--text,#dbe8f5);overflow:hidden}
 .leselang-control-dialog[open]{display:flex;flex-direction:column}
 .leselang-control-dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -12,6 +13,22 @@
 .leselang-control-editors{display:grid;align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
 .leselang-control-dialog label{display:grid;gap:8px;min-width:0}
 .leselang-control-dialog textarea,.leselang-control-dialog select{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--border,#37566b);border-radius:8px;background:var(--input-bg,#091524);color:inherit;padding:10px;font:inherit}
+/* A native WebKitGTK menu button can paint a light surface over the dark input. */
+.leselang-control-toolbar select {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+  min-height: 44px;
+  padding-right: 36px;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 18px center, right 12px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .leselang-control-toolbar select { appearance: auto; background-image: none; padding-right: 10px; }
+}
 .leselang-control-dialog textarea{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9rem;line-height:1.5;resize:vertical;tab-size:2;min-height:8rem;white-space:pre;overflow:auto}
 .leselang-control-dialog pre{box-sizing:border-box;max-width:100%;max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:var(--input-bg,#091524);border-radius:8px;font-size:.87rem}
 .leselang-control-dialog details{margin:18px 0}
@@ -23,5 +40,6 @@
 .leselang-control-footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--border,#37566b)}
 .leselang-control-dialog button{white-space:normal;overflow-wrap:anywhere}
 .leselang-control-dialog [hidden]{display:none!important}
+.leselang-control-dialog #leselangControlReviewTitle{scroll-margin-block-start:8px}
 .leselang-control-dialog :focus-visible{outline:2px solid var(--accent,#80d8b6);outline-offset:3px}
-@media(max-width:700px){.leselang-control-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:12px}.leselang-control-header,.leselang-control-footer{padding:14px}.leselang-control-body{padding:0 14px 14px}.leselang-control-feedback{padding:0 14px}.leselang-control-editors{grid-template-columns:minmax(0,1fr)}.leselang-control-toolbar{align-items:stretch}.leselang-control-toolbar label{flex-basis:100%;min-width:0}.leselang-control-footer button{flex:1 1 130px}.leselang-control-dialog dl{grid-template-columns:minmax(0,1fr);gap:5px}.leselang-control-dialog dd{margin-bottom:9px}}
+@media(max-width:700px){.leselang-control-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:12px}.leselang-control-header,.leselang-control-footer{padding:14px}.leselang-control-body{padding:0 14px 14px}.leselang-control-feedback{padding:0 14px}.leselang-control-editors{grid-template-columns:minmax(0,1fr)}.leselang-control-toolbar{align-items:stretch}.leselang-control-toolbar label{flex-basis:100%;min-width:0}.leselang-control-dialog button,.leselang-control-dialog select{min-height:44px}.leselang-control-footer button{flex:1 1 130px}.leselang-control-dialog dl{grid-template-columns:minmax(0,1fr);gap:5px}.leselang-control-dialog dd{margin-bottom:9px}}

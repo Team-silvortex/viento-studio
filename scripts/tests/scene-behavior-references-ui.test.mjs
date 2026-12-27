@@ -5,6 +5,9 @@ import { createHash } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { setupSceneBehaviorReferences } from '../../web/modules/app-scene-behavior-references.js';
 import { captureSceneBehaviorReferences } from '../../engine/scene-behavior-reference-directory.mjs';
+import { planCheckpointProgress } from '../../engine/checkpoint-progress.mjs';
+import { GODOT_CHECKPOINT_PROGRESS_SCRIPT as checkpointSource } from '../../engine/godot-checkpoint-progress-script.mjs';
+import { discoverScriptParameterContract } from '../../engine/script-parameter-discovery.mjs';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 
@@ -41,7 +44,7 @@ async function fixture(t, options = {}) {
   const state = { available: true, current: true, pending: false, source: source(), scene: scene(), bindingId: id(3), sourceObjectId: id(9), instanceId: id(8),
     rows: [row('arbitrary'), row('incomplete', '1e-', 'number', 1), row('second_text', 'keep', 'string', 2)], ...options.context };
   const values = () => state.rows.map(item => ({ name: item.key.value, type: item.type.value, value: item.value.value }));
-  const controller = setupSceneBehaviorReferences({ container, getContext: () => state,
+  const controller = setupSceneBehaviorReferences({ container, getContext: () => state, requestDownload: options.requestDownload,
     ...(options.noPort ? {} : { getReferences: async (inputSource, request) => {
       reads.push({ source: copy(inputSource), request: copy(request) });
       return options.read ? options.read(inputSource, request, reads.length) : directory(inputSource, request.assemblyObjectId);
@@ -236,5 +239,129 @@ test('all fixed reference helper messages have English and Japanese translations
   const source = await fs.readFile(new URL('../../web/modules/app-scene-behavior-references.js', import.meta.url), 'utf8');
   for (const match of source.matchAll(/'([^'\n]*[\u3400-\u9fff][^'\n]*)'/g)) {
     assert.equal(typeof en[match[1]], 'string', 'English: ' + match[1]); assert.equal(typeof ja[match[1]], 'string', 'Japanese: ' + match[1]);
+  }
+});
+
+function savedCourse(raw) {
+  if (!raw.selectedAssembly) return;
+  raw.selectedAssembly.members[0].recovery = [{ instanceId: id(8), name: raw.instances[0].name,
+    courseBindingId: id(14), healthKey: 'hp', maxHealth: 3 }];
+  raw.selectedAssembly.actions.push({ name: 'save_checkpoint', keys: ['KeyS'] }, { name: 'continue_checkpoint', keys: ['KeyC'] });
+}
+const checkpointContext = () => ({ projectId: id(22), contract: discoverScriptParameterContract(checkpointSource) });
+
+test('checkpoint plan uses one captured course in this member and keeps player data and identity separate', () => {
+  const plan = (change = () => {}, instance = id(8)) => planCheckpointProgress(directory(source(), id(20), raw => {
+    savedCourse(raw); change(raw.selectedAssembly);
+  }), id(22), instance);
+  const valid = plan(), course = 'course.' + id(14);
+  assert.deepEqual(valid.parameters, { course_binding_id: id(14) });
+  assert.ok(valid.inputsReady && Object.isFrozen(valid.profile.keys) && Object.isFrozen(valid.inputs[0].keys));
+  assert.deepEqual(valid.profile, { format: 'viento-game-progress-profile', schemaVersion: 1, gameId: id(22),
+    assemblyId: id(20), slotId: 'course-' + BigInt('0x' + id(14).replaceAll('-', '')).toString(36),
+    contentVersion: 1, keys: [course + '.checkpoint', course + '.deaths'] });
+  assert.equal(valid.revision, revision('directory'));
+  assert.equal(planCheckpointProgress(copy(directory(source(), id(20), savedCourse)), id(22), id(8)), null);
+  assert.equal(planCheckpointProgress(directory(source()), id(22), id(8)), null);
+  assert.equal(planCheckpointProgress(directory(source(), id(20), savedCourse), 'not-a-project', id(8)), null);
+  assert.equal(plan(undefined, id(10)), null);
+  assert.equal(plan(a => { a.members[0].recovery[0].courseBindingId = null; }), null);
+  assert.equal(plan(a => { a.members[1].recovery = copy(a.members[0].recovery); }), null);
+  for (const field of ['slot', 'checkpoint', 'deaths']) {
+    assert.equal(plan(a => { a.members[0].recovery[0].healthKey = course + '.' + field; }), null);
+  }
+  const remapped = plan(a => { a.actions.at(-1).keys = ['Digit3']; });
+  assert.equal(remapped.inputsReady, true);
+  assert.deepEqual(remapped.profile, valid.profile);
+  const other = plan(a => { a.members[0].recovery[0].courseBindingId = id(15); });
+  assert.notEqual(other.profile.slotId, valid.profile.slotId);
+  assert.deepEqual(plan(a => { a.inputMap = null; a.actions = []; }).inputs.map(row => row.status), ['missing', 'missing']);
+  assert.deepEqual(plan(a => { a.actions.at(-1).keys = ['KeyS', 'KeyQ']; }).inputs.map(row => row.status), ['shared', 'shared']);
+  assert.deepEqual(plan(a => { a.actions[0].keys = ['KeyC']; }).inputs.map(row => row.status), ['ready', 'shared']);
+});
+
+test('named checkpoint fills only its text row and shows the same optional host profile in three languages', async t => {
+  const h = await fixture(t, { context: checkpointContext(), read: (s, r) => directory(s, r.assemblyObjectId, savedCourse) });
+  h.state.rows.push(h.row('course_binding_id', '', 'string', 3)); const before = h.values();
+  await h.load(); h.select('Kind', 'checkpoint'); assert.equal(h.el('Profile').hidden, true);
+  await h.assembly(id(20)); h.choose('checkpoint', id(14), 'course_binding_id');
+  assert.equal(h.el('Choice').children.length, 2); assert.equal(h.el('Parameter').children.length, 2);
+  const plan = planCheckpointProgress(directory(source(), id(20), savedCourse), id(22), id(8));
+  for (const lang of ['zh', 'en', 'ja']) {
+    h.language(lang); assert.equal(h.el('Profile').readOnly, true); assert.equal(h.el('Profile').hidden, false);
+    assert.deepEqual(JSON.parse(h.el('Profile').value), plan.profile); assert.match(h.el('Detail').textContent, /KeyS.*KeyC/);
+  }
+  assert.deepEqual(h.values(), before);
+  await h.use(); assert.equal(h.reads.length, 3); assert.equal(h.applied.length, 1);
+  assert.deepEqual(h.values().slice(0,3), before.slice(0,3)); assert.equal(h.values()[3].value, id(14));
+  h.state.instanceId = id(10); h.controller.refresh(); assert.equal(h.el('Profile').value, '');
+  assert.equal(h.el('Use').disabled, true); assert.equal(h.el('Choice').children.length, 1);
+  h.state.contract = null; h.controller.refresh(); assert.equal(h.el('Kind').value, 'instance');
+  assert.ok(!h.el('Kind').children.some(option => option.value === 'checkpoint'));
+});
+
+test('a changed course, project, input map, edited draft or new row retires the pending checkpoint fill', async t => {
+  for (const mode of ['course', 'project', 'keys', 'draft', 'row']) {
+    const held = deferred(), h = await fixture(t, { context: checkpointContext(), read: (s, r, count) => count === 3
+      ? held.promise : directory(s, r.assemblyObjectId, savedCourse) });
+    h.state.rows.push(h.row('course_binding_id', 'keep me', 'string', 3));
+    await h.load(); await h.assembly(id(20)); h.choose('checkpoint', id(14), 'course_binding_id');
+    h.el('Use').click(); assert.equal(h.reads.length, 3);
+    if (mode === 'project') h.state.projectId = id(42);
+    if (mode === 'draft') h.state.rows.at(-1).value.value = 'new draft';
+    if (mode === 'row') h.state.rows[3] = h.row('course_binding_id', 'new row', 'string', 3);
+    const before = h.values();
+    held.resolve(directory(h.state.source, id(20), raw => {
+      savedCourse(raw);
+      if (mode === 'course') raw.selectedAssembly.members[0].recovery[0].courseBindingId = id(37);
+      if (mode === 'keys') raw.selectedAssembly.actions.at(-1).keys = ['KeyX'];
+    }));
+    await h.settle(); assert.deepEqual(h.values(), before, mode); assert.deepEqual(h.applied, [], mode);
+  }
+});
+
+test('switching assemblies shows the requested choice and hides the old profile until its own read returns', async t => {
+  const held = deferred(), h = await fixture(t, { context: checkpointContext(), read: (s, r, count) => count === 3
+    ? held.promise : directory(s, r.assemblyObjectId, savedCourse) });
+  h.state.rows.push(h.row('course_binding_id', 'previous', 'string', 3));
+  await h.load(); await h.assembly(id(20)); h.choose('checkpoint', id(14), 'course_binding_id');
+  assert.equal(JSON.parse(h.el('Profile').value).assemblyId, id(20));
+  h.select('Assembly', id(21));
+  assert.equal(h.el('Assembly').value, id(21)); assert.equal(h.el('Assembly').disabled, true);
+  assert.equal(h.el('Use').disabled, true); assert.equal(h.el('Profile').value, ''); assert.equal(h.el('Profile').hidden, true);
+  held.resolve(directory(h.state.source, id(21), savedCourse)); await h.settle();
+  h.choose('checkpoint', id(14), 'course_binding_id');
+  assert.equal(JSON.parse(h.el('Profile').value).assemblyId, id(21));
+  assert.deepEqual(h.applied, []); assert.equal(h.state.rows.at(-1).value.value, 'previous');
+});
+
+test('profile download verifies the displayed course, consumes one request and never updates a draft', async t => {
+  for (const mode of ['ready', 'unavailable', 'stale', 'edited', 'changed-preview', 'unmapped']) {
+    const requests = [], held = deferred();
+    const change = raw => {
+      savedCourse(raw);
+      if (mode === 'unmapped' && raw.selectedAssembly) raw.selectedAssembly.actions.pop();
+    };
+    const h = await fixture(t, { context: checkpointContext(),
+      requestDownload: (_, profile) => { requests.push(profile); if (mode === 'unavailable') throw Error('blocked'); },
+      read: (s, r, count) => count === 3 ? held.promise : directory(s, r.assemblyObjectId, change) });
+    h.state.rows.push(h.row('course_binding_id', id(14), 'string', 3));
+    await h.load(); await h.assembly(id(20)); h.choose('checkpoint', id(14), 'course_binding_id');
+    const button = h.el('Download'), expected = JSON.parse(h.el('Profile').value);
+    assert.equal(button.hidden, false); assert.equal(button.disabled, mode === 'unmapped');
+    if (mode === 'unmapped') {
+      button.disabled = false; button.click(); assert.equal(h.reads.length, 2); assert.match(h.el('Detail').textContent, /continue_checkpoint/);
+      assert.deepEqual(requests, []); continue;
+    }
+    button.click(); button.disabled = false; button.click(); assert.equal(h.reads.length, 3);
+    if (mode === 'edited') h.state.rows.at(-1).value.value = 'local edit';
+    if (mode === 'changed-preview') h.el('Profile').value = '{}';
+    const before = h.values();
+    held.resolve(directory(h.state.source, id(20), raw => { change(raw); if (mode === 'stale') raw.revision = revision('stale'); }));
+    await h.settle();
+    assert.deepEqual(requests, ['ready', 'unavailable'].includes(mode) ? [expected] : [], mode);
+    assert.deepEqual(h.applied, []); assert.deepEqual(h.values(), before);
+    if (mode === 'unavailable') { assert.match(h.el('Status').textContent, /无法下载/); assert.equal(button.disabled, false); }
+    if (mode === 'stale') assert.equal(h.el('Profile').hidden, true);
   }
 });

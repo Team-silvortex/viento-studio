@@ -1,9 +1,11 @@
+import { consoleScopes, consoleHint, createConsoleDrafts } from '../../web/modules/leselang-console.js';
+import { describeLeseProposal } from '../../web/modules/leselang-proposal-review.js';
 import { createReadSlot } from '../../engine/editor-reads.mjs';
 import { createLeselangControlSession } from '../../engine/leselang-control-session.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS,
+import { LESELANG_PROFILE_DRAFT_OPERATIONS, isLeselangProposalScope, LESELANG_INPUT_BINDING_SCOPE, LESELANG_INPUT_ACTION_SCOPE, LESELANG_ASSEMBLY_INPUT_SCOPE, LESELANG_PROFILE_DRAFT_SCOPE, LESELANG_INPUT_CREATE_SCOPE, LESELANG_INPUT_SCOPE, LESELANG_ANIMATION_SCOPE, LESELANG_ANIMATION_OPERATIONS, LESELANG_STATE_SCOPE, LESELANG_STATE_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS,
   LESELANG_FILM_MOTION_SCOPE, LESELANG_FILM_MOTION_OPERATIONS, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
@@ -20,8 +22,9 @@ const appliedResult = () => ({ status: 'applied', proposalId: 'proposal-one', re
 const settle = async () => { for (let n = 0; n < 3; n++) await flushDialogs(); };
 async function harness(t, options = {}) {
   let language = 'zh-CN'; const listeners = [], calls = [], busy = [], notifications = [];
-  const h = await dialogHarness('app-leselang-control', { createReadSlot, createLeselangControlSession, LESELANG_MENU_SCOPE, LESELANG_FILM_SCOPE, LESELANG_FILM_MOTION_SCOPE,
-    isLeselangFilmScope, t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
+  const h = await dialogHarness('app-leselang-control', { createReadSlot, createLeselangControlSession, describeLeseProposal,
+    isLeselangProposalScope, consoleScopes, consoleHint, createConsoleDrafts,
+    t: (key, ...args) => (language === 'en' ? en[key] || key : language === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')),
     onLanguageChange: listener => { listeners.push(listener); return () => listeners.splice(listeners.indexOf(listener), 1); } });
   const state = { available: true, editable: true, dirty: false, creating: false, busy: false, sourceToken: 'one', ...options.context };
   const controller = h.runtime.setupLeselangControl({ getContext: () => state, setBusy: value => { busy.push(value); },
@@ -31,7 +34,7 @@ async function harness(t, options = {}) {
       if (payload.action === 'catalog') return copy(options.catalog || catalog());
       if (payload.action === 'run') return copy(options.result || runResult());
       return copy(options.receipt || appliedResult());
-    }, applied: async receipt => { notifications.push(copy(receipt)); await options.applied?.(receipt); } });
+    }, applied: async (receipt, handoff) => { notifications.push(copy(receipt)); await options.applied?.(receipt, handoff); } });
   t.after(() => controller.dispose());
   const el = suffix => h.element('leselangControl' + suffix), click = suffix => el(suffix).click();
   const input = (suffix, value) => { el(suffix).value = value; el(suffix).dispatch('input'); };
@@ -115,6 +118,45 @@ test('cancel aborts an in-flight native run, ignores its late proposal and never
   const pending = deferred(), h = await harness(t, { request: payload => payload.action === 'catalog' ? catalog() : pending.promise }); await h.open(); h.click('Run'); await settle();
   const signal = h.calls[1].signal; assert.equal(signal.aborted, false); h.click('Cancel'); assert.equal(signal.aborted, true); pending.resolve(runResult([proposal()])); await settle();
   assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Run').disabled, false); assert.match(h.el('Status').textContent, /已停止/); assert.equal(h.calls.length, 2); assert.equal(h.notifications.length, 0);
+});
+
+test('only a current, located compiler failure may select part of the Lese draft', async t => {
+  const source = 'fn main() = bind(note: "雪🚉", body: studio.world.absent())';
+  const start = source.indexOf('studio.world.absent'), end = start + 'studio.world.absent'.length;
+  const diagnostic = { phase: 'compile', code: 'unknown_operation', operation: 'studio.world.absent', utf16: { start, end } };
+  const failure = Object.assign(Error('Compile failed'), { payload: { diagnostics: [diagnostic] } });
+  const pending = deferred();
+  let later = false;
+  const h = await harness(t, { request: payload => {
+    if (payload.action === 'catalog') return catalog();
+    if (later) return pending.promise;
+    throw failure;
+  } });
+  await h.open();
+  const ranges = [];
+  h.el('Source').setSelectionRange = (...range) => ranges.push(range);
+  h.input('Source', source);
+  await h.run();
+  assert.deepEqual(ranges, [[start, end]]);
+  assert.equal(h.el('Source').value, source);
+  assert.equal(h.el('Apply').disabled, true);
+  assert.match(h.el('Diagnostic').textContent, /unknown_operation/);
+  for (const [locale, clue] of [['zh-CN', /找不到/], ['en', /Check the spelling/], ['ja', /操作名/]]) {
+    h.language(locale);
+    assert.match(h.el('Status').textContent, clue);
+    assert.match(h.el('Status').textContent, /studio\.world\.absent/);
+  }
+  for (const range of [undefined, { start: -1, end }, { start, end: 999 }, { start, end: start }]) {
+    diagnostic.utf16 = range;
+    await h.run();
+  }
+  later = true;
+  diagnostic.utf16 = { start, end };
+  h.click('Run'); await settle();
+  h.input('Source', 'fn main() = studio.world.summary()');
+  pending.reject(failure); await settle();
+  assert.deepEqual(ranges, [[start, end]]);
+  assert.equal(h.el('Source').value, 'fn main() = studio.world.summary()');
 });
 
 test('editing during a pending run aborts it and keeps the new raw draft', async t => {
@@ -233,12 +275,13 @@ test('behavior proposal examples require explicit loading and keep all binding i
 
 test('operation directory displays runtime and control readiness as inert discovery data', async t => {
   const current = catalog();
-  current.runtime = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 };
+  current.runtime = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4, sdkVersion: '0.5.1' };
   current.control = { coverage: 'incremental', operations: [{ name: 'studio.behavior.propose_create', effect: 'propose',
     available: false, unavailableReasons: ['behavior_creation_unavailable'] }],
     apply: { singleDispatch: true, unknownOutcome: 'refresh-before-next-action' } };
   const h = await harness(t, { catalog: current }); await h.open();
   const displayed = JSON.parse(h.el('Operations').textContent);
+  assert.equal(h.el('Sdk').textContent, 'LeseLang SDK 0.5.1 · ');
   assert.deepEqual(displayed.runtime, current.runtime); assert.deepEqual(displayed.control, current.control);
   assert.deepEqual(h.calls.map(call => call.payload), [{ action: 'catalog' }]);
   assert.equal(h.el('Apply').disabled, true);
@@ -301,7 +344,7 @@ test('film scopes all storyboard and cut examples to saved episodes and keeps it
   assert.match(h.el('Source').value, /film\.episodes\.page/);
   assert.equal(h.element('leselangControlDialog').dataset.dirty, 'false');
   h.runtime.window.confirm = () => true;
-  await checkFilmExamples(h, 'film', LESELANG_FILM_OPERATIONS, ['episodes', 'episode', 'issues', 'shots', 'shot', 'shotMove',
+  await checkReadExamples(h, 'film', LESELANG_FILM_OPERATIONS, ['episodes', 'episode', 'issues', 'shots', 'shot', 'shotMove',
     'cuts', 'cut', 'cutIssues', 'clips', 'clip', 'cutCreate', 'clipTrim', 'clipMove', 'clipReplace', 'clipSplit', 'cutFrame', 'cutAudio', 'cueSummary', 'cueMix',
     'audioPage', 'audioPut', 'audioMix', 'audioRemove', 'audioMute',
     'layersPage', 'layerText', 'layerMedia', 'layerPlace', 'layerStyle', 'layerMove', 'layerRemove']);
@@ -311,7 +354,7 @@ test('film scopes all storyboard and cut examples to saved episodes and keeps it
   assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog', scope: 'film-motion' });
   assert.equal(h.el('Apply').hidden, true); assert.equal(h.el('Apply').disabled, true);
   assert.equal(h.el('Report').hidden, true); assert.equal(h.el('Example').value, 'episodes');
-  await checkFilmExamples(h, 'film-motion', LESELANG_FILM_MOTION_OPERATIONS, ['episodes', 'cuts', 'cut', 'cutIssues', 'clips',
+  await checkReadExamples(h, 'film-motion', LESELANG_FILM_MOTION_OPERATIONS, ['episodes', 'cuts', 'cut', 'cutIssues', 'clips',
     'clip', 'cutFrame', 'layersPage', 'keyframesPage', 'transitionsPage', 'posesPage', 'keyframeLinear', 'keyframeSmooth',
     'keyframeHold', 'keyframeRemove', 'transitionPut', 'transitionRemove', 'renderPlan', 'renderStatus', 'reviewsPage', 'reviewCompare', 'deliveryPlan']);
   await selectScope(h, 'menu-edit');
@@ -322,7 +365,7 @@ test('film scopes all storyboard and cut examples to saved episodes and keeps it
   assert.equal(h.el('Example').value, 'deliveryPlan'); assert.equal(h.el('Report').hidden, true);
 });
 
-async function checkFilmExamples(h, scope, operations, examples) {
+async function checkReadExamples(h, scope, operations, examples) {
   assert.equal(examples.length, operations.length);
   for (const [index, key] of examples.entries()) {
     h.el('Example').value = key; h.click('LoadExample');
@@ -341,6 +384,33 @@ async function checkFilmExamples(h, scope, operations, examples) {
   }
 }
 
+test('state value examples send exactly four typed operations without retaining the previous scope report or authority', async t => {
+  const h = await harness(t, { request: input => {
+    if (input.action === 'catalog') return input.scope === LESELANG_STATE_SCOPE
+      ? { ...catalog(), scope: input.scope, canPropose: false, operations: LESELANG_STATE_OPERATIONS }
+      : input.scope ? menuCatalog() : catalog();
+    return input.scope ? { ...runResult(), scope: input.scope } : runResult([proposal()]);
+  } });
+  await h.open(); await h.run();
+  assert.equal(h.el('Apply').disabled, false);
+  await selectScope(h, LESELANG_STATE_SCOPE);
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'catalog', scope: 'behavior-state' });
+  assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Apply').hidden, true);
+  assert.equal(h.el('Report').hidden, true); assert.equal(h.el('Example').value, 'stateRead');
+  await checkReadExamples(h, LESELANG_STATE_SCOPE, LESELANG_STATE_OPERATIONS,
+    ['stateRead', 'stateSet', 'stateRemove', 'stateReplace']);
+  const args = JSON.parse(h.el('Arguments').value);
+  assert.deepEqual(JSON.parse(args.values_json), { score: 0, health: 3, door_open: false });
+  assert.equal(JSON.parse(JSON.parse(args.parameters).state_values_json).health, 100);
+  h.input('Arguments', '{"source_object_id":"keep"}'); h.language('ja'); h.language('en');
+  await selectScope(h, 'menu-edit'); assert.equal(h.el('Report').hidden, true);
+  assert.doesNotMatch(h.el('Source').value, /state_values/);
+  await selectScope(h, LESELANG_STATE_SCOPE);
+  assert.equal(h.el('Arguments').value, '{"source_object_id":"keep"}');
+  assert.equal(h.el('Report').hidden, true);
+  await selectScope(h, 'world'); assert.equal(h.el('Apply').disabled, true);
+});
+
 test('menu-edit reads the scoped catalog, keeps separate drafts, revokes proposals and never requests permission to write', async t => {
   const h = await harness(t, { request: input => {
     if (input.action === 'catalog') return input.scope ? menuCatalog() : catalog();
@@ -357,10 +427,19 @@ test('menu-edit reads the scoped catalog, keeps separate drafts, revokes proposa
   assert.match(h.el('Operations').textContent, /menu\.move/);
   assert.match(h.el('Availability').textContent, /不会创建提案/);
   h.runtime.window.confirm = () => true;
-  for (const [example, suffix] of [['recovery', 'recovery.page'], ['character', 'recovery.summary'], ['move', 'move'], ['recover', 'recover']]) {
+  for (const [example, suffix] of [['recovery', 'recovery.page'], ['character', 'recovery.summary'], ['checkpoint', 'checkpoint.plan'], ['move', 'move'],
+    ['buttonLabel', 'set_label'], ['buttonAppend', 'append_action'], ['buttonMove', 'move'], ['buttonRemove', 'remove'], ['recover', 'recover']]) {
     h.el('Example').value = example; h.click('LoadExample');
-    assert.ok(h.el('Source').value.includes('studio.behavior.creation.menu.' + suffix + '('));
-    const schema = LESELANG_MENU_OPERATIONS.find(row => row.name.endsWith('.' + suffix));
+    const prefix = example === 'checkpoint' ? 'studio.behavior.' : example.startsWith('button')
+      ? 'studio.behavior.menu.' : 'studio.behavior.creation.menu.';
+    assert.ok(h.el('Source').value.includes(prefix + suffix + '('));
+    const schema = LESELANG_MENU_OPERATIONS.find(row => row.name === prefix + suffix);
+    assert.ok(schema, example);
+    if (example.startsWith('button')) {
+      const data = JSON.parse(JSON.parse(h.el('Arguments').value).parameters);
+      assert.equal(data.display_mode, 'paused');
+      assert.equal(JSON.parse(data.items_json)[0].id, 'finish');
+    }
     const args = JSON.parse(h.el('Arguments').value);
     assert.deepEqual(Object.keys(args), Object.keys(schema.parameters).filter(key => key !== 'offset'));
     await h.run();
@@ -429,4 +508,495 @@ test('a mismatched apply status requires rereading the World without refreshing 
   assert.equal(h.el('Run').disabled, true); assert.equal(h.el('Apply').disabled, true);
   h.el('Apply').dispatch('click'); await settle();
   assert.equal(h.calls.length, 3); assert.equal(h.notifications.length, 0);
+});
+
+
+const animationProposal = () => {
+  const p = behaviorProposal();
+  Object.assign(p, { id: 'animation-proposal', command: 'animation.create', objectId: 'animation-one',
+    documentType: 'animation', sourcePath: 'documents/animations/level.json',
+    content: JSON.stringify({ format: 'viento-scene-animation', schemaVersion: 1, sceneObjectId: p.sceneObjectId,
+      durationSeconds: 2, loop: true, tracks: ['left', 'right'].map(id => ({ id, instanceId: id, property: 'rotation2d',
+        interpolation: 'linear', keyframes: [{ atSeconds: 0, value: 0 }, { atSeconds: 2, value: 360 }] })) }) + '\n' });
+  const [creation, relation] = p.changes;
+  Object.assign(creation, { kind: p.command, objectId: p.objectId, sourcePath: p.sourcePath, afterText: p.content,
+    recordPath: 'metadata/documents/animation-one.json' });
+  Object.assign(creation.record, { id: p.objectId, sourcePath: p.sourcePath, documentType: p.documentType,
+    relations: [{ kind: 'references', targetId: p.sceneObjectId, slot: '' }], assetBindings: [] });
+  Object.assign(relation, { targetObjectId: p.objectId, targetSourcePath: p.sourcePath,
+    relation: { kind: 'animation', targetId: p.objectId, slot: '' } });
+  return p;
+};
+
+async function animationConsole(t, p, { canPropose = true, mismatch = false, editable = true } = {}) {
+  const h = await harness(t, { context: { editable }, request: command => {
+    if (command.action === 'catalog') return command.scope === LESELANG_ANIMATION_SCOPE
+      ? { ...catalog(), scope: command.scope, operations: LESELANG_ANIMATION_OPERATIONS, canPropose } : catalog();
+    if (command.action === 'run') return { ...runResult(p ? [p] : []), scope: command.scope };
+    return { status: 'applied', proposalId: p.id, result: {
+      status: 'applied', baseRevision: world().revision, revision: 'next', changes: mismatch ? [] : p.changes,
+      proposal: { id: 'proposal:saved' }, receipt: { state: 'committed', proposalId: 'proposal:saved', revision: 'next' },
+    } };
+  } });
+  await h.open();
+  await selectScope(h, LESELANG_ANIMATION_SCOPE);
+  return h;
+}
+
+test('animation control examples map to the five typed operations and only an explicit application writes', async t => {
+  const p = animationProposal(), h = await animationConsole(t, p);
+  h.runtime.window.confirm = () => true;
+  assert.equal(h.el('Apply').hidden, false);
+  const examples = ['animation', 'animationTypes', 'animationTargets', 'animationTracks', 'animationCreate'];
+  for (const [index, name] of examples.entries()) {
+    h.el('Example').value = name; h.click('LoadExample');
+    const spec = LESELANG_ANIMATION_OPERATIONS[index];
+    assert.ok(h.el('Source').value.includes(spec.name + '('));
+    const fields = Object.keys(JSON.parse(h.el('Arguments').value));
+    assert.deepEqual(fields, Object.keys(spec.parameters).filter(key => spec.parameters[key] === 'string'));
+  }
+  const args = JSON.parse(h.el('Arguments').value);
+  assert.equal(JSON.parse(args.settings).tracks.length, 2);
+  await h.run();
+  const run = h.calls.at(-1).payload;
+  assert.equal(run.allowProposals, true); assert.equal(run.scope, LESELANG_ANIMATION_SCOPE);
+  assert.equal(h.el('Apply').disabled, false);
+  for (const language of ['en', 'ja', 'zh-CN']) {
+    h.language(language);
+    assert.equal(h.el('ProposalContent').textContent, p.content);
+    assert.deepEqual(JSON.parse(h.el('ProposalChanges').textContent), p.changes);
+    assert.equal(h.el('Apply').disabled, false);
+  }
+  await h.apply();
+  assert.deepEqual(h.calls.at(-1).payload, { action: 'apply', proposalId: p.id });
+  assert.equal(h.notifications.length, 1);
+  assert.equal(h.el('Apply').disabled, true);
+});
+
+test('animation reviews reject wrong scope, broken links, read-only sessions and conflicting receipts', async t => {
+  for (const options of [{ canPropose: false }, { editable: false }]) {
+    const h = await animationConsole(t, animationProposal(), options);
+    await h.run(); assert.equal(h.calls.at(-1).payload.allowProposals, false);
+    assert.equal(h.el('Apply').disabled, true);
+  }
+  const broken = animationProposal(); broken.changes[1].relation.kind = 'behavior';
+  const reversed = animationProposal(); reversed.changes[0].record.relations[0].targetId = reversed.objectId;
+  for (const p of [broken, reversed, physicsProposal(), proposal()]) {
+    const h = await animationConsole(t, p);
+    await h.run(); assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Review').hidden, true);
+  }
+  const h = await animationConsole(t, animationProposal(), { mismatch: true });
+  await h.run(); await h.apply(); await h.apply();
+  assert.equal(h.calls.filter(item => item.payload.action === 'apply').length, 1);
+  assert.equal(h.notifications.length, 0); assert.match(h.el('Status').textContent, /未确认/);
+  await selectScope(h, 'world'); await h.run();
+  assert.equal(h.el('Apply').disabled, true);
+});
+
+test('switching World and animation keeps separate programs but never carries over application authority', async t => {
+  const h = await animationConsole(t, animationProposal());
+  h.input('Source', 'fn main() = 1'); await h.run(); assert.equal(h.el('Apply').disabled, false);
+  await selectScope(h, 'world'); assert.match(h.el('Source').value, /studio\.world\.summary/);
+  assert.equal(h.el('Apply').disabled, true);
+  await selectScope(h, LESELANG_ANIMATION_SCOPE);
+  assert.equal(h.el('Source').value, 'fn main() = 1'); assert.equal(h.el('Apply').disabled, true);
+  await h.run();
+  h.input('Arguments', '{"scene_object_id":"edited"}'); await h.apply();
+  assert.equal(h.calls.filter(item => item.payload.action === 'apply').length, 0);
+});
+
+test('a known refusal before dispatch has its own translated message, but an unknown receipt stays unknown', async t => {
+  for (const [code, status, message, outcome] of [
+    ['leselang_world_changed', 409, /已变化，本次提案未写入/],
+    ['leselang_proposal_expired', 409, /过期，本次未写入/],
+    ['leselang_proposal_forbidden', 403, /不允许应用提案，本次未写入/],
+    ['leselang_apply_unknown', 409, /结果未确认/, 'unknown'],
+    ['leselang_world_changed', 409, /结果未确认/, 'unknown'],
+    ['leselang_world_changed', 500, /结果未确认/],
+    ['leselang_proposal_missing', 404, /结果未确认/],
+  ]) {
+    const h = await harness(t, { request(command) {
+      if (command.action === 'catalog') return catalog();
+      if (command.action === 'run') return runResult([proposal()]);
+      throw Object.assign(Error('declined'), { code, status, payload:{errorCode:code,...(outcome ? {outcome} : {})} });
+    } });
+    await h.open();await h.run();await h.apply();await h.apply();
+    assert.match(h.el('Status').textContent,message);
+    assert.equal(h.el('Apply').disabled,true);assert.equal(h.el('Review').hidden,true);
+    assert.equal(h.calls.length,3);assert.equal(h.notifications.length,0);
+  }
+});
+
+test('input map console keeps its own draft, displays key sharing and refuses an unrelated property approval', async t => {
+  const rev = char => 'sha256:' + char.repeat(64);
+  const currentWorld = { id:'test-world', revision:rev('a') };
+  const p = { ...proposal(), baseRevision:currentWorld.revision, sourcePath:'documents/inputs/keyboard.json', label:'[1] / keys / [1]',
+    sourceRevision:rev('b'),objectRevision:rev('c'),propertyPath:'/properties/field-3',beforeValue:'KeyR',afterValue:'KeyP',
+    inputBinding:{worldId:currentWorld.id,actionName:'restart_game',beforeText:'"KeyR"',afterSourceRevision:rev('d'),revision:rev('e'),
+      proposalId:'proposal:'+'f'.repeat(64),sharedWith:['pause'],sourceRange:{start:100,end:106,encoding:'utf-16',exact:true,propertyPath:'/actions/0/keys/0'}} };
+  const h = await harness(t, { request(command) {
+    if (command.action==='catalog') return { ...catalog(),scope:command.scope,world:currentWorld,canPropose:true };
+    return { ...runResult([copy(p)]),scope:command.scope,world:currentWorld };
+  } });
+  await h.open(); await selectScope(h,LESELANG_INPUT_SCOPE);
+  assert.match(h.el('Source').value,/studio\.input_map\.actions\.page/);
+  h.input('Arguments','{"object_id":"mine"}'); await h.run();
+  assert.equal(h.calls.at(-1).payload.allowProposals,true);
+  assert.equal(h.el('Apply').disabled,false);
+  for(const lang of ['ja','en','zh-CN']) {
+    h.language(lang);
+    const fields=h.el('Proposal').children.map(n=>n.textContent);
+    assert.deepEqual([fields[1],fields[3],fields[5],fields[7]],['restart_game','KeyR','KeyP','pause']);
+    assert.equal(h.el('Apply').disabled,false);
+  }
+  await selectScope(h,'world'); assert.equal(h.el('Apply').disabled,true);await h.run();
+  assert.equal(h.el('Review').hidden,true);
+  await selectScope(h,LESELANG_INPUT_SCOPE);assert.equal(h.el('Arguments').value,'{"object_id":"mine"}');
+  delete p.inputBinding;await h.run();assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+  assert.ok(!h.calls.some(row=>row.payload.action==='apply'));
+});
+
+
+test('map creation displays the exact new file, registration and shared keys with no scene relation or rebind authority', async t => {
+  const rev = c => 'sha256:' + c.repeat(64);
+  const savedWorld = { id: 'world:example', revision: rev('a') };
+  const sourcePath = 'documents/inputs/keyboard.json', objectId = '21bba443-2724-4a31-91bb-4a804f8a9b36';
+  const actions = [{ name: 'pause', keys: ['KeyP'] }, { name: 'restart_game', keys: ['KeyT', 'KeyP'] }];
+  const content = JSON.stringify({ format: 'viento-input-map', schemaVersion: 1, actions }, null, 2) + '\n';
+  const record = { format: 'viento-document', version: 1, id: objectId, sourcePath, documentType: 'document',
+    parserProfile: 'structured', relations: [], assetBindings: [] };
+  const recordPath = 'metadata/documents/' + objectId + '.json';
+  const p = { id: 'create-one', command: 'object.create', baseRevision: savedWorld.revision,
+    objectId, sourcePath, documentType: 'document', content, expiresAt: proposal().expiresAt,
+    changes: [{ kind: 'object.create', objectId, sourcePath, beforeText: null, beforeSourceRevision: null,
+      afterText: content, afterSourceRevision:rev('c'), recordPath, record }],
+    inputCreation: { worldId: savedWorld.id, documentRoot: 'documents', parserProfile: 'structured',
+      proposalId: 'proposal:'+'d'.repeat(64), revision: rev('b'), sourceRevision: rev('c') } };
+  const h = await harness(t, { request(command) {
+    if (command.action === 'catalog') return { ...catalog(), scope: command.scope, world: savedWorld, canPropose: true };
+    return { ...runResult([copy(p)]), scope: command.scope, world: savedWorld };
+  } });
+  await h.open(); await selectScope(h, LESELANG_INPUT_CREATE_SCOPE);
+  assert.match(h.el('Source').value, /studio\.input_map\.creation\.summary/);
+  h.input('Arguments', '{"local":"copy"}'); await h.run();
+  assert.equal(h.calls.at(-1).payload.allowProposals,true);
+  assert.equal(h.el('Apply').disabled,false);
+  for (const lang of ['ja','en','zh-CN']) {
+    h.language(lang);
+    const fields = h.el('Proposal').children.map(n => n.textContent);
+    assert.deepEqual([fields[1],fields[3],fields[5],fields[7],fields[9]], [objectId,'document',sourcePath,recordPath,'KeyP']);
+    assert.equal(h.el('ProposalContentSection').hidden,false);
+    assert.equal(h.el('ProposalContent').textContent,content);
+    assert.deepEqual(JSON.parse(h.el('ProposalChanges').textContent),p.changes);
+    assert.equal(h.el('Apply').disabled,false);
+  }
+  await selectScope(h, LESELANG_INPUT_SCOPE); await h.run();
+  assert.equal(h.el('Review').hidden,true); assert.equal(h.el('Apply').disabled,true);
+  await selectScope(h, 'world'); await h.run(); assert.equal(h.el('Apply').disabled,true);
+  await selectScope(h, LESELANG_INPUT_CREATE_SCOPE);
+  assert.equal(h.el('Arguments').value,'{"local":"copy"}');
+  p.changes[0].record.relations.push({ kind:'references' });
+  await h.run();
+  assert.equal(h.el('Review').hidden,true); assert.equal(h.el('Apply').disabled,true);
+  assert.equal(h.el('ProposalContent').textContent,'');
+  assert.ok(!h.calls.some(row => row.payload.action === 'apply'));
+});
+
+
+function assemblyApproval(clear = false) {
+  const rev = c => 'sha256:' + c.repeat(64);
+  const world = { id: 'world:' + 'b'.repeat(64), revision: rev('a') };
+  const id = n => 'c011ec70-2026-4113-8113-00000000000' + n;
+  const previous = { id: id(3), path: 'documents/inputs/original.json', version: rev('3') };
+  const next = clear ? null : { id: id(4), path: 'documents/inputs/alt.json', version: rev('4') };
+  const p = { id: 'assembly-one', expiresAt: proposal().expiresAt, command: 'assembly.input_map',
+    objectId: id(1), sourcePath: 'documents/projects/game.json', documentType: 'assembly',
+    sourceRevision: rev('1'), baseRevision: world.revision,
+    inputSelection: { worldId: world.id, previous, next, afterSourceRevision: rev('2') } };
+  p.inputSelection.impact = {
+    request: { action: 'assembly-input-inspect', worldId: world.id, baseRevision: world.revision, documentId: p.objectId,
+      expectedVersion: p.sourceRevision, inputMapId: next?.id ?? null },
+    previous: { ...previous, actions: [{ name: 'restart_game', keys: ['KeyR'] }] },
+    next: next && { ...next, actions: [{ name: 'restart_game', keys: ['KeyT'] }] },
+    usage: { unexaminedBindings: 0, checkpointBindings: 0, references: [['restart_game', 1]] },
+  };
+  const value = { format: 'viento-project-assembly', schemaVersion: 2, title: '<game>', entrySceneId: id(2), sceneIds: [id(2)] };
+  p.beforeText = JSON.stringify({ ...value, inputMapId: previous.id });
+  p.content = JSON.stringify(next ? { ...value, inputMapId: next.id } : { ...value, schemaVersion: 1 });
+  const receipt = { status: 'applied', proposalId: p.id, result: { status: 'applied', worldId: world.id,
+    baseRevision: world.revision, revision: rev('e'), changes: [{ kind: p.command, objectId: p.objectId, sourcePath: p.sourcePath,
+      beforeText: p.beforeText, afterText: p.content, beforeSourceRevision: rev('1'), afterSourceRevision: rev('2') }] } };
+  return { world, p, receipt, request(command) {
+    if (command.action === 'catalog') return { ...catalog(), scope: command.scope, world, canPropose: true };
+    if (command.action === 'apply') return copy(receipt);
+    return { ...runResult([copy(p)]), scope: command.scope, world };
+  } };
+}
+
+test('assembly review separates current and proposed map, shows both sources in three languages and applies just its token', async t => {
+  for (const clear of [false, true]) {
+    const data = assemblyApproval(clear), { p } = data;
+    let handoff, current;
+    const h = await harness(t, { ...data, applied: (_, item) => { handoff = item; current = item?.current(); } });
+    await h.open(); await selectScope(h, LESELANG_ASSEMBLY_INPUT_SCOPE);
+    assert.match(h.el('Source').value, /studio\.assembly\.input\.assemblies\.page/);
+    assert.equal(h.el('Example').children.length, 9);
+    await h.run();
+    assert.equal(h.calls.at(-1).payload.allowProposals, true);
+    assert.equal(h.el('Apply').disabled, false);
+    for (const lang of ['en', 'ja', 'zh-CN']) {
+      h.language(lang);
+      const fields = h.el('Proposal').children.map(n => n.textContent);
+      assert.equal(fields[1], p.sourcePath); assert.equal(fields[3], p.inputSelection.previous.path);
+      if (!clear) assert.equal(fields[5], p.inputSelection.next.path);
+      else assert.ok(!fields.includes('documents/inputs/alt.json'));
+      assert.equal(h.el('ProposalContentSection').hidden, false);
+      assert.equal(h.el('ProposalContent').textContent, p.beforeText);
+      assert.equal(h.el('InputImpact').hidden, false);
+      assert.equal(h.el('ProposalChanges').textContent, p.content);
+      assert.equal(h.el('Apply').disabled, false);
+      if (lang === 'en') assert.match(h.el('ReviewTitle').textContent, clear ? /unlinking/ : /selection/);
+    }
+    await h.apply();
+    assert.deepEqual(h.calls.at(-1).payload, { action: 'apply', proposalId: p.id });
+    assert.equal(h.notifications.length, 1); assert.equal(h.el('Apply').disabled, true);
+    assert.equal(current, true);
+    assert.deepEqual(handoff.change, data.receipt.result.changes[0]);
+    assert.ok(Object.isFrozen(handoff.change));
+    assert.equal(handoff.current(), false);
+  }
+});
+
+test('assembly review refuses changed scenes, swapped maps, cross-scope responses and mismatched committed bytes', async t => {
+  const data = assemblyApproval(), h = await harness(t, data);
+  const { p, receipt } = data;
+  await h.open(); await selectScope(h, LESELANG_ASSEMBLY_INPUT_SCOPE);
+  h.input('Arguments', '{"custom":"draft"}');
+  const clean = copy(p);
+  for (const bad of [() => { p.content = p.content.replace('<game>', 'other'); },
+    () => { p.inputSelection.next.id = p.objectId; },
+    () => { p.inputSelection.previous.version = ''; },
+    () => { p.inputSelection.previous = null; },
+    () => { p.inputSelection.impact.previous.id = p.objectId; },
+    () => { p.inputSelection.impact.next.actions[0].keys = ['BadKey']; },
+    () => { p.inputSelection.impact.usage.references[0][1] = -1; },
+    () => { p.inputSelection.worldId = 'world:another'; }]) {
+    bad(); await h.run();
+    assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Apply').disabled, true);
+    Object.assign(p, copy(clean));
+  }
+  for (const scope of ['world', LESELANG_INPUT_CREATE_SCOPE, LESELANG_INPUT_SCOPE]) {
+    await selectScope(h, scope); await h.run();
+    assert.equal(h.el('Review').hidden, true); assert.equal(h.el('Apply').disabled, true);
+  }
+  await selectScope(h, LESELANG_ASSEMBLY_INPUT_SCOPE);
+  assert.equal(h.el('Arguments').value, '{"custom":"draft"}');
+  await h.run(); assert.equal(h.el('Apply').disabled, false);
+  receipt.result.changes[0].afterText += ' ';
+  await h.apply(); await h.apply();
+  assert.equal(h.el('Apply').disabled, true); assert.equal(h.notifications.length, 0);
+  assert.equal(h.el('Arguments').value, '{"custom":"draft"}');
+  assert.equal(h.calls.filter(v => v.payload.action === 'apply').length, 1);
+});
+
+
+async function inputActionApproval() {
+  const { planInputAction } = await import('../../engine/input-map-action.mjs');
+  const { prepareInputActionReview, inputActionResult } = await import('../../engine/input-action-review.mjs');
+  const rev = c => 'sha256:' + c.repeat(64);
+  const world = { id:'world:'+'b'.repeat(64),revision:rev('a') };
+  const source = { worldId:world.id,baseRevision:world.revision,objectId:'c011ec70-2026-4113-8113-000000000001',
+    sourcePath:'documents/inputs/layout.json',sourceRevision:rev('1'),content:JSON.stringify({
+      format:'viento-input-map',schemaVersion:1,actions:[{name:'pause',keys:['KeyP','KeyS']}] }) };
+  const plan = planInputAction(source.content,'save_checkpoint','KeyS');
+  const { review } = prepareInputActionReview(source,plan,rev('2'));
+  const p = { id:'add-one',expiresAt:proposal().expiresAt,...review };
+  const receipt = { status:'applied',proposalId:p.id,result:inputActionResult(p,{ ...source,
+    revision:rev('3'),content:plan.after,sourceRevision:rev('2') }) };
+  return { world,p,receipt,request(command) {
+    if (command.action==='catalog') return { ...catalog(),scope:command.scope,world,canPropose:true };
+    if (command.action==='apply') return copy(receipt);
+    return { ...runResult([copy(p)]),scope:command.scope,world };
+  } };
+}
+
+test('adding a key shows the whole source, checkpoint risk and the other action, then hands back only the verified change', async t => {
+  const data = await inputActionApproval();
+  let applied;
+  const h = await harness(t,{...data,applied:(_,handoff)=>{ applied=handoff; }});
+  await h.open();await selectScope(h,LESELANG_INPUT_ACTION_SCOPE);
+  assert.match(h.el('Source').value,/studio\.input_map\.action\.suggest/);
+  assert.equal(h.el('Example').children.length,3);
+  await h.run();
+  assert.equal(h.calls.at(-1).payload.allowProposals,true);
+  for(const lang of ['en','ja','zh-CN']) {
+    h.language(lang);
+    const fields=h.el('Proposal').children.map(n=>n.textContent);
+    assert.deepEqual([fields[1],fields[3],fields[5]],['save_checkpoint','KeyS','pause']);
+    assert.match(h.el('ReviewHint').textContent,lang==='en'?/checkpoint/i:lang==='ja'?/チェックポイント/:/检查点/);
+    assert.equal(h.el('ProposalContent').textContent,data.p.beforeText);
+    assert.equal(h.el('ProposalChanges').textContent,data.p.content);
+    assert.equal(h.el('Apply').disabled,false);
+  }
+  await h.apply();await h.apply();
+  assert.deepEqual(h.calls.at(-1).payload,{action:'apply',proposalId:data.p.id});
+  assert.deepEqual(applied.change,data.receipt.result.changes[0]);
+  assert.equal(h.calls.filter(row=>row.payload.action==='apply').length,1);
+  assert.equal(h.notifications.length,1);
+});
+
+test('an addition cannot use another scope or changed layout, and an unverified receipt never refreshes or replays', async t => {
+  const data=await inputActionApproval(),h=await harness(t,data),{ p,receipt }=data;
+  await h.open();await selectScope(h,LESELANG_INPUT_ACTION_SCOPE);
+  h.input('Arguments','{"object_id":"author draft"}');
+  const clean=copy(p);
+  for (const bad of [()=>{p.content=p.content.replace('pause','dash');},()=>{p.beforeText+=' ';},
+    ()=>{p.inputAction.sharedWith=[];},()=>{p.inputAction.checkpointOverlap=false;},()=>{p.inputAction.index=0;},
+    ()=>{p.inputAction.worldId='world:other';},()=>{p.command='property.set';}]) {
+    bad();await h.run();
+    assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+    Object.assign(p,copy(clean));
+  }
+  for (const scope of ['world',LESELANG_INPUT_CREATE_SCOPE,LESELANG_INPUT_SCOPE,LESELANG_ASSEMBLY_INPUT_SCOPE]) {
+    await selectScope(h,scope);await h.run();
+    assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+  }
+  await selectScope(h,LESELANG_INPUT_ACTION_SCOPE);await h.run();
+  assert.equal(h.el('Apply').disabled,false);
+  receipt.result.changes[0].afterText+=' ';
+  await h.apply();await h.apply();
+  assert.equal(h.el('Apply').disabled,true);assert.equal(h.notifications.length,0);
+  assert.equal(h.el('Arguments').value,'{"object_id":"author draft"}');
+  assert.equal(h.calls.filter(row=>row.payload.action==='apply').length,1);
+});
+
+
+async function bindingApproval(operation) {
+  const {planBindingChange}=await import('../../engine/input-map-bindings.mjs');
+  const {prepareInputBindingReview,inputBindingResult}=await import('../../engine/input-action-review.mjs');
+  const rev=c=>'sha256:'+c.repeat(64),world={id:'world:'+'b'.repeat(64),revision:rev('a')};
+  const adding=operation==='add';
+  const source={worldId:world.id,baseRevision:world.revision,objectId:'c011ec70-2026-4113-8113-000000000001',
+    sourcePath:'documents/inputs/layout.json',sourceRevision:rev('1'),content:JSON.stringify({
+      format:'viento-input-map',schemaVersion:1,actions:[{name:'pause',keys:adding?['KeyP']:['KeyP','KeyS']},
+        {name:'save_checkpoint',keys:['KeyS']}]})};
+  const plan=planBindingChange(source.content,operation,'pause','KeyS');
+  const {review}=prepareInputBindingReview(source,plan,rev('2'));
+  const p={id:'key-one',expiresAt:proposal().expiresAt,...review};
+  const receipt={status:'applied',proposalId:p.id,result:inputBindingResult(p,{...source,revision:rev('3'),content:plan.after,sourceRevision:rev('2')})};
+  return {world,p,receipt,request(command) {
+    if(command.action==='catalog')return {...catalog(),scope:command.scope,world,canPropose:true};
+    if(command.action==='apply')return copy(receipt);
+    return {...runResult([copy(p)]),scope:command.scope,world};
+  }};
+}
+
+test('a binding review shows ordered key lists, ownership and the checkpoint warning for a new collision in all languages',async t=>{
+  for(const operation of ['add','remove']) {
+    const data=await bindingApproval(operation),adding=operation==='add';
+    let applied;
+    const h=await harness(t,{...data,applied:(_,handoff)=>{applied=handoff;}});
+    await h.open();await selectScope(h,LESELANG_INPUT_BINDING_SCOPE);
+    assert.match(h.el('Source').value,/studio\.input_map\.binding\.inspect/);
+    assert.equal(h.el('Example').children.length,5);
+    await h.run();assert.equal(h.calls.at(-1).payload.allowProposals,true);
+    for(const lang of ['zh-CN','ja','en']) {
+      h.language(lang);
+      const fields=h.el('Proposal').children.map(n=>n.textContent);
+      assert.deepEqual([fields[1],fields[3],fields[5],fields[7],fields[9]],
+        ['pause','KeyS',adding?'KeyP':'KeyP, KeyS',adding?'KeyP, KeyS':'KeyP','save_checkpoint']);
+      assert.equal(/检查点|チェックポイント|checkpoint/i.test(h.el('ReviewHint').textContent),adding);
+      assert.equal(h.el('ProposalContent').textContent,data.p.beforeText);
+      assert.equal(h.el('ProposalChanges').textContent,data.p.content);
+      assert.equal(h.el('Apply').disabled,false);
+    }
+    await h.apply();await h.apply();
+    assert.deepEqual(h.calls.at(-1).payload,{action:'apply',proposalId:data.p.id});
+    assert.deepEqual(applied.change,data.receipt.result.changes[0]);
+    assert.equal(h.calls.filter(row=>row.payload.action==='apply').length,1);
+    assert.equal(h.notifications.length,1);
+  }
+});
+
+test('binding reviews reject wrong scopes, changed operations, another action or a different committed result',async t=>{
+  const data=await bindingApproval('remove'),h=await harness(t,data),{p,receipt}=data;
+  await h.open();await selectScope(h,LESELANG_INPUT_BINDING_SCOPE);
+  h.input('Arguments','{"action_name":"author draft"}');
+  const clean=copy(p);
+  for(const change of [()=>{p.content=p.content.replace('pause','menu');},()=>{p.inputKeyChange.key='KeyT';},
+    ()=>{p.inputKeyChange.keys=[];},()=>{p.inputKeyChange.beforeKeys=['KeyP'];},()=>{p.inputKeyChange.operation='add';},
+    ()=>{p.inputKeyChange.sharedWith=[];},()=>{p.command='input.key_add';}]) {
+    change();await h.run();
+    assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+    Object.assign(p,copy(clean));
+  }
+  for(const scope of ['world',LESELANG_INPUT_ACTION_SCOPE,LESELANG_INPUT_SCOPE,LESELANG_INPUT_CREATE_SCOPE]) {
+    await selectScope(h,scope);await h.run();
+    assert.equal(h.el('Review').hidden,true);assert.equal(h.el('Apply').disabled,true);
+  }
+  await selectScope(h,LESELANG_INPUT_BINDING_SCOPE);await h.run();assert.equal(h.el('Apply').disabled,false);
+  receipt.result.changes[0].kind='input.action_add';
+  await h.apply();await h.apply();
+  assert.equal(h.el('Apply').disabled,true);assert.equal(h.notifications.length,0);
+  assert.equal(h.el('Arguments').value,'{"action_name":"author draft"}');
+  assert.equal(h.calls.filter(row=>row.payload.action==='apply').length,1);
+});
+
+
+test('a rejected binding change keeps the source and arguments and localizes the recovery advice',async t=>{
+  const h=await harness(t,{ request(command) {
+    if(command.action==='catalog')return {...catalog(),scope:command.scope,canPropose:true};
+    throw Object.assign(Error('Rejected'),{payload:{diagnostics:[{code:'leselang_input_binding_invalid'}]}});
+  }});
+  await h.open();await selectScope(h,LESELANG_INPUT_BINDING_SCOPE);
+  const program=h.el('Source').value;
+  h.input('Arguments','{"action_name":"pause"}');await h.run();
+  for(const lang of ['ja','en','zh-CN']) {
+    h.language(lang);
+    assert.match(h.el('Status').textContent,/16/);
+    assert.equal(h.el('Arguments').value,'{"action_name":"pause"}');
+    assert.equal(h.el('Source').value,program);
+    assert.equal(h.el('Apply').disabled,true);
+  }
+});
+
+test('the profile scope exposes only typed read examples and no proposal or slot operations', async t => {
+  const scope = LESELANG_PROFILE_DRAFT_SCOPE;
+  const h = await harness(t, { request: input => {
+    if (input.action === 'catalog') return input.scope
+      ? { ...catalog(), scope, canPropose: false, operations: LESELANG_PROFILE_DRAFT_OPERATIONS } : catalog();
+    assert.equal(input.action, 'run');
+    return { ...runResult(), scope };
+  } });
+  await h.open(); await selectScope(h, scope);
+  assert.equal(h.el('Apply').hidden, true);
+  assert.match(h.el('Source').value, /studio\.assembly\.progress\.assemblies\.page/);
+  assert.match(h.el('Availability').textContent, /不读取存档/);
+  h.runtime.window.confirm = () => true;
+  await checkReadExamples(h, scope, LESELANG_PROFILE_DRAFT_OPERATIONS, ['profileList', 'profilePlan']);
+  for (const language of ['en', 'ja', 'zh-CN']) {
+    h.language(language);
+    assert.equal(h.el('Apply').hidden, true);
+    assert.equal(h.el('Example').children.length, 2);
+    assert.equal(h.el('Example').value, 'profilePlan');
+  }
+});
+
+test('a missing project service retains its draft and does not suggest reinstalling an available runtime', async t => {
+  const h = await harness(t, { request: input => {
+    assert.equal(input.action, 'catalog');
+    return input.scope ? { ...catalog(), scope: LESELANG_PROFILE_DRAFT_SCOPE, canPropose: false, available: false,
+      runtime: { available: true }, operations: LESELANG_PROFILE_DRAFT_OPERATIONS } : catalog();
+  } });
+  await h.open(); await selectScope(h, LESELANG_PROFILE_DRAFT_SCOPE);
+  h.input('Arguments', '{"name":"draft"}');
+  assert.match(h.el('Availability').textContent, /缺少.*服务/);
+  h.language('en');
+  assert.match(h.el('Availability').textContent, /lacks a service/);
+  h.language('ja');
+  assert.match(h.el('Availability').textContent, /サービス/);
+  h.el('Run').dispatch('click'); await settle();
+  assert.equal(h.el('Run').disabled, true);
+  assert.equal(h.el('Arguments').value, '{"name":"draft"}');
+  assert.equal(h.calls.length, 2);
 });

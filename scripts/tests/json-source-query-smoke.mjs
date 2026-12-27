@@ -1,5 +1,6 @@
 // Actual HTTP editor, Chrome and native Lese VM against a disposable author tree.
 // VIENTO_JSON_SOURCE_EVIDENCE=/empty/directory VIENTO_LESELANG_WORKER=/worker node scripts/tests/json-source-query-smoke.mjs [chrome]
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -19,7 +20,7 @@ if ((await fs.readdir(output)).length) throw Error('Choose a new empty evidence 
 const sourceNames = ['engine/json-source-query.mjs', 'engine/json-source-query-contract.mjs', 'engine/diagnostic-source-locations.mjs', 'engine/studio-core.mjs', 'engine/world-source-query.mjs',
   'engine/world-query.mjs', 'engine/leselang-control.mjs', 'engine/leselang-control-manifest.mjs',
   'scripts/adapters/node-world-projection.mjs', 'scripts/lib/leselang-service.mjs', 'scripts/world.mjs',
-  'scripts/adapters/node-build-snapshot.mjs', 'scripts/adapters/node-execution-backends.mjs', 'scripts/lib/project-build-service.mjs',
+  ...buildSnapshotFiles, 'scripts/adapters/node-execution-backends.mjs', 'scripts/lib/project-build-service.mjs',
   'scripts/tests/json-source-query-smoke.mjs', 'web/modules/app-source-location.js', 'web/modules/app-runtime.js'];
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 const report = { startedAt: new Date().toISOString(), assertions: 0, errors: [], steps: [], screenshots: [], limitations: [

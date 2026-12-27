@@ -1,3 +1,4 @@
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import { LESELANG_OPERATIONS, LESELANG_MENU_OPERATIONS, LESELANG_FILM_OPERATIONS,
   LESELANG_FILM_MOTION_OPERATIONS } from '../../engine/leselang-control.mjs';
 // Actual Chrome -> Studio transport -> native Rust Lese worker -> saved World.
@@ -12,6 +13,7 @@ import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { getLeselangTool, leselangCacheRoot, leselangInstallRoot, LESELANG_SOURCE_REVISION, LESELANG_VERSION, LESELANG_WORKER_NAME } from '../lib/leselang-tool.mjs';
 import { serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
@@ -20,13 +22,13 @@ const appRoot = fileURLToPath(new URL('../../', import.meta.url));
 const output = path.resolve(process.env.VIENTO_LESELANG_BROWSER_OUTPUT || `/tmp/viento-leselang-browser-${Date.now()}`);
 if (!output.startsWith('/tmp/')) throw Error('Use an evidence folder beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
-const worker = process.env.VIENTO_LESELANG_WORKER;
-if (typeof worker !== 'string' || !path.isAbsolute(worker)) throw Error('Explicitly configure the native VIENTO_LESELANG_WORKER before this smoke.');
-await fs.access(worker, fs.constants.X_OK);
+const tool = await getLeselangTool();
+if (!tool.available) throw Error('Prepare the pinned native Lese worker or configure VIENTO_LESELANG_WORKER before this smoke.');
+const worker = tool.executable, pinned = process.platform === 'linux' && tool.sourceRevision === LESELANG_SOURCE_REVISION;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex'), json = value => JSON.stringify(value, null, 2) + '\n';
 const cleanups = [], fixture = { after: cleanup => cleanups.push(cleanup) };
 const report = { startedAt: new Date().toISOString(), status: 'running', steps: [], screenshots: [], errors: [], requests: [], layouts: {}, limitations: [
-  'Real Chrome, local HTTP Studio and explicitly configured native Rust worker only. Installed Tauri, Android and engine behavior execution are not claimed.',
+  'Real Chrome, local HTTP Studio and locally selected native Rust worker only. Installed Tauri, Android and engine behavior execution are not claimed.',
   'The smoke seeds a registered synthetic two-document workspace. It does not automate project-library creation or native file pickers.',
   'Control source and named arguments are submitted through real UI input events. Read/run/proposal phases must preserve every initial authored file; one explicit Apply may change only the reviewed field.',
   'Browser rendering and translated layout are checked at 390 px. Audio output, GPU rendering and game runtime are outside this control-layer test.'
@@ -34,10 +36,10 @@ const report = { startedAt: new Date().toISOString(), status: 'running', steps: 
 const wait = async (check, label, budget = 45000) => { for (const end = Date.now() + budget; Date.now() < end;) { if (await check()) return; await delay(80); } throw Error('Timed out: ' + label); };
 let socket, captureFailure;
 try {
-  const sourceNames = ['web/modules/app-leselang-control.js', 'web/leselang-control.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/leselang-control-smoke.mjs'];
-  const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
+  const sourceNames = ['scripts/lib/leselang-runtime.mjs', 'scripts/lib/leselang-tool.mjs', 'scripts/vendor/leselang/provenance.json', 'web/modules/app-leselang-control.js', 'web/leselang-control.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/leselang-control-smoke.mjs'];
+  const sourceHashes = () => browserSourceHashes('control', sourceNames, hash);
   report.sourcesBefore = await sourceHashes();
-  report.node = process.version; report.worker = { sha256: hash(await fs.readFile(worker)), bytes: (await fs.stat(worker)).size };
+  report.node = process.version; report.worker = { sourceRevision: tool.sourceRevision ?? null, protocolVersion: tool.protocolVersion, sha256: hash(await fs.readFile(worker)), bytes: (await fs.stat(worker)).size };
   const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-leselang-browser-author-'));
   cleanups.push(() => fs.rm(temporary, { recursive: true, force: true, maxRetries: 15, retryDelay: 100 }));
   const root = path.join(temporary, 'workspace'); await fs.mkdir(root);
@@ -52,6 +54,14 @@ try {
   const sourcePath = object.documentRefs[0].sourcePath, sourceBefore = await fs.readFile(path.join(root, sourcePath), 'utf8');
   const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, VIENTO_LESELANG_WORKER: worker,
     XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config'), XDG_DATA_HOME: path.join(temporary, 'data') };
+  if (pinned) {
+    // Exercise the same revision-based discovery as a normal installation,
+    // keeping both the synthetic application and its cache disposable.
+    delete env.VIENTO_LESELANG_WORKER;
+    const dest = leselangInstallRoot({ cacheRoot: leselangCacheRoot({ env }) });
+    await fs.mkdir(dest, { recursive: true });
+    await fs.copyFile(worker, path.join(dest, LESELANG_WORKER_NAME));
+  }
   delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const base = await serve(fixture, appRoot, env);
@@ -61,10 +71,11 @@ try {
   let port; await wait(async () => { try { port = (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; return Boolean(port); } catch { return false; } }, 'Chrome debugging');
   const pages = await fetch(`http://127.0.0.1:${port}/json/list`).then(response => response.json());
   socket = new WebSocket(pages.find(page => page.type === 'page').webSocketDebuggerUrl); await once(socket, 'open');
-  const pending = new Map(); let sequence = 0;
+  const pending = new Map(), initialReplies = new Map(); let sequence = 0;
   const call = (method, params = {}) => new Promise((resolve, reject) => { const id = ++sequence; pending.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params })); });
   socket.addEventListener('message', event => { const value = JSON.parse(event.data);
     if (value.id) { const target = pending.get(value.id); pending.delete(value.id); value.error ? target?.reject(new Error(value.error.message)) : target?.resolve(value.result); }
+    else if (value.method === 'Fetch.requestPaused') initialReplies.set(new URL(value.params.request.url).pathname, value.params.requestId);
     else if (value.method === 'Runtime.exceptionThrown') report.errors.push(value.params.exceptionDetails);
     else if (value.method === 'Network.requestWillBeSent' && value.params.request.url.includes('/api/leselang')) { const request = value.params.request; report.requests.push({ url: new URL(request.url).pathname, method: request.method, ...(request.postData ? { body: JSON.parse(request.postData) } : {}) }); }
     else if (value.method === 'Page.javascriptDialogOpening') void call('Page.handleJavaScriptDialog', { accept: true });
@@ -77,12 +88,27 @@ try {
   const screenshot = async name => { const image = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }); await fs.writeFile(path.join(output, name), Buffer.from(image.data, 'base64')); report.screenshots.push(name); };
   captureFailure = async () => { await screenshot('failure.png'); report.pageFailure = await evaluate("({text:document.body.innerText,dialog:document.querySelector('#leselangControlDialog')?.innerText,source:document.querySelector('#leselangControlSource')?.value,diagnostic:document.querySelector('#leselangControlDiagnostic')?.textContent})"); };
   await call('Runtime.enable'); await call('Page.enable'); await call('Network.enable'); report.browser = (await call('Browser.getVersion')).product;
+  // Let the real passive preview finish while the first catalog is pending.
+  // Only response order is controlled. Both bodies come from the live server.
+  await call('Fetch.enable', { patterns: ['/api/doc?path=*', '/api/leselang*'].map(route =>
+    ({ urlPattern: base + route, requestStage: 'Response' })) });
   await call('Page.navigate', { url: `${base}/web/?mode=edit&leselang-smoke=real-native` });
   await wait(() => state(`appState.editBackendAvailable && appState.docs.some(doc => doc.id === ${JSON.stringify(object.id)})`), 'actual Studio and registered object');
   await wait(() => evaluate("document.querySelector('#leselangControlBtn')?.hidden === false && document.querySelector('#leselangControlBtn').checkVisibility()"), 'capability-gated Lese button');
-  await click('#leselangControlBtn'); await enabled('#leselangControlRun');
+  await wait(() => initialReplies.has('/api/doc'), 'pending document preview');
+  await click('#leselangControlBtn');
+  await wait(() => initialReplies.has('/api/leselang'), 'pending first catalog');
+  await call('Fetch.continueRequest', { requestId: initialReplies.get('/api/doc') });
+  await wait(() => state(`appState.docs.some(doc => doc.id === ${JSON.stringify(object.id)} && typeof doc._sourceCachedText === 'string')`), 'passive preview completed');
+  await call('Fetch.continueRequest', { requestId: initialReplies.get('/api/leselang') });
+  await call('Fetch.disable');
+  await enabled('#leselangControlRun');
+  assert.equal(report.requests.length, 1);
+  report.steps.push('The initial document preview completed during a real pending catalog read. The same catalog enabled Run without a retry.');
   assert.match(await evaluate("document.querySelector('#leselangControlOperations').textContent"), /studio.property.propose_set/);
   report.initialCatalog = await evaluate("JSON.parse(document.querySelector('#leselangControlOperations').textContent)"); assert.deepEqual(report.initialCatalog.operations, LESELANG_OPERATIONS);
+  assert.equal(report.initialCatalog.runtime.sdkVersion, LESELANG_VERSION);
+  assert.equal(await evaluate("document.querySelector('#leselangControlSdk').textContent"), 'LeseLang SDK ' + LESELANG_VERSION + ' · ');
   await click('#leselangControlRun'); await enabled('#leselangControlRun');
   report.summary = await evaluate("JSON.parse(document.querySelector('#leselangControlResult').textContent)"); assert.equal(report.summary.profile, 'lese.operations'); assert.equal(report.summary.result.type, 'string');
   assert.equal(JSON.parse(report.summary.result.value).id, view.worldId); assert.ok(report.summary.fuel_remaining >= 0);
@@ -148,10 +174,22 @@ try {
   assert.deepEqual(await fingerprints(), before);
   report.steps.push('Menu editing loads four read-only operations and its own draft. Switching back restores only the original World draft.');
 
-  await input('#leselangControlSource', 'fn main() = studio.unknown()'); await click('#leselangControlRun'); await enabled('#leselangControlRun');
+  const invalid = 'fn main() = bind(note: "雪🚉", body: studio.world.absent())';
+  await input('#leselangControlSource', invalid); await click('#leselangControlRun'); await enabled('#leselangControlRun');
   assert.equal(await evaluate("document.querySelector('#leselangControlReview').hidden"), true);
   assert.equal(await evaluate("document.querySelector('#leselangControlDiagnostic').hidden"), false);
-  report.invalidDiagnostic = await evaluate("document.querySelector('#leselangControlDiagnostic').textContent"); assert.match(report.invalidDiagnostic, /leselang_worker_failed/); assert.match(report.invalidDiagnostic, /catalog expression operation signature rejected/);  assert.deepEqual(await fingerprints(), before);
+  report.invalidDiagnostic = await evaluate("document.querySelector('#leselangControlDiagnostic').textContent");
+  if (pinned) {
+    assert.match(report.invalidDiagnostic, /unknown_operation/);
+    report.errorSelection = await evaluate("((s) => s.value.slice(s.selectionStart, s.selectionEnd))(document.querySelector('#leselangControlSource'))");
+    assert.equal(report.errorSelection, 'studio.world.absent');
+    assert.match(await evaluate("document.querySelector('#leselangControlStatus').textContent"), /studio\.world\.absent/);
+  } else {
+    assert.match(report.invalidDiagnostic, /leselang_worker_failed/);
+    assert.match(report.invalidDiagnostic, /catalog expression operation signature rejected/);
+  }
+  assert.equal(await evaluate("document.querySelector('#leselangControlSource').value"), invalid);
+  assert.deepEqual(await fingerprints(), before);
   await screenshot('invalid-source-1440.png'); report.steps.push('Invalid native source exposes diagnostics and publishes no proposal or authored-file write.');
 
   const proposalSource = 'fn main(object_id: string, property_path: string, value: string) = studio.property.propose_set(object_id: object_id, property_path: property_path, value: value)';
@@ -171,6 +209,17 @@ try {
     assert.equal(await evaluate("document.querySelector('#leselangControlArguments').value"), parameters);
     assert.equal(await evaluate("document.querySelector('#leselangControlApply').disabled"), false);
     const layout = await evaluate("(() => { const d=document.querySelector('#leselangControlDialog'), r=d.getBoundingClientRect(); return { pageWidth:document.documentElement.scrollWidth, width:innerWidth, left:r.left,right:r.right,dialogClient:d.clientWidth,dialogScroll:d.scrollWidth,button:document.querySelector('#leselangControlApply').textContent}; })()");
+    layout.selects = await evaluate(`[...document.querySelectorAll('.leselang-control-toolbar select')].map(el => {
+      const style = getComputedStyle(el);
+      return { id: el.id, appearance: style.appearance, hasArrow: style.backgroundImage !== 'none',
+        color: style.color, surface: style.backgroundColor, label: el.selectedOptions[0]?.textContent };
+    })`);
+    assert.equal(layout.selects.length, 2);
+    for (const select of layout.selects) {
+      assert.ok(select.label && select.hasArrow, `${language}: visible choice and menu indicator for ${select.id}`);
+      assert.equal(select.appearance, 'none', `${language}: no native light menu surface over the dark input`);
+      assert.notEqual(select.surface, select.color);
+    }
     assert.ok(layout.left >= 0 && layout.right <= 390, `${language}: dialog within viewport`); assert.ok(layout.dialogScroll <= layout.dialogClient + 1, `${language}: no dialog horizontal overflow`); assert.ok(layout.pageWidth <= layout.width, `${language}: no page horizontal overflow`); report.layouts[language] = layout;
     await evaluate("document.querySelector('#leselangControlReview').scrollIntoView({block:'start'})"); await screenshot(`proposal-${language}-390.png`);
   }

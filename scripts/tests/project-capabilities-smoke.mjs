@@ -1,5 +1,6 @@
 // Actual Chrome + HTTP Studio + optional explicit Rust Lese worker. Disposable
 // drama author files only; capability observation itself must perform no writes.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -21,11 +22,11 @@ if (!output.startsWith('/tmp/')) throw Error('Use a new evidence directory under
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use an empty evidence directory.');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex'), json = value => JSON.stringify(value, null, 2) + '\n';
 const cleanups = [], fixture = { after: cleanup => cleanups.push(cleanup) };
-const sourceFiles = ['engine/project-capabilities.mjs', 'engine/studio-modules.mjs', 'engine/world-query.mjs', 'scripts/adapters/node-world-projection.mjs',
+const sourceFiles = editorHostInputs(['engine/project-capabilities.mjs', 'engine/studio-modules.mjs', 'engine/world-query.mjs', 'scripts/adapters/node-world-projection.mjs', 'scripts/adapters/node-world-snapshot.mjs',
   'engine/object-actions.mjs', 'engine/saved-query-data.mjs', 'web/modules/app-object-actions.js', 'web/modules/app-world-browser.js',
   'web/modules/app-runtime.js', 'web/world-browser.css', 'scripts/world.mjs', 'scripts/lib/doc-server-routes.mjs',
   'scripts/lib/leselang-service.mjs', 'engine/leselang-control.mjs', 'engine/leselang-control-manifest.mjs',
-  'web/modules/app-project-capabilities.js', 'web/modules/app-project-settings.js', 'web/editor-layout.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/project-capabilities-smoke.mjs'];
+  'web/modules/app-project-capabilities.js', 'web/modules/app-project-settings.js', 'web/editor-layout.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/project-capabilities-smoke.mjs']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceFiles.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 const report = { startedAt: new Date().toISOString(), status: 'running', node: process.version, checks: [], screenshots: [], errors: [], requests: [], layouts: {}, limitations: [
   'Actual Chrome and local HTTP editor; no installed Tauri, Android or game engine execution claim.',

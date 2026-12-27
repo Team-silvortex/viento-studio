@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash, captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -103,8 +103,7 @@ try {
   for(const actor of deep.fragments[0].actors)actor.groupKey='d15';
   for(const placement of deep.placements)placement.groupIds=Object.fromEntries(deep.fragments[0].groups.map(group=>[group.key,randomUUID()]));
   const deepSource=serialize(deep),deepScene=await create('object.create','documents/scenes/deep-groups.json',deepSource);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, XDG_CACHE_HOME: path.join(temporary, 'cache') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const initial = await sourceTree(root), rejectedBuild = await captureBuildSnapshot(root, scene.objectId), base = await serve(t, appRoot, env);
   assert.equal(rejectedBuild.ok, false); assert.ok(rejectedBuild.diagnostics.some(item => item.code === 'build_scene_format'));

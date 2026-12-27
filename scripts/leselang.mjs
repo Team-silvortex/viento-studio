@@ -6,14 +6,16 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { createWorldCommandService } from './adapters/node-world-commands.mjs';
 import { createFilmEpisodeService } from './lib/film-episode-service.mjs';
+import { createInputActionPublisher, createInputBindingPublisher } from './lib/input-action-publisher.mjs';
+import { createProjectAssemblyDocumentService } from './lib/project-assembly-documents.mjs';
 import { createLeselangService } from './lib/leselang-service.mjs';
-import { createScenePhysics2DCreationService } from './lib/scene-physics2d-creation-service.mjs';
 import { createStudioWorldReadServices } from './lib/studio-world-read-services.mjs';
-import { createSceneAnimationDirectoryService } from './lib/scene-animation-directory-service.mjs';
-import { LESELANG_LIMITS, LESELANG_ACTION_SCOPE, isLeselangFilmScope, isLeselangWorldReadScope } from '../engine/leselang-control.mjs';
+import { LESELANG_WORLD_SCOPES } from '../engine/leselang-scopes.mjs';
+import { LESELANG_LIMITS, LESELANG_ACTION_SCOPE, LESELANG_PROFILE_DRAFT_SCOPE, LESELANG_STATE_SCOPE, isLeselangProposalScope, isLeselangFilmScope, isLeselangWorldReadScope } from '../engine/leselang-control.mjs';
 import { LESELANG_PROGRESS_SCOPE } from '../engine/leselang-progress-control.mjs';
 import { gameProgressIdentity, validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
 import { parseJsonSource } from '../engine/json-source.mjs';
+import { bindGameProgressTransfer } from './adapters/node-game-progress-transfer.mjs';
 import { createGameProgressStore } from './adapters/node-game-progress.mjs';
 import { createLeselangProgressService } from './lib/leselang-progress-service.mjs';
 
@@ -44,13 +46,16 @@ async function runProgress(values, signal) {
   const parsed = parseJsonSource(await readBoundedText(values['progress-profile'], GAME_PROGRESS_LIMITS.fileBytes, 'Progress profile'));
   if (!parsed.ok) throw new Error('Progress profile must be unambiguous JSON.');
   const profile = validateGameProgressProfile(parsed.value), identity = gameProgressIdentity(profile);
-  const store = createGameProgressStore({ profile, ...(values['data-root'] ? { dataRoot: path.resolve(values['data-root']) } : {}) });
+  const dataRoot = values['data-root'] ? path.resolve(values['data-root']) : undefined;
+  const store = createGameProgressStore({ profile, dataRoot });
   const progressQuery = read => (selected, options) => {
     if (!isDeepStrictEqual(selected, identity)) throw new Error('This CLI host exposes only its explicit progress profile.');
     return read(options);
   };
   const queryProgressSnapshot = progressQuery(store.read);
-  const service = createLeselangProgressService({ queryProgressSnapshot,
+  const transfer = values['progress-transfer'];
+  const service = createLeselangProgressService({ queryProgressSnapshot, progressProfile: profile,
+    queryProgressTransfer: transfer === undefined ? undefined : progressQuery(bindGameProgressTransfer({ file: transfer, dataRoot })),
     queryProgressRecovery: progressQuery(store.reviewRecovery), canReadProgress: () => true });
   try {
     if (values.catalog) return await service.catalog({ scope: LESELANG_PROGRESS_SCOPE, identity }, { signal });
@@ -66,42 +71,63 @@ async function runProgress(values, signal) {
   } finally { service.dispose(); }
 }
 
-export async function runLeselang(argv, { signal } = {}) {
-  const { values } = parseArgs({ args: argv, strict: true, options: {
+export async function runLeselang(argv, { signal, requestModel } = {}) {
+  if (argv[0] === 'harness') {
+    const { runLesePropertyHarness } = await import('./lib/leselang-harness-cli.mjs');
+    return runLesePropertyHarness(argv.slice(1), { signal, requestModel, readBoundedText });
+  }
+  const { values, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
     root: { type: 'string' }, source: { type: 'string' }, catalog: { type: 'boolean' },
     arg: { type: 'string', multiple: true }, 'allow-proposals': { type: 'boolean' },
-    scope: { type: 'string' }, 'progress-profile': { type: 'string' }, 'data-root': { type: 'string' }, 'expected-revision': { type: 'string' },
+    scope: { type: 'string' }, 'progress-profile': { type: 'string' }, 'progress-transfer': { type: 'string' }, 'data-root': { type: 'string' }, 'expected-revision': { type: 'string' },
   } });
+  if (values.scope === LESELANG_PROGRESS_SCOPE || values['progress-transfer'] !== undefined) {
+    const selectors = tokens.filter(item => item.kind === 'option' && item.name !== 'arg').map(item => item.name);
+    if (new Set(selectors).size !== selectors.length) throw new Error('Use a single value for each progress option.');
+    if (values['data-root'] === '') throw new Error('Choose an explicit data root or omit --data-root.');
+  }
+  const namedScopes = LESELANG_WORLD_SCOPES.map(item => item.scope);
   if (Boolean(values.catalog) === Boolean(values.source)) {
-    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope object-actions|menu-edit|film|film-motion] | --scope game-progress --progress-profile <absolute profile.json>) (--catalog | --source <program.lese>) [--arg name=value]');
+    throw new Error('Usage: node scripts/leselang.mjs (--root <workspace> [--scope ' + namedScopes.join('|') + '] | --scope game-progress --progress-profile <absolute profile.json> [--progress-transfer <absolute file>]) (--catalog | --source <program.lese>) [--arg name=value]');
   }
   if (values.catalog && (values.arg || values['allow-proposals'])) throw new Error('Catalog does not accept program options.');
   if (values.scope === LESELANG_PROGRESS_SCOPE) return runProgress(values, signal);
   const scopedRead = isLeselangWorldReadScope(values.scope);
+  const proposalScope = isLeselangProposalScope(values.scope);
   if (scopedRead && (values['allow-proposals'] !== undefined || values.catalog && values['expected-revision'] !== undefined)) {
-    const label = isLeselangFilmScope(values.scope) ? 'Film episodes' : values.scope === LESELANG_ACTION_SCOPE ? 'Object action discovery' : 'Menu editing';
+    const label = isLeselangFilmScope(values.scope) ? 'Film episodes' : values.scope === LESELANG_ACTION_SCOPE ? 'Object action discovery'
+      : values.scope === LESELANG_PROFILE_DRAFT_SCOPE ? 'Save profile drafting'
+      : values.scope === LESELANG_STATE_SCOPE ? 'Behavior state editing' : 'Menu editing';
     throw new Error(`${label} is read-only. Only runs accept --expected-revision.`);
   }
-  if (!values.root || !scopedRead && (values.scope !== undefined || values['expected-revision'] !== undefined)
-    || values['progress-profile'] !== undefined || values['data-root'] !== undefined) {
-    throw new Error('Use --root for World control, object-actions, menu-edit, film or film-motion, or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] for independent progress reads.');
+  if (!values.root || !scopedRead && !proposalScope && (values.scope !== undefined || values['expected-revision'] !== undefined)
+    || proposalScope && values.catalog && values['expected-revision'] !== undefined
+    || values['progress-profile'] !== undefined || values['progress-transfer'] !== undefined || values['data-root'] !== undefined) {
+    throw new Error('Use --root for World control, ' + namedScopes.slice(0, -1).join(', ') + ' or ' + namedScopes.at(-1) + ', or --scope game-progress --progress-profile <absolute profile.json> [--data-root <local data>] [--progress-transfer <absolute file>] for independent progress reads.');
   }
   const root = await fs.realpath(path.resolve(values.root));
-  const { queryWorld, behaviorCreation: creation, behaviorReferences: references } = createStudioWorldReadServices(root);
-  const executeWorldCommand = createWorldCommandService(root), animation = createSceneAnimationDirectoryService(root), physics = createScenePhysics2DCreationService(root);
-  const service = createLeselangService({ queryWorld, executeWorldCommand, filmEpisode: createFilmEpisodeService(root),
-    inspectPhysics2DCreation: payload => physics.inspect(payload),
-    inspectBehaviorCreation: payload => creation.inspect(payload), inspectBehaviorReferences: payload => references.inspect(payload), inspectAnimationDirectory: payload => animation.inspect(payload) });
+  const { controls } = createStudioWorldReadServices(root);
+  const service = createLeselangService({ ...controls,
+    executeWorldCommand: createWorldCommandService(root),
+    filmEpisode: createFilmEpisodeService(root),
+    publishInputAction: createInputActionPublisher(root),
+    publishInputBinding: createInputBindingPublisher(root),
+    assemblyDocuments: createProjectAssemblyDocumentService(root),
+  });
   try {
-    if (values.catalog) return await service.catalog(scopedRead ? { scope: values.scope } : {}, { signal });
+    if (values.catalog) return await service.catalog(scopedRead || proposalScope ? { scope: values.scope } : {}, { signal });
     const { source, arguments: arguments_ } = await readProgram(values);
-    const view = await queryWorld({ command: 'world.inspect' });
+    const view = await controls.queryWorld({ command: 'world.inspect' });
     const result = await service.run({ source, arguments: arguments_, expectedWorldId: view.worldId,
       expectedRevision: values['expected-revision'] ?? view.revision,
-      ...(scopedRead ? { scope: values.scope } : { allowProposals: values['allow-proposals'] === true }) }, { signal });
-    // This process has no later apply session. Include an ordinary World request
+      ...(values.scope ? { scope: values.scope } : {}),
+      ...(scopedRead ? {} : { allowProposals: values['allow-proposals'] === true }) }, { signal });
+    // This process has no later apply session. Include the original domain request
     // assembled from verified preview evidence for an explicit separate command.
     const proposals = result.proposals.map(proposal => ({ ...proposal,
+      ...(proposal.inputSelection ? { publisher: 'project-build' } : {}),
+      ...(proposal.inputAction ? { publisher: 'input-action' } : {}),
+      ...(proposal.inputKeyChange ? { publisher: 'input-binding' } : {}),
       applyRequest: service.proposalApplyRequest({ proposalId: proposal.id }) }));
     return { ...result, proposals };
   } finally { service.dispose(); }
@@ -113,7 +139,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
   runLeselang(process.argv.slice(2), { signal: controller.signal }).then(result => {
     console.log(JSON.stringify(result, null, 2));
-    if (result.status && result.status !== 'verified') process.exitCode = 1;
+    const card = process.argv[2] === 'harness' && result.status === 'ready' && result.card;
+    if (result.status && result.status !== 'verified' && !card) process.exitCode = 1;
   }).catch(error => {
     console.error(JSON.stringify({ ok: false, error: error.message, errorCode: error.errorCode || 'leselang_cli_failed', ...error.payload }));
     process.exitCode = 1;

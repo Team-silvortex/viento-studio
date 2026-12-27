@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { captureSceneBehaviorCreateReferences, listSceneBehaviorCreateStringParameters } from '../../engine/scene-behavior-create-references.mjs';
 import { captureSceneBehaviorReferenceDirectory } from '../../engine/scene-behavior-reference-directory.mjs';
 import { inspectSceneBehaviorCreateMenu as inspect, proposeSceneBehaviorCreateMenuTarget as target,
-  proposeSceneBehaviorCreateMenuAppend as append, proposeSceneBehaviorCreateMenuMove as moveItem } from '../../engine/scene-behavior-create-menu.mjs';
+  proposeSceneBehaviorCreateMenuAppend as append, proposeSceneBehaviorCreateMenuButton as editButton,
+  proposeReferencedMenuButton as editSavedButton, proposeSceneBehaviorCreateMenuMove as moveItem } from '../../engine/scene-behavior-create-menu.mjs';
 import { parseJsonSource, locateJsonSource } from '../../engine/json-source.mjs';
 import { proposeSceneBehaviorCreateMenuRecovery as recover } from '../../engine/project-menu-recovery.mjs';
 import { PROJECT_MENU_DEFAULT_ITEMS } from '../../engine/project-menu.mjs';
@@ -209,4 +210,60 @@ test('first-menu paused order admits resume and finish without enabling navigati
   assert.deepEqual(inspect(value).targets, []); assert.equal(inspect(value).canAppend, false);
   assert.equal(decoded(decoded(moveItem({ ...value, itemId: 'exit', direction: 'up' }).content).items_json)[0].id, 'exit');
   rejects(() => append({ ...addition(), ...value }));
+});
+
+
+test('menu actions preserve untouched inner and outer escapes across rows and saved fragments', () => {
+  const encoded = menu().replace('"label":"Exit"', '"labe\\u006c":"Exit"');
+  const before = '\uFEFF{\r\n "x":-0, "title":"🦊", "display_mode":"scene","items_json":'
+    + JSON.stringify(encoded).replaceAll('\\"', '\\u0022') + ', "n":1.00e-1}\r\n';
+  const rename = (text, label) => editButton('label', context({ content: text, itemId: 'finish', label }));
+  const same = rename(before, 'Exit');
+  assert.equal(same.changed, false);
+  assert.equal(same.content, before);
+  const next = rename(before, '回到 "主菜单" \\ 👋');
+  const label = JSON.stringify(JSON.stringify('回到 "主菜单" \\ 👋')).slice(1, -1);
+  assert.equal(next.content, before.replace('\\u0022Exit\\u0022', label));
+  assert.equal(next.selectedId, 'finish');
+  const directory = captureSceneBehaviorReferenceDirectory(raw(), origin().scene.objectId);
+  assert.deepEqual(editSavedButton('label', { catalog: directory, content: before, itemId: 'finish', label: '回到 "主菜单" \\ 👋' }), next);
+  const renamed = rename(before, 'Exit 2');
+  const button = editButton('append', context({ content: renamed.content, itemId: 'reset', label: 'Restart', command: 'restart' }));
+  assert.deepEqual(JSON.parse(decoded(button.content).items_json).at(-1), { id: 'reset', label: 'Restart', command: 'restart', values: {} });
+  assert.equal(editButton('remove', context({ content: button.content, itemId: 'reset' })).content, renamed.content);
+  for (const [itemId, selectedId] of [['go', 'retry'], ['retry', 'finish'], ['finish', 'retry']]) {
+    const removed = editButton('remove', context({ content: before, itemId }));
+    assert.equal(removed.selectedId, selectedId);
+    assert.deepEqual(JSON.parse(decoded(removed.content).items_json), JSON.parse(encoded).filter(item => item.id !== itemId));
+    assert.ok(removed.content.endsWith(', "n":1.00e-1}\r\n'));
+  }
+});
+
+test('paused menus accept only local actions and retain one valid button', () => {
+  const initial = content('[{"id":"finish","label":"Exit","command":"finish"}]', { display_mode: 'paused' });
+  const resume = { itemId: 'resume', label: '继续', command: 'resume' };
+  const withResume = editButton('append', context({ content: initial, ...resume }));
+  assert.deepEqual(JSON.parse(decoded(withResume.content).items_json)[1], { id: 'resume', label: '继续', command: 'resume' });
+  const finished = editButton('remove', context({ content: withResume.content, itemId: 'finish' }));
+  assert.equal(finished.selectedId, 'resume');
+  rejects(() => editButton('remove', context({ content: finished.content, itemId: 'resume' })));
+  rejects(() => editButton('append', context({ ...resume })));
+  for (const bad of [
+    { itemId: 'finish' }, { itemId: 'BAD' }, { command: 'restart' }, { command: 'retry' }, { command: 'scene' },
+    { command: 'unknown' }, { targetSceneId: id(6) }, { label: 'bad\nlabel' }, { label: 'x'.repeat(161) },
+    { catalog: raw() }, { catalog: catalog(false) }, { origin: { ...origin(), baseRevision: rev('c') } },
+  ]) rejects(() => editButton('append', context({ content: initial, ...resume, ...bad })));
+  const full = content(JSON.stringify(Array.from({ length: 8 }, (_, n) => ({ id: 'a' + n, label: 'A', command: 'finish' }))));
+  rejects(() => editButton('append', context({ content: full, ...resume, command: 'finish' })));
+  rejects(() => editButton('remove', context({ itemId: 'absent' })));
+  for (const label of ['', '   ', '\u3000', '\t']) {
+    rejects(() => editButton('label', context({ itemId: 'finish', label })));
+    rejects(() => editButton('append', context({ itemId: 'restart', command: 'restart', label })));
+  }
+  rejects(() => editButton('constructor', context({ itemId: 'finish' })));
+  const accessor = context({ content: initial, ...resume });
+  let reads = 0;
+  Object.defineProperty(accessor, 'label', { get() { reads++; return 'new'; } });
+  rejects(() => editButton('append', accessor));
+  assert.equal(reads, 0);
 });

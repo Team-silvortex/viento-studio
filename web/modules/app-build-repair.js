@@ -6,13 +6,15 @@ import { fetchJsonApiRequest } from './app-services.js';
 
 // A transient return to a diagnostic's original build target. The editor owns
 // source and Save, the Build panel owns the plan and cancellation.
-export function setupBuildRepair({ container, textarea, getContext, openReview, clearDiagnostic }) {
+export function setupBuildRepair({ container, textarea, getContext, openReview, clearDiagnostic, inputRepair }) {
   if (!container || !textarea) return null;
   const document = container.ownerDocument;
   const panel = document.createElement('section');
   panel.id = 'sourceReviewPanel'; panel.hidden = true;
   panel.innerHTML = '<div><strong id="sourceReviewTarget"></strong><p id="sourceReviewStatus" role="status" aria-live="polite"></p></div>'
     + '<button class="doc-btn doc-btn-ghost" id="sourceReviewBack" type="button" hidden></button>'
+    + '<button class="doc-btn" id="sourceReviewAddInput" type="button" hidden></button>'
+    + '<button class="doc-btn" id="sourceReviewFreeInput" type="button" hidden></button>'
     + '<button class="doc-btn" id="sourceReviewReturn" type="button"></button><button class="doc-btn doc-btn-ghost" id="sourceReviewDismiss" type="button"></button>'
     + '<span id="sourceReviewSteps" hidden>'
     + '<span id="sourceProblemSteps" hidden><button type="button" class="doc-btn doc-btn-ghost" id="sourceProblemPrevious" aria-keyshortcuts="Shift+F8"></button>'
@@ -45,7 +47,16 @@ export function setupBuildRepair({ container, textarea, getContext, openReview, 
       button.setAttribute('aria-label', button.title || label);
     }
   }
+  const addInput = el('sourceReviewAddInput'), freeInput = el('sourceReviewFreeInput');
+  let suggested = null;
   function present(view) {
+    const issue = view?.sourceIssue;
+    suggested = issue && (inputRepair?.suggest?.(issue)
+      || inputRepair?.openRemoval && inputRepair.suggestRemoval?.(issue)) || null;
+    addInput.hidden = !suggested || Boolean(suggested.checkpointAction);
+    freeInput.hidden = !suggested?.checkpointAction;
+    addInput.textContent = addInput.hidden ? '' : t('添加动作 {0}（{1}）', suggested.actionName, suggested.key);
+    freeInput.textContent = freeInput.hidden ? '' : t('从 {0} 移除副键 {1}', suggested.actionName, suggested.key);
     panel.hidden = !view?.visible;
     panel.setAttribute('aria-busy', String(Boolean(view?.pending)));
     if (!view) {
@@ -98,11 +109,24 @@ export function setupBuildRepair({ container, textarea, getContext, openReview, 
   previousFile.addEventListener('click', () => session.step(-1, true));
   nextFile.addEventListener('click', () => session.step(1, true));
   backButton.addEventListener('click', () => void session.returnToProblems());
+  function openInputRepair(removing) {
+    const expected = suggested;
+    if (!expected || removing !== Boolean(expected.checkpointAction)) return;
+    session.refresh();
+    if (!suggested || expected.token !== suggested.token || expected.path !== suggested.path
+      || expected.actionName !== suggested.actionName || expected.key !== suggested.key
+      || expected.checkpointAction !== suggested.checkpointAction) return;
+    if (removing) inputRepair.openRemoval(suggested);
+    else inputRepair.open(suggested);
+  }
+  addInput.addEventListener('click', () => openInputRepair(false));
+  freeInput.addEventListener('click', () => openInputRepair(true));
   launch.addEventListener('click', () => void session.recheck());
   dismiss.addEventListener('click', () => { session.clear(); textarea.focus({ preventScroll: true }); });
   onLanguageChange(session.refresh);
   const { begin, refresh, clear, setAvailable, captureSave, saved } = session;
   return Object.freeze({ begin, refresh, clear, setAvailable, captureSave, saved,
+    abandonSave: session.abandonSave,
     revealSteps() {
       if (panel.hidden || reviewSteps.hidden) return;
       const height = container.closest?.('.content-frame')?.clientHeight;

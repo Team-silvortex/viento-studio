@@ -1,5 +1,6 @@
 // Actual Chrome fresh author preflight → exact source repair → Godot build/run.
 // Only disposable author workspaces and a new evidence directory are written.
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -28,7 +29,7 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'Only exact generated state controllers are semantically reviewed. Ordinary scripts, frozen builds and runtime protocol admission retain their existing contracts.'
 ] };
 const sources = ['engine/project-animation-preflight.mjs','engine/animation-state-script-source.mjs','engine/project-animation-states.mjs',
-  'scripts/adapters/node-build-snapshot.mjs','scripts/adapters/node-project-build.mjs','scripts/lib/project-build-service.mjs',
+  ...buildSnapshotFiles,'scripts/adapters/node-project-build.mjs','scripts/lib/project-build-service.mjs',
   'web/modules/app-project-build.js','web/modules/app-project-problems.js','web/i18n/en.js','web/i18n/ja.js',
   'scripts/tests/helpers/project-animation-preflight-fixture.mjs','scripts/tests/project-animation-preflight-smoke.mjs'];
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));

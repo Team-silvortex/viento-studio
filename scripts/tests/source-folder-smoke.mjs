@@ -2,10 +2,12 @@
 // No engine, compiler, external project, or game executable is supplied.
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { sourceCommand } from '../source-folder.mjs';
+import { editorSmokeHost } from './helpers/prepared-editor-runtime.mjs';
 import { sourceFixture } from './helpers/source-folder.mjs';
 import { viewer, wait } from './helpers/source-browser.mjs';
 
+const editor = await editorSmokeHost();
+const { sourceCommand } = await editor.service(new URL('../source-folder.mjs', import.meta.url));
 const cleanup = [], errors = [];
 async function checkReadOnly(f, { open, ready, click, evaluate, text, call }) {
   // Begin with an empty index, then add a source and finally a managed
@@ -126,7 +128,7 @@ async function smoke() {
   assert.equal(await text('#revision'), before);
   await checkReadOnly(f, page);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ browser: (await call('Browser.getVersion')).product, files: 3, selected: 2,
+  console.log(JSON.stringify({ ...await editor.verified(), browser: (await call('Browser.getVersion')).product, files: 3, selected: 2,
     engineCommands: false, sourceInfo: true, proposal: true, previewBeforeWrite: true, replacementFocus: true, retainedComment: true,
     retainedBomAndCrlf: true, undo: true, reopened: true, readOnly: true, emptyFolder: true, managedRoot: true,
     languages: ['en', 'ja', 'zh-CN'] }));

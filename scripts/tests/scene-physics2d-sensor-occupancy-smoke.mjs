@@ -1,5 +1,6 @@
 // Real Godot / ordinary author event / native platform integration. Separate
 // from the default test list; only disposable fixtures and a new proof directory.
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import '../adapters/node-studio-core.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -38,7 +39,7 @@ const sources = ['engine/godot-physics-sensor-occupancy-script.mjs', 'engine/god
   'engine/godot-platform-control-script.mjs', 'engine/script-authoring.mjs', 'engine/project-event-positions.mjs',
   'engine/project-runtime-events.mjs', 'engine/scene-physics2d.mjs', 'scripts/backends/godot4-adapter.mjs',
   'scripts/backends/godot4-physics-platform-control.mjs', 'scripts/backends/godot4/physics-platform-control-helper.gd',
-  'scripts/adapters/node-project-build.mjs', 'scripts/adapters/node-build-snapshot.mjs',
+  'scripts/adapters/node-project-build.mjs', ...buildSnapshotFiles,
   'scripts/adapters/node-backend-project.mjs', 'scripts/adapters/node-backend-project-delivery.mjs',
   'scripts/lib/export-package.mjs', 'scripts/lib/resource-package-reader.mjs', 'scripts/lib/resource-package-transaction.mjs',
   'scripts/tests/helpers/scene-physics2d-sensor-occupancy-author-fixture.mjs', 'scripts/tests/scene-physics2d-sensor-occupancy-smoke.mjs'];

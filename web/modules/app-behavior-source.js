@@ -113,7 +113,9 @@ export function createSceneBehaviorSourceHost({ getState, digest, inspect, inspe
     if (!sceneBehaviorAnimationClipsMatchSource(clips, requested) || !current(owner, animationCurrent)) conflict();
     return clips;
   }
-  async function getReferences(requestedSource, options) {
+  async function getReferences(requestedSource, options, expectedDependencyRevision = null) {
+    if (expectedDependencyRevision !== null && (typeof expectedDependencyRevision !== 'string'
+      || !/^sha256:[a-f0-9]{64}$/.test(expectedDependencyRevision))) conflict();
     const keys = ['sourcePath', 'token', 'baseSourceRevision', 'sourceRevision', 'content'];
     if (!requestedSource || typeof requestedSource !== 'object' || Array.isArray(requestedSource)
       || ![Object.prototype, null].includes(Object.getPrototypeOf(requestedSource))) conflict();
@@ -138,9 +140,19 @@ export function createSceneBehaviorSourceHost({ getState, digest, inspect, inspe
     if (!current(owner, referenceCurrent) || review?.format !== 'viento-behavior-authoring-context' || review.schemaVersion !== 1
       || review.sourcePath !== source.sourcePath || !/^sha256:[a-f0-9]{64}$/.test(review.dependencyRevision)
       || review.scene?.objectId !== inspectSceneBehaviors(source.content).value.sceneObjectId) conflict();
+    if (expectedDependencyRevision !== null && expectedDependencyRevision !== review.dependencyRevision) conflict();
     const scene = { objectId: review.scene.objectId, sourcePath: review.scene.sourcePath, sourceRevision: review.scene.sourceRevision };
     const raw = await inspectReferenceDirectory({ sceneObjectId: scene.objectId, assemblyObjectId });
     if (!current(owner, referenceCurrent)) conflict();
+    // A profile describes a particular saved course and starter. Check both
+    // sides of the directory read, even before a first draft is submitted.
+    if (expectedDependencyRevision !== null) {
+      const latest = await inspect({ sourcePath: source.sourcePath, content: source.content });
+      if (!current(owner, referenceCurrent) || latest?.dependencyRevision !== expectedDependencyRevision
+        || latest.format !== review.format || latest.schemaVersion !== review.schemaVersion || latest.sourcePath !== source.sourcePath
+        || latest.scene?.objectId !== scene.objectId || latest.scene.sourceRevision !== scene.sourceRevision
+        || latest.scene.sourcePath !== scene.sourcePath) conflict();
+    }
     const references = captureSceneBehaviorReferences(source, raw, scene);
     if ((references.selectedAssembly?.objectId ?? null) !== assemblyObjectId
       || !sceneBehaviorReferencesMatchSource(references, requested) || !current(owner, referenceCurrent)) conflict();

@@ -7,6 +7,8 @@ import { canonicalJson } from '../../engine/world-projection.mjs';
 import { buildTargetIdentity, scenePlans, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
 import { createSceneRuntimeObservation } from '../../engine/scene-runtime-query.mjs';
 import { createProjectRuntimeObservation } from '../../engine/project-runtime-query.mjs';
+import { PLAYTEST } from '../../engine/project-playtest.mjs';
+import { stageProjectPlaytest, runPlaytestWindow, finalizePlaytest } from './node-project-playtest.mjs';
 import { createProjectCausalAnchors } from '../../engine/project-causal-anchors.mjs';
 import { validateProjectPhysics2DObservation } from '../../engine/project-physics2d-trace.mjs';
 import { validateProjectPhysics2DInputReplay } from '../../engine/project-physics2d-input-replay.mjs';
@@ -215,12 +217,14 @@ function captureProgressConfiguration(input) {
   let value;
   try { value = copyProjectRuntimeData(input); } catch { throw buildError('game_progress_runtime_invalid', 'Expected a trusted progress profile and optional external data root.'); }
   if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, 'profile')
-    || Object.keys(value).some(key => !['profile', 'dataRoot'].includes(key))) throw buildError('game_progress_runtime_invalid', 'Expected a trusted progress profile and optional external data root.');
+    || Object.hasOwn(value, 'expectedRevision') && value.expectedRevision !== null
+      && (typeof value.expectedRevision !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(value.expectedRevision))
+    || Object.keys(value).some(key => !['profile', 'dataRoot', 'expectedRevision'].includes(key))) throw buildError('game_progress_runtime_invalid', 'Expected a trusted progress profile and optional external data root.');
   const profile = validateGameProgressProfile(value.profile), dataRoot = Object.hasOwn(value, 'dataRoot') ? value.dataRoot : appStoragePaths().dataRoot;
   if (typeof dataRoot !== 'string' || !path.isAbsolute(dataRoot) || path.resolve(dataRoot) !== dataRoot) throw buildError('game_progress_runtime_invalid', 'Progress data must use an absolute normalized external root.');
-  return Object.freeze({ profile, dataRoot });
+  return Object.freeze({ profile, dataRoot, ...(Object.hasOwn(value, 'expectedRevision') ? { expectedRevision: value.expectedRevision } : {}) });
 }
-async function assertProgressLocation(configuration, protectedRoots) {
+export async function assertProgressLocation(configuration, protectedRoots) {
   const namespace = path.join(configuration.dataRoot, 'game-progress'), physical = await physicalDestination(namespace);
   if (physical !== namespace) throw buildError('game_progress_runtime_location', 'Progress storage must use a physical external directory.');
   for (const root of protectedRoots) {
@@ -231,7 +235,7 @@ async function assertProgressLocation(configuration, protectedRoots) {
 }
 
 export async function runProjectBuild({ buildDirectory, godot, tool = godot, backendId,
-  backendRegistry = createExecutionBackendRegistry(), signal, timeoutMs = 30000, headless = true, smoke = true, capture = false,
+  backendRegistry = createExecutionBackendRegistry(), signal, playtest = false, timeoutMs = playtest ? PLAYTEST.timeoutMs : 30000, headless = true, smoke = true, capture = false,
   controlProgram: inputControlProgram, physicsControlProgram: inputPhysicsControlProgram, physicsReplayCase: inputPhysicsReplayCase, physicsReplaySceneId, runtimeCase: inputRuntimeCase, runtimeCaseSceneId, expectedBuildId, expectedSnapshotId, gameProgress: inputGameProgress, onProgress = () => {} }) {
   let sessionDirectory, record, plan, runtimeCasePlan, frozenSourceDocuments, observation, controlProgram, physicsControlProgram, physicsReplayCase, runtimeCase, physicsReader, runtimeReader, traceReader;
   let physicsReplayObserved = false, gameProgress = null, progressService = null, progressRuntimeActive = false;
@@ -248,6 +252,13 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     return { runtime, ...(causalAnchors ? { causalAnchors } : {}) };
   };
   try {
+    if (typeof playtest !== 'boolean' || playtest && (headless !== false || smoke !== false || capture !== false
+      || inputControlProgram !== undefined || inputPhysicsControlProgram !== undefined || inputPhysicsReplayCase !== undefined
+      || physicsReplaySceneId !== undefined || runtimeCaseSceneId !== undefined
+      || inputRuntimeCase !== undefined || inputGameProgress !== undefined || !Number.isSafeInteger(timeoutMs)
+      || timeoutMs <= 0 || timeoutMs > PLAYTEST.timeoutMs)) {
+      throw buildError('runtime_playtest_mode', 'Playtests require an interactive window without replay, capture or progress storage.');
+    }
     gameProgress = captureProgressConfiguration(inputGameProgress);
     if (gameProgress && (smoke !== false || capture !== false || backendId !== undefined && backendId !== DEFAULT_EXECUTION_BACKEND
       || inputControlProgram !== undefined || inputPhysicsControlProgram !== undefined || inputPhysicsReplayCase !== undefined || inputRuntimeCase !== undefined)) {
@@ -286,6 +297,9 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     const frozen = await readFrozenProjectBuild(buildDirectory, { backendId, backendRegistry, signal });
     buildDirectory = frozen.buildDirectory; plan = frozen.plan;
     const { build, snapshot, adapter } = frozen;
+    if (playtest && (plan.kind !== 'project' || !adapter.preparePlaytest || !build.executionAdapter)) {
+      throw buildError('runtime_playtest_unsupported', 'Playtests require an eligible frozen project assembly.');
+    }
     if (gameProgress) {
       if (plan.kind !== 'project' || adapter.descriptor.id !== DEFAULT_EXECUTION_BACKEND) throw buildError('game_progress_runtime_unsupported', 'Player progress requires a frozen Godot project assembly.');
       if (gameProgress.profile.gameId !== plan.projectId || gameProgress.profile.assemblyId !== plan.assembly.objectId) {
@@ -374,7 +388,7 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     aborted(signal);
     // Runtime identities and navigation come only from the revalidated frozen
     // plan. No process frame can introduce an object or author location.
-    observation = plan.kind === 'project' ? createProjectRuntimeObservation(plan, { protocolVersion: build.backend.protocolVersion, allowSceneRestart: build.backend.capabilities.includes('project.scene-restart'), ...(controlProgram ? { controlProgram } : {}) })
+    observation = playtest ? null : plan.kind === 'project' ? createProjectRuntimeObservation(plan, { protocolVersion: build.backend.protocolVersion, allowSceneRestart: build.backend.capabilities.includes('project.scene-restart'), ...(controlProgram ? { controlProgram } : {}) })
       : createSceneRuntimeObservation(plan, { ...(controlProgram ? { controlProgram } : {}) });
     const sessions = await resolveContainedPath(buildDirectory, path.join(buildDirectory, 'sessions'), { allowMissing: true });
     await fs.mkdir(sessions, { recursive: true });
@@ -382,8 +396,8 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     await fs.mkdir(sessionDirectory, { mode: 0o700 });
     record = { format: 'viento-runtime-session', schemaVersion: 1, sessionId, buildId: build.buildId,
       snapshotId: build.snapshotId, backendId: build.backend.id, executionAdapter, tool: build.tool,
-      mode: headless ? 'headless-logic' : 'window-preview', smoke, status: 'starting', events: [], diagnostics: [], phases: [],
-      runtime: observation.snapshot(),
+      mode: playtest ? 'playtest' : headless ? 'headless-logic' : 'window-preview', smoke, status: 'starting', events: [], diagnostics: [], phases: [],
+      runtime: observation?.snapshot() ?? null,
       ...(plan.kind === 'project' ? { target: { kind: 'project', objectId: plan.assembly.objectId, entrySceneId: plan.entrySceneId } } : {}),
       ...(controlProgram ? { control: { program: controlProgram, sha256: `sha256:${buildHash(canonicalJson(controlProgram))}`, samples: [] } } : {}),
       ...(physicsControlProgram ? { physicsControl: { program: physicsControlProgram, sha256: `sha256:${buildHash(canonicalJson(physicsControlProgram))}`, complete: false } } : {}),
@@ -391,7 +405,8 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
         evaluation: { status: 'incomplete', checks: [] } } } : {}),
       ...(runtimeCase ? { verification: { definition: runtimeCase, sha256: `sha256:${buildHash(canonicalJson(runtimeCase))}`,
         evaluation: evaluateRuntimeCase(runtimeCasePlan, runtimeCase, [], { complete: false }) } } : {}) };
-    const initialRuntime = captureRuntime();
+    if (playtest) await stageProjectPlaytest({ adapter, generated, bytes, record, signal });
+    const initialRuntime = playtest ? { phase: 'preparing' } : captureRuntime();
     await saveRecord(sessionDirectory, 'session.json', record);
     publish({ ...initialRuntime, ...(record.verification ? { verification: record.verification } : {}) });
     const project = path.join(sessionDirectory, 'project'); await fs.mkdir(project);
@@ -401,11 +416,15 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
     }
     for (const phase of adapter.runtimePhases) {
       publish({ phase });
-      const result = await adapter.executePhase({ phase, tool: identifiedTool, directory: project, signal, timeoutMs, targetKind: plan.kind, onOutput: output => publish({ output }) });
+      const result = await adapter.executePhase({ phase, tool: identifiedTool, directory: project, signal,
+        timeoutMs: playtest ? Math.min(30000, timeoutMs) : timeoutMs, targetKind: plan.kind, onOutput: output => publish({ output }) });
       record.phases.push({ phase, ...result }); record.diagnostics.push(...executionPhaseDiagnostics(adapter, result, plan));
       if (record.diagnostics.length) break;
     }
-    if (!record.diagnostics.length) {
+    if (!record.diagnostics.length && playtest) {
+      await runPlaytestWindow({ adapter, plan, record, directory: project, tool: identifiedTool, timeoutMs, signal, publish,
+        start: () => saveRecord(sessionDirectory, 'session.json', record) });
+    } else if (!record.diagnostics.length) {
       const physicsExpected = smoke === true && plan.kind === 'project' && generated.backend.capabilities.includes('physics.observe2d');
       // Project completion is held until EOF and a successful process exit, so
       // later malformed frames cannot publish a completed project lifecycle.
@@ -467,7 +486,9 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
       publish({ phase: 'starting' });
       if (gameProgress) {
         await assertProgressLocation(gameProgress, [buildDirectory, sessionDirectory, projectBuildCacheRoot()]);
+        const preview = Object.hasOwn(gameProgress, 'expectedRevision');
         progressService = await startGameProgressRuntimeService({ ...gameProgress, signal,
+          ...(preview ? { onReceipts: receipts => publish({ previewProgressReceipts: receipts }) } : {}),
           captureSelectedState: async (inputAnchor, { signal: requestSignal } = {}) => {
             const anchor = validateGameProgressRuntimeAnchor(inputAnchor), deadline = performance.now() + 1500;
             for (;;) {
@@ -489,6 +510,7 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
             }
           } });
         record.progress = { identity: gameProgressIdentity(gameProgress.profile), initial: progressService.snapshot, receipts: [] };
+        if (preview) publish({ previewProgressReceipts: [] });
       }
       progressRuntimeActive = true;
       let result;
@@ -629,10 +651,15 @@ export async function runProjectBuild({ buildDirectory, godot, tool = godot, bac
 
   const diagnosticSources = scenePlans(plan).flatMap(scene => [...(scene.behaviors ? [scene.behaviors.manifest.objectId, ...scene.behaviors.sources.map(source => source.objectId)] : []), ...(scene.animation ? [scene.animation.manifest.objectId] : []), ...(scene.physics ? [scene.physics.manifest.objectId] : [])]);
   if (diagnosticSources.length) record.diagnostics = attachFrozenDiagnosticSources(record.diagnostics, frozenSourceDocuments, diagnosticSources);
+  if (playtest) finalizePlaytest(record, signal);
   if (physicsReplayCase) await commitPhysicsCaseRecord(sessionDirectory, record, signal, plan);
   else await saveRecord(sessionDirectory, 'session.json', record);
   // Final record persistence is the case commit point. Cancellation during
   // that awaited write must not leave a passed disk record behind.
+  if (playtest && signal?.aborted && record.status !== 'cancelled') {
+    finalizePlaytest(record, signal);
+    await saveRecord(sessionDirectory, 'session.json', record);
+  }
   if (runtimeCase && signal?.aborted && record.status === 'succeeded') {
     record.status = 'cancelled'; record.diagnostics.push(diagnostic(buildError('runtime_cancelled', 'Runtime cancelled.'), plan));
     record.verification.evaluation = evaluateRuntimeCase(runtimeCasePlan, runtimeCase, record.control.samples, { complete: false });

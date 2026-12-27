@@ -1,3 +1,5 @@
+import { compileSelector, firstDescendant, allDescendants } from './helpers/dialog-selectors.mjs';
+import { loadDialogModule } from './helpers/dialog-module.mjs';
 import { extractPayloadErrorMessage, requestAttempt } from '../../engine/editor-request-errors.mjs';
 import { loadDocTransport } from './doc-transport-harness.mjs';
 import { initialDocumentType, documentTypeChoices } from '../../web/modules/document-type-choices.js';
@@ -15,6 +17,7 @@ import { setupSceneBehaviorCreateReferences } from '../../web/modules/app-scene-
 import { setupSceneBehaviorCreateParameters } from '../../web/modules/app-scene-behavior-create-parameters.js';
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
 import { reviewSceneBehaviorCreateParameters, proposeSceneBehaviorCreateParameters, applySceneBehaviorCreateParameterSources } from '../../engine/scene-behavior-create-parameters.mjs';
+import { setupSceneBehaviorStateValues } from '../../web/modules/app-scene-behavior-state-values.js';
 import { setupSceneBehaviorMenuTargets } from '../../web/modules/app-scene-behavior-menu-targets.js';
 import { validateProjectPauseObservation } from '../../engine/project-pause-observation.mjs';
 import { proposeSceneBehaviorBindingCopy } from '../../engine/scene-behavior-binding-copy.mjs';
@@ -36,6 +39,7 @@ import { supportsStudioCoreAnimationStateConditions, supportsStudioCoreAnimation
 import { setupAnimationStateGraph } from '../../web/modules/app-animation-state-graph.js';
 import { createAnimationStateGraph, layoutAnimationStateGraph } from '../../engine/animation-state-graph.mjs';
 import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '../../engine/scene-animation-sprite-layout.mjs';
+import { PLAYER_KIND, PLAYER_TARGET, PLAYER_KIT, PLAYER_PROFILE, playerFileName, playerSource, validatePlayerReceipt } from '../../engine/standalone-player.mjs';
 import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 import { filterProjectProblems } from '../../engine/project-problems.mjs';
 import { createSceneAuthoringWorkflow } from '../../engine/scene-authoring-workflow.mjs';
@@ -93,6 +97,10 @@ function parameterCreationFixture(options) {
 // Event-capable DOM fixture for the real dialog controllers. It reads their
 // actual markup; layout and rendering remain covered by the native smoke test.
 class DialogElement extends Element {
+  get nextElementSibling() {
+    const siblings = this.parentElement?.children;
+    return siblings?.[siblings.indexOf(this) + 1] ?? null;
+  }
   get lastElementChild() { return this.children.at(-1) || null; }
   constructor(tag, document) {
     super(tag);
@@ -138,20 +146,9 @@ class DialogElement extends Element {
   replaceChildren(...children) { this.children = []; this.text = ''; this.append(...children); }
   remove() { this.parentElement.children = this.parentElement.children.filter((child) => child !== this); }
   contains(node) { return node === this || this.children.some((child) => child.contains(node)); }
-  matches(selector) {
-    const tag = selector.match(/^[\w-]+/)?.[0];
-    const id = selector.match(/#([\w-]+)/)?.[1];
-    const classes = [...selector.matchAll(/\.([\w-]+)/g)].map((match) => match[1]);
-    return (!tag || this.tagName === tag.toUpperCase()) && (!id || this.id === id)
-      && classes.every((name) => this.classList.contains(name))
-      && (!selector.includes(':checked') || this.checked)
-      && [...selector.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, name, value]) => value === undefined ? this.getAttribute(name) !== null : this.getAttribute(name) === value);
-  }
-  querySelectorAll(selector) {
-    return this.children.flatMap((child) => [
-      ...(selector.split(',').some((part) => child.matches(part.trim())) ? [child] : []), ...child.querySelectorAll(selector),
-    ]);
-  }
+  matches(selector) { return compileSelector(selector)(this); }
+  querySelector(selector) { return firstDescendant(this, compileSelector(selector)); }
+  querySelectorAll(selector) { return allDescendants(this, compileSelector(selector)); }
   addEventListener(type, listener) { if (!this.listeners.has(type)) this.listeners.set(type, []); this.listeners.get(type).push(listener); }
   removeEventListener(type, listener) { this.listeners.set(type, (this.listeners.get(type) || []).filter((item) => item !== listener)); }
   dispatch(type, properties = {}) {
@@ -215,6 +212,8 @@ export async function dialogHarness(module, overrides = {}) {
     validateProjectPhysics2DReplayCase: value => validateProjectPhysics2DReplayCase(JSON.parse(JSON.stringify(value))),
     validateProjectPhysics2DInputReplay: value => validateProjectPhysics2DInputReplay(JSON.parse(JSON.stringify(value))),
     captureSceneAnimationSpriteLayout: value => captureSceneAnimationSpriteLayout(JSON.parse(JSON.stringify(value))), scenePreviewImageDimensions,
+    PLAYER_KIND, PLAYER_TARGET, PLAYER_KIT, PLAYER_PROFILE, playerFileName, playerSource,
+    validatePlayerReceipt: (value, source) => validatePlayerReceipt(JSON.parse(JSON.stringify(value)), source),
     backendProjectSourceIdentity: value => backendProjectSourceIdentity(JSON.parse(JSON.stringify(value))),
     // Browser modules share a realm. This VM fixture transports catalog/source
     // JSON DTOs into the host-imported workflow realm at injected port returns.
@@ -236,6 +235,14 @@ export async function dialogHarness(module, overrides = {}) {
     clearTimeout: (id) => timers.delete(id),
     proposeSceneBehaviorBindingCopy: value => proposeSceneBehaviorBindingCopy(JSON.parse(JSON.stringify(value))),
     setupSceneBehaviorMenuTargets,
+    setupSceneBehaviorStateValues: options => {
+      const scripts = new WeakMap();
+      return setupSceneBehaviorStateValues({ ...options, getContext() {
+        const context = options.getContext(), script = context.script;
+        if (script && !scripts.has(script)) scripts.set(script, parameterData(script));
+        return { ...context, script: script ? scripts.get(script) : script };
+      } });
+    },
     setupSceneBehaviorCreateMenu: options => {
       const sources = new WeakMap();
       return setupSceneBehaviorCreateMenu({ ...options,
@@ -303,7 +310,19 @@ export async function dialogHarness(module, overrides = {}) {
   }
   if (module === 'app-input-map') {
     const { reviewInputMap } = await import('../../engine/editor-input-map.mjs');
+    const { replaceInputKey, otherInputActions } = await import('../../engine/input-map-source.mjs');
+    const { suggestInputAction } = await import('../../engine/input-map-action.mjs');
+    const { changedInputKeys, planBindingChange } = await import('../../engine/input-map-bindings.mjs');
+    const { CHECKPOINT_INPUT_ACTIONS, checkpointInputMapping, checkpointConflictBinding } = await import('../../engine/checkpoint-input.mjs');
+    Object.assign(runtime, { replaceInputKey, otherInputActions, suggestInputAction, changedInputKeys, planBindingChange,
+      CHECKPOINT_INPUT_ACTIONS, checkpointInputMapping, checkpointConflictBinding });
     runtime.reviewInputMap = (owner, fields) => reviewInputMap(owner, JSON.parse(JSON.stringify(fields)));
+  }
+  if (module === 'app-project-build' || module === 'app-leselang-control') {
+    runtime.profileIssueKey = (await import('../../web/modules/progress-profile-feedback.js')).profileIssueKey;
+  }
+  if (module === 'app-project-assembly' || module === 'app-leselang-control') {
+    runtime.renderInputImpact = (await import('../../web/modules/input-impact-view.js')).renderInputImpact;
   }
   if (module === 'app-project-assembly') {
     const { createProjectAssemblyReturn } = await import('../../engine/project-assembly-return.mjs');
@@ -334,6 +353,13 @@ export async function dialogHarness(module, overrides = {}) {
     vm.runInContext(`(() => { ${capabilities}\nglobalThis.setupProjectCapabilities = setupProjectCapabilities; })()`, runtime);
   }
   if (module === 'app-world-browser') {
+    runtime.visitPropertyEdit = (await import('../../engine/world-property-session.mjs')).visitPropertyEdit;
+    runtime.MAX_PROPERTY_VALUE_LENGTH = (await import('../../engine/world-command-contract.mjs')).MAX_PROPERTY_VALUE_LENGTH;
+    runtime.DRAFT_LIMITS = (await import('../../engine/leselang-property-draft.mjs')).DRAFT_LIMITS;
+    runtime.leselangTextIssue = (await import('../../engine/leselang-values.mjs')).leselangTextIssue;
+    await loadDialogModule(runtime, new URL('../../web/modules/world-property-comparison.js', import.meta.url), ['showPropertyChange', 'propertyValueCell', 'propertyWhitespace', 'setupComparisonPane', 'revealChange']);
+    await loadDialogModule(runtime, new URL('../../web/modules/world-property-suggestion.js', import.meta.url), ['setupPropertySuggestion']);
+    await loadDialogModule(runtime, new URL('../../web/modules/world-property-editor.js', import.meta.url), ['mountPropertyEditor']);
     const authoring = (await fs.readFile(new URL('../../web/modules/app-world-scene-authoring.js', import.meta.url), 'utf8'))
       .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
     vm.runInContext(authoring, runtime);
@@ -371,6 +397,38 @@ export async function dialogHarness(module, overrides = {}) {
     }
   }
   if (module === 'app-project-build') {
+    Object.assign(runtime, { TextDecoder, crypto: globalThis.crypto }, await import('../../engine/project-progress-preview.mjs'),
+      await import('../../engine/progress-profile-plan.mjs'),
+      await import('../../engine/game-progress-transfer.mjs'), await import('../../engine/project-progress-transfer.mjs'),
+      await import('../../engine/project-progress-task.mjs'), await import('../../engine/project-progress-recovery.mjs'));
+    const recoveryView = (await fs.readFile(new URL('../../web/modules/app-project-progress-recovery.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(`(() => { ${recoveryView}\nglobalThis.setupProjectProgressRecovery = setupProjectProgressRecovery; })()`, runtime);
+    const desktopProgressView = await fs.readFile(new URL('../../web/modules/desktop-progress-export.js', import.meta.url), 'utf8');
+    vm.runInContext(desktopProgressView.replace('export function saveDesktopProgress', 'function saveDesktopProgress'), runtime);
+    const transferView = (await fs.readFile(new URL('../../web/modules/app-project-progress-transfer.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(`(() => { ${transferView}\nglobalThis.setupProjectProgressTransfer = setupProjectProgressTransfer; })()`, runtime);
+    const profileView = (await fs.readFile(new URL('../../web/modules/app-progress-profile.js', import.meta.url), 'utf8'))
+      .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
+    vm.runInContext(`(() => { ${profileView}\nglobalThis.setupProgressProfileSource = setupProgressProfileSource; })()`, runtime);
+    Object.assign(runtime, await import('../../web/modules/project-build-labels.js'),
+      await import('../../engine/project-replay-scope.mjs'));
+    runtime.scoreProjectPhysics2DChecks = (await import('../../engine/project-physics2d-replay-case.mjs')).scoreProjectPhysics2DChecks;
+    await loadDialogModule(runtime, new URL('../../engine/project-physics2d-replay-review.mjs', import.meta.url),
+      ['reviewPhysicsReplayCase', 'samplePhysicsReplayCase']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-progress.js', import.meta.url),
+      ['setupProjectProgressPreview', 'progressMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-playtest.js', import.meta.url),
+      ['renderProjectPlaytest', 'playtestMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-control.js', import.meta.url),
+      ['setupProjectControl', 'controlEditorMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-physics-replay.js', import.meta.url),
+      ['setupProjectPhysicsReplay', 'physicsReplayMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-runtime-case.js', import.meta.url),
+      ['setupProjectRuntimeCase', 'runtimeCaseMarkup', 'runtimeCaseResultMarkup']);
+    await loadDialogModule(runtime, new URL('../../web/modules/app-project-run-inputs.js', import.meta.url),
+      ['setupProjectRunInputs', 'runInputMarkup']);
     const outputController = (await fs.readFile(new URL('../../web/modules/app-project-job-output.js', import.meta.url), 'utf8'))
       .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '').replace('t = translate', 't = globalThis.t');
     vm.runInContext(`(() => { ${outputController}\nglobalThis.setupProjectJobOutput = setupProjectJobOutput; })()`, runtime);

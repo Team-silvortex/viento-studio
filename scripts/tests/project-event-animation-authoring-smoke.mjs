@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { readRegistry } from '../lib/workspace.mjs';
@@ -47,9 +47,7 @@ try {
   animation.schemaVersion=3;animation.clips=[{id:'77777777-7777-4777-8777-000000000001',name:'Idle / 待機',startSeconds:0,endSeconds:1,loop:true},{id:'77777777-7777-4777-8777-000000000002',name:'Attack / 攻撃',startSeconds:.5,endSeconds:2,loop:false}];await fs.writeFile(animationFile,JSON.stringify(animation,null,2)+'\n');
   let scriptId;
   const manifestPath = 'documents/behaviors/demo.json', manifestFile = path.join(root, manifestPath);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root,
- XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   const rebuilt = await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env }); assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt));
   const initial = await authorTree(root), base = await serve(fixture, appRoot, env), readSource = () => fs.readFile(manifestFile, 'utf8');
   const state = async () => { const response = await fetch(`${base}/api/project-build`).then(value => value.json()); return response.data || response; };

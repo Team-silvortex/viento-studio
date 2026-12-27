@@ -1,0 +1,1862 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-26T16:13:10.367Z",
+  "node": "v24.21.0",
+  "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "importer": "sha256:41a27b7716619906b5bc0909055d97406ec87603e5acb938be726cad26c99b16",
+  "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+  "sources": {
+    "scripts/tests/helpers/topdown-progress-input.py": "sha256:8c761864f42f9600f3f48c21a9b600197ca6edec10c8ea985289ba580cd4cc47",
+    "scripts/tests/helpers/hosted-progress-window.mjs": "sha256:b2dd09f93ad8c4131fdcab8083a583f749988df4e53af4fec6b637e651ca4fb6",
+    "scripts/tests/checkpoint-progress-native-smoke.mjs": "sha256:72210f36d205e058dac3574d698b57bab08018303546c509db80eb510c0f2e31",
+    "scripts/tests/checkpoint-progress-smoke.mjs": "sha256:3e015beda53d98176b3694c1c61e64188544d32b12f505f2532ffea6049a2a91",
+    "scripts/project-build.mjs": "sha256:52b3f6821403c0da9a0d394943f5d2a5fb99f36866e03c0e060c83010d6a7d78",
+    "scripts/lib/game-progress-runtime-service.mjs": "sha256:5b1502335aea362f7e8c0f0f82d26d65e3fbbbafb2cd35618e494e09330d6c40",
+    "scripts/adapters/node-game-progress.mjs": "sha256:bd59afaae380619236c95678b98755390efef35cbc83a146bd6f4bb48edeeb3e",
+    "scripts/adapters/node-game-progress-journal.mjs": "sha256:5e04e67495d3354c408fa7ea089d1a95423a65ef37a11434dcb520d2e125ea8b",
+    "scripts/game-progress.mjs": "sha256:13014fc64c97b0350cac896b91b9c7dd9beac0c78a704d5a94e249096ebdd41c",
+    "scripts/backends/godot4/progress-runtime.gd": "sha256:de619ff73a65b13aa814ba98f2472206b6527e89bc34ed174a10c5f4c790a13d",
+    "scripts/backends/godot4/progress-transport.gd": "sha256:ee48cb11ed3feb72f4f560c5ee4158f8e637b3efe726e82170f6d8d933cb6004",
+    "engine/godot-checkpoint-progress-script.mjs": "sha256:970139a5df763159934da6a05cc5dd4f2e683d3bea83c918f704ea947db22415",
+    "engine/checkpoint-progress.mjs": "sha256:2c98a4d6a684252c705da61430a9d7e5a2a13cc7dc84c847b1be596960fb96f9",
+    "engine/game-progress.mjs": "sha256:94d62abb0a4c39b68ef0204597ab64b7482092d47c621a7d4618da6b9c722b93",
+    "scripts/lib/leselang-service.mjs": "sha256:427bb3365b68dba7508ca2f29b724f1134ab73e1ecb3b83d789e02ca99593e24",
+    "scripts/lib/leselang-progress-service.mjs": "sha256:db7c0d92ded94cb3be28a3b12384b545d2715424908e69841b4a72d136b9a680"
+  },
+  "archive": {
+    "file": "Sky Crossing - Second Chance.viento.zip",
+    "sha256": "sha256:89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+    "bytes": 46410
+  },
+  "original": {
+    "file": "Sky Crossing - Second Chance.viento.zip",
+    "sha256": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+    "bytes": 42296
+  },
+  "changed": [
+    "documents/behaviors/course.json",
+    "documents/inputs/checkpoint.json",
+    "documents/projects/crossing.json",
+    "documents/scripts/checkpoint.txt",
+    "metadata/documents/77ee2243-222f-4360-a683-a8291f7a9180.json",
+    "metadata/documents/c75a3b45-4fe7-468b-b11d-d4f306129e63.json",
+    "metadata/documents/fe11fa49-d13f-4534-8d59-d620578039e1.json"
+  ],
+  "profile": {
+    "format": "viento-game-progress-profile",
+    "schemaVersion": 1,
+    "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+    "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+    "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+    "contentVersion": 1,
+    "keys": [
+      "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+      "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths"
+    ]
+  },
+  "runs": [
+    {
+      "name": "first",
+      "sessionId": "b9a5eabb-6759-4568-bced-ffc33d4ec897",
+      "input": [
+        {
+          "wait": 500
+        },
+        "start.png",
+        {
+          "key": "s",
+          "ms": 110
+        },
+        {
+          "key": "c",
+          "ms": 110
+        },
+        {
+          "key": "Right",
+          "ms": 790
+        },
+        "active.png",
+        {
+          "chord": [
+            "Control_L",
+            "s"
+          ],
+          "ms": 90
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "saved.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "missing",
+          "revision": null,
+          "generation": null,
+          "entries": [],
+          "diagnostics": [
+            {
+              "code": "game_progress_missing",
+              "message": "No saved progress exists for this slot."
+            }
+          ]
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "saved",
+            "revision": "sha256:0913990755497acbba4c5715597b0de2c964f53c75212e995d1c710aca8741e4"
+          }
+        ]
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "saved",
+        "health": 1
+      },
+      "position": [
+        292.33319091796875,
+        419.99969482421875
+      ],
+      "events": [
+        "hazard.entered",
+        "health.hurt",
+        "course.checkpoint"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "health",
+          "value": 1,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "pending",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "saved",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        }
+      ],
+      "captures": {
+        "start.png": "sha256:c9540dad668979aefe98d64aeb23be427d312ffaa3a5415daf7d72a3db533a3d",
+        "active.png": "sha256:64cac4c74e168d391ed8e83e1b2ebf00c083488446755330f4bff4a4a1f1ac14",
+        "saved.png": "sha256:1afe8974acfd646173562cc31ca8046b09100057ea949e21ad0ba40ac0a190aa"
+      }
+    },
+    {
+      "name": "continue",
+      "sessionId": "f95ce682-0e47-4bf5-a19f-d5605a99eb2f",
+      "input": [
+        {
+          "wait": 500
+        },
+        "continue-prompt.png",
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        {
+          "key": "c",
+          "ms": 110
+        },
+        "continued.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:0913990755497acbba4c5715597b0de2c964f53c75212e995d1c710aca8741e4",
+          "generation": 1,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 0,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "continued",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 0,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "continue-prompt.png": "sha256:580f337b7882e1c2f05f73dc03c5d3590e0ae78d56b64dc68481d0f998149d27",
+        "continued.png": "sha256:f4b98912185d52c03df43ad75135ea488c740c8167df1c55817e1eba407cceda"
+      }
+    },
+    {
+      "name": "fall",
+      "sessionId": "62331379-2a8a-4a07-aa20-0ba36f6815ca",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        {
+          "key": "Right",
+          "ms": 510
+        },
+        {
+          "wait": 960
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "saved-fall.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:0913990755497acbba4c5715597b0de2c964f53c75212e995d1c710aca8741e4",
+          "generation": 1,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "saved",
+            "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6"
+          }
+        ]
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 1,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "saved",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn",
+        "course.death",
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 0,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 7,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 1,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 8,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 9,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 10,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "pending",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 11,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "saved",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        }
+      ],
+      "captures": {
+        "saved-fall.png": "sha256:44635acf76c03bdb3b338b93ca909bc6279abbdaac2b1293d5362125b9eaa8cb"
+      }
+    },
+    {
+      "name": "fresh",
+      "sessionId": "cb3a68af-2881-4012-839d-fb089f340211",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "s",
+          "ms": 110
+        },
+        "fresh-start.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6",
+          "generation": 2,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "health": 2
+      },
+      "position": [
+        120,
+        419.99969482421875
+      ],
+      "events": [],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        }
+      ],
+      "captures": {
+        "fresh-start.png": "sha256:87d74d616fa691fdc243b47229793b3547663ddb4d9d955983af3ab2a7fc5d67"
+      }
+    },
+    {
+      "name": "reopen",
+      "sessionId": "bab28d18-c01c-4922-8dbb-0dc482e09812",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        "one-fall.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6",
+          "generation": 2,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 1,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "continued",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 1,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "one-fall.png": "sha256:fcd0dd604a2d8e80b0d6da3f1f7726fa654f4192a2a524e1754e6f115fe9d3e8"
+      }
+    },
+    {
+      "name": "finish",
+      "sessionId": "50234423-1277-4ff4-a8ef-1e322fc94b58",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        {
+          "key": "Right",
+          "ms": 255
+        },
+        {
+          "chord": [
+            "Right",
+            "space"
+          ],
+          "ms": 1160
+        },
+        {
+          "chord": [
+            "Right",
+            "space"
+          ],
+          "ms": 910
+        },
+        {
+          "wait": 360
+        },
+        {
+          "key": "s",
+          "ms": 110
+        },
+        "complete.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6",
+          "generation": 2,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.complete": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 1,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "continued",
+        "health": 2
+      },
+      "position": [
+        718.5655517578125,
+        289.5869140625
+      ],
+      "events": [
+        "course.respawn",
+        "course.complete"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 1,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 7,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.complete",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "complete.png": "sha256:abd81fc7fbcbcc525ea2969ec3a8e156d79bdb6d7d60dc3c44786d648d0b75a5"
+      }
+    },
+    {
+      "name": "conflict",
+      "sessionId": "7d69ac07-d68f-46f8-9ea2-0db75bc76e34",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "conflict.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6",
+          "generation": 2,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": [
+          {
+            "requestId": 1,
+            "status": "rejected",
+            "errorCode": "game_progress_conflict"
+          }
+        ]
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 1,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "rejected",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 1,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        },
+        {
+          "revision": 7,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "pending",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 8,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "rejected",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        }
+      ],
+      "captures": {
+        "conflict.png": "sha256:e2b565ddfc16c1c507f6ad09c2d7a95a7ddbdfd9a5d8039080232f860590374a"
+      }
+    },
+    {
+      "name": "publish",
+      "sessionId": "026b49ad-9bf5-4e94-8e9b-363c98bd8031",
+      "input": [
+        {
+          "wait": 500
+        },
+        "publish-prompt.png",
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        "publish-restored.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:9534f97c8edb4bfaa90f3fbf01f370798fda191bc15c7e562570558405b3bfb0",
+          "generation": 4,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 1,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "continued",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 1,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "publish-prompt.png": "sha256:7ccda7d282a7485c0554a3c2734b1e7c0bc4ae2da9517045b3a1ff0c0f12f76a",
+        "publish-restored.png": "sha256:5b27e0d91fa4c4c39ea7b532982b80b0c3a2638e9ed1f75d87be1b74c5a8d307"
+      }
+    },
+    {
+      "name": "acknowledge",
+      "sessionId": "e6f4a436-1523-4de4-aa76-77930d25d05f",
+      "input": [
+        {
+          "wait": 500
+        },
+        "acknowledge-prompt.png",
+        {
+          "key": "c",
+          "ms": 240
+        },
+        {
+          "wait": 520
+        },
+        "acknowledge-restored.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:e4f627963dd28c58706a6ba0fc9fbf915a7dfeb071957d6c20ffc2eb46c90d77",
+          "generation": 5,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths": 0,
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot": "continued",
+        "health": 2
+      },
+      "position": [
+        296,
+        419.99969482421875
+      ],
+      "events": [
+        "course.respawn"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+          "value": 0,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 4,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "value": true,
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 5,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.slot",
+          "value": "continued",
+          "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9"
+        },
+        {
+          "revision": 6,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "acknowledge-prompt.png": "sha256:27eca8a054179199f1b0ccd81f1423bfebbd66e56a54ad2493fcd1c2b0bf03e9",
+        "acknowledge-restored.png": "sha256:9e23a2dfb0522ce7e19482aaef16d0a3fda4c2c029685960a73fc193b7b3da9d"
+      }
+    },
+    {
+      "name": "invalid",
+      "sessionId": "9158837f-54fd-4c55-b794-2190e91b3895",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 110
+        },
+        {
+          "key": "Right",
+          "ms": 790
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "invalid.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:42c052e0e1ae93f7eb93ddfffa6b76989635159343ebd401a469415a46fa7c3c",
+          "generation": 6,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1.25
+            }
+          ],
+          "diagnostics": []
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "health": 1
+      },
+      "position": [
+        292.33319091796875,
+        419.99969482421875
+      ],
+      "events": [
+        "hazard.entered",
+        "health.hurt",
+        "course.checkpoint"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "health",
+          "value": 1,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "invalid.png": "sha256:b01bf3a3b2a3c994ad4d1dbe2780847486e2bd66e82ee28ae014202c62e9be5c"
+      }
+    },
+    {
+      "name": "mismatch",
+      "sessionId": "80399d9c-509a-4941-8dd3-9bf058f71beb",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 110
+        },
+        {
+          "key": "Right",
+          "ms": 790
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "mismatch.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "other-profile",
+          "contentVersion": 1
+        },
+        "initial": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "other-profile",
+            "contentVersion": 1
+          },
+          "status": "missing",
+          "revision": null,
+          "generation": null,
+          "entries": [],
+          "diagnostics": [
+            {
+              "code": "game_progress_missing",
+              "message": "No saved progress exists for this slot."
+            }
+          ]
+        },
+        "receipts": []
+      },
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "health": 1
+      },
+      "position": [
+        292.33319091796875,
+        419.99969482421875
+      ],
+      "events": [
+        "hazard.entered",
+        "health.hurt",
+        "course.checkpoint"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "health",
+          "value": 1,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "mismatch.png": "sha256:aaed0a945e6ffec78cff31114901c16b47116a4ccbf9a091c95eaeae5335cb92"
+      }
+    },
+    {
+      "name": "disabled",
+      "sessionId": "6730771b-b7cb-4aee-9923-8c8466c8415b",
+      "input": [
+        {
+          "wait": 500
+        },
+        {
+          "key": "c",
+          "ms": 110
+        },
+        {
+          "key": "Right",
+          "ms": 790
+        },
+        {
+          "key": "s",
+          "ms": 750
+        },
+        {
+          "wait": 400
+        },
+        "session-only.png",
+        {
+          "key": "Escape",
+          "ms": 110
+        },
+        {
+          "finish": true
+        }
+      ],
+      "visits": [
+        "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266"
+      ],
+      "state": {
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint": true,
+        "health": 1
+      },
+      "position": [
+        295.9998779296875,
+        419.99969482421875
+      ],
+      "events": [
+        "hazard.entered",
+        "health.hurt",
+        "course.checkpoint"
+      ],
+      "edits": [
+        {
+          "revision": 1,
+          "key": "health",
+          "value": 2,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 2,
+          "key": "health",
+          "value": 1,
+          "bindingId": "92327712-7433-4bba-a74f-0f7f3d99d1fe"
+        },
+        {
+          "revision": 3,
+          "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+          "value": true,
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+        }
+      ],
+      "captures": {
+        "session-only.png": "sha256:56933e889f70b79ee05185dc93b91c2ee7c11f71f20c082bddd66f744a5daa31"
+      }
+    }
+  ],
+  "vm": [
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "optional_string",
+          "value": "{\"key\":\"course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint\",\"type\":\"boolean\",\"value\":true}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "revision": "sha256:2b7579b5b5db8d0fcacf3288396a342d33166c28a490036d1995de1b2f6b7bb6"
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9995,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "optional_string",
+          "value": "{\"key\":\"course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths\",\"type\":\"number\",\"value\":1}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "revision": null
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9998,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"format\":\"viento-game-progress-recovery-summary\",\"schemaVersion\":1,\"identity\":{\"gameId\":\"c5c7a719-0d69-4090-ba0b-73320ea9da87\",\"assemblyId\":\"b7c3de5e-fffd-4946-a019-18b7871d0b69\",\"slotId\":\"course-b732xl3siaomjijmjdpeuoeuj\",\"contentVersion\":1},\"status\":\"busy\",\"revision\":null,\"recoverable\":true,\"action\":\"publish\",\"evidence\":\"sha256:031681c44df2bdb882956e4bddf2dddd4bcfbababd36032b520eb97c6127362b\",\"commitId\":\"62f4cde5-0fe2-4e37-9f67-b9e6f47828cd\",\"generation\":4,\"candidateRevision\":\"sha256:9534f97c8edb4bfaa90f3fbf01f370798fda191bc15c7e562570558405b3bfb0\"}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    },
+    {
+      "status": "verified",
+      "scope": "game-progress",
+      "progress": {
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "revision": null
+      },
+      "report": {
+        "effects": 1,
+        "fuel_remaining": 9998,
+        "kind": "operation_task_run",
+        "profile": "lese.operations",
+        "result": {
+          "type": "string",
+          "value": "{\"format\":\"viento-game-progress-recovery-summary\",\"schemaVersion\":1,\"identity\":{\"gameId\":\"c5c7a719-0d69-4090-ba0b-73320ea9da87\",\"assemblyId\":\"b7c3de5e-fffd-4946-a019-18b7871d0b69\",\"slotId\":\"course-b732xl3siaomjijmjdpeuoeuj\",\"contentVersion\":1},\"status\":\"busy\",\"revision\":null,\"recoverable\":true,\"action\":\"acknowledge\",\"evidence\":\"sha256:9ef0b651c427258026c59ede4cf38ba3a103af9976194607a07d65a5b89130b1\",\"commitId\":\"138703aa-9592-4efe-b8e7-40ade950a910\",\"generation\":5,\"candidateRevision\":\"sha256:e4f627963dd28c58706a6ba0fc9fbf915a7dfeb071957d6c20ffc2eb46c90d77\"}"
+        },
+        "schema_version": 1
+      },
+      "proposals": []
+    }
+  ],
+  "recovery": [
+    {
+      "phase": "after-temp-sync",
+      "signal": "SIGKILL",
+      "review": {
+        "format": "viento-game-progress-recovery-review",
+        "schemaVersion": 1,
+        "snapshot": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "busy",
+          "revision": null,
+          "generation": null,
+          "entries": [],
+          "diagnostics": [
+            {
+              "code": "game_progress_busy",
+              "message": "Another or unconfirmed progress owner holds this slot."
+            }
+          ]
+        },
+        "recoverable": true,
+        "reason": "Publish the verified pending save over the unchanged previous revision.",
+        "action": "publish",
+        "evidence": "sha256:031681c44df2bdb882956e4bddf2dddd4bcfbababd36032b520eb97c6127362b",
+        "commitId": "62f4cde5-0fe2-4e37-9f67-b9e6f47828cd",
+        "generation": 4,
+        "revision": "sha256:9534f97c8edb4bfaa90f3fbf01f370798fda191bc15c7e562570558405b3bfb0"
+      },
+      "applied": {
+        "ok": true,
+        "status": "recovered",
+        "outcome": "recovered",
+        "action": "publish",
+        "snapshot": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:9534f97c8edb4bfaa90f3fbf01f370798fda191bc15c7e562570558405b3bfb0",
+          "generation": 4,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            },
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths",
+              "value": 1
+            }
+          ],
+          "diagnostics": []
+        },
+        "commitId": "62f4cde5-0fe2-4e37-9f67-b9e6f47828cd"
+      },
+      "sessionId": "026b49ad-9bf5-4e94-8e9b-363c98bd8031"
+    },
+    {
+      "phase": "after-directory-sync",
+      "signal": "SIGKILL",
+      "review": {
+        "format": "viento-game-progress-recovery-review",
+        "schemaVersion": 1,
+        "snapshot": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "busy",
+          "revision": null,
+          "generation": null,
+          "entries": [],
+          "diagnostics": [
+            {
+              "code": "game_progress_busy",
+              "message": "Another or unconfirmed progress owner holds this slot."
+            }
+          ]
+        },
+        "recoverable": true,
+        "reason": "The candidate is already committed. Acknowledge it without rewriting progress.",
+        "action": "acknowledge",
+        "evidence": "sha256:9ef0b651c427258026c59ede4cf38ba3a103af9976194607a07d65a5b89130b1",
+        "commitId": "138703aa-9592-4efe-b8e7-40ade950a910",
+        "generation": 5,
+        "revision": "sha256:e4f627963dd28c58706a6ba0fc9fbf915a7dfeb071957d6c20ffc2eb46c90d77"
+      },
+      "applied": {
+        "ok": true,
+        "status": "recovered",
+        "outcome": "recovered",
+        "action": "acknowledge",
+        "snapshot": {
+          "format": "viento-game-progress-snapshot",
+          "schemaVersion": 1,
+          "identity": {
+            "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+            "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+            "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+            "contentVersion": 1
+          },
+          "status": "ready",
+          "revision": "sha256:e4f627963dd28c58706a6ba0fc9fbf915a7dfeb071957d6c20ffc2eb46c90d77",
+          "generation": 5,
+          "entries": [
+            {
+              "key": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+              "value": true
+            }
+          ],
+          "diagnostics": []
+        },
+        "commitId": "138703aa-9592-4efe-b8e7-40ade950a910"
+      },
+      "sessionId": "e6f4a436-1523-4de4-aa76-77930d25d05f"
+    }
+  ],
+  "build": {
+    "id": "48f64a16-1977-4004-8ea3-8343c842b59f",
+    "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+    "tool": {
+      "version": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "sha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "backend": "0.50.0"
+  },
+  "inventory": {
+    "build.json": "sha256:a0e3b9b2c6f043cee7f2e9b941fc128d0b7564dfd6a26e9454d513e570e72f67",
+    "snapshot.json": "sha256:8d71715ca9e22c874c3ef7b68a650d29a13da584ddb4172fd33e679614e8b760",
+    "source-map.json": "sha256:d4287cb2dfd0fb605375948dd3ce9c60d162b6e1e36d36ec313698bd67c2c3e9",
+    "backend-project.json": "sha256:01c01fe5980baa78b6b89f234ce0acf14bc867b5c7a5cb1afec6eae5026585fc",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/main.tscn": "sha256:fdb1cc2cd62c3c889be998d3507000a4218ff2746c4378e22c83a3493fe1abd5",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/runtime.gd": "sha256:ad8f999e9cd18f5933434b854f1558489e23410655b195f9edb13ce8faf7b70f",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/scene.json": "sha256:f05e5f4e5a68265140a20ec6f3a0439a65212a23247b8fc69af736cae90faffb",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/behavior-runtime.gd": "sha256:775b36e6beb422c25d83fb55a3fe9014c7229262b5344b19bc9d398d031dcef3",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/behaviors.json": "sha256:464e5b8082cd514b0e7bc9e8be06f96009ad2d262920558a5af877e048145bc6",
+    "project/behaviors/12c56766-d61f-4e66-bffa-19204c548e9a.gd": "sha256:7378f93fcc3c99ad50d6e08bc8b598ade3df7b0d88b02f1ef41d3c4d24a9da25",
+    "project/behaviors/656da9d8-1432-404a-afdd-181cec41169a.gd": "sha256:1dec6d40ca2bbee5f379df152d8aee36473cd06d35b535a84a818be7ea144261",
+    "project/behaviors/6a68a83f-fe4d-4043-8ec9-0abe4dec545d.gd": "sha256:47365abde1be33eb1a3f93d37e4e49e899c0e58d72383d9bc46b77682042d7a0",
+    "project/behaviors/aef23309-fb76-42b2-83c3-9421f296fefb.gd": "sha256:82d23dd96321025c52f0934245fc689944fd84417dce16923e50007cf5a637be",
+    "project/behaviors/cd1b353e-7d3b-4d77-bad8-51d8cfa999e9.gd": "sha256:91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "project/behaviors/ce2753a2-81dd-4ac6-bd4e-88030a1b6414.gd": "sha256:7655ec83e62ea45d5264bc7b8aef63a68e15ebf8796528473b6b27fcd40591ac",
+    "project/behaviors/fe11fa49-d13f-4534-8d59-d620578039e1.gd": "sha256:fb35109c47ed3707639d2cdbe1ea181afec4026f0d1b399bf3de948faf3d03e6",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/audio-runtime.gd": "sha256:02a0eba668e56cae2e651310b2d4b701b8f71ccd5607d096d83aa0bbbbc7da8a",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/audio.json": "sha256:e7b56a0b072136f2ac82919bbd7818cd71d79bec78e033639969cd392ef5d407",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/animation-runtime.gd": "sha256:5ae01a76bcdc1dbb24d563bd1bd4e707428c96b7e3c44d67f023250de369dab5",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/animation.json": "sha256:0d5eaad34641894fc4dc6ae5b84c47e78b4cef436a89b5ceb7c0dc81edbd9679",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/project-scene.gd": "sha256:5dd1cdd906b4f16ba7b4e7dee71c4d904df21df3b78d99727b43e36b4ba53ffb",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/main.tscn": "sha256:dce74ec5950c586664ca66ea5cfca8bba60464644804b668f39d90017308b5b3",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/runtime.gd": "sha256:a53b68cb87074e0c8016ba30dabd9d6a5c6221f10774fe825aa247e63a476ca5",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/scene.json": "sha256:dface0b2ec70b2eda8dac8bf5cbdb5b7a298692ba400417fdeebe033a3de5e33",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/behavior-runtime.gd": "sha256:05232528c510f820b36a4068a043d3b115985700f5f2cb00bd188776cbcd546b",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/behaviors.json": "sha256:f29f60afb8faaf7b29f1541baa7929bc6e8be0462045c127564ec9bc4e455d1f",
+    "project/behaviors/47693343-e814-4e04-8f16-0a33442ae5f2.gd": "sha256:fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "project/scenes/ce99f00d-5992-4d17-86da-8a0ebe2ce24c/project-scene.gd": "sha256:0d8466c619de1c55f1a56da12090ea2df278605d0717744b304492405f4e0ff7",
+    "project/project.godot": "sha256:0edb52570b6297bd5ea8dfa730940635f2f8532fbe34aee73332e8d7d92cbd67",
+    "project/project-runtime.gd": "sha256:9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d",
+    "project/project-animation-target-runtime.gd": "sha256:aa7f16fbf08787724915f8b068b11b0b6634064e41752de5f2ec51e8cb0437d1",
+    "project/project-animation-targets.gd": "sha256:771eb56eb88ef18536926dfea47d91a747c8cef11d39e491da1dca35c3152576",
+    "project/project-animation-target-completions.gd": "sha256:fdad1d59c44a36d3d078fe73ca25ddb3a672ef6e06b71a9dec3a156fcc3d7c3f",
+    "project/project-events.gd": "sha256:37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9",
+    "project/project-audio.gd": "sha256:23ecdbd79345c76da19e09e4e61a5bff913eae9235910e7eb6020cc382e50509",
+    "project/project-control-runtime.gd": "sha256:3c2f1baee1ce23ce93006ed9547ff008baa35ea3af5429e152ef7b19c261d81c",
+    "project/project-animation.gd": "sha256:3ae9b0653d46a2b6d4fb1be1268832d3ba13c9286088ba28a9e223aaebd52576",
+    "project/project-clip-runtime.gd": "sha256:dc66abc93c25493eecc4f8c2fc2d7634e1529f7460d66c19e2fcbb5050fef86e",
+    "project/project-completion-runtime.gd": "sha256:0513ab0de54c730ca1635b48a1c9e7c51cff8adcf008cb92f6037a385c650412",
+    "project/project-animation-completions.gd": "sha256:593b5b6b8eed11378342588ed8284a0f7393aa58bb65b0283d6eaab784eaf3d4",
+    "project/project-animation-state-runtime.gd": "sha256:ea8c1c71082c53a6e13e5be09693e6f567a955c9da2f073fbd436ca0d457345f",
+    "project/project-animation-state-entry-runtime.gd": "sha256:690c239d5cb47121c4d5caf19d5a8ebc74f9599583d3b4f6680d7759f8ac31c9",
+    "project/project-animation-state-trigger-runtime.gd": "sha256:78e6866de37e316485a6975be51269b0a6059ad52b276d65fe418e8a8cabeb8c",
+    "project/project.tscn": "sha256:8a1759ff74daecf22edcbb74f062a7cfc9b29467f438af3048b635e7da92b976",
+    "project/assembly.json": "sha256:02dab30a24090c52887b52cec9a37bde28558225bf00c293bd817130b3827e8a",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/physics-base.gd": "sha256:7a14b36e9bcc10ba163d5598ecba9afd7c75da19ee36622314d588c6605550eb",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/physics.json": "sha256:a4646905866f646e4933f49a22252fab1a956ae0033bca97de38bdb9fd437dd8",
+    "project/project-physics-runtime.gd": "sha256:df3e50b969c2d83c826dc5e8491fda08e268336849875d902c39bf10154dc8a2",
+    "project/physics-project.json": "sha256:5a45d6ec448e309f5e156aa9ebfdb29b08b989eac720746c787d77e26270c3b9",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/physics-stop.gd": "sha256:8518a9addc5713e75c06d4524ecf37921e69b6b81054f264dd6a59520a4236ba",
+    "project/physics-response-project.json": "sha256:d51a777f26d9bd69f411ce538c82c24be98c52c2117dde436e791172ce4d9c25",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/physics-observation-base.gd": "sha256:809ab49d590447a7674fdda0536f14ee3c295f1690ebaa02cdd4705bbd379792",
+    "project/project-physics-observation-runtime.gd": "sha256:606bfa3df3ed047e34eb8a01bb1139d4d8fe5f42f5041eb28e00434736c473f7",
+    "project/physics-observation-project.json": "sha256:acbde15a4c15b7b5fe43dedd0c868366f1e205f2e213ca152d04dd1d3b62dbc0",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/character-motion-base.gd": "sha256:e967ecb7cfa3e85e70b27930cc99c84c2036bbe79a2583f488511ae2d7e6066d",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/character-motion.json": "sha256:9dd5eb022798b9ed0cfccfe4253be97f98928c43be24ea0597588cba5debf4ff",
+    "project/character-motion-project.json": "sha256:96fa46da5b0eecd2d977c8a1ef0357aeb534d40feba9c91bb39f30e0e46c6d91",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/character-events-original.gd": "sha256:e296a4584287896f821179f9a2ee65b96cd3a69db23a9d9523e9bf2881bf4aba",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/character-events-scene-base.gd": "sha256:dcc55a4452f8cc130a5cc5ab1f46e6c34f31ecc65b7283ed14918333f14a7976",
+    "project/character-events-port.gd": "sha256:bcaf4ef9b7112977fea1b2c48fa65ceee1d6e223394ea3e4de4c8b3bbba7834f",
+    "project/character-events-project.json": "sha256:829727bf05b22d7d7640c0c79a5fdba52505c44e8bdb6a7462bf55818002cb3b",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/one-way-original.gd": "sha256:8347f8f5d3f6140b4b468b3f6d9730ce9671bc0947e66beefd52cb9ffa425786",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/one-way.json": "sha256:59b635dd00cb01843a850d8428deb7424930528321fad4ccb3b9508aab4aecb0",
+    "project/physics-one-way-helper.gd": "sha256:9eb9853c75c5a7d124824b9f6167a180c21f0a7581f05da776f8688eb8c008b9",
+    "project/one-way-project.json": "sha256:f2e43ee2a867e326fcba3e91309900c9e04193ed7ea9e8b62bb87d2e097ca039",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/movement-contacts-original.gd": "sha256:f57283ea0c73f800cf666994f37612c00bc103bb889cdff4468e39ba89bd3833",
+    "project/movement-contacts-helper.gd": "sha256:adaa376b81ef7232280fc000e6ae13e2f23fc7dfe3bab7de4a86c529632f7840",
+    "project/movement-contacts-port.gd": "sha256:98a7650d9d3b25234ddc5456687c17339aea843d24fa052f4676b882eef8c13d",
+    "project/movement-contacts-project.json": "sha256:1c184467d37683e8f7dfe1c6cae3fcbb6840c2b516b9143801eef92ecf6a9f0c",
+    "project/movement-contacts-base-helper.gd": "sha256:8ecd63ce99cde509d94c764139d2b86d4d488053ca0df0029975cc52ae878c3b",
+    "project/drop-through-helper.gd": "sha256:b12633adcca09775585de563b12d180938c1a0a3d2e1129f99e96b2323ce972e",
+    "project/drop-through-port.gd": "sha256:fe560b6063ee770c8f75287b6b37de25a9465c83f6ec45473d505b7929509385",
+    "project/drop-through-project.json": "sha256:c452f3a8ef3836bb40f05d422f4bde7ccf3df4e4b0b7cd8b6eab84a3057be8b4",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-motion-original.gd": "sha256:19d828fe9ba9c0acaab3784f933608ab5dd612aa125808bab4a7a0917bfd7b66",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-motion-one-way-original.gd": "sha256:62ccab0e66effccceb7076819a21543eb1c535fd34aaf273fdab72d81e0d7c3b",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-motion.json": "sha256:23f9bf6504c3a470f6b6bf18f8488673ed14b11dfa54df781262434bb0a85e4b",
+    "project/platform-motion-helper.gd": "sha256:f672ccd3dd880093dd50105fd093c32f8ef194cb01e94f8c43af5c74bb8348fc",
+    "project/platform-motion-project.json": "sha256:4d276cec0abe98a40cf79da43d612eea8d25aade38a69b405b984076b544fdd9",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-events-original.tscn": "sha256:15665bf3d2b7cd2760ec14cf963000f8b756ea2e50c8b53b1e575d9adb9455f1",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-events-scene.gd": "sha256:cc09534f2a1f0b5e8fb9aa665990426ead9ec98463fedaaff593c0fdee53cd0f",
+    "project/platform-events-helper.gd": "sha256:ab4078c4605ec35bdd31de61a47fecee4f6998bf732b060337a40c4a0777c9b9",
+    "project/platform-events-port.gd": "sha256:7184c0d016e7ac425ed9baf0b5f00b3ede220341a07fcd864e490b54d4cc7f00",
+    "project/platform-events-project.json": "sha256:069b19a46d885414d2ccf0dcebfc9aebd1270745b644f0b0c4da33cd4b9bd932",
+    "project/project-execution-budget.gd": "sha256:69985e28c2f2a8cf2d4d011974fb5c1af5c0eaa215c24f9264a940ce080ac413",
+    "project/execution-budget.json": "sha256:1e5e90554a8dfe072cd2c3d17b9d4be12188a33fdeaa24aa6c4d895e9322b960",
+    "project/execution-clock-original.godot": "sha256:52f40d60c507a73c792f0bcfdd739642a96e0cfccfb5f07b6daa272e25d4ef32",
+    "project/execution-clock.json": "sha256:9b40bae2b48c01321792425ad435b6106233bceb749443b0460ca6e4b4730911",
+    "project/execution-clock-host.gd": "sha256:56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031",
+    "project/execution-clock-budget.gd": "sha256:000a6ac20cc4c2255f25e608c2e18222d3d6b414c08d0a6d92312d356f76c341",
+    "project/execution-frames-original-project-runtime.gd.txt": "sha256:74ba65fda2c3274b9d315dc92b3251daa26167b27ffb1ef79bfef0f0bd30e317",
+    "project/execution-frames-original-project-control-runtime.gd.txt": "sha256:829fbb9b6e5ed7a639b54e9a57050d0af2b7ab2d867299d0bbf7b358adcae5ea",
+    "project/execution-frames-original-project-clip-runtime.gd.txt": "sha256:90d2bc29c0bf63e3ae67630aebb84e9e44dc3949bffd5d82645bdeb6dd7fd57c",
+    "project/execution-frames-original-project-completion-runtime.gd.txt": "sha256:4df909448eecf24a876a55d8cefc7c6045cacab7b32e01bde6d22ffdf40d2f75",
+    "project/execution-frames-original-project-animation-state-runtime.gd.txt": "sha256:86f93a70dabfdce7ae44d1fb46e49af9a6f940d521fd7a99b36fb3c93c97ea77",
+    "project/execution-frames-original-project-animation-state-entry-runtime.gd.txt": "sha256:635faa55f3dddd94c2553907c0a90e0933c8ab282c244d6c16fb42b83070992c",
+    "project/execution-frames-original-project-animation-state-trigger-runtime.gd.txt": "sha256:6dadc2cd9fa43c9b1bf9911779cc241f1bcdc3311c63713ea207c35951d3ee21",
+    "project/execution-frames-original-project-animation-target-runtime.gd.txt": "sha256:a46954d53f68ed49032dfbddf2f8f2923ef0f3417b54efecde8852d9ce48a21b",
+    "project/execution-frame-emitter.gd": "sha256:5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0",
+    "project/execution-frames.json": "sha256:abc72c72fc3ed9fbe11d958c896131894468ff0576a5465e604d13881d37ca13",
+    "project/animation-requests-original-project-animation.gd.txt": "sha256:c8a4b64510685aaf77090223158080e2bcba9b1a923ee2c5d8e09ccf8844e23c",
+    "project/animation-requests-original-project-animation-targets.gd.txt": "sha256:2d4999193f811cd3fd48cf920d6f34ac002480244723c20162da6ac5addbe576",
+    "project/animation-request-emitter.gd": "sha256:a97f59bb5224af8c4684ae6b2ac96c4a91d19ac746c2c5ec99f7d5a8a5ceb4be",
+    "project/animation-requests.json": "sha256:767a9e8ec93427cf542ce88f1a929000480da35a59de010c56f84b895d9ac294",
+    "project/audio-requests-original-project-audio.gd.txt": "sha256:76a6b15bb20bb4510bfb3b6631776eaf6e9f640df15cd23dbe03eaf751583c51",
+    "project/audio-request-emitter.gd": "sha256:2a7b18e59b20f3f5d5de6c62372f1e4255c992189fb0e6464339018cdc3fe490",
+    "project/audio-requests.json": "sha256:7b1b9b78c9986fd68f8ec048cd3c07f7ba3d9df1889562984201e6f735169fab",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-vertical-original.tscn.txt": "sha256:9adce43530986dab0a73d99b0cca096a8e84f227079616869ab9daf985225368",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-vertical-scene.gd": "sha256:bc6c117cd394205345111c959caf9d459740f93132513ec049dba87813800857",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-vertical.json": "sha256:e7cee623787372ce5a77137c09dbaad5686d789dd8b56b898e460e3563260b2a",
+    "project/platform-vertical-motion-helper.gd": "sha256:3103880919dc127d999f4768c903e656c098adc9e374dccf380794c8224c1fa2",
+    "project/platform-vertical-events-helper.gd": "sha256:11beefbd03f811437777474837fa54027ad7705c7bec2308a6fdbf9ed30d5e8c",
+    "project/platform-vertical-drop-helper.gd": "sha256:1fa4a4772a5fa0dd01d6c0c249489a97badbaccc3258642a70cdcb1324d1ab03",
+    "project/platform-vertical-project.json": "sha256:df10d9ac8cd94d8c844fb729dc36ca7fc7237c14b6651e5d17044dcd6b7c5522",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-control-original.tscn.txt": "sha256:ba4b0ae2cba2b1c0805d988115874db6f059b8528d64c1bb916c03713e4ccc03",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/platform-control-scene.gd": "sha256:e0acee86b00e8cfa7b9a8fbf996d0d913ccbc54d65c7805579a73cd073b6e6c0",
+    "project/platform-control-port.gd": "sha256:b439bc20c1c51d2ff59ed4ca31f99d218943b1b4143f6cc2457b3a7c35701a2e",
+    "project/platform-control-vertical-helper.gd": "sha256:cc4e29be510d8c0ddabf28ee32296911ef9476f1e3f47bf9fcef65478a15df36",
+    "project/platform-control-project.json": "sha256:6701a813eac38518146ebe531cc685bc4ebdd6b819b8a901c264b46801f12ae2",
+    "project/hud2d-project.json": "sha256:525939339aebe9d5a4c2c2a93e39d12c04ab0a966de1cefd33cb57767c51193c",
+    "project/hud2d-original.godot": "sha256:900e1a5d7b43b3bc0172366cdb0213d0a9fdc199996cd6ac7001f974c6ccab0a",
+    "project/hud2d-original-clock.godot": "sha256:e30ed65950b8ac2df475feeecbb323d34970285c614f0ae8658bbfc9f4d4e536",
+    "project/hud2d-scene.gd": "sha256:a78e99138359f25ff2f43f5da1c125a5e807352f7490c5564b5e525fa4a28a7d",
+    "project/hud2d-project-runtime.gd": "sha256:48a0d4d14ced9a134881a649445cf1df32a42ab7bd873fb33d73bee9b610c989",
+    "project/hud2d-project.tscn": "sha256:7e24cb10dde818fb418be516af19d5b2ed807eccc5e11d9d58d4556ecaad5ab2",
+    "project/scenes/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266/hud2d.json": "sha256:d79dc1cb56f87a4b653091790ff36324e4be6b97260125c4420ddb4ac6aa60da",
+    "project/retry-project.json": "sha256:5c8933fc2ea6b5e7a552ec16d0cb1427af488883722b05bfb3ae7f5314627d4c",
+    "project/retry-original.godot": "sha256:83402ff528c3298c1b9a716919b66436d721d352e5c4550a97bf6cf44f219fe1",
+    "project/retry-original-clock.godot": "sha256:b8164da52b8ca8658d35315709c6c57830dd4352b5cb4fa332983712daab760a",
+    "project/retry-project-runtime.gd": "sha256:dee499b382f675dc0ac4da6ecfcdbe0184ba9fe3102274f28c7bf857a21677c9",
+    "project/retry-project.tscn": "sha256:e9db2995fd7f643f54a3b123fb9d5e2b80b59ca49560e5933731e71e96ac4811",
+    "project/restart-project.json": "sha256:dc8763f83ccee2025c6dcd2060510261dd67e62261059b5648161a81a808caa2",
+    "project/restart-original.godot": "sha256:f57443e17908b6c00fd40b76711cadcbd790bf6c53542194d574488600e8448f",
+    "project/restart-original-clock.godot": "sha256:eb711a1e2bf66c0e801d070d8dc29cd37049078152a7257ded85ef4058c8891a",
+    "project/restart-project-runtime.gd": "sha256:1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+    "project/restart-project.tscn": "sha256:8bd61a9a9f4d694322dbbc70de4c10f05c81ab4691dcca257aca5561ca3436c7",
+    "project/project-pause.json": "sha256:8982bb96dbf21962b87e7f94211680b15ec93b79760515c3133fe48ae168dfd1",
+    "project/project-pause-original.godot": "sha256:07f3e7273a39db27c45829e932a463f2cf70d4ca9faed8d23d56356478a848e3",
+    "project/project-pause-original-clock.godot": "sha256:0fb7aedc79f6d4df8fbffefb045dbf663cf180cf44668c63276b517758636d36",
+    "project/project-pause-runtime.gd": "sha256:ff963b6e79807366dcdbde31cc03136c0fd9e374dca857e5e8b5db527de055be",
+    "project/project-pause-input.gd": "sha256:f68bdf435b84b0ef65b2d7161185f238340b7b0631ab0d479b45ffcbf310c3e0",
+    "project/project-pause.tscn": "sha256:6b487cefca0097e41c1b1ee6553f3f2550140a3e341fadc3f1c29ebf344ddb44",
+    "project/project-menu.json": "sha256:8264c6d5ad61551d725bae521d974eb9c5c5ee1b3306e2d61a51c495f09fdf3c",
+    "project/project-menu-original.godot": "sha256:9357cc3e9bdc602818db8b92b70239e6a30231c885042153849af8d84d03ba07",
+    "project/project-menu-original-clock.godot": "sha256:679e59e4d7756ff4f8252ceede91a51e318061d3a468f1d7d3c74b516a046478",
+    "project/project-menu-runtime.gd": "sha256:477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+    "project/project-menu-input.gd": "sha256:eb522473d9007c70b9cf8d703cc7437f8f516a092914a502509eb3bf2da92859",
+    "project/project-menu.tscn": "sha256:514b46ccb1213da28b1b9b599940d8b97787c91bd0a9be7c955718c3d6ba24af",
+    "project/progress-runtime.json": "sha256:e0a4bfe8350bbd1f773fa2c40730846eaf8c9fe86d4b26b80cc93dc64f442aa2",
+    "project/progress-original.godot": "sha256:4a14ca58915e756a8763405da0cfb39ac4d13a4bfc029faeee9715bb77c924f2",
+    "project/progress-original-clock.godot": "sha256:4acc09f73f50c1894aba8348366bc07b9eddcb211ef74415fe152101d2e5f057",
+    "project/progress-runtime.gd": "sha256:436da5405058314b5ac01d5655d77103ba2ece636f6adb6b22b9077db7c50640",
+    "project/progress-transport.gd": "sha256:ee48cb11ed3feb72f4f560c5ee4158f8e637b3efe726e82170f6d8d933cb6004",
+    "project/progress-project.tscn": "sha256:405b2a9b68179dc55476d5c182536d8188cde1ea5a546e17a16744c9be30fec3",
+    "project/images/1e6f2ed2-8f4b-4403-904e-69bb668bb710.svg": "sha256:22a41fa4b1a6f23971dc68ae03dff2d3b45a68636d943f8d62fb70c63771a59b",
+    "project/images/2801d900-eef6-4bde-93a2-bc63b4c69149.svg": "sha256:9070d1722445ff617e1fbf37f5095b26688731055b3c1afedeca0e98e31dca8a",
+    "project/audio/7872273b-9289-4fc9-9b7c-a5e48b7efad2.wav": "sha256:972e2fd4c1226a457e26d33dd7246488d0547dbe726f1baec9743be94ef0ea2d"
+  },
+  "ok": true,
+  "finishedAt": "2026-12-26T16:15:55.941Z"
+}

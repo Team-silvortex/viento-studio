@@ -1,6 +1,6 @@
 import { requiresScriptParameterCore, discoverScriptParameterContract } from '../../engine/script-parameter-discovery.mjs';
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectBehaviorCreateScene } from '../../engine/world-behavior-create.mjs';
 import { SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
 import { sourceFileName } from '../../engine/source-path.mjs';

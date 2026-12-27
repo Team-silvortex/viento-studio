@@ -1,5 +1,5 @@
 // Read-only creation catalog. No backend, process, asset-body, or write access.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectSceneComposition } from '../../engine/scene-composition-document.mjs';
 import { renderProjectionRuntime } from '../../engine/object-projection-template.mjs';
 import { validateCompositionCreateCatalog } from '../../engine/scene-composition-create.mjs';
@@ -8,9 +8,9 @@ import { createError } from '../../engine/service-error.mjs';
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const revision = value => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
 const label = value => String(value).slice(0, 160).replace(/[\ud800-\udbff]$/, '');
-export function createSceneCompositionCreateService(root) {
+export function createSceneCompositionCreateService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect() {
-    const { source, projection } = await readWorldSnapshot(root);
+    const { source, projection } = await readSnapshot(root);
     if (![2, 3].includes(source.workspace.version)) throw createError(422, 'Composition creation requires a registered workspace.', {}, 'composition_authoring_unavailable');
     const byId = new Map(projection.objects.map(object => [object.id, object]));
     const errors = new Set(projection.diagnostics.filter(issue => issue.severity === 'error').map(issue => issue.objectId));

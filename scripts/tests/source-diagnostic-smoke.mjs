@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 
@@ -86,9 +86,7 @@ try {
   const original = plain.replaceAll('\n', '\r\n');
   const expectedStart = plain.indexOf('"invalid speed"'), expectedEnd = expectedStart + '"invalid speed"'.length;
   await fs.writeFile(sourceFile, original);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root,
-    XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config') };
-  delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH; delete env.VIENTO_GODOT_BIN;
+  const env = previewEnvironment({ appRoot, root, temporary });
   const rebuilt = await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt));
   const initial = await authorTree(root), base = await serve(fixture, appRoot, env);

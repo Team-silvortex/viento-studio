@@ -1,0 +1,1118 @@
+{
+  "format": "viento-host-inspection",
+  "schemaVersion": 1,
+  "platform": "linux-x64",
+  "node": "v24.21.0",
+  "scope": "Disposable examples and staged source. Overlapping groups. Browser sources are selected inputs. Counts include entry modules. No claim about wall time, installation or release.",
+  "capture": {
+    "example": "examples/scene-behaviors",
+    "externalChange": "Append one LF to documents/scenes/demo.json in the private fixture.",
+    "identical": {
+      "node": "v24.21.0",
+      "ports": 17,
+      "rawCounterPerRead": 2,
+      "serialCaptures": 17,
+      "initial": {
+        "sceneCompositionCreate": {
+          "sha256": "a55cf294d510c8717a132f53dd6ba81cb3f364803a4d362d35a254c09427efcf",
+          "status": 200
+        },
+        "sceneAudioDirectory": {
+          "sha256": "adb6f0963e17421a96af008be4953dd9d7cf45a7f72c7ebd4937086a6128992b",
+          "status": 200
+        },
+        "sceneAudioCreation": {
+          "sha256": "bfe8830340a3ee2d50d52297cfd48956f434427f9cc1568d4b7024dcb90d3bac",
+          "status": 200
+        },
+        "sceneAudioUsage": {
+          "sha256": "88ea590f8a92502a59d33b7e54b121ebee838f25d0503ec3e53c56822612bf5d",
+          "status": 422,
+          "code": "scene_audio_usage_unavailable"
+        },
+        "sceneAnimationDirectory": {
+          "sha256": "2bbac63b34edca8631ad93d2f4d1dcdad806c3beecff8065ca4fbaffad38875f",
+          "status": 200
+        },
+        "sceneAnimationCreation": {
+          "sha256": "95e420fbfb6d2701562edf81184ec4a91aa2ed458322d6b06cfbe40de8b2c664",
+          "status": 200
+        },
+        "sceneAnimationTargets": {
+          "sha256": "841b743cd250e35475d5326a04364c3ffcd10870065045363a42b031a4a40411",
+          "status": 422,
+          "code": "scene_animation_targets_unavailable"
+        },
+        "sceneAnimationUsage": {
+          "sha256": "09a580df409add250d894c2e0021a5ed7139537b467ab815815cad1b75c5c2ac",
+          "status": 422,
+          "code": "scene_animation_usage_unavailable"
+        },
+        "scenePhysics2DCreation": {
+          "sha256": "23e4fd8db03a27e5d518bcd602607e8d87994b54d92dad603bba39c6a26bf732",
+          "status": 200
+        },
+        "scenePhysics2DSpace": {
+          "sha256": "1ddd4a3c708119536170aa9b8744e0e800af2933a29cb437cdef8a762a17125f",
+          "status": 200
+        },
+        "scenePhysics2DTargets": {
+          "sha256": "d8721d380f407791f648376e4d03bf2f0312d6d080033692c19bddd0ee4c5453",
+          "status": 422,
+          "code": "scene_physics2d_targets_unavailable"
+        },
+        "sceneBehaviorDirectory": {
+          "sha256": "0dee53e345053e748714fee1b31ce3ee558c12d9a9b8c83303184df371c389ce",
+          "status": 200
+        },
+        "sceneBehaviorCreation": {
+          "sha256": "c38abbb49e2c6db1dcf666f89c69be11b54eecbe6148a462dadaca5b60094e70",
+          "status": 422,
+          "code": "world_behavior_invalid"
+        },
+        "sceneBehaviorReferenceDirectory": {
+          "sha256": "a3ffff500e1e132110478574937c9808020ec22eb62021d6131e190cbcfe7f23",
+          "status": 200
+        },
+        "sceneBehaviorAuthoring": {
+          "sha256": "6317f0ef3698d235654f6a66a20feae5cc7895aff23d1d60280d7318c8d419ac",
+          "status": 200
+        },
+        "scriptUsage": {
+          "sha256": "dd6536c78f82e53637b609318d07b10457f31ca14c2101968258619d7363e360",
+          "status": 200
+        },
+        "world": {
+          "sha256": "ae2681a6024aaf61c6e775ba078560c6afa3f1f244ecc34af78ffeb7751bc5c5",
+          "status": 200
+        }
+      },
+      "changed": {
+        "sceneCompositionCreate": {
+          "sha256": "1da9e46009f13f22b554dc28caff7f0db85a6c334d0457dd458357f271d56c71",
+          "status": 200
+        },
+        "sceneAudioDirectory": {
+          "sha256": "07fac5a147337d2fd0f80e9db050bd2dc4580d04a36fa473935bf1ddbad7ec60",
+          "status": 200
+        },
+        "sceneAudioCreation": {
+          "sha256": "67044be9022e779df9b9146cddc4816db50d5ac2ff45270a497d9aa1097582a8",
+          "status": 200
+        },
+        "sceneAudioUsage": {
+          "sha256": "88ea590f8a92502a59d33b7e54b121ebee838f25d0503ec3e53c56822612bf5d",
+          "status": 422,
+          "code": "scene_audio_usage_unavailable"
+        },
+        "sceneAnimationDirectory": {
+          "sha256": "d0d30c1a90afb68b05d613bd5ebe9fcd0a8168daace41b75199c555693bd59f8",
+          "status": 200
+        },
+        "sceneAnimationCreation": {
+          "sha256": "5d30ce04bbbfb63f22bd5498d3220eac0e7704ed120feee9fae0acd349253722",
+          "status": 200
+        },
+        "sceneAnimationTargets": {
+          "sha256": "841b743cd250e35475d5326a04364c3ffcd10870065045363a42b031a4a40411",
+          "status": 422,
+          "code": "scene_animation_targets_unavailable"
+        },
+        "sceneAnimationUsage": {
+          "sha256": "09a580df409add250d894c2e0021a5ed7139537b467ab815815cad1b75c5c2ac",
+          "status": 422,
+          "code": "scene_animation_usage_unavailable"
+        },
+        "scenePhysics2DCreation": {
+          "sha256": "5db343307915f88ef03925b79bee9cc92139c111c75a06f119ef929ad01727ff",
+          "status": 200
+        },
+        "scenePhysics2DSpace": {
+          "sha256": "6ef56cac5826a998e6884661642d6fc371bf07f9f626bd03d1cdbd2afbe6c326",
+          "status": 200
+        },
+        "scenePhysics2DTargets": {
+          "sha256": "d8721d380f407791f648376e4d03bf2f0312d6d080033692c19bddd0ee4c5453",
+          "status": 422,
+          "code": "scene_physics2d_targets_unavailable"
+        },
+        "sceneBehaviorDirectory": {
+          "sha256": "21fdcb625aebb97cf2af5bdaf01a513792e6041b60ab343341b6b46922943fe1",
+          "status": 200
+        },
+        "sceneBehaviorCreation": {
+          "sha256": "c38abbb49e2c6db1dcf666f89c69be11b54eecbe6148a462dadaca5b60094e70",
+          "status": 422,
+          "code": "world_behavior_invalid"
+        },
+        "sceneBehaviorReferenceDirectory": {
+          "sha256": "5be40a72b1e2f26e252966e69c2ec3acaace7a30e6ad4b57d4dffd5284068f1b",
+          "status": 200
+        },
+        "sceneBehaviorAuthoring": {
+          "sha256": "383801e4014ce8d9a1326b5f6a29ed83547f977391a0a562224c46d8da968611",
+          "status": 200
+        },
+        "scriptUsage": {
+          "sha256": "c7247b1ddd309b2cabbd518bafb996d600e8c4d5f558f8705215380b381c163f",
+          "status": 200
+        },
+        "world": {
+          "sha256": "7f7de7e82ea7d49e8ca25d0e673203d50dbfb24b1a100c1d30989a450df7986e",
+          "status": 200
+        }
+      },
+      "capabilitiesSha256": "67d80c1ef0714f8ffc10fbbdfb7e0af188f18853c5b666667dd5721021b4e008",
+      "authorSha256": "949b5339695e51187af9e328d05347762420f4dc8e7a61a26b61fab35402b211",
+      "previous": "sha256:7cf7669cd9d16f4c2a28167699f45054dea188a62c6cb6abbf4f6e77718d04b2",
+      "next": "sha256:32f872a31d1115737b698e977f69a38f21af7cf35f2303d12973a2622525609f"
+    },
+    "repeatedProfileSha256": [
+      "85096f1b31f2b3cbe4908442d0d27f758ab3e5829ebc123a6ffda6c1465f17c8",
+      "85096f1b31f2b3cbe4908442d0d27f758ab3e5829ebc123a6ffda6c1465f17c8"
+    ],
+    "before": {
+      "overlapped": [
+        15,
+        15,
+        15
+      ],
+      "revisionChangeCaptures": 15
+    },
+    "after": {
+      "overlapped": [
+        1,
+        1,
+        1
+      ],
+      "revisionChangeCaptures": 1
+    }
+  },
+  "imports": {
+    "scripts/lib/doc-server-routes.mjs": {
+      "before": {
+        "static": 89,
+        "possible": 89,
+        "listsSha256": "cc3fe2a1b152df0dac27c38fde4d0599b87202650bef98c3e172430c92ef835a"
+      },
+      "after": {
+        "static": 60,
+        "possible": 60,
+        "listsSha256": "3a66710dabad6dd46fb7672c5cec085b8d13cc4eec43c441e36fef0666d029c7"
+      }
+    },
+    "scripts/adapters/node-world-projection.mjs": {
+      "before": {
+        "static": 48,
+        "possible": 223,
+        "listsSha256": "29eef9bd7de2aa4c427695c4d9f4048cc2bdd12a0bcb79630366cfe1c98fafe3"
+      },
+      "after": {
+        "static": 31,
+        "possible": 223,
+        "listsSha256": "13825149b57c97194bdee4c3e387663a7507f7413d419d28f0c2a3a9c8a18b23"
+      }
+    },
+    "scripts/lib/studio-world-read-services.mjs": {
+      "before": {
+        "static": 111,
+        "possible": 236,
+        "listsSha256": "1bcf70492b8e70fe870c7781e11fa2fb6501661764045367a288dfe0c020838c"
+      },
+      "after": {
+        "static": 108,
+        "possible": 244,
+        "listsSha256": "61de94509434d8554d0488131794f7de9c467df9574cf25da000f48133c15244"
+      }
+    },
+    "scripts/lib/doc-api-service.mjs": {
+      "before": {
+        "static": 494,
+        "possible": 498,
+        "listsSha256": "d59cb94c26a273b142aaece68fc638a17df73c0899779bb4a56aed4b5db5e826"
+      },
+      "after": {
+        "static": 495,
+        "possible": 501,
+        "listsSha256": "113501b87433c842aa4b1491d11efe8c4188e2586bc851466b075785da1298b0"
+      }
+    },
+    "scripts/leselang.mjs": {
+      "before": {
+        "static": 265,
+        "possible": 372,
+        "listsSha256": "c9edff1550c02687cb7d8a6c58b4ccae0b5f0c4ef8c818afb08c5e147cc0c91c"
+      },
+      "after": {
+        "static": 260,
+        "possible": 372,
+        "listsSha256": "09e5505392cb794ee87e93988147f85ec5f429e5e6963aac0884970018cb9aae"
+      }
+    },
+    "scripts/lib/doc-server.mjs": {
+      "before": {
+        "static": 24,
+        "possible": 24,
+        "listsSha256": "db1d394b9696039e74fcb4300a900b197ab5b685bedf91000a1f9f97337fbeb2"
+      },
+      "after": {
+        "static": 26,
+        "possible": 26,
+        "listsSha256": "c6c9288fd8b5e5c5271fa7bd95c56384dad1300ef9aae6f8a792cfd2ce828c16"
+      }
+    },
+    "scripts/lib/scene-inspection-http.mjs": {
+      "after": {
+        "static": 37,
+        "possible": 37,
+        "listsSha256": "3868c8c20e90552771cfb8556f918849b1888c1ba8563cb0de0c18a948bc70d5"
+      }
+    }
+  },
+  "regressions": {
+    "trace": {
+      "failingTitles": [
+        "film episode and render commands include the matching trace in JSON and headers",
+        "film request errors retain their request ID, status and domain code"
+      ],
+      "beforeTapSha256": "7b136a4a995d12b22683349ffa860bc95b5b31474ed00e943f031b18561606bd",
+      "passingGroup": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "milliseconds": 396.322,
+        "tapSha256": "42a73ddffb1ea9b8765b627f003f8ef3155a021c77c2a2f02e6034cca0ede3ba",
+        "orderedTitlesSha256": "b3f1feed8928054a19b31ff345a8cc2be6fe7341ca2c1e57b8f9d83d34d23384"
+      }
+    },
+    "response": {
+      "failingTitles": [
+        "a frozen service response still carries the trace of its own HTTP request",
+        "concurrent requests do not store their IDs in a reused application result",
+        "importing the HTTP router never opens a workspace, creates readers or starts a build service"
+      ],
+      "beforeTapSha256": "05a09d4b23c70af60c8a19f4ed5d2b3a980ef9538ce61deef7696f86bc2dedf8",
+      "passingGroup": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "milliseconds": 423.349,
+        "tapSha256": "c01bbde4996381aad74bef50b0f2bf5e7ec82d210724787a3899e2204d23caa5",
+        "orderedTitlesSha256": "e2482778eb798abb823f9dacc68b32586ec5f670040eab72fb632ea536b474b7"
+      }
+    }
+  },
+  "suites": {
+    "inspectionBefore": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 337.52,
+      "tapSha256": "4a8820b2b1ec2187658e8e1e39deb09a0b3a4a34bc9fc2275dd843cf4f58a5e4",
+      "orderedTitlesSha256": "531e9682df774c27e76ebe1c8ce87171d67ceee13f50bd9148de196581d38a30",
+      "files": [
+        "scripts/tests/scene-inspection-http.test.mjs"
+      ]
+    },
+    "inspectionAfter": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 168.329,
+      "tapSha256": "0542fddd9a7946061bf21cc8e85853eb9f5aabfc41235c529208d0481878020c",
+      "orderedTitlesSha256": "531e9682df774c27e76ebe1c8ce87171d67ceee13f50bd9148de196581d38a30",
+      "files": [
+        "scripts/tests/scene-inspection-http.test.mjs"
+      ]
+    },
+    "registeredRoutes": {
+      "tests": 165,
+      "pass": 165,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 102804.359,
+      "tapSha256": "0349b49e7d82c3c0292fd96d66116ca119595ba05147181b40ec796d48e579e2",
+      "orderedTitlesSha256": "60fe338b50044441828893ad7be3765a5186ebca294e3ff34d5489c70c25cd80",
+      "files": [
+        "scripts/tests/call-paths.test.mjs",
+        "scripts/tests/doc-api.test.mjs",
+        "scripts/tests/export-cancellation.test.mjs",
+        "scripts/tests/export-cleanup.test.mjs",
+        "scripts/tests/export-downloads.test.mjs",
+        "scripts/tests/export-metrics-lifecycle.test.mjs",
+        "scripts/tests/export-preparation.test.mjs",
+        "scripts/tests/export-snapshot.test.mjs",
+        "scripts/tests/film-http-trace.test.mjs",
+        "scripts/tests/film-module-boundary.test.mjs",
+        "scripts/tests/film-render-service.test.mjs",
+        "scripts/tests/film-template-workflow.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/http-route-table.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-physics2d-input-instances-host.test.mjs",
+        "scripts/tests/scene-animation-scene-preview-http.test.mjs",
+        "scripts/tests/scene-inspection-http.test.mjs",
+        "scripts/tests/scene-inspection.test.mjs",
+        "scripts/tests/scene-preview-http.test.mjs"
+      ]
+    },
+    "sharedHost": {
+      "tests": 669,
+      "pass": 669,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 261406.699,
+      "tapSha256": "efab4d90dd6f5cbd6aea63605c4551ce52ed44264bac27384e92b77df42bd128",
+      "orderedTitlesSha256": "f12b1a5f64ccc1525ec0184850ae5b2d9922e11ac29c847b7266d3aa4b7d68c2",
+      "files": [
+        "scripts/tests/editor-inspection-host.test.mjs",
+        "scripts/tests/json-source-query.test.mjs",
+        "scripts/tests/leselang-animation-create.test.mjs",
+        "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+        "scripts/tests/leselang-assembly-input.test.mjs",
+        "scripts/tests/leselang-behavior-state.test.mjs",
+        "scripts/tests/leselang-input-map-create.test.mjs",
+        "scripts/tests/leselang-input-map.test.mjs",
+        "scripts/tests/leselang-menu-state-values.test.mjs",
+        "scripts/tests/leselang-menu.test.mjs",
+        "scripts/tests/leselang-object-actions.test.mjs",
+        "scripts/tests/leselang-physics2d-create.test.mjs",
+        "scripts/tests/leselang-progress-profile.test.mjs",
+        "scripts/tests/leselang-project-capabilities.test.mjs",
+        "scripts/tests/leselang-scalar-parameters.test.mjs",
+        "scripts/tests/leselang-service.test.mjs",
+        "scripts/tests/object-actions.test.mjs",
+        "scripts/tests/project-capabilities-ui.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/scene-animation-creation-workflow.test.mjs",
+        "scripts/tests/scene-animation-directory-service.test.mjs",
+        "scripts/tests/scene-animation-scene-preview-service.test.mjs",
+        "scripts/tests/scene-animation-sprite-preview.test.mjs",
+        "scripts/tests/scene-animation-targets-service.test.mjs",
+        "scripts/tests/scene-animation-usage-service.test.mjs",
+        "scripts/tests/scene-audio-audition-host.test.mjs",
+        "scripts/tests/scene-audio-creation-service.test.mjs",
+        "scripts/tests/scene-audio-directory-service.test.mjs",
+        "scripts/tests/scene-audio-resource-host.test.mjs",
+        "scripts/tests/scene-audio-track-workflow.test.mjs",
+        "scripts/tests/scene-audio-trigger-workflow.test.mjs",
+        "scripts/tests/scene-audio-usage-service.test.mjs",
+        "scripts/tests/scene-behavior-authoring-service.test.mjs",
+        "scripts/tests/scene-behavior-creation-parameters.test.mjs",
+        "scripts/tests/scene-behavior-creation-service.test.mjs",
+        "scripts/tests/scene-behavior-directory-service.test.mjs",
+        "scripts/tests/scene-behavior-multi-create-service.test.mjs",
+        "scripts/tests/scene-behavior-parameter-contract-service.test.mjs",
+        "scripts/tests/scene-behavior-reference-directory-service.test.mjs",
+        "scripts/tests/scene-behavior-state-bindings-service.test.mjs",
+        "scripts/tests/scene-composition-create-service.test.mjs",
+        "scripts/tests/scene-composition-preview-host.test.mjs",
+        "scripts/tests/scene-draft-preview.test.mjs",
+        "scripts/tests/scene-inspection-http.test.mjs",
+        "scripts/tests/scene-inspection.test.mjs",
+        "scripts/tests/scene-layout-integration.test.mjs",
+        "scripts/tests/scene-layout-ui.test.mjs",
+        "scripts/tests/scene-physics2d-space-service.test.mjs",
+        "scripts/tests/scene-physics2d-targets-service.test.mjs",
+        "scripts/tests/scene-preview-service.test.mjs",
+        "scripts/tests/scene-retry-parameter-service.test.mjs",
+        "scripts/tests/script-usage-service.test.mjs",
+        "scripts/tests/snapshot-boundaries.test.mjs",
+        "scripts/tests/topdown-collect-leselang.test.mjs",
+        "scripts/tests/workspace-registry-bom.test.mjs",
+        "scripts/tests/world-animation-create-service.test.mjs",
+        "scripts/tests/world-audio-create-service.test.mjs",
+        "scripts/tests/world-object-projection.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-read-services.test.mjs",
+        "scripts/tests/world-snapshot-reader.test.mjs",
+        "scripts/tests/world-source-query.test.mjs"
+      ]
+    },
+    "featureHandlers": {
+      "tests": 406,
+      "pass": 406,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 168072.909,
+      "tapSha256": "ca547fcdbbcc06ba437e75a083bb41ca2482fb348bb6b08a51ddd7139303fafd",
+      "orderedTitlesSha256": "307b21a1dc6f8b8777770b7e72defcdbb750055dde3b20563100ecd9608dbf2e",
+      "files": [
+        "scripts/tests/call-paths.test.mjs",
+        "scripts/tests/doc-api.test.mjs",
+        "scripts/tests/export-cancellation.test.mjs",
+        "scripts/tests/export-cleanup.test.mjs",
+        "scripts/tests/export-downloads.test.mjs",
+        "scripts/tests/export-metrics-lifecycle.test.mjs",
+        "scripts/tests/export-preparation.test.mjs",
+        "scripts/tests/export-snapshot.test.mjs",
+        "scripts/tests/film-http-trace.test.mjs",
+        "scripts/tests/film-module-boundary.test.mjs",
+        "scripts/tests/film-render-service.test.mjs",
+        "scripts/tests/film-template-workflow.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/http-feature-contracts.test.mjs",
+        "scripts/tests/http-route-table.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-transport.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/project-physics2d-input-instances-host.test.mjs",
+        "scripts/tests/scene-animation-creation-http.test.mjs",
+        "scripts/tests/scene-animation-scene-preview-http.test.mjs",
+        "scripts/tests/scene-audio-creation-http.test.mjs",
+        "scripts/tests/scene-author-documents.test.mjs",
+        "scripts/tests/scene-inspection-http.test.mjs",
+        "scripts/tests/scene-inspection.test.mjs",
+        "scripts/tests/scene-physics2d-creation-http.test.mjs",
+        "scripts/tests/scene-preview-http.test.mjs",
+        "scripts/tests/world-commands.test.mjs",
+        "scripts/tests/world-object-create.test.mjs",
+        "scripts/tests/world-object-projection.test.mjs",
+        "scripts/tests/world-projection-update.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-relations.test.mjs",
+        "scripts/tests/world-resources.test.mjs",
+        "scripts/tests/world-scene-create.test.mjs",
+        "scripts/tests/world-scene-update.test.mjs"
+      ]
+    },
+    "responseContracts": {
+      "tests": 614,
+      "pass": 614,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 242803.338,
+      "tapSha256": "55795f442a5a15d178860e3353d0fc1d46186636d16f5d6226b4e4ffc54d6470",
+      "orderedTitlesSha256": "b36fe292cd40a064d996594ac4b6732adee0fdb385e9da2cd9f8890ceaa94b81",
+      "files": [
+        "scripts/tests/asset-export.test.mjs",
+        "scripts/tests/call-paths.test.mjs",
+        "scripts/tests/doc-api.test.mjs",
+        "scripts/tests/export-cancellation.test.mjs",
+        "scripts/tests/export-cleanup.test.mjs",
+        "scripts/tests/export-downloads.test.mjs",
+        "scripts/tests/export-metrics-lifecycle.test.mjs",
+        "scripts/tests/export-preparation.test.mjs",
+        "scripts/tests/export-snapshot.test.mjs",
+        "scripts/tests/export.test.mjs",
+        "scripts/tests/film-delivery-service.test.mjs",
+        "scripts/tests/film-http-trace.test.mjs",
+        "scripts/tests/film-module-boundary.test.mjs",
+        "scripts/tests/film-render-service.test.mjs",
+        "scripts/tests/film-template-workflow.test.mjs",
+        "scripts/tests/game-progress-host.test.mjs",
+        "scripts/tests/generic-project.test.mjs",
+        "scripts/tests/godot-preview-http.test.mjs",
+        "scripts/tests/http-feature-contracts.test.mjs",
+        "scripts/tests/http-response.test.mjs",
+        "scripts/tests/http-route-table.test.mjs",
+        "scripts/tests/leselang-control.test.mjs",
+        "scripts/tests/leselang-http.test.mjs",
+        "scripts/tests/leselang-transport.test.mjs",
+        "scripts/tests/media-preview-content.test.mjs",
+        "scripts/tests/media-preview-parsing.test.mjs",
+        "scripts/tests/media-preview-requests.test.mjs",
+        "scripts/tests/media-recovery.test.mjs",
+        "scripts/tests/media.test.mjs",
+        "scripts/tests/mobile-platform.test.mjs",
+        "scripts/tests/project-build-http.test.mjs",
+        "scripts/tests/project-capabilities.test.mjs",
+        "scripts/tests/project-physics2d-input-instances-host.test.mjs",
+        "scripts/tests/scene-animation-creation-http.test.mjs",
+        "scripts/tests/scene-animation-directory-http.test.mjs",
+        "scripts/tests/scene-animation-scene-preview-http.test.mjs",
+        "scripts/tests/scene-animation-targets-http.test.mjs",
+        "scripts/tests/scene-animation-usage-http.test.mjs",
+        "scripts/tests/scene-audio-creation-http.test.mjs",
+        "scripts/tests/scene-audio-directory-http.test.mjs",
+        "scripts/tests/scene-audio-usage-http.test.mjs",
+        "scripts/tests/scene-author-documents.test.mjs",
+        "scripts/tests/scene-behavior-authoring-http.test.mjs",
+        "scripts/tests/scene-behavior-creation-http.test.mjs",
+        "scripts/tests/scene-behavior-directory-http.test.mjs",
+        "scripts/tests/scene-behavior-reference-http.test.mjs",
+        "scripts/tests/scene-composition-create-http.test.mjs",
+        "scripts/tests/scene-inspection-http.test.mjs",
+        "scripts/tests/scene-inspection.test.mjs",
+        "scripts/tests/scene-physics2d-creation-http.test.mjs",
+        "scripts/tests/scene-physics2d-space-http.test.mjs",
+        "scripts/tests/scene-physics2d-targets-http.test.mjs",
+        "scripts/tests/scene-preview-http.test.mjs",
+        "scripts/tests/script-usage-http.test.mjs",
+        "scripts/tests/template-http.test.mjs",
+        "scripts/tests/world-commands.test.mjs",
+        "scripts/tests/world-object-create.test.mjs",
+        "scripts/tests/world-object-projection.test.mjs",
+        "scripts/tests/world-projection-update.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-relations.test.mjs",
+        "scripts/tests/world-resources.test.mjs",
+        "scripts/tests/world-scene-create.test.mjs",
+        "scripts/tests/world-scene-update.test.mjs"
+      ]
+    },
+    "testInputs": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 180.481,
+      "tapSha256": "a07a6c69070f5118eb96f04ec15e10745a9760cf9e9e41a3fe3a7043bcf9b40f",
+      "orderedTitlesSha256": "64883da3d40ba779d9bc14c6e75a0e87231b3d7c8721a7f68e8d312033a0191d",
+      "files": [
+        "scripts/tests/browser-module-inputs.test.mjs",
+        "scripts/tests/editor-host-inputs.test.mjs"
+      ]
+    },
+    "focused": {
+      "tests": 56,
+      "pass": 56,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 2244.645,
+      "tapSha256": "320ec473be484369a054fd4190a6f7c73615f692b5f3d55387e8dcded860f680",
+      "orderedTitlesSha256": "7cd42b6c18b3e04291bcf7bfd3149c75fc1e14cb5d93a3ce161e9c83c0e0c2f3",
+      "files": [
+        "scripts/tests/browser-module-inputs.test.mjs",
+        "scripts/tests/editor-host-inputs.test.mjs",
+        "scripts/tests/editor-inspection-host.test.mjs",
+        "scripts/tests/film-http-trace.test.mjs",
+        "scripts/tests/http-feature-contracts.test.mjs",
+        "scripts/tests/http-response.test.mjs",
+        "scripts/tests/http-route-table.test.mjs",
+        "scripts/tests/scene-inspection-http.test.mjs",
+        "scripts/tests/world-snapshot-reader.test.mjs"
+      ]
+    }
+  },
+  "workload": {
+    "exit": 0,
+    "outputSha256": "b8fc8df2417208f3f8c277f1e359a2cfd5b647362021c72f0f0b2f0d2de63fb3"
+  },
+  "browser": {
+    "json-source-query": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "c849e631625c7a622fde2481c3dc6c8f37d8cdb9ee0765150fdc958cbea89769",
+      "sourceFiles": 24,
+      "sourceMapSha256": "038a5ee9b75cb42e6d018aabc55945898182b23817405987a682e51452c40d25",
+      "screenshots": 2,
+      "editorRouter": false,
+      "editorComposition": false,
+      "requestHandlers": false
+    },
+    "leselang-control": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "e89acfedfb71be0677b8b042990e239fffa00b3e2bc85562ae91455756b34387",
+      "sourceFiles": 145,
+      "sourceMapSha256": "86726cbe69af91c8c8cd2078597c723e8788954de62634d6af3f26580c912d57",
+      "screenshots": 11,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-world-workspace": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "bc758b08e397e218854f3701aedb62befbbb8cf4a9a45f5508fdc08be7266f73",
+      "sourceFiles": 31,
+      "sourceMapSha256": "1f5684188ed5ef74a455a580e1e1b5200b20334c09613c021e3de8545cca4d17",
+      "screenshots": 6,
+      "editorRouter": false,
+      "editorComposition": false,
+      "requestHandlers": false
+    },
+    "project-capabilities": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "646c80b3ddeaaf1792768f0c6787ee2b9c2de0a4ea8215c75ae26c976ab38747",
+      "sourceFiles": 37,
+      "sourceMapSha256": "8351c260d01db694ea104dca2892c46ae4b80ccb08e5fdd993fb485f896d9885",
+      "screenshots": 5,
+      "editorRouter": true,
+      "editorComposition": false,
+      "requestHandlers": true
+    },
+    "script-usage": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "ef1ab7af5812ac6f00c351b4e6f9a5f5ed4d8418863f27a682002c876fef81cd",
+      "sourceFiles": 33,
+      "sourceMapSha256": "4d1361d7e4a97ccb5e5371985f203149e1b9fe41e4498a36dfb3448c1ca1f0c1",
+      "screenshots": 11,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-animation-usage": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "6c2ee9c762864fff1d09b753d4145f57f7312bf46b0a24f354424454b39faa52",
+      "sourceFiles": 38,
+      "sourceMapSha256": "544a8ad9870400758bd5e59c67197db1a07ed9425b542de423932d240efcbf62",
+      "screenshots": 4,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-physics2d-targets": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "5bb7dbe4a78bbd9632e7787bb70bc3a77c43b44eeba6d28bd23dd90567422b4c",
+      "sourceFiles": 43,
+      "sourceMapSha256": "df26a3d3c5c7e165f1b22a829991e89679e3e6edec70a4c228d349c35dab88ee",
+      "screenshots": 7,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-audio-usage": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "a6e1dfd3a28c602f89f527bf7bf2a62da8707b7573357d47dfebf231665bac13",
+      "sourceFiles": 35,
+      "sourceMapSha256": "b5e922712394e65a3536e5965574c05093a98f0a29e7a26c3bf225dfdaed4d77",
+      "screenshots": 4,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-composition-create": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "5a13c32d4fc844225ad0db1daca80c82b2c31f82e29ed1ae741bac7cadd43dc7",
+      "sourceFiles": 39,
+      "sourceMapSha256": "03ebc1977e742e96b0dde238686855c4ca50e123561dd27faf6d2333ce495b61",
+      "screenshots": 14,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "scene-audio-audition": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "c6e2de91614e37ead1c9d1d1eb8b55a18abc3701f06df3320de861ae2824e184",
+      "sourceFiles": 26,
+      "sourceMapSha256": "4951a77757caf0f09369e6d2033782d5a7575edb5303ccef1df3175c0f34f0ae",
+      "screenshots": 6,
+      "editorRouter": false,
+      "editorComposition": false,
+      "requestHandlers": false
+    },
+    "scene-behavior-create-menu": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "0aab58da519d98ccec14467adaa4c3b8cea85eb52d5f200079cb594addc2bbc7",
+      "sourceFiles": 75,
+      "sourceMapSha256": "ea05aca9caf6b34f0094f007227c6315a99b9f77f6bb5de07ec1b62ad4dffc78",
+      "screenshots": 7,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "editor-workflow": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "fb64ea39fc2f19e5883717edfb267d047adb4f07c82f54301119fb55bb06f24a",
+      "sourceFiles": 134,
+      "sourceMapSha256": "1c240278efd656926ba46375b456b7e32a74f8ae1e6eee5a9652056fb633236f",
+      "screenshots": 0,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    },
+    "editor-creation": {
+      "exit": 0,
+      "status": "passed",
+      "reportSha256": "f11c788c39011c1218bf8c5e2f7b189b94e9813f22da47983d3f6eb3f7ca2a3a",
+      "sourceFiles": 137,
+      "sourceMapSha256": "1f11533556df497122b3c21d0976a6de2c7619f5e357aad22f835ed901d8076e",
+      "screenshots": 0,
+      "editorRouter": true,
+      "editorComposition": true,
+      "requestHandlers": true
+    }
+  },
+  "changes": {
+    "scripts/adapters/node-world-projection.mjs": {
+      "before": "125ad1428be3dae727ab8e340a4303c215b3cf1b501dcd1160c644a6b4661942",
+      "after": "b10f8b80e3e11592d108c53d8285e6b7340888162ae924ce45792b11c0be8ffd"
+    },
+    "scripts/leselang.mjs": {
+      "before": "0d2afdd8e7acdd71dff9088c61733340abf8eb31f01e7486befedfc2e23003c8",
+      "after": "3e208856776f7bf5a1d16e319028376a35d6e2d46f57c8fc4a8746b2f3357a99"
+    },
+    "scripts/lib/doc-api-service.mjs": {
+      "before": "773023ff9518ae3e28bff2614c0496e8cf30694421db032798c67a5eb4dd92df",
+      "after": "9e913011e578832d0c402dec0b1ce938fd423a81e49178bdef246a119efdcf10"
+    },
+    "scripts/lib/doc-server-routes.mjs": {
+      "before": "d4718432002893e5cbd506f23eb071c2f439063b72b4f1a6077c731bd342d953",
+      "after": "7df8311bfd60c211b422cb785a6f6e8764148cea168de5f36b54bcf1da3885c8"
+    },
+    "scripts/lib/doc-server.mjs": {
+      "before": "9291f023e41376754c7f2289a8647ed02e2cfffff4fff8c1df0d634ba65a8f94",
+      "after": "188e8f04915577140e626115a947b98b805ba1520e9672384ee9d6eaf4db04bd"
+    },
+    "scripts/lib/editor-inspection-host.mjs": {
+      "before": null,
+      "after": "20e52c5fa40dab0c064fc47e8b0d1dec8502396a0121c8fe64e5ec68789b7a67"
+    },
+    "scripts/lib/film-http-routes.mjs": {
+      "before": "83c3c286c1eaa08fc9796bcc357a06d2b40db1bd474e259b6fb6e7967476a4b9",
+      "after": "5fdb991dac5f4a77e02252b29643c1ea4d839447b1ace51e736b55af7ef082f2"
+    },
+    "scripts/lib/http-files.mjs": {
+      "before": null,
+      "after": "2dca2081cdfe10d529eea3c554fbfc6ba21c7c0809bfca53e87eabec1d6a6078"
+    },
+    "scripts/lib/http-response.mjs": {
+      "before": null,
+      "after": "a509feb69cb1da46ad58ce58a8bf1e11f2059e733701e7d4611a290339726ff1"
+    },
+    "scripts/lib/http-route-table.mjs": {
+      "before": null,
+      "after": "9561c74721f075f11e9298401b0d9b8bb5b622404fc5e426cd50a7eb6d4e11a4"
+    },
+    "scripts/lib/leselang-http-routes.mjs": {
+      "before": null,
+      "after": "207bab2921181e78a2aa408cb62ce474c70cc8d13b25cbb853990a0ae6533526"
+    },
+    "scripts/lib/project-build-http.mjs": {
+      "before": null,
+      "after": "46b70902bf295bdfb68f1cf1e6748357a5b74c2551ccbadf6661d45501347676"
+    },
+    "scripts/lib/scene-animation-creation-service.mjs": {
+      "before": "05718e756fb40a7ff84257a008061067a63f19400c9e8fa80d662c8410a36c28",
+      "after": "13c1ea145b52b7d5d9dd65f4367c3482b2006e751ad0bd2738e9b8c5612a83ae"
+    },
+    "scripts/lib/scene-animation-directory-service.mjs": {
+      "before": "f8ddac403af21fff6928501577603de01513692ed6c3e398ec7cc542229e5c6d",
+      "after": "5ab539bbcdeb4dc8574ba4b457b24fef1921c1aa8affdfada7694240b3cf9dd5"
+    },
+    "scripts/lib/scene-animation-targets-service.mjs": {
+      "before": "f6b941795ceafdad57f9fd33d282b16607ba0fa9ebca5972de0eb02de206c682",
+      "after": "7101f242dc93b848226713ee7c7f019f6acec345ed9dadd66b212e26d68ff413"
+    },
+    "scripts/lib/scene-animation-usage-service.mjs": {
+      "before": "78c3288bd3e19d5c607593dc09cafd8acceb252fa1ca902b1168fb489b5a6574",
+      "after": "4dacc7fa66fb9c2e7aefd418e0dd12ac0ac81204384cd3d76674ff7beefd262f"
+    },
+    "scripts/lib/scene-audio-creation-service.mjs": {
+      "before": "e6292ba452e3929d939bf46e4b591b6b16bade20b79d90ab45cf57b0290335d4",
+      "after": "c20045c9314bf6fbcda567fcf7aeb7ee21537ca0aa0b3edfea3a79dfebd6978e"
+    },
+    "scripts/lib/scene-audio-directory-service.mjs": {
+      "before": "7df64c725627bdaf65d4727bd8a48ab4676478ce2542237acbfec1991468a740",
+      "after": "09e6cdcfab692e62e20428bcc352f9dcdd2a845c92ae3fa0d9b430a97ccfd33b"
+    },
+    "scripts/lib/scene-audio-usage-service.mjs": {
+      "before": "71c5c5494ff888f9c77f61b2ce7f7bc3830d211a878c6857084cd01c57f702dd",
+      "after": "e5ee342c4bf9748d61d45458aeee411292e33243d1083674a6f19101c72486c2"
+    },
+    "scripts/lib/scene-behavior-authoring-service.mjs": {
+      "before": "2d82ecf172db8bb1da6d1fecf3141089b4df47fbd308f62163f32d325608dbf7",
+      "after": "feb8ffc3b7700abaf96c8c0110f4c7c89143d43cb56226718ecbe3c46bbaa0fd"
+    },
+    "scripts/lib/scene-behavior-directory-service.mjs": {
+      "before": "49ef76a3134af5ad5e8017e1ad006f303c8faef6f2547ef912872e679d5c1cce",
+      "after": "45720588890c23119ddac3823af23310ab58d99885aed2950a6088fbe5c7db48"
+    },
+    "scripts/lib/scene-composition-create-service.mjs": {
+      "before": "16623c3e18cada78f36a74b79dddba0949a7108d5035232a72eebea2c06771ce",
+      "after": "dc726195dafd83fea6ff71631d72b056b01ab14e78d2e57e756063caca042de8"
+    },
+    "scripts/lib/scene-editor-http.mjs": {
+      "before": null,
+      "after": "4b82856dcfd34b5ac186376cafeae1edbe99cc0ae4ff0b5c2076af3c23a938f3"
+    },
+    "scripts/lib/scene-inspection-http.mjs": {
+      "before": null,
+      "after": "64f16c921373d91309b7ce4085f7edfc04a78a68cd8ef944e12c388997d1d6cf"
+    },
+    "scripts/lib/scene-physics2d-creation-service.mjs": {
+      "before": "ea5f2dea96ad5a1ed54260573ed8889fcde52f93abdb11eaf3e47a6aaed02375",
+      "after": "89d4e2466fb83683c202a0f521805c39c421d83f3b2870c878fd138d00cb6fdd"
+    },
+    "scripts/lib/scene-physics2d-space-service.mjs": {
+      "before": "7aa00042c02453fd36fc8a79f56d80c3c66bf53d1105403b5a3dbb953effcbaa",
+      "after": "74decd5fe593910a5174fe7a6bb0475ece1196b40c6e69c7b094749dfae2876a"
+    },
+    "scripts/lib/scene-physics2d-targets-service.mjs": {
+      "before": "59ea89f512f8a15cbed40ec21ff14cdd62680d0528101b6c7089ed2a7895ec26",
+      "after": "113788e298addb6fe5a8ef7d8ec7d204f7a940bfc1206648e28cc12afeaa8668"
+    },
+    "scripts/lib/script-usage-service.mjs": {
+      "before": "da5fcd5fa6e4a5aad2961942472a92cf55754d958efd0c6576e3c97d67cd9b46",
+      "after": "aacca4aae33b63a38d2e46106f10823140872838479a32e357d0829ad6c8606d"
+    },
+    "scripts/lib/studio-world-read-services.mjs": {
+      "before": "c9befebd26cef1050b24720b36dd3b4354bd777904163802fa4a8693650d18eb",
+      "after": "333a1f9838587e685cfbd685348bbdaf50e38c1a0352acce0754d74268fe1618"
+    },
+    "scripts/lib/world-http-routes.mjs": {
+      "before": null,
+      "after": "f51987d8acf0df1ca342b0c234b25107d284a6db7c0826277b341e4d56e35bd6"
+    },
+    "scripts/tests/browser-module-inputs.test.mjs": {
+      "before": "243f62e1ed274c0d88fa0beab0684958a328ba0adf5bf643fcbbe949e3e28e39",
+      "after": "6b1f457330dc8e87f5f1ba1bfc6e8e73be80bc9580763e7eb60e5f79ce670b42"
+    },
+    "scripts/tests/editor-host-inputs.test.mjs": {
+      "before": null,
+      "after": "7011c2fd86defcbc52fa498dbe290d878e47a500aba3038f23aa0affed5bb466"
+    },
+    "scripts/tests/editor-inspection-host.test.mjs": {
+      "before": null,
+      "after": "ebe2e092c015b17e7128694f28e1437084a0102da21a46c5c5dbcfb0d9441cea"
+    },
+    "scripts/tests/editor-inspection-profile.mjs": {
+      "before": null,
+      "after": "a1f8a9fc02c1a2974cd7fbcef87d43c69746ef0b2c5ca32ed9f34ad62733bad3"
+    },
+    "scripts/tests/film-http-trace.test.mjs": {
+      "before": null,
+      "after": "fb9152cdefee0402261680fb74ebc460fef09ebf91d4475b9a9151de94f74665"
+    },
+    "scripts/tests/game-progress-workflow-smoke.mjs": {
+      "before": "85d868364956e2836a5ed4758f1a89eb66cc551ed795d588f5841a39f359b0f1",
+      "after": "fee118f6bc78529d2098bc15078f5a9f43ab491cba07702ff38e2331f3a100b2"
+    },
+    "scripts/tests/helpers/browser-module-inputs.mjs": {
+      "before": "3a34d6c432c2fc2b71ebba4f942b66f6293b9593add2ade3e457ada5b44ca26f",
+      "after": "ebdd437b404cf18c25e87c0a83653ca9055388f07dc23cb1a388a1e4f6d3eb04"
+    },
+    "scripts/tests/helpers/editor-host-inputs.mjs": {
+      "before": null,
+      "after": "11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e"
+    },
+    "scripts/tests/helpers/editor-json-request.mjs": {
+      "before": null,
+      "after": "8a3da139ec52f71d0a654d4a440ecbb807f2c5f609e60d003209a2e4c0629df6"
+    },
+    "scripts/tests/helpers/editor-progress-transfer.mjs": {
+      "before": "41bc9885d4b90350e6597b598e8835787a2b92496906cec4864a119e43839445",
+      "after": "cded692811f94e47a2b05af90f56b2964acb6152717ac1f32aec2363664197ca"
+    },
+    "scripts/tests/helpers/inspection-fixture.mjs": {
+      "before": null,
+      "after": "e0eb13629464faed163592b65627755cae012020ced65f729448a3bb88275b8d"
+    },
+    "scripts/tests/http-feature-contracts.test.mjs": {
+      "before": null,
+      "after": "787c2c36aac3225e82bc85617dde6c3158670d437dbead79556d1b87e98916de"
+    },
+    "scripts/tests/http-response.test.mjs": {
+      "before": null,
+      "after": "f30692ddc37a945c59491515242a51cb5e2313dd38ae6403add4985663937454"
+    },
+    "scripts/tests/http-route-table.test.mjs": {
+      "before": null,
+      "after": "4c69500f3af3f1f106103bc04cb210f843b35c2ffc00b5912d8c13c17999b7f0"
+    },
+    "scripts/tests/menu-target-authoring-smoke.mjs": {
+      "before": "a60b842f39432aaaead14c9b48499d2fe4441c3943ea1aaae0c6b29efe0b5b64",
+      "after": "69f40942fb2af7951a14b9e6de25d9098bf8f84badf10fd01ef7246e8b46750a"
+    },
+    "scripts/tests/project-capabilities-smoke.mjs": {
+      "before": "d0b4b959e39678a3a92007aa32e70d75891c819440d641314c90556cf44750f4",
+      "after": "d66ba5aa4936f451ae47e3541452fbb8e0c77dfdd2aafda32a056f9ea8bdf96f"
+    },
+    "scripts/tests/project-job-output-smoke.mjs": {
+      "before": "54066bcc0a056a82c9ab22db21ef8e8b47a866accba1dc2c411b445434e8f90e",
+      "after": "09f4a93fbfd7007c8dbbeff491590b757a18b67170d5325cac1195489e608641"
+    },
+    "scripts/tests/project-menu-authoring-smoke.mjs": {
+      "before": "bcb6edb698752c0704dc9346f79af25fba48c0c219e84b0910fb78ff86c4cd74",
+      "after": "4b73a58731dfdd2547256c05c18f15e808ece1c50b3ad446cd0c1b0b9eda7cab"
+    },
+    "scripts/tests/project-pause-authoring-smoke.mjs": {
+      "before": "3c72d14ecce9e3438d4e2afb30c7d8714204489cfd19cf2efc1af9888d9f822b",
+      "after": "9225a14a15417ac908a91e6e40d4b21c168eafcace4775edbce4bbfcdf51235d"
+    },
+    "scripts/tests/scene-animation-create-smoke.mjs": {
+      "before": "71192854237f69f2c283a007ba7833ee25bef66745ec1407e880a63e5f17e24e",
+      "after": "62e001480d383164c3bada2f73211b28adc80e64dd3b4025c0037511ade1b849"
+    },
+    "scripts/tests/scene-animation-instance-preview-smoke.mjs": {
+      "before": "cb8bbfb9fa95a71e838c0df22f9f9a1392a2b72cbabe57904f27233a095eca91",
+      "after": "79f9444bcbf18f960f7da774a2cabc67fc47896ef5bad614c4b7784c8df24931"
+    },
+    "scripts/tests/scene-animation-scene-preview-smoke.mjs": {
+      "before": "29d441c078596c786dd52060b0dfe5125360e220778ae91dc2f01e21a0ac6ad4",
+      "after": "fe11dd1c8f8aa7334375fda448841e2cf1664bf2b42adda4f80fbad6a3beaacb"
+    },
+    "scripts/tests/scene-animation-targets-smoke.mjs": {
+      "before": "5ec55315a8e4df4840fad7bb6020d73c3031ccd7f6b2982b005df6bc8bdcb2c6",
+      "after": "0a3a786edef2620653540e7f5fd6f3bff41022702aed8ddd20766428be2b4037"
+    },
+    "scripts/tests/scene-animation-usage-smoke.mjs": {
+      "before": "6077df14e42a036201a491086666c96057c6b799f3d313231642ffbbf31824bd",
+      "after": "59bf1f1ee1df99c7456eeeee4940218bcaeed9909d760bc1390fe7269de9d56e"
+    },
+    "scripts/tests/scene-audio-audition-smoke.mjs": {
+      "before": "f0d8c73fac213f93c0c82a4591b4fdc60544a598150c98dd2fe45c013cb46c13",
+      "after": "705d045f916230c97737e731723509a305a5c421f6486eeac8990b6dbd509b38"
+    },
+    "scripts/tests/scene-audio-audition-transport-smoke.mjs": {
+      "before": "6771a2ddf6e7e7e5dc6c980362137c0e8b456f0867ac0097bdcb939094789b9a",
+      "after": "1f4630ce6f1b0bb1a46adf4ec148e2d754c9478a350b1234aa4f1c90429798c7"
+    },
+    "scripts/tests/scene-audio-create-smoke.mjs": {
+      "before": "c3c55e25baeee005cae2d9c7d8adc076795d8f4288b3ec1b4a0fa66931f02331",
+      "after": "2cecd4460d1e31ebe09f8a199106d3683c51d3b46cac8574f62f54343519d7bd"
+    },
+    "scripts/tests/scene-audio-trigger-smoke.mjs": {
+      "before": "58aa74293fef0f3efee7639e9ecdea5ac1a219ff9355bbe0cce126e61591e9a0",
+      "after": "702e66f466659abfea9e39f09836e89b3afc37a3ce79a4664256fdc8d379e168"
+    },
+    "scripts/tests/scene-audio-usage-navigation-smoke.mjs": {
+      "before": "e7e47c2cfacd3377daad8bb8ad32757597c600a8634ab0385c6fd2ca7917c103",
+      "after": "26c6009d0931da17db301c062c6a8c2f232ac8a3c680bac464106ae673486404"
+    },
+    "scripts/tests/scene-audio-usage-smoke.mjs": {
+      "before": "40eb97f86da82817546209907fe931ec618f79ca00c64daead368477cfbb25e4",
+      "after": "b0dc141a8b543733b79551a7c4294ef5fb706328cf0d062a07f7b133b69684aa"
+    },
+    "scripts/tests/scene-behavior-animation-picker-smoke.mjs": {
+      "before": "25e6e3ae8b778ba45bd47efa428bda51221ddbf757e435ec607db7f3de1f6b44",
+      "after": "a952c1fb30671a56e049e331acbccc368ec2a8619f1519a8d49c2c3fdc6af760"
+    },
+    "scripts/tests/scene-behavior-audio-picker-smoke.mjs": {
+      "before": "31ba607ad2eedd7c8573d4f94fec33348707a67ad198605cd92fa76f72598c3d",
+      "after": "34cac6abec8f3a7c91d7e45b1bb934f558f417229d982d03fd88123b655136f2"
+    },
+    "scripts/tests/scene-behavior-binding-copy-smoke.mjs": {
+      "before": "2eb771493b01332873e0424ad958d0752b1bacc587396f2ffb61d6267e2ddc9e",
+      "after": "2474ce98bda76c388bba665871807bb8010469415473728c85dee39dfb243d08"
+    },
+    "scripts/tests/scene-behavior-create-animation-smoke.mjs": {
+      "before": "8f80906ccb24006b5ab62ed08c1acef9e5aa243bd4be73f04e8cb16c7b26535c",
+      "after": "f5938868eff0cc2ce63a3b11db60d5b15293c36585a383a4aaadc6afa74cd24d"
+    },
+    "scripts/tests/scene-behavior-create-audio-smoke.mjs": {
+      "before": "0476210b2076806498703523588db347c2c3a48e3a5ad22b2ba5cba97bb96f70",
+      "after": "8b8a3ce1f7cf4822b722c20c5409ac9f1e9a38c71e22c816a4dc3b68a49cf15a"
+    },
+    "scripts/tests/scene-behavior-create-menu-smoke.mjs": {
+      "before": "8ee7ca74c2e251ee4c7303685b525f25cb8b6b237b1fe07ff6788237aaa359d4",
+      "after": "82f531a7344fc1fa423dcf39f68cc987a8a38c84129758329ab4b3a48139510c"
+    },
+    "scripts/tests/scene-behavior-create-parameters-smoke.mjs": {
+      "before": "e150e5a7127b632014de0c508b757ee8a1867a969d7e97209064a612e6f65f37",
+      "after": "244122e5ee29dd47a8e935768fecdb293a8c5dd722a4f95ac3ba38d567096020"
+    },
+    "scripts/tests/scene-behavior-create-references-smoke.mjs": {
+      "before": "082a043669c5e910ba1a70749b5f83e5513c764d9de6661336193311dac1e034",
+      "after": "c80a96bb2294f520ae12f0575cc9fc078c9fb011581e136a9c509dc7a5c99db2"
+    },
+    "scripts/tests/scene-behavior-links-smoke.mjs": {
+      "before": "beffe90ed8343b75e19b35f38d0ebb9302cdc6030ceac28841dc8b1665b2a015",
+      "after": "7995be466ac74624249706ceedb3bbff2d1cdd9ffc572085dac9ab6ddce94204"
+    },
+    "scripts/tests/scene-behavior-reference-picker-smoke.mjs": {
+      "before": "58c845cdd315e5115d0006868f93768312b431d5934a7b1849af0160bd368de6",
+      "after": "5a0182c797aef7ec51ae7de182bf9d64e90536c8e5056c10942aace1ac3d564e"
+    },
+    "scripts/tests/scene-camera2d-composer-smoke.mjs": {
+      "before": "e08da4b45fd2520f479022f936b61e2f9268f6e6009f5e1a541331e7e37d8aca",
+      "after": "9ce8de2f3bc0decb3a15cbbc08256a79baaf54b72f57759b05c10a679ca16a87"
+    },
+    "scripts/tests/scene-camera2d-limits-smoke.mjs": {
+      "before": "6d6508efe8d9b4c8f456c884371ffc5cf9b5a17275922a6252c92c76d33636db",
+      "after": "f5ee21492b6f63a590d57c5fc06ab30de03c3963c7fe475e8a003085cc0ceba1"
+    },
+    "scripts/tests/scene-camera2d-smoke.mjs": {
+      "before": "7789e6fc110febbc9a95740710d2dc9246fc2463d291b620e73e310df1af286f",
+      "after": "9196c4f20794ececd7575da4283d987d39b424ae152d03bf0c49f4d674b58e21"
+    },
+    "scripts/tests/scene-composition-create-layout-smoke.mjs": {
+      "before": "3e145a6536e6e628c962fab606185a38e3ea3a17c29ca70b1fcf8669ce610453",
+      "after": "f50c9f1ffe1daa6cba0d260b2f200273b447f207f9307f337821245484ae0ab4"
+    },
+    "scripts/tests/scene-composition-create-smoke.mjs": {
+      "before": "2dccc5052791c622b35dd3fdc911abaa6227bf0e12e9b273bbd8bcc7fab2e6ee",
+      "after": "4b8f8c6a195658a05296d7a5c779fc5449992264989980cf498474e24a1c0e66"
+    },
+    "scripts/tests/scene-composition-multi-create-smoke.mjs": {
+      "before": "c0cda980c8083337e43410b6d40803ee1ab28dfa9631135273e2bdaf07e0d2f1",
+      "after": "d440b0c83249e22435bb46b76a86825a0b512c4dfc032f9ea47033924efc9e50"
+    },
+    "scripts/tests/scene-existing-script-return-smoke.mjs": {
+      "before": "d3f3d4f8b032b8181c49f7be57f8cf4e650feecd2c58d043fa73bd136153bdbc",
+      "after": "7ab677349fcbaa58223cb65bed08a62a0c58f380f2a9d5998f40093153b5e686"
+    },
+    "scripts/tests/scene-hud2d-smoke.mjs": {
+      "before": "644b5877550d3d3f4d04d8e8bcfdaf0047158fc58e6a9b48161cde05c2387a9e",
+      "after": "eeb65853d409ed4ce23004ae21ffff8d44e133bcf205fc920378afab825fce0f"
+    },
+    "scripts/tests/scene-inspection-http.test.mjs": {
+      "before": null,
+      "after": "0b4cf817a20f3f68d39153f1187b2837a177ecfcf61f983195e38785daa47c85"
+    },
+    "scripts/tests/scene-physics2d-create-smoke.mjs": {
+      "before": "ba1274627e4f1e201b4b451945e5d3076ffa9ad1a34cdefc7cd0b677539d985e",
+      "after": "77882bbb906b136b2a53771c3655c630b7fc3e9affc415f7bdb0a9f73adc88b1"
+    },
+    "scripts/tests/scene-physics2d-space-edit-smoke.mjs": {
+      "before": "0edc36c532eb6b001be381263356297baa307b1425a927c1cf580e129a87e48e",
+      "after": "34afd425fc5218535577799b4d3b9aab6425edad2788b28136e5384fb91d5079"
+    },
+    "scripts/tests/scene-physics2d-space-resize-smoke.mjs": {
+      "before": "7b07a3102c354d5ba6e541cedde580095592e14ac80dcfacd5b7138c2991239a",
+      "after": "2f9810c0ab4333bc89b92f17135d7d9ff8226fbcd8914941a3646c84e923ceb2"
+    },
+    "scripts/tests/scene-physics2d-space-smoke.mjs": {
+      "before": "b200f0fce6e02698c631f112e49d85b8060944e4dcddc2312b7cd9434cd02455",
+      "after": "db60ffcc9528db71ff02d364792cd7b6441e89d2488f4a7ee0ffc9c045f237ba"
+    },
+    "scripts/tests/scene-physics2d-targets-smoke.mjs": {
+      "before": "9dd01ac236344625834bc89d9c1127c42fa837f1bddedab0a19a676be7bdd5fa",
+      "after": "25ae987bd7739347cd3f1f79b2e85a70059ea0c0c5a7f8056eb20212722953ed"
+    },
+    "scripts/tests/scene-restart-authoring-smoke.mjs": {
+      "before": "550c916e6115a8ddc62c4976ff9c063664f507e9168ecdd08934ec80524966b2",
+      "after": "065855b88b24267dd2c52f6168c017e51633adb240aeddfbbf5b7a946d3a325b"
+    },
+    "scripts/tests/scene-retry-parameters-smoke.mjs": {
+      "before": "fc1571cfd98d2cee947326c8ae8697a19975edee3418b04ca36e037e7ff17ac7",
+      "after": "e5149d01ac81080db118e8b49b8ebdf221889ff05270fa28e8410481c3dea511"
+    },
+    "scripts/tests/script-usage-smoke.mjs": {
+      "before": "2addfc3874967df36d0b0b80fe163c75405604640fbac4360e319e30f6c6d103",
+      "after": "8293bcc5718791b0a3685de52b94729bf55a01ca023afc196c82be9eb94c8099"
+    },
+    "scripts/tests/topdown-collect-smoke.mjs": {
+      "before": "3b02a269872011c311f2110c9476065063d61cc2a2627200e80aa8c1ddb69e04",
+      "after": "a61fc818175391138edce5f706da5c9c1be0fc80bff47ab43d29870bf92c5068"
+    }
+  }
+}

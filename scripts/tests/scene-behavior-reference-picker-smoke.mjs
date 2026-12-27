@@ -1,5 +1,6 @@
 // Actual Studio reference selection over a disposable copy of the saved sample.
 // No generated runtime, canonical sample or existing evidence is edited.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -22,11 +23,11 @@ const output = path.resolve(process.env.VIENTO_BEHAVIOR_REFERENCE_OUTPUT || `/tm
 if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const sourceNames = ['engine/scene-behavior-reference-directory.mjs', 'scripts/lib/scene-behavior-reference-directory-service.mjs',
+const sourceNames = editorHostInputs(['engine/scene-behavior-reference-directory.mjs', 'scripts/lib/scene-behavior-reference-directory-service.mjs',
   'web/modules/app-scene-behavior-references.js', 'web/modules/app-scene-behaviors.js', 'web/modules/app-behavior-source.js',
   'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/scene-behaviors.css',
   'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/lib/scene-behavior-authoring-service.mjs',
-  'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js'];
+  'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};

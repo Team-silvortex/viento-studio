@@ -1,12 +1,12 @@
 // Run with Node 24 and VIENTO_CHROME_BIN or pass the Chrome executable as argv[2].
 // Only the temporary copy of the bundled example is writable. The report lives
 // in a separate fresh system temporary directory after the fixture is removed.
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+import { openDocumentEditor } from './helpers/editor-browser.mjs';
 import { fileURLToPath } from 'node:url';
 import { API_PATHS, API_REQUEST_KEYS as keys } from '../../engine/document-contract.mjs';
 import { runCommand } from '../lib/process.mjs';
@@ -27,7 +27,7 @@ const source = '#docSourceEditor', filename = '#docCreatePathInput';
 const state = "(await import('/web/modules/app-state.js')).appState";
 
 async function inputs() {
-  const names = ['scripts/tests/editor-workflow-smoke.mjs', 'scripts/tests/helpers.mjs',
+  const names = ['scripts/tests/editor-workflow-smoke.mjs', 'scripts/tests/helpers.mjs', 'scripts/tests/helpers/editor-browser.mjs',
     'scripts/tests/helpers/platformer-editor.mjs', 'scripts/tests/helpers/world-build-browser.mjs',
     'scripts/tests/helpers/world-behavior-create-fixture.mjs', 'scripts/lib/doc-api-service.mjs',
     'engine/document-contract.mjs', 'engine/source-draft.mjs', 'web/index.html',
@@ -37,101 +37,46 @@ async function inputs() {
       if (/^(?:app-)?editor-.*\.m?js$/.test(file)) names.push(dir + '/' + file);
     }
   }
-  return Object.fromEntries(await Promise.all(names.map(async name => [name, hash(await fs.readFile(path.join(app, name)))])));
+  return browserSourceHashes('editor', names, hash);
 }
 
 async function openBrowser(base, profile) {
-  await fs.mkdir(profile);
-  const chrome = spawn(process.argv[2] || process.env.VIENTO_CHROME_BIN || '/usr/bin/google-chrome', [
-    '--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-    '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1440,1100', 'about:blank',
-  ], { stdio: 'ignore' });
-  await once(chrome, 'spawn');
-  fixture.after(async () => {
-    if (chrome.exitCode !== null || chrome.signalCode !== null) return;
-    const exited = once(chrome, 'exit');
-    chrome.kill();
-    await exited;
-  });
-  let port;
-  await wait(async () => {
-    const file = await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
-    port = file.split('\n')[0];
-    return !!port;
-  }, 'Chrome');
-  const tabs = await fetch('http://127.0.0.1:' + port + '/json/list').then(r => r.json());
-  const socket = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
-  await once(socket, 'open');
-  fixture.after(() => socket.close());
-  const pending = new Map(), posts = new Map(), previews = [];
-  let sequence = 0, loads = 0;
-  const call = (method, params = {}) => new Promise((resolve, reject) => {
-    const id = ++sequence;
-    pending.set(id, { resolve, reject });
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-  socket.addEventListener('message', event => {
-    const { id, method, params, result, error } = JSON.parse(event.data);
-    if (id) {
-      const request = pending.get(id);
-      pending.delete(id);
-      if (error) request.reject(Error(error.message));
-      else request.resolve(result);
-    } else if (method === 'Runtime.exceptionThrown') report.errors.push(params.exceptionDetails);
-    else if (method === 'Fetch.requestPaused') previews.push(params);
-    else if (method === 'Page.loadEventFired') loads++;
-    else if (method === 'Page.javascriptDialogOpening') {
-      report.dialogs.push(params.type);
-      void call('Page.handleJavaScriptDialog', { accept: false });
-    } else if (method === 'Network.requestWillBeSent') {
-      const req = params.request;
-      if (req.method !== 'POST' || new URL(req.url).pathname !== API_PATHS.DOC) return;
-      const data = JSON.parse(req.postData);
-      const entry = { path: data[keys.path], expectedVersion: data[keys.expectedVersion], force: !!data[keys.force],
-        create: !!data[keys.create], documentType: data[keys.documentType] };
-      posts.set(params.requestId, entry);
-      report.requests.push(entry);
-    } else if (method === 'Network.responseReceived' && posts.has(params.requestId)) {
-      posts.get(params.requestId).status = params.response.status;
-    }
-  });
-  const evaluate = async expression => {
-    const reply = await call('Runtime.evaluate', { expression: '(async () => (' + expression + '))()', awaitPromise: true, returnByValue: true });
-    if (reply.exceptionDetails) throw Error(JSON.stringify(reply.exceptionDetails));
-    return reply.result.value;
-  };
-  const el = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';
-  const ready = selector => wait(() => evaluate(el(selector) + '?.checkVisibility() && !' + el(selector) + '.disabled'), selector);
-  const click = async selector => {
-    await ready(selector);
-    const point = await evaluate('((e) => { e.scrollIntoView({block:"nearest"}); const r=e.getBoundingClientRect();' +
-      'const x=r.left+r.width/2, y=r.top+r.height/2; return e.contains(document.elementFromPoint(x,y)) && {x,y}; })(' + el(selector) + ')');
-    assert.ok(point, 'Covered control ' + selector);
-    for (const type of ['mousePressed', 'mouseReleased']) {
-      await call('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
-    }
-  };
-  const key = async (key, code, windowsVirtualKeyCode, modifiers = 0) => {
-    for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode, modifiers });
-  };
-  const value = selector => evaluate(el(selector) + '.value');
-  const fill = (selector, text, event = 'input') => evaluate('((e) => {e.value=' + JSON.stringify(text) +
-    ';e.dispatchEvent(new Event(' + JSON.stringify(event) + ',{bubbles:true}));})(' + el(selector) + ')');
-  const navigate = async reload => {
-    const prior = loads;
-    if (reload) await call('Page.reload', { ignoreCache: true });
-    else await call('Page.navigate', { url: base + '/web/?mode=edit' });
-    await wait(() => loads > prior, 'navigation');
-    await wait(() => evaluate(state + '.editBackendAvailable'), 'editor startup');
-  };
-  await call('Runtime.enable');
-  await call('Page.enable');
-  await call('Network.enable');
-  report.browser = (await call('Browser.getVersion')).product;
   // Only the first script preview is controlled. Edit and every later read use the real server.
-  await call('Fetch.enable', { patterns: [{ urlPattern: base + API_PATHS.DOC + '*checkpoint.txt*' }] });
-  await navigate(false);
-  return { evaluate, click, ready, key, navigate, value, call, fill, previews };
+  const browser = await openDocumentEditor({ base, profile, fixture, report, writes: report.requests,
+    intercept: API_PATHS.DOC + '*checkpoint.txt*' });
+  return { ...browser, previews: browser.paused, fill: browser.setField };
+}
+
+// Pause one real startup response while the author chooses Browse. Releasing
+// that response must refresh availability without replacing the user's mode.
+async function chooseDuringStartup({ navigate, evaluate, paused, click, call, ready }, base) {
+  const requests = report.requests.length, first = paused.length;
+  await call('Fetch.enable', { patterns: [{ urlPattern: base + API_PATHS.CAPABILITIES + '*' }] });
+  async function choose() {
+    await wait(() => paused[first], 'startup capability request');
+    const { requestId, request } = paused[first];
+    try {
+      assert.equal(request.method, 'GET');
+      assert.equal(new URL(request.url).pathname, API_PATHS.CAPABILITIES);
+      assert.equal(await evaluate("document.querySelector('#modeEditBtn').disabled"), true);
+      await click('#modeBrowseBtn');
+      assert.equal(await evaluate("localStorage.getItem('doc-site-mode')"), 'browse');
+    } finally {
+      await call('Fetch.continueRequest', { requestId });
+    }
+  }
+  await Promise.all([navigate(true), choose()]);
+  await call('Fetch.disable');
+  assert.equal(paused.length, first + 1);
+  await ready('#modeEditBtn');
+  await ready(script);
+  const readMode = () => evaluate('[' + state + '.mode, new URL(location.href).searchParams.get("mode"),' +
+    'localStorage.getItem("doc-site-mode"), document.querySelector("#modeBrowseBtn").getAttribute("aria-pressed")]');
+  assert.deepEqual(await readMode(), ['browse', 'browse', 'browse', 'true']);
+  await click('#modeEditBtn');
+  assert.deepEqual(await readMode(), ['edit', 'edit', 'edit', 'false']);
+  assert.equal(report.requests.length, requests);
+  report.steps.push('Browse stayed selected across a delayed startup probe. A new Edit click updated the page and preference without a write.');
 }
 
 async function exercise(browser, root, original) {
@@ -360,7 +305,11 @@ try {
   const build = await runCommand(process.execPath, [path.join(app, 'scripts/ops/rebuild.mjs')], { cwd: app, env });
   assert.equal(build.code, 0, build.stderr);
   const base = await serve(fixture, app, env);
-  await exercise(await openBrowser(base, path.join(temporary, 'chrome')), root, original);
+  const browser = await openBrowser(base, path.join(temporary, 'chrome'));
+  await exercise(browser, root, original);
+  const saved = await fingerprint(root);
+  await chooseDuringStartup(browser, base);
+  assert.deepEqual(await fingerprint(root), saved);
   assert.deepEqual(report.errors, []);
   assert.deepEqual(await inputs(), report.sources);
   report.sourceSnapshotUnchanged = true;

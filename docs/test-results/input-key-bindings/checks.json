@@ -1,0 +1,231 @@
+{
+  "format": "viento-input-binding-verification",
+  "schemaVersion": 1,
+  "node": "v24.21.0",
+  "browser": "Chrome/159.0.8154.112",
+  "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+  "cases": {
+    "remove-lese": {
+      "key": "KeyS",
+      "map": "sha256:f617cfabb7c0216d675402eb5f1a5d006d67910982d9748c4b42c1a855dd1f1c",
+      "snapshot": "sha256:850edf310a4345360e0c18073c4576310463fcc132f9e66e9eaf179691456d0d",
+      "frozenFiles": 156,
+      "inputs": [
+        "save",
+        "before-add",
+        "continue"
+      ],
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    },
+    "remove-editor": {
+      "key": "KeyS",
+      "map": "sha256:f617cfabb7c0216d675402eb5f1a5d006d67910982d9748c4b42c1a855dd1f1c",
+      "snapshot": "sha256:850edf310a4345360e0c18073c4576310463fcc132f9e66e9eaf179691456d0d",
+      "frozenFiles": 156,
+      "inputs": [
+        "save",
+        "before-add",
+        "continue"
+      ],
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    },
+    "add-lese": {
+      "key": "KeyT",
+      "map": "sha256:8665b11d4480c9600051568a9c2037904be0de52dd13ceee058229f257b81a90",
+      "snapshot": "sha256:b086a69e4b1a1dc94a5abfba56553c9b907d740696233a52a76f692b900c7dd4",
+      "frozenFiles": 156,
+      "inputs": [
+        "save",
+        "continue",
+        "continue-secondary"
+      ],
+      "resolved": null,
+      "smallestButtonHeight": 44
+    },
+    "add-editor": {
+      "key": "KeyT",
+      "map": "sha256:8665b11d4480c9600051568a9c2037904be0de52dd13ceee058229f257b81a90",
+      "snapshot": "sha256:b086a69e4b1a1dc94a5abfba56553c9b907d740696233a52a76f692b900c7dd4",
+      "frozenFiles": 156,
+      "inputs": [
+        "save",
+        "continue",
+        "continue-secondary"
+      ],
+      "resolved": null,
+      "smallestButtonHeight": 44
+    }
+  },
+  "processCount": 12,
+  "indexAttempts": [
+    {
+      "inputSha256": "fd6176ce4796d785640845016cd52190ba390698e88afad6334cca7986ed896a",
+      "success": false,
+      "save": {
+        "source": "docs-standard/documents/inputs/checkpoint.json",
+        "guarded": true,
+        "forced": false,
+        "status": 200,
+        "finished": true
+      },
+      "whileIndexHeld": null,
+      "firstLine": "Error: Timed out waiting for [data-action-id=\"build.plan\"] button[data-build-review]"
+    },
+    {
+      "inputSha256": "f90e529c9eb588f09b8c0806b45d99ef730dd12ee49a841908d25b0025a2021c",
+      "success": false,
+      "save": {
+        "source": "docs-standard/documents/inputs/checkpoint.json",
+        "guarded": true,
+        "forced": false,
+        "status": 200,
+        "finished": true
+      },
+      "whileIndexHeld": {
+        "saving": true,
+        "rebuilding": true,
+        "disabled": false,
+        "opened": true
+      },
+      "firstLine": "AssertionError [ERR_ASSERTION]: {\"saving\":true,\"rebuilding\":true,\"disabled\":false,\"opened\":true}"
+    },
+    {
+      "inputSha256": "3817fe74dfeaacf6194fb550c9aa227bfbd7c7f1b205fe9e849d9dd48dc365fc",
+      "success": true,
+      "save": {
+        "source": "docs-standard/documents/inputs/checkpoint.json",
+        "guarded": true,
+        "forced": false,
+        "status": 200,
+        "finished": true
+      },
+      "whileIndexHeld": {
+        "saving": true,
+        "rebuilding": true,
+        "disabled": true,
+        "opened": false
+      },
+      "firstLine": ""
+    }
+  ],
+  "initialRuntimeCheck": {
+    "reason": "ReferenceError: Cannot access 'bindings' before initialization",
+    "sha256": "c561c8ca24dba709c757c586d5396183ebac864cff83ef5c3c6f8794e91ad0af"
+  },
+  "files": {
+    "editor": "3817fe74dfeaacf6194fb550c9aa227bfbd7c7f1b205fe9e849d9dd48dc365fc",
+    "runtime": "ade65d365aafc7ea916c378d95c867fb39c40183e7ec13c1ddace317175b6c5f"
+  },
+  "screenshots": {
+    "diagnostic.png": {
+      "source": "ui3/remove-editor-entry.png",
+      "sha256": "35aaa1c4e6b7983a542b0adaac0051cf02448440cc8e5331be2108be8c35f807",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "removal.png": {
+      "source": "ui3/remove-editor-draft.png",
+      "sha256": "9f99b5cf04d0e1349b8da1e645aaee628d332204405a0babd61f15ed994f8774",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "console-ja.png": {
+      "source": "ui3/remove-lese-ja.png",
+      "sha256": "d4cf694ddd7f30c19da49545b5f2429a4bbe59a87e9bde2fd076a95ad018ac50",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "addition.png": {
+      "source": "ui3/add-lese-draft.png",
+      "sha256": "bb42275bd64bb9cbfcf1a78fed3c7785441e52ee5d2bc8cba4c41b8e1b71c760",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "form-zh-CN.png": {
+      "source": "ui3/add-editor-zh-CN.png",
+      "sha256": "3f02a8660216571bf284fe2ef2d82f46b5439d4924990c61ae37a1955e3fc099",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "rechecked.png": {
+      "source": "ui3/add-editor-rechecked.png",
+      "sha256": "a9364890a9741860ea43ee145cbf73168a6b1fb32f8b4c75b22ed163c99e3d01",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "inactive.png": {
+      "source": "games2/remove-editor/unchanged.png",
+      "sha256": "426d7abf565e0308d974e544d70c12679b81c97c2a7717ccfac26acf37573471",
+      "size": [
+        960,
+        540
+      ]
+    },
+    "continued.png": {
+      "source": "games2/add-lese/continued-secondary.png",
+      "sha256": "d50e683a3a511f58c556b71a970e13cfa6e5c19ff693c2bd24fc2924bb0012ed",
+      "size": [
+        960,
+        540
+      ]
+    }
+  },
+  "source": {
+    "engine/checkpoint-input.mjs": "fbd6857deaeaba903713ae7094407e4d2b8200be48c54cd9792cad0ff562846c",
+    "engine/editor-input-map.mjs": "10a58ec7765966e68f2f08d3e82b7eacb3f135f835c70fc9df2dd8ff323e1c3e",
+    "engine/editor-repair-apply.mjs": "d9edd9e7353c8dcdf63ec0229ec2d0b87c3601d05ff78782e7b3427ad0179721",
+    "engine/input-action-review.mjs": "5ad0214bec420f262b8092909b7254660c4bbc7267c91e87a4eeb5fb9675d85f",
+    "engine/input-map-action.mjs": "e2132225f319bcf58a819f7d37ab88da8ac6a4cccc8622c3d96ec043a661467f",
+    "engine/input-map-bindings.mjs": "695f1fae206337f6abe69d1f247b186420792a345bc011adb5d2c56d988cace3",
+    "engine/input-map-source.mjs": "37c95eefdf556a9c9b2991a4606052e8de7f670d695d4ee1e1734c703b994efd",
+    "engine/leselang-control-manifest.mjs": "85b0427019c9cab3ff67758cdc5050fd18c4f0f92af65a32e666ee4eddcc7db6",
+    "engine/leselang-control-session.mjs": "4db8bddbd3a4a45eddaf22784ed2c200370c45a0bbb9feb8ae0ec019ff33ec7b",
+    "engine/leselang-control.mjs": "e731047d7b7f42a4ecd19ee7b623b4911fbe60a366fbe5d9b332f584f45cc9ad",
+    "engine/project-input-action-diagnostics.mjs": "caedf7c80fef554fe89cecc97ad5d08b19fe5bc28034c90f06ee4d8e31db13ea",
+    "scripts/leselang.mjs": "7a63d4cef8ce8b8de7a96ba268e3ba09c3af40927e580881d4d1bd9f49e23c35",
+    "scripts/lib/doc-api-service.mjs": "773023ff9518ae3e28bff2614c0496e8cf30694421db032798c67a5eb4dd92df",
+    "scripts/lib/input-action-publisher.mjs": "3535ed8a03973aa3150a3d6f1ac09bb4cf2cc4a38ef29d8cc7a756d6a00d2c49",
+    "scripts/lib/leselang-input-action.mjs": "7213970c286dfb75e25faadd8ccd61992873268b227f2e9d30178c4d725b157d",
+    "scripts/lib/leselang-service.mjs": "35c25536036dd8b90ef19bd69497dabf7785431639dc14ed82198c8bb2d0511d",
+    "scripts/tests/checkpoint-action-native-smoke.mjs": "a74899ef032cc205a0a8717b0c488829628b5fbb4a83f3031b594f970a70904e",
+    "scripts/tests/checkpoint-binding-smoke.mjs": "8eb8f7f3ac93ce2b7d0991f1495a30cfcd664a32be87c020f3eac0d47c2021cc",
+    "scripts/tests/dialog-harness.mjs": "bc1aa7f077701350e7d5471b98182bf532f774469d0c6a42d612a2b1367ffbdb",
+    "scripts/tests/editor-repair-apply.test.mjs": "eaebb02620bf154c4eb78b758136f0e3da5c6740eff87befaa851f8cab7bbbf0",
+    "scripts/tests/helpers/input-edit-vm.mjs": "f85ee3a2ddcda06a65425f9441112f876181e32362fb0a1dae2ecbdc832d8696",
+    "scripts/tests/helpers/world-build-browser.mjs": "a717ea29686a5a9d346b73e6ee1b4147e18cf7155e52ad24f9acda90096a891c",
+    "scripts/tests/input-map-bindings.test.mjs": "525843080285d2a703809ee418bad930f0f0e992998fb5973e1e5fa28acfea3b",
+    "scripts/tests/leselang-control-ui.test.mjs": "414599e09160bc9ba3fef819ac7db1cbbd0a194a62c81e1b652be38d6092c562",
+    "scripts/tests/leselang-input-action.test.mjs": "1c7ef5fa207c57275df4640ac63316c490aa612ac4ece68b0e4611280cf3548c",
+    "scripts/tests/leselang-input-bindings.test.mjs": "c99c93ffaef5f367aa67e06df7a0e22f610378eacfaaeeeeb70249a0fffacc20",
+    "scripts/tests/project-input-map-ui.test.mjs": "1276abcc4cc3ba7dcceaf06cc409f82a612f8cd57f020544ff56c91305790073",
+    "scripts/tests/world-browser.test.mjs": "a30af4ca6daa6d05d2c8efda85fa4b2ba1118819c4b58189dd8b835c8777ed33",
+    "web/i18n/en.js": "2dd8a1cdb62545c66b9a58d4cbab001788c8885f8f0b646d127b13b925112c5b",
+    "web/i18n/ja.js": "4c29d8bd09a59f328cb767c268d9fc58a7f21b5c62198e279017333daac528f0",
+    "web/modules/app-build-repair.js": "4fb766a2cc4f688207a0b2133ffb430cd86214e49dcc2268f2d9eefe40ce911a",
+    "web/modules/app-input-map.js": "59c46fcee45bdee271be21e28a3b4d6bcf5de9ec33e0363c8fa97889cacf224f",
+    "web/modules/app-leselang-control.js": "0573adbc4335880a21855616a13cb7a5a5660db7f510e5c02ea81970d44515dd",
+    "web/modules/app-runtime.js": "8d7b5172bc00e13adaa51ffa78a59143f1e4180b8037cd3268a11b266cece304",
+    "web/modules/app-studio-assembly.js": "226a1e169f8fe10311bc4a449891938fe25032c9aedd0ee7bf667ed62d61207e",
+    "web/modules/app-world-browser.js": "5464c6c606e1cfe80e02775ade231edd068a98e78824ea1bd3a28bb551a64683",
+    "web/modules/leselang-proposal-review.js": "52edec6b86c6c73d0f035b8362c2e3dcbe0089ff5b583ff1b652af560b7ae803"
+  }
+}

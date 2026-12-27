@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { buildPanelSources } from './helpers/build-panel-sources.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
@@ -153,7 +154,7 @@ test('a new frozen build drops stale selection without rewriting JSON; target co
   assert.match(h.element('projectBuildControlError').textContent, /实例不属于这份构建/);
   assert.equal(input.getAttribute('maxlength'), '262144');
   assert.equal(h.element('projectBuildControlTarget').tagName, 'SELECT');
-  const source = await fs.readFile(new URL('../../web/modules/app-project-build.js', import.meta.url), 'utf8');
+  const source = await buildPanelSources();
   assert.match(source, /for="projectBuildControlTarget" data-i18n="输入示例的目标"/);
   const keys = ['输入示例的目标', '生成输入示例', '全部方向键实例（全局）',
     '实例输入按步骤独立生效；某一步未列出的实例会释放方向键，不延续上一步输入。',

@@ -1,6 +1,10 @@
 // Discovery metadata is separate from the SDK's strict operation signatures.
 // This describes current host readiness; it never grants execution authority.
-import { LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
+import { LESELANG_ASSEMBLY_INPUT_SCOPE, leselangProposalProfile, LESELANG_ANIMATION_SCOPE, LESELANG_ANIMATION_OPERATIONS, LESELANG_ANIMATION_PROPOSE_CAPABILITY,
+  LESELANG_INPUT_SCOPE, LESELANG_INPUT_CREATE_SCOPE, LESELANG_INPUT_ACTION_SCOPE, LESELANG_INPUT_BINDING_SCOPE,
+  LESELANG_PROFILE_DRAFT_SCOPE, LESELANG_PROFILE_DRAFT_OPERATIONS,
+  LESELANG_STATE_SCOPE, LESELANG_STATE_OPERATIONS,
+  LESELANG_OPERATIONS, LESELANG_ACTION_SCOPE, LESELANG_ACTION_OPERATIONS,
   LESELANG_FILM_MOTION_SCOPE, LESELANG_FILM_MOTION_OPERATIONS,
   LESELANG_FILM_SCOPE, LESELANG_FILM_OPERATIONS, LESELANG_MENU_SCOPE, LESELANG_MENU_OPERATIONS, LESELANG_TASK_SCOPE, LESELANG_TASK_OPERATIONS, LESELANG_PREVIEW_TASK_OPERATIONS } from './leselang-control.mjs';
 
@@ -62,9 +66,80 @@ export function describeLeselangControl({ runtimeAvailable = false, canPropose =
       return { name, effect: item.effect, ...(item.command ? { command: item.command } : {}),
         available: unavailableReasons.length === 0, unavailableReasons };
     }),
+    ...proposalPolicy(),
+  };
+}
+
+function proposalPolicy() {
+  return {
     proposals: { requestOptIn: true, maxPerRun: 1, programApply: false },
     apply: { action: 'apply', input: 'proposalId', explicit: true, singleDispatch: true,
       unknownOutcome: 'refresh-before-next-action' },
+  };
+}
+
+export function describeLeselangAnimationControl({ runtimeAvailable, canPropose, animationCreationAvailable } = {}) {
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_ANIMATION_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_ANIMATION_OPERATIONS.map(({ name, capability }) => {
+      const propose = capability === LESELANG_ANIMATION_PROPOSE_CAPABILITY;
+      const unavailableReasons = [];
+      if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      if (animationCreationAvailable !== true) unavailableReasons.push('animation_creation_unavailable');
+      if (propose && canPropose !== true) unavailableReasons.push('proposal_policy_denied');
+      return { name, effect: propose ? 'propose' : 'read', ...(propose ? { command: 'animation.create' } : {}),
+        available: unavailableReasons.length === 0, unavailableReasons };
+    }),
+    ...proposalPolicy(),
+    unmapped: ['edit-existing-animation', 'playback', 'build', 'execution'],
+  };
+}
+
+export function describeLeselangAssemblyInputControl({ runtimeAvailable, assemblyAvailable, canPropose } = {}) {
+  const scope = LESELANG_ASSEMBLY_INPUT_SCOPE;
+  const profile = leselangProposalProfile(scope);
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope, snapshot: 'saved-world',
+    operations: profile.operations.map(({ name, capability }) => {
+      const propose = capability === profile.capability;
+      const unavailableReasons = [];
+      if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      if (assemblyAvailable !== true) unavailableReasons.push('assembly_documents_unavailable');
+      if (propose && canPropose !== true) unavailableReasons.push('proposal_policy_denied');
+      return { name, effect: propose ? 'propose' : name.includes('.preview') ? 'pure' : 'read',
+        ...(propose ? { command: 'assembly.input_map' } : {}),
+        available: unavailableReasons.length === 0, unavailableReasons };
+    }),
+    ...proposalPolicy(),
+    unmapped: ['create-assembly', 'edit-scene-list', 'edit-input-map', 'build', 'execution'],
+  };
+}
+
+export function describeLeselangInputControl({ runtimeAvailable, canPropose, inputMapAvailable, scope = LESELANG_INPUT_SCOPE } = {}) {
+  const creating = scope === LESELANG_INPUT_CREATE_SCOPE;
+  const adding = scope === LESELANG_INPUT_ACTION_SCOPE;
+  const bindings = scope === LESELANG_INPUT_BINDING_SCOPE;
+  if (!creating && !adding && !bindings && scope !== LESELANG_INPUT_SCOPE) throw new TypeError('Unknown input map scope.');
+  const { operations, capability: authority } = leselangProposalProfile(scope);
+  const command = creating ? 'object.create' : adding ? 'input.action_add' : 'property.set';
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope, snapshot: 'saved-world',
+    operations: operations.map(({ name, capability }) => {
+      const propose = capability === authority;
+      const unavailableReasons = [];
+      if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
+      if (inputMapAvailable !== true) unavailableReasons.push(creating ? 'input_creation_unavailable' : 'saved_input_map_unavailable');
+      if (propose && canPropose !== true) unavailableReasons.push('proposal_policy_denied');
+      const preview = name.endsWith('.preview') || name.endsWith('.preview_rebind') || bindings && name.includes('.preview_');
+      const effect = propose ? 'propose' : preview ? 'pure' : 'read';
+      const target = bindings ? (name.endsWith('_add') ? 'input.key_add' : 'input.key_remove') : command;
+      return { name, effect, ...(propose ? { command: target } : {}),
+        available: unavailableReasons.length === 0, unavailableReasons };
+    }),
+    ...proposalPolicy(),
+    unmapped: bindings ? ['create-input-map', 'edit-actions', 'replace-existing-key', 'assembly-publication', 'build', 'execution']
+      : adding ? ['rename-action', 'remove-action', 'change-existing-keys', 'assembly-publication', 'build', 'execution']
+      : [creating ? 'rebind-existing-key' : 'create-input-map', 'edit-actions', 'add-or-remove-keys', 'assembly-publication', 'build', 'execution'],
   };
 }
 
@@ -78,6 +153,41 @@ export function describeLeselangActionControl({ runtimeAvailable = false } = {})
   };
 }
 
+export const LESELANG_STATE_OPERATION_POLICIES = Object.freeze([
+  policy('studio.behavior.state_values.read', 'read'),
+  policy('studio.behavior.state_values.set', 'pure'),
+  policy('studio.behavior.state_values.remove', 'pure'),
+  policy('studio.behavior.state_values.replace', 'pure'),
+]);
+if (LESELANG_STATE_OPERATION_POLICIES.length !== LESELANG_STATE_OPERATIONS.length
+  || LESELANG_STATE_OPERATIONS.some(({ name }, index) => LESELANG_STATE_OPERATION_POLICIES[index].name !== name)) {
+  throw new Error('Every behavior-state operation requires an explicit control policy.');
+}
+export function describeLeselangProfileDraftControl({ runtimeAvailable, assemblyAvailable } = {}) {
+  const unavailableReasons = [];
+  if (!runtimeAvailable) unavailableReasons.push('runtime_unavailable');
+  if (!assemblyAvailable) unavailableReasons.push('assembly_unavailable');
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_PROFILE_DRAFT_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_PROFILE_DRAFT_OPERATIONS.map(({ name }) => ({
+      name, effect: 'read', available: !unavailableReasons.length, unavailableReasons: [...unavailableReasons],
+    })),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+    unmapped: ['read-player-data', 'grant-storage', 'author-writes', 'execution'],
+  };
+}
+
+export function describeLeselangStateControl({ runtimeAvailable = false } = {}) {
+  return {
+    schemaVersion: 1, coverage: 'incremental', scope: LESELANG_STATE_SCOPE, snapshot: 'saved-world',
+    operations: LESELANG_STATE_OPERATION_POLICIES.map(({ name, effect }) => ({
+      name, effect, available: runtimeAvailable === true, unavailableReasons: runtimeAvailable === true ? [] : ['runtime_unavailable'],
+    })),
+    proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
+    unmapped: ['author-writes', 'execution'],
+  };
+}
+
 // Edits return a complete typed parameter fragment to the caller. Publication
 // stays on the ordinary, separately authorized behavior creation path.
 export const LESELANG_MENU_OPERATION_POLICIES = Object.freeze([
@@ -85,6 +195,11 @@ export const LESELANG_MENU_OPERATION_POLICIES = Object.freeze([
   policy('studio.behavior.creation.menu.recovery.summary', 'read', ['behaviorCreation', 'behaviorReferences']),
   policy('studio.behavior.creation.menu.move', 'pure', ['behaviorCreation', 'behaviorReferences']),
   policy('studio.behavior.creation.menu.recover', 'pure', ['behaviorCreation', 'behaviorReferences']),
+  policy('studio.behavior.menu.set_label', 'pure', ['behaviorReferences']),
+  policy('studio.behavior.menu.append_action', 'pure', ['behaviorReferences']),
+  policy('studio.behavior.menu.remove', 'pure', ['behaviorReferences']),
+  policy('studio.behavior.menu.move', 'pure', ['behaviorReferences']),
+  policy('studio.behavior.checkpoint.plan', 'read', ['behaviorReferences']),
 ]);
 if (LESELANG_MENU_OPERATION_POLICIES.length !== LESELANG_MENU_OPERATIONS.length
   || LESELANG_MENU_OPERATIONS.some(({ name }, index) => LESELANG_MENU_OPERATION_POLICIES[index].name !== name)) {
@@ -92,14 +207,15 @@ if (LESELANG_MENU_OPERATION_POLICIES.length !== LESELANG_MENU_OPERATIONS.length
 }
 export function describeLeselangMenuControl({ runtimeAvailable = false, behaviorCreationAvailable = false,
   behaviorReferencesAvailable = false } = {}) {
-  const reasons = [];
-  if (runtimeAvailable !== true) reasons.push('runtime_unavailable');
-  if (behaviorCreationAvailable !== true) reasons.push('behavior_creation_unavailable');
-  if (behaviorReferencesAvailable !== true) reasons.push('behavior_references_unavailable');
   return {
     schemaVersion: 1, coverage: 'incremental', scope: LESELANG_MENU_SCOPE, snapshot: 'saved-world',
-    operations: LESELANG_MENU_OPERATION_POLICIES.map(({ name, effect }) => ({ name, effect,
-      available: reasons.length === 0, unavailableReasons: [...reasons] })),
+    operations: LESELANG_MENU_OPERATION_POLICIES.map(({ name, effect, requirements }) => {
+      const reasons = [];
+      if (runtimeAvailable !== true) reasons.push('runtime_unavailable');
+      if (requirements.includes('behaviorCreation') && behaviorCreationAvailable !== true) reasons.push('behavior_creation_unavailable');
+      if (requirements.includes('behaviorReferences') && behaviorReferencesAvailable !== true) reasons.push('behavior_references_unavailable');
+      return { name, effect, available: reasons.length === 0, unavailableReasons: reasons };
+    }),
     proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
   };
 }

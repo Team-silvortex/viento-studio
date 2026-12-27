@@ -2170,20 +2170,70 @@ mod tests {
         let source = PathBuf::from(
             std::env::var("VIENTO_TEST_SOURCE_ROOT").expect("VIENTO_TEST_SOURCE_ROOT is required"),
         );
+        verify_project_migration(&source);
+    }
+
+    #[test]
+    fn migration_fixture_includes_generated_guard_and_external_assets() {
+        let tmp = tempfile::tempdir().unwrap();
+        let source = create_workspace(tmp.path(), "Imported template", None, None).unwrap();
+        let assets = tmp.path().join("art");
+        fs::create_dir(&assets).unwrap();
+        fs::write(assets.join("sprite.png"), [0, 1, 2, 255]).unwrap();
+        write_json(
+            &source.join(".viento/local.json"),
+            &serde_json::json!({ "version": 1, "assetStores": { "main": assets } }),
+        )
+        .unwrap();
+        let guard = source.join(".viento/workspace.json");
+        fs::remove_file(&guard).unwrap();
+        let files = list_files(&source).unwrap();
+        assert!(files.contains(&"assets/sprite.png".to_string()));
+        verify_project_migration(&source);
+        assert!(!guard.exists());
+        assert_eq!(list_files(&source).unwrap(), files);
+    }
+
+    fn verify_project_migration(source: &Path) {
         let temporary = tempfile::tempdir().unwrap();
         let root = temporary.path().join("migration-source");
         fs::create_dir(&root).unwrap();
-        for folder in ROOTS {
+        for folder in data_roots(layout_version(source).unwrap()) {
             fs::create_dir(root.join(folder)).unwrap();
         }
-        let files = list_files(&source).unwrap();
-        for relative in &files {
+        let original = list_files(source).unwrap();
+        for relative in &original {
             let destination = root.join(relative);
             fs::create_dir_all(destination.parent().unwrap()).unwrap();
-            fs::hard_link(source.join(relative), &destination)
-                .or_else(|_| fs::copy(source.join(relative), &destination).map(|_| ()))
-                .unwrap();
+            let file = data_file(source, relative).unwrap();
+            if relative == ".viento/workspace.json" || relative == "workspace.json" {
+                fs::copy(file, destination).unwrap();
+            } else {
+                fs::hard_link(&file, &destination)
+                    .or_else(|_| fs::copy(&file, &destination).map(|_| ()))
+                    .unwrap();
+            }
         }
+        // Opening a fresh template may add a manifest and a compatibility
+        // marker. Initialize only the copy and account for both explicitly.
+        let workspace = ensure_workspace(&root).unwrap();
+        let mut files = original.clone();
+        if !files.iter().any(|f| f == "workspace.json") {
+            files.push("workspace.json".into());
+        }
+        if workspace.version >= 2 {
+            let guard = ".viento/workspace.json";
+            assert_eq!(
+                serde_json::from_slice::<serde_json::Value>(&fs::read(root.join(guard)).unwrap())
+                    .unwrap(),
+                serde_json::to_value(v2_guard()).unwrap()
+            );
+            if !files.iter().any(|f| f == guard) {
+                files.push(guard.into());
+            }
+        }
+        files.sort();
+        assert_eq!(list_files(&root).unwrap(), files);
         let archive_storage = std::env::var("VIENTO_TEST_ARCHIVE_DIR")
             .ok()
             .map(|directory| tempfile::tempdir_in(directory).unwrap());
@@ -2197,8 +2247,13 @@ mod tests {
         assert_eq!(list_files(&restored).unwrap(), files);
         let mut total = 0u64;
         for relative in &files {
+            let expected = if original.binary_search(relative).is_ok() {
+                data_file(source, relative).unwrap()
+            } else {
+                root.join(relative)
+            };
             let before = copy_hashed(
-                &mut fs::File::open(source.join(relative)).unwrap(),
+                &mut fs::File::open(expected).unwrap(),
                 &mut std::io::sink(),
                 MAX_FILE_BYTES,
             )

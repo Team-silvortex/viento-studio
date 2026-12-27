@@ -1,22 +1,13 @@
-import { SCENE_PHYSICS2D_SPACE_API_PATH } from '../../engine/scene-physics2d-space.mjs';
-import { SCENE_PHYSICS2D_CREATION_API_PATH } from '../../engine/scene-physics2d-creation-contract.mjs';
-import { SCRIPT_USAGE_API_PATH } from '../../engine/script-usage.mjs';
-import { SCENE_ANIMATION_USAGE_API_PATH } from '../../engine/scene-animation-usage.mjs';
-import { SCENE_ANIMATION_DIRECTORY_API_PATH } from '../../engine/scene-animation-directory.mjs';
-import { SCENE_ANIMATION_CREATION_API_PATH } from '../../engine/scene-animation-creation-contract.mjs';
-import { SCENE_ANIMATION_TARGETS_API_PATH } from '../../engine/scene-animation-targets.mjs';
-import { SCENE_PHYSICS2D_TARGETS_API_PATH } from '../../engine/scene-physics2d-targets.mjs';
-import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
-import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
-import { SCENE_COMPOSITION_CREATE_API_PATH } from '../../engine/scene-composition-create.mjs';
+import { sceneEditorRoutes } from './scene-editor-http.mjs';
+import { projectBuildRoutes } from './project-build-http.mjs';
+import { worldRoutes } from './world-http-routes.mjs';
+import { leselangRoutes } from './leselang-http-routes.mjs';
+import { sceneInspectionRoutes } from './scene-inspection-http.mjs';
 import { FILM_DELIVERY_PATH, FILM_RENDER_PATH, FILM_EPISODE_PATH } from '../../engine/film-contract.mjs';
-import { filmHttpRoutes } from './film-http-routes.mjs';
+import { registerHttpRoutes } from './http-route-table.mjs';
+import { filmRoutes } from './film-http-routes.mjs';
+import { PLAYER_KIND } from '../../engine/standalone-player.mjs';
 import { isLocalEditorRequest } from './local-editor-request.mjs';
-import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
-import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
-import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
-import { SCENE_BEHAVIOR_CREATION_API_PATH } from '../../engine/scene-behavior-creation-contract.mjs';
-import { SCENE_BEHAVIOR_AUTHORING_API_PATH } from '../../engine/scene-behavior-authoring-contract.mjs';
 import {
   API_PATHS,
   API_METHODS,
@@ -27,20 +18,15 @@ import {
 } from './doc-api-contract.mjs';
 import { appendFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
-import { LESELANG_API_PATHS, LESELANG_TASK_SCOPE, isLeselangWorldReadScope } from '../../engine/leselang-control.mjs';
-import { WORLD_API_PATH } from '../../engine/world-query.mjs';
+import { LESELANG_API_PATHS } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
-import { PROJECT_BUILD_API_PATH } from '../../engine/build-plan.mjs';
+import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 import { RESOURCE_PACKAGE_API, PACKAGE_LIMITS } from '../../engine/resource-package.mjs';
-import {
-  readRequestJsonBody,
-  sendApiResponse,
-  sendApiError,
-  sendFile,
-  getMime,
-} from './doc-server.mjs';
+import { readRequestJsonBody } from './http-json.mjs';
+import { sendApiResponse, sendApiError } from './http-response.mjs';
+import { sendFile, getMime } from './http-files.mjs';
 
 const RATE_LIMIT_WINDOW_MS = normalizeNumericConfigValue('DOC_API_RATE_WINDOW_MS', 60 * 1000);
 const RATE_LIMIT_MAX_REQUESTS = normalizeNumericConfigValue('DOC_API_RATE_LIMIT_MAX_REQUESTS', 120);
@@ -327,7 +313,9 @@ function isTokenAllowed(rawToken) {
 
 function isMutatingWriteRequest(pathname, method = '') {
   if ([LESELANG_API_PATHS.run, LESELANG_API_PATHS.apply].includes(pathname) && method === API_METHODS.POST) return true;
-  if ([FILM_EPISODE_PATH, SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, SCRIPT_USAGE_API_PATH, SCENE_ANIMATION_USAGE_API_PATH, SCENE_ANIMATION_DIRECTORY_API_PATH, SCENE_ANIMATION_CREATION_API_PATH, SCENE_PHYSICS2D_CREATION_API_PATH, SCENE_ANIMATION_TARGETS_API_PATH, SCENE_PHYSICS2D_TARGETS_API_PATH, SCENE_PHYSICS2D_SPACE_API_PATH, SCENE_AUDIO_USAGE_API_PATH, SCENE_AUDIO_DIRECTORY_API_PATH, SCENE_BEHAVIOR_DIRECTORY_API_PATH, SCENE_BEHAVIOR_CREATION_API_PATH, SCENE_AUDIO_CREATION_API_PATH, SCENE_BEHAVIOR_AUTHORING_API_PATH].includes(pathname) && method === API_METHODS.POST) return true;
+  // Inspection POSTs retain the editor's write transport policy. Derive
+  // their membership from registered methods to keep these lists in sync.
+  if (method === API_METHODS.POST && (pathname === FILM_EPISODE_PATH || sceneInspectionRoutes[pathname]?.[method])) return true;
   if (pathname === SCENE_PREVIEW_API_PATH && ['POST', 'DELETE'].includes(method)) return true;
   if ([SCENE_AUTHOR_DOCUMENT_API_PATH, PROJECT_BUILD_API_PATH, FILM_RENDER_PATH, FILM_DELIVERY_PATH].includes(pathname) && method === API_METHODS.POST) return true;
   if (pathname === RESOURCE_PACKAGE_API && method === API_METHODS.POST) return true;
@@ -374,7 +362,7 @@ function mapServiceErrorToHttp(error, response, requestId = '') {
   return statusCode;
 }
 
-async function handleApiAssets(response, request, requestUrl, service, requestId = '') {
+async function handleApiAssets({ response, request, requestUrl, service, requestId }) {
   try {
     const data = request.method === API_METHODS.POST
       ? await service.importMediaAsset(request, requestUrl.searchParams.get('name'))
@@ -384,7 +372,7 @@ async function handleApiAssets(response, request, requestUrl, service, requestId
   } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
 }
 
-async function handleExport(response, request, requestUrl, service, requestId = '') {
+async function handleExport({ response, request, requestUrl, service, requestId }) {
   const controller = new AbortController();
   const cancel = () => { if (!response.writableEnded) controller.abort(new Error('导出已取消')); };
   response.on('close', cancel);
@@ -403,10 +391,10 @@ async function handleExport(response, request, requestUrl, service, requestId = 
         // are normalized by sendFile. Only a completed response proves a range.
         const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.getHeader('Content-Range') || '');
         return range ? { start: Number(range[1]), end: Number(range[2]), total: Number(range[3]) } : false;
-      });
+      }, controller.signal);
     } else {
       const payload = await readRequestJsonBody(request);
-      if (payload?.kind === 'backend-project' && (!service.projectBuild || !isLocalEditorRequest(request))) {
+      if (['backend-project', PLAYER_KIND].includes(payload?.kind) && (!service.projectBuild || !isLocalEditorRequest(request))) {
         sendApiError(response, 403, 'Project delivery requires a local editor session.', { errorCode: 'build_local_only' }, requestId);
         return 403;
       }
@@ -423,7 +411,7 @@ async function handleExport(response, request, requestUrl, service, requestId = 
   } finally { response.removeListener('close', cancel); }
 }
 
-async function handleResourcePackage(response, request, requestUrl, service, requestId = '') {
+async function handleResourcePackage({ response, request, requestUrl, service, requestId }) {
   const controller = new AbortController();
   const cancel = () => { if (!response.writableEnded) controller.abort(new Error('Resource package request cancelled')); };
   response.on('close', cancel);
@@ -446,7 +434,7 @@ async function handleResourcePackage(response, request, requestUrl, service, req
   } finally { response.removeListener('close', cancel); }
 }
 
-async function handleMediaInsertion(response, request, service, requestId = '') {
+async function handleMediaInsertion({ response, request, service, requestId }) {
   try {
     const data = await service.prepareMediaInsertion(await readRequestJsonBody(request));
     sendApiResponse(response, data, requestId);
@@ -454,7 +442,7 @@ async function handleMediaInsertion(response, request, service, requestId = '') 
   } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
 }
 
-async function handleDocumentFields(response, request, service, requestId = '') {
+async function handleDocumentFields({ response, request, service, requestId }) {
   try {
     const data = await service.prepareDocumentFields(await readRequestJsonBody(request));
     sendApiResponse(response, data, requestId);
@@ -462,7 +450,7 @@ async function handleDocumentFields(response, request, service, requestId = '') 
   } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
 }
 
-async function handleProject(response, request, service, preview, requestId = '') {
+async function handleProject({ response, request, service, requestId }, preview) {
   try {
     const data = request.method === 'GET' ? await service.getProject()
       : await service[preview ? 'previewProject' : 'saveProject'](await readRequestJsonBody(request));
@@ -471,7 +459,7 @@ async function handleProject(response, request, service, preview, requestId = ''
   } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
 }
 
-async function handleApiIndex(response, service, requestId = '') {
+async function handleApiIndex({ response, service, requestId }) {
   try {
     const indexData = await service.getDocIndex();
     sendApiResponse(response, indexData, requestId);
@@ -481,7 +469,7 @@ async function handleApiIndex(response, service, requestId = '') {
   }
 }
 
-async function handleApiCapabilities(response, service, requestId = '') {
+async function handleApiCapabilities({ response, service, requestId }) {
   try {
     const { editablePrefixes, backstoryMergeMode } = service.getRuntimeConfig();
     const capabilities = service.getCapabilities ? await service.getCapabilities() : makeCapabilitiesPayload(editablePrefixes, backstoryMergeMode);
@@ -492,7 +480,7 @@ async function handleApiCapabilities(response, service, requestId = '') {
   }
 }
 
-async function handleApiDocGet(response, requestUrl, service, requestId = '') {
+async function handleApiDocGet({ response, requestUrl, service, requestId }) {
   const rawPath = requestUrl.searchParams.get('path') || '';
   try {
     const data = await service.getDocByPath(rawPath);
@@ -503,7 +491,7 @@ async function handleApiDocGet(response, requestUrl, service, requestId = '') {
   }
 }
 
-async function handleApiDocWrite(response, request, service, requestId = '') {
+async function handleApiDocWrite({ response, request, service, requestId }) {
   try {
     const payload = await readRequestJsonBody(request);
     const data = await service.writeDoc(payload);
@@ -521,7 +509,7 @@ async function handleApiDocWrite(response, request, service, requestId = '') {
   }
 }
 
-async function handleApiRebuild(response, request, service, requestId = '') {
+async function handleApiRebuild({ response, request, service, requestId }) {
   try {
     const payload = await readRequestJsonBody(request);
     const { result, sourceFilter } = await service.runRebuild(payload);
@@ -539,7 +527,7 @@ async function handleApiRebuild(response, request, service, requestId = '') {
   }
 }
 
-async function handleApiHealth(response, service, requestId = '') {
+async function handleApiHealth({ response, service, requestId }) {
   try {
     const health = typeof service.getHealth === 'function'
       ? service.getHealth()
@@ -555,7 +543,7 @@ async function handleApiHealth(response, service, requestId = '') {
   }
 }
 
-async function handleApiMetrics(response, service, requestId = '') {
+async function handleApiMetrics({ response, service, requestId }) {
   try {
     const metrics = typeof service.getRequestMetricsSnapshot === 'function'
       ? service.getRequestMetricsSnapshot()
@@ -567,44 +555,60 @@ async function handleApiMetrics(response, service, requestId = '') {
   }
 }
 
-async function handleLeselang(response, request, requestUrl, service, action, requestId) {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  const disconnected = () => { if (!response.writableEnded) abort(); };
-  request.once('aborted', abort); response.once('close', disconnected);
-  try {
-    const query = requestUrl.searchParams;
-    let catalogOptions;
-    if (requestUrl.search) {
-      const scope = query.get('scope');
-      const keys = scope === LESELANG_TASK_SCOPE || isLeselangWorldReadScope(scope) ? ['scope']
-        : scope === 'game-progress' ? ['scope', 'gameId', 'assemblyId', 'slotId', 'contentVersion'] : [];
-      if (action !== 'catalog' || !keys.length || [...query.keys()].length !== keys.length
-        || keys.some(key => query.getAll(key).length !== 1 || !query.get(key))) {
-        throw Object.assign(new Error('Invalid Leselang catalog scope.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
-      }
-      catalogOptions = { scope };
-      if (catalogOptions.scope === 'game-progress') {
-        const version = query.get('contentVersion');
-        if (!/^[1-9][0-9]{0,9}$/.test(version) || Number(version) > 1000000000) {
-          throw Object.assign(new Error('Invalid Leselang progress content version.'), { statusCode: 400, errorCode: 'leselang_request_invalid' });
-        }
-        catalogOptions.identity = { gameId: query.get('gameId'), assemblyId: query.get('assemblyId'),
-          slotId: query.get('slotId'), contentVersion: Number(version) };
-      }
-    }
-    response.setHeader('Cache-Control', 'no-store');
-    const data = action === 'catalog'
-      ? await service.leselangControl.catalog(catalogOptions, { signal: controller.signal })
-      : await service.leselangControl[action](await readRequestJsonBody(request, { strictUtf8: true, signal: controller.signal }), { signal: controller.signal });
-    if (!response.destroyed) sendApiResponse(response, data, requestId);
-    return 200;
-  } catch (error) {
-    if (response.destroyed) return 499;
-    if (error instanceof SyntaxError) return mapServiceErrorToHttp(Object.assign(error, { statusCode: 400, errorCode: 'leselang_request_invalid' }), response, requestId);
-    return mapServiceErrorToHttp(error, response, requestId);
-  } finally { request.off('aborted', abort); response.off('close', disconnected); }
-}
+// Resolve route ownership once. No closures over a workspace or a trace
+// may be created here. handleApiRequest passes them after admission.
+const documentRoutes = {
+  [RESOURCE_PACKAGE_API]: {
+    [API_METHODS.GET]: handleResourcePackage,
+    [API_METHODS.POST]: handleResourcePackage,
+  },
+  [API_PATHS.PROJECT]: {
+    [API_METHODS.GET]: context => handleProject(context, false),
+    [API_METHODS.POST]: context => handleProject(context, false),
+  },
+  [API_PATHS.PROJECT_PREVIEW]: {
+    [API_METHODS.POST]: context => handleProject(context, true),
+  },
+  [API_PATHS.EXPORT]: {
+    [API_METHODS.GET]: handleExport,
+    [API_METHODS.POST]: handleExport,
+  },
+  [API_PATHS.MEDIA_INSERT]: {
+    [API_METHODS.POST]: handleMediaInsertion,
+  },
+  [API_PATHS.FIELDS]: {
+    [API_METHODS.POST]: handleDocumentFields,
+  },
+  [API_PATHS.ASSETS]: {
+    [API_METHODS.GET]: handleApiAssets,
+    [API_METHODS.POST]: handleApiAssets,
+  },
+  [API_PATHS.INDEX]: {
+    [API_METHODS.GET]: handleApiIndex,
+  },
+  [API_PATHS.CAPABILITIES]: {
+    [API_METHODS.GET]: handleApiCapabilities,
+  },
+  [API_PATHS.HEALTH]: {
+    [API_METHODS.GET]: handleApiHealth,
+  },
+  [API_PATHS.METRICS]: {
+    [API_METHODS.GET]: handleApiMetrics,
+  },
+  [API_PATHS.DOC]: {
+    [API_METHODS.GET]: handleApiDocGet,
+    [API_METHODS.POST]: handleApiDocWrite,
+    [API_METHODS.PUT]: handleApiDocWrite,
+  },
+  [API_PATHS.REBUILD]: {
+    [API_METHODS.POST]: handleApiRebuild,
+  },
+};
+
+const lookupRoute = registerHttpRoutes(
+  documentRoutes, worldRoutes, sceneInspectionRoutes, sceneEditorRoutes,
+  projectBuildRoutes, leselangRoutes, filmRoutes,
+);
 
 async function handleApiRequest({
   pathname,
@@ -614,379 +618,7 @@ async function handleApiRequest({
   service,
 }) {
   const method = normalizeRequestMethod(request?.method);
-  let trace = null;
-  let requestId = '';
-
-  const route = {
-    [LESELANG_API_PATHS.catalog]: { [API_METHODS.GET]: () => handleLeselang(response, request, requestUrl, service, 'catalog', requestId) },
-    [LESELANG_API_PATHS.run]: { [API_METHODS.POST]: () => handleLeselang(response, request, requestUrl, service, 'run', requestId) },
-    [LESELANG_API_PATHS.apply]: { [API_METHODS.POST]: () => handleLeselang(response, request, requestUrl, service, 'apply', requestId) },
-    [SCENE_COMPOSITION_CREATE_API_PATH]: {
-      [API_METHODS.GET]: async () => {
-        try {
-          if (!service.sceneCompositionCreate) throw Object.assign(new Error('Composition creation requires an editor session.'), { statusCode: 403, errorCode: 'composition_authoring_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid composition creation query.'), { statusCode: 400, errorCode: 'composition_authoring_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneCompositionCreate.inspect(), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_BEHAVIOR_DIRECTORY_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneBehaviorDirectory) throw Object.assign(new Error('Behavior directory requires an editor session.'), { statusCode: 403, errorCode: 'scene_behavior_directory_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid behavior directory query.'), { statusCode: 400, errorCode: 'scene_behavior_directory_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneBehaviorDirectory.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_PHYSICS2D_CREATION_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.scenePhysics2DCreation) throw Object.assign(new Error('Physics2D creation require an editor session.'), { statusCode: 403, errorCode: 'scene_physics2d_creation_unavailable' });
-          if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` || request.headers['sec-fetch-site'] === 'cross-site')
-            throw Object.assign(new Error('Invalid physics2d creation request origin.'), { statusCode: 403, errorCode: 'scene_physics2d_creation_forbidden' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid physics2d creation query.'), { statusCode: 400, errorCode: 'scene_physics2d_creation_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.scenePhysics2DCreation.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_ANIMATION_CREATION_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAnimationCreation) throw Object.assign(new Error('Animation creation require an editor session.'), { statusCode: 403, errorCode: 'scene_animation_creation_unavailable' });
-          if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` || request.headers['sec-fetch-site'] === 'cross-site')
-            throw Object.assign(new Error('Invalid animation creation request origin.'), { statusCode: 403, errorCode: 'scene_animation_creation_forbidden' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid animation creation query.'), { statusCode: 400, errorCode: 'scene_animation_creation_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAnimationCreation.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_ANIMATION_TARGETS_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAnimationTargets) throw Object.assign(new Error('Animation targets require an editor session.'), { statusCode: 403, errorCode: 'scene_animation_targets_unavailable' });
-          if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` || request.headers['sec-fetch-site'] === 'cross-site')
-            throw Object.assign(new Error('Invalid animation target request origin.'), { statusCode: 403, errorCode: 'scene_animation_targets_forbidden' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid animation target query.'), { statusCode: 400, errorCode: 'scene_animation_targets_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAnimationTargets.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_PHYSICS2D_SPACE_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.scenePhysics2DSpace) throw Object.assign(new Error('Physics space require an editor session.'), { statusCode: 403, errorCode: 'scene_physics2d_space_unavailable' });
-          if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` || request.headers['sec-fetch-site'] === 'cross-site')
-            throw Object.assign(new Error('Invalid physics space request origin.'), { statusCode: 403, errorCode: 'scene_physics2d_space_forbidden' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid physics space query.'), { statusCode: 400, errorCode: 'scene_physics2d_space_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.scenePhysics2DSpace.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_PHYSICS2D_TARGETS_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.scenePhysics2DTargets) throw Object.assign(new Error('Physics targets require an editor session.'), { statusCode: 403, errorCode: 'scene_physics2d_targets_unavailable' });
-          if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` || request.headers['sec-fetch-site'] === 'cross-site')
-            throw Object.assign(new Error('Invalid physics target request origin.'), { statusCode: 403, errorCode: 'scene_physics2d_targets_forbidden' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid physics target query.'), { statusCode: 400, errorCode: 'scene_physics2d_targets_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.scenePhysics2DTargets.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCRIPT_USAGE_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.scriptUsage) throw Object.assign(new Error('Script usage inspection requires an editor session.'), { statusCode: 403, errorCode: 'script_usage_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid script usage query.'), { statusCode: 400, errorCode: 'script_usage_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.scriptUsage.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_ANIMATION_USAGE_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAnimationUsage) throw Object.assign(new Error('Animation usage inspection requires an editor session.'), { statusCode: 403, errorCode: 'scene_animation_usage_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid animation usage query.'), { statusCode: 400, errorCode: 'scene_animation_usage_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAnimationUsage.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_AUDIO_USAGE_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAudioUsage) throw Object.assign(new Error('Audio usage inspection requires an editor session.'), { statusCode: 403, errorCode: 'scene_audio_usage_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid audio usage query.'), { statusCode: 400, errorCode: 'scene_audio_usage_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAudioUsage.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_ANIMATION_DIRECTORY_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAnimationDirectory) throw Object.assign(new Error('Animation directory requires an editor session.'), { statusCode: 403, errorCode: 'scene_animation_directory_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid animation directory query.'), { statusCode: 400, errorCode: 'scene_animation_directory_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAnimationDirectory.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    ...filmHttpRoutes({ request, response, requestUrl, requestId, service, mapServiceErrorToHttp }),
-    [SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneBehaviorReferenceDirectory) throw Object.assign(new Error('Behavior references require an editor session.'), { statusCode: 403, errorCode: 'scene_behavior_reference_directory_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid behavior reference query.'), { statusCode: 400, errorCode: 'scene_behavior_reference_directory_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneBehaviorReferenceDirectory.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_AUDIO_DIRECTORY_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAudioDirectory) throw Object.assign(new Error('Audio directory requires an editor session.'), { statusCode: 403, errorCode: 'scene_audio_directory_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid audio directory query.'), { statusCode: 400, errorCode: 'scene_audio_directory_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAudioDirectory.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_AUDIO_CREATION_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneAudioCreation) throw Object.assign(new Error('Audio creation requires an editor session.'), { statusCode: 403, errorCode: 'world_audio_create_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid audio creation query.'), { statusCode: 400, errorCode: 'world_command_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneAudioCreation.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_BEHAVIOR_CREATION_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneBehaviorCreation) throw Object.assign(new Error('Behavior creation requires an editor session.'), { statusCode: 403, errorCode: 'world_behavior_create_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid behavior creation query.'), { statusCode: 400, errorCode: 'world_command_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneBehaviorCreation.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_BEHAVIOR_AUTHORING_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          if (!service.sceneBehaviorAuthoring) throw Object.assign(new Error('Behavior authoring requires an editor session.'), { statusCode: 403, errorCode: 'scene_behavior_authoring_unavailable' });
-          if (requestUrl.search) throw Object.assign(new Error('Invalid behavior authoring query.'), { statusCode: 400, errorCode: 'scene_behavior_authoring_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.sceneBehaviorAuthoring.inspect(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_PREVIEW_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        const controller = new AbortController();
-        const disconnected = () => { if (!response.writableFinished) controller.abort(); };
-        response.once('close', disconnected);
-        try {
-          if (requestUrl.search) throw Object.assign(new Error('Invalid preview query'), { statusCode: 400, errorCode: 'scene_preview_request_invalid' });
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.scenePreview.create(await readRequestJsonBody(request), { signal: controller.signal }), requestId); return 200;
-        } catch (error) {
-          if (response.destroyed || response.writableEnded) return 499;
-          if (error instanceof SyntaxError) { sendApiError(response, 400, 'Invalid scene preview JSON', { errorCode: 'scene_preview_request_invalid' }, requestId); return 400; }
-          return mapServiceErrorToHttp(error, response, requestId);
-        } finally { response.removeListener('close', disconnected); }
-      },
-      [API_METHODS.GET]: async () => {
-        try {
-          const query = requestUrl.searchParams;
-          if ([...query.keys()].length !== 2 || query.getAll('previewId').length !== 1 || query.getAll('resourceId').length !== 1) {
-            throw Object.assign(new Error('Invalid preview query'), { statusCode: 400, errorCode: 'scene_preview_request_invalid' });
-          }
-          const resource = service.scenePreview.resource(query.get('previewId'), query.get('resourceId'));
-          response.setHeader('Cache-Control', 'no-store');
-          response.setHeader('Content-Type', resource.contentType);
-          response.setHeader('Content-Length', String(resource.bytes.length));
-          response.setHeader('X-Content-Type-Options', 'nosniff');
-          response.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'");
-          response.statusCode = 200; response.end(resource.bytes); return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-      DELETE: async () => {
-        try {
-          const query = requestUrl.searchParams;
-          if ([...query.keys()].length !== 1 || query.getAll('previewId').length !== 1) {
-            throw Object.assign(new Error('Invalid preview query'), { statusCode: 400, errorCode: 'scene_preview_request_invalid' });
-          }
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, service.scenePreview.release(query.get('previewId')), requestId); return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [SCENE_AUTHOR_DOCUMENT_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          response.setHeader('Cache-Control', 'no-store');
-          if (requestUrl.search) throw Object.assign(new Error('Invalid scene document query.'), {
-            statusCode: 400, errorCode: 'scene_author_document_request_invalid' });
-          sendApiResponse(response, await service.sceneAuthorDocuments.command(await readRequestJsonBody(request)), requestId);
-          return 200;
-        } catch (error) {
-          if (error instanceof SyntaxError) {
-            sendApiError(response, 400, 'Invalid scene document JSON.', { errorCode: 'scene_author_document_request_invalid' });
-            return 400;
-          }
-          return mapServiceErrorToHttp(error, response, requestId);
-        }
-      },
-    },
-    [PROJECT_BUILD_API_PATH]: {
-      [API_METHODS.GET]: async () => {
-        try {
-          const query = requestUrl.searchParams, keys = [...query.keys()];
-          const invalid = () => { throw Object.assign(new Error('Invalid build query'), { statusCode: 400, errorCode: 'build_request_invalid' }); };
-          if (new Set(keys).size !== keys.length) invalid();
-          response.setHeader('Cache-Control', 'no-store');
-          if (query.has('output')) {
-            if (query.get('output') !== '1' || keys.some(key => !['output', 'jobId', 'logAfter', 'eventAfter', 'logLimit', 'eventLimit'].includes(key))
-              || !['jobId', 'logAfter', 'eventAfter'].every(key => query.has(key))) invalid();
-            const number = key => { const text = query.get(key); if (!/^(0|[1-9][0-9]{0,15})$/.test(text)) invalid(); const value = Number(text); if (!Number.isSafeInteger(value)) invalid(); return value; };
-            const request = { jobId: query.get('jobId'), logAfter: number('logAfter'), eventAfter: number('eventAfter'),
-              ...(query.has('logLimit') ? { logLimit: number('logLimit') } : {}), ...(query.has('eventLimit') ? { eventLimit: number('eventLimit') } : {}) };
-            sendApiResponse(response, service.projectBuild.readOutput(request), requestId); return 200;
-          }
-          if (keys.some(key => !['refresh', 'raw'].includes(key)) || query.has('refresh') && query.get('refresh') !== '1'
-            || query.has('raw') && query.get('raw') !== '0') invalid();
-          sendApiResponse(response, await service.projectBuild.status({ refresh: query.get('refresh') === '1', raw: !query.has('raw') }), requestId); return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-      [API_METHODS.POST]: async () => {
-        try {
-          response.setHeader('Cache-Control', 'no-store');
-          sendApiResponse(response, await service.projectBuild.command(await readRequestJsonBody(request)), requestId); return 200;
-        } catch (error) {
-          if (error instanceof SyntaxError) { sendApiError(response, 400, 'Invalid build JSON', { errorCode: 'build_request_invalid' }, requestId); return 400; }
-          return mapServiceErrorToHttp(error, response, requestId);
-        }
-      },
-    },
-    [RESOURCE_PACKAGE_API]: {
-      [API_METHODS.GET]: () => handleResourcePackage(response, request, requestUrl, service, requestId),
-      [API_METHODS.POST]: () => handleResourcePackage(response, request, requestUrl, service, requestId),
-    },
-    '/api/world/transaction': {
-      [API_METHODS.GET]: async () => {
-        try { sendApiResponse(response, await service.transactionStatus(), requestId); return 200; }
-        catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [WORLD_COMMAND_API_PATH]: {
-      [API_METHODS.POST]: async () => {
-        try {
-          const payload = await readRequestJsonBody(request);
-          if (payload?.command === 'animation.create' && ((request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) || request.headers['sec-fetch-site'] === 'cross-site'))
-            throw Object.assign(new Error('Invalid animation creation request origin.'), { statusCode: 403, errorCode: 'scene_animation_creation_forbidden' });
-          if (payload?.command === 'physics2d.create' && ((request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) || request.headers['sec-fetch-site'] === 'cross-site'))
-            throw Object.assign(new Error('Invalid physics creation request origin.'), { statusCode: 403, errorCode: 'scene_physics2d_creation_forbidden' });
-          if (payload?.command === 'camera2d.create' && ((request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) || request.headers['sec-fetch-site'] === 'cross-site'))
-            throw Object.assign(new Error('Invalid camera creation request origin.'), { statusCode: 403, errorCode: 'scene_camera2d_creation_forbidden' });
-          if (payload?.command === 'hud2d.create' && ((request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) || request.headers['sec-fetch-site'] === 'cross-site'))
-            throw Object.assign(new Error('Invalid HUD creation request origin.'), { statusCode: 403, errorCode: 'scene_hud2d_creation_forbidden' });
-          sendApiResponse(response, await service.executeWorldCommand(payload), requestId);
-          return 200;
-        } catch (error) {
-          if (error instanceof SyntaxError) {
-            sendApiError(response, 400, 'Invalid command JSON', { errorCode: 'world_command_invalid' }, requestId);
-            return 400;
-          }
-          return mapServiceErrorToHttp(error, response, requestId);
-        }
-      },
-    },
-    [WORLD_API_PATH]: {
-      [API_METHODS.GET]: async () => {
-        try {
-          const query = Object.fromEntries(requestUrl.searchParams);
-          if (Object.keys(query).length !== [...requestUrl.searchParams].length) {
-            sendApiError(response, 400, 'Duplicate world query parameter', { errorCode: 'world_query_invalid' }, requestId);
-            return 400;
-          }
-          const access = query.command === 'object.actions' ? { local: isLocalEditorRequest(request) } : undefined;
-          sendApiResponse(response, await service.queryWorld(query, access), requestId);
-          return 200;
-        } catch (error) { return mapServiceErrorToHttp(error, response, requestId); }
-      },
-    },
-    [API_PATHS.PROJECT]: {
-      [API_METHODS.GET]: () => handleProject(response, request, service, false, requestId),
-      [API_METHODS.POST]: () => handleProject(response, request, service, false, requestId),
-    },
-    [API_PATHS.PROJECT_PREVIEW]: {
-      [API_METHODS.POST]: () => handleProject(response, request, service, true, requestId),
-    },
-    [API_PATHS.EXPORT]: {
-      [API_METHODS.GET]: () => handleExport(response, request, requestUrl, service, requestId),
-      [API_METHODS.POST]: () => handleExport(response, request, requestUrl, service, requestId),
-    },
-    [API_PATHS.MEDIA_INSERT]: {
-      [API_METHODS.POST]: () => handleMediaInsertion(response, request, service, requestId),
-    },
-    [API_PATHS.FIELDS]: {
-      [API_METHODS.POST]: () => handleDocumentFields(response, request, service, requestId),
-    },
-    [API_PATHS.ASSETS]: {
-      [API_METHODS.GET]: () => handleApiAssets(response, request, requestUrl, service, requestId),
-      [API_METHODS.POST]: () => handleApiAssets(response, request, requestUrl, service, requestId),
-    },
-    [API_PATHS.INDEX]: {
-      [API_METHODS.GET]: () => handleApiIndex(response, service, requestId),
-    },
-    [API_PATHS.CAPABILITIES]: {
-      [API_METHODS.GET]: () => handleApiCapabilities(response, service, requestId),
-    },
-    [API_PATHS.HEALTH]: {
-      [API_METHODS.GET]: () => handleApiHealth(response, service, requestId),
-    },
-    [API_PATHS.METRICS]: {
-      [API_METHODS.GET]: () => handleApiMetrics(response, service, requestId),
-    },
-    [API_PATHS.DOC]: {
-      [API_METHODS.GET]: () => handleApiDocGet(response, requestUrl, service, requestId),
-      [API_METHODS.POST]: () => handleApiDocWrite(response, request, service, requestId),
-      [API_METHODS.PUT]: () => handleApiDocWrite(response, request, service, requestId),
-    },
-    [API_PATHS.REBUILD]: {
-      [API_METHODS.POST]: () => handleApiRebuild(response, request, service, requestId),
-    },
-  };
-
-  const handlers = route[pathname];
+  const handlers = lookupRoute(pathname);
   if (!handlers) {
     return false;
   }
@@ -1017,10 +649,10 @@ async function handleApiRequest({
   if (applyRateLimit(response, request, pathname)) {
     return true;
   }
-  trace = (service && typeof service.startRequest === 'function')
+  const trace = (service && typeof service.startRequest === 'function')
     ? service.startRequest(pathname, method)
     : null;
-  requestId = trace?.requestId || '';
+  const requestId = trace?.requestId || '';
 
   let statusCode = 200;
   try {
@@ -1088,7 +720,7 @@ async function handleApiRequest({
       return true;
     }
 
-    statusCode = await methodHandler();
+    statusCode = await methodHandler({ request, response, requestUrl, requestId, service, mapServiceErrorToHttp });
   } catch (error) {
     if (!response.writableEnded) {
       statusCode = 500;

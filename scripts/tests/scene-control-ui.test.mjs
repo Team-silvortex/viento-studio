@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { buildPanelSources } from './helpers/build-panel-sources.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
@@ -142,7 +143,7 @@ test('control object views distinguish numbered, stale and finished samples and 
 });
 
 test('all control replay labels and bounded editor layout are available in English and Japanese', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-project-build.js', import.meta.url), 'utf8');
+  const source = await buildPanelSources();
   const keys = [...source.matchAll(/(?:t\(|data-i18n=")["']?([^\n"']*[\u3400-\u9fff][^\n"']*)["']/g)].map(match => match[1]);
   for (const key of keys) for (const [locale, dictionary] of [['en', en], ['ja', ja]]) assert.ok(dictionary[key], `${locale}: ${key}`);
   const css = await fs.readFile(new URL('../../web/project-build.css', import.meta.url), 'utf8');

@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.2 release](RELEASE_0.4.2.md) opens existing source trees and Godot projects with shared language tools. See [source and desktop verification](test-results/release-0.4.2/README.md) and [installation status](STATUS.md). Previous release notes cover [editor navigation and Night Ferry](RELEASE_0.4.1.md), [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.3 source release](RELEASE_0.4.3.md) adds field suggestions, playtest saves and standalone Linux game export. See [source verification](test-results/release-0.4.3/README.md) and [installation status](STATUS.md). Previous release notes cover [existing source trees and Godot projects](RELEASE_0.4.2.md), [editor navigation and Night Ferry](RELEASE_0.4.1.md), [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 
@@ -55,6 +55,7 @@ English is the primary language of the maintained guides. Linked `*.zh-CN.md` co
 | Restart in place, pause/resume and operate menus | [Restart](SCENE_RESTART.md), [pause](PROJECT_PAUSE.md), [menu](PROJECT_MENU.md) |
 | Assemble members, entry scene and input mapping | [Project assembly](PROJECT_ASSEMBLY.md) |
 | Share state and publish/receive events | [Shared state](PROJECT_SHARED_STATE.md), [events](PROJECT_EVENTS.md) |
+| Test Continue or checkpoints in the editor | [Playtest with saves](EDITOR_PROGRESS.md), [slot results in Lese](LESELANG_CONTROL.md#inspect-a-playtest-save), [two-game evidence](test-results/editor-progress/README.md) |
 | Save and restore selected player values across hosted Godot runs | [Play Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard), [windowed run](test-results/topdown-progress/README.md), [runtime evidence](test-results/game-progress-runtime/README.md), [storage evidence](test-results/game-progress-storage/README.md) |
 
 ## Runtime, backends and delivery
@@ -62,6 +63,8 @@ English is the primary language of the maintained guides. Linked `*.zh-CN.md` co
 | Task | Guide |
 | --- | --- |
 | Inspect frozen runtime objects and samples | [Runtime objects](RUNTIME_OBJECTS.md) |
+| Give someone a playable game without development tools | [Export a Linux game](LINUX_PLAYER.md) · [Two-game check](test-results/linux-player/README.md) |
+| Play a Godot assembly through repeated restarts and inspect the result | [Extended playtest](PROJECT_PLAYTEST.md) |
 | Replay bounded global/per-instance control | [Runtime control](RUNTIME_CONTROL.md) |
 | Author expected runtime cases and ordered suites | [Cases](RUNTIME_CASES.md), [suites](RUNTIME_CASE_SUITES.md), [member reports](RUNTIME_CASE_REPORTS.md) |
 | Inspect generated projects, provenance, inventory and retention | [Backend projects](BACKEND_PROJECTS.md) |
@@ -70,7 +73,9 @@ English is the primary language of the maintained guides. Linked `*.zh-CN.md` co
 | Use the data/Rust headless alternatives | [Bevy](BEVY_BACKEND.md) |
 | Try independent 3D authoring and Godot source export | [Scene3D](SCENE3D.md) |
 
-Generated source-project ZIPs require their engine tools. The first complete from-blank game has source/browser/Godot acceptance. Generated Godot projects can opt into player progress during interactive CLI runs. Lese can inspect the same slot with a separate read grant. Crystal Courtyard offers Continue in that hosted run. On Linux, source 0.3.9 adds [review and recovery](GAME_PROGRESS.md#recover-an-interrupted-save) for verified interruptions, with [relaunch evidence](test-results/game-progress-recovery/README.md). Sustained play, full author-archive recovery, the platformer, standalone games and a current installed candidate keep separate gates; see the [Roadmap](ROADMAP.md).
+To move a player slot independently of a project, use [Export, review and import progress](PROGRESS_TRANSFER.md). Keep the file and review private.
+
+Generated source-project ZIPs require their engine tools. The first complete from-blank game has source/browser/Godot acceptance. Generated Godot projects can opt into player progress during interactive CLI runs. Lese can inspect the same slot with a separate read grant. Crystal Courtyard offers Continue in that hosted run. [Sky Crossing](SECOND_2D_GAME.md#add-optional-checkpoint-saves) can save and resume a checkpoint with a separate profile. On Linux, source 0.3.9 adds [review and recovery](GAME_PROGRESS.md#recover-an-interrupted-save) for verified interruptions, with [relaunch evidence](test-results/game-progress-recovery/README.md). The [Roadmap](ROADMAP.md) tracks portable author archives, both reference games, sustained play, standalone games and installed acceptance separately.
 
 ## World semantics and Studio control
 
@@ -83,6 +88,7 @@ Generated source-project ZIPs require their engine tools. The first complete fro
 | Create an object, add a relation or bind an existing asset | [Object creation](WORLD_OBJECT_CREATE.md), [relations](WORLD_RELATIONS.md), [resources](WORLD_RESOURCES.md) |
 | Review multi-source proposals, commit and recover | [Transactions](WORLD_TRANSACTIONS.md) |
 | Create several purpose-specific projections of one OC | [Object projections](OBJECT_PROJECTIONS.md) |
+| Review a Lese suggestion before adopting a field edit | [Field suggestions](LESE_HARNESS.md#try-a-suggestion), [author takeover](LESE_HARNESS.md#taking-over) |
 | Query saved state and explicitly review/apply supported proposals with Lese | [LeseLang control](LESELANG_CONTROL.md) |
 | Inspect schemas and extra runtime validation | [Schemas](../schemas/README.md) |
 
@@ -98,11 +104,12 @@ Read-only live build-task inspection uses a [separate Lese task scope](LESELANG_
 | Understand shared scene-preview image lifetime across layout editors | [Image ownership](ARCHITECTURE.md#scene-preview-image-ownership), [handoffs](SCENE_AUTHORING.md#preview-image-handoffs), [scoped evidence](test-results/scene-preview-image-resources/README.md) |
 | Locate saved JSON source across editor diagnostics, CLI and Lese | [Source query](WORLD_PROJECTION.md#saved-json-source-locations), [native domain](ARCHITECTURE.md#native-json-source-location-domain), [evidence](test-results/native-json-source-query/README.md) |
 | Portable semantic APIs | [Engine](../engine/README.md) |
+| Connect and test a model driver | [Host interface](LESE_HARNESS.md#embed-a-provider), [offline desktop comparison](test-results/lese-harness/embedding.md) |
 | Review LeseLang integration experience and proposed improvements | [Registry selection, paging and final verification, 2026-12-13](reports/viento-leselang-feedback-2026-12-13.md) · [Earlier feedback, 2026-12-07 (Chinese)](reports/leselang-usage-feedback-2026-12-07.md) |
 | Local Node service and maintenance commands | [Scripts](../scripts/README.md) |
 | Desktop preparation, packaging and cleanup | [Desktop](../desktop/README.md), [repository storage and source delivery](DEVELOPMENT_STORAGE.md) |
 | Android private storage, import/export and device limits | [Mobile](../mobile/README.md) |
-| Select meaningful checks and preserve evidence | [Testing](TESTING.md) |
+| Select meaningful checks and preserve evidence | [Testing](TESTING.md), [architecture and workflow verification](test-results/architecture-verification/README.md) |
 | Interpret function relationships, contextual evidence and mainline acceptance gates | [Reading guide](FEATURE_ATLAS.md), [recalibration report](reports/function-network-calibration-2026-12-07.md), [contextual review](FUNCTION_ATLAS_REVIEW.md), [offline review](function-atlas-review.html), [original atlas](FUNCTION_ATLAS.md) |
 | Contribute or privately report security issues | [Contributing](../.github/CONTRIBUTING.md), [security](../.github/SECURITY.md) |
 

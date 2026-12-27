@@ -70,4 +70,19 @@ Reopen the assembly and review it. Use **Export → Complete workspace** and dow
 - Walk right onto the spikes and wait. Health stays at 1/2. Cross the checkpoint, turn back, hit the spikes and press Enter. You should return with full health at the checkpoint. Walk off the right edge once. After respawning, jump right with Space twice to reach the finish. Escape closes the result.
 - Launch another preview. Touch the spikes twice without crossing the checkpoint. Retry should now return to the starting deck. Lose again, press Down and confirm **Exit**.
 
+To try many retries in one window, choose [Extended playtest](PROJECT_PLAYTEST.md) on the restored assembly. Repeat the second route with **Try again**. The visit count should increase each time and the final summary should show no pending work after a normal close.
+
 If Runner returns with the wrong health or position, check the target scene and saved bindings. Reload the menu targets and add the recovery settings again after changing a binding or maximum health. The runtime clears the checkpoint when the session ends.
+
+## Add optional checkpoint saves
+
+This extension starts with a saved **Second Chance** assembly. Keep a separate copy if you want to compare the two versions. To try the finished example, import the [checkpoint workspace](test-results/checkpoint-progress/Sky-Crossing-Checkpoint.viento.zip) into an empty location. Keep its [matching profile](test-results/checkpoint-progress/checkpoint-profile.json) outside the workspace. If you made your own project, follow the steps below to get a profile for its own IDs.
+
+1. Choose **New script → Godot / Save and resume a checkpoint**. Save the unmodified TXT as `documents/scripts/checkpoint.txt`. Keep the original course on Runner.
+2. In the input editor, create or edit a map with `save_checkpoint` on **S** and `continue_checkpoint` on **C**. Remove placeholder keys. Each action needs a physical key of its own. Check the draft, apply and save. For an existing map, retain the other actions.
+3. Open the saved assembly, select the input map, review both member scenes and the entry, then save. In Sky Crossing's behavior management, register the new script as a reference. This saves the link only.
+4. Open the existing behavior list. Add one binding to **Runner** and choose the saved checkpoint script. Fill missing parameters. Under named references, load the saved assembly, pick the checkpoint on this character and select the `course_binding_id` row. Insert it. Resolve missing or shared keys before choosing **Download save profile**. The JSON describes the selected keys and slot. It contains no player values.
+5. Review the seventh binding and apply the draft. Use ordinary **Save**. Check the assembly again and rebuild. If you change the course or its input map later, reload the references and check the profile again.
+6. [Launch with the explicit profile](GAME_PROGRESS.md#run-a-godot-project-with-progress) and a separate player data root. Reach the checkpoint, press **S**, wait for **Saved** and close the game. Reopen it with the same grant and press **C** before crossing the flag. [Continue Sky Crossing](GAME_PROGRESS.md#continue-sky-crossing) describes fall counts, retry and recovery.
+
+The original six bindings and the standard preview still work without a profile. The [acceptance run](test-results/checkpoint-progress/README.md) follows an actual Studio export through restore, rebuild, interrupted saves and relaunch.

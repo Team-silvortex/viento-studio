@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
-import { readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { readBuildFile } from '../adapters/node-build-files.mjs';
 import { validatePcmWave } from './audio-wav.mjs';
 import { resolveAssetRoot } from './workspace.mjs';
 import { resolveContainedPath } from './contained-path.mjs';

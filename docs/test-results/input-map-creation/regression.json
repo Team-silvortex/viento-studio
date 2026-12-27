@@ -1,0 +1,193 @@
+{
+  "groupsOverlap": true,
+  "groups": [
+    {
+      "case": "first native window group",
+      "summary": {
+        "tests": 48,
+        "pass": 47,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "c110722e7438ce0da8b6310aae79f69d236b31547ac83d02cca575142beb184e",
+      "failures": [
+        "real rejected play has no successful event entry and retains the original accepted initialization"
+      ]
+    },
+    {
+      "case": "original artificial queue state, both paths",
+      "summary": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "2a73cacfb25f3f4159979a8c7ba9c44f22d50a20aa9fa2c61c65880ae3201977",
+      "failures": [
+        "real accepted select followed by rejected play has no successful state-entry record",
+        "real rejected play has no successful event entry and retains the original accepted initialization"
+      ]
+    },
+    {
+      "case": "real requests, first receipt check",
+      "summary": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "b0e6f27585be0812e6b1020ab5009deca4116597939af326d030d8222d3b1ccb",
+      "failures": [
+        "real accepted select followed by rejected play has no successful state-entry record",
+        "real rejected play has no successful event entry and retains the original accepted initialization"
+      ]
+    },
+    {
+      "case": "real requests, tail check",
+      "summary": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "b96ff3595147b67cf3eaa7dd4aa75a4475c9cf59513b11fa0e173f72158ed3ba",
+      "failures": [
+        "real accepted select followed by rejected play has no successful state-entry record"
+      ]
+    },
+    {
+      "case": "direct transition, ledger identity check",
+      "summary": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "716d0c74e7697686b28a60a198cff3e645def558eaa5d46ab0308daf62173eac",
+      "failures": [
+        "real accepted select followed by rejected play has no successful state-entry record"
+      ]
+    },
+    {
+      "case": "direct transition, corrected ledger",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "df1b9a2c1ca687ef091cc09b0e24e82732945a3f80eb6831b97c4b2765f09d52",
+      "failures": []
+    },
+    {
+      "case": "native windows and execution limits",
+      "summary": {
+        "tests": 58,
+        "pass": 58,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "11ff831366910db913a4ebd3fe85581b7d56d318e25479ec0135d8578107b280",
+      "failures": []
+    },
+    {
+      "case": "initial creation checks",
+      "summary": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "cf749882f48765003c13d1a47def829be237cee723d96fbfe73b8d010db76766",
+      "failures": []
+    },
+    {
+      "case": "creation and refusal",
+      "summary": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "315c26b6b578784defe5363a55ed5f77dc2d669a4f59076a07d33539f7479b8f",
+      "failures": []
+    },
+    {
+      "case": "service and console",
+      "summary": {
+        "tests": 93,
+        "pass": 93,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "16bc92de55f0981d9e6ec366eb1ca246e2efa5963f37b05ad11092668f12763e",
+      "failures": []
+    },
+    {
+      "case": "console review",
+      "summary": {
+        "tests": 45,
+        "pass": 45,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "16bf89bcb21b082a7bd18905d4ab5ac262b5bc09f664ade6e379c90c71849879",
+      "failures": []
+    },
+    {
+      "case": "expanded creation and rebind",
+      "summary": {
+        "tests": 113,
+        "pass": 113,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "eec0761ad45bcab8f94d58334b2296af6f725ce1bc09c634552a1a59f397b75b",
+      "failures": []
+    }
+  ],
+  "focusedFiles": [
+    "scripts/tests/godot-project-menu-native.test.mjs",
+    "scripts/tests/godot-project-pause-native.test.mjs",
+    "scripts/tests/godot-scene-navigation-native.test.mjs",
+    "scripts/tests/godot-scene-restart-native.test.mjs",
+    "scripts/tests/godot-scene-retry-native.test.mjs",
+    "scripts/tests/godot4-camera2d-limits-native.test.mjs",
+    "scripts/tests/godot4-camera2d-native.test.mjs",
+    "scripts/tests/godot4-hud2d-native.test.mjs",
+    "scripts/tests/project-animation-state-entry-trigger-godot.test.mjs",
+    "scripts/tests/project-input-map-godot.test.mjs",
+    "scripts/tests/topdown-collect-native.test.mjs",
+    "scripts/tests/project-animation-state-entry-godot.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-input-map-create.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs"
+  ]
+}

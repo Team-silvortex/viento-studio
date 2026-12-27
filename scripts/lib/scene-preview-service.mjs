@@ -1,7 +1,7 @@
 import { sceneStructureActors } from '../../engine/scene-structure.mjs';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
-import { validateSceneDraftRequest } from '../../engine/scene-draft-preview.mjs';
+import { snapshotSceneDraftRequest } from '../../engine/scene-draft-request.mjs';
 import { captureScenePreviewSnapshot, captureSceneDraftPreview } from '../adapters/node-build-snapshot.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
 import { resolveSceneAnimationPreview } from '../../engine/scene-animation-preview.mjs';
@@ -40,8 +40,9 @@ export function createScenePreviewService(root, {
   }
   async function create(payload, { signal } = {}) {
     ready();
+    const sceneId = payload?.sceneId;
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)
-      || !Object.hasOwn(payload, 'sceneId') || Object.keys(payload).some(key => !['sceneId', 'draft', 'includeAnimation'].includes(key)) || !uuid(payload.sceneId)) {
+      || !Object.hasOwn(payload, 'sceneId') || Object.keys(payload).some(key => !['sceneId', 'draft', 'includeAnimation'].includes(key)) || !uuid(sceneId)) {
       throw fail('scene_preview_request_invalid', 'Select a registered scene identity.');
     }
     const isDraft = Object.hasOwn(payload, 'draft');
@@ -49,7 +50,7 @@ export function createScenePreviewService(root, {
     if (includeAnimation && (payload.includeAnimation !== true || isDraft)) {
       throw fail('scene_preview_request_invalid', 'Animation preview requires a saved scene.');
     }
-    if (isDraft) validateSceneDraftRequest(payload.sceneId, payload.draft);
+    const requestedDraft = isDraft ? snapshotSceneDraftRequest(sceneId, payload.draft) : undefined;
     const previous = active;
     previous?.controller.abort();
     const owner = { controller: new AbortController(), promise: null };
@@ -66,8 +67,8 @@ export function createScenePreviewService(root, {
       assertOwner();
       let captured;
       try { captured = isDraft
-        ? await captureDraft(root, payload.sceneId, payload.draft, { signal: owner.controller.signal })
-        : await capture(root, payload.sceneId, { signal: owner.controller.signal }); }
+        ? await captureDraft(root, sceneId, requestedDraft, { signal: owner.controller.signal })
+        : await capture(root, sceneId, { signal: owner.controller.signal }); }
       catch (error) {
         assertOwner();
         throw fail(error.errorCode || 'scene_preview_failed', 'Cannot freeze this scene preview.',

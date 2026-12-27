@@ -1,5 +1,6 @@
 // Real first-time animation creation, three-file commit/reconciliation and ordinary field editing.
 // Only copied example author files and a fresh evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -22,7 +23,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],errors:
  'Initial scene creation and backend runtime/delivery have separate evidence. This run checks first animation creation, exact three-file closure, reviewed source editing and ordinary saving.',
  'A real committed HTTP response is deliberately hidden from the UI once to verify read-only reconciliation without repeating the create command.'
 ]};
-const sources=['engine/studio-core.wasm','engine/studio-modules.mjs','engine/scene-animation-create-plan.mjs','engine/scene-animation-creation-contract.mjs','engine/world-animation-create.mjs','engine/world-command-contract.mjs','scripts/lib/scene-animation-creation-service.mjs','scripts/lib/world-animation-create-transaction.mjs','scripts/lib/world-transactions.mjs','scripts/adapters/node-world-commands.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/modules/app-scene-animation-create.js','web/scene-animation-create.css','web/modules/app-project-build.js','web/modules/app-doc-service.js','web/modules/app-scene-animation.js','web/modules/app-scene-animation-source.js','web/modules/app-runtime.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-animation-create-smoke.mjs'];
+const sources=editorHostInputs(['engine/studio-core.wasm','engine/studio-modules.mjs','engine/scene-animation-create-plan.mjs','engine/scene-animation-creation-contract.mjs','engine/world-animation-create.mjs','engine/world-command-contract.mjs','scripts/lib/scene-animation-creation-service.mjs','scripts/lib/world-animation-create-transaction.mjs','scripts/lib/world-transactions.mjs','scripts/adapters/node-world-commands.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/modules/app-scene-animation-create.js','web/scene-animation-create.css','web/modules/app-project-build.js','web/modules/app-doc-service.js','web/modules/app-scene-animation.js','web/modules/app-scene-animation-source.js','web/modules/app-runtime.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-animation-create-smoke.mjs']);
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};

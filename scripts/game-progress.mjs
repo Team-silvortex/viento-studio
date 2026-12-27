@@ -7,10 +7,11 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { canonicalJson } from '../engine/canonical-json.mjs';
 import { validateGameProgressSaveProposal } from '../engine/game-progress.mjs';
+import { createGameProgressTransferHost } from './adapters/node-game-progress-transfer.mjs';
 import { createGameProgressStore } from './adapters/node-game-progress.mjs';
 import { createHash } from 'node:crypto';
 const digest = text => createHash('sha256').update(text).digest('hex');
-const invalid = () => Object.assign(new Error('Use inspect, review, apply, review-recovery or apply-recovery with its documented inputs.'), { errorCode: 'game_progress_cli_invalid' });
+const invalid = () => Object.assign(new Error('Use inspect, review, apply, review-recovery, apply-recovery, export, review-import or apply-import with its documented inputs.'), { errorCode: 'game_progress_cli_invalid' });
 async function jsonFile(file, maximum) {
   if (typeof file !== 'string' || !path.isAbsolute(file)) throw invalid();
   const handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
@@ -27,20 +28,41 @@ async function jsonFile(file, maximum) {
 export async function runGameProgressCommand(argv, { signal } = {}) {
   const { values, tokens } = parseArgs({ args: argv, strict: true, allowPositionals: false, tokens: true, options: {
     command: { type: 'string' }, profile: { type: 'string' }, 'data-root': { type: 'string' },
+    output: { type: 'string' }, transfer: { type: 'string' }, 'replace-revision': { type: 'string' },
     entries: { type: 'string' }, 'expected-revision': { type: 'string' }, 'commit-id': { type: 'string' }, review: { type: 'string' },
   } });
   const seen = new Set();
   for (const token of tokens) if (token.kind === 'option') { if (seen.has(token.name)) throw invalid(); seen.add(token.name); }
   const allowed = {
     inspect: ['command', 'profile', 'data-root'],
+    export: ['command', 'profile', 'data-root', 'output', 'expected-revision'],
+    'review-import': ['command', 'profile', 'data-root', 'transfer'],
+    'apply-import': ['command', 'profile', 'data-root', 'transfer', 'review', 'replace-revision'],
     'review-recovery': ['command', 'profile', 'data-root'],
     'apply-recovery': ['command', 'profile', 'data-root', 'review'],
     review: ['command', 'profile', 'data-root', 'entries', 'expected-revision', 'commit-id'],
     apply: ['command', 'profile', 'data-root', 'review'],
   }[values.command];
-  if (!allowed || Object.keys(values).some(key => !allowed.includes(key)) || !values.profile) throw invalid();
+  if (!Array.isArray(allowed) || Object.keys(values).some(key => !allowed.includes(key)) || !values.profile) throw invalid();
   if (values.command === 'review' && (!values.entries || values['expected-revision'] === undefined) || ['apply', 'apply-recovery'].includes(values.command) && !values.review) throw invalid();
-  const profile = await jsonFile(values.profile, 65536), store = createGameProgressStore({ profile, ...(values['data-root'] !== undefined ? { dataRoot: values['data-root'] } : {}) });
+  const profile = await jsonFile(values.profile, 65536);
+  const options = { profile, ...(values['data-root'] !== undefined ? { dataRoot: values['data-root'] } : {}) };
+  if (['export', 'review-import', 'apply-import'].includes(values.command)) {
+    const host = createGameProgressTransferHost(options), file = values.transfer;
+    if (values.command === 'export') {
+      if (!values.output || !/^sha256:[a-f0-9]{64}$/.test(values['expected-revision'])) throw invalid();
+      const result = await host.exportSlot({ output: values.output, expectedRevision: values['expected-revision'], signal });
+      return { ok: result.outcome === 'exported', ...result };
+    }
+    if (!file) throw invalid();
+    if (values.command === 'review-import') return { ok: true, review: await host.reviewImport({ file, signal }) };
+    const receipt = await jsonFile(values.review, 196608);
+    if (!receipt || Object.keys(receipt).sort().join(',') !== 'ok,review' || receipt.ok !== true) throw invalid();
+    const result = await host.applyImport({ file, review: receipt.review, signal,
+      ...(values['replace-revision'] !== undefined ? { replaceRevision: values['replace-revision'] } : {}) });
+    return { ok: ['saved', 'unchanged'].includes(result.outcome), ...result };
+  }
+  const store = createGameProgressStore(options);
   if (values.command === 'inspect') return { ok: true, snapshot: await store.read({ signal }) };
   if (values.command === 'review-recovery') return { ok: true, review: await store.reviewRecovery({ signal }) };
   if (values.command === 'apply-recovery') {

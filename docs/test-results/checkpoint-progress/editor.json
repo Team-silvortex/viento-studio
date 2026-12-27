@@ -1,0 +1,234 @@
+{
+  "initialArchive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+  "errors": [],
+  "posts": [
+    {
+      "requestId": "194747.616",
+      "payload": {
+        "action": "assembly-list"
+      },
+      "status": 200,
+      "finished": true
+    },
+    {
+      "requestId": "194747.617",
+      "payload": {
+        "action": "assembly-load",
+        "documentId": "b7c3de5e-fffd-4946-a019-18b7871d0b69"
+      },
+      "status": 200,
+      "finished": true
+    },
+    {
+      "requestId": "194747.618",
+      "payload": {
+        "action": "assembly-save",
+        "worldId": "world:53894878d561467836a8eb0f57c17c55fcb104600a7940911ed6e219f8b854a7",
+        "baseRevision": "sha256:c9b51b5916ec4f4bb4dd8d4691c879a1ede0ad64388cd6854385a32e8c690507",
+        "content": "{\n  \"format\": \"viento-project-assembly\",\n  \"schemaVersion\": 2,\n  \"title\": \"Sky Crossing - Second Chance\",\n  \"entrySceneId\": \"dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266\",\n  \"sceneIds\": [\n    \"dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266\",\n    \"ce99f00d-5992-4d17-86da-8a0ebe2ce24c\"\n  ],\n  \"inputMapId\": \"c75a3b45-4fe7-468b-b11d-d4f306129e63\"\n}\n",
+        "documentId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+        "expectedVersion": "sha256:0bc0c40e8f1c02cfd462f2f497c067e69a05d1b4067263120a8ce885193ceb39"
+      },
+      "status": 200,
+      "finished": true
+    },
+    {
+      "requestId": "194747.692",
+      "payload": {
+        "action": "plan",
+        "targetId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+        "selection": {
+          "worldId": "world:53894878d561467836a8eb0f57c17c55fcb104600a7940911ed6e219f8b854a7",
+          "revision": "sha256:b85f8f4034db96263f6f6c49985d8c10d931f8d760685225346f7ec377133b27",
+          "objectId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "sourceRevision": "sha256:0a3609874eed6183d2396796ba6b3a5ba81478b88f5b6bb51a708262cbf1f4ac"
+        }
+      },
+      "status": 200,
+      "finished": true
+    }
+  ],
+  "screenshots": [
+    "checkpoint-reference.png",
+    "workspace-export.png"
+  ],
+  "checks": [
+    "The native VM identified the existing course and both missing actions without creating a slot.",
+    "New script and ordinary Save registered the exact checkpoint starter.",
+    "The input editor saved two distinct physical keys.",
+    "Assembly review and Save connected the map while keeping the same two members and entry.",
+    "The explicit reference transaction changed only the behavior registration.",
+    "The browser downloaded the same profile as the VM. No save file was created.",
+    "Named references, review, draft and ordinary Save appended one binding. The six earlier bindings stayed intact.",
+    "Exported the complete author workspace from Studio and downloaded its ZIP without changing any author files.",
+    "The exported workspace and separate profile match the target reviewed from World."
+  ],
+  "saves": [
+    {
+      "source": "documents/scripts/checkpoint.txt",
+      "guarded": false,
+      "forced": false,
+      "status": 200,
+      "finished": true
+    },
+    {
+      "source": "documents/inputs/checkpoint.json",
+      "guarded": false,
+      "forced": false,
+      "status": 200,
+      "finished": true
+    },
+    {
+      "source": "docs-standard/documents/behaviors/course.json",
+      "guarded": true,
+      "forced": false,
+      "status": 200,
+      "finished": true
+    }
+  ],
+  "locales": [
+    {
+      "language": "zh-CN",
+      "layout": [
+        true,
+        true,
+        true,
+        "规划检查点存档"
+      ]
+    },
+    {
+      "language": "ja",
+      "layout": [
+        true,
+        true,
+        true,
+        "チェックポイントの保存設定を確認"
+      ]
+    },
+    {
+      "language": "en",
+      "layout": [
+        true,
+        true,
+        true,
+        "Plan a checkpoint save"
+      ]
+    }
+  ],
+  "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "before": {
+    "workspace.json": "sha256:690ab4e9ffb347d363e4adb093537e8c7757a659b1004df0f2a8ddf6d198b207",
+    "templates/document.md": "sha256:4d9c3e64dcabffe398f14117d5172ff467c4ec5a24c55e0910b099e5a95f3266",
+    "metadata/documents/09faed70-fceb-42e7-808f-ad178919ead2.json": "sha256:92a8d86a79a0f1d6be7cde36f99a96a31dd004d48ce184842a3ea14000132a77",
+    "metadata/documents/12c56766-d61f-4e66-bffa-19204c548e9a.json": "sha256:f02400616d9861a03425d2e6f5ed36a08dbf01006152f6b998bfca528e43ca3b",
+    "metadata/documents/2656f32c-df29-498b-b971-7a87707bd771.json": "sha256:f0d9596c2ce465313255294c99feee915229aeee5d2e74cc1dd4a8ebf72081ca",
+    "metadata/documents/2b80b6a3-dcfb-45ce-bee9-facd62b9f9f4.json": "sha256:82de3c33f43a513838ac0b5006f08a905a5eca447d99c25e52900d3af89dc371",
+    "metadata/documents/34ff4e60-7332-42f8-a192-9d7ce31a07e4.json": "sha256:d0b731e17542a298027bf2716e70a8a7f74207bf5b7bbcfc316abb949279e44c",
+    "metadata/documents/47693343-e814-4e04-8f16-0a33442ae5f2.json": "sha256:4ff233672878617e97cafe5e4623fe05a6151fa150d9fe18cf0c90ce1971bede",
+    "metadata/documents/4f13bcfc-1471-4b77-868f-643216722a57.json": "sha256:30b3c478c2bdd0da4d0eac6fc616ff77189a2486c150153b87b01b76700c2b1b",
+    "metadata/documents/656da9d8-1432-404a-afdd-181cec41169a.json": "sha256:f7c08607502d71f372f082790e13293cc84262ad042673c0b9c1143b814cd308",
+    "metadata/documents/6964fca1-47c8-430b-9583-daa12b780d65.json": "sha256:bed9d61923dc5c55789f43e47b2fced1c50674f46763fc18ccb77984cd597406",
+    "metadata/documents/6a68a83f-fe4d-4043-8ec9-0abe4dec545d.json": "sha256:50084028532ecee089c8839fce86255f6b53d635fb6df9461b61d661f42c542c",
+    "metadata/documents/77ee2243-222f-4360-a683-a8291f7a9180.json": "sha256:491d9f0852778508dee5493a3a010059dc7abab9428e83444034209319a5c23c",
+    "metadata/documents/a76c618f-aac9-468a-92fd-6aa6848cc924.json": "sha256:14ee6b809668d841a3cec70a4dad77a1549b26e572cb611a772072566a43d8b9",
+    "metadata/documents/aef23309-fb76-42b2-83c3-9421f296fefb.json": "sha256:df7ea496b464be7ddbaf2c9011053ce5343854c1fb3d6e7573daf4cf390090e4",
+    "metadata/documents/b7c3de5e-fffd-4946-a019-18b7871d0b69.json": "sha256:84e6391dd11d2f1b02e676772c69640c1cb09ca7d6c11e78753be7ac4d14beaa",
+    "metadata/documents/c0bd6c11-8073-4251-8197-6191638beb4d.json": "sha256:21a02247ba6a9d23527c6791363796b1a4457e9c4d001d279eb773dee2c11aac",
+    "metadata/documents/cd1b353e-7d3b-4d77-bad8-51d8cfa999e9.json": "sha256:2b75c8923cfcb2d79d9f5aa4f5e968332a39d762ad6fc689f9f4b1aea65a75ce",
+    "metadata/documents/ce2753a2-81dd-4ac6-bd4e-88030a1b6414.json": "sha256:ccaa23b6966b5ffba00f910390aa2adc199ccd99eb64ecf9bf9234539bc4a3ad",
+    "metadata/documents/ce99f00d-5992-4d17-86da-8a0ebe2ce24c.json": "sha256:aa64cdfbc60d7ceaa01d3649edd6970289edd48b43498cad2d4f58f0923f0769",
+    "metadata/documents/dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266.json": "sha256:02373dbd9c59aaa7c3d3632724aca9fd194e7eac29319c9cebfbd562d4b060ec",
+    "metadata/documents/f5e95700-5fd2-45dd-ae97-ee882b0fbc43.json": "sha256:3de6cb4c49e096540ab4cf2dc9560e48c3a1f25669dfd4733d0c834fa1d8176c",
+    "metadata/assets/1e6f2ed2-8f4b-4403-904e-69bb668bb710.json": "sha256:f3ec536c8a45b229241b1b762f4e50c2f5fa73f56703c077727c890dc14b8d0c",
+    "metadata/assets/2801d900-eef6-4bde-93a2-bc63b4c69149.json": "sha256:5757b2986e1daf611279e3173b4583e165e44759aef89d69aae58400373000d2",
+    "metadata/assets/7872273b-9289-4fc9-9b7c-a5e48b7efad2.json": "sha256:b80440b151ae8ed0ef3b8818cb368d9c1e8d5f0f3b8d18af3a21e0efb3a36656",
+    "documents/scripts/course.txt": "sha256:1dec6d40ca2bbee5f379df152d8aee36473cd06d35b535a84a818be7ea144261",
+    "documents/scripts/health.txt": "sha256:47365abde1be33eb1a3f93d37e4e49e899c0e58d72383d9bc46b77682042d7a0",
+    "documents/scripts/menu.txt": "sha256:fda9ae49bd9905d77dba247bfeca966001a8edeb6abacf3bdea92af2fcfaa76d",
+    "documents/scripts/navigation.txt": "sha256:82d23dd96321025c52f0934245fc689944fd84417dce16923e50007cf5a637be",
+    "documents/scripts/reaction.txt": "sha256:91119164dbcc2e3cefb0185201019cb47a2f2d647514f54dffddaf145d208eb1",
+    "documents/scripts/sensor.txt": "sha256:7655ec83e62ea45d5264bc7b8aef63a68e15ebf8796528473b6b27fcd40591ac",
+    "documents/scripts/sound.txt": "sha256:7378f93fcc3c99ad50d6e08bc8b598ade3df7b0d88b02f1ef41d3c4d24a9da25",
+    "documents/scenes/crossing.json": "sha256:cbe34d1d34916b1c538afc5b5d580da95c0aa3c181950ad9f03c1828b1488591",
+    "documents/scenes/retry.json": "sha256:b7f31e3dd67648642311dd320881c2ce29793309fdb63e1a5687b4ffaaf81aab",
+    "documents/projects/crossing.json": "sha256:0bc0c40e8f1c02cfd462f2f497c067e69a05d1b4067263120a8ce885193ceb39",
+    "documents/physics/crossing.json": "sha256:c47389c1b14a7a6d8cd85081610e666fb6b50e22466f2ba1b475708c03ef4533",
+    "documents/hud/health.json": "sha256:d79dc1cb56f87a4b653091790ff36324e4be6b97260125c4420ddb4ac6aa60da",
+    "documents/definitions/media.md": "sha256:efeab1cf7ea7e64345cd845aeb8bbf603dfe823c5985b692368485132726930b",
+    "documents/definitions/platform.md": "sha256:5291be6da8e17839e37e5773b07b75e9e9ef5a436c8d8420c1ab661fbec6db80",
+    "documents/definitions/runner.md": "sha256:075490b5a1b0a55571baaba33e5ee98af8cd26e5439740970024cb4b8d605fb7",
+    "documents/definitions/spikes.md": "sha256:f23f5a5c8ed3472dbdfbe5a9d42a9efdce30d05a0dc658829bbd1804579d49ba",
+    "documents/behaviors/course.json": "sha256:34f966751151c03d1a6760bd8fc6abd46af34dc60b784a60a326b52035995069",
+    "documents/behaviors/retry.json": "sha256:d17b9e49d29d765661096c049474ba6bc335a72a4de5ce1bff41fc09c23b3cd9",
+    "documents/audio/hurt.json": "sha256:159453db2cb3a12bc81df2789745a843f575d63e82a10e888aa62ea2d6bc0761",
+    "documents/animations/hurt.json": "sha256:67e206f5d317d92b2ea8aea9d90bfcf40619a176adf3b1e66244b9f944ab188a",
+    "assets/media/images/1e6f2ed2-8f4b-4403-904e-69bb668bb710.svg": "sha256:22a41fa4b1a6f23971dc68ae03dff2d3b45a68636d943f8d62fb70c63771a59b",
+    "assets/media/images/2801d900-eef6-4bde-93a2-bc63b4c69149.svg": "sha256:9070d1722445ff617e1fbf37f5095b26688731055b3c1afedeca0e98e31dca8a",
+    "assets/media/audio/7872273b-9289-4fc9-9b7c-a5e48b7efad2.wav": "sha256:972e2fd4c1226a457e26d33dd7246488d0547dbe726f1baec9743be94ef0ea2d"
+  },
+  "browser": "Chrome/159.0.8154.112",
+  "profile": {
+    "file": "course-b732xl3siaomjijmjdpeuoeuj.profile.json",
+    "sha256": "sha256:41bce0d92347bd17f62119712116ef5b6616340cf0e4fdc173cc2e2dd8b9beb0",
+    "bytes": 384
+  },
+  "plan": {
+    "format": "viento-checkpoint-plan",
+    "schemaVersion": 1,
+    "worldId": "world:53894878d561467836a8eb0f57c17c55fcb104600a7940911ed6e219f8b854a7",
+    "revision": "sha256:b85f8f4034db96263f6f6c49985d8c10d931f8d760685225346f7ec377133b27",
+    "sceneObjectId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+    "instanceId": "16624989-9a38-4081-b7d5-a84f2497dc10",
+    "courseBindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b",
+    "starterId": "godot-checkpoint-progress",
+    "parameters": {
+      "course_binding_id": "bd20b5fc-31b4-4b19-93d4-3acbf514072b"
+    },
+    "inputs": [
+      {
+        "name": "save_checkpoint",
+        "keys": [
+          "KeyS"
+        ],
+        "status": "ready"
+      },
+      {
+        "name": "continue_checkpoint",
+        "keys": [
+          "KeyC"
+        ],
+        "status": "ready"
+      }
+    ],
+    "inputsReady": true,
+    "profile": {
+      "format": "viento-game-progress-profile",
+      "schemaVersion": 1,
+      "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+      "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+      "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+      "contentVersion": 1,
+      "keys": [
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.checkpoint",
+        "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.deaths"
+      ]
+    }
+  },
+  "bindingId": "54016449-38e7-4047-9b81-f6f064cb83b9",
+  "changed": [
+    "documents/behaviors/course.json",
+    "documents/inputs/checkpoint.json",
+    "documents/projects/crossing.json",
+    "documents/scripts/checkpoint.txt",
+    "metadata/documents/77ee2243-222f-4360-a683-a8291f7a9180.json",
+    "metadata/documents/c75a3b45-4fe7-468b-b11d-d4f306129e63.json",
+    "metadata/documents/fe11fa49-d13f-4534-8d59-d620578039e1.json"
+  ],
+  "archive": {
+    "file": "Sky Crossing - Second Chance.viento.zip",
+    "sha256": "sha256:89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+    "bytes": 46410
+  },
+  "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+  "status": "succeeded"
+}

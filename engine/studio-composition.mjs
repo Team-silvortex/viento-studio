@@ -9,6 +9,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 function offers(payload, sceneTools) {
   const result = {
     leselangControl: payload?.leselangControl === true,
+    ...(payload?.leselangPropertyDraft === true ? { leselangPropertyDraft: true } : {}),
     semanticProjection: payload?.semanticProjection === true,
     semanticCommands: Array.isArray(payload?.semanticCommands) ? payload.semanticCommands.filter(command => typeof command === 'string') : [],
     projectBuild: payload?.projectBuild === true,
@@ -40,6 +41,9 @@ export function createStudioComposition({ features = {}, implementations = [], c
   const active = name => activeIds.has(STUDIO_MODULE_IDS[name]);
   let host = offers(null, false);
   const leselangAvailable = () => active('leselang') && host.leselangControl;
+
+  const propertyDraftAvailable = () => leselangAvailable() && host.leselangPropertyDraft === true
+    && host.semanticProjection && host.semanticCommands.includes('property.set');
 
   function updateProject(workspace) {
     // An explicit null profile is invalid, while an absent profile is supported.
@@ -75,5 +79,5 @@ export function createStudioComposition({ features = {}, implementations = [], c
       initializedModules: initialized.map(name => STUDIO_MODULE_IDS[name]), plan, hostCapabilities: host });
   }
 
-  return Object.freeze({ active, leselangAvailable, availability, updateProject, updateCapabilities, snapshot });
+  return Object.freeze({ active, leselangAvailable, propertyDraftAvailable, availability, updateProject, updateCapabilities, snapshot });
 }

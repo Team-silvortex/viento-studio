@@ -1,7 +1,7 @@
 // Optional precondition for exports initiated from a saved World selection.
 // The caller cannot use a matching file name to substitute a different object.
 import { isSavedTargetIdentity, savedTargetIdentity, selectSavedObject } from '../../engine/saved-target.mjs';
-import { readWorldWithRegistry } from '../adapters/node-world-projection.mjs';
+import { readWorldWithRegistry } from '../adapters/node-world-snapshot.mjs';
 import { userError } from './user-message.mjs';
 
 const conflict = () => userError('已保存版本有变化。请先保留草稿，再刷新世界。', 409, 'export_selection_conflict');

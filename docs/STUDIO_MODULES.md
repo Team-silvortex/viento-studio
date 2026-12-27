@@ -125,6 +125,8 @@ The [page lifecycle](ARCHITECTURE.md#project-lifecycle-and-editor-views) owns th
 
 Module assembly, host service availability, optional Rust operation markers, and backend execution support are four separate checks. `snapshot.plan.modules[].active`, `hostCapabilities`, Rust markers, and execution descriptors express those checks respectively. A profile replaces none of them. Disabling an editor does not delegate its proposal authority to a sibling.
 
+The [field suggestion](LESE_HARNESS.md) uses the existing World and Lese modules. It requires `leselangControl`, `leselangPropertyDraft`, an eligible saved field and a clean, editable session. `initApp({ requestModel })` supplies an optional host driver once. The [composition root](../web/modules/app-studio-assembly.js) keeps the driver away from the general console and gives the World view a [draft factory](../engine/leselang-property-port.mjs). Neither module receives a new publication grant.
+
 Lese composition remains boot-only. `leselangControl` means a local service exists; catalog runtime readiness, current grants, and proposal availability are separate. It calls no model and grants no remote GUI or game scripting interface. The runtime/catalog separation included in 0.3.3 is described in [Lese control](LESELANG_CONTROL.md).
 
 Author edits share source5 capture and a final host memory guard, while each domain owns proposal brands, selection, and review. Actual draft changes invalidate review. Read-only 3D source is `{sourcePath, token, content}`; `locateSource(snapshot,{instanceId,isCurrent})` returns `false` or frozen `{located:true,focus}` after UUID resolution. Deferred `focus()` is single-use and rechecks document ownership.
@@ -152,6 +154,42 @@ The three layout controllers consume `imageResources` for four entrances: saved 
 `app-project-job-output.js` owns raw task display demand, one cancelable in-flight read, cursor merging, retained view buffers and raw/behavior formatting. The build composition root injects its exact job/backend/dialog/target context and HTTP read port. Semantic runtime observers keep their existing owners and DTOs. Build-tab visibility requests raw events for the behavior list; raw logs require expanded details. Compact polls do not reformat hidden raw output; unchanged views keep their DOM nodes. Legacy full payloads remain compatible without a hidden full-status retry.
 
 The pure cursor/receipt contract is in `engine/project-job-output.mjs`; Node owns the current slot and retention tails. This adds no registered module or author capability: registry counts remain **24 modules / 46 capabilities**. Lese task observation has its own `studio.task.read` scope and policy, separate from saved-World and proposal grants. It does not authorize execution or job cancellation. See [architecture](ARCHITECTURE.md#task-output-transport-and-read-only-control) and [evidence](test-results/project-job-output/README.md).
+
+## Source tools and page actions
+
+Choose the narrowest owner before editing the page.
+
+| Change | Start here | Check |
+| --- | --- | --- |
+| Text navigation, search, indentation or diagnostics | [Source tools](../web/modules/app-editor-source-tools.js) | Use the shared textarea, container and live context. Read editability and source identity at the point of action. Only diagnostics receive visibility. |
+| A scene tool that reads or stages a draft | [Scene tool assembly](../web/modules/app-scene-source-tools.js) and [source ports](../engine/editor-source-ports.mjs) | Bind a tool to its format and live capability checks. Keep inspection separate from applying a draft. Return through the owning editor. |
+| A read from a scene form | [Scene inspection](../web/modules/app-scene-inspection.js) | Bind the domain path, payload and message to the shared transport. Import the small query module in the tool. Keep page state and draft writes in the host. |
+| A keyboard route | [Editor shortcuts](../web/modules/app-editor-shortcuts.js) | Invoke the same action as the visible control. Check composition, disabled state, modal ownership and focus as appropriate. |
+| A save or conflict message | [Save feedback](../web/modules/app-editor-save-feedback.js) | Translate the existing outcome. Preserve the editor's draft, revision and single write owner. |
+| A change to a saved project | The relevant domain command and [Lese control guide](LESELANG_CONTROL.md) | Share grants, revision checks, preview, explicit apply and recovery across hosts. Keep the browser adapter thin. |
+
+For the server side of a panel, use the [inspection and dispatch guide](ARCHITECTURE.md#editor-inspection-and-http-dispatch). The document service re-exports the existing queries. A new scene read should have one implementation. Use [request labels](../web/modules/app-request-labels.js) without initializing the page. Verify the route, JSON body, error handling and localization in [the query checks](test-results/scene-service-boundaries/README.md). Changing author data also requires the existing command and Lese review path.
+
+For a host regression, use `editorHarness()` and `bindPage({ setupSourceDiagnostic, ... })` with only the leaf functions the test observes. Each call to the harness gets a separate editor, document, globals and drafts. Only compiled program text is shared. Exercise actual [page assembly](../web/modules/app-runtime.js) in the browser before making a UI claim. See [checks and limits](test-results/editor-host-boundaries/README.md).
+
+## Build run editors
+
+The dialog keeps its project selection and task lifecycle. [Run inputs](../web/modules/app-project-run-inputs.js) provides each editor with a way to read the current build, prepare a headless run and request a refresh. No editor receives an unrestricted task dispatcher.
+
+| Change | Owner | Check |
+| --- | --- | --- |
+| Global and per-instance control input | [Control editor](../web/modules/app-project-control.js) | [Control replay](../scripts/tests/scene-control-ui.test.mjs) |
+| Case generation, draft selection and save ownership | [Runtime case editor](../web/modules/app-project-runtime-case.js) | [Case documents](../scripts/tests/runtime-case-documents-ui.test.mjs) |
+| Fixed-step input, case checks and sample navigation | [Physics editor](../web/modules/app-project-physics-replay.js) | [Physics cases](../scripts/tests/project-physics-case-ui.test.mjs) |
+| Slot selection and profile drafts | [Playtest saves](../web/modules/app-project-progress.js) and [profile form](../web/modules/app-progress-profile.js) | [Dialog regression](../scripts/tests/project-build-ui.test.mjs) |
+| Extended session readout | [Playtest panel](../web/modules/app-project-playtest.js) | [Desktop playtest](PROJECT_PLAYTEST.md) |
+| Shared status and error keys | [Build labels](../web/modules/project-build-labels.js) | English and Japanese catalog checks |
+
+**Add an editor.** Define capability and identity rules in a portable module. Place static markup next to its controller. Pass in narrow callbacks and keep the draft local. A synchronous preparation callback returns only validated run fields, or no value after displaying a local error. The window checks admission before that callback and fills the mode, action and build ID. The editor never clears polling or changes cancellation state. Keep the translated labels and live selection stable during refresh.
+
+**Separate evidence from ownership.** [Replay scope](../engine/project-replay-scope.mjs) projects the selected scene or frozen entry. A global program can verify an individual actor even when the backend lacks per-instance input. Project drafts follow the backend, target, build, snapshot and entry. Scene case documents retain their own switching rules. [Physics review](../engine/project-physics2d-replay-review.mjs) resolves one sample per check before using the [shared scoring function](../engine/project-physics2d-replay-case.mjs). Only the panel checks whether the current draft, observer and focus still own that selection.
+
+The split preserves the run wire format and grants. Existing Lese task reads still inspect jobs. The local run editors do not add a Lese launch operation. See [checks and measurements](test-results/build-panels/README.md).
 
 <a id="项目运行中的声音观察"></a>
 ## Runtime audio observation

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
-import vm from 'node:vm';
 import { sourceLocationSelection } from '../../web/modules/app-source-location.js';
 import { createSourceDiagnosticSnapshot } from '../../engine/source-diagnostic.mjs';
 import { deferred, editorHarness } from './editor-harness.mjs';
@@ -351,7 +350,8 @@ test('created behavior source navigation pins bytes and enters the source editor
   const h = await harness({crypto:webcrypto}), result = await h.runtime.openAuthorSource(h.doc.sourcePath,{sourceRevision:digest(source)});
   opened(result); assert.equal(h.state.isEditing,true); assert.equal(h.state.editInputMode,'source');
   assert.equal(h.runtime.getSourceEditorContent(),source); assert.equal(h.state.editHasUnsavedChanges,false); assert.equal(h.reads.length,1); assert.equal(h.writes.length,0);
-  assert.equal(result.focus(),true); assert.equal(result.focus(),false); assert.match(h.element('docEditStatus').textContent,/已打开行为原文/);
+  assert.equal(result.focus(),true); assert.equal(result.focus(),false); assert.match(h.element('docEditStatus').textContent,/已打开原文/);
+  assert.ok(h.element('docEditStatus').textContent.includes(h.doc.sourcePath));
 });
 test('author navigation refuses stale bytes, failed reads, dirty drafts and busy host state',async()=>{
  for(const mode of ['stale','failed','dirty','busy','invalid']){
@@ -398,8 +398,9 @@ test('created author source transfers focus ownership after its initiating dialo
 
 async function diagnosticHarness(options) {
   const h = await harness(options), snapshots = [];
-  h.runtime.__captureDiagnostic = value => { snapshots.push(createSourceDiagnosticSnapshot(value)); };
-  vm.runInContext('sourceDiagnosticController = { refresh() {}, show(value) { __captureDiagnostic(value); } };', h.runtime);
+  h.bindPage({ setupSourceDiagnostic: () => ({
+    refresh() {}, show(value) { snapshots.push(createSourceDiagnosticSnapshot(value)); },
+  }) });
   return { ...h, snapshots };
 }
 const diagnosticContext = () => ({ diagnostic: { code: 'build_actor_value', severity: 'warning',

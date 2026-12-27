@@ -4,6 +4,10 @@ import { setupSceneBehaviorParameters } from '../../web/modules/app-scene-behavi
 import { captureScriptParameterContract } from '../../engine/script-parameter-interface.mjs';
 import { setupSceneBehaviorAnimationClips } from '../../web/modules/app-scene-behavior-animation-clips.js';
 import { captureSceneBehaviorAnimationClips } from '../../engine/scene-animation-directory.mjs';
+import { GODOT_ACTION_SCENE_RESTART_SCRIPT as restartSource } from '../../engine/godot-scene-restart-script.mjs';
+import { discoverGodotSceneRestartParameterContract as restartContract } from '../../engine/godot-scene-restart-parameters.mjs';
+import { GODOT_ACTION_SCENE_RETRY_SCRIPT as retrySource } from '../../engine/godot-scene-retry-script.mjs';
+import { discoverGodotSceneRetryParameterContract as retryContract } from '../../engine/godot-scene-retry-parameters.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -578,4 +582,126 @@ test('a denied existing script request keeps reviewed form values and never appl
   const before = h.content(), review = h.el('After').textContent; await h.click('NewScript');
   assert.equal(h.el('Dialog').open, true); assert.equal(h.el('Param0Value').value, 'changed'); assert.equal(h.el('After').textContent, review);
   assert.equal(h.el('Apply').disabled, false); assert.equal(h.content(), before); assert.equal(h.calls.length, 0);
+});
+
+const stateContent = '{\r\n "health":1e2, "score":-0,"note":"keep\\r\\n\\u0041"\r\n}';
+async function stateEditor(t, { retry = false, content = stateContent, reviewChange, ...options } = {}) {
+  const value = model(), catalog = contextData();
+  value.bindings[0].parameters = { action_name: 'ui_accept', ...(retry ? { target_scene_id: id(500) } : {}), state_values_json: content };
+  catalog.sources[0].parameterContract = retry ? retryContract(retrySource) : restartContract(restartSource);
+  const h = await fixture(t, { model: value, inspect: async (_, count) => count > 1 && reviewChange ? reviewChange(copy(catalog)) : copy(catalog), ...options });
+  await h.open();
+  return h;
+}
+
+test('a saved retry table updates only its String row after confirmation, then relies on whole behavior review and Apply', async t => {
+  const h = await stateEditor(t, { retry: true });
+  assert.equal(h.el('StateValues').hidden, false);
+  assert.equal(h.el('StateValuesRow0Value').value, '100');
+  const text = h.el('StateValuesRow2Value'); assert.equal(text.tagName, 'TEXTAREA');
+  h.set('StateValuesRow0Value', '3'); h.language('ja'); h.language('en');
+  assert.ok(text === h.el('StateValuesRow2Value'));
+  assert.equal(h.el('StateValuesRow0Value').value, '3');
+  for (const key of ['Binding','Source','Instance','Param0Value','AddParameter','AddBinding','Check','Apply']) {
+    assert.equal(h.el(key).disabled, true, key);
+  }
+  assert.equal(h.el('StateValuesApply').disabled, false);
+  await h.click('StateValuesApply');
+  assert.equal(h.content(), h.original); assert.equal(h.calls.length, 0);
+  assert.equal(h.el('Check').disabled, false);
+  await h.check();
+  assert.equal(h.el('Apply').disabled, false);
+  const proposal = h.proposals.at(-1);
+  assert.deepEqual(proposal.bindings[1], model().bindings[1]);
+  assert.equal(proposal.bindings[0].parameters.state_values_json, stateContent.replace('1e2','3'));
+  assert.equal(proposal.bindings[0].parameters.target_scene_id, id(500));
+  await h.apply(); assert.equal(h.calls.length, 1);
+  assert.equal(h.content(), h.original.replace('1e2','3'));
+});
+
+test('saved restart discard and equal numeric edits restore the earlier review and preserve its raw spelling', async t => {
+  const h = await stateEditor(t);
+  h.set('Param0Value', 'again'); await h.check();
+  const before = h.el('After').textContent;
+  assert.equal(h.el('Apply').disabled, false);
+  const field = h.el('StateValuesRows').querySelector('input');
+  h.set(field.id.slice('sceneBehaviors'.length).replace(/Key$/, 'Value'), '99');
+  assert.equal(h.el('Review').hidden, false); assert.equal(h.el('Apply').disabled, true);
+  await h.click('StateValuesDiscard');
+  assert.equal(h.el('Apply').disabled, false);
+  const value = h.el('StateValuesRows').querySelector('input').id.slice('sceneBehaviors'.length).replace(/Key$/, 'Value');
+  h.set(value, '100.0'); await h.click('StateValuesApply');
+  assert.equal(h.el('After').textContent, before); assert.equal(h.el('Apply').disabled, false);
+  assert.equal(h.calls.length, 0); assert.equal(h.proposals.length, 1);
+});
+
+test('clearing saved overrides requires insertion and cancellation remains local', async t => {
+  const h = await stateEditor(t);
+  await h.click('StateValuesClear');
+  assert.equal(h.el('StateValuesRows').children.length, 0);
+  assert.equal(h.el('Check').disabled, true);
+  assert.equal(h.el('StateValuesApply').disabled, false);
+  await h.click('StateValuesApply'); await h.check();
+  assert.deepEqual(JSON.parse(h.proposals.at(-1).bindings[0].parameters.state_values_json), {});
+  await h.click('Close'); assert.equal(h.content(), h.original); assert.equal(h.calls.length, 0);
+  await h.open(); assert.equal(h.el('StateValuesRows').children.length, 3);
+});
+
+test('a confirmed script conflict retires the reviewed restart and keeps both pending form and earlier source draft', async t => {
+  const h = await stateEditor(t, { apply: () => {
+    throw Object.assign(new Error('source updated by another editor'), { errorCode: 'scene_behavior_authoring_conflict' });
+  } });
+  const field = h.el('StateValuesRows').querySelector('input');
+  h.set(field.id.slice('sceneBehaviors'.length).replace(/Key$/, 'Value'), '3');
+  await h.click('StateValuesApply'); await h.check(); assert.equal(h.el('Apply').disabled, false);
+  const edited = h.el('Param1Value').value;
+  await h.apply(); assert.equal(h.el('Dialog').open, true);
+  assert.equal(h.el('Param1Value').value, edited);
+  assert.equal(JSON.parse(edited).health, 3);
+  assert.equal(h.el('Apply').disabled, true); assert.equal(h.el('Review').hidden, true);
+  await h.apply(); assert.equal(h.calls.length, 1);
+  assert.equal(h.content(), h.original);
+});
+
+test('detached state inputs, out-of-date parent sources and stale parameters cannot feed another row', async t => {
+  for (const reason of ['detached', 'source', 'value']) {
+    const h = await stateEditor(t);
+    const field = h.el('StateValuesRow0Value');
+    h.set('StateValuesRow0Value', '3');
+    if (reason === 'source') h.context.sourceToken += '-external';
+    if (reason === 'value') h.el('Param1Value').value = '{"score":20}';
+    if (reason === 'detached') h.el('Param1Value').remove();
+    const parent = reason === 'detached' ? '' : h.el('Param1Value').value;
+    await h.click('StateValuesApply');
+    assert.equal(field.value, '3');
+    if (reason !== 'detached') assert.equal(h.el('Param1Value').value, parent);
+    assert.equal(h.el('StateValuesApply').disabled, true);
+    assert.equal(h.content(), h.original); assert.equal(h.calls.length, 0);
+  }
+});
+
+test('the state editor leaves malformed rows alone and never guesses a missing parameter', async t => {
+  const h = await stateEditor(t, { content: '{"health":1,"health":2}' });
+  assert.equal(h.el('StateValues').hidden, false);
+  assert.match(h.el('StateValuesStatus').textContent, /state_values_json/);
+  assert.equal(h.el('StateValuesRows').children.length, 0);
+  assert.equal(h.el('StateValuesApply').disabled, true);
+  await h.click('StateValuesClear'); assert.equal(h.el('Param1Value').value, '{"health":1,"health":2}');
+  h.set('Param1Value','{"health":10}');
+  assert.equal(h.el('StateValuesRows').children.length, 1);
+  assert.equal(h.el('StateValuesRow0Value').value, '10');
+  await h.click('StateValuesAdd'); h.set('StateValuesRow1Key', 'label');
+  h.set('StateValuesRow1Type', 'string', 'change');
+  h.set('StateValuesRow1Value', '雪\n☃');
+  await h.click('StateValuesApply');
+  assert.deepEqual(JSON.parse(h.el('Param1Value').value), { health: 10, label: '雪\n☃' });
+});
+
+test('every state input and table caption is localized in English and Japanese', async () => {
+  for (const helper of ['app-scene-behavior-state-values', 'app-state-value-rows']) {
+    const source = await fs.readFile(new URL('../../web/modules/' + helper + '.js', import.meta.url), 'utf8');
+    for (const [, key] of source.matchAll(/'([^'\n]*[\u3400-\u9fff][^'\n]*)'/g)) {
+      assert.ok(en[key], 'English ' + key); assert.ok(ja[key], 'Japanese ' + key);
+    }
+  }
 });

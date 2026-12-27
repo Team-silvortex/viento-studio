@@ -2,7 +2,7 @@ import { setupProjectTemplatePicker } from '../desktop/ui/project-template-picke
 import { t, onLanguageChange, translatePage } from '../web/i18n/index.js';
 import { translateDiagnostic } from '../web/i18n/diagnostics.js';
 import { setupSettings } from '../web/i18n/settings.js';
-import { nativeFailure } from './platform.mjs';
+import { nativeFailure } from './native-error.mjs';
 
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
 const status = document.getElementById('mobileStatus');

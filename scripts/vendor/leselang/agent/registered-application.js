@@ -1,5 +1,6 @@
-import { Bridge } from "../bridge.js";
-import { snapshots } from "./registered-evidence.js";
+import { applicationBinder } from "../bridge.js";
+import { consumePromiseRejection } from "../native-promise.js";
+import { applicationObservationRows } from "./registered-evidence.js";
 function invalid() { throw new Error("invalid_registered_application_controls"); }
 function declaration(name, control) {
     if (!control || typeof control !== "object" || Array.isArray(control)
@@ -52,6 +53,7 @@ function applicationEngine(controls, dynamic) {
     }));
     let active = null;
     let revision = 0;
+    const bindingRevision = () => revision;
     let busy = false;
     let readers = 0;
     function available() {
@@ -130,6 +132,8 @@ function applicationEngine(controls, dynamic) {
             value.setText = (text, context) => declared.setText(text, actionContext(attachment, context, declared));
         if (declared.click)
             value.click = (context) => declared.click(actionContext(attachment, context, declared));
+        if (dynamic)
+            attachment.bind(value, bindingRevision);
         return value;
     }
     function retire(attachment) {
@@ -187,10 +191,11 @@ function applicationEngine(controls, dynamic) {
             if (active)
                 throw new Error("registered_application_already_attached");
             available();
-            if (!(bridge instanceof Bridge) || bridge.closed)
+            const bind = applicationBinder(bridge);
+            if (!bind)
                 throw new Error("registered_application_detached");
             // Keep this slot through all reader callbacks, even a reentrant detach.
-            const attachment = { bridge, attaching: true, detached: false };
+            const attachment = { bridge, bind, attaching: true, detached: false };
             active = attachment;
             if (dynamic)
                 busy = true;
@@ -234,24 +239,23 @@ function applicationEngine(controls, dynamic) {
                     const value = read(declared);
                     if (!value || typeof value !== "object" || Array.isArray(value)
                         || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
+                        consumePromiseRejection(value);
                         throw new Error("invalid_application_observation");
                     }
                     const fields = Object.getOwnPropertyDescriptors(value);
                     if (Object.hasOwn(fields, "identifier"))
                         throw new Error("invalid_application_observation");
-                    // Preserve descriptors until evidence validation so accessors are refused
-                    // without executing them or turning them into trusted plain evidence.
-                    return Object.create(Object.getPrototypeOf(value), { ...fields,
-                        identifier: { enumerable: true, value: name } });
+                    // Capture now so a later reader cannot replace this control's fields.
+                    const prototype = Object.getPrototypeOf(value);
+                    Object.defineProperty(fields, "identifier", {
+                        enumerable: true, value: { enumerable: true, value: name },
+                    });
+                    return { prototype, fields };
                 });
-                const owned = JSON.parse(snapshots(rows));
-                if (owned.some((row) => new TextEncoder().encode(row.role).length > 64)) {
-                    throw new Error("invalid_application_observation");
-                }
-                const byName = new Map(owned.map((row) => [row.identifier, row]));
+                const owned = applicationObservationRows(rows);
                 if (dynamic && revision !== before)
                     throw new Error("registered_application_bindings_changed");
-                return declarations.map(({ name }) => byName.get(name));
+                return owned;
             }
             finally {
                 if (dynamic)
@@ -276,5 +280,5 @@ function applicationEngine(controls, dynamic) {
         mount: (name, control) => change("mount", name, control),
         replace: (name, control) => change("replace", name, control),
         unmount: (name) => change("unmount", name),
-        bindingRevision: () => revision };
+        bindingRevision };
 }

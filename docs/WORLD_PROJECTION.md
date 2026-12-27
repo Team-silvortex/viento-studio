@@ -37,7 +37,9 @@ Use [object.actions](OBJECT_ACTIONS.md) with a saved object ID and an optional e
 
 ## Change one existing property
 
-Select a registered object, modify a property, preview and explicitly apply. Unsaved document/create drafts block this path. Conflicts retain the property draft; refresh/reselect/review rather than forcing overwrite. Structural edits belong in the source editor.
+In **World & objects**, select a registered object and choose **Edit property**. Expand long values with **Show full text**. Type a new value, pick a boolean or [review a Lese suggestion](LESE_HARNESS.md#edit-a-title-a-description-or-a-switch). **Revert to saved value** and **Restore draft** work locally. **Preview change** displays the exact source diff. Only **Apply change** saves a single edit.
+
+After a confirmed save, **Preview undo** shows the inverse before **Confirm undo** can write. It lasts for one single-field change in this open World. A changed revision or a difference in source formatting stops undo. If the response was lost, choose **Check saved value** to reconcile without retrying. Copy any conflicting draft before refreshing. Finish existing document or creation drafts first. Use the source editor for structural changes.
 
 property.set uses worldId/baseRevision, objectId/objectRevision, sourceRevision, propertyPath and a **string** value from one saved-state query. This preserves large numbers. actorRef is provenance, not authentication. Preview writes nothing and returns exact before/after text plus a proposed change. Apply rechecks every condition and reports applied or unchanged. An optional inverse command requires fresh revisions and is not unconditional undo.
 

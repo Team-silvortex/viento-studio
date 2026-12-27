@@ -1,10 +1,51 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMobilePlatform } from '../../mobile/platform.mjs';
+import { createMobilePlatform, nativeFailure } from '../../mobile/platform.mjs';
+import { nativeFailure as libraryError } from '../../mobile/native-error.mjs';
 import { configureRequestTransport, fetchJsonApiRequest } from '../../web/modules/app-services.js';
 import { createDocumentFieldDraft, serializeFieldDraft } from '../../engine/index.mjs';
 import { nativeMobileLibrary } from './mobile-native-harness.mjs';
 import { deferred } from './editor-harness.mjs';
+import { exclude } from './helpers/module-boundaries.mjs';
+
+test('opening the mobile library does not load the editor, host or YAML parser', async () => {
+  await exclude('mobile/library.js',
+    /^(?:mobile\/(?:platform\.mjs|editor\.js)|engine\/|scripts\/|web\/modules\/|yaml$)/, { staticOnly: true });
+});
+
+test('mobile document operations import just their engine modules and no Node host', async () => {
+  await exclude('mobile/platform.mjs', /^(?:engine\/index\.mjs|web\/|scripts\/|node:)/);
+});
+
+test('the library and document editor expose the same native error contract', () => {
+  assert.equal(libraryError, nativeFailure);
+  const original = new Error('already converted');
+  assert.equal(libraryError(original), original);
+  const error = nativeFailure({ statusCode: 409, errorCode: 'source_changed', message: 'Changed', payload: { modifiedAt: 0 } });
+  assert.equal(error.statusCode, 409);
+  assert.equal(error.errorCode, 'source_changed');
+  assert.equal(error.message, 'Changed');
+  assert.equal(error.payload.lastModified, '1970-01-01T00:00:00.000Z');
+});
+
+test('formatting a native conflict preserves the original payload, including a read-only reply', () => {
+  for (const payload of [Object.freeze({ modifiedAt: 1, revision: 'v1' }), { modifiedAt: 1, revision: 'v1' }]) {
+    const reason = { statusCode: 409, errorCode: 'source_changed', message: 'Changed', payload };
+    const issue = libraryError(reason);
+    assert.equal(issue.errorCode, 'source_changed');
+    assert.equal(issue.payload.lastModified, '1970-01-01T00:00:00.001Z');
+    assert.deepEqual(payload, { modifiedAt: 1, revision: 'v1' });
+    assert.equal(issue.payload.revision, 'v1');
+  }
+});
+
+test('an out-of-range native timestamp does not hide the storage failure', () => {
+  const payload = Object.freeze({ modifiedAt: Number.MAX_VALUE, revision: 'stale' });
+  const issue = nativeFailure({ statusCode: 409, message: 'Conflict', payload });
+  assert.equal(issue.message, 'Conflict');
+  assert.equal(issue.statusCode, 409);
+  assert.deepEqual(issue.payload, payload);
+});
 
 const binary = process.env.VIENTO_MOBILE_STORE_BIN;
 test('mobile platform uses native private storage for create / parse / field edit / save / reopen', { skip: !binary && 'Set VIENTO_MOBILE_STORE_BIN to the mobile-storage example' }, async (t) => {

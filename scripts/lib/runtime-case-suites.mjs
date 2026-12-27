@@ -3,7 +3,7 @@ import { createError } from '../../engine/service-error.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
 import { inspectRuntimeCaseSuite, validateRuntimeCaseSuiteDependencies, validateRuntimeCaseSuitePlan } from '../../engine/runtime-case-suite.mjs';
 import { inspectRuntimeCaseDocument } from '../../engine/runtime-case-document.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { createRuntimeAuthorDocumentService } from './runtime-author-documents.mjs';
 import { createRuntimeCaseDocumentService } from './runtime-case-documents.mjs';
 

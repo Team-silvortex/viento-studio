@@ -200,3 +200,18 @@ test('unsaved parameters remain exact while selected values use the existing ord
   assert.deepEqual(after.bindings[1], model.bindings[1]); assert.equal(h.state.baseline, original); assert.equal(h.state.version, revision(original));
   await assert.rejects(h.host.getReferences(source, { assemblyObjectId: assemblyId }), conflict);
 });
+
+test('profile references check the open behavior dependencies before and after inspecting the directory', async () => {
+  for (const when of ['before', 'during', 'unchanged']) {
+    const h = fixture(), source = await h.host.getSource();
+    h.select();
+    if (when === 'before') h.review.dependencyRevision = revision('changed before');
+    if (when === 'during') h.beforeDirectory = () => { h.review.dependencyRevision = revision('changed while loading'); };
+    const read = h.host.getReferences(source, { assemblyObjectId: assemblyId }, dependencyRevision);
+    if (when === 'unchanged') assert.equal((await read).selectedAssembly.objectId, assemblyId);
+    else await assert.rejects(read, conflict);
+    assert.equal(h.reviews.length, when === 'before' ? 1 : 2);
+    assert.equal(h.requests.length, when === 'before' ? 0 : 1);
+    assert.deepEqual(h.writes, []); assert.equal(h.state.content, original);
+  }
+});

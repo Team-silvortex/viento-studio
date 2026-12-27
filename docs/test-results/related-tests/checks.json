@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-27",
+  "node": "24.21.0",
+  "sourceChanges": {
+    "scripts/tests/helpers/module-boundaries.mjs": {
+      "before": "207deccb1be48cfea37506ff324d4aec975eac9936c79e427f6b76cd65e414e8",
+      "after": "da4d8706fb35a93b75400bf952f8d450cf03baa77a64079e71590f536d58c62f"
+    },
+    "scripts/tests/helpers/source-references.mjs": {
+      "before": null,
+      "after": "1dbd747e432fff5ac47c0f2a67679e17ae04ba0b3d9adb6b84db0a11518ae2e6"
+    },
+    "scripts/tests/helpers/test-impact.mjs": {
+      "before": null,
+      "after": "c7141c321bdd3323e7f90c77a090e67619395f26ab1d153e13bad855a49927a9"
+    },
+    "scripts/tests/related.mjs": {
+      "before": null,
+      "after": "9ef20c1d2fd0af6b17dc150026134a84f7988bcb5c49b76f43f6c1bf85392b53"
+    },
+    "scripts/tests/related.test.mjs": {
+      "before": null,
+      "after": "7269a24b7ea3a4e3c9771894885e0aff4c44ca075a94ba9b00cc88fb7e1cc20c"
+    }
+  },
+  "regression": {
+    "tests": 135,
+    "pass": 135,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 4261.967,
+    "tapSha256": "dd9daea1f0b4e371cdfb13b20287468db2565d4f19b3247e843a67606b8fa546",
+    "orderedTitlesSha256": "fcf6bc8ada8f82d6aa3fc13aad24513257a0fec57475581a1155f6b8e758aae6"
+  },
+  "contracts": {
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 32.375,
+    "tapSha256": "4b90a6351765f12bddb82a165bf93dbf8589f505e18f354e7caacffecf9ec3bc",
+    "orderedTitlesSha256": "676c9a9f3b4eb1afcb735320a8902a13649730b584aefd036c0bdd35052dfea1"
+  },
+  "scenario": {
+    "inputs": [
+      "engine/progress-profile-plan.mjs",
+      "web/modules/leselang-console-input.js",
+      "web/modules/app-project-progress.js"
+    ],
+    "focused": [
+      "scripts/tests/desktop-progress-export.test.mjs",
+      "scripts/tests/leselang-console-examples.test.mjs",
+      "scripts/tests/leselang-control-ui.test.mjs",
+      "scripts/tests/leselang-progress-profile.test.mjs",
+      "scripts/tests/prepared-editor-runtime.test.mjs",
+      "scripts/tests/project-build-ui.test.mjs",
+      "scripts/tests/project-progress-transfer.test.mjs"
+    ],
+    "manual": [
+      "scripts/tests/character-health-smoke.mjs",
+      "scripts/tests/desktop-progress-smoke.mjs",
+      "scripts/tests/platformer-course-lese-smoke.mjs",
+      "scripts/tests/project-progress-preview-smoke.mjs",
+      "scripts/tests/workload-architecture-smoke.mjs"
+    ],
+    "execution": {
+      "tests": 168,
+      "pass": 168,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 87616.379,
+      "tapSha256": "415fac5d899e83f1c0c9ea6575846537399ee89dd37667423e8b3cfdaab30bc7",
+      "orderedTitlesSha256": "9e22ce281372bc256cf185451ca14a269ee8104c04a80c74cac87f49df78bea8"
+    }
+  }
+}

@@ -5,7 +5,8 @@ import { setupSceneAnimationCreate } from './app-scene-animation-create.js';
 import { setupScenePhysics2DCreate } from './app-scene-physics2d-create.js';
 import { setupSceneCamera2D } from './app-scene-camera2d.js';
 import { setupSceneHUD2D } from './app-scene-hud2d.js';
-import { inspectScenePhysics2DCreation, inspectSceneAnimationCreation, inspectSceneAudioCreation, inspectSceneBehaviorCreation, requestSceneAuthorDocument, requestWorldCommand } from './app-doc-service.js';
+import { inspectScenePhysics2DCreation, inspectSceneAnimationCreation, inspectSceneAudioCreation, inspectSceneBehaviorCreation } from './app-scene-inspection.js';
+import { requestSceneAuthorDocument, requestWorldCommand } from './app-doc-service.js';
 
 // One mounted dialog per author tool. Each launcher owns its own command list,
 // busy state, navigation and post-save refresh. Borrowing a closed dialog does

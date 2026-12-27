@@ -28,6 +28,7 @@ export function createSemanticProvider(options = {}) {
         }
         aliases.set(alias, task);
     }
+    let previous;
     return {
         async plan(context, signal) {
             if (signal.aborted)
@@ -35,7 +36,15 @@ export function createSemanticProvider(options = {}) {
             if (typeof context.message !== "string" || encoder.encode(context.message).length > 8192) {
                 throw new Error("任务消息格式无效或超过 8192 UTF-8 字节。");
             }
-            const catalog = prepareSemanticCatalog(context.catalog);
+            const raw = context.catalog;
+            let catalog;
+            if (previous && raw === previous.raw) {
+                catalog = previous.catalog;
+            }
+            else {
+                catalog = prepareSemanticCatalog(raw);
+                previous = typeof raw === "string" ? { raw, catalog } : undefined;
+            }
             const explicit = /^(?:task|任务) ([A-Za-z_][A-Za-z0-9_]{0,63})(?:[:：]([\s\S]*))?$/u.exec(context.message);
             let task = explicit?.[1];
             let input = explicit?.[2];

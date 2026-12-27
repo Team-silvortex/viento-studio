@@ -1,0 +1,168 @@
+{
+  "name": "courtyard",
+  "status": "succeeded",
+  "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+  "clean": [
+    {
+      "language": "en",
+      "ordinaryLaunch": true,
+      "exit": 0,
+      "keys": 1,
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+      ]
+    },
+    {
+      "language": "zh_CN",
+      "assemblyId": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+      "attached": true,
+      "controls": 7,
+      "face": 2,
+      "font": "Noto Sans CJK SC",
+      "fontSha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "systemFallback": false,
+      "exit": 0,
+      "keys": 7,
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+      ]
+    },
+    {
+      "language": "ja",
+      "assemblyId": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+      "attached": true,
+      "controls": 7,
+      "face": 0,
+      "font": "Noto Sans CJK JP",
+      "fontSha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "systemFallback": false,
+      "exit": 0,
+      "keys": 1,
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+      ]
+    }
+  ],
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1384,
+    "bytes": 14942021,
+    "manifestSha256": "9f5fa3360087e4e82d30221eb16f758284d54e236aac5e449fcc07d58fc43dc4",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "studioSha256": "8ebf2bc71b61927a20689a53394f7f29b49090c917190aa4a5c321f0a2255297",
+  "desktop": {
+    "game": "courtyard",
+    "object": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+    "archive": "8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+    "actions": [
+      "import",
+      "return-to-previous",
+      "click",
+      "select",
+      "review",
+      "build",
+      "prepared",
+      "cancel-download",
+      "download",
+      "release"
+    ],
+    "emptySessionLock": true,
+    "authorFiles": 85,
+    "delivery": {
+      "file": "viento-5a006ce5-6508-4c52-b041-247735524d3a-linux-x86_64.zip",
+      "sha256": "515653a83505e1063478e7ee5248a5f2feef071f0ddd9ee0c71155cef38e7d09",
+      "bytes": 44925542,
+      "entries": 9
+    },
+    "exit": 0
+  },
+  "delivery": {
+    "manifest": {
+      "format": "viento-standalone-player",
+      "schemaVersion": 1,
+      "source": {
+        "buildId": "5a006ce5-6508-4c52-b041-247735524d3a",
+        "snapshotId": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+        "manifestSha256": "641fa887fb4dfa2d09fc57bab99c39ab7c872b84806d3febf95620b87d4f2740",
+        "backendId": "org.viento.godot4",
+        "assemblyId": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+        "sourceRevision": "sha256:7adb241587bff44880a4439991719a7ed92bad954ea0a4ffccc52e6b3f766357",
+        "entrySceneId": "f3d1bd3c-0c2e-4795-a8f0-c4f3f8613ffe",
+        "generatorSha256": "2421166357f678a50feb6db90aadf521d315326fb1dd1dccd57ed0616d39d4fe",
+        "buildToolSha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+      },
+      "profile": {
+        "target": "linux-x86_64",
+        "version": "4.7.2.stable.official.ed1daf0bf",
+        "exporterSha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+        "templateSha256": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63",
+        "executable": "game.x86_64",
+        "pack": "game.pck",
+        "font": {
+          "path": "fonts/NotoSansCJK-Regular.ttc",
+          "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+          "license": "OFL-1.1",
+          "notice": "licenses/Noto-CJK.txt",
+          "japaneseFace": 0,
+          "defaultFace": 2,
+          "systemFallback": false
+        },
+        "scheduling": "sustained-v1",
+        "progress": "disabled"
+      },
+      "files": [
+        {
+          "path": "game.x86_64",
+          "size": 73519416,
+          "sha256": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63"
+        },
+        {
+          "path": "fonts/NotoSansCJK-Regular.ttc",
+          "size": 19484784,
+          "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+        },
+        {
+          "path": "licenses/Noto-CJK.txt",
+          "size": 14712,
+          "sha256": "849f4ea9c214fa4ac3593b770c699f387534b11ce671264c1b10d85bdcb5997b"
+        },
+        {
+          "path": "licenses/godot/LICENSE.txt",
+          "size": 1149,
+          "sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80"
+        },
+        {
+          "path": "licenses/godot/COPYRIGHT.txt",
+          "size": 100108,
+          "sha256": "cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d"
+        },
+        {
+          "path": "licenses/godot/AUTHORS.md",
+          "size": 10948,
+          "sha256": "6ca51d335b9de108ea53c5621e820c187d98c6faf92e14c8413ddb946b5e56cf"
+        },
+        {
+          "path": "game.pck",
+          "size": 308704,
+          "sha256": "1174d362da825a6ba213b45e4ab8720c1b7c8fdfe7c73252f2ffc8d883ffd063"
+        },
+        {
+          "path": "README.txt",
+          "size": 1456,
+          "sha256": "3a0fead4a14e7f7285b005418f8f9376716507535907766ef8c945807df5b5c9"
+        }
+      ]
+    },
+    "manifestSha256": "6523c84475fd794889298d7d99b33a7cd2b6a27e56cbf7620bffd92611ff60a0",
+    "archiveSha256": "515653a83505e1063478e7ee5248a5f2feef071f0ddd9ee0c71155cef38e7d09",
+    "bytes": 44925542
+  },
+  "invalidFont": {
+    "change": "missing",
+    "exit": 1
+  }
+}

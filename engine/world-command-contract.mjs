@@ -2,13 +2,14 @@ import { createError } from './service-error.mjs';
 
 export const WORLD_COMMAND_API_PATH = '/api/world/commands';
 export const MAX_CHANGESET_COMMANDS = 32;
+export const MAX_PROPERTY_VALUE_LENGTH = 262144; // UTF-16 code units
 const revision = { type: 'string', pattern: '^sha256:[a-f0-9]{64}$' };
 const identifier = { type: 'string', minLength: 1, maxLength: 200 };
 const properties = {
   mode: { enum: ['preview', 'apply'] }, worldId: identifier, baseRevision: revision,
   objectId: identifier, objectRevision: revision, sourceRevision: revision,
   propertyPath: { type: 'string', pattern: '^/properties/field-[0-9]{1,4}$' },
-  value: { type: 'string', maxLength: 262144 },
+  value: { type: 'string', maxLength: MAX_PROPERTY_VALUE_LENGTH },
   actorRef: { type: 'object', properties: { kind: { enum: ['user', 'agent', 'tool'] }, id: identifier },
     required: ['kind', 'id'], additionalProperties: false },
 };

@@ -37,19 +37,23 @@ function all(values) {
     const middle = Math.floor(values.length / 2);
     return `and(left: ${all(values.slice(0, middle))}, right: ${all(values.slice(middle))})`;
 }
-function uses(value, names) {
+function recordLastUses(value, index, lastUse) {
     if (!value || typeof value !== "object")
         return;
     if (Array.isArray(value)) {
-        value.forEach((value) => uses(value, names));
-        return;
+        for (const child of value)
+            recordLastUses(child, index, lastUse);
     }
-    if (value.kind === "input" || value.kind === "binding")
-        names.add(value.name);
-    else if (value.kind === "field" && typeof value.binding === "string")
-        names.add(value.binding);
-    else
-        Object.values(value).forEach((value) => uses(value, names));
+    else if (value.kind === "input" || value.kind === "binding") {
+        lastUse.set(value.name, index);
+    }
+    else if (value.kind === "field" && typeof value.binding === "string") {
+        lastUse.set(value.binding, index);
+    }
+    else {
+        for (const child of Object.values(value))
+            recordLastUses(child, index, lastUse);
+    }
 }
 function sourceDepth(source) {
     let depth = 0, quoted = false, escaped = false, comment = false;
@@ -122,12 +126,12 @@ export function generate(catalog, task) {
     const known = new Map();
     for (const input of taskInputs(task, catalog.semanticVersion))
         known.set(input, "string");
+    const lastUse = new Map();
+    steps.forEach((step, index) => recordLastUses(step, index, lastUse));
+    recordLastUses(task.result, steps.length, lastUse);
     const available = [];
     for (let start = 0; start < steps.length; start++) {
-        const live = new Set();
-        uses(steps.slice(start), live);
-        uses(task.result, live);
-        available.push([...known].filter(([name]) => start === 0 || live.has(name))
+        available.push([...known].filter(([name]) => start === 0 || (lastUse.get(name) ?? -1) >= start)
             .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
         const step = steps[start];
         if (step.kind === "call")

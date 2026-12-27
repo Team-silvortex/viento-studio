@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { contentRevision as transactionHash } from './content-revision.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
 import { createError } from '../../engine/service-error.mjs';
 import { readPackageFence } from './resource-package-state.mjs';
 
 export const transactionError = (code, message) => createError(409, message, {}, code);
-export const transactionHash = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
+export { transactionHash };
 export const TRANSACTION_DIRECTORY = '.viento/world-transactions';
 export async function transactionPath(root, name = '') {
   return resolveContainedPath(root, path.join(root, TRANSACTION_DIRECTORY, name), { allowMissing: true });

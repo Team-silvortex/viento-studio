@@ -3,6 +3,8 @@
 import {
   inspectProjectAssembly, validateProjectAssembly, PROJECT_ASSEMBLY_FORMAT, PROJECT_ASSEMBLY_MAX_SCENES,
 } from './project-assembly.mjs';
+import { inputImpactRequest, reviewInputImpact } from './assembly-input-impact.mjs';
+import { renderProjectAssembly } from './project-assembly-source.mjs';
 import { getCreatePathError } from './document-contract.mjs';
 
 export { PROJECT_ASSEMBLY_MAX_SCENES };
@@ -69,7 +71,26 @@ export function changeMember(draft, catalog, action, id) {
   return { draft: { ...draft, sceneIds, entrySceneId }, selectedMember };
 }
 
-export function reviewDraft({ catalog, draft, loaded, baseline }) {
+// Only saved scene membership can be inspected. Use the refreshed catalog
+// revision after an input-map creation handoff, retaining the reviewed source.
+export function inputReview(catalog, loaded, draft) {
+  if (!loaded?.valid || catalog?.inputInspection !== true) return null;
+  const before = checkedDocument(loaded).draft;
+  if (before.inputMapId === draft.inputMapId) return null;
+  if (before.sceneIds.length !== draft.sceneIds.length || before.sceneIds.some(id => !draft.sceneIds.includes(id))) return { membersChanged: true };
+  function map(id) {
+    if (!id) return null;
+    const row = catalog.inputMaps?.find(item => item.id === id);
+    if (!row) throw Error('Input map no longer listed.');
+    const { path, version } = row;
+    return { id, path, version };
+  }
+  const previous = map(before.inputMapId), next = map(draft.inputMapId);
+  const request = inputImpactRequest({ ...loaded, baseRevision: catalog.baseRevision }, next?.id ?? null);
+  return { request, accept: raw => reviewInputImpact(raw, request, { previous, next }) };
+}
+
+export function reviewDraft({ catalog, draft, loaded }) {
   const { title, entrySceneId, inputMapId, path, type } = draft;
   if (inputMapId && !catalog.inputMaps?.some(row => row.id === inputMapId)) {
     throw Object.assign(Error('Unavailable input map.'), { reason: 'inputMap' });
@@ -83,7 +104,7 @@ export function reviewDraft({ catalog, draft, loaded, baseline }) {
     throw Error('Invalid assembly location or membership.');
   }
   const signature = JSON.stringify(draft);
-  const content = loaded && signature === baseline ? loaded.content : JSON.stringify(value, null, 2) + '\n';
+  const content = renderProjectAssembly(value, loaded?.content);
   const { worldId, baseRevision } = catalog;
   const payload = { action: 'assembly-save', worldId, baseRevision, content,
     ...(loaded ? { documentId: loaded.id, expectedVersion: loaded.version } : { sourcePath: path, documentType: type }) };

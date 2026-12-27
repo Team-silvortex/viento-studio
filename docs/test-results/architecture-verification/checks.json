@@ -1,0 +1,3821 @@
+{
+  "format": "viento-architecture-and-workflow-checks",
+  "schemaVersion": 1,
+  "observedOn": "2026-12-28",
+  "timeZone": "Asia/Shanghai",
+  "version": "0.4.2 working tree",
+  "scope": "Linux x64 development checkout, isolated source copies, prepared desktop and mobile browser bridge",
+  "appSource": "dd0928c64b5a0b79eab9386ef10afc092c9705e0688332b9fc487c84a07230d1",
+  "application": {
+    "source": "dd0928c64b5a0b79eab9386ef10afc092c9705e0688332b9fc487c84a07230d1",
+    "versionCheck": true,
+    "syntaxFiles": 2522,
+    "documentApi": true,
+    "conditionalFiles": 163,
+    "distinctSkippedTitles": 666,
+    "tests": 12087,
+    "pass": 11412,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 675,
+    "todo": 0,
+    "tapSha256": "eae871d2d872bf2112762be36021cd2bb2fc47a2ef6bd0c430014aa8c9f6b7f5",
+    "testFiles": 1102,
+    "milliseconds": 577345.959671,
+    "supplemental": {
+      "nativeControl": {
+        "matched": 7,
+        "tests": 70,
+        "pass": 70,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "4a0ff9527d1eccf35ddd785799f99cc9de8becfb69386380c2078465e3c897bc",
+        "testFiles": 6,
+        "milliseconds": 74864.540252
+      },
+      "nativeCore": {
+        "matched": 30,
+        "tests": 316,
+        "pass": 316,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "1a35b98912dd57c71027849edb13c2bfd024b7b29ed6c01bdc4d7e28e09a20db",
+        "testFiles": 23,
+        "milliseconds": 65151.47136
+      },
+      "nativeBevy": {
+        "matched": 2,
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "11f8a7e0531baf8f205da9428dd05a9da85513300ff7a8cec0466e9e6f1a37af",
+        "testFiles": 2,
+        "milliseconds": 2915.579157
+      },
+      "nativeCli": {
+        "matched": 34,
+        "tests": 89,
+        "pass": 89,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "cbd7d7c7e5af31a2d42da78e1b14aa623aea9b58e6055f84286b9826d1079c88",
+        "testFiles": 15,
+        "milliseconds": 173661.100277
+      },
+      "nativeWindow1a": {
+        "matched": 4,
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "340fd479b969b3b2f73ffc1f3fa95245761ceb86edde750e94bbe7041bda97d1",
+        "testFiles": 1,
+        "milliseconds": 171213.915318,
+        "memory": {
+          "peakBytes": 1357381632,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeWindow1b": {
+        "matched": 3,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "a47a83e2454a7079bb39d8cc33317ee15aaf48cac29e0e13074aef677ed59316",
+        "testFiles": 1,
+        "milliseconds": 112704.881825,
+        "memory": {
+          "peakBytes": 1335017472,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeWindow1c": {
+        "matched": 3,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "f3169f221c1e6cadb231d863f561334be150b665542c99452cf300c56552f403",
+        "testFiles": 1,
+        "milliseconds": 53559.538629,
+        "memory": {
+          "peakBytes": 1139273728,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeWindow1d": {
+        "matched": 3,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "931c52a68dc3b4d715b3360c68f06686c806ebc4d02602a6a2a175c5a7db70d0",
+        "testFiles": 1,
+        "milliseconds": 128351.653894,
+        "memory": {
+          "peakBytes": 1279467520,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeWindow2": {
+        "matched": 17,
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "dc1ef3e4f114f0166377f6045016c09be57aba99b35690f66f6dc619ffce5cad",
+        "testFiles": 4,
+        "milliseconds": 244026.168835,
+        "memory": {
+          "peakBytes": 1340325888,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeWindow3": {
+        "matched": 22,
+        "tests": 26,
+        "pass": 26,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "51f4aa3da2e1bf25c28658e47a396daa8b60dc6ef66437d966696beb88f34583",
+        "testFiles": 3,
+        "milliseconds": 457271.3488,
+        "memory": {
+          "peakBytes": 1454215168,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAudio1": {
+        "matched": 29,
+        "tests": 51,
+        "pass": 51,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "828b7815a5b2664693757f77e92bdcdbb916b221d4e73f4e6262a33abc99ae63",
+        "testFiles": 7,
+        "milliseconds": 408605.017451,
+        "memory": {
+          "peakBytes": 1320517632,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeState1": {
+        "matched": 25,
+        "tests": 116,
+        "pass": 116,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "9170b6657eb69cca7065f728005c44d7ce2d17015d71a4d341f98f20b5fe63d8",
+        "testFiles": 5,
+        "milliseconds": 394781.451616,
+        "memory": {
+          "peakBytes": 1238675456,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeState2": {
+        "matched": 14,
+        "tests": 29,
+        "pass": 29,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "462eb76fae9bdc3de6e55ae0deb5a416811645ecf9294b7a0d5a7f59866ce3ef",
+        "testFiles": 3,
+        "milliseconds": 235916.813204,
+        "memory": {
+          "peakBytes": 1351905280,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation1": {
+        "matched": 35,
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "ad171a06fe4fc7865229e252c2b4574d0263e83064508f41065835ccb3236270",
+        "testFiles": 4,
+        "milliseconds": 622681.468073,
+        "memory": {
+          "peakBytes": 1277976576,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation2": {
+        "matched": 28,
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "26ba6bd42c0d456ff18dcc08d8a4c8590482541cc8f0065a1a3b088bb596cfb2",
+        "testFiles": 4,
+        "milliseconds": 366032.762428,
+        "memory": {
+          "peakBytes": 1346068480,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation3": {
+        "matched": 27,
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "bffea7a184234c4613a9b831d9fdcb44e30ac563dab3314da9bf6f8db0095212",
+        "testFiles": 4,
+        "milliseconds": 509534.487232,
+        "memory": {
+          "peakBytes": 1301741568,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation4": {
+        "matched": 33,
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "9b2e94c54a69e7b0c9b074edcf6da9d93d8a3fce9ed94abd1d02a18144c83210",
+        "testFiles": 4,
+        "milliseconds": 620472.352041,
+        "memory": {
+          "peakBytes": 1244278784,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation5": {
+        "matched": 15,
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "0f18788b249873e4fc73ff0ce11a60f79431d7ab4bd458a3ea8756fc445ad37d",
+        "testFiles": 4,
+        "milliseconds": 127061.745745,
+        "memory": {
+          "peakBytes": 1194668032,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeAnimation6": {
+        "matched": 2,
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "316d3ac0aee204be10cd143e88d89dc2f77cecf0ed2f36c8d303477231f255ba",
+        "testFiles": 2,
+        "milliseconds": 31318.317613,
+        "memory": {
+          "peakBytes": 1118384128,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativePhysics1": {
+        "matched": 7,
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "0d1fef0e8040eaab2f49e17cce084756ae613299745ed547f2d13daf22d37bef",
+        "testFiles": 7,
+        "milliseconds": 20068.041093,
+        "memory": {
+          "peakBytes": 1008705536,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativePhysics2": {
+        "matched": 24,
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "1832594b7079483c52fedb84c34783b7993a751b1521d28cf27ac323c68b41c3",
+        "testFiles": 7,
+        "milliseconds": 80554.850156,
+        "memory": {
+          "peakBytes": 1040293888,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativePhysics3": {
+        "matched": 32,
+        "tests": 41,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "1dcf59381e137016f113cacd1160f156bfeb444237cd5f6d95918df1cfb49024",
+        "testFiles": 7,
+        "milliseconds": 309012.2505,
+        "memory": {
+          "peakBytes": 1120309248,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativePhysics4": {
+        "matched": 89,
+        "tests": 105,
+        "pass": 105,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "4654885472dc11b5e29d88d0a5a90c0fa64979c90739e615aefc6bbda8917011",
+        "testFiles": 7,
+        "milliseconds": 739483.452331,
+        "memory": {
+          "peakBytes": 1412341760,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativePhysics5": {
+        "matched": 69,
+        "tests": 76,
+        "pass": 76,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "0516b8eff6548fd9401467119b077ecced8be24e78a592c1a378bca8615e0dd2",
+        "testFiles": 5,
+        "milliseconds": 638768.465977,
+        "memory": {
+          "peakBytes": 1350197248,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeRuntime1": {
+        "matched": 48,
+        "tests": 58,
+        "pass": 58,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "b90f2f5fced40d828e1c30f796ed0c144440e012928dfefbfdca4e99a4df8f00",
+        "testFiles": 6,
+        "milliseconds": 694105.479538,
+        "memory": {
+          "peakBytes": 1312731136,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeRuntime2": {
+        "matched": 13,
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "9cbe270de4f8bb21ee236f20a7d30571ec26bcd51244a334ff535d7fff637600",
+        "testFiles": 5,
+        "milliseconds": 206839.701672,
+        "memory": {
+          "peakBytes": 1084715008,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeBuild1": {
+        "matched": 17,
+        "tests": 48,
+        "pass": 48,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "e27f9e3052562038478c0061b141010ef7512d641f4e59058811a3ceae361784",
+        "testFiles": 7,
+        "milliseconds": 180515.687607,
+        "memory": {
+          "peakBytes": 1053949952,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeBuild2": {
+        "matched": 22,
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "8e50858b0b5b45bcf1bfe97fc8a5a7093628b3bc309bf003ffdcca62eef15643",
+        "testFiles": 7,
+        "milliseconds": 319331.820409,
+        "memory": {
+          "peakBytes": 1224171520,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeScene1": {
+        "matched": 12,
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "dc0ed0c1a6f5da7a19e9d36fe525b8559d6ac78d70900535b6361072527c8830",
+        "testFiles": 6,
+        "milliseconds": 106025.420998,
+        "memory": {
+          "peakBytes": 1333866496,
+          "oom": 0,
+          "oomKill": 0
+        }
+      },
+      "nativeScene2": {
+        "matched": 9,
+        "tests": 59,
+        "pass": 59,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "b3c9b8fe3aa52236f932e911d94e50b8d6f86facdf680aafb812c858a6b9dbd8",
+        "testFiles": 5,
+        "milliseconds": 49639.195121,
+        "memory": {
+          "peakBytes": 1181421568,
+          "oom": 0,
+          "oomKill": 0
+        }
+      }
+    },
+    "remainingSkipped": 0,
+    "complete": true,
+    "incompleteAttempts": [
+      {
+        "id": "nativeWindow1-interrupted143",
+        "exit": 143,
+        "finishedTests": 12,
+        "appliedToCoverage": false,
+        "logSha256": "bb2394297a792925a473724f74be2d04aab1cb5001eb05f38726d5b4f690dfff"
+      },
+      {
+        "id": "nativeWindow1-interrupted143b",
+        "exit": 143,
+        "finishedTests": 5,
+        "appliedToCoverage": false,
+        "logSha256": "99d12e14246d2d77a058f06c6e46a6a68d69dd4059206b9e9b805cfd173c73c1"
+      },
+      {
+        "id": "nativeWindow1a-interrupted143",
+        "exit": 143,
+        "finishedTests": 2,
+        "appliedToCoverage": false,
+        "logSha256": "be4766ca68fe85b061832f0ff46d654373d0f4f88d02065b426693886441898b"
+      }
+    ],
+    "repeatedAfterOverlap": [
+      {
+        "originalTag": "nativePhysics1",
+        "originalTap": "93c50b8e850fc5786572f90f5b5eea5a96116e062d18776a51ae81f5d50472dc",
+        "isolatedTag": "soloPhysics1",
+        "isolatedTap": "0d1fef0e8040eaab2f49e17cce084756ae613299745ed547f2d13daf22d37bef",
+        "caseReportsIdentical": true,
+        "pass": 27
+      },
+      {
+        "originalTag": "nativePhysics2",
+        "originalTap": "5a2d65025dee09297004d2ad93f703714a3e026297e57c1cde6935ce468af00f",
+        "isolatedTag": "soloPhysics2",
+        "isolatedTap": "1832594b7079483c52fedb84c34783b7993a751b1521d28cf27ac323c68b41c3",
+        "caseReportsIdentical": true,
+        "pass": 33
+      }
+    ],
+    "outerWaitInterrupted": [
+      "nativeAudio1",
+      "nativeAnimation5",
+      "nativePhysics4",
+      "nativeRuntime1"
+    ],
+    "comparison": {
+      "tests": 12087,
+      "skipped": 675,
+      "covered": 675,
+      "remaining": 0,
+      "files": [],
+      "pending": []
+    },
+    "matcherSha256": "fd0ac1b879aba6e6001ed1ca8a79d918d59b461b0b3063d88dec870374cb2d80"
+  },
+  "archives": {
+    "cases.json.gz": {
+      "sha256": "b52f8be2e231696a086f852552bcd5c7ab308218a4e7d4f5e38e7b0ce8d4de17",
+      "bytes": 507812,
+      "reports": 31
+    },
+    "runs.json.gz": {
+      "sha256": "1e1fa121f6c6a642b85409b121039132c254ea4fc17da2740b4594c485307572",
+      "bytes": 79830,
+      "earlier": 14,
+      "current": 14,
+      "sustained": 2
+    }
+  },
+  "readingGuide": {
+    "finalBuild": "Private editor with input validation. The 14 interactive checks use the standard entry. Only the two explicitly marked embedding trials substitute a startup module.",
+    "finalFocus": "Latest focused check and its manual follow-up.",
+    "architectureBaseline": "Before adding field suggestions. Numbers remain separate from the current result.",
+    "interimApp": "Partial supplemental pass before the input validation change. No credits in application.",
+    "earlier": "Architecture captures precede the field checks. Earlier totals have their own input and runtime hashes."
+  },
+  "dependencyGraph": {
+    "before": {
+      "modules": 974,
+      "cyclicComponents": 0,
+      "browserToScripts": 12,
+      "editorClosure": 535
+    },
+    "after": {
+      "modules": 974,
+      "cyclicComponents": 0,
+      "browserToScripts": 0,
+      "editorClosure": 532
+    },
+    "noLongerInEditor": [
+      "scripts/lib/doc-api-contract.mjs",
+      "scripts/lib/document-values.mjs",
+      "scripts/lib/media-format.mjs"
+    ]
+  },
+  "mobile": {
+    "browser": "Chrome/159.0.8154.112",
+    "nativeStorageSha256": "accfdfc433833a069b6e4e922c20a9735902f325efd0396f44a856a9b5cde8d5",
+    "before": {
+      "entries": {
+        "library.js": {
+          "files": 172,
+          "engine": 89,
+          "yaml": 73,
+          "bytes": 2349190
+        },
+        "editor.js": {
+          "files": 173,
+          "engine": 90,
+          "yaml": 73,
+          "bytes": 2356503
+        },
+        "platform.mjs": {
+          "files": 163,
+          "engine": 89,
+          "yaml": 73,
+          "bytes": 992548
+        }
+      },
+      "initialScriptRequests": 173,
+      "initialPaths": [
+        "/__test_bridge.js",
+        "/desktop/ui/project-template-picker.js",
+        "/engine/build-plan.mjs",
+        "/engine/canonical-json.mjs",
+        "/engine/document-contract.mjs",
+        "/engine/document-model.mjs",
+        "/engine/document-store.mjs",
+        "/engine/document-values.mjs",
+        "/engine/field-changes.mjs",
+        "/engine/fields.mjs",
+        "/engine/godot-platformer-course-script.mjs",
+        "/engine/godot-project-menu-script.mjs",
+        "/engine/godot-project-pause-script.mjs",
+        "/engine/godot-scene-navigation-scripts.mjs",
+        "/engine/godot-scene-restart-script.mjs",
+        "/engine/godot-scene-retry-script.mjs",
+        "/engine/index.mjs",
+        "/engine/json-source-query-contract.mjs",
+        "/engine/json-source.mjs",
+        "/engine/layout.mjs",
+        "/engine/legacy-profile.mjs",
+        "/engine/media-format.mjs",
+        "/engine/media-insertion.mjs",
+        "/engine/object-projection-template.mjs",
+        "/engine/object-projection.mjs",
+        "/engine/parse.mjs",
+        "/engine/parser.mjs",
+        "/engine/project-build-contract.mjs",
+        "/engine/project-runtime-contracts.mjs",
+        "/engine/project-shared-state.mjs",
+        "/engine/project.mjs",
+        "/engine/resource-package.mjs",
+        "/engine/scene-animation-core.mjs",
+        "/engine/scene-animation.mjs",
+        "/engine/scene-audio-core.mjs",
+        "/engine/scene-audio.mjs",
+        "/engine/scene-behaviors.mjs",
+        "/engine/scene-camera2d.mjs",
+        "/engine/scene-composition-definitions.mjs",
+        "/engine/scene-composition-groups.mjs",
+        "/engine/scene-composition-overrides.mjs",
+        "/engine/scene-composition-placements.mjs",
+        "/engine/scene-composition.mjs",
+        "/engine/scene-draft-preview.mjs",
+        "/engine/scene-draft-request.mjs",
+        "/engine/scene-groups.mjs",
+        "/engine/scene-hud2d.mjs",
+        "/engine/scene-identity.mjs",
+        "/engine/scene-layout.mjs",
+        "/engine/scene-menu-capability.mjs",
+        "/engine/scene-model.mjs",
+        "/engine/scene-pause-capability.mjs",
+        "/engine/scene-physics2d-core.mjs",
+        "/engine/scene-physics2d.mjs",
+        "/engine/scene-preview-contract.mjs",
+        "/engine/scene-restart-capability.mjs",
+        "/engine/scene-source-layout.mjs",
+        "/engine/scene-source-task.mjs",
+        "/engine/scene-structure.mjs",
+        "/engine/scene3d-alignment.mjs",
+        "/engine/scene3d-authoring.mjs",
+        "/engine/scene3d-copy.mjs",
+        "/engine/scene3d-distribution.mjs",
+        "/engine/scene3d-environment.mjs",
+        "/engine/scene3d-navigation.mjs",
+        "/engine/scene3d-objects.mjs",
+        "/engine/scene3d-properties.mjs",
+        "/engine/scene3d-removal.mjs",
+        "/engine/scene3d-transform.mjs",
+        "/engine/scene3d-translation.mjs",
+        "/engine/scene3d.mjs",
+        "/engine/service-error.mjs",
+        "/engine/source-draft.mjs",
+        "/engine/source-path.mjs",
+        "/engine/studio-core.mjs",
+        "/engine/studio-modules.mjs",
+        "/engine/text-utils.mjs",
+        "/engine/user-message.mjs",
+        "/engine/world-changeset.mjs",
+        "/engine/world-command-contract.mjs",
+        "/engine/world-commands.mjs",
+        "/engine/world-object-create.mjs",
+        "/engine/world-object-projection.mjs",
+        "/engine/world-projection-update.mjs",
+        "/engine/world-projection.mjs",
+        "/engine/world-query.mjs",
+        "/engine/world-record-edit.mjs",
+        "/engine/world-relations.mjs",
+        "/engine/world-resources.mjs",
+        "/engine/world-scene-create.mjs",
+        "/engine/world-scene-update.mjs",
+        "/mobile/library.js",
+        "/mobile/platform.mjs",
+        "/vendor/yaml/dist/compose/compose-collection.js",
+        "/vendor/yaml/dist/compose/compose-doc.js",
+        "/vendor/yaml/dist/compose/compose-node.js",
+        "/vendor/yaml/dist/compose/compose-scalar.js",
+        "/vendor/yaml/dist/compose/composer.js",
+        "/vendor/yaml/dist/compose/resolve-block-map.js",
+        "/vendor/yaml/dist/compose/resolve-block-scalar.js",
+        "/vendor/yaml/dist/compose/resolve-block-seq.js",
+        "/vendor/yaml/dist/compose/resolve-end.js",
+        "/vendor/yaml/dist/compose/resolve-flow-collection.js",
+        "/vendor/yaml/dist/compose/resolve-flow-scalar.js",
+        "/vendor/yaml/dist/compose/resolve-props.js",
+        "/vendor/yaml/dist/compose/util-contains-newline.js",
+        "/vendor/yaml/dist/compose/util-empty-scalar-position.js",
+        "/vendor/yaml/dist/compose/util-flow-indent-check.js",
+        "/vendor/yaml/dist/compose/util-map-includes.js",
+        "/vendor/yaml/dist/doc/Document.js",
+        "/vendor/yaml/dist/doc/anchors.js",
+        "/vendor/yaml/dist/doc/applyReviver.js",
+        "/vendor/yaml/dist/doc/createNode.js",
+        "/vendor/yaml/dist/doc/directives.js",
+        "/vendor/yaml/dist/errors.js",
+        "/vendor/yaml/dist/index.js",
+        "/vendor/yaml/dist/log.js",
+        "/vendor/yaml/dist/nodes/Alias.js",
+        "/vendor/yaml/dist/nodes/Collection.js",
+        "/vendor/yaml/dist/nodes/Node.js",
+        "/vendor/yaml/dist/nodes/Pair.js",
+        "/vendor/yaml/dist/nodes/Scalar.js",
+        "/vendor/yaml/dist/nodes/YAMLMap.js",
+        "/vendor/yaml/dist/nodes/YAMLSeq.js",
+        "/vendor/yaml/dist/nodes/addPairToJSMap.js",
+        "/vendor/yaml/dist/nodes/identity.js",
+        "/vendor/yaml/dist/nodes/toJS.js",
+        "/vendor/yaml/dist/parse/cst-scalar.js",
+        "/vendor/yaml/dist/parse/cst-stringify.js",
+        "/vendor/yaml/dist/parse/cst-visit.js",
+        "/vendor/yaml/dist/parse/cst.js",
+        "/vendor/yaml/dist/parse/lexer.js",
+        "/vendor/yaml/dist/parse/line-counter.js",
+        "/vendor/yaml/dist/parse/parser.js",
+        "/vendor/yaml/dist/public-api.js",
+        "/vendor/yaml/dist/schema/Schema.js",
+        "/vendor/yaml/dist/schema/common/map.js",
+        "/vendor/yaml/dist/schema/common/null.js",
+        "/vendor/yaml/dist/schema/common/seq.js",
+        "/vendor/yaml/dist/schema/common/string.js",
+        "/vendor/yaml/dist/schema/core/bool.js",
+        "/vendor/yaml/dist/schema/core/float.js",
+        "/vendor/yaml/dist/schema/core/int.js",
+        "/vendor/yaml/dist/schema/core/schema.js",
+        "/vendor/yaml/dist/schema/json/schema.js",
+        "/vendor/yaml/dist/schema/tags.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/binary.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/bool.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/float.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/int.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/merge.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/omap.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/pairs.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/schema.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/set.js",
+        "/vendor/yaml/dist/schema/yaml-1.1/timestamp.js",
+        "/vendor/yaml/dist/stringify/foldFlowLines.js",
+        "/vendor/yaml/dist/stringify/stringify.js",
+        "/vendor/yaml/dist/stringify/stringifyCollection.js",
+        "/vendor/yaml/dist/stringify/stringifyComment.js",
+        "/vendor/yaml/dist/stringify/stringifyDocument.js",
+        "/vendor/yaml/dist/stringify/stringifyNumber.js",
+        "/vendor/yaml/dist/stringify/stringifyPair.js",
+        "/vendor/yaml/dist/stringify/stringifyString.js",
+        "/vendor/yaml/dist/visit.js",
+        "/vendor/yaml/index.js",
+        "/web/i18n/diagnostics.js",
+        "/web/i18n/en.js",
+        "/web/i18n/index.js",
+        "/web/i18n/ja.js",
+        "/web/i18n/languages.js",
+        "/web/i18n/messages.js",
+        "/web/i18n/settings.js"
+      ]
+    },
+    "after": {
+      "entries": {
+        "library.js": {
+          "files": 10,
+          "engine": 0,
+          "yaml": 0,
+          "bytes": 1357183
+        },
+        "editor.js": {
+          "files": 100,
+          "engine": 16,
+          "yaml": 73,
+          "bytes": 1707223
+        },
+        "platform.mjs": {
+          "files": 90,
+          "engine": 15,
+          "yaml": 73,
+          "bytes": 343268
+        }
+      },
+      "initialScriptRequests": 11,
+      "initialPaths": [
+        "/__test_bridge.js",
+        "/desktop/ui/project-template-picker.js",
+        "/mobile/library.js",
+        "/mobile/native-error.mjs",
+        "/web/i18n/diagnostics.js",
+        "/web/i18n/en.js",
+        "/web/i18n/index.js",
+        "/web/i18n/ja.js",
+        "/web/i18n/languages.js",
+        "/web/i18n/messages.js",
+        "/web/i18n/settings.js"
+      ]
+    },
+    "matchingWorkflows": 6,
+    "stepsSha256": "8a8c010f98f1d2f00f9d3c633915d8921f4a4ff2fbf8df16756810d8286e66bd",
+    "measurement": "Uncompressed static JavaScript modules. Browser request counts include one test bridge. No startup timing or APK claim.",
+    "afterHarness": {
+      "entries": {
+        "library.js": {
+          "files": 10,
+          "engine": 0,
+          "yaml": 0,
+          "bytes": 1366734
+        },
+        "editor.js": {
+          "files": 100,
+          "engine": 16,
+          "yaml": 73,
+          "bytes": 1716774
+        },
+        "platform.mjs": {
+          "files": 90,
+          "engine": 15,
+          "yaml": 73,
+          "bytes": 343268
+        }
+      },
+      "initialScriptRequests": 11,
+      "initialPaths": [
+        "/__test_bridge.js",
+        "/desktop/ui/project-template-picker.js",
+        "/mobile/library.js",
+        "/mobile/native-error.mjs",
+        "/web/i18n/diagnostics.js",
+        "/web/i18n/en.js",
+        "/web/i18n/index.js",
+        "/web/i18n/ja.js",
+        "/web/i18n/languages.js",
+        "/web/i18n/messages.js",
+        "/web/i18n/settings.js"
+      ]
+    },
+    "latestBrowserSha256": "08fa6a8cf3785f7249618ef59ad07ff5058e80f44c0530e039782d41af6994b6",
+    "staticDeltaBytes": 9551,
+    "afterInputValidation": {
+      "entries": {
+        "library.js": {
+          "files": 10,
+          "engine": 0,
+          "yaml": 0,
+          "bytes": 1367304
+        },
+        "editor.js": {
+          "files": 100,
+          "engine": 16,
+          "yaml": 73,
+          "bytes": 1717344
+        },
+        "platform.mjs": {
+          "files": 90,
+          "engine": 15,
+          "yaml": 73,
+          "bytes": 343268
+        }
+      },
+      "initialScriptRequests": 11,
+      "initialPaths": [
+        "/__test_bridge.js",
+        "/desktop/ui/project-template-picker.js",
+        "/mobile/library.js",
+        "/mobile/native-error.mjs",
+        "/web/i18n/diagnostics.js",
+        "/web/i18n/en.js",
+        "/web/i18n/index.js",
+        "/web/i18n/ja.js",
+        "/web/i18n/languages.js",
+        "/web/i18n/messages.js",
+        "/web/i18n/settings.js"
+      ]
+    },
+    "finalBrowserSha256": "e38ddfde0499f80605a9927762065206026d4ba2933e3153f86e10d6ccfb07da"
+  },
+  "desktop": {
+    "hostSha256": "b9addce3148b803a63f2424c5f8b9691d69384c71e7a412dbedc749ebbd11719",
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1442,
+      "bytes": 15001605,
+      "manifestSha256": "e0c481eebc0b8c5609019d74dc319d9baf40a28255fdd915c27fd5e5673e4830",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "excludedSourceOnlyFiles": 26,
+    "bytesRemovedByPackagingRule": 220441,
+    "resourceInputs": 1182,
+    "editorSourceFiles": 974,
+    "nodeAndWasmMatchPreviousStage": true,
+    "build": {
+      "peakBytes": 1719926784,
+      "oom": 0,
+      "oomKill": 0
+    },
+    "acceptance": {
+      "runtime": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1442,
+        "bytes": 15001605,
+        "manifestSha256": "e0c481eebc0b8c5609019d74dc319d9baf40a28255fdd915c27fd5e5673e4830",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "hostSha256": "b9addce3148b803a63f2424c5f8b9691d69384c71e7a412dbedc749ebbd11719",
+      "runs": {
+        "inlineCross1": {
+          "sha256": "2d379d6e3bcc00cd776968202d7257d03d2c09c37d87cfc3aa7d3da6961ec70e",
+          "bytes": 2672,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "fileCross1": {
+          "sha256": "5070407930ff719dc048b726a2361699da7f29b4c52736f395f0f76d12124c01",
+          "bytes": 2285,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "playCross1": {
+          "sha256": "2eac2bfae6fd62b468f7a6e55129223a91a64060c63c3036d1c7a0a968467646",
+          "bytes": 5017,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "inlineCourt1": {
+          "sha256": "4a0257a75ef04e7f151e0d3e409613e114b0cdf284ce4e5da354dcdf4fe53d94",
+          "bytes": 2507,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "fileCourt1": {
+          "sha256": "d6e8362bea478550e11f17b77bca45f67834d52ca7d4f5232b095493a6c3ec36",
+          "bytes": 2232,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "playCourt1": {
+          "sha256": "ed142d652c3aa3f5ec99d76aca23a1fd4da130f8846157de2210f947084bbdd9",
+          "bytes": 4376,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "publishCross1": {
+          "sha256": "d31f8db9b66923461b1f6a6a54ef563a45266a6b32fa4dacf2173fadc629b465",
+          "bytes": 2866,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "publishCourt1": {
+          "sha256": "2b003006a7824dd0fcb932c9b91af185b8f3fe09c151edc2f3a34e37aaf48310",
+          "bytes": 2878,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "ackCross1": {
+          "sha256": "382808fa030324b9966b4e55fec412bc1f3f5b79a691587918b07969a5424d22",
+          "bytes": 2868,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "ackCourt1": {
+          "sha256": "6e86d37b73099f5c836e483d0e116e56c767dfe579528393f2c81a7ee1e9b0bc",
+          "bytes": 2880,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "playerCross2": {
+          "sha256": "aee73b55ef588b1ee15770aae7adc2fa42f91c0bd6852c12cf2be929dc15ede8",
+          "bytes": 4560,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "playerCourt2": {
+          "sha256": "a95cfab116e2137b4b4a2b0f2b7966cff28f8284f4a8858ad8169808bc33e9fe",
+          "bytes": 4551,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "browserCross1": {
+          "sha256": "3232b097fac5de0b0854d58f25991c69b2aecd7e66cf6fcb85273df64a229ad0",
+          "bytes": 36662,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "browserCourt1": {
+          "sha256": "612141d94e17d1d0a9365c004f447c52badf70a014c8c642481524edea25c96e",
+          "bytes": 35440,
+          "game": "courtyard",
+          "status": "succeeded"
+        }
+      },
+      "recovery": {
+        "publishCross1": {
+          "peakBytes": 1778819072,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 417,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 1
+          },
+          "logSha256": "648b4921421f2375b8bfc66b66cb394479637367f0703be0f4f04d2e285f5b80"
+        },
+        "publishCourt1": {
+          "peakBytes": 1778642944,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 63,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 3
+          },
+          "logSha256": "07cd12a2989912f7e1f0517c7b5553830ca698fb28a0c631b085798adc916476"
+        },
+        "ackCross1": {
+          "peakBytes": 1778880512,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 1037,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "987d661d7c0349990e5f1d821565b378a9e6036b6aaff9588d64aefe8b92d69d"
+        },
+        "ackCourt1": {
+          "peakBytes": 1778872320,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 437,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "6725090eed0945e7ac11da45aec650443ba3f8c6e56de40ae0cff58af25ac3e0"
+        }
+      },
+      "attempts": [
+        {
+          "name": "browserCross1",
+          "game": "crossing",
+          "mode": "project-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "bc32c2b718b2b1a7582842d759318ac5f49f86af858f66bfc636df6d8d851d44",
+          "memory": {
+            "peakBytes": 1432117248,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "browserCourt1",
+          "game": "courtyard",
+          "mode": "project-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "238a8450650989227fc3a291bd7f755f84726d5f56a8edf803e12aa8b7c6aa33",
+          "memory": {
+            "peakBytes": 1491005440,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "inlineCross1",
+          "game": "crossing",
+          "mode": "desktop-progress",
+          "option": "inline",
+          "exit": 0,
+          "logSha256": "71877d318082e6a6412d9743b34f757456587253b9898245eed0d318077e08e9",
+          "memory": {
+            "peakBytes": 1762160640,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "inlineCourt1",
+          "game": "courtyard",
+          "mode": "desktop-progress",
+          "option": "inline",
+          "exit": 0,
+          "logSha256": "2f2c0319251627e159172bd61440c1534bdfabdd46d2944f276fdcca0c5a2f46",
+          "memory": {
+            "peakBytes": 1778892800,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "fileCross1",
+          "game": "crossing",
+          "mode": "desktop-progress",
+          "option": "",
+          "exit": 0,
+          "logSha256": "0fc8b83388e738e0b4076cd4dfe76e7da28d241d1fec2abbc94b42cab692cb3c",
+          "memory": {
+            "peakBytes": 1778638848,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "fileCourt1",
+          "game": "courtyard",
+          "mode": "desktop-progress",
+          "option": "",
+          "exit": 0,
+          "logSha256": "7b6ba44e89347d380308af88fecfd8d3cdb97f4f0beece107ce11cd89355d2b6",
+          "memory": {
+            "peakBytes": 1778868224,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playCross1",
+          "game": "crossing",
+          "mode": "desktop-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "f3f9c02c200c97ad4d23eaaf2982cfb85addcfa0907fda35d62e60803de8d0af",
+          "memory": {
+            "peakBytes": 1778868224,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playCourt1",
+          "game": "courtyard",
+          "mode": "desktop-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "a337d517816ce55a5a4e13f179c12553abd4926553541095cece2c2e171e65f7",
+          "memory": {
+            "peakBytes": 1778905088,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "publishCross1",
+          "game": "crossing",
+          "mode": "desktop-recovery",
+          "option": "after-temp-sync",
+          "exit": 0,
+          "logSha256": "648b4921421f2375b8bfc66b66cb394479637367f0703be0f4f04d2e285f5b80",
+          "memory": {
+            "peakBytes": 1778819072,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "publishCourt1",
+          "game": "courtyard",
+          "mode": "desktop-recovery",
+          "option": "after-temp-sync",
+          "exit": 0,
+          "logSha256": "07cd12a2989912f7e1f0517c7b5553830ca698fb28a0c631b085798adc916476",
+          "memory": {
+            "peakBytes": 1778642944,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "ackCross1",
+          "game": "crossing",
+          "mode": "desktop-recovery",
+          "option": "after-publish",
+          "exit": 0,
+          "logSha256": "987d661d7c0349990e5f1d821565b378a9e6036b6aaff9588d64aefe8b92d69d",
+          "memory": {
+            "peakBytes": 1778880512,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "ackCourt1",
+          "game": "courtyard",
+          "mode": "desktop-recovery",
+          "option": "after-publish",
+          "exit": 0,
+          "logSha256": "6725090eed0945e7ac11da45aec650443ba3f8c6e56de40ae0cff58af25ac3e0",
+          "memory": {
+            "peakBytes": 1778872320,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playerCross1",
+          "game": "crossing",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 1,
+          "logSha256": "dd43c2c4acae479fc09a855e2333edb1fdd76cf3772810a922aa051465144f7a"
+        },
+        {
+          "name": "playerCourt1",
+          "game": "courtyard",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 1,
+          "logSha256": "25e5349e3a3bf684d205dc94327ea2ef1652b6cc1fdf51f2a328e17746c35068"
+        },
+        {
+          "name": "playerCross2",
+          "game": "crossing",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 0,
+          "logSha256": "bda0568827c22fbb1136856b4516a7d5ff4cbfcd17d4baaf804921bb1517f224",
+          "memory": {
+            "peakBytes": 1778884608,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playerCourt2",
+          "game": "courtyard",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 0,
+          "logSha256": "aa58a9c4c3ebb4157d249aa25adf1c060546e3dc537230437b687194af28dea2",
+          "memory": {
+            "peakBytes": 1778647040,
+            "oom": 0,
+            "oomKill": 0
+          }
+        }
+      ]
+    }
+  },
+  "browserAgreement": {
+    "source-folder": {
+      "browser": "Chrome/159.0.8154.112",
+      "files": 3,
+      "selected": 2,
+      "engineCommands": false,
+      "sourceInfo": true,
+      "proposal": true,
+      "previewBeforeWrite": true,
+      "replacementFocus": true,
+      "retainedComment": true,
+      "retainedBomAndCrlf": true,
+      "undo": true,
+      "reopened": true,
+      "readOnly": true,
+      "emptyFolder": true,
+      "managedRoot": true,
+      "languages": [
+        "en",
+        "ja",
+        "zh-CN"
+      ]
+    },
+    "source-language": {
+      "browser": "Chrome/159.0.8154.112",
+      "definition": true,
+      "caretMoved": true,
+      "cancel": true,
+      "dirtyDependency": true,
+      "diagnosticRange": true,
+      "undoDraft": true,
+      "stale": true,
+      "locales": [
+        "en",
+        "ja",
+        "zh-CN"
+      ],
+      "verifiedProposal": true,
+      "absentWorker": true,
+      "reviewedSave": true,
+      "restoredBytes": true,
+      "staleSaveRefused": true,
+      "draftRetained": true,
+      "readOnlyGodot": true
+    },
+    "godot-preview": {
+      "browser": "Chrome/159.0.8154.112",
+      "engine": "4.7.2.stable.viento_audiofix1_ed1daf0bf",
+      "fixtureAudioDriver": "Dummy",
+      "stale": "godot_source_changed",
+      "line": 3,
+      "nextLine": 4,
+      "nextFile": "scripts/follow.gd",
+      "rerun": "succeeded",
+      "afterReload": "cancelled",
+      "liveStopAndEdit": true,
+      "keyboardAndLeseAgree": true,
+      "externalChangeReviewed": true,
+      "onlyReviewedSaves": true,
+      "batchRerun": true,
+      "preservedDecoy": true,
+      "batchUndo": true,
+      "savedAndDraftSearch": true,
+      "leseSelectedReplace": true,
+      "partialSaveKeepsDraft": true,
+      "conflictFocused": true
+    }
+  },
+  "related": {
+    "input": "mobile/native-error.mjs",
+    "testFiles": [
+      "scripts/tests/doc-api.test.mjs",
+      "scripts/tests/editor-draft.test.mjs",
+      "scripts/tests/editor-runtime.test.mjs",
+      "scripts/tests/mobile-editor-startup.test.mjs",
+      "scripts/tests/mobile-library.test.mjs",
+      "scripts/tests/mobile-platform.test.mjs"
+    ],
+    "separate": [
+      "scripts/tests/project-templates-smoke.mjs"
+    ]
+  },
+  "probes": {
+    "caseMatching": {
+      "tests": 41,
+      "pass": 41,
+      "milliseconds": 2665.719,
+      "tapSha256": "e16d37dc9f678af1b097a2729105a220016fc6d4a7825eea788cff2f73ca5b63"
+    },
+    "runnerFixture": {
+      "tests": 19,
+      "pass": 19,
+      "milliseconds": 1486.126,
+      "tapSha256": "4d92b7fea40d179565d041a1024517804dd30aab9214ab18ec227087a5a9629e"
+    },
+    "runtimeInputs": {
+      "tests": 3,
+      "pass": 3,
+      "milliseconds": 1262.812,
+      "tapSha256": "cb3e81df61dccc5ad76849b5eab2482eeae9d5e5a7dc6e0ff5ec6194a1834ce6"
+    },
+    "generatedOutputs": {
+      "tests": 22,
+      "pass": 22,
+      "milliseconds": 2901.181,
+      "tapSha256": "4e54e29d2e9edfbe91d5624c23be3fb3c851505a017645fbe4dbc4543ec33b2c"
+    },
+    "reportFailureHandling": {
+      "tests": 22,
+      "pass": 22,
+      "milliseconds": 2355.362,
+      "tapSha256": "a5add0675a7afc43f81b62247370e4d739f6a33d5c3ca9a377e3057260eff68e"
+    },
+    "staging": {
+      "tests": 8,
+      "pass": 8,
+      "milliseconds": 1543.626,
+      "tapSha256": "817bbb4e7e8955a86a92c81702f5d74c8085611e59b89f8f4412ab58901a6894"
+    },
+    "sourceAndPackage": {
+      "tests": 98,
+      "pass": 98,
+      "milliseconds": 14404.182,
+      "tapSha256": "6c759bd62530637111c434326290468c6c504f7b1a09b584a138135df3658a25"
+    },
+    "browserAndHost": {
+      "tests": 117,
+      "pass": 117,
+      "milliseconds": 37345.95,
+      "tapSha256": "b54f4d17fcb9dc6d20c8f6ee52eecfb7aec8c22e7c17aab4a1c0023be7dc7a54"
+    },
+    "mobileAndEditor": {
+      "tests": 251,
+      "pass": 251,
+      "milliseconds": 54906.798,
+      "tapSha256": "a8eee43e9df80e6d3ce2716cb938ff518c985490758d411c03fb014d8041ee26"
+    },
+    "relatedMobileRun": {
+      "tests": 73,
+      "pass": 73,
+      "milliseconds": 11055.635,
+      "tapSha256": "1f59562941019b2dbc4f5172b0cda2a6d03f5ced5426fa62e9fe0d1052727a5b"
+    }
+  },
+  "initialFailures": [
+    {
+      "probe": "CLI fixture dependencies",
+      "failed": 3,
+      "record": "028bc9f6a895d0d8eb5ec96b162c006f5954cd4a4ac62d4efb34ca639c267989"
+    },
+    {
+      "probe": "Prepared resource fixture",
+      "failed": 2,
+      "record": "71e782ef62d3dfab34272d361fa89eaecc6a4c78bdcf7095d55ee8b28a8a842f"
+    },
+    {
+      "probe": "Browser reaches host modules",
+      "failed": 2,
+      "record": "817c930ab8de56349d7bc477a2187338e068bcda9c06dddb5bd1f69b340e9f9f"
+    },
+    {
+      "probe": "Library loads the document platform and the engine barrel",
+      "failed": 2,
+      "record": "99b9f1f0428b9946135f8422c57d493749ff576067d56d6388441dce1d7c14de"
+    },
+    {
+      "probe": "Native payload mutated and invalid timestamp hides the conflict",
+      "failed": 2,
+      "record": "41c79b8d5e520ce7923ab67f07e6cff7d9b1b4d8a6078ab59978c886e9947055"
+    },
+    {
+      "probe": "Read-only payload rejects formatting",
+      "failed": 1,
+      "record": "197fe5fd2f619df17f62af397434b733c1333143389a70dc992bc3f2e953e3d7"
+    }
+  ],
+  "sceneReads": {
+    "ports": 17,
+    "serial": 17,
+    "overlapBefore": [
+      15,
+      15,
+      15
+    ],
+    "overlapAfter": [
+      1,
+      1,
+      1
+    ],
+    "onEditBefore": 15,
+    "onEditAfter": 1,
+    "beforeAndAfterAgree": true,
+    "statuses": {
+      "200": 12,
+      "422": 5
+    },
+    "beforeEditResultSha256": "339e3d2b1eb6a850f8dcb2d6ec36b635fe0601a9e0997276cf9f72d478ec7d00",
+    "afterEditResultSha256": "c4cde87d1018e7cf9ef6d824acd052e69a1fda203018e8bbb25ca746b375d841"
+  },
+  "rust": {
+    "core": {
+      "passed": 425,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered out": 0,
+      "logSha256": "ef2d7700aadceec4cca7f8d8d285eba1447483defc2d03cc81db231ad6ffcfee"
+    },
+    "hostRelease": {
+      "passed": 67,
+      "failed": 0,
+      "ignored": 1,
+      "measured": 0,
+      "filtered out": 0,
+      "logSha256": "61d56c3a8f53d5747219ec7e11f3e51f553921eb73d0a0bdacf65250c433867f",
+      "resources": {
+        "peakBytes": 1364676608,
+        "oom": 0,
+        "oomKill": 0
+      }
+    },
+    "migrationRerun": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered out": 61,
+      "logSha256": "a81df0534781ecc82e6aa6239d0f620c45b9f2165b13c62d6606eb39d9b9683b",
+      "files": 1131,
+      "bytes": 69129628,
+      "archiveBytes": 69277335,
+      "sourceFiles": 1133,
+      "sourceInventorySha256": "c4357e270137aa1fa6f7efcf6d38d11893be3ac6d6b67fda1204c16f0dea17f8",
+      "unchanged": true
+    }
+  },
+  "browserHost": {
+    "runs": {
+      "studio-system": {
+        "count": 9,
+        "reportSha256": "0af0e89ae88d0d30193a54ab3bdfec117ebe959bd55ead7a73c466e009074207",
+        "group": "ui"
+      },
+      "document-catalog": {
+        "count": 7,
+        "reportSha256": "8672afe47f147cf585a56c9338f6bcbf9dd9187983db405ad9f8ee5234a6d06a",
+        "group": "ui"
+      },
+      "editor-workflow": {
+        "count": 14,
+        "reportSha256": "4197b7d728c1c5f91f98ac1dea833e27971f5353c988bb475a58cd8c28489486",
+        "group": "ui"
+      },
+      "editor-creation": {
+        "count": 7,
+        "reportSha256": "12fe808e01acf9e6e8063506d3ea53fe7c6ec9bceac93432856ff5013b709b76",
+        "group": "ui"
+      },
+      "asset-export": {
+        "count": 3,
+        "reportSha256": "566ce07d68162738c11214f2ffeaf119edd63731cab2f8865b96243f27f6238c",
+        "group": "ui"
+      },
+      "resource-package": {
+        "count": 4,
+        "reportSha256": "aa4c59bd3a236f48aca70b56064657c6e07ab0cca807b20929a1ad35e75f4223",
+        "group": "ui"
+      },
+      "leselang-control": {
+        "count": 10,
+        "reportSha256": "5686b8c13fe70ea90c5f9da3d95acc9c02806ed592bdb1e936b085f5cdd7604e",
+        "group": "ui"
+      },
+      "scene-composition-create": {
+        "count": 6,
+        "reportSha256": "fb2885f61f9bc86d7db08d879cf731e4c57b1f68898547e4cf19ada476e05305",
+        "group": "ui"
+      },
+      "scene-audio-usage": {
+        "count": 5,
+        "reportSha256": "4b430f0f3f71f61c2a49ec0c61498fa79ace7cc649b433fd8be9d313b24e2e25",
+        "group": "ui"
+      },
+      "world-document-export": {
+        "count": 7,
+        "reportSha256": "f0fa298eb20d32fa18a7596cba5bb404ea7debedcc597a19046843417bde5387",
+        "group": "uiSecond"
+      },
+      "backend-project-delivery": {
+        "count": 3,
+        "reportSha256": "9ba5397627badfb1b443eb64ec057a54975b55a38b3d29c365b16d0971dabff4",
+        "group": "uiSecond"
+      },
+      "scene-source-layout": {
+        "count": 7,
+        "reportSha256": "35c32a45d47974634591efd8684970272ee350a5e7e4cfc94897070b042696a1",
+        "group": "uiThird"
+      }
+    },
+    "attempts": [
+      {
+        "id": "studio-system",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "0af0e89ae88d0d30193a54ab3bdfec117ebe959bd55ead7a73c466e009074207"
+      },
+      {
+        "id": "document-catalog",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "8672afe47f147cf585a56c9338f6bcbf9dd9187983db405ad9f8ee5234a6d06a"
+      },
+      {
+        "id": "editor-workflow",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "4197b7d728c1c5f91f98ac1dea833e27971f5353c988bb475a58cd8c28489486"
+      },
+      {
+        "id": "editor-creation",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "12fe808e01acf9e6e8063506d3ea53fe7c6ec9bceac93432856ff5013b709b76"
+      },
+      {
+        "id": "asset-export",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "566ce07d68162738c11214f2ffeaf119edd63731cab2f8865b96243f27f6238c"
+      },
+      {
+        "id": "resource-package",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "aa4c59bd3a236f48aca70b56064657c6e07ab0cca807b20929a1ad35e75f4223"
+      },
+      {
+        "id": "world-document-export",
+        "group": "ui",
+        "status": 1,
+        "logSha256": "274d3a9bcab24d922ac4b6eb890ef5421651cbaa6dc898717602c1602309cb52"
+      },
+      {
+        "id": "scene-source-layout",
+        "group": "ui",
+        "status": 1,
+        "logSha256": "ec1a394d35b5a0de5f4d601686941e4e94fc3adb6be0d3a76b6117cb6da52e51"
+      },
+      {
+        "id": "backend-project-delivery",
+        "group": "ui",
+        "status": 1,
+        "logSha256": "c5d25774a4c75d7132444f2ab622b46ace22d7d5d73c4aa599c1c60a649f8667"
+      },
+      {
+        "id": "leselang-control",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "5686b8c13fe70ea90c5f9da3d95acc9c02806ed592bdb1e936b085f5cdd7604e"
+      },
+      {
+        "id": "scene-composition-create",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "fb2885f61f9bc86d7db08d879cf731e4c57b1f68898547e4cf19ada476e05305"
+      },
+      {
+        "id": "scene-audio-usage",
+        "group": "ui",
+        "status": 0,
+        "logSha256": "4b430f0f3f71f61c2a49ec0c61498fa79ace7cc649b433fd8be9d313b24e2e25"
+      },
+      {
+        "id": "world-document-export",
+        "group": "uiSecond",
+        "status": 0,
+        "logSha256": "f0fa298eb20d32fa18a7596cba5bb404ea7debedcc597a19046843417bde5387"
+      },
+      {
+        "id": "scene-source-layout",
+        "group": "uiSecond",
+        "status": 1,
+        "logSha256": "956d03c4751a8a854ef0205d51f32ba84afb650a486f697648c0047c703a0df9"
+      },
+      {
+        "id": "backend-project-delivery",
+        "group": "uiSecond",
+        "status": 0,
+        "logSha256": "9ba5397627badfb1b443eb64ec057a54975b55a38b3d29c365b16d0971dabff4"
+      },
+      {
+        "id": "scene-source-layout",
+        "group": "uiThird",
+        "status": 0,
+        "logSha256": "35c32a45d47974634591efd8684970272ee350a5e7e4cfc94897070b042696a1"
+      }
+    ],
+    "stepsOrChecks": 82
+  },
+  "previewHosts": {
+    "runs": {
+      "scene-source-layout": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "1b7ac45123d067861e52387b3bc5a7c6115fe1c8390492b6356d9ecb9228ae16",
+        "inputHashes": 0,
+        "assertionsSha256": "d5fd39e4563d16d841514227c82340c09dcfc764dd0fa58b0f3167cacb9b176a"
+      },
+      "source-search": {
+        "steps": 10,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "c6d67cf7fa71daebaea0db25353a72c9fc0b8e1623ba6b76644ac04620c34f20",
+        "inputHashes": 16,
+        "assertionsSha256": "938614d3779c77a14dd236893b33904f9d038c3f2ae2e575ae567451039a885d"
+      },
+      "source-diagnostic": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "53ca808049b191dcc291e6f0ae2bd384f481ffbb57bdde73701d1313c89d8305",
+        "inputHashes": 13,
+        "assertionsSha256": "0e8937f4b79852117b2159b134deb80f321d342821d96458cafcf3f1962c9187"
+      },
+      "project-problems": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "76d82d4cfbd5078fbe332cb7cc50650907521acdcddbda5371e0118f44b184a1",
+        "inputHashes": 19,
+        "assertionsSha256": "4416c94ab67c77085df661a847206b97eca210dc46ea4b4d93b9bb4312016ef0"
+      },
+      "scene-preview-image-resources": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "4580a3cd26b7523b8165ae9eecd38edac2e5d435684611ee6516d0df16d6bc6a",
+        "inputHashes": 0,
+        "assertionsSha256": "3a994f06b343f341f2c1eac05279a725f8d79690a07a7fbbca7d56ae7cc10bc8"
+      },
+      "scene-selection": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "25a06e53ac77ff8ad3ed4bfe0fb207f3004553a9431f118550791e5ff439c17b",
+        "inputHashes": 0,
+        "assertionsSha256": "530e3fd6f0165bdef0d89099f3bd4a5444ec8f18838a42e573dd05a84def4629"
+      },
+      "scene-groups": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "8c3d1c9fc74ce45f540f3054732ffd05287c31298727a7507c40259714a18a93",
+        "inputHashes": 0,
+        "assertionsSha256": "dd04a5dbded9e82e00ff09d3ca977bf0adbb9aeba18dc57040e828903b7de474"
+      },
+      "scene-instances": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "2aa3db9a3d470080c5432294644c26c117860aded6b5fc664606c6b0ebc9b31d",
+        "inputHashes": 0,
+        "assertionsSha256": "086123cf0a627d1b9758216a2f13fdd9dc91f7a88009f2cea783fd71162f69e4"
+      },
+      "scene-layout": {
+        "steps": 8,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "87fd7e9a334463dbb3446ba7203f4a9b9129925ff5d53240cc1875f15c152cd1",
+        "inputHashes": 0,
+        "assertionsSha256": "13102028a4cb58a1d102f96571c13aba8ae372909e2e5b144742c50a0df997ac"
+      },
+      "scene-world-workspace": {
+        "steps": 2,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "87ce37b42d46cee96732f7a75ad2808b1b03a8cb021e56add02dd9fa62b7be28",
+        "inputHashes": 31,
+        "assertionsSha256": "deb580ccb6a717ccb745d8c58723d7a402ba765c29f282bf7db230cee97f9342"
+      },
+      "project-event-animation-authoring": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "808311a1aa05835cfafd647bfbf5aaaddcfd53032e3b2f79261b1dbb74f27ca8",
+        "inputHashes": 14,
+        "assertionsSha256": "1fb6f830d8077b0da973b1285b5efa6bbae929c501acdf8472a20d66d1ecaaaa"
+      },
+      "scene-animation-clips": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "38cbc492547093625e058b70097a724f902706d672989e06fad12823daa9fd89",
+        "inputHashes": 24,
+        "assertionsSha256": "c270e745ce536076f7e2e9880cdcb1ab24f3b49d9c255c4eaa0d85081783a6d6"
+      },
+      "scene-animation-instance-preview": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "f01b3cd9f51aac68f0172a82b2bec247e4a97f74867216d10c5c102a960fb745",
+        "inputHashes": 34,
+        "assertionsSha256": "7d784fa4b27261bdb2cbdf8c7cf86734cd77c6de10dd131af4b0f81f912b725e"
+      },
+      "scene-animation-retime": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "dc054ebdd7d1975937716153efae8fb4acee7738d61a594b739217771fdfdfbd",
+        "inputHashes": 24,
+        "assertionsSha256": "e790ce16f047785789db570451b7900300a91a9f49a631b1473ad8a436821a07"
+      },
+      "scene-animation-runtime-scope": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "d2d7d14366c462fe6e78b5e578e8fb4a64139419a23e8553a0ee54964b3dee1c",
+        "inputHashes": 29,
+        "assertionsSha256": "6655244386907b18317d7fd355cf6da5c9536c439b194640aae215f00e9c082d"
+      },
+      "scene-animation-scene-preview": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "1f511b7be5c3322011d4825124bb066df9d6df4da12b6b84797d5897aa6f7f0d",
+        "inputHashes": 30,
+        "assertionsSha256": "10d89241e39521843d63a6314417ce76fa97d8e47e07839a825cf58f0552db8d"
+      },
+      "scene-animation-sprite": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e5d38a3c93f4308ef393af1741f97806d601e563bd54223301db03c4c37ded67",
+        "inputHashes": 23,
+        "assertionsSha256": "a983c18a1b492d0fbf910f10c9b8178376d2644f72b23e0fe9cb7c719bd69719"
+      },
+      "scene-animation-track-copy": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "0f602776569cbd7f5ee3ec1a29ab3f1f6fede02d4cbd887768535c82ebcd9826",
+        "inputHashes": 26,
+        "assertionsSha256": "a9fe38d7272bdf3cf20899cd9cc7131c719b6dcb9d8846a79a34b0a910bf09ee"
+      },
+      "scene-composition-batch-canvas": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "a5a6aa1974ef732b9f8d31caa235fe9bac410067dbcec3b3c896e6d75a66bdff",
+        "inputHashes": 0,
+        "assertionsSha256": "00f862c1a7e12bac3080f6123c97d8594e3dddfacadab7ce7eea910a06ae9e54"
+      },
+      "scene-composition-canvas": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "f7380c1f5d94326d08fe695f362050ac4df2b7fdfda0d4cbcbeaaf810e5c13fc",
+        "inputHashes": 0,
+        "assertionsSha256": "5acf2f9f6eb4335fff102f7504f79a3fe86659aeba4703a886e031b187311460"
+      },
+      "scene-composition-definition-rename": {
+        "steps": 9,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "d7442a29c7c25e5b283076f6a972e529c2b9af5c4f25d9c5acf4d634e5c8bc40",
+        "inputHashes": 22,
+        "assertionsSha256": "c7237feb6f99bc5aa1ae2003ad0baf4c03dfa4e606195e438aa2b2322346359b"
+      },
+      "scene-composition-definitions": {
+        "steps": 11,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e75f3d7e95f211163e1e7d7725b8e69507e50e9e985eb5113c3af1fd793c03ff",
+        "inputHashes": 21,
+        "assertionsSha256": "800d5e83ee395f793efebbf2c3f5be76c492ae03b26186f070ae1766745e9ea4"
+      },
+      "scene-composition-fragment-inheritance": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "c4825f746b18bb4a1c0412aed8538f7f0d1e665a379b7db92d8d0b040f082d87",
+        "inputHashes": 0,
+        "assertionsSha256": "282ef5214a24f49b622401aed6980eba687d8674e5f880d83260fef156ebf448"
+      },
+      "scene-composition-fragments": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "c2eb3f5571d26b660c7a6cc56f7a1dc34d76382c863dab162039bf8483b2d2df",
+        "inputHashes": 0,
+        "assertionsSha256": "7412e8cc0499aedf18cb807f6236eb86bf6a27ac663b6a0ba182316c5f26178f"
+      },
+      "scene-composition-groups": {
+        "steps": 10,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "5f9ec2ce61ee8be3e147cdd831e24e6e5f69f1b72b27d9f6a1b1bfd4a3b831a9",
+        "inputHashes": 14,
+        "assertionsSha256": "10a23ef3c69e5b1a128afbc2cc090737a7f34c4d5516e73d9dff6a86fc5c5b56"
+      },
+      "scene-composition-inheritance": {
+        "steps": 9,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "06ad98e1438d115e3e13cc5db027256855c25335222f4361c93404d9ef10d90d",
+        "inputHashes": 0,
+        "assertionsSha256": "5105c9546b6d07cf3153d412d0d660518d45a4442f3f1e83a3257287af684d71"
+      },
+      "scene-composition-overrides": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "ec085c9ff423743b1d2c004f00cfe628265be30b5103be5a51d01466bb6555f6",
+        "inputHashes": 0,
+        "assertionsSha256": "05267040d508da4d0b231b591a4ab7e408d2f5f288d558955667b55c72802c15"
+      },
+      "scene-composition-placement": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "d2d97a534242763abf69875302ff21867bdc1f32411447a26e69b229c16b303b",
+        "inputHashes": 0,
+        "assertionsSha256": "cb352d9c6131fc767222955ab29375a8f77cb9ca24c7dbfe5dae85de73d3387a"
+      },
+      "scene-composition-placements": {
+        "steps": 8,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "32be2db083a9cb2a9aa22c2b4cb381f4a55677bb7590883fc66369f2b551f19c",
+        "inputHashes": 14,
+        "assertionsSha256": "ba867c5ea25b8c45df7565944c8a5509432adcf2deca138873964419552f102a"
+      },
+      "scene-composition-structure": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "f74411820f4ed4d0b1e6b8c034203f096a5808b521226cbcf8fa78298d8e1bae",
+        "inputHashes": 11,
+        "assertionsSha256": "b506e771add5f2fa6cfeb898787cb1ea11a1893c3f8437043514a17f1225c358"
+      }
+    },
+    "steps": 184,
+    "inputs": 122,
+    "before": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tapSha256": "da2b0b7f7859fe25cbc28d42430ea311925a273b92a3e2775fc8fbe2cfdedf4b"
+    },
+    "after": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 1139.873,
+      "tapSha256": "61ac22844915a29ebced4963462cb6623bd0c4d02d17d62fc19e36d2eaaead4e",
+      "orderedTitlesSha256": "5b67c8d280166dd8ff77ac39b30ab549d3f8d3940eb308ddc1803cebef753e1d"
+    }
+  },
+  "harnessBuild": {
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1455,
+      "bytes": 15072034,
+      "manifestSha256": "1dfe111b57a97f25811e31cf74cc34c0e508a277db3617c491d4ce2986fd3e1f",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "hostSha256": "0505295061883c0e2a7d58248e469ff5a04f4fe80e8c5c08f47a31647b77337f",
+    "build": {
+      "peakBytes": 1719926784,
+      "oom": 0,
+      "oomKill": 0
+    },
+    "warningsInGlib": 34,
+    "seconds": 81,
+    "newRuntimeModules": [
+      "engine/leselang-harness.mjs",
+      "engine/leselang-model-port.mjs",
+      "engine/leselang-property-draft.mjs",
+      "engine/leselang-property-harness.mjs",
+      "engine/leselang-property-port.mjs",
+      "engine/leselang-values.mjs",
+      "engine/world-property-review.mjs",
+      "engine/world-property-session.mjs",
+      "scripts/lib/leselang-draft-vm.mjs",
+      "scripts/lib/leselang-harness-cli.mjs",
+      "scripts/lib/leselang-property-draft.mjs",
+      "web/modules/world-property-editor.js",
+      "web/modules/world-property-suggestion.js"
+    ],
+    "audit": {
+      "possible": {
+        "files": 987,
+        "edges": 4237,
+        "scc": [],
+        "hostFromEngine": [],
+        "frontend": [],
+        "missing": [],
+        "roots": {
+          "web/app.js": 542,
+          "web/modules/app-runtime.js": 541,
+          "scripts/lib/doc-api-service.mjs": 506,
+          "scripts/leselang.mjs": 381,
+          "scripts/adapters/node-project-build.mjs": 229,
+          "scripts/lib/doc-server-routes.mjs": 61,
+          "scripts/source-folder.mjs": 63,
+          "scripts/godot-preview.mjs": 113
+        },
+        "graphSha256": "1d61198e07217cf6ff745dc314f6e3399b0501cc5b86a65ea9eae282608077d4"
+      },
+      "static": {
+        "files": 987,
+        "edges": 4220,
+        "scc": [],
+        "hostFromEngine": [],
+        "frontend": [],
+        "missing": [],
+        "roots": {
+          "web/app.js": 542,
+          "web/modules/app-runtime.js": 541,
+          "scripts/lib/doc-api-service.mjs": 500,
+          "scripts/leselang.mjs": 265,
+          "scripts/adapters/node-project-build.mjs": 214,
+          "scripts/lib/doc-server-routes.mjs": 61,
+          "scripts/source-folder.mjs": 63,
+          "scripts/godot-preview.mjs": 113
+        },
+        "graphSha256": "f04f9e7af3e2b3cb32d45467f2db30816bc59ac2ad8c62cfff99a13bf9db7a7a"
+      }
+    },
+    "sameBrowserResults": {
+      "source-folder": {
+        "prepared": "854bb5e0f8d9884118e11dd0370850cfaf252d2530407f3e5a0519a5a655117a",
+        "checkout": "86dda78a5b7d4b892cf9317305efddbec18e14b6268effecc312e1bd0c0c59a5"
+      },
+      "source-language": {
+        "prepared": "dd179b7b7ca173e552a7634af96c51c824714e14bf9cc0c360aa15f633d84363",
+        "checkout": "12c1c0ef65a6b3aac61b9724919011ef2e2d8e15e8f287d5c1686eca1d432f63"
+      },
+      "godot-preview": {
+        "prepared": "032b8575eff7906efcb5b19038c0dc2cbfa81400ec020b5595b03427459f5813",
+        "checkout": "ad2e76b4e112881d0fb4a788cf515cbd54a73e8538ca3bc8f70dd9573638ec91"
+      }
+    },
+    "browserHost": {
+      "runs": {
+        "studio-system": {
+          "count": 9,
+          "reportSha256": "85f47a721f3601d98f75b64eb0ba017e79bfb8ea8b02f6b0f45f887a50de589b",
+          "group": "ui"
+        },
+        "document-catalog": {
+          "count": 7,
+          "reportSha256": "37f9c2777f52b241d6110c29b8eaa02ec1bca146ab2f0c6ddaeff959f07f5359",
+          "group": "ui"
+        },
+        "editor-workflow": {
+          "count": 14,
+          "reportSha256": "a5a6fa3e6bbb76e11e5919842e6d40bcea756c2f1fe37486e4c5eae61de9da69",
+          "group": "ui"
+        },
+        "editor-creation": {
+          "count": 7,
+          "reportSha256": "7be42bacc6fc968f407c403930f247edb94936294f91063b507a1e94b3931d56",
+          "group": "ui"
+        },
+        "asset-export": {
+          "count": 3,
+          "reportSha256": "c7634997bc590fe489ffd898e938fdf8c599c895a36498d28e1b8f0835cbb364",
+          "group": "ui"
+        },
+        "resource-package": {
+          "count": 4,
+          "reportSha256": "67295fb961d3de5ed1554b2af54e9bd6a806970ca3c4d4869bc54b7a23e70030",
+          "group": "ui"
+        },
+        "world-document-export": {
+          "count": 7,
+          "reportSha256": "63ade4b8f7742e0b508190853c1972df2f5798909cd823c5b9b22cafb004b20d",
+          "group": "ui"
+        },
+        "scene-source-layout": {
+          "count": 7,
+          "reportSha256": "3855f9cf9a3a8adafe511826729be41dd82ed3f3a2edd3b757ad3c4866fa78c9",
+          "group": "ui"
+        },
+        "backend-project-delivery": {
+          "count": 3,
+          "reportSha256": "0d9bc121124c5d910cb35fa7308cbfda0b469736df7c12b22f74229fe8ea9b72",
+          "group": "ui"
+        },
+        "leselang-control": {
+          "count": 10,
+          "reportSha256": "b170a9fcbfa0232e15782e1a55bdc696788dc2e520c5a36c1fd69ec4d700af0b",
+          "group": "ui"
+        },
+        "scene-composition-create": {
+          "count": 6,
+          "reportSha256": "8a0f4c89f1cdc01f114985cd9d3f9dc2ab2aceaa901bc3ab809588080cf8328a",
+          "group": "ui"
+        },
+        "scene-audio-usage": {
+          "count": 5,
+          "reportSha256": "d681869e451bfb15c7ecdeafc7cc56550995d87f1ff6c4d91c8800bcac7c13f1",
+          "group": "ui"
+        }
+      },
+      "attempts": [
+        {
+          "id": "studio-system",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "85f47a721f3601d98f75b64eb0ba017e79bfb8ea8b02f6b0f45f887a50de589b"
+        },
+        {
+          "id": "document-catalog",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "37f9c2777f52b241d6110c29b8eaa02ec1bca146ab2f0c6ddaeff959f07f5359"
+        },
+        {
+          "id": "editor-workflow",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "a5a6fa3e6bbb76e11e5919842e6d40bcea756c2f1fe37486e4c5eae61de9da69"
+        },
+        {
+          "id": "editor-creation",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "7be42bacc6fc968f407c403930f247edb94936294f91063b507a1e94b3931d56"
+        },
+        {
+          "id": "asset-export",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "c7634997bc590fe489ffd898e938fdf8c599c895a36498d28e1b8f0835cbb364"
+        },
+        {
+          "id": "resource-package",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "67295fb961d3de5ed1554b2af54e9bd6a806970ca3c4d4869bc54b7a23e70030"
+        },
+        {
+          "id": "world-document-export",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "63ade4b8f7742e0b508190853c1972df2f5798909cd823c5b9b22cafb004b20d"
+        },
+        {
+          "id": "scene-source-layout",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "3855f9cf9a3a8adafe511826729be41dd82ed3f3a2edd3b757ad3c4866fa78c9"
+        },
+        {
+          "id": "backend-project-delivery",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "0d9bc121124c5d910cb35fa7308cbfda0b469736df7c12b22f74229fe8ea9b72"
+        },
+        {
+          "id": "leselang-control",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "b170a9fcbfa0232e15782e1a55bdc696788dc2e520c5a36c1fd69ec4d700af0b"
+        },
+        {
+          "id": "scene-composition-create",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "8a0f4c89f1cdc01f114985cd9d3f9dc2ab2aceaa901bc3ab809588080cf8328a"
+        },
+        {
+          "id": "scene-audio-usage",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "d681869e451bfb15c7ecdeafc7cc56550995d87f1ff6c4d91c8800bcac7c13f1"
+        }
+      ],
+      "stepsOrChecks": 82
+    }
+  },
+  "harnessChecks": {
+    "beforeNormalization": {
+      "tests": 335,
+      "pass": 334,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tapSha256": "ef12ad61820e1bbcee03c075254fc46ceea789837df53c028597de81bdb1a193"
+    },
+    "targeted": {
+      "tests": 362,
+      "pass": 362,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 45226.05,
+      "tapSha256": "5739ffd28022e97657550dac0bdee3b4e5e11e307bc4db6bd4b2bc5847543497",
+      "orderedTitlesSha256": "9b1bc1badc038d2c0b5553b85f6fa982a2030fc30686e473f34162000bdb5f26"
+    },
+    "focus": {
+      "tests": 234,
+      "pass": 234,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tapSha256": "480b94e9427952f0e82b4a3004f4340f8a2651d408e1530a46725f525ee15b8e",
+      "testFiles": 12,
+      "milliseconds": 34866.846704,
+      "source": "de07ceca49de39cdc358be19f8fb45140ac16367605da211507b66f47917106b",
+      "inputs": [
+        "engine/leselang-harness.mjs",
+        "engine/leselang-model-port.mjs",
+        "engine/leselang-property-draft.mjs",
+        "engine/leselang-property-harness.mjs",
+        "engine/leselang-property-port.mjs",
+        "engine/world-property-review.mjs",
+        "engine/world-property-session.mjs",
+        "scripts/lib/leselang-draft-vm.mjs",
+        "scripts/lib/leselang-harness-cli.mjs",
+        "scripts/lib/leselang-property-draft.mjs",
+        "web/modules/world-property-editor.js",
+        "web/modules/world-property-suggestion.js"
+      ],
+      "files": [
+        "scripts/tests/leselang-harness-cli.test.mjs",
+        "scripts/tests/leselang-model-port.test.mjs",
+        "scripts/tests/leselang-property-draft.test.mjs",
+        "scripts/tests/leselang-property-harness.test.mjs",
+        "scripts/tests/studio-system-ui.test.mjs",
+        "scripts/tests/world-browser.test.mjs",
+        "scripts/tests/world-commands.test.mjs",
+        "scripts/tests/world-object-create.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-relations.test.mjs",
+        "scripts/tests/world-resources.test.mjs",
+        "scripts/tests/world-transactions.test.mjs"
+      ],
+      "separate": [
+        "scripts/tests/checkpoint-binding-smoke.mjs",
+        "scripts/tests/desktop-player-smoke.mjs",
+        "scripts/tests/leselang-harness-smoke.mjs",
+        "scripts/tests/workload-architecture-smoke.mjs"
+      ]
+    },
+    "workloads": {
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "effects": {
+        "read": 23,
+        "pure": 6,
+        "propose": 3
+      },
+      "checks": [
+        {
+          "packageId": "org.viento.blank",
+          "typeCount": 1,
+          "unchangedFiles": 6,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-game",
+          "typeCount": 8,
+          "unchangedFiles": 13,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-literature",
+          "typeCount": 7,
+          "unchangedFiles": 12,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-drama",
+          "typeCount": 6,
+          "unchangedFiles": 11,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-film",
+          "typeCount": 8,
+          "unchangedFiles": 13,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.software-design",
+          "typeCount": 5,
+          "unchangedFiles": 10,
+          "lese": "same saved requirements and actions, zero proposals"
+        }
+      ],
+      "rawSha256": "b8fc8df2417208f3f8c277f1e359a2cfd5b647362021c72f0f0b2f0d2de63fb3"
+    },
+    "binding": {
+      "flows": [
+        "add-editor",
+        "add-lese",
+        "remove-editor",
+        "remove-lese"
+      ],
+      "files": 53,
+      "mapOnly": true,
+      "identicalSnapshots": true,
+      "rawSha256": "d44e85bc4b190e7d30f215c1fadcd3def54f7b15a40f4278dcbeac21c99716ac"
+    }
+  },
+  "interimApp": {
+    "source": "de07ceca49de39cdc358be19f8fb45140ac16367605da211507b66f47917106b",
+    "versionCheck": true,
+    "syntaxFiles": 2522,
+    "documentApi": true,
+    "conditionalFiles": 163,
+    "distinctSkippedTitles": 666,
+    "tests": 12086,
+    "pass": 11411,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 675,
+    "todo": 0,
+    "tapSha256": "d988c05137fe3713502d9cbd52c3e4208327e0911999c202097ed69186edbf69",
+    "testFiles": 1102,
+    "milliseconds": 599852.510698,
+    "supplemental": {
+      "nativeControl": {
+        "matched": 7,
+        "tests": 70,
+        "pass": 70,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "1003a3c0c00f3b643ab8d433cb7ed18e177ac622c010065583bfc42d3fdfb608",
+        "testFiles": 6,
+        "milliseconds": 73017.878735
+      },
+      "nativeCore": {
+        "matched": 30,
+        "tests": 316,
+        "pass": 316,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "50a34439b77e96d7823d3b559a5c8c2a3875e1052a34966e27830751a508fd8c",
+        "testFiles": 23,
+        "milliseconds": 72100.689828
+      },
+      "nativeBevy": {
+        "matched": 2,
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "6090011f89fad643047133acd2d1c0f4a76130ca17868d821db346ab865f2f19",
+        "testFiles": 2,
+        "milliseconds": 3219.419571
+      },
+      "nativeCli": {
+        "matched": 34,
+        "tests": 89,
+        "pass": 89,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "c0c67959be4c570e1380773de6aa5d98c905c9675e0df95a4dd6a4ea44a9f7c3",
+        "testFiles": 15,
+        "milliseconds": 154525.078908
+      },
+      "nativeWindow1": {
+        "matched": 13,
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "9e35e946c1f72b3a88dde1f657e362c8b8435e4b7dccc6d93bb462b974f7a295",
+        "testFiles": 4,
+        "milliseconds": 442625.843311
+      },
+      "nativeWindow2": {
+        "matched": 17,
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "546752a1c37e64eb2742c64827b94a743c86436a3e96c03c6b6404e9d744df0d",
+        "testFiles": 4,
+        "milliseconds": 230268.22978
+      },
+      "nativeWindow3": {
+        "matched": 22,
+        "tests": 26,
+        "pass": 26,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "282a77790f1ed7dc67fbbb26749571bd28f25d2cccdc5d921d4d00e3cfd1cacb",
+        "testFiles": 3,
+        "milliseconds": 477249.110282
+      },
+      "nativeAudio1": {
+        "matched": 29,
+        "tests": 51,
+        "pass": 51,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "a00ed6d2585abfac0e6bc95ecde0478da95a6affc13c30269e14fe9837e59d1c",
+        "testFiles": 7,
+        "milliseconds": 361410.272885
+      },
+      "nativeState1": {
+        "matched": 25,
+        "tests": 116,
+        "pass": 116,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "de88015ee381706e8df810ba439a90cdc0a643df4ba962a02d20c1c8faa17ea7",
+        "testFiles": 5,
+        "milliseconds": 367053.083695
+      },
+      "nativeState2": {
+        "matched": 14,
+        "tests": 29,
+        "pass": 29,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "50f7564b557fe2829ea3ea192efa19060cb1c566d98d8ab6b4aeda8400da196b",
+        "testFiles": 3,
+        "milliseconds": 213058.798264
+      },
+      "nativeAnimation1": {
+        "matched": 35,
+        "tests": 36,
+        "pass": 36,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "279ca060ce41c0c6acf647b17e4f7dc9cd57c96be547567a904524f7c06bd5a2",
+        "testFiles": 4,
+        "milliseconds": 661034.363111
+      },
+      "nativeAnimation2": {
+        "matched": 28,
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "453bf9c446932590320dac0cddbe5583f51a5350203aab98be696c8a93010987",
+        "testFiles": 4,
+        "milliseconds": 402435.734362
+      },
+      "nativeAnimation3": {
+        "matched": 27,
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "tapSha256": "79696e339706b46f7f5eadc6556935be888ed432a971ae5159a5ac32ea2e73d9",
+        "testFiles": 4,
+        "milliseconds": 543221.564983
+      }
+    },
+    "remainingSkipped": 392,
+    "complete": false
+  },
+  "finalPreviews": {
+    "runs": {
+      "scene-source-layout": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "878a256b0f51b4dc55f9f62d15784548649d859a7c611c82a0562ce25673430c",
+        "inputHashes": 0,
+        "assertionsSha256": "d5fd39e4563d16d841514227c82340c09dcfc764dd0fa58b0f3167cacb9b176a"
+      },
+      "source-search": {
+        "steps": 10,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "a664b68da8d8e4f923a47b848c1f31f6d71258719e6e133f851cf41f27bb7626",
+        "inputHashes": 16,
+        "assertionsSha256": "938614d3779c77a14dd236893b33904f9d038c3f2ae2e575ae567451039a885d"
+      },
+      "source-diagnostic": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "6883fa5445f8a08d434340b6af4fc1ae7038f6b6a34040bd8b194f873922b012",
+        "inputHashes": 13,
+        "assertionsSha256": "0e8937f4b79852117b2159b134deb80f321d342821d96458cafcf3f1962c9187"
+      },
+      "project-problems": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "d0b31d05f56f2cf859a0f6317efb44a08d34f600b7c9040e8b83375ddce340b6",
+        "inputHashes": 19,
+        "assertionsSha256": "4416c94ab67c77085df661a847206b97eca210dc46ea4b4d93b9bb4312016ef0"
+      },
+      "scene-preview-image-resources": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "76ef582985868671482ffc04a2d7d101125fe78844fb66b4504575ae4a57ad62",
+        "inputHashes": 0,
+        "assertionsSha256": "3a994f06b343f341f2c1eac05279a725f8d79690a07a7fbbca7d56ae7cc10bc8"
+      },
+      "scene-selection": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "1e1ca20dedc62ee17520853a657acde721f5780f4d576f1258d271d7ddc9c9fc",
+        "inputHashes": 0,
+        "assertionsSha256": "530e3fd6f0165bdef0d89099f3bd4a5444ec8f18838a42e573dd05a84def4629"
+      },
+      "scene-groups": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "43ad7df597f10b555ec108ccdb02ea7272e9e5902c853c3e53c174edf6e678f6",
+        "inputHashes": 0,
+        "assertionsSha256": "dd04a5dbded9e82e00ff09d3ca977bf0adbb9aeba18dc57040e828903b7de474"
+      },
+      "scene-instances": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e9b4e1de0fd02bfca67ee9bd637ede9d064da8751e6ab5665e73a35023c75c66",
+        "inputHashes": 0,
+        "assertionsSha256": "086123cf0a627d1b9758216a2f13fdd9dc91f7a88009f2cea783fd71162f69e4"
+      },
+      "scene-layout": {
+        "steps": 8,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "fcb9a01d733b532cf7303278d0a41b273a9e0abb9b09af7dfe926d9326399554",
+        "inputHashes": 0,
+        "assertionsSha256": "13102028a4cb58a1d102f96571c13aba8ae372909e2e5b144742c50a0df997ac"
+      },
+      "scene-world-workspace": {
+        "steps": 2,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "6cfbd2928a3b68cb39205fb94cb485f9458974aea0506e174f6e46220f910d9c",
+        "inputHashes": 31,
+        "assertionsSha256": "deb580ccb6a717ccb745d8c58723d7a402ba765c29f282bf7db230cee97f9342"
+      },
+      "project-event-animation-authoring": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "f7b3e4afce60aff7e3cdd3a3814b141f4c688524d36901794eea7ef1ace18055",
+        "inputHashes": 14,
+        "assertionsSha256": "1fb6f830d8077b0da973b1285b5efa6bbae929c501acdf8472a20d66d1ecaaaa"
+      },
+      "scene-animation-clips": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "d83da894158dd67991a31cbc85ff17d036a7ea414cd06f51e4db8dda40d32c99",
+        "inputHashes": 24,
+        "assertionsSha256": "c270e745ce536076f7e2e9880cdcb1ab24f3b49d9c255c4eaa0d85081783a6d6"
+      },
+      "scene-animation-instance-preview": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "8b8e212fe65f5f5a9228b8a516f8e1bbe9b8a838f9e5cd3ab586f1aa43f8b332",
+        "inputHashes": 34,
+        "assertionsSha256": "7d784fa4b27261bdb2cbdf8c7cf86734cd77c6de10dd131af4b0f81f912b725e"
+      },
+      "scene-animation-retime": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e03e051b4f00fee62171e9d4b20062798cc231547ff6229c28cfb44ef09ff1f6",
+        "inputHashes": 24,
+        "assertionsSha256": "e790ce16f047785789db570451b7900300a91a9f49a631b1473ad8a436821a07"
+      },
+      "scene-animation-runtime-scope": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "5e51d62f276d39c43bff568b0713d912657c92411ad7d28b841a84844372a431",
+        "inputHashes": 29,
+        "assertionsSha256": "6655244386907b18317d7fd355cf6da5c9536c439b194640aae215f00e9c082d"
+      },
+      "scene-animation-scene-preview": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "19f553673fa97194d5a5201db3fdbcaff6fb89663b2c98b26e13f903ef83ee43",
+        "inputHashes": 30,
+        "assertionsSha256": "10d89241e39521843d63a6314417ce76fa97d8e47e07839a825cf58f0552db8d"
+      },
+      "scene-animation-sprite": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "069f705be1461f3093582a9da9f112e16cca1058981e5c7ee339101e37b1dbe8",
+        "inputHashes": 23,
+        "assertionsSha256": "a983c18a1b492d0fbf910f10c9b8178376d2644f72b23e0fe9cb7c719bd69719"
+      },
+      "scene-animation-track-copy": {
+        "steps": 4,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "de6995d908ded76637c0eff82c146b8105fba5fcd381228a2603694ea12b124a",
+        "inputHashes": 26,
+        "assertionsSha256": "a9fe38d7272bdf3cf20899cd9cc7131c719b6dcb9d8846a79a34b0a910bf09ee"
+      },
+      "scene-composition-batch-canvas": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "5dce0a336458d7e9444d74cb180ade5927555b4c2591f100e1e9484b54838d8a",
+        "inputHashes": 0,
+        "assertionsSha256": "00f862c1a7e12bac3080f6123c97d8594e3dddfacadab7ce7eea910a06ae9e54"
+      },
+      "scene-composition-canvas": {
+        "steps": 7,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "19d44f61ed88eb247d9a1a90d85c70f87a1a1f105c1adee7da467b8a02534b29",
+        "inputHashes": 0,
+        "assertionsSha256": "5acf2f9f6eb4335fff102f7504f79a3fe86659aeba4703a886e031b187311460"
+      },
+      "scene-composition-definition-rename": {
+        "steps": 9,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "a6d7501b7a4d0823b7e3afe747bb1b8b8dc2a764e3a5cb65c57ed77756a84fb6",
+        "inputHashes": 22,
+        "assertionsSha256": "c7237feb6f99bc5aa1ae2003ad0baf4c03dfa4e606195e438aa2b2322346359b"
+      },
+      "scene-composition-definitions": {
+        "steps": 11,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "53a5f6e4c5f028e2efc06a3525b685aca117f11fd1bded6a4bd252bec7b2d039",
+        "inputHashes": 21,
+        "assertionsSha256": "800d5e83ee395f793efebbf2c3f5be76c492ae03b26186f070ae1766745e9ea4"
+      },
+      "scene-composition-fragment-inheritance": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e0e0ad2d616638e67507e150bded365eb8bb717d9763dcfbbfc0ac94ef781566",
+        "inputHashes": 0,
+        "assertionsSha256": "282ef5214a24f49b622401aed6980eba687d8674e5f880d83260fef156ebf448"
+      },
+      "scene-composition-fragments": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "202b2d57579d6c863d73665856bcf503f8fa9c7a493e948535a350ad1d77e042",
+        "inputHashes": 0,
+        "assertionsSha256": "7412e8cc0499aedf18cb807f6236eb86bf6a27ac663b6a0ba182316c5f26178f"
+      },
+      "scene-composition-groups": {
+        "steps": 10,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "90d3afaae6f95f9487cae2a11f459c300d14ca886e1bf1a7f272b0df5c486ac6",
+        "inputHashes": 14,
+        "assertionsSha256": "10a23ef3c69e5b1a128afbc2cc090737a7f34c4d5516e73d9dff6a86fc5c5b56"
+      },
+      "scene-composition-inheritance": {
+        "steps": 9,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "2c1e9970590b7b674ed001d11d46ad7c96580c0b3601a8d1514fe4301df31577",
+        "inputHashes": 0,
+        "assertionsSha256": "5105c9546b6d07cf3153d412d0d660518d45a4442f3f1e83a3257287af684d71"
+      },
+      "scene-composition-overrides": {
+        "steps": 6,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "3a196b26018534006b69526b11a0f52b9f574c7294ea15a88a4463e9d017d689",
+        "inputHashes": 0,
+        "assertionsSha256": "05267040d508da4d0b231b591a4ab7e408d2f5f288d558955667b55c72802c15"
+      },
+      "scene-composition-placement": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "e3e4654b64c58506e4e6e674df08da087913ad009bc2232b7b3142a1634546e1",
+        "inputHashes": 0,
+        "assertionsSha256": "cb352d9c6131fc767222955ab29375a8f77cb9ca24c7dbfe5dae85de73d3387a"
+      },
+      "scene-composition-placements": {
+        "steps": 8,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "b28ba5ea96948db1508e8025cba7f3f0060cd293659eb8b81d584638eefc1f33",
+        "inputHashes": 14,
+        "assertionsSha256": "ba867c5ea25b8c45df7565944c8a5509432adcf2deca138873964419552f102a"
+      },
+      "scene-composition-structure": {
+        "steps": 5,
+        "browser": "Chrome/159.0.8154.112",
+        "reportSha256": "c518772dfb431671dab0999f23ae3a4e35263ca4525a21ffa3475fac0c032318",
+        "inputHashes": 11,
+        "assertionsSha256": "b506e771add5f2fa6cfeb898787cb1ea11a1893c3f8437043514a17f1225c358"
+      }
+    },
+    "steps": 184,
+    "inputs": 122,
+    "instanceTiming": {
+      "initialFailureSha256": "ac7b61a63712922e5620c9b972ba683aa467be282ede159e684fae8c89e522b4",
+      "failure": "pointer selects cloned instance timed out before the preview was painted",
+      "forcedDelayMs": 1100,
+      "before": {
+        "hidden": true,
+        "width": 0,
+        "height": 0,
+        "target": "projectBuildDialog",
+        "showing": 0,
+        "payload": 3
+      },
+      "after": [
+        {
+          "hidden": false,
+          "width": 649.03125,
+          "height": 478.5,
+          "target": "scenePreviewCanvas",
+          "showing": 3,
+          "payload": 3
+        },
+        {
+          "hidden": false,
+          "width": 736.640625,
+          "height": 497.625,
+          "target": "sceneLayoutCanvas",
+          "showing": 3,
+          "payload": 3
+        }
+      ],
+      "proofSha256": {
+        "fixedLag1": "b91b069d73785a4d4be2c5ca6b8aebf3b00f2a4e387ef63a84889a498ea03700",
+        "fixedPlain1": "cc8197c05d3ade6d32e55df1b33f320ccd3fb13bf72486d496f61df2dbcecf97",
+        "fixedPlain2": "7db5cc4a2421268ee72dcd085b31178ed85431e200410af7c3491d7d5d38cd9f",
+        "fixedPlain3": "61edc074f4eca52761fcca424d9128a89a00d3df8f731c7fe7b0ea12d56aa466"
+      }
+    }
+  },
+  "finalFocus": {
+    "tests": 235,
+    "pass": 235,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "tapSha256": "7fe51ccdf61e11806ee8f7853ce03be0d7994bf183e7745dc0e39b0b2098c6ef",
+    "testFiles": 12,
+    "milliseconds": 35718.006366,
+    "source": "dd0928c64b5a0b79eab9386ef10afc092c9705e0688332b9fc487c84a07230d1",
+    "inputs": [
+      "engine/leselang-harness.mjs",
+      "engine/leselang-model-port.mjs",
+      "engine/leselang-property-draft.mjs",
+      "engine/leselang-property-harness.mjs",
+      "engine/leselang-property-port.mjs",
+      "engine/world-property-review.mjs",
+      "engine/world-property-session.mjs",
+      "scripts/lib/leselang-draft-vm.mjs",
+      "scripts/lib/leselang-harness-cli.mjs",
+      "scripts/lib/leselang-property-draft.mjs",
+      "web/modules/world-property-editor.js",
+      "web/modules/world-property-suggestion.js"
+    ],
+    "files": [
+      "scripts/tests/leselang-harness-cli.test.mjs",
+      "scripts/tests/leselang-model-port.test.mjs",
+      "scripts/tests/leselang-property-draft.test.mjs",
+      "scripts/tests/leselang-property-harness.test.mjs",
+      "scripts/tests/studio-system-ui.test.mjs",
+      "scripts/tests/world-browser.test.mjs",
+      "scripts/tests/world-commands.test.mjs",
+      "scripts/tests/world-object-create.test.mjs",
+      "scripts/tests/world-projection.test.mjs",
+      "scripts/tests/world-relations.test.mjs",
+      "scripts/tests/world-resources.test.mjs",
+      "scripts/tests/world-transactions.test.mjs"
+    ],
+    "separate": [
+      "scripts/tests/checkpoint-binding-smoke.mjs",
+      "scripts/tests/desktop-player-smoke.mjs",
+      "scripts/tests/leselang-harness-smoke.mjs",
+      "scripts/tests/workload-architecture-smoke.mjs"
+    ],
+    "temporaryDiskQuota": {
+      "tests": 235,
+      "pass": 231,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tapSha256": "bae15c11c2f8b48dfa9ac502703f375abc4d99ecd4f9b6ffa87cdb608d6044c0"
+    },
+    "workloads": {
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "effects": {
+        "read": 23,
+        "pure": 6,
+        "propose": 3
+      },
+      "checks": [
+        {
+          "packageId": "org.viento.blank",
+          "typeCount": 1,
+          "unchangedFiles": 6,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-game",
+          "typeCount": 8,
+          "unchangedFiles": 13,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-literature",
+          "typeCount": 7,
+          "unchangedFiles": 12,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-drama",
+          "typeCount": 6,
+          "unchangedFiles": 11,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.oc-film",
+          "typeCount": 8,
+          "unchangedFiles": 13,
+          "lese": "same saved requirements and actions, zero proposals"
+        },
+        {
+          "packageId": "org.viento.software-design",
+          "typeCount": 5,
+          "unchangedFiles": 10,
+          "lese": "same saved requirements and actions, zero proposals"
+        }
+      ],
+      "rawSha256": "b8fc8df2417208f3f8c277f1e359a2cfd5b647362021c72f0f0b2f0d2de63fb3"
+    },
+    "binding": {
+      "flows": [
+        "add-editor",
+        "add-lese",
+        "remove-editor",
+        "remove-lese"
+      ],
+      "files": 53,
+      "mapOnly": true,
+      "identicalSnapshots": true,
+      "rawSha256": "21f95ea99b5f5d16cf1aa82fd4b63ddef79a3223d06ad410d42b881fe1d095ba"
+    }
+  },
+  "finalBuild": {
+    "runtime": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1455,
+      "bytes": 15074447,
+      "manifestSha256": "034aa0fc7acea7d7bfe52d86943c000d551b585c0bc5310c687c555405dc7db8",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "hostSha256": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+    "build": {
+      "peakBytes": 1719926784,
+      "oom": 0,
+      "oomKill": 0
+    },
+    "warningsInGlib": 34,
+    "seconds": 80,
+    "changedFiles": [
+      "engine/leselang-values.mjs",
+      "web/i18n/en.js",
+      "web/i18n/ja.js",
+      "web/modules/world-property-suggestion.js",
+      "web/world-browser.css"
+    ],
+    "audit": {
+      "possible": {
+        "files": 987,
+        "edges": 4239,
+        "scc": [],
+        "hostFromEngine": [],
+        "frontend": [],
+        "missing": [],
+        "roots": {
+          "web/app.js": 542,
+          "web/modules/app-runtime.js": 541,
+          "scripts/lib/doc-api-service.mjs": 506,
+          "scripts/leselang.mjs": 381,
+          "scripts/adapters/node-project-build.mjs": 229,
+          "scripts/lib/doc-server-routes.mjs": 61,
+          "scripts/source-folder.mjs": 63,
+          "scripts/godot-preview.mjs": 113
+        },
+        "graphSha256": "21578d021662e62d91f56f5ce9e56cc68cc18af39e47e2e01179cfe5bd5e919a"
+      },
+      "static": {
+        "files": 987,
+        "edges": 4222,
+        "scc": [],
+        "hostFromEngine": [],
+        "frontend": [],
+        "missing": [],
+        "roots": {
+          "web/app.js": 542,
+          "web/modules/app-runtime.js": 541,
+          "scripts/lib/doc-api-service.mjs": 500,
+          "scripts/leselang.mjs": 265,
+          "scripts/adapters/node-project-build.mjs": 214,
+          "scripts/lib/doc-server-routes.mjs": 61,
+          "scripts/source-folder.mjs": 63,
+          "scripts/godot-preview.mjs": 113
+        },
+        "graphSha256": "1c6cd30f6f7d3d1509c2e87f2ce9e368e5f1a94cc8c1f2457c20a18949992cbf"
+      }
+    },
+    "browserHost": {
+      "runs": {
+        "studio-system": {
+          "count": 9,
+          "reportSha256": "f172f7556f70217f8240d7cfa3abe7b66501c22edcf7842ada9a670040b94f73",
+          "group": "ui"
+        },
+        "document-catalog": {
+          "count": 7,
+          "reportSha256": "4f393013b7e4c285d178289db42d326cd0d384ef4ee3e8da17751b0d76dd945b",
+          "group": "ui"
+        },
+        "editor-workflow": {
+          "count": 14,
+          "reportSha256": "cced0b24a4f8e6fd94bc8bc13a30c8fa4798941ca9fb7f7a24a914cfe45a6342",
+          "group": "ui"
+        },
+        "editor-creation": {
+          "count": 7,
+          "reportSha256": "08152393b559e4353b18e6e86cef8a050c2bc70797dabe8992897bf0429569b1",
+          "group": "ui"
+        },
+        "asset-export": {
+          "count": 3,
+          "reportSha256": "f58fa04112594551b5d63e3f7183d8f8121a3ac54f3069a87334ebb4f7267574",
+          "group": "ui"
+        },
+        "resource-package": {
+          "count": 4,
+          "reportSha256": "9b4607a8473d9031bd405417b736f55513901360d1b85e99b9253840fdb02800",
+          "group": "ui"
+        },
+        "world-document-export": {
+          "count": 7,
+          "reportSha256": "63ade4b8f7742e0b508190853c1972df2f5798909cd823c5b9b22cafb004b20d",
+          "group": "ui"
+        },
+        "scene-source-layout": {
+          "count": 7,
+          "reportSha256": "7f7559dee5f3b0622cc11a5bf18ff213f1fc1ff8b9189f1218ff311ec2895c9a",
+          "group": "ui"
+        },
+        "backend-project-delivery": {
+          "count": 3,
+          "reportSha256": "97b2bdf00d2aa6eb0b9d10c96af83d02ff1815635d3f75b44bd7acf882a7873c",
+          "group": "ui"
+        },
+        "leselang-control": {
+          "count": 10,
+          "reportSha256": "07b83fad543f61a7413c145487c67daa13d09dba59873e17111ef4c281f05dec",
+          "group": "ui"
+        },
+        "scene-composition-create": {
+          "count": 6,
+          "reportSha256": "a9b726a752cf3f694baa5933df113e635dff82cd506a7a0e32392b83b9ad24cc",
+          "group": "ui"
+        },
+        "scene-audio-usage": {
+          "count": 5,
+          "reportSha256": "1121f8066d7bed382c04c4e9a1c6f7c124905b8381e8383f06455ad16316b689",
+          "group": "ui"
+        }
+      },
+      "attempts": [
+        {
+          "id": "studio-system",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "f172f7556f70217f8240d7cfa3abe7b66501c22edcf7842ada9a670040b94f73"
+        },
+        {
+          "id": "document-catalog",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "4f393013b7e4c285d178289db42d326cd0d384ef4ee3e8da17751b0d76dd945b"
+        },
+        {
+          "id": "editor-workflow",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "cced0b24a4f8e6fd94bc8bc13a30c8fa4798941ca9fb7f7a24a914cfe45a6342"
+        },
+        {
+          "id": "editor-creation",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "08152393b559e4353b18e6e86cef8a050c2bc70797dabe8992897bf0429569b1"
+        },
+        {
+          "id": "asset-export",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "f58fa04112594551b5d63e3f7183d8f8121a3ac54f3069a87334ebb4f7267574"
+        },
+        {
+          "id": "resource-package",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "9b4607a8473d9031bd405417b736f55513901360d1b85e99b9253840fdb02800"
+        },
+        {
+          "id": "world-document-export",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "63ade4b8f7742e0b508190853c1972df2f5798909cd823c5b9b22cafb004b20d"
+        },
+        {
+          "id": "scene-source-layout",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "7f7559dee5f3b0622cc11a5bf18ff213f1fc1ff8b9189f1218ff311ec2895c9a"
+        },
+        {
+          "id": "backend-project-delivery",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "97b2bdf00d2aa6eb0b9d10c96af83d02ff1815635d3f75b44bd7acf882a7873c"
+        },
+        {
+          "id": "leselang-control",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "07b83fad543f61a7413c145487c67daa13d09dba59873e17111ef4c281f05dec"
+        },
+        {
+          "id": "scene-composition-create",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "a9b726a752cf3f694baa5933df113e635dff82cd506a7a0e32392b83b9ad24cc"
+        },
+        {
+          "id": "scene-audio-usage",
+          "group": "ui",
+          "status": 0,
+          "logSha256": "1121f8066d7bed382c04c4e9a1c6f7c124905b8381e8383f06455ad16316b689"
+        }
+      ],
+      "stepsOrChecks": 82
+    },
+    "sameBrowserResults": {
+      "source-folder": {
+        "prepared": "84773fe91cc53f91c110881a5c6b9bf8d525d81ab3499c3d6d20064cad8128fd",
+        "checkout": "86dda78a5b7d4b892cf9317305efddbec18e14b6268effecc312e1bd0c0c59a5"
+      },
+      "source-language": {
+        "prepared": "246dc6ea58b64c87e29d2d5c4910b938f3f33b91d4435b9d332a00cc9a3f2605",
+        "checkout": "12c1c0ef65a6b3aac61b9724919011ef2e2d8e15e8f287d5c1686eca1d432f63"
+      },
+      "godot-preview": {
+        "prepared": "d2f9b145b241e151831b1675d1ea4a62366ea764cc17d7bb51ab1982dba8e0e2",
+        "checkout": "ad2e76b4e112881d0fb4a788cf515cbd54a73e8538ca3bc8f70dd9573638ec91"
+      }
+    },
+    "interruptedInteractive": [
+      {
+        "run": "browserCross1",
+        "attempt": "stopped during overlap",
+        "logSha256": "de94bbab5ec76fb1941e679344c92386562084cf967438e06bbc1acc80f10d67",
+        "counted": false
+      },
+      {
+        "run": "browserCourt1",
+        "attempt": "stopped during overlap",
+        "logSha256": "68e096558a1574864baacf5992f18abc12d6623176aa44d98b5fbbf7182c2db6",
+        "counted": false
+      },
+      {
+        "run": "publishCross1",
+        "attempt": "stopped during overlap",
+        "logSha256": "3e74e5d80b15cfc8c3fab2101e1a9e81d6be7bfd9a8923dfd919257d6137e40f",
+        "counted": false
+      },
+      {
+        "run": "publishCourt1",
+        "attempt": "stopped during overlap",
+        "logSha256": "c06d6fc1b8c3a1adf94590b38ac271a842a8c2cfe790ffd80f4e644cfc31eb0d",
+        "counted": false
+      }
+    ],
+    "acceptance": {
+      "runtime": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1455,
+        "bytes": 15074447,
+        "manifestSha256": "034aa0fc7acea7d7bfe52d86943c000d551b585c0bc5310c687c555405dc7db8",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "hostSha256": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+      "runs": {
+        "inlineCross2": {
+          "sha256": "d3beb0873533c6e34d9eb068366ed1453563bd4c065097604a0b68872e02a3f5",
+          "bytes": 2672,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "fileCross2": {
+          "sha256": "5faebda48a17a2c0e30ca2685d8cdc565c60333ae0eed6123741b60067d71b60",
+          "bytes": 2285,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "playCross2": {
+          "sha256": "3439053cb99851617c12462d323bdcdc5fec813c5519bbe7b25b9b44a2c3065f",
+          "bytes": 5241,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "inlineCourt2": {
+          "sha256": "074d94c4ad3f6346071bf2500a3a55851553c2a472be07f4c6693a67ef327d3f",
+          "bytes": 2507,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "fileCourt2": {
+          "sha256": "719efa12424de4f7ff79390988423aaea90dd021666202a03fc4ef6ba960bf8b",
+          "bytes": 2232,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "playCourt2": {
+          "sha256": "f4b216b739e5674dac28e3e1c37bcec249e4fef47c540a0e4f9c66c5e7853684",
+          "bytes": 4376,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "publishCross2": {
+          "sha256": "4905b76e0fafff540caab149ff81585fd6870f6a988875ee06a163ac860b55e4",
+          "bytes": 2866,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "publishCourt2": {
+          "sha256": "35aaf46524f16c8169ffd740d7b70bc6b82185dafbd9319c7ec475923960bcc5",
+          "bytes": 2878,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "ackCross2": {
+          "sha256": "402ac1622114af6a35dcd1cf48afec66f5c7eed7716e5d806f5eb07748c9b995",
+          "bytes": 2868,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "ackCourt2": {
+          "sha256": "6aee7d62b03f316284b975f8efab445c171be6bcfef070985f0d37bdaa82a961",
+          "bytes": 2880,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "playerCross2": {
+          "sha256": "a81e01511c7c4bea32ef63ae192fc3e1e287340958244329af739e9d7b6c3a0e",
+          "bytes": 4560,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "playerCourt2": {
+          "sha256": "fc3f42b1679b9451ed1425ae56af885406c5add5e96e7ee37a11473c533e18d7",
+          "bytes": 4551,
+          "game": "courtyard",
+          "status": "succeeded"
+        },
+        "browserCross2": {
+          "sha256": "c020b6b92ecbee165b5dd1b9b248a00a6cd690a51d22d72f9d7987063d152d4b",
+          "bytes": 37102,
+          "game": "crossing",
+          "status": "succeeded"
+        },
+        "browserCourt2": {
+          "sha256": "51829baca1185b0c12f7f7bbd37e1eb782cb6135c03855b783859bfd3d3b1fe8",
+          "bytes": 35879,
+          "game": "courtyard",
+          "status": "succeeded"
+        }
+      },
+      "recovery": {
+        "publishCross2": {
+          "peakBytes": 1778626560,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 137,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "8006ddb2ee73610e02264a5eb1beae233ad7c5ee96c7e4c81bf069481fe59da8"
+        },
+        "publishCourt2": {
+          "peakBytes": 1700302848,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "befcbf9fc9788864875d4c3549b32dd4561072b94a0e7544696d54c412fc2fd5"
+        },
+        "ackCross2": {
+          "peakBytes": 1646407680,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "1ae98d88585c43cb89d968c7c74421c07233aeacd52a9c6ca90122efcfe941ba"
+        },
+        "ackCourt2": {
+          "peakBytes": 1743343616,
+          "highBytes": 1778384896,
+          "maxBytes": 1845493760,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logSha256": "1a92b566d473fa58f7db0d371004ca789cff54f7cbed6253d8176fa57c667350"
+        }
+      },
+      "attempts": [
+        {
+          "name": "browserCross2",
+          "game": "crossing",
+          "mode": "project-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "72ecdf7b4dd5946239f2492f71ee8444f5bfc326d2c61ae9cc18852d715f836e",
+          "memory": {
+            "peakBytes": 1779154944,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "browserCourt2",
+          "game": "courtyard",
+          "mode": "project-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "e69334238f241f29d1ccc6c240d93673d676893c2f44c9fea42af1e31997301f",
+          "memory": {
+            "peakBytes": 1778909184,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "inlineCross2",
+          "game": "crossing",
+          "mode": "desktop-progress",
+          "option": "inline",
+          "exit": 0,
+          "logSha256": "8df15ff6c8ea02b25e64b57fcc0b4861ed45d2079682111e8d9cb8b030f0f403",
+          "memory": {
+            "peakBytes": 1778860032,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "inlineCourt2",
+          "game": "courtyard",
+          "mode": "desktop-progress",
+          "option": "inline",
+          "exit": 0,
+          "logSha256": "0000980a031406d6928eeee3dc38d641cd0b24db4a2306adb044cf02eb73d788",
+          "memory": {
+            "peakBytes": 1778851840,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "fileCross2",
+          "game": "crossing",
+          "mode": "desktop-progress",
+          "option": "",
+          "exit": 0,
+          "logSha256": "b3b5e25d91b974c67091a0e7eacb8f6c6e2b8aebefd9f6bede0077f1957c50a1",
+          "memory": {
+            "peakBytes": 1577308160,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "fileCourt2",
+          "game": "courtyard",
+          "mode": "desktop-progress",
+          "option": "",
+          "exit": 0,
+          "logSha256": "18704a83cd9541403c0ed3d225c335fb98fe9c2d24cbc455c4d1fcd3c046b9c8",
+          "memory": {
+            "peakBytes": 1617043456,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playCross2",
+          "game": "crossing",
+          "mode": "desktop-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "a3cde84e3b3e1b2506944ac2cdc5a4d5b38e4c4a28735b5c3431c60e39ee36f8",
+          "memory": {
+            "peakBytes": 1727008768,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playCourt2",
+          "game": "courtyard",
+          "mode": "desktop-playtest",
+          "option": "",
+          "exit": 0,
+          "logSha256": "25f2808011104fa58b1adf088f803d5a7dc2ac2b592d04ddc2ae06d875bf44f3",
+          "memory": {
+            "peakBytes": 1702801408,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "publishCross2",
+          "game": "crossing",
+          "mode": "desktop-recovery",
+          "option": "after-temp-sync",
+          "exit": 0,
+          "logSha256": "8006ddb2ee73610e02264a5eb1beae233ad7c5ee96c7e4c81bf069481fe59da8",
+          "memory": {
+            "peakBytes": 1778626560,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "publishCourt2",
+          "game": "courtyard",
+          "mode": "desktop-recovery",
+          "option": "after-temp-sync",
+          "exit": 0,
+          "logSha256": "befcbf9fc9788864875d4c3549b32dd4561072b94a0e7544696d54c412fc2fd5",
+          "memory": {
+            "peakBytes": 1700302848,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "ackCross2",
+          "game": "crossing",
+          "mode": "desktop-recovery",
+          "option": "after-publish",
+          "exit": 0,
+          "logSha256": "1ae98d88585c43cb89d968c7c74421c07233aeacd52a9c6ca90122efcfe941ba",
+          "memory": {
+            "peakBytes": 1646407680,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "ackCourt2",
+          "game": "courtyard",
+          "mode": "desktop-recovery",
+          "option": "after-publish",
+          "exit": 0,
+          "logSha256": "1a92b566d473fa58f7db0d371004ca789cff54f7cbed6253d8176fa57c667350",
+          "memory": {
+            "peakBytes": 1743343616,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playerCross2",
+          "game": "crossing",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 0,
+          "logSha256": "4071ded58eb61c4ef4a7b0d7e3452ecedde2b297b16905bda9ae00d00da84b0e",
+          "memory": {
+            "peakBytes": 1778737152,
+            "oom": 0,
+            "oomKill": 0
+          }
+        },
+        {
+          "name": "playerCourt2",
+          "game": "courtyard",
+          "mode": "desktop-player",
+          "option": "",
+          "exit": 0,
+          "logSha256": "cc74d60b4919366ee3109e16452022928c86e01ba5b6cbc0808bcb02aeabd470",
+          "memory": {
+            "peakBytes": 1778638848,
+            "oom": 0,
+            "oomKill": 0
+          }
+        }
+      ]
+    },
+    "sustained": {
+      "crossing": {
+        "game": "crossing",
+        "finish": {
+          "wall": 1803,
+          "played": 1803,
+          "counts": [
+            1269,
+            3804,
+            3171,
+            0
+          ]
+        },
+        "snapshot": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+        "session": "d3697cde-3f89-4aa8-a5b3-668732555f09",
+        "cycles": 634,
+        "keys": 2537,
+        "readings": 30,
+        "retention": {
+          "limit": 16,
+          "total": 1800,
+          "retained": 16,
+          "dropped": 1784
+        },
+        "pending": {
+          "deliveries": 0,
+          "completions": 0,
+          "audio": 0,
+          "animation": 0
+        },
+        "processMs": 1804333,
+        "memory": {
+          "peakBytes": 1531465728,
+          "oom": 0,
+          "oomKill": 0
+        },
+        "logSha256": "db5fa8f0f6aaaa57229f9db23cc169e5f29213dc0f7feda9be675dda63d1468f",
+        "sourceReportSha256": "0687881b124f5cad4b62fc4ee3ed075d4c044a8eb7bb41fbd628adcc4bb25f60",
+        "receiptSha256": "cfa835043c36c6e7b8fac8be83389a9d7eb90a08a243ccb986c9a6fa5eca4a26",
+        "receiptBytes": 975942
+      },
+      "courtyard": {
+        "game": "courtyard",
+        "finish": {
+          "wall": 1805,
+          "played": 1801,
+          "counts": [
+            838,
+            836,
+            1675,
+            0
+          ]
+        },
+        "snapshot": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+        "session": "5dccdfad-12aa-4c24-97a4-2e5893e3c7de",
+        "cycles": 836,
+        "keys": 2513,
+        "readings": 31,
+        "retention": {
+          "limit": 16,
+          "total": 1803,
+          "retained": 16,
+          "dropped": 1787
+        },
+        "pending": {
+          "deliveries": 0,
+          "completions": 0,
+          "audio": 0,
+          "animation": 0
+        },
+        "processMs": 1806319,
+        "memory": {
+          "peakBytes": 1575227392,
+          "oom": 0,
+          "oomKill": 0
+        },
+        "logSha256": "d76a343098d24a73f9caef25985e79a148841afe7eab69782e2c976968457448",
+        "sourceReportSha256": "cf2653472559f4fac01c41f485221b0d214b77358971e9dcd22e09e7ecc05991",
+        "receiptSha256": "3f7064e6c74ec132c2e85673d89f65e065681128fc09cad97c04159c7e40fae1",
+        "receiptBytes": 946458
+      }
+    },
+    "desktopEmbedding": {
+      "sameTenSavedFiles": true,
+      "successfulProcesses": 4,
+      "inputFixtures": 2,
+      "receipt": "../lese-harness/embedding.json",
+      "sha256": "1c0275a6c68b6a5af54189774774065b6ec2b255d66f83f27ac2d7dac87f6201",
+      "liveProvider": false
+    }
+  },
+  "fieldDesktop": {
+    "runs": {
+      "manualSave": {
+        "format": "viento-field-desktop-check",
+        "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+        "actions": [
+          "import",
+          "select 100",
+          "scope",
+          "observe",
+          "verify",
+          "take",
+          "preview",
+          "apply",
+          "release",
+          "select 125",
+          "reopen",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "36bed13d44881363ca300766e29d24751621dac6f40072ad82fc9dc55f96abc1",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+        },
+        "pastes": {
+          "goal-limit": {
+            "retained": 2049,
+            "limit": 2048,
+            "blocked": true,
+            "focused": true
+          },
+          "reply-limit": {
+            "retained": 8213,
+            "limit": 8192,
+            "blocked": true,
+            "focused": true
+          },
+          "reply-wide": {
+            "retained": 8220,
+            "limit": 8192,
+            "blocked": true,
+            "focused": true
+          }
+        },
+        "visibleStatus": "Property saved.",
+        "changed": [
+          "documents/characters/traveler.md"
+        ],
+        "exit": 0,
+        "receiptSha256": "2ae58185ca8bc5b80923f3b70cf736e439da4c22de09bb379dd5c8d2ab320450",
+        "logSha256": "f9e04faa7f7709398e70f8343cb2af9ab3d98dc33127ef8d3c2a128b16026c94",
+        "screensSha256": {
+          "field": "8fcd08db0f91609933cf323ef46f7f43f84c986bfc9e9364fbf9bf455e392a98",
+          "goal-limit": "7e5dcfba7cec893967e31be307449306a0b749e823fa3a7bc31dbdf158fb3768",
+          "request": "3d77db487a45f8688898939d56a9484124c61adb2083251b6ae28c7192d3d86d",
+          "reply-limit": "0aefe8cef6a41a503f5dd2f6a1d3e575aa99a22ae3b68eb8669bfe839e853078",
+          "reply-wide": "b3b533ac18dcc82bbe4343ec2685e704ebd5a8a8ffbdd4aa24b5201a6ad620c5",
+          "readback": "8856844d1898ae130a626bb2b60eb4f6ff52408ba452fc6029011718a29e292b",
+          "review": "f5e1cf41dd34de66cc7d71615cb1c02d24fa03ad259fe3624b34f675e95e4d7a",
+          "taken": "895ace055c4325290e0f09732e45746268441f4f423ab64cd1e3a18dfdf863fb",
+          "preview": "4378fb0e638283809a078a7e4905375c0630f71a41cedc2db6a3de8ef5760dc9",
+          "status": "61896683bfcfcb580e4b750e0494b9ea43a930cf82c2d8bade6f1fab20ebd9ac",
+          "saved": "e07badcf90ef83f39b5e38ebb469d903c106db32a6044441d2c9c06d9e10f99d",
+          "reopen": "9f0f2232e166fe25675ef50c906b00c642c29d015e98c8b46de2a211f230f342"
+        },
+        "filesIncludingSessionLock": 11
+      },
+      "freshProcess": {
+        "format": "viento-field-desktop-check",
+        "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+        "actions": [
+          "select 125",
+          "fresh process",
+          "cancel",
+          "review 150",
+          "takeover 137",
+          "preview 137",
+          "edit 139 invalidated preview",
+          "no resurrection",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "45435f102f0ef06854defe3fc6e515da3bd04caae77edaafb8ea09c3113f8eb8",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+        },
+        "changed": [],
+        "exit": 0,
+        "receiptSha256": "03341e33a1e7151dfb382d98d2db193363b869894e18823ae0358281c26e1228",
+        "logSha256": "8d995628af580ca8e893ef47bb971d5fc5aa4a913af3ad8614e8a7a9dc892fae",
+        "screensSha256": {
+          "cold": "23e9ab707725b4db52160fc48348f236cb9ab7d9861ef22dc0c88190e74d7305",
+          "human": "29b94ae24ce88cfe1cb7f49f62ce25405741eb74ed655ca341ea9c114f711f72",
+          "human-preview": "b83be00851f5adb84b89ee98dee3fd39c140fe03a0bfcdc7912635ff7d8ae65a",
+          "reset": "a09b43eda81df531273c2839f6b7b26cd41711016551fc1650b15a7c5bc33050"
+        }
+      },
+      "externalEdits": {
+        "format": "viento-field-desktop-check",
+        "archive": "0fc6ea1a939025c8c1b2148f110cdac0c02c291e54b992433a076df1c6b56c65",
+        "actions": [
+          "import",
+          "select 100",
+          "one repair",
+          "review after correction",
+          "external 109",
+          "stale adoption refused",
+          "reselected 109 and previewed 134",
+          "external 111",
+          "stale publish refused and draft retained",
+          "recheck did not overwrite",
+          "declined discard kept 134",
+          "latest 111 visible after discarding trial draft",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "bd3136218c59a54919e4334b583d37eefca5bb0a98691b117caecea333a18302",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "after": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af"
+        },
+        "external": "f7e43b6fb09173a9cfb8e405bd86d7483fcf8b8a42b981f3a22ada29ed1aa0ab",
+        "latest": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af",
+        "changedByStudio": [],
+        "exit": 0,
+        "receiptSha256": "520e2fe41f86714877c0544d47861bb86b19e5a90c7d1ca9d2293a9aea5a570a",
+        "logSha256": "70774052e9a23b71876b2956b87c10e09d0d962c87f9dffc69dae2ab2a925338",
+        "screensSha256": {
+          "field": "65f6b8a06377037926deffbaab25cf2fd5da331812c1ac4a7e20ec956bc5b342",
+          "compiler": "9c4aa899db0be2210b2e97c042d95e50fe92372bbc16c2fbe8769fabd7cbb793",
+          "corrected": "2b0c3862bfff152e67b460015f99e999a0bbe45013b1e681f5731c0e3b733f46",
+          "stale": "8ac43675b2b508c0d39118af09d7bbb711e2990377cd79efd21e8f1956da576b",
+          "conflict": "a2b8482b133a22b2a1b930cf2711dd781af58b0fba901af1e72743caad1b9667",
+          "rechecked": "2d392cec3539a413c5e1b7b6dd8d40d8b485f30031e57db4ede8d32967f82d19"
+        },
+        "filesIncludingSessionLock": 11
+      }
+    },
+    "initialDriverTimeout": {
+      "logSha256": "382e6ef0b02481642376b594810113e0d49ff3c8fa51d8cabb34158336f1a1ce",
+      "screenSha256": "80401e753e216eba68829427dedb7df6ca5d1cd0fb451cade90690f3994bcd0b",
+      "step": "AT-SPI read of visible size feedback"
+    },
+    "frames": 22
+  },
+  "fieldChecks": {
+    "targeted": {
+      "tests": 363,
+      "pass": 363,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 41692.578,
+      "tapSha256": "7141bbab02cf79d8c0da3add4dd6ad083c68ebc6d572f0efe847e3bc7ffdcddb",
+      "orderedTitlesSha256": "f629392f117b1c448d46a165527bfa7e20027cdbef83af675a05f32a308d4207"
+    },
+    "targetedFiles": [
+      "world-browser",
+      "object-projection-ui",
+      "studio-modules-composition",
+      "studio-system-ui",
+      "editor-control-context",
+      "i18n-coverage",
+      "i18n-diagnostics",
+      "i18n",
+      "leselang-property-draft",
+      "leselang-model-port",
+      "leselang-property-harness",
+      "leselang-harness-cli",
+      "leselang-control-session",
+      "leselang-service",
+      "leselang-http",
+      "leselang-transport",
+      "leselang-runtime",
+      "leselang-control",
+      "leselang-control-ui",
+      "leselang-control-manifest",
+      "leselang-scope-registry",
+      "preview-host-environment",
+      "leselang-input-map",
+      "leselang-menu-state-values",
+      "world-commands",
+      "editor-lifecycle",
+      "browser-module-graph",
+      "browser-module-inputs",
+      "project-module-boundaries"
+    ],
+    "replaySha256": "b5f62b2288acff9f70d7cca566f8a91e6ee43847b117b5b4d8de394ed761fa84",
+    "preparedInputs": 1455,
+    "fixtureOnlyFiles": 16,
+    "initialPasteError": {
+      "goalBytesBefore": 2060,
+      "goalBytesAfter": 2048,
+      "programBytesBefore": 8213,
+      "programBytesAfter": 8192,
+      "multibyteReplyBefore": 8220,
+      "multibyteReplyAfter": 0,
+      "logSha256": "57f354ceec6d7615eeedb01b90d6f8276e1946c170d72bf7c45d9ea6d9ec5ced"
+    },
+    "driver": {
+      "replaySha256": "4b28e038a8073243b390846caddafbc9cea33d415b8afe97ad80748f6dcd7234",
+      "casesPerHost": 19,
+      "callsPerHost": 27,
+      "hosts": 2,
+      "network": false
+    },
+    "browsers": {
+      "bounds2": {
+        "sha256": "9824fb87aa3d319c66044d062b3d36152ff2cef828a0d31a6e5aa92a22b005f3",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 1,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 9,
+        "pinned": true,
+        "lostReply": false,
+        "peakBytes": 574627840
+      },
+      "dropped1": {
+        "sha256": "c6f8719cc24fcb0170aa31cbb0f103fd0e63eedd43517b900a82b6614e214076",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 0,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 10,
+        "pinned": false,
+        "lostReply": true,
+        "peakBytes": 410501120
+      },
+      "packaged": {
+        "sha256": "9f49eb37cace1dc56561707ba1d614d1fab47e12e2ad51d74bd110c520883296",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 1,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 9,
+        "pinned": true,
+        "lostReply": false,
+        "peakBytes": 1135411200
+      }
+    }
+  },
+  "architectureBaseline": {
+    "tests": 12045,
+    "pass": 11370,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 675,
+    "todo": 0,
+    "tapSha256": "927d1696992bb923142e0fdacfb8d6df8f1909496baa02f4fdeb73faaf4e2f4b",
+    "testFiles": 1097,
+    "milliseconds": 661769.891101,
+    "versionCheck": true,
+    "syntaxFiles": 2500,
+    "documentApi": true,
+    "conditionalFiles": 163,
+    "distinctSkippedTitles": 666,
+    "source": "0efbac806cd7e6d0d3efadb55959f840877a83bbc5688020d967f25c52c7cb66"
+  }
+}

@@ -1,5 +1,6 @@
 // Real authoring controls, then the same task through Lese's real Rust VM.
 // Only the empty official template is seeded. No authored document is injected.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,9 +24,9 @@ const output = path.resolve(process.env.VIENTO_CREATE_ANIMATION_OUTPUT || `/tmp/
 assert.ok(output.startsWith('/tmp/')); await fs.mkdir(output, { recursive: true }); assert.deepEqual(await fs.readdir(output), []);
 const worker = await getLeselangTool(); assert.equal(worker.available, true, 'Explicitly prepare the real native Lese worker.');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex'), json = value => JSON.stringify(value, null, 2) + '\n';
-const sources = ['engine/scene-behavior-create-animation.mjs', 'engine/leselang-control.mjs', 'scripts/lib/leselang-service.mjs', 'scripts/lib/doc-api-service.mjs',
+const sources = editorHostInputs(['engine/scene-behavior-create-animation.mjs', 'engine/leselang-control.mjs', 'scripts/lib/leselang-service.mjs', 'scripts/lib/doc-api-service.mjs',
   'web/modules/app-scene-behavior-create-animation.js', 'web/modules/app-scene-behavior-create.js', 'web/modules/app-project-build.js', 'web/modules/app-runtime.js',
-  'web/modules/app-leselang-control.js', 'web/scene-behavior-create.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-behavior-create-animation-smoke.mjs'];
+  'web/modules/app-leselang-control.js', 'web/scene-behavior-create.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-behavior-create-animation-smoke.mjs']);
 const fingerprints = async root => {
   const result = {};
   for (const entry of await fs.readdir(root, { recursive: true, withFileTypes: true })) if (entry.isFile()) {

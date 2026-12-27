@@ -5,9 +5,12 @@ import { createDocumentStore } from '../../engine/document-store.mjs';
 import { getCreatePathError, API_ERRORS } from '../../engine/document-contract.mjs';
 import { canonicalJson, createWorldProjection } from '../../engine/world-projection.mjs';
 import { inspectProjectAssembly, validateProjectAssemblyDependencies } from '../../engine/project-assembly.mjs';
+import { collectInputUsage } from '../../engine/project-input-references.mjs';
+import { captureInputImpactRequest } from '../../engine/assembly-input-impact.mjs';
+import { createProjectAssemblyPlan } from '../../engine/project-assembly-plan.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { inspectProjectInputMap } from '../../engine/project-input-map.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
 
@@ -48,7 +51,7 @@ function captureSave(raw) {
 export function createProjectAssemblyDocumentService(root, { onWrite = () => {}, beforePublish = () => {} } = {}) {
   async function list() {
     const observed = await readWorldSnapshot(root), source = observed.source;
-    return { ...identity(observed), scenes: source.documents.flatMap(document => {
+    return { ...identity(observed), inputInspection: true, scenes: source.documents.flatMap(document => {
       const value = sceneValue(document); return value ? [{ id: document.record.id, path: document.sourcePath, title: value.title || path.basename(document.sourcePath), version: document.sourceRevision }] : [];
     }), inputMaps: source.documents.flatMap(document => {
       if (!document.record || !document.sourceRevision || !document.sourcePath.toLowerCase().endsWith('.json')) return [];
@@ -63,6 +66,36 @@ export function createProjectAssemblyDocumentService(root, { onWrite = () => {},
     const observed = await readWorldSnapshot(root), document = observed.source.documents.find(item => item.record?.id === documentId);
     if (!document || !inspectProjectAssembly(document.content).recognized) throw fail('project_assembly_document_missing', 'The registered assembly source is unavailable.', 404);
     return documentView(observed, document, true);
+  }
+  // Capture a pure comparison against the same saved assembly and input
+  // versions used by the editor. No build, tool probe or author write.
+  async function inspectInputs(raw) {
+    let request;
+    try { request = captureInputImpactRequest(raw); }
+    catch { throw fail('project_assembly_document_request', 'Invalid input map review request.'); }
+    const observed = await readWorldSnapshot(root);
+    const { worldId, baseRevision } = identity(observed);
+    const { documentId, expectedVersion, inputMapId } = request;
+    const byId = id => observed.source.documents.find(item => item.record?.id === id);
+    const document = byId(documentId);
+    if (worldId !== request.worldId || baseRevision !== request.baseRevision || document?.sourceRevision !== expectedVersion) throw conflict();
+    const assembly = documentView(observed, document, true);
+    if (!assembly.valid || (assembly.definition.inputMapId ?? null) === inputMapId) {
+      throw fail('project_assembly_input_unavailable', 'Choose a different input layout for a valid saved assembly.', 422);
+    }
+    function input(id) {
+      if (!id) return null;
+      const item = byId(id);
+      if (!item?.sourceRevision || !/\.json$/i.test(item.sourcePath)) throw conflict();
+      let actions;
+      try { actions = inspectProjectInputMap(item.content).actions; } catch { throw conflict(); }
+      return { id, path: item.sourcePath, version: item.sourceRevision, actions };
+    }
+    const previous = input(assembly.definition.inputMapId), next = input(inputMapId);
+    const review = createProjectAssemblyPlan(observed, documentId);
+    // Invalid scene plans cannot prove the absence of action references.
+    const usage = review.ok ? collectInputUsage(review.plan.scenes, previous, next) : null;
+    return { request, previous, next, usage };
   }
   async function save(raw) {
     const { input, updating } = captureSave(raw), checked = inspectProjectAssembly(input.content);
@@ -115,5 +148,5 @@ export function createProjectAssemblyDocumentService(root, { onWrite = () => {},
     if (!saved || saved.content !== input.content) throw fail('project_assembly_document_result_unknown', 'The saved assembly could not be confirmed; read the project before retrying.', 409);
     return documentView(next, saved, true);
   }
-  return Object.freeze({ list, load, save });
+  return Object.freeze({ list, load, inspectInputs, save });
 }

@@ -1,5 +1,6 @@
 // Real HTTP editor and Studio composition root in a disposable drama workspace.
 // VIENTO_STUDIO_SYSTEM_OUTPUT must be a new empty evidence directory.
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -35,7 +36,7 @@ const reviewed = ['scripts/tests/studio-system-smoke.mjs', 'engine/studio-module
   'web/modules/app-editor-view.js', 'web/modules/app-editor-events.js', 'web/modules/app-studio-assembly.js',
   'web/modules/document-type-choices.js', 'web/modules/app-scene-composition-create.js', 'engine/scene-composition-create.mjs',
   'web/modules/app-runtime.js', 'web/app.js', 'web/modules/app-media-editor.js', 'web/modules/app-export.js', 'web/i18n/settings.js'];
-report.sources = Object.fromEntries(await Promise.all(reviewed.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
+report.sources = await browserSourceHashes('editor', reviewed, hash);
 let socket, captureFailure;
 const wait = async (check, label) => { for (let attempt = 0; attempt < 450; attempt++) { if (await check()) return; await delay(100); } throw new Error(`Timed out: ${label}`); };
 try {
@@ -218,6 +219,7 @@ try {
   assert.deepEqual(saved.find(item => item.id === objectId), registrations.find(item => item.id === objectId));
   assert.equal(await readSource(), proseBeforeRecipe); assert.deepEqual(report.errors, []);
   report.steps.push('In the same drama workspace with export disabled, the recipe type starts empty despite a scene type. Review requires an explicit choice. Selecting document hands the reviewed JSON to an unsaved draft. Ordinary Save registers that exact recipe and preserves the existing play text and registration.');
+  assert.deepEqual(await browserSourceHashes('editor', reviewed, hash), report.sources);
   report.modules = [...new Set(report.modules)].sort(); report.status = 'passed';
 } catch (error) {
   await captureFailure?.().catch(() => {}); report.status = 'failed'; report.failure = String(error.stack || error); process.exitCode = 1;

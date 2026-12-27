@@ -2,11 +2,13 @@
 // opt-in flow needs a trusted TypeScript library and a native Lese worker.
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { sourceCommand } from '../source-folder.mjs';
-import { previewCommand } from '../godot-preview.mjs';
+import { editorSmokeHost } from './helpers/prepared-editor-runtime.mjs';
 import { sourceFixture } from './helpers/source-folder.mjs';
 import { wait, viewer } from './helpers/source-browser.mjs';
 
+const editor = await editorSmokeHost();
+const { sourceCommand } = await editor.service(new URL('../source-folder.mjs', import.meta.url));
+const { previewCommand } = await editor.service(new URL('../godot-preview.mjs', import.meta.url));
 const cleanup = [], errors = [];
 async function smoke() {
   assert.ok(process.env.VIENTO_TYPESCRIPT_LIB);
@@ -162,6 +164,30 @@ async function smoke() {
       if (worker === undefined) delete process.env.VIENTO_LESELANG_WORKER;
       else process.env.VIENTO_LESELANG_WORKER = worker;
     }
+    // Simulate an external editor replacing the saved source between the
+    // explicit review and confirmation of a verified Lese formatting draft.
+    await action('format');
+    await ready('#leseFormat');
+    await click('#leseFormat');
+    await ready('#undoReplace');
+    await position('🚉', 2);
+    await call('Input.insertText', { text: '北風' });
+    const draft = await value();
+    assert.equal(draft, saved.slice(1).replaceAll('\r\n', '\n').replace('🚉', '北風'));
+    await click('#reviewEdit');
+    await ready('#confirmSave');
+    const external = '\ufeff{"score":2,"name":"station"}\r\n';
+    await f.write('project/levels.json', external);
+    await click('#confirmSave');
+    await ready('#compareSource');
+    assert.equal(await value(), draft);
+    assert.equal(await f.read('project/levels.json'), external);
+    assert.ok(await evaluate('document.querySelector("#editState").classList.contains("is-unsaved")'));
+    await captured('conflict');
+    await click('#refresh');
+    await click('#discardConfirm');
+    await ready('#startEdit');
+    assert.equal(await f.read('project/levels.json'), external);
     await f.write('demo/project.godot', 'config_version=5\n[application]\nconfig/name="Station"\nrun/main_scene="res://main.tscn"\n');
     await f.write('demo/main.tscn', '[gd_scene format=3]\n[node name="Station" type="Node"]');
     await f.write('demo/main.gd', 'extends Node\nfunc _ready():\n    proceed()\n');
@@ -182,9 +208,9 @@ async function smoke() {
     assert.ok(await evaluate('document.querySelector("#startEdit").hidden'));
     await captured('declarations');
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ browser: (await call('Browser.getVersion')).product,
+    console.log(JSON.stringify({ ...await editor.verified(), browser: (await call('Browser.getVersion')).product,
       definition: true, caretMoved: true, cancel: true, dirtyDependency: true, diagnosticRange: true, undoDraft: true, stale: true,
-      locales: ['en', 'ja', 'zh-CN'], verifiedProposal: true, absentWorker: true, reviewedSave: true, restoredBytes: true, readOnlyGodot: true }));
+      locales: ['en', 'ja', 'zh-CN'], verifiedProposal: true, absentWorker: true, reviewedSave: true, restoredBytes: true, staleSaveRefused: true, draftRetained: true, readOnlyGodot: true }));
   } catch (error) {
     console.error(await evaluate('["path","languageStatus","languageRows","editMessage","error"].map(id=>document.getElementById(id)?.textContent?.slice(0,100))').catch(() => []), errors);
     await captured('error').catch(() => {});

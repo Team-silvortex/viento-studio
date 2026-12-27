@@ -2,7 +2,7 @@
 // The World reader observes document bytes/metadata; this service never reads
 // audio bytes, interprets scripts or requires executable scene dependencies.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureSceneAudioUsageDirectory } from '../../engine/scene-audio-usage.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { normalizeSourcePath } from '../../engine/source-path.mjs';
@@ -27,11 +27,11 @@ function requestScene(input) {
     return descriptor.value;
   } catch { fail('invalid'); }
 }
-export function createSceneAudioUsageService(root) {
+export function createSceneAudioUsageService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sceneObjectId = requestScene(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

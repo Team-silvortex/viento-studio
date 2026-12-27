@@ -7,6 +7,7 @@ import { deferred } from './editor-harness.mjs';
 import { animationPureFixture, id, revision } from './helpers/world-animation-create-pure-fixture.mjs';
 import { createSceneAnimationCreationDraft } from '../../engine/scene-animation-create-plan.mjs';
 import { captureSceneAnimationCreationContext, createSceneAnimationCreationRequest, validateSceneAnimationCreationResult, confirmSceneAnimationCreation } from '../../engine/scene-animation-creation-contract.mjs';
+import { animationTrackChoices, newAnimationTrack } from '../../web/modules/scene-animation-create-tracks.js';
 import en from '../../web/i18n/en.js';
 import ja from '../../web/i18n/ja.js';
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -17,6 +18,7 @@ async function harness(options = {}) {
   const context = { editable:true, dirty:false, creating:false, busy:false, visible:true, sceneId:fixture.context.scene.objectId, session:'one', sourceToken:'source-one', ...options.context };
   const requests = [], reads = [], applied = [], opened = [], busy = [], languages = [];
   const h = await dialogHarness('app-scene-animation-create', { crypto: { subtle:webcrypto.subtle, randomUUID:() => { uuidCount++; return id(100 + uuidCount); } },
+    animationTrackChoices, newAnimationTrack,
     createSceneAnimationCreationDraft:bridge(createSceneAnimationCreationDraft), captureSceneAnimationCreationContext:bridge(captureSceneAnimationCreationContext),
     createSceneAnimationCreationRequest:bridge(createSceneAnimationCreationRequest), validateSceneAnimationCreationResult:bridge(validateSceneAnimationCreationResult), confirmSceneAnimationCreation:bridge(confirmSceneAnimationCreation),
     t:(key,...args) => (locale === 'en' ? en[key] || key : locale === 'ja' ? ja[key] || key : key).replace(/\{(\d+)\}/g, (_,i) => String(args[i])), onLanguageChange:fn => languages.push(fn) });
@@ -170,4 +172,154 @@ test('closing an uncertain save then reopening a confirmed commit offers navigat
  assert.match(h.el('Status').textContent,/尚未确认/);h.click('Cancel');assert.equal(h.el('Dialog').open,false);const allocated=h.uuidCount();await h.markCreated(pending.request);
  await h.open();assert.equal(h.uuidCount(),allocated);assert.equal(h.requests.length,2);assert.equal(h.el('Fields').hidden,true);assert.equal(h.el('Open').disabled,false);
  h.click('Open');await settle();assert.equal(h.opened[0][0],pending.request.sourcePath);assert.equal(h.requests.length,2);assert.equal(h.el('Dialog').open,false);
+});
+
+
+test('select, copy and add tracks, then submit one exact reviewed multi-track creation', async () => {
+  const h = await harness();
+  await h.open();
+  const [left, right] = h.getCatalog().targets;
+  assert.equal(h.el('Remove').disabled, true);
+  assert.equal(h.el('CopyTarget').value, right.instanceId);
+  h.set('Property', 'rotation2d', 'change');
+  h.set('EndX', '360'); h.set('Duration', '2.5'); h.set('Loop', 'true', 'change');
+  h.click('Copy');
+  assert.equal(h.el('Instance').value, right.instanceId);
+  assert.equal(h.el('Copy').disabled, true);
+  assert.equal(h.el('EndX').value, '360');
+  h.click('Add');
+  assert.equal(h.el('Property').value, 'offset2d');
+  assert.equal(h.el('Instance').value, right.instanceId);
+  h.set('EndX', '4'); h.set('EndY', '-9.5');
+  h.click('Up');
+  assert.equal(h.el('Track').value, id(104));
+  assert.equal(h.el('Dialog').dataset.dirty, 'true');
+  assert.equal(h.requests.length, 0);
+  await h.review();
+  const request = h.requests[0].request, doc = JSON.parse(request.content);
+  assert.equal(doc.durationSeconds, 2.5); assert.equal(doc.loop, true);
+  assert.deepEqual(doc.tracks.map(t => [t.id, t.property, t.instanceId, t.keyframes[1].value]), [
+    [id(102), 'rotation2d', left.instanceId, 360],
+    [id(104), 'offset2d', right.instanceId, [4, -9.5]],
+    [id(103), 'rotation2d', right.instanceId, 360],
+  ]);
+  h.set('Track', id(102), 'change');
+  h.language('ja');
+  assert.equal(h.el('Instance').value, left.instanceId);
+  assert.equal(h.el('Save').disabled, false);
+  assert.equal(h.el('SourceText').textContent, request.content);
+  h.click('Save'); h.click('Save'); h.click('Add'); h.click('Remove');
+  await settle();
+  assert.equal(h.requests.length, 2);
+  const write = h.requests[1];
+  assert.deepEqual(write.request, { ...request, mode: 'apply' });
+  write.resolve(await h.markCreated(write.request));
+  await settle();
+  assert.equal(h.applied.length, 1);
+  assert.equal(h.el('Fields').hidden, true);
+  assert.equal(h.getCatalog().manifest.trackCount, 3);
+  assert.equal(h.uuidCount(), 4);
+});
+
+test('copy destinations and incomplete numbers survive selection, conflicts and target refresh', async () => {
+  const h = await harness();
+  await h.open();
+  const [left, right] = h.getCatalog().targets;
+  h.set('EndX', '-'); h.click('Copy'); h.set('EndX', '44');
+  h.click('Check'); await settle();
+  assert.equal(h.requests.length, 0);
+  assert.match(h.el('Details').textContent, /1/);
+  h.set('Track', id(102), 'change'); assert.equal(h.el('EndX').value, '-');
+  h.set('EndX', '8'); h.set('Instance', right.instanceId, 'change');
+  assert.equal(h.el('Check').disabled, true);
+  assert.match(h.el('TrackIssue').textContent, /1.*2/);
+  h.click('Check'); assert.equal(h.requests.length, 0);
+  h.set('Instance', left.instanceId, 'change');
+  assert.equal(h.el('TrackIssue').hidden, true);
+  await h.review();
+  const initial = h.getCatalog(), reduced = h.getCatalog();
+  reduced.targets = [left]; h.setCatalog(reduced);
+  h.click('Refresh'); await settle();
+  assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('Check').disabled, true);
+  assert.match(h.el('TrackIssue').textContent, /2/);
+  h.set('Track', id(103), 'change');
+  assert.equal(h.el('EndX').value, '44'); assert.equal(h.el('Instance').value, right.instanceId);
+  h.setCatalog(initial); h.click('Refresh'); await settle();
+  assert.equal(h.el('Check').disabled, false);
+  assert.equal(h.el('Save').disabled, true);
+  await h.review();
+  assert.equal(h.requests[1].request.content, h.requests[0].request.content);
+  h.click('Remove'); assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('TrackField').hidden, true); assert.equal(h.el('EndX').value, '8');
+  assert.equal(h.el('CopyTarget').value, right.instanceId);
+});
+
+test('a competing animation keeps every unsaved setting read-only until the user discards it', async () => {
+  const h = await harness();
+  await h.open();
+  h.set('Path', 'documents/animations/local.json');
+  h.set('EndX', '-'); h.click('Copy'); h.set('EndY', '17.50');
+  const empty = h.getCatalog();
+  await h.markCreated(h.fixture.request); h.click('Refresh'); await settle();
+  assert.equal(h.el('Dialog').dataset.dirty, 'true');
+  assert.equal(h.el('Retained').hidden, false);
+  const view = () => JSON.parse(h.el('RetainedText').value);
+  assert.deepEqual(view().tracks.map(row => [row.trackId, row.EndX, row.EndY]), [[id(102), '-', '0'], [id(103), '-', '17.50']]);
+  assert.equal(view().Path, 'documents/animations/local.json');
+  h.click('SelectDraft'); assert.equal(h.el('RetainedText').selectionStart, 0);
+  assert.equal(h.el('RetainedText').selectionEnd, h.el('RetainedText').value.length);
+  const before = view();
+  h.language('ja'); h.runtime.window.confirm = () => false;
+  h.click('Open'); h.click('Cancel'); h.click('Discard'); h.click('Save'); await settle();
+  assert.equal(h.el('Dialog').open, true); assert.deepEqual(view(), before);
+  assert.equal(h.opened.length, 0); assert.equal(h.requests.length, 0);
+  h.setCatalog(empty); h.click('Refresh'); await settle();
+  assert.equal(h.el('EndY').value, '17.50'); assert.equal(h.el('RetainedText').value, '');
+  assert.equal(h.el('Save').disabled, true);
+  await h.markCreated(h.fixture.request); h.click('Refresh'); await settle();
+  h.runtime.window.confirm = () => true; h.click('Discard');
+  assert.equal(h.el('Dialog').dataset.dirty, 'false');
+  assert.equal(h.el('Retained').hidden, true); assert.equal(h.el('RetainedText').value, '');
+  h.click('Open'); await settle(); assert.equal(h.opened.length, 1);
+  assert.equal(h.requests.length, 0); assert.equal(h.uuidCount(), 3);
+});
+
+test('pending multi-track creation can only reconcile against its exact closure after losing the reply', async () => {
+  const h = await harness();
+  await h.open(); h.set('Property', 'rotation2d', 'change'); h.set('EndX', '360'); h.click('Copy');
+  await h.review(); h.click('Save'); await settle();
+  const write = h.requests.at(-1);
+  write.reject(Error('reply lost')); await settle();
+  await h.markCreated(h.fixture.request); h.click('Refresh'); await settle();
+  assert.equal(h.el('Discard').hidden, true);
+  assert.equal(JSON.parse(h.el('RetainedText').value).tracks.length, 2);
+  h.click('Discard'); h.click('Open'); h.click('Save'); await settle();
+  assert.equal(h.opened.length, 0); assert.equal(h.applied.length, 0); assert.equal(h.requests.length, 2);
+  await h.markCreated(write.request); h.click('Refresh'); await settle();
+  assert.equal(h.el('Open').disabled, false); assert.equal(h.el('RetainedText').value, '');
+  assert.equal(h.applied.length, 1); assert.equal(h.applied[0][1].reconciled, true);
+  assert.equal(h.requests.length, 2);
+});
+
+test('explicit copy selection wins and creation stops at 32 distinct tracks before issuing a request', async () => {
+  const h = await harness();
+  const catalog = h.getCatalog();
+  catalog.targets = Array.from({ length: 9 }, (_, index) => ({ ...catalog.targets[0], instanceId: id(300 + index) }));
+  h.setCatalog(catalog); await h.open();
+  assert.equal(h.el('CopyTarget').value, id(301));
+  h.set('CopyTarget', id(307), 'change'); h.click('Copy');
+  assert.equal(h.el('Instance').value, id(307));
+  for (let index = 2; index < 32; index++) h.click('Add');
+  assert.equal(h.el('Copy').disabled, true); assert.equal(h.el('Add').disabled, true);
+  h.click('Add'); h.click('Copy');
+  assert.equal(h.uuidCount(), 33);
+  h.click('Check'); await settle();
+  assert.equal(h.requests.length, 1);
+  const tracks = JSON.parse(h.requests[0].request.content).tracks;
+  assert.equal(tracks.length, 32);
+  assert.equal(new Set(tracks.map(row => row.instanceId + row.property)).size, 32);
+  h.requests[0].reject(Error('preview rejected')); await settle();
+  h.click('Refresh'); await settle(); h.click('Remove');
+  assert.equal(h.el('Add').disabled, false); assert.equal(h.el('Save').disabled, true);
 });

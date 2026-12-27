@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import { editorHarness } from './editor-harness.mjs';
 import { planSourceReplacement } from '../../engine/source-search.mjs';
 
@@ -15,15 +14,18 @@ const applyNativeResult = (h, query, replacement, all = true) => {
 
 test('source search and diagnostics observe ordinary edits and reloads through independent controllers', async () => {
   const writes = [], h = await editorHarness({ writeDoc: async value => { writes.push(value); return { version: '2' }; } });
-  h.begin('one one\n', '1'); h.runtime.__refreshes = [];
-  vm.runInContext('sourceSearchController={refresh(){__refreshes.push("search")}};sourceDiagnosticController={refresh(){__refreshes.push("diagnostic")}};', h.runtime);
+  h.begin('one one\n', '1'); const refreshes = [];
+  h.bindPage({
+    setupSourceSearch: () => ({ refresh() { refreshes.push('search'); } }),
+    setupSourceDiagnostic: () => ({ refresh() { refreshes.push('diagnostic'); } }),
+  });
   const token = h.runtime.sourceEditorContext().sourceToken;
   applyNativeResult(h, 'one', 'two');
-  assert.deepEqual([...h.runtime.__refreshes], ['diagnostic', 'search']);
+  assert.deepEqual(refreshes, ['diagnostic', 'search']);
   assert.equal(h.runtime.sourceEditorContext().sourceToken, token);
   assert.equal(h.state.editHasUnsavedChanges, true); assert.deepEqual(writes, []);
-  h.runtime.__refreshes = []; h.runtime.setSourceEditorContent('other source\n');
-  assert.deepEqual([...h.runtime.__refreshes], ['diagnostic', 'search']);
+  refreshes.length = 0; h.runtime.setSourceEditorContent('other source\n');
+  assert.deepEqual(refreshes, ['diagnostic', 'search']);
   assert.notEqual(h.runtime.sourceEditorContext().sourceToken, token);
 });
 

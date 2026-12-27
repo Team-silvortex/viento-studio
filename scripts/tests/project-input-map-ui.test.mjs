@@ -65,7 +65,10 @@ test('explicit create uses create context even when the current ordinary documen
  const h=await harness('edit'),created=[],cancelled=[];
  assert.equal(h.controller.openCreate({onCreated:receipt=>{assert.equal(h.el('Dialog').open,false);created.push(receipt);},onCancel:()=>cancelled.push(true)}),true);
  assert.equal(h.el('Name').value,'move_left');assert.equal(h.el('Path').value,'documents/input/input-map.json');assert.equal(h.el('CreateFields').hidden,false);
+ assert.equal(h.el('EditSource').hidden,true);assert.equal(h.el('SourcePath').textContent,'');
+ assert.equal(h.el('Path').disabled,false);assert.equal(h.el('Type').disabled,false);
  h.set('Name','pause');h.set('Path','documents/input/new-map.json');h.click('Check');assert.equal(h.el('Before').textContent,'');assert.equal(h.writes.length,0);
+ assert.equal(h.el('Prior').hidden,true);assert.ok(h.document.activeElement===h.el('ReviewTitle'));
  h.click('Apply');assert.equal(h.writes.length,1);assert.equal(h.writes[0].mode,'create');assert.equal(h.writes[0].token,'create:one');assert.equal(h.writes[0].before,'');assert.equal(h.writes[0].sourcePath,'documents/input/new-map.json');assert.equal(h.writes[0].documentType,'document');
  assert.equal(created.length,1);assert.equal(created[0],h.receipts[0]);assert.equal(typeof created[0].focus,'function');assert.equal(cancelled.length,0);h.el('Apply').dispatch('click');h.el('Cancel').dispatch('click');assert.equal(created.length,1);assert.equal(cancelled.length,0);
  assert.ok(h.contextRequests.some(request=>request?.create===true));assert.equal(h.context.content.includes('jump'),true);assert.equal(h.context.path,'documents/input/map.json');
@@ -115,4 +118,122 @@ test('declined draft retains typed input and can be checked again without notify
  let accept=false;const h=await harness('edit',{applyDraft:proposal=>accept?{applied:true,content:proposal.content,sourcePath:proposal.sourcePath}:{applied:false}});let created=0,cancelled=0;
  assert.equal(h.controller.openCreate({onCreated:()=>created++,onCancel:()=>cancelled++}),true);h.set('Name','pause');h.click('Check');h.click('Apply');assert.equal(created,0);assert.equal(cancelled,0);assert.equal(h.el('Dialog').open,true);assert.equal(h.el('Name').value,'pause');assert.equal(h.el('Apply').disabled,true);
  accept=true;h.click('Check');h.click('Apply');assert.equal(created,1);assert.equal(cancelled,0);assert.equal(h.el('Dialog').open,false);
+});
+
+test('replace a selected key in place, warn about shared actions, review exact source and keep the same action', async () => {
+ const h = await harness('edit');
+ const raw = '\uFEFF{\r\n "format":"viento-input-map","schemaVersion":1e0,"actions":[{"keys":["Space", "\\u004beyA"],"name":"jump"}, {"name":"dash","keys":["KeyC"]}]}\r\n';
+ h.context.content = raw;
+ assert.ok(h.controller.open());
+ h.set('Keys','KeyA','change'); h.set('KeyChoice','KeyC','change');
+ assert.match(h.el('KeyUsage').textContent,/dash/);
+ assert.match(h.el('ReplaceKey').textContent,/KeyA/);
+ h.click('Check');assert.equal(h.el('Apply').disabled,false);
+ h.click('ReplaceKey');
+ assert.equal(h.el('Apply').disabled, true);
+ assert.equal(h.el('Keys').value, 'KeyC');assert.equal(h.el('Name').value, 'jump');
+ assert.ok(h.el('Keys') === h.document.activeElement);
+ assert.equal(h.el('ReplaceKey').disabled,true);assert.equal(h.el('AddKey').disabled,true);
+ h.set('KeyChoice','Space','change');assert.equal(h.el('ReplaceKey').disabled,true);
+ h.click('ReplaceKey');h.click('Check');
+ const after = raw.replace('"\\u004beyA"', '"KeyC"');
+ assert.equal(h.el('Before').textContent,raw);assert.equal(h.el('After').textContent,after);
+ assert.equal(h.writes.length,0);h.click('Apply');
+ assert.equal(h.writes.length,1);assert.equal(h.writes[0].content,after);
+});
+
+test('replacement works with a single key and a full action, then stale sessions cannot edit or apply', async () => {
+ for (const size of [1,16]) {
+  const h = await harness('edit'), model = JSON.parse(h.context.content);
+  model.actions[0].keys = PROJECT_INPUT_MAP_KEYS.slice(0,size);h.context.content=JSON.stringify(model);
+  h.controller.open();h.set('KeyChoice','Tab','change');
+  assert.equal(h.el('RemoveKey').disabled,size===1);
+  assert.equal(h.el('AddKey').disabled,size===16);
+  assert.equal(h.el('ReplaceKey').disabled,false);h.click('ReplaceKey');
+  assert.equal(h.el('Keys').children.length,size);assert.equal(h.el('Keys').value,'Tab');
+  h.set('KeyChoice','Space','change');h.click('Check');h.context.token='other';h.controller.refresh();
+  assert.equal(h.el('ReplaceKey').disabled,true);assert.equal(h.el('Apply').disabled,true);
+  h.click('ReplaceKey');h.click('Apply');assert.equal(h.writes.length,0);assert.equal(h.el('Keys').value,'Tab');
+ }
+});
+
+
+test('a diagnostic fills only the current saved layout and can be discarded or changed before review', async () => {
+ const h=await harness('edit');
+ const hint={ token:h.context.token,path:h.context.path,actionName:'save_checkpoint',key:'KeyS' };
+ for(const patch of [{ token:'other' },{ path:'else.json' },{ key:'Space' },{ key:'KeyA' },{ key:null },
+   { actionName:'jump' },{ actionName:'ui_cancel' }]) {
+   assert.equal(h.controller.openMissing({...hint,...patch}),false);
+   assert.equal(h.el('Dialog').open,false);
+ }
+ assert.equal(h.controller.openMissing(hint),true);
+ assert.equal(h.el('Name').value,hint.actionName);
+ assert.equal(h.el('KeyChoice').value,hint.key);
+ assert.equal(h.el('EditSource').hidden,false);assert.equal(h.el('SourcePath').textContent,h.context.path);
+ assert.equal(h.el('Path').disabled,true);assert.equal(h.el('Type').disabled,true);
+ assert.equal(h.el('Keys').value,hint.key);
+ assert.equal(h.el('Dialog').dataset.dirty,'true');
+ assert.equal(h.el('Apply').disabled,true);
+ assert.equal(h.el('CheckpointWarning').hidden,true);
+ h.runtime.window.confirm=()=>false;
+ h.click('Close');assert.equal(h.el('Dialog').open,true);
+ h.runtime.window.confirm=()=>true;
+ h.click('Close');assert.equal(h.el('Dialog').open,false);
+ assert.equal(h.writes.length,0);
+ assert.equal(h.controller.openMissing(hint),true);
+ h.set('KeyChoice','Space','change');h.click('AddKey');
+ assert.equal(h.el('CheckpointWarning').hidden,false);
+ assert.match(h.el('CheckpointWarning').textContent,/检查点/);
+ h.click('Check');assert.equal(h.el('Apply').disabled,false);
+ h.set('Keys','Space','change');h.click('RemoveKey');
+ assert.equal(h.el('CheckpointWarning').hidden,true);
+ assert.equal(h.el('Apply').disabled,true);
+ h.el('Review').open=false;
+ h.click('Check');assert.equal(h.el('Before').textContent,h.context.content);
+ assert.equal(h.el('Review').open,true);assert.equal(h.el('Prior').hidden,false);
+ assert.ok(h.document.activeElement===h.el('ReviewTitle'));
+ h.context.token='new';h.click('Apply');assert.equal(h.writes.length,0);
+ h.controller.dispose();
+ assert.equal(h.controller.openMissing({...hint,token:'new'}),false);
+});
+
+test('the missing action can be rebound in the same form and only the reviewed draft is handed to the editor', async () => {
+ const h=await harness('edit');
+ const hint={token:h.context.token,path:h.context.path,actionName:'continue_checkpoint',key:'KeyC'};
+ assert.equal(h.controller.openMissing(hint),true);
+ h.set('KeyChoice','KeyQ','change');h.click('ReplaceKey');
+ h.click('Check');h.click('Apply');h.click('Apply');
+ assert.equal(h.writes.length,1);assert.equal(h.writes[0].before,h.context.content);
+ assert.deepEqual(JSON.parse(h.writes[0].content).actions,[{name:'jump',keys:['Space']},{name:'continue_checkpoint',keys:['KeyQ']}]);
+ assert.equal(h.writes[0].sourcePath,h.context.path);
+});
+
+
+test('freeing a secondary key is a discardable draft for the exact competing assignment',async()=>{
+ const h=await harness('edit');
+ const layout={format:'viento-input-map',schemaVersion:1,actions:[
+   { name:'save_checkpoint',keys:['KeyS'] }, { name:'pause',keys:['KeyP','KeyS'] }]};
+ h.context.content=JSON.stringify(layout);
+ const hint={token:h.context.token,path:h.context.path,actionName:'pause',key:'KeyS',checkpointAction:'save_checkpoint'};
+ for(const patch of [{token:'other'},{path:'elsewhere.json'},{key:'KeyP'}, {actionName:'save_checkpoint'},
+   {checkpointAction:'pause'},{checkpointAction:'continue_checkpoint'}]) {
+   assert.equal(h.controller.openRemoval({...hint,...patch}),false);assert.equal(h.el('Dialog').open,false);
+ }
+ assert.equal(h.controller.openRemoval(hint),true);
+ assert.equal(h.el('Name').value,'pause');assert.equal(h.el('Keys').value,'KeyP');
+ assert.equal(h.el('CheckpointWarning').hidden,true);
+ assert.equal(h.el('Apply').disabled,true);assert.equal(h.el('Dialog').dataset.dirty,'true');
+ h.runtime.window.confirm=()=>false;h.click('Cancel');assert.equal(h.el('Dialog').open,true);
+ h.runtime.window.confirm=()=>true;h.click('Close');assert.equal(h.writes.length,0);
+ assert.equal(h.controller.openRemoval(hint),true);h.click('Check');
+ assert.equal(h.el('Before').textContent,JSON.stringify(layout));
+ const after=copy(layout);after.actions[1].keys.pop();
+ assert.equal(h.el('After').textContent,JSON.stringify(after));
+ h.click('Apply');h.click('Apply');assert.equal(h.writes.length,1);
+ assert.equal(h.writes[0].content,JSON.stringify(after));
+ for(const keys of [['KeyS','KeyP'],['KeyS']]){
+   layout.actions[1].keys=keys;
+   h.context.content=JSON.stringify(layout);
+   assert.equal(h.controller.openRemoval(hint),false);
+ }
 });

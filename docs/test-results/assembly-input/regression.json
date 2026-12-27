@@ -1,0 +1,133 @@
+{
+  "groupsOverlap": true,
+  "groups": [
+    {
+      "case": "source-preserving assembly edits",
+      "summary": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "bfe090882ac10af0070bad83167c01d481c7dea4884c9c6a5b06ab25fcdc1699",
+      "failures": []
+    },
+    {
+      "case": "existing form reviews",
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "18de3a3f282b33d74cb843687961b79714f921aedd74aa99f107d5db8aceadb2",
+      "failures": []
+    },
+    {
+      "case": "first VM run, missing scope in the response",
+      "summary": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "389b34fe30e87a844fde673c107dcf98105d4137c33fe38d1b3e45f59b05e527",
+      "failures": [
+        "real VM selects, clears and restores one map via a single explicit assembly save per review"
+      ]
+    },
+    {
+      "case": "corrected scope round trip",
+      "summary": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "dbddd61318337b350972bb13db098da51b946b6d39f030a7a7e470db50c0444d",
+      "failures": []
+    },
+    {
+      "case": "live VM and publication boundaries",
+      "summary": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "c59befcc98ba42e65cee2040a2f871a80f083ecd1caa2a76873df8b2b262de69",
+      "failures": []
+    },
+    {
+      "case": "three-language console and responses",
+      "summary": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "4dd985498f9bdf453733f4b5c927c1966f82c156f9f5e62745b51d5c3b0e5e3f",
+      "failures": []
+    },
+    {
+      "case": "combined control and editor regression",
+      "summary": {
+        "tests": 243,
+        "pass": 243,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "17547e8b52c0970569504b30493ed2f9463bac67fbaa9e6088aab9ce8059a18f",
+      "failures": []
+    },
+    {
+      "case": "combined regression with contradictory metadata and diagnostics",
+      "summary": {
+        "tests": 243,
+        "pass": 243,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "e32146eea74eb4cd67b8db455a12d3078bf5b8deb9219454ae856ed8a530383d",
+      "failures": []
+    }
+  ],
+  "focusedFiles": [
+    "scripts/tests/leselang-assembly-input.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-input-map-create.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-animation-create.test.mjs",
+    "scripts/tests/project-assembly-editor.test.mjs",
+    "scripts/tests/project-assembly-source.test.mjs",
+    "scripts/tests/project-assembly-ui.test.mjs",
+    "scripts/tests/project-assembly-documents.test.mjs",
+    "scripts/tests/project-assembly-build-ui.test.mjs",
+    "scripts/tests/project-assembly-workflow.test.mjs",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs"
+  ]
+}

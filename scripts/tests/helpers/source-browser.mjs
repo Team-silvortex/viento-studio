@@ -59,7 +59,18 @@ export async function viewer(profile, url, cleanup, errors, readySelector) {
   const ready = name => wait(() => evaluate(select(name) + '?.checkVisibility() && !' + select(name) + '.disabled'), name);
   const click = async name => { await ready(name); await evaluate(select(name) + '.click()'); };
   const text = name => evaluate(select(name) + '.textContent');
-  const state = name => wait(() => evaluate(select('#status') + '.dataset.state === ' + JSON.stringify(name)), name, 60000);
+  const state = async name => {
+    try {
+      await wait(() => evaluate(select('#status') + '.dataset.state === ' + JSON.stringify(name)), name, 60000);
+    } catch (error) {
+      const last = await evaluate(`({
+        state: document.querySelector('#status')?.dataset.state,
+        error: document.querySelector('#error')?.textContent?.slice(0, 256),
+        output: document.querySelector('#logs')?.textContent?.slice(-600)
+      })`).catch(() => null);
+      throw Error(error.message + '. Last preview state ' + JSON.stringify(last), { cause: error });
+    }
+  };
   cleanup.push(async () => {
     if (socket.readyState === WebSocket.OPEN) await call('Browser.close').catch(() => {});
   });

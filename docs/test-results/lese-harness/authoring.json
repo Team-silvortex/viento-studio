@@ -1,0 +1,154 @@
+{
+  "format": "viento-field-author-review",
+  "schemaVersion": 1,
+  "observedOn": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "sourceVersion": "0.4.2 working tree",
+  "baseRevision": "754a0ee1c1b45323be6e3e1b63c5b1882da2bc72",
+  "source": "885482d7d07126c04c4b7fa9b611d2ed8f3545785ddf19eb0e6f3319ffa1460f",
+  "platform": "Linux x86_64",
+  "node": "v24.21.0",
+  "browser": "Chrome/159.0.8154.112",
+  "networkProvider": false,
+  "installed": false,
+  "worker": {
+    "version": "0.5.1",
+    "revision": "8452f423459db66140f47a055ff5073d23055693",
+    "protocol": 4,
+    "sha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+  },
+  "checks": {
+    "total": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "byFile": {
+      "scripts/tests/world-property-author.test.mjs": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "b00399e43c4ff0a21aab54c9f27a7d56808a910734bfe3f7423fe10dfc746677",
+        "tapSha256": "dc8a2150fa59e3c4f6b2220d734711f22e763ed354efd53f227d6940c74f6dbd",
+        "stage": "checkout"
+      },
+      "scripts/tests/world-browser.test.mjs": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "60d9422304b350b4d0fadef15fd7faeda5f33a1a495e645823e64cfb15cf28bb",
+        "tapSha256": "80a192a2872f1cd52f48e76b3bf5ad05b16a13c87a8c278aecdbacabea1cb791",
+        "stage": "checkout"
+      },
+      "scripts/tests/object-projection-ui.test.mjs": {
+        "tests": 26,
+        "pass": 26,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "e7b4f61fd9da0be3c814c24c8786ba2e13bc406eac8cc0b06692156389a00463",
+        "tapSha256": "538ba2c54503cdc9cae1a09406c5b9ac276f94ee94f83f46ae8ce41b505f2c4f",
+        "stage": "checkout"
+      },
+      "scripts/tests/editor-lifecycle.test.mjs": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "221f8e353c9488ef4288f00a2144af3359d7fe36086aa89ac2b48c04ee40380f",
+        "tapSha256": "25c713ba706ebf5c41af46bc25957050531e344fd3139f424185b4817efd730e",
+        "stage": "isolated copy"
+      },
+      "scripts/tests/leselang-property-harness.test.mjs": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "6e59820db5d83daf0d1b4ed15f04c5f56f78730ecd9b59cb74bd7ac268f1efe0",
+        "tapSha256": "6fae9fecf6d512b9a1ff9f0edc51fa097f55722e0cb8848f1996d0b4ee8249f1",
+        "stage": "isolated copy"
+      },
+      "scripts/tests/i18n-coverage.test.mjs": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "ece3de5128940ec2322ade2b4df284e206d52558f764e2fdcd10cde6285e907e",
+        "tapSha256": "624d626f76db73d177473f9d7bd3b6960af2fc7f755c62ef91a4690fa8c29d27",
+        "stage": "isolated copy"
+      },
+      "scripts/tests/browser-module-graph.test.mjs": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "sourceSha256": "cd79e921b7bf3487be6b4f28cd6cdb6e180684fc45a5a059621c68744d60b21e",
+        "tapSha256": "e41ebe674d98fb4fa838c9d081e85b0e27c7de75b598fc080f645faa06d33804",
+        "stage": "isolated copy"
+      }
+    },
+    "authorFiles": 13,
+    "changedAuthorFiles": [
+      "documents/places/market.json"
+    ],
+    "sourceDigests": {
+      "path": "documents/places/market.json",
+      "initial": "36d9d270064cad1c6d1b89fa3a13194be781d7d7a5680850c84742b0b65eeae0",
+      "confirmed": "f14947992ffe70dcd098d9817098ef95b2b755147a354c3014d2e8bbae1ef50f",
+      "afterExternalEdit": "7647ef84f439f5942910f621b7f23bb60f14f76573f0f71306c79fbfbdf3caef"
+    },
+    "review": [
+      "Corrected manual text stayed local until checked again. Draft reset and redo had no World requests.",
+      "Held Enter stopped at preview. A fresh press saved once. Auto-repeat could not start undo.",
+      "Only explicit undo confirmation restored every original byte including BOM and CRLF.",
+      "After an edited suggestion was saved, a lost response kept later typing. Recheck allowed a new preview without replay or undo.",
+      "Boolean type feedback, selection and review worked at 390 px in three languages.",
+      "An external blank line invalidated undo even though all field values were identical.",
+      "Both long comparisons revealed the changed emoji. An oversized follow-up kept the tail and blocked publication. Reset and cancel wrote nothing.",
+      "Reopened the saved description and boolean. Only the selected source changed. No Lese publication."
+    ],
+    "localeLabels": {
+      "en": "Revert to saved value",
+      "ja": "保存済みの値に戻す",
+      "zh-CN": "还原草稿"
+    },
+    "requests": {
+      "worldPreview": 8,
+      "worldApply": 4,
+      "draftInspect": 10,
+      "draftCheck": 6,
+      "leseApply": 0,
+      "indexRebuild": 4
+    },
+    "browserErrors": []
+  },
+  "screenshots": {
+    "author-undo.png": "cd05c7a16cda2775ef68bc295fcfc20665135aff4f76c4c5be2e28f45fb799d3",
+    "author-correction.png": "cdfdb6b8277f8283ecefe830c7c1dd3358a7ce1bb668fe7aafd227d5ad499af1",
+    "author-switch-en.png": "4d91da43cadfb1b301b1e6d15b7168e3e7135cb75437c3f8fad8c9e238a132a6"
+  },
+  "traces": {
+    "path": "authoring.json.gz",
+    "sha256": "f0bb05070936c5fb859d228402b60eaec694f22220c541f0cc83c3a40713d9eb",
+    "sourceFiles": 167,
+    "earlierBrowserFailures": 5
+  }
+}

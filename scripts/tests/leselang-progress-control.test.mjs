@@ -8,14 +8,18 @@ import { LESELANG_PROGRESS_SCOPE, LESELANG_PROGRESS_READ_CAPABILITY, LESELANG_PR
 const identity = () => ({ gameId: '11111111-1111-4111-8111-111111111111', assemblyId: '22222222-2222-4222-8222-222222222222', slotId: 'default', contentVersion: 1 });
 const request = () => ({ scope: 'game-progress', expectedIdentity: identity(), expectedRevision: null, source: 'fn main() = studio.progress.summary()', arguments: {} });
 
-test('progress adds recovery review as a fourth read separate from World and task scopes', () => {
+test('progress retains four reads and adds two transfer plans separate from World and task scopes', () => {
   assert.equal(LESELANG_PROGRESS_SCOPE, 'game-progress'); assert.equal(LESELANG_PROGRESS_READ_CAPABILITY, 'studio.progress.read');
-  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 8);
+  assert.equal(LESELANG_OPERATIONS.length, 32); assert.equal(LESELANG_TASK_OPERATIONS.length, 11);
+  assert.equal(LESELANG_TASK_OPERATIONS.find(op => op.name === 'studio.task.progress')?.capability, 'studio.task.read');
+  assert.ok(LESELANG_TASK_OPERATIONS.every(op => op.name.startsWith('studio.task.') && op.capability === 'studio.task.read'));
   assert.deepEqual(LESELANG_PROGRESS_OPERATIONS.map(op => [op.name, op.parameters, op.result, op.capability]), [
     ['studio.progress.summary', {}, 'string', 'studio.progress.read'],
     ['studio.progress.keys.page', { offset: 'integer' }, 'string_list', 'studio.progress.read'],
     ['studio.progress.value.read', { key: 'string' }, 'optional_string', 'studio.progress.read'],
     ['studio.progress.recovery.review', {}, 'string', 'studio.progress.read'],
+    ['studio.progress.transfer.export_plan', {}, 'string', 'studio.progress.read'],
+    ['studio.progress.transfer.import_plan', { transfer_revision: 'string' }, 'string', 'studio.progress.read'],
   ]);
   assert.deepEqual(JSON.parse(JSON.stringify(createOperationRegistry(LESELANG_PROGRESS_OPERATIONS.map(schema => ({ ...schema, handle() {} }))).describe())), LESELANG_PROGRESS_OPERATIONS);
   assert.ok(LESELANG_PROGRESS_OPERATIONS.every(op => Object.isFrozen(op) && Object.isFrozen(op.parameters)));
@@ -58,7 +62,7 @@ test('progress catalog is explicit and rejects executable fields and inherited s
 });
 
 test('progress discovery advertises readiness without granting writes, continuation or World access', () => {
-  const options = { runtimeAvailable: true, progressSnapshotAvailable: true, progressRecoveryAvailable: true, canReadProgress: true }, manifest = describeLeselangProgressControl(options);
+  const options = { runtimeAvailable: true, progressSnapshotAvailable: true, progressRecoveryAvailable: true, progressProfileAvailable: true, progressTransferAvailable: true, canReadProgress: true }, manifest = describeLeselangProgressControl(options);
   assert.equal(manifest.scope, 'game-progress'); assert.equal(manifest.snapshot, 'durable-game-progress'); assert.ok(manifest.operations.every(op => op.available && op.effect === 'read'));
   assert.deepEqual(manifest.proposals, { requestOptIn: false, maxPerRun: 0, programApply: false });
   for (const [key, reason] of [['runtimeAvailable', 'runtime_unavailable'], ['progressSnapshotAvailable', 'progress_snapshot_unavailable'], ['canReadProgress', 'progress_read_policy_denied']]) {

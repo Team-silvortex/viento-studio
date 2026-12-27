@@ -1,0 +1,82 @@
+{
+  "name": "courtyard",
+  "status": "succeeded",
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1388,
+    "bytes": 14987538,
+    "manifestSha256": "27812e07d3323c84dbffa438750e6d28ee65310e04960a3808aeb60165bfce6c",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "studioSha256": "627cc076a37b2adbef0b894a6804480d810ec5c6090af44b90acbb6e02c7b047",
+  "archiver": "sha256:41a27b7716619906b5bc0909055d97406ec87603e5acb938be726cad26c99b16",
+  "input": {
+    "format": "viento-game-progress-export-summary",
+    "schemaVersion": 1,
+    "identity": {
+      "gameId": "c011ec70-2026-4113-8113-000000000001",
+      "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+      "slotId": "courtyard",
+      "contentVersion": 1
+    },
+    "sourceGeneration": 1,
+    "sourceRevision": "sha256:14a1ace87ca74ed11b50ef700f8af7fd3d4ae91d4cd010359f5c0cf735334581",
+    "transferRevision": "sha256:1a3b6150285d31a86c0943f1846bd80f58825a9ffcdf1c8ecd0095155db10c5c",
+    "bytes": 604,
+    "keys": [
+      "collected",
+      "health"
+    ]
+  },
+  "archive": "sha256:272312ab5234de1746cac510ac99646bfa22c9c4017e315b3394b329be9ee136",
+  "desktop": {
+    "game": "courtyard",
+    "object": "c011ec70-2026-4113-8113-000000000100",
+    "archive": "272312ab5234de1746cac510ac99646bfa22c9c4017e315b3394b329be9ee136",
+    "actions": [
+      "import",
+      "return-to-previous",
+      "click",
+      "select",
+      "review",
+      "build",
+      "profile",
+      "review-import",
+      "import-slot",
+      "cancelled",
+      "exported",
+      "release"
+    ],
+    "emptySessionLock": true,
+    "authorFiles": 106,
+    "delivery": {
+      "file": "viento-courtyard-d1c32d2e0524.viento-progress.json",
+      "sha256": "d1c32d2e052493bf9236e9546809b41f03612130fb2bfe9936aa9a731adbf654",
+      "bytes": 604,
+      "generation": 1
+    },
+    "exit": 0
+  },
+  "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "plan": {
+    "format": "viento-game-progress-export-summary",
+    "schemaVersion": 1,
+    "identity": {
+      "gameId": "c011ec70-2026-4113-8113-000000000001",
+      "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+      "slotId": "courtyard",
+      "contentVersion": 1
+    },
+    "sourceGeneration": 1,
+    "sourceRevision": "sha256:f73b09373515c1ae299775a4b6d6a1477eb81c70b17cf210ce4f9cb2e59f2d19",
+    "transferRevision": "sha256:d1c32d2e052493bf9236e9546809b41f03612130fb2bfe9936aa9a731adbf654",
+    "bytes": 604,
+    "keys": [
+      "collected",
+      "health"
+    ]
+  }
+}

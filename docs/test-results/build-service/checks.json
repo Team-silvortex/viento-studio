@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-27",
+  "node": "24.21.0",
+  "worker": "0.5.1",
+  "sourceChanges": {
+    "engine/project-build-reads.mjs": {
+      "before": null,
+      "after": "b7459f3f7ddca23f9ec892d8ca906d1339fe9aecc50311a1b27a31f2334eae19"
+    },
+    "engine/project-build-request.mjs": {
+      "before": null,
+      "after": "14bf0e4e1ad7e55371323ffa5cfb6b8e23819acd8b044e3c3b1cfa60c4f7d4cc"
+    },
+    "engine/project-build-run.mjs": {
+      "before": null,
+      "after": "1d07c4c8dac03d4e163af262171413168532797cf14d5a35e32a6e69e63e85a4"
+    },
+    "scripts/lib/project-build-documents.mjs": {
+      "before": null,
+      "after": "02e25b3b14b4c65d47c2b7754431996a52a29a55deb3b09187f0c00f51290c2b"
+    },
+    "scripts/lib/project-build-service.mjs": {
+      "before": "0d409128e2b54dcc91181a7b80b9ac93ed1325273669db598ae68432930f2ff8",
+      "after": "3bfad43d7a10817bc0f88843c9ba3ec1a07eb776e4e3346922cac0b2c8e5b75e"
+    },
+    "scripts/tests/project-build-reads.test.mjs": {
+      "before": null,
+      "after": "315c7215a14e9b044d08eec61c37765c45527f14435c64e0e4e71c737587e851"
+    },
+    "scripts/tests/project-build-request.test.mjs": {
+      "before": null,
+      "after": "c14779b4f4ac9e63accbd8f75a085435b95c869362ee57f2d18dcc20cc37a696"
+    },
+    "scripts/tests/project-module-boundaries.test.mjs": {
+      "before": "4a6ebd9462a092a153517aa30fed1b06c042beaf573276f1700a1105a8d2ae87",
+      "after": "3c99b2fcc8d4c83ec99211e908f4b4be50e8d9b55d6407eec5cb65525c2500d7"
+    }
+  },
+  "linesBeforeAfter": [
+    823,
+    621
+  ],
+  "requestFieldComparison": {
+    "actions": [
+      "plan",
+      "build",
+      "run",
+      "cancel",
+      "inspect",
+      "inspect-project",
+      "select-project",
+      "tool-check",
+      "physics-case-list",
+      "physics-case-load",
+      "physics-case-save",
+      "physics-replay-list",
+      "physics-replay-load",
+      "physics-replay-save",
+      "case-list",
+      "case-load",
+      "case-save",
+      "suite-list",
+      "suite-load",
+      "suite-save",
+      "suite-run",
+      "assembly-list",
+      "assembly-load",
+      "assembly-input-inspect",
+      "assembly-save",
+      "suite-report"
+    ],
+    "fields": [
+      "sceneId",
+      "targetId",
+      "selection",
+      "expectedSnapshotId",
+      "buildId",
+      "mode",
+      "progressReviewId",
+      "controlProgram",
+      "physicsControlProgram",
+      "physicsReplayCase",
+      "physicsReplaySceneId",
+      "runtimeCase",
+      "runtimeCaseSceneId",
+      "jobId",
+      "instanceId",
+      "objectId",
+      "documentId",
+      "sceneVersion",
+      "content",
+      "expectedVersion",
+      "sourcePath",
+      "documentType",
+      "suiteDocumentId",
+      "worldId",
+      "baseRevision",
+      "inputMapId"
+    ],
+    "matches": 756,
+    "sha256": "733cce9ff5cdd2ec1dc6ffe7213952b3d695a348684c04d958c35c92f6723568"
+  },
+  "sameSuites": [
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/project-build-retention.test.mjs",
+    "scripts/tests/project-build-service.test.mjs",
+    "scripts/tests/project-control-replay-service.test.mjs"
+  ],
+  "before": {
+    "tests": 93,
+    "pass": 93,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 12919.782,
+    "tapSha256": "bc95c2809f1ce259f9b6a83d57a72310127e894d5c2997b1f9813f9f7b6e19dd",
+    "orderedTitlesSha256": "413a98051b0433a3ea6a9c3661c0630b7aa3d28dea95574736212b7a97cf5082"
+  },
+  "firstSplit": {
+    "tests": 93,
+    "pass": 93,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 15398.978,
+    "tapSha256": "48500010200fa78f16f4d757c806a46d7970bcf7a1984796684f6cbe6fedb235",
+    "orderedTitlesSha256": "413a98051b0433a3ea6a9c3661c0630b7aa3d28dea95574736212b7a97cf5082"
+  },
+  "contracts": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 885.621,
+    "tapSha256": "2b227a9c4913a889b8518578f6bfc538c6bee208c7efbdf452e26d48b0ea01a6",
+    "orderedTitlesSha256": "d266bec52b8115fd0d5542d58815e0409da9d4d29cc420021fab8ddf5767e6d9"
+  },
+  "finalSuites": [
+    "scripts/tests/backend-project-boundary.test.mjs",
+    "scripts/tests/backend-project-catalog-boundary.test.mjs",
+    "scripts/tests/backend-project-catalog-service.test.mjs",
+    "scripts/tests/backend-project-delivery-service.test.mjs",
+    "scripts/tests/backend-project-retention.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/physics-replay-case-document.test.mjs",
+    "scripts/tests/physics-replay-input-instances-documents-e2e.test.mjs",
+    "scripts/tests/project-assembly-documents.test.mjs",
+    "scripts/tests/project-build-reads.test.mjs",
+    "scripts/tests/project-build-request.test.mjs",
+    "scripts/tests/project-build-retention.test.mjs",
+    "scripts/tests/project-build-service.test.mjs",
+    "scripts/tests/project-control-replay-service.test.mjs",
+    "scripts/tests/project-job-output.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/project-scene-navigation-host.test.mjs",
+    "scripts/tests/project-scene-retry-host.test.mjs",
+    "scripts/tests/runtime-case-document.test.mjs",
+    "scripts/tests/runtime-case-documents-host.test.mjs",
+    "scripts/tests/runtime-case-report-service.test.mjs",
+    "scripts/tests/runtime-case-report.test.mjs",
+    "scripts/tests/runtime-case-reports-host.test.mjs",
+    "scripts/tests/runtime-case-service.test.mjs",
+    "scripts/tests/runtime-case-suite-host.test.mjs",
+    "scripts/tests/runtime-case-suite-packages.test.mjs",
+    "scripts/tests/runtime-case-suite.test.mjs",
+    "scripts/tests/scene-camera2d-documents.test.mjs",
+    "scripts/tests/scene-camera2d-framing-host.test.mjs",
+    "scripts/tests/scene-camera2d-limits-author.test.mjs"
+  ],
+  "regression": {
+    "tests": 320,
+    "pass": 320,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 64272.849,
+    "tapSha256": "45d136f5d993f976b571b7867622c981561b606065832a99a4ba26e328a54bf3",
+    "orderedTitlesSha256": "9325ef82c6bbbb7c1555d582a674b2770ce36010e215acb7b97387ac9d32d5f3"
+  }
+}

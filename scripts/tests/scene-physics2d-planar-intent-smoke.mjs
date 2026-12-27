@@ -1,5 +1,6 @@
 // Real Godot / ordinary author starter / independent planar instances. Separate
 // from the default test list; only disposable fixtures and a new proof directory.
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import '../adapters/node-studio-core.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -35,7 +36,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const jsonHash = value => hash(JSON.stringify(value));
 const sources = ['engine/godot-planar-intent-script.mjs','engine/script-authoring.mjs','engine/project-physics2d-trace.mjs',
   'engine/scene-physics2d.mjs','scripts/backends/godot4-adapter.mjs','scripts/backends/godot4-physics-planar-intent-projection.mjs','scripts/backends/godot4-physics-planar-intent.mjs','scripts/backends/godot4-physics-planar-intent-inventory.mjs','scripts/backends/godot4-input-map.mjs',
-  'scripts/backends/godot4/physics-planar-intent-helper.gd','scripts/backends/godot4/physics-planar-intent-port.gd','scripts/backends/godot4/physics-planar-intent-scene.gd','engine/project-input-map.mjs','scripts/adapters/node-project-build.mjs','scripts/adapters/node-build-snapshot.mjs',
+  'scripts/backends/godot4/physics-planar-intent-helper.gd','scripts/backends/godot4/physics-planar-intent-port.gd','scripts/backends/godot4/physics-planar-intent-scene.gd','engine/project-input-map.mjs','scripts/adapters/node-project-build.mjs',...buildSnapshotFiles,
   'scripts/adapters/node-backend-project.mjs','scripts/adapters/node-backend-project-delivery.mjs','scripts/lib/export-package.mjs',
   'scripts/lib/resource-package-reader.mjs','scripts/lib/resource-package-transaction.mjs',
   'scripts/tests/helpers/scene-physics2d-planar-intent-author-fixture.mjs','scripts/tests/scene-physics2d-planar-intent-smoke.mjs'];

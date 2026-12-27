@@ -1,7 +1,7 @@
 // Readonly first-animation context. Scene identity and saved declarations are
 // sufficient; creation does not require an engine, script or playable media.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectAnimationCreateScene } from '../../engine/world-animation-create.mjs';
 import { captureSceneAnimationCreationContext } from '../../engine/scene-animation-creation-contract.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
@@ -17,9 +17,9 @@ function requestedScene(payload) {
     return property.value;
   } catch { fail(); }
 }
-export function createSceneAnimationCreationService(root) {
+export function createSceneAnimationCreationService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(payload) {
-    const sceneObjectId = requestedScene(payload), observed = await readWorldSnapshot(root);
+    const sceneObjectId = requestedScene(payload), observed = await readSnapshot(root);
     const { scene, manifest, targets } = inspectAnimationCreateScene(observed.source, observed.projection, sceneObjectId);
     const objects = new Map(observed.projection.objects.map(object => [object.id, object]));
     const context = { format: 'viento-animation-creation-context', schemaVersion: 1, status: manifest ? 'ready' : 'empty',

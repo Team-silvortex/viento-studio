@@ -1,18 +1,15 @@
-import { getCreatePathError } from './document-contract.mjs';
+import { validInputMapDestination, createInputMapSource } from './input-map-creation.mjs';
 import { canonicalizeSourcePath, editorSourceSelection, getSourcePathKey } from './editor-workspace.mjs';
-import { inspectProjectInputMap, validateProjectInputMap } from './project-input-map.mjs';
-
-function validDestination(owner, path, type) {
-  return typeof path === 'string' && path.startsWith(owner.documentRoot + '/')
-    && /\.json$/i.test(path) && !getCreatePathError(path) && owner.documentTypes.some(row => row.id === type);
-}
+import { inspectProjectInputMap } from './project-input-map.mjs';
+import { renderInputMap } from './input-map-source.mjs';
+import { suggestBindingRemoval } from './input-map-bindings.mjs';
+import { suggestMissingInput } from './input-map-action.mjs';
 
 export function reviewInputMap(owner, { actions, path, type }) {
-  if (owner.mode === 'create' && !validDestination(owner, path, type)) throw Error('Invalid input map destination.');
-  const model = validateProjectInputMap({ format: 'viento-input-map', schemaVersion: 1, actions });
+  if (owner.mode === 'create') return { before: '', after: createInputMapSource(owner, { actions, path, type }) };
   const before = owner.mode === 'edit' ? owner.content : '';
-  const unchanged = owner.mode === 'edit' && JSON.stringify(model) === JSON.stringify(inspectProjectInputMap(before));
-  return { before, after: unchanged ? before : JSON.stringify(model, null, 2) + '\n' };
+  if (owner.mode === 'edit' && !before) throw Error('Expected an existing input map.');
+  return { before, after: renderInputMap(actions, before) };
 }
 
 function conflict() {
@@ -57,6 +54,23 @@ export function createEditorInputMap(host) {
       documentRoot: form.documentRoot, documentTypes: form.documentTypes };
   }
 
+  // A repair can prefill the ordinary form only for the saved source that
+  // owns this diagnostic. No authority to save travels with the suggestion.
+  function suggestRepair(diagnostic, plan) {
+    if (!diagnostic) return null;
+    const owner = getContext(), row = host.readEditor();
+    if (owner.mode !== 'edit' || row.dirty || row.busy || row.baseline?.version !== diagnostic.sourceRevision
+      || owner.path !== diagnostic.sourcePath || row.baseline?.content !== owner.content) return null;
+    const hint = plan(diagnostic, owner.content);
+    if (!hint || getContext().token !== owner.token) return null;
+    return Object.freeze({ token:owner.token, path:owner.path, actionName:hint.actionName, key:hint.key,
+      ...(hint.checkpointAction ? { checkpointAction:hint.checkpointAction } : {}) });
+  }
+  const suggestMissing = diagnostic => diagnostic?.propertyPath === '/actions'
+    ? suggestRepair(diagnostic, suggestMissingInput) : null;
+  const suggestRemoval = diagnostic => diagnostic?.code?.endsWith('_shared')
+    ? suggestRepair(diagnostic, suggestBindingRemoval) : null;
+
   function applyDraft(proposal, { isCurrent = () => true } = {}) {
     if (applying || !proposal || typeof isCurrent !== 'function') conflict();
     applying = true;
@@ -67,7 +81,7 @@ export function createEditorInputMap(host) {
       if (!owner.mode || owner.mode !== mode || owner.token !== token) conflict();
       inspectProjectInputMap(content);
       if (mode === 'create') {
-        if (before !== '' || !validDestination(owner, sourcePath, documentType)) conflict();
+        if (before !== '' || !validInputMapDestination(owner, sourcePath, documentType)) conflict();
       } else if (before !== owner.content || sourcePath !== owner.path) conflict();
       if (isCurrent() !== true) conflict();
       const live = getContext({ create: mode === 'create' });
@@ -95,5 +109,5 @@ export function createEditorInputMap(host) {
       sourceToken: returnToken([...identity(row), canonicalizeSourcePath(row.source || getSourcePathKey(row.document))]) };
   }
 
-  return Object.freeze({ getContext, applyDraft, assemblyReturn: Object.freeze({ getContext: returnContext }) });
+  return Object.freeze({ getContext, applyDraft, suggestMissing, suggestRemoval, assemblyReturn: Object.freeze({ getContext: returnContext }) });
 }

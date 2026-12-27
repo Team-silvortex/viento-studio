@@ -1,6 +1,6 @@
 // Saved author relations only. This directory neither edits registrations nor
 // loads an execution backend; every identity comes from one observed world.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureSceneBehaviorDirectory } from '../../engine/scene-behavior-directory.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
 import { inspectSceneBehaviors, validateSceneBehaviorDependencies, SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
@@ -51,13 +51,13 @@ function captureResult(result, sceneObjectId) {
   catch { fail('invalid'); }
 }
 
-export function createSceneBehaviorDirectoryService(root) {
+export function createSceneBehaviorDirectoryService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     // Capture exact data before the first await. Getters and later caller edits
     // never change which scene is inspected.
     const sceneObjectId = requestSceneId(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

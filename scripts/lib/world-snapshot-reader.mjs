@@ -2,7 +2,7 @@
 // shared; settled observations never authorize a later read or any write.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { createError } from '../../engine/service-error.mjs';
 
 const invalid = () => { throw Object.assign(new TypeError('Expected one fixed host root and a trusted World capture function.'), {

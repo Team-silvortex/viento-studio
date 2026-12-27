@@ -59,3 +59,13 @@ export async function preparePropertySet(projection, content, rawRequest, { dige
       beforeText: content.slice(field.start, field.end),
       afterText: afterContent.slice(field.start, afterContent.length - (content.length - field.end)) } };
 }
+
+// Keep the review and its next-revision identity portable. The adapter owns
+// the source budget and obtains the projected result before filling this DTO.
+export function propertySetPreview(request, plan, next) {
+  const nextObject = next.objects.find(item => item.id === request.objectId);
+  return { status: 'preview', worldId: request.worldId, baseRevision: request.baseRevision,
+    revision: next.world.revision, proposal: plan.proposal, change: plan.change,
+    inverseCommand: { ...request, mode: 'preview', baseRevision: next.world.revision, objectRevision: nextObject.revision,
+      sourceRevision: plan.change.afterSourceRevision, value: plan.change.beforeValue } };
+}

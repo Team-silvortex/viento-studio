@@ -1,5 +1,6 @@
 // Actual Studio authoring from an initialized official blank workspace.
 // Project-library/native picker creation is explicitly outside this browser case.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -25,7 +26,7 @@ const output = path.resolve(process.env.VIENTO_MENU_TARGETS_OUTPUT || '/tmp/vien
 if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const sourceNames = ['engine/project-menu-item-edit.mjs','engine/project-menu.mjs','engine/godot-project-menu-script.mjs','engine/godot-project-menu-parameters.mjs','engine/script-authoring.mjs','engine/script-parameter-interface.mjs','engine/script-parameter-discovery.mjs','engine/scene-behaviors.mjs','engine/scene-behaviors-edit.mjs','engine/json-source.mjs','web/modules/app-scene-behavior-menu-targets.js','web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-parameters.js','web/modules/app-scene-behavior-references.js','web/modules/app-script-create.js','web/modules/app-scene-behavior-create.js','web/modules/app-project-build.js','web/modules/app-project-assembly.js','web/modules/app-scene-create.js','web/modules/app-runtime.js','web/modules/app-state.js','web/modules/app-doc-service.js','scripts/lib/scene-behavior-reference-directory-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/scene-behaviors.css','web/scene-behavior-menu-targets.css','web/i18n/en.js','web/i18n/ja.js'];
+const sourceNames = editorHostInputs(['engine/project-menu-item-edit.mjs','engine/project-menu.mjs','engine/godot-project-menu-script.mjs','engine/godot-project-menu-parameters.mjs','engine/script-authoring.mjs','engine/script-parameter-interface.mjs','engine/script-parameter-discovery.mjs','engine/scene-behaviors.mjs','engine/scene-behaviors-edit.mjs','engine/json-source.mjs','web/modules/app-scene-behavior-menu-targets.js','web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-parameters.js','web/modules/app-scene-behavior-references.js','web/modules/app-script-create.js','web/modules/app-scene-behavior-create.js','web/modules/app-project-build.js','web/modules/app-project-assembly.js','web/modules/app-scene-create.js','web/modules/app-runtime.js','web/modules/app-state.js','web/modules/app-doc-service.js','scripts/lib/scene-behavior-reference-directory-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/scene-behaviors.css','web/scene-behavior-menu-targets.css','web/i18n/en.js','web/i18n/ja.js']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};

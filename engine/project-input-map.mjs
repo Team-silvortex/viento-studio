@@ -25,13 +25,16 @@ function array(value, min, max) {
     const d = descriptors[String(i)]; if (!d?.enumerable || !Object.hasOwn(d, 'value')) throw invalid(); return d.value;
   });
 }
+export function isProjectInputActionName(name) {
+  return typeof name === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(name) && !name.startsWith('ui_');
+}
 export function validateProjectInputMap(input) {
   const dto = object(input, ['format', 'schemaVersion', 'actions']);
   if (dto.format !== PROJECT_INPUT_MAP_FORMAT || dto.schemaVersion !== 1) throw invalid();
   const names = new Set();
   const actions = array(dto.actions, 1, 64).map(raw => {
     const action = object(raw, ['name', 'keys']);
-    if (typeof action.name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(action.name) || action.name.startsWith('ui_') || names.has(action.name)) throw invalid();
+    if (!isProjectInputActionName(action.name) || names.has(action.name)) throw invalid();
     names.add(action.name);
     const keys = array(action.keys, 1, 16);
     if (keys.some(key => typeof key !== 'string' || !keySet.has(key)) || new Set(keys).size !== keys.length) throw invalid();

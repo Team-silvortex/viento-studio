@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-27",
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1445,
+    "bytes": 15220496,
+    "manifestSha256": "0b30a9926b920d107d4bb0809bf907845c18d8d558cbeae8f884d3dd48b27127",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "hostSha256": "b9addce3148b803a63f2424c5f8b9691d69384c71e7a412dbedc749ebbd11719",
+  "sourceChanges": {
+    "scripts/tests/desktop-progress-smoke.mjs": {
+      "before": "07b65ccda8394762f7ccefce64667155d8c16ac81a3ebefe9fb83dc57df40c50",
+      "after": "fe8b2eac8c4942614659292428af4b3551ea3ad8c5144263839b8f671870259c"
+    },
+    "scripts/tests/helpers/build-panel-sources.mjs": {
+      "before": "7b268e57cd94a4981172117f3c56a8a30232848c3ca5e9dd982fe75bb5b14513",
+      "after": "5ada938b93e6d827a25988866e3514c4ff432e64d77ce21526b11dccc43a0a9f"
+    },
+    "scripts/tests/helpers/build-workflow-inputs.mjs": {
+      "before": null,
+      "after": "6da183f417f01c7ed7d321d2d924ce5723d915359722aee773d9a9e279345c95"
+    },
+    "scripts/tests/helpers/desktop_player_ui.py": {
+      "before": "e5785dfb5b1d65f269af781573c4e3f124ecb4051a106020c9e902f2f1461744",
+      "after": "912adb1597fe9d117696cfe2ee3882c453349c2f44ad9ff6764c0fb5e3024d1a"
+    },
+    "scripts/tests/project-playtest-smoke.mjs": {
+      "before": "4f9b9d70b2f28e6ec6fd06aecde658726decae4c0b58f41cafde4e03329543d1",
+      "after": "05a04fbbed73f878e694b386f481dc5cc2927e7f177e5849915353c54abd054d"
+    },
+    "scripts/tests/project-progress-preview-smoke.mjs": {
+      "before": "ff3473b8fe3e9d2c26ab822e69b00cc8ee74169a6a7e2ae3cecd91f94db0fbd9",
+      "after": "5ff295c7889f76410f1aa14aea1a2149081956749b35f75a36b8c719b9080996"
+    }
+  },
+  "browserSha256": "824693daa8c7daad79acaa58459d3c7d5b1d8f80062c8f8924546e8fa5613200",
+  "sessionsSha256": "8b2897ad947fcd2cc49c052d5ca7c3a7d677efc5efe7de2322ba2d0f8fadf7d2",
+  "panelRegression": {
+    "tests": 92,
+    "pass": 92,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 6059.244,
+    "tapSha256": "004954cb88f599aa74fd07023614fed2a58b3e5d5fe4948a0925d8557bf45846",
+    "orderedTitlesSha256": "8bfaaced55ae244c117c6664bdcc6bfad57e99f3887a15b3a7cdea58e2002c29"
+  },
+  "observationBeforeTimeout": {
+    "highMiB": 1450,
+    "maxMiB": 1760,
+    "highEvents": 81351,
+    "oom": 0,
+    "oomKill": 0
+  },
+  "attempts": [
+    {
+      "run": "publishCourt1",
+      "loaded": "succeeded",
+      "ordinary": "starting",
+      "diagnosis": "window timeout",
+      "logSha256": "33c803b3b9fb99047152668064086f014000ebfa168e96cc394d4d042912c5b6",
+      "receiptSha256": "3cb9a1c117646e455b01efab9fd58acab3fce091705c80ec9d807447accf2710"
+    },
+    {
+      "run": "ackCross1",
+      "loaded": "succeeded",
+      "ordinary": "starting",
+      "diagnosis": "window timeout",
+      "logSha256": "2a3267a6af57260bd68bc64afcbce480635cfe51668ace9169f1805837a02e55",
+      "receiptSha256": "ce77118c9a159e8cf8aec89256059292f4af757fddfec9c4f3c8851fffa8ba70"
+    },
+    {
+      "run": "ackCourt1",
+      "loaded": "succeeded",
+      "ordinary": "starting",
+      "diagnosis": "window timeout",
+      "logSha256": "6708f6053a8a8e5c7a11ddb409fd47a2b4ef3668e68eb00063385b2b3f95a09d",
+      "receiptSha256": "817a94faeeb5b15661d8edbb955ea1eb2bf8fac4e583edf118c9019ae38eb3ed"
+    }
+  ],
+  "repeatResources": {
+    "publishCross2": {
+      "peakBytes": 1778876416,
+      "highBytes": 1778384896,
+      "maxBytes": 1845493760,
+      "events": {
+        "low": 0,
+        "high": 1051,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 1
+      },
+      "logSha256": "714c505931303781c219bc3bd51707cb01f74d6ee56c908dc4dd10e9e5fd22f1"
+    },
+    "publishCourt2": {
+      "peakBytes": 1778970624,
+      "highBytes": 1778384896,
+      "maxBytes": 1845493760,
+      "events": {
+        "low": 0,
+        "high": 1595,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "logSha256": "e362c3f3debc838e1af4a589c62ad4ea04b971ada964ed3f794ceb287d64e63b"
+    },
+    "ackCross2": {
+      "peakBytes": 1778790400,
+      "highBytes": 1778384896,
+      "maxBytes": 1845493760,
+      "events": {
+        "low": 0,
+        "high": 402,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 2
+      },
+      "logSha256": "b0857f0efbc6e67506b4a1af62f163eeb616398ddb041108f8ec27a3c539c482"
+    },
+    "ackCourt2": {
+      "peakBytes": 1779617792,
+      "highBytes": 1778384896,
+      "maxBytes": 1845493760,
+      "events": {
+        "low": 0,
+        "high": 1615,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "logSha256": "fed4f9cfaee80d6bd553e6482a9fd8b3125b0352e8b0b50d99c833d90e46db0d"
+    }
+  },
+  "delivered": {
+    "playerCross1": 44945183,
+    "playerCourt1": 44925532
+  },
+  "short": {
+    "playCross1": {
+      "wall": 33,
+      "played": 33,
+      "counts": [
+        23,
+        66,
+        56,
+        0
+      ]
+    },
+    "playCourt1": {
+      "wall": 35,
+      "played": 32,
+      "counts": [
+        14,
+        12,
+        27,
+        0
+      ]
+    }
+  }
+}

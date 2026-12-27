@@ -37,3 +37,59 @@ test('draft capture never invokes getters serializers prototypes or decorated ar
   Object.defineProperty(Object.prototype,'toJSON',{configurable:true,value(){calls++;return {};}});
   try{assert.equal(createSceneAnimationCreationDraft(input()).ok,false);assert.equal(calls,0);}finally{delete Object.prototype.toJSON;}
 });
+
+
+function starter(index, property = 'rotation2d', endValue = 360) {
+  return { trackId: id(index + 100), instanceId: id(index + 200), property, endValue };
+}
+const group = tracks => ({ sceneObjectId: id(1), durationSeconds: 2, loop: false, tracks });
+
+test('one-track and ordered multi-track starters produce the same v1 author format and exact samples', () => {
+  const { trackId, instanceId, property, endValue, durationSeconds } = input();
+  const first = { trackId, instanceId, property, endValue };
+  assert.deepEqual(createSceneAnimationCreationDraft(group([first])), createSceneAnimationCreationDraft(input()));
+  const other = starter(3, 'scale2d', [1.5, 2]);
+  const raw = group([starter(1), starter(2), { ...other, instanceId: id(201) }, starter(4, 'opacity', .5)]);
+  const before = structuredClone(raw);
+  const result = createSceneAnimationCreationDraft(raw);
+  assert.equal(result.ok, true);
+  const doc = inspectSceneAnimation(JSON.parse(result.content)).document;
+  assert.deepEqual(raw, before);
+  assert.equal(doc.schemaVersion, 1);
+  assert.deepEqual(doc.tracks.map(t => t.id), before.tracks.map(t => t.trackId));
+  assert.deepEqual(doc.tracks.map(t => t.instanceId), before.tracks.map(t => t.instanceId));
+  assert.deepEqual(sampleSceneAnimation(doc, 1).values.map(t => t.value), [180, 180, [1.25, 1.5], .75]);
+  assert.deepEqual(sampleSceneAnimation(doc, durationSeconds).values.map(t => t.value), before.tracks.map(t => t.endValue));
+  other.endValue[0] = 15;
+  assert.deepEqual(JSON.parse(result.content), doc);
+});
+
+test('the Rust limit and identity and channel checks reject the whole group without partial source', () => {
+  const full = Array.from({ length: 32 }, (_, i) => starter(i));
+  const result = createSceneAnimationCreationDraft(group(full));
+  assert.equal(result.ok, true);
+  assert.equal(JSON.parse(result.content).tracks.length, 32);
+  for (const tracks of [[], [...full, starter(32)], [starter(1), { ...starter(2), trackId: id(101) }],
+    [starter(1), { ...starter(2), instanceId: id(201) }], [starter(1), starter(2, 'opacity', 3)],
+    [starter(1), { ...starter(2), extra: 1 }], [starter(1), starter(2, 'offset2d', [1])]]) {
+    const result = createSceneAnimationCreationDraft(group(tracks));
+    assert.equal(result.ok, false);
+    assert.equal(result.content, null);
+    assert.equal(result.diagnostics[0].code, 'build_animation_invalid');
+  }
+});
+
+test('list capture rejects sparse, mixed, accessor and prototype inputs before evaluation', () => {
+  let calls = 0;
+  const getter = () => { calls++; return starter(1); };
+  const accessor = (o, k) => Object.defineProperty(o, k, { get: getter, enumerable: true });
+  const decorated = Object.assign([starter(1)], { note: 'extra' });
+  const inherited = Object.setPrototypeOf([starter(2)], Object.create(Array.prototype));
+  const sparse = Array(2); sparse[1] = starter(1);
+  for (const raw of [accessor(group([]), 'tracks'), group([accessor(starter(1), 'trackId')]),
+    group(accessor([], '0')), group(sparse), group(decorated), group(inherited), group(null),
+    group([starter(1), Object.create(starter(2))]), { ...input(), tracks: [starter(1)] }]) {
+    assert.equal(createSceneAnimationCreationDraft(raw).ok, false);
+  }
+  assert.equal(calls, 0);
+});

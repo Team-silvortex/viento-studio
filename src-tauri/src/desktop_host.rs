@@ -447,13 +447,32 @@ fn show_library(app: &AppHandle) {
     let _ = app.emit_to("main", "library-changed", ());
 }
 
+struct ProgressHandoff {
+    revision: String,
+    #[cfg(target_os = "linux")]
+    session: std::sync::Arc<tempfile::TempDir>,
+}
+
+fn editor_current(app: &AppHandle, id: &str) -> bool {
+    let state = app.state::<DesktopState>();
+    let current = state
+        .engine
+        .lock()
+        .ok()
+        .is_some_and(|engine| engine.as_ref().is_some_and(|engine| engine.id == id));
+    current && state.engine_alive.load(Ordering::SeqCst)
+}
+
 async fn save_editor_export(
     app: AppHandle,
     engine_id: String,
     id: String,
     request_id: String,
     file_name: String,
+    progress: Option<ProgressHandoff>,
 ) {
+    let revision = progress.as_ref().map(|grant| grant.revision.clone());
+    let mut published_unknown = false;
     let result: Result<Option<String>> = async {
         let state = app.state::<DesktopState>();
         let _operation = operation(&state)?;
@@ -482,10 +501,41 @@ async fn save_editor_export(
             .ok_or("作品已关闭")?;
         let editor = app.get_webview_window("editor").ok_or("编辑窗口已关闭")?;
         let job_id = id.clone();
-        let prepared =
+        let prepared = if let Some(handoff) = progress {
+            #[cfg(not(target_os = "linux"))]
+            {
+                let _ = handoff;
+                return Err("Playtest export unavailable.".into());
+            }
+            #[cfg(target_os = "linux")]
+            {
+                let preview_data = app
+                    .path()
+                    .app_data_dir()
+                    .map_err(|e| e.to_string())?
+                    .join("preview-data");
+                let name = file_name.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    export::progress::receive(
+                        &handoff.session,
+                        &root,
+                        &preview_data,
+                        &job_id,
+                        &handoff.revision,
+                        &name,
+                    )
+                })
+                .await
+                .map_err(|e| e.to_string())??
+            }
+        } else {
             tauri::async_runtime::spawn_blocking(move || export::prepare_export(&root, &job_id))
                 .await
-                .map_err(|e| e.to_string())??;
+                .map_err(|e| e.to_string())??
+        };
+        if !editor_current(&app, &engine_id) {
+            return Err("作品已关闭".into());
+        }
         let directory = match app.path().download_dir() {
             Ok(directory) => directory,
             Err(_) => storage_directory(&app, "exports")?,
@@ -512,15 +562,39 @@ async fn save_editor_export(
         else {
             return Ok(None);
         };
+        if !editor_current(&app, &engine_id) {
+            return Err("作品已关闭".into());
+        }
         let output = destination.to_string_lossy().into_owned();
         tauri::async_runtime::spawn_blocking(move || {
             export::save_prepared_export(prepared, &destination)
         })
         .await
-        .map_err(|e| e.to_string())??;
+        .map_err(|e| {
+            published_unknown = true;
+            e.to_string()
+        })??;
         Ok(Some(output))
     }
     .await;
+    if !editor_current(&app, &engine_id) {
+        return;
+    }
+    if let Some(revision) = revision {
+        let outcome = match result {
+            Ok(Some(_)) => "saved",
+            Ok(None) => "cancelled",
+            Err(_) if published_unknown => "unknown",
+            Err(_) => "failed",
+        };
+        let detail = serde_json::json!({ "requestId": request_id, "transferRevision": revision, "outcome": outcome });
+        if let Some(editor) = app.get_webview_window("editor") {
+            let _ = editor.eval(&format!(
+                "window.dispatchEvent(new CustomEvent('viento-progress-export-result', {{detail: {detail}}}));"
+            ));
+        }
+        return;
+    }
     let detail = match result {
         Ok(Some(path)) => {
             serde_json::json!({ "id": id, "requestId": request_id, "ok": true, "path": path })
@@ -841,6 +915,18 @@ async fn launch_editor(app: &AppHandle, target: EditorTarget) -> Result<()> {
         .shell()
         .sidecar("viento-node")
         .map_err(|e| e.to_string())?;
+    #[cfg(target_os = "linux")]
+    let progress_session = matches!(&target, EditorTarget::Workspace { .. })
+        .then(export::progress::session_directory)
+        .flatten();
+    #[cfg(target_os = "linux")]
+    let sidecar = sidecar.env(
+        "VIENTO_PROGRESS_EXPORT_DIR",
+        progress_session
+            .as_ref()
+            .map(|dir| dir.path().as_os_str())
+            .unwrap_or_default(),
+    );
     let (sidecar, title) = match &target {
         EditorTarget::Workspace { recent, .. } => (
             sidecar
@@ -956,6 +1042,33 @@ async fn launch_editor(app: &AppHandle, target: EditorTarget) -> Result<()> {
                                         job_id.into(),
                                         request_id.into(),
                                         file_name.into(),
+                                        None,
+                                    ));
+                                }
+                            }
+                            #[cfg(target_os = "linux")]
+                            Some("progress-export") => {
+                                if let (
+                                    Some(session),
+                                    Some(request_id),
+                                    Some(revision),
+                                    Some(file_name),
+                                ) = (
+                                    progress_session.as_ref(),
+                                    event["requestId"].as_str(),
+                                    event["transferRevision"].as_str(),
+                                    event["fileName"].as_str(),
+                                ) {
+                                    tauri::async_runtime::spawn(save_editor_export(
+                                        handle.clone(),
+                                        id.clone(),
+                                        request_id.into(),
+                                        request_id.into(),
+                                        file_name.into(),
+                                        Some(ProgressHandoff {
+                                            session: session.clone(),
+                                            revision: revision.into(),
+                                        }),
                                     ));
                                 }
                             }

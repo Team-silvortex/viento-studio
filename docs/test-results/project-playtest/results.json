@@ -1,0 +1,1645 @@
+{
+  "scope": "Linux x86_64 source editor and CLI, Godot window on a private Xvfb display with Mesa software rendering. Keyboard edges supplied through XTest.",
+  "date": "2026-12-26",
+  "version": "0.4.2 working tree",
+  "baseCommit": "754a0ee1c1b45323be6e3e1b63c5b1882da2bc72",
+  "node": "v24.21.0",
+  "godotVersion": "4.7.2-viento-audiofix1",
+  "workerProtocol": 4,
+  "workerSourceRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+  "workerProjectVersion": "0.2.3",
+  "games": [
+    {
+      "name": "courtyard",
+      "seconds": 1800,
+      "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "driver": "sha256:9d84b619d6dfe7889217ba299b8faf8ec38ded0a29276edc1f3816d3e51a542e",
+      "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "status": "succeeded",
+      "memoryKiB": [
+        {
+          "wallMs": 5029,
+          "gameMs": 2849,
+          "visits": 2,
+          "events": 0,
+          "states": 3,
+          "host": {
+            "rss": 344188,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 300380,
+            "peak": 300380,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 65089,
+          "gameMs": 62899,
+          "visits": 29,
+          "events": 27,
+          "states": 57,
+          "host": {
+            "rss": 180236,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 297888,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 126158,
+          "gameMs": 123983,
+          "visits": 56,
+          "events": 54,
+          "states": 111,
+          "host": {
+            "rss": 181432,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 298696,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 186239,
+          "gameMs": 184066,
+          "visits": 83,
+          "events": 81,
+          "states": 165,
+          "host": {
+            "rss": 181632,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 298880,
+            "peak": 298880,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 247303,
+          "gameMs": 245116,
+          "visits": 110,
+          "events": 108,
+          "states": 219,
+          "host": {
+            "rss": 185796,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 298852,
+            "peak": 298852,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 307367,
+          "gameMs": 305183,
+          "visits": 137,
+          "events": 135,
+          "states": 273,
+          "host": {
+            "rss": 239280,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 285528,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 367432,
+          "gameMs": 365249,
+          "visits": 163,
+          "events": 162,
+          "states": 326,
+          "host": {
+            "rss": 241136,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 285528,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 428529,
+          "gameMs": 426349,
+          "visits": 191,
+          "events": 189,
+          "states": 381,
+          "host": {
+            "rss": 242044,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 286384,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 488660,
+          "gameMs": 486483,
+          "visits": 218,
+          "events": 216,
+          "states": 435,
+          "host": {
+            "rss": 242136,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 286384,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 549758,
+          "gameMs": 547583,
+          "visits": 245,
+          "events": 243,
+          "states": 489,
+          "host": {
+            "rss": 242256,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 286384,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 609822,
+          "gameMs": 607649,
+          "visits": 272,
+          "events": 270,
+          "states": 543,
+          "host": {
+            "rss": 242300,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 286384,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 669886,
+          "gameMs": 667699,
+          "visits": 298,
+          "events": 297,
+          "states": 596,
+          "host": {
+            "rss": 243348,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 280524,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 730934,
+          "gameMs": 728749,
+          "visits": 326,
+          "events": 324,
+          "states": 651,
+          "host": {
+            "rss": 245880,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 280524,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 791015,
+          "gameMs": 788833,
+          "visits": 352,
+          "events": 351,
+          "states": 704,
+          "host": {
+            "rss": 245620,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 280524,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 852099,
+          "gameMs": 849933,
+          "visits": 380,
+          "events": 378,
+          "states": 759,
+          "host": {
+            "rss": 245888,
+            "peak": 352100,
+            "swap": 0
+          },
+          "game": {
+            "rss": 280524,
+            "peak": 298804,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 912213,
+          "gameMs": 910049,
+          "visits": 407,
+          "events": 405,
+          "states": 813,
+          "host": {
+            "rss": 206788,
+            "peak": 352100,
+            "swap": 39076
+          },
+          "game": {
+            "rss": 163288,
+            "peak": 298804,
+            "swap": 115764
+          }
+        },
+        {
+          "wallMs": 973346,
+          "gameMs": 971166,
+          "visits": 434,
+          "events": 432,
+          "states": 867,
+          "host": {
+            "rss": 173076,
+            "peak": 352100,
+            "swap": 72748
+          },
+          "game": {
+            "rss": 49836,
+            "peak": 298804,
+            "swap": 120360
+          }
+        },
+        {
+          "wallMs": 1033582,
+          "gameMs": 1031283,
+          "visits": 460,
+          "events": 459,
+          "states": 920,
+          "host": {
+            "rss": 168664,
+            "peak": 352100,
+            "swap": 77240
+          },
+          "game": {
+            "rss": 48980,
+            "peak": 298804,
+            "swap": 121056
+          }
+        },
+        {
+          "wallMs": 1094673,
+          "gameMs": 1092366,
+          "visits": 488,
+          "events": 486,
+          "states": 975,
+          "host": {
+            "rss": 170192,
+            "peak": 352100,
+            "swap": 75712
+          },
+          "game": {
+            "rss": 50612,
+            "peak": 298804,
+            "swap": 119424
+          }
+        },
+        {
+          "wallMs": 1154757,
+          "gameMs": 1152449,
+          "visits": 515,
+          "events": 513,
+          "states": 1029,
+          "host": {
+            "rss": 175856,
+            "peak": 352100,
+            "swap": 70096
+          },
+          "game": {
+            "rss": 50608,
+            "peak": 298804,
+            "swap": 119300
+          }
+        },
+        {
+          "wallMs": 1215822,
+          "gameMs": 1213516,
+          "visits": 542,
+          "events": 540,
+          "states": 1083,
+          "host": {
+            "rss": 175972,
+            "peak": 352100,
+            "swap": 69980
+          },
+          "game": {
+            "rss": 50648,
+            "peak": 298804,
+            "swap": 119260
+          }
+        },
+        {
+          "wallMs": 1275870,
+          "gameMs": 1273549,
+          "visits": 569,
+          "events": 567,
+          "states": 1137,
+          "host": {
+            "rss": 171028,
+            "peak": 352100,
+            "swap": 73104
+          },
+          "game": {
+            "rss": 44444,
+            "peak": 298804,
+            "swap": 120168
+          }
+        },
+        {
+          "wallMs": 1336048,
+          "gameMs": 1333749,
+          "visits": 595,
+          "events": 594,
+          "states": 1190,
+          "host": {
+            "rss": 134200,
+            "peak": 352100,
+            "swap": 108116
+          },
+          "game": {
+            "rss": 43460,
+            "peak": 298804,
+            "swap": 120808
+          }
+        },
+        {
+          "wallMs": 1397207,
+          "gameMs": 1394899,
+          "visits": 623,
+          "events": 621,
+          "states": 1245,
+          "host": {
+            "rss": 148096,
+            "peak": 352100,
+            "swap": 94252
+          },
+          "game": {
+            "rss": 44736,
+            "peak": 298804,
+            "swap": 119536
+          }
+        },
+        {
+          "wallMs": 1457321,
+          "gameMs": 1455016,
+          "visits": 649,
+          "events": 648,
+          "states": 1298,
+          "host": {
+            "rss": 136180,
+            "peak": 352100,
+            "swap": 107088
+          },
+          "game": {
+            "rss": 42804,
+            "peak": 298804,
+            "swap": 120976
+          }
+        },
+        {
+          "wallMs": 1518376,
+          "gameMs": 1516066,
+          "visits": 677,
+          "events": 675,
+          "states": 1353,
+          "host": {
+            "rss": 170272,
+            "peak": 352100,
+            "swap": 72000
+          },
+          "game": {
+            "rss": 44308,
+            "peak": 298804,
+            "swap": 119476
+          }
+        },
+        {
+          "wallMs": 1579457,
+          "gameMs": 1577149,
+          "visits": 704,
+          "events": 702,
+          "states": 1407,
+          "host": {
+            "rss": 171360,
+            "peak": 352100,
+            "swap": 70644
+          },
+          "game": {
+            "rss": 44396,
+            "peak": 298804,
+            "swap": 119360
+          }
+        },
+        {
+          "wallMs": 1639571,
+          "gameMs": 1637266,
+          "visits": 731,
+          "events": 729,
+          "states": 1461,
+          "host": {
+            "rss": 126412,
+            "peak": 352100,
+            "swap": 111712
+          },
+          "game": {
+            "rss": 41592,
+            "peak": 298804,
+            "swap": 120428
+          }
+        },
+        {
+          "wallMs": 1700620,
+          "gameMs": 1698316,
+          "visits": 758,
+          "events": 756,
+          "states": 1515,
+          "host": {
+            "rss": 144504,
+            "peak": 352100,
+            "swap": 93620
+          },
+          "game": {
+            "rss": 41948,
+            "peak": 298804,
+            "swap": 120132
+          }
+        },
+        {
+          "wallMs": 1760668,
+          "gameMs": 1758366,
+          "visits": 785,
+          "events": 783,
+          "states": 1569,
+          "host": {
+            "rss": 151188,
+            "peak": 352100,
+            "swap": 87040
+          },
+          "game": {
+            "rss": 42088,
+            "peak": 298804,
+            "swap": 119992
+          }
+        }
+      ],
+      "cycles": 802,
+      "keyPresses": 2411,
+      "browser": "Chrome/159.0.8154.112",
+      "worker": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+      "snapshotId": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+      "buildId": "b36d50f0-d0c5-48e6-9fe3-912a00ee4cb7",
+      "backend": "0.50.0",
+      "languages": [
+        "en",
+        "ja",
+        "zh-CN"
+      ],
+      "reopened": true,
+      "pausedMs": 1000,
+      "lese": {
+        "operation": "studio.task.playtest",
+        "phases": [
+          "playing",
+          "finished"
+        ],
+        "jobId": "32ae350e-d03e-4665-ae53-912ed54e66a1"
+      },
+      "processMs": 1804904,
+      "outputRetention": {
+        "unit": "utf8-bytes",
+        "limit": 1048576,
+        "total": 2941462,
+        "retained": 832773,
+        "dropped": 2108689,
+        "bytesPerSecond": 262144
+      },
+      "overlay": [
+        {
+          "path": "project-runtime.gd",
+          "previous": "9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d",
+          "sha256": "d9fe0ef85be6eac8e4babd4c59564d993da60eee3ee58ed627b5d12c56865948"
+        },
+        {
+          "path": "retry-project-runtime.gd",
+          "previous": "dee499b382f675dc0ac4da6ecfcdbe0184ba9fe3102274f28c7bf857a21677c9",
+          "sha256": "866e6f04aba327790e2926c6c1ac5862806d824674d8067cdba7cb28663199cf"
+        },
+        {
+          "path": "restart-project-runtime.gd",
+          "previous": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+          "sha256": "84c403d0d130ab440945d6762cbd4897c1e817b11a9e22644ae8a03800833ffa"
+        },
+        {
+          "path": "project-menu-runtime.gd",
+          "previous": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+          "sha256": "28eda447ab0f0c8110d0a2231d7d3ead49b9346876876e59ee58f6a1913b9f24"
+        },
+        {
+          "path": "project-events.gd",
+          "previous": "37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9",
+          "sha256": "4242e1f2a0f9eaf0f5fdbd3e6efd18dafd80c0650c1bc0b7cdfe683711030a9c"
+        },
+        {
+          "path": "project-animation-completions.gd",
+          "previous": "593b5b6b8eed11378342588ed8284a0f7393aa58bb65b0283d6eaab784eaf3d4",
+          "sha256": "63ca206d3efce4c2810b17f4ab1d3604827151dd9fc5c9c9bda23e93cc987594"
+        },
+        {
+          "path": "audio-request-emitter.gd",
+          "previous": "2a7b18e59b20f3f5d5de6c62372f1e4255c992189fb0e6464339018cdc3fe490",
+          "sha256": "c8b6ab6e2c99f9450528b9f3108e156a493eb05acca6ff9b9aeb89c3e0005664"
+        },
+        {
+          "path": "animation-request-emitter.gd",
+          "previous": "a97f59bb5224af8c4684ae6b2ac96c4a91d19ac746c2c5ec99f7d5a8a5ceb4be",
+          "sha256": "25ae3eba3ae6e2ef83c5a18e626a1a50d1ad78f4a14cf2f2cf2855dbab9a2edf"
+        },
+        {
+          "path": "playtest.json",
+          "previous": null,
+          "sha256": "f830c13ecd734f7afa7bbe605774abb32d7da1ac2283327c65c705af62e8b0b5"
+        },
+        {
+          "path": "execution-clock-host.gd",
+          "previous": "56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031",
+          "sha256": "67a15d8c74febbca5c3cd4499412f2d080ab5468b421dae97406a526af747b00"
+        },
+        {
+          "path": "execution-frame-emitter.gd",
+          "previous": "5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0",
+          "sha256": "d7e63ceeb4b4198bba41898a75cd486b2e6a0b73cf176d28312ab19512b31897"
+        },
+        {
+          "path": "playtest-budget.gd",
+          "previous": null,
+          "sha256": "bda39385ee000f603e38977c9257ad905b4aaeb7b9f1f0beb37db69ef0d98563"
+        }
+      ],
+      "sessionId": "c4bb8857-8cea-4792-97f6-bc244530f116",
+      "retention": {
+        "limit": 16,
+        "total": 1802,
+        "retained": 16,
+        "dropped": 1786
+      },
+      "latest": {
+        "anchors": {
+          "animation": null,
+          "audio": {
+            "bindingId": "34d0bc08-5b13-42c9-a5d1-03e7c0d3edb3",
+            "requestId": 802,
+            "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+            "sequence": 802,
+            "trackId": "b919c2bc-e11b-42fc-8ff1-954ff2cc26d6",
+            "visit": 803
+          },
+          "completion": null,
+          "completionDelivery": null,
+          "entry": null,
+          "eventDelivery": {
+            "bindingId": "34d0bc08-5b13-42c9-a5d1-03e7c0d3edb3",
+            "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+            "sequence": 802,
+            "status": "handled",
+            "subscriptionId": 6415,
+            "visit": 803
+          }
+        },
+        "assemblyId": "247afc46-bee3-43fe-9029-38ed15a9b5dc",
+        "counts": {
+          "animationApplied": 0,
+          "animationDiscarded": 0,
+          "audioApplied": 802,
+          "audioDiscarded": 0,
+          "completionHandled": 0,
+          "completionSkipped": 0,
+          "frames": 12043,
+          "handled": 1604,
+          "skipped": 0,
+          "stateRevision": 1607
+        },
+        "gameMs": 1801399,
+        "index": 1802,
+        "kind": "finished",
+        "lastEvent": {
+          "bindingId": "2338b8a6-735d-4f52-8cb1-e27b52879b4b",
+          "label": "game.collect",
+          "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+          "sequence": 802,
+          "visit": 803
+        },
+        "lastState": {
+          "bindingId": "b253fe73-0e9c-4874-bc09-6a58a1f6e3bb",
+          "label": "score",
+          "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+          "sequence": 1607,
+          "visit": 803
+        },
+        "paused": false,
+        "peaks": {
+          "animation": 0,
+          "audio": 1,
+          "completion": 0,
+          "event": 1,
+          "targets": 0
+        },
+        "problem": null,
+        "protocol": 1,
+        "rejected": "",
+        "sceneId": "c9481d0b-cee0-4873-9397-f08b73eafdcb",
+        "sessionId": "c4bb8857-8cea-4792-97f6-bc244530f116",
+        "tick": 108214,
+        "totals": {
+          "animationEntries": 0,
+          "animationRequests": 0,
+          "audioRequests": 802,
+          "completionDeliveries": 0,
+          "completionRegistrations": 0,
+          "completions": 0,
+          "eventBytes": 38496,
+          "eventDeliveries": 1604,
+          "eventPublishes": 802,
+          "eventRegistrations": 6424,
+          "sceneVisits": 804,
+          "stateMutations": 3211
+        },
+        "wallMs": 1803734
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "filesVerified": 85,
+      "frozenFilesVerified": 138,
+      "receiptBytes": 946568,
+      "elapsedMs": 1811249,
+      "measuredKiB": {
+        "host": {
+          "sampledMinRss": 126412,
+          "sampledMaxRss": 344188,
+          "highestReportedVmHWM": 352100,
+          "medianRssPlusSwapObservations6to10": 242044,
+          "medianRssPlusSwapLastFive": 238228,
+          "maxRssPlusSwap": 344188
+        },
+        "game": {
+          "sampledMinRss": 41592,
+          "sampledMaxRss": 300380,
+          "highestReportedVmHWM": 300380,
+          "medianRssPlusSwapObservations6to10": 286384,
+          "medianRssPlusSwapLastFive": 162080,
+          "maxRssPlusSwap": 300380
+        }
+      },
+      "screenshots": {
+        "courtyard-editor.png": "sha256:3759ef942d850dda085f9cbec90887490c310cb36508242b8fed114a4045b39e",
+        "courtyard-game.png": "sha256:b1ae0dc96361f90ef3a3fdc674ea81f7e351c61628392e9e9c87e22e15c399cf"
+      }
+    },
+    {
+      "name": "crossing",
+      "seconds": 1800,
+      "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "driver": "sha256:9d84b619d6dfe7889217ba299b8faf8ec38ded0a29276edc1f3816d3e51a542e",
+      "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "status": "succeeded",
+      "memoryKiB": [
+        {
+          "wallMs": 1001,
+          "gameMs": 900,
+          "visits": 1,
+          "events": 0,
+          "states": 1,
+          "host": {
+            "rss": 330164,
+            "peak": 338208,
+            "swap": 13392
+          },
+          "game": {
+            "rss": 323520,
+            "peak": 323520,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 61218,
+          "gameMs": 61116,
+          "visits": 41,
+          "events": 120,
+          "states": 101,
+          "host": {
+            "rss": 332960,
+            "peak": 338208,
+            "swap": 11696
+          },
+          "game": {
+            "rss": 322680,
+            "peak": 322892,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 123399,
+          "gameMs": 123299,
+          "visits": 83,
+          "events": 246,
+          "states": 206,
+          "host": {
+            "rss": 170684,
+            "peak": 338208,
+            "swap": 11676
+          },
+          "game": {
+            "rss": 307072,
+            "peak": 322892,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 185533,
+          "gameMs": 185433,
+          "visits": 125,
+          "events": 372,
+          "states": 311,
+          "host": {
+            "rss": 138048,
+            "peak": 338208,
+            "swap": 10144
+          },
+          "game": {
+            "rss": 294132,
+            "peak": 322892,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 247664,
+          "gameMs": 247566,
+          "visits": 167,
+          "events": 498,
+          "states": 416,
+          "host": {
+            "rss": 174708,
+            "peak": 338208,
+            "swap": 10664
+          },
+          "game": {
+            "rss": 254516,
+            "peak": 322892,
+            "swap": 0
+          }
+        },
+        {
+          "wallMs": 309778,
+          "gameMs": 309683,
+          "visits": 209,
+          "events": 624,
+          "states": 521,
+          "host": {
+            "rss": 114604,
+            "peak": 338208,
+            "swap": 71016
+          },
+          "game": {
+            "rss": 55672,
+            "peak": 322892,
+            "swap": 121908
+          }
+        },
+        {
+          "wallMs": 372042,
+          "gameMs": 371933,
+          "visits": 251,
+          "events": 750,
+          "states": 626,
+          "host": {
+            "rss": 119068,
+            "peak": 338208,
+            "swap": 68812
+          },
+          "game": {
+            "rss": 56124,
+            "peak": 322892,
+            "swap": 121456
+          }
+        },
+        {
+          "wallMs": 434234,
+          "gameMs": 434133,
+          "visits": 293,
+          "events": 876,
+          "states": 731,
+          "host": {
+            "rss": 92436,
+            "peak": 338208,
+            "swap": 94268
+          },
+          "game": {
+            "rss": 52412,
+            "peak": 322892,
+            "swap": 121920
+          }
+        },
+        {
+          "wallMs": 496410,
+          "gameMs": 496299,
+          "visits": 335,
+          "events": 1002,
+          "states": 836,
+          "host": {
+            "rss": 94992,
+            "peak": 338208,
+            "swap": 94232
+          },
+          "game": {
+            "rss": 51192,
+            "peak": 322892,
+            "swap": 121552
+          }
+        },
+        {
+          "wallMs": 558616,
+          "gameMs": 558516,
+          "visits": 377,
+          "events": 1128,
+          "states": 941,
+          "host": {
+            "rss": 92688,
+            "peak": 338208,
+            "swap": 94812
+          },
+          "game": {
+            "rss": 51140,
+            "peak": 322892,
+            "swap": 121300
+          }
+        },
+        {
+          "wallMs": 618780,
+          "gameMs": 618683,
+          "visits": 417,
+          "events": 1248,
+          "states": 1041,
+          "host": {
+            "rss": 92976,
+            "peak": 338208,
+            "swap": 94772
+          },
+          "game": {
+            "rss": 51188,
+            "peak": 322892,
+            "swap": 121252
+          }
+        },
+        {
+          "wallMs": 680928,
+          "gameMs": 680833,
+          "visits": 459,
+          "events": 1374,
+          "states": 1146,
+          "host": {
+            "rss": 96268,
+            "peak": 338208,
+            "swap": 95132
+          },
+          "game": {
+            "rss": 51656,
+            "peak": 322892,
+            "swap": 120444
+          }
+        },
+        {
+          "wallMs": 743042,
+          "gameMs": 742933,
+          "visits": 501,
+          "events": 1500,
+          "states": 1251,
+          "host": {
+            "rss": 98492,
+            "peak": 338208,
+            "swap": 94212
+          },
+          "game": {
+            "rss": 51872,
+            "peak": 322892,
+            "swap": 120188
+          }
+        },
+        {
+          "wallMs": 805173,
+          "gameMs": 805066,
+          "visits": 543,
+          "events": 1626,
+          "states": 1356,
+          "host": {
+            "rss": 98504,
+            "peak": 338208,
+            "swap": 94204
+          },
+          "game": {
+            "rss": 51892,
+            "peak": 322892,
+            "swap": 120168
+          }
+        },
+        {
+          "wallMs": 867304,
+          "gameMs": 867199,
+          "visits": 585,
+          "events": 1752,
+          "states": 1461,
+          "host": {
+            "rss": 75444,
+            "peak": 338208,
+            "swap": 117248
+          },
+          "game": {
+            "rss": 49628,
+            "peak": 322892,
+            "swap": 120604
+          }
+        },
+        {
+          "wallMs": 929468,
+          "gameMs": 929349,
+          "visits": 627,
+          "events": 1878,
+          "states": 1566,
+          "host": {
+            "rss": 76300,
+            "peak": 338208,
+            "swap": 115636
+          },
+          "game": {
+            "rss": 48952,
+            "peak": 322892,
+            "swap": 121084
+          }
+        },
+        {
+          "wallMs": 991685,
+          "gameMs": 991583,
+          "visits": 669,
+          "events": 2004,
+          "states": 1671,
+          "host": {
+            "rss": 58256,
+            "peak": 338208,
+            "swap": 121452
+          },
+          "game": {
+            "rss": 44736,
+            "peak": 322892,
+            "swap": 122264
+          }
+        },
+        {
+          "wallMs": 1053933,
+          "gameMs": 1053833,
+          "visits": 711,
+          "events": 2130,
+          "states": 1776,
+          "host": {
+            "rss": 60768,
+            "peak": 338208,
+            "swap": 120388
+          },
+          "game": {
+            "rss": 45120,
+            "peak": 322892,
+            "swap": 121568
+          }
+        },
+        {
+          "wallMs": 1114101,
+          "gameMs": 1113999,
+          "visits": 751,
+          "events": 2250,
+          "states": 1876,
+          "host": {
+            "rss": 60620,
+            "peak": 338208,
+            "swap": 120380
+          },
+          "game": {
+            "rss": 45640,
+            "peak": 322892,
+            "swap": 121044
+          }
+        },
+        {
+          "wallMs": 1176299,
+          "gameMs": 1176199,
+          "visits": 793,
+          "events": 2376,
+          "states": 1981,
+          "host": {
+            "rss": 60592,
+            "peak": 338208,
+            "swap": 120432
+          },
+          "game": {
+            "rss": 46956,
+            "peak": 322892,
+            "swap": 120236
+          }
+        },
+        {
+          "wallMs": 1238497,
+          "gameMs": 1238399,
+          "visits": 835,
+          "events": 2502,
+          "states": 2086,
+          "host": {
+            "rss": 58884,
+            "peak": 338208,
+            "swap": 120424
+          },
+          "game": {
+            "rss": 47324,
+            "peak": 322892,
+            "swap": 120236
+          }
+        },
+        {
+          "wallMs": 1300645,
+          "gameMs": 1300549,
+          "visits": 877,
+          "events": 2628,
+          "states": 2191,
+          "host": {
+            "rss": 69832,
+            "peak": 338208,
+            "swap": 118208
+          },
+          "game": {
+            "rss": 47040,
+            "peak": 322892,
+            "swap": 120180
+          }
+        },
+        {
+          "wallMs": 1362843,
+          "gameMs": 1362733,
+          "visits": 919,
+          "events": 2754,
+          "states": 2296,
+          "host": {
+            "rss": 66508,
+            "peak": 338208,
+            "swap": 118196
+          },
+          "game": {
+            "rss": 48564,
+            "peak": 322892,
+            "swap": 120420
+          }
+        },
+        {
+          "wallMs": 1425090,
+          "gameMs": 1424983,
+          "visits": 961,
+          "events": 2880,
+          "states": 2401,
+          "host": {
+            "rss": 67320,
+            "peak": 338208,
+            "swap": 118128
+          },
+          "game": {
+            "rss": 46688,
+            "peak": 322892,
+            "swap": 120156
+          }
+        },
+        {
+          "wallMs": 1487332,
+          "gameMs": 1487233,
+          "visits": 1003,
+          "events": 3006,
+          "states": 2506,
+          "host": {
+            "rss": 67428,
+            "peak": 338208,
+            "swap": 117148
+          },
+          "game": {
+            "rss": 46696,
+            "peak": 322892,
+            "swap": 120104
+          }
+        },
+        {
+          "wallMs": 1549618,
+          "gameMs": 1549516,
+          "visits": 1045,
+          "events": 3132,
+          "states": 2611,
+          "host": {
+            "rss": 69336,
+            "peak": 338208,
+            "swap": 116816
+          },
+          "game": {
+            "rss": 46632,
+            "peak": 322892,
+            "swap": 120124
+          }
+        },
+        {
+          "wallMs": 1611900,
+          "gameMs": 1611799,
+          "visits": 1087,
+          "events": 3258,
+          "states": 2716,
+          "host": {
+            "rss": 69260,
+            "peak": 338208,
+            "swap": 116816
+          },
+          "game": {
+            "rss": 46632,
+            "peak": 322892,
+            "swap": 120124
+          }
+        },
+        {
+          "wallMs": 1674148,
+          "gameMs": 1674049,
+          "visits": 1129,
+          "events": 3384,
+          "states": 2821,
+          "host": {
+            "rss": 69924,
+            "peak": 338208,
+            "swap": 116396
+          },
+          "game": {
+            "rss": 46636,
+            "peak": 322892,
+            "swap": 120120
+          }
+        },
+        {
+          "wallMs": 1736297,
+          "gameMs": 1736199,
+          "visits": 1171,
+          "events": 3510,
+          "states": 2926,
+          "host": {
+            "rss": 69792,
+            "peak": 338208,
+            "swap": 116392
+          },
+          "game": {
+            "rss": 46636,
+            "peak": 322892,
+            "swap": 120120
+          }
+        },
+        {
+          "wallMs": 1798656,
+          "gameMs": 1798549,
+          "visits": 1213,
+          "events": 3636,
+          "states": 3031,
+          "host": {
+            "rss": 70112,
+            "peak": 338208,
+            "swap": 116392
+          },
+          "game": {
+            "rss": 46644,
+            "peak": 322892,
+            "swap": 120112
+          }
+        }
+      ],
+      "cycles": 607,
+      "keyPresses": 2429,
+      "browser": "Chrome/159.0.8154.112",
+      "worker": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "51930953-56ec-452e-ba98-6e079588aa5f",
+      "backend": "0.50.0",
+      "languages": [
+        "en",
+        "ja",
+        "zh-CN"
+      ],
+      "reopened": true,
+      "lese": {
+        "operation": "studio.task.playtest",
+        "phases": [
+          "playing",
+          "finished"
+        ],
+        "jobId": "28988e3a-21de-4ec5-b6a0-416da9a928a4"
+      },
+      "processMs": 1804028,
+      "outputRetention": {
+        "unit": "utf8-bytes",
+        "limit": 1048576,
+        "total": 3764003,
+        "retained": 857858,
+        "dropped": 2906145,
+        "bytesPerSecond": 262144
+      },
+      "overlay": [
+        {
+          "path": "project-runtime.gd",
+          "previous": "9cf9d5d8270afbb23bab469a9a8f64de6b7d6f1265d85b02c89397552b7e940d",
+          "sha256": "d9fe0ef85be6eac8e4babd4c59564d993da60eee3ee58ed627b5d12c56865948"
+        },
+        {
+          "path": "retry-project-runtime.gd",
+          "previous": "dee499b382f675dc0ac4da6ecfcdbe0184ba9fe3102274f28c7bf857a21677c9",
+          "sha256": "866e6f04aba327790e2926c6c1ac5862806d824674d8067cdba7cb28663199cf"
+        },
+        {
+          "path": "restart-project-runtime.gd",
+          "previous": "1936a560946f07a534abd7308c2f584417a3baa51cd461fbc2f5229f791a7bba",
+          "sha256": "84c403d0d130ab440945d6762cbd4897c1e817b11a9e22644ae8a03800833ffa"
+        },
+        {
+          "path": "project-menu-runtime.gd",
+          "previous": "477231c332608e3fa0fc9860663b2f6f3101e8dbdf4c882e452a6c636e3f5b62",
+          "sha256": "28eda447ab0f0c8110d0a2231d7d3ead49b9346876876e59ee58f6a1913b9f24"
+        },
+        {
+          "path": "project-events.gd",
+          "previous": "37e76a6088a5bacba7df074dfac8312356577c649d4232d6188e47611997b3b9",
+          "sha256": "4242e1f2a0f9eaf0f5fdbd3e6efd18dafd80c0650c1bc0b7cdfe683711030a9c"
+        },
+        {
+          "path": "project-animation-completions.gd",
+          "previous": "593b5b6b8eed11378342588ed8284a0f7393aa58bb65b0283d6eaab784eaf3d4",
+          "sha256": "63ca206d3efce4c2810b17f4ab1d3604827151dd9fc5c9c9bda23e93cc987594"
+        },
+        {
+          "path": "project-animation-target-completions.gd",
+          "previous": "fdad1d59c44a36d3d078fe73ca25ddb3a672ef6e06b71a9dec3a156fcc3d7c3f",
+          "sha256": "55086c40f4abb5c95a2d52d573b6626f91319cd8414dffbb23ef0240c5ebf7d8"
+        },
+        {
+          "path": "project-animation-target-runtime.gd",
+          "previous": "aa7f16fbf08787724915f8b068b11b0b6634064e41752de5f2ec51e8cb0437d1",
+          "sha256": "af6f61da30a4f6f18213dc87a4e0c32112b0444ca57be75fa9a4587e15f37768"
+        },
+        {
+          "path": "project-animation-state-entry-runtime.gd",
+          "previous": "690c239d5cb47121c4d5caf19d5a8ebc74f9599583d3b4f6680d7759f8ac31c9",
+          "sha256": "08653bb918375187dc8d65f97252266610760d479311f83da86e0264a39413d9"
+        },
+        {
+          "path": "audio-request-emitter.gd",
+          "previous": "2a7b18e59b20f3f5d5de6c62372f1e4255c992189fb0e6464339018cdc3fe490",
+          "sha256": "c8b6ab6e2c99f9450528b9f3108e156a493eb05acca6ff9b9aeb89c3e0005664"
+        },
+        {
+          "path": "animation-request-emitter.gd",
+          "previous": "a97f59bb5224af8c4684ae6b2ac96c4a91d19ac746c2c5ec99f7d5a8a5ceb4be",
+          "sha256": "25ae3eba3ae6e2ef83c5a18e626a1a50d1ad78f4a14cf2f2cf2855dbab9a2edf"
+        },
+        {
+          "path": "playtest.json",
+          "previous": null,
+          "sha256": "5ae5e8db073c04009fe21b3692d1b8766ffa896978723d1dd4926f6b0cfdf1ad"
+        },
+        {
+          "path": "execution-clock-host.gd",
+          "previous": "56725127932907999eb410e8c55eae856863e3e0abef127e97d971e828016031",
+          "sha256": "67a15d8c74febbca5c3cd4499412f2d080ab5468b421dae97406a526af747b00"
+        },
+        {
+          "path": "execution-frame-emitter.gd",
+          "previous": "5d4c10c41b28e3481f539ba0263a6a13180a8e1a0f2bd8f32b45a85b45ab3cb0",
+          "sha256": "d7e63ceeb4b4198bba41898a75cd486b2e6a0b73cf176d28312ab19512b31897"
+        },
+        {
+          "path": "playtest-budget.gd",
+          "previous": null,
+          "sha256": "bda39385ee000f603e38977c9257ad905b4aaeb7b9f1f0beb37db69ef0d98563"
+        }
+      ],
+      "sessionId": "4caea783-811e-44ab-aaa1-b72072fbfa3e",
+      "retention": {
+        "limit": 16,
+        "total": 1798,
+        "retained": 16,
+        "dropped": 1782
+      },
+      "latest": {
+        "anchors": {
+          "animation": {
+            "bindingId": "c5c620cf-c8a6-4ad3-ae1e-c9412aab26ba",
+            "requestId": 2428,
+            "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+            "sequence": 2428,
+            "target": {
+              "instanceId": "16624989-9a38-4081-b7d5-a84f2497dc10",
+              "kind": "instance"
+            },
+            "visit": 1213
+          },
+          "audio": {
+            "bindingId": "a8212b39-8eaf-42c5-9d2d-b8c5ec54ee79",
+            "requestId": 1214,
+            "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+            "sequence": 1214,
+            "trackId": "4602d14f-ef69-45cf-abff-bb0615445510",
+            "visit": 1213
+          },
+          "completion": {
+            "commandSequence": 2426,
+            "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+            "sequence": 607,
+            "target": {
+              "instanceId": "16624989-9a38-4081-b7d5-a84f2497dc10",
+              "kind": "instance"
+            },
+            "targetCommandSequence": 2426,
+            "visit": 1213
+          },
+          "completionDelivery": null,
+          "entry": null,
+          "eventDelivery": {
+            "bindingId": "b16b6267-9570-4bfc-951f-8df6c55de6ba",
+            "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+            "sequence": 3641,
+            "status": "handled",
+            "subscriptionId": 2428,
+            "visit": 1213
+          }
+        },
+        "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+        "counts": {
+          "animationApplied": 2428,
+          "animationDiscarded": 0,
+          "audioApplied": 1214,
+          "audioDiscarded": 0,
+          "completionHandled": 0,
+          "completionSkipped": 0,
+          "frames": 23074,
+          "handled": 4249,
+          "skipped": 0,
+          "stateRevision": 3036
+        },
+        "gameMs": 1802399,
+        "index": 1798,
+        "kind": "finished",
+        "lastEvent": {
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b",
+          "label": "course.respawn",
+          "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+          "sequence": 3642,
+          "visit": 1215
+        },
+        "lastState": {
+          "bindingId": "bd20b5fc-31b4-4b19-93d4-3acbf514072b",
+          "label": "course.bd20b5fc-31b4-4b19-93d4-3acbf514072b.revive",
+          "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+          "sequence": 3036,
+          "visit": 1215
+        },
+        "paused": false,
+        "peaks": {
+          "animation": 2,
+          "audio": 1,
+          "completion": 0,
+          "event": 3,
+          "targets": 1
+        },
+        "problem": null,
+        "protocol": 1,
+        "rejected": "",
+        "sceneId": "dd1c2ba6-fdfc-4d6c-8131-1cd3e8c17266",
+        "sessionId": "4caea783-811e-44ab-aaa1-b72072fbfa3e",
+        "tick": 108145,
+        "totals": {
+          "animationEntries": 0,
+          "animationRequests": 2428,
+          "audioRequests": 1214,
+          "completionDeliveries": 0,
+          "completionRegistrations": 0,
+          "completions": 607,
+          "eventBytes": 179065,
+          "eventDeliveries": 4249,
+          "eventPublishes": 3642,
+          "eventRegistrations": 2432,
+          "sceneVisits": 1215,
+          "stateMutations": 3036
+        },
+        "wallMs": 1802544
+      },
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "filesVerified": 49,
+      "frozenFilesVerified": 155,
+      "receiptBytes": 972915,
+      "elapsedMs": 1812596,
+      "measuredKiB": {
+        "host": {
+          "sampledMinRss": 58256,
+          "sampledMaxRss": 332960,
+          "highestReportedVmHWM": 338208,
+          "medianRssPlusSwapObservations6to10": 187500,
+          "medianRssPlusSwapLastFive": 186184,
+          "maxRssPlusSwap": 344656
+        },
+        "game": {
+          "sampledMinRss": 44736,
+          "sampledMaxRss": 323520,
+          "highestReportedVmHWM": 323520,
+          "medianRssPlusSwapObservations6to10": 174332,
+          "medianRssPlusSwapLastFive": 166756,
+          "maxRssPlusSwap": 323520
+        }
+      },
+      "screenshots": {
+        "crossing-editor.png": "sha256:8e55672da0617bb70af067cfef5f9aee5224fe12c90fb43b2efb61ca7b4a5bc6",
+        "crossing-game.png": "sha256:fe539426e14ca7a921ce2d7864fbfd006f059999b7e5cdb139696b509693a122"
+      }
+    }
+  ],
+  "limits": {
+    "driver": "sha256:ddb25cc669347fd85c1866d7c2adbcce517d30335a5be5f45f37430bf011675c",
+    "probe": "sha256:d1672f8dd39039910b7ef7c0250ca9b5014a58cf933a43d7f9648691341c2ec7",
+    "runs": {
+      "cancel": {
+        "status": "cancelled",
+        "phase": "incomplete",
+        "sessionId": "446483b1-9024-41b8-b2c9-c141cbb62b01"
+      },
+      "steady": {
+        "status": "succeeded",
+        "codes": [],
+        "durationMs": 5758,
+        "sessionId": "e879f63f-4767-498f-b122-fc89c232f572",
+        "phase": "finished",
+        "rejected": "",
+        "events": 300,
+        "states": 4200,
+        "handled": 300,
+        "registrations": 1201
+      },
+      "runaway": {
+        "status": "failed",
+        "codes": [
+          "runtime_behavior_event_limit",
+          "build_process_failed"
+        ],
+        "durationMs": 851,
+        "sessionId": "134d3cc1-45c0-4d48-8cc0-e892f7c3129a",
+        "phase": "incomplete",
+        "rejected": "eventPublishes",
+        "events": 128,
+        "states": 0,
+        "handled": 127,
+        "registrations": 1,
+        "samePhysicsTick": true
+      },
+      "finite": {
+        "status": "failed",
+        "codes": [
+          "build_process_failed",
+          "runtime_behavior_state_limit"
+        ],
+        "durationMs": 5662,
+        "sessionId": "f1b4dfde-2e05-4781-8e44-70c973613a51"
+      },
+      "stall": {
+        "status": "timeout",
+        "codes": [
+          "runtime_playtest_stalled",
+          "runtime_playtest_incomplete",
+          "build_process_timeout"
+        ],
+        "durationMs": 20755,
+        "sessionId": "d226098a-f267-4af2-bea5-3267bfab64e1",
+        "phase": "incomplete",
+        "rejected": "",
+        "events": 0,
+        "states": 0,
+        "handled": 0,
+        "registrations": 0
+      }
+    },
+    "snapshotId": "sha256:2e3495ea5d4301bf0137f00ee8a31eee2c785bb7d1e62e4906f5376d5fc0808a"
+  },
+  "sourceHashes": {
+    "engine/leselang-control.mjs": "sha256:4d2929241783204ea52f3d1f18849110e69f82a6f7b89b80ad35cadc25110eb5",
+    "engine/project-build-observations.mjs": "sha256:e5e2bea17d82f117729464c28a02272cc5ad498c9fc559f2e5545e983c6d6c45",
+    "engine/project-playtest-anchors.mjs": "sha256:18c7209a263d2f8d6da67fc98e5caac61f128a2d212d8736f7ae085c8dede850",
+    "engine/project-playtest-reader.mjs": "sha256:78f5b32932379c76b442e48ca4a3b9e87bb274a367bb85e9a6072cf28246fd24",
+    "engine/project-playtest-task.mjs": "sha256:f2a4f9cd62192382ccc731e9dab0b2ad8e5ec623239c128e64ada9326847c904",
+    "engine/project-playtest.mjs": "sha256:77598ba32ea499edfcb2ce07f61dff9ea9523567a40fd39c7c5d579b4e81bb61",
+    "scripts/adapters/node-execution-backends.mjs": "sha256:e0754185185df460c4d273951082d715133335b2788f3163c2cf204d0149f928",
+    "scripts/adapters/node-project-build.mjs": "sha256:066921b7f9b465cfee535ce28ca68c0e925b48d4e93677f6f777d94034c12eac",
+    "scripts/adapters/node-project-playtest.mjs": "sha256:6cb4aca60508f313bc2d015805a60e3552771c51aece5a844f532b10aecdd84b",
+    "scripts/backends/godot4-adapter.mjs": "sha256:280a11edb83c9170c226b43864de9f7bba61a8814f365f846722598de7076e4b",
+    "scripts/backends/godot4-playtest.mjs": "sha256:2e5771b132119ac91c66ee658ea1ee94668c87c0e2b91cc59613b79614be836b",
+    "scripts/backends/godot4/playtest-budget.gd": "sha256:bda39385ee000f603e38977c9257ad905b4aaeb7b9f1f0beb37db69ef0d98563",
+    "scripts/backends/godot4/playtest-emitter.gd": "sha256:d7e63ceeb4b4198bba41898a75cd486b2e6a0b73cf176d28312ab19512b31897",
+    "scripts/backends/godot4/playtest-host.gd": "sha256:67a15d8c74febbca5c3cd4499412f2d080ab5468b421dae97406a526af747b00",
+    "scripts/lib/leselang-task-service.mjs": "sha256:7cebc77191a93307de72f001309cf3bf97c93bc028ccb125cfa722e82438cafe",
+    "scripts/lib/project-build-service.mjs": "sha256:bf0ec4f8b8365cf1f69b166d846b68fdec54e16f088effd59307301364637887",
+    "scripts/lib/project-task-reader.mjs": "sha256:18bade2ddd1079fd5faedb4d86d942171495573f34488e51b9f608fb1e5cac4b",
+    "scripts/project-build.mjs": "sha256:174cc46d3b3c7a7c1bde70db987e0f24b58a81e67c2e1943288f5325e0d39a52",
+    "scripts/tests/dialog-harness.mjs": "sha256:5e0b5bbd0c4f8942976220ac54a99d9d3ca6f90748adcc8bd0ef63eb39797b3c",
+    "scripts/tests/godot4-adapter.test.mjs": "sha256:8f84e8a022a43562323591820f837d94d244e9e0208306e69ce17e6b16cfaf38",
+    "scripts/tests/helpers/topdown-progress-input.py": "sha256:8c761864f42f9600f3f48c21a9b600197ca6edec10c8ea985289ba580cd4cc47",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs": "sha256:5d285086771850af1a7c0077c740419297bb0da3bc2cd3ce1e21133e035a9594",
+    "scripts/tests/leselang-progress-control.test.mjs": "sha256:d9af2b4865309e9ecd125dea83a73947c02e066abbb343d32d9b6ed0305e5647",
+    "scripts/tests/leselang-task-control.test.mjs": "sha256:c151be485aff2865dc4e9430bf89e5266723c3f567fc49d1330354dc1fd98e13",
+    "scripts/tests/leselang-task-service.test.mjs": "sha256:85fbf8f6802ecb167e0be5e9a2aae33870a15bcadb6ed38833358b6bbabe1eba",
+    "scripts/tests/project-animation-state-entry-trigger-godot.test.mjs": "sha256:70a756387b1016a2e95d007a9e2b6320e488ff45f6525ee9f7dad8218f92eb19",
+    "scripts/tests/project-build-ui.test.mjs": "sha256:5bcbe0cde88af437956fb518fa6bae279aa9ef8d94d45da60fae95f577eb7be6",
+    "scripts/tests/project-module-boundaries.test.mjs": "sha256:e3d0dd62338dabfc4c6a05df405436edf5ff50f3363e1db7b3633c2f0d0a9670",
+    "scripts/tests/project-playtest-limits-smoke.mjs": "sha256:ddb25cc669347fd85c1866d7c2adbcce517d30335a5be5f45f37430bf011675c",
+    "scripts/tests/project-playtest-smoke.mjs": "sha256:9d84b619d6dfe7889217ba299b8faf8ec38ded0a29276edc1f3816d3e51a542e",
+    "scripts/tests/project-playtest.test.mjs": "sha256:84c2dc20babf1b163855f8da25c4425886f2cf6f4c7a456fafe435249ede7330",
+    "web/i18n/en.js": "sha256:e67ac6d1d82b73ec4000b2486651ba735357dd160376314520bfcd6df241ebbb",
+    "web/i18n/ja.js": "sha256:efcb71be9b0866d1c051b9dd50957928ec156a35baf7387f024df2c299867348",
+    "web/modules/app-project-build.js": "sha256:b6eda37740c272b32627c488ccbf102b25814a29146e7b8d63402c610173ed15",
+    "web/modules/app-project-playtest.js": "sha256:8f36d0fa41f7d646fc6ac9078e481e1e550fd2ebad89945e49ecd882f3229631",
+    "web/project-build.css": "sha256:c04ecd6cf8b0f32e55fbe66ab9b8ad8b17a194761fd05b5734d9617d289bb154"
+  },
+  "excludedRun": {
+    "name": "crossing",
+    "reason": "The supervising command ended with SIGTERM before a clean exit. The cause was not established. The incomplete session does not contribute any elapsed time to the completed run.",
+    "sessionId": "3a30aa19-2f8c-470f-a247-9d7a19dfae0b",
+    "buildId": "a6aed614-6b85-4bf9-ad6f-dfdf992b278c",
+    "statusOnDisk": "running",
+    "exit": 143,
+    "lastReading": {
+      "wallMs": 1116999,
+      "gameMs": 1116866,
+      "visits": 753,
+      "events": 2256,
+      "states": 1881,
+      "host": {
+        "rss": 95892,
+        "peak": 339072,
+        "swap": 21868
+      },
+      "game": {
+        "rss": 45088,
+        "peak": 304892,
+        "swap": 123824
+      }
+    }
+  }
+}

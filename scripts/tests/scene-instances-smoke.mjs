@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -80,8 +80,7 @@ try {
     { objectId: variants[1].objectId, position: [380, 200], useProjectionDefaults: true, size: [120, 60], imageResourceId: images[1].id },
   ] };
   const scene = await create('scene.create', 'documents/scenes/a.json', '\uFEFF' + json(declaration).replaceAll('\n', '\r\n'));
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, XDG_CACHE_HOME: path.join(temporary, 'cache') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const initial = await sourceTree(root), base = await serve(t, appRoot, env);
   const state = async () => { const response = await fetch(`${base}/api/project-build`); assert.equal(response.status, 200); const body = await response.json(); return body.data || body; };
@@ -126,15 +125,31 @@ try {
   const readScene = async () => JSON.parse((await fs.readFile(path.join(root, scene.sourcePath), 'utf8')).replace(/^\uFEFF/, ''));
   const readPositions = () => evaluate(`['sceneLayoutX', 'sceneLayoutY'].map(id => Number(document.getElementById(id).value))`);
   const instanceIds = () => evaluate(`Array.from(document.querySelectorAll('[id^="sceneActor"][id$="Instance"]'), input => input.value)`);
-  const waitScene = async () => { await wait(async () => (await latest())?.scene?.objectId === scene.objectId && (await latest())?.ok, 'saved scene capture'); await enabled('#scenePreviewLayoutEdit'); };
+  // The fetch observer sees the payload before the preview decodes its images.
+  // Wait for this snapshot to reach the editor before measuring the canvas.
+  const waitScene = async (version, count) => {
+    await wait(async () => {
+      const value = await latest();
+      if (!value?.ok || value.scene?.objectId !== scene.objectId || value.schemaVersion !== version
+        || value.actors?.length !== count || !value.snapshotId) return false;
+      return evaluate(`document.querySelector('#scenePreviewSummary').textContent.includes(${JSON.stringify(value.snapshotId)})
+        && !document.querySelector('#scenePreviewCanvas').hidden
+        && document.querySelectorAll('#scenePreviewObjects button[data-actor-id]').length === ${count}`);
+    }, `rendered scene v${version} with ${count} actors`);
+    await enabled('#scenePreviewLayoutEdit');
+  };
   const openLayout = async () => { await enabled('#scenePreviewLayoutEdit'); await click('#scenePreviewLayoutEdit');
     await wait(() => evaluate(`document.querySelector('#sceneLayoutDialog')?.open && document.querySelector('#sceneLayoutDialog').getAttribute('aria-busy') !== 'true'`), 'layout editor open'); };
   const selectInstance = async id => { await click(`#sceneLayoutObjects button[data-actor-id="${id}"]`); await enabled('#sceneLayoutX'); };
   const pointer = async (selector, position, delta = [0, 0]) => {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center' })`);
-    const point = await evaluate(`(async () => { const canvas = document.querySelector(${JSON.stringify(selector)}), b = canvas.getBoundingClientRect();
+    const { hit, ...point } = await evaluate(`(async () => {
       const { fitSceneView, sceneToCanvas } = await import('/web/modules/app-scene-preview-canvas.js');
-      const [x, y] = sceneToCanvas(fitSceneView([640, 480], b.width, b.height), ...${JSON.stringify(position)}); return { x: b.left + x, y: b.top + y }; })()`);
+      const canvas = document.querySelector(${JSON.stringify(selector)}), b = canvas.getBoundingClientRect();
+      const [x, y] = sceneToCanvas(fitSceneView([640, 480], b.width, b.height), ...${JSON.stringify(position)});
+      return { x: b.left + x, y: b.top + y, hit: document.elementFromPoint(b.left + x, b.top + y)?.id };
+    })()`);
+    assert.equal(hit, selector.slice(1), 'the requested scene position must hit the visible canvas');
     await call('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
     await call('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, ...point });
     if (delta.some(Boolean)) {
@@ -144,7 +159,7 @@ try {
     await call('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, x: point.x + delta[0], y: point.y + delta[1] });
   };
   await click('#projectBuildBtn'); await enabled('#projectBuildScene'); await fill('#projectBuildScene', scene.objectId, 'change');
-  await click('#projectBuildTabPreview'); await waitScene(); assert.equal((await latest()).schemaVersion, 1);
+  await click('#projectBuildTabPreview'); await waitScene(1, 2);
   await enabled('#scenePreviewEdit'); await click('#scenePreviewEdit'); await enabled('#sceneCreateCheck');
   assert.deepEqual(await readScene(), declaration); assert.deepEqual(await instanceIds(), []);
   await enabled('#sceneCreateEnableInstances'); await click('#sceneCreateEnableInstances');
@@ -173,7 +188,7 @@ try {
   await call('Emulation.clearDeviceMetricsOverride'); await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('zh-CN')`);
   await click('#sceneCreateSave'); await wait(async () => JSON.stringify(await readScene()) === JSON.stringify(checkedScene), 'upgraded scene saved');
   await enabled('#sceneCreateClose'); await click('#sceneCreateClose'); await wait(() => evaluate(`!document.querySelector('#sceneCreateDialog').open`), 'return after save');
-  await wait(async () => (await latest())?.schemaVersion === 2 && (await latest())?.actors?.length === 3, 'v2 preview refresh');
+  await waitScene(2, 3);
   assert.equal(checked[0], '\uFEFF'); assert.ok(checked.includes('\r\n')); assert.ok(!checked.replaceAll('\r\n', '').includes('\n'));
   const upgradedTree = await sourceTree(root);
   assert.deepEqual(Object.keys(upgradedTree).filter(file => initial[file] !== upgradedTree[file]), [scene.sourcePath]);
@@ -191,7 +206,7 @@ try {
   assert.deepEqual(await sourceTree(root), upgradedTree);
   report.steps.push('A real canvas click selects the cloned instance, and its position source link focuses the actual editor and selects /actors/0/position after reorder, with BOM/CRLF preserved on disk.');
 
-  await click('#projectBuildBtn'); await waitScene(); await openLayout(); await selectInstance(cloneId);
+  await click('#projectBuildBtn'); await waitScene(2, 3); await openLayout(); await selectInstance(cloneId);
   assert.deepEqual(await readPositions(), [320, 320]);
   await pointer('#sceneLayoutCanvas', [320, 320], [36, 24]); const moved = await readPositions();
   assert.ok(moved[0] > 320 && moved[1] > 320); assert.deepEqual(await sourceTree(root), upgradedTree);

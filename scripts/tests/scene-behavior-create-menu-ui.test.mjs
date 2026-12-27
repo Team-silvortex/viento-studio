@@ -1,3 +1,7 @@
+import { GODOT_ACTION_SCENE_RESTART_SCRIPT as restartSource } from '../../engine/godot-scene-restart-script.mjs';
+import { discoverGodotSceneRestartParameterContract as restartContract } from '../../engine/godot-scene-restart-parameters.mjs';
+import { GODOT_ACTION_SCENE_RETRY_SCRIPT as retrySource } from '../../engine/godot-scene-retry-script.mjs';
+import { discoverGodotSceneRetryParameterContract as retryContract } from '../../engine/godot-scene-retry-parameters.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -150,7 +154,8 @@ test('all three languages retain explicit choices, focused nodes and raw paramet
 });
 
 test('every fixed first-menu message has English and Japanese translations', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-scene-behavior-create-menu.js', import.meta.url), 'utf8');
+  const source = (await Promise.all(['app-scene-behavior-create-menu', 'app-project-menu-buttons', 'app-project-menu-order'].map(
+    name => fs.readFile(new URL('../../web/modules/' + name + '.js', import.meta.url), 'utf8')))).join('\n');
   const keys = [...source.matchAll(/(?:translate\(|message\s*=\s*|hint\s*=\s*|changedOriginMessage\s*=\s*)'([^']+)'/g)].map(match => match[1]).filter(key => /[\u4e00-\u9fff]/.test(key));
   for (const key of keys) { assert.ok(en[key], 'en: ' + key); assert.ok(ja[key], 'ja: ' + key); }
 });
@@ -170,11 +175,12 @@ function receipt(request, data) {
 }
 async function parentFixture(t, options = {}) {
   let serial = 50; const data = creationCatalog(), reads = [], commands = [], intents = [], context = { editable: true, dirty: false, creating: false, busy: false, visible: true, session: 'build:1', sceneId: id(1), sourceToken: 'scene:1', referencesAvailable: options.available ?? true };
+  if (options.actionContract) data.sources[0].parameterContract = copy(options.actionContract);
   const h = await dialogHarness('app-scene-behavior-create', { SCENE_BEHAVIOR_LIMITS, createSceneBehaviorCreationDraft: input => createSceneBehaviorCreationDraft(transport(input)), applySceneBehaviorCreateParameterSources: input => applySceneBehaviorCreateParameterSources(transport(input)), crypto: { subtle: webcrypto.subtle, randomUUID: () => id(++serial) }, t: (key, ...args) => key.replace(/\{(\d+)\}/g, (_, n) => String(args[n] ?? '')) });
   const controller = h.runtime.setupSceneBehaviorCreate({ getContext: () => context, inspect: async () => copy(data), command: async request => { commands.push(copy(request)); return options.command ? options.command(request, data) : receipt(request, data); }, requestScriptCreation: async intent => { intents.push(intent); return false; }, ...(options.noPort ? {} : { getReferences: async request => { reads.push(copy(request)); return options.read ? options.read(request, reads.length) : directory(request.assemblyObjectId); } }) });
   controller.setAvailable(true, ['behavior.create']); t.after(() => controller.dispose());
   const el = suffix => h.element('sceneBehaviorCreate' + suffix), menu = suffix => h.element('sceneBehaviorCreateMenu' + suffix), set = (suffix, value, event = 'input') => { el(suffix).value = value; el(suffix).dispatch(event); }, select = (suffix, value) => { menu(suffix).value = value; menu(suffix).dispatch(['NewId', 'NewLabel'].includes(suffix) ? 'input' : 'change'); };
-  assert.equal(controller.open(context.sceneId), true); await settle(); set('Parameters', parameters());
+  assert.equal(controller.open(context.sceneId), true); await settle(); set('Parameters', options.content ?? parameters());
   return { ...h, controller, context, data, el, menu, set, select, reads, commands, intents, async click(suffix) { el(suffix).click(); await settle(); }, async load() { menu('Load').click(); await settle(); select('Assembly', id(20)); await settle(); }, choose(target = id(3)) { select('Item', 'start'); select('Target', target); }, async use() { menu('Use').click(); await settle(); } };
 }
 
@@ -238,7 +244,9 @@ test('first-menu state fill rejects changed sources, pending review, typed-row A
 test('actual first-create parent revokes review only after effective typed state insertion and ordinary Check and Save use that proposal', async t => {
   const h = await parentFixture(t); h.set('Parameters', stateParameters()); await h.click('Check'); const before = h.el('Parameters').value; await h.load();
   const value = suffix => h.element('sceneBehaviorCreateMenuValues' + suffix); value('Select').value = 'again'; value('Select').dispatch('change'); value('Load').click(); await settle(); assert.equal(h.el('Save').disabled, false);
-  value('Row1Value').value = '5'; value('Row1Value').dispatch('input'); assert.equal(h.el('Parameters').value, before); assert.equal(h.el('Save').disabled, false); value('Apply').click(); await settle(); assert.equal(h.el('Save').disabled, true); const changed = h.el('Parameters').value; assert.notEqual(changed, before);
+  value('Row1Value').value = '5'; value('Row1Value').dispatch('input'); assert.equal(h.el('Parameters').value, before);
+  assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Review').hidden, false);
+  value('Apply').click(); await settle(); assert.equal(h.el('Save').disabled, true); const changed = h.el('Parameters').value; assert.notEqual(changed, before);
   assert.equal(h.menu('Assembly').value, id(20)); assert.equal(h.menu('Order').value, 'again');
   assert.equal(h.menu('Order').children[1].textContent, '2. Restart · restart');
   h.menu('MoveDown').click(); await settle(); assert.equal(h.reads.length, 4);
@@ -298,4 +306,162 @@ test('first paused menu reorders resume and finish without exposing or accepting
   h.el('Append').dispatch('click'); h.el('Use').dispatch('click'); await settle(); assert.equal(h.reads.length, 2);
   h.el('MoveDown').click(); await settle(); assert.equal(h.applied.length, 1);
   assert.deepEqual(JSON.parse(JSON.parse(h.state.content).items_json).map(item => item.command), ['resume', 'finish']);
+});
+
+function draftButtonInput(h, suffix, value) {
+  h.el(suffix).value = value;
+  h.el(suffix).dispatch(suffix === 'Action' ? 'change' : 'input');
+}
+test('first scene menu renames one label, appends a restart and reviews its removal without rewriting adjacent text', async t => {
+  const h = await helperFixture(t); await h.load(); await h.assembly();
+  const use = async () => { assert.equal(h.el('UseButton').disabled, false); h.el('UseButton').click(); await settle(); };
+  h.el('EditLabel').click(); assert.equal(h.el('Label').value, '开始 <b>');
+  assert.equal(h.el('UseButton').disabled, true);
+  for (const suffix of ['Load', 'Assembly', 'Order', 'MoveDown', 'Use', 'Append']) assert.equal(h.el(suffix).disabled, true, suffix);
+  draftButtonInput(h, 'Label', '🚪 Gate <a>'); h.language('ja');
+  assert.equal(h.el('Label').value, '🚪 Gate <a>'); assert.equal(h.el('UseButton').textContent, ja['填入按钮']);
+  h.el('CancelButton').click(); await settle(); assert.equal(h.state.content, parameters());
+  assert.equal(h.reads.length, 2); assert.equal(h.approved(), true);
+  h.el('EditLabel').click(); draftButtonInput(h, 'Label', '🚪 Gate <a>'); await use();
+  const renamed = parameters().replace('开始 <b>', '🚪 Gate <a>');
+  assert.equal(h.state.content, renamed); assert.equal(h.approved(), false);
+  assert.equal(h.el('Order').value, 'start');
+  h.el('AddAction').click(); assert.deepEqual(h.el('Action').children.map(option => option.value), ['', 'finish', 'restart']);
+  draftButtonInput(h, 'Action', 'restart'); draftButtonInput(h, 'Label', 'Try again');
+  for (const bad of ['start', 'bad-name', '9', 'A', 'a'.repeat(49)]) {
+    draftButtonInput(h, 'ActionId', bad);
+    assert.equal(h.el('UseButton').disabled, true); h.el('UseButton').dispatch('click');
+  }
+  draftButtonInput(h, 'ActionId', 'retry_2'); await use(); assert.equal(h.el('Order').value, 'retry_2');
+  const items = JSON.parse(JSON.parse(h.state.content.slice(1)).items_json);
+  assert.deepEqual(items.at(-1), { id: 'retry_2', label: 'Try again', command: 'restart', values: {} });
+  h.el('Remove').click(); assert.equal(h.applied.length, 2); h.el('CancelButton').click();
+  assert.equal(h.el('Order').value, 'retry_2'); h.el('Remove').click(); await use();
+  assert.equal(h.el('Order').value, 'resume'); assert.equal(h.state.content, renamed);
+  assert.equal(h.applied.length, 3); assert.equal(h.reads.length, 5);
+});
+
+test('a fresh paused menu starts with only finish and can add resume without hand-authoring the list', async t => {
+  const content = JSON.stringify({ items_json: '[{"id":"quit","command":"finish","label":"Exit"}]', display_mode: 'paused' });
+  const h = await helperFixture(t, { context: { content } }); await h.load(); await h.assembly();
+  assert.equal(h.el('Remove').disabled, true); h.el('Remove').dispatch('click');
+  h.el('AddAction').click(); assert.deepEqual(h.el('Action').children.map(option => option.value), ['', 'resume', 'finish']);
+  draftButtonInput(h, 'Action', 'resume'); draftButtonInput(h, 'ActionId', 'continue');
+  for (const bad of ['', '\n', ' '.repeat(5), '🚪'.repeat(161)]) {
+    draftButtonInput(h, 'Label', bad); assert.equal(h.el('UseButton').disabled, true);
+  }
+  draftButtonInput(h, 'Label', 'Continue'); h.el('UseButton').click(); await settle();
+  assert.equal(h.el('Order').value, 'continue'); h.el('MoveUp').click(); await settle();
+  assert.deepEqual(JSON.parse(JSON.parse(h.state.content).items_json).map(i => i.command), ['resume', 'finish']);
+});
+
+test('first-menu label recheck cannot apply after an ABA edit, detached control, changed assembly or replaced owner', async t => {
+  for (const stale of ['label', 'owner', 'directory', 'detached']) {
+    const wait = deferred(), h = await helperFixture(t, { read: (r, n) => n === 3 ? wait.promise : directory(r.assemblyObjectId) });
+    await h.load(); await h.assembly();
+    h.el('EditLabel').click(); draftButtonInput(h, 'Label', 'Start'); h.el('UseButton').click();
+    h.el('UseButton').dispatch('click'); await settle(); assert.equal(h.reads.length, 3);
+    const raw = directory(id(20));
+    if (stale === 'directory') raw.selectedAssembly.members[1].sourceRevision = revision('changed');
+    if (stale === 'owner') { h.state.session = {}; h.controller.refresh(); }
+    if (stale === 'label') { draftButtonInput(h, 'Label', 'A'); draftButtonInput(h, 'Label', 'Start'); }
+    if (stale === 'detached') h.el('UseButton').remove();
+    wait.resolve(raw); await settle(); assert.equal(h.applied.length, 0, stale);
+    assert.equal(h.state.content, parameters()); assert.equal(h.approved(), true);
+  }
+});
+
+test('an unfinished menu form cannot be omitted by the parent review, save, reload or switch binding', async t => {
+  const h = await parentFixture(t); await h.click('Check'); await h.load();
+  const before = h.el('SourceText').textContent, parameters = h.el('Parameters').value;
+  const binding = h.el('BindingList').value;
+  h.menu('EditLabel').click(); h.menu('Label').value = 'Continue 🚀'; h.menu('Label').dispatch('input');
+  for (const suffix of ['Save', 'Check', 'AddBinding', 'RemoveBinding', 'BindingList', 'Refresh', 'NewScript', 'Source', 'Instance', 'Parameters']) {
+    assert.equal(h.el(suffix).disabled, true, suffix);
+  }
+  for (const suffix of ['Save', 'Check', 'Refresh', 'AddBinding', 'RemoveBinding']) h.el(suffix).dispatch('click');
+  await settle(); assert.equal(h.commands.length, 1); assert.equal(h.el('BindingList').value, binding);
+  assert.equal(h.el('Parameters').value, parameters); assert.equal(h.el('SourceText').textContent, before);
+  assert.equal(h.menu('Label').value, 'Continue 🚀'); h.menu('CancelButton').click(); await settle();
+  assert.equal(h.el('Save').disabled, false); assert.equal(h.el('SourceText').textContent, before);
+  h.menu('EditLabel').click(); h.menu('Label').value = 'Play'; h.menu('Label').dispatch('input');
+  h.menu('UseButton').click(); await settle();
+  assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Check').disabled, false);
+  assert.equal(h.el('Review').hidden, true);
+  await h.click('Check'); await h.click('Save');
+  assert.equal(h.commands.length, 3); assert.equal(h.commands[2].mode, 'apply');
+  assert.equal(JSON.parse(JSON.parse(h.commands[2].content).bindings[0].parameters.items_json)[0].label, 'Play');
+});
+
+const restartParameters = '\uFEFF{\r\n "action_name":"ui_accept","state_values_json":"{\\u0022health\\u0022:1e2,\\"score\\":-0}","note":"keep\\u0020me"\r\n}';
+const firstState = (t, options) => parentFixture(t, { content: restartParameters, actionContract: restartContract(restartSource), ...options });
+
+test('first restart settings keep a prior review visible, block leaving a row and restore Save on discard', async t => {
+  const h = await firstState(t);
+  assert.equal(h.el('StateValues').hidden, false);
+  assert.equal(h.el('StateValuesRow0Key').value, 'health');
+  assert.equal(h.el('StateValuesRow0Value').value, '100');
+  await h.click('Check');
+  const before = h.el('Parameters').value, reviewed = h.el('SourceText').textContent;
+  assert.equal(h.el('Save').disabled, false);
+  h.set('StateValuesRow0Value', '3');
+  assert.equal(h.el('Review').hidden, false);
+  assert.equal(h.el('StateValuesApply').disabled, false);
+  for (const key of ['Source','Instance','Parameters','AddBinding','BindingList','Refresh','NewScript','Check','Save']) {
+    assert.equal(h.el(key).disabled, true, key);
+  }
+  await h.click('Save'); assert.equal(h.commands.length, 1);
+  await h.click('StateValuesDiscard');
+  assert.equal(h.el('Save').disabled, false); assert.equal(h.el('SourceText').textContent, reviewed);
+  assert.equal(h.el('Parameters').value, before);
+  await h.click('Save');
+  assert.equal(h.commands[1].content, reviewed);
+});
+
+test('first retry uses only confirmed typed changes and preserves script, target, sibling and lexical source', async t => {
+  const content = restartParameters.replace('"action_name"', '"target_scene_id":"' + id(3) + '","action_name"');
+  const h = await firstState(t, { content, actionContract: retryContract(retrySource) });
+  assert.equal(h.el('StateValues').hidden, false);
+  const primary = h.el('BindingList').value, rawSibling = '{"spare":"\\u2605","n":-0}';
+  await h.click('AddBinding'); h.set('Parameters', rawSibling); h.set('BindingList', primary, 'change');
+  await h.click('Check');
+  assert.equal(h.el('Save').disabled, false);
+  const field = h.el('StateValuesRows').querySelector('input');
+  const health = field.id.slice('sceneBehaviorCreate'.length).replace(/Key$/, 'Value');
+  h.set(health, '3'); await h.click('StateValuesApply');
+  assert.equal(h.el('Save').disabled, true); assert.equal(h.el('Review').hidden, true);
+  assert.equal(h.commands.length, 1);
+  await h.click('Check'); assert.equal(h.el('Save').disabled, false);
+  const updated = h.commands[1].content;
+  assert.ok(updated.includes('"target_scene_id":"' + id(3) + '"'));
+  assert.ok(updated.includes('health\\u0022:3'));
+  assert.ok(updated.includes('keep\\u0020me')); assert.ok(updated.includes(rawSibling));
+  assert.equal(updated, h.commands[0].content.replace('health\\u0022:1e2','health\\u0022:3'));
+  await h.click('Save'); assert.equal(h.commands[2].mode, 'apply'); assert.equal(h.commands[2].content, updated);
+});
+
+test('first restart cannot insert duplicate keys, a partial number or a late table after source replacement', async t => {
+  const h = await firstState(t); const before = h.el('Parameters').value;
+  h.set('StateValuesRow0Value', '1e'); assert.equal(h.el('StateValuesApply').disabled, true);
+  h.set('StateValuesRow0Value', '1e2'); h.set('StateValuesRow0Key', 'score');
+  assert.equal(h.el('StateValuesApply').disabled, true);
+  h.set('StateValuesRow0Key', 'health'); h.set('StateValuesRow0Value', '4');
+  assert.equal(h.el('StateValuesApply').disabled, false);
+  h.context.sourceToken = 'external';
+  await h.click('StateValuesApply');
+  assert.equal(h.el('Parameters').value, before);
+  assert.equal(h.el('StateValuesRow0Value').value, '4'); assert.equal(h.el('StateValuesApply').disabled, true);
+  assert.deepEqual(h.commands, []);
+});
+
+test('a custom script or an incompatible profile cannot activate a similarly named state field', async t => {
+  const h = await firstState(t, { actionContract: contract() });
+  assert.equal(h.el('StateValues').hidden, true);
+  const actual = await firstState(t);
+  actual.set('Profile', 'bevy-rust', 'change');
+  assert.equal(actual.el('StateValues').hidden, true);
+  actual.set('Profile', 'godot-gdscript', 'change');
+  assert.equal(actual.el('StateValues').hidden, false);
+  actual.set('Source', id(12), 'change');
+  assert.equal(actual.el('StateValues').hidden, true);
 });

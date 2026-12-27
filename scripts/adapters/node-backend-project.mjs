@@ -5,7 +5,7 @@ import path from 'node:path';
 import { scenePlans } from '../../engine/build-target.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { validateBackendProjectManifest, BACKEND_PROJECT_MANIFEST_MAX_BYTES } from '../../engine/backend-project.mjs';
-import { buildHash, buildError, readBuildFile } from './node-build-snapshot.mjs';
+import { buildHash, buildError, readBuildFile } from './node-build-files.mjs';
 import { createExecutionBackendRegistry, validateGeneratedExecutionProject, executionAdapterFingerprint } from './node-execution-backends.mjs';
 import { readFrozenProjectBuild } from './node-frozen-project.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';

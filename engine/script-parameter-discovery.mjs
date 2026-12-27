@@ -6,6 +6,7 @@ import { hasGodotProjectPauseParameterDeclaration, discoverGodotProjectPausePara
 import { hasGodotSceneRestartParameterDeclaration, discoverGodotSceneRestartParameterContract } from './godot-scene-restart-parameters.mjs';
 import { hasGodotSceneRetryParameterDeclaration, discoverGodotSceneRetryParameterContract } from './godot-scene-retry-parameters.mjs';
 import { hasGodotPlatformerCourseParameterDeclaration, discoverGodotPlatformerCourseParameterContract } from './godot-platformer-course-parameters.mjs';
+import { hasGodotCheckpointProgressParameterDeclaration, discoverGodotCheckpointProgressParameterContract } from './godot-checkpoint-progress-parameters.mjs';
 import { hasGodotCharacterHealthParameterDeclaration, discoverGodotCharacterHealthParameterContract } from './godot-character-health-parameters.mjs';
 import { captureScriptParameterContract } from './script-parameter-interface.mjs';
 
@@ -13,7 +14,8 @@ import { captureScriptParameterContract } from './script-parameter-interface.mjs
 export const hasScriptParameterDeclaration = content => hasGodotProjectMenuParameterDeclaration(content)
   || hasGodotProjectPauseParameterDeclaration(content) || hasGodotSceneRestartParameterDeclaration(content)
   || hasGodotSceneRetryParameterDeclaration(content) || hasGodotPlatformerCourseParameterDeclaration(content)
-  || hasGodotCharacterHealthParameterDeclaration(content) || hasAnimationStateScriptMarker(content);
+  || hasGodotCharacterHealthParameterDeclaration(content) || hasGodotCheckpointProgressParameterDeclaration(content)
+  || hasAnimationStateScriptMarker(content);
 // Only animation discovery needs the optional native/WASM core.
 export const requiresScriptParameterCore = content => hasAnimationStateScriptMarker(content);
 export function discoverScriptParameterContract(content) {
@@ -29,6 +31,8 @@ export function discoverScriptParameterContract(content) {
   if (course) return course;
   const health = discoverGodotCharacterHealthParameterContract(content);
   if (health) return health;
+  const checkpoint = discoverGodotCheckpointProgressParameterContract(content);
+  if (checkpoint) return checkpoint;
   if (!hasAnimationStateScriptMarker(content)) return null;
   let status = 'ready', parameters = [];
   try {

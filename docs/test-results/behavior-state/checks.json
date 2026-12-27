@@ -1,0 +1,111 @@
+{
+  "format": "viento-behavior-state-author-check",
+  "schemaVersion": 1,
+  "files": {
+    "restart-en.png": {
+      "bytes": 67725,
+      "sha256": "2e0b7d680dfd5111f100fe8d27925aecde22676fc5ef9d7dcb931feeb224d2ad"
+    },
+    "restart-ja.png": {
+      "bytes": 83092,
+      "sha256": "c399326d70f7efa266e554b99daef57934050905a514f50c916a200664685fe9"
+    },
+    "restart-zh-CN.png": {
+      "bytes": 68074,
+      "sha256": "a183535ddff7e7dc7415aa59cf2782ebb4c898261a8d58fdbe5ce6471f13b234"
+    },
+    "game-browser.json.gz": {
+      "bytes": 274212,
+      "sha256": "640e6e1c494766b7b6a5ab12cab4dff05ab31ad300a8e16da5e3045d5dd7f90d",
+      "inputSha256": "a0a2f394cfbc05ee38f6cd8bf65a4839a410d8e10ed7bcbb7a66d46bc895376c"
+    },
+    "game-windows.json.gz": {
+      "bytes": 20374,
+      "sha256": "15edb5ff8bac80e822b2d5c1e3de32ba5c6b9295891c97d89617582ce03ef0d3",
+      "inputSha256": "1e96e647d9fe2c4f1df6989cbb0d560431f1bb6c380957be44bb4c711abb4b68"
+    },
+    "copy-browser.json.gz": {
+      "bytes": 273594,
+      "sha256": "f12461d7331b39d32e07c176d84dd700ad34e5e14a5779200c70bdbcb6dce6b3",
+      "inputSha256": "d023533095537851f92601e22815f8ff5f3692db85b126831a1b81e6ad120427"
+    },
+    "copy-windows.json.gz": {
+      "bytes": 20149,
+      "sha256": "73bab3e4599f121c81b78f330bbb6aa0cf3ad428ab9c3a9a88d656205c64c057",
+      "inputSha256": "d8dff65ea8eb21f5a9a79a6beec8719f9591fd3434fd5d36bebc42280c2c7fd1"
+    },
+    "retry-browser.json.gz": {
+      "bytes": 7013,
+      "sha256": "94c729de2e5cfc761690e161950773aff0770a743277087ce095b90d2429c3cf",
+      "inputSha256": "4eeaaa25f8dd41e0e7709a1804445b66afd66b84b0c4048a33152e2ee78b50ce"
+    },
+    "retry-edit.png": {
+      "bytes": 228969,
+      "sha256": "73869403315d6f31aacac4aa968afe47649fa158acb51e794a05814126f7b551"
+    },
+    "retry-conflict.png": {
+      "bytes": 232565,
+      "sha256": "e6ea726aaab2ca6314fa4f46172f9a5c5f208d23c3bfb7879cea8545225185b7"
+    },
+    "restart-browser.json.gz": {
+      "bytes": 6881,
+      "sha256": "ea7dd9e5806525c933d577a6d0a6d12e1472d732fd972c320a981cbba031f754",
+      "inputSha256": "5a18e8d3c98f9db3397c0070a6daeefac0f6bbf036f82016a669a59bc4455be7"
+    },
+    "restart-console.png": {
+      "bytes": 224748,
+      "sha256": "13a4fa37cc77652c1fed578e2858c224f9b403f5138655961e59848e6c49dae9"
+    }
+  },
+  "runs": [
+    {
+      "project": "game",
+      "name": "original",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 141,
+      "rotationSamples": 44
+    },
+    {
+      "project": "game",
+      "name": "offline",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 133,
+      "rotationSamples": 43
+    },
+    {
+      "project": "copy",
+      "name": "original",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 135,
+      "rotationSamples": 44
+    },
+    {
+      "project": "copy",
+      "name": "offline",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 141,
+      "rotationSamples": 43
+    }
+  ],
+  "limitations": [
+    "Xvfb, software graphics and dummy audio. No physical audio, installation or release test.",
+    "The copy-after-save animation route predates the keyboard focus correction. The initial animation route also verifies focus.",
+    "Window checks cover in-play action restart and menu retry. The key-driven retry variant is a separate editor and VM check.",
+    "Removed local executable and temporary author paths from the compressed reports. inputSha256 is the digest of the original report."
+  ],
+  "earlierAttempts": [
+    "Added the missing scope to the injected console fixture and copied the starter contract across the isolated DOM test realm.",
+    "A parent lock blocked its own state table. Allowed the owning table to apply while keeping unrelated controls locked.",
+    "The save observation originally expected a path without the workspace prefix. The example loader then waited for a browser confirmation. The driver accepts only the known load-example prompt.",
+    "One initial animation window pair ended on SIGTERM after the last capture. Excluded that pair, then verified a rerun. Repeated the complete route after correcting focus.",
+    "Chrome left focus on a disabled button. Transfer focus only after the parent unlocks and rechecks the destination."
+  ]
+}

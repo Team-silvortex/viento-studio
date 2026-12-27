@@ -79,15 +79,34 @@ test('actual project event guards match Rust typed comparisons, exact doubles an
   const table={initialState:'idle',states:[{key:'idle'}],transitions:conditions.map((condition,index)=>({from:'idle',to:'idle',trigger:{kind:'event',name:'case'+index,condition}}))};
   const body=cases.map((row,index)=>`\tvar before_${index}: int=host.animation_control.sequence\n\tp.publish_event("case${row.index}",${literal(row.value)})\n\thost.flush_requests()\n\tprint("CASE:"+JSON.stringify([${index},host.animation_control.sequence-before_${index},receiver._state]))`).join('\n')
     +'\n\tvar int_before: int=host.animation_control.sequence\n\tp.publish_event("case11",0)\n\thost.flush_requests()\n\tprint("INT:"+JSON.stringify(host.animation_control.sequence-int_before))';
-  const f=await build(t,table,body),result=await run(f);passed(result);
+  const f=await build(t,table,body),frames=[];
+  // The session view retains only a bounded sample. Capture these finite
+  // probes at publication, then cross-check the independently built ledgers.
+  const result=await runProjectBuild({buildDirectory:f.output,tool,headless:true,smoke:false,
+    onProgress: update=>{if(update.event)frames.push(update.event)}});
+  passed(result);
   assert.equal(result.record.events[0].protocol,10);
   assert.deepEqual(printed(result,'CASE:'),cases.map((row,index)=>[index,row.matched?2:0,0]));
   assert.deepEqual(printed(result,'INT:'),[2]);
-  assert.equal(rows(result,'event-publish').length,cases.length+1);
-  assert.ok(rows(result,'event-publish').every(row=>row.recipients.length===1));
-  assert.ok(rows(result,'event-delivery').every(row=>row.status==='handled'));
-  assert.equal(rows(result,'animation-command').length,2+2*cases.filter(row=>row.matched).length+2);
-  assert.ok(rows(result,'animation-command').every(row=>row.bindingId===f.bindingId));
+  const observed = event => frames.filter(row=>row.event===event);
+  const published=observed('event-publish'), delivered=observed('event-delivery'), commands=observed('animation-command');
+  const names=[...cases.map(row=>'case'+row.index),'case11'];
+  const { events, animationCommands }=result.record.runtime.project;
+  assert.equal(frames.length,result.record.eventRetention.total);
+  assert.ok(result.record.eventRetention.dropped>0);
+  assert.deepEqual(published.map(row=>row.name),names);
+  assert.deepEqual(published.map(row=>row.sequence),names.map((_,i)=>i+1));
+  assert.ok(published.every(row=>row.recipients.length===1&&row.recipients[0].bindingId===f.bindingId));
+  assert.deepEqual(delivered.map(row=>[row.sequence,row.subscriptionId,row.status]),
+    published.map(row=>[row.sequence,row.recipients[0].subscriptionId,'handled']));
+  assert.equal(events.sequence,names.length);
+  assert.deepEqual(events.entries.map(row=>row.name),names);
+  assert.ok(events.entries.every(row=>row.deliveries.length===1&&row.deliveries[0].status==='handled'));
+  assert.equal(commands.length,2+2*cases.filter(row=>row.matched).length+2);
+  assert.ok(commands.every(row=>row.bindingId===f.bindingId));
+  assert.equal(animationCommands.sequence,commands.length);
+  assert.equal(animationCommands.entries.length,commands.length);
+  assert.ok(animationCommands.entries.every(row=>row.origin.bindingId===f.bindingId));
 });
 
 for(const match of [false,true])test(`same-safe-point ${match?'matching guard preempts':'unmatched guard retains'} a captured natural completion`,real,async t=>{

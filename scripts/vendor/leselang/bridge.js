@@ -1,3 +1,29 @@
+import { consumePromiseRejection } from "./native-promise.js";
+// Each adapter belongs to its own application, even when several applications
+// share a Bridge. A registered host can additionally pin the entire run.
+const adapterRevisions = new WeakMap();
+const runChecks = new WeakMap();
+function bindAdapter(adapter, revision) {
+    if (!adapterRevisions.has(adapter))
+        adapterRevisions.set(adapter, revision);
+}
+// Copies of the SDK have different constructors. Let the owning copy
+// check its private fields without sharing instances or a global registry.
+const attachment = Symbol.for("@leselang/bridge/registered-attachment/v1");
+/** @internal The owning copy records the revision reader before registration. */
+export function applicationBinder(bridge) {
+    if (!bridge || typeof bridge !== "object")
+        return;
+    const check = Object.getOwnPropertyDescriptor(bridge, attachment)?.value;
+    if (typeof check !== "function")
+        return;
+    const bind = Reflect.apply(check, bridge, []);
+    return typeof bind === "function" ? bind : undefined;
+}
+/** @internal Install the host's run check independently of application adapters. */
+export function guardBindings(bridge, check) {
+    runChecks.set(bridge, check);
+}
 const U32_MAX = 0xffff_ffff;
 const MAX_OBJECTS = 64;
 const MAX_TEXT_BYTES = 4096;
@@ -57,7 +83,7 @@ function key(value) {
 }
 function state(value) {
     try {
-        if (typeof value.enabled !== "boolean" || typeof value.editable !== "boolean") {
+        if (consumePromiseRejection(value) || typeof value.enabled !== "boolean" || typeof value.editable !== "boolean") {
             reject("invalid_state");
         }
         return Object.freeze({
@@ -77,6 +103,14 @@ function same(left, right) {
     return left.role === right.role && left.title === right.title && left.value === right.value &&
         left.enabled === right.enabled && left.editable === right.editable && left.clicks === right.clicks;
 }
+function checkActionable(operation, observed) {
+    if (!observed.enabled)
+        reject("disabled");
+    if (operation === "gui.click" && observed.role !== "button")
+        reject("not_clickable");
+    if (operation === "gui.set_text" && (observed.role !== "text_field" || !observed.editable))
+        reject("not_editable");
+}
 /** One trusted application endpoint and one execution session own this bridge. */
 export class Bridge {
     scope;
@@ -85,8 +119,12 @@ export class Bridge {
     #pending = null;
     #live = true;
     #granted = true;
+    static #applicationBinder() {
+        return #live in this && this.#live ? bindAdapter : undefined;
+    }
     constructor(scope) {
         this.scope = Object.freeze({ window: key(scope.window), epoch: key(scope.epoch), session: key(scope.session) });
+        Object.defineProperty(this, attachment, { value: Bridge.#applicationBinder });
     }
     /** Whether this execution has been permanently closed or cancelled. */
     get closed() { return !this.#live; }
@@ -254,22 +292,27 @@ export class Bridge {
             return this.#snapshot(entry, observed);
         if (entry.revision !== args.expected_revision)
             reject("stale_revision");
-        if (!observed.enabled)
-            reject("disabled");
-        if (operation === "gui.set_text" && (observed.role !== "text_field" || !observed.editable || !entry.adapter?.setText)) {
+        checkActionable(operation, observed);
+        if (operation === "gui.set_text" && !entry.adapter?.setText)
             reject("not_editable");
-        }
-        if (operation === "gui.click" && (observed.role !== "button" || !entry.adapter?.click)) {
+        if (operation === "gui.click" && !entry.adapter?.click)
             reject("not_clickable");
-        }
         // Admission fences re-use even when invocation subsequently rejects.
         this.#advance(entry);
         pending.entry = entry;
         pending.generation = entry.generation;
         pending.revision = entry.revision;
+        pending.checkRun = runChecks.get(this);
+        pending.readBindingRevision = adapterRevisions.get(entry.adapter);
+        pending.bindingRevision = pending.readBindingRevision?.();
+        let actionFinished = false;
         const context = Object.freeze({
             signal: pending.controller.signal,
             commit: (mutation) => {
+                if (actionFinished) {
+                    this.#authority(pending); // Preserve closed, revoked and deadline causes without rereading the control.
+                    reject("cancelled");
+                }
                 this.#fence(pending);
                 if (pending.committing)
                     reject("reentrant_commit");
@@ -278,7 +321,8 @@ export class Bridge {
                 pending.committing = true;
                 try {
                     const result = mutation();
-                    if (result && typeof result.then === "function")
+                    if (consumePromiseRejection(result)
+                        || (result && typeof result.then === "function"))
                         reject("async_commit");
                     // The synchronous callback can call changed() for its own event handlers.
                     if (!entry.adapter || this.#entries.get(entry.name) !== entry || entry.generation !== pending.generation) {
@@ -303,15 +347,34 @@ export class Bridge {
                     fail(new Fault("deadline"));
                     pending.controller.abort();
                 }, Math.max(0, pending.deadline - performance.now()));
-                abort = () => fail(new Fault(performance.now() >= pending.deadline ? "deadline" : "cancelled"));
+                abort = () => {
+                    const cause = this.#granted ? "cancelled" : "revoked";
+                    fail(new Fault(performance.now() >= pending.deadline ? "deadline" : cause));
+                };
                 pending.controller.signal.addEventListener("abort", abort, { once: true });
             });
-            const completion = Promise.resolve().then(() => {
-                this.#fence(pending);
-                pending.invoked = true;
-                return operation === "gui.set_text"
-                    ? entry.adapter.setText(args.text, context)
-                    : entry.adapter.click(context);
+            // Keep the admission-to-invocation microtask. Retire commits when the
+            // handler exits, before the race and reply continuations run.
+            const completion = new Promise((resolve, rejectAction) => {
+                const finish = () => { actionFinished = true; resolve(); };
+                const fail = (error) => { actionFinished = true; rejectAction(error); };
+                queueMicrotask(() => {
+                    try {
+                        this.#fence(pending);
+                        pending.invoked = true;
+                        const result = operation === "gui.set_text"
+                            ? entry.adapter.setText(args.text, context)
+                            : entry.adapter.click(context);
+                        const then = result?.then;
+                        if (typeof then === "function")
+                            then.call(result, finish, fail);
+                        else
+                            finish();
+                    }
+                    catch (error) {
+                        fail(error);
+                    }
+                });
             });
             await Promise.race([completion, interrupted]);
             this.#fence(pending, false);
@@ -344,22 +407,22 @@ export class Bridge {
                 reject("stale_object");
             }
             this.#refresh(entry);
+            pending.checkRun?.();
             // A reader is application code: it can revoke, close or replace the
             // object while returning an otherwise identical state. Recheck after it.
             this.#authority(pending);
             if (this.#entries.get(entry.name) !== entry || !entry.adapter || entry.generation !== pending.generation) {
                 reject("stale_object");
             }
-            if (entry.revision !== pending.revision)
+            if (entry.revision !== pending.revision || pending.readBindingRevision?.() !== pending.bindingRevision) {
                 reject("stale_revision");
+            }
             // Invocation and every mutation require current actionability. Settlement
-            // may observe a control disabled or made read-only by its own successful
+            // may observe a control disabled, made read-only or given a new role by its own
             // commit. Its captured revision must still match: external changes,
             // including disabling outside that commit, remain stale.
-            if (requireActionable && !entry.observed.enabled)
-                reject("disabled");
-            if (requireActionable && pending.request.operation === "gui.set_text" && !entry.observed.editable)
-                reject("not_editable");
+            if (requireActionable)
+                checkActionable(pending.request.operation, entry.observed);
         }
     }
     #entry(name) {

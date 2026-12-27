@@ -1,6 +1,10 @@
 import test from 'node:test';
+import { buildPanelSources } from './helpers/build-panel-sources.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gameProgressSnapshot } from '../../engine/game-progress.mjs';
+import { createGameProgressTransfer, planGameProgressImport } from '../../engine/game-progress-transfer.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred, editorHarness } from './editor-harness.mjs';
 import { createObjectActions, createBuildReviewRequest } from '../../engine/object-actions.mjs';
@@ -68,6 +72,54 @@ test('build UI checks a frozen plan, submits that snapshot, and waits for an exp
   assert.match(h.element('projectBuildEvents').textContent, /2/);
   h.element('projectBuildWindow').click();
   assert.deepEqual(h.calls.at(-1).body, { action: 'run', buildId: 'built-one', mode: 'window' });
+});
+
+test('extended playtest belongs to the selected frozen assembly and shares one cancel action', async () => {
+  const room = { ...scenes[0], id: '450250a1-7262-4278-a71b-0631d0d20458' };
+  const target = { id: '7ac05536-52bb-487c-b11c-bbf30443ffba', title: 'Level set', kind: 'project', entrySceneId: room.id, sourcePath: 'documents/projects/demo.json' };
+  const sessionId = 'dc76f859-f6f0-4bea-8b60-2c90f80b959a', snapshotId = 'sha256:' + 'a'.repeat(64);
+  const latestBuild = { id: 'ddb818df-3fa2-4a25-8630-343320a32ebd', backendId, targetKind: 'project', sceneId: target.id, snapshotId,
+    scenes: [{ sceneId: room.id, title: 'Frozen <room>' }] };
+  const state = { ...initial(), playtest: { timeoutMs: 2700000 }, scenes: [target, room], latestBuild };
+  const h = await harness({ state });
+  const select = id => { h.element('projectBuildScene').value = id; h.element('projectBuildScene').dispatch('change'); };
+  const button = h.element('projectBuildPlaytest'), panel = h.element('projectBuildPlaytestPanel');
+  select(room.id);
+  assert.equal(button.hidden, true);
+  select(target.id);
+  assert.equal(button.hidden, false);
+  assert.equal(button.disabled, false);
+  assert.match(h.element('projectBuildPlaytestHint').textContent, /45/);
+  assert.equal(panel.hidden, true);
+  button.click();
+  assert.deepEqual(h.calls.at(-1).body, { action: 'run', buildId: latestBuild.id, mode: 'playtest' });
+  const sample = { assemblyId: target.id, sessionId, sceneId: room.id, wallMs: 61234, gameMs: 45000,
+    totals: { sceneVisits: 7, eventPublishes: 345 }, counts: { stateRevision: 1800, handled: 341, skipped: 3, audioApplied: 0, animationApplied: 0 },
+    peaks: { event: 1, completion: 0, audio: 1, animation: 0, targets: 0 },
+    lastEvent: { label: 'hp.changed' }, lastState: { label: 'health' } };
+  const playtest = { assemblyId: target.id, sessionId, phase: 'paused', latest: sample,
+    retention: { total: 62, retained: 16 }, pending: { audio: 1, animation: 0, deliveries: 0, completions: 0 } };
+  const live = job('run', 'running', { id: 'bb789cf2-a7cd-49b2-bd4d-2e43e4077fef', mode: 'playtest', buildId: latestBuild.id, snapshotId, targetId: target.id,
+    targetKind: 'project', sceneId: target.id, playtest });
+  await h.resolve({ ...state, job: live });
+  assert.equal(button.disabled, true);
+  assert.equal(panel.hidden, false);
+  assert.match(h.element('projectBuildPlaytestTime').textContent, /01:01.*00:45/);
+  assert.match(h.element('projectBuildPlaytestCounts').textContent, /Frozen <room>.*345.*1800/);
+  assert.match(h.element('projectBuildPlaytestRecent').textContent, /hp\.changed/);
+  h.element('projectBuildCancel').click();
+  assert.deepEqual(h.calls.at(-1).body, { action: 'cancel', jobId: live.id });
+  await h.resolve({ ...state, job: { ...live, status: 'cancelled', playtest: { ...playtest, phase: 'incomplete' } } });
+  assert.equal(button.disabled, false);
+  assert.equal(panel.hidden, false);
+  select(room.id);
+  assert.equal(panel.hidden, true);
+  assert.equal(h.element('projectBuildPlaytestRecent').textContent, '');
+  h.setState({ ...state, playtest: undefined }); await h.refresh();
+  select(target.id);
+  assert.equal(button.hidden, true);
+  assert.equal(button.disabled, true);
+  assert.equal(h.element('projectBuildWindow').disabled, false);
 });
 
 test('tool identity checks preserve approved plans, author drafts and control input through closing and reopening', async () => {
@@ -350,7 +402,7 @@ test('an unconfigured tool permits planning and blocks build/run; unsupported ho
 });
 
 test('all build dialog user messages have English and Japanese translations', async () => {
-  const source = await fs.readFile(new URL('../../web/modules/app-project-build.js', import.meta.url), 'utf8');
+  const source = await buildPanelSources();
   const keys = [...source.matchAll(/(?:'([^'\n]*[\u3400-\u9fff][^'\n]*)'|data-i18n="([^"]+)")/g)].map(match => match[1] || match[2]);
   for (const key of keys) { assert.ok(en[key], `English: ${key}`); assert.ok(ja[key], `Japanese: ${key}`); }
 });
@@ -1110,4 +1162,599 @@ test('late verification cannot reopen a report after cancellation or a newer Bui
     assert.equal(h.dialog.open, false);
     assert.equal(h.live.focus, 0);
   }
+});
+
+async function progressPanel(overrides, hasGameId = false) {
+  const room = { ...scenes[0], id: '450250a1-7262-4278-a71b-0631d0d20458' };
+  const target = { id: '7ac05536-52bb-487c-b11c-bbf30443ffba', title: 'Course', kind: 'project', entrySceneId: room.id, sourcePath: 'documents/projects/demo.json' };
+  const latestBuild = { id: 'ddb818df-3fa2-4a25-8630-343320a32ebd', backendId, targetKind: 'project', sceneId: target.id,
+    snapshotId: 'sha256:' + 'a'.repeat(64), scenes: [{ sceneId: room.id, title: 'Frozen' }] };
+  if (hasGameId) latestBuild.progressGameId = '506081cb-9fcf-40d0-a430-aca84602cbee';
+  const state = { ...initial(), scenes: [target, room], progressPreview: true, latestBuild };
+  const h = await harness({ state, overrides });
+  const change = id => { h.element('projectBuildScene').value = id; h.element('projectBuildScene').dispatch('change'); };
+  change(target.id);
+  const panel = h.element('projectBuildProgress'), get = suffix => h.element('projectBuildProgress' + suffix);
+  const profile = { format: 'viento-game-progress-profile', schemaVersion: 1, gameId: '506081cb-9fcf-40d0-a430-aca84602cbee',
+    assemblyId: target.id, slotId: 'my-slot', contentVersion: 1, keys: ['checkpoint', 'score'] };
+  const data = { format: 'viento-project-progress-review', schemaVersion: 1, profile, buildId: latestBuild.id,
+    snapshotId: latestBuild.snapshotId, status: 'missing', generation: null, keyCount: null, revision: null,
+    reviewId: '00000000-0000-4000-8000-000000000004' };
+  const pick = (file = new Blob([JSON.stringify(profile)])) => { get('Profile').files = [file]; get('Profile').dispatch('change'); };
+  const inspect = async () => { get('Review').click(); await flushDialogs(); return h.calls.at(-1); };
+  const reply = async value => { h.calls.at(-1).resolve({ payload: value }); await flushDialogs(); };
+  return { h, panel, get, profile, target, room, state, data, change, pick, inspect, reply };
+}
+
+test('a profile never starts a game by itself and exactly one reviewed launch uses the shared task and cancellation controls', async () => {
+  const { h, panel, get, profile, data, state, pick, inspect, reply } = await progressPanel();
+  assert.equal(panel.hidden, false);
+  const before = h.calls.length;
+  pick();
+  assert.equal(h.calls.length, before);
+  assert.equal(get('Run').disabled, true);
+  const call = await inspect();
+  assert.deepEqual(call.body, { action: 'progress-review', buildId: data.buildId, expectedSnapshotId: data.snapshotId, profile });
+  assert.equal(get('Run').disabled, true);
+  await reply(data);
+  assert.match(get('Scope').textContent, /my-slot/);
+  assert.match(get('FieldCount').textContent, /2/);
+  assert.equal(get('Keys').textContent, 'checkpoint\nscore');
+  assert.match(get('Message').textContent, /空槽位/);
+  assert.equal(get('Run').disabled, false);
+  get('Run').click(); get('Run').click();
+  await flushDialogs();
+  assert.equal(h.calls.length, before + 2);
+  assert.deepEqual(h.calls.at(-1).body, { action: 'run', buildId: data.buildId, mode: 'progress', progressReviewId: data.reviewId });
+  const live = job('run', 'running', { id: 'bb789cf2-a7cd-49b2-bd4d-2e43e4077fef', mode: 'progress', buildId: data.buildId,
+    snapshotId: data.snapshotId, targetId: profile.assemblyId, targetKind: 'project', sceneId: profile.assemblyId,
+    progressPreview: { identity: { gameId: profile.gameId, assemblyId: profile.assemblyId, slotId: profile.slotId, contentVersion: 1 },
+      initialRevision: null, initialGeneration: null, opened: true, saved: 1, rejected: 0, unknown: 1, lastSavedRevision: 'sha256:' + 'c'.repeat(64) } });
+  await h.resolve({ ...state, job: live });
+  assert.equal(get('Run').disabled, true);
+  assert.equal(get('Result').hidden, false);
+  assert.match(get('Result').textContent, /已保存 1 次.*结果未知 1 次.*不要重复保存/);
+  h.element('projectBuildCancel').click();
+  assert.deepEqual(h.calls.at(-1).body, { action: 'cancel', jobId: live.id });
+  await h.resolve({ ...state, job: { ...live, status: 'cancelled' } });
+  assert.match(get('Result').textContent, /已保存 1 次/);
+  assert.equal(get('Run').disabled, true);
+  assert.equal(get('Review').disabled, false);
+  assert.equal(h.element('projectBuildWindow').disabled, false);
+  get('Clear').click();
+  assert.equal(get('Review').disabled, true);
+  assert.equal(get('Scope').textContent, '');
+});
+
+test('reviewing malformed, wrong-assembly or replaced profile bytes cannot submit a game or reuse approval', async () => {
+  const { h, get, data, profile, pick, inspect, reply } = await progressPanel();
+  const before = h.calls.length;
+  for (const file of [new Blob([new Uint8Array([255, 240])]), new Blob(['{}']), new Blob([JSON.stringify({ ...profile, assemblyId: profile.gameId })]),
+    { size: 65537, arrayBuffer() { assert.fail('oversize profile read'); } }]) {
+    pick(file); await inspect();
+    assert.equal(get('Run').disabled, true);
+    assert.equal(h.calls.length, before);
+    assert.match(get('Message').textContent, /请选择/);
+  }
+  let content = new Blob([JSON.stringify(profile)]);
+  pick({ size: content.size, arrayBuffer: () => content.arrayBuffer() });
+  await inspect(); await reply(data);
+  content = new Blob([JSON.stringify({ ...profile, slotId: 'changed' })]);
+  get('Run').click(); await flushDialogs();
+  assert.match(get('Message').textContent, /配置已变化/);
+  assert.equal(get('Run').disabled, true);
+  assert.equal(h.calls.length, before + 1);
+});
+
+test('old, blocked, wrong or late slot reviews cannot follow another selection, close or capability change', async () => {
+  const { h, panel, get, data, state, pick, inspect, reply, change, room, target } = await progressPanel();
+  pick();
+  await inspect(); await reply({ ...data, status: 'busy', reviewId: null });
+  assert.match(get('Message').textContent, /槽位正在使用/);
+  assert.equal(get('Run').disabled, true);
+  await inspect(); await reply({ ...data, snapshotId: 'sha256:' + 'd'.repeat(64) });
+  assert.match(get('Message').textContent, /重新审查/);
+  assert.equal(get('Run').disabled, true);
+  await inspect(); await reply({ ...data, entries: [{ key: 'score', value: 'hidden' }] });
+  assert.doesNotMatch(get('Message').textContent, /hidden/);
+  assert.equal(get('Run').disabled, true);
+  const late = await inspect();
+  change(room.id);
+  assert.equal(panel.hidden, true);
+  change(target.id);
+  late.resolve({ payload: data }); await flushDialogs();
+  assert.equal(get('Run').disabled, true);
+  assert.equal(get('Review').disabled, true);
+  pick(); await inspect(); await reply(data);
+  assert.equal(get('Run').disabled, false);
+  h.setState({ ...state, progressPreview: undefined }); await h.refresh();
+  assert.equal(panel.hidden, true);
+  h.setState(state); await h.refresh();
+  assert.equal(get('Run').disabled, true);
+  pick();
+  const pending = await inspect();
+  h.element('projectBuildClose').click(); await flushDialogs();
+  pending.resolve({ payload: data }); await flushDialogs();
+  h.element('projectBuildBtn').click(); await flushDialogs();
+  assert.equal(get('Run').disabled, true);
+  assert.equal(get('Review').disabled, true);
+});
+
+const sourceEntries = [{ key: 'checkpoint', value: 'private-point' }];
+const localEntries = [{ key: 'checkpoint', value: 'private-old' }, { key: 'score', value: 72 }];
+const pin = digit => 'sha256:' + digit.repeat(64);
+const digest = value => createHash('sha256').update(value).digest('hex');
+async function waitForProgress(check) {
+  const deadline = Date.now() + 3000;
+  while (!check()) {
+    assert.ok(Date.now() < deadline, 'expected a progress UI transition');
+    await new Promise(resolve => setTimeout(resolve, 2));
+  }
+}
+async function transferPanel(entries = null, overrides) {
+  const base = await progressPanel(overrides), { pick, inspect, reply, data, profile, get, h } = base;
+  const from = gameProgressSnapshot(profile, 'ready', { revision: pin('d'), generation: 11, entries: sourceEntries });
+  const file = await createGameProgressTransfer({ profile, snapshot: from }, { digest });
+  const snapshot = entries ? gameProgressSnapshot(profile, 'ready', { revision: pin('b'), generation: 3, entries })
+    : gameProgressSnapshot(profile, 'missing');
+  const selection = { ...data, status: snapshot.status, keyCount: entries?.length ?? null,
+    generation: snapshot.generation, revision: snapshot.revision };
+  const plan = await planGameProgressImport({ profile, snapshot, transfer: file.transfer }, { digest });
+  const changes = plan.action !== 'unchanged';
+  const decision = { format: 'viento-project-progress-import', schemaVersion: 1, buildId: data.buildId, snapshotId: data.snapshotId,
+    progressReviewId: data.reviewId, importReviewId: changes ? '00000000-0000-4000-8000-000000000016' : null, plan,
+    nextRevision: changes ? pin('e') : null };
+  const receipt = { format: 'viento-project-progress-receipt', schemaVersion: 1, outcome: 'saved',
+    transferRevision: plan.transferRevision, revision: decision.nextRevision, generation: (selection.generation ?? 0) + 1 };
+  pick();
+  assert.equal(get('Transfer').hidden, true);
+  await inspect(); await reply(selection);
+  assert.equal(get('Transfer').hidden, false);
+  const choose = (content = new File([file.text], 'mine.json')) => {
+    get('File').files = [content]; get('File').dispatch('change');
+  };
+  const click = async id => {
+    const before = h.calls.length;
+    get(id).click();
+    await waitForProgress(() => h.calls.length > before || !get(id).disabled && !get(id).hidden || get('Transfer').hidden);
+    assert.equal(h.calls.length, before + 1, get('Message').textContent + ' ' + get('TransferMessage').textContent);
+    return h.calls.at(-1);
+  };
+  const preview = async () => { choose(); await click('Inspect'); await reply(decision); };
+  const confirm = () => { get('Confirm').checked = true; get('Confirm').dispatch('change'); };
+  return { ...base, file, selection, decision, receipt, choose, click, preview, confirm };
+}
+
+test('progress transfer creates an empty slot only after explicit inspection and application and consumes the approval once', async () => {
+  const { get, h, reply, data, file, choose, click, decision, receipt } = await transferPanel();
+  const before = h.calls.length;
+  assert.equal(get('Export').disabled, true);
+  choose();
+  assert.equal(h.calls.length, before);
+  assert.equal(get('Filename').textContent, 'mine.json');
+  assert.equal(get('Apply').hidden, true);
+  assert.equal(get('Run').disabled, true);
+  const expected = { buildId: data.buildId, progressReviewId: data.reviewId, text: file.text };
+  assert.deepEqual((await click('Inspect')).body, { action: 'progress-import-review', ...expected });
+  await reply(decision);
+  assert.match(get('Decision').textContent, /创建/);
+  assert.equal(get('Hash').textContent, file.summary.transferRevision.slice(7));
+  assert.match(get('Changes').textContent, /新增 1 · checkpoint/);
+  assert.match(get('Source').textContent, /11.*dddddddddddd/);
+  assert.match(get('Destination').textContent, /空槽位/);
+  assert.equal(get('Confirmation').hidden, true);
+  assert.equal(get('Apply').disabled, false);
+  const submitted = await click('Apply');
+  get('Apply').click(); get('Run').click(); get('Review').click(); get('Clear').click();
+  assert.equal(h.calls.length, before + 2);
+  assert.deepEqual(submitted.body, { action: 'progress-import-apply', ...expected, importReviewId: decision.importReviewId });
+  await reply(receipt);
+  assert.match(get('Message').textContent, /已导入为第 1 版.*eeeeeeeeeeee/);
+  assert.equal(get('Run').disabled, true);
+  assert.equal(get('Transfer').hidden, true);
+  assert.equal(get('Filename').textContent, '');
+  assert.equal(get('Hash').textContent, '');
+  assert.equal(get('Changes').textContent, '');
+  assert.equal(get('Review').disabled, false);
+  assert.equal(h.calls.length, before + 2);
+});
+
+test('progress transfer replacement lists changed and removed keys and requires the reviewed target revision', async () => {
+  const { get, h, reply, preview, confirm, click, selection, receipt } = await transferPanel(localEntries);
+  await preview();
+  assert.equal(get('Confirmation').hidden, false);
+  assert.equal(get('Apply').disabled, true);
+  assert.match(get('Changes').textContent, /改动 1 · checkpoint\n移除 1 · score/);
+  assert.doesNotMatch(get('Diff').textContent, /private-|72/);
+  const count = h.calls.length;
+  get('Apply').click(); get('Run').click();
+  assert.equal(h.calls.length, count);
+  confirm();
+  assert.equal((await click('Apply')).body.replaceRevision, selection.revision);
+  await reply(receipt);
+  assert.match(get('Message').textContent, /已导入为第 4 版/);
+  assert.equal(get('Confirm').checked, false);
+});
+
+test('progress transfer with matching fields shows a no-op and back discards the selection before reviewing again', async () => {
+  const { get, h, reply, selection, preview } = await transferPanel(sourceEntries);
+  await preview();
+  assert.match(get('Decision').textContent, /无需导入/);
+  assert.match(get('Changes').textContent, /不变 1 · checkpoint/);
+  assert.equal(get('Apply').hidden, true);
+  assert.equal(get('Run').disabled, true);
+  get('Back').click(); await flushDialogs();
+  assert.deepEqual(h.calls.slice(-2).map(row => row.body.action), ['progress-discard', 'progress-review']);
+  h.calls.at(-2).resolve({ payload: { discarded: true } });
+  await reply({ ...selection, reviewId: '00000000-0000-4000-8000-000000000015' });
+  assert.equal(get('Run').disabled, false);
+  assert.equal(get('Apply').disabled, true);
+  assert.equal(get('Diff').hidden, true);
+});
+
+test('progress transfer rejects malformed, oversized and mismatched files locally and invalidates re-read bytes on apply', async () => {
+  const { get, h, reply, file, choose, click, decision, profile } = await transferPanel();
+  const previous = h.calls.length;
+  const other = { ...profile, slotId: 'alternate' };
+  const snapshot = gameProgressSnapshot(other, 'ready', { revision: pin('c'), generation: 9, entries: sourceEntries });
+  const foreign = await createGameProgressTransfer({ profile: other, snapshot }, { digest });
+  for (const value of [new Blob(['\uFEFF' + file.text]), new Blob([file.text + '\n']), new Blob([new Uint8Array([0xff])]),
+    new Blob([file.text.replace('point', 'other')]), new Blob([foreign.text]),
+    { size: 73729, arrayBuffer: () => assert.fail('oversized input read') }]) {
+    choose(value);
+    get('Inspect').click(); await waitForProgress(() => !get('Inspect').disabled);
+    assert.match(get('TransferMessage').textContent, /72 KiB/);
+    assert.equal(get('Apply').disabled, true);
+    assert.equal(h.calls.length, previous);
+  }
+  let bytes = new Blob([file.text]);
+  choose({ size: bytes.size, arrayBuffer: () => bytes.arrayBuffer() });
+  await click('Inspect'); await reply(decision);
+  bytes = new Blob([file.text.replace('point', 'other')]);
+  get('Apply').click();
+  await waitForProgress(() => get('Transfer').hidden);
+  assert.deepEqual(h.calls.slice(previous).map(x => x.body.action), ['progress-import-review', 'progress-discard']);
+  assert.match(get('Message').textContent, /已变化/);
+  assert.equal(get('Run').disabled, true);
+});
+
+test('progress transfer never reuses a decision after profile edits or a late review after leaving the target', async () => {
+  const { get, h, reply, preview, pick, profile, selection, decision, inspect, choose, click, change, room, target } = await transferPanel(localEntries);
+  let bytes = new Blob([JSON.stringify(profile)]);
+  pick({ size: bytes.size, arrayBuffer: () => bytes.arrayBuffer() });
+  await inspect(); await reply(selection);
+  await preview();
+  get('Confirm').checked = true; get('Confirm').dispatch('change');
+  bytes = new Blob([JSON.stringify({ ...profile, slotId: 'another' })]);
+  get('Apply').click(); await flushDialogs();
+  assert.match(get('Message').textContent, /配置已变化/);
+  assert.equal(get('Confirm').checked, false);
+  assert.equal(get('Apply').disabled, true);
+  assert.equal(h.calls.at(-1).body.action, 'progress-discard');
+  pick(); await inspect(); await reply(selection);
+  choose();
+  const pending = await click('Inspect');
+  change(room.id); change(target.id);
+  assert.equal(h.calls.at(-1).body.action, 'progress-discard');
+  pending.resolve({ payload: decision }); await flushDialogs();
+  assert.equal(get('Transfer').hidden, true);
+  assert.equal(get('Filename').textContent, '');
+  assert.equal(get('Decision').textContent, '');
+  assert.equal(get('Apply').disabled, true);
+  assert.ok(!h.calls.some(call => call.body?.action === 'progress-import-apply'));
+});
+
+test('progress transfer distinguishes conflicts and uncertain commits and never resends on a missing or malformed response', async () => {
+  for (const outcome of ['lost', 'unknown', 'malformed', 'conflict']) {
+    const { get, h, reply, preview, click, receipt } = await transferPanel();
+    await preview();
+    const submission = await click('Apply');
+    if (outcome === 'lost') submission.reject(Error('lost response'));
+    if (outcome === 'unknown') await reply({ ...receipt, outcome, generation: null, revision: null });
+    if (outcome === 'malformed') await reply({ ...receipt, revision: pin('1') });
+    if (outcome === 'conflict') submission.reject({ payload: { errorCode: 'game_progress_transfer_changed' } });
+    await flushDialogs();
+    assert.match(get('Message').textContent, outcome === 'conflict' ? /槽位已变化/ : /无法确认.*不要重复导入/);
+    assert.equal(get('Transfer').hidden, true);
+    assert.equal(get('Run').disabled, true);
+    get('Apply').click(); await flushDialogs();
+    assert.equal(h.calls.filter(call => call.body?.action === 'progress-import-apply').length, 1);
+  }
+});
+
+test('progress transfer downloads only verified data from the selected slot and ignores late or invalid responses', async () => {
+  for (const variant of ['ok', 'invalid', 'late']) {
+    const { h, get, reply, click, selection, profile } = await transferPanel(sourceEntries);
+    const snapshot = gameProgressSnapshot(profile, 'ready', { ...selection, entries: sourceEntries });
+    const { text, summary } = await createGameProgressTransfer({ profile, snapshot }, { digest });
+    const downloads = [], urls = [], released = [];
+    h.runtime.URL = { createObjectURL(blob) { urls.push(blob); return 'blob:test'; }, revokeObjectURL(url) { released.push(url); } };
+    const create = h.document.createElement;
+    h.document.createElement = name => {
+      const node = create(name);
+      if (name === 'a') node.addEventListener('click', () => downloads.push(node.download));
+      return node;
+    };
+    assert.equal(get('Export').disabled, false);
+    const pending = await click('Export');
+    assert.deepEqual(pending.body, { action: 'progress-export', progressReviewId: selection.reviewId, buildId: selection.buildId });
+    if (variant === 'late') get('Clear').click();
+    await reply({ text: variant === 'invalid' ? text + '\n' : text, summary });
+    await waitForProgress(() => !get('Export').disabled || get('Transfer').hidden);
+    if (variant === 'ok') {
+      assert.match(get('TransferMessage').textContent, /已请求下载/);
+      assert.equal(get('Hash').textContent, summary.transferRevision.slice(7));
+      assert.equal(get('Run').disabled, false);
+      assert.deepEqual(downloads, ['viento-my-slot-' + summary.transferRevision.slice(7, 19) + '.viento-progress.json']);
+      assert.equal(await urls[0].text(), text);
+      [...h.timers.values()].at(-1)();
+      assert.deepEqual(released, ['blob:test']);
+    } else {
+      assert.equal(urls.length, 0);
+      assert.equal(downloads.length, 0);
+      assert.equal(get('Transfer').hidden, true);
+    }
+  }
+});
+
+async function interruptedPanel(action = 'publish') {
+  const base = await progressPanel(), { pick, inspect, reply, data, profile, get } = base;
+  const recovery = { recoveryReviewId: '66660000-0000-4000-8000-000000000001', action, generation: 7,
+    commitId: '66660000-0000-4000-8000-000000000002', evidence: pin('c'), candidateRevision: pin('d') };
+  const selection = { ...data, reviewId: null, status: 'busy', recovery };
+  const receipt = { format: 'viento-project-progress-recovery', schemaVersion: 1, outcome: 'recovered',
+    action, generation: 7, commitId: recovery.commitId, revision: recovery.candidateRevision };
+  const confirm = () => { get('RecoveryCheck').checked = true; get('RecoveryCheck').dispatch('change'); };
+  let content = new Blob([JSON.stringify(profile)]);
+  pick({ size: content.size, arrayBuffer: () => content.arrayBuffer() });
+  const changeFile = () => { content = new Blob([JSON.stringify({ ...profile, slotId: 'external-change' })]); };
+  await inspect(); await reply(selection);
+  return { ...base, selection, receipt, recovery, confirm, changeFile };
+}
+
+for (const action of ['publish','acknowledge']) {
+  test('progress recovery ' + action + ' spends one explicit confirmation without exposing launch or transfer', async () => {
+    const { get, h, data, reply, confirm, receipt, recovery } = await interruptedPanel(action);
+    assert.equal(get('Recovery').hidden, false);
+    assert.equal(get('Run').disabled, true);
+    assert.equal(get('Transfer').hidden, true);
+    assert.equal(get('RecoveryApply').disabled, true);
+    const before = h.calls.length;
+    get('RecoveryApply').click(); get('Run').click(); get('Export').click(); await flushDialogs();
+    assert.equal(h.calls.length, before);
+    assert.match(get('RecoveryDetail').textContent, /第 7 版.*dddddddddddd/);
+    assert.match(get('RecoveryAction').textContent, action === 'publish' ? /替换/ : /保持不变/);
+    assert.match(get('RecoveryEvidence').textContent, /sha256:c{64}/);
+    assert.ok(get('RecoveryCommit').textContent.includes(recovery.commitId));
+    confirm();
+    assert.equal(get('RecoveryApply').disabled, false);
+    get('RecoveryApply').click(); get('RecoveryApply').click(); get('Clear').click(); get('RecoveryCancel').click();
+    await flushDialogs();
+    assert.deepEqual(h.calls.at(-1).body, { action: 'progress-recovery-apply', buildId: data.buildId,
+      recoveryReviewId: recovery.recoveryReviewId, expectedAction: action,
+      expectedEvidence: recovery.evidence, expectedRevision: recovery.candidateRevision });
+    assert.equal(get('Profile').disabled, true);
+    assert.equal(get('Review').disabled, true);
+    assert.equal(h.calls.length, before + 1);
+    await reply(receipt);
+    assert.match(get('Message').textContent, action === 'publish' ? /已恢复第 7 版/ : /已补确认第 7 版/);
+    assert.equal(get('Run').disabled, true);
+    assert.equal(get('Review').disabled, false);
+    assert.equal(get('Recovery').hidden, true);
+    assert.equal(get('RecoveryCheck').checked, false);
+    assert.equal(get('RecoveryEvidence').textContent, '');
+    assert.equal(h.calls.length, before + 1);
+  });
+}
+
+test('progress recovery decline, re-review or profile changes release the decision without publication', async () => {
+  const { get, h, selection, recovery, data, confirm, changeFile, inspect, reply } = await interruptedPanel();
+  const decline = { action: 'progress-recovery-discard', buildId: data.buildId, recoveryReviewId: recovery.recoveryReviewId };
+  confirm(); get('RecoveryCancel').click(); await flushDialogs();
+  assert.deepEqual(h.calls.at(-1).body, decline);
+  assert.equal(get('Recovery').hidden, true);
+  assert.match(get('Message').textContent, /保留/);
+  await inspect(); await reply(selection);
+  assert.equal(get('RecoveryCheck').checked, false);
+  confirm(); await inspect(); await reply(selection);
+  assert.deepEqual(h.calls.at(-2).body, decline);
+  assert.equal(get('RecoveryApply').disabled, true);
+  confirm(); changeFile();
+  get('RecoveryApply').click(); await flushDialogs();
+  assert.match(get('Message').textContent, /配置已变化/);
+  assert.deepEqual(h.calls.at(-1).body, decline);
+  assert.equal(h.calls.filter(row => row.body?.action === 'progress-recovery-apply').length, 0);
+  await inspect(); await reply({ ...selection, recovery: { ...recovery, evidence: 'invalid' } });
+  assert.equal(get('Recovery').hidden, true);
+  assert.equal(get('RecoveryApply').disabled, true);
+});
+
+test('progress recovery rejects stale decisions and never replays unknown, malformed or late outcomes', async () => {
+  for (const reason of ['stale', 'unknown', 'mismatch', 'lost', 'late']) {
+    const { get, h, reply, confirm, receipt, change, room, target } = await interruptedPanel();
+    confirm(); get('RecoveryApply').click(); await flushDialogs();
+    const call = h.calls.at(-1);
+    if (reason === 'late') {
+      change(room.id); change(target.id);
+      call.resolve({ payload: receipt });
+    } else if (reason === 'lost') call.reject(Error('lost acknowledgement'));
+    else if (reason === 'stale') call.reject({ payload: { errorCode: 'game_progress_recovery_changed' } });
+    else if (reason === 'mismatch') await reply({ ...receipt, revision: pin('1') });
+    else await reply({ ...receipt, outcome: 'unknown', generation: null, revision: null });
+    await flushDialogs();
+    if (reason === 'late') assert.equal(get('Message').textContent, '');
+    else assert.match(get('Message').textContent, reason === 'stale' ? /恢复依据已改变/ : /无法确认恢复结果/);
+    get('RecoveryApply').click();
+    assert.equal(get('Recovery').hidden, true);
+    assert.equal(get('Run').disabled, true);
+    assert.equal(h.calls.filter(row => row.body?.action === 'progress-recovery-apply').length, 1);
+  }
+});
+
+test('a rejected slot location remains actionable on review, import or recovery without disclosing a filesystem path', async () => {
+  for (const action of ['review','import','recovery']) {
+    const f = action === 'review' ? await progressPanel() : action === 'import' ? await transferPanel() : await interruptedPanel();
+    if (action === 'review') { f.pick(); await f.inspect(); }
+    if (action === 'import') { await f.preview(); await f.click('Apply'); }
+    if (action === 'recovery') { f.confirm(); f.get('RecoveryApply').click(); await flushDialogs(); }
+    f.h.calls.at(-1).reject({ payload: { errorCode: 'game_progress_runtime_location', message: '/tmp/private/path' } });
+    await flushDialogs();
+    assert.match(f.get('Message').textContent, /独立目录/);
+    assert.doesNotMatch(f.get('Message').textContent, /private|未知/);
+    assert.equal(f.get('Run').disabled, true);
+    assert.equal(f.get('Recovery').hidden, true);
+    assert.equal(f.get('Transfer').hidden, true);
+  }
+});
+
+for (const outcome of ['saved', 'cancelled', 'failed', 'rejected', 'unknown']) {
+  test('native playtest picker ' + outcome + ' is bound to the reviewed digest and never falls back to a browser link', async () => {
+    const posts = [];
+    const { h, get, reply, click, selection, profile } = await transferPanel(sourceEntries, {
+      location: { href: 'http://127.0.0.1/?mode=edit&desktop=1' },
+      fetch: async (url, options) => {
+        posts.push({ url, body: JSON.parse(options.body) });
+        if (outcome === 'unknown') throw Error('connection lost');
+        return { status: outcome === 'rejected' ? 409 : 204 };
+      },
+    });
+    const snapshot = gameProgressSnapshot(profile, 'ready', { ...selection, entries: sourceEntries });
+    const { text, summary } = await createGameProgressTransfer({ profile, snapshot }, { digest });
+    const requested = await click('Export');
+    assert.equal(requested.body.action, 'progress-export');
+    await reply({ text, summary });
+    await waitForProgress(() => posts.length === 1);
+    const { url, body } = posts[0];
+    assert.equal(url, '/__desktop/progress-export');
+    assert.match(body.requestId, /^[a-f0-9-]{36}$/);
+    assert.deepEqual(body, { requestId: body.requestId, transferRevision: summary.transferRevision,
+      buildId: selection.buildId, progressReviewId: selection.reviewId });
+    const emit = data => h.runtime.window.dispatch('viento-progress-export-result', { detail: {
+      requestId: body.requestId, transferRevision: summary.transferRevision, outcome, ...data,
+    } });
+    if (!['rejected', 'unknown'].includes(outcome)) {
+      assert.equal(get('Clear').disabled, true);
+      emit({ requestId: 'other' }); emit({ transferRevision: pin('1') });
+      get('Export').click(); await flushDialogs();
+      assert.equal(get('Export').disabled, true);
+      assert.equal(posts.length, 1);
+      emit({}); emit({ outcome: 'failed' });
+    }
+    await flushDialogs();
+    assert.equal(h.runtime.window.listeners.get('viento-progress-export-result')?.length, 0);
+    if (outcome === 'unknown' || outcome === 'rejected') {
+      assert.equal(get('Transfer').hidden, true);
+      assert.match(get('Message').textContent, outcome === 'unknown' ? /无法确认.*不要重复导出/ : /重新审查/);
+    } else {
+      assert.equal(get('Export').disabled, false);
+      assert.equal(get('Hash').textContent, outcome === 'saved' ? summary.transferRevision.slice(7) : '');
+      assert.match(get('TransferMessage').textContent, { saved: /试玩存档已保存/, cancelled: /已取消导出/, failed: /未能保存迁移文件/ }[outcome]);
+    }
+    assert.equal(posts.length, 1);
+  });
+}
+
+const draftEntry = (get, key, text) => {
+  get('Draft' + key).value = text;
+  get('Draft' + key).dispatch('input');
+};
+
+test('an inline profile uses frozen identities and requires a separate review and launch', async () => {
+  const { h, get, data, profile, inspect, reply } = await progressPanel({}, true);
+  const initial = h.calls.length;
+  assert.equal(get('Draft').hidden, false);
+  get('Draft').click();
+  assert.equal(get('Form').hidden, false);
+  assert.equal(get('DraftSlot').value, 'main');
+  assert.equal(get('DraftVersion').value, '1');
+  assert.equal(get('Review').disabled, true);
+  draftEntry(get, 'Slot', profile.slotId);
+  draftEntry(get, 'Keys', 'score\ncheckpoint');
+  assert.equal(get('DraftIssue').hidden, true);
+  assert.deepEqual(JSON.parse(get('DraftJson').value), profile);
+  get('DraftSelect').click();
+  assert.equal(get('DraftJson').selectionEnd, get('DraftJson').value.length);
+  // The read-only JSON is a presentation, never the source of a grant.
+  get('DraftJson').value = '{}';
+  assert.equal(h.calls.length, initial);
+  const call = await inspect();
+  assert.deepEqual(call.body, { action: 'progress-review', buildId: data.buildId, expectedSnapshotId: data.snapshotId, profile });
+  await reply(data);
+  assert.equal(get('Run').disabled, false);
+  get('Run').click(); get('Run').click(); await flushDialogs();
+  assert.equal(h.calls.length, initial + 2);
+  assert.deepEqual(h.calls.at(-1).body, { action: 'run', mode: 'progress', buildId: data.buildId, progressReviewId: data.reviewId });
+});
+
+test('invalid inline input never silently truncates, broadens the field list or inspects storage', async () => {
+  const { h, get } = await progressPanel({}, true);
+  const initial = h.calls.length;
+  get('Draft').click();
+  draftEntry(get, 'Keys', 'foo');
+  for (const [key, value, text] of [
+    ['Slot', '1', /槽位/], ['Slot', 'A', /槽位/], ['Version', '1e2', /内容版本/],
+    ['Version', '01', /内容版本/], ['Version', '1000000001', /内容版本/],
+    ['Keys', 'k,k', /重复/], ['Keys', 'foo,', /有效字段/], ['Keys', 'foo,constructor', /有效字段/],
+    ['Keys', Array.from({ length: 33 }, (_, i) => 'k' + i).join(','), /有效字段/],
+  ]) {
+    const original = get('Draft' + key).value;
+    draftEntry(get, key, value);
+    assert.equal(get('Review').disabled, true);
+    assert.equal(get('DraftDetails').hidden, true);
+    assert.equal(get('DraftJson').value, '');
+    assert.match(get('DraftIssue').textContent, text);
+    get('Review').click();
+    draftEntry(get, key, original);
+    assert.equal(get('Review').disabled, false);
+  }
+  assert.equal(h.calls.length, initial);
+});
+
+test('changing a profile revokes reviews across late replies, silent field changes and switching sources', async () => {
+  const { h, get, profile, data, inspect, reply, pick, change, room, target } = await progressPanel({}, true);
+  get('Draft').click();
+  draftEntry(get, 'Slot', profile.slotId);
+  draftEntry(get, 'Keys', 'score, checkpoint');
+  await inspect();
+  draftEntry(get, 'Keys', 'score');
+  draftEntry(get, 'Keys', 'score, checkpoint');
+  await reply(data);
+  assert.equal(get('Run').disabled, true);
+  await inspect(); await reply(data);
+  assert.equal(get('Run').disabled, false);
+  const before = h.calls.length;
+  get('DraftVersion').value = '2';
+  get('Run').click(); await flushDialogs();
+  assert.equal(h.calls.length, before);
+  assert.equal(get('Run').disabled, true);
+  assert.match(get('Message').textContent, /配置已变化/);
+  assert.equal(JSON.parse(get('DraftJson').value).contentVersion, 2);
+  draftEntry(get, 'Version', '1');
+  await inspect(); await reply(data);
+  pick();
+  assert.equal(get('Form').hidden, true);
+  assert.equal(get('Run').disabled, true);
+  await inspect(); await reply(data);
+  get('Draft').click();
+  assert.equal(get('Run').disabled, true);
+  change(room.id); change(target.id);
+  assert.equal(get('Form').hidden, true);
+  assert.equal(get('DraftJson').value, '');
+  assert.equal(get('Review').disabled, true);
+  assert.equal(get('DraftKeys').value, '');
+});
+
+test('legacy builds stay file-only and a known game identity rejects foreign profiles before review', async () => {
+  const legacy = await progressPanel();
+  assert.equal(legacy.get('Draft').hidden, true);
+  legacy.get('Draft').click();
+  assert.equal(legacy.get('Form').hidden, true);
+  const { h, get, profile, inspect, pick } = await progressPanel({}, true);
+  const before = h.calls.length;
+  pick(new Blob([JSON.stringify({ ...profile, gameId: profile.assemblyId })]));
+  await inspect();
+  assert.equal(h.calls.length, before);
+  assert.match(get('Message').textContent, /匹配/);
+  get('Clear').click();
+  assert.equal(get('Review').disabled, true);
 });

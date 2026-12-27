@@ -16,7 +16,109 @@ Select checks by the changed contract. Tests, browser interaction, engine execut
 | Desktop/installers | Resource preparation, native checks and actual candidate binary/window |
 | Android | Mobile resources/storage plus independent emulator/device/ABI/signature/WebView verification |
 
+## Check import direction
+
+When moving shared code, changing an entry point or adding a module, run these checks first.
+
+```sh
+node --test --test-concurrency=1 scripts/tests/browser-module-graph.test.mjs \
+  scripts/tests/desktop-runtime-files.test.mjs scripts/tests/mobile-platform.test.mjs
+```
+
+The browser check starts at `web/app.js`. The desktop check follows the [packaged inputs](../desktop/runtime-files.mjs), reports an example cycle with filenames and checks the [layer boundaries](ARCHITECTURE.md#keep-the-editor-independent-of-the-host). Both use the [same syntax reader](../scripts/tests/helpers/source-references.mjs) as related-test discovery. The mobile tests distinguish the library's initial imports from the editor's complete dependencies. Set `VIENTO_MOBILE_STORE_BIN` for the native storage case. A computed path or a worker chosen at runtime still needs a workflow check.
+
+## Check snapshot and host changes
+
+Use a full checkout for the application gate. Film, version compatibility and review tests read tracked samples. A copy containing only the editor sources cannot verify those contracts. Large media or export runs can use a private disk-backed `TMPDIR`. On Linux the interruption fixture keeps disposable writer data under a canonical `/tmp` root. Keyboard and screenshot probes also need their documented local paths.
+
+```sh
+node --test --test-concurrency=1 scripts/tests/snapshot-boundaries.test.mjs \
+  scripts/tests/world-declaration-cli.test.mjs scripts/tests/scene-draft-preview.test.mjs
+```
+
+[Snapshot ownership](ARCHITECTURE.md#snapshot-and-capture-ownership) explains the host boundaries. The [checks](test-results/snapshot-boundaries/README.md) exercise an unloaded core, delayed draft changes, independent command processes and reopening a retained plan. [Capture inputs](../scripts/tests/helpers/build-snapshot-sources.mjs) are shared by the browser receipts, including deferred modules. Use static import edges for startup questions only. Keep the default traversal for full dependency rules.
+
+## Check editor inspection changes
+
+Run these from the repository root. The first command shows the priority suites for a change. The next command checks route registration, errors, request IDs, host isolation, in-flight reads and selected browser inputs.
+
+```sh
+node scripts/tests/related.mjs --focus --summary scripts/lib/editor-inspection-host.mjs scripts/lib/scene-inspection-http.mjs
+node --test --test-concurrency=1 --test-reporter=tap \
+  scripts/tests/http-route-table.test.mjs \
+  scripts/tests/scene-inspection-http.test.mjs \
+  scripts/tests/http-feature-contracts.test.mjs \
+  scripts/tests/http-response.test.mjs \
+  scripts/tests/film-http-trace.test.mjs \
+  scripts/tests/editor-inspection-host.test.mjs \
+  scripts/tests/world-snapshot-reader.test.mjs \
+  scripts/tests/editor-host-inputs.test.mjs \
+  scripts/tests/browser-module-inputs.test.mjs
+node scripts/tests/editor-inspection-profile.mjs
+```
+
+The [profile](../scripts/tests/editor-inspection-profile.mjs) uses a fresh process with Node inspector support. It copies the scene-behaviors example, calibrates call counts on two reads, compares serial and concurrent results, appends a newline in the copy and requires a new revision. It prints JSON and removes the copy. Compare `serialCaptures`, `overlapped`, `revisionChangeCaptures` and per-port status and hashes on the same inputs and runtime. The inspector counts depend on scheduling. The [host test](../scripts/tests/editor-inspection-host.test.mjs) enforces the shared read contract directly.
+
+Use [editorHostInputs](../scripts/tests/helpers/editor-host-inputs.mjs) for a smoke report that already selects a server entry. The helper follows registered HTTP modules and adds the corresponding host inputs. Keep the domain-specific files and assets in the workflow. [Recorded checks and limits](test-results/host-inspection-boundaries/README.md) include the separate browser runs.
+
+## Choose related tests
+
+Use the repository root. These commands plan a short debugging loop without updating project data or the atlas.
+
+```sh
+node scripts/tests/related.mjs --focus web/modules/app-project-control.js
+node scripts/tests/related.mjs --changed --focus --summary
+node scripts/tests/related.mjs --changed --under web/modules/app-project-control.js --under engine/project-replay-scope.mjs --focus
+node scripts/tests/related.mjs --changed --json
+node scripts/tests/related.mjs --focus --run engine/progress-profile-plan.mjs
+```
+
+- [Source discovery](../scripts/tests/helpers/app-test-source.mjs) skips generated resources and their temporary staging directories. It uses the same [build output list](../scripts/lib/build-output-layout.json) as the optional case reports. Preparing an editor beside the sources should leave the plan unchanged.
+- Explicit paths can include a deleted file. `--changed` adds staged, unstaged and non-ignored untracked paths. The default lists reachable suites with the import or fixture chain and any atlas bindings.
+- Use repeatable `--under` arguments with `--changed` to select exact files or directories. Paths are literal. A directory includes descendants, excluding similarly named siblings. A deleted path and both names of a rename remain eligible. Additional explicit file arguments are always included.
+- `--summary` prints counts for inputs, selected suites, separate smoke tests, unmatched paths and missing references. Omit it for the detailed reasons or use `--json` for a machine-readable plan.
+- `--focus` prioritizes direct references and atlas citations separately for app suites and manual smoke checks. For each input with no direct hit in a category, it keeps all nearest matches in that category. A manual check alone never counts as app test coverage.
+- Omit `--focus` to see the full lists. With `--json`, `manual` always contains every matching smoke path. `manualFocus` lists priorities, with paths and reasons in `changes[].manualFocus`. See the [snapshot and editor comparison](test-results/related-priority/README.md).
+- `--run` executes only existing top-level Node application test files, one file at a time. An empty selection fails before test discovery. A mixed selection runs the matched tests and fails if any input lacks coverage. `--json` is for inspection and cannot be combined with execution.
+- Review unmatched files, stale atlas references and the separate smoke list. Dynamic paths, generated code, Rust changes and live editor workflows need their own checks. Keep all standard gates, including real Lese and native runs where required.
+
+See [a measured selection](test-results/related-tests/README.md), [the dialog regression](test-results/build-panels/README.md) and [a worked editor selection](test-results/scene-service-boundaries/README.md#choosing-the-next-checks). Use [the architecture map](ARCHITECTURE.md#leselang-controls-studio) and [panel owners](STUDIO_MODULES.md#build-run-editors) to locate a change before expanding coverage.
+
+## Track skipped application cases
+
+The [recorded full run](test-results/architecture-verification/README.md#check-the-current-application-result) includes the baseline and all supplemental reports. You can replay the matching step without any engine tools.
+
+Use this when a green run still needs a local toolchain. [Related tests](../scripts/tests/related.mjs) and the full application gate share the [same runner](../scripts/tests/helpers/run-app-tests.mjs). With Node 24, `--case-report FILE` keeps TAP on standard output and records individual results in a **new** file. Leave it out for the usual workflow.
+
+For a short example, use a built native core at `VIENTO_STUDIO_CORE_BIN` and start without the animation-specific override.
+
+```sh
+reports=$(mktemp -d)
+node scripts/tests/related.mjs --focus --run --case-report "$reports/base.json" \
+  scripts/tests/animation-state-branches-core.test.mjs
+node scripts/tests/remaining.mjs "$reports/base.json"
+VIENTO_ANIMATION_STATE_BRANCHES_CORE_NATIVE="$VIENTO_STUDIO_CORE_BIN" \
+  node scripts/tests/related.mjs --focus --run --case-report "$reports/native.json" \
+  scripts/tests/animation-state-branches-core.test.mjs
+node scripts/tests/remaining.mjs --require-complete "$reports/base.json" "$reports/native.json"
+```
+
+For the entire application, use `npm run check -- --app-only --case-report "$reports/app.json"`. To run a specific set of files with its required environment, use the same [reporter](../scripts/tests/helpers/case-reporter.mjs) directly.
+
+```sh
+VIENTO_TEST_REPORT_FILE="$reports/extra.json" node --test --test-concurrency=1 \
+  --test-reporter=./scripts/tests/helpers/case-reporter.mjs scripts/tests/animation-state-branches-core.test.mjs
+node scripts/tests/remaining.mjs --summary "$reports/app.json" "$reports/extra.json"
+```
+
+- Put the baseline first and supply any additional reports on the same command line. The default output groups remaining cases by file and reason. `--json` also shows their declaration, line, column, parent and title. `--require-complete` exits unsuccessfully while any baseline skips remain. The [comparison](../scripts/tests/remaining.mjs) only reads reports.
+- The [matcher](../scripts/tests/helpers/case-report.mjs) checks both the test entry and its declaration. If a loop repeats an identical case, only the best pass count from one run counts toward those occurrences. Reusing the same report cannot fill a gap.
+- Failed, incomplete or TODO runs provide no accepted result. Keep the TAP logs for diagnosis. A changed [code fingerprint](../scripts/tests/helpers/app-test-source.mjs) requires a new baseline. The fingerprint covers local code and selected manifests. It excludes generated output, installed binaries and most fixtures. Keep the tool versions and any separate engine, UI or device evidence with the run.
+- A zero remainder applies only to the specified baseline. It cannot establish that a focused run covered every suite, or that an engine actually ran with the intended settings. Keep these local files outside the checkout. They contain test names and skip messages.
+
 ## Application checks
+
+The [working-tree regression record](test-results/working-tree-verification/README.md) separates application totals from optional runs and shows how repeated test titles are matched. It includes the failure history and the exact inputs for each supplemental group.
 
 From the repository root with tested Node.js 24 and stable Rust:
 
@@ -76,6 +178,45 @@ The [delivery check](test-results/film-delivery/README.md) restores C006, return
 The service tests use a substitute encoder for cancellation, conflicts, cleanup and file preservation. The opt-in command exercises the real renderer. In the browser, use the synthetic C006 workspace to check progress, cancellation, download and Lese plan and status reads. Compare the downloaded MP4 with the saved cut for frame count, dimensions, frame rate and audio timing. Confirm that earlier cuts and registered sources remain unchanged. Record skipped checks separately. This example cannot establish phone readability, display latency or production mastering quality.
 
 ## Mainline editor and Lese
+
+### Lese field harness
+
+[Run the focused tests and browser variants](test-results/lese-harness/README.md#reproduce) and [try the offline CLI](LESE_HARNESS.md#reproduce-a-review-from-the-cli). Use normal worker discovery for compiler feedback. Select the executable explicitly for the separate check that an unversioned worker cannot authorize repair. Confirm that late replies, stale selections and incomplete streams cannot populate the field. A dropped save response must allow a fresh read without another write. [Repeat the paste checks](test-results/lese-harness/limits.md) for both exact and oversized UTF-8 inputs. Check the complete text and whether the author can edit it after a refusal.
+
+For changes to draft controls, field previews or undo, use the [author workflow check](test-results/lese-harness/authoring.md#reproduce). It records the commands sent by the visible editor. Require a fresh confirmation after preview, exact source restoration, retained typing after a lost response and refusal after an external edit that leaves all field values unchanged.
+
+### Editor boundaries and source receipts
+
+For a small edit, begin with these focused checks.
+
+```sh
+node --test --test-concurrency=1 scripts/tests/editor-mode.test.mjs \
+  scripts/tests/editor-control-context.test.mjs scripts/tests/source-location-ui.test.mjs \
+  scripts/tests/source-position-host.test.mjs scripts/tests/source-search-host.test.mjs \
+  scripts/tests/browser-module-inputs.test.mjs
+```
+
+For changes to the assembled UI, use an isolated workspace with the prepared tools described below. Run the drivers individually so a failure remains attributable.
+
+```sh
+node scripts/tests/editor-workflow-smoke.mjs /path/to/chrome
+node scripts/tests/editor-creation-smoke.mjs /path/to/chrome
+node scripts/tests/editor-diagnostics-smoke.mjs /path/to/chrome
+node scripts/tests/studio-system-smoke.mjs /path/to/chrome
+node scripts/tests/leselang-control-smoke.mjs /path/to/chrome
+```
+
+The [browser source helper](../scripts/tests/helpers/browser-module-inputs.mjs) records selected composition roots and their direct module imports using the same syntax reader as the boundary checks. Each workflow can add assets, fixtures, adapters or deeper domain files. Keep these selections explicit and update them when responsibility moves. The hashes identify selected inputs. Prepared desktop resources have a separate complete manifest.
+
+If the temporary filesystem reports a quota error, retry with a new short private `TMPDIR` on storage with sufficient headroom. Chrome also needs room for its local socket name. Preserve earlier reports and compare the full test counts. See [the staged editor results](test-results/editor-host-boundaries/README.md) and [the scene query and Lese regression](test-results/scene-service-boundaries/README.md).
+
+### Checking the Lese version
+
+When reviewing a Studio release or changing its Lese integration, compare `project_version` and `source_revision` in the upstream [release index](https://github.com/Team-silvortex/leselang/blob/HEAD/project/version.json) with `projectVersion` and `sourceRevision` in the [bundled manifest](../scripts/vendor/leselang/provenance.json). A protocol number alone cannot identify the release. This is a maintainer check. Studio does not poll upstream or update tools on launch.
+
+For an upgrade, keep the release registration and implementation revisions distinct. [Build the SDK](../scripts/vendor/leselang/README.md#reproduce-the-package) and [prepare the worker](LESELANG_CONTROL.md#prepare-the-local-execution-tool) from the same implementation. Run the [native, source and browser checks](test-results/leselang-0.5.1/README.md#checks). Verify the installed menu entry with no worker override, then test a custom executable separately. Preserve the exact earlier manifest if a historical observation references it.
+
+### Assembly and input map
 
 For the [assembly and input-map round trip](test-results/editor-input-map/README.md), configure the Rust Studio core and Lese worker first. The browser test initializes a temporary blank project. Use the resulting project directly for the Godot check on Linux with Xvfb.
 
@@ -285,7 +426,9 @@ VIENTO_GODOT_BIN=/absolute/path/to/Godot \
   node --test --test-reporter=tap scripts/tests/project-build.test.mjs scripts/tests/project-build-service.test.mjs scripts/tests/project-build-http.test.mjs scripts/tests/build-runtime-protocol.test.mjs
 ```
 
-For player checkpoints, run the [Crystal Courtyard window test](test-results/topdown-progress/README.md) in addition to the [port fixture](test-results/game-progress-runtime/README.md). The former drives an ordinary game window on a private display. The latter checks pause and build relocation independently.
+For [player transfers](PROGRESS_TRANSFER.md), use [the round-trip driver](test-results/progress-transfer/README.md#repeat-the-check). It starts with real gameplay and a relocated assembly. Verify a stale review, explicit replacement, an unchanged import and both recovery decisions before accepting the transfer.
+
+For player checkpoints, run the [Crystal Courtyard window test](test-results/topdown-progress/README.md) in addition to the [port fixture](test-results/game-progress-runtime/README.md). The former drives an ordinary game window on a private display. The latter checks pause and build relocation independently. Also [run Sky Crossing from Studio through native recovery](test-results/checkpoint-progress/README.md#repeat-the-check). Compare the downloaded profile with the Rust VM result, verify both interrupted phases and recheck the first game after changes to shared test or storage code.
 
 Record exact tool version and binary digest, saved dependencies, generated inventory/runtime identity, old readers, diagnostics and cleanup. Tool changes require a new explicit build; never edit frozen manifests to bypass provenance. Actual Godot import phases are required for direct generated-project tests.
 
@@ -302,6 +445,88 @@ node --test scripts/tests/project-window-output.test.mjs
 LIBGL_ALWAYS_SOFTWARE=1 XDG_SESSION_TYPE=x11 xvfb-run -a -s '-screen 0 1280x960x24 -nolisten tcp' \
   node scripts/tests/project-window-output-smoke.mjs "$CHROME"
 ```
+
+### Standalone Linux games
+
+[Prepare the kit](LINUX_PLAYER.md#prepare-the-author-host). Set `VIENTO_GODOT_BIN`, `VIENTO_LESELANG_WORKER` and the Chrome path as for the playtests below. The Linux isolation helper uses bubblewrap, Xvfb, Mesa software rendering, a Debian x86_64 library layout, Python 3, X11 input and capture tools, and unzip. Run the two games sequentially.
+
+```sh
+export VIENTO_LESELANG_TEST_WORKER="$VIENTO_LESELANG_WORKER"
+node scripts/prepare-linux-player.mjs --check
+node --test --test-concurrency=1 scripts/tests/standalone-player.test.mjs \
+  scripts/tests/backend-project-delivery-ui.test.mjs scripts/tests/leselang-task-service.test.mjs
+node --test-reporter=tap scripts/tests/linux-player-cli-smoke.mjs
+VIENTO_PLAYER_GAME=courtyard node scripts/tests/linux-player-smoke.mjs "$CHROME"
+VIENTO_PLAYER_GAME=crossing node scripts/tests/linux-player-smoke.mjs "$CHROME"
+```
+
+The [acceptance record](test-results/linux-player/README.md) distinguishes publication races, live editor cancellation, host shutdown and a clean launch. Each browser test retains its verified ZIP, screenshots and `result.json` in a new temporary folder. Inspect the files and remove these test outputs when finished. The drivers deliberately damage temporary copies of the cached archive and extracted font after a verified download. The author archive stays intact.
+
+### Extended Godot playtests
+
+The [two-game check](test-results/project-playtest/README.md) starts at the World assembly, builds each verified portable archive and uses the editor's **Extended playtest** action. Run on Linux with the prepared browser, Studio core, Godot and Lese protocol 4 worker described above. Also install `unzip`, Python 3 with Pillow, Xvfb, X11 and XTest. Each game creates a separate display and uses synthetic keyboard input. Allow just over an hour when running both in sequence.
+
+```sh
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2
+export VIENTO_LESELANG_TEST_WORKER="$VIENTO_LESELANG_WORKER"
+node --test --test-concurrency=1 scripts/tests/project-playtest.test.mjs \
+  scripts/tests/project-build-ui.test.mjs scripts/tests/leselang-task-service.test.mjs
+VIENTO_PLAYTEST_GAME=courtyard node scripts/tests/project-playtest-smoke.mjs "$CHROME"
+VIENTO_PLAYTEST_GAME=crossing node scripts/tests/project-playtest-smoke.mjs "$CHROME"
+xvfb-run -a -s '-screen 0 1440x1000x24 -nolisten tcp' \
+  node scripts/tests/project-playtest-limits-smoke.mjs "$CHROME"
+VIENTO_XVFB_TEST=1 xvfb-run -a node --test --test-name-pattern='extended playtest' \
+  scripts/tests/project-animation-state-entry-trigger-godot.test.mjs
+```
+
+The default per-game target is 1,800 seconds on both clocks. Set `VIENTO_PLAYTEST_SECONDS=30` for a wiring check only. The driver prints a temporary evidence directory with screenshots and `result.json`. It checks build and author file hashes, task identity, Lese agreement, pending work and sample retention. Examine the per-minute memory readings as well as the final totals. A fast synthetic reader test cannot satisfy this gate.
+
+The limits probe runs on a disposable copy with a modified menu script. It tests host cancellation, work spaced over time, a same-tick callback loop, finite preview limits and a lost heartbeat. The separate animation probe exercises completion and entry identity. Keep both probes distinct from the unmodified reference games.
+
+### Staged Linux Build and run
+
+Use the [Linux staging command](../desktop/README.md#stage-a-linux-editor-without-installing-it) with a matching executable, runtime and Node sidecar. Linux needs Xvfb, GTK accessibility, XTest, a private D-Bus session, Python 3 with PyGObject and Pillow, xwininfo and xclip. Each driver verifies staged files, opens a new library on an isolated display, imports one reference copy and checks that the project lock was released. Do not point the test at a personal project. Use a writable private temporary directory with space for builds.
+
+```sh
+set -eu
+export VIENTO_TEST_DESKTOP_RUNTIME="$prefix/lib/Viento Studio/runtime"
+sidecar="$prefix/bin/viento-node"
+export PULSE_SERVER=unix:/nonexistent
+for game in crossing courtyard
+do
+  for source in file inline
+  do
+    VIENTO_PLAYER_GAME="$game" VIENTO_TEST_PROFILE_SOURCE="$source" \
+      "$sidecar" scripts/tests/desktop-progress-smoke.mjs
+  done
+  for phase in after-temp-sync after-publish
+  do
+    VIENTO_PLAYER_GAME="$game" VIENTO_TEST_PROGRESS_PHASE="$phase" \
+      "$sidecar" scripts/tests/desktop-recovery-smoke.mjs
+  done
+  VIENTO_PLAYTEST_GAME="$game" VIENTO_PLAYTEST_SECONDS=30 \
+    "$sidecar" scripts/tests/desktop-playtest-smoke.mjs
+  VIENTO_PLAYER_GAME="$game" "$sidecar" scripts/tests/desktop-player-smoke.mjs
+done
+```
+
+The file path and **Set up here** must agree on the target and reviewed transfer. The latter also rejects duplicate keys and compares the complete selected JSON on the private clipboard. [Recovery](test-results/desktop-recovery/README.md) interrupts only a disposable writer, defers the decision, rechecks and compares a saved launch with ordinary preview. The [timed desktop check](test-results/desktop-playtest/README.md) defaults to 1,800 seconds on each clock. Replace 30 with 1800 for both games to verify a sustained run. A successful short check cannot substitute for a long run or an installed build.
+
+Keep failed runs and their receipts separate from retries. An unfinished host, a terminal failure or a missing game window invalidates a run. The evidence directories may contain local paths, slot data and screenshots. Review and minimize them before sharing.
+
+### Compare source editors with a staged build
+
+Run the three browser checks below first with the checkout using the instructions in each section. Keep `VIENTO_TEST_DESKTOP_RUNTIME` unset for that pass. Then [stage a Linux editor](../desktop/README.md#stage-a-linux-editor-without-installing-it) from the same checkout. With the resulting `sidecar` and `VIENTO_TEST_DESKTOP_RUNTIME` in the current shell, set the absolute TypeScript, Lese worker and Godot paths described below and repeat.
+
+```sh
+export VIENTO_TYPESCRIPT_LIB="$VIENTO_TEST_TYPESCRIPT"
+export VIENTO_LESELANG_WORKER="$VIENTO_LESELANG_TEST_WORKER"
+env -u VIENTO_GODOT_BIN "$sidecar" scripts/tests/source-folder-smoke.mjs /usr/bin/google-chrome
+"$sidecar" scripts/tests/source-language-smoke.mjs /usr/bin/google-chrome
+xvfb-run -a "$sidecar" scripts/tests/godot-preview-smoke.mjs /usr/bin/google-chrome
+```
+
+Only the drivers and disposable projects come from the checkout on the second pass. The sidecar loads the selected service and its assets from the staged tree. A failed package check stops the test. Each final JSON record must have the same `preparedEditor` receipt as the stage command's `runtime` field. Compare the remaining results with the checkout on the same tools. Check stale suggestions, unsaved drafts, undo and the diagnostic jump into a second file. The temporary Godot project uses its silent audio driver. This run checks the editor and engine window, leaving audio output and installation for separate tests.
 
 ## Source folders
 
@@ -402,6 +627,20 @@ Tests isolate workspaces/settings/cache/clipboard. Preserve screenshots using VI
 Use an isolated emulator or dedicated phone. Import desktop archive → edit/save/reopen → interrupted-draft recovery → same-signature upgrade preserving data → export/desktop restore and byte comparison. Also test IME/keyboard occlusion/languages/cancel/corrupt/duplicate archive/retry.
 
 Record product/install number, signing type, ABI, APK digest, OS/WebView/device. Browser-to-Rust storage tests substitute IPC only. Unsupported scene/build/media facilities are implementation gaps, not merely untested device support. See [Mobile](../mobile/README.md).
+
+### Check the mobile library in a browser
+
+Build the [mobile storage helper](../mobile/README.md#verification-and-cleanup) and run from a disposable checkout. Use a new output directory. Keep the desktop picker translations and mobile resources in sync with the same sources.
+
+```sh
+npm run desktop:prepare
+npm run mobile:prepare
+export VIENTO_MOBILE_STORE_BIN=/absolute/path/to/mobile-storage
+export VIENTO_TEMPLATE_TEST_OUTPUT="$(mktemp -d)"
+node scripts/tests/project-templates-smoke.mjs /usr/bin/google-chrome
+```
+
+Open `browser.json` in the output directory. The `mobileLibraryModules` list comes from the browser before entering the first project. It includes the test bridge. The list should contain the library and no editor, Node host or YAML parser. The same session then opens and saves projects through the Rust storage helper. The browser driver manages its own library and replaces the Tauri connection. Keep the device checks above separate.
 
 ## Documentation and atlas
 

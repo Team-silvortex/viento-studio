@@ -2,7 +2,7 @@
 
 English is the maintained documentation language. The [retained Chinese reference](FUNCTION_MAPPING_2D.zh-CN.md) preserves the exact preceding table; release-by-release notes remain in [history](history/function-mapping-2d-2026-10-25.md).
 
-This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes source 0.4.2, including the [first game from Blank](FIRST_2D_GAME.md) and [hosted player progress](GAME_PROGRESS.md). See [Status](STATUS.md) for installed coverage. Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
+This map follows **setting → projection → scene → assembly → build/run → generated project delivery**. It describes source 0.4.3, including the [first game from Blank](FIRST_2D_GAME.md) and [hosted player progress](GAME_PROGRESS.md). See [Status](STATUS.md) for installed coverage. Feature IDs, bindings, evidence, and maturity cells remain authoritative in the [atlas](FUNCTION_ATLAS.md) and [JSON](function-atlas.json); this page does not introduce a completion score or infer Studio support from an engine's native features.
 
 Task entry: [Project workflow](PROJECT_WORKFLOW.md), [Build guide](PROJECT_BUILD.md). Interactive routes: [OC to runtime](function-atlas.html#workflow=oc-projection-composition-runtime), [Author to delivery](function-atlas.html#workflow=author-to-delivery), [Composition to delivery](function-atlas.html#workflow=composition-to-delivery), [Bevy data](function-atlas.html#workflow=bevy-data-delivery), [Bevy Rust](function-atlas.html#workflow=bevy-rust-fixed-step-delivery).
 
@@ -93,7 +93,7 @@ The host chooses one backend on startup. Author declaration selection does not s
 | Physics replay | Restricted Godot assembly, single scene/no behavior/audio/animation;30×1/60 s, five actions, optional≤8 per-instance targets | Not connected | Not connected |
 | Window/capture | Supported declared content | Not connected | Not connected |
 | Embedded viewport/GPU API | Not declared | Not declared | Not declared |
-| Delivery | Generated Godot project/scripts/images/WAV; compatible Godot needed | Scene/project JSON; trusted matching runtime needed | Cargo source/lockfile; matching toolchain/cached dependencies needed |
+| Delivery | Generated source with scripts, images and WAV needs Godot. A verified assembly can also produce a [standalone Linux ZIP](LINUX_PLAYER.md) with a bundled player. | Scene/project JSON; trusted matching runtime needed | Cargo source/lockfile; matching toolchain/cached dependencies needed |
 
 Author Scene2D v3 does not imply runtime plan 3: explicit behavior does. Static 2D/3D preview does not imply equivalent backend execution.
 
@@ -102,7 +102,7 @@ Author Scene2D v3 does not imply runtime plan 3: explicit behavior does. Static 
 
 Priorities are maintained in [Roadmap](ROADMAP.md) and the atlas, not inferred from neighboring features:
 
-- Complete blank-to-game ordinary author tasks, cross-launch saves, long-session budgets/causal ledgers, and standalone distribution with no development tools on the target.
+- Repeat both authoring, migration, sustained play and [Linux distribution](test-results/linux-player/README.md) workflows on the installed candidate. Verify standalone storage separately before claiming cross-launch progress in a player.
 - Expand physics replay beyond restricted single-scene/no-behavior/audio/animation scope; preserve real samples, explicit input/expected documents, and incomplete outcomes. Cross-platform byte-identical determinism is not promised.
 - Add physics contracts for persistent geometric contacts, rotation/dynamic rigid bodies, forces/impulses, materials/joints,3D, and Bevy. Existing motion contacts are step-blocking changes, not generic contacts.
 - Design animation blending, skeletons, packed atlases, keyframe events, breakpoints/live activity, and multiple-controller ownership separately.

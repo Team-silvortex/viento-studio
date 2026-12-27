@@ -6,10 +6,21 @@ use std::{
 use tempfile::NamedTempFile;
 use uuid::Uuid;
 
+#[cfg(target_os = "linux")]
+pub mod progress;
+
+enum Content {
+    Cache {
+        input: fs::File,
+        before: fs::Metadata,
+    },
+    #[cfg(target_os = "linux")]
+    Progress { bytes: Vec<u8>, protected: PathBuf },
+}
+
 pub struct PreparedExport {
     root: PathBuf,
-    input: fs::File,
-    before: fs::Metadata,
+    content: Content,
 }
 
 // A save filter follows the actual export, including raw image/video/audio.
@@ -59,19 +70,14 @@ pub fn prepare_export(root: &Path, id: &str) -> Result<PreparedExport> {
     }
     Ok(PreparedExport {
         root,
-        input,
-        before,
+        content: Content::Cache { input, before },
     })
 }
 
 // Destination access is granted by the native save picker. Consume the held
 // file exactly once, and publish only after the copy and snapshot checks pass.
 pub fn save_prepared_export(prepared: PreparedExport, destination: &Path) -> Result<()> {
-    let PreparedExport {
-        root,
-        mut input,
-        before,
-    } = prepared;
+    let PreparedExport { root, content } = prepared;
     let parent = destination
         .parent()
         .ok_or("无效的保存位置")?
@@ -82,16 +88,28 @@ pub fn save_prepared_export(prepared: PreparedExport, destination: &Path) -> Res
     if parent.starts_with(&root) || parent.starts_with(asset_root) {
         return Err("请选择项目文件夹和素材目录之外的保存位置".into());
     }
+    #[cfg(target_os = "linux")]
+    if matches!(&content, Content::Progress { protected, .. } if parent.starts_with(protected)) {
+        return Err("Choose a destination outside the playtest data directory.".into());
+    }
     let name = destination.file_name().ok_or("无效的导出文件名")?;
     let target = parent.join(name);
     let mut temporary = NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
-    let size = io::copy(&mut input, &mut temporary).map_err(|e| e.to_string())?;
-    let after = input.metadata().map_err(|e| e.to_string())?;
-    if size != before.len()
-        || before.len() != after.len()
-        || before.modified().ok() != after.modified().ok()
-    {
-        return Err("导出文件发生变化，请重试".into());
+    match content {
+        Content::Cache { mut input, before } => {
+            let size = io::copy(&mut input, &mut temporary).map_err(|e| e.to_string())?;
+            let after = input.metadata().map_err(|e| e.to_string())?;
+            if size != before.len()
+                || before.len() != after.len()
+                || before.modified().ok() != after.modified().ok()
+            {
+                return Err("导出文件发生变化，请重试".into());
+            }
+        }
+        #[cfg(target_os = "linux")]
+        Content::Progress { bytes, .. } => {
+            io::Write::write_all(&mut temporary, &bytes).map_err(|e| e.to_string())?;
+        }
     }
     temporary.as_file().sync_all().map_err(|e| e.to_string())?;
     temporary.persist(target).map_err(|e| e.to_string())?;

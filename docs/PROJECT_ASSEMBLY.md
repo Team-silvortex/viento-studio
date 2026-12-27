@@ -75,6 +75,58 @@ Assembly preflight recognizes only exact official character-intent, planar-inten
 
 The plan freezes the map's ID, path, revision, and validated declaration. Assembly resource-package dependency closure includes it; import rechecks it. Delivery includes generated engine configuration, while editable declarations use author backup/packages. Invalid, missing, or unsaved maps prevent an effective assembly build. Unmapped assemblies need no migration. Godot implements project maps; Bevy data accepts project plan 1 and rejects mapped plan 2, and Bevy Rust rejects project plans. Changed adapter fingerprints require an explicit rebuild of old frozen output.
 
+### Change a saved assembly layout
+
+Choose an existing assembly, then set **Project input map** to another saved map or **No input map**. Check the new source and save. Linking the first map uses assembly v2. Clearing the reference restores v1. Both layout files remain available. A keyboard action provided only by the removed map may stop responding until you restore the mapping and rebuild.
+
+Use [Lese control](LESELANG_CONTROL.md#select-or-unlink-an-assembly-input-map) for the same change on a valid saved assembly. Review the old and new paths and revisions before approving. A conflict requires reading the latest files and reviewing again. Changing the selection preserves untouched JSON tokens, including escaped names, whitespace and scene order. **No input map** does not delete an input document. [Three-step comparison](test-results/assembly-input/README.md)
+
+### Check what a layout changes
+
+1. Load a saved assembly and select a different map or **No input map**. Choose **Review assembly**. The files are unchanged at this point.
+2. Read **Key changes** before saving. Removed shortcuts appear first after any blocked checkpoint controls. A key may stay the same while a second action starts using it. The warning identifies the first competing action and counts any others.
+3. For the checkpoint starter, keep at least one dedicated key for each of `save_checkpoint` and `continue_checkpoint`. Sharing even a secondary key with another action disables the pair. Other actions may intentionally share a key.
+4. Save explicitly and review the build plan. A shared shortcut warning opens the competing key. A missing shortcut opens the linked map's actions array. If there is no map, the warning opens the starter reference in the behavior binding.
+5. Repair the highlighted key in source or use a [reviewed rebind](LESELANG_CONTROL.md#rebind-a-saved-input-key). Save or apply once. Return to the original assembly and confirm the warning has cleared. Rebuild to play with the new settings.
+
+Reference counts cover the recognized starter scripts in the saved scene plan. An incomplete plan still permits a comparison of the keys. If scene membership has also changed in the draft, save first and use build review for those scenes. Check custom scripts separately. [Two-game walkthrough and evidence](test-results/assembly-input-impact/README.md)
+
+### Save an alternate layout
+
+Give the second map its own location, for example `documents/inputs/alternate.json`. Keep the action names used by the game, including any actions for saving or continuing that you still want. The editor and the [Lese creation scope](LESELANG_CONTROL.md#create-a-keyboard-input-map) use the same validation. Check shared keys, then save the new document. The original map and the assembly remain available exactly as saved.
+
+Open **Project assembly**, choose the alternate map and review the assembly before saving. Rebuild the same target. Check that the earlier key is inactive and that the new key triggers only once. To restore the old layout, choose the original map and repeat the review, save and rebuild. [Test record](test-results/input-map-creation/README.md)
+
+### Repair a missing checkpoint action
+
+Open a saved assembly in **Build review**. If a checkpoint warning points to the actions list of a saved keyboard map, open its source. Choose **Add save_checkpoint (KeyS)** or **Add continue_checkpoint (KeyC)**. The actual label shows the suggested key. Studio checks secondary bindings too. For example, if the menu already uses **P** and **C**, the first free key may be **A**. The menu keeps both bindings.
+
+1. Check the read-only map path, action name and bound key. To choose another key, select it under **New physical key** and replace the proposed key. The checkpoint starter needs both shortcuts to be exclusive. A different action may share a key in an ordinary layout.
+2. Choose **Check input map**. Compare the full source before and after the edit. On small screens the second version follows the first. **Cancel change** or **Back to editor** lets you discard the prefilled draft.
+3. Choose **Apply to source draft**, then save in the editor. Return with **Review target again** and check the same assembly. Rebuild and test the key shown in the running game.
+
+The shortcut requires a clean document and an exact warning for that revision. If Studio cannot suggest a free key, inspect the bindings manually. **Add action** remains available for manual edits within the format limits. A map may hold 64 actions and 32,768 bytes. Fix the existing layout if either limit would be exceeded. If the assembly has no map, [create and select one](#create-an-input-map-and-return-to-an-assembly-draft) first.
+
+The [Lese console](LESELANG_CONTROL.md#add-an-action-to-a-saved-layout) can propose the same addition. The [four-route check](test-results/input-action-add/README.md) follows both repairs through a rebuild and an independent relaunch.
+
+### Change the keys on an existing action
+
+Open a saved map in **Input map**, choose the action and inspect **Bound physical keys**. The order matters for prompts. The checkpoint starter displays the first key and accepts every valid binding.
+
+- To keep **C** and also allow **T**, select `continue_checkpoint`, choose `KeyT` under **New physical key** and select **Add key**.
+- To remove one assignment, select it in the bound list and choose **Remove key**. Other keys keep their order. Each action needs 1 to 16 distinct physical keys. To change the only key, [replace it](#replace-a-key).
+- If a build warning points to a conflicting additional key, open its source. For example, **Remove secondary key KeyS from pause** prepares a draft that leaves **P** on pause. Only the exact competing secondary assignment in a clean, saved map gets this shortcut. Primary and sole keys stay under manual control. With multiple conflicts, recheck after each correction.
+
+Choose **Check input map**, review both source versions, apply the draft and save. The **World & objects** launcher waits for the new index before letting you review another target. No queued click opens a dialog for you. A repair opened from a warning also keeps **Review target again** for the same assembly.
+
+The [Lese key binding scope](LESELANG_CONTROL.md#add-or-remove-a-key-on-an-existing-action) supports the same single-key edits. See the [two-step author and runtime check](test-results/input-key-bindings/README.md) for both paths.
+
+### Replace a key
+
+Open a saved input map. Choose the action, select its current key and choose a different physical key. Read the list of other actions that already use the candidate. Choose **Replace KeyR with KeyT** for the restart example. The button names reflect your selection. The slot stays in place even if the action has only one key or already has 16.
+
+Check the complete source, apply to the source draft, then save. A single replacement preserves the original line endings, byte order mark, key order and untouched JSON tokens. Rebuild the assembly to try the new binding. Earlier exports retain their old controls. See [review through Lese](LESELANG_CONTROL.md#rebind-a-saved-input-key) and the [four game windows](test-results/input-rebind/README.md).
+
 ### Create an input map and return to an assembly draft
 
 From the assembly editor, start a new input map without discarding the current assembly settings. The continuation retains the draft title, location/type, ordered members, entry scene and previous input-map choice. It opens the existing input-map authoring form in **new-map mode**, even when the main editor currently shows another map.
@@ -143,7 +195,7 @@ node scripts/project-build.mjs --command run --build /outside/source/build --too
 
 `--target` accepts a registered UUID or project-relative source path. Legacy `--scene` is scene-only and mutually exclusive with `--target`. Run and inspect use frozen output, not current author source.
 
-Local `plan/build` accept `targetId`; legacy `sceneId` accepts only scenes. Author actions `assembly-list`, `assembly-load`, and `assembly-save` use World/source revisions. `inspect` filters current instances or definitions and returns visit history without stale departed objects. HTTP accepts no tool paths, output paths, timeout overrides, or arbitrary commands. Domain validation, storage, UI, and adapters remain separate. The module capability is `project.authoring.assembly`.
+Local `plan/build` accept `targetId`; legacy `sceneId` accepts only scenes. Author actions `assembly-list`, `assembly-load`, `assembly-input-inspect` and `assembly-save` use World and source revisions. For a saved selection, inspection takes `worldId`, `baseRevision`, `documentId`, `expectedVersion` and `inputMapId` (a UUID or explicit null). It reads a snapshot without launching a task or executing scripts. `inspect` filters current instances or definitions and returns visit history without stale departed objects. HTTP accepts no tool paths, output paths, timeout overrides, or arbitrary commands. Domain validation, storage, UI, and adapters remain separate. The module capability is `project.authoring.assembly`.
 
 See [Assembly validation](test-results/project-assembly/README.md) and [Function atlas](FUNCTION_ATLAS.md#build.project_assembly). Historical source-release and installed-platform claims remain scoped to their recorded reports.
 

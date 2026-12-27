@@ -1,0 +1,526 @@
+{
+  "scope": "Post-0.4.2 working tree. Linux x86_64, offline simulation, prepared Node sidecar and local Chrome.",
+  "stage": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1455,
+    "bytes": 15072034,
+    "manifestSha256": "1dfe111b57a97f25811e31cf74cc34c0e508a277db3617c491d4ce2986fd3e1f",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "fixtureTestFiles": {
+    "scripts/tests/fixtures/leselang-driver.js": "f5831d69611c51231e994b691ebd4e756fc47f8b040e023ce12de5aaa5b9b685",
+    "scripts/tests/fixtures/predecessor/v3.json": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+    "scripts/tests/helpers/browser-module-inputs.mjs": "ebdd437b404cf18c25e87c0a83653ca9055388f07dc23cb1a388a1e4f6d3eb04",
+    "scripts/tests/helpers/build-panel-sources.mjs": "5ada938b93e6d827a25988866e3514c4ff432e64d77ce21526b11dccc43a0a9f",
+    "scripts/tests/helpers/editor-browser.mjs": "aadc88d9432b7e1487cc8623b62f6c1310d50fb3e96fb4dfec9b794ab819fe13",
+    "scripts/tests/helpers/editor-host-inputs.mjs": "11a0cd9a95a29e6d4ec19a08b64d233d0029ac3793f5f0775502e0dce8c9771e",
+    "scripts/tests/helpers/leselang-driver-browser.mjs": "7e8c7dfe40eb13b2739e980d1b10916e67653aa778f89a92222e34f0fc2fdf58",
+    "scripts/tests/helpers/leselang-property-fixture.mjs": "bcda44fe4a44d0a9be0cc5f3f369da39fd7f3c9aceaf8f5a55681ab4abaceb16",
+    "scripts/tests/helpers/module-boundaries.mjs": "221aa64c45e77cd6a6b3b7674c43162527775b936291e5738341eec006c23e65",
+    "scripts/tests/helpers/source-references.mjs": "c5084efac3040511133df18e267dd46599f5c4358a88afd88dfe9e0b91b028e7",
+    "scripts/tests/leselang-harness-smoke.mjs": "28e7b5ba06a7d05f1342166b338a8edf8b37cda5fa2dbd13c47b036f94c0261a",
+    "scripts/tests/helpers/build-snapshot-sources.mjs": "306a5a77b5c36cdd2e86c8b0c933820b1fc4161ea0ac33a90130238fb6aaef9c",
+    "scripts/tests/helpers/world-build-browser.mjs": "a717ea29686a5a9d346b73e6ee1b4147e18cf7155e52ad24f9acda90096a891c",
+    "scripts/tests/helpers.mjs": "0badaa27dfb7599388339c493e9917beb1c59328b1e5fa377f77bb6f0b7ea69b",
+    "scripts/tests/helpers/world-behavior-create-fixture.mjs": "d456347f7c16d2d60a0d2ee59ea68328a4f7ec65550ea8d31dbb005c3422e033",
+    "scripts/tests/template-fixture.mjs": "b5b5e69437832179dc0fa45032f74466154bc9409d8078cb09ff4815b33ed685"
+  },
+  "applicationBinarySha256": "0505295061883c0e2a7d58248e469ff5a04f4fe80e8c5c08f47a31647b77337f",
+  "browser": {
+    "browser": "Chrome/159.0.8154.112",
+    "startedAt": "2026-12-27T14:31:27.651Z",
+    "finishedAt": "2026-12-27T14:31:35.730Z",
+    "protocolVersion": 4,
+    "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+    "steps": [
+      "Selected field and opt-in controls stay within 390px in English, Japanese and Chinese.",
+      "Unconfirmed receipt refused. Asking for clarification leaves the field untouched.",
+      "An edit during a held response takes over. Reverting the text cannot restore the old review.",
+      "A second editor changed the file. A fresh visit refused the earlier handoff.",
+      "One approved read returned only 109. Taking 134 filled the draft. Ordinary preview remained a separate step.",
+      "Dropped a successful response. Explicit read confirmed the saved field without a second publish.",
+      "The injected adapter ignored abort. Cancel and author input both invalidated its reply before VM verification.",
+      "An incomplete stream stopped immediately. A new goal read 134 once, corrected one compiler error and handed off 159 to the draft only.",
+      "One author apply. Reopened the same object at its new revision. Only the selected field changed."
+    ],
+    "changed": [
+      "documents/characters/traveler.md"
+    ],
+    "rebuilt": [
+      ".viento/cache/indexes/assets.json",
+      ".viento/cache/indexes/documents.json",
+      ".viento/cache/indexes/references.json",
+      ".viento/cache/docs-standard/.entries/2a6651a22f5b15dfdd5ed575c687d6da400fd94befc7107ba8e2d2a05cc7557e.json"
+    ],
+    "driver": {
+      "mode": "offline-stream-fixture",
+      "requests": 6,
+      "cancelled": 2,
+      "observations": 1,
+      "corrections": 1,
+      "verifies": 3,
+      "saved": false
+    },
+    "posts": [
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/world/commands",
+        "property.set",
+        "preview"
+      ],
+      [
+        "/api/world/commands",
+        "property.set",
+        "apply"
+      ],
+      [
+        "/api/rebuild",
+        null,
+        null
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "check"
+      ],
+      [
+        "/api/leselang/run",
+        "property-draft",
+        "inspect"
+      ]
+    ],
+    "layouts": {
+      "en": {
+        "layout": [
+          [
+            335,
+            335,
+            19,
+            371
+          ],
+          [
+            267,
+            267,
+            53,
+            322
+          ],
+          [
+            269,
+            269,
+            53,
+            322
+          ]
+        ],
+        "title": "Lese field suggestion"
+      },
+      "ja": {
+        "layout": [
+          [
+            335,
+            335,
+            19,
+            371
+          ],
+          [
+            267,
+            267,
+            53,
+            322
+          ],
+          [
+            269,
+            269,
+            53,
+            322
+          ]
+        ],
+        "title": "Lese によるフィールドの提案"
+      },
+      "zh-CN": {
+        "layout": [
+          [
+            335,
+            335,
+            19,
+            371
+          ],
+          [
+            267,
+            267,
+            53,
+            322
+          ],
+          [
+            269,
+            269,
+            53,
+            322
+          ]
+        ],
+        "title": "Lese 字段建议"
+      }
+    }
+  },
+  "browserSha256": "80fd12a2179b8b7ca3c2817b29b890a77cff03da192e577a362559d24bc9af71",
+  "developmentAndStagedRuntimeAgree": true,
+  "documentedCliSha256": "b5f62b2288acff9f70d7cca566f8a91e6ee43847b117b5b4d8de394ed761fa84",
+  "fieldCases": {
+    "md": {
+      "results": {
+        "seed": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "rows": [
+          {
+            "kind": "string",
+            "value": "港の旅人 🦊 · 雪",
+            "utf8Bytes": 24,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "0844fb95e51a3491ea5a5a3c9ef29ef29d44edfcaaaaf9879217833253a3f087",
+            "world": "sha256:db94aee4d86259bc51a991e6de7e36539a9939df355a7e6742545ad608fd5f69"
+          },
+          {
+            "kind": "boolean",
+            "value": "false",
+            "utf8Bytes": 5,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "869f1dd1bff3f29b83edb5738e87f60e1e6f06b2b46f677fb965d7853120386d",
+            "world": "sha256:000539caf013166088eaa8d3af98ad1cc3ccb7ed9f5744275b7f84aa6924bc26"
+          },
+          {
+            "kind": "number",
+            "value": "90071992547409931234567891",
+            "utf8Bytes": 26,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "99cf571a21c0fe7db47ae7906aeba4a9473916f6902332a9be87ca472f212563",
+            "world": "sha256:1acd5e07198c99fd2deadcca85b816e049e4ec4636be9e1b1d20011ad45c08b7"
+          },
+          {
+            "kind": "number",
+            "value": "-9.500e+8",
+            "utf8Bytes": 9,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "802b21fdb7928325d15432ee0fa1a460f8626b78c8f96b83ea17db5480c82c90",
+            "world": "sha256:85312d045d60394a538d33a9c1032e209418d29f9e48fec711fe941ef270665c"
+          },
+          {
+            "kind": "string",
+            "utf8Bytes": 4096,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "a8143917f15b2c0eeeb6711a91a3fca42ba88b3c911eff732fd63db74f6d4f12",
+            "world": "sha256:46ceea182a3530be1d7c3772d489e05a53271ff2349d76988150d69807712095"
+          }
+        ],
+        "oversizeBytes": 4097,
+        "oversizeRequests": 1,
+        "unchangedOtherFiles": 9
+      },
+      "rawSha256": "eed87fd8a48a474a39bbd2c681034805052ca034247cf77ba8a7bd8942ac8ed8"
+    },
+    "json": {
+      "results": {
+        "ext": "json",
+        "seed": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "rows": [
+          {
+            "kind": "string",
+            "value": "港の旅人 🦊 · 雪",
+            "utf8Bytes": 24,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "b54a8ea484e0956ec2511e0adc2116285ae07908ba53cda8d63e45386de33f3f",
+            "world": "sha256:6817427ab250d22e0afd0c9b0a941c3c009ae0b46a0000ce626eae47e5c03055"
+          },
+          {
+            "kind": "boolean",
+            "value": "false",
+            "utf8Bytes": 5,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "3374580881aedb049e82ed9cca77398ee47192e15e83fec4725420385e70c971",
+            "world": "sha256:cf9084131a28035ac980fead9e8fdc301958720bdb4f95aef7a751c496b78d40"
+          },
+          {
+            "kind": "number",
+            "value": "90071992547409931234567891",
+            "utf8Bytes": 26,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "ba3541e039b9f43d72d22276820566e31ba59f7878935ca6921a5bdd177b353a",
+            "world": "sha256:bd5ce193e536cf528ae021c7fd28a1f08979a8f696349653e4fea4f3ef01987b"
+          },
+          {
+            "kind": "number",
+            "value": "-9.500e+8",
+            "utf8Bytes": 9,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "a8bb7330f054ff705d07641ddc8d75e69c02d31a4b487dbe9f6ee98a123814cf",
+            "world": "sha256:a9ab5c275a6873d23235266cd879c63557645e8aa820c9ef1be88af9012d7d10"
+          },
+          {
+            "kind": "string",
+            "value": "quoted \"hi\"\nmoon 雪",
+            "utf8Bytes": 20,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "2745aa098c52e38fe09b202aca8b090827e4b5b429bf76869b8b7ee386ea43ff",
+            "world": "sha256:921c503b4b119e66b9ae6bbe11b0d814ba7065506dd722a498e68eb882aaee0c"
+          },
+          {
+            "kind": "string",
+            "utf8Bytes": 4096,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "ab3ce9484fdd60a0420035e1ef1ae5259daef318b0fd3db8cac151049ecb2467",
+            "world": "sha256:db351912f78e8e75b10ffbdfa68033f6ea00beddbaa6fa898937b38916a376b7"
+          }
+        ],
+        "oversizeBytes": 4097,
+        "oversizeRequests": 1,
+        "unchangedOtherFiles": 9
+      },
+      "rawSha256": "a4a14365c3be282d988e1a539a9e9cc502a4ad88a5d8026abd641c97e8fcee7e"
+    },
+    "yaml": {
+      "results": {
+        "ext": "yaml",
+        "seed": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "rows": [
+          {
+            "kind": "string",
+            "value": "港の旅人 🦊 · 雪",
+            "utf8Bytes": 24,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "fde399c85223921d01f2b0541ec59cffbd594abaea18cbe0fd65f171ef9cc4c0",
+            "world": "sha256:85728913eb8becf2f2c743eaae820f9e332f2ec87a72ce390578470190742323"
+          },
+          {
+            "kind": "boolean",
+            "value": "false",
+            "utf8Bytes": 5,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "6249cd80f4c6210960a8ae6b29c7828064f2a83594a2bd16a7e40338f8e428ed",
+            "world": "sha256:7cfdb7da151bc2a6ab7403a167bc2498ad5e406dcd9c34d3767237e627cc60a2"
+          },
+          {
+            "kind": "number",
+            "value": "90071992547409931234567891",
+            "utf8Bytes": 26,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "4da7f59e9a610a79f58f735637f045546a3055c2a8d14497e8f7d105c92ebf0b",
+            "world": "sha256:f1829354e5f9baa3f409c83e02afdd93cfa2537df1339521bc0efb632ad4f49e"
+          },
+          {
+            "kind": "number",
+            "value": "-9.500e+8",
+            "utf8Bytes": 9,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "f78cd20cfdd4dbb732b47965ba3714c1e7217fb8a1df0e7f514982139d5d8b9c",
+            "world": "sha256:0f98fc3849e858df590d57bc585f53e2b370a86b8659cbbbaa41018941b90e51"
+          },
+          {
+            "kind": "string",
+            "value": "quoted \"hi\"\nmoon 雪",
+            "utf8Bytes": 20,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "20c8217cd72ee77aadeb3449054c1f2027e61b60997bbe45a9c9591b69d3d963",
+            "world": "sha256:180ace70da02d399e634895adef4dcf838552821b0b6cf666a9b53acb875358f"
+          },
+          {
+            "kind": "string",
+            "utf8Bytes": 4096,
+            "identicalDriverResults": true,
+            "confirmed": true,
+            "sourceSha256": "903cd26f6b4902dd119ad120df2e882c5300e0eaf940251220d54c996ca77b8e",
+            "world": "sha256:b1085736dd7700335856ad9011fefa90e6c888cd7ce0ee38e6b5dfe529a3fc96"
+          }
+        ],
+        "oversizeBytes": 4097,
+        "oversizeRequests": 1,
+        "unchangedOtherFiles": 9
+      },
+      "rawSha256": "62137cdc701872f1e816076b176a7e041138031be2d9ee652b3fbc9f6bab6882"
+    }
+  },
+  "cardSize": {
+    "rows": [
+      {
+        "objects": 2,
+        "worldBytes": 37747,
+        "world": "sha256:e5cb180c35b9a02957af019c5d44a16a2588ec284f200ca5516e2a6fbe9f01c7",
+        "cardBytes": [
+          931,
+          895
+        ],
+        "hashes": [
+          "2396dd5e1e1edbb4f73ac35714a78b78c47f401296b624bd3913dbad1c795113",
+          "b8f339a1757c8a37dfc8395fb56daf97e65ce1f4cf5eaa6304eb88b0bbe3aabd"
+        ]
+      },
+      {
+        "objects": 18,
+        "worldBytes": 127619,
+        "world": "sha256:a49b770513b51d130ee0be78f6e60454c5a24c696c2d071bed32252974f96a22",
+        "cardBytes": [
+          931,
+          895
+        ],
+        "hashes": [
+          "2396dd5e1e1edbb4f73ac35714a78b78c47f401296b624bd3913dbad1c795113",
+          "b8f339a1757c8a37dfc8395fb56daf97e65ce1f4cf5eaa6304eb88b0bbe3aabd"
+        ]
+      },
+      {
+        "objects": 66,
+        "worldBytes": 397235,
+        "world": "sha256:4606343bd837fc1a4d0f773336ead83fe20d6c98e73605a87b32a7ca3ab495bc",
+        "cardBytes": [
+          931,
+          895
+        ],
+        "hashes": [
+          "2396dd5e1e1edbb4f73ac35714a78b78c47f401296b624bd3913dbad1c795113",
+          "b8f339a1757c8a37dfc8395fb56daf97e65ce1f4cf5eaa6304eb88b0bbe3aabd"
+        ]
+      },
+      {
+        "objects": 130,
+        "worldBytes": 756723,
+        "world": "sha256:c0caf1e82c4cd8978a37aabcf4d25a1dc94e948fa795a9d99287ad6206225ec8",
+        "cardBytes": [
+          931,
+          895
+        ],
+        "hashes": [
+          "2396dd5e1e1edbb4f73ac35714a78b78c47f401296b624bd3913dbad1c795113",
+          "b8f339a1757c8a37dfc8395fb56daf97e65ce1f4cf5eaa6304eb88b0bbe3aabd"
+        ]
+      }
+    ],
+    "blockedStaleRevisionRequests": 3,
+    "externalEditBlockedNextTurn": true,
+    "editedFieldUnchanged": true
+  },
+  "cardSizeRawSha256": "44580eb2892ff1f2428d4412c0ff3fefff9d56a13445b1c7553a82ee9e6843b5"
+}

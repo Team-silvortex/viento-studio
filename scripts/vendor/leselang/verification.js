@@ -1,3 +1,4 @@
+import { consumePromiseRejection } from "./native-promise.js";
 const codes = new Set([
     "invalid_report", "report_identity_mismatch", "report_budget_mismatch", "host_verification_missing",
     "execution_failed", "execution_object_unavailable", "execution_fuel_exhausted",
@@ -70,5 +71,10 @@ export function settleVerificationResult(value) {
     if (value instanceof Promise) {
         return Promise.prototype.then.call(value, admitVerificationResult);
     }
-    return admitVerificationResult(value);
+    const result = admitVerificationResult(value);
+    // A foreign Promise is refused immediately, but its later rejection must
+    // still be observed after this attempt has returned its diagnostic.
+    if (result === invalid)
+        consumePromiseRejection(value);
+    return result;
 }

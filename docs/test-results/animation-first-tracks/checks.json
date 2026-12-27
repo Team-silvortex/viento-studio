@@ -1,0 +1,72 @@
+{
+  "format": "viento-animation-author-check",
+  "schemaVersion": 1,
+  "files": {
+    "browser.json": {
+      "bytes": 7878,
+      "sha256": "6310d55cf1f5825923fe91eb87e4f7ec06ce1e5cc0008f780c1a08e4c15c5be0"
+    },
+    "form-en-1280.png": {
+      "bytes": 155805,
+      "sha256": "bd6da0e7cde84d32827601e31e60fe4ac279cb534877549dc5a415b698003da5"
+    },
+    "lese-ja-390.png": {
+      "bytes": 83139,
+      "sha256": "9825906a4de62349e7ac0bb6b2d1bbb1e268a02ef33f328d3ff4af4d80fe9856"
+    },
+    "conflict-zh-CN-390.png": {
+      "bytes": 80864,
+      "sha256": "65bfaa9feb20f5736f9a2baf926b8947b8291ad1015ac1cdfbd38e97e4530cc2"
+    },
+    "single.json.gz": {
+      "bytes": 6283,
+      "sha256": "66fcd418f044c9ffb973a725e4111fadf53b2d903c39cf921d8f8c928efe844a"
+    },
+    "initial-browser.json.gz": {
+      "bytes": 271975,
+      "sha256": "0f264dce7d5944e4ab087c59bdc1d25e736795789002df2f92e3dea97f7f1943",
+      "inputSha256": "027983f05f1c552051688dbbaae624ac843b379020c7601db1234b1d7464a389"
+    },
+    "initial-game.json.gz": {
+      "bytes": 20311,
+      "sha256": "30af7fb922d9b178ae2c1ccd820c72028a31f873f91efba3130dded006d9c080",
+      "inputSha256": "944da50c90e59a4dfa4ab7ef4fab7b1c670597335593ff2dc2415dcf668e5ced"
+    },
+    "copy-after-save-browser.json.gz": {
+      "bytes": 271245,
+      "sha256": "5a63b5fe50efd980c669c754933c3fb8f5ecc312dadf39f12d41f1ca431ea370",
+      "inputSha256": "e159d1d4fcf95c0c8c10f2a395df764cffaff59d4fdea4fb6d3be716a33824ef"
+    },
+    "copy-after-save-game.json.gz": {
+      "bytes": 20196,
+      "sha256": "c1794e0e7fb30a48b7927f4fa9954228093cebd9117d4fecd07bf05d2804d39e",
+      "inputSha256": "128d1a61eaa59d5c459f7f591104b8c9225c115dc6eed397c9b772e4e3ee442b"
+    }
+  },
+  "runs": [
+    {
+      "route": "initial",
+      "game": "original",
+      "samples": 43,
+      "peakErrorDegrees": 3.051757818184342e-05
+    },
+    {
+      "route": "initial",
+      "game": "offline",
+      "samples": 43,
+      "peakErrorDegrees": 3.051757815342171e-05
+    },
+    {
+      "route": "copy-after-save",
+      "game": "original",
+      "samples": 43,
+      "peakErrorDegrees": 3.051757806815658e-05
+    },
+    {
+      "route": "copy-after-save",
+      "game": "offline",
+      "samples": 43,
+      "peakErrorDegrees": 3.051757815342171e-05
+    }
+  ]
+}

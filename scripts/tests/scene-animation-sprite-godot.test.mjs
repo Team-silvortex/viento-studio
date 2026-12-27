@@ -125,7 +125,12 @@ test('real Godot scene A to B to A reentry resets frame and composes behavior an
   }
   const result = await adapter.executePhase({ phase: 'run', directory: f.directory, tool });
   assert.equal(result.status, 'succeeded', result.stdout + result.stderr); assert.deepEqual(adapter.diagnostics(result, source.value), [], result.stdout + result.stderr);
-  const reader = adapter.createEventReader(source.value); reader.push(result.stdout); assert.deepEqual(reader.finish().diagnostics, [], result.stdout + result.stderr);
+  // Consume the generated execution frames through the same readers as the build host.
+  const { capabilities } = f.generated.backend;
+  assert.ok(capabilities.includes('runtime.execution-frames'));
+  const reader = adapter.createEventReader(source.value, { capabilities });
+  reader.push(result.stdout);
+  assert.deepEqual(reader.finish().diagnostics, [], result.stdout + result.stderr);
   assert.deepEqual(reader.events.filter(event => event.event === 'scene-enter').map(event => event.sceneId), [source.sceneIds[0], source.sceneIds[1], source.sceneIds[0]]);
   const visits = result.stdout.split('\n').filter(line => line.startsWith('SPRITE_VISIT:')).map(line => JSON.parse(line.slice('SPRITE_VISIT:'.length)));
   assert.deepEqual(visits, [[0, 1], [0, 1], [0, 1]]);

@@ -111,11 +111,12 @@ Reusable layouts use [composition recipes](SCENE_COMPOSITION.md): create actors/
 
 | Delivery channel | Contents and recipient requirements |
 | --- | --- |
-| Godot 4 | Generated project, scripts, images/WAV; compatible Godot required |
+| Godot 4 source | Generated project, scripts, images/WAV. Compatible Godot required |
+| [Linux standalone game](LINUX_PLAYER.md) | Verified Godot assembly, release runtime, data pack, CJK font and notices. The recipient only needs a compatible Linux x86_64 desktop. Progress lasts one session. |
 | Bevy data | Untextured data project; matching trusted headless runtime required |
 | Bevy Rust behaviors | Untextured Cargo source/lockfile and author Rust; pinned toolchain/cached dependencies required |
 
-See [Bevy](BEVY_BACKEND.md) for separate capabilities. Delivery excludes tools, caches, binaries, and original author snapshots. It is not a standalone game installer. Scene3D, embedded runtime viewports, ns-nova/yalivia execution, persistent saves, and standalone distribution retain their own [roadmap](ROADMAP.md) gates.
+See [Bevy](BEVY_BACKEND.md) for separate capabilities. Generated-source packages exclude tools, caches, binaries and original author snapshots. The Linux player has its own [verification and launch checks](test-results/linux-player/README.md). Scene3D, embedded runtime viewports, ns-nova/yalivia execution, persistent player saves and additional targets retain their own [roadmap](ROADMAP.md) gates.
 
 Preparing delivery occupies the service task slot through ZIP writing/final verification. Canceling preparation or closing an undownloaded dialog cleans temporary output; finish/cancel a desktop file dialog first. **Return to editor** does not cancel a build task. See [Backend project management](BACKEND_PROJECTS.md#交付生成工程).
 
@@ -141,6 +142,8 @@ For existing sources, the [language service contract](LANGUAGE_SERVICES.md#provi
 
 <a id="工程起始模板包"></a>
 ## Observe build task output
+
+For repeated play, select a saved **Project assembly** in World, review it, build with Godot and choose [Extended playtest](PROJECT_PLAYTEST.md). The panel follows one frozen build through scene changes, pauses and retries. Reopen **Build and run** to inspect the same session. Close the game window to finish. **Cancel task** keeps an incomplete summary. The [Lese playtest read](LESELANG_CONTROL.md#inspect-an-extended-playtest) follows that job without starting another process.
 
 In the local build panel, normal status polls keep domain results and omit repeated raw logs/event tails. The behavior list reads retained event pages while the build tab is visible. Expand **Raw details and logs** to read log pages; close the section to stop requesting logs. Missing retained history is reported as a gap rather than reconstructed. A bounded page may need **Continue reading output**. Refresh/reopen can retry a failed read; it does not start another build.
 
@@ -182,7 +185,7 @@ After plan/build/run, filter the [current task's problems](PROJECT_BUILD.md#curr
 
 The reference-game composition included in source 0.3.3 adds keyboard/mouse start/result menus, **P to pause/resume**, and **R for a fresh attempt in the current level**. The paused menu resumes or finishes; resume before restarting. Restart explicitly resets score, health, and gate state; pause retains progress. Existing setting, assets, and original scripts remain. [Initial evidence](test-results/topdown-collect/README.md) and [flow-composition evidence](test-results/topdown-game-flow/README.md) distinguish ordinary author save, real Lese field proposals, native windows, and relocated offline output.
 
-This does not complete rebuilding the entire game from blank through GUI, cross-launch saves, 30-minute continuous play, or standalone distribution. Those remain [mainline work](ROADMAP.md).
+This example covers a narrower task. See the [mainline evidence](MILESTONE_0.5.0.md) for from-blank authoring, cross-launch saves, sustained play and standalone distribution.
 
 <a id="配置同一访问的暂停与恢复"></a>
 ### Configure pause and resume

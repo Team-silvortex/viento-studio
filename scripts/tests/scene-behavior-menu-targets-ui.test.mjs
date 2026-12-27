@@ -306,3 +306,55 @@ test('saved sorting respects pending value edits, selection, source and membersh
     await h.settle(); assert.equal(h.applied.length, 0, mode); assert.equal(h.state.rows[1].rawValue, menu());
   }
 });
+
+function savedButtonInput(h, suffix, value) {
+  h.el(suffix).value = value;
+  h.el(suffix).dispatch(suffix === 'Action' ? 'change' : 'input');
+}
+test('saved button edits keep unrelated draft rows and exact retry values, and cancel has no effect', async t => {
+  const h = await fixture(t); await h.ready(); const before = h.values();
+  const fill = async () => { assert.equal(h.el('UseButton').disabled, false); h.el('UseButton').click(); await h.settle(); };
+  h.select('Order', 'again'); h.el('EditLabel').click(); savedButtonInput(h, 'Label', '再试 🎲');
+  assert.equal(h.el('Order').disabled, true); h.language('en');
+  assert.equal(h.el('Label').value, '再试 🎲'); assert.equal(h.el('UseButton').textContent, en['填入按钮']);
+  await fill(); const renamed = menu().replace('Retry', '再试 🎲');
+  assert.equal(h.state.rows[1].rawValue, renamed); assert.equal(h.el('Order').value, 'again');
+  h.el('AddAction').click(); savedButtonInput(h, 'Action', 'finish');
+  savedButtonInput(h, 'ActionId', 'exit'); savedButtonInput(h, 'Label', 'Leave');
+  assert.equal(h.el('UseButton').disabled, true);
+  savedButtonInput(h, 'ActionId', 'leave'); await fill(); assert.equal(h.el('Order').value, 'leave');
+  h.el('Remove').click(); h.el('CancelButton').click(); await h.settle();
+  assert.equal(h.applied.length, 2); assert.equal(h.el('Order').value, 'leave');
+  h.el('Remove').click(); await fill(); assert.equal(h.state.rows[1].rawValue, renamed);
+  assert.equal(h.reads.length, 5); assert.equal(h.applied.length, 3);
+  assert.deepEqual(h.values().filter((_, i) => i !== 1), before.filter((_, i) => i !== 1));
+});
+
+test('saved paused menu supports resume and refuses removing its final button', async t => {
+  const h = await fixture(t, { items: '[{"id":"exit","label":"Exit","command":"finish"}]' });
+  h.state.rows[2].value.value = 'paused'; h.controller.refresh(); await h.ready();
+  assert.equal(h.el('Remove').disabled, true); h.el('AddAction').click();
+  assert.deepEqual(h.el('Action').children.map(row => row.value), ['', 'resume', 'finish']);
+  savedButtonInput(h, 'ActionId', 'back'); savedButtonInput(h, 'Action', 'resume'); savedButtonInput(h, 'Label', 'Back');
+  h.el('UseButton').click(); await h.settle(); assert.equal(h.el('Order').value, 'back');
+  h.select('Order', 'exit'); h.el('Remove').click(); h.el('UseButton').click(); await h.settle();
+  assert.deepEqual(JSON.parse(h.state.rows[1].rawValue), [{ id: 'back', command: 'resume', label: 'Back' }]);
+  assert.equal(h.el('Remove').disabled, true); assert.equal(h.el('Order').value, 'back');
+});
+
+test('saved state-value edits and button edits are exclusive and late button rechecks cannot replace changed input', async t => {
+  for (const stale of ['directory', 'pending', 'label', 'detached']) {
+    const wait = deferred(), h = await fixture(t, { read: (s, r, n) => n === 3 ? wait.promise : directory(s, r.assemblyObjectId) });
+    await loadValues(h); valueSet(h, 'Row1Value', '6');
+    for (const suffix of ['EditLabel', 'AddAction', 'Remove']) assert.equal(h.el(suffix).disabled, true, suffix);
+    valueNode(h, 'Discard').click(); h.el('EditLabel').click(); savedButtonInput(h, 'Label', 'Play');
+    assert.equal(valueNode(h, 'Load').disabled, true);
+    assert.equal(valueNode(h, 'Add').disabled, true);
+    h.el('UseButton').click(); await h.settle(); assert.equal(h.reads.length, 3);
+    if (stale === 'pending') { h.state.pending = true; h.controller.refresh(); h.state.pending = false; h.controller.refresh(); }
+    if (stale === 'label') { savedButtonInput(h, 'Label', 'A'); savedButtonInput(h, 'Label', 'Play'); }
+    if (stale === 'detached') h.el('Label').remove();
+    wait.resolve(directory(h.state.source, id(20), raw => { if (stale === 'directory') raw.selectedAssembly.members.reverse(); }));
+    await h.settle(); assert.equal(h.applied.length, 0, stale); assert.equal(h.state.rows[1].rawValue, menu());
+  }
+});

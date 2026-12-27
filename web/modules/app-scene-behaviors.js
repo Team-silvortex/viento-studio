@@ -1,3 +1,4 @@
+import { setupSceneBehaviorStateValues } from './app-scene-behavior-state-values.js';
 import { setupSceneBehaviorMenuTargets } from './app-scene-behavior-menu-targets.js';
 import { setupSceneBehaviorStateBindings } from './app-scene-behavior-state-bindings.js';
 import { captureAnimationStateBindings } from '../../engine/animation-state-bindings.mjs';
@@ -15,7 +16,7 @@ import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 // This editor owns only its local form and review. The document host owns source
 // versions, dependency checks and applying the resulting unsaved draft.
 export function setupSceneBehaviors({ getContext = () => ({}), getSource = async () => null,
-  inspect = async () => null, applyDraft = async () => null, getAudioTracks, getAnimationClips, getReferences, requestScriptCreation } = {}) {
+  inspect = async () => null, applyDraft = async () => null, getAudioTracks, getAnimationClips, getReferences, getProjectId = () => null, requestScriptCreation } = {}) {
   if (!document.getElementById('sceneBehaviorsStyle')) {
     const style = document.createElement('link'); style.id = 'sceneBehaviorsStyle'; style.rel = 'stylesheet';
     style.href = '/web/scene-behaviors.css'; (document.head || document.body).append(style);
@@ -44,6 +45,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
       <h3 data-i18n="行为参数"></h3><p class="scene-behaviors-note" data-i18n="参数使用文本、数字或布尔值；名称须为ASCII标识符，具体脚本类型在构建与运行时检查。"></p>
       <section id="sceneBehaviorsStateBindingsTools" hidden></section>
       <section id="sceneBehaviorsParameterInterface" hidden></section>
+      <section id="sceneBehaviorsStateValues" hidden></section>
       <section id="sceneBehaviorsAudioTracksTools" class="scene-behaviors-audio-tools" hidden>
         <button id="sceneBehaviorsLoadAudioTracks" type="button" class="doc-btn doc-btn-ghost" data-i18n="读取场景音轨"></button>
         <p class="scene-behaviors-note" data-i18n="将已保存的音轨编号填入文本参数；不会识别参数用途、执行声音或保护后续引用。"></p>
@@ -98,7 +100,9 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
   };
   const raw = () => { const visible = readVisible(); return draft.map(binding => binding.bindingId === selected && visible ? visible : binding); };
   const signature = () => JSON.stringify(raw());
-  const dirty = () => Boolean(session && signature() !== initialSignature);
+  let menuTargets = null, stateValues = null;
+  const hasNestedDraft = () => menuTargets?.isDirty?.() === true || stateValues?.isDirty() === true;
+  const dirty = () => Boolean(session && (signature() !== initialSignature || hasNestedDraft()));
   const approved = () => Boolean(proposal && signature() === approvalSignature && isSceneBehaviorProposal(proposal));
   function invalidate() { proposal = null; approvalSignature = ''; message = '行为修改尚未应用；检查后再应用到草稿。'; diagnostic = ''; }
   function capture() { const visible = readVisible(); if (visible) draft = draft.map(binding => binding.bindingId === selected ? visible : binding); }
@@ -172,29 +176,56 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     finally { if (!disposed && epoch === opening && request === audioRequest && session === owner) { audioPending = false; refresh(); } }
   }
   const animationClips = setupSceneBehaviorAnimationClips({ container: el('AnimationClipsTools'), getAnimationClips, translate: t,
-    getContext: () => ({ available: getContext().animationClipsAvailable === true, current: current(), pending, source: session?.source, scene: session?.catalog.scene, rows: parameterInputs }),
-    onUse: (row, value) => { if (pending || !current() || !parameterInputs.includes(row) || row.type.value !== 'string' || selected !== row.bindingId) return; row.value.value = value; changed(); row.value.focus(); } });
+    getContext: () => ({ available: getContext().animationClipsAvailable === true, current: current(), pending: pending || hasNestedDraft(), source: session?.source, scene: session?.catalog.scene, rows: parameterInputs }),
+    onUse: (row, value) => { if (pending || hasNestedDraft() || !current() || !parameterInputs.includes(row) || row.type.value !== 'string' || selected !== row.bindingId) return; row.value.value = value; changed(); row.value.focus(); } });
   const references = setupSceneBehaviorReferences({ container: el('ReferencesTools'), getReferences, translate: t,
-    getContext: () => ({ available: getContext().referencesAvailable === true, current: current(), pending, source: session?.source,
-      scene: session?.catalog.scene, rows: parameterInputs, bindingId: selected, sourceObjectId: el('Source').value, instanceId: el('Instance').value }),
-    onUse: (row, value) => { if (pending || !current() || !parameterInputs.includes(row) || row.type.value !== 'string' || selected !== row.bindingId) return; row.value.value = value; changed(); row.value.focus(); } });
-  const menuTargets = setupSceneBehaviorMenuTargets({ container: el('MenuTargetsTools'), getReferences, translate: t,
-    getContext: () => ({ available: getContext().referencesAvailable === true, current: current(), pending, epoch,
+    getContext: () => ({ available: getContext().referencesAvailable === true, current: current(), pending: pending || hasNestedDraft(), source: session?.source,
+      scene: session?.catalog.scene, rows: parameterInputs, bindingId: selected, sourceObjectId: el('Source').value, instanceId: el('Instance').value,
+      projectId: getProjectId(), dependencyRevision: session?.catalog.dependencyRevision, contract: session?.catalog.sources.find(item => item.objectId === el('Source').value)?.parameterContract }),
+    onUse: (row, value) => { if (pending || hasNestedDraft() || !current() || !parameterInputs.includes(row) || row.type.value !== 'string' || selected !== row.bindingId) return; row.value.value = value; changed(); row.value.focus(); } });
+  menuTargets = setupSceneBehaviorMenuTargets({ container: el('MenuTargetsTools'), getReferences, translate: t,
+    onDirtyChange: () => { if (dialog.open && !disposed) refresh(); },
+    getContext: () => ({ available: getContext().referencesAvailable === true, current: current(), pending: pending || stateValues?.isDirty() === true, epoch,
       source: session?.source, script: session?.catalog.sources.find(item => item.objectId === el('Source').value), scene: session?.catalog.scene,
       rows: parameterInputs, bindingId: selected, sourceObjectId: el('Source').value, instanceId: el('Instance').value,
       backendId: session?.backendId, language: session?.language, editSignature: signature() }),
     onUse: (row, value) => { if (pending || !current() || !parameterInputs.includes(row) || row.type.value !== 'string' || selected !== row.bindingId || row.key.value !== 'items_json') return;
       row.value.value = value; row.rawValue = value; row.displayValue = row.value.value; changed(); row.value.focus(); } });
+  stateValues = setupSceneBehaviorStateValues({
+    container: el('StateValues'), prefix: 'sceneBehaviorsStateValues', translate: t,
+    getContext: () => {
+      const matches = parameterInputs.filter(row => row.bindingId === selected && row.key.value === 'state_values_json');
+      const row = matches.length === 1 && matches[0].type.value === 'string' ? matches[0] : null;
+      const rawValue = row && (row.value.value === row.displayValue ? row.rawValue : row.value.value);
+      return {
+        current: current(), pending: pending || Boolean(scriptRequest) || menuTargets?.isDirty?.() === true,
+        session, catalog: session?.catalog, bindingId: selected, instanceId: el('Instance').value,
+        script: session?.catalog.sources.find(item => item.objectId === el('Source').value), sourceObjectId: el('Source').value,
+        backendId: session?.backendId, language: session?.language, row,
+        target: row?.value, content: row ? JSON.stringify({ state_values_json: rawValue }) : '{}',
+        controls: [el('Binding'), el('Source'), el('Instance'), ...(row ? [row.wrapper, row.key, row.type, row.value] : [])],
+        editSignature: () => [epoch, session?.source.sourceRevision, signature()],
+      };
+    },
+    onDirtyChange: () => { if (dialog.open && !disposed) refresh(); },
+    onUse: (proposed, { isCurrent, row }) => {
+      if (pending || !current() || !isCurrent() || !parameterInputs.includes(row) || selected !== row.bindingId
+        || row.type.value !== 'string' || row.key.value !== 'state_values_json' || !el('Parameters').contains(row.wrapper)
+        || ![row.key, row.type, row.value].every(element => row.wrapper.contains(element))) return false;
+      row.value.value = proposed.valuesJson; row.rawValue = proposed.valuesJson; row.displayValue = row.value.value;
+      changed(); return true;
+    },
+  });
   const stateBindings = setupSceneBehaviorStateBindings({ container: el('StateBindingsTools'), getAnimationClips, translate: t,
     getContext: () => {
       const script = session?.catalog.sources.find(item => item.objectId === el('Source').value);
       return { session, source: session?.source, script, declaration: script?.animationStateBindings, scene: session?.catalog.scene,
-        current: current(), available: getContext().animationClipsAvailable === true, pending, bindingId: selected, instanceId: el('Instance').value,
+        current: current(), available: getContext().animationClipsAvailable === true, pending: pending || hasNestedDraft(), bindingId: selected, instanceId: el('Instance').value,
         backendId: session?.backendId, language: session?.language, rows: parameterInputs,
         parameters: (readVisible()?.parameters || []).map(row => ({ name: row.key, type: row.type, value: row.value })) };
     },
     onApply: (parameters, { isCurrent }) => {
-      if (pending || !current() || !isCurrent()) return;
+      if (pending || hasNestedDraft() || !current() || !isCurrent()) return;
       capture(); if (!isCurrent()) return;
       const previous = active().parameters;
       active().parameters = parameters.map((row, index) => ({ key: row.name, type: row.type, value: row.value,
@@ -204,19 +235,19 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
   const parameterInterface = setupSceneBehaviorParameters({ container: el('ParameterInterface'), translate: t,
     getContext: () => {
       const source = session?.catalog.sources.find(item => item.objectId === el('Source').value);
-      return { session, source, contract: source?.parameterContract, current: current(), pending, bindingId: selected,
+      return { session, source, contract: source?.parameterContract, current: current(), pending: pending || hasNestedDraft(), bindingId: selected,
         backendId: session?.backendId, language: session?.language, rows: parameterInputs,
         parameters: (readVisible()?.parameters || []).map(row => ({ name: row.key, type: row.type, value: row.value })) };
     },
     onAddMissing: (declarations, { isCurrent }) => {
-      if (pending || !current() || !isCurrent() || parameterInputs.length + declarations.length > 32) return;
+      if (pending || hasNestedDraft() || !current() || !isCurrent() || parameterInputs.length + declarations.length > 32) return;
       capture(); if (!isCurrent()) return;
       for (const declaration of declarations) active().parameters.push({ key: declaration.name, type: declaration.type,
         value: Object.is(declaration.defaultValue, -0) ? '-0' : String(declaration.defaultValue) });
       invalidate(); renderBinding(); refresh(); parameterInputs.at(-1)?.value.focus();
     },
     onRename: (row, declaration, { isCurrent }) => {
-      if (pending || !current() || !isCurrent() || !parameterInputs.includes(row) || selected !== row.bindingId || row.type.value !== declaration.type) return;
+      if (pending || hasNestedDraft() || !current() || !isCurrent() || !parameterInputs.includes(row) || selected !== row.bindingId || row.type.value !== declaration.type) return;
       row.key.value = declaration.name; changed(); row.key.focus();
     } });
   function renderBinding() {
@@ -236,8 +267,8 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
         options(value, [...(!['true', 'false'].includes(row.value) ? [[row.value, t('请选择布尔值')]] : []), ['true', t('真')], ['false', t('假')]], row.value);
         value.addEventListener('change', () => { if (el('Parameters').contains(value)) changed(); });
       } else { value = input(`Param${index}Value`, row.value, row.type === 'string'); if (row.type === 'number') value.inputMode = 'decimal'; }
-      type.addEventListener('change', () => { if (pending || !current() || !el('Parameters').contains(type)) return; capture(); invalidate(); renderBinding(); refresh(); });
-      const remove = removeButton('移除参数', () => { if (pending || !current() || !el('Parameters').contains(wrapper)) return; capture(); active().parameters.splice(index, 1); invalidate(); renderBinding(); refresh(); });
+      type.addEventListener('change', () => { if (pending || hasNestedDraft() || !current() || !el('Parameters').contains(type)) return; capture(); invalidate(); renderBinding(); refresh(); });
+      const remove = removeButton('移除参数', () => { if (pending || hasNestedDraft() || !current() || !el('Parameters').contains(wrapper)) return; capture(); active().parameters.splice(index, 1); invalidate(); renderBinding(); refresh(); });
       remove.id = `sceneBehaviorsParam${index}Remove`;
       wrapper.append(field('参数名称', key), field('参数类型', type), field('参数值', value), remove);
       if (!row[parameterIdentity]) row[parameterIdentity] = ++rowSequence;
@@ -246,7 +277,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     for (const [index, row] of binding.events.entries()) {
       const wrapper = node('div'); wrapper.className = 'scene-behaviors-event';
       const signal = input(`Event${index}Signal`, row.signal), event = input(`Event${index}Name`, row.event);
-      const remove = removeButton('移除信号', () => { if (pending || !current() || !el('Events').contains(wrapper)) return; capture(); active().events.splice(index, 1); invalidate(); renderBinding(); refresh(); });
+      const remove = removeButton('移除信号', () => { if (pending || hasNestedDraft() || !current() || !el('Events').contains(wrapper)) return; capture(); active().events.splice(index, 1); invalidate(); renderBinding(); refresh(); });
       remove.id = `sceneBehaviorsEvent${index}Remove`; wrapper.append(field('脚本信号名', signal), field('事件名称', event), remove);
       el('Events').append(wrapper); eventInputs.push({ signal, event });
     }
@@ -268,7 +299,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
       || !scene?.instances.some(item => item.instanceId === copyTarget);
   }
   function copyBinding() {
-    if (pending || !current() || draft.length >= 32 || !copyTarget || copyTarget !== el('CopyTarget').value
+    if (pending || hasNestedDraft() || !current() || draft.length >= 32 || !copyTarget || copyTarget !== el('CopyTarget').value
       || copyBindingId !== selected || copyScene !== session.catalog.scene) return false;
     try {
       // Only plain draft values cross the portable copy boundary. Per-row
@@ -290,31 +321,42 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     button.textContent = t('编辑场景行为'); button.title = t(context.available === true ? '编辑场景行为' : '当前宿主不支持行为依赖检查。');
     if (proposal && !approved()) invalidate();
     if (session && !current()) { if (!pending) proposal = null; message = '原文或依赖已变化，请返回后重新打开行为编辑。'; }
+    stateValues.refresh(); menuTargets.refresh();
     translatePage(dialog); dialog.setAttribute('aria-busy', String(pending)); dialog.dataset.dirty = String(dirty() || Boolean(suspended && session?.source.sourceRevision !== session?.source.baseSourceRevision));
-    el('Fields').hidden = !session; const locked = pending || Boolean(scriptRequest) || !current();
-    for (const element of el('Fields').querySelectorAll('input,select,textarea,button')) element.disabled = locked;
+    el('Fields').hidden = !session; const locked = pending || Boolean(scriptRequest) || !current() || hasNestedDraft();
+    for (const element of el('Fields').querySelectorAll('input,select,textarea,button')) {
+      if (!el('MenuTargetsTools').contains(element) && !el('StateValues').contains(element)) element.disabled = locked;
+    }
     el('AddBinding').disabled = locked || draft.length >= 32; el('RemoveBinding').disabled = locked || draft.length <= 1;
     el('AddParameter').disabled = locked || !active() || active().parameters.length >= 32;
     el('AddEvent').disabled = locked || !active() || active().events.length >= 8;
     el('NewScript').hidden = typeof requestScriptCreation !== 'function'; el('ScriptHint').hidden = el('NewScript').hidden;
     el('Check').disabled = locked || !dirty(); el('Apply').disabled = locked || !approved();
-    el('Status').textContent = t(message); el('Diagnostic').textContent = diagnostic ? t(diagnostic) : '';
+    el('Status').textContent = t(stateValues?.isDirty() ? '请先填入或放弃状态草稿。' : hasNestedDraft() ? '请先填入或取消菜单中的修改。' : message); el('Diagnostic').textContent = diagnostic ? t(diagnostic) : '';
     el('Review').hidden = !proposal; el('Before').textContent = proposal?.beforeContent || ''; el('After').textContent = proposal?.afterContent || '';
     el('ChangedPaths').replaceChildren(); for (const path of proposal?.changedPaths || []) el('ChangedPaths').append(node('li', path));
     el('Path').textContent = session?.source.sourcePath || context.sourcePath || '';
     el('Fixed').textContent = session ? t('场景：{0} · 后端：{1} · 语言：{2}', session.catalog.scene.sourcePath, session.backendId, session.language) : '';
-    refreshCopyTools(); refreshAudioTracks(); animationClips.refresh(); references.refresh(); menuTargets.refresh(); parameterInterface.refresh(); stateBindings.refresh();
+    refreshCopyTools(); refreshAudioTracks(); animationClips.refresh(); references.refresh(); parameterInterface.refresh(); stateBindings.refresh();
+    if (hasNestedDraft()) {
+      for (const element of el('Fields').querySelectorAll('input,select,textarea,button')) {
+        if (!el('MenuTargetsTools').contains(element) && !el('StateValues').contains(element)) element.disabled = true;
+      }
+    }
   }
   function close(force = false) {
     if (suspended || scriptRequest) return false;
     if (!force && dirty() && !window.confirm(t('丢弃本次行为表单修改？原文草稿不会改变。'))) return false;
     const target = opener, request = ++epoch; opener = null; session = null; draft = []; selected = ''; pending = false;
-    resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); parameterInterface.reset(); stateBindings.reset(); proposal = null; parameterInputs = []; eventInputs = []; message = ''; diagnostic = '';
+    resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); stateValues.reset(); parameterInterface.reset(); stateBindings.reset(); proposal = null; parameterInputs = []; eventInputs = []; message = ''; diagnostic = '';
     if (dialog.open) dialog.close(); refresh();
     Promise.resolve().then(() => { if (!disposed && request === epoch && !dialog.open && target?.isConnected !== false) target?.focus?.(); }); return true;
   }
   function fail(error, fallback) {
     const code = error?.errorCode || error?.payload?.errorCode;
+    // A dependency conflict retires approval even if the visible fields
+    // still match the older review. Leave both source and form available.
+    if (code === 'scene_behavior_authoring_conflict') { proposal = null; approvalSignature = ''; }
     message = code === 'scene_behavior_authoring_unchanged' ? '行为内容没有变化，原文草稿保持不变。'
       : code === 'scene_behavior_authoring_conflict' ? '原文或依赖已变化，请返回后重新打开行为编辑。' : fallback;
     diagnostic = error?.uiKey || (typeof error?.message === 'string' ? error.message : '');
@@ -394,7 +436,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     });
   }
   async function check() {
-    if (pending || !current() || !dirty()) { refresh(); return false; }
+    if (pending || hasNestedDraft() || !current() || !dirty()) { refresh(); return false; }
     capture(); invalidate(); const owner = session, request = epoch, form = signature(); pending = true; message = '正在检查行为修改与登记依赖…'; refresh();
     const owns = () => request === epoch && session === owner && current() && signature() === form;
     try {
@@ -413,7 +455,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     finally { if (!disposed && request === epoch && session === owner && dialog.open) { pending = false; refresh(); } }
   }
   async function apply() {
-    if (pending || !current() || !approved()) { refresh(); return false; }
+    if (pending || hasNestedDraft() || !current() || !approved()) { refresh(); return false; }
     const owner = session, request = epoch, candidate = proposal, form = approvalSignature;
     const owns = () => !disposed && dialog.open && request === epoch && session === owner;
     const unchanged = () => owns() && current() && proposal === candidate && signature() === form;
@@ -429,7 +471,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     finally { if (owns()) { pending = false; refresh(); } }
   }
   async function requestScript() {
-    if (pending || scriptRequest || suspended || !current() || typeof requestScriptCreation !== 'function') return false;
+    if (pending || hasNestedDraft() || scriptRequest || suspended || !current() || typeof requestScriptCreation !== 'function') return false;
     capture(); const owner = session, request = epoch;
     const intent = Object.freeze({ source: owner.source, scene: Object.freeze({ ...owner.catalog.scene }), backendId: owner.backendId, language: owner.language });
     scriptRequest = intent; refresh();
@@ -445,7 +487,7 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     if (disposed || suspended || pending || !dialog.open || scriptRequest !== intent || !session || intent.source !== session.source) return false;
     capture(); const ticket = Object.freeze({}); suspended = { ticket, source: session.source };
     epoch++; proposal = null; approvalSignature = ''; suppressClose = true;
-    resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); parameterInterface.reset(); stateBindings.reset();
+    resetAudioTracks(); animationClips.reset(); references.reset(); menuTargets.reset(); stateValues.reset(); parameterInterface.reset(); stateBindings.reset();
     dialog.close(); refresh(); return ticket;
   }
   async function resumeFromScript(ticket, { isCurrent = () => true } = {}) {
@@ -463,25 +505,25 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     suspended = null; scriptRequest = null; opener = null; return close(true);
   }
   el('NewScript').addEventListener('click', () => void requestScript());
-  el('Binding').addEventListener('change', () => { if (pending || !current()) return; const next = el('Binding').value; capture();
+  el('Binding').addEventListener('change', () => { if (hasNestedDraft()) { el('Binding').value = selected; return; } if (pending || !current()) return; const next = el('Binding').value; capture();
     if (proposal && !approved()) invalidate(); if (draft.some(binding => binding.bindingId === next)) selected = next; renderBinding(); refresh(); });
   for (const key of ['Instance', 'Source']) el(key).addEventListener('change', () => {
     if (pending || !current()) return; copyTarget = ''; el('CopyTarget').value = ''; changed();
   });
   el('AddBinding').addEventListener('click', () => {
-    if (pending || !current() || draft.length >= 32) return; capture();
+    if (pending || hasNestedDraft() || !current() || draft.length >= 32) return; capture();
     try {
       const id = crypto.randomUUID(); if (!uuid(id) || draft.some(binding => binding.bindingId === id)) invalid();
       const previous = active(); draft.push({ bindingId: id, instanceId: previous.instanceId, sourceObjectId: previous.sourceObjectId, parameters: [], events: [] });
       selected = id; invalidate(); renderBinding(); refresh();
     } catch (error) { fail(error, '无法分配新的绑定身份，请重试。'); refresh(); }
   });
-  el('RemoveBinding').addEventListener('click', () => { if (pending || !current() || draft.length <= 1) return; capture();
+  el('RemoveBinding').addEventListener('click', () => { if (pending || hasNestedDraft() || !current() || draft.length <= 1) return; capture();
     const index = draft.findIndex(binding => binding.bindingId === selected); draft.splice(index, 1); selected = draft[Math.min(index, draft.length - 1)].bindingId; invalidate(); renderBinding(); refresh(); });
-  el('AddParameter').addEventListener('click', () => { if (pending || !current() || active().parameters.length >= 32) return; capture(); active().parameters.push({ key: '', type: 'string', value: '' }); invalidate(); renderBinding(); refresh(); });
-  el('AddEvent').addEventListener('click', () => { if (pending || !current() || active().events.length >= 8) return; capture(); active().events.push({ signal: '', event: '' }); invalidate(); renderBinding(); refresh(); });
+  el('AddParameter').addEventListener('click', () => { if (pending || hasNestedDraft() || !current() || active().parameters.length >= 32) return; capture(); active().parameters.push({ key: '', type: 'string', value: '' }); invalidate(); renderBinding(); refresh(); });
+  el('AddEvent').addEventListener('click', () => { if (pending || hasNestedDraft() || !current() || active().events.length >= 8) return; capture(); active().events.push({ signal: '', event: '' }); invalidate(); renderBinding(); refresh(); });
   el('CopyTarget').addEventListener('change', () => {
-    if (pending || !current() || draft.length >= 32) return;
+    if (pending || hasNestedDraft() || !current() || draft.length >= 32) return;
     const target = el('CopyTarget').value;
     copyTarget = session.catalog.scene.instances.some(item => item.instanceId === target) ? target : ''; refresh();
   });
@@ -503,6 +545,6 @@ export function setupSceneBehaviors({ getContext = () => ({}), getSource = async
     }
     refresh();
   });
-  function dispose() { if (disposed) return; suspended = null; scriptRequest = null; close(true); disposed = true; references.dispose(); menuTargets.dispose(); animationClips.dispose(); parameterInterface.dispose(); stateBindings.dispose(); unsubscribe?.(); button.remove(); dialog.remove(); }
+  function dispose() { if (disposed) return; suspended = null; scriptRequest = null; close(true); disposed = true; references.dispose(); menuTargets.dispose(); stateValues.dispose(); animationClips.dispose(); parameterInterface.dispose(); stateBindings.dispose(); unsubscribe?.(); button.remove(); dialog.remove(); }
   refresh(); return Object.freeze({ refresh, dispose, open, suspendForScript, resumeFromScript, discardSuspended });
 }

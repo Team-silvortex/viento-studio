@@ -1,0 +1,204 @@
+{
+  "groupsOverlap": true,
+  "groups": [
+    {
+      "case": "Initial fixture already had the requested action",
+      "summary": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "5ba360304ac5408fda37b9b2ea647abd774b898ee4d71fd7de66d055befb5c02",
+      "failures": [
+        "native VM suggests, previews and appends exactly one action with the ordinary form bytes"
+      ]
+    },
+    {
+      "case": "Fixture with continue missing",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "cb4385a298157da5fac8b29cc319d7280a2671b36261afc098cb9bb14b751df4",
+      "failures": []
+    },
+    {
+      "case": "Native VM, CLI and publication",
+      "summary": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "2dc725bedfae33f5d8d8bb862366ac83be5fabb31dba58a1eb1d2bf24e1a635d",
+      "failures": []
+    },
+    {
+      "case": "Editor and VM integration",
+      "summary": {
+        "tests": 174,
+        "pass": 174,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "fec7baf64314dd5d10f08122248a25e44e3117b280bf58f8b5ad6187f6f6e488",
+      "failures": []
+    },
+    {
+      "case": "Validation, exact range, limits and raw source",
+      "summary": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "b15f9f4711b9783bd9e06f5da0fbeab4faf1c9e71bebf1c24d06325a237fde31",
+      "failures": []
+    },
+    {
+      "case": "Input form",
+      "summary": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "e54118fe011721dfd775067f3d048d01e956296f4334ae081dbb2071b1792627",
+      "failures": []
+    },
+    {
+      "case": "Console",
+      "summary": {
+        "tests": 49,
+        "pass": 49,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "88d2565e94514f2763168b2d4b2a298adc8bcf77e172665a6172881ea3f903a2",
+      "failures": []
+    },
+    {
+      "case": "All groups before final view adjustments",
+      "summary": {
+        "tests": 824,
+        "pass": 824,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "38b01fb001a63c12e0e58c0258867448fe1ddb6276fcddc5863b9c6b00f0cdcd",
+      "failures": []
+    },
+    {
+      "case": "All groups on final sources",
+      "summary": {
+        "tests": 824,
+        "pass": 824,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "9c6bef6a45c9e30e72ccf4b4f5fc1b6990a7fe0c4290a152df951e7a74991548",
+      "failures": []
+    }
+  ],
+  "focusedFiles": [
+    "scripts/tests/leselang-input-action.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-input-map-create.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/project-input-map-ui.test.mjs",
+    "scripts/tests/build-repair-ui.test.mjs",
+    "scripts/tests/studio-modules-composition.test.mjs",
+    "scripts/tests/editor-repair-apply.test.mjs",
+    "scripts/tests/i18n-coverage.test.mjs",
+    "scripts/tests/leselang-assembly-input.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-animation-create.test.mjs",
+    "scripts/tests/project-assembly-editor.test.mjs",
+    "scripts/tests/project-assembly-source.test.mjs",
+    "scripts/tests/project-assembly-ui.test.mjs",
+    "scripts/tests/project-assembly-documents.test.mjs",
+    "scripts/tests/project-assembly-build-ui.test.mjs",
+    "scripts/tests/project-assembly-workflow.test.mjs",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs",
+    "scripts/tests/assembly-input-impact.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/checkpoint-input-diagnostics.test.mjs",
+    "scripts/tests/godot-checkpoint-progress-parameters.test.mjs",
+    "scripts/tests/project-input-action-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-drop-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-planar-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-v1-diagnostics.test.mjs",
+    "scripts/tests/project-pause-input-diagnostics.test.mjs",
+    "scripts/tests/scene-navigation-input-diagnostics.test.mjs",
+    "scripts/tests/scene-restart-input-diagnostics.test.mjs",
+    "scripts/tests/scene-retry-input-diagnostics.test.mjs",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/build-diagnostic-changes.test.mjs",
+    "scripts/tests/build-diagnostic-navigation.test.mjs",
+    "scripts/tests/build-diagnostic.test.mjs",
+    "scripts/tests/editor-creation-paths.test.mjs",
+    "scripts/tests/editor-creation.test.mjs",
+    "scripts/tests/editor-diagnostics.test.mjs",
+    "scripts/tests/editor-dialogs.test.mjs",
+    "scripts/tests/editor-draft.test.mjs",
+    "scripts/tests/editor-fields.test.mjs",
+    "scripts/tests/editor-filtering.test.mjs",
+    "scripts/tests/editor-index-refresh.test.mjs",
+    "scripts/tests/editor-keyboard.test.mjs",
+    "scripts/tests/editor-language.test.mjs",
+    "scripts/tests/editor-lifecycle.test.mjs",
+    "scripts/tests/editor-navigation.test.mjs",
+    "scripts/tests/editor-read-host.test.mjs",
+    "scripts/tests/editor-request-errors.test.mjs",
+    "scripts/tests/editor-runtime.test.mjs",
+    "scripts/tests/editor-save.test.mjs",
+    "scripts/tests/editor-scene-operations.test.mjs",
+    "scripts/tests/editor-scene-script.test.mjs",
+    "scripts/tests/editor-session.test.mjs",
+    "scripts/tests/editor-source-lifecycle.test.mjs",
+    "scripts/tests/editor-source-ports.test.mjs",
+    "scripts/tests/editor-templates.test.mjs",
+    "scripts/tests/editor-view.test.mjs",
+    "scripts/tests/editor-workspace.test.mjs",
+    "scripts/tests/i18n-diagnostics.test.mjs",
+    "scripts/tests/i18n.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/project-build-service.test.mjs",
+    "scripts/tests/studio-modules.test.mjs",
+    "scripts/tests/input-map-action.test.mjs",
+    "scripts/tests/input-map-source.test.mjs",
+    "scripts/tests/project-input-map-host.test.mjs",
+    "scripts/tests/project-input-map-godot.test.mjs",
+    "scripts/tests/bevy-project-input-boundary.test.mjs"
+  ]
+}

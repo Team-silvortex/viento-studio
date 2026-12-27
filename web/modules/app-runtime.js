@@ -7,7 +7,9 @@ import { createEditorSource } from '../../engine/editor-source.mjs';
 import { cacheEditorSource, forgetEditorSource } from '../../engine/editor-source-cache.mjs';
 import { createEditorSourceView } from './app-editor-source.js';
 import { createEditorReads } from '../../engine/editor-reads.mjs';
-import { createEditorSourcePorts } from '../../engine/editor-source-ports.mjs';
+import { createSceneSourceTools } from './app-scene-source-tools.js';
+import { mountSourceTools } from './app-editor-source-tools.js';
+import { createEditorControlContext } from '../../engine/editor-control-context.mjs';
 import { createEditorSaveCoordinator, resolveEditorConflict } from '../../engine/editor-save.mjs';
 import { createDocumentSession, editorActivity } from '../../engine/editor-session.mjs';
 import { createEditorPreview } from '../../engine/editor-preview.mjs';
@@ -16,23 +18,10 @@ import {
   canonicalizeSourcePath, createWorkspaceIndex, getSourcePath, getSourcePathKey,
 } from '../../engine/editor-workspace.mjs';
 import { sceneSourceTasks } from './scene-source-tasks.js';
-import { createSceneScriptReturnHost } from './app-scene-script-return-host.js';
+import { adoptReviewedRepair } from '../../engine/editor-repair-apply.mjs';
 import { createEditorInputMap } from '../../engine/editor-input-map.mjs';
-import { createScriptUsageSourceHost } from './app-script-usage-source.js';
-import { createAnimationStateScriptSourceHost } from './app-animation-state-script-source.js';
-import { createScenePhysics2DSourceHost } from './app-scene-physics2d-source.js';
-import { createSceneAnimationSourceHost } from './app-scene-animation-source.js';
-import { supportsStudioCoreSceneAnimation, supportsStudioCoreAnimationStateTable, supportsStudioCoreScenePhysics2D } from '../../engine/studio-core.mjs';
-import { readSceneAudioBytes } from './app-scene-audio-media.js';
-import { setupSourceSearch } from './app-source-search.js';
-import { setupSourceHistory } from './app-source-history.js';
 import { setupBuildRepair } from './app-build-repair.js';
-import { setupSourceDiagnostic } from './app-source-diagnostic.js';
 import { createEditorNavigationView } from './app-editor-navigation.js';
-import { setupSourcePosition } from './app-source-position.js';
-import { setupSourceIndentation } from './app-source-indentation.js';
-import { createSceneAudioSourceHost } from './app-scene-audio-source.js';
-import { createSceneBehaviorSourceHost } from './app-behavior-source.js';
 import { t, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage } from '../i18n/index.js';
 import { diagnosticMessage } from '../i18n/diagnostics.js';
 import {
@@ -47,8 +36,6 @@ import {
   CATEGORY_TAG,
   CATEGORY_ORDER,
   TAB_DEFINITIONS,
-  APP_ERROR_MESSAGES,
-  APP_REQUEST_LABELS,
   APP_RUNTIME_TEXTS,
 } from './app-state.js';
 import {
@@ -76,12 +63,14 @@ import { createEditorNavigationSession } from '../../engine/editor-navigation-se
 import { createEditorScene } from './app-editor-scene.js';
 import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
 import { createSceneDraftCreators } from '../../engine/editor-scene-creation.mjs';
-import { isComposingInput } from './app-keyboard.js';
+import { createEditorMode } from '../../engine/editor-mode.mjs';
+import { readEditorMode, reflectEditorMode } from './app-editor-mode.js';
+import { createEditorShortcuts } from './app-editor-shortcuts.js';
+import { createEditorSaveFeedback } from './app-editor-save-feedback.js';
 import { createRequestMessages, enrichRequestError, normalizeEditBackendState, parseStatusCode } from '../../engine/editor-request-errors.mjs';
 import { createEditorDiagnosticsView } from './app-editor-diagnostics.js';
 import { catalogUrls, createIndexLoadView } from './app-index-load.js';
 import { renderEditorLabels } from './app-editor-labels.js';
-import { API_ERRORS } from '../../scripts/lib/doc-api-contract.mjs';
 import {
   detectEditBackendAvailability,
   loadDocIndexPayload,
@@ -90,31 +79,17 @@ import {
   rebuildDocIndex,
   writeDoc,
   loadDocumentFields,
-  inspectSceneBehaviorAuthoring,
-  inspectSceneBehaviorCreation, inspectSceneBehaviorDirectory,
-  inspectSceneBehaviorReferenceDirectory,
-  inspectSceneAudioCreation,
-  inspectSceneAudioDirectory,
-  inspectSceneAudioUsage,
-  inspectScenePhysics2DTargets,
-  inspectScenePhysics2DSpace,
-  inspectSceneAnimationTargets,
-  inspectSceneAnimationDirectory,
-  inspectSceneAnimationUsage,
-  inspectScriptUsage,
   requestLeselangControl,
 } from './app-doc-service.js';
+import { inspectSceneBehaviorDirectory } from './app-scene-inspection.js';
+import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-request-labels.js';
 
 let studioSystem = null, filmEditor = null;
 let leselangBusy = false;
 let filmRenderBusy = false;
-let leselangObservation = null, leselangGeneration = 0;
 let sceneScriptReturnHost = null;
-let sourceIndentationController = null;
-let sourcePositionController = null;
-let sourceDiagnosticController = null;
+let sourceTools = null;
 let buildRepairController = null;
-let sourceSearchController = null;
 function markSourceInteraction() { navigationSession.interrupt(); }
 const editorReads = createEditorReads();
 
@@ -126,11 +101,8 @@ const {
   contentEl,
   editActionsEl,
   editPathEl,
-  editBlockEditorEl,
-  editFieldEditorEl,
   editStatusEl,
   editEditorEl,
-  saveConflictDialogEl,
   modeStateEl,
   editPanelEl,
   docEditorWrapEl,
@@ -139,8 +111,6 @@ const {
 const LIST_UI_TEXT = APP_RUNTIME_TEXTS.list;
 const DATA_INDEX_REQUEST_TIMEOUT_MS = 12000;
 const CAPABILITIES_REQUEST_TIMEOUT_MS = 5000;
-const MODE_LOCAL_STORAGE_KEY = 'doc-site-mode';
-const DEFAULT_DOC_MODE = 'browse';
 let detectedEditBackendState = normalizeEditBackendState({ source: 'not_checked' });
 let workspaceIndex = createWorkspaceIndex();
 
@@ -202,13 +172,12 @@ function isInEditSession() {
   return state.isEditing || state.isCreating;
 }
 
-function isEditorWriteBusy(includeRender = true) {
-  return editorActivity(state, includeRender && filmRenderBusy, leselangBusy).writing;
+function editorWork(owner) {
+  return editorActivity(state, filmRenderBusy, leselangBusy, owner);
 }
 
-function isEditorBusy(includeRender = true) {
-  return editorActivity(state, includeRender && filmRenderBusy, leselangBusy).busy;
-}
+function isEditorWriteBusy() { return editorWork().writing; }
+function isEditorBusy() { return editorWork().busy; }
 
 function invalidateEditorLoads() {
   buildRepairController?.clear();
@@ -270,6 +239,12 @@ const feedback = createEditorFeedback(domElements, {
   translate: translateMessage, status: message => setEditorStatus(message),
 });
 
+const saveFeedback = createEditorSaveFeedback({
+  t, messages: APP_ERROR_MESSAGES, labels: APP_REQUEST_LABELS,
+  statusText: text => setEditorStatus(text), friendly: error => getFriendlyRequestError(error),
+  report: (label, error) => logRuntimeErrorOrMessage(label, error),
+});
+
 function openSaveConflictDialog(payload, options) { return feedback.ask(payload, options); }
 function resolveSaveConflictAction(action) { feedback.resolve(action); }
 
@@ -280,7 +255,7 @@ function handleSaveConflict(doc, payload, isCurrent = () => true) {
       const key = await openSaveConflictDialog(value, force ? { mode: 'force' } : undefined);
       return ({ 1: 'reload', 2: 'keep', 3: 'force' })[key] || 'cancel';
     },
-    notice: saveNotice,
+    notice: saveFeedback.notice,
   });
 }
 
@@ -361,97 +336,41 @@ function setModeUi() {
   editorView.mode(currentEditorView(), getEditModeUnavailableText);
 }
 
-function setMode(requestedMode, options = {}) {
-  if (isEditorWriteBusy()) return;
-  const shouldPersist = options.persist === true;
-  const resolvedMode = normalizeMode(requestedMode) || DEFAULT_DOC_MODE;
-  const finalMode = resolvedMode === 'edit' && state.editBackendAvailable ? 'edit' : 'browse';
+const editorMode = createEditorMode({
+  read: () => ({
+    mode: state.mode, available: hasEditableBackend(), writing: isEditorWriteBusy(), inSession: isInEditSession(),
+  }),
+  confirmExit: () => confirmDiscardUnsavedChanges(APP_ERROR_MESSAGES.discardUnsavedModeExit),
+  detect: detectEditBackend, refresh: setModeUi,
+  unavailable: () => setEditorStatus(getEditModeUnavailableText()),
+  commit(change) {
+    state.mode = change.mode;
+    reflectEditorMode({ window, location, history: typeof history === 'undefined' ? null : history }, change);
+    setModeUi();
+    updateEmptyProject();
 
-  const prevMode = state.mode;
-
-  if (prevMode === 'edit' && finalMode === 'browse' && (state.isEditing || state.isCreating)) {
-    if (!confirmDiscardUnsavedChanges(APP_ERROR_MESSAGES.discardUnsavedModeExit)) {
-      return;
+    if (change.changed) {
+      if (change.leaving) {
+        resetDocEditorState();
+        setEditorPanelVisibility(false);
+        contentEl.classList.remove('is-hidden');
+        contentEl.hidden = false;
+      }
+      const current = getActiveDoc();
+      if (current) updateEditorForDoc(current);
+      else if (state.docs.length) selectDoc(state.docs[0].path);
+      else if (change.leaving) updateEmptyProject();
     }
-  }
-
-  state.mode = finalMode;
-
-  if (shouldPersist) {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(MODE_LOCAL_STORAGE_KEY, finalMode);
+    if (!change.leaving && change.unavailable && modeStateEl) {
+      modeStateEl.textContent = getEditModeUnavailableText();
     }
-  }
+    syncDocListEditPermissions();
+  },
+});
 
-  const url = new URL(location.href);
-  url.searchParams.set('mode', finalMode);
-  if (url.searchParams.get('mode') !== state.mode || location.search !== url.search) {
-    if (typeof history !== 'undefined' && history.replaceState) {
-      history.replaceState({}, '', url.toString());
-    }
-  }
+function setMode(mode, options) { editorMode.set(mode, options); }
 
-  setModeUi();
-  updateEmptyProject();
-
-  if (prevMode !== finalMode) {
-    if (!isEditModeActive()) {
-      resetDocEditorState();
-      setEditorPanelVisibility(false);
-      contentEl.classList.remove('is-hidden');
-      contentEl.hidden = false;
-      const current = getDocByPath(state.activePath);
-      if (current) {
-        updateEditorForDoc(current);
-      } else if (state.docs.length > 0) {
-        selectDoc(state.docs[0].path);
-      } else updateEmptyProject();
-      syncDocListEditPermissions();
-      return;
-    }
-    const current = getDocByPath(state.activePath);
-    if (current) {
-      updateEditorForDoc(current);
-    } else if (state.docs.length > 0) {
-      selectDoc(state.docs[0].path);
-    }
-  }
-
-  if (resolvedMode === 'edit' && !state.editBackendAvailable && modeStateEl) {
-    modeStateEl.textContent = getEditModeUnavailableText();
-  }
-
-  syncDocListEditPermissions();
-}
-
-function detectEditBackend() {
-  return projectLifecycle.detect();
-}
-
-function resolveInitialMode() {
-  const queryMode = normalizeMode(new URL(location.href).searchParams.get('mode'));
-  if (queryMode) {
-    return queryMode;
-  }
-
-  const savedMode = normalizeMode(
-    typeof window !== 'undefined' && window.localStorage
-      ? localStorage.getItem(MODE_LOCAL_STORAGE_KEY)
-      : '',
-  );
-  return savedMode || DEFAULT_DOC_MODE;
-}
-
-function normalizeMode(mode) {
-  const normalized = normalizeDisplayValue(mode).toLowerCase();
-  if (normalized === 'edit') {
-    return 'edit';
-  }
-  if (normalized === 'browse') {
-    return 'browse';
-  }
-  return '';
-}
+function detectEditBackend() { return projectLifecycle.detect(); }
 
 function hasEditableBackend() {
   return Boolean(state.editBackendAvailable);
@@ -474,12 +393,7 @@ const paths = createCreationPaths({
   text: APP_RUNTIME_TEXTS, messages: APP_ERROR_MESSAGES, t, now: () => new Date(),
 });
 
-function refreshSourceTools() {
-  sourceIndentationController?.refresh();
-  sourcePositionController?.refresh();
-  sourceDiagnosticController?.refresh();
-  sourceSearchController?.refresh();
-}
+function refreshSourceTools() { sourceTools?.refresh(); }
 
 const inputView = createInputView({
   document, elements: domElements, labels: APP_RUNTIME_TEXTS.editBlock, t,
@@ -635,27 +549,48 @@ function applyEditMode(doc, isEditing, { focus = true } = {}) {
   if (!isEditing) updateEditUnsavedUi();
 }
 
-function leselangControlContext() {
-  const observed = [projectLifecycle.generation, state.workspace, state.activePath, state.activeEditPath, state.activeEditSource,
-    documentSession.token, inputs.epoch, documentSession.baseline.version, state.mode,
-    isInEditSession() ? getCurrentEditContent() : ''];
-  if (!leselangObservation || observed.some((value, index) => value !== leselangObservation[index])) {
-    leselangObservation = observed; leselangGeneration++;
-  }
-  return { available: projectLifecycle.has('leselangControl'), editable: isEditModeActive(),
-    dirty: Boolean(state.editHasUnsavedChanges), creating: Boolean(state.isCreating),
-    busy: Boolean(filmRenderBusy || state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting || state.isConfiguringProject
-      || state.isMutatingWorld || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields),
-    sourceToken: `leselang:${leselangGeneration}` };
+const controlContext = createEditorControlContext({
+  state, session: documentSession, inputEpoch: () => inputs.epoch,
+  generation: () => projectLifecycle.generation, available: () => projectLifecycle.has('leselangControl'),
+  editable: isEditModeActive, busy: () => editorWork('control').busy,
+});
+
+function leselangControlContext() { return controlContext(); }
+
+function acceptSavedDocument(doc, content, version, focus = true) {
+  state.activeEditSource = getSourcePath(doc);
+  cacheEditorSource(doc, { content, version }, { render: true });
+  setEditSessionClean(content, version);
+  setEditorStatus(APP_ERROR_MESSAGES.saveSuccess);
+  applyEditMode(doc, true, { focus });
+  documentView.content(doc);
+  documentView.metadata(doc);
+  return doc;
 }
 
-async function handleWorldApplied(result) {
-  if (!['applied', 'committed', 'rolled-back'].includes(result.status)) return;
+async function handleWorldApplied(result, handoff) {
+  const prior = state.workspace;
+  if (!['applied', 'reconciled', 'committed', 'rolled-back'].includes(result.status)) return;
   // Preserve an older unsaved draft during recovery; its version must still conflict.
   if (result.status !== 'applied' && (state.editHasUnsavedChanges || state.isCreating)) return;
-  const changes = result.changes || (result.change ? [result.change] : []);
+  const changes = handoff?.change ? [handoff.change] : result.changes || (result.change ? [result.change] : []);
   const affectedPaths = new Set(changes.flatMap(change => [change.sourcePath, change.targetSourcePath].filter(Boolean)));
+  const repair = buildRepairController;
+  const adopted = handoff && result.status === 'applied' && await adoptReviewedRepair(handoff, {
+    // The applying console owns the busy flag. Other writes must still block.
+    readEditor: () => ({ ...readEditorDraft(), busy: editorWork('control').busy }),
+    capture: () => repair?.captureSave(),
+    readSource: editorSource.read, revision: sourceContentRevision,
+    saved: (ticket, path, version) => repair === buildRepairController && repair.saved(ticket, path, version),
+    abandon: ticket => repair?.abandonSave(ticket),
+    stale: () => Error(t('原文或编辑会话已变化，已保留当前内容。请重新打开原文核对。')),
+    publish(doc, content, version) {
+      setSourceEditorContent(content);
+      acceptSavedDocument(doc, content, version, false);
+    },
+  });
   for (const sourcePath of affectedPaths) {
+    if (adopted && sourcePath === handoff.change.sourcePath) continue;
     const doc = getDocBySourcePath(sourcePath);
     if (state.isEditing && canonicalizeSourcePath(state.activeEditSource) === canonicalizeSourcePath(sourcePath)) applyEditMode(doc, false);
     if (doc) forgetEditorSource(doc);
@@ -663,13 +598,16 @@ async function handleWorldApplied(result) {
   if (!changes.length && state.isEditing) applyEditMode(getActiveDoc(), false);
   const sourceFilter = changes.length === 1 && !['relation.add', 'resource.bind'].includes(changes[0].kind) ? toRebuildFilter(changes[0].sourcePath) : '';
   await rebuildDocIndex({ rebuildUrl: DOC_REBUILD_URL, sourceFilter, requestTimeoutMs: DATA_INDEX_REQUEST_TIMEOUT_MS });
-  await loadData(state.activePath, { forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
+  // Only this accepted refresh may hand a reviewed edit to the new catalog
+  // object. An unrelated reload with an equal project ID cannot do so.
+  const ownRefresh = prior === state.workspace;
+  const accepted = await loadData(state.activePath, { forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
+  if (ownRefresh && accepted && prior?.id && prior.id === state.workspace?.id) {
+    return { prior, refreshed: state.workspace };
+  }
 }
 
-function nonWorldBusy() {
-  return Boolean(filmRenderBusy || leselangBusy || state.isSaving || state.isRebuilding || state.isImportingMedia || state.isExporting
-    || state.isConfiguringProject || state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields);
-}
+function nonWorldBusy() { return editorWork('world').busy; }
 
 const inputMap = createEditorInputMap({
   readEditor: readEditorDraft, creationContext: creation.context, nonWorldBusy,
@@ -722,7 +660,7 @@ const editorPreview = createEditorPreview(documentSession, {
   }),
   revision: sourceContentRevision,
   allowed: isEditableSourceAvailable,
-  mismatch: () => setEditorStatus(workspaceMismatchMessage()),
+  mismatch: () => setEditorStatus(saveFeedback.mismatch()),
   busy(active, owns) {
     state.isRebuilding = active;
     feedback.progress(active, owns);
@@ -734,7 +672,7 @@ const editorPreview = createEditorPreview(documentSession, {
   }),
   refresh: (path, options) => loadData(path, options),
   complete: () => setEditorStatus(APP_ERROR_MESSAGES.rebuildSuccess + APP_ERROR_MESSAGES.rebuildElapsedTemplate(feedback.elapsed())),
-  failed: showRefreshFailure,
+  failed: saveFeedback.refreshFailed,
 });
 
 function readEditorDraft() {
@@ -769,9 +707,9 @@ const sceneCreators = createSceneDraftCreators(creation, kind => kind === 'scrip
 const navigationView = createEditorNavigationView({
   document, editor: editEditorEl, statusElement: editStatusEl, status: setEditorStatus, busy: isEditorBusy, t,
   loadingText: () => normalizeDisplayValue(APP_ERROR_MESSAGES.loadingSource),
-  show: diagnostic => sourceDiagnosticController?.show(diagnostic),
+  show: diagnostic => sourceTools?.showDiagnostic(diagnostic),
   revealSteps: () => buildRepairController?.revealSteps(),
-  position: () => sourcePositionController?.refresh(),
+  position: () => sourceTools?.refreshPosition(),
 });
 const navigationSession = createEditorNavigationSession({
   session: documentSession, reads: editorReads, readEditor: readEditorDraft, editable: isEditModeActive,
@@ -832,21 +770,13 @@ async function digestBytes(bytes) {
 function sourceDigest(content) { return digestBytes(new TextEncoder().encode(content)); }
 async function sourceContentRevision(content) { return 'sha256:' + await sourceDigest(content); }
 
-function handleEditorSaveShortcut(event) {
-  if (event.defaultPrevented || isComposingInput(event) || event.altKey || !(event.ctrlKey || event.metaKey)
-    || !isEditModeActive() || !isInEditSession()) return;
-  const key = event.key.toLowerCase();
-  if (document.querySelector?.('dialog[open]') || (saveConflictDialogEl && !saveConflictDialogEl.classList.contains('is-hidden'))) {
-    if (key === 's') event.preventDefault();
-    return;
-  }
-  const inEditor = event.target === editEditorEl || editBlockEditorEl?.contains?.(event.target)
-    || (editFieldEditorEl?.contains?.(event.target) && event.target.classList?.contains('doc-field-input'));
-  if (key !== 's' && !(key === 'enter' && inEditor)) return;
-  event.preventDefault();
-  if (!event.repeat) void saveCurrentDoc();
-}
-
+const shortcuts = createEditorShortcuts(document, domElements, {
+  inSession: () => isEditModeActive() && isInEditSession(),
+  creating: () => state.isCreating,
+  validPath() { updateCreatePathValidation(true); return state.isCreatePathValid; },
+  save: () => saveCurrentDoc(),
+  pending: () => feedback.pending, resolve: choice => resolveSaveConflictAction(choice),
+});
 // Source tools can edit only the active text surface. They receive neither a
 // persistence API nor a scene/backend controller; ordinary input owns drafts.
 function sourceEditorContext() {
@@ -863,44 +793,6 @@ function handleSourceInput() {
   refreshSourceTools();
   // Ordinary typing, native undo and source tools update the same draft views.
   studioSystem?.refreshMedia();
-}
-
-function handleCreatePathKeydown(event) {
-  if (!state.isCreating || event.defaultPrevented || isComposingInput(event) || event.key !== 'Enter') return;
-  event.preventDefault();
-  if (event.repeat) return;
-  updateCreatePathValidation(true);
-  if (state.isCreatePathValid) void saveCurrentDoc();
-}
-
-function handleWindowKeydown(event) {
-  if (event.defaultPrevented || isComposingInput(event)) return;
-  handleEditorSaveShortcut(event);
-  if (event.defaultPrevented || event.repeat || !saveConflictDialogEl || saveConflictDialogEl.classList.contains('is-hidden')) return;
-  if (['1', '2', '3'].includes(event.key)) {
-    event.preventDefault();
-    resolveSaveConflictAction(event.key);
-  } else if (event.key === 'Escape' && feedback.pending) {
-    resolveSaveConflictAction('cancel');
-  }
-}
-
-function workspaceMismatchMessage() {
-  return t('目录不属于当前作品。已保留草稿，请重新加载原作品目录后再保存。');
-}
-
-function saveNotice(kind, detail) {
-  const messages = {
-    mismatch: workspaceMismatchMessage,
-    keep: () => APP_ERROR_MESSAGES.conflictKeepDraftMessage,
-    reload: () => APP_ERROR_MESSAGES.conflictReloadMessage,
-    'reload-error': () => `${APP_ERROR_MESSAGES.readLatestSourceFailure}：${detail}`,
-    'missing-version': () => APP_ERROR_MESSAGES.lockVersionMissing,
-    saving: () => APP_ERROR_MESSAGES.savingSource,
-    cancelled: () => APP_ERROR_MESSAGES.saveConflictCancelled,
-    unconfirmed: () => t('无法确认这次保存的结果。已保留草稿，请先核对文件内容再决定是否重试。'),
-  };
-  setEditorStatus(messages[kind]());
 }
 
 function validateSaveInputs() {
@@ -920,8 +812,8 @@ const editorSave = createEditorSaveCoordinator(documentSession, {
   busy(active) { state.isSaving = active; refreshEditButtons(); },
   validate: validateSaveInputs,
   allowed: isEditableSourceAvailable,
-  notice: saveNotice,
-  failure: showSaveFailure,
+  notice: saveFeedback.notice,
+  failure: saveFeedback.failure,
   capture: creating => ({
     script: sceneScript.captureSave(), repair: creating ? null : buildRepairController?.captureSave(),
   }),
@@ -935,33 +827,13 @@ const editorSave = createEditorSaveCoordinator(documentSession, {
     if (command.isCreate) return openCreatedDocument(command, version);
     const doc = getActiveDoc();
     buildRepairController?.saved(ticket.repair, getSourcePathKey(doc), version);
-    state.activeEditSource = getSourcePath(doc);
-    cacheEditorSource(doc, { content: command.content, version }, { render: true });
-    setEditSessionClean(command.content, version);
-    setEditorStatus(APP_ERROR_MESSAGES.saveSuccess);
-    applyEditMode(doc, true);
-    documentView.content(doc);
-    documentView.metadata(doc);
-    return doc;
+    return acceptSavedDocument(doc, command.content, version);
   },
   refresh: (doc, options) => rebuildIndexForDoc(doc, options),
-  refreshFailed: showRefreshFailure,
+  refreshFailed: saveFeedback.refreshFailed,
 });
 
 function saveCurrentDoc() { return editorSave.save(); }
-
-function showSaveFailure({ error, code, status }, creating) {
-  if (creating && code === API_ERRORS.alreadyExists) return setEditorStatus(APP_ERROR_MESSAGES.createPathExists);
-  if (status === 400 && code === API_ERRORS.missingContent) return setEditorStatus(APP_ERROR_MESSAGES.saveMissingContent);
-  if (!creating && status === 404 && code === API_ERRORS.docNotFound) return setEditorStatus(APP_ERROR_MESSAGES.saveDocMissing);
-  if (!creating && status === 409 && code === API_ERRORS.missingExpectedVersion) return setEditorStatus(APP_ERROR_MESSAGES.lockVersionMissing);
-  const message = getFriendlyRequestError(error);
-  if (!creating && status === 409) return setEditorStatus(`${APP_ERROR_MESSAGES.saveConflict}：${message}`);
-  const label = creating ? APP_REQUEST_LABELS.createDoc : APP_REQUEST_LABELS.saveDoc;
-  const detail = creating && (code === API_ERRORS.badPath || status === 400)
-    ? message : logRuntimeErrorOrMessage(label, error) || message;
-  setEditorStatus(t`${label}失败：${detail}`);
-}
 
 function openCreatedDocument({ pathValue: sourcePath, documentType, content }, version) {
   // Keep the persisted file usable even if rebuilding the catalog fails.
@@ -988,11 +860,6 @@ function openCreatedDocument({ pathValue: sourcePath, documentType, content }, v
   directory.render(doc.path, { preserveSelection: true });
   setEditorStatus(APP_ERROR_MESSAGES.createSuccess);
   return doc;
-}
-
-function showRefreshFailure(error) {
-  const detail = logRuntimeErrorOrMessage(APP_REQUEST_LABELS.rebuildIndex, error) || getFriendlyRequestError(error);
-  setEditorStatus(t`${APP_REQUEST_LABELS.rebuildIndex}失败：${detail}`);
 }
 
 function rebuildIndexForDoc(doc, options) { return editorPreview.rebuild(doc, options); }
@@ -1171,13 +1038,13 @@ const projectLifecycle = createProjectLifecycle({
   error(code) {
     if (code === 'invalid-index') return new Error(APP_RUNTIME_TEXTS.runtimeContext.indexFormatInvalid);
     if (code === 'missing-type') return new Error(t('新目录中缺少正在使用的文档类型，已保留草稿。请恢复该类型或结束编辑后再刷新。'));
-    if (code === 'workspace-mismatch') return new Error(workspaceMismatchMessage());
+    if (code === 'workspace-mismatch') return new Error(saveFeedback.mismatch());
     return new Error(t('新目录中找不到正在编辑的文件，已保留当前内容。请结束编辑后重新加载。'));
   },
   failed(error, options) {
     indexLoad.failed(error, options);
     if (projectLifecycle.mismatch) {
-      setEditorStatus(workspaceMismatchMessage());
+      setEditorStatus(saveFeedback.mismatch());
       refreshEditButtons();
     }
     logRuntimeErrorOrMessage(APP_REQUEST_LABELS.loadDocIndex, error);
@@ -1246,75 +1113,6 @@ function initApp(options) {
   return projectLifecycle.start(options);
 }
 
-function editorTools() {
-  const sourcePorts = createEditorSourcePorts({
-    readEditor: readEditorDraft, digestBytes, writeDraft: sceneDrafts.writeDraft, focus: sceneDrafts.focus,
-  });
-  const behaviorSourceHost = createSceneBehaviorSourceHost({
-    ...sourcePorts.behavior(() => ({
-      available: projectLifecycle.has('sceneBehaviorAuthoring'), audioTracksAvailable: projectLifecycle.has('sceneAudioDirectory'),
-      animationClipsAvailable: projectLifecycle.has('sceneAnimationDirectory'), referencesAvailable: projectLifecycle.has('sceneBehaviorReferences'),
-    })),
-    inspect: payload => inspectSceneBehaviorAuthoring(payload),
-    inspectAudioDirectory: payload => inspectSceneAudioDirectory(payload),
-    inspectReferenceDirectory: payload => inspectSceneBehaviorReferenceDirectory(payload),
-    inspectAnimationDirectory: payload => inspectSceneAnimationDirectory(payload),
-  });
-  const audioSourceHost = createSceneAudioSourceHost({
-    ...sourcePorts.audio(() => ({ available: true, resourcesAvailable: projectLifecycle.has('sceneAudioCreation'), usageAvailable: projectLifecycle.has('sceneAudioUsage') })),
-    readAudioBytes: readSceneAudioBytes,
-    inspect: payload => inspectSceneAudioCreation(payload),
-    inspectUsage: payload => inspectSceneAudioUsage(payload),
-  });
-  const animationSourceHost = createSceneAnimationSourceHost({
-    ...sourcePorts.animation(() => ({
-      available: typeof supportsStudioCoreSceneAnimation === 'function' && supportsStudioCoreSceneAnimation(),
-      targetsAvailable: projectLifecycle.has('sceneAnimationTargets'), usageAvailable: projectLifecycle.has('sceneAnimationUsage'),
-    })),
-    inspectTargets: payload => inspectSceneAnimationTargets(payload),
-    inspectUsage: payload => inspectSceneAnimationUsage(payload),
-  });
-  const physicsSourceHost = createScenePhysics2DSourceHost({
-    ...sourcePorts.physics(() => ({
-      available: typeof supportsStudioCoreScenePhysics2D === 'function' && supportsStudioCoreScenePhysics2D(),
-      targetsAvailable: projectLifecycle.has('scenePhysics2DTargets'), spaceAvailable: projectLifecycle.has('scenePhysics2DSpace'),
-    })),
-    inspectTargets: payload => inspectScenePhysics2DTargets(payload),
-    inspectSpace: payload => inspectScenePhysics2DSpace(payload),
-  });
-  const animationStateScriptSourceHost = createAnimationStateScriptSourceHost({
-    ...sourcePorts.animationStateScript(() => ({
-      available: typeof supportsStudioCoreAnimationStateTable === 'function' && supportsStudioCoreAnimationStateTable(),
-    })),
-  });
-  const scriptUsageSourceHost = createScriptUsageSourceHost({
-    ...sourcePorts.scriptUsage(() => ({ available: projectLifecycle.has('scriptUsage') })),
-    inspectUsage: payload => inspectScriptUsage(payload),
-    navigateSource: (source, { isCurrent }) => openScriptUsageSource(source, { isCurrent }),
-  });
-  sceneScriptReturnHost = createSceneScriptReturnHost({ getContext: sceneScript.context, openSource: sceneScript.open });
-  return {
-    inputMap,
-    scripts: {
-      getContext: creation.context, createDraft: sceneCreators.script,
-      editStateTable: animationStateScriptSourceHost, usage: scriptUsageSourceHost,
-      sceneReturn: {
-        host: sceneScriptReturnHost, inspect: inspectSceneBehaviorCreation,
-        existing: {
-          inspect: inspectSceneBehaviorDirectory,
-          prepare: (request, options) => sceneScript.prepare(request, behaviorSourceHost, options),
-          restore: sceneScript.restore, release: sceneScript.release,
-        },
-      },
-    },
-    compositionCreate: { getContext: creation.context, createDraft: sceneCreators.composition },
-    sceneAudio: audioSourceHost,
-    sceneAnimation: animationSourceHost,
-    scenePhysics2D: physicsSourceHost,
-    sceneBehaviors: { ...behaviorSourceHost, inspect: payload => inspectSceneBehaviorAuthoring(payload) },
-  };
-}
-
 function mountFilmEditor() {
   if (editActionsEl && !filmEditor) filmEditor = setupFilmEpisodeEditor({
     host: editActionsEl,
@@ -1323,7 +1121,7 @@ function mountFilmEditor() {
       if (!isEditModeActive() || !isInEditSession() || state.editInputMode !== 'source') return null;
       const creating = state.isCreating, doc = getActiveDoc();
       if ((creating ? state.activeCreateType : doc?.category) !== 'episode') return null;
-      return { creating, workspace: state.workspace, busy: isEditorBusy(false), filmRenderAvailable: projectLifecycle.has('filmRender'), filmDeliveryAvailable: projectLifecycle.has('filmDelivery'), content: getSourceEditorContent(),
+      return { creating, workspace: state.workspace, busy: editorWork('film').busy, filmRenderAvailable: projectLifecycle.has('filmRender'), filmDeliveryAvailable: projectLifecycle.has('filmDelivery'), content: getSourceEditorContent(),
         path: creating ? getCreateInputPath() : getSourcePathKey(doc), version: documentSession.baseline.version,
         baseline: documentSession.baseline.content, token: [documentSession.token, inputs.epoch, documentSession.epoch, documentSession.baseline.version].join(':') };
     },
@@ -1335,13 +1133,17 @@ function mountFilmEditor() {
   });
 }
 
-function editorModulePorts() {
+function editorModulePorts(requestModel) {
   const drafts = sceneDraftPorts(sceneDrafts, editorPreview);
+  const { tools, directories } = createSceneSourceTools({
+    editor: { readEditor: readEditorDraft, digestBytes, writeDraft: sceneDrafts.writeDraft, focus: sceneDrafts.focus },
+    has: projectLifecycle.has, getProjectId: () => state.workspace?.id, openUsage: openScriptUsageSource,
+    inputMap, sceneScript, creationContext: creation.context,
+    createScript: sceneCreators.script, createComposition: sceneCreators.composition,
+  });
+  sceneScriptReturnHost = tools.scripts.sceneReturn.host;
   const scene = {
-    has: projectLifecycle.has, openAuthorSource,
-    references: payload => inspectSceneBehaviorReferenceDirectory(payload),
-    audio: payload => inspectSceneAudioDirectory(payload),
-    animation: payload => inspectSceneAnimationDirectory(payload),
+    has: projectLifecycle.has, openAuthorSource, ...directories,
     getContext: () => ({
       workspace: state.workspace, editable: isEditModeActive() && !projectLifecycle.mismatch, dirty: state.editHasUnsavedChanges,
       creating: state.isCreating, busy: isEditorBusy(),
@@ -1354,7 +1156,7 @@ function editorModulePorts() {
     }),
   };
   return createEditorModulePorts({
-    tools: editorTools(), scene,
+    tools, scene,
     spatial: drafts.spatial,
     setWorldBusy(busy) { state.isMutatingWorld = busy; refreshEditButtons(); },
     build: {
@@ -1365,10 +1167,10 @@ function editorModulePorts() {
         await loadData(state.activePath, { preferredSourcePath: sourcePath, forceCacheBust: true, allowDuringWrite: true, throwOnError: true });
       },
       openSource: openBuildSource,
-      connectRepair(openReview) {
-        buildRepairController = setupBuildRepair({
+      connectRepair(openReview, inputRepair) {
+        buildRepairController = setupBuildRepair({ inputRepair,
           container: docEditorWrapEl, textarea: editEditorEl, openReview,
-          clearDiagnostic: () => sourceDiagnosticController?.clear(),
+          clearDiagnostic: () => sourceTools?.clearDiagnostic(),
           getContext: () => ({
             workspaceId: state.workspace?.id, path: canonicalizeSourcePath(state.activeEditSource),
             session: documentSession.token, epoch: documentSession.epoch, interaction: navigationSession.interaction(), version: documentSession.baseline.version,
@@ -1383,10 +1185,11 @@ function editorModulePorts() {
     world: {
       // Initial load has no workspace yet. A legacy catalog may use null.
       isProjectReady: () => state.workspace !== undefined && !projectLifecycle.mismatch,
+      isIndexUpdating: () => Boolean(state.isSaving || state.isRebuilding),
       openSource: sourceNavigator.openDocument, applied: handleWorldApplied,
     },
     control: {
-      getContext: leselangControlContext,
+      getContext: leselangControlContext, requestModel,
       setBusy(busy) { leselangBusy = busy === true; refreshEditButtons(); },
       request: (payload, options) => requestLeselangControl(payload, options),
     },
@@ -1425,13 +1228,9 @@ function bindEditorPage() {
   setStatusText(LIST_UI_TEXT.status.initializing);
   documentList.message(LIST_UI_TEXT.status.initializingList);
   if (editEditorEl) {
-    const source = { textarea: editEditorEl, container: docEditorWrapEl, getContext: sourceEditorContext };
-    setupSourceHistory(source);
-    sourceIndentationController = setupSourceIndentation(source);
-    sourcePositionController = setupSourcePosition(source);
-    sourceSearchController = setupSourceSearch(source);
-    sourceDiagnosticController = setupSourceDiagnostic({
-      ...source, getContext: () => ({ ...sourceEditorContext(), visible: isEditModeActive() && isInEditSession() && state.editInputMode === 'source' }),
+    sourceTools = mountSourceTools({
+      textarea: editEditorEl, container: docEditorWrapEl, getContext: sourceEditorContext,
+      visible: () => isEditModeActive() && isInEditSession() && state.editInputMode === 'source',
     });
   }
   bindEditorEvents({ window, document, elements: domElements }, {
@@ -1453,24 +1252,16 @@ function bindEditorPage() {
       const doc = getActiveDoc();
       if (isEditModeActive() && doc && !state.isEditing) void rebuildIndexForDoc(doc);
     },
-    async mode(mode) {
-      if (mode === 'edit' && !state.editBackendAvailable) {
-        setEditorStatus(getEditModeUnavailableText());
-        if (!await detectEditBackend()) return;
-        setModeUi();
-        if (!state.editBackendAvailable) return setEditorStatus(getEditModeUnavailableText());
-      }
-      setMode(mode, { persist: true });
-    },
+    mode: editorMode.select,
     inputMode: inputs.change, typeChanged: creation.typeChanged, pathChanged: creation.pathChanged,
-    pathKeydown: handleCreatePathKeydown, sourceChanged: handleSourceInput,
+    pathKeydown: shortcuts.path, sourceChanged: handleSourceInput,
     blockChanged(target) {
       if (!isInEditSession()) return;
       inputView.resize(target);
       refreshEditSessionDirtyState();
     },
     conflict: resolveSaveConflictAction, interaction: markSourceInteraction,
-    resize: resizeBlockEditors, keydown: handleWindowKeydown,
+    resize: resizeBlockEditors, keydown: shortcuts.keydown,
     error: error => logRuntimeErrorOrMessage(APP_RUNTIME_TEXTS.runtimeContext.globalError, error),
     rejection: error => logRuntimeErrorOrMessage(APP_RUNTIME_TEXTS.runtimeContext.unhandledPromise, error),
     pending: () => ({ dirty: state.editHasUnsavedChanges, parked: sceneScript.dirty, writing: isEditorWriteBusy() }),
@@ -1478,7 +1269,8 @@ function bindEditorPage() {
 }
 
 async function mountEditor(options) {
-  const ports = editorModulePorts();
+  // Supplied only by the embedding host. Projects and page settings never select a driver.
+  const ports = editorModulePorts(options.requestModel);
   mountFilmEditor();
   studioSystem = await setupStudioSystem({ settings: options.settings, features: options.features, ports });
   bindEditorPage();
@@ -1486,8 +1278,7 @@ async function mountEditor(options) {
   creation.options(true);
   setEditorPanelVisibility(false);
   try {
-    await detectEditBackend();
-    setMode(resolveInitialMode());
+    await editorMode.start(() => readEditorMode({ location, window }));
     await loadData();
   } catch (error) {
     const message = logRuntimeErrorOrMessage(APP_RUNTIME_TEXTS.runtimeContext.init, error) || getFriendlyRequestError(error);

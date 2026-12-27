@@ -46,6 +46,24 @@ function fixtureEnvironment() {
   return env;
 }
 
+// The preview canvas requires the document host, but does not require an
+// engine executable. serve() overlays this environment on the local process.
+// Keep explicit undefined entries so spawn omits even inherited selections.
+export function previewEnvironment({ appRoot, root, temporary }) {
+  return {
+    ...fixtureEnvironment(),
+    VIENTO_APP_ROOT: appRoot,
+    VIENTO_WORKSPACE_ROOT: root,
+    XDG_CACHE_HOME: path.join(temporary, 'cache'),
+    XDG_CONFIG_HOME: path.join(temporary, 'config'),
+    VIENTO_DISABLE_PROJECT_BUILD: undefined,
+    VIENTO_EXECUTION_BACKEND: undefined,
+    VIENTO_GODOT_BIN: undefined,
+    VIENTO_BEVY_BIN: undefined,
+    VIENTO_BEVY_RUST_CARGO: undefined,
+  };
+}
+
 export function node(root, args) {
   return runCommand(process.execPath, args, { cwd: root, env: fixtureEnvironment() });
 }

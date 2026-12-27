@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { Readable } from 'node:stream';
 import { importMediaAsset } from '../lib/media-assets.mjs';
@@ -60,9 +60,7 @@ try {
   const document = JSON.parse(await fs.readFile(manifestFile, 'utf8')); document.schemaVersion = 2; document.tracks = [{ ...document.tracks[0], property:'spriteFrame2d', interpolation:'step', grid:{columns:2,rows:2},keyframes:[{atSeconds:0,value:0},{atSeconds:.5,value:1},{atSeconds:1.5,value:3}] }];
   const original = '\ufeff' + JSON.stringify(document, null, 2).replaceAll('\n', '\r\n') + '\r\n';
   await fs.writeFile(manifestFile, original);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root,
-    XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   const rebuilt = await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env }); assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt));
   const initial = await authorTree(root), base = await serve(fixture, appRoot, env), readSource = () => fs.readFile(manifestFile, 'utf8');
   const profile = path.join(temporary, 'chrome'); await fs.mkdir(profile);

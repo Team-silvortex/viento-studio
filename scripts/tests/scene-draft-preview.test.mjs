@@ -237,3 +237,64 @@ test('a saved source change during image freezing rejects the draft baseline wit
     assert.equal(changed, true); assert.equal(await fs.readFile(path.join(root, sourcePath), 'utf8'), external);
   } finally { fs.open = open; }
 });
+
+test('draft overlay pins the bytes and revision together across asynchronous digest calls', async t => {
+  const { root, draft } = await fixture(t), observed = await readWorldSnapshot(root);
+  const pending = revise(draft, scene => { scene.title = 'First 🎭'; });
+  const accepted = { ...pending };
+  const result = overlaySceneDraftPreview(observed, sceneId, pending, { digest: async text => buildHash(text) });
+  pending.content = draft.content;
+  pending.baseSourceRevision = hash('next');
+  const overlay = await result;
+  const copy = overlay.source.documents.find(document => document.record?.id === sceneId);
+  assert.equal(copy.sourceRevision, hash(copy.content));
+  assert.equal(copy.content, accepted.content);
+  assert.equal(overlay.draft.baseSourceRevision, accepted.baseSourceRevision);
+});
+
+test('draft capture retains the request that passed validation before loading the planner', async t => {
+  const { root, draft } = await fixture(t);
+  const changed = revise(draft, scene => { scene.title = 'Captured'; });
+  const expected = hash(changed.content);
+  const result = captureSceneDraftPreview(root, sceneId, changed);
+  changed.content = draft.content;
+  const captured = await result;
+  assert.equal(captured.draft.sourceRevision, expected);
+  assert.equal(captured.plan.scene.title, 'Captured');
+});
+
+test('a queued preview holds its scene and draft while the previous request is draining', async t => {
+  let release;
+  const wait = new Promise(resolve => { release = resolve; });
+  const { root, service, draft } = await fixture(t, { capture: () => wait });
+  const before = await fingerprint(root);
+  const previous = assert.rejects(service.create({ sceneId }), { errorCode: 'scene_preview_superseded' });
+  const payload = { sceneId, draft: revise(draft, scene => { scene.title = 'Queued'; }) };
+  const expected = hash(payload.draft.content);
+  const pending = service.create(payload);
+  payload.sceneId = otherId;
+  payload.draft.content = draft.content;
+  payload.draft = {};
+  release({ ok: false, diagnostics: [] });
+  const [preview] = await Promise.all([pending, previous]);
+  assert.equal(preview.scene.title, 'Queued');
+  assert.equal(preview.draft.sourceRevision, expected);
+  assert.deepEqual(await fingerprint(root), before);
+});
+
+test('queued saved preview keeps its original target when the caller reuses the payload', async t => {
+  let release;
+  const wait = new Promise(resolve => { release = resolve; }), seen = [];
+  const { service } = await fixture(t, { capture: async (_root, target) => {
+    seen.push(target);
+    if (seen.length === 1) await wait;
+    return { ok: false, diagnostics: [] };
+  } });
+  const first = assert.rejects(service.create({ sceneId }), { errorCode: 'scene_preview_superseded' });
+  const request = { sceneId: otherId };
+  const queued = service.create(request);
+  request.sceneId = sceneId;
+  release();
+  await Promise.all([first, queued]);
+  assert.deepEqual(seen, [sceneId, otherId]);
+});

@@ -73,15 +73,18 @@ async function captureWithSignal(port, anchor, signal) {
 export async function startGameProgressRuntimeService(options) {
   // Capture all executable properties before the first await. The returned
   // snapshot and each selected state are independent, frozen data.
-  const input = record(options, ['profile'], ['dataRoot', 'signal', 'captureSelectedState']);
+  const input = record(options, ['profile'], ['dataRoot', 'signal', 'captureSelectedState', 'expectedRevision', 'onReceipts']);
   const profile = validateGameProgressProfile(input.profile), capture = input.captureSelectedState;
-  if (capture !== undefined && typeof capture !== 'function' || input.signal !== undefined && !(input.signal instanceof AbortSignal)) throw fail('game_progress_runtime_request_invalid');
+  if (Object.hasOwn(input, 'expectedRevision') && !revisionValid(input.expectedRevision)
+    || input.onReceipts !== undefined && typeof input.onReceipts !== 'function'
+    || capture !== undefined && typeof capture !== 'function' || input.signal !== undefined && !(input.signal instanceof AbortSignal)) throw fail('game_progress_runtime_request_invalid');
   const store = createGameProgressStore({ profile, ...(input.dataRoot !== undefined ? { dataRoot: input.dataRoot } : {}) });
   const lifetime = new AbortController(), signal = AbortSignal.any([lifetime.signal, ...(input.signal ? [input.signal] : [])]);
   if (signal.aborted) throw cancelled();
   const snapshot = detached(validateGameProgressSnapshot(await store.read({ signal })));
   if (signal.aborted) throw cancelled();
   if (!['missing', 'ready'].includes(snapshot.status)) throw fail('game_progress_runtime_start_blocked', 409);
+  if (Object.hasOwn(input, 'expectedRevision') && input.expectedRevision !== snapshot.revision) throw fail('game_progress_conflict', 409);
   // The startup read and the write precondition must describe the same
   // revision even if a different process writes before the game connects.
   // Use little-endian binary64 for numbers to avoid engine JSON underflow.
@@ -105,8 +108,17 @@ export async function startGameProgressRuntimeService(options) {
     response.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); response.end(JSON.stringify(value));
   };
   const receipt = (requestId, status, details = {}) => detached({ requestId, status, ...details });
+  // Report in commit order. Observation is optional and can never veto or
+  // reclassify an already settled save (even on owner cancellation).
+  function rememberReceipt(id, result) {
+    terminal.set(id, result);
+    if (input.onReceipts) {
+      try { Promise.resolve(input.onReceipts(detached([...terminal.values()]))).catch(() => {}); }
+      catch { /* observers do not own the write */ }
+    }
+  }
   const rejectSave = (requestId, code, remember = true) => {
-    const result = receipt(requestId, 'rejected', { errorCode: code }); if (remember) terminal.set(requestId, result);
+    const result = receipt(requestId, 'rejected', { errorCode: code }); if (remember) rememberReceipt(requestId, result);
     return { protocol: PROTOCOL, ok: false, receipt: result };
   };
   async function save(request) {
@@ -127,18 +139,18 @@ export async function startGameProgressRuntimeService(options) {
       dispatched = true;
       const result = await store.applySave({ proposal, signal });
       if (result?.outcome !== 'saved') {
-        poisoned = true; const resultReceipt = receipt(id, 'unknown', { errorCode: 'game_progress_apply_unknown' }); terminal.set(id, resultReceipt);
+        poisoned = true; const resultReceipt = receipt(id, 'unknown', { errorCode: 'game_progress_apply_unknown' }); rememberReceipt(id, resultReceipt);
         return { protocol: PROTOCOL, ok: false, receipt: resultReceipt };
       }
       head = detached(validateGameProgressSnapshot(result.snapshot));
-      const resultReceipt = receipt(id, 'saved', { revision: head.revision }); terminal.set(id, resultReceipt);
+      const resultReceipt = receipt(id, 'saved', { revision: head.revision }); rememberReceipt(id, resultReceipt);
       return { protocol: PROTOCOL, ok: true, receipt: resultReceipt };
     } catch (error) {
       // The existing store reports every post-publication failure as unknown.
       // An unexpected carrier failure after dispatch is conservatively unknown.
       const code = publicCode(error, dispatched ? 'game_progress_apply_unknown' : 'game_progress_runtime_capture_failed');
       if (code === 'game_progress_apply_unknown') {
-        poisoned = true; const resultReceipt = receipt(id, 'unknown', { errorCode: code }); terminal.set(id, resultReceipt);
+        poisoned = true; const resultReceipt = receipt(id, 'unknown', { errorCode: code }); rememberReceipt(id, resultReceipt);
         return { protocol: PROTOCOL, ok: false, receipt: resultReceipt };
       }
       return rejectSave(id, code);

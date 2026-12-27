@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import strictAssert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash, captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -96,8 +96,7 @@ try {
     .replace(/("position": \[\r\n\s*)160,(\r\n\s*)200/, (_, prefix, separator) => prefix + '1.60e2,' + separator + '2.000e2')
     .replace(/("position": \[\r\n\s*)520,/, (_, prefix) => prefix + '5.20e2,');
   const scene = await create('scene.create', 'documents/scenes/a.json', originalSource);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, XDG_CACHE_HOME: path.join(temporary, 'cache') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const initial = await sourceTree(root), savedBuild = await captureBuildSnapshot(root, scene.objectId), base = await serve(t, appRoot, env);
   const buildState = async () => { const response = await fetch(`${base}/api/project-build`); assert.equal(response.status, 200); const body = await response.json(); return body.data || body; };

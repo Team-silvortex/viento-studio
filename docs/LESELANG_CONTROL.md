@@ -9,9 +9,17 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
+For a first experiment with a model driver, follow the [field suggestion guide](LESE_HARNESS.md). It covers manual replay, permission choices, the neutral adapter and recovery after a lost response.
+
+The [shared read host](../scripts/lib/studio-world-read-services.mjs) provides the CLI and console with the same typed bindings. Five scene reads cover behavior creation and references, animation directories and creation, and physics creation. World and input-map reads keep their own contracts. Additional panel services stay inside the [editor host](ARCHITECTURE.md#editor-inspection-and-http-dispatch). Registering a panel never adds a worker operation, a source-text grant or a write. Check the [host measurements](test-results/host-inspection-boundaries/README.md) when changing these bindings.
+
+[Snapshot ownership](ARCHITECTURE.md#snapshot-and-capture-ownership) also applies to Lese. Saved reads can use the fenced reader directly. The World command host loads declaration validators for audio, animation and physics creation, including when the process starts with a preview. Reopening a retained build has its own initialization. This changes no operation, grant, argument, confirmation or runtime protocol. See the [cold checks and native regression](test-results/snapshot-boundaries/README.md#behavioral-checks).
+
+The [editor control context](ARCHITECTURE.md#editor-modes-activity-and-source-identity) rejects an old proposal after an intervening edit and undo, loss of a grant or replacement of the source. Repaint alone keeps it valid. The [ordered browser check](test-results/scene-service-boundaries/README.md#delayed-preview-while-opening-lese) lets a passive preview finish while the catalog is loading. The first catalog response can enable Run. Replacing an active draft invalidates its earlier review, including a same-text replacement. Recheck the current draft and the saved source independently. The page refactor changes local admission only. It introduces no operation, argument, authority, protocol or game behavior. The [control and editor checks](test-results/editor-host-boundaries/README.md) cover the real Rust worker and the browser entry point.
+
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.4.2** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) adds two reads and two pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
+The default World catalog in **0.4.3** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -20,13 +28,14 @@ The default World catalog in **0.4.2** has **32 operations** with 23 reads, six 
 | First scene behavior | Instance/script/animation and menu-member catalogs, pure clip/menu/scalar edits, one `behavior.create` proposal | Existing behavior editing, script round trip, track/action helpers |
 | First scene physics | Saved creation status, motion counts, named targets and one complete `physics2d.create` proposal | Existing-body editing and structured advanced-motion helpers; input/output may reach VM bounds before 128 bodies |
 | Create setting/projection/scenes | Existing object/field reads | `object.create`, projection create/update, scene create/update and recipe draft handoff |
-| Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/animation/camera/HUD authoring and existing physics edits |
+| [First scene animation](#create-animation-tracks) | Saved types, targets and track inventory. One reviewed proposal for up to 32 tracks. | Existing animation edits, intermediate keys and controllers |
+| Link resources/subsystems | Partial behavior/animation declarations | `relation.add`, `resource.bind`, audio/camera/HUD authoring and existing physics edits |
 | Edit a source folder | [Inspect files and searches](#inspect-a-source-folder) or [inspect language results and propose formatting](#inspect-a-language-result) | VM save, recovery, execution or access to unsaved drafts |
 | Repair an existing Godot project | [File info, paged text and line proposals](#suggest-a-godot-source-change) plus [saved matches and selected replacements](#search-a-godot-project-and-propose-replacements) | VM save, recovery and run control |
 | Observe host tasks | Current task, retention, logs, individual diagnostics, plan comparisons, [counts by file](#read-changes-by-file) and [indices by file](#filter-diagnostic-indices-by-source-file) | Task start/cancel, raw event bodies, complete runtime/build results |
-| Observe player progress | Three separately granted reads of a committed slot, including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery, run control and GUI commands |
-| Assemble, validate, deliver | Saved identity, source location and [applicable actions](OBJECT_ACTIONS.md#read-through-lese) | Input-map creation/update, assembly publication, build plan/run, export/delivery |
-| Agent and cross-host execution | Typed catalog, proposals, single-dispatch application | AI/model configuration, persistent agent sessions, auto-apply policy, WASM/native-GUI hosts |
+| Observe player progress | Three separately granted reads of a committed slot, one [recovery review](#read-an-interrupted-save-decision) and two [transfer plans](#review-a-progress-transfer), including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery application, run control and GUI commands |
+| Assemble, validate, deliver | Saved identity, source location, [applicable actions](OBJECT_ACTIONS.md#read-through-lese), [new input maps](#create-a-keyboard-input-map), [one new action](#add-an-action-to-a-saved-layout), [key additions and removals](#add-or-remove-a-key-on-an-existing-action), [reviewed key replacement](#rebind-a-saved-input-key) and [assembly map selection](#select-or-unlink-an-assembly-input-map) | Action removal, renaming and reordering, general assembly editing, build plan/run, export/delivery |
+| Agent and cross-host execution | [One selected property](LESE_HARNESS.md), local replay, injected driver, isolated Lese verification and human handoff | Live provider settings, persistent agent sessions, autonomous publication, WASM or native GUI drivers |
 
 Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
 
@@ -34,7 +43,7 @@ Use the [World command contract](../engine/world-command-contract.mjs) and [loca
 
 The [full from-blank tutorial](FIRST_2D_GAME.md) and [acceptance record](test-results/full-blank-topdown/README.md) now join the ordinary GUI workflow into a complete short collection game. Its **89 real Rust VM runs** read saved identities/directories and compare exact complete pure parameter fragments against the same GUI author context. They produce **no proposal or author write**. Ordinary GUI review/Save publishes the 32 documents; native Godot execution is a separate observation of their saved result.
 
-The original authoring check used **32 saved-World operations and three separately granted task reads**. The current [task scope](#host-task-read-scope) has eight reads. Worker protocol 4, the official SDK pin, grants and all three reviewed publishers remain unchanged. These results do not map projection/scene/media/audio/animation/camera/HUD creation, input-map/assembly publication, existing-body editing, build start/cancel or export. They do not establish an independently Lese-authored game, a model/assistant, browser Lese WASM or a new native Studio host. The registry is full; further controls need deliberate scopes and effect-specific admission.
+The original authoring check used **32 saved-World operations and three separately granted task reads**. The [task scope](#host-task-read-scope) has eight reads in source 0.4.2 and eleven in 0.4.3. This release upgrades the SDK and registered host together to 0.5.1. Worker protocol 4, grants and all three reviewed publishers remain unchanged. These results do not map projection/scene/media/audio/animation/camera/HUD creation, input-map/assembly publication, existing-body editing, build start/cancel or export. They do not establish an independently Lese-authored game, a model/assistant, browser Lese WASM or a new native Studio host. The registry is full; further controls need deliberate scopes and effect-specific admission.
 
 The independent progress foundation below now covers typed scalar reads, identity/version compatibility, diagnostics and cancellation. The local review/apply CLI and the explicitly enabled [Godot run host](GAME_PROGRESS.md#run-a-godot-project-with-progress) can publish through the same store. Lese can inspect a committed slot under its own grant. It cannot initiate a runtime save, replay an uncertain write or recover a slot.
 
@@ -52,11 +61,13 @@ Three reads share `project.capabilities` through the saved-World port: `studio.p
 
 ## Host-task read scope
 
+[Task ownership](ARCHITECTURE.md#build-command-and-task-read-ownership) is checked on every read. The Lese adapter sees only read methods. The request and document split retained the existing task operations, grant checks and cancellation behavior. See the [host and VM checks](test-results/build-service/README.md).
+
 For an interactive Godot project window, `studio.task.summary` and `studio.task.logs` follow the editor's 32,768-unit UTF-16 task tail. When a read reports a gap, resume at the returned offset. A run phase's [separate process window](BACKEND_MIDDLEWARE.md#interactive-project-output) counts UTF-8 bytes. Its counters cannot serve as task offsets. The [editor and native worker check](test-results/project-window-output/README.md) uses the existing read grant and the same job ID throughout.
 
 The [task adapter](../scripts/lib/project-task-reader.mjs) maps these operations to the same bounded output and diagnostic readers used by the editor. It has no command, run, cancel, project selection or assembly save port. [Task inspection](../scripts/lib/leselang-task-service.mjs) shares the VM session limit with other scopes. Cancelling the inspection leaves the underlying build alone. The [workflow checks](test-results/project-architecture/README.md) cover the browser and Rust worker together.
 
-Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. Source 0.3.8 adds two file queries, bringing the total to eight. The six earlier signatures are unchanged. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
+Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individual diagnostics, consecutive plan comparison and filtered diagnostic indices, bringing this scope to six reads. Source 0.3.8 added two file queries, bringing the total to eight. Source 0.4.3 adds [extended playtest](#inspect-an-extended-playtest), [standalone delivery](#inspect-a-standalone-export) and [playtest save](#inspect-a-playtest-save) queries. All eight earlier signatures are unchanged. The 32 saved-World operations keep their own registry. It does not combine their grants or create a new Lese runtime profile. `GET /api/leselang?scope=host-task` describes runtime readiness, host read policy and the current task identity, or `null`. It never inspects saved World data. The local service injects the already-owned build service; it does not create another task manager.
 
 | Typed task operation | Result | Boundaries |
 | --- | --- | --- |
@@ -68,6 +79,9 @@ Source 0.3.5 introduced three independent task reads. Source 0.3.7 added individ
 | `studio.task.diagnostic_sources(job_id, previous_job_id, offset)` | JSON String with counts grouped by source path and a continuation offset | Consecutive plans only. Up to 16 complete rows per page within the 4 KiB limit. |
 | `studio.task.diagnostic_indices(job_id, previous_job_id, change, severity)` | JSON String with identity, filters and ordered current indices | Completed plan or build, up to 256 indices and 4 KiB per result. Change groups require comparable plans. |
 | `studio.task.source_diagnostic_indices(job_id, previous_job_id, change, severity, source_path)` | The same receipt plus `sourcePath` | One exact relative path from a diagnostic. The same task, comparison and size limits apply. |
+| `studio.task.standalone(job_id)` | JSON String with the source, phase, outcome and verified player receipt | Current standalone task only. No absolute paths, download capability, tool selection, start, cancellation or save request. |
+| `studio.task.progress(job_id)` | JSON String with the reviewed slot identity and receipt counts | Current hosted save run only. No field values, paths, review handles or launch controls. |
+| `studio.task.playtest(job_id)` | JSON String with a live or terminal playtest summary | Current extended run only, at most 4 KiB. No script text, paths, event payloads, state values or executable handles. |
 
 Submit this request to `/api/leselang/run`.
 
@@ -93,6 +107,42 @@ fn main(job_id: string) = studio.task.diagnostic(job_id: job_id, index: 0)
 The result identifies the job, backend, original target, optional pinned selection, diagnostic index and count, code and severity. Use `sourcePath`, `sourceRevision`, `propertyPath` and the optional UTF-16 `sourceRange` to locate the saved value. A missing location cannot authorize navigation. The result omits message text, logs and author bytes. Running tasks, other job types and out-of-range indices fail.
 
 After the author saves, use `targetId` in a separate [object action request](#object-action-read-scope) with the fresh World revision. `studio.object.build_review` prepares the new plan request. The host checks and submits it. Neither read edits a file or dispatches a job. See [native verification](test-results/world-build-repair/README.md).
+
+### Inspect a playtest save
+
+Select [Playtest with saves](EDITOR_PROGRESS.md) on a verified Godot assembly. Use the current job UUID for both `expectedJobId` and `job` under `host-task` with the `studio.task.read` grant.
+
+```lese
+fn main(job: string) = studio.task.progress(job_id: job)
+```
+
+The result includes job, build, backend and snapshot IDs, task status, slot identity, whether the host opened the slot, initial generation and revision, counts of saved, rejected and unknown requests and the last confirmed save revision. A cancelled task can still have confirmed saves. Zero saves and a successful launch do not imply a checkpoint exists. A missing slot has null initial generation and revision.
+
+This operation returns a bounded observation from the current run. Other modes report `leselang_task_progress_unavailable`. A replaced job or snapshot invalidates a pending read. Cancelling the query abandons its reply and leaves the game running. Only the editor can grant a launch in this workflow. The separate [game-progress reads](GAME_PROGRESS.md#lese-read-scope) require their own host binding.
+
+### Inspect an extended playtest
+
+Start [Extended playtest](PROJECT_PLAYTEST.md) in the editor. Use the current job UUID for both `expectedJobId` and the `job` argument of the same `host-task` request above.
+
+```lese
+fn main(job: string) = studio.task.playtest(job_id: job)
+```
+
+The result identifies the job, backend, build, snapshot, assembly, session and current scene. The session and scene may be absent during startup. Check `status` and `phase` before interpreting `wallMs`, `gameMs`, `visits`, `events`, `stateChanges`, delivery and media counts, `pending`, `samples`, `retained`, `queuePeak` and `targetPeak`. The last event and state fields contain labels only. A rejected burst can identify its dimension in `rejected`.
+
+A cancelled run is incomplete. A different task type returns `leselang_task_playtest_unavailable`. A stale job, mismatched snapshot, invalid result or revoked grant fails the read. This operation uses the existing `studio.task.read` grant. Starting or cancelling play remains with the host. Cancelling the VM read leaves the game running.
+
+### Inspect a standalone export
+
+Start [Export Linux game](LINUX_PLAYER.md) in the editor. Use the current **task** UUID for both `expectedJobId` and `job` in a `host-task` call with the existing `studio.task.read` grant. Build, snapshot and temporary download IDs are separate.
+
+```lese
+fn main(job: string) = studio.task.standalone(job_id: job)
+```
+
+Parse the returned JSON string. Match the assembly, source revision, build ID, snapshot and frozen manifest hash before displaying the result. A running task reports `verify`, `export`, `package`, `check` or `cancelling`. Only `succeeded` with phase `ready` carries `result` containing the manifest, its SHA-256, the archive SHA-256 and byte length. Failed, timed-out and cancelled jobs carry an error code and a null result. A completed receipt does not renew an expired download. A storage error can report `player_storage_quota` (account limit) or `player_storage_full` (filesystem capacity). No delivery receipt is issued for either failure.
+
+A different task type returns `leselang_task_player_unavailable`. An invalid receipt, replaced job or missing grant prevents the read. Cancelling the VM read leaves the export with the host. The [two-game acceptance](test-results/linux-player/README.md) compares Rust VM reads with live preparation, cancellation and a successful downloaded ZIP. The host owns all side effects.
 
 ### Compare two plans through Lese
 
@@ -316,6 +366,25 @@ For selected document export, the host can reuse the [four verified fields](EXPO
 
 For [selected build review](OBJECT_ACTIONS.md#review-the-selected-build), `studio.object.build_review` returns the same JSON request as the UI. The host verifies the receipt against the saved World and object. Missing executables still allow review. An ordinary document, a disabled Build service or a host without local access returns `leselang_build_review_unavailable`. A mismatched receipt returns `leselang_object_actions_invalid`. The operation creates no proposal and starts no task. The host can explicitly submit the [pinned plan](PROJECT_BUILD.md#review-from-world) and observe it using `studio.task.summary` in the separate `host-task` scope. See the [native and browser checks](test-results/world-build-review/README.md).
 
+## Draft a playtest profile
+
+Select **Save profile draft** in the Lese console or choose `--scope progress-profile` in the CLI. Both operations require `studio.world.read` and a saved assembly reader. Neither receives the player's slot location or values. Proposal grants are invalid in this scope.
+
+| Operation | Returns |
+| --- | --- |
+| `studio.assembly.progress.assemblies.page(offset)` | A string list of saved assembly rows. Decode each row as JSON for its ID, title and source revision. Start at zero. |
+| `studio.assembly.progress.profile(assembly_object_id, slot_id, content_version, fields)` | A JSON string with the World ID, World revision, assembly source revision and a validated `profile` object. |
+
+Choose **List valid assemblies**, then **Draft a save profile**. Supply the returned assembly ID, slot and comma-separated or newline-separated keys. The example uses content version 1. Use an integer literal for the version.
+
+```text
+fn main(assembly: string, slot: string, fields: string) = studio.assembly.progress.profile(assembly_object_id: assembly, slot_id: slot, content_version: 1, fields: fields)
+```
+
+The [planner](../engine/progress-profile-plan.mjs) also serves the [editor form](EDITOR_PROGRESS.md#draft-a-profile-in-the-editor), which reads the identity from a frozen build. Compare both against the same saved revision. Keep only the returned `profile` when creating a profile file. Any changed source requires a fresh query. Cancellation, a replaced document or a missing assembly reader leaves the project and local saves untouched.
+
+See [the control extension map](ARCHITECTURE.md#leselang-controls-studio) before adding a scope. [The saved-World regression](test-results/control-architecture/README.md) checks the registry and translated console examples. The build panel split keeps the existing task reads and does not grant replay execution.
+
 ## Game-progress read scope
 
 Source 0.3.6 introduced three reads in the independent `game-progress` registry, `studio.progress.summary()`, `studio.progress.keys.page(offset)` and `studio.progress.value.read(key)`. Only `studio.progress.read` is granted. The 32 saved-World operations and the [eight task reads in 0.3.8](#host-task-read-scope) have separate registries and grants.
@@ -330,7 +399,7 @@ node scripts/leselang.mjs --scope game-progress \
   --source /absolute/read-score.lese --expected-revision 'sha256:<64 lowercase hex>'
 ```
 
-A changed slot fails the revision check. The read observes durable data and cannot access the live scene, request a save, recover a slot or start a run. The three original signatures, worker protocol, SDK pin and author publishers stay unchanged. See [result shapes](GAME_PROGRESS.md#lese-read-scope), [storage and failure tests](test-results/game-progress-storage/README.md) and the [separate runtime workflow](test-results/game-progress-runtime/README.md).
+A changed slot fails the revision check. The read observes durable data and cannot access the live scene, request a save, recover a slot or start a run. That progress extension preserved the original signatures, worker protocol and author publishers. See [result shapes](GAME_PROGRESS.md#lese-read-scope), [storage and failure tests](test-results/game-progress-storage/README.md) and the [separate runtime workflow](test-results/game-progress-runtime/README.md).
 
 [Crystal Courtyard](GAME_PROGRESS.md#continue-crystal-courtyard) uses this read scope unchanged. After the first save, the [windowed test](test-results/topdown-progress/README.md) runs the real Rust VM against that exact revision for `collected` (string of instance IDs) and `health` (number). Both calls return zero proposals. The game chooses New Game or Continue and owns the save request. Saved-World reads can separately inspect the title, controller and sensor sources.
 
@@ -347,11 +416,51 @@ The JSON string includes the identity, status, committed inspection revision, `r
 For a blocked slot, a programmatic run sets `expectedRevision: null` and `expectedStatus: "busy"` or `"interrupted"`. The host checks the current observation at admission, on a recovery read and before returning a verified result. A changed transaction invalidates the read even when the slot still says `busy`. The [storage CLI](GAME_PROGRESS.md#recover-an-interrupted-save) requires its own complete review and an explicit decision. The VM result cannot authorize recovery.
 
 <a id="准备本机执行工具"></a>
+### Review a progress transfer
+
+In a [Linux desktop session](test-results/desktop-progress/README.md) the export plan describes the same reviewed file the picker receives. The Lese read cannot open a picker, choose a destination or assert the file reached disk. Compare the plan with the saved file after the choice.
+
+Source 0.4.3 adds two read-only operations in `game-progress`. Each requires `studio.progress.read` and the same host-selected profile as the slot. An export plan requires a ready save. The JSON result includes the selected keys present, byte count, source generation and exact source and transfer revisions.
+
+```lese
+fn main() = studio.progress.transfer.export_plan()
+```
+
+For an import plan, have the host bind one file with `--progress-transfer /absolute/level.viento-progress.json`. Pass its expected `sha256:…` receipt as `--arg rev=…`. The argument identifies the reviewed bytes. It cannot choose a path. Use the recipient profile and data root, and optionally `--expected-revision missing` or the current recipient revision.
+
+```lese
+fn main(rev: string) = studio.progress.transfer.import_plan(transfer_revision: rev)
+```
+
+Trusted document hosts can bind `gameProgressTransfer` alongside `gameProgress`. Discovery only describes capability. It does not read the transfer. Each invoked import plan checks the file again after VM verification and requires unchanged target data. The returned action is `create`, `unchanged`, `replace` or `blocked`. Key names are grouped by added, changed, removed and unchanged. Neither plan includes the destination path, player values, a proposal or a write grant. Use the [local transfer workflow](PROGRESS_TRANSFER.md) to compare actual values and explicitly export or apply. [Two hosted games](test-results/progress-transfer/README.md) exercised the same decisions.
+
+### Compare a reviewed playtest transfer
+
+The Linux source editor can expose just the two transfer plans under `preview-transfer`, using the separate grant `studio.progress.preview.read`. Use [Playtest with saves](EDITOR_PROGRESS.md#move-a-playtest-save-between-editors) to select a frozen build, choose a profile and review its Studio slot. A missing or ready slot can be reviewed. Only a ready one can be exported.
+
+Use the two functions in [Review a progress transfer](#review-a-progress-transfer). Pass `scope`, `source`, `arguments`, `expectedReviewId` from the active slot review, `expectedIdentity` with `gameId`, `assemblyId`, `slotId`, `contentVersion` and `expectedRevision` with the exact target revision or explicit `null` for an empty slot. The import query also needs the full transfer revision from **Review import** as its typed argument. Use the complete `sha256:…` value. The slot review ID is distinct from the single-use import decision.
+
+The host selects both inputs. The Rust VM can compare the export summary or import differences with the editor response. It cannot submit file contents, read a path, inspect raw values, confirm a replacement, launch a game or publish a save. Another file selection on the host, a changed target revision, loss of permission, expiry, cancellation or consumption of the approval invalidates pending reads. The general player-data grant and the task-read grant do not grant access to this review.
+
+### Inspect a reviewed playtest recovery
+
+The [desktop recovery check](test-results/desktop-recovery/README.md) uses the host-selected `game-progress` profile before and after a user decision. It compares the exact candidate revision through the real worker. The following editor review scope has a separate grant.
+
+In [Playtest with saves](EDITOR_PROGRESS.md#recover-an-interrupted-playtest-save), review the blocked Studio slot. A verified interrupted transaction supplies a temporary `recoveryReviewId` and `evidence` digest. Use these as `expectedReviewId` and `expectedEvidence` for the independent `preview-recovery` scope. The request also includes the exact `expectedIdentity` of the game, assembly, slot and content version, explicit `expectedStatus: "busy"` and `expectedRevision: null`. A bare null revision denotes an empty slot in other progress reads and cannot identify an interrupted writer.
+
+```lese
+fn main() = studio.progress.recovery.review()
+```
+
+Supply empty `arguments`. The `studio.progress.preview.recovery.read` grant exposes just this operation. It returns the action, evidence, commit ID, generation and candidate revision from the same [recovery summary](#read-an-interrupted-save-decision) as the local host. It supplies no paths or candidate values. A live writer, unverified lock or orphaned temporary file cannot issue a recovery approval. The service rechecks the interrupted transaction during the read. Cancellation, a new selection, changed evidence or application of the decision invalidates the query. Calling the function never confirms the save.
+
 ## Prepare the local execution tool
 
-Studio vendors the official JavaScript bridge; explicitly prepare the Rust worker locally. Reading the catalog checks existence/executability only: no worker launch, download, or arbitrary version probing. Actual execution validates worker v4 strictly.
+Studio 0.4.3 pairs **LeseLang 0.5.1** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
 
-Pinned upstream: [Team-silvortex/leselang](https://github.com/Team-silvortex/leselang/tree/1122a926b1aa80973dc526dc17180d39ff1fa577), exact revision `1122a926b1aa80973dc526dc17180d39ff1fa577`. Prepare a clean checkout; initial source/toolchain/dependency acquisition is separate and explicit. From the Studio repository:
+In **Lese control**, the version next to the saved World identifies the bundled SDK. The catalog exposes it as `runtime.sdkVersion`. Studio 0.4.3 and worker protocol 4 have separate version numbers. An explicit `VIENTO_LESELANG_WORKER` path overrides revision-based selection. Studio never assigns the SDK version to an unknown external executable.
+
+The [0.5.1 registration](https://github.com/Team-silvortex/leselang/blob/7e864cd7b05cdbe26a2fa516f19ab72f2d561539/project/version.json) names [implementation `8452f423`](https://github.com/Team-silvortex/leselang/tree/8452f423459db66140f47a055ff5073d23055693). The implementation's own version index still points to the preceding release. Check out `8452f423459db66140f47a055ff5073d23055693` for both builds. From the Studio repository, use a clean checkout and install dependencies explicitly on first use.
 
 ```sh
 cargo +stable fetch --locked --manifest-path /absolute/path/to/leselang/hosts/registered/Cargo.toml
@@ -475,6 +584,47 @@ Every operation observes one frozen saved World. Reads after proposing still see
 NUL, invalid Unicode, extra fields, and reserved argument names are rejected. Fuel meters VM work, not a native-callback sandbox. Saved-state reads and final World rechecks are outside worker exchange timeout. Page offsets are unsigned 64-bit integers: SDK `bigint`, decimal strings on wire/reports, avoiding Number rounding. Exceeding scalar limits fails; values are never truncated before modification.
 
 Crystal Courtyard's menu/pause/restart composition adds ordinary author data, not new Studio commands, so it retains these signatures. Existing projected scalars such as paused-menu title use `property.read`/`propose_set`. [Real VM evidence](test-results/topdown-game-flow/README.md) covers new script lookup, grant rejection, zero-write preview, and single application through the original field publisher while preserving the other 13 binding slices. Lese edits author data; it does not issue in-game pause/restart input or run unmapped build tasks.
+
+## Create animation tracks
+
+In **Lese control → Animation creation**, start with the saved scene ID and review its registered document types and instance IDs. The independent `animation-create` scope leaves the default World catalog unchanged. Four reads use the saved World. The fifth operation requires `studio.animation.propose` and explicit proposal access. It prepares a review without changing files.
+
+| Operation | Arguments | Result |
+| --- | --- | --- |
+| `studio.animation.creation.summary` | `scene_object_id: string` | JSON string with World and scene revisions, document root, counts and any saved animation identity |
+| `studio.animation.creation.types.page` | `scene_object_id: string`, `offset: integer` | JSON rows of existing document types |
+| `studio.animation.creation.targets.page` | Same | JSON rows with instance ID, definition ID, name and source path |
+| `studio.animation.creation.tracks.page` | Same | JSON rows of saved tracks with ID, target, property, interpolation and key count |
+| `studio.animation.propose_create` | `scene_object_id`, `document_type`, `source_path`, `settings` as strings | One reviewed `animation.create` proposal for a scene without an animation |
+
+```lese
+fn main(scene: string, doc: string, path: string, settings: string) =
+  studio.animation.propose_create(scene_object_id: scene, document_type: doc, source_path: path, settings: settings)
+```
+
+Pass `settings` as a single UTF-8 JSON string of at most 4096 bytes. Substitute the actual saved instance IDs from the target page. Choose an existing document type and an unused path in the document root, for example `documents/animations/crystals.json` when that root is `documents`.
+
+```json
+{
+  "durationSeconds": 2,
+  "loop": true,
+  "tracks": [
+    { "instanceId": "<crystal 1 ID>", "property": "rotation2d", "endValue": 360 },
+    { "instanceId": "<crystal 2 ID>", "property": "rotation2d", "endValue": 360 }
+  ]
+}
+```
+
+The ordered list accepts 1–32 distinct instance/property pairs within the byte limit. Use numbers for `rotation2d` and `opacity`, and two numbers in an array for `offset2d` and `scale2d`. The host allocates track and document IDs. Check the JSON, scene and both reciprocal relationships before applying. This uses the same planner, Rust validation and three-file save as [first creation in the form](SCENE_ANIMATION.md#add-animation-to-a-scene-for-the-first-time).
+
+```sh
+node scripts/leselang.mjs --root "$project" --scope animation-create --catalog
+node scripts/leselang.mjs --root "$project" --scope animation-create \
+  --source "$script" --allow-proposals --expected-revision "$world_revision" \
+  --arg scene="$scene" --arg doc="$type" --arg path="$path" --arg settings="$settings"
+```
+
+The CLI emits an apply request for separate review. In the editor, explicitly approve the proposal once. A changed scene, missing grant or cancelled review blocks dispatch. When the outcome is unknown after dispatch, inspect the saved animation and its registrations before taking further action. Re-run the track page to confirm the order and targets. See [editor and native VM evidence](test-results/animation-first-tracks/README.md).
 
 <a id="动画目录与首次行为创建"></a>
 ## Animation catalogs and first behavior creation
@@ -687,7 +837,7 @@ In **Lese control**, choose **Menu editing (read-only)**. The console keeps a se
 
 Use `node scripts/leselang.mjs --root <workspace> --scope menu-edit --catalog` or `GET /api/leselang?scope=menu-edit`. A run uses `scope: "menu-edit"`, `expectedWorldId` and `expectedRevision`. The CLI reads the World identity at the selected root and accepts `--expected-revision`. These operations require `studio.world.read`. Omit `allowProposals`. The scope has no Apply operation.
 
-Every operation below has prefix `studio.behavior.creation.menu.` and starts with `scene_object_id` and `assembly_object_id`. Use the scene that owns the menu. All arguments are strings except the integer page offset.
+The four menu operations below have prefix `studio.behavior.creation.menu.` and start with `scene_object_id` and `assembly_object_id`. Use the scene that owns the menu. All arguments are strings except the integer page offset.
 
 | Operation | Remaining arguments | Result |
 | --- | --- | --- |
@@ -704,6 +854,219 @@ fn main(scene: string, assembly: string, parameters: string, player: string) =
 ```
 
 Pass the returned parameter string to the next edit at the same revision. Review the final fragment through the normal behavior workflow. Neither edit saves author data. Invalid members, incompatible modes, moves beyond either end, stale revisions and oversized results fail without a proposal. See the [editor and native worker checks](test-results/menu-recovery-order/README.md).
+
+### Edit a menu fragment
+
+Studio 0.4.3 has nine `menu-edit` operations. Four of them work with both new and already saved behaviors. Open **Lese control → Menu editing (read-only)**, choose a button example and load it. Replace the empty scene and assembly IDs with saved IDs. You can use a local parameter fragment or copy the current one from a binding. Each program requires `studio.world.read` and the current World revision. Omit `allowProposals`.
+
+All four calls start with the String arguments `scene_object_id`, `assembly_object_id`, `parameters` and `item_id`. The parameter string contains the full object, including its `display_mode` and the encoded `items_json` string. The result is the complete edited fragment. Each input and result string has a 4,096-byte limit.
+
+| Operation | More String arguments | Effect in the returned text |
+| --- | --- | --- |
+| `studio.behavior.menu.set_label` | `label` | Replace the selected label and preserve the other properties |
+| `studio.behavior.menu.append_action` | `label`, `command` | Append a new ID. Paused menus allow `resume` or `finish`. Scene menus allow `restart` with empty initial overrides or `finish` |
+| `studio.behavior.menu.move` | `direction` | Move the whole item one row `up` or `down` |
+| `studio.behavior.menu.remove` | None | Remove the selected item while keeping at least one |
+
+For a paused menu with an existing Exit button and no `resume` ID, try the following program.
+
+```lese
+fn main(scene: string, assembly: string, draft: string) =
+  studio.behavior.menu.append_action(
+    scene_object_id: scene, assembly_object_id: assembly, parameters: draft,
+    item_id: "resume", label: "Resume game", command: "resume")
+```
+
+Use the returned fragment for another operation at the same revision. The [button form](PROJECT_MENU.md#edit-button-text-and-actions) checks the same commands and saved members. The service rejects missing membership, repeated IDs, invalid mode, stale input and moves beyond an end. Opening a menu after its first save does not reopen creation authority. The caller owns its local draft and must use normal review and save. [See the editor, command-line and Rust VM checks](test-results/menu-buttons/README.md).
+
+### Edit retry and restart values
+
+Studio 0.4.3 provides `behavior-state` for the official Godot action retry and restart scripts. Open **Lese control → Retry and restart values (read-only)** or inspect the scope with `node scripts/leselang.mjs --root <workspace> --scope behavior-state --catalog`. Request the same catalog at `GET /api/leselang?scope=behavior-state`. Set `scope` to `behavior-state` and supply the current `expectedWorldId` and `expectedRevision` for every run. Omit `allowProposals` entirely.
+
+All four operations take two strings. `source_object_id` identifies the saved registered script. `parameters` is the caller's complete local parameter fragment for one binding. Only the saved World read grant `studio.world.read` is needed. The service checks the script revision against the two exact starters, allowing a leading BOM and uniform LF or CRLF. It does not infer a script from its filename or trust a path supplied by the program. These calls do not prove that the fragment is already bound in the saved document.
+
+| Operation | Additional string arguments | Returned string |
+| --- | --- | --- |
+| `studio.behavior.state_values.read` | None | Original decoded `state_values_json` text |
+| `studio.behavior.state_values.set` | `key`, `value_type`, `value` | Complete parameters after setting one key |
+| `studio.behavior.state_values.remove` | `key` | Complete parameters without this key, unchanged if absent |
+| `studio.behavior.state_values.replace` | `values_json` | Complete parameters with exactly the requested set of values |
+
+```lese
+fn main(script: string, draft: string) =
+  studio.behavior.state_values.set(
+    source_object_id: script, parameters: draft,
+    key: "health", value_type: "number", value: "3")
+```
+
+Use `number`, `boolean` or `string`. A boolean uses the literal text `true` or `false`. Use `{}` with `replace` to remove all overrides. Unchanged tokens, including escaped names and numeric spelling, remain intact. See [value limits](SCENE_BEHAVIORS.md#edit-retry-and-restart-values). The VM boundary also caps **each complete input or result string** at 4,096 UTF-8 bytes. A valid inner object can exceed this limit when embedded in a larger fragment.
+
+The worker can read a saved dependency and return text. Only the parent author workflow can review and save that text. A stale World, denied read, cancelled run or unrecognized starter yields no usable edit. Re-read the World after a source change. Use [menu-edit](#menu-edit-scope) for button commands. [Editor and worker evidence](test-results/behavior-state/README.md) covers both action variants.
+
+### Plan a saved checkpoint
+
+The checkpoint planner uses the same saved character recovery directory as the menu helpers. Use the scene containing the course, even if it already has a behavior list. The three inputs are saved UUID strings. Use the current World revision and the `studio.world.read` grant.
+
+```lese
+fn main(s: string, a: string, p: string) = studio.behavior.checkpoint.plan(scene_object_id: s, assembly_object_id: a, instance_id: p)
+```
+
+The JSON string contains a `viento-checkpoint-plan` v1 with World and revision, scene and instance, course binding, starter ID, `parameters.course_binding_id`, two input rows, `inputsReady` and the proposed profile. Each action reports `missing`, `shared` or `ready`. The profile binds game, assembly, slot, content version and two keys. Reload after a source, input map or World change. No eligible saved course or a conflicting owner yields no usable plan.
+
+This read requires the behavior reference service. It works independently of first-behavior creation. It grants no access to a player's files and cannot add bindings or start the game. Use [the editor](SECOND_2D_GAME.md#add-optional-checkpoint-saves) to review and save the binding. The separate [game-progress scope](GAME_PROGRESS.md#lese-read-scope) can inspect a slot only if the host binds it. [The acceptance record](test-results/checkpoint-progress/README.md) compares the downloaded profile with the Rust VM's result.
+
+## Select or unlink an assembly input map
+
+Use the **Assembly input map** console scope (`assembly-input`) with a saved, valid assembly. List the assemblies and maps first. Identify each by its registered UUID. An empty ID is an error. Unlinking requires its own operation.
+
+| Operation under `studio.assembly.input` | Inputs | Result |
+| --- | --- | --- |
+| `assemblies.page` | `offset` | Valid assembly IDs, paths, versions and titles in saved order |
+| `maps.page` | `offset` | Registered keyboard map IDs, paths and versions |
+| `summary` | `assembly_object_id` | Current map or null, entry scene and member count |
+| `preview` | `assembly_object_id`, `input_map_id` | Current and proposed identity, base revision, projected source digest and `impact` |
+| `preview_clear` | `assembly_object_id` | Same comparison with a null destination |
+| `changes.page` | `assembly_object_id`, `input_map_id`, `offset` | Changed actions and unresolved checkpoint shortcuts, with old and new keys |
+| `clear_changes.page` | `assembly_object_id`, `offset` | Same rows for unlinking |
+| `propose_set` | `assembly_object_id`, `input_map_id` | One review ID to link or switch the map |
+| `propose_clear` | `assembly_object_id` | One review ID to unlink and return to assembly v1 |
+
+The first seven operations use `studio.world.read`. Start paging at zero and advance by the number returned. Results are complete JSON strings within the VM scalar budget. The last two require the separate `studio.assembly.input.propose` grant. Changing the assembly, either map or the saved World invalidates previous approvals.
+
+```lese
+fn main(assembly_object_id: string, input_map_id: string) = studio.assembly.input.preview(assembly_object_id: assembly_object_id, input_map_id: input_map_id)
+```
+
+```sh
+node scripts/leselang.mjs --root "$workspace" --scope assembly-input \
+  --expected-revision "$world_revision" --source preview-link.lese \
+  --arg "assembly_object_id=$assembly_id" --arg "input_map_id=$map_id"
+```
+
+The preview's `impact` reports `rowCount`, `changeCount`, `removedCount`, `changedReferences`, `unexaminedBindings`, `checkpointBindings` and `checkpoint`. A still-missing or shared checkpoint action remains visible even when `changed` is false. Page by returned length until `rowCount` is reached. Hold the same expected World revision across calls. One page may stop early at the 4096-byte budget.
+
+```lese
+fn main(assembly_object_id: string, input_map_id: string) = studio.assembly.input.changes.page(assembly_object_id: assembly_object_id, input_map_id: input_map_id, offset: 0)
+```
+
+Each row has `name`, `before`, `after`, `previousStatus`, `status`, `references`, `exclusive` and `changed`. A shared checkpoint key adds `sharedKeys` with the physical `key`, first competing `action` in map order and the number of `additional` actions. Read all current users with `studio.input_map.uses.page` in the separate input-map scope. `changedReferences` counts direct uses of changed actions. One conflict disables **both** checkpoint controls. A complete plan reports `ready`, `blocked` or `not-used`. An incomplete plan reports `unavailable` with null reference counts. Unrecognized scripts stay outside the count.
+
+Use `propose_set` instead of `preview` for a proposal. Review the map paths, IDs, versions and both complete assembly sources. **Apply proposal** submits the ID once. The publisher uses the same versioned `assembly-save` as the [form](PROJECT_ASSEMBLY.md#change-a-saved-assembly-layout). The CLI with `--allow-proposals` returns `publisher: "project-build"` and the separate `assembly-save` request. CLI review does not apply it. Never send this request to World commands.
+
+The scope cannot change scene membership or entry, author input files, edit unsaved drafts, launch a build or run a game. A failed confirmation after dispatch requires reopening the saved assembly before taking another action. [Selection checks](test-results/assembly-input/README.md) · [Comparison, CLI and repair checks](test-results/assembly-input-impact/README.md)
+
+When a build warning selects a saved input map, use the [input-map console](#rebind-a-saved-input-key) to review one replacement. For a missing action, use [Add input action](#add-an-action-to-a-saved-layout). After a verified addition, key edit or complete assembly-map replacement, Studio reads back the saved source. A matching, clean repair session keeps **Review target again** for the original target. A later writer or changed draft prevents adoption. A confirmed save remains confirmed even if the display cannot refresh. Reopen the file before proposing anything else.
+
+## Create a keyboard input map
+
+The **input-map-create** scope starts from the saved project. In the console, choose **Create input map** and run the directory and key examples first. The map needs a new path under the returned document root and an existing document type. Choose the type from this project. A blank project may use `document` and a starter game may use `input`.
+
+| Operation under `studio.input_map` | Inputs | Result |
+| --- | --- | --- |
+| `creation.summary` | None | Saved World ID, revision, document root, type and key counts |
+| `creation.types.page` | `offset` | Document type records as JSON strings |
+| `creation.keys.page` | `offset` | Portable physical key names |
+| `creation.preview` | `document_type`, `source_path`, `actions_json` | Proposed identity, source digest, byte, action and binding counts and keys shared by multiple actions |
+| `propose_create` | Same three strings | One review ID for a new registered document |
+
+The first four operations require `studio.world.read`. Use unsigned offsets starting at zero and advance by the number of returned rows. Keep `actions_json` within the 4,096-byte string limit. Provide 1–64 actions with 1–16 distinct supported keys apiece. Actions may share a physical key. If the complete list is larger than the VM input budget, use the [input form](PROJECT_ASSEMBLY.md#project-keyboard-input-maps).
+
+```lese
+fn main(document_type: string, source_path: string, actions_json: string) = studio.input_map.creation.preview(document_type: document_type, source_path: source_path, actions_json: actions_json)
+```
+
+```sh
+node scripts/leselang.mjs --root "$workspace" --scope input-map-create \
+  --source preview.lese --expected-revision "$world_revision" \
+  --arg "document_type=$type" --arg "source_path=$documents/inputs/alternate.json" \
+  --arg 'actions_json=[{"name":"pause","keys":["KeyP"]},{"name":"restart_game","keys":["KeyT"]}]'
+```
+
+For a proposal, use `studio.input_map.propose_create` with the same arguments and opt in to `studio.input_map.creation.propose` (CLI `--allow-proposals`). The CLI returns a separate `object.create` request. In Studio, review the complete map, assigned document ID, registration path and record before **Apply proposal**. The host consumes the proposal once. Refresh after an uncertain outcome and check both paths before doing anything else.
+
+Creation leaves every assembly unchanged. To use the saved ID, [select the map in the assembly](PROJECT_ASSEMBLY.md#project-keyboard-input-maps) and save that assembly separately. Rebuild before testing. [Browser and keyboard checks](test-results/input-map-creation/README.md) cover both creation paths.
+
+## Add an action to a saved layout
+
+Use **Add input action** (`input-map-action`) with the registered UUID of a saved keyboard map. Each program uses one snapshot of the saved World. With `studio.world.read`, ask for a free key or inspect the effect of an explicit choice. The built-in examples accept the following arguments.
+
+| Operation under `studio.input_map.action` | String arguments | Outcome |
+| --- | --- | --- |
+| `suggest` | `object_id`, `action_name` | Map ID, source revision, action name, key and reason |
+| `preview` | Same plus `key` | Source identity, zero-based append index, new source revision and overlap information |
+| `propose_add` | Same as preview | One expiring review with the complete original and proposed source |
+
+```lese
+fn main(object_id: string, action_name: string) = studio.input_map.action.suggest(object_id: object_id, action_name: action_name)
+```
+
+The result is JSON in a string. A successful suggestion returns a physical key and a null reason. A null key means `already_present`, `no_free_key` or `map_full`. The last case includes the source byte limit. Suggestions prefer **S** for `save_checkpoint`, **C** for `continue_checkpoint`, then the first unused supported key. This checks the layout only. Review engine defaults and any direct script input separately.
+
+```lese
+fn main(object_id: string, action_name: string, key: string) = studio.input_map.action.preview(object_id: object_id, action_name: action_name, key: key)
+```
+
+Check `sharedActionCount` and `sharedWith` (first eight names in source order). If `checkpointOverlap` is true, choose a different key for the built-in checkpoint starter. Use [the key usage query](#rebind-a-saved-input-key) to page through all names. The full review lists every competing action. An explicit shared key is allowed in ordinary layouts.
+
+```lese
+fn main(object_id: string, action_name: string, key: string) = studio.input_map.action.propose_add(object_id: object_id, action_name: action_name, key: key)
+```
+
+Proposing requires a writable host, proposal opt-in and the separate `studio.input_map.action.propose` grant. The console applies only a reviewed proposal ID. The CLI with `--scope input-map-action --allow-proposals` returns an `input-action` publisher and an `applyRequest` containing project and source identities, both source revisions, action name and key. The host reconstructs one append under the ordinary document lock. Callers cannot supply replacement text, a path or a force flag. Existing actions, their key order and source spelling survive.
+
+A changed source or World requires a new inspection. After dispatch, a lost or inconsistent receipt leaves the outcome unconfirmed. Read the saved map before taking further action. Studio never repeats the write automatically. A verified addition from a clean diagnostic session can [return to the same assembly](PROJECT_ASSEMBLY.md#repair-a-missing-checkpoint-action). See the [editor and real VM check](test-results/input-action-add/README.md).
+
+## Add or remove a key on an existing action
+
+Choose **Action key bindings** (`input-map-bindings`) and identify the registered, saved map and its action. Use [Add input action](#add-an-action-to-a-saved-layout) for a missing action and [Rebind a saved input key](#rebind-a-saved-input-key) for a direct replacement. The controls below change one binding at a time.
+
+| Operation under `studio.input_map.binding` | String arguments | Result |
+| --- | --- | --- |
+| `inspect` | `object_id`, `action_name` | Saved identity, zero-based action index, ordered keys, `canRemove` and `remainingKeySlots` |
+| `preview_add`, `preview_remove` | Same plus `key` | Original and proposed lists, index of the changed key, overlap details and both source revisions |
+| `propose_add`, `propose_remove` | Same as preview | One expiring review containing both complete source versions |
+
+```lese
+fn main(object_id: string, action_name: string) = studio.input_map.binding.inspect(object_id: object_id, action_name: action_name)
+```
+
+For example, if `pause` uses `KeyP` and `KeyS`, check whether removing `KeyS` would let `save_checkpoint` use it exclusively.
+
+```lese
+fn main(object_id: string, action_name: string, key: string) = studio.input_map.binding.preview_remove(object_id: object_id, action_name: action_name, key: key)
+```
+
+Results are JSON strings. Compare `beforeKeys` with `keys`. `keyIndex` is zero-based. `sharedWith` lists up to eight other actions using this physical key. `sharedActionCount` gives the full count. A true `checkpointOverlap` means this key still conflicts with a checkpoint shortcut in the proposed layout. Run Build review to check other keys and active behaviors. The full review includes all competing owners.
+
+```lese
+fn main(object_id: string, action_name: string, key: string) = studio.input_map.binding.propose_remove(object_id: object_id, action_name: action_name, key: key)
+```
+
+The read and previews use `studio.world.read`. Proposals require opt-in, the binding publisher and `studio.input_map.binding.propose`. Map creation, action addition and replacement grants do not authorize these operations. The CLI with `--scope input-map-bindings --allow-proposals` returns the `input-binding` publisher with a typed `input-key-add` or `input-key-remove` request. Studio reconstructs the edit, checks the saved project, map and grant inside the document lock, and requires a matching receipt for the reviewed source. An expired or superseded proposal needs a new review. An unconfirmed application is never replayed.
+
+Duplicate keys, removal of an absent or sole key, unknown actions, more than 16 keys or a result above the input-map byte limit fail before publication. The [verified example](test-results/input-key-bindings/README.md) removes a conflict, reopens the result and adds a second continue key. It checks both keys in fresh game processes.
+
+## Rebind a saved input key
+
+Use the **input-map** scope when the action already exists and the player should use a different physical key. Save the source first. Choose the registered map ID, not the game assembly ID. In the [blank game](FIRST_2D_GAME.md#connect-the-input-map-and-project-assembly), the action is `restart_game`. The behavior and assembly continue to refer to the same action and map.
+
+| Operation under `studio.input_map` | Inputs | Result |
+| --- | --- | --- |
+| `actions.page` | `object_id`, `offset` | Action names in source order |
+| `keys` | `object_id`, `action_name` | Physical key names in binding order |
+| `uses.page` | `object_id`, `key`, `offset` | Actions using that key, including the current action if already bound |
+| `preview_rebind` | `object_id`, `action_name`, `old_key`, `new_key` | JSON with the replacement keys, source range, input and projected digests, field availability and shared-key summary |
+| `propose_rebind` | Same four strings | A proposal ID for one ordinary `property.set`, subject to a separate review and Apply |
+
+The first four require `studio.world.read`. Offsets are unsigned and start at zero. Advance by the returned count until the page is empty. Preview has no side effect. `mapped: false` means the editor can describe the change but the publisher cannot identify exactly one editable field. Use the [input-map editor](PROJECT_ASSEMBLY.md#replace-a-key) in that case. Preview lists up to eight other action names. Check `sharedActionCount` and use `uses.page` for the complete list. Sharing across actions is legal.
+
+```lese
+fn main(object_id: string) = studio.input_map.preview_rebind(object_id: object_id, action_name: "restart_game", old_key: "KeyR", new_key: "KeyT")
+```
+
+Run this program with `--root "$workspace" --scope input-map --source preview.lese --arg "object_id=$map_id"`. To request a proposal, change the operation to `propose_rebind` and explicitly allow proposals (`studio.input_map.propose`, CLI `--allow-proposals`). The CLI returns a review request without changing the file. In Studio, inspect the action, keys, conflicts, source position and revisions before applying. A changed World invalidates the proposal. A lost or contradictory receipt has an unknown outcome. Reload and inspect saved state before considering a new proposal. Studio does not retry the original approval.
+
+The host checks the registered map, original key token, field identity, source revision and projected digest against the ordinary World command. Revision checks cover the World, object and source. Replacing the only key, or one of 16, works without an invalid intermediate map. Replacements cannot repeat a key in the same action. This scope cannot rename actions, change key counts, create a document, edit an assembly or start a build. The default World registry is unchanged. See the [editor and runtime checks](test-results/input-rebind/README.md).
 
 ## First physics creation
 
@@ -820,7 +1183,7 @@ Catalog retains SDK `operations`, `world`, `canPropose`, and budgets, and adds:
 
 | Metadata | Meaning |
 | --- | --- |
-| `runtime` | Required `id`, `profile: lese.operations`, `available`; optional carrier `protocolVersion`/`reason`; default `native-worker`, no local paths |
+| `runtime` | Required `id`, `profile: lese.operations`, `available`. Optional `protocolVersion`, `sdkVersion` and `reason`. The default adapter is `native-worker` and omits local paths. |
 | `control.operations` | `name`, `effect: read/pure/propose`, availability/reasons; only proposal operations name their existing World command |
 | `control.proposals` | Explicit opt-in, one per program, `programApply: false` |
 | `control.apply` | ID-only explicit single dispatch; unknown outcome requires refresh/verification |
@@ -838,27 +1201,37 @@ The execution-boundary change included in 0.3.3 passed [130 targeted tests](test
 <a id="wasm-接入的实际边界"></a>
 ### WASM compatibility boundary
 
-Upstream 0.2.4 revision `6de947fbf8558206babe231a6a9858ecbd407575` has a WASM path; see its [SDK guide](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/docs/javascript-sdk.md), [transport](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/packages/javascript/src/wasm/index.ts), and [Rust entry](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/hosts/wasm/src/lib.rs). These are pinned-reference facts, not a claim about later upstream releases.
+The [SDK source](https://github.com/Team-silvortex/leselang/blob/8452f423459db66140f47a055ff5073d23055693/packages/javascript/src/wasm/index.ts) includes a WebAssembly transport. Studio loads only the Node operation host. The [vendored SDK](../scripts/vendor/leselang/README.md) includes 39 unmodified runtime modules, the MIT license and input/output hashes. TypeScript 5.9.3 builds the SDK. It adds no npm runtime dependency.
 
-| Boundary | Studio pin | Referenced upstream WASM |
+| Boundary | Active Studio adapter | SDK WebAssembly entry |
 | --- | --- | --- |
-| Profile/start | `lese.operations`, worker 4 | `javascript.registered`, registered3 / start schema 3 |
-| Host entry | `createNodeOperationHost`, typed operation registry | `createWasmTransport(module, { semantics })`, registered task semantics |
-| Browser | VM not currently executed there | JSPI: `WebAssembly.Suspending` / `WebAssembly.promising` |
+| Contract | `lese.operations` on worker protocol 4 | Registered tasks with start schema 3 |
+| Host entry | `createNodeOperationHost` with the typed operation registry | `createWasmTransport(module, { semantics })` |
+| Execution | External Rust compiler and VM | Requires a separately built registered module and browser JSPI |
 
-WASM support therefore is not a drop-in replacement for the pinned SDK/contract. No new upstream artifacts are imported. A new trusted carrier must adapt operation semantics, async callbacks, budgets/cancel, and result validation, then compare the same author tasks with native execution. JSPI, module loading, and mobile WebViews need separate acceptance and unavailable states.
+Studio does not bundle or run a Lese WebAssembly VM. Its separate Rust editing core already uses WebAssembly. A future Lese transport needs equivalent operation semantics, cancellation, budgets, grant checks and verified results on each supported host.
 
-`scripts/vendor/leselang/` contains the pinned official TypeScript SDK compiled with locked **TypeScript 5.9.3**, preserving **27 generated runtime JS modules** without new npm runtime dependencies. Do not hand-edit vendor output. Its MIT license and input/output hashes/commands are in `LICENSE`/`provenance.json`. Pinned project version 0.2.3 and crate/SDK manifest0.1.0 are distinct. Linux native verification does not cover Windows/macOS installation, Android, native-GUI migration, or complete agents.
+### Diagnose a Lese program
+
+Run a draft from **Lese control**. With the worker in the pinned cache, the Node adapter requests compiler diagnostics v2. For an unknown operation or a type mismatch, the console selects the affected source range and keeps the draft. The same error in CLI or HTTP retains the `leselang_execution_failed` envelope. Its first diagnostic gives a half-open `span` in UTF-8 bytes and a half-open `utf16` range in code units. Both start at zero. Parser and control limits may provide a reason without a source range. Replacing a draft or cancelling a run retires its selection.
+
+A manually specified worker keeps the original protocol 4 request because its release is unknown. There is no retry with another worker. A compile failure publishes no proposal. See the [Linux verification](test-results/leselang-0.5.1/README.md) for the control panel, saved-source conflict and worker evidence.
 
 <a id="ai-助手的渐进接入"></a>
 ## Incremental assistant integration
 
-The existing-behavior [script continuation](SCENE_BEHAVIORS.md#create-a-script-and-return-to-an-existing-behavior-draft) retains unsaved source/form state while using ordinary script saving and explicit return. This is an in-memory GUI coordination change, not a new domain operation or DOM-facing Lese command. The same 16 typed signatures, grants, saved-state revisions, and authoritative field/property publishers remain unchanged. Existing-behavior editing and script creation are still explicit control gaps in the coverage table; the new GUI route does not claim to map them. Ordinary workflow validation is recorded in [its dedicated evidence](test-results/scene-existing-script-return/README.md).
+The [field suggestion harness](LESE_HARNESS.md#typed-operations-and-permissions) creates a separate `property-draft` registry with three basic operations and one optional read. The HTTP editor and CLI share the same local inspector. The driver receives a bounded action card. Only an explicit author action can take a suggestion into the active draft. The [local checks](test-results/lese-harness/README.md) cover revision changes and manual intervention across requests.
+
+For the [single-field author workflow](LESE_HARNESS.md#edit-a-title-a-description-or-a-switch), the card describes the two valid boolean strings. A rejected manual program can be corrected locally with fresh grants. The same `studio.draft.replace` signature covers text, numbers and switches. Reset, restore and undo belong to the editor. The model receives no inverse command, save authority or new operation. [The browser run](test-results/lese-harness/authoring.md) checks the boundary with the local Rust worker.
+
+Ordinary `property.set` proposals now compare the apply response with the reviewed command and re-read the same saved field. An uncertain result consumes the ID. Do a new saved-World read before deciding how to proceed.
+
+The existing-behavior [script continuation](SCENE_BEHAVIORS.md#create-a-script-and-return-to-an-existing-behavior-draft) retains unsaved source/form state while using ordinary script saving and explicit return. This is an in-memory GUI coordination change, not a new domain operation or DOM-facing Lese command. That slice preserved its original 16 signatures, grants, saved-state revisions and field publishers. Existing-behavior editing and script creation are still explicit control gaps in the coverage table; the new GUI route does not claim to map them. Ordinary workflow validation is recorded in [its dedicated evidence](test-results/scene-existing-script-return/README.md).
 
 
 The [assembly and input-map workflow](PROJECT_ASSEMBLY.md#create-an-input-map-and-return-to-an-assembly-draft) keeps the return ticket and both drafts in Studio. The return panel receives an editor token and readiness flags. Saving the map and saving the assembly remain separate author decisions. These local steps introduce no new Lese operation, grant or publisher. The [round-trip checks](test-results/editor-input-map/README.md) exercise the existing Rust VM against the saved file.
 
-Lese can discover an ordinarily saved map through `studio.objects.page`, inspect its registered identity/source revision with `studio.object.summary`, and locate `/actions` with `studio.object.source_location`. Those are saved-state observations, not input-map creation or assembly editing. The real Rust VM comparison checks those identities and ranges after ordinary document Save and keeps existing menu pure-fill behavior separate. Input-map/assembly publishers remain incomplete control mappings; this continuation does not claim a fully automated author task. See [scoped evidence](test-results/assembly-input-map-return/README.md).
+Lese can discover an ordinarily saved map through `studio.objects.page`, inspect its registered identity/source revision with `studio.object.summary`, and locate `/actions` with `studio.object.source_location`. These calls observe saved state. The [creation scope](#create-a-keyboard-input-map) can independently propose a new registered map. The real Rust VM comparison checks those identities and ranges after ordinary document Save and keeps existing menu pure-fill behavior separate. The separate [input-map scope](#rebind-a-saved-input-key) adds one reviewed replacement for an existing key. [Assembly map selection](#select-or-unlink-an-assembly-input-map) works on a valid saved assembly. The open assembly draft and return ticket remain local. See [scoped evidence](test-results/assembly-input-map-return/README.md).
 
 The eventual assistant should complete inspectable author tasks through these domain services. The console has no model or chat yet. Add context/diagnostics first, then a small reviewed task, task state/cancel/results, and finally an explicit trusted session policy for automation. Models cannot grant themselves permission or replay unknown writes. Dialog, provider, VM carrier, and domain services stay separate. Future ns-nova replaces host implementation while retaining task semantics, IDs, revisions, grants, and results; HTTP routes and JS object layouts are not permanent contracts. WASM does not require every feature to be mapped first.
 

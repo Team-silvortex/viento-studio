@@ -3,7 +3,7 @@ import { createError } from '../../engine/service-error.mjs';
 import { createDocumentStore } from '../../engine/document-store.mjs';
 import { getCreatePathError, API_ERRORS } from '../../engine/document-contract.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
 

@@ -67,7 +67,7 @@ export function createProjectAssemblyPlan(observed, targetRef) {
   const input = checked.value.schemaVersion === 2 ? source.documents.find(item => item.record?.id === checked.value.inputMapId) : null;
   if (input) capabilities.add('project.input-map');
   const inputDocument = input ? inspectProjectInputMap(input.content) : null;
-  const suggestions = inspectProjectInputActionReferences(scenes, inputDocument, source.documents);
+  const suggestions = inspectProjectInputActionReferences(scenes, inputDocument, source.documents, input);
   return { ok: true, plan: { format: 'viento-build-plan', schemaVersion: input ? 2 : 1, kind: 'project',
     projectId: source.workspace.id, worldId: projection.world.id, worldRevision: projection.world.revision,
     assembly: { objectId: document.record.id, sourcePath: document.sourcePath, sourceRevision: document.sourceRevision, title: checked.value.title },

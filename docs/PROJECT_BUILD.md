@@ -4,7 +4,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 
 This experimental workflow builds **saved Scene2D or project assemblies** in the Linux local editing host. See [Status](STATUS.md), [Project workflow](PROJECT_WORKFLOW.md), and [2D feature mapping](FUNCTION_MAPPING_2D.md).
 
-Godot delivery is a generated project requiring compatible Godot; Bevy data needs its trusted runtime, and Bevy Rust needs the configured toolchain/cache. None is a standalone game installer. Static preview and actual engine execution are separate capabilities.
+**Deliver project** exports generated source. Its recipient needs compatible Godot, a trusted Bevy data runtime or the configured Bevy Rust toolchain and cache. For a verified Godot assembly, Studio 0.4.3 also offers **View project details → [Export Linux game](LINUX_PLAYER.md)**. This separate ZIP includes a runtime for Linux x86_64 and uses session-only progress. Static preview and actual engine execution remain separate capabilities.
 
 For a project already authored in Godot, [open its project.godot file](GODOT_PROJECT_PREVIEW.md) from the Linux Library. Follow errors between drafts, find occurrences across files, review a batch and rerun a disposable copy. A confirmed save writes the reviewed files to the selected project.
 
@@ -197,13 +197,17 @@ To share the selected JSON as a reading copy, use [World document export](OBJECT
 <a id="运行记录与留存"></a>
 ## Runtime records and retention
 
-For a Godot assembly, **Window** in the editor or `--window --interactive` on the CLI can now run past 1 MiB of cumulative output. The [run log](BACKEND_MIDDLEWARE.md#interactive-project-output) retains up to 1 MiB across both pipes, including earlier errors. Excessive bursts can still stop the process. The editor's five-minute window timeout and gameplay budgets still apply. If a frozen build reports `runtime_adapter_changed`, regenerate it from the saved project.
+To verify a checkpoint across launches, use [Playtest with saves](EDITOR_PROGRESS.md). Select a compatible JSON profile and review a Studio slot before each run. Ordinary preview and Extended playtest keep that slot closed.
+
+For a longer interactive session with repeated restarts, select a Godot assembly, build it and choose [Extended playtest](PROJECT_PLAYTEST.md). The CLI equivalent is `--command run --build "$BUILD_DIRECTORY" --godot "$VIENTO_GODOT_BIN" --playtest`. It records periodic observations and final counts for up to 45 minutes. Use the ordinary modes below for full event inspection and verification cases.
+
+For a Godot assembly, **Window preview** in the editor or `--window --interactive` on the CLI can now run past 1 MiB of cumulative output. The [run log](BACKEND_MIDDLEWARE.md#interactive-project-output) retains up to 1 MiB across both pipes, including earlier errors. Excessive bursts can still stop the process. The editor's five-minute window timeout and gameplay budgets still apply. If a frozen build reports `runtime_adapter_changed`, regenerate it from the saved project.
 
 The UI keeps the latest 32,768 UTF-16 log units and 128 raw event summaries with total, retained and removed counts. Cropping avoids splitting surrogate pairs. Removing older detail preserves the execution outcome and the effects of admitted events.
 
-Interactive project sessions (`smoke:false`) retain 128 raw frames plus `eventRetention`/independent `lifecycle`; bounded smoke/replay retains complete records within 4096 frames. Pure readers default to4096 but hosts may choose smaller windows. Current callbacks still receive every newly admitted frame. Semantic state/event/audio/animation/causal ledgers do not disappear with raw tails. Suite transitions clear the previous case's detail, preserving removal counts. Legacy hosts without retention metadata make no completeness claim.
+Ordinary interactive project sessions (`smoke:false` without `--playtest`) retain 128 raw frames plus `eventRetention`/independent `lifecycle`; bounded smoke/replay retains complete records within 4096 frames. Pure readers default to4096 but hosts may choose smaller windows. Current callbacks still receive every newly admitted frame. Semantic state/event/audio/animation/causal ledgers do not disappear with raw tails. Suite transitions clear the previous case's detail, preserving removal counts. Legacy hosts without retention metadata make no completeness claim.
 
-Godot project session/task interfaces also expose:
+Ordinary Godot project sessions expose the following observations.
 
 | View | Meaning and retention |
 | --- | --- |
@@ -216,7 +220,7 @@ Godot project session/task interfaces also expose:
 
 Cancellation/notification failure keeps the last valid incomplete snapshot. `pending` means insufficient outcome evidence; a callback may already have executed. Do not infer cancellation/non-execution or invent discarded results. Removed frame positions are not reconstructed from older anchors. Event positions have a separate read-only UI tied to the frozen task/backend. See [Middleware observation contracts](BACKEND_MIDDLEWARE.md).
 
-These are bounded-session facilities, not unrestricted continuous running. Cumulative limits still include128 event publications,1024 state changes,256 audio commands,256 animation commands,64 visits, plus frames/output/time. Shared budget accounting does not reset business IDs, queues, or causal ledgers. Historical validation counts remain in their respective reports.
+The finite modes retain cumulative limits of 128 event publications, 1,024 state changes, 256 audio commands, 256 animation commands and 64 visits, plus frame, output and time limits. Shared budget accounting does not reset business IDs, queues, or causal ledgers. Historical validation counts remain in their respective reports.
 
 <a id="从内置编辑到工程交付"></a>
 ## From authoring to generated delivery
@@ -467,7 +471,7 @@ For **new Godot assemblies**, [project generator](../scripts/backends/godot4-pro
 | Other whole-scene animation | 7 | 8 | 0.16.0 |
 | No animation | 4 | 5 | 0.11.0 |
 
-Source 0.4.2 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
+Source 0.4.3 uses execution descriptor **0.50.0**. New assemblies wrap the content-selected inner layers with a dormant progress port. The application, single-scene output and business protocols have independent versions.
 
 | Layer | Purpose / admission |
 | --- | --- |

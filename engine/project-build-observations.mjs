@@ -1,6 +1,7 @@
 // A retained build can survive catalog changes. Bind each result to the
 // accepted backend, selected object, build and immutable input snapshot at
 // the time of use. Only the caller knows which IDs it has already revoked.
+import { capturePlaytestTask } from './project-playtest-task.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 import { canExecuteBackend } from './backend-capabilities.mjs';
 import { projectRuntimeExact, projectRuntimeUuid } from './project-runtime-contracts.mjs';
@@ -40,6 +41,22 @@ function matchedRun(scope, allowSuite = false) {
   const project = projectTarget(status, targetId);
   if (project && (job.targetKind !== 'project' || build.targetKind !== 'project')) return null;
   return { job, build, project };
+}
+
+export function matchedPlaytest(scope) {
+  const run = matchedRun(scope);
+  if (!run?.project || run.job.mode !== 'playtest' || run.job.targetId !== scope.targetId
+    || !canExecuteBackend(scope.status.backend, 'windowPreview', scope.status.platform)) return null;
+  if (!run.job.playtest) return null;
+  // The panel and the typed control surface consume the same primitive
+  // counters. Only the editor resolves a title from the matching build.
+  try {
+    const playtest = capturePlaytestTask(run.job);
+    if (!playtest) return null;
+    const scene = run.build.scenes?.find(member => member.sceneId === playtest.sceneId);
+    if (playtest.sceneId !== null && !scene) return null;
+    return { playtest, title: scene?.title ?? '' };
+  } catch { return null; }
 }
 
 export function physicsReplayJob(scope) {

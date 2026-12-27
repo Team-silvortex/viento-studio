@@ -1,11 +1,11 @@
 // Use the actual editor and Settings dialog. The first two attempts use
 // staged responses for both catalog URLs. The server supplies the recovered index.
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
-import { spawn } from 'node:child_process';
+import { launchEditorBrowser } from './helpers/editor-browser.mjs';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { serve, write } from './helpers.mjs';
@@ -36,49 +36,13 @@ async function workspace() {
 }
 
 async function launch() {
-  const profile = path.join(temporary, 'profile');
-  const chrome = spawn(process.argv[2] || process.env.VIENTO_CHROME_BIN || '/usr/bin/google-chrome', [
-    '--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-    '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1440,1080', 'about:blank',
-  ], { stdio: 'ignore' });
-  await once(chrome, 'spawn');
-  fixture.after(async () => {
-    if (chrome.exitCode !== null || chrome.signalCode !== null) return;
-    const exited = once(chrome, 'exit'); chrome.kill(); await exited;
+  const { call, evaluate, paused } = await launchEditorBrowser({
+    profile: path.join(temporary, 'profile'), fixture, report, height: 1080,
+    request({ request }) {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) report.writes.push(new URL(request.url).pathname);
+    },
   });
-  let port;
-  await wait(async () => {
-    port = (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0];
-    return !!port;
-  }, 'Chrome');
-  const pages = await fetch('http://127.0.0.1:' + port + '/json/list').then(r => r.json());
-  const socket = new WebSocket(pages.find(page => page.type === 'page').webSocketDebuggerUrl);
-  await once(socket, 'open');
-  fixture.after(() => socket.close());
-  const pending = new Map(), requests = [];
-  let next = 0;
-  const call = (method, params = {}) => new Promise((resolve, reject) => {
-    const id = ++next;
-    pending.set(id, { resolve, reject });
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-  socket.addEventListener('message', event => {
-    const { id, result, error, method, params } = JSON.parse(event.data);
-    if (id) {
-      const task = pending.get(id); pending.delete(id);
-      if (error) task.reject(Error(error.message)); else task.resolve(result);
-    } else if (method === 'Runtime.exceptionThrown') report.errors.push(params.exceptionDetails);
-    else if (method === 'Fetch.requestPaused') requests.push(params);
-    else if (method === 'Network.requestWillBeSent' && !['GET', 'HEAD', 'OPTIONS'].includes(params.request.method)) report.writes.push(new URL(params.request.url).pathname);
-  });
-  await call('Page.enable'); await call('Runtime.enable'); await call('Network.enable');
-  report.browser = (await call('Browser.getVersion')).product;
-  const evaluate = async expression => {
-    const reply = await call('Runtime.evaluate', { expression: '(async () => (' + expression + '))()', awaitPromise: true, returnByValue: true });
-    if (reply.exceptionDetails) throw Error(JSON.stringify(reply.exceptionDetails));
-    return reply.result.value;
-  };
-  return { call, evaluate, requests };
+  return { call, evaluate, requests: paused };
 }
 
 async function exercise({ call, evaluate, requests }, base) {
@@ -190,14 +154,14 @@ async function exercise({ call, evaluate, requests }, base) {
 }
 
 async function inputs() {
-  const sources = ['scripts/tests/editor-diagnostics-smoke.mjs', 'scripts/tests/helpers.mjs',
+  const sources = ['scripts/tests/editor-diagnostics-smoke.mjs', 'scripts/tests/helpers.mjs', 'scripts/tests/helpers/editor-browser.mjs',
     'scripts/tests/helpers/world-build-browser.mjs', 'web/index.html', 'web/app.js', 'web/i18n/index.js', 'web/i18n/settings.js', 'web/i18n/en.js', 'web/i18n/ja.js'];
   for (const dir of ['web/modules', 'engine']) {
     for (const file of (await fs.readdir(path.join(app, dir))).sort()) {
       if (/^(?:app-)?(?:doc-service\.|services\.|diagnostic|request-|index-|document-|editor-|runtime|state\.|helpers\.|catalog-)/.test(file)) sources.push(dir + '/' + file);
     }
   }
-  return Object.fromEntries(await Promise.all(sources.map(async file => [file, transactionHash(await fs.readFile(path.join(app, file)))])));
+  return browserSourceHashes('editor', sources, transactionHash);
 }
 
 try {

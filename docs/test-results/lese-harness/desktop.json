@@ -1,0 +1,182 @@
+{
+  "format": "viento-field-desktop-evidence",
+  "schemaVersion": 1,
+  "observedAt": "2026-12-27",
+  "platform": "Linux x86_64",
+  "sourceVersion": "0.4.2 working tree",
+  "installed": false,
+  "remoteModel": false,
+  "workerVersion": "0.5.1",
+  "authorFiles": 10,
+  "staged": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1455,
+    "bytes": 15072034,
+    "manifestSha256": "1dfe111b57a97f25811e31cf74cc34c0e508a277db3617c491d4ce2986fd3e1f",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "actions": {
+    "manualSave": {
+      "format": "viento-field-desktop-check",
+      "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+      "actions": [
+        "import",
+        "select 100",
+        "scope",
+        "observe",
+        "verify",
+        "take",
+        "preview",
+        "apply",
+        "release",
+        "select 125",
+        "reopen",
+        "release"
+      ],
+      "host": "0505295061883c0e2a7d58248e469ff5a04f4fe80e8c5c08f47a31647b77337f",
+      "driver": "deca3fef16ba285d8e8a30af078a8b420f2e2e7f82f5ed7404808550672f87b4",
+      "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "source": {
+        "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+      },
+      "visibleStatus": "Property saved.",
+      "changed": [
+        "documents/characters/traveler.md"
+      ],
+      "exit": 0,
+      "receiptSha256": "187554aeb0760749bc374f7a25d8837fd1d3a939a7262735f2685e09baa67e2f",
+      "logSha256": "1e992938f7312c2eefcebcf47fe39cd635c708b0ce8c32ca41113f8af792ba32",
+      "screensSha256": {
+        "field": "8fcd08db0f91609933cf323ef46f7f43f84c986bfc9e9364fbf9bf455e392a98",
+        "request": "cbefc0b08882a80fb4cc19b6c4f15b57b168ca3ae971171f533800a2f0e0853b",
+        "readback": "d490cdd47590811afde905bbc673e2db515818448c66a8e8e0f7427b2c540ad9",
+        "review": "7643e70c050ec3a289bdd836c96f37f11b807e77785b52803a16ec00016b0fa6",
+        "taken": "cc9419287c93a32c6db7fe7b43f47b72fc1742de55066ee22beb3b2cab0d610c",
+        "preview": "4378fb0e638283809a078a7e4905375c0630f71a41cedc2db6a3de8ef5760dc9",
+        "status": "5a3a20922bee10e882064f53b32f115b6a40d24cf4e012937786b90494900c71",
+        "saved": "668e71513be8a497a107b56a7286037916624f9677fbabaf72cba0223fecdf52",
+        "reopen": "42ba3b1d53232b6e5f80da874273429db429e41147cab5e762714f3d4ff4d036"
+      },
+      "filesIncludingSessionLock": 11
+    },
+    "freshProcess": {
+      "format": "viento-field-desktop-check",
+      "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+      "actions": [
+        "select 125",
+        "fresh process",
+        "cancel",
+        "review 150",
+        "takeover 137",
+        "preview 137",
+        "edit 139 invalidated preview",
+        "no resurrection",
+        "release"
+      ],
+      "host": "0505295061883c0e2a7d58248e469ff5a04f4fe80e8c5c08f47a31647b77337f",
+      "driver": "45435f102f0ef06854defe3fc6e515da3bd04caae77edaafb8ea09c3113f8eb8",
+      "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "source": {
+        "before": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+        "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+      },
+      "changed": [],
+      "exit": 0,
+      "receiptSha256": "a6bddaa74fc8450bf64e2ea1198170afb463d5afca4dd51853ae6177073e71af",
+      "logSha256": "6740917ed000917fc9a4745dd673dd359beecbfe42e1c316c9489f36618de5db",
+      "screensSha256": {
+        "cold": "8afc3e0cd83cdf2ed41e9ac75cebb546d75f9b79bae15191b90daa7810c86119",
+        "human": "0e887f4b740ea798af6192d693166e32e3f9c26408f4cb4a91074feacb2f6efc",
+        "human-preview": "b83be00851f5adb84b89ee98dee3fd39c140fe03a0bfcdc7912635ff7d8ae65a",
+        "reset": "a09b43eda81df531273c2839f6b7b26cd41711016551fc1650b15a7c5bc33050"
+      }
+    },
+    "externalEdits": {
+      "format": "viento-field-desktop-check",
+      "archive": "0fc6ea1a939025c8c1b2148f110cdac0c02c291e54b992433a076df1c6b56c65",
+      "actions": [
+        "import",
+        "select 100",
+        "one repair",
+        "review after correction",
+        "external 109",
+        "stale adoption refused",
+        "reselected 109 and previewed 134",
+        "external 111",
+        "stale publish refused and draft retained",
+        "recheck did not overwrite",
+        "declined discard kept 134",
+        "latest 111 visible after discarding trial draft",
+        "release"
+      ],
+      "host": "0505295061883c0e2a7d58248e469ff5a04f4fe80e8c5c08f47a31647b77337f",
+      "driver": "bd3136218c59a54919e4334b583d37eefca5bb0a98691b117caecea333a18302",
+      "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "source": {
+        "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+        "after": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af"
+      },
+      "external": "f7e43b6fb09173a9cfb8e405bd86d7483fcf8b8a42b981f3a22ada29ed1aa0ab",
+      "latest": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af",
+      "changedByStudio": [],
+      "exit": 0,
+      "receiptSha256": "754a893da3b0195e3b217a2bab08468b548d141a855e9fe2d73c720fecbf4116",
+      "logSha256": "8d9ffb3a694ea8a881f11c011c1f7d6c92f43888e07727ce04c277e50cfd1c5d",
+      "screensSha256": {
+        "field": "8fcd08db0f91609933cf323ef46f7f43f84c986bfc9e9364fbf9bf455e392a98",
+        "compiler": "bcf4b21409b49b680d0ee0018311bab8eb4b0d6462a7e2dab17708c20d6a65fc",
+        "corrected": "fee8c3b90342816670b3b0c98621733fb06663b933583cf18778e7acfefa5774",
+        "stale": "c0f0f40b462109f61b870a690a39cee3422c6ef18762d74d8c5e640e68ebc650",
+        "conflict": "a2b8482b133a22b2a1b930cf2711dd781af58b0fba901af1e72743caad1b9667",
+        "rechecked": "2fdc866197ded527e79b29d60801c2e8ffda55448160cab17645495cdf882f32"
+      },
+      "filesIncludingSessionLock": 11
+    }
+  },
+  "screenshots": {
+    "desktop-review.png": "7643e70c050ec3a289bdd836c96f37f11b807e77785b52803a16ec00016b0fa6",
+    "desktop-conflict.png": "a2b8482b133a22b2a1b930cf2711dd781af58b0fba901af1e72743caad1b9667",
+    "desktop-saved.png": "5a3a20922bee10e882064f53b32f115b6a40d24cf4e012937786b90494900c71"
+  },
+  "incompleteDriverAttempts": [
+    {
+      "step": "disclosure action",
+      "logSha256": "bd3cb15d8845d8b9e185d128361c0e42ca59a1611bfd610aa94c237d64e8e85f"
+    },
+    {
+      "step": "round indicator",
+      "logSha256": "9f650ad365dd1594a4b69c7b4401c83168c2c5b633d35f8730a0949fc22451dc"
+    },
+    {
+      "step": "saved status",
+      "logSha256": "24e7ec3ac00d05badceac9ab90f453c2bbe9dc0e92b765ce991b3f183c0592f8"
+    },
+    {
+      "step": "trial script syntax before launch",
+      "logSha256": "b6b9f336f918d8dd124f76abbd174ec1a7371ca129f110dbb9d216c5c3e7ea21"
+    },
+    {
+      "step": "saved status",
+      "logSha256": "efddb30aec5c3d726a7c975b217a90569a5118ef179be2560d63ad3ed0f4af57"
+    },
+    {
+      "step": "synchronous discard prompt",
+      "logSha256": "251701db6528a2bd530c07380f96efe7704f3af30493d5c1cec3ba613d5a1f75"
+    },
+    {
+      "step": "collapsed panel after preview",
+      "logSha256": "a9808ec41b011b1d68aa36965d855d23014ad70e37c14002accbdafed2963c18"
+    }
+  ]
+}

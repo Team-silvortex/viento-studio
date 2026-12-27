@@ -1,4 +1,5 @@
 import { createStudioComposition } from '../../engine/studio-composition.mjs';
+import { createPropertyDraftPort } from '../../engine/leselang-property-port.mjs';
 
 function capturePorts(ports, name) {
   const captured = { ...ports[name] };
@@ -116,15 +117,27 @@ export function createStudioAssembly(bindings) {
       mount('sceneAnimation');
       mount('sceneAudio');
       const sceneAuthorTools = own(setupSceneAuthorTools?.()) ?? null;
-      const world = mount('world', { ...injected.world, sceneAuthorTools });
+      const { requestModel, ...controlPorts } = injected.leselang ?? {};
+      const propertyDraft = active('leselang') && createPropertyDraftPort({
+        enabled: composition.propertyDraftAvailable, getContext: controlPorts.getContext,
+        request: controlPorts.request, requestModel,
+      });
+      const world = mount('world', { ...injected.world, sceneAuthorTools, ...(propertyDraft ? { propertyDraft } : {}) });
       const leselang = mount('leselang', {
-        ...injected.leselang,
+        ...controlPorts,
         getContext() {
           const context = injected.leselang?.getContext?.() || {};
           return { ...context, available: context.available === true && composition.leselangAvailable() };
         },
       });
       const buildPorts = { ...injected.build, sceneAuthorTools };
+      if (inputMap?.openMissing && mapPorts.suggestMissing && buildPorts.connectRepair) {
+        const connect = buildPorts.connectRepair;
+        buildPorts.connectRepair = openReview => connect(openReview, Object.freeze({
+          suggest: mapPorts.suggestMissing, open: inputMap.openMissing,
+          suggestRemoval: mapPorts.suggestRemoval, openRemoval: inputMap.openRemoval,
+        }));
+      }
       delete buildPorts.requestScriptCreation;
       delete buildPorts.requestInputMapCreation;
       if (mapReturn) buildPorts.requestInputMapCreation = () => mapReturn.request();
@@ -143,6 +156,7 @@ export function createStudioAssembly(bindings) {
         scriptCreation, editing, usageReader, behaviorEditor, controllers.get('sceneAudio'),
         controllers.get('scenePhysics2D'), controllers.get('sceneAnimation'), media, ...sceneViews];
       function refreshMedia() {
+        world?.refreshEntry?.();
         for (const view of refreshable) view?.refresh?.();
       }
 

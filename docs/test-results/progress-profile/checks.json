@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-27",
+  "sourceChanges": {
+    "engine/game-progress.mjs": {
+      "before": "9f66b6b732137bac8b8c1d55f0426a1622280f0d1f3b6ff0f4ccabd8e4ec1022",
+      "after": "07da0f72e65dd0760ba06d89b269ef3d7ab9fc3c692bd5d3122b1ead743f19f7"
+    },
+    "engine/leselang-control-manifest.mjs": {
+      "before": "85b0427019c9cab3ff67758cdc5050fd18c4f0f92af65a32e666ee4eddcc7db6",
+      "after": "727c9c97fe37a9e05707c0010ae9d1075de0d57608c4c8ec1fee1e6baa33e3e3"
+    },
+    "engine/leselang-control-session.mjs": {
+      "before": "4db8bddbd3a4a45eddaf22784ed2c200370c45a0bbb9feb8ae0ec019ff33ec7b",
+      "after": "63fd2f613778d9b1eb2f5dd61ed8317a36cb42f156be021f26ce6100d0286549"
+    },
+    "engine/leselang-control.mjs": {
+      "before": "e731047d7b7f42a4ecd19ee7b623b4911fbe60a366fbe5d9b332f584f45cc9ad",
+      "after": "2857ad754cda0e1eb68d15475a5e1eb863a5e6ff15f28b1ea5a1a0c22561574a"
+    },
+    "engine/progress-profile-plan.mjs": {
+      "before": null,
+      "after": "5d7982ee302b0c8824cfedcaa5e0af30bcca07a0cfa3c6cbb5de6a76e11343b1"
+    },
+    "scripts/leselang.mjs": {
+      "before": "7a63d4cef8ce8b8de7a96ba268e3ba09c3af40927e580881d4d1bd9f49e23c35",
+      "after": "5f20f3b4faf39df900f567e8f607684fa6d6662ea41728fbbfff94ade7fcf908"
+    },
+    "scripts/lib/leselang-assembly-input.mjs": {
+      "before": "6eadc9a8f0c0855403847a4ee9259725e8ceff6ab34add1ed5f651b12403af77",
+      "after": "422f591daf21d213fef5e4623dadfd5f0f0a49cf31a775a069794cd2ef1cc23c"
+    },
+    "scripts/lib/leselang-assembly-reader.mjs": {
+      "before": null,
+      "after": "8cf30919b51d6a8e1fb69c52056e1819aee7fe3d7a03614ff67cd2431d60e9a3"
+    },
+    "scripts/lib/leselang-progress-profile.mjs": {
+      "before": null,
+      "after": "2a486b94a8da7240ddffc1cb1c3d6520be97d7cb5da12fbd5bbb62ac975f209c"
+    },
+    "scripts/lib/leselang-service.mjs": {
+      "before": "35c25536036dd8b90ef19bd69497dabf7785431639dc14ed82198c8bb2d0511d",
+      "after": "d599ea433ac6571efa5145edf463680f977583072d4cd9cf529f66e67a078713"
+    },
+    "scripts/lib/project-build-artifacts.mjs": {
+      "before": "c9713214fe6e95875db7cfdfe65da313f3348c680c8f97ba8d425566cf19b822",
+      "after": "664c805cdb596c6aa1a1179a81565aab210c663065fab474c272e933c3307d12"
+    },
+    "scripts/tests/dialog-harness.mjs": {
+      "before": "bc1aa7f077701350e7d5471b98182bf532f774469d0c6a42d612a2b1367ffbdb",
+      "after": "dcfa66d5398c95bfe4a1f2736ed5e72eb97e5d96ae9f4228677dacaad5b0b929"
+    },
+    "scripts/tests/helpers/progress-profile-ui.mjs": {
+      "before": null,
+      "after": "b84eb0595497951549b463140c78fa502f310087efefccd1ad160415339ac7ca"
+    },
+    "scripts/tests/leselang-control-ui.test.mjs": {
+      "before": "414599e09160bc9ba3fef819ac7db1cbbd0a194a62c81e1b652be38d6092c562",
+      "after": "3713d84712b9399dee82e0153e12e0a3cbb1830a72290ee7b21463293ee2a966"
+    },
+    "scripts/tests/leselang-progress-profile.test.mjs": {
+      "before": null,
+      "after": "81ded67585430aa257c3d085b09551036bdd3f91cee17b3d365f063eebe491af"
+    },
+    "scripts/tests/project-build-ui.test.mjs": {
+      "before": "9d39e2bf40b4ec6c59366f9d7d3a7e2ebde500b019c5bfbd3238b2224305ae40",
+      "after": "8fa57617ff4b70ef9766b387970a9489d756feccbd381de1076f219e13a1dfc5"
+    },
+    "scripts/tests/project-progress-preview-smoke.mjs": {
+      "before": "fa2dc25d786d3ad7c2d904bcb7818be166c6279fba9751a2e088474c66ab5e9c",
+      "after": "ff3473b8fe3e9d2c26ab822e69b00cc8ee74169a6a7e2ae3cecd91f94db0fbd9"
+    },
+    "web/i18n/en.js": {
+      "before": "2dd8a1cdb62545c66b9a58d4cbab001788c8885f8f0b646d127b13b925112c5b",
+      "after": "3e25d468a92836957f430264da94f1389679b4d3c40b4c3c5844a2fdbaadc44d"
+    },
+    "web/i18n/ja.js": {
+      "before": "4c29d8bd09a59f328cb767c268d9fc58a7f21b5c62198e279017333daac528f0",
+      "after": "937053932f6cbe061045ef62913dee37724a0305f251e1faaac834e50ff69502"
+    },
+    "web/modules/app-leselang-control.js": {
+      "before": "0573adbc4335880a21855616a13cb7a5a5660db7f510e5c02ea81970d44515dd",
+      "after": "bcb167bb18504a95a3cc677407e23e19d24ede3bacb4726cce68dfbf00f93d79"
+    },
+    "web/modules/app-progress-profile.js": {
+      "before": null,
+      "after": "df1c51e36b81af2539ddcaf987754260bf2da7e86d289a2c53a1bd0843737b35"
+    },
+    "web/modules/app-project-build.js": {
+      "before": "a058f4b547038648118c155a2afa04727b7218c83666c866d8d806f210981ec8",
+      "after": "8eb235f538d2ded785a84e2867484217efbc7ea66305f8ad39cdf1c7badf4c62"
+    },
+    "web/modules/app-project-progress.js": {
+      "before": "9f3cfa811764f63d537d2176bc9edf80ed90a6d1df2f49e63731d0e4a379a950",
+      "after": "f35bc66965d924116070e19b71cef739aedfcfcce9c476afd915481b887e8ecd"
+    },
+    "web/project-build.css": {
+      "before": "3c01f097d7c67d83c46c543abab0fe6660cab9ef496400392fa57a0e026ee38b",
+      "after": "613611f6071c995502f477d5185c6dce1be6f928c6ba53f462e243def94a1c33"
+    }
+  },
+  "snapshotSha256": "71873bdd0ef8540f618ddf59d0e9828df9303b8da78a92c5243bfe374fc1355e",
+  "typedReads": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 6434.196,
+    "tapSha256": "4173ffe4303337c429e47ed3cab40199a94e2b458f40b562fdcb9f2d970fd4ea",
+    "orderedTitlesSha256": "2c2e7cedab0d0456a2081c56eb8583d05eb151fef0fe324dad7c4e7090ced967"
+  },
+  "regression": {
+    "tests": 267,
+    "pass": 267,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 99263.885,
+    "tapSha256": "b56be9e2b1191e8a6058cd002d806500b0e827f958c3d6487382429e197edfb7",
+    "orderedTitlesSha256": "67ed9c01572da8353b6d03bd87701df75519d92b7a7bcb7115522c0b081798f7"
+  }
+}

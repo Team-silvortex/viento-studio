@@ -188,7 +188,7 @@ test('build HTTP requires write auth and JSON, rejects untrusted origins and unk
   assert.equal(initial.data.available, false); assert.equal(initial.data.job, null);
   assert.deepEqual(initial.data.scenes.map(scene => scene.id), [sceneId]);
   assert.ok(!JSON.stringify(initial.data).includes(h.temporary), 'host paths are not exposed in discovery');
-  for (const action of ['plan', 'build', 'run', 'cancel', 'tool-check', 'case-list', 'case-load', 'case-save', 'suite-list', 'suite-load', 'suite-save', 'suite-run', 'suite-report', 'assembly-list', 'assembly-load', 'assembly-save']) {
+  for (const action of ['plan', 'build', 'run', 'progress-review', 'cancel', 'tool-check', 'case-list', 'case-load', 'case-save', 'suite-list', 'suite-load', 'suite-save', 'suite-run', 'suite-report', 'assembly-list', 'assembly-load', 'assembly-save']) {
     assert.equal((await h.request({ action, sceneId })).status, 401, action);
     assert.equal((await h.request({ action, sceneId }, { headers: { Authorization: 'Bearer wrong' } })).status, 403, action);
   }
@@ -348,7 +348,7 @@ test('browse service does not publish a build endpoint and a remote-bound edit h
   skip: process.platform !== 'linux', timeout: 45000,
 }, async t => {
   const browse = await harness(t, { mode: 'browse' });
-  for (const payload of [undefined, { action: 'plan', sceneId }, { action: 'build', sceneId }]) {
+  for (const payload of [undefined, { action: 'plan', sceneId }, { action: 'build', sceneId }, { action: 'progress-review' }]) {
     assert.equal((await browse.request(payload)).status, payload === undefined ? 404 : 405);
   }
   assert.deepEqual(await files(browse.cache), []);
@@ -359,6 +359,10 @@ test('browse service does not publish a build endpoint and a remote-bound edit h
   assert.equal(status.data.supported, false); assert.equal(status.data.available, false);
   const rejected = await remote.request({ action: 'plan', sceneId }, { headers: { 'X-Forwarded-For': '127.0.0.1' } });
   assert.equal(rejected.status, 403); assert.equal(rejected.data.errorCode, 'build_platform_unsupported');
+  assert.equal(status.data.progressPreview, undefined);
+  const unavailable = await remote.request({ action: 'progress-review' });
+  assert.equal(unavailable.status, 403);
+  assert.equal(unavailable.data.errorCode, 'game_progress_preview_unavailable');
   assert.deepEqual(await files(remote.cache), []);
 });
 
@@ -463,4 +467,21 @@ for (const mode of ['edit', 'desktop']) test(`real Godot HTTP: ${mode === 'deskt
   assert.ok(stopped.phases.some(phase => phase.status === 'cancelled'));
   await assert.rejects(fs.stat(project), { code: 'ENOENT' });
   assert.deepEqual(await authorBytes(h.workspace), h.before);
+});
+
+test('the local editor advertises progress previews only when enabled and idle status never creates a slot', {
+  skip: process.platform !== 'linux', timeout: 45000,
+}, async t => {
+  for (const disabled of ['1', '0']) {
+    const h = await harness(t, { env: { VIENTO_DISABLE_PROGRESS_PREVIEW: disabled } });
+    const state = (await h.request()).data;
+    assert.equal(state.progressPreview, disabled === '1' ? undefined : true);
+    const profile = { format: 'viento-game-progress-profile', schemaVersion: 1, gameId: sceneId, assemblyId: sceneId,
+      slotId: 'review', contentVersion: 1, keys: ['score'] };
+    const request = await h.request({ action: 'progress-review', buildId: sceneId, expectedSnapshotId: 'sha256:' + 'a'.repeat(64), profile });
+    assert.equal(request.status, disabled === '1' ? 403 : 409);
+    assert.equal(request.data.errorCode, disabled === '1' ? 'game_progress_preview_unavailable' : 'game_progress_review_stale');
+    assert.equal((await h.request()).data.job, null);
+    await assert.rejects(fs.stat(path.join(h.temporary, 'data', 'io.viento.studio', 'preview-data')), { code: 'ENOENT' });
+  }
 });

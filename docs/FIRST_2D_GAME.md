@@ -113,6 +113,8 @@ Create `documents/inputs/keyboard.json` through **Input map** with exactly two a
 
 Explicitly remove the starter's sample `KeyA` binding from each action. Review, prepare the ordinary source draft and **Save**. Player's arrow movement comes from scene controls; menu navigation uses the menu runtime and does not require an additional custom action.
 
+Keep **R** for the walkthrough. To retain **R** while testing a second restart key, [add a binding](PROJECT_ASSEMBLY.md#change-the-keys-on-an-existing-action) on a disposable copy and rebuild. If a saved layout lacks an action entirely, use **Add action** or [propose one addition](LESELANG_CONTROL.md#add-an-action-to-a-saved-layout). The [checkpoint walkthrough](PROJECT_ASSEMBLY.md#repair-a-missing-checkpoint-action) also shows the shortcut from a build warning. To customize a finished copy, [replace the restart key](PROJECT_ASSEMBLY.md#replace-a-key) with **T**, save and rebuild. Collect one crystal. **R** should leave the score at one. Holding **T** should restart the level once with zero crystals. The [observed runs](test-results/input-rebind/README.md) include an offline copy.
+
 Open **Build & Run → Project assembly → New**. Save `documents/projects/game.json` as **From blank Crystal Courtyard**, add Start, Level, Win and Fail, select **Start** as entry, and select the saved keyboard map. Review all four member identities and save the assembly. See [Input maps](PROJECT_ASSEMBLY.md#project-keyboard-input-maps) and [Project assembly](PROJECT_ASSEMBLY.md).
 
 ## Add camera, sound, HUD and animation
@@ -146,9 +148,11 @@ Keep suffixes empty. These English runtime labels do not establish packaged Chin
 
 ### Three crystal rotation tracks
 
-For Level, create `documents/animations/crystals.json`, initially targeting Crystal 1. Choose **2D rotation**, duration `2` seconds, loop On, start `0` degrees and end `360` degrees. Review and save the first track.
+For Level, create `documents/animations/crystals.json`. In **Scene animation**, select Crystal 1, choose **2D rotation**, set the duration to `2` seconds, turn looping on and enter `360` as the final angle. Rotation starts at `0` degrees.
 
-Open the saved animation source, then **Edit animation**. In **Copy track**, select the saved Crystal 1 rotation track and choose Crystal 2 as target. Apply that copy locally; repeat from the same original track to Crystal 3. Review all three distinct track identities and targets, then **Apply to source draft → ordinary Save**. Copying tracks inside this editor does not publish author files until that final Save. See [Scene animation](SCENE_ANIMATION.md).
+Under **Copy current track to**, select Crystal 2 and choose **Copy to instance**. Repeat for Crystal 3. Check each target by ordinal and instance ID. In the review, look for three distinct track IDs and three different instance IDs, each with a linear `0 → 360` rotation over two seconds. Save the animation and its relations once.
+
+If you already saved one track, open its source and use **Edit animation → Copy animation track** twice. Choose the original rotation and a different remaining target each time. Review the three tracks, then **Apply to source draft** and **Save**. Both paths produce the same motion. See [Scene animation](SCENE_ANIMATION.md#add-animation-to-a-scene-for-the-first-time) and the [blank-project checks](test-results/animation-first-tracks/README.md).
 
 ## Save eleven physics bodies together
 
@@ -184,24 +188,32 @@ Use the generic parameter editor to insert **Number**, **Text** or **Boolean** v
 | 10: collection sound | Player | `event-audio.txt` | Text `event_name` = `game.collect`; select the saved Level `pickup.wav` track for Text `track_id` |
 | 11: damage sound | Player | `event-audio.txt` | Text `event_name` = `game.hazard`; select the saved Level `hurt.wav` track for Text `track_id` |
 | 12: pause action | Player | `pause.txt` | Select `pause` for Text `action_name`; Text `paused_text` = `Paused`; Text `resume_text` = `Release controls to resume` |
-| 13: paused menu | Player | `menu.txt` | Text `title` = `Courtyard paused`; Text `display_mode` = `paused`; Text `items_json` as shown below |
-| 14: in-play restart | Player | `restart.txt` | Select `restart_game` for Text `action_name`; Text `state_values_json` as shown below |
+| 13: paused menu | Player | `menu.txt` | Text `title` = `Courtyard paused`; Text `display_mode` = `paused`; Add the default button and edit the list below |
+| 14: in-play restart | Player | `restart.txt` | Choose `restart_game` for `action_name` and set the three [restart values](SCENE_BEHAVIORS.md#edit-retry-and-restart-values) below |
 
 For scene or action connections, use **Connect behavior parameters by name → Load connection references**, select the saved assembly, then **Scenes in the assembly** or **Input actions**. Instance references use **Instances in this scene**. The audio helper loads the current scene's tracks; choose the track and `track_id`, then insert its identity.
 
-Enter the paused menu's complete `items_json` value through one generic **Text** parameter:
+After setting the title and `paused` mode, choose **Add missing parameters**. The official script supplies an Exit button. Under **Edit pause menu buttons**, choose **Load menu targets** and select your assembly.
+
+1. Select **Exit** and choose **Edit label**. Enter `Exit preview` and choose **Apply to draft**.
+2. Choose **Add action button**, then **Resume game**. Enter ID `resume` and label `Resume game`. Apply to the draft.
+3. Leave the new button selected and click **Move up** so that Resume gets focus first. Confirm the order in the review.
+
+The form produces this list inside `items_json`. You can compare the review with it.
 
 ```json
 [{"id":"resume","label":"Resume game","command":"resume"},{"id":"finish","label":"Exit preview","command":"finish"}]
 ```
 
-Enter restart's `state_values_json` through another **Text** parameter:
+For `restart.txt`, choose **Add missing parameters**, then select the saved `restart_game` action. Under **Values on level restart**, keep `score` at 0 and change `health` from 100 to 3. Choose **Add state value**, enter `door_open`, choose Boolean and select `false`. Choose **Apply to parameters**. Focus returns to the parameters so you can check the result.
+
+The decoded `state_values_json` string should have these values.
 
 ```json
 {"score":0,"health":3,"door_open":false}
 ```
 
-These small script-defined strings configure menu/state semantics; they are not scene or behavior documents to inject. The paused-menu string is currently manual author input, with no claim of a dedicated paused-menu item designer. Initial signal/event mappings remain empty: these scripts use the project event port directly.
+The [button editor](PROJECT_MENU.md#edit-button-text-and-actions) handles the paused menu. The restart script uses the three values you just set. **Discard state draft** restores the values from the current parameters. Leave signal and event mappings empty here. These scripts use the project event port directly.
 
 Review all fourteen bindings and complete source, then **Save** once. First behavior creation commits its source, registration and scene relation together. See [Scene behaviors](SCENE_BEHAVIORS.md).
 
@@ -215,13 +227,13 @@ Create one first-behavior document for each remaining scene: `documents/behavior
 | Win | `You opened the courtyard` | `scene` | ID `retry`, label `Play again` |
 | Fail | `Try the courtyard again` | `scene` | ID `retry`, label `Try again` |
 
-For each, first insert Text `items_json` containing:
+For each scene, fill the title and `scene` mode and select **Add missing parameters**. Load the menu targets and choose the saved assembly. Select **Exit → Edit label**, enter `Exit preview` and apply to the draft. Check that the current list contains a single button.
 
 ```json
 [{"id":"finish","label":"Exit preview","command":"finish"}]
 ```
 
-Then open the first-create menu helper, load the saved assembly and append the table's item with command **Retry** and named target **Level**. Appending changes the parameter fragment and invalidates the previous menu-directory capture. Explicitly **Load** the directory again and select the saved assembly again before editing state values; the reset is a fresh-read requirement, not an automatic save or an error. Select the new item in **Retry state values**, **Load** its values, and add Number `score` = `0`, Number `health` = `3` and Boolean `door_open` = `false`. Apply those values to the local parameter fragment. Review and save each behavior document normally.
+In the same menu helper, append the table's item with command **Retry** and named target **Level**. Appending changes the parameter fragment and invalidates the previous menu-directory capture. Explicitly **Load** the directory again and select the saved assembly again before editing state values; the reset is a fresh-read requirement, not an automatic save or an error. Select the new item in **Retry state values**, **Load** its values, and add Number `score` = `0`, Number `health` = `3` and Boolean `door_open` = `false`. Apply those values to the local parameter fragment. Review and save each behavior document normally.
 
 Do not also bind the older retry-on-action starter to these menu pages. Choosing the retry menu item both enters Level and initializes its state. There are seventeen behavior bindings in the whole project: fourteen in Level and one on each of the other three scenes. See [Project menu](PROJECT_MENU.md), [Pause](PROJECT_PAUSE.md) and [Scene restart](SCENE_RESTART.md).
 
@@ -239,15 +251,21 @@ Build and run **the assembly** `documents/projects/game.json`, rather than Level
 6. During play press **P** or use the pause/resume controls. Movement, gameplay time and state stay frozen while paused. If movement was held at resume, release it before fresh input is admitted. Losing focus pauses; returning focus alone must not resume gameplay.
 7. Resume before pressing **R** to restart the same Level. Check reset state and recreated instances. Use the paused menu's **Exit preview**, or Escape, to finish. Escape ends preview rather than acting as Pause.
 
+For a longer restart test, use [Extended playtest](PROJECT_PLAYTEST.md) on that same assembly. Pause the game and compare the two clocks. Resume and repeat the **R** restart. The level resets for each attempt while the session's event and state counts continue to increase.
+
 Menus support clicks and keyboard focus/activation. In the acceptance driver, keyboard and mouse routes also check held-gesture release and scene-visit identity. Sound verification observes admitted collection/hazard play commands and Win's timed cue; that is separate from proving audible output on physical speakers. Camera and rotation-animation checks in this round establish ordinary GUI creation, saved declarations and inclusion in the build plan; they do not add independent runtime assertions for camera tracking or rotation progression.
+
+### Check a change to the restart shortcut
+
+With the [alternate layout](PROJECT_ASSEMBLY.md#save-an-alternate-layout) selected, switch back to the original keyboard map and choose **Review assembly**. Check that `restart_game` goes from `KeyT` to `KeyR` and `pause` still uses `KeyP`. Only changed assignments appear here. Choose **No input map** and review again to see both shortcuts become unbound. Re-select the alternate layout to keep this exercise read-only. The [two-game check](test-results/assembly-input-impact/README.md) also saves and reopens each selection on separate copies.
 
 ## Lese control stays scoped to the author task
 
-The saved-World catalog remains **32 operations: 23 reads, six pure parameter edits and three proposal operations**. The [eight host-task reads](LESELANG_CONTROL.md#host-task-read-scope) use a separate grant. Starting and cancelling jobs remain host actions. No worker, profile, grant or operation is added merely because this game combines existing editors.
+The saved-World catalog remains **32 operations: 23 reads, six pure parameter edits and three proposal operations**. The [host-task reads](LESELANG_CONTROL.md#host-task-read-scope) use a separate grant. Starting and cancelling jobs remain host actions. No worker, profile, grant or operation is added merely because this game combines existing editors.
 
-The author probe compares the same complete GUI parameter fragments with the real Rust VM: generic scalar edits, named-reference insertion, menu append and retry-state edits. After normal Save/reopen, VM reads check actual saved document identities and the physics creation directory. Those runs request no proposals and produce no author writes. The program does not create the entire game autonomously.
+The author probe compares complete GUI parameter fragments against the real Rust VM. It checks generic scalar edits, named references, menu buttons and [action restart values](LESELANG_CONTROL.md#edit-retry-and-restart-values). The [from-blank run](test-results/behavior-state/README.md) uses a dedicated read-only scope for the last step. After normal Save/reopen, VM reads check actual saved document identities and the physics creation directory. Those runs request no proposals and produce no author writes. The program does not create the entire game autonomously.
 
-Property edits, first behavior creation and first physics creation have existing separately reviewed proposal routes. Projection, scene, resource/subsystem creation, existing behavior/physics structural edits, input-map/assembly publication, build start/cancel and export/delivery remain control gaps. A saved read or pure edit does not grant any of those effects. The existing SDK's 32-operation World registry is full; further domain additions need deliberate scope design and normal permission/revision/preview/apply/recovery checks. Complete VM Strings still have a 4 KiB budget and must reject overflow rather than truncate. See [Lese coverage](LESELANG_CONTROL.md#coverage-and-control-gaps).
+Property edits, [input-map creation](LESELANG_CONTROL.md#create-a-keyboard-input-map), [one saved key replacement](LESELANG_CONTROL.md#rebind-a-saved-input-key), [linking an input map](LESELANG_CONTROL.md#select-or-unlink-an-assembly-input-map), first behavior creation and first physics creation have separate proposal routes. Projection, scene, resource/subsystem creation, existing behavior/physics structural edits, structural changes to saved input maps, general assembly editing, build start/cancel and export/delivery remain control gaps. A saved read or pure edit does not grant any of those effects. The existing SDK's 32-operation World registry is full; further domain additions need deliberate scope design and normal permission/revision/preview/apply/recovery checks. Complete VM Strings still have a 4 KiB budget and must reject overflow rather than truncate. See [Lese coverage](LESELANG_CONTROL.md#coverage-and-control-gaps).
 
 ## Reproduce the separate probes
 

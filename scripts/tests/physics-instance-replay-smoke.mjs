@@ -1,5 +1,6 @@
 // Real Chrome → HTTP workbench → frozen Godot build → native physics observation.
 // Writes disposable author workspaces and a fresh evidence directory only.
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -14,6 +15,7 @@ import { buildHash } from '../adapters/node-build-snapshot.mjs';
 import { scenePhysics2DCharacterMotionAuthor } from './helpers/scene-physics2d-character-motion-author-fixture.mjs';
 import { validateProjectPhysics2DObservation } from '../../engine/project-physics2d-trace.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
+import { GODOT4_EXECUTION_ADAPTER } from '../backends/godot4-adapter.mjs';
 import { getProjectPhysics2DReplayTargets } from '../../engine/project-physics2d-replay-contract.mjs';
 import { readRegistry, registerWorkspace } from '../lib/workspace.mjs';
 import { createProjectBuildService } from '../lib/project-build-service.mjs';
@@ -42,7 +44,7 @@ const sources=['engine/project-physics2d-trace.mjs','engine/project-physics2d-re
   'scripts/lib/resource-package-catalog.mjs','scripts/lib/resource-package-reader.mjs','scripts/lib/resource-package-import.mjs','scripts/lib/resource-package-transaction.mjs','scripts/lib/export-package.mjs','web/modules/app-physics-replay-targets.js',
   'web/modules/app-project-build.js','web/modules/app-physics-replay-documents.js','web/modules/app-project-physics-observation.js',
   'web/project-build.css','web/i18n/en.js','web/i18n/ja.js','scripts/tests/helpers/scene-physics2d-character-motion-author-fixture.mjs','scripts/tests/physics-instance-replay-smoke.mjs'];
-report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
+report.sources = await browserSourceHashes('build', sources, buildHash);
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};report.tool={sha256:buildHash(await fs.readFile(tool))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};
 const wait=async(check,label,budget=45000)=>{for(const deadline=Date.now()+budget;Date.now()<deadline;){if(await check())return;await delay(100);}throw Error('Timed out: '+label);};
@@ -89,7 +91,17 @@ try{
   await click('#projectBuildBtn');await enabled('#projectBuildScene');await fill('#projectBuildScene',f.assemblyId);await perform('#projectBuildPlan','plan');const built=await perform('#projectBuildGenerate','build');
   const buildDirectory=path.join(temporary,'cache/io.viento.studio/builds/editor',buildHash(path.resolve(f.author)).slice(0,24),'org.viento.godot4',built.id),projectDirectory=path.join(buildDirectory,'project');
   async function allHashes(root){const result={};for(const row of await fs.readdir(root,{recursive:true,withFileTypes:true})){if(!row.isFile())continue;const file=path.join(row.parentPath||row.path,row.name);result[path.relative(root,file)]=buildHash(await fs.readFile(file));}return result;}
-  const frozen=await allHashes(projectDirectory),targetVersion=(await state()).backend.version;assert.equal(targetVersion,'0.42.0');
+  const frozen = await allHashes(projectDirectory);
+  const backend = (await state()).backend, expected = GODOT4_EXECUTION_ADAPTER.descriptor;
+  const build = JSON.parse(await fs.readFile(path.join(buildDirectory, 'build.json'), 'utf8'));
+  assert.equal(build.buildId, built.buildId);
+  assert.equal(build.snapshotId, captured.snapshotId);
+  assert.equal(backend.id, 'org.viento.godot4');
+  assert.equal(backend.version, expected.version);
+  assert.ok(backend.capabilities.includes('physics.input-replay-instances2d'));
+  assert.equal(build.backend.id, backend.id);
+  assert.equal(build.backend.version, backend.version);
+  report.backend = { id: backend.id, version: backend.version, protocolVersion: build.backend.protocolVersion };
   const originalV1={format:'viento-physics2d-input-replay',schemaVersion:1,fixedDelta:1/60,steps:Array.from({length:30},(_,i)=>({left:false,right:i<12,up:false,down:false,jump:i===6}))};
   const press=(instanceId,values={})=>({instanceId,left:false,right:false,up:false,down:false,jump:false,...values});
   const program={format:'viento-physics2d-input-replay',schemaVersion:2,fixedDelta:1/60,steps:Array.from({length:30},(_,i)=>({inputs:i<20?[press(f.instanceId,{right:true,jump:i===6}),press(secondId,{left:true,jump:i===12})]:[]}))};
@@ -135,6 +147,8 @@ try{
     assert.ok(first.some(row=>row.requestedMotion[0]>0));assert.ok(second.some(row=>row.requestedMotion[0]<0));assert.ok(third.every(row=>row.requestedMotion.every(value=>value===0)&&row.displacement.every(value=>value===0)));assert.ok(none.every(row=>row.requestedMotion.every(value=>value===0)&&row.displacement.every(value=>value===0)));
     const firstJump=first.find(row=>row.requestedMotion[1]<-.5),secondJump=second.find(row=>row.requestedMotion[1]<-.5);assert.equal(firstJump?.stepIndex,7);assert.equal(secondJump?.stepIndex,13);
     const wallId='72727272-7272-4272-8272-000000000001',hitsWall=row=>row.contacts.some(contact=>contact.collider?.instanceId===wallId);const collision=first.find(hitsWall)||second.find(hitsWall);assert.ok(collision,'Real replay hits the authored wall');return{observed,first,second,third,none,firstJump,secondJump,collision};}
+  assert.equal(v2.buildId, build.buildId);
+  assert.equal(v2.snapshotId, build.snapshotId);
   const result=verify(v2);report.v2={jobId:v2.id,buildId:v2.buildId,snapshotId:v2.snapshotId,firstJump:result.firstJump,secondJump:result.secondJump,collision:result.collision,sampleCount:result.observed.samples.length,samples:result.observed.samples};assert.deepEqual(await allHashes(projectDirectory),frozen);
   const other=result.second.find(row=>row.stepIndex===13);const checks=[{instanceId:result.collision.instanceId,stepIndex:result.collision.stepIndex,positionAfter:{value:result.collision.positionAfter,tolerance:[.01,.01]}},{instanceId:secondId,stepIndex:other.stepIndex,positionAfter:{value:[9999,9999],tolerance:[0,0]}}];
   await fill('#projectBuildPhysicsCaseProgram',JSON.stringify({format:'viento-physics2d-replay-case',schemaVersion:1,program,checks},null,2),'input');const verified=await perform('#projectBuildPhysicsCaseRun','run');assert.equal(verified.physicsVerification.evaluation.status,'failed');assert.deepEqual(verified.physicsVerification.evaluation.checks.map(row=>row.passed),[true,false]);

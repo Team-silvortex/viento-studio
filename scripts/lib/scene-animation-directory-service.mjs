@@ -2,7 +2,7 @@
 // absent or rendering is unavailable; build and playback validate those inputs.
 // This service does not create a build plan, read assets or modify author data.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureSceneAnimationDirectory } from '../../engine/scene-animation-directory.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { normalizeSourcePath } from '../../engine/source-path.mjs';
@@ -25,11 +25,11 @@ function sceneId(input) {
   if (keys.length !== 1 || keys[0] !== 'sceneObjectId' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value') || !uuid(descriptor.value)) fail('invalid');
   return descriptor.value;
 }
-export function createSceneAnimationDirectoryService(root) {
+export function createSceneAnimationDirectoryService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sceneObjectId = sceneId(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

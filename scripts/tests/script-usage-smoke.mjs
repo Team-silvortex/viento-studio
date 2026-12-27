@@ -1,5 +1,6 @@
 // Actual browser saved script references, source navigation and ordinary parameter repair.
 // Only disposable author workspaces and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -33,7 +34,7 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'Fixtures prepare registered scenes, saved state-table script and three bindings across two scenes. GUI coverage starts at script usage, not creating the initial workspace.',
   'Only registered nonownership references are enumerated; dynamic script references and undeclared dependencies are not inferred.'
 ] };
-const sources = ['engine/script-usage.mjs', 'scripts/lib/script-usage-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'web/modules/app-script-usage.js', 'web/modules/app-script-usage-source.js', 'web/modules/app-runtime.js', 'web/modules/app-studio-system.js', 'web/modules/app-doc-service.js', 'web/script-usage.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/script-usage-smoke.mjs'];
+const sources = editorHostInputs(['engine/script-usage.mjs', 'scripts/lib/script-usage-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'web/modules/app-script-usage.js', 'web/modules/app-script-usage-source.js', 'web/modules/app-runtime.js', 'web/modules/app-studio-system.js', 'web/modules/app-doc-service.js', 'web/script-usage.css', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/script-usage-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };

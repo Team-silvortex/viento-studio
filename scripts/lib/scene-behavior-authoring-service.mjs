@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { requiresScriptParameterCore, discoverScriptParameterContract } from '../../engine/script-parameter-discovery.mjs';
 import { discoverAnimationStateBindings } from '../../engine/animation-state-bindings.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectSceneBehaviors, validateSceneBehaviorDependencies, SCENE_BEHAVIOR_LIMITS } from '../../engine/scene-behaviors.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { normalizeSourcePath, sourceFileName } from '../../engine/source-path.mjs';
@@ -58,13 +58,13 @@ const unavailableDiagnostics = diagnostics => diagnostics.some(item => item.code
 const compare = (a, b) => a.objectId < b.objectId ? -1 : a.objectId > b.objectId ? 1 : 0;
 const boundedName = value => value.slice(0, 160).replace(/[\ud800-\udbff]$/, '');
 
-export function createSceneBehaviorAuthoringService(root) {
+export function createSceneBehaviorAuthoringService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     // Detach the caller's two data fields before the first await. No property
     // accessor, serializer or later mutation participates in this request.
     const { sourcePath, value } = requestData(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail('unavailable', [], error.statusCode === 413 ? 413 : 422);

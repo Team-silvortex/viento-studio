@@ -1,7 +1,7 @@
 // Readonly first-physics context. Scene identity and saved declarations are
 // sufficient; creation does not require an engine, script or playable media.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectPhysics2DCreateScene } from '../../engine/world-physics2d-create.mjs';
 import { captureScenePhysics2DCreationContext } from '../../engine/scene-physics2d-creation-contract.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
@@ -17,9 +17,9 @@ function requestedScene(payload) {
     return property.value;
   } catch { fail(); }
 }
-export function createScenePhysics2DCreationService(root) {
+export function createScenePhysics2DCreationService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(payload) {
-    const sceneObjectId = requestedScene(payload), observed = await readWorldSnapshot(root);
+    const sceneObjectId = requestedScene(payload), observed = await readSnapshot(root);
     const { scene, manifest, targets } = inspectPhysics2DCreateScene(observed.source, observed.projection, sceneObjectId);
     const objects = new Map(observed.projection.objects.map(object => [object.id, object]));
     const context = { format: 'viento-physics2d-creation-context', schemaVersion: 1, status: manifest ? 'ready' : 'empty',

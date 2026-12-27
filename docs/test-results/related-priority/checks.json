@@ -1,0 +1,370 @@
+{
+  "status": "local development helper only",
+  "changes": {
+    "scripts/tests/helpers/test-impact.mjs": {
+      "before": "c7141c321bdd3323e7f90c77a090e67619395f26ab1d153e13bad855a49927a9",
+      "after": "e129650951b7724da8ffd39581a587aaff468c8daf663d17c3fe87b796610235"
+    },
+    "scripts/tests/related.mjs": {
+      "before": "de68cd35280d3c91c4af7ed47d256e35f6236c3a5e85980fb6f19271301e5563",
+      "after": "4666699f4a0c482ac36303e13dee99522501139f269615e966a2f60328764f3c"
+    },
+    "scripts/tests/related.test.mjs": {
+      "before": "ecddc63e78f47d7db92f57fa519307d445191fc1f24706640f83ccb38f83bf42",
+      "after": "b9301e9752c9596362ddaf3126bd72ddfe34751b4c133512954a358b202fb118"
+    }
+  },
+  "node": "v24.21.0",
+  "targets": [
+    {
+      "name": "snapshot",
+      "inputs": [
+        "engine/scene-draft-request.mjs",
+        "scripts/adapters/node-build-capture.mjs",
+        "scripts/adapters/node-world-snapshot.mjs"
+      ],
+      "tests": [
+        "scripts/tests/bevy-adapter.test.mjs",
+        "scripts/tests/bevy-rust-adapter.test.mjs",
+        "scripts/tests/godot4-adapter.test.mjs",
+        "scripts/tests/scene-draft-preview.test.mjs",
+        "scripts/tests/scene-physics2d-frozen-compatibility.test.mjs",
+        "scripts/tests/scene-preview-service.test.mjs",
+        "scripts/tests/snapshot-boundaries.test.mjs",
+        "scripts/tests/world-projection.test.mjs",
+        "scripts/tests/world-read-services.test.mjs",
+        "scripts/tests/world-snapshot-reader.test.mjs"
+      ],
+      "smokeTotal": 233,
+      "allSmokePathsSha256": "f4a42891c51ed3dc69d0bb580d2b3afab5883d943c24552805ed3a5d0a1366b5",
+      "prioritySmoke": [
+        "scripts/tests/desktop-player-smoke.mjs",
+        "scripts/tests/json-source-query-smoke.mjs",
+        "scripts/tests/leselang-control-smoke.mjs",
+        "scripts/tests/project-playtest-smoke.mjs",
+        "scripts/tests/scene-world-workspace-smoke.mjs",
+        "scripts/tests/workload-architecture-smoke.mjs"
+      ],
+      "byInput": [
+        {
+          "file": "engine/scene-draft-request.mjs",
+          "priority": [
+            {
+              "test": "scripts/tests/scene-world-workspace-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-build-snapshot.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/scene-world-workspace-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1050"
+              ],
+              "focus": true
+            }
+          ]
+        },
+        {
+          "file": "scripts/adapters/node-build-capture.mjs",
+          "priority": [
+            {
+              "test": "scripts/tests/desktop-player-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-build-snapshot.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/desktop-player-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1049"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/project-playtest-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-build-snapshot.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/project-playtest-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1049"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/scene-world-workspace-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-build-snapshot.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/scene-world-workspace-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1049"
+              ],
+              "focus": true
+            }
+          ]
+        },
+        {
+          "file": "scripts/adapters/node-world-snapshot.mjs",
+          "priority": [
+            {
+              "test": "scripts/tests/json-source-query-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-build-capture.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/adapters/node-build-snapshot.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/json-source-query-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1048"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/leselang-control-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-world-projection.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/leselang-control-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1048"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/workload-architecture-smoke.mjs",
+              "steps": [
+                {
+                  "file": "scripts/adapters/node-world-commands.mjs",
+                  "kind": "import"
+                },
+                {
+                  "file": "scripts/tests/workload-architecture-smoke.mjs",
+                  "kind": "import"
+                }
+              ],
+              "bindings": [
+                "b1048"
+              ],
+              "focus": true
+            }
+          ]
+        }
+      ],
+      "focusedRun": {
+        "tests": 128,
+        "pass": 128,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "milliseconds": 20836.828,
+        "tapSha256": "b28de6617f911284bfbb8b8424b70b1fec1d5814d92f69298fda9090a1ba5283",
+        "orderedTitlesSha256": "87c01d09de329c313a1775c47937ed37632cab9e97d33300f1ccedb692a0a87c"
+      }
+    },
+    {
+      "name": "host",
+      "inputs": [
+        "engine/editor-control-context.mjs",
+        "web/modules/app-editor-source-tools.js",
+        "web/modules/app-scene-source-tools.js"
+      ],
+      "tests": [
+        "scripts/tests/editor-control-context.test.mjs",
+        "scripts/tests/editor-scene-operations.test.mjs",
+        "scripts/tests/editor-scene-script.test.mjs",
+        "scripts/tests/editor-source-ports.test.mjs",
+        "scripts/tests/leselang-control-session.test.mjs",
+        "scripts/tests/scene-audio-resource-host.test.mjs",
+        "scripts/tests/scene-physics2d-source-host.test.mjs",
+        "scripts/tests/scene-physics2d-space-host.test.mjs",
+        "scripts/tests/scene-source-tools.test.mjs",
+        "scripts/tests/source-indentation-host.test.mjs",
+        "scripts/tests/source-location-ui.test.mjs",
+        "scripts/tests/source-position-host.test.mjs",
+        "scripts/tests/source-search-host.test.mjs"
+      ],
+      "smokeTotal": 13,
+      "allSmokePathsSha256": "8f3dcc4dfd4cb641948c0cff735a7a3ba7f6e9fef1831038957da0c784d841a4",
+      "prioritySmoke": [
+        "scripts/tests/editor-diagnostics-smoke.mjs",
+        "scripts/tests/editor-workflow-smoke.mjs",
+        "scripts/tests/leselang-control-smoke.mjs",
+        "scripts/tests/scene-authoring-independent-smoke.mjs",
+        "scripts/tests/scene-physics2d-space-smoke.mjs",
+        "scripts/tests/scene-physics2d-targets-smoke.mjs",
+        "scripts/tests/source-diagnostic-smoke.mjs",
+        "scripts/tests/source-indentation-smoke.mjs",
+        "scripts/tests/source-language-smoke.mjs",
+        "scripts/tests/source-position-smoke.mjs",
+        "scripts/tests/source-search-smoke.mjs",
+        "scripts/tests/studio-system-smoke.mjs"
+      ],
+      "byInput": [
+        {
+          "file": "engine/editor-control-context.mjs",
+          "priority": [
+            {
+              "test": "scripts/tests/editor-workflow-smoke.mjs",
+              "bindings": [
+                "b1045"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/leselang-control-smoke.mjs",
+              "bindings": [
+                "b1045"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/source-language-smoke.mjs",
+              "bindings": [
+                "b1045"
+              ],
+              "focus": true
+            }
+          ]
+        },
+        {
+          "file": "web/modules/app-editor-source-tools.js",
+          "priority": [
+            {
+              "test": "scripts/tests/editor-diagnostics-smoke.mjs",
+              "bindings": [
+                "b1044"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/source-diagnostic-smoke.mjs",
+              "bindings": [
+                "b1044"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/source-indentation-smoke.mjs",
+              "bindings": [
+                "b1044"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/source-position-smoke.mjs",
+              "bindings": [
+                "b1044"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/source-search-smoke.mjs",
+              "bindings": [
+                "b1044"
+              ],
+              "focus": true
+            }
+          ]
+        },
+        {
+          "file": "web/modules/app-scene-source-tools.js",
+          "priority": [
+            {
+              "test": "scripts/tests/editor-workflow-smoke.mjs",
+              "bindings": [
+                "b1046"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/scene-authoring-independent-smoke.mjs",
+              "bindings": [
+                "b1046"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/scene-physics2d-space-smoke.mjs",
+              "bindings": [
+                "b1046"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/scene-physics2d-targets-smoke.mjs",
+              "bindings": [
+                "b1046"
+              ],
+              "focus": true
+            },
+            {
+              "test": "scripts/tests/studio-system-smoke.mjs",
+              "bindings": [
+                "b1046"
+              ],
+              "focus": true
+            }
+          ]
+        }
+      ],
+      "focusedRun": {
+        "tests": 135,
+        "pass": 135,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "milliseconds": 4347.764,
+        "tapSha256": "5e6d136ed40ac432d61f6e88393e31bce063c2b055adc4abd0d1c9f58febab31",
+        "orderedTitlesSha256": "a6546dc718d215bb8e6e23fdb6bab717ed4d2ea06d601cd9c5a1818b37252591"
+      }
+    }
+  ],
+  "regressions": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 244.24,
+    "tapSha256": "405100059775d24cbc29fced4848cdb2eeccd0e16081a0440d852a7408e5cde4",
+    "orderedTitlesSha256": "a978ab9e3fe4fad0d37231e7aa6e0d2a6213f0074d1d99cba726449c3db6b645"
+  }
+}

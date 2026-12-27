@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-27",
+  "node": "24.21.0",
+  "sourceChanges": {
+    "scripts/tests/helpers/test-inputs.mjs": {
+      "before": null,
+      "after": "d9d4b69bdd0bac0bbbabe51773dddf83decc0fe66b44719623ce6dd4d39f4f6f"
+    },
+    "scripts/tests/related-inputs.test.mjs": {
+      "before": null,
+      "after": "5c176121f33d4462cf75f607770c3d5995330be2f5a84ddf6fda19f31715b4f4"
+    },
+    "scripts/tests/related.mjs": {
+      "before": "9ef20c1d2fd0af6b17dc150026134a84f7988bcb5c49b76f43f6c1bf85392b53",
+      "after": "de68cd35280d3c91c4af7ed47d256e35f6236c3a5e85980fb6f19271301e5563"
+    }
+  },
+  "inputsAndPlanner": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 201.534,
+    "tapSha256": "057f7bf0ffea41d43c6c066385a4a12f7385e142142755f7182d9bd9c496d4fb",
+    "orderedTitlesSha256": "fa7cfe1477c84664a330e734046ac20cb50d70acef8c0aef2a3d8c6d54f24dea"
+  },
+  "inputs": [
+    "engine/project-replay-scope.mjs",
+    "web/modules/app-project-control.js"
+  ],
+  "suites": [
+    "scripts/tests/dialog-selectors.test.mjs",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/project-control-replay-ui.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/project-replay-scope.test.mjs",
+    "scripts/tests/runtime-case-documents-ui.test.mjs",
+    "scripts/tests/runtime-case-suite-ui.test.mjs",
+    "scripts/tests/runtime-case-ui.test.mjs",
+    "scripts/tests/scene-control-ui.test.mjs",
+    "scripts/tests/scene-instance-control-ui.test.mjs"
+  ],
+  "manual": [
+    "scripts/tests/workload-architecture-smoke.mjs"
+  ],
+  "emptySelectionBlocked": true,
+  "execution": {
+    "tests": 164,
+    "pass": 164,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 13955.334,
+    "tapSha256": "a694b0464d41c6257e251a3ede2d3d9c73b9fe842f6a998cfd9f2793811eaa81",
+    "orderedTitlesSha256": "29c882a326a3906521021e6740b5c4158f7637a928d16bec8934000ce486dc2b"
+  }
+}

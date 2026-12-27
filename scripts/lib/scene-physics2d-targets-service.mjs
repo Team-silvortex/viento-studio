@@ -1,7 +1,7 @@
 // Saved physics instance identities only. Movement defaults, rendering and
 // simulation remain build concerns; this reader never reads asset bytes or writes.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureScenePhysics2DTargetDirectory } from '../../engine/scene-physics2d-targets.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
@@ -29,11 +29,11 @@ function requestScene(input) {
     return descriptor.value;
   } catch { fail('invalid'); }
 }
-export function createScenePhysics2DTargetsService(root) {
+export function createScenePhysics2DTargetsService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sceneObjectId = requestScene(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

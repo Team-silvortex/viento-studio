@@ -1,0 +1,720 @@
+{
+  "date": "2026-12-26",
+  "workingTreeBase": "754a0ee1c1b45323be6e3e1b63c5b1882da2bc72",
+  "studioVersion": "0.4.2",
+  "integrationFileHashes": {
+    "scripts/lib/leselang-runtime.mjs": "1c86dbdbe2fc101e1930a5e30521d889d52c20477c016ae2da95ffea52200191",
+    "scripts/lib/leselang-tool.mjs": "5019f58aaccfa60fa6891e93ac33da2bfc5f40153618ce11a6fc9d93c020ba23",
+    "scripts/prepare-leselang.mjs": "2eb5965b91562f267f411ca4c5e7cfa73681e06815a61539ef8a62955966af1e",
+    "scripts/tests/leselang-runtime.test.mjs": "b62ed19dbcec9b957dcfcda6244a5cafc7e2bfca0d8ced82cfc4dbaa54f38f14",
+    "scripts/tests/leselang-service.test.mjs": "bdc72c52d02dad796e40ad4291c6911ff361b7e60d8c0b265a3aa9f4bedfe141",
+    "scripts/tests/leselang-tool.test.mjs": "583b0c5dd4296d92e8b7a793a016979f2f89ba21425abb9bf01e71c4211243a6",
+    "web/modules/app-leselang-control.js": "0efaf7b8f32e502dbb04672db8d1b8572beb551a8eba00893b1ae4c549333844",
+    "scripts/tests/leselang-control-ui.test.mjs": "e54f7368a1ae868a8a8f877f58dc1b9260087014f54f2109b4fe059d4148aea3",
+    "scripts/tests/source-language-lese.test.mjs": "c8e509b9665a2687820b0abcef9e2904eeecabf021f490a11ecd4f798e776923",
+    "scripts/tests/source-language-smoke.mjs": "1141aa510cec75927dcf6eb4760344678f1121f82a585ce5e7e0d6ba4574bef2",
+    "scripts/tests/leselang-control-smoke.mjs": "a112a369cfe9af5cd7ece111f9ac9552130097c809f4a57272f8306cddea20be",
+    "web/i18n/en.js": "2c1b0907320e94aa85f14faed589eb4ef2735152c12e96a4c0b1de5bee3ab4ee",
+    "web/i18n/ja.js": "e6b86f89624953397d5508f3911606138fcf984987a01497e7e2317e8647758c",
+    "scripts/vendor/leselang/README.md": "22f58f34bf6381ceed3021c249006a80da0aa5733726159cf7f19e9b5d67b689",
+    "scripts/vendor/leselang/agent/data.js": "d183817cdf1b07687e4a34791f8298f89be10b1603a78b76b169d789f46a08aa",
+    "scripts/vendor/leselang/agent/handoff.js": "2dc089e4acf7879447bd0b2d5f88570394efcab226cda44951424515588ecd8a",
+    "scripts/vendor/leselang/agent/interruption.js": "469255b0be7ec92d342475ee8b32f693ba2d40d1fd9df36e85918a5b283abb33",
+    "scripts/vendor/leselang/agent/log.js": "82c254c9e05463d9af02d039011d14093bce7332730b8e8b7424485234f697c4",
+    "scripts/vendor/leselang/agent/registered-application.js": "4629b8b7fa0aaadfb0ce2bd640d87efb1034060f6bde6ea234beeae4be4619fa",
+    "scripts/vendor/leselang/agent/registered-evidence.js": "55e02bf6f259d6736ff5c95ccfce2e36ca287e97578a7c22ad208d92c174134b",
+    "scripts/vendor/leselang/agent/registered-host.js": "72ef99ebc2881284929f7c1a3e896f7ed255857f0d27c5c31f91dc0fbc80a83e",
+    "scripts/vendor/leselang/agent/routed-workflow-host.js": "64e1f899b99ca748bdd5ade6d28847230c871048253dda6fca00cdfd429875ff",
+    "scripts/vendor/leselang/agent/session.js": "d23ceb052e4cd4e5ad855b492754c17355d8d704dd2fe586b4ea553245cfe1a7",
+    "scripts/vendor/leselang/agent/workflow-bindings.js": "6c6a3fa8d724c94350cfaf3a50b1ce2f6d2c72e71163ee2d6d344c15f63b169b",
+    "scripts/vendor/leselang/agent/workflow.js": "c22a0c8d630b142d541277cb66b7428f6a574b1a762497f5d2c6a96536b0a79b",
+    "scripts/vendor/leselang/bridge.js": "01ab6dd326e858919cad9843177aa9552ae6d75d6bfdef7563b6d6b96e3df941",
+    "scripts/vendor/leselang/dom/controls.js": "cd497a3c77081d1c55c3c784fa7300d2a02eb82dfff93a6fcffe10ee42dccb54",
+    "scripts/vendor/leselang/index.js": "dcfc460b114c5d8722ed00c8a85bf392778f394e4e769ec634e60225f12f2b19",
+    "scripts/vendor/leselang/native-promise.js": "0ab85065b233ab974052f0232798443f9b2b20dd797fc75c11aa713f143d2451",
+    "scripts/vendor/leselang/node/compile-diagnostic.js": "76b131491140487d94eea33431c87833b9049ba113ab4d8b5cb7a169a33f6995",
+    "scripts/vendor/leselang/node/index.js": "b9633b58cc83bcddf669f64ca5443e54c9e8b841eef616e44bfad4d71b67aee8",
+    "scripts/vendor/leselang/node/operation-host.js": "1ff6819142154ebf23bdfd6adae77b1cde29f5d00627a4dc4543387f082b9c82",
+    "scripts/vendor/leselang/node/task-host.js": "c0847b039c578159d794bd39249a872545f94045e32e8a6784d3e1eb605d222d",
+    "scripts/vendor/leselang/node/transport.js": "fa6a2feba0810c2656fe1730be99e9347d423e0a7498d505aa3edcd06a8bdd9a",
+    "scripts/vendor/leselang/node/worker-process.js": "19a469c33ccf46458e8807165ada19445db1dfe38176a69bd0d354db2192c86a",
+    "scripts/vendor/leselang/node/worker-profile.js": "48e20c35542022ebe12ea3fbab343f5e1aba3e93b855acdcd16f0f8c26592a3b",
+    "scripts/vendor/leselang/node/worker-protocol.js": "3226c5ee901d2bfc3d6df9d211f9461e5162d6b2f713d8b314deed43de36b2b4",
+    "scripts/vendor/leselang/operations/index.js": "cf5312c9345429f28c38e02bd25cb6ed9175df03ce54b680336140f6f126b2b4",
+    "scripts/vendor/leselang/operations/interface.js": "10294085a087aa25db94dc001f778113cdfa284dce4629e523beb196686a737a",
+    "scripts/vendor/leselang/operations/schema.js": "a215081006795083a44967ea2959de29da3f5fc57571bb0218828a1889103b74",
+    "scripts/vendor/leselang/provenance.json": "75da3d75fd54a25b2fe6a0aefbad50f36e5e3cd9a1cb9c464bb66367530be733",
+    "scripts/vendor/leselang/providers/semantic.js": "a482fc02d0166e8d7c63287e74cc5e77ece638477c3529b3a08a73ca000c0062",
+    "scripts/vendor/leselang/semantics/authoring.js": "c7058cac932a0974691ed7fb9e96f411adc8b75aa4e1f862f4879a66a746d9af",
+    "scripts/vendor/leselang/semantics/index.js": "da2f1742343a03907b1cd158ad45249a53abd4f7a034c835abcc70bf3d7f8a09",
+    "scripts/vendor/leselang/semantics/json.js": "6825bb3f18c50c7eba39d2784cdb6ab027c32766e7f44d79f392d92f4900a876",
+    "scripts/vendor/leselang/semantics/report.js": "05df6ba0f9ba01e906348bc597ca02bb0cbc492d1368fc07e1f67f143ae96d78",
+    "scripts/vendor/leselang/semantics/source.js": "14749cb48f966c93cdb207d0f54d752f780cec443743a3849852317b5cf739e5",
+    "scripts/vendor/leselang/verification.js": "85f4834dc28e9fdecbea5c77ba1064ae235100c8d71c699cdcd3980121934679",
+    "scripts/vendor/leselang/wasm/index.js": "571a37c61693e7078c6f0e29537f0d13fe26c1379631ad0a653a2c528319e409",
+    "web/leselang-control.css": "df4fea012faabc856c0c6365ebd7da5e6726231b4a7328efbf02573c13d69ff5"
+  },
+  "sdk": {
+    "implementation": "8452f423459db66140f47a055ff5073d23055693",
+    "registration": {
+      "revision": "7e864cd7b05cdbe26a2fa516f19ab72f2d561539",
+      "path": "project/version.json",
+      "sha256": "77eaf8e547238722d9b84f43d7142e6c1eea51fe139aa3bc3be4f35b46a4ee35"
+    },
+    "version": "0.5.1",
+    "compiler": {
+      "node": "v24.21.0",
+      "npm": "11.19.0",
+      "typescript": "5.9.3",
+      "installCommand": "npm ci --prefix packages/javascript --ignore-scripts",
+      "buildCommand": "npm run build --prefix packages/javascript"
+    },
+    "modules": 39,
+    "provenanceSha256": "75da3d75fd54a25b2fe6a0aefbad50f36e5e3cd9a1cb9c464bb66367530be733",
+    "previousProvenanceSha256": "db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e"
+  },
+  "worker": {
+    "schemaVersion": 1,
+    "sourceRepository": "https://github.com/Team-silvortex/leselang",
+    "projectVersion": "0.5.1",
+    "sourceRevision": "8452f423459db66140f47a055ff5073d23055693",
+    "sourceTree": "c45f90b140e65163fa02121cf7ef50326bb7f196",
+    "sourceTrackedSha256": "1d04a8d0bb3e9d83619fb1a12c8d890c0901f0989129b11c70eae555abfe818f",
+    "protocolVersion": 4,
+    "binaryName": "leselang-agent-worker",
+    "binarySha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+    "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "rustcVersionSha256": "0f1e5974425d9a3f3697d68725b2196a47e04096fb98160ce78b3b706d7c5054",
+    "cargoVersion": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "buildArguments": [
+      "+stable",
+      "build",
+      "--manifest-path",
+      "hosts/registered/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--profile",
+      "lean",
+      "--bin",
+      "leselang-agent-worker"
+    ],
+    "platform": "linux",
+    "arch": "x64",
+    "preparedAt": "2026-12-26T14:11:46.595Z"
+  },
+  "browser": {
+    "browser": "Chrome/159.0.8154.112",
+    "node": "v24.21.0",
+    "status": "passed",
+    "worker": {
+      "sourceRevision": "8452f423459db66140f47a055ff5073d23055693",
+      "protocolVersion": 4,
+      "sha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "bytes": 6914176
+    },
+    "steps": [
+      "Actual module assembly exposes 32 declared operations and a saved World; the native Rust VM reads a typed summary with zero authored-file changes.",
+      "The Film catalog runs episode discovery in the native worker, returning an empty list on a non-film project.",
+      "Film motion lists saved episodes and exposes 22 operations. Keyframe, render, review history, comparison and delivery plan examples load without an Apply action.",
+      "Menu editing loads four read-only operations and its own draft. Switching back restores only the original World draft.",
+      "Invalid native source exposes diagnostics and publishes no proposal or authored-file write.",
+      "The real native property proposal displays object, field, values and source revisions while every initial authored file remains byte-for-byte unchanged.",
+      "Chinese, English and Japanese render the same proposal at 390 px without horizontal overflow or changing the source, named arguments or approved proposal.",
+      "Exactly one explicit Apply changes only the reviewed 100→125 token, preserving BOM, CRLF and all other files; the ordinary Studio refresh displays the saved field.",
+      "An ordinary unsaved document draft blocks catalog/run/apply and remains unchanged in the editor; opening and closing the console adds zero control requests and zero authored writes."
+    ],
+    "layouts": {
+      "zh-CN": {
+        "pageWidth": 390,
+        "width": 390,
+        "left": 8,
+        "right": 382,
+        "dialogClient": 372,
+        "dialogScroll": 372,
+        "button": "应用提案",
+        "selects": [
+          {
+            "id": "leselangControlScope",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "工程控制"
+          },
+          {
+            "id": "leselangControlExample",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "读取工程概况"
+          }
+        ]
+      },
+      "en": {
+        "pageWidth": 390,
+        "width": 390,
+        "left": 8,
+        "right": 382,
+        "dialogClient": 372,
+        "dialogScroll": 372,
+        "button": "Apply proposal",
+        "selects": [
+          {
+            "id": "leselangControlScope",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "Project control"
+          },
+          {
+            "id": "leselangControlExample",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "Read project summary"
+          }
+        ]
+      },
+      "ja": {
+        "pageWidth": 390,
+        "width": 390,
+        "left": 8,
+        "right": 382,
+        "dialogClient": 372,
+        "dialogScroll": 372,
+        "button": "提案を適用",
+        "selects": [
+          {
+            "id": "leselangControlScope",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "プロジェクト操作"
+          },
+          {
+            "id": "leselangControlExample",
+            "appearance": "none",
+            "hasArrow": true,
+            "color": "rgb(234, 240, 255)",
+            "surface": "rgb(9, 21, 36)",
+            "label": "プロジェクト概要を読む"
+          }
+        ]
+      }
+    },
+    "invalidDiagnostic": "Lese失败（422：Lese compilation failed.）\n{\n  \"phase\": \"compile\",\n  \"code\": \"unknown_operation\",\n  \"operation\": \"studio.world.absent\",\n  \"span\": {\n    \"start\": 40,\n    \"end\": 59\n  },\n  \"utf16\": {\n    \"start\": 36,\n    \"end\": 55\n  }\n}",
+    "errorSelection": "studio.world.absent",
+    "changed": [
+      "documents/characters/traveler.md"
+    ],
+    "errors": [],
+    "limitations": [
+      "Real Chrome, local HTTP Studio and locally selected native Rust worker only. Installed Tauri, Android and engine behavior execution are not claimed.",
+      "The smoke seeds a registered synthetic two-document workspace. It does not automate project-library creation or native file pickers.",
+      "Control source and named arguments are submitted through real UI input events. Read/run/proposal phases must preserve every initial authored file; one explicit Apply may change only the reviewed field.",
+      "Browser rendering and translated layout are checked at 390 px. Audio output, GPU rendering and game runtime are outside this control-layer test."
+    ],
+    "sourcesAfter": {
+      "scripts/lib/leselang-runtime.mjs": "1c86dbdbe2fc101e1930a5e30521d889d52c20477c016ae2da95ffea52200191",
+      "scripts/lib/leselang-tool.mjs": "5019f58aaccfa60fa6891e93ac33da2bfc5f40153618ce11a6fc9d93c020ba23",
+      "scripts/vendor/leselang/provenance.json": "75da3d75fd54a25b2fe6a0aefbad50f36e5e3cd9a1cb9c464bb66367530be733",
+      "web/modules/app-leselang-control.js": "0efaf7b8f32e502dbb04672db8d1b8572beb551a8eba00893b1ae4c549333844",
+      "web/leselang-control.css": "df4fea012faabc856c0c6365ebd7da5e6726231b4a7328efbf02573c13d69ff5",
+      "web/i18n/en.js": "2c1b0907320e94aa85f14faed589eb4ef2735152c12e96a4c0b1de5bee3ab4ee",
+      "web/i18n/ja.js": "e6b86f89624953397d5508f3911606138fcf984987a01497e7e2317e8647758c",
+      "scripts/tests/leselang-control-smoke.mjs": "a112a369cfe9af5cd7ece111f9ac9552130097c809f4a57272f8306cddea20be"
+    },
+    "startedAt": "2026-12-26T14:36:14.020Z",
+    "finishedAt": "2026-12-26T14:36:20.208Z",
+    "runtime": {
+      "id": "native-worker",
+      "profile": "lese.operations",
+      "available": true,
+      "protocolVersion": 4,
+      "sdkVersion": "0.5.1"
+    },
+    "requests": {
+      "GET /api/leselang": 5,
+      "POST /api/leselang/run": 5,
+      "POST /api/leselang/apply": 1
+    },
+    "apply": "applied"
+  },
+  "cli": {
+    "runtime": {
+      "id": "native-worker",
+      "profile": "lese.operations",
+      "available": true,
+      "protocolVersion": 4,
+      "sdkVersion": "0.5.1"
+    },
+    "operations": 32,
+    "summary": "verified",
+    "explicitLegacyReadAgreed": true,
+    "immutableFiles": 10,
+    "failedCalls": [
+      {
+        "diagnostic": {
+          "phase": "compile",
+          "code": "unknown_operation",
+          "operation": "studio.world.absent",
+          "span": {
+            "start": 40,
+            "end": 59
+          },
+          "utf16": {
+            "start": 36,
+            "end": 55
+          }
+        },
+        "selected": "studio.world.absent"
+      },
+      {
+        "diagnostic": {
+          "phase": "compile",
+          "code": "argument_type_mismatch",
+          "operation": "studio.objects.page",
+          "span": {
+            "start": 73,
+            "end": 78
+          },
+          "parameter": "offset",
+          "expected": "integer",
+          "actual": "string",
+          "utf16": {
+            "start": 69,
+            "end": 74
+          }
+        },
+        "selected": "\"bad\""
+      }
+    ]
+  },
+  "sourceEditor": {
+    "browser": "Chrome/159.0.8154.112",
+    "definition": true,
+    "caretMoved": true,
+    "cancel": true,
+    "dirtyDependency": true,
+    "diagnosticRange": true,
+    "undoDraft": true,
+    "stale": true,
+    "locales": [
+      "en",
+      "ja",
+      "zh-CN"
+    ],
+    "verifiedProposal": true,
+    "absentWorker": true,
+    "reviewedSave": true,
+    "restoredBytes": true,
+    "staleSaveRefused": true,
+    "draftRetained": true,
+    "readOnlyGodot": true
+  },
+  "playtest": [
+    {
+      "name": "courtyard",
+      "seconds": 25,
+      "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "driver": "sha256:9d84b619d6dfe7889217ba299b8faf8ec38ded0a29276edc1f3816d3e51a542e",
+      "archive": "sha256:8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "status": "succeeded",
+      "browser": "Chrome/159.0.8154.112",
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "snapshotId": "sha256:4636566f4d4cebc016a931d5480400dabec8ac217cc4ac1fbf17a9030683dcaf",
+      "buildId": "16184f84-0d84-4973-ab92-a9b0b1d8b4f5",
+      "backend": "0.50.0",
+      "languages": [
+        "en",
+        "ja",
+        "zh-CN"
+      ],
+      "reopened": true,
+      "pausedMs": 1000,
+      "lese": {
+        "operation": "studio.task.playtest",
+        "phases": [
+          "playing",
+          "finished"
+        ],
+        "jobId": "c8410216-76dd-4a14-b35d-622b64105d30"
+      },
+      "sessionId": "6030d8e3-00b6-4911-9508-b92454730414",
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "filesVerified": 85,
+      "frozenFilesVerified": 138,
+      "elapsedMs": 37483,
+      "latest": {
+        "gameMs": 27833,
+        "wallMs": 30043,
+        "totals": {
+          "animationEntries": 0,
+          "animationRequests": 0,
+          "audioRequests": 11,
+          "completionDeliveries": 0,
+          "completionRegistrations": 0,
+          "completions": 0,
+          "eventBytes": 528,
+          "eventDeliveries": 22,
+          "eventPublishes": 11,
+          "eventRegistrations": 96,
+          "sceneVisits": 13,
+          "stateMutations": 47
+        },
+        "counts": {
+          "animationApplied": 0,
+          "animationDiscarded": 0,
+          "audioApplied": 11,
+          "audioDiscarded": 0,
+          "completionHandled": 0,
+          "completionSkipped": 0,
+          "frames": 178,
+          "handled": 22,
+          "skipped": 0,
+          "stateRevision": 25
+        }
+      }
+    },
+    {
+      "name": "crossing",
+      "seconds": 25,
+      "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+      "driver": "sha256:9d84b619d6dfe7889217ba299b8faf8ec38ded0a29276edc1f3816d3e51a542e",
+      "archive": "sha256:0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "status": "succeeded",
+      "browser": "Chrome/159.0.8154.112",
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "snapshotId": "sha256:316db887e28d8d72191c3b5a7b6092b72aa8ba6b80635d925bf1892352c67559",
+      "buildId": "e7749021-49c7-46d0-bf3a-0a942589a176",
+      "backend": "0.50.0",
+      "languages": [
+        "en",
+        "ja",
+        "zh-CN"
+      ],
+      "reopened": true,
+      "lese": {
+        "operation": "studio.task.playtest",
+        "phases": [
+          "playing",
+          "finished"
+        ],
+        "jobId": "0af4780e-85c7-4236-9f39-0ffff8356c8f"
+      },
+      "sessionId": "4ba2b209-207d-4a52-82e4-c446917e8ec1",
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "filesVerified": 49,
+      "frozenFilesVerified": 155,
+      "elapsedMs": 38245,
+      "latest": {
+        "gameMs": 28799,
+        "wallMs": 29049,
+        "totals": {
+          "animationEntries": 0,
+          "animationRequests": 36,
+          "audioRequests": 18,
+          "completionDeliveries": 0,
+          "completionRegistrations": 0,
+          "completions": 9,
+          "eventBytes": 2655,
+          "eventDeliveries": 63,
+          "eventPublishes": 54,
+          "eventRegistrations": 40,
+          "sceneVisits": 19,
+          "stateMutations": 46
+        },
+        "counts": {
+          "animationApplied": 36,
+          "animationDiscarded": 0,
+          "audioApplied": 18,
+          "audioDiscarded": 0,
+          "completionHandled": 0,
+          "completionSkipped": 0,
+          "frames": 350,
+          "handled": 63,
+          "skipped": 0,
+          "stateRevision": 46
+        }
+      }
+    }
+  ],
+  "focused": {
+    "tests": 380,
+    "pass": 380,
+    "skipped": 0,
+    "fail": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "file": "focused.tap.gz",
+    "sha256": "4e9ff5fa5d3c6522b0e75bdd24252089d7a5aa4ecaf9f37b4dd68f88069d3d78"
+  },
+  "interfaces": {
+    "tests": 21,
+    "pass": 21,
+    "skipped": 0,
+    "fail": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "file": "interfaces.tap.gz",
+    "sha256": "dc7562511a226ef493a4f9022b96369c95a3923141cbcb2e7f0ae369e33689cb"
+  },
+  "explicitWorker": {
+    "status": "passed",
+    "worker": {
+      "sourceRevision": null,
+      "protocolVersion": 4,
+      "sha256": "0608f20447730b932db2385640dad0aa768ee7f65c61c09dd62410210c757587",
+      "bytes": 6069264
+    },
+    "invalidDiagnostic": "Lese失败（422：Leselang did not complete and verify; no proposal was published.）\n{\n  \"code\": \"leselang_worker_failed\",\n  \"message\": \"node_worker_failed: catalog expression operation signature rejected\"\n}",
+    "changed": [
+      "documents/characters/traveler.md"
+    ],
+    "errors": [],
+    "browser": "Chrome/159.0.8154.112",
+    "startedAt": "2026-12-26T14:39:34.391Z",
+    "finishedAt": "2026-12-26T14:39:42.505Z",
+    "runtime": {
+      "id": "native-worker",
+      "profile": "lese.operations",
+      "available": true,
+      "protocolVersion": 4,
+      "sdkVersion": "0.5.1"
+    },
+    "receiptRevision": "1122a926b1aa80973dc526dc17180d39ff1fa577",
+    "checks": 9,
+    "apply": "applied",
+    "selectedRange": null
+  },
+  "cacheCheck": {
+    "available": true,
+    "reused": true,
+    "projectVersion": "0.5.1",
+    "sourceRevision": "8452f423459db66140f47a055ff5073d23055693",
+    "protocolVersion": 4
+  },
+  "desktop": {
+    "workingTreePackage": {
+      "version": "0.4.2",
+      "base": "754a0ee1c1b45323be6e3e1b63c5b1882da2bc72",
+      "workingTree": true,
+      "sdk": "0.5.1",
+      "protocolVersion": 4,
+      "sha256": "6372a3740cc016e49e0f7606e606d7843389a2637f12f2cff0578b624f7450be",
+      "bytes": 130857464,
+      "offset": 944632,
+      "runtimeFiles": 1357,
+      "runtimeMatch": true,
+      "workerBundled": false,
+      "runtimeInventorySha256": "050373ffe465bb1e89c80fa3c061ab3d74dbfb52870e9b12b3393db04ba48372"
+    },
+    "beforeMenuFix": {
+      "mode": "candidate",
+      "version": "0.4.2",
+      "sha256": "99c99f9403c2b97aa61269d57b5d040174a61e38491deb44a4a85f93b642c60f",
+      "worker": "8452f423459db66140f47a055ff5073d23055693",
+      "filesCompared": 10,
+      "changes": [],
+      "source": "scripts/tests/fixtures/predecessor/v3.json"
+    },
+    "finalCandidate": {
+      "mode": "candidate",
+      "version": "0.4.2",
+      "sha256": "6372a3740cc016e49e0f7606e606d7843389a2637f12f2cff0578b624f7450be",
+      "worker": "8452f423459db66140f47a055ff5073d23055693",
+      "filesCompared": 10,
+      "changes": [],
+      "source": "scripts/tests/fixtures/predecessor/v3.json"
+    },
+    "installed": {
+      "mode": "installed",
+      "version": "0.4.2",
+      "sha256": "6372a3740cc016e49e0f7606e606d7843389a2637f12f2cff0578b624f7450be",
+      "worker": "8452f423459db66140f47a055ff5073d23055693",
+      "filesCompared": 10,
+      "changes": [],
+      "source": "scripts/tests/fixtures/predecessor/v3.json"
+    },
+    "installedCloseGuard": {
+      "mode": "installed",
+      "version": "0.4.2",
+      "sha256": "6372a3740cc016e49e0f7606e606d7843389a2637f12f2cff0578b624f7450be",
+      "worker": "8452f423459db66140f47a055ff5073d23055693",
+      "filesCompared": 10,
+      "changes": [],
+      "source": "scripts/tests/fixtures/predecessor/v3.json"
+    },
+    "replaced": {
+      "version": "0.4.2",
+      "sha256": "3a67fe02e2914ab736687663eae4378f5fa6e40ed4401536e50f0b98f4985d4a",
+      "sourceCommit": "6019d5e8b0581131645f26dc718f61c5096ab8c5"
+    },
+    "rollbackVerified": true,
+    "entry": "io.viento.studio.desktop",
+    "profile": "Private Xvfb and D-Bus, separate home, worker and receipt copied into the revision-specific app cache, no executable override.",
+    "steps": [
+      "Open recent v3 fixture in Library",
+      "Inspect version and selectors in Lese control",
+      "Read World summary",
+      "Reject an unknown call following Unicode and select its exact name",
+      "Replace only the selection with studio.world.summary and run again",
+      "Replace the selected invalid string argument with 0 and run again",
+      "Verify Keep editing restores a dirty draft on a second launch",
+      "Restore the original source and close the editor and Library. Verify all author bytes."
+    ]
+  },
+  "packagedCli": {
+    "host": "v24.20.0",
+    "binSha256": "1c5171622968b26c7b0136260db1d49820c026f2710c2c795a79ca01dc0c378b",
+    "runtime": {
+      "id": "native-worker",
+      "profile": "lese.operations",
+      "available": true,
+      "protocolVersion": 4,
+      "sdkVersion": "0.5.1"
+    },
+    "operations": 32,
+    "immutableFiles": 10,
+    "verifiedRuns": 3,
+    "failedCalls": [
+      {
+        "diagnostic": {
+          "phase": "compile",
+          "code": "unknown_operation",
+          "operation": "studio.world.absent",
+          "span": {
+            "start": 40,
+            "end": 59
+          },
+          "utf16": {
+            "start": 36,
+            "end": 55
+          }
+        },
+        "selected": "studio.world.absent"
+      },
+      {
+        "diagnostic": {
+          "phase": "compile",
+          "code": "argument_type_mismatch",
+          "operation": "studio.objects.page",
+          "span": {
+            "start": 73,
+            "end": 78
+          },
+          "parameter": "offset",
+          "expected": "integer",
+          "actual": "string",
+          "utf16": {
+            "start": 69,
+            "end": 74
+          }
+        },
+        "selected": "\"bad\""
+      }
+    ]
+  },
+  "playtestLimits": {
+    "driver": "sha256:ddb25cc669347fd85c1866d7c2adbcce517d30335a5be5f45f37430bf011675c",
+    "probe": "sha256:d1672f8dd39039910b7ef7c0250ca9b5014a58cf933a43d7f9648691341c2ec7",
+    "runs": {
+      "cancel": {
+        "status": "cancelled",
+        "phase": "incomplete",
+        "sessionId": "f2eb7c82-2e22-463c-8cbb-396ca2462725"
+      },
+      "steady": {
+        "status": "succeeded",
+        "codes": [],
+        "durationMs": 6130,
+        "sessionId": "ff1721af-0c03-4911-a01c-bd9d1aaecf5b",
+        "phase": "finished",
+        "rejected": "",
+        "events": 300,
+        "states": 4200,
+        "handled": 300,
+        "registrations": 1201
+      },
+      "runaway": {
+        "status": "failed",
+        "codes": [
+          "runtime_behavior_event_limit",
+          "build_process_failed"
+        ],
+        "durationMs": 1051,
+        "sessionId": "0a86599f-c5ee-4f2f-9f50-87e478fcb2b4",
+        "phase": "incomplete",
+        "rejected": "eventPublishes",
+        "events": 128,
+        "states": 0,
+        "handled": 127,
+        "registrations": 1,
+        "samePhysicsTick": true
+      },
+      "finite": {
+        "status": "failed",
+        "codes": [
+          "build_process_failed",
+          "runtime_behavior_state_limit"
+        ],
+        "durationMs": 6801,
+        "sessionId": "ae063c35-40c0-44a1-bf64-ffb8534be259"
+      },
+      "stall": {
+        "status": "timeout",
+        "codes": [
+          "runtime_playtest_stalled",
+          "runtime_playtest_incomplete",
+          "build_process_timeout"
+        ],
+        "durationMs": 20823,
+        "sessionId": "1a8ff3aa-8618-4d52-9a9d-2741788717ad",
+        "phase": "incomplete",
+        "rejected": "",
+        "events": 0,
+        "states": 0,
+        "handled": 0,
+        "registrations": 0
+      }
+    },
+    "snapshotId": "sha256:2e3495ea5d4301bf0137f00ee8a31eee2c785bb7d1e62e4906f5376d5fc0808a",
+    "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+    "godotSha256": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04"
+  },
+  "application": {
+    "tests": 11599,
+    "pass": 10928,
+    "skipped": 671,
+    "fail": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "javascriptFiles": 2282,
+    "testFiles": 1046,
+    "file": "application.tap.gz",
+    "sha256": "5eccbd284e76a8f1f9e2312f088cbb75e9d9fa917e1262167c45b6187e21dcc2"
+  },
+  "screenshots": {
+    "compile-zh.png": "4324bcc618758e26e902f01773716bb11e47f54ad0f45e79ff3d6503d232b76a",
+    "installed-compile.png": "8fca45455a6c4f5a20d77d236c81aa9851f1502122396e7ca4c05c2abd3dec18",
+    "installed-prompt.png": "7e15d66ffe49f763d952a69e7991c7f4d00d57adf388f05714865a229a851876",
+    "installed-repaired.png": "671f37469ee6c73dadea940fb9c4f7577e1d113f928f9a854b68b97a0adff4fc",
+    "installed-resumed.png": "e77a0cbd6fa9c5176823dde53fc01d882bd1c9e716a094d7c3b12daade7d6a40",
+    "installed-type.png": "97ad221d56ee41e3e4c4b7b0a397109400f04f18822e5309137ded7ccf02e560",
+    "language-conflict.png": "9009be55675be3810377263d1c5f04e39e3ad29200cd719fc2fe287ae063ac5b"
+  }
+}

@@ -1,10 +1,13 @@
-// Project tasks expose a bounded view to automation. Capture only the six
+// Project tasks expose a bounded view to automation. Capture only the
 // read methods so this adapter cannot dispatch commands or reopen a project.
 export function createProjectTaskReader({
-  currentTask, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices, readOutput,
+  currentTask, readPlayer, readPlaytest, readProgress, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices, readOutput,
 }) {
   return request => {
     if (request.type === 'current') return currentTask();
+    if (request.type === 'standalone') return readPlayer(request.jobId);
+    if (request.type === 'progress') return readProgress(request.jobId);
+    if (request.type === 'playtest') return readPlaytest(request.jobId);
     if (request.type === 'diagnostic') return readDiagnostic(request.jobId, request.index);
     if (request.type === 'diagnosticChanges') return readDiagnosticChanges(request.jobId, request.previousJobId);
     if (request.type === 'diagnosticSources') return readDiagnosticSources(request.jobId, request.previousJobId);

@@ -1,7 +1,7 @@
 // Inspect one coherent saved World. No tool, resource-byte or write authority is
 // needed to offer names beside portable instance, member-scene and action values.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureSceneBehaviorReferenceDirectory } from '../../engine/scene-behavior-reference-directory.mjs';
 import { resolveSceneBehaviors } from '../../engine/scene-behaviors.mjs';
 import { SCENE_PHYSICS2D_MAX_BYTES } from '../../engine/scene-physics2d.mjs';

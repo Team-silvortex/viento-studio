@@ -232,8 +232,30 @@ for(const count of [32,33]) test(`real ${count} explicit self edges inherit the 
   const table={initialState:'idle',states:[{key:'idle'}],transitions:[event('idle','idle','again')]};
   const f=await build(t,{table,parameters:f=>({clip_idle:f.clipIds[0][0]}),body:`\tfor i in range(${count}):\n\t\tp.publish_event("again",i)\n\thost.flush_requests()`});
   const result=await run(f);
-  if(count===32){passed(result);assert.equal(commands(result).length,66);}
-  else {assert.equal(result.ok,false);assert.ok(result.record.diagnostics.some(row=>row.code==='runtime_behavior_animation_limit'));assert.equal(commands(result).length,2);}
+  // The rolling frame view drops the two startup commands in the 32-edge case.
+  // Require every accepted command and its owner from the authoritative ledger.
+  if(count===32) passed(result);
+  else {
+    assert.equal(result.ok,false);
+    assert.ok(result.record.diagnostics.some(row=>row.code==='runtime_behavior_animation_limit'));
+    assert.equal(commands(result).length,2);
+  }
+  const ledger=result.record.runtime.project.animationCommands;
+  const pairs=count===32 ? 33 : 1;
+  assert.equal(ledger.sequence,pairs*2);
+  assert.deepEqual(ledger.entries.map(row=>[row.sequence,row.origin.bindingId,row.command.action]),
+    Array.from({length:pairs*2},(_,i)=>[i+1,f.bindingId,i%2?'play':'select']));
+  if(count===32){
+    assert.ok(result.record.eventRetention.dropped>0);
+    // This unwrapped script uses protocol 7, before state-entry receipts.
+    const { events, protocolVersion }=result.record.runtime.project;
+    assert.equal(protocolVersion,7);
+    assert.equal(events.sequence,count);
+    assert.deepEqual(events.entries.map(row=>[row.sequence,row.name,row.value]),
+      Array.from({length:count},(_,i)=>[i+1,'again',i]));
+    assert.ok(events.entries.every(row=>row.deliveries.length===1&&row.deliveries[0].status==='handled'
+      &&row.deliveries[0].origin.bindingId===f.bindingId));
+  }
 });
 
 test('state-controller ZIP runs elsewhere with exact source receipts after the author and build are removed',real,async t=>{

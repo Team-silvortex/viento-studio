@@ -2,7 +2,7 @@ import { validateSceneGroups } from '../../engine/scene-groups.mjs';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest } from './app-services.js';
 import { requestWorldCommand, readDocSource } from './app-doc-service.js';
-import { API_PATHS } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_PATHS } from '../../engine/document-contract.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';

@@ -1,0 +1,49 @@
+[
+  {
+    "milestone": "player transfer application regression",
+    "sha256": "0ef9e82ebe55f132614cc6211821482934bab9b7c39a662bcc3b9957bcde98f7",
+    "summary": {
+      "tests": 11658,
+      "pass": 10983,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 675,
+      "duration_ms": 782972.32776
+    }
+  },
+  {
+    "milestone": "first raw example opening",
+    "error": "extra v2 compatibility guard during first editor startup",
+    "difference": [
+      "+   '.viento/workspace.json': 'sha256:1bce15b707707d32150e437dc542c405c2c9364e0e7dfab505fb6c4ac13e6808',"
+    ]
+  },
+  {
+    "milestone": "initial focused run",
+    "sha256": "309491bb4b190b24fdf94722ee69072a2787aca9fdf10023c80e8d5ea1e7946b",
+    "summary": {
+      "tests": 473,
+      "pass": 472,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 155489.042713
+    },
+    "errors": [
+      "217 - progress retains four reads and adds two transfer plans separate from World and task scopes"
+    ]
+  },
+  {
+    "milestone": "updated 36-file focused run",
+    "sha256": "c6349d1fb422dcdf3c188596e80177368a11f620f565235646911c64118807f6",
+    "summary": {
+      "tests": 480,
+      "pass": 480,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 147525.723164
+    },
+    "errors": []
+  }
+]

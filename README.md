@@ -38,7 +38,9 @@ A [player projection](docs/OBJECT_PROJECTIONS.md) gives a character game-specifi
 | [![The player faces three gold crystals and a red hazard. The HUD shows zero points and three health.](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png)](docs/test-results/topdown-collect/native-final/keyboard/frames/visit-02-state-0003-frame-000001.png) | [![A runner approaching platforms, spikes and a checkpoint](docs/test-results/full-blank-platformer/early.png)](docs/test-results/full-blank-platformer/early.png) |
 | Copy the [example folder](examples/topdown-collect/) before editing. Collect three crystals to open the gate. | Import [Second Chance](docs/test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip?raw=true) and try returning to a checkpoint with full health. |
 
-[Start with a blank project](docs/FIRST_2D_GAME.md) or [add Save and Continue](docs/GAME_PROGRESS.md). Playing these projects on Linux requires **Godot 4**. Studio exports an editable engine project that still needs Godot to run.
+[Start with a blank project](docs/FIRST_2D_GAME.md) or [add Save and Continue](docs/GAME_PROGRESS.md). With 0.4.3 you can hand off an editable **Godot 4** project or [export a standalone Linux x86_64 game](docs/LINUX_PLAYER.md). Both reference games [started without development tools](docs/test-results/linux-player/README.md). In the source editor you can [resume a playtest and send a save to another tester](docs/EDITOR_PROGRESS.md#move-a-playtest-save-between-editors) or [recover an interrupted save](docs/EDITOR_PROGRESS.md#recover-an-interrupted-playtest-save).
+
+[Follow a desktop export](docs/test-results/prepared-editor/README.md) from the World search field to a downloaded ZIP. The test used an isolated Linux editor build. The last [installed Linux check](docs/test-results/release-0.4.2/README.md#installed-checks) used 0.4.2.
 
 Working with code and configuration? Choose **Library → Open source folder** on Linux. [Search across files, review a batch and undo a save](docs/SOURCE_WORKSPACE.md) directly in an existing directory. [Follow declarations and check diagnostics](docs/LANGUAGE_SERVICES.md) with built-in and optional local tools.
 
@@ -81,12 +83,12 @@ npm run desktop:dev
 
 - **Authoring.** [Edit source or fields](docs/FIELD_EDITING.md) and [link media](docs/MEDIA_RESOURCES.md). Each [workspace](docs/WORKSPACE_LAYOUT.md) owns its types, templates, documents and assets outside the app. [Epic of Viento Line](docs/examples/README.md) is a separate example world.
 - **Sharing.** [Export a project or selected resources](docs/PROJECT_WORKFLOW.md#7-share-reuse-or-migrate). Choose `.viento.zip` for someone who will keep editing and `.viento-package.zip` for reuse in another project.
-- **Architecture.** The [Web/Tauri host](docs/ARCHITECTURE.md) offers [LeseLang control](docs/LESELANG_CONTROL.md#coverage-and-control-gaps) for selected tasks. You review and apply proposed changes. [Bevy](docs/BEVY_BACKEND.md) is headless. A native GUI and runtime with Nuislang, ns-nova and yalivia are [future work](docs/ROADMAP.md).
+- **Architecture.** The [Web/Tauri host](docs/ARCHITECTURE.md) offers [LeseLang control](docs/LESELANG_CONTROL.md#coverage-and-control-gaps) for selected tasks. Try a [field suggestion](docs/LESE_HARNESS.md) with local replies or a host-supplied model driver. You review and apply changes. [Bevy](docs/BEVY_BACKEND.md) is headless. A native GUI and runtime with Nuislang, ns-nova and yalivia are [future work](docs/ROADMAP.md).
 
 <a id="参与开发"></a>
 
-Run `npm run check -- --app-only` for the [application checks](docs/TESTING.md) with temporary projects.
+For a local edit, [find the owning module](docs/ARCHITECTURE.md#reading-and-extension-map) and [choose related tests](docs/TESTING.md#choose-related-tests). Run `npm run check -- --app-only` for the [application checks](docs/TESTING.md) with temporary projects. [Track conditional cases](docs/TESTING.md#track-skipped-application-cases) when an engine or another local tool is required.
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.2 release notes](docs/RELEASE_0.4.2.md) · [Source and desktop checks](docs/test-results/release-0.4.2/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.3 release notes](docs/RELEASE_0.4.3.md) · [Source checks](docs/test-results/release-0.4.3/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)

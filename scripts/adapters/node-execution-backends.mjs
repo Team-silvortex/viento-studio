@@ -13,7 +13,7 @@ import { validateSceneCamera2DPlan, sceneCamera2DCapabilities } from '../../engi
 import { validateProjectAssemblyPlan } from '../../engine/project-assembly-plan-contract.mjs';
 import { sceneRestartCapabilities, SCENE_RESTART_CAPABILITY } from '../../engine/scene-restart-capability.mjs';
 import { buildTargetIdentity } from '../../engine/build-target.mjs';
-import { buildError } from './node-build-snapshot.mjs';
+import { buildError } from './node-build-files.mjs';
 import { attachSavedDiagnosticLocations } from '../../engine/diagnostic-source-locations.mjs';
 
 export const DEFAULT_EXECUTION_BACKEND = 'org.viento.godot4';
@@ -45,6 +45,11 @@ export function createExecutionBackendRegistry(implementations = [GODOT4_EXECUTI
     const adapter = { descriptor, contractVersion: 1, acceptsLegacyBuildRecords: implementation.acceptsLegacyBuildRecords,
       buildPhases: Object.freeze([...implementation.buildPhases]), runtimePhases: Object.freeze([...implementation.runtimePhases]) };
     for (const name of methods) adapter[name] = implementation[name].bind(implementation);
+    // Optional, trusted session preparation. Absence keeps finite-only backends unchanged.
+    if (implementation.preparePlaytest !== undefined) {
+      if (typeof implementation.preparePlaytest !== 'function') invalid('Invalid playtest session provider.');
+      adapter.preparePlaytest = implementation.preparePlaytest.bind(implementation);
+    }
     adapters.set(descriptor.id, Object.freeze(adapter));
   }
   return Object.freeze({

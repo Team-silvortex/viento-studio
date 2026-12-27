@@ -6,6 +6,8 @@ import { normalizeSourcePath } from './source-path.mjs';
 
 export const SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH = '/api/scene-behavior-reference-directory';
 const catalogs = new WeakMap();
+const directories = new WeakSet();
+export const isCapturedBehaviorDirectory = value => directories.has(value);
 const sourceKeys = ['sourcePath', 'token', 'baseSourceRevision', 'sourceRevision', 'content'];
 const sceneKeys = ['objectId', 'sourcePath', 'sourceRevision'];
 const namedKeys = ['objectId', 'name', 'sourcePath', 'sourceRevision'];
@@ -122,6 +124,7 @@ function directory(raw, sceneObjectId) {
     }
     value.selectedAssembly = { ...descriptor, members: capturedMembers, inputMap: capturedInput, actions: capturedActions };
   }
+  directories.add(value);
   return freeze(value);
 }
 function source(input) {

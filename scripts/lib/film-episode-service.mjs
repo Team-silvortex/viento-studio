@@ -3,7 +3,7 @@ import '../adapters/node-studio-core.mjs';
 import path from 'node:path';
 import { fingerprint, resolveAssetRoot } from './workspace.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { createError } from '../../engine/service-error.mjs';
 import { FILM_LAYER_LIMIT } from '../../engine/film-layers.mjs';
 import { FILM_AUDIO_LIMIT } from '../../engine/film-audio-tracks.mjs';

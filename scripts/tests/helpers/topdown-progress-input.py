@@ -183,6 +183,17 @@ def main():
                                "-screen", "0", "1280x800x24"], stdout=subprocess.PIPE)
     try:
         env = private_display(server)
+        if sys.argv[1:] == ["--playtest"]:
+            # The editor launches one window. Wait for its run command, then
+            # stream actions so the caller can respond to live observations.
+            emit(display=env["DISPLAY"])
+            if sys.stdin.readline().strip() != "start":
+                return
+            window = wait_for_window(server, env)
+            if not window:
+                raise RuntimeError("Private display exited before playtest")
+            drive(server, env, window)
+            return
         if sys.argv[1:] == ["--editor"]:
             # The editor service owns the game process. Accept one complete
             # input sequence per launch, only on this private display.

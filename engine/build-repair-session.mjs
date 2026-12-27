@@ -63,6 +63,7 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
       position: order ? order.indexOf(item.diagnostic.index) + 1 : 0, total: order?.length ?? 0, files: fileOrder(item),
       back: Boolean(item.back), saving: ctx.saving, dirty: ctx.dirty, error: item.error,
       reported: item.reported, kind: item.diagnostic.kind, saved: item.saved,
+      sourceIssue: item.canLocateRepair && !item.saved && !pending(item) && ready(item, ctx) ? item.diagnostic : null,
     });
   }
 
@@ -197,6 +198,9 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
       owner.ticket = Object.freeze({});
       return owner.ticket;
     },
+    abandonSave(ticket) {
+      if (ticket && owner?.ticket === ticket) clear();
+    },
     saved(ticket, path, revision) {
       const item = owner;
       if (!ticket || item?.ticket !== ticket || path !== item.diagnostic.sourcePath || !matches(item, getContext())) return;
@@ -204,6 +208,7 @@ export function createBuildRepairSession({ getContext, modal, present, read, ope
       if (!/^sha256:[0-9a-f]{64}$/.test(revision)) { clear(); return; }
       item.navigation = null; item.back = null; item.savedRevision = revision; item.saved = true; item.reported = null; item.error = null;
       retire(item);
+      return true;
     },
   });
 }

@@ -1,4 +1,5 @@
 import '../adapters/node-studio-core.mjs';
+import { beforeRejectedPlay, checkRejectedPlay } from './helpers/animation-rejected-play.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -102,9 +103,18 @@ test('real independently bound wrappers retain distinct instance origins for one
 });
 
 test('real accepted select followed by rejected play has no successful state-entry record',real,async t=>{
-  const f=await build(t,{body:'\thost.animation_control.reserved_count=255\n\treceiver._enter_state(1)'}),result=await run(f);
-  assert.equal(result.ok,false);assert.ok(result.record,JSON.stringify(result));assert.ok(result.record.diagnostics.some(row=>row.code==='runtime_behavior_animation_limit'));
-  assert.deepEqual(entries(result).map(row=>row.stateIndex),[0]);assert.equal(rows(result)[0].reason,'aborted');assert.equal(rows(result)[0].controllers[0].status,'inactive');
+  const f=await build(t,{body:beforeRejectedPlay + '\treceiver._enter_state(1)'}),result=await run(f);
+  checkRejectedPlay(result);
+  t.diagnostic(JSON.stringify(result.record.animationRequests.counts));
+  // The real 255-command prefix has evicted initialization from the
+  // 128-event display tail. The state-entry ledger retains its identity.
+  const ledger = result.record.runtime.project.animationStateEntries;
+  assert.equal(ledger.sequence, 1);
+  assert.deepEqual(ledger.entries.map(row => row.stateKey), [DEFAULT_ANIMATION_STATE_TABLE.states[0].key]);
+  assert.equal(ledger.entries[0].origin.bindingId, f.bindingId);
+  assert.equal(entries(result).length, 0);
+  assert.equal(rows(result)[0].reason, 'aborted');
+  assert.equal(rows(result)[0].controllers[0].status, 'inactive');
 });
 
 test('real accepted state survives in trace when a queued command fails before its playback executes',real,async t=>{

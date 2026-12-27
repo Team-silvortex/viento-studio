@@ -1,14 +1,18 @@
 # Game progress storage
 
-Source 0.4.2 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
+Source 0.4.3 supports selected player values across [Node-hosted Godot runs](#run-a-godot-project-with-progress). The host enables one slot explicitly. Ordinary runs keep progress disabled.
 
 [Workflow](PROJECT_WORKFLOW.md) · [Roadmap](ROADMAP.md) · [Lese control](LESELANG_CONTROL.md)
 
 Game progress is player-owned data with an explicit identity and compatibility version. Author documents, frozen builds, temporary runtime projects, session observations and cached tools have different owners. Saving progress must not modify or implicitly archive any of them.
 
-Use the [storage CLI](#cli) to inspect a slot or review and apply a replacement directly. A bound GDScript behavior can restore selected values and request a save during play. [Lese](#lese-read-scope) can read the same committed slot under a separate grant. The [Crystal Courtyard example](#continue-crystal-courtyard) offers a game-specific Continue menu. Source 0.3.9 adds [explicit interrupted-save recovery](#recover-an-interrupted-save) on Linux. Full scene restoration and standalone saves remain open.
+Use the [storage CLI](#cli) to inspect a slot or review and apply a replacement directly. A bound GDScript behavior can restore selected values and request a save during play. [Lese](#lese-read-scope) can read the same committed slot under a separate grant. The [Crystal Courtyard example](#continue-crystal-courtyard) offers a game-specific Continue menu. [Sky Crossing](#continue-sky-crossing) uses an optional companion on a saved course. Source 0.3.9 adds [explicit interrupted-save recovery](#recover-an-interrupted-save) on Linux. Full scene restoration and standalone saves remain open.
+
+In the working tree, [Playtest with saves](EDITOR_PROGRESS.md) enables one reviewed Studio slot in the Linux editor. Its data root is separate from the default hosted player root. Both workflows use the same profile, conditional saves and recovery rules.
 
 ## Profile and identity
+
+[Draft a profile in the editor](EDITOR_PROGRESS.md#draft-a-profile-in-the-editor) from a verified build or use [the saved-assembly Lese operations](LESELANG_CONTROL.md#draft-a-playtest-profile). Both call [the same planner](../engine/progress-profile-plan.mjs). The portable JSON description contains the allowed fields. A separate review authorizes inspection of a specific local save.
 
 Create a UTF-8 JSON profile with these fields. For a frozen assembly, copy `gameId` from `snapshot.json` at `plan.projectId` and `assemblyId` from `plan.assembly.objectId`.
 
@@ -38,7 +42,7 @@ The selected-key list is a whitelist, not a persisted full-profile fingerprint. 
 
 The host resolves `dataRoot/game-progress/<gameId>/<assemblyId>/<slotId>/progress.json`. The sibling `.progress.lock` and unique `.progress-<UUID>.tmp` files belong to the same slot transaction. The default `dataRoot` is the application's persistent data root. On Linux the default application root is `~/.local/share/io.viento.studio`, respecting an absolute `XDG_DATA_HOME`. macOS and Windows use the existing application-storage mapping. A CLI data-root override is an explicit host/user choice; tests use an isolated temporary root. `contentVersion` is checked inside the envelope rather than selecting a new directory, so an incompatible old save is visible instead of being silently treated as missing.
 
-The default progress location is separate from author workspaces, media stores, generated projects, build/session directories and tool caches. Explicit overrides must preserve that separation; the CLI does not derive an author workspace or validate ownership of every user-selected root. Read-only inspection does not create a missing directory, synthesize a default save or repair damaged data. Source-project delivery and author archives do not automatically include player progress. Moving progress between installations needs a separate explicit import/export contract.
+The default progress location is separate from author workspaces, media stores, generated projects, build/session directories and tool caches. Explicit overrides must preserve that separation; the CLI does not derive an author workspace or validate ownership of every user-selected root. Read-only inspection does not create a missing directory, synthesize a default save or repair damaged data. Source-project delivery and author archives do not automatically include player progress. Use the [local transfer workflow](PROGRESS_TRANSFER.md) to move a committed slot between installations. The receiver owns its own commit and recovery evidence.
 
 ## Run a Godot project with progress
 
@@ -71,6 +75,20 @@ Build the [reference game](../examples/topdown-collect/README.md) and run the co
 The [title script](../examples/topdown-collect/documents/scripts/start.txt) and [level controller](../examples/topdown-collect/documents/scripts/controller.txt) require `matches_profile(1, ["collected", "health"])`. The slot stores a comma-separated string of distinct crystal instance IDs, empty for zero crystals, and an integer health value from 1 to 3. Each ID must belong to the three crystals configured on the start binding. If the slot is missing, the game can start and save a fresh attempt. A mismatched profile or invalid game values disable Continue and saving to protect the slot. Protected storage states can block the hosted run before the menu appears.
 
 A conflict or an unconfirmed reply stops further saves from that controller. Inspect the slot with the [CLI](#cli) before reopening the game. An unconfirmed request may already have committed. Do not replay it.
+
+### Continue Sky Crossing
+
+Use the [checkpoint extension](SECOND_2D_GAME.md#add-optional-checkpoint-saves) with the profile downloaded for its assembly. The ordinary six-binding version keeps the checkpoint only during play. The optional companion shares Runner with the saved course. It uses two distinct project actions. The HUD shows the configured keys.
+
+1. Move right until the checkpoint activates. Press **S** (`save_checkpoint`) and wait for **Saved**. Saving before activation or after completion has no effect. A fall and automatic respawn change the live counter. Save again to keep that count.
+2. Relaunch with the same profile and data root. Press **C** (`continue_checkpoint`) before reaching the flag to return to the course's configured spawn. You can also play from the start. Starting, closing, retrying and finishing do not replace the slot.
+3. If a save conflicts, inspect the current slot. If the result is unconfirmed, [review recovery](#recover-an-interrupted-save) before trying again. A replaced visit cannot submit the pending save a second time or consume the startup snapshot again.
+
+The keys above describe the sample layout. [Repair a missing action](PROJECT_ASSEMBLY.md#repair-a-missing-checkpoint-action) in the saved map and rebuild. Follow the game's prompt on relaunch. In the [repaired example](test-results/input-action-add/README.md), **C** remains a menu key and **A** continues from the checkpoint. The slot profile stays the same. You can also [keep the primary key and add an alternate](PROJECT_ASSEMBLY.md#change-the-keys-on-an-existing-action). The starter displays the first binding. The [alternate-key check](test-results/input-key-bindings/README.md) confirms both **C** and **T** can resume the same saved checkpoint.
+
+The version 1 profile selects exactly `course.<binding-id>.checkpoint` (boolean true) and `course.<binding-id>.deaths` (an integer from 0 through 999,999,999, with absence meaning zero before the first fall). The suggested slot is `course-` followed by the entire binding UUID as a base-36 number. A new binding has a different slot. Health starts according to the character behavior. Position, velocity, animation, the transient revive flag and save receipts stay out of the slot. A mismatched key set or invalid saved value blocks both saving and Continue. A missing grant leaves the original course playable.
+
+[Editor, game window and recovery evidence](test-results/checkpoint-progress/README.md) · [Read the profile plan through Lese](LESELANG_CONTROL.md#plan-a-saved-checkpoint)
 
 ### Restore and save from a behavior
 
@@ -178,6 +196,8 @@ node scripts/game-progress.mjs --command review-recovery \
   > /absolute/private/recovery.json
 ```
 
+For a Studio preview slot, [review and confirm in the editor](EDITOR_PROGRESS.md#recover-an-interrupted-playtest-save). The commands here use the selected CLI data root.
+
 Read `review.recoverable`, `reason`, `action`, `commitId`, `generation` and `revision` before deciding. Review alone leaves the slot unchanged. The normal game and storage read stay blocked until recovery completes.
 
 | Decision | What an explicit apply does |
@@ -230,7 +250,7 @@ An isolated acceptance run must use a fresh temporary data root. One actual proc
 
 ## Lese read scope
 
-The independent `game-progress` scope exposes four operations under `studio.progress.read`. The [Lese guide](LESELANG_CONTROL.md#game-progress-read-scope) shows how to check the exact revision from a Godot save receipt.
+The independent `game-progress` scope exposes six working-tree operations under `studio.progress.read`. The [Lese guide](LESELANG_CONTROL.md#game-progress-read-scope) shows how to check the exact revision from a Godot save receipt.
 
 | Operation | Result |
 | --- | --- |
@@ -238,14 +258,22 @@ The independent `game-progress` scope exposes four operations under `studio.prog
 | `studio.progress.keys.page(offset)` | A bounded page of keys from a ready save |
 | `studio.progress.value.read(key)` | One typed scalar encoded as JSON, or no value if the key is absent from a ready save |
 | `studio.progress.recovery.review()` | Read the proposed action, commit identity, generation and candidate digest. No pending values or write authority. |
+| `studio.progress.transfer.export_plan()` | Selected names, byte count, source revision and expected transfer digest. No output is created. |
+| `studio.progress.transfer.import_plan(transfer_revision)` | Compare the explicitly bound file with this slot. Return an action and the key names affected. |
+
+[Using both plans](LESELANG_CONTROL.md#review-a-progress-transfer) requires a trusted profile. Only the host can select an incoming file.
 
 The Lese scalar limit of 4096 UTF-8 bytes includes the result wrapper and JSON escaping. Some valid stored strings exceed that limit when encoded. The operation rejects oversized results without truncating the value.
 
 The catalog is available through `node scripts/leselang.mjs --scope game-progress --progress-profile /absolute/profile.json --data-root /absolute/player-data --catalog`. Programs use the same arguments with `--source /absolute/program.lese` in place of `--catalog`; `--expected-revision` can pin an exact save revision or `missing`. Every run binds the exact four-field identity and inspection revision; `null` alone means a missing save. A host may explicitly select `busy` or `interrupted` with a null revision for [read-only review](LESELANG_CONTROL.md#read-an-interrupted-save-decision).
 
-A caller needs the explicit read capability and host-provided profile/root binding. The local document service exposes these reads only when trusted startup options supply `gameProgress: {profile, dataRoot?}`; ordinary editor startup has no such binding or grant. The independent CLI supplies its explicit profile/root selection. GUI progress controls are not included. It cannot acquire a filesystem path, choose another store, write a value, apply a proposal, remove a lock or run recovery through a read operation.
+A caller needs the explicit read capability and host-provided profile/root binding. The local document service exposes these reads only when trusted startup options supply `gameProgress: {profile, dataRoot?}`; ordinary editor startup has no such binding or grant. The independent CLI supplies its explicit profile/root selection. The CLI accepts an optional transfer for review. A program cannot acquire a filesystem path, choose another store, write a value, apply a proposal, remove a lock or run recovery through a read operation.
 
-The saved-World catalogue and task-read catalogue keep their existing scopes. The four progress reads do not imply full author automation or runtime control. Real VM acceptance must include allowed and denied reads, unknown operations, strict arguments and cancellation where supported by the host.
+The saved-World catalogue and task-read catalogue keep their existing scopes. The six progress reads grant no author or runtime control. Real VM acceptance must include allowed and denied reads, unknown operations, strict arguments and cancellation where supported by the host.
+
+### When both checkpoint shortcuts stop working
+
+Review the assembly's [key changes](PROJECT_ASSEMBLY.md#check-what-a-layout-changes). In Sky Crossing, adding `KeyS` as a secondary key for `pause` interferes with saving even though the save action itself is unchanged. Continuing also becomes unavailable. Follow the build warning to the conflicting key, assign a free key and review the same target again. These checks apply to the recognized checkpoint starter. Changing a layout does not change the slot, profile or stored progress.
 
 ## Evidence boundary
 

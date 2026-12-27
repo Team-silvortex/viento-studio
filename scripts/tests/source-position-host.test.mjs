@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import {editorHarness} from './editor-harness.mjs';
 
 test('shared source context does not change when a read-only navigation moves focus selection or scroll',async()=>{
@@ -15,10 +14,13 @@ test('shared source context does not change when a read-only navigation moves fo
 });
 
 test('ordinary source input refreshes both independent source tools without adding persistence operations',async()=>{
- const writes=[],h=await editorHarness({writeDoc:async p=>{writes.push(p);return{version:'2'};}});h.begin('one\n','1');h.runtime.__toolRefresh=[];
- vm.runInContext('sourceIndentationController={refresh(){__toolRefresh.push("indent")}};sourcePositionController={refresh(){__toolRefresh.push("position")}};',h.runtime);
- const token=h.runtime.sourceEditorContext().sourceToken;h.source.value+='two';h.runtime.handleSourceInput();assert.deepEqual([...h.runtime.__toolRefresh],['indent','position']);assert.equal(h.runtime.sourceEditorContext().sourceToken,token);assert.equal(h.state.editHasUnsavedChanges,true);assert.deepEqual(writes,[]);
- h.runtime.__toolRefresh=[];h.runtime.setSourceEditorContent('new\nsource');assert.deepEqual([...h.runtime.__toolRefresh],['indent','position']);assert.notEqual(h.runtime.sourceEditorContext().sourceToken,token);
+ const writes=[],h=await editorHarness({writeDoc:async p=>{writes.push(p);return{version:'2'};}});h.begin('one\n','1');const refreshes=[];
+ h.bindPage({
+   setupSourceIndentation: () => ({ refresh() { refreshes.push('indent'); } }),
+   setupSourcePosition: () => ({ refresh() { refreshes.push('position'); } }),
+ });
+ const token=h.runtime.sourceEditorContext().sourceToken;h.source.value+='two';h.runtime.handleSourceInput();assert.deepEqual(refreshes,['indent','position']);assert.equal(h.runtime.sourceEditorContext().sourceToken,token);assert.equal(h.state.editHasUnsavedChanges,true);assert.deepEqual(writes,[]);
+ refreshes.length=0;h.runtime.setSourceEditorContent('new\nsource');assert.deepEqual(refreshes,['indent','position']);assert.notEqual(h.runtime.sourceEditorContext().sourceToken,token);
 });
 
 test('busy and mode refresh revoke navigation context without replacing the source or discarding its draft',async()=>{

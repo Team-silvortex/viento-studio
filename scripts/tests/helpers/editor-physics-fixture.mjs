@@ -29,7 +29,7 @@ export async function physicsEditor(content, { path = 'documents/physics/room.js
   runtime.refreshEditSessionDirtyState();
   Object.assign(editor, { selectionStart: 10, selectionEnd: 30, scrollTop: 80, scrollLeft: 12, focused: false });
   return {
-    host: runtime.editorTools().scenePhysics2D, state, doc, editor,
+    host: runtime.editorModulePorts().scenePhysics2D, state, doc, editor,
     content: runtime.getCurrentEditContent, draft: runtime.captureEditorDraft,
     status: () => h.element('docEditStatus').textContent,
     setCore(value) { core = value; },

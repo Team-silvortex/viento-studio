@@ -24,7 +24,10 @@ async function fixture(t, options = {}) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-progress-runtime-')); t.after(() => fs.rm(root, { recursive: true, force: true }));
   const dataRoot = path.join(root, 'player-data'), selected = options.profile || profile(), calls = [];
   const capture = async (at, { signal }) => { calls.push({ anchor: at, signal }); return options.capture ? options.capture(at, signal) : entries(); };
-  const service = await startGameProgressRuntimeService({ profile: selected, dataRoot, ...(options.signal ? { signal: options.signal } : {}), ...(options.noCapture ? {} : { captureSelectedState: capture }) });
+  const service = await startGameProgressRuntimeService({ profile: selected, dataRoot,
+    ...(options.onReceipts ? { onReceipts: options.onReceipts } : {}),
+    ...(Object.hasOwn(options, 'expectedRevision') ? { expectedRevision: options.expectedRevision } : {}),
+    ...(options.signal ? { signal: options.signal } : {}), ...(options.noCapture ? {} : { captureSelectedState: capture }) });
   t.after(() => service.close());
   const endpoint = service.environment.VIENTO_GAME_PROGRESS_ENDPOINT, token = service.environment.VIENTO_GAME_PROGRESS_TOKEN;
   const directory = path.join(dataRoot, 'game-progress', selected.gameId, selected.assemblyId, selected.slotId), target = path.join(directory, 'progress.json');
@@ -301,4 +304,40 @@ test('a checkpoint with unsupported text cannot replace a loadable record', asyn
   const reopened = await startGameProgressRuntimeService({ profile: f.profile, dataRoot: f.dataRoot });
   t.after(() => reopened.close());
   assert.deepEqual(reopened.snapshot, before);
+});
+
+test('a pinned preview refuses stale missing and stale ready slots before opening a runtime', async t => {
+  const f = await fixture(t, { expectedRevision: null });
+  const first = (await f.send(save(1))).body.receipt;
+  assert.equal(first.status, 'saved');
+  const start = expectedRevision => startGameProgressRuntimeService({ profile: f.profile, dataRoot: f.dataRoot, expectedRevision });
+  await assert.rejects(start(null), { errorCode: 'game_progress_conflict' });
+  const matching = await start(first.revision);
+  assert.equal(matching.snapshot.revision, first.revision);
+  await matching.close();
+  assert.equal((await f.send(save(2, first.revision))).body.receipt.status, 'saved');
+  await assert.rejects(start(first.revision), { errorCode: 'game_progress_conflict' });
+  await assert.rejects(start('abc'), { errorCode: 'game_progress_runtime_request_invalid' });
+  await assert.rejects(start(undefined), { errorCode: 'game_progress_runtime_request_invalid' });
+  assert.equal((await f.store.read()).generation, 2);
+});
+
+test('live receipt notifications are detached in commit order and a failing observer cannot reject an accepted save', async t => {
+  const notices = [];
+  const f = await fixture(t, { expectedRevision: null, onReceipts: rows => {
+    notices.push(rows);
+    if (notices.length === 1) throw Error('observer closed');
+    return Promise.reject(Error('observer cancelled'));
+  } });
+  const first = (await f.send(save(8))).body.receipt;
+  const second = (await f.send(save(2, first.revision))).body.receipt;
+  assert.equal((await f.send(save(1))).body.receipt.status, 'rejected');
+  assert.equal((await f.send(save(8))).body.receipt.status, 'rejected');
+  await f.service.close();
+  assert.equal(first.status, 'saved');
+  assert.equal(second.status, 'saved');
+  assert.equal((await f.store.read()).revision, second.revision);
+  assert.ok(Object.isFrozen(notices[0]) && Object.isFrozen(notices[0][0]));
+  assert.deepEqual(notices.map(result => result.map(row => row.requestId)), [[8], [8, 2], [8, 2, 1]]);
+  assert.deepEqual(f.service.receipts().map(row => row.requestId), [1, 2, 8]);
 });

@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { PLAYER_KIND, PLAYER_MAX_ZIP } from '../../engine/standalone-player.mjs';
+import { inspectPlayerFile, playerError, playerStorageFailure } from '../adapters/node-player-kit.mjs';
 import { randomUUID } from 'node:crypto';
 import { resolveContainedPath } from './contained-path.mjs';
 import { exportError, planExport, writeExportZip, writeExportFile } from './export-package.mjs';
@@ -69,11 +71,23 @@ export function createExportService(root, { ttlMs = 15 * 60 * 1000, planBackendP
     if (!job || job.released) throw exportError('导出文件已过期，请重新导出', 410);
     return retain(job);
   }
-  async function download(id, consume) {
+  async function download(id, consume, signal) {
     const job = get(id);
     job.readers += 1;
     clearTimeout(job.timer);
     try {
+      if (job.kind === PLAYER_KIND) {
+        try {
+          const file = await resolveContainedPath(root, job.file);
+          await inspectPlayerFile(file, { signal, limit: PLAYER_MAX_ZIP, expected: { size: job.bytes, sha256: job.archiveSha256 } });
+        } catch {
+          signal?.throwIfAborted();
+          job.released = true;
+          throw exportError('交付包校验失败，请重新准备。', 410);
+        }
+        signal?.throwIfAborted();
+        if (job.released) throw exportError('导出文件已过期，请重新导出', 410);
+      }
       recordDownload(job, await consume(job));
     } finally {
       job.readers -= 1;
@@ -99,7 +113,7 @@ export function createExportService(root, { ttlMs = 15 * 60 * 1000, planBackendP
         if (job.released || (job.downloaded && !job.readers)) await release(job.id);
       }
       if (jobs.size >= 3) throw exportError('请先下载或关闭已有导出，再继续', 409);
-      if (options?.kind === 'backend-project') {
+      if (['backend-project', PLAYER_KIND].includes(options?.kind)) {
         if (typeof planBackendProjectDelivery !== 'function') throw exportError('当前会话不支持工程交付', 403);
         plan = await planBackendProjectDelivery(options, signal);
       } else plan = await planExport(root, options, signal);
@@ -121,27 +135,36 @@ export function createExportService(root, { ttlMs = 15 * 60 * 1000, planBackendP
       // exports keep their bytes here too; the public filename determines type.
       const file = path.join(directory, 'payload.zip');
       await (plan.raw ? writeExportFile : writeExportZip)(plan, file, plan.signal || signal);
+      const delivery = plan.verifyOutput ? await plan.verifyOutput(file) : plan.delivery;
       const bytes = (await fs.stat(file)).size;
+      if (plan.verifyOutput && delivery?.bytes !== bytes) throw exportError('交付包校验失败，请重新准备。', 409);
       // Cancellation can arrive after the ZIP writer removed its listener,
       // while the final stat is pending. Recheck before publishing the job.
       signal?.throwIfAborted();
       const job = { id, directory, file, kind: options.kind, fileName: plan.fileName, bytes, documentCount: plan.documentCount, assetCount: plan.assetCount,
+        ...(options.kind === PLAYER_KIND ? { archiveSha256: delivery.archiveSha256 } : {}),
         readers: 0, downloaded: false, released: false };
       await assertWorldFence(root, fence);
       signal?.throwIfAborted();
       plan.signal?.throwIfAborted();
+      plan.publish?.(delivery);
       jobs.set(id, job);
       retain(job);
-      return { id, fileName: job.fileName, bytes, documentCount: job.documentCount, assetCount: job.assetCount, ...(plan.delivery ? { delivery: plan.delivery } : {}) };
+      return { id, fileName: job.fileName, bytes, documentCount: job.documentCount, assetCount: job.assetCount, ...(delivery ? { delivery } : {}) };
     } catch (error) {
+      const failure = options.kind === PLAYER_KIND ? playerStorageFailure(error) : error;
+      plan?.reject?.(failure);
       if (directory) {
         // A cancelled/failed build has no public job, but still owns its staging
         // files. Track cleanup without hiding the original creation error.
         jobs.set(id, { id, directory, readers: 0, released: true });
         await release(id).catch(() => {});
       }
-      if (error.code === 'ENOSPC') throw exportError('磁盘空间不足，无法准备导出文件');
-      throw error;
+      if (plan?.signal?.aborted && !signal?.aborted && options.kind === PLAYER_KIND) {
+        throw playerError('player_cancelled', 'Standalone player preparation was cancelled.', 409);
+      }
+      if (failure.code === 'ENOSPC') throw exportError('磁盘空间不足，无法准备导出文件');
+      throw failure;
     } finally { try { await plan?.dispose?.(); } finally { busy = false; } }
   }
   return { create, get, download, release };

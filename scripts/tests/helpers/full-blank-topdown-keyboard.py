@@ -32,6 +32,8 @@ x.XKeysymToKeycode.restype = c.c_ubyte
 x.XFlush.argtypes = [c.c_void_p]
 x.XSync.argtypes = [c.c_void_p,c.c_int]
 x.XFree.argtypes = [c.c_void_p]
+x.XGrabServer.argtypes = [c.c_void_p]
+x.XUngrabServer.argtypes = [c.c_void_p]
 x.XCreateSimpleWindow.argtypes = [c.c_void_p,c.c_ulong,c.c_int,c.c_int,c.c_uint,c.c_uint,c.c_uint,c.c_ulong,c.c_ulong]
 x.XCreateSimpleWindow.restype = c.c_ulong
 x.XMapWindow.argtypes = [c.c_void_p,c.c_ulong]
@@ -58,7 +60,7 @@ assert d, 'isolated X display unavailable'
 # Closing still sends the real WM_DELETE_WINDOW ClientMessage to the window.
 assert x.XInternAtom(d, b'WM_PROTOCOLS', 0)
 assert x.XInternAtom(d, b'WM_DELETE_WINDOW', 0)
-p = subprocess.Popen([executable, '--path', directory, 'res://full-blank-topdown-observer.tscn'], cwd=directory,
+p = subprocess.Popen([executable, '--audio-driver', 'Dummy', '--path', directory, 'res://full-blank-topdown-observer.tscn'], cwd=directory,
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
 thread.start()
 dummy = 0
@@ -90,7 +92,7 @@ def key(symbol, down, observe=True):
     # A freshly imported software-rendered window may still be compiling its
     # first frame. Observe each real key edge before releasing it; do not batch
     # a fast press and release ahead of the actual Godot input dispatch.
-    physical = {ENTER: 4194309, F8: 4194339, SPACE: 32, P: 80, R: 82, TAB: 4194306,
+    physical = {ENTER: 4194309, F8: 4194339, SPACE: 32, P: 80, R: 82, ord('t'): 84, TAB: 4194306,
                 0xff51: 4194319, 0xff52: 4194320, 0xff53: 4194321, 0xff54: 4194322}.get(symbol)
     if observe and physical is not None and p.poll() is None:
         wait(lambda: samples and last().get('keys', {}).get(str(physical)) == bool(down),
@@ -204,15 +206,26 @@ try:
     root=x.XDefaultRootWindow(d)
     window=0
     for _ in range(160):
+        # An initial Godot window can disappear between XQueryTree and
+        # XFetchName. Take a consistent snapshot on this private test display.
+        # Never wait for game input, sleep or poll while holding the server.
         r,parent,children,count=c.c_ulong(),c.c_ulong(),c.POINTER(c.c_ulong)(),c.c_uint()
-        assert x.XQueryTree(d,root,c.byref(r),c.byref(parent),c.byref(children),c.byref(count))
-        for index in range(count.value):
-            name=c.c_char_p()
-            if x.XFetchName(d,children[index],c.byref(name)) and name.value:
-                title=name.value.decode(errors='replace'); x.XFree(name)
-                if flow['assemblyTitle'] in title:
-                    window=children[index]; break
-        if children: x.XFree(children)
+        x.XGrabServer(d)
+        try:
+            assert x.XQueryTree(d,root,c.byref(r),c.byref(parent),c.byref(children),c.byref(count))
+            for index in range(count.value):
+                name=c.c_char_p()
+                if x.XFetchName(d,children[index],c.byref(name)) and name:
+                    try:
+                        if flow['assemblyTitle'] in name.value.decode(errors='replace'):
+                            window=children[index]
+                            break
+                    finally:
+                        x.XFree(name)
+        finally:
+            x.XUngrabServer(d)
+            x.XFlush(d)
+            if children: x.XFree(children)
         if window: break
         time.sleep(.05)
     assert window, 'reference game window missing'
@@ -228,6 +241,8 @@ try:
     else:
         click_button('start',hold_seconds=.35,expected_visit=1)
     stage('first-attempt',flow['game'],2)
+    assert_initial()
+    wait(lambda:last()['elapsedSeconds'] >= 2.25,'observe a complete animation loop before moving')
     assert_initial()
     move(300,380); move(300,240)
     wait(lambda:state()['score']==1,'first crystal before pause and restart')
@@ -261,11 +276,19 @@ try:
     resumed_position=position(); time.sleep(.25)
     assert position()==resumed_position,'release resumed with a replayed movement edge'
     mark('released-controls-resumed')
-    key(R,1)
+    restart = R
+    if flow.get('restartKey') == 'KeyT':
+        # Observe both physical edges on the old key. The current visit and
+        # the deliberately non-initial score must both survive them.
+        tap(R)
+        assert last()['visit'] == 2 and state()['score'] == 1
+        mark('former-restart-key-inactive')
+        restart = ord('t')
+    key(restart,1)
     stage('same-scene-restart',flow['game'],3)
     time.sleep(.55)
     assert last()['visit']==3,'held restart key repeated across the new visit'
-    key(R,0); assert_initial()
+    key(restart,0); assert_initial()
     assert last()['sceneIdentity']!=before['sceneIdentity']
     assert last()['stateRevision']>before['stateRevision']
     move(140,560); move_axis(0,1120,blocked=True)

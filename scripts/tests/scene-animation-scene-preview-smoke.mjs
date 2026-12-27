@@ -1,4 +1,6 @@
 // Real saved Scene2D animation preview; disposable source copy and append-only evidence.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -7,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 
@@ -24,7 +26,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],errors:
  'Only saved Scene2D visual animation is played; behavior, physics, audio, frame animation and composition playback are excluded.',
  'Background pause is exercised by dispatching the browser visibility event with an explicitly overridden hidden state, not OS tab scheduling.'
 ]};
-const sources=['engine/studio-core.wasm','engine/scene-animation-preview.mjs','engine/scene-animation-visual-frame.mjs','scripts/lib/scene-preview-service.mjs','scripts/adapters/node-build-snapshot.mjs','scripts/lib/doc-api-service.mjs','web/modules/app-scene-preview-animation.js','web/modules/app-scene-preview.js','web/modules/app-scene-preview-canvas.js','web/modules/scene-animation-player.js','web/modules/app-project-build.js','web/modules/app-studio-system.js','web/i18n/en.js','web/i18n/ja.js','web/scene-preview.css','scripts/tests/scene-animation-scene-preview-smoke.mjs'];
+const sources=editorHostInputs(['engine/studio-core.wasm','engine/scene-animation-preview.mjs','engine/scene-animation-visual-frame.mjs','scripts/lib/scene-preview-service.mjs',...buildSnapshotFiles,'scripts/lib/doc-api-service.mjs','web/modules/app-scene-preview-animation.js','web/modules/app-scene-preview.js','web/modules/app-scene-preview-canvas.js','web/modules/scene-animation-player.js','web/modules/app-project-build.js','web/modules/app-studio-system.js','web/i18n/en.js','web/i18n/ja.js','web/scene-preview.css','scripts/tests/scene-animation-scene-preview-smoke.mjs']);
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};
@@ -45,7 +47,7 @@ try{
  const manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));
  for(const track of manifest.tracks){track.instanceId=instanceId;const values={offset2d:[[0,0],[120,-50],[0,0]],rotation2d:[0,90,0],scale2d:[[1,1],[2,.5],[1,1]],opacity:[1,.5,1]}[track.property];track.interpolation='linear';track.keyframes=values.map((value,index)=>({atSeconds:index,value}));}
  await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
- const env={...process.env,VIENTO_APP_ROOT:appRoot,VIENTO_WORKSPACE_ROOT:root,XDG_CACHE_HOME:path.join(temporary,'cache'),XDG_CONFIG_HOME:path.join(temporary,'config')};delete env.VIENTO_GODOT_BIN;delete env.VIENTO_SESSION_TOKEN;delete env.VIENTO_PREFERENCES_PATH;
+ const env = previewEnvironment({ appRoot, root, temporary });
  const rebuilt=await runCommand(process.execPath,[path.join(appRoot,'scripts/ops/rebuild.mjs')],{cwd:appRoot,env});assert.equal(rebuilt.code,0,JSON.stringify(rebuilt));
  const initial=await authorTree(root),base=await serve(fixture,appRoot,env);
  const state=async()=>{const response=await fetch(`${base}/api/project-build`).then(value=>value.json());return response.data||response;};

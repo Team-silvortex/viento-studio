@@ -1,5 +1,6 @@
 // Independent process/VM acceptance for durable progress storage only.
 // Does not claim runtime bootstrap, a graphical checkpoint editor or automatic recovery.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -14,9 +15,10 @@ assert.ok(output.startsWith('/tmp/'));
 await fs.mkdir(output, { recursive: true }); assert.deepEqual(await fs.readdir(output), [], 'Use a fresh output directory');
 assert.ok((await fs.realpath(output)).startsWith('/tmp/'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const files = ['engine/game-progress.mjs', 'engine/leselang-progress-control.mjs', 'engine/leselang-control.mjs',
+const files = editorHostInputs(['engine/game-progress-transfer.mjs', 'scripts/adapters/node-game-progress-transfer.mjs',
+  'scripts/adapters/node-game-progress-files.mjs', 'engine/game-progress.mjs', 'engine/leselang-progress-control.mjs', 'engine/leselang-control.mjs',
   'scripts/adapters/node-game-progress.mjs', 'scripts/adapters/node-game-progress-journal.mjs', 'scripts/game-progress.mjs', 'scripts/leselang.mjs', 'scripts/lib/leselang-service.mjs',
-  'scripts/lib/leselang-progress-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/tests/game-progress-workflow-smoke.mjs'];
+  'scripts/lib/leselang-progress-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/tests/game-progress-workflow-smoke.mjs']);
 const inventory = async root => {
   const found = {};
   for (const item of (await fs.readdir(root, { recursive: true, withFileTypes: true })).filter(row => row.isFile())) {
@@ -64,7 +66,12 @@ await fs.mkdir(env.XDG_CACHE_HOME, { recursive: true });
 await fs.copyFile(path.join(repo, 'docs/test-results/full-blank-topdown/native/full-blank-topdown.viento-build.zip'), path.join(env.XDG_CACHE_HOME, 'copied-game.viento-build.zip'));
 await fs.rm(env.XDG_CACHE_HOME, { recursive: true }); assert.deepEqual(inspect(), head);
 const lese = ['--scope', 'game-progress', '--progress-profile', profileFile];
-const catalog = cli('scripts/leselang.mjs', [...lese, '--catalog']); assert.equal(catalog.operations.length, 4); assert.equal(catalog.progress.revision, head.revision);
+const catalog = cli('scripts/leselang.mjs', [...lese, '--catalog']); assert.equal(catalog.operations.length, 6); assert.equal(catalog.progress.revision, head.revision);
+assert.deepEqual(catalog.operations.slice(4).map(item => item.name),
+  ['studio.progress.transfer.export_plan', 'studio.progress.transfer.import_plan']);
+assert.ok(catalog.operations.every(item => item.capability === 'studio.progress.read'));
+assert.equal(catalog.control.operations[4].available, true);
+assert.ok(catalog.control.operations[5].unavailableReasons.includes('progress_transfer_unavailable'));
 assert.equal(catalog.progress.entries, undefined); assert.equal(catalog.canPropose, false);
 for (const [name, source, arguments_, verify] of [
   ['summary', 'fn main() = studio.progress.summary()', [], result => assert.equal(JSON.parse(result.value).revision, head.revision)],

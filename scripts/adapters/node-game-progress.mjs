@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { leaseProgressLock, sealProgressLock, parseProgressLock, matchProgressJournal } from './node-game-progress-journal.mjs';
+import { fail, record, signalValue, aborted, physical, same, syncDirectory, ancestors, regularBytes } from './node-game-progress-files.mjs';
 import { appStoragePaths } from '../lib/app-storage.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { copyProjectRuntimeData } from '../../engine/project-runtime-contracts.mjs';
@@ -13,56 +14,7 @@ import { validateGameProgressProfile, gameProgressIdentity, gameProgressSnapshot
   proposeGameProgressSave, validateGameProgressSaveProposal, GAME_PROGRESS_LIMITS } from '../../engine/game-progress.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
-const fail = (code, message = 'The independent game-progress store cannot complete this operation.') => Object.assign(new Error(message), { errorCode: code });
-function record(input, required, optional = []) {
-  if (!input || ![Object.prototype, null].includes(Object.getPrototypeOf(input))) throw fail('game_progress_request_invalid');
-  const descriptors = Object.getOwnPropertyDescriptors(input), keys = Reflect.ownKeys(descriptors);
-  if (required.some(key => !Object.hasOwn(descriptors, key)) || keys.some(key => typeof key !== 'string' || ![...required, ...optional].includes(key)
-    || !descriptors[key].enumerable || !('value' in descriptors[key]))) throw fail('game_progress_request_invalid');
-  return Object.fromEntries(keys.map(key => [key, descriptors[key].value]));
-}
-const signalValue = value => { if (value !== undefined && !(value instanceof AbortSignal)) throw fail('game_progress_request_invalid'); return value; };
-const aborted = signal => { if (signal?.aborted) throw fail('game_progress_cancelled', 'The progress operation was cancelled before publication.'); };
-const physical = stat => ({ dev: stat.dev.toString(), ino: stat.ino.toString(), birth: stat.birthtimeNs.toString() });
-const same = (a, b) => a.dev === b.dev && a.ino === b.ino && a.birth === b.birth;
 const tempName = name => /^\.progress-[a-f0-9-]{36}\.tmp$/.test(name);
-async function syncDirectory(directory) {
-  const handle = await fs.open(directory, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
-  try { await handle.sync(); } finally { await handle.close(); }
-}
-async function ancestors(directory, { create = false } = {}) {
-  const absolute = path.resolve(directory), prefix = path.parse(absolute).root;
-  let current = prefix;
-  for (const part of absolute.slice(prefix.length).split(path.sep).filter(Boolean)) {
-    const parent = current; current = path.join(current, part); let stat;
-    try { stat = await fs.lstat(current, { bigint: true }); }
-    catch (cause) {
-      if (cause.code !== 'ENOENT') throw cause;
-      if (!create) return null;
-      try { await fs.mkdir(current, { mode: 0o700 }); await syncDirectory(parent); }
-      catch (error) { if (error.code !== 'EEXIST') throw error; }
-      stat = await fs.lstat(current, { bigint: true });
-    }
-    if (!stat.isDirectory() || stat.isSymbolicLink()) throw fail('game_progress_storage_changed');
-  }
-  if (await fs.realpath(absolute) !== absolute) throw fail('game_progress_storage_changed');
-  return physical(await fs.lstat(absolute, { bigint: true }));
-}
-async function regularBytes(file, { missing = true, limit = GAME_PROGRESS_LIMITS.fileBytes } = {}) {
-  let handle;
-  try { handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0)); }
-  catch (error) { if (missing && error.code === 'ENOENT') return null; throw error; }
-  try {
-    const before = await handle.stat({ bigint: true });
-    if (!before.isFile() || before.nlink !== 1n) throw fail('game_progress_storage_changed');
-    if (before.size > BigInt(limit)) throw fail('game_progress_file_limit');
-    const bytes = Buffer.alloc(Number(before.size) + 1); let offset = 0;
-    while (offset < bytes.length) { const part = await handle.read(bytes, offset, bytes.length - offset, null); if (!part.bytesRead) break; offset += part.bytesRead; }
-    const after = await handle.stat({ bigint: true });
-    if (offset !== Number(before.size) || !same(physical(before), physical(after)) || before.mtimeNs !== after.mtimeNs || before.ctimeNs !== after.ctimeNs || after.nlink !== 1n) throw fail('game_progress_storage_changed');
-    return { bytes: bytes.subarray(0, offset), physical: physical(before) };
-  } finally { await handle.close(); }
-}
 
 export function createGameProgressStore(options) {
   const input = record(options, ['profile'], ['dataRoot', 'digest', 'fault']);
@@ -157,7 +109,8 @@ export function createGameProgressStore(options) {
     aborted(signal); proposals.set(proposal, { snapshot, consumed: false }); return proposal;
   }
   async function applySave(options) {
-    const input = record(options, ['proposal'], ['signal']), signal = signalValue(input.signal), receipt = proposals.get(input.proposal);
+    const input = record(options, ['proposal'], ['signal', 'sourceGuard']), signal = signalValue(input.signal), receipt = proposals.get(input.proposal);
+    if (input.sourceGuard !== undefined && typeof input.sourceGuard !== 'function') throw fail('game_progress_request_invalid');
     if (!receipt || receipt.consumed) throw fail('game_progress_proposal_invalid', 'Use a fresh proposal reviewed by this store; dispatched proposals are never replayed.');
     receipt.consumed = true; const proposal = await validateGameProgressSaveProposal(input.proposal, { digest });
     if (canonicalJson(proposal.profile) !== canonicalJson(profile)) throw fail('game_progress_proposal_invalid');
@@ -196,6 +149,9 @@ export function createGameProgressStore(options) {
         || !finalStaged || !same(finalStaged.physical, temporaryIdentity) || !finalStaged.bytes.equals(nextBytes)) throw fail('game_progress_conflict');
       const finalLock = await regularBytes(lock, { limit: 4096 });
       if (!finalLock || !same(finalLock.physical, owned.identity) || owned.bytes && !finalLock.bytes.equals(owned.bytes)) throw fail('game_progress_storage_changed');
+      // Transfers also pin the reviewed external file. Keep the synchronous
+      // last observation in the same turn as the cancellation check and rename.
+      if (input.sourceGuard && input.sourceGuard() !== true) throw fail('game_progress_transfer_changed', 'The transfer changed. Review the new file.');
       // No await may separate the final cancellation check from publication.
       // renameSync is this host's commit linearization point: abort callbacks
       // cannot run between this check and the rename.

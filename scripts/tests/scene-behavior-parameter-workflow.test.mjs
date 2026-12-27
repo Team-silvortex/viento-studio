@@ -155,7 +155,16 @@ test('repaired state parameters execute in actual Godot and survive delivery ZIP
   const built = await buildProject({ root: f.author, targetId: f.assemblyId, tool, output });
   assert.equal(built.ok, true, JSON.stringify(built.diagnostics || built.record?.diagnostics));
   const verify = events => {
-    assert.equal(events[0].protocol, 7);
+    // Renaming a clip parameter retains the official state controller. Its
+    // transitions must still be attributed after re-opening the delivery.
+    assert.equal(events[0].protocol, 10);
+    const entries = events.filter(row => row.event === 'animation-state-entered');
+    assert.deepEqual(entries.map(row => row.stateIndex), [0, 1, 0]);
+    assert.deepEqual(entries.map(row => row.trigger), [
+      { kind: 'initial' }, { kind: 'event', eventSequence: 1, subscriptionId: 1 },
+      { kind: 'completed', completionSequence: 1, subscriptionId: 1 },
+    ]);
+    assert.ok(entries.every(row => row.bindingId === f.bindingId));
     const commands = events.filter(row => row.event === 'animation-command');
     assert.deepEqual(commands.map(row => row.command.action), ['select', 'play', 'select', 'play', 'select', 'play']);
     assert.deepEqual(commands.filter(row => row.command.action === 'select').map(row => row.command.clipId), [f.clipIds[0][0], f.clipIds[0][1], f.clipIds[0][0]]);

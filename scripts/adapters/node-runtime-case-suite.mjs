@@ -7,7 +7,7 @@ import { evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs'
 import { validateRuntimeCaseDocument } from '../../engine/runtime-case-document.mjs';
 import { createRuntimeCaseReport } from '../../engine/runtime-case-report.mjs';
 import { writeRuntimeCaseReport } from '../lib/runtime-case-reports.mjs';
-import { buildHash, buildError } from './node-build-snapshot.mjs';
+import { buildHash, buildError } from './node-build-files.mjs';
 import { runProjectBuild, projectBuildCacheRoot, readFrozenProjectBuild } from './node-project-build.mjs';
 import { entryScenePlan, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
 import { validateGeneratedExecutionProject } from './node-execution-backends.mjs';

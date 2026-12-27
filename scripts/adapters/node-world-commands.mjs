@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createWorldProjection } from '../../engine/world-projection.mjs';
-import { preparePropertySet, validateWorldCommand } from '../../engine/world-commands.mjs';
+import { preparePropertySet, propertySetPreview, validateWorldCommand } from '../../engine/world-commands.mjs';
 import { prepareChangeSet } from '../../engine/world-changeset.mjs';
 import { prepareObjectCreate } from '../../engine/world-object-create.mjs';
 import { prepareSceneUpdate } from '../../engine/world-scene-update.mjs';
@@ -19,7 +19,7 @@ import { prepareProjectionUpdate } from '../../engine/world-projection-update.mj
 import { prepareRelationAdd } from '../../engine/world-relations.mjs';
 import { prepareResourceBind } from '../../engine/world-resources.mjs';
 import { createError } from '../../engine/service-error.mjs';
-import { readWorldSnapshot } from './node-world-projection.mjs';
+import { readWorldSnapshot } from './node-world-snapshot.mjs';
 import { withRegistryLock } from '../lib/workspace.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';
 import { withDocumentTransaction, readDocumentSnapshot, writeDocumentAtomically } from '../lib/doc-file-store.mjs';
@@ -193,11 +193,7 @@ async function prepare(snapshot, request, root) {
     documents: snapshot.source.documents.map(item => item === document
       ? { ...item, content: plan.afterContent, sourceRevision: plan.change.afterSourceRevision } : item),
   }, { digest });
-  const nextObject = next.objects.find(item => item.id === request.objectId);
-  return { ...plan, result: { status: 'preview', worldId: request.worldId, baseRevision: request.baseRevision,
-    revision: next.world.revision, proposal: plan.proposal, change: plan.change,
-    inverseCommand: { ...request, mode: 'preview', baseRevision: next.world.revision, objectRevision: nextObject.revision,
-      sourceRevision: plan.change.afterSourceRevision, value: plan.change.beforeValue } } };
+  return { ...plan, result: propertySetPreview(request, plan, next) };
 }
 
 export function createWorldCommandService(root, { checkpoint } = {}) {
@@ -206,6 +202,11 @@ export function createWorldCommandService(root, { checkpoint } = {}) {
     try {
       const physicalRoot = await fs.realpath(root);
       if (request.command === 'world.recover') return await recoverWorldTransaction(physicalRoot, { checkpoint });
+      // These planners inspect native declarations on both preview and apply.
+      // Recovery loads the corresponding core in its own intent reader.
+      if (['audio.create', 'animation.create', 'physics2d.create'].includes(request.command)) {
+        await import('./node-studio-core.mjs');
+      }
       const initial = await prepare(await readWorldSnapshot(physicalRoot), request, physicalRoot);
       if (request.mode === 'preview') return initial.result;
       if (['changeset.apply', 'object.create', 'scene.create', 'behavior.create', 'audio.create', 'animation.create', 'physics2d.create', 'camera2d.create', 'hud2d.create', 'projection.create', 'projection.update', 'scene.update', 'relation.add', 'resource.bind'].includes(request.command)) {

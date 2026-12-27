@@ -1,5 +1,6 @@
 // Actual Studio authoring from an initialized official blank workspace.
 // Project-library/native picker creation is explicitly outside this browser case.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,11 +24,11 @@ const output = path.resolve(process.env.VIENTO_CREATE_AUDIO_OUTPUT || `/tmp/vien
 if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const sourceNames = ['engine/scene-behavior-create-audio.mjs', 'web/modules/app-scene-behavior-create-audio.js', 'engine/scene-audio-directory.mjs', 'scripts/lib/scene-audio-directory-service.mjs', 'web/modules/app-scene-audio-create.js', 'web/modules/app-media-editor.js', 'engine/godot-project-event-audio-script.mjs', 'engine/script-authoring.mjs', 'engine/scene-behavior-create-references.mjs', 'web/modules/app-scene-behavior-create-references.js', 'web/modules/app-project-build.js', 'engine/scene-behavior-create-parameters.mjs', 'engine/scene-behavior-create-plan.mjs', 'engine/world-behavior-create.mjs', 'web/modules/app-scene-behavior-create.js', 'web/modules/app-scene-behavior-create-parameters.js', 'scripts/lib/scene-behavior-creation-service.mjs', 'web/scene-behavior-create.css', 'engine/scene-behavior-reference-directory.mjs', 'scripts/lib/scene-behavior-reference-directory-service.mjs',
+const sourceNames = editorHostInputs(['engine/scene-behavior-create-audio.mjs', 'web/modules/app-scene-behavior-create-audio.js', 'engine/scene-audio-directory.mjs', 'scripts/lib/scene-audio-directory-service.mjs', 'web/modules/app-scene-audio-create.js', 'web/modules/app-media-editor.js', 'engine/godot-project-event-audio-script.mjs', 'engine/script-authoring.mjs', 'engine/scene-behavior-create-references.mjs', 'web/modules/app-scene-behavior-create-references.js', 'web/modules/app-project-build.js', 'engine/scene-behavior-create-parameters.mjs', 'engine/scene-behavior-create-plan.mjs', 'engine/world-behavior-create.mjs', 'web/modules/app-scene-behavior-create.js', 'web/modules/app-scene-behavior-create-parameters.js', 'scripts/lib/scene-behavior-creation-service.mjs', 'web/scene-behavior-create.css', 'engine/scene-behavior-reference-directory.mjs', 'scripts/lib/scene-behavior-reference-directory-service.mjs',
   'web/modules/app-scene-behavior-references.js', 'web/modules/app-scene-behaviors.js', 'web/modules/app-behavior-source.js',
   'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/scene-behaviors.css',
   'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs', 'scripts/lib/scene-behavior-authoring-service.mjs',
-  'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'engine/godot-scene-retry-parameters.mjs', 'engine/script-parameter-discovery.mjs', 'engine/script-parameter-interface.mjs', 'web/modules/app-scene-behavior-parameters.js', 'web/modules/app-script-create.js', 'web/modules/app-scene-create.js', 'web/modules/app-project-assembly.js', 'web/modules/app-input-map.js', 'web/modules/app-scene-hud2d.js', 'engine/godot-scene-retry-script.mjs'];
+  'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'engine/godot-scene-retry-parameters.mjs', 'engine/script-parameter-discovery.mjs', 'engine/script-parameter-interface.mjs', 'web/modules/app-scene-behavior-parameters.js', 'web/modules/app-script-create.js', 'web/modules/app-scene-create.js', 'web/modules/app-project-assembly.js', 'web/modules/app-input-map.js', 'web/modules/app-scene-hud2d.js', 'engine/godot-scene-retry-script.mjs']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};

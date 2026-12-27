@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-The [0.4.2 release](../docs/RELEASE_0.4.2.md) includes source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [desktop checks](../docs/test-results/release-0.4.2/README.md) for the tested scope and [Get started](../docs/GETTING_STARTED.md) for development.
+The [0.4.3 source release](../docs/RELEASE_0.4.3.md) adds field suggestions and Linux game export. The [0.4.2 release](../docs/RELEASE_0.4.2.md) introduced source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [desktop checks](../docs/test-results/release-0.4.2/README.md) for the tested scope and [Get started](../docs/GETTING_STARTED.md) for development.
 
 ## Host and data
 
@@ -32,6 +32,31 @@ Preparation pins runtime/license digests in desktop/node-runtime.json, caches ve
 CARGO_BUILD_JOBS=1 reduces concurrency on small machines. Default bundles are under src-tauri/target/release/bundle, or CARGO_TARGET_DIR/release/bundle. The wrapper renames finished artifacts to VERSION. Build on each target OS; Linux supports deb/appimage, Windows nsis, macOS dmg. The manual CI installer workflow uploads artifacts without automatically releasing them. Signing/notarization credentials stay outside the repository.
 
 Linux packaging recreates the generated AppDir to avoid stale symlink failures, without clearing Rust cache or author data. An explicitly verified AppImage runtime can be passed with LDAI_RUNTIME_FILE. The bundled Node 24 platform baseline requires Windows 10+ and macOS 13.5+; Linux library requirements depend on the build environment (CI uses Ubuntu 22.04).
+
+## Desktop runtime inputs
+
+[Runtime inputs](runtime-files.mjs) describe the editor files that preparation copies. Rust starts the document editor, source folder and Godot preview services. Rebuild helpers and the author-facing command line tools have explicit entries. Feature modules live under the existing adapter, backend, library, operation, standardization and vendor directories. A new top-level maintenance script stays in the source tree unless added to the runtime list. Dependencies are copied separately from the production lock entries.
+
+When adding a desktop entry, include its path and any worker or subprocess loaded by filename. Run `node --test scripts/tests/desktop-runtime-files.test.mjs`. The test checks the Rust entries, public commands, literal imports and an actual copy into an empty directory. It cannot infer computed filenames. Verify the [staged editor](../docs/TESTING.md#linux-native-windows) and the affected workflow as well. The [source distribution](#source-delivery-and-cleanup) still carries development and testing tools.
+
+### Stage a Linux editor without installing it
+
+On Linux x64, start in a disposable checkout with the normal build prerequisites. Keep the same target directory throughout. For a custom target layout, set `release` to the directory containing the built executable and sidecar.
+
+```sh
+set -eu
+npm run desktop:build -- --no-bundle
+release="${CARGO_TARGET_DIR:-src-tauri/target}/release"
+work=$(mktemp -d)
+"$release/viento-node" desktop/stage-linux.mjs "$work/editor"
+prefix="$work/editor/usr"
+sidecar="$prefix/bin/viento-node"
+export VIENTO_TEST_DESKTOP_RUNTIME="$prefix/lib/Viento Studio/runtime"
+```
+
+[Staging](stage-linux.mjs) requires a new absolute output directory under an existing parent. It refuses an existing destination. Incremental Cargo output can retain files that preparation stopped copying. The script compares the prepared tree with the declared inputs and stages only those manifest entries from the build. It checks source bytes, the generated package, pinned Node version and license, the sidecar, core receipt and executable copy. The Cargo cache stays intact.
+
+Keep the printed receipt with the [desktop run](../docs/TESTING.md#staged-linux-build-and-run) or [source editor checks](../docs/TESTING.md#compare-source-editors-with-a-staged-build). Rebuild after changing a runtime input. A matching resource tree checks the staged files. Installer layout and an installed application's behavior need separate checks.
 
 ## Source delivery and cleanup
 

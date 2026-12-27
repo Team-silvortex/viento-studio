@@ -381,3 +381,62 @@ test('World receives a review port only while the local Build module and host ar
   disabled.updateCapabilities({ semanticProjection: true, projectBuild: true });
   assert.equal(port, null);
 });
+
+test('property suggestions require both Studio features, a host grant and a live clean editable source', async () => {
+  const context = { available: true, editable: true, sourceToken: 'document:1' };
+  const control = { getContext: () => context, request: () => {} };
+  const h = fixture(), system = await h.setup({ ports: { leselang: control } });
+  const port = h.calls.get('world')[0].propertyDraft;
+  assert.equal(port.mode, 'manual');
+  assert.ok(Object.isFrozen(port));
+  const all = { semanticProjection: true, semanticCommands: ['property.set'], leselangControl: true, leselangPropertyDraft: true };
+  assert.equal(port.available(), false);
+  for (const key of Object.keys(all)) {
+    const partial = { ...all }; delete partial[key];
+    system.updateCapabilities(partial);
+    assert.equal(port.available(), false);
+  }
+  system.updateCapabilities(all);
+  assert.equal(port.available(), true);
+  for (const [key, value] of Object.entries({ available: false, editable: false, dirty: true, creating: true, busy: true, sourceToken: null })) {
+    const previous = context[key];
+    context[key] = value;
+    assert.equal(port.available(), false);
+    context[key] = previous;
+  }
+  const disabled = fixture();
+  await disabled.setup({ features: { leselang: false }, ports: { leselang: control } });
+  assert.ok(!disabled.calls.get('world')[0].propertyDraft);
+});
+
+test('Studio exposes only the selected field port and rechecks editor ownership before a delayed provider reply', async () => {
+  const gate = deferred(), entered = deferred(), calls = [];
+  const context = { available: true, editable: true, sourceToken: 'document:1' };
+  const control = { getContext: () => context,
+    request: async command => {
+      calls.push(command);
+      const { propertyDraftOperations } = await import('../../engine/leselang-property-draft.mjs');
+      return { status: 'ready', target: command.target, scope: command.scope, kind: 'string',
+        operations: propertyDraftOperations(false) };
+    },
+    requestModel(card, options) { entered.resolve({ card, options }); return gate.promise; } };
+  const h = fixture();
+  const system = await h.setup({ ports: { leselang: control } });
+  system.updateCapabilities({ semanticProjection: true, semanticCommands: ['property.set'], leselangControl: true, leselangPropertyDraft: true });
+  const world = h.calls.get('world')[0], consolePorts = h.calls.get('leselang')[0], port = world.propertyDraft;
+  assert.ok(!world.request && !world.requestModel && !consolePorts.requestModel);
+  assert.deepEqual(Object.keys(port).sort(), ['available', 'create', 'mode']);
+  assert.equal(port.mode, 'model');
+  const rev = 'sha256:' + '0'.repeat(64);
+  const target = { worldId: 'private-world', objectId: 'private-object', baseRevision: rev,
+    sourceRevision: rev, objectRevision: rev, propertyPath: '/properties/field-0' };
+  const task = port.create({ target, goal: 'Shorten the title.', current: () => true });
+  const pending = task.run();
+  const { card, options } = await entered.promise;
+  assert.doesNotMatch(JSON.stringify(card), /private-|field-0|sha256/);
+  assert.deepEqual(Object.keys(options).sort(), ['onProgress', 'signal']);
+  context.sourceToken = 'document:2';
+  gate.resolve({ finish: 'complete', text: 'fn main() = studio.draft.replace(value: "Short")' });
+  await assert.rejects(pending, { errorCode: 'leselang_handoff_stale' });
+  assert.deepEqual(calls.map(c => [c.action, c.scope, c.step]), [['run', 'property-draft', 'inspect']]);
+});

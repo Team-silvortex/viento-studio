@@ -8,7 +8,7 @@ function equalsSecret(value, expected) {
   return timingSafeEqual(Buffer.from(value), Buffer.from(expected));
 }
 
-export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, { exports, preview = false, desktop = true } = {}) {
+export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, { exports, progressExport, preview = false, desktop = true } = {}) {
   if (!token) return null;
   if (!/^[a-f\d-]{32,64}$/i.test(token)) throw new Error('Invalid desktop session token');
   const emit = (event) => console.log(`VIENTO_EVENT ${JSON.stringify(event)}`);
@@ -55,6 +55,16 @@ export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, {
         }
         res.setHeader('Allow', 'GET, POST'); return reject(405, 'Method not allowed');
       } catch (error) { return reject(error.statusCode || 500, 'Unable to read language preferences'); }
+    }
+    if (pathname === '/__desktop/progress-export' && req.method === 'POST') {
+      if (!desktop || preview || !progressExport) return reject(503, 'Desktop save unavailable.');
+      try {
+        const input = await readRequestJsonBody(req);
+        await progressExport.dispatch(input, emit, () => !res.destroyed && !res.writableEnded);
+        res.writeHead(204); res.end(); return true;
+      } catch (error) {
+        return reject(error.statusCode || 400, 'Cannot prepare this save. Review the slot again.');
+      }
     }
     if (pathname === '/__desktop/export' && req.method === 'POST') {
       try {

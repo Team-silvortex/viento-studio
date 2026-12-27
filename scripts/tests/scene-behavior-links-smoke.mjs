@@ -1,5 +1,6 @@
 // Existing behavior script linking, independent draft editing, Godot and delivery.
 // Only temporary copied author files and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -28,12 +29,12 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'An existing two-binding Scene2D example is copied unchanged. A new script is authored in Studio, linked to its existing manifest, then used by a third binding. This does not test blank-project or upstream OC/projection creation.',
   'Godot executes headless logic. No rendering, Bevy author behavior, hot reload, LSP or standalone game export is claimed.'
 ] };
-const sources = ['web/modules/app-scene-behavior-links.js', 'web/scene-behavior-links.css', 'engine/scene-behavior-directory.mjs',
+const sources = editorHostInputs(['web/modules/app-scene-behavior-links.js', 'web/scene-behavior-links.css', 'engine/scene-behavior-directory.mjs',
   'scripts/lib/scene-behavior-directory-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
   'web/modules/app-doc-service.js', 'web/modules/app-studio-system.js', 'web/modules/app-project-build.js', 'web/modules/app-runtime.js',
   'web/modules/app-scene-behaviors.js', 'web/modules/app-behavior-source.js', 'web/modules/app-script-create.js',
   'engine/world-relations.mjs', 'scripts/adapters/node-world-commands.mjs', 'web/i18n/en.js', 'web/i18n/ja.js',
-  'scripts/tests/scene-behavior-links-smoke.mjs'];
+  'scripts/tests/scene-behavior-links-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 report.tool = { sha256: buildHash(await fs.readFile(tool)) };

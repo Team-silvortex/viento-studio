@@ -1,5 +1,6 @@
 // Real browser explicit saved animation-clip selection; ordinary scalar editing and save remain separate.
 // Only temporary copied author files and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,9 +24,9 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
  'Chosen UUID remains an ordinary string; this proves explicit editing and ordinary save, not script meaning, playback, persistent references or engine execution.',
  'The directory validates saved scene/animation registration and document semantics. No rendering, script execution or engine command is claimed.'
 ] };
-const sources = ['engine/scene-animation-directory.mjs', 'scripts/lib/scene-animation-directory-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
+const sources = editorHostInputs(['engine/scene-animation-directory.mjs', 'scripts/lib/scene-animation-directory-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
  'web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-animation-clips.js', 'web/scene-behaviors.css', 'web/modules/app-behavior-source.js', 'web/modules/app-runtime.js', 'web/modules/app-doc-service.js',
- 'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-behavior-animation-picker-smoke.mjs'];
+ 'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-behavior-animation-picker-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };

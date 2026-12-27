@@ -1,0 +1,84 @@
+{
+  "format": "viento-standalone-and-progress-check",
+  "schemaVersion": 1,
+  "installed": false,
+  "runtime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1388,
+    "bytes": 14987538,
+    "manifestSha256": "27812e07d3323c84dbffa438750e6d28ee65310e04960a3808aeb60165bfce6c",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "studioSha256": "627cc076a37b2adbef0b894a6804480d810ec5c6090af44b90acbb6e02c7b047",
+  "files": {
+    "crossing-save.json": {
+      "sha256": "bb0c6a7b01aaed23d2fd86df657139242e63edf85403d4c55ecaa958d45c661a",
+      "bytes": 2751
+    },
+    "crossing-game.json": {
+      "sha256": "261001ab95ebe68cc1a49d266e313548ea11c81b911e09fe92d59af164067e99",
+      "bytes": 5926
+    },
+    "courtyard-save.json": {
+      "sha256": "5ef739a4430de8bbd2afca0994e0fb85802933b6ab27a83973c880c42441fbfb",
+      "bytes": 2716
+    },
+    "courtyard-game.json": {
+      "sha256": "fa15ea2a132b977bbb2c494967fd39e55fae1379bcf1c049991fb2ed8725649c",
+      "bytes": 5917
+    },
+    "result-save.png": {
+      "sha256": "fb8e18e2ab6cbddd548a5f221381993dbdaf3adc8f8c1289949e7c1d424800b6",
+      "bytes": 144897
+    },
+    "result-cancel.png": {
+      "sha256": "f28a7f73bae3217066e07c370865a81e9c54c03ad5fd35e51eaf058193ef6a48",
+      "bytes": 158636
+    }
+  },
+  "checks": [
+    {
+      "group": "focused9",
+      "passed": 174,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "598ec1caba3bb575039f7cf1ba44b89372cd2609c6e533e3d4f12f0391360e42"
+    },
+    {
+      "group": "bridge9",
+      "passed": 96,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "9313227d8f5940ffa477809c6d74a152338ad36677d66039bac5b5f5782715f0"
+    },
+    {
+      "group": "cli9",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "b8683951f12cf4f2a81d1321c3ec5ea4bd88e4aa7648c43268563c2d2d0a2940"
+    },
+    {
+      "group": "native-all",
+      "passed": 68,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "6a3e472f18b1efd2f2aeea1c331250def347bbd02ae07f55a81fc8e91cd88015",
+      "migrations": [
+        {
+          "files": 1131,
+          "bytes": 69129628,
+          "archiveBytes": 69277332
+        },
+        {
+          "files": 9,
+          "bytes": 1823,
+          "archiveBytes": 2959
+        }
+      ]
+    }
+  ]
+}

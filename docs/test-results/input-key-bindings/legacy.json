@@ -1,0 +1,163 @@
+{
+  "inputs": {
+    "actions.json": "sha256:de4c5a3d4a558d60ef3cdaa8404cfa3a151b92e66d1d38816185a0ebe3703180",
+    "runtime.json": "sha256:d9576cd68457d954f8a22774e1425cdbdb933c055e0d7df3f3f1fec7c0c89425"
+  },
+  "sources": {
+    "scripts/tests/helpers/topdown-progress-input.py": "sha256:8c761864f42f9600f3f48c21a9b600197ca6edec10c8ea985289ba580cd4cc47",
+    "scripts/tests/helpers/hosted-progress-window.mjs": "sha256:b2dd09f93ad8c4131fdcab8083a583f749988df4e53af4fec6b637e651ca4fb6",
+    "scripts/project-build.mjs": "sha256:52b3f6821403c0da9a0d394943f5d2a5fb99f36866e03c0e060c83010d6a7d78",
+    "scripts/tests/checkpoint-action-native-smoke.mjs": "sha256:a74899ef032cc205a0a8717b0c488829628b5fbb4a83f3031b594f970a70904e",
+    "engine/godot-checkpoint-progress-script.mjs": "sha256:970139a5df763159934da6a05cc5dd4f2e683d3bea83c918f704ea947db22415",
+    "engine/input-map-action.mjs": "sha256:e2132225f319bcf58a819f7d37ab88da8ac6a4cccc8622c3d96ec043a661467f"
+  },
+  "cases": {
+    "save-lese": {
+      "key": "KeyS",
+      "map": "sha256:2fca5dd213d2d4fc5da11e8361e3f33d58cdf439b88baac7853fb51c5085a55b",
+      "snapshot": "sha256:37ed48d71c79f51a98407624edafbda8a46f8f09eba1665f426a2cd8f789ee3f",
+      "frozenFiles": 156,
+      "inputs": [
+        {
+          "name": "save",
+          "events": [
+            "hazard.entered",
+            "health.hurt",
+            "course.checkpoint"
+          ],
+          "position": [
+            292.33319091796875,
+            419.99969482421875
+          ],
+          "receipt": "sha256:d369fc855c93f8956c8c143bb12afa51f3073e36e804fbdb47832253e3d12c0e"
+        },
+        {
+          "name": "continue",
+          "events": [
+            "course.respawn"
+          ],
+          "position": [
+            296,
+            419.99969482421875
+          ],
+          "receipt": "sha256:2d24a6c4f668bb05e8550663fe79f951e4b10d4ffe51615c82d5a1d2d86fb97a"
+        }
+      ]
+    },
+    "save-editor": {
+      "key": "KeyS",
+      "map": "sha256:2fca5dd213d2d4fc5da11e8361e3f33d58cdf439b88baac7853fb51c5085a55b",
+      "snapshot": "sha256:37ed48d71c79f51a98407624edafbda8a46f8f09eba1665f426a2cd8f789ee3f",
+      "frozenFiles": 156,
+      "inputs": [
+        {
+          "name": "save",
+          "events": [
+            "hazard.entered",
+            "health.hurt",
+            "course.checkpoint"
+          ],
+          "position": [
+            295.9998779296875,
+            419.99969482421875
+          ],
+          "receipt": "sha256:8b99560d76c8ff1b162932bb6fde370c1c364d64ee0c42b5962aa7d9eb06bfc9"
+        },
+        {
+          "name": "continue",
+          "events": [
+            "course.respawn"
+          ],
+          "position": [
+            296,
+            419.99969482421875
+          ],
+          "receipt": "sha256:9643304f0fc8544a3418b966341d232b5dd83acc531c119b5b0476fba260cbf1"
+        }
+      ]
+    },
+    "continue-lese": {
+      "key": "KeyA",
+      "map": "sha256:a7fef7aea26ba81816a72b7bb7716157172049d97e039f019aa5a77dffe2490e",
+      "snapshot": "sha256:27c417cebfa21021fe20e76b2d46d5f8d1f68511869283e5298f3338edfe17c0",
+      "frozenFiles": 156,
+      "inputs": [
+        {
+          "name": "save",
+          "events": [
+            "hazard.entered",
+            "health.hurt",
+            "course.checkpoint"
+          ],
+          "position": [
+            292.33319091796875,
+            419.99969482421875
+          ],
+          "receipt": "sha256:5529a94fe692ee151b309ff255e9d7752cbe159c6d69dd4727328f454bbe33f6"
+        },
+        {
+          "name": "old-continue",
+          "events": [],
+          "position": [
+            120,
+            419.99969482421875
+          ],
+          "receipt": "sha256:d6af13a74d70f812e4c23166bdd26491a8545a77b738e882d859b15eb6ad94d3"
+        },
+        {
+          "name": "continue",
+          "events": [
+            "course.respawn"
+          ],
+          "position": [
+            296,
+            419.99969482421875
+          ],
+          "receipt": "sha256:5f35aff461ae2fb04e77344c5e1c5054f2fff77261e19d06588980ea749972ba"
+        }
+      ]
+    },
+    "continue-editor": {
+      "key": "KeyA",
+      "map": "sha256:a7fef7aea26ba81816a72b7bb7716157172049d97e039f019aa5a77dffe2490e",
+      "snapshot": "sha256:27c417cebfa21021fe20e76b2d46d5f8d1f68511869283e5298f3338edfe17c0",
+      "frozenFiles": 156,
+      "inputs": [
+        {
+          "name": "save",
+          "events": [
+            "hazard.entered",
+            "health.hurt",
+            "course.checkpoint"
+          ],
+          "position": [
+            292.33319091796875,
+            419.99969482421875
+          ],
+          "receipt": "sha256:628f5ae8a866d622ee2e2e76a255634582b019e946323b7a37acd21045badb78"
+        },
+        {
+          "name": "old-continue",
+          "events": [],
+          "position": [
+            120,
+            419.99969482421875
+          ],
+          "receipt": "sha256:b863d3b4ee1ce2eeedde27141d4419dbb22094317818fa353977e6dcae2e9632"
+        },
+        {
+          "name": "continue",
+          "events": [
+            "course.respawn"
+          ],
+          "position": [
+            296,
+            419.99969482421875
+          ],
+          "receipt": "sha256:3da92d00a6087d0112c31407e95340d0956588290a13ab36bb626f46aad403bb"
+        }
+      ]
+    }
+  },
+  "gameSessions": 10
+}

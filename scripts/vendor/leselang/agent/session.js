@@ -1,6 +1,22 @@
-import { boundedText, errorText, fault, json, proposal } from "./data.js";
+import { taskLog } from "./log.js";
+import { sessionInterruption } from "./interruption.js";
+import { consumePromiseRejection } from "../native-promise.js";
+import { boundedText, errorText, fault, json, proposal, readCatalog } from "./data.js";
 import { settleVerificationResult } from "../verification.js";
-const CATALOG_LIMIT = 256 * 1024;
+/** Guard capture and each freshness check must finish before a decision can proceed. */
+export function admitWorkflowGuard(probe) {
+    if (typeof probe !== "function") {
+        consumePromiseRejection(probe);
+        fault("workflow_decision_guard_required");
+    }
+    return () => {
+        const result = probe();
+        if (result === true)
+            return true;
+        consumePromiseRejection(result);
+        return false;
+    };
+}
 /**
  * One explicit user submission at a time. Cancellation does not release the
  * slot until outstanding provider/host work settles; late work cannot overlap
@@ -25,13 +41,14 @@ export class AgentSession {
     }
     get busy() { return this.#active !== null; }
     get state() { return this.#state; }
-    async submit(message) {
+    async submit(message, log) {
         if (this.#active)
             fault("agent_task_pending");
         const admitted = boundedText(message, 8192, "message", true);
         if (this.#lastId === Number.MAX_SAFE_INTEGER)
             fault("agent_task_id_exhausted");
-        const task = { id: ++this.#lastId, controller: new AbortController(), enteredExecute: false };
+        const id = ++this.#lastId;
+        const task = { id, controller: new AbortController(), enteredExecute: false, log: log && taskLog(log, id) };
         this.#active = task;
         return this.#run(task, admitted);
     }
@@ -48,17 +65,26 @@ export class AgentSession {
             fault("agent_task_cancelled");
     }
     #emit(task, phase, error) {
-        this.#state = Object.freeze({
+        const state = this.#state = Object.freeze({
             taskId: task.id, phase,
             possiblePartialEffects: phase === "verified" ? false : task.enteredExecute,
             ...(task.plan ? { summary: task.plan.summary } : {}),
             ...(error ? { error } : {}),
+            ...(phase === "failed" && task.interruption ? { interruption: task.interruption } : {}),
             ...(phase === "failed" && task.verificationFailure ? { verificationFailure: task.verificationFailure } : {}),
         });
-        try {
-            this.#onEvent?.(this.#state);
+        if (task.log) {
+            task.log.agent(state);
+            // A synchronous subscriber can cancel or submit the next task.
+            if (this.#state !== state)
+                return;
         }
-        catch { /* Observers cannot grant or reject execution. */ }
+        if (this.#onEvent) {
+            try {
+                consumePromiseRejection(this.#onEvent(state));
+            }
+            catch { /* Observers cannot grant or reject execution. */ }
+        }
     }
     async #run(task, message) {
         const signal = task.controller.signal;
@@ -69,7 +95,7 @@ export class AgentSession {
             this.#check(task);
             const described = await this.#host.describe(signal);
             this.#check(task);
-            const catalog = json(described, "catalog", CATALOG_LIMIT);
+            const catalog = readCatalog(described);
             this.#check(task);
             this.#emit(task, "planning");
             this.#check(task);
@@ -83,7 +109,8 @@ export class AgentSession {
             // Keep the public state accurate while awaiting the host without emitting
             // another phase transition. Admission observers can cancel before entry.
             this.#state = Object.freeze({ ...this.#state, possiblePartialEffects: true });
-            const executed = await this.#host.execute(task.plan, signal);
+            const executed = task.log ? await this.#host.execute(task.plan, signal, task.log)
+                : await this.#host.execute(task.plan, signal);
             this.#check(task);
             task.report = json(executed, "report");
             this.#check(task);
@@ -107,6 +134,9 @@ export class AgentSession {
         }
         catch (failure) {
             status = signal.aborted ? "cancelled" : "failed";
+            if (status === "failed" && this.#state.phase === "executing") {
+                task.interruption = sessionInterruption(failure, signal);
+            }
             error = status === "cancelled" ? "agent_task_cancelled" : errorText(failure);
         }
         const outcome = Object.freeze({
@@ -115,6 +145,7 @@ export class AgentSession {
             ...(task.plan ? { plan: task.plan } : {}),
             ...(task.report !== undefined ? { report: task.report } : {}),
             ...(error ? { error } : {}),
+            ...(task.interruption ? { interruption: task.interruption } : {}),
             ...(status === "failed" && task.verificationFailure ? { verificationFailure: task.verificationFailure } : {}),
         });
         this.#active = null;

@@ -1,5 +1,6 @@
 // Real browser Scene2D source draft → layout → source draft → normal save through real HTTP and Chrome.
 // Run: VIENTO_SCENE_WORLD_WORKSPACE_OUTPUT=/empty/evidence/path node scripts/tests/scene-world-workspace-smoke.mjs [chromium]
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -10,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import strictAssert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash, captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -40,7 +41,7 @@ const report = { startedAt: new Date().toISOString(), browser: '', steps: [], er
   'HTTP editor and real Chrome canvas only; packaged Tauri IPC and Android were not exercised.',
   'This verifies authoring world coordinates, not a runtime camera, embedded engine viewport, packaged Tauri IPC or device acceptance.',
 ] };
-const sources = ['engine/scene-workspace-view.mjs','engine/scene-layout.mjs','engine/scene-source-layout.mjs','engine/scene-draft-preview.mjs','engine/scene-preview-contract.mjs','engine/studio-core.mjs','engine/studio-core.wasm','web/modules/app-scene-preview-canvas.js','web/modules/app-scene-preview.js','web/modules/app-scene-layout.js','web/modules/app-scene-outline.js','web/scene-preview.css','web/project-build.css','web/i18n/en.js','web/i18n/ja.js','scripts/lib/scene-preview-service.mjs','scripts/lib/resource-package-catalog.mjs','scripts/lib/resource-package-reader.mjs','scripts/lib/resource-package-import.mjs','scripts/lib/resource-package-transaction.mjs','scripts/lib/export-package.mjs','scripts/adapters/node-build-snapshot.mjs','scripts/backends/godot4-instances.mjs','scripts/backends/godot4/runtime-v2.gd','scripts/tests/scene-world-workspace-smoke.mjs'];
+const sources = ['engine/scene-workspace-view.mjs','engine/scene-layout.mjs','engine/scene-source-layout.mjs','engine/scene-preview-contract.mjs','engine/studio-core.mjs','engine/studio-core.wasm','web/modules/app-scene-preview-canvas.js','web/modules/app-scene-preview.js','web/modules/app-scene-layout.js','web/modules/app-scene-outline.js','web/scene-preview.css','web/project-build.css','web/i18n/en.js','web/i18n/ja.js','scripts/lib/scene-preview-service.mjs','scripts/lib/resource-package-catalog.mjs','scripts/lib/resource-package-reader.mjs','scripts/lib/resource-package-import.mjs','scripts/lib/resource-package-transaction.mjs','scripts/lib/export-package.mjs',...buildSnapshotFiles,'scripts/backends/godot4-instances.mjs','scripts/backends/godot4/runtime-v2.gd','scripts/tests/scene-world-workspace-smoke.mjs'];
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};
 let socket, captureFailure, temporary;
@@ -102,8 +103,7 @@ try {
     .replace(/("position": \[\r\n\s*)160,(\r\n\s*)200/, (_, prefix, separator) => prefix + '1.60e2,' + separator + '2.000e2')
     .replace(/("position": \[\r\n\s*)520,/, (_, prefix) => prefix + '5.20e2,');
   const scene = await create('scene.create', 'documents/scenes/a.json', originalSource);
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root, XDG_CACHE_HOME: path.join(temporary, 'cache') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   const initial = await sourceTree(root), savedBuild = await captureBuildSnapshot(root, scene.objectId), base = await serve(t, appRoot, env);
   const buildState = async () => { const response = await fetch(`${base}/api/project-build`); assert.equal(response.status, 200); const body = await response.json(); return body.data || body; };

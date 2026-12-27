@@ -1,0 +1,100 @@
+[
+  {
+    "milestone": "full application checks before editor transfers",
+    "sha256": "02a15eae39a4f0efb3775003cb18c5afe8293837fe940ec9a5fc865bc125d4db",
+    "summary": {
+      "tests": 11675,
+      "pass": 11000,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 675,
+      "duration_ms": 794660.499187
+    }
+  },
+  {
+    "milestone": "initial 38-file transfer regression",
+    "sha256": "481d8ab12df6e9a5cc53d91ea1b85f8b2f2339ea6de79c0973473164e2dd6562",
+    "summary": {
+      "tests": 502,
+      "pass": 502,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 156929.584633
+    }
+  },
+  {
+    "milestone": "first UI round",
+    "result": "Failed",
+    "description": "Clearing a selection during a confirmed write hid its receipt. Lock selection for the entire apply. Repeated clicks are covered by project-build-ui.test.mjs."
+  },
+  {
+    "milestone": "first browser round",
+    "result": "Failed",
+    "description": "The guard correctly refused a stale replacement. The editor reported an uncertain outcome because the storage error lacked the HTTP conflict status. The host now maps an explicit refusal to 409.",
+    "requests": [
+      {
+        "action": "progress-import-apply",
+        "status": 500
+      }
+    ]
+  },
+  {
+    "milestone": "repeat",
+    "sha256": "4f9f0f0e9086420ebc189e528f2fb6a74d30a67ae5c06eaa0585381c2667e8bd",
+    "result": "Passed",
+    "plans": 12,
+    "taskReads": 10,
+    "builds": 6,
+    "windowLaunches": 6,
+    "staleRefusals": 2
+  },
+  {
+    "milestone": "second",
+    "sha256": "64003d3b5a4c7f9964b2eb966ddfabe8e56848150328d7c0be2a502f96afed15",
+    "result": "Passed",
+    "plans": 12,
+    "taskReads": 10,
+    "builds": 6,
+    "windowLaunches": 6,
+    "staleRefusals": 2
+  },
+  {
+    "milestone": "verification",
+    "sha256": "79d2006493c6a5038aa850a1a2912b01866b26c107ae2e4f7628bb460d546b6b",
+    "result": "Passed",
+    "plans": 12,
+    "taskReads": 10,
+    "builds": 6,
+    "windowLaunches": 6,
+    "staleRefusals": 2
+  },
+  {
+    "milestone": "location diagnostic regression",
+    "sha256": "a746ea53799dd3e877c95c295cc6c0d5ea823076c9636213a03832198ba77d1a",
+    "summary": {
+      "tests": 502,
+      "pass": 501,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 146261.27174
+    },
+    "errors": [
+      "487 - playtest slots stay outside author roots, bound assets, build caches and symlinks"
+    ]
+  },
+  {
+    "milestone": "final 38-file focused run",
+    "sha256": "3491c4f258834db23187214fe181d68f9da8eb3b60c2c909f6c2f58ad9a65f80",
+    "summary": {
+      "tests": 502,
+      "pass": 502,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 161660.771951
+    },
+    "errors": []
+  }
+]

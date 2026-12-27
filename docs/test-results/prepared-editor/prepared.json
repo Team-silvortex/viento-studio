@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "format": "viento-prepared-desktop-observation",
+  "scope": "isolated-linux-x86_64",
+  "installed": false,
+  "runtime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1384,
+    "bytes": 14942021,
+    "manifestSha256": "9f5fa3360087e4e82d30221eb16f758284d54e236aac5e449fcc07d58fc43dc4",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "desktopSha256": "8ebf2bc71b61927a20689a53394f7f29b49090c917190aa4a5c321f0a2255297",
+  "artifacts": {
+    "crossing-desktop.json": {
+      "bytes": 5899,
+      "sha256": "cbe5fa286b34ad398015aa84325d6b72bfef33a80b96ddc6887dc00e2cef60d8"
+    },
+    "courtyard-desktop.json": {
+      "bytes": 5890,
+      "sha256": "2046dd82aca7027f09624cef5c2c32dd3475794f32c02d204178c8cad7458523"
+    },
+    "selected.png": {
+      "bytes": 128517,
+      "sha256": "634a744581f9e2dac2fec5a1e07829337aba5f2d8fbafa41af26de68d7b01cb8"
+    },
+    "prepared.png": {
+      "bytes": 168506,
+      "sha256": "4d82216c6d9dbf25414d648f38dfbf5672ddb3c8c58a123d3cef3ac8dbc71ab3"
+    },
+    "recovery.json.gz": {
+      "bytes": 29627,
+      "sha256": "e253da35276ad1913b16ea48a3e51df500815bbd13bdef30dbab8c4fce772522"
+    },
+    "transfer.json.gz": {
+      "bytes": 70402,
+      "sha256": "f6e27c5a7ca8b0a0fbb652e4e2d1ae20faa305ec4a30162479f93be5752d3e35"
+    },
+    "preview.json.gz": {
+      "bytes": 26839,
+      "sha256": "627b78a9efad94068a03b7af68bb3ca5e1167dfe583f999deff314073531e240"
+    },
+    "crossing-soak.json.gz": {
+      "bytes": 4189,
+      "sha256": "eb39f8b14ef817f62ad0b103a5a150c781bc2a8b454fe0dc7ef441c6fcd250d5"
+    },
+    "courtyard-soak.json.gz": {
+      "bytes": 3819,
+      "sha256": "5812af422d91e3df562c85cf2bdb05212f4b7111d483028ecd50b4f583f5025b"
+    }
+  },
+  "completed": {
+    "recovery": {
+      "tasks": 8,
+      "reads": 12,
+      "plans": 0,
+      "recoveries": 8,
+      "outcomes": {
+        "cancelled": 4,
+        "succeeded": 4
+      }
+    },
+    "transfer": {
+      "tasks": 6,
+      "reads": 10,
+      "plans": 12,
+      "recoveries": 0,
+      "outcomes": {
+        "cancelled": 4,
+        "succeeded": 2
+      }
+    },
+    "preview": {
+      "tasks": 8,
+      "reads": 8,
+      "plans": 0,
+      "recoveries": 0,
+      "outcomes": {
+        "cancelled": 2,
+        "succeeded": 4,
+        "failed": 2
+      }
+    },
+    "crossing": {
+      "cycles": 607,
+      "keyPresses": 2429,
+      "retention": {
+        "limit": 16,
+        "total": 1798,
+        "retained": 16,
+        "dropped": 1782
+      },
+      "filesVerified": 49,
+      "frozenFilesVerified": 155,
+      "processMs": 1804300,
+      "receiptBytes": 972873,
+      "gameMs": 1802999,
+      "wallMs": 1803099,
+      "totals": {
+        "animationEntries": 0,
+        "animationRequests": 2428,
+        "audioRequests": 1214,
+        "completionDeliveries": 0,
+        "completionRegistrations": 0,
+        "completions": 607,
+        "eventBytes": 179065,
+        "eventDeliveries": 4249,
+        "eventPublishes": 3642,
+        "eventRegistrations": 2432,
+        "sceneVisits": 1215,
+        "stateMutations": 3036
+      },
+      "counts": {
+        "animationApplied": 2428,
+        "animationDiscarded": 0,
+        "audioApplied": 1214,
+        "audioDiscarded": 0,
+        "completionHandled": 0,
+        "completionSkipped": 0,
+        "frames": 23074,
+        "handled": 4249,
+        "skipped": 0,
+        "stateRevision": 3036
+      }
+    },
+    "courtyard": {
+      "cycles": 802,
+      "keyPresses": 2411,
+      "retention": {
+        "limit": 16,
+        "total": 1803,
+        "retained": 16,
+        "dropped": 1787
+      },
+      "filesVerified": 85,
+      "frozenFilesVerified": 138,
+      "processMs": 1805264,
+      "receiptBytes": 948391,
+      "gameMs": 1802083,
+      "wallMs": 1804252,
+      "totals": {
+        "animationEntries": 0,
+        "animationRequests": 0,
+        "audioRequests": 802,
+        "completionDeliveries": 0,
+        "completionRegistrations": 0,
+        "completions": 0,
+        "eventBytes": 38496,
+        "eventDeliveries": 1604,
+        "eventPublishes": 802,
+        "eventRegistrations": 6424,
+        "sceneVisits": 804,
+        "stateMutations": 3211
+      },
+      "counts": {
+        "animationApplied": 0,
+        "animationDiscarded": 0,
+        "audioApplied": 802,
+        "audioDiscarded": 0,
+        "completionHandled": 0,
+        "completionSkipped": 0,
+        "frames": 12043,
+        "handled": 1604,
+        "skipped": 0,
+        "stateRevision": 1607
+      }
+    }
+  },
+  "excluded": [
+    {
+      "name": "crossing",
+      "outcome": "interrupted",
+      "exitStatus": 143,
+      "terminalReceipt": false,
+      "lastSample": {
+        "wallMs": 867680,
+        "gameMs": 867599,
+        "visits": 585,
+        "events": 1752,
+        "states": 1461,
+        "host": {
+          "rss": 147852,
+          "peak": 340360,
+          "swap": 0
+        },
+        "game": {
+          "rss": 166128,
+          "peak": 315412,
+          "swap": 0
+        }
+      }
+    }
+  ]
+}

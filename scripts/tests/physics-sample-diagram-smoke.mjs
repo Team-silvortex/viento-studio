@@ -1,5 +1,6 @@
 // Real Chrome → HTTP workbench → frozen Godot build → native physics observation.
 // Writes disposable author workspaces and a fresh evidence directory only.
+import { browserSourceHashes } from './helpers/browser-module-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -27,7 +28,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],jobs:[]
 const sources=['engine/project-physics2d-trace.mjs','engine/project-physics2d-replay-case.mjs','engine/project-physics2d-observation-selection.mjs','engine/project-physics2d-sample-diagram.mjs','engine/project-physics2d-input-replay.mjs','engine/project-physics2d-replay-contract.mjs',
   'web/modules/app-project-build.js','web/modules/app-project-physics-observation.js','web/modules/app-project-physics-diagram.js','web/project-build.css','web/project-physics-observation.css','web/i18n/en.js','web/i18n/ja.js',
   'scripts/tests/helpers/scene-physics2d-character-motion-author-fixture.mjs','scripts/tests/physics-sample-diagram-smoke.mjs'];
-report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
+report.sources = await browserSourceHashes('build', sources, buildHash);
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};report.tool={sha256:buildHash(await fs.readFile(tool))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};
 const wait=async(check,label,budget=45000)=>{for(const deadline=Date.now()+budget;Date.now()<deadline;){if(await check())return;await delay(100);}throw Error('Timed out: '+label);};

@@ -154,7 +154,7 @@ async function validateRouteExport(issues) {
 
 function validateFrontendText(issues, appStateText, appRuntimeText, appDocServiceText) {
   const stateMarkers = [
-    "from '../../scripts/lib/doc-api-contract.mjs'",
+    "from '../../engine/document-contract.mjs'",
     'API_PATHS.CAPABILITIES',
     'DOC_CAPABILITIES_URL',
     'DOC_API_URL',

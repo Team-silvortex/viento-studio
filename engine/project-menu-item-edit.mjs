@@ -1,4 +1,4 @@
-// Source-preserving menu target proposals only. The caller owns saved directory
+// Source-preserving menu edit proposals only. The caller owns saved directory
 // identities, current form rows, review, ordinary Save and runtime admission.
 import { parseProjectMenuItems, projectMenuTextValid, PROJECT_MENU_LIMITS } from './project-menu.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
@@ -69,12 +69,70 @@ function location(content, pointer) {
   return range;
 }
 
-/** Paused menus can be reordered but have no navigation targets. */
+/** Paused menus have no navigation targets. */
 export function inspectProjectMenuTargets(itemsJson, input, displayMode = 'scene') {
   const options = context(record(input, ['sceneIds', 'currentSceneId'])), items = parse(itemsJson, { ...options, displayMode });
   const targets = items.flatMap((item, index) => ['scene', 'retry'].includes(item.command)
     ? [Object.freeze({ id: item.id, label: item.label, command: item.command, targetSceneId: item.targetSceneId, index })] : []);
   return Object.freeze({ items, targets: Object.freeze(targets), canAppend: displayMode === 'scene' && items.length < PROJECT_MENU_LIMITS.items });
+}
+
+
+const buttonFields = Object.freeze({
+  label: Object.freeze(['itemId', 'label']),
+  append: Object.freeze(['itemId', 'label', 'command']),
+  remove: Object.freeze(['itemId']),
+});
+
+export function projectMenuButtonFields(action) {
+  if (typeof action !== 'string' || !Object.hasOwn(buttonFields, action)) invalid('action');
+  return buttonFields[action];
+}
+
+// Commands without a destination. A restart begins with an empty overlay,
+// editable through the existing typed state editor. Navigation still requires
+// an explicit member selected in the navigation editor.
+export const projectMenuButtonLabelValid = label => projectMenuTextValid(label) && label.trim().length > 0;
+export const projectMenuButtonIdValid = id => full(ID, id);
+
+export function projectMenuButtonCommands(mode) {
+  if (mode === 'paused') return Object.freeze(['resume', 'finish']);
+  if (mode === 'scene') return Object.freeze(['finish', 'restart']);
+  invalid('mode');
+}
+
+/** A single UTF-16 splice, also usable inside the outer parameter String. */
+export function projectMenuButtonEditPlan(itemsJson, action, input, displayMode = 'scene') {
+  const value = record(input, [...projectMenuButtonFields(action), 'sceneIds', 'currentSceneId']);
+  const options = { ...context(value), displayMode }, items = parse(itemsJson, options);
+  const { itemId, label, command } = value;
+  if (!projectMenuButtonIdValid(itemId) || (action !== 'remove' && !projectMenuButtonLabelValid(label))) invalid('item');
+  const index = items.findIndex(item => item.id === itemId);
+  function replace(start, end, insert, selectedId = itemId) {
+    const next = itemsJson.slice(0, start) + insert + itemsJson.slice(end);
+    return Object.freeze({ itemsJson: result(next, options), start, end, insert, selectedId });
+  }
+  if (action === 'append') {
+    if (items.length >= PROJECT_MENU_LIMITS.items) invalid('limit', 'items');
+    if (index !== -1 || !projectMenuButtonCommands(displayMode).includes(command)) invalid('item');
+    const { end } = location(itemsJson, '/' + (items.length - 1));
+    const item = { id: itemId, label, command, ...(command === 'restart' ? { values: {} } : {}) };
+    return replace(end, end, ',' + JSON.stringify(item));
+  }
+  if (index < 0) invalid('item');
+  if (action === 'label') {
+    if (items[index].label === label) return replace(0, 0, '');
+    const { start, end } = location(itemsJson, '/' + index + '/label');
+    return replace(start, end, JSON.stringify(label));
+  }
+  if (items.length === 1) invalid('last_item');
+  const current = location(itemsJson, '/' + index);
+  // Remove the selected token and one adjoining separator. The other items
+  // retain their exact original spelling, including escaped IDs and values.
+  if (index + 1 < items.length) {
+    return replace(current.start, location(itemsJson, '/' + (index + 1)).start, '', items[index + 1].id);
+  }
+  return replace(location(itemsJson, '/' + (index - 1)).end, current.end, '', items[index - 1].id);
 }
 
 // Expose the exact pair of UTF-16 ranges as well as the validated result so

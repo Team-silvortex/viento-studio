@@ -2,10 +2,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
-import { buildHash, readBuildFile } from '../adapters/node-build-snapshot.mjs';
+import { buildHash, readBuildFile } from '../adapters/node-build-files.mjs';
 import { buildTargetIdentity } from '../../engine/build-target.mjs';
 import { validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
 import { validateProjectPhysics2DReplayPlan, getProjectPhysics2DReplayTargets } from '../../engine/project-physics2d-replay-contract.mjs';
+import { GAME_PROGRESS_RUNTIME_CAPABILITY } from '../../engine/game-progress-runtime.mjs';
+import { projectRuntimeUuid } from '../../engine/project-runtime-contracts.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 import { planBackendProjectDelivery } from '../adapters/node-backend-project-delivery.mjs';
@@ -143,6 +145,8 @@ export function createProjectBuildArtifacts(root, {
       }
       const entry = { id: summary.id, sceneId: summary.sceneId, targetId: summary.sceneId, targetKind: 'project', backendId,
         snapshotId: summary.snapshotId, title: summary.title, planSchemaVersion: frozenPlan.schemaVersion,
+        ...(descriptor.capabilities.includes(GAME_PROGRESS_RUNTIME_CAPABILITY) && projectRuntimeUuid(frozenPlan.projectId)
+          ? { progressGameId: frozenPlan.projectId } : {}),
         entrySceneId: frozenPlan.entrySceneId, sceneCount: frozenPlan.scenes.length, physicsReplayAvailable,
         physicsReplayInstancesAvailable: physicsReplayAvailable && descriptor.capabilities.includes('physics.input-replay-instances2d'),
         ...(physicsReplayAvailable && descriptor.capabilities.includes('physics.input-replay-instances2d') ? {
@@ -165,7 +169,7 @@ export function createProjectBuildArtifacts(root, {
           runtimeProtocolVersion: descriptor.plans.find(item => item.kind === 'scene2d'
             && item.schemaVersion === scene.schemaVersion)?.runtimeProtocolVersion ?? null })),
         actorCount: frozenPlan.scenes.reduce((sum, scene) => sum + scene.actors.length, 0) };
-      return { public: entry, owned: { ...entry, directory: summary.directory, controlPlan, physicsReplayPlan: physicsReplayAvailable ? frozenPlan : null } };
+      return { public: entry, owned: { ...entry, directory: summary.directory, controlPlan, progressGameId: frozenPlan.projectId, physicsReplayPlan: physicsReplayAvailable ? frozenPlan : null } };
     }
     const entry = { id: summary.id, sceneId: summary.sceneId, backendId, snapshotId: summary.snapshotId, title: summary.title,
       planSchemaVersion: frozenPlan.schemaVersion, actorCount: frozenPlan.actors.length };
@@ -310,7 +314,7 @@ export function createProjectBuildArtifacts(root, {
     }
   }
 
-  async function deliveryPlan(request, signal) {
+  async function deliveryPlan(request, signal, prepare = planBackendProjectDelivery) {
     await readProjectCatalog();
     signal.throwIfAborted();
     const summary = successfulProject(request.buildId);
@@ -328,12 +332,13 @@ export function createProjectBuildArtifacts(root, {
       await assertRunnableEntry(summary);
       signal.throwIfAborted(); checkSignal?.throwIfAborted();
     };
-    return planBackendProjectDelivery({ inspection, assertCurrent, signal });
+    return prepare({ inspection, assertCurrent, signal });
   }
 
   return {
     readCatalog: readProjectCatalog, pending: () => projectCatalogRead, hasProjects: () => projects.size > 0,
     outputDirectory: id => path.join(namespace, id), runnable: id => builds.get(id),
+    isSelected: entry => Boolean(entry && latestBuild?.id === entry.id && builds.get(entry.id) === entry),
     status, record, prune: pruneProjects, review, verify, deliveryPlan,
   };
 }

@@ -1,0 +1,146 @@
+{
+  "scope": "Working tree after 0.4.2, Linux x86_64, synthetic v3 project, offline responses only",
+  "targeted": {
+    "tests": 362,
+    "pass": 362,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 45226.05,
+    "tapSha256": "5739ffd28022e97657550dac0bdee3b4e5e11e307bc4db6bd4b2bc5847543497",
+    "orderedTitlesSha256": "9b1bc1badc038d2c0b5553b85f6fa982a2030fc30686e473f34162000bdb5f26"
+  },
+  "files": [
+    "world-browser",
+    "object-projection-ui",
+    "studio-modules-composition",
+    "studio-system-ui",
+    "editor-control-context",
+    "i18n-coverage",
+    "i18n-diagnostics",
+    "i18n",
+    "leselang-property-draft",
+    "leselang-model-port",
+    "leselang-property-harness",
+    "leselang-harness-cli",
+    "leselang-control-session",
+    "leselang-service",
+    "leselang-http",
+    "leselang-transport",
+    "leselang-runtime",
+    "leselang-control",
+    "leselang-control-ui",
+    "leselang-control-manifest",
+    "leselang-scope-registry",
+    "preview-host-environment",
+    "leselang-input-map",
+    "leselang-menu-state-values",
+    "world-commands",
+    "editor-lifecycle",
+    "browser-module-graph",
+    "browser-module-inputs",
+    "project-module-boundaries"
+  ],
+  "inputs": 199,
+  "rawReportSha256": "c863aef2d9e28263532ec43082f0d48baf9789c860c573d1bc669b38a354c7a7",
+  "cli": {
+    "phase": "review",
+    "before": "100",
+    "suggestion": "125",
+    "unchangedFixtureFiles": 10
+  },
+  "browser": {
+    "pinned": {
+      "startedAt": "2026-12-27T14:15:31.084Z",
+      "finishedAt": "2026-12-27T14:15:39.308Z",
+      "browser": "Chrome/159.0.8154.112",
+      "protocolVersion": 4,
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "pinned": true,
+      "lostReply": false,
+      "driver": {
+        "mode": "offline-stream-fixture",
+        "requests": 6,
+        "cancelled": 2,
+        "observations": 1,
+        "corrections": 1,
+        "verifies": 3,
+        "saved": false
+      },
+      "steps": [
+        "Selected field and opt-in controls stay within 390px in English, Japanese and Chinese.",
+        "Unconfirmed receipt refused. Asking for clarification leaves the field untouched.",
+        "An edit during a held response takes over. Reverting the text cannot restore the old review.",
+        "A second editor changed the file. A fresh visit refused the earlier handoff.",
+        "One approved read returned only 109. Taking 134 filled the draft. Ordinary preview remained a separate step.",
+        "The injected adapter ignored abort. Cancel and author input both invalidated its reply before VM verification.",
+        "An incomplete stream stopped immediately. A new goal read 134 once, corrected one compiler error and handed off 159 to the draft only.",
+        "One author apply. Reopened the same object at its new revision. Only the selected field changed."
+      ],
+      "changed": [
+        "documents/characters/traveler.md"
+      ],
+      "rebuilt": [
+        ".viento/cache/indexes/assets.json",
+        ".viento/cache/indexes/documents.json",
+        ".viento/cache/indexes/references.json",
+        ".viento/cache/docs-standard/.entries/2a6651a22f5b15dfdd5ed575c687d6da400fd94befc7107ba8e2d2a05cc7557e.json"
+      ],
+      "rawSha256": "62bb8835a7e9dfc0d8baf6427fdcd161221b2b770f726a09358e7e29748d7b5e"
+    },
+    "custom": {
+      "startedAt": "2026-12-27T14:15:47.862Z",
+      "finishedAt": "2026-12-27T14:15:55.864Z",
+      "browser": "Chrome/159.0.8154.112",
+      "protocolVersion": 4,
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "pinned": false,
+      "lostReply": true,
+      "driver": {
+        "mode": "offline-stream-fixture",
+        "requests": 6,
+        "cancelled": 2,
+        "observations": 1,
+        "corrections": 0,
+        "verifies": 3,
+        "saved": false
+      },
+      "steps": [
+        "Selected field and opt-in controls stay within 390px in English, Japanese and Chinese.",
+        "Unconfirmed receipt refused. Asking for clarification leaves the field untouched.",
+        "An edit during a held response takes over. Reverting the text cannot restore the old review.",
+        "A second editor changed the file. A fresh visit refused the earlier handoff.",
+        "One approved read returned only 109. Taking 134 filled the draft. Ordinary preview remained a separate step.",
+        "Dropped a successful response. Explicit read confirmed the saved field without a second publish.",
+        "The injected adapter ignored abort. Cancel and author input both invalidated its reply before VM verification.",
+        "An unversioned worker did not authorize automatic repair. Only a separate author request handed off 159 to the draft.",
+        "One author apply. Reopened the same object at its new revision. Only the selected field changed."
+      ],
+      "changed": [
+        "documents/characters/traveler.md"
+      ],
+      "rebuilt": [
+        ".viento/cache/indexes/assets.json",
+        ".viento/cache/indexes/documents.json",
+        ".viento/cache/indexes/references.json",
+        ".viento/cache/docs-standard/.entries/2a6651a22f5b15dfdd5ed575c687d6da400fd94befc7107ba8e2d2a05cc7557e.json"
+      ],
+      "rawSha256": "a0e878551fbf3ae79e043ae0dae59fdc6bd5c9a43b00ce7684424ddc5e2479c7"
+    }
+  },
+  "screenshots": {
+    "field-en.png": {
+      "run": "pinned",
+      "sha256": "c495a78d84ab7edd04ad2bafc29a45c3825c8fd202425f76377e82ef8a888a64"
+    },
+    "driver-review.png": {
+      "run": "pinned",
+      "sha256": "53e60a1a4ec93aaa5bd013d57de89e24ab6b6859c1f4e2265dec842ab47d3b36"
+    },
+    "unconfirmed.png": {
+      "run": "custom",
+      "sha256": "c7f99c4e40e3699f7d2d2c0b6b8c14ae3dfa6a5f6da7987e5515319b4ead08db"
+    }
+  }
+}

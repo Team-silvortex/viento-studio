@@ -1,0 +1,222 @@
+{
+  "groupsOverlap": true,
+  "groups": [
+    {
+      "case": "map source",
+      "summary": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "1fbe637b469cc5de620c9ca29eaabe9f540cd0292d27d8770b414691533a4b99",
+      "failures": []
+    },
+    {
+      "case": "map editor",
+      "summary": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "514e6e14994adf45b9a950c3238f91d4ebe73955c1e02a4c3706c8ff538d77e1",
+      "failures": []
+    },
+    {
+      "case": "operation transport and review",
+      "summary": {
+        "tests": 122,
+        "pass": 122,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "d2c3e8c7382f673ebf95dd29f2bfa5beece8c0d6f7988e97a164f7260299f353",
+      "failures": []
+    },
+    {
+      "case": "real Rust VM",
+      "summary": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "c34b0fcb82b6f2892a603d1684dad7e2eb559edb3a885919db0bd266e820f478",
+      "failures": []
+    },
+    {
+      "case": "rebind review",
+      "summary": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "bcbd720e95b2d9af73fbd360118aee96444efa7b8093e839f1e17aa9eee6aadd",
+      "failures": []
+    },
+    {
+      "case": "console and refusal",
+      "summary": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "c496183018dd668e70e67fb47c610e988a200b7ff08754db888bd2f51f308c7c",
+      "failures": []
+    },
+    {
+      "case": "focused input and game workflows",
+      "summary": {
+        "tests": 619,
+        "pass": 619,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "636573b55a5da2de673261fa7441bf08b5f75785a4440126a915e804780d6a22",
+      "failures": []
+    },
+    {
+      "case": "native integration, default rustup shim",
+      "summary": {
+        "tests": 374,
+        "pass": 373,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "ab5755211640ad3e245b3ca6ef8272da4f3228270a63a78bff561be4434b0bf9",
+      "failures": [
+        "real rust-analyzer returns symbols, diagnostics and cross-file definition from the private mirror"
+      ]
+    },
+    {
+      "case": "standalone rust-analyzer and stricter rebind metadata",
+      "summary": {
+        "tests": 433,
+        "pass": 433,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "de0f1f9c922cfeba4baa3bd1efa662bba36e0808f4a526a1fc071655004711d8",
+      "failures": []
+    },
+    {
+      "case": "offline Rust and Bevy",
+      "summary": {
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "17c682076daaba15a84022ebd3392c3ea6c65f4d7a3c791b983d6a082aac482e",
+      "failures": []
+    }
+  ],
+  "focusedFiles": [
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs",
+    "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+    "scripts/tests/bevy-project-assembly.test.mjs",
+    "scripts/tests/editor-keyboard.test.mjs",
+    "scripts/tests/input-map-source.test.mjs",
+    "scripts/tests/leselang-animation-create.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-behavior-state.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-film.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-menu-state-values.test.mjs",
+    "scripts/tests/leselang-menu.test.mjs",
+    "scripts/tests/leselang-object-actions.test.mjs",
+    "scripts/tests/leselang-physics2d-create.test.mjs",
+    "scripts/tests/leselang-progress-control.test.mjs",
+    "scripts/tests/leselang-progress-service.test.mjs",
+    "scripts/tests/leselang-project-capabilities.test.mjs",
+    "scripts/tests/leselang-runtime.test.mjs",
+    "scripts/tests/leselang-scalar-parameters.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-source-location.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/leselang-tool.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/project-assembly-backend-project.test.mjs",
+    "scripts/tests/project-assembly-build-ui.test.mjs",
+    "scripts/tests/project-assembly-documents.test.mjs",
+    "scripts/tests/project-assembly-editor.test.mjs",
+    "scripts/tests/project-assembly-packages.test.mjs",
+    "scripts/tests/project-assembly-snapshot.test.mjs",
+    "scripts/tests/project-assembly-ui.test.mjs",
+    "scripts/tests/project-assembly-workflow.test.mjs",
+    "scripts/tests/project-assembly.test.mjs",
+    "scripts/tests/project-input-map-godot.test.mjs",
+    "scripts/tests/project-input-map-host.test.mjs",
+    "scripts/tests/project-input-map-ui.test.mjs",
+    "scripts/tests/topdown-collect-leselang.test.mjs",
+    "scripts/tests/world-commands.test.mjs",
+    "scripts/tests/world-read-services.test.mjs",
+    "scripts/tests/world-snapshot-reader.test.mjs",
+    "scripts/tests/project-templates.test.mjs",
+    "scripts/tests/archive-registry.test.mjs",
+    "scripts/tests/export-metrics-lifecycle.test.mjs"
+  ],
+  "nativeFiles": [
+    "scripts/tests/animation-state-branches-core.test.mjs",
+    "scripts/tests/animation-state-combinations-core.test.mjs",
+    "scripts/tests/animation-state-conditions-core.test.mjs",
+    "scripts/tests/animation-state-selectors-core.test.mjs",
+    "scripts/tests/animation-state-table-core.test.mjs",
+    "scripts/tests/archive-registry.test.mjs",
+    "scripts/tests/export.test.mjs",
+    "scripts/tests/film-render.test.mjs",
+    "scripts/tests/film-template-workflow.test.mjs",
+    "scripts/tests/mobile-archive.test.mjs",
+    "scripts/tests/mobile-platform.test.mjs",
+    "scripts/tests/predecessor-compatibility.test.mjs",
+    "scripts/tests/project-templates.test.mjs",
+    "scripts/tests/resource-packages.test.mjs",
+    "scripts/tests/scene-animation-clips-core.test.mjs",
+    "scripts/tests/scene-animation-core.test.mjs",
+    "scripts/tests/scene-animation-retime-core.test.mjs",
+    "scripts/tests/scene-animation-sprites-core.test.mjs",
+    "scripts/tests/scene-animation-track-copy-core.test.mjs",
+    "scripts/tests/scene-animation-transport-core.test.mjs",
+    "scripts/tests/scene-audio-core.test.mjs",
+    "scripts/tests/source-language-ports.test.mjs",
+    "scripts/tests/studio-profile-project.test.mjs",
+    "scripts/tests/world-object-create.test.mjs",
+    "scripts/tests/world-relations.test.mjs",
+    "scripts/tests/world-resources.test.mjs",
+    "scripts/tests/export-metrics-lifecycle.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs"
+  ]
+}

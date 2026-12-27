@@ -1,90 +1,19 @@
 import { parseStatusCodeAsNumber as normalizeStatusCode, requestAttempt as toAttemptRecord } from '../../engine/editor-request-errors.mjs';
-import { SCENE_PHYSICS2D_SPACE_API_PATH } from '../../engine/scene-physics2d-space.mjs';
-import { SCENE_PHYSICS2D_CREATION_API_PATH } from '../../engine/scene-physics2d-creation-contract.mjs';
-import { SCENE_PHYSICS2D_TARGETS_API_PATH } from '../../engine/scene-physics2d-targets.mjs';
-import { SCRIPT_USAGE_API_PATH } from '../../engine/script-usage.mjs';
-import { SCENE_ANIMATION_USAGE_API_PATH } from '../../engine/scene-animation-usage.mjs';
-import { SCENE_ANIMATION_DIRECTORY_API_PATH } from '../../engine/scene-animation-directory.mjs';
-import { SCENE_ANIMATION_CREATION_API_PATH } from '../../engine/scene-animation-creation-contract.mjs';
-import { SCENE_ANIMATION_TARGETS_API_PATH } from '../../engine/scene-animation-targets.mjs';
-import { SCENE_AUDIO_USAGE_API_PATH } from '../../engine/scene-audio-usage.mjs';
-import { SCENE_AUDIO_DIRECTORY_API_PATH } from '../../engine/scene-audio-directory.mjs';
-import { SCENE_AUDIO_CREATION_API_PATH } from '../../engine/scene-audio-creation-contract.mjs';
-import { SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH } from '../../engine/scene-behavior-reference-directory.mjs';
-import { SCENE_BEHAVIOR_DIRECTORY_API_PATH } from '../../engine/scene-behavior-directory.mjs';
-import { SCENE_BEHAVIOR_CREATION_API_PATH } from '../../engine/scene-behavior-creation-contract.mjs';
-import { SCENE_BEHAVIOR_AUTHORING_API_PATH } from '../../engine/scene-behavior-authoring-contract.mjs';
 import { withAuthHeaders } from './app-api-auth.js';
 import { t } from '../i18n/index.js';
 import { translateDiagnostic } from '../i18n/diagnostics.js';
-import { API_PATHS, API_REQUEST_KEYS, DOC_CAPABILITIES_FIELDS } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_PATHS, API_REQUEST_KEYS, DOC_CAPABILITIES_FIELDS } from '../../engine/document-contract.mjs';
 import { fetchJsonApiRequest, fetchTextApiRequest, fetchWithTimeout, makeRequestError, safeParseJsonResponse, withCacheBust } from './app-services.js';
 import { RESOURCE_PACKAGE_API } from '../../engine/resource-package.mjs';
-import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-state.js';
-import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
+import { APP_ERROR_MESSAGES, APP_REQUEST_LABELS } from './app-request-labels.js';
+import { LESELANG_PREVIEW_TRANSFER_SCOPE, LESELANG_PREVIEW_RECOVERY_SCOPE } from '../../engine/leselang-progress-control.mjs';
+import { LESELANG_API_PATHS, isLeselangProposalScope, LESELANG_MENU_SCOPE, LESELANG_STATE_SCOPE, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
 import { WORLD_COMMAND_API_PATH } from '../../engine/world-command-contract.mjs';
 import { SCENE_AUTHOR_DOCUMENT_API_PATH } from '../../engine/scene-author-document-contract.mjs';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
 
-export async function inspectScenePhysics2DSpace(payload) {
-  return (await fetchJsonApiRequest(SCENE_PHYSICS2D_SPACE_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取场景空间'))).payload;
-}
-
-export async function inspectScenePhysics2DTargets(payload) {
-  return (await fetchJsonApiRequest(SCENE_PHYSICS2D_TARGETS_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取物理目标'))).payload;
-}
-
-export async function inspectSceneAnimationTargets(payload) {
-  return (await fetchJsonApiRequest(SCENE_ANIMATION_TARGETS_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取动画目标'))).payload;
-}
-
-export async function inspectSceneAudioUsage(payload) {
-  return (await fetchJsonApiRequest(SCENE_AUDIO_USAGE_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取音轨使用位置'))).payload;
-}
-
-export async function inspectSceneAnimationUsage(payload) {
-  return (await fetchJsonApiRequest(SCENE_ANIMATION_USAGE_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取动画片段使用位置'))).payload;
-}
-
-export async function inspectSceneAnimationDirectory(payload) {
-  return (await fetchJsonApiRequest(SCENE_ANIMATION_DIRECTORY_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取场景动画片段'))).payload;
-}
-
-export async function inspectSceneAudioDirectory(payload) {
-  return (await fetchJsonApiRequest(SCENE_AUDIO_DIRECTORY_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取场景音轨'))).payload;
-}
-
-export async function inspectSceneBehaviorReferenceDirectory(payload) {
-  return (await fetchJsonApiRequest(SCENE_BEHAVIOR_REFERENCE_DIRECTORY_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取行为参数参考'))).payload;
-}
-
-export async function inspectSceneBehaviorDirectory(payload) {
-  return (await fetchJsonApiRequest(SCENE_BEHAVIOR_DIRECTORY_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对行为依赖'))).payload;
-}
-
-export async function inspectSceneBehaviorAuthoring(payload) {
-  return (await fetchJsonApiRequest(SCENE_BEHAVIOR_AUTHORING_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对行为依赖'))).payload;
-}
+// Keep existing clients compatible. Scene tools import the inspection module directly.
+export * from './app-scene-inspection.js';
 
 export async function requestSceneAuthorDocument(payload) {
   return (await fetchJsonApiRequest(SCENE_AUTHOR_DOCUMENT_API_PATH, withAuthHeaders({
@@ -102,7 +31,8 @@ export async function requestLeselangControl({ action, ...payload }, { signal } 
   if (!Object.hasOwn(LESELANG_API_PATHS, action)) throw new TypeError('Unknown Leselang action.');
   let route = LESELANG_API_PATHS[action];
   if (action === 'catalog' && Object.keys(payload).length) {
-    if (Object.keys(payload).length !== 1 || (payload.scope !== LESELANG_MENU_SCOPE && !isLeselangFilmScope(payload.scope))) {
+    if (Object.keys(payload).length !== 1 || (payload.scope !== LESELANG_MENU_SCOPE && payload.scope !== LESELANG_STATE_SCOPE && !isLeselangProposalScope(payload.scope) && !isLeselangFilmScope(payload.scope)
+      && payload.scope !== LESELANG_PREVIEW_TRANSFER_SCOPE && payload.scope !== LESELANG_PREVIEW_RECOVERY_SCOPE)) {
       throw new TypeError('Unknown Leselang catalog scope.');
     }
     route += '?scope=' + payload.scope;
@@ -579,34 +509,4 @@ export function uploadMediaFile(file, { signal, onProgress = () => {} } = {}) {
     signal?.addEventListener('abort', abort, { once: true });
     xhr.send(file);
   });
-}
-
-export async function inspectSceneBehaviorCreation(payload) {
-  return (await fetchJsonApiRequest(SCENE_BEHAVIOR_CREATION_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对行为依赖'))).payload;
-}
-
-export async function inspectSceneAudioCreation(payload) {
-  return (await fetchJsonApiRequest(SCENE_AUDIO_CREATION_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对场景声音'))).payload;
-}
-
-export async function inspectSceneAnimationCreation(payload) {
-  return (await fetchJsonApiRequest(SCENE_ANIMATION_CREATION_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对场景动画'))).payload;
-}
-
-export async function inspectScenePhysics2DCreation(payload) {
-  return (await fetchJsonApiRequest(SCENE_PHYSICS2D_CREATION_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('核对场景物理'))).payload;
-}
-
-export async function inspectScriptUsage(payload) {
-  return (await fetchJsonApiRequest(SCRIPT_USAGE_API_PATH, withAuthHeaders({
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  }), 45000, t('读取脚本使用位置'))).payload;
 }

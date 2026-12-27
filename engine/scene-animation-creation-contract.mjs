@@ -135,10 +135,18 @@ export function confirmSceneAnimationCreation(input, requested, sourceRevision) 
       && canonicalJson(m.assetBindings) === canonicalJson(declared.assetBindings);
   });
 }
-export function validateSceneAnimationCreationResult(result, requested, input, sourceRevision) {
+export function validateSceneAnimationCreationResult(result, requested, input, sourceRevision, trustedOptions) {
   return guard(() => {
     const catalog = context(input), request = validateWorldCommand(capture(requested)), value = capture(result), applying = request.mode === 'apply';
-    const expectedRequest = createSceneAnimationCreationRequest(catalog, Object.fromEntries(['objectId','documentType','sourcePath','content'].map(key => [key, request[key]])), request.mode); same(request, expectedRequest);
+    let expectedRequest = createSceneAnimationCreationRequest(catalog, Object.fromEntries(['objectId','documentType','sourcePath','content'].map(key => [key, request[key]])), request.mode);
+    // Only the Studio host can select the tool actor. No author data or Lese
+    // argument can supply a replacement identity.
+    if (trustedOptions !== undefined) {
+      const options = capture(trustedOptions); exact(options, ['actorRef']);
+      same(options.actorRef, { kind: 'tool', id: 'viento-leselang' });
+      expectedRequest = validateWorldCommand({ ...expectedRequest, actorRef: options.actorRef });
+    }
+    same(request, expectedRequest);
     exact(value, ['status', 'worldId', 'baseRevision', 'revision', 'proposal', 'changes', 'object', 'scene', 'relation', ...(applying ? ['receipt'] : [])]);
     if (!revision(sourceRevision) || value.status !== (applying ? 'applied' : 'preview') || value.worldId !== request.worldId || value.baseRevision !== request.baseRevision
       || !revision(value.revision) || value.revision === value.baseRevision || !Array.isArray(value.changes) || value.changes.length !== 2) invalid();

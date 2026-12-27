@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { canonicalJson, createWorldProjection } from '../../engine/world-projection.mjs';
 import { createBuildTargetPlan, buildTargetIdentity } from '../../engine/build-target.mjs';
-import { buildHash, buildError, readBuildFile } from './node-build-snapshot.mjs';
+import { buildHash, buildError, readBuildFile } from './node-build-files.mjs';
 import { createExecutionBackendRegistry } from './node-execution-backends.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';
 
@@ -18,6 +18,9 @@ export async function readFrozenProjectBuild(buildDirectory, { backendId, backen
     || build.snapshotId !== `sha256:${buildHash(canonicalJson(snapshot))}`) throw buildError('runtime_build_invalid', 'Select a successful build with an intact snapshot.');
   if (backendId !== undefined && backendId !== build.backend.id) throw buildError('runtime_backend_changed', 'The selected execution backend differs from this frozen build.');
   const adapter = backendRegistry.resolve(build.backend.id);
+  // This process may never have captured an author snapshot. Restoring a
+  // valid build still needs the native audio, motion and physics validators.
+  await import('./node-studio-core.mjs');
   const projection = await createWorldProjection(snapshot.source, { digest: buildHash });
   const restored = createBuildTargetPlan({ source: snapshot.source, projection }, buildTargetIdentity(snapshot.plan)?.objectId);
   if (!restored.ok || canonicalJson(restored.plan) !== canonicalJson(snapshot.plan)

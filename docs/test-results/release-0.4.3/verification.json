@@ -1,0 +1,160 @@
+{
+  "version": "0.4.3",
+  "date": "2026-12-28",
+  "previousHead": "754a0ee1c1b45323be6e3e1b63c5b1882da2bc72",
+  "platform": "Linux x86_64",
+  "installerVersions": {
+    "androidVersionCode": 1004003,
+    "macOSBundleVersion": "1.4.3"
+  },
+  "buildTools": [
+    "Node.js 24.21.0",
+    "npm 11.19.0",
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo 1.95.0",
+    "Python 3.14.4",
+    "Chrome 159.0.8154.112",
+    "Godot 4.7.2-viento-audiofix1",
+    "LeseLang 0.5.1 protocol 4"
+  ],
+  "applicationPreflight": {
+    "javascriptFiles": 2526,
+    "apiContract": true,
+    "testFiles": 1104,
+    "concurrency": 2
+  },
+  "suites": {
+    "application": {
+      "tests": 12108,
+      "pass": 11433,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 675,
+      "todo": 0
+    },
+    "atlas": {
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "clean-home": {
+      "tests": 141,
+      "pass": 93,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 48,
+      "todo": 0
+    },
+    "compatibility": {
+      "tests": 101,
+      "pass": 101,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 80,
+      "pass": 80,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "native": {
+      "tests": 136,
+      "pass": 136,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "core": {
+      "pass": 425,
+      "fail": 0,
+      "ignored": 0
+    },
+    "desktop": {
+      "pass": 67,
+      "fail": 0,
+      "ignored": 1
+    }
+  },
+  "testFilesBySuite": {
+    "focused": [
+      "scripts/tests/world-property-readability.test.mjs",
+      "scripts/tests/world-property-author.test.mjs",
+      "scripts/tests/world-browser.test.mjs",
+      "scripts/tests/media-drop.test.mjs",
+      "scripts/tests/version.test.mjs",
+      "scripts/tests/source-archive.test.mjs"
+    ],
+    "clean-home": [
+      "scripts/tests/godot-source-control.test.mjs",
+      "scripts/tests/leselang-harness-cli.test.mjs",
+      "scripts/tests/leselang-progress-control.test.mjs",
+      "scripts/tests/leselang-progress-profile.test.mjs",
+      "scripts/tests/leselang-progress-service.test.mjs",
+      "scripts/tests/leselang-property-draft.test.mjs",
+      "scripts/tests/leselang-property-harness.test.mjs",
+      "scripts/tests/source-language-lese.test.mjs",
+      "scripts/tests/world-browser.test.mjs",
+      "scripts/tests/world-property-author.test.mjs",
+      "scripts/tests/world-property-readability.test.mjs"
+    ],
+    "native": [
+      "scripts/tests/godot-checkpoint-progress-native.test.mjs",
+      "scripts/tests/godot-checkpoint-progress-parameters.test.mjs",
+      "scripts/tests/godot4-progress-transport-native.test.mjs",
+      "scripts/tests/topdown-progress-title-native.test.mjs",
+      "scripts/tests/project-playtest.test.mjs",
+      "scripts/tests/project-progress-preview.test.mjs",
+      "scripts/tests/project-progress-transfer.test.mjs",
+      "scripts/tests/project-progress-recovery.test.mjs",
+      "scripts/tests/game-progress-transfer-host.test.mjs",
+      "scripts/tests/standalone-player.test.mjs",
+      "scripts/tests/leselang-property-harness.test.mjs",
+      "scripts/tests/leselang-property-draft.test.mjs",
+      "scripts/tests/leselang-progress-control.test.mjs",
+      "scripts/tests/leselang-progress-profile.test.mjs",
+      "scripts/tests/leselang-progress-service.test.mjs"
+    ],
+    "compatibility": [
+      "scripts/tests/predecessor-compatibility.test.mjs",
+      "scripts/tests/export.test.mjs",
+      "scripts/tests/export-metrics-lifecycle.test.mjs",
+      "scripts/tests/archive-registry.test.mjs",
+      "scripts/tests/mobile-archive.test.mjs",
+      "scripts/tests/mobile-platform.test.mjs"
+    ],
+    "atlas": [
+      "scripts/tests/function-atlas-review-view.test.mjs",
+      "scripts/tests/function-atlas-review.test.mjs",
+      "scripts/tests/function-atlas-view.test.mjs",
+      "scripts/tests/function-atlas.test.mjs"
+    ]
+  },
+  "overlappingChecks": true,
+  "releaseInputCount": 3046,
+  "scope": "Source tree and disposable local projects. No desktop installation, OS scaling test or online model call.",
+  "files": {
+    "README.md": "92816a134ea88fef94195f4b68ea285c1c4d23a621e954e27b447205a8876425",
+    "application.tap.gz": "d88f4f53a4ce35bb78ba505d803aded2df04744d1ee20e88aefde7a1d70be43d",
+    "atlas.tap.gz": "d7cdcf312c30b17acf3544ca21d6b127b87eb984d7c5479d540a941e76be3491",
+    "clean-home.tap.gz": "c8b5b8a71fac7edb624fee1cade581fac34574eb507ed6287b94f8b84bda85ff",
+    "compatibility.tap.gz": "e2d58639092f3d74577ab43bbd0a809cc833748fa6fe796aa9441cd505ab44a7",
+    "core.log.gz": "ea9a303e850a49d281a05427bec2e7816b975b233215b00b96559d217f468c59",
+    "desktop.log.gz": "a071f92b5bbfb994d7c520aea70d92a31d916af2d939034be6222faa3edff035",
+    "field-review.json": "9ab19c103fdaec2b2d7ad00dc3e1e7e9094c5223e445ca248a065aca36d8ccbe",
+    "focused.tap.gz": "94f2f86b25256cea32b3c8e502bc9cfb5f34fab8c7ddf28fa0ca5bb99902291d",
+    "keyboard-narrow.png": "3dd6ad3ae8320d804bc9c3aedd17307aea14a67425be9f9435f208b2ea12d487",
+    "narration.png": "d6247bfd6694dbedeb45ff5938da4702d0d94fffcb1fea46b8fb25f54210cb43",
+    "native.tap.gz": "e12f2d3080824e4345096eaca53ae7eb7b2ad9d379ff9993a578e1fa47698555",
+    "source-inputs.json.gz": "5932ecc6ec49b5a17c50283838abfe6c211fe63cc1934b8aa66053965c0392ad",
+    "source-membership.json": "285615f0173dfde473736828c8913855a15dbd1df5d05871fdabcd72568f207f",
+    "switch-en.png": "126db1c7e5c4997437f40858449f2fe211b44780265bfba5fb531ef26e7f2a32"
+  }
+}

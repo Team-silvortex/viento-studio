@@ -5,6 +5,7 @@ import { sceneAuthoringHost, sceneAuthoringAvailability } from '../../engine/sce
 import { createObjectActions } from '../../engine/object-actions.mjs';
 import { formatMessage } from '../../web/i18n/messages.js';
 import { createWorldProjection } from '../../engine/world-projection.mjs';
+import { preparePropertySet, propertySetPreview } from '../../engine/world-commands.mjs';
 import { queryWorldProjection, WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS } from '../../engine/world-command-contract.mjs';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
@@ -12,27 +13,40 @@ import { deferred } from './editor-harness.mjs';
 
 async function harness(overrides = {}) {
   const content = '姓名：旅人\n生命：100\n';
-  const projection = await createWorldProjection({ workspace: { id: 'ui-world', name: 'UI fixture', version: 3 },
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  const source = { workspace: { id: 'ui-world', name: 'UI fixture', version: 3 },
     definition: { documentTypes: [{ id: 'character', label: '角色', directory: 'characters', parserProfile: 'structured' }] }, documents: [{ sourcePath: 'documents/hero.md', record: { id: 'object-1' }, content,
       sourceRevision: `sha256:${createHash('sha256').update(content).digest('hex')}` },
     { sourcePath: 'documents/second.md', record: { id: 'object-2' }, content,
       sourceRevision: `sha256:${createHash('sha256').update(content).digest('hex')}` }],
-  }, { digest: value => createHash('sha256').update(value).digest('hex') });
+  };
+  const projection = await createWorldProjection(source, { digest });
+  let saved = projection;
   const calls = [], current = { editable: true, dirty: false, creating: false, busy: false };
   const h = await dialogHarness('app-world-browser', {
     WORLD_API_PATH, queryWorldProjection, canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS, crypto: webcrypto,
-    fetchJsonApiRequest: async () => ({ payload: projection }),
+    fetchJsonApiRequest: async () => ({ payload: saved }),
     requestWorldCommand: payload => { const waiting = deferred(); calls.push({ payload, ...waiting }); return waiting.promise; },
     ...overrides,
   });
   const controller = h.runtime.setupWorldBrowser({ sceneAuthorTools: overrides.sceneAuthorTools,
-    isProjectReady: overrides.isProjectReady, getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
+    isProjectReady: overrides.isProjectReady, isIndexUpdating: overrides.isIndexUpdating, getContext: () => ({ ...current }), setBusy: value => { current.busy = value; }, applied: overrides.applied });
   controller.setAvailable(true, ['property.set']);
   h.element('worldBrowserBtn').click(); await flushDialogs();
   const edit = () => h.element('worldInspector').querySelector('[aria-label="修改属性：生命"]')?.click();
   const type = value => { h.element('worldPropertyValue').value = value; h.element('worldPropertyValue').dispatch('input'); };
   const preview = () => { h.element('worldPropertyPreview').click(); return calls.at(-1); };
-  return { ...h, controller, calls, current, edit, type, preview, projection };
+  async function respond(pending = preview(), transform = result => result) {
+    const request = pending.payload;
+    const plan = await preparePropertySet(projection, content, request, { digest });
+    const next = await createWorldProjection({ ...source, documents: source.documents.map(doc =>
+      doc.sourcePath === plan.sourcePath ? { ...doc, content: plan.afterContent, sourceRevision: plan.change.afterSourceRevision } : doc) }, { digest });
+    const result = propertySetPreview(request, plan, next);
+    pending.resolve(transform(structuredClone(result)));
+    await flushDialogs();
+    return { result, next, publish() { saved = next; } };
+  }
+  return { ...h, controller, calls, current, edit, type, preview, respond, projection };
 }
 test('World waits for the project index even when host capabilities arrive first', async () => {
   let ready = false;
@@ -47,19 +61,17 @@ test('World waits for the project index even when host capabilities arrive first
   assert.ok(h.element('worldObjects').querySelector('button'));
 });
 
-const previewResult = { status: 'preview', change: { beforeText: '100', afterText: '125' } };
-
 test('World GUI previews the exact draft, invalidates an edited preview and retains conflicts without retrying', async () => {
   const h = await harness(); h.edit(); h.type('125');
   assert.equal(h.element('worldBrowserDialog').dataset.dirty, 'true');
   assert.equal(h.element('worldPropertyApply').disabled, true);
-  h.preview().resolve(previewResult); await flushDialogs();
+  await h.respond();
   assert.equal(h.element('worldPropertyApply').disabled, false);
   assert.equal(h.document.activeElement, h.element('worldPropertyApply'));
   assert.match(h.element('worldPropertyDiff').textContent, /100.*125/);
   h.type('150'); assert.equal(h.element('worldPropertyApply').disabled, true);
   assert.equal(h.element('worldPropertyDiff').hidden, true);
-  h.preview().resolve({ ...previewResult, change: { beforeText: '100', afterText: '150' } }); await flushDialogs();
+  await h.respond();
   h.element('worldPropertyApply').click();
   assert.equal(h.calls[2].payload.mode, 'apply'); assert.equal(h.calls[2].payload.value, '150');
   assert.equal(h.calls[2].payload.baseRevision, h.calls[1].payload.baseRevision);
@@ -87,8 +99,9 @@ test('World GUI blocks closing and overlapping writes until a command finishes',
 
 test('World GUI reports a successful source save even if the document preview rebuild fails', async () => {
   const h = await harness({ applied: async () => { throw new Error('index build failed'); } });
-  h.edit(); h.type('125'); h.preview().resolve(previewResult); await flushDialogs();
-  h.element('worldPropertyApply').click(); h.calls.at(-1).resolve({ ...previewResult, status: 'applied' }); await flushDialogs();
+  h.edit(); h.type('125'); const review = await h.respond();
+  h.element('worldPropertyApply').click(); review.publish();
+  h.calls.at(-1).resolve({ ...review.result, status: 'applied' }); await flushDialogs();
   assert.equal(h.element('worldPropertyValue'), null);
   assert.equal(h.element('worldBrowserDialog').dataset.dirty, 'false');
   assert.match(h.element('worldCommandStatus').textContent, /属性已保存.*预览更新失败/);
@@ -108,14 +121,17 @@ test('World GUI does not offer property writes over a document draft or on a hos
 
 test('World GUI stages different objects, guards the queue on exit and preserves batch conflicts', async () => {
   const h = await harness(); h.controller.setAvailable(true, ['property.set', 'changeset.apply', 'world.recover']);
-  h.edit(); h.type('125'); h.preview().resolve(previewResult); await flushDialogs();
+  h.edit(); h.type('125'); await h.respond();
   h.element('worldPropertyStage').click();
   assert.equal(h.element('worldPropertyValue'), null);
   assert.equal(h.element('worldBrowserDialog').dataset.dirty, 'true');
   h.runtime.window.confirm = () => { assert.fail('switching objects must preserve the queue without a discard prompt'); };
   h.element('worldObjects').children[1].click(); h.edit(); h.type('150');
-  h.preview().resolve({ ...previewResult, change: { beforeText: '100', afterText: '150' } }); await flushDialogs();
+  await h.respond();
   assert.equal(h.element('worldPropertyApply').disabled, true, 'single writes cannot invalidate a queued batch');
+  assert.ok(h.document.activeElement === h.element('worldPropertyStage'));
+  assert.equal(h.element('worldPropertyStage').getAttribute('aria-details'), 'worldPropertyDiff');
+  assert.match(h.element('worldPropertyMessage').textContent, /加入待提交修改/);
   h.element('worldPropertyStage').click();
   assert.equal(h.element('worldBatchApply').disabled, true);
   h.element('worldBatchPreview').click();
@@ -238,7 +254,7 @@ test('World GUI never mixes object creation with queued edits or an editor draft
   h.current.dirty = true; h.element('worldRefresh').click(); await flushDialogs();
   assert.equal(h.element('worldCreate').disabled, true);
   h.current.dirty = false; h.element('worldRefresh').click(); await flushDialogs();
-  h.edit(); h.type('125'); h.preview().resolve(previewResult); await flushDialogs(); h.element('worldPropertyStage').click();
+  h.edit(); h.type('125'); await h.respond(); h.element('worldPropertyStage').click();
   assert.equal(h.element('worldCreate').disabled, true); h.element('worldCreate').click(); assert.equal(h.element('worldCreateContent'), null);
 });
 
@@ -343,7 +359,7 @@ test('World GUI requires relation support and available endpoints, and never mix
     assert.equal(h.element('worldRelationAdd').disabled, true, key); h.current[key] = false;
   }
   h.element('worldRefresh').click(); await flushDialogs(); h.edit(); h.type('125');
-  h.preview().resolve(previewResult); await flushDialogs(); h.element('worldPropertyStage').click();
+  await h.respond(); h.element('worldPropertyStage').click();
   assert.equal(h.element('worldRelationAdd').disabled, true); h.element('worldRelationAdd').click(); assert.equal(h.element('worldRelationSlot'), null);
   const unavailable = await harness(); unavailable.controller.setAvailable(true, ['relation.add']);
   unavailable.projection.objects[1].documentRefs[0].sourceRevision = null;
@@ -435,7 +451,7 @@ test('resource actions respect capabilities, available objects, empty roles and 
     assert.equal(r.element('worldResourceAdd').disabled,true,key); r.current[key]=false;
   }
   r.element('worldRefresh').click(); await flushDialogs(); r.edit(); r.type('125');
-  r.preview().resolve(previewResult); await flushDialogs(); r.element('worldPropertyStage').click();
+  await r.respond(); r.element('worldPropertyStage').click();
   assert.equal(r.element('worldResourceAdd').disabled,true); r.element('worldResourceAdd').click(); assert.equal(r.element('worldResourceSlot'),null);
 });
 
@@ -587,7 +603,7 @@ test('World skips disabled export services, blocks pending author edits and reje
   h.controller.setAvailable(true, ['property.set', 'changeset.apply']);
   h.edit(); h.type('145');
   assert.deepEqual(buttons().map(item => item.disabled), [true, true]);
-  h.preview().resolve(previewResult); await flushDialogs();
+  await h.respond();
   h.element('worldPropertyStage').click();
   h.toggle().resolve({ payload: h.actions() }); await flushDialogs();
   assert.deepEqual(buttons().map(item => item.disabled), [true, true]);
@@ -692,4 +708,220 @@ test('World exposes build review only for available, saved targets with the curr
   h.controller.setBuildReview(null); h.translate('en');
   assert.equal(button(), null);
   assert.equal(h.calls.length, 0);
+});
+
+
+const filterObjects = (h, text) => {
+  const field = h.element('worldSearch');
+  field.value = text; field.dispatch('input');
+  return field;
+};
+
+test('World distinguishes a single result from the current object, including no matches and IME composition', async () => {
+  const h = await harness(), get = h.element;
+  const inspector = get('worldInspector'), note = get('worldOutsideSearch');
+  assert.ok(note.hidden && !inspector.hidden);
+  const field = filterObjects(h, 'second.md');
+  assert.equal(get('worldObjects').querySelectorAll('button').length, 1);
+  assert.ok(!note.hidden && inspector.hidden);
+  assert.equal(get('worldOutsideSource').textContent, 'documents/hero.md');
+  assert.match(get('worldOutsideHint').textContent, /回车/);
+  for (const flags of [{ isComposing: true }, { keyCode: 229 }, { repeat: true }, { ctrlKey: true }, { shiftKey: true }]) {
+    field.dispatch('keydown', { key: 'Enter', ...flags });
+    assert.ok(!note.hidden && inspector.hidden);
+  }
+  filterObjects(h, 'no-matches');
+  assert.equal(get('worldOutsideHint').textContent, '清空搜索可返回当前对象。');
+  field.dispatch('keydown', { key: 'Enter' });
+  assert.ok(!note.hidden && inspector.hidden);
+  filterObjects(h, 'documents');
+  field.dispatch('keydown', { key: 'Enter' });
+  assert.ok(note.hidden && !inspector.hidden);
+  assert.equal(get('worldObjects').querySelectorAll('button').length, 2);
+  filterObjects(h, 'second.md');
+  assert.equal(field.dispatch('keydown', { key: 'Enter' }).defaultPrevented, true);
+  assert.ok(note.hidden && !inspector.hidden);
+  assert.match(inspector.textContent, /documents\/second\.md/);
+  assert.equal(get('worldOutsideSource').textContent, '');
+  assert.ok(h.document.activeElement === get('worldObjects').querySelector('[aria-pressed="true"]'));
+  assert.equal(h.calls.length, 0);
+});
+
+test('filtering and returning keep the draft and its reviewed value, with ordinary discard guards on switching', async () => {
+  const h = await harness(), get = h.element;
+  h.edit(); h.type('125');
+  const proposal = h.preview();
+  await h.respond(proposal);
+  const original = get('worldPropertyValue');
+  assert.equal(get('worldPropertyApply').disabled, false);
+  let prompts = 0;
+  h.runtime.window.confirm = () => { prompts++; return false; };
+  const field = filterObjects(h, 'second.md');
+  assert.equal(get('worldInspector').hidden, true);
+  assert.match(get('worldOutsideHint').textContent, /未保存/);
+  field.dispatch('keydown', { key: 'Enter' });
+  assert.equal(prompts, 1); assert.equal(get('worldInspector').hidden, true);
+  get('worldShowSelected').click();
+  assert.equal(field.value, '');
+  assert.ok(get('worldOutsideSearch').hidden && !get('worldInspector').hidden);
+  assert.ok(get('worldPropertyValue') === original);
+  assert.equal(original.value, '125');
+  assert.equal(get('worldPropertyApply').disabled, false);
+  filterObjects(h, 'hero.md').dispatch('keydown', { key: 'Enter' });
+  assert.ok(get('worldPropertyValue') === original);
+  assert.equal(prompts, 1); assert.equal(h.calls.length, 1);
+  filterObjects(h, 'second.md');
+  h.runtime.window.confirm = () => { prompts++; return true; };
+  get('worldObjects').querySelector('button').click();
+  assert.equal(prompts, 2); assert.equal(h.calls.length, 1);
+  assert.ok(!get('worldPropertyValue'));
+  assert.match(get('worldInspector').textContent, /documents\/second\.md/);
+});
+
+test('an active object creation form stays visible during a search and Enter cannot discard it', async () => {
+  const h = await creationHarness(), get = h.element;
+  const source = get('worldCreatePath');
+  assert.ok(source);
+  h.runtime.window.confirm = () => assert.fail('search must not discard an in-progress object');
+  filterObjects(h, 'second.md').dispatch('keydown', { key: 'Enter' });
+  assert.ok(get('worldOutsideSearch').hidden && !get('worldInspector').hidden);
+  assert.ok(get('worldCreatePath') === source);
+  assert.equal(h.calls.length, 0);
+});
+
+
+test('World waits through the save/index handoff without opening a stale projection or replaying a click',async()=>{
+  let updating=true;
+  const h=await harness({isIndexUpdating:()=>updating});
+  const button=h.element('worldBrowserBtn'),dialog=h.element('worldBrowserDialog');
+  assert.equal(dialog.open,false);
+  assert.equal(button.disabled,true);
+  assert.equal(button.getAttribute('aria-busy'),'true');
+  h.controller.setAvailable(true,['property.set','world.recover']);
+  assert.equal(h.controller.recoveryReview.available(),false);
+  assert.equal(h.controller.recoveryReview.open(),false);
+  // Even a programmatic click before the next control update rechecks the owner.
+  button.disabled=false;button.click();await flushDialogs();
+  assert.equal(dialog.open,false);
+  h.controller.refreshEntry();assert.equal(button.disabled,true);
+  updating=false;h.controller.refreshEntry();await flushDialogs();
+  assert.equal(button.getAttribute('aria-busy'),'false');
+  assert.equal(button.disabled,false);assert.equal(dialog.open,false);
+  assert.equal(h.controller.recoveryReview.available(),true);
+  h.current.dirty=true;button.click();await flushDialogs();
+  assert.equal(dialog.open,true);
+  assert.ok(h.element('worldObjects').querySelector('button'));
+  assert.equal(h.element('worldInspector').querySelector('[aria-label="修改属性：生命"]'),null);
+});
+
+test('a field preview must identify the same command, source range, actor and next revision', async () => {
+  for (const alter of [
+    r => { r.proposal.commands[0].input.value = 'wrong'; },
+    r => { r.proposal.actorRef.id = 'other'; },
+    r => { r.proposal.commands.push(r.proposal.commands[0]); },
+    r => { r.change.range.end++; },
+    r => { r.change.beforeSourceRevision = r.change.afterSourceRevision; },
+    r => { r.inverseCommand.sourceRevision = r.change.beforeSourceRevision; },
+    r => { r.revision = r.baseRevision; },
+    r => { r.change.afterText = r.change.beforeText; },
+    r => { r.inverseCommand.objectRevision = r.proposal.preconditions[0].revision; },
+    r => { r.change.afterSourceRevision = r.inverseCommand.sourceRevision = r.change.beforeSourceRevision; },
+  ]) {
+    const h = await harness();
+    h.controller.setAvailable(true, ['property.set', 'changeset.apply', 'world.recover']);
+    h.edit(); h.type('125');
+    await h.respond(h.preview(), reply => { alter(reply); return reply; });
+    for (const name of ['Apply', 'Stage']) assert.equal(h.element('worldProperty' + name).disabled, true);
+    assert.equal(h.element('worldPropertyValue').value, '125');
+    assert.equal(h.calls.length, 1);
+  }
+});
+
+test('lost or inconsistent save receipts allow a read-only recheck and keep later typing on the new revision', async () => {
+  for (const loss of ['network', 'wrong revision', 'wrong text', 'unchanged']) {
+    const receipts = [];
+    const h = await harness({ applied: async item => receipts.push(item) });
+    h.controller.setAvailable(true, ['property.set', 'changeset.apply', 'world.recover']);
+    h.edit(); h.type('125'); const saved = await h.respond();
+    h.element('worldPropertyApply').click();
+    const publish = h.calls.at(-1);
+    saved.publish();
+    const receipt = { ...structuredClone(saved.result), status: 'applied' };
+    if (loss === 'wrong revision') receipt.revision = receipt.baseRevision;
+    if (loss === 'wrong text') receipt.change.afterText = 'other';
+    if (loss === 'unchanged') receipt.status = 'unchanged';
+    if (loss === 'network') publish.reject(Error('lost'));
+    else publish.resolve(receipt);
+    await flushDialogs();
+    assert.equal(receipts.length, 0);
+    assert.match(h.element('worldPropertyMessage').textContent, /待核对/);
+    h.type('100');
+    assert.equal(h.element('worldBrowserDialog').dataset.dirty, 'true');
+    h.runtime.window.confirm = () => false;
+    h.element('worldClose').click();
+    h.type('137');
+    for (const name of ['Apply', 'Preview', 'Stage']) assert.equal(h.element('worldProperty' + name).disabled, true);
+    h.element('worldPropertyRecheck').click(); await flushDialogs();
+    assert.deepEqual(h.calls.map(c => c.payload.mode), ['preview', 'apply']);
+    assert.deepEqual(receipts.map(c => c.status), ['reconciled']);
+    assert.equal(h.element('worldPropertyValue').value, '137');
+    assert.equal(h.element('worldPropertyApply').disabled, true);
+    assert.equal(h.element('worldPropertyRecheck'), null);
+    const request = h.preview().payload;
+    assert.equal(request.mode, 'preview');
+    assert.equal(request.value, '137');
+    assert.equal(request.baseRevision, saved.next.world.revision);
+    assert.equal(request.objectRevision, saved.result.inverseCommand.objectRevision);
+    assert.equal(request.sourceRevision, saved.result.change.afterSourceRevision);
+    h.calls.at(-1).reject(Error('end')); await flushDialogs();
+  }
+});
+
+test('even an applied receipt cannot confirm a publication when the source is unchanged', async () => {
+  const receipts = [];
+  const h = await harness({ applied: async item => receipts.push(item) });
+  h.edit(); h.type('125'); const saved = await h.respond();
+  h.element('worldPropertyApply').click();
+  h.calls.at(-1).resolve({ ...saved.result, status: 'applied' });
+  await flushDialogs();
+  assert.match(h.element('worldPropertyMessage').textContent, /未核对到/);
+  assert.equal(h.element('worldPropertyPreview').disabled, true);
+  h.element('worldPropertyRecheck').click(); await flushDialogs();
+  assert.match(h.element('worldPropertyMessage').textContent, /修改前的版本/);
+  assert.equal(h.element('worldPropertyRecheck'), null);
+  assert.equal(h.element('worldPropertyPreview').disabled, false);
+  assert.equal(h.element('worldPropertyApply').disabled, true);
+  assert.equal(h.element('worldPropertyValue').value, '125');
+  assert.deepEqual(h.calls.map(c => c.payload.mode), ['preview', 'apply']);
+  assert.deepEqual(receipts, []);
+});
+
+test('a conflicting read never targets another object or consumes the pending draft', async () => {
+  const receipts = [];
+  const h = await harness({ applied: async item => receipts.push(item) });
+  h.edit(); h.type('125'); const saved = await h.respond();
+  h.element('worldPropertyApply').click(); saved.publish();
+  h.calls.at(-1).reject(Error('lost')); await flushDialogs();
+  for (const mutate of [
+    p => { p.worldId = 'other'; },
+    p => { p.revision = saved.result.baseRevision; },
+    p => { p.objects[0].documentRefs[0].sourcePath = 'other.md'; },
+    p => { p.objects[0].propertyBindings[1].sourceRevision = saved.result.change.beforeSourceRevision; },
+    p => { p.objects[0].worldId = 'other'; },
+    p => { p.objects[0].revision = p.objects[1].revision; },
+    p => { p.objects.push(p.objects[0]); },
+  ]) {
+    const copy = structuredClone(saved.next);
+    mutate(saved.next);
+    h.element('worldPropertyRecheck').click(); await flushDialogs();
+    assert.equal(h.element('worldPropertyValue').value, '125');
+    assert.equal(h.element('worldPropertyApply').disabled, true);
+    assert.equal(h.element('worldPropertyPreview').disabled, true);
+    assert.deepEqual(receipts, []);
+    for (const key of Object.keys(saved.next)) if (!(key in copy)) delete saved.next[key];
+    Object.assign(saved.next, copy);
+  }
+  assert.equal(h.calls.length, 2);
+  h.element('worldPropertyRecheck').click(); await flushDialogs();
+  assert.deepEqual(receipts.map(c => c.status), ['reconciled']);
 });

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import { projectAssemblyBuildFixture } from './helpers/project-assembly-backend-fixture.mjs';
+import { playerFileName, playerSource, PLAYER_PROFILE, PLAYER_KIT, PLAYER_FORMAT, PLAYER_KIND, PLAYER_TARGET } from '../../engine/standalone-player.mjs';
 import { randomUUID } from 'node:crypto';
 import { dialogHarness, flushDialogs } from './dialog-harness.mjs';
 import { deferred } from './editor-harness.mjs';
@@ -38,7 +40,7 @@ async function view(options={}) {
  const controller=h.runtime.setupBackendProjectDelivery({getContext:()=>state,prepare:async(payload,signal)=>{prepares.push({payload:clone(payload),signal});return realm(await response(payload,signal));},checkDownload:async(id,signal)=>{checks.push({id,signal});await checking(id,signal);},release:async id=>releases.push(id),onChange:()=>changes++});
  const el=name=>h.element('backendDelivery'+name),settle=async()=>{await flushDialogs();await flushDialogs();};
  return{...h,state,controller,releases,prepares,checks,downloads,requests,el,settle,get changes(){return changes;},get listeners(){return languages.length;},
-  open:(r=receipt(),o=owner())=>controller.open(realm(r),realm(o)),respond:fn=>{response=typeof fn==='function'?fn:()=>fn;},check:fn=>{checking=fn;},
+  open:(r=receipt(),o=owner(),kind)=>controller.open(realm(r),realm(o),kind),respond:fn=>{response=typeof fn==='function'?fn:()=>fn;},check:fn=>{checking=fn;},
   language:value=>{dictionary=value;languages.forEach(fn=>fn());},async prepare(){el('Prepare').click();await settle();},async download(){el('Download').click();await settle();},async save(){el('Save').click();await settle();},
   nativeReply(detail={}){const request=requests.at(-1);h.runtime.window.dispatch('viento-export-result',{detail:{...request.body,ok:true,...detail}});},
  };
@@ -122,4 +124,109 @@ test('assembly delivery checks its assembly identity rather than treating the en
  const p=clone(project()),assemblyId=id(80);p.schemaVersion=2;p.source={workspaceId:'world-one',assemblyId,sourcePath:'documents/projects/game.json',sourceRevision:revision,planKind:'project',planSchemaVersion:1,entrySceneId:sceneId,scenes:[{sceneId,sourcePath:'documents/scenes/scene.json',sourceRevision:revision}]};p.dependencies.unshift({objectId:assemblyId,sourcePath:p.source.sourcePath,sourceRevision:revision,role:'assembly'});
  const h=await view({context:{sceneId:assemblyId}}),r={...receipt(),project:validateBackendProjectManifest(p)};
  assert.equal(h.open(r,{...owner(),sceneId:assemblyId}),true);assert.match(h.el('Facts').textContent,new RegExp(assemblyId));assert.match(h.el('Facts').textContent,/来源组装标识/);assert.equal(h.prepares.length,0);h.controller.close();assert.equal(h.open(r,owner()),false);
+});
+
+async function standalone(t) {
+  const f = await projectAssemblyBuildFixture(t), p = f.project;
+  const context = { ...owner(), sceneId: f.assemblyId, buildId: f.build.buildId, backendId: p.backend.id,
+    snapshotId: p.snapshotId, playerTarget: PLAYER_TARGET };
+  const reviewed = { project: p, inspection: { ...receipt().inspection, manifestSha256: f.manifestSha256 } };
+  const manifest = { format: PLAYER_FORMAT, schemaVersion: 1, source: playerSource(p, f.manifestSha256),
+    profile: PLAYER_PROFILE, files: [...PLAYER_KIT, ...['game.pck','README.txt'].map(path => ({ path, sha256: hash, size: 800 }))] };
+  const reply = { id: jobId, fileName: playerFileName(p.buildId), bytes: 44000000, documentCount: 0, assetCount: p.resources.length,
+    delivery: { manifest, manifestSha256: 'e'.repeat(64), archiveSha256: 'c'.repeat(64), bytes: 44000000 } };
+  return { context, reviewed, reply };
+}
+
+test('standalone review requires an eligible assembly, binds the exact build and displays the actual archive digest', async t => {
+  const { context, reviewed, reply } = await standalone(t);
+  const h = await view({ context });
+  assert.equal(h.open(receipt(), owner(), PLAYER_KIND), false);
+  const denied = await view({ context: { ...context, playerTarget: undefined } });
+  assert.equal(denied.open(reviewed, context, PLAYER_KIND), false);
+  assert.equal(h.open(reviewed, context, PLAYER_KIND), true);
+  assert.match(h.el('Files').textContent, /NotoSansCJK/);
+  assert.equal(h.el('Limit').hidden, false);
+  h.language(en);
+  assert.match(h.el('Title').textContent, /Linux/);
+  h.respond(reply); await h.prepare();
+  assert.deepEqual(h.prepares[0].payload, { kind: PLAYER_KIND, buildId: context.buildId, expectedSnapshotId: context.snapshotId,
+    expectedManifestSha256: reviewed.inspection.manifestSha256 });
+  assert.ok(h.el('Facts').textContent.includes(reply.delivery.archiveSha256));
+  h.language(ja);
+  assert.equal(h.el('Download').hidden, false);
+  await h.download();
+  assert.equal(h.downloads.length, 1);
+  assert.equal(h.downloads[0].download, reply.fileName);
+  assert.match(h.el('Status').textContent, /game\.x86_64/);
+  h.controller.close();
+  assert.equal(h.open(reviewed, context), true);
+  assert.equal(h.el('Limit').hidden, true);
+  assert.doesNotMatch(h.el('Facts').textContent, /Noto Sans/);
+});
+
+test('wrong game, changed executable, stale target or archive size cannot reach save or download', async t => {
+  const { context, reviewed, reply } = await standalone(t);
+  const h = await view({ context, native: true });
+  h.open(reviewed, context, PLAYER_KIND);
+  for (const change of [r => { r.delivery.manifest.source.assemblyId = id(97); }, r => r.bytes++,
+    r => { r.delivery.manifest.files[0].sha256 = hash; }, r => { r.fileName = 'wrong.zip'; }]) {
+    const candidate = clone(reply);
+    change(candidate); h.respond(candidate); await h.prepare();
+    assert.equal(h.el('Save').hidden, true);
+    assert.equal(h.el('Prepare').disabled, false);
+  }
+  assert.equal(h.releases.length, 4);
+  h.respond(reply); await h.prepare();
+  assert.equal(h.el('Save').hidden, false);
+  const gate = deferred();
+  h.check(() => gate.promise);
+  h.el('Save').click(); await h.settle();
+  assert.equal(h.requests.length, 0);
+  h.state.playerTarget = ''; gate.resolve(); await h.settle();
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.releases.length, 5);
+});
+
+test('player preparation tracks only its own running phase and translates missing kit errors', async t => {
+  const { context, reviewed } = await standalone(t);
+  const h = await view({ context });
+  const gate = deferred(); h.respond(() => gate.promise);
+  h.open(reviewed, context, PLAYER_KIND); h.el('Prepare').click(); await h.settle();
+  h.state.playerTask = { ...context, buildId: id(95), kind: 'standalone', phase: 'package', status: 'running' };
+  h.controller.refresh();
+  assert.equal(h.controller.isPreparingPlayer(), true);
+  assert.notEqual(h.el('Status').textContent, '正在打包游戏文件…');
+  h.state.playerTask.buildId = context.buildId;
+  h.controller.refresh(); assert.equal(h.el('Status').textContent, '正在打包游戏文件…');
+  gate.reject({ payload: { errorCode: 'player_kit_missing' } }); await h.settle();
+  h.language(en); assert.match(h.el('Error').textContent, /export kit/);
+  h.language(ja); assert.match(h.el('Error').textContent, /キット/);
+  assert.equal(h.controller.isPreparingPlayer(), false);
+  assert.equal(h.prepares.length, 1);
+});
+
+test('export failure clears stale activity and reports actionable quota and space errors in each locale', async t => {
+  const { context, reviewed, reply } = await standalone(t);
+  const h = await view({ context, native: true });
+  h.open(reviewed, context, PLAYER_KIND);
+  for (const [errorCode, cn, english, japanese] of [
+    ['player_storage_full', /空间不足/, /not enough space/, /空き容量/],
+    ['player_storage_quota', /配额/, /quota/, /上限/],
+    ['player_export_failed', /导出失败/, /export failed/, /失敗/],
+  ]) {
+    h.language({});
+    h.respond(() => { throw { payload: { errorCode } }; });
+    await h.prepare();
+    assert.equal(h.el('Status').textContent, '');
+    assert.match(h.el('Error').textContent, cn);
+    h.language(en); assert.match(h.el('Error').textContent, english);
+    h.language(ja); assert.match(h.el('Error').textContent, japanese);
+    assert.equal(h.el('Prepare').disabled, false);
+    assert.equal(h.el('Save').hidden, true);
+    assert.equal(h.controller.isPreparingPlayer(), false);
+  }
+  h.respond(reply); await h.prepare();
+  assert.equal(h.el('Error').hidden, true);
+  assert.equal(h.el('Save').hidden, false);
 });

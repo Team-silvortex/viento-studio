@@ -81,11 +81,19 @@ Ports verify visit, registered binding and actual behavior identity; mutable com
 <a id="从场景首次创建动画"></a>
 ## Add animation to a scene for the first time
 
-Select a registered saved Scene2D schema 2/3 scene with stable instances/definitions in **Build and run → Scene animation**. Engine installation is not required. Choose an existing type and unused JSON path, named target instance, property, duration/loop and final value. The initial document contains one linear track with two frames; at 0 offset/rotation is 0, scale `[1,1]`, opacity 1.
+Select a saved Scene2D (schema 2 or 3) with registered instances. In **World & objects**, select the scene and open **Actions and outputs → Scene authoring → Scene animation**. You can also start from **Build and run → Scene animation**. No engine installation is required for this step.
 
-Review complete JSON and reciprocal relations, then **Save animation and relations** commits the new source, its registration and the scene registration together. Scene source/resources remain. Open the animation for ordinary track editing afterward. Existing animation provides navigation instead of duplicate creation; missing old targets can be repaired in its editor.
+1. Choose an existing document type and unused JSON path. Set the duration and loop mode for the entire animation.
+2. Pick an instance by name and ordinal. Check the ID shown below it if several instances have the same name. Choose a property and final value. Offset and rotation start at zero, scale at `[1,1]` and opacity at `1`.
+3. Use **Add track** for another property, or **Copy current track to → Copy to instance** for another instance. The suggested target favors the next instance of the same definition. Check the selected target before copying. Each new track gets its own ID.
+4. Use **Selected track** to return to any row. Move, remove or edit it as needed. The first save supports 1–32 linear tracks with a key at zero and another at the end. Each instance/property pair can occur once. An incomplete number stays in its row. A missing target blocks review until you select a replacement or remove the row.
+5. Review the entire JSON document and both directions of the scene relationship. **Save animation and relations** commits the new source, its registration and the scene registration together. Reordering or editing a track requires another review. Switching the selected row or language preserves the review.
 
-Cancel/Back/Escape confirms dirty local settings but writes nothing. Language changes preserve input/review. Changed source/registration rejects stale approval. An interrupted reply requires **Reload project** to observe the same identity/source/relations before another creation. Recovery restores complete old or committed state and preserves external conflicts; scene registration BOM/line endings/unmodified bytes remain. [Creation evidence](test-results/scene-animation-creation/README.md).
+Open the saved source to edit intermediate keys, sprite frames, clips or per-instance playback. An existing document opens in its own editor. If someone else creates one while you work, reload the project to compare. Your unsaved settings stay in the open dialog. **Select draft text** selects a copyable record of the raw fields, including incomplete numbers. Discard the draft explicitly to open the other document. Closing with confirmation discards local inputs. The draft text cannot serve as an animation file.
+
+Cancel, Back and Escape ask before dropping unsaved settings. A changed source or registration invalidates the approval. If the response is interrupted, use **Reload project**. Only an exact match of the object, source and reciprocal relationships confirms the save. A refresh never resubmits a write. Transaction recovery keeps external edits and preserves unrelated registration bytes, including the original BOM and line endings.
+
+See the [three-crystal example](FIRST_2D_GAME.md#three-crystal-rotation-tracks), [typed Lese operations](LESELANG_CONTROL.md#create-animation-tracks) and [multi-track checks](test-results/animation-first-tracks/README.md). The [earlier single-track report](test-results/scene-animation-creation/README.md) records the original creation and recovery path.
 
 <a id="在场景画面中播放已保存动画"></a>
 ## Play saved animation over the scene image

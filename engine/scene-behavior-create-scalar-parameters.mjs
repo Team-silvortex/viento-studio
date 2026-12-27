@@ -2,7 +2,7 @@
 // author validation owns admission; this module only edits original token ranges.
 import { SCENE_BEHAVIOR_LIMITS } from './scene-behaviors.mjs';
 import { applySceneBehaviorCreateParameterSources } from './scene-behavior-create-parameters.mjs';
-import { parseJsonSource, locateJsonSource } from './json-source.mjs';
+import { scalarObjectSource, planScalarInsert, planScalarRemoval } from './json-scalar-source.mjs';
 
 const invalid = () => { throw Object.assign(new TypeError('Expected bounded scalar behavior parameters and an explicit typed edit.'), {
   errorCode: 'scene_behavior_create_scalar_parameters_invalid',
@@ -13,8 +13,6 @@ const full = (pattern, value) => typeof value === 'string' && pattern.exec(value
 const parameterName = value => full(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/, value)
   && !['constructor', 'prototype', '__proto__'].includes(value);
 const numberToken = value => full(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/, value);
-const whitespace = value => value === ' ' || value === '\t' || value === '\r' || value === '\n';
-const pointer = name => '/' + name.replaceAll('~', '~0').replaceAll('/', '~1');
 function record(input, fields) {
   if (!input || typeof input !== 'object' || Array.isArray(input)
     || ![Object.prototype, null].includes(Object.getPrototypeOf(input))) invalid();
@@ -34,37 +32,7 @@ function capture(content) {
   // and whole-manifest budgets to inspectSceneBehaviors, including duplicates.
   try { applySceneBehaviorCreateParameterSources({ content: empty, parameters: [content] }); }
   catch { invalid(); }
-  const parsed = parseJsonSource(content), root = locateJsonSource(parsed, '');
-  if (!parsed.ok || !root?.exact || root.encoding !== 'utf-16') invalid();
-  const rows = Object.entries(parsed.value).map(([name, value]) => {
-    if (!parameterName(name)) invalid();
-    const range = locateJsonSource(parsed, pointer(name));
-    if (!range?.exact || range.encoding !== 'utf-16') invalid();
-    return { name, type: typeof value, value, range };
-  }).sort((left, right) => left.range.start - right.range.start);
-  // JSON syntax/decoded keys have already been validated. Derive only member
-  // starts between indexed scalar tokens for comma-safe local deletion.
-  let cursor = root.start + 1;
-  for (const [index, row] of rows.entries()) {
-    while (whitespace(content[cursor])) cursor++;
-    if (index) {
-      if (content[cursor++] !== ',') invalid();
-      while (whitespace(content[cursor])) cursor++;
-    }
-    row.keyStart = cursor;
-    if (content[cursor++] !== '"') invalid();
-    while (cursor < row.range.start) {
-      const character = content[cursor++];
-      if (character === '\\') cursor++;
-      else if (character === '"') break;
-    }
-    while (whitespace(content[cursor])) cursor++;
-    if (content[cursor++] !== ':') invalid();
-    while (whitespace(content[cursor])) cursor++;
-    if (cursor !== row.range.start) invalid();
-    cursor = row.range.end;
-  }
-  return { content, root, rows };
+  return scalarObjectSource(content, parameterName, invalid);
 }
 function typedValue(type, value) {
   if (typeof value !== 'string' || value.length > SCENE_BEHAVIOR_LIMITS.manifestBytes) invalid();
@@ -116,9 +84,7 @@ export function proposeSceneBehaviorCreateScalarRemove(input) {
   if (!parameterName(name)) invalid();
   const source = capture(content), index = source.rows.findIndex(row => row.name === name);
   if (index < 0) return result(content, false, 'remove', name);
-  const row = source.rows[index], previous = source.rows[index - 1], following = source.rows[index + 1];
-  const start = previous ? previous.range.end : row.keyStart;
-  const end = previous || !following ? row.range.end : following.keyStart;
+  const { start, end } = planScalarRemoval(source, index);
   const candidate = content.slice(0, start) + content.slice(end);
   capture(candidate);
   return result(candidate, true, 'remove', name);

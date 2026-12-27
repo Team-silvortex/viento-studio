@@ -7,9 +7,13 @@ export function editorBaseline(content = '', version = '', path = '') {
   return Object.freeze({ content, version: normalizeDocumentVersion(version), path });
 }
 
-export function editorActivity(state, rendering, automation) {
-  const writing = Boolean(rendering || automation || state.isSaving || state.isRebuilding
-    || state.isImportingMedia || state.isExporting || state.isConfiguringProject || state.isMutatingWorld);
+// A host can ignore only its own lock when checking for other writers.
+// Build and World jointly own the World flag. Reads always remain visible.
+export function editorActivity(state, rendering, automation, owner = null) {
+  const writing = Boolean(state.isSaving || state.isRebuilding || state.isImportingMedia
+    || state.isExporting || state.isConfiguringProject
+    || (owner !== 'world' && state.isMutatingWorld)
+    || (owner !== 'film' && rendering) || (owner !== 'control' && automation));
   return { writing, busy: writing || Boolean(state.isLoadingSource || state.isLoadingTemplate || state.isLoadingFields) };
 }
 

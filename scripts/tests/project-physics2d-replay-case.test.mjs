@@ -1,5 +1,6 @@
 import '../adapters/node-studio-core.mjs';
 import test from 'node:test';
+import { reviewPhysicsReplayCase, samplePhysicsReplayCase } from '../../engine/project-physics2d-replay-review.mjs';
 import assert from 'node:assert/strict';
 import { validateProjectPhysics2DReplayCase as validate, evaluateProjectPhysics2DReplayCase as evaluate } from '../../engine/project-physics2d-replay-case.mjs';
 import { runtimeProject, runtimeId as id } from './helpers/project-runtime-fixture.mjs';
@@ -90,4 +91,45 @@ test('never evaluates incomplete or structurally forged observations and require
     const o = structuredClone(f.observation); change(o);
     assert.deepEqual(evaluate(f.plan, f.testCase, o, { complete: true }), { status: 'incomplete', checks: [] });
   }
+});
+
+function reviewFixture() {
+  const { testCase, plan, scene, observation } = fixture();
+  const evaluation = evaluate(plan, testCase, observation, { complete: true });
+  const sha256 = 'sha256:' + 'b'.repeat(64);
+  const job = { status: 'succeeded', physics: observation,
+    physicsControl: { complete: true, program: testCase.program, sha256 },
+    physicsVerification: { definition: testCase, sha256, evaluation } };
+  return { job, build: { entrySceneId: scene.scene.objectId }, targetId: observation.assemblyId,
+    input: testCase.program, draft: structuredClone(testCase) };
+}
+
+test('editor rechecks the same position and contact evidence as the host before exposing a sample', () => {
+  const input = reviewFixture();
+  const result = reviewPhysicsReplayCase(input);
+  assert.equal(result.evaluation.status, 'passed');
+  assert.equal(result.samples.length, 1);
+  assert.equal(result.samples[0].instanceId, input.draft.checks[0].instanceId);
+  const last = samplePhysicsReplayCase(input);
+  assert.equal(last.checks.length, 2);
+  assert.ok(last.checks.every(check => check.stepIndex === 30));
+  const verdict = input.job.physicsVerification.evaluation;
+  input.job.physicsVerification.evaluation = { ...verdict, status: 'failed' };
+  assert.equal(reviewPhysicsReplayCase(input), null);
+  input.job.physicsVerification.evaluation = verdict;
+  input.job.physics.samples[0].positionAfter[0] += 0.1;
+  assert.deepEqual(reviewPhysicsReplayCase(input), { unlocatable: true });
+});
+
+test('stale drafts, mismatched input and ambiguous observations never provide a location', () => {
+  const input = reviewFixture();
+  assert.deepEqual(reviewPhysicsReplayCase({ ...input, targetId: id(999) }), { unlocatable: true });
+  assert.equal(samplePhysicsReplayCase({ ...input, targetId: id(999) }), null);
+  assert.equal(reviewPhysicsReplayCase({ ...input, input: {} }), null);
+  assert.equal(samplePhysicsReplayCase({ ...input, input: {} }), null);
+  input.draft.checks[0].positionAfter.tolerance = [1, 1];
+  assert.equal(reviewPhysicsReplayCase(input), null);
+  const duplicate = reviewFixture();
+  duplicate.job.physics.samples.push(structuredClone(duplicate.job.physics.samples[0]));
+  assert.deepEqual(reviewPhysicsReplayCase(duplicate), { unlocatable: true });
 });

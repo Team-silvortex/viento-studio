@@ -26,6 +26,10 @@ The [workload architecture audit](reports/workload-architecture-2026-12-12.md) t
 | --- | --- |
 | Where does author data live? | [Authority](#data-authority-and-lifecycle), [workspace layout](WORKSPACE_LAYOUT.md) |
 | How do views avoid mutual controller calls? | [Dependencies](#modules-and-dependency-direction), [module ports](STUDIO_MODULES.md) |
+| How does a panel reach its domain service? | [Editor inspection and HTTP dispatch](#editor-inspection-and-http-dispatch), [source tools](STUDIO_MODULES.md#source-tools-and-page-actions) |
+| Where can I connect a new model driver? | [Model port and grants](LESE_HARNESS.md#embed-a-provider), [two desktop transports](test-results/lese-harness/embedding.md) |
+| What changed in the editor and its hosts? | [Measured dependency and workflow changes](test-results/architecture-verification/README.md) |
+| How do I verify a small change? | [Related tests](TESTING.md#choose-related-tests), [skipped cases](TESTING.md#track-skipped-application-cases), [desktop inputs](../desktop/README.md#desktop-runtime-inputs) |
 | What do check/apply/save each own? | [Document storage](#document-editing-and-host-storage), [shared Rust](#shared-rust-boundary) |
 | Which writes are recoverable transactions? | [World commands](#world-queries-commands-and-transactions) |
 | What can a typed control program do? | [Lese](#leselang-controls-studio), [control guide](LESELANG_CONTROL.md) |
@@ -94,6 +98,14 @@ flowchart TB
 ```
 
 The editor's Rust branch is WASM, with source-layout inspect/patch in a separate Web Worker and mutable domains still on the UI thread; native CLI is a validation entry, not a new native GUI transport. Bevy is an independent runtime tool. Android adapts requests inside WebView into Tauri native commands. Engine execution/build is currently connected only to the Linux local editor service.
+
+### Keep the editor independent of the host
+
+Browser modules import the [document contract](../engine/document-contract.mjs), [media syntax](../engine/media-format.mjs) and [field splitting rules](../engine/document-values.mjs) directly. New code can use these same imports on mobile. The Node compatibility modules still serve older clients and supply host-specific defaults such as the Node version. Keep filesystem access and request dispatch on the host. The only UI assets imported by the Node services are the shared language catalogue and messages.
+
+The [mobile library](../mobile/library.js) needs the template picker, translations and [error conversion](../mobile/native-error.mjs) to list projects. Opening a document loads the [storage adapter](../mobile/platform.mjs) and its specific parsing and editing modules. Keep the library independent of the editor and YAML reader. A new adapter can implement the same operations without loading every export in `engine/index.mjs`.
+
+[Dependency checks](TESTING.md#check-import-direction) follow literal imports and re-exports, including deferred imports. On a cycle, start at the printed edge where a shared module first needs its caller. Pass the required operation through a port, or move a shared rule into a module with no caller imports. Deferring the same import changes startup timing and leaves the dependency in place.
 
 ## Development output ownership
 
@@ -188,9 +200,62 @@ The [Godot preview service](../scripts/lib/godot-preview-service.mjs) extends th
 
 The [Godot server](../scripts/lib/godot-preview-server.mjs) preserves its public route and error names. Its [task reads](LESELANG_CONTROL.md#read-an-existing-project-preview), [selected file](LESELANG_CONTROL.md#suggest-a-godot-source-change) and [saved search](LESELANG_CONTROL.md#search-a-godot-project-and-propose-replacements) share one worker slot. Task retention and process supervision are shared with Build. Generated runtime events, World loading, metadata writes and build registration keep their own entry points.
 
+## Editor inspection and HTTP dispatch
+
+For a scene panel, follow the audio usage example from [browser query](../web/modules/app-scene-inspection.js) through [HTTP declaration](../scripts/lib/scene-inspection-http.mjs) to [domain service](../scripts/lib/scene-audio-usage-service.mjs). The panel may request a read. The domain validates its input and owns the result. Only a separate reviewed command can change author data.
+
+| Change | Owner | Keep local to that owner |
+| --- | --- | --- |
+| Add a read for an editor panel | [Editor inspection host](../scripts/lib/editor-inspection-host.mjs) | Bind one service to the existing reader. Preserve availability checks, including the creation flags from the authoring host. |
+| Share a saved-state operation with CLI and Lese | [Studio read host](../scripts/lib/studio-world-read-services.mjs) | Bind the domain service once. Pass explicit typed controls to the trusted host. [Review the permissions and worker contract](LESELANG_CONTROL.md#coverage-and-control-gaps). |
+| Change one inspection endpoint | [Inspection declarations](../scripts/lib/scene-inspection-http.mjs) | Use its contract path, method, service port, origin requirement and diagnostic names. A read with a POST body retains the editor's write admission rules. |
+| Change an editor command or task read | [Scene](../scripts/lib/scene-editor-http.mjs), [build](../scripts/lib/project-build-http.mjs), [World](../scripts/lib/world-http-routes.mjs), [Lese](../scripts/lib/leselang-http-routes.mjs) or [film](../scripts/lib/film-http-routes.mjs) | Map the request, cancellation and reply to the existing service. Keep the host and request out of module state. |
+| Add an HTTP family | [Route table](../scripts/lib/http-route-table.mjs) and [router](../scripts/lib/doc-server-routes.mjs) | Declare all methods for a path in one group. Check the new family's admission, media types and locality explicitly. Registration rejects duplicate paths. |
+| Change headers or write a response | [JSON responses](../scripts/lib/http-response.mjs) and [files](../scripts/lib/http-files.mjs) | Attach each request's trace at the response boundary. Preserve the service result even if it is frozen or reused. |
+
+The [snapshot reader](../scripts/lib/world-snapshot-reader.mjs) belongs to one host with one workspace and capture policy. Concurrent checks can join an active read of the same resolved root. The reader detaches and freezes the data, rechecks the root before returning it and drops the pending entry on success or failure. A later call reads again. Keep writes, build freezes, locks and draft revisions on their [own paths](#snapshot-and-capture-ownership).
+
+To verify a change, add an independent sample to the [panel fixture](../scripts/tests/helpers/inspection-fixture.mjs) and cover the request in the [HTTP contracts](../scripts/tests/scene-inspection-http.test.mjs). Check [the short feedback loop](TESTING.md#check-editor-inspection-changes) before running the browser workflow and the application gate.
+
+## Snapshot and capture ownership
+
+Use the smallest entry that owns the operation. Query and execution adapters both consume saved data. A read should not need to discover an executable.
+
+| Change | Start here | Invariant |
+| --- | --- | --- |
+| Read source, projection and registration order | [World snapshot](../scripts/adapters/node-world-snapshot.mjs) | One fenced read. Use `readWorldWithRegistry` only when registration order matters. |
+| Add a World query or inspect available actions | [World query host](../scripts/adapters/node-world-projection.mjs) | Validate the query before sharing any read. Preserve locality and source revision checks. |
+| Validate a draft before asynchronous work | [Scene draft request](../engine/scene-draft-request.mjs) | Pin the scene ID, original source revision, relative path and exact text before yielding to a previous preview or the planner. |
+| Check the selected build target | [Build selection](../scripts/adapters/node-build-selection.mjs) | Compare the entire saved selection against the current registration. |
+| Read a bounded file, hash bytes or report a build error | [Build files](../scripts/adapters/node-build-files.mjs) | No workspace import or core initialization. |
+| Capture or preview a scene | [Build entry](../scripts/adapters/node-build-snapshot.mjs) and [capture implementation](../scripts/adapters/node-build-capture.mjs) | Validate requests at the entry. Author builds use saved bytes. A draft belongs only to a preview. |
+| Restore a completed build | [Frozen reader](../scripts/adapters/node-frozen-project.mjs) | Check record, snapshot and backend identity. Recompute the plan with the validators in a fresh host. No author folder is needed. |
+
+Older generators still import the file helpers through the build entry. Several generators include their source bytes in their identity. Keep their files intact when changing the shared loader. New file-only consumers should import the narrow module directly.
+
+The host that needs a native declaration validator loads it. [World commands](../scripts/adapters/node-world-commands.mjs) do so for audio, animation and physics creation. Their recovery readers load validators independently. Capture and reopening can run in separate processes. A warm editor can conceal a missing initialization, so exercise a fresh process for each entry. See the [measured dependency changes and cold checks](test-results/snapshot-boundaries/README.md).
+
+## Build command and task read ownership
+
+| Question | Entry point |
+| --- | --- |
+| Which fields may an action accept? | [Build request contract](../engine/project-build-request.mjs) |
+| What can change while the host awaits a tool? | [Capture and bind a run](../engine/project-build-run.mjs) |
+| Which service owns the saved document? | [Document router](../scripts/lib/project-build-documents.mjs) |
+| Who may start, cancel, close or switch jobs? | [Build coordinator](../scripts/lib/project-build-service.mjs) |
+| Which job can a view inspect? | [Detached reads](../engine/project-build-reads.mjs) and [automation adapter](../scripts/lib/project-task-reader.mjs) |
+
+Each general action has one field definition. Case, suite, physics replay, physics case and assembly requests derive their list, load and save shapes from their family. The router calls the corresponding storage service. Its caller tracks pending operations until close. The dedicated scene-authoring and progress routes still check their own contracts.
+
+Capture validated values **before** the first asynchronous tool read. After the host resolves the frozen build, bind replay and case inputs to its actual scene, snapshot, backend capabilities and platform. The coordinator rechecks ownership before allocating a controller. A draft displayed in the editor cannot reserve execution.
+
+The read adapter gets a synchronous snapshot of the current job, prior plan and closed flag. A single comparison never mixes two owners. A status poll requesting only the output reference skips both streams. Bounded pages remain a separate request. Existing Lese task operations keep their names, permissions and receipts. [Regression evidence](test-results/build-service/README.md) includes the saved-assembly and case routes.
+
+The [browser playtest and progress drivers](../scripts/tests/helpers/build-workflow-inputs.mjs) fingerprint the same [panel files](../scripts/tests/helpers/build-panel-sources.mjs) as the translation tests, plus the host and control code they exercise. Add a moved panel to that one list. The [staged desktop checks](TESTING.md#staged-linux-build-and-run) independently compare the entire prepared runtime with the source before and after a session.
+
 ## Task output transport and read-only control
 
-The editor wires [a task reader](../scripts/lib/project-task-reader.mjs) to six read methods on the build service. The [Lese task scope](../scripts/lib/leselang-task-service.mjs) validates its eight typed operations against that reader and rechecks the task identity on completion. The shared control service admits a single request and owns VM disposal. Cancelling an inspection releases that request while the build continues.
+The editor wires [a task reader](../scripts/lib/project-task-reader.mjs) to seven read methods on the build service. The [Lese task scope](../scripts/lib/leselang-task-service.mjs) validates its nine typed operations against that reader and rechecks the task identity on completion. The shared control service admits a single request and owns VM disposal. Cancelling an inspection releases that request while the build continues.
 
 The task-output service separates raw build-task output from the status DTO. The existing `/api/project-build` status remains unchanged by default; `?raw=0` removes only `job.logs` and `job.events` before cloning and adds an explicit output-reference marker. Catalogs, diagnostics, tool state and complete domain observations retain their current contracts. This is not a complete job-summary or runtime-observation delta protocol.
 
@@ -198,7 +263,7 @@ The task-output service separates raw build-task output from the status DTO. The
 
 The browser output controller owns one in-flight read and bounded display buffers, independently of execution controls. Build-tab visibility requests event deltas for the existing behavior list; logs are requested only while raw details are open. Same-owner ranges merge without duplicates. New retention floors evict old view data; dialog, backend, target and job changes retire late results. Unchanged data keeps existing log/behavior nodes. Legacy full status payloads remain supported without silently retrying a failed compact request as a full read.
 
-A separate Lese `host-task` request scope exposes eight typed reads under `studio.task.read`. These cover the current task, a summary, up to 256 UTF-16 log units, an individual plan or build diagnostic, consecutive plan comparison, counts by source file and diagnostic indices across all files or within a single file. It uses the same host-owned job service, with entry/final admission identity checks and no World snapshot reads. Status and output may advance during a verified run; replacing the job invalidates it. The earlier task-output slice left the 22 saved-World operations unchanged; the source-location read extended that separate scope to 23, and the later project-capability reads bring it to 26; the menu state-value edit appends a 27th pure operation the generic scalar edits bring that scope to 29, and first-physics creation brings it to 32. The native worker/profile, author/runtime formats, existing command/cancel publishers and Save remain unchanged. See [control](LESELANG_CONTROL.md#host-task-read-scope), [workflow](PROJECT_WORKFLOW.md#observe-build-task-output) and [scoped evidence](test-results/project-job-output/README.md).
+A separate Lese `host-task` request scope exposes nine typed reads under `studio.task.read`. These cover the current task, a summary, up to 256 UTF-16 log units, an individual plan or build diagnostic, consecutive plan comparison, counts by source file, diagnostic indices across all files or within a single file, and a [playtest summary](PROJECT_PLAYTEST.md#read-the-result). It uses the same host-owned job service, with entry/final admission identity checks and no World snapshot reads. Status and output may advance during a verified run; replacing the job invalidates it. The earlier task-output slice left the 22 saved-World operations unchanged; the source-location read extended that separate scope to 23, and the later project-capability reads bring it to 26; the menu state-value edit appends a 27th pure operation the generic scalar edits bring that scope to 29, and first-physics creation brings it to 32. The native worker/profile, author/runtime formats, existing command/cancel publishers and Save remain unchanged. See [control](LESELANG_CONTROL.md#host-task-read-scope), [workflow](PROJECT_WORKFLOW.md#observe-build-task-output) and [scoped evidence](test-results/project-job-output/README.md).
 
 <a id="数据权威与生命周期"></a>
 ## Data authority and lifecycle
@@ -230,7 +295,7 @@ The export service checks the World transaction state before publishing a packag
 
 The Node store publishes one fresh local proposal under a cooperating-process lock and exact raw-byte revision CAS. Private 0600 candidate/lock files, file sync, guarded rename and directory sync preserve the committed record through tested failures. Publication is a distinct boundary: pre-publication cancellation refuses the write, while uncertain publication or late cancellation returns unknown and requires rereading. Dispatched proposals never replay. Physical and link checks reject observed ownership changes. The [Node journal](../scripts/adapters/node-game-progress-journal.mjs) seals a private v2 lock after candidate sync when Linux `/usr/bin/flock` provides an exclusive lease. The save envelope stays at v1. A [recovery review](GAME_PROGRESS.md#recover-an-interrupted-save) checks directory, files, profile and exact bytes. Explicit application reacquires the lease and revalidates the decision. It either publishes that candidate or acknowledges the existing commit without rewriting it. Live, unverified and unsupported locks and orphan files remain protected. Filesystem/power-loss guarantees beyond the tested Linux host are not inferred.
 
-The [storage CLI](GAME_PROGRESS.md#cli) exposes direct review and apply. The separate four-read Lese registry receives detached snapshots only when the trusted document service or the Lese CLI binds a profile, data root and `studio.progress.read` grant. Lese can inspect a redacted recovery decision without applying it. The 32 saved-World operations and eight task reads retain their separate scopes. [Storage evidence](test-results/game-progress-storage/README.md) records this boundary.
+The [storage CLI](GAME_PROGRESS.md#cli) exposes direct review and apply. The separate four-read Lese registry receives detached snapshots only when the trusted document service or the Lese CLI binds a profile, data root and `studio.progress.read` grant. Lese can inspect a redacted recovery decision without applying it. The 32 saved-World operations and the task reads retain their separate scopes. [Storage evidence](test-results/game-progress-storage/README.md) records this boundary.
 
 ### Hosted Godot progress
 
@@ -269,6 +334,16 @@ Each page owns one [project lifecycle](../engine/editor-lifecycle.mjs). Concurre
 The [mobile entry point](../mobile/editor.js) waits for startup and recovery before writing its per-project draft. Returning to the library before that point leaves the recovery copy in storage. A page restored from the browser cache can keep saving its draft. A discarded page cannot publish late recovery results.
 
 See [module assembly](STUDIO_MODULES.md#view-ports-and-diagnostics) and [lifecycle checks](test-results/lifecycle-architecture/README.md).
+
+### Editor modes, activity and source identity
+
+The [mode coordinator](../engine/editor-mode.mjs) owns intent order per editor. A late capability response may refresh available actions. Only the current intent can change the selected mode, leave an edit session or store a preference. [The browser adapter](../web/modules/app-editor-mode.js) handles the query string, preference and optional history effects. [Shortcut dispatch](../web/modules/app-editor-shortcuts.js) selects an existing action. [Save feedback](../web/modules/app-editor-save-feedback.js) translates its result. Neither owns a write.
+
+[Session activity](../engine/editor-session.mjs) resolves read and write state. The owner of an active World, film or automation action can exclude its own lock when checking for competing work. Outstanding reads remain visible. Build and World share the World writer.
+
+The [Lese context](../engine/editor-control-context.mjs) uses the editor generation, document, input, draft and grant observations to identify a source. A repaint keeps that identity. Input replacement counts only while the editor owns an active or newly created draft. A passive preview may arrive during the initial catalog request without revoking its result. A normal edit followed by undo invalidates an earlier proposal even if the final text matches. A direct textarea change is also checked against the current draft at dispatch. This local identity is useful for rejecting stale interactions. Persistent writes still require the host's exact source revision and existing transaction checks.
+
+See [where to add a tool](STUDIO_MODULES.md#source-tools-and-page-actions), the [browser and session regression](test-results/editor-host-boundaries/README.md) and the [delayed preview reproduction](test-results/scene-service-boundaries/README.md#delayed-preview-while-opening-lese).
 
 ### Opening an existing document
 
@@ -334,6 +409,7 @@ The host supplies the selected document, exact text, input mode and pending work
 | Whether an edit is pending | [Document session](../engine/editor-session.mjs) tracks input identity, edit mode, recovery, the draft's original revision and the most recent verified file contents. | Supply source, block or field input. Store v1 recovery records within the project and render the text-free status summary. |
 | Which bytes a save can send | [Save coordinator](../engine/editor-save.mjs) keeps a single command through conflict resolution, confirmation, publication and refresh. | Validate inputs, prompt for decisions, send the command and update the matching document on confirmation. |
 | Which preview can update the editor | [Preview coordinator](../engine/editor-preview.mjs) checks the workspace, accepted catalog, session, source and draft before returning a snapshot. It tracks rebuild completion separately from persistence. | Hash the baseline, request indexing, present the accepted catalog and draw the preview. |
+| Which model reply can fill a field | [Field visit](../engine/leselang-property-harness.mjs) verifies a single response against the saved selection before a one-time handoff. | [Field panel](../web/modules/world-property-suggestion.js) shows the goal, granted actions, program and diff. |
 | Which Lese result can enter review | [Control session](../engine/leselang-control-session.mjs) tracks the catalog, operation scope, caller inputs, proposal and receipt. | Supply the editor context, show the review and delegate execution and publication to the trusted host. |
 
 A successful save may arrive after the index assigned a new ID to the same source. The editor resolves that source again before applying the receipt. Once the current workspace has an ID, a refresh that cannot establish the same owner leaves the current draft in place and suspends Save until the original index returns. Recovery checks both the source lookup and the selected row before opening the file. Only the session opened by that recovery can consume the draft. A different workspace, source or intervening draft invalidates the pending action. A malformed receipt leaves the draft intact and skips the index rebuild. Force overwrite still requires an explicit second confirmation. The existing storage policy for force writes remains in effect.
@@ -429,7 +505,37 @@ See [World](WORLD_PROJECTION.md), [transactions](WORLD_TRANSACTIONS.md), [object
 <a id="leselang-控制-studio"></a>
 ## LeseLang controls Studio
 
-`engine/leselang-control.mjs` declares **32 saved-World typed operations** and opaque proposal IDs: **23 reads, six pure parameter edits and three proposals**. Separate registries expose eight task reads, four progress reads and two [object action reads](OBJECT_ACTIONS.md#read-through-lese). The historical 0.3.3 release retained its sixteen-operation scope. The control manifest records effects/unavailability; the source-worker execution change adds no operation or grant. `leselang-service.mjs` owns frozen saved state, callbacks, grants, expiring proposals; catalog `runtime`/`control` are discovery, never dispatch authority.
+### Provider-independent field suggestions
+
+The [field harness](LESE_HARNESS.md) separates driver selection, task control, VM verification and publication. A host can inject `requestModel` at startup. The composition root passes a field-specific draft factory to World. The standard editor offers local replay. Provider credentials, object identity and editor commands stay outside the model request.
+
+| Responsibility | Implementation | Boundary |
+| --- | --- | --- |
+| Translate an SDK or local model | [Model port](../engine/leselang-model-port.mjs) and [plain values](../engine/leselang-values.mjs) | Copy a limited message card, accept one complete program and discard late progress. |
+| Bound a task | [Harness](../engine/leselang-harness.mjs) and [property visit](../engine/leselang-property-harness.mjs) | At most one optional observation and one authorized compiler correction. The task has no publisher. |
+| Check one intent | [VM](../scripts/lib/leselang-draft-vm.mjs) and [inspector](../scripts/lib/leselang-property-draft.mjs) | Seal one typed receipt and validate the saved selection with the ordinary planner. |
+| Give control to the author | [Draft port](../engine/leselang-property-port.mjs), [suggestion view](../web/modules/world-property-suggestion.js) and [field editor](../web/modules/world-property-editor.js) | Recheck ownership, hand over a scalar and require a fresh preview. |
+| Confirm a write | [Property review](../engine/world-property-review.mjs) and [edit session](../engine/world-property-session.mjs) | Match the preview, receipt and freshly read source. An uncertain outcome permits a read-only recheck. |
+
+The [field comparisons](../web/modules/world-property-comparison.js) render the saved and proposed strings as text. The GUI owns local reset, restore and confirmation. Only an acknowledged publication plus a matching readback creates a one-step inverse. The [catalog refresh](../web/modules/app-runtime.js) returns its exact prior and accepted workspace instances. An unrelated refresh with an equal project ID cannot inherit the review. The portable verifier checks the inverse against the original source and revisions before the ordinary command can publish it. [Author checks](test-results/lese-harness/authoring.md) cover held keys, a lost response with later typing and whitespace-only external edits.
+
+The [browser evidence](test-results/lese-harness/README.md) uses two worker discovery modes. The [desktop comparison](test-results/lese-harness/embedding.md) shows where two adapters translate their own response formats. To add a driver, keep the visit and its publication checks unchanged. To support a different author action, reuse the model port and add a visit with its own permissions, validator and handoff. The [dependency test](../scripts/tests/leselang-model-port.test.mjs) checks that the portable task loop cannot import application operations, host adapters or the UI, including through deferred imports.
+
+### Saved-World control
+
+The [public control contract](../engine/leselang-control.mjs) retains its original import path. Its default saved-World surface has 32 typed operations, including 23 reads, six pure parameter edits and three proposals. Other registries expose 11 task reads, four progress reads, two [object action reads](OBJECT_ACTIONS.md#read-through-lese) and the two [profile drafting operations](LESELANG_CONTROL.md#draft-a-playtest-profile). Each selection has its own availability and grants.
+
+| To change | Start here | Keep separate |
+| --- | --- | --- |
+| Operation names, argument types and capabilities | [Operation declarations](../engine/leselang-operations.mjs) | UI strings, filesystem access and worker lifetime |
+| Saved-World scope selection and proposal access | [Portable scope table](../engine/leselang-scopes.mjs) | Task, save and source-session authorities |
+| Required ports and handler construction | [World scope bindings](../scripts/lib/leselang-world-scopes.mjs) | Runtime discovery and session cleanup |
+| Saved object or scene logic | [World objects](../scripts/lib/leselang-world-objects.mjs), [scene queries](../scripts/lib/leselang-scene-queries.mjs) and [scene handlers](../scripts/lib/leselang-scene-handlers.mjs) | Widget state, VM callbacks and transaction ownership |
+| Console examples and defaults | [Console sections](../web/modules/leselang-console.js) | Grant decisions and side effects |
+
+[The host coordinator](../scripts/lib/leselang-service.mjs) owns saved snapshots, callback lifetime, cancellation and expiring proposals. A catalog describes a host at a point in time. The host rechecks access before dispatch. An omitted scope selects the default World registry. The string `world` belongs to the console picker only.
+
+For a new operation, add its typed contract and domain test first. Connect the narrow handler to a host scope, state its effect in the control manifest and add a translated example if the console supports that scope. Test denial, cancellation and revision changes before testing successful publication through the same domain service used by the editor. See [comparison evidence](test-results/control-architecture/README.md) and [the acceptance checklist](LESELANG_CONTROL.md#mainline-and-lese-acceptance).
 
 Trusted `runtime.describe()`/`createHost(options)` separate execution from domains. Default `leselang-runtime.mjs` checks local absolute executable/worker v4 before official Node SDK use. Current profile `lese.operations` follows `poll → authorize → dispatch → accept`. Requests cannot inject runtime/executable paths. Generic descriptions need no carrier-protocol number; worker v4 is the native adapter's constraint. Service still uses Node and is not browser portable. Web owns program/review only, no model or Lese WASM execution.
 
@@ -437,12 +543,16 @@ Property modification, first behavior creation and first physics creation form c
 
 One program may stage one proposal; publish only after clean worker exit, SDK single-use validation, saved-revision recheck. A service retains at most **16**, expiring **five minutes** after publication. Apply receives ID only and consumes it before publish. Disconnect/cancel/bad receipt gives **unknown** outcome, no automatic retry/rollback. GUI/CLI/Lese share domains; game behavior stays engine-side.
 
-Pinned upstream SHA `1122a926b1aa80973dc526dc17180d39ff1fa577`, MIT vendored SDK with **27 generated runtime JS modules**/input-output digests, no added npm runtime dependencies. Worker preparation explicitly populates application cache; discovery checks file/executable permission only, no download/compile. Preparation uses `cargo +stable --locked --offline` over upstream Rust1.98 pin; local Rust1.95 receipt is separate.
+[LeseLang 0.5.1](https://github.com/Team-silvortex/leselang/blob/7e864cd7b05cdbe26a2fa516f19ab72f2d561539/project/version.json) pins `8452f423459db66140f47a055ff5073d23055693` for both the SDK and the registered Rust worker. The MIT package contains 39 generated runtime modules plus build provenance. Preparation verifies a clean checkout and uses locked offline Cargo dependencies. The native adapter exposes the bundled SDK version and requests compile diagnostics v2 for the revision-specific worker. It passes validated UTF-8 spans and UTF-16 editor ranges across the existing error boundary. An explicit executable has no assumed release identity.
 
-`org.viento.leselang-control` / `workbench.leselang` depends on document+World and is boot-only. Module/host/runtime/write-policy are separate. Upstream Lese 0.2.4 WASM uses `javascript.registered`/start3/JSPI, incompatible with current pinned profile/worker; runtime separation is not an SDK upgrade or WASM connection. [Lese guide](LESELANG_CONTROL.md) defines actual coverage and real VM validation, including current reference-game parameter reading/review.
+`org.viento.leselang-control` provides `workbench.leselang` at startup and depends on documents and World. Module presence, host capabilities, runtime availability and write grants are independent. The SDK also exports a WebAssembly transport for registered tasks. Studio uses the native operations adapter. See the [control guide](LESELANG_CONTROL.md#wasm-compatibility-boundary) for the host boundary.
 
 <a id="构建与运行"></a>
 ## Build and run
+
+The [build dialog](../web/modules/app-project-build.js) owns task admission, the chosen target, the matched frozen build, cancellation and polling. Its [run editors](STUDIO_MODULES.md#build-run-editors) prepare one validated request at a time. Each handler rereads the owner before acting. Drafts, control targets and observation locations have different lifetimes.
+
+Use [related tests](TESTING.md#choose-related-tests) to select the first regression group. Keep [module boundary tests](../scripts/tests/project-module-boundaries.test.mjs) and [the full application checks](TESTING.md#application-checks) in the verification path.
 
 Only saved source builds. Explicit registered relations select behaviors/audio/animation/physics/camera/HUD; narrative/type names/preview selection grant no executable meaning.
 
@@ -482,6 +592,12 @@ See [author workflow](PROJECT_BUILD.md#fix-a-diagnostic-and-review-again) and [s
 The [build service](../scripts/lib/project-build-service.mjs) owns the active task, tool checks, cancellation and delivery lifetime. The [artifact catalog](../scripts/lib/project-build-artifacts.mjs) owns history, selection, retention and the inventory for delivery. An entry from a prior session requires explicit selection and verification before execution. A held project stays protected while a download is active.
 
 The [frozen project reader](../scripts/adapters/node-frozen-project.mjs) restores the saved build record and snapshot, checks the backend and digest and reconstructs the target plan without the author workspace. Both the runtime and the manifest inspector use it. This lets catalog inspection verify an existing project without importing the build dispatcher. Each backend still verifies its own generated files.
+
+### Standalone delivery
+
+[Linux player export](LINUX_PLAYER.md) uses a separate delivery profile. The [shared contract](../engine/standalone-player.mjs) binds the assembly, source revision, entry scene, build and snapshot, backend fingerprints and frozen manifest digest. The [producer](../scripts/adapters/node-player-delivery.mjs) consumes the same verified inventory as generated-source delivery. A provider keyed by backend owns its export preset and data-pack checks. The [Godot provider](../scripts/backends/godot4-player.mjs) applies sustained scheduling in a private copy with release ports. Changing distribution support leaves the frozen execution adapter's identity intact.
+
+The [host task](../scripts/lib/project-player-task.mjs) owns its cancellation signal, phases and terminal receipt. The export service separately owns the expiring download ID. Only a completed ZIP that passes the streaming inventory check and a fresh frozen-input inspection becomes available. A [Lese task read](LESELANG_CONTROL.md#inspect-a-standalone-export) returns the public receipt under the same task owner. It grants no download handle, host path or dispatch permission. The CLI uses the same producer and publishes with a no-replace link.
 
 ### Runtime camera and framing
 

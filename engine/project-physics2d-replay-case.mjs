@@ -83,8 +83,17 @@ export function evaluateProjectPhysics2DReplayCase(plan, input, observation, { c
   try { view = validateProjectPhysics2DReplayObservation(plan, observation); }
   catch { return freezeProjectRuntimeData({ status: 'incomplete', checks: [] }); }
   const samples = new Map(view.samples.map(sample => [`${sample.instanceId}:${sample.stepIndex}`, sample]));
-  const checks = replayCase.checks.map(check => {
-    const sample = samples.get(`${check.instanceId}:${check.stepIndex}`);
+  const ordered = replayCase.checks.map(check => samples.get(`${check.instanceId}:${check.stepIndex}`));
+  return freezeProjectRuntimeData(scoreProjectPhysics2DChecks(replayCase.checks, ordered));
+}
+
+// Pure arithmetic shared by host evaluation and editor rechecks. Each caller
+// validates its own evidence and resolves exactly one sample per check first.
+export function scoreProjectPhysics2DChecks(expectedChecks, orderedSamples) {
+  if (expectedChecks.length !== orderedSamples.length || !expectedChecks.length) throw new Error('Missing physics samples.');
+  const checks = expectedChecks.map((check, index) => {
+    const sample = orderedSamples[index];
+    if (sample?.instanceId !== check.instanceId || sample.stepIndex !== check.stepIndex) throw new Error('Mismatched physics sample.');
     const result = { instanceId: check.instanceId, stepIndex: check.stepIndex, passed: true };
     if (check.positionAfter) {
       const expected = check.positionAfter.value, tolerance = check.positionAfter.tolerance, actual = sample.positionAfter;
@@ -98,5 +107,5 @@ export function evaluateProjectPhysics2DReplayCase(plan, input, observation, { c
     }
     return result;
   });
-  return freezeProjectRuntimeData({ status: checks.every(check => check.passed) ? 'passed' : 'failed', checks });
+  return { status: checks.every(check => check.passed) ? 'passed' : 'failed', checks };
 }

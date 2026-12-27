@@ -6,11 +6,11 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runBuildProcess } from './lib/build-process.mjs';
-import { LESELANG_SOURCE_REVISION, LESELANG_PROTOCOL_VERSION, LESELANG_WORKER_NAME, leselangInstallRoot } from './lib/leselang-tool.mjs';
+import { LESELANG_VERSION, LESELANG_SOURCE_REVISION, LESELANG_PROTOCOL_VERSION, LESELANG_WORKER_NAME, leselangInstallRoot } from './lib/leselang-tool.mjs';
 
 const HELP = `Usage: node scripts/prepare-leselang.mjs --source CHECKOUT [--output ABSOLUTE_DIRECTORY]
 
-Build the fixed LeseLang revision ${LESELANG_SOURCE_REVISION} from a clean local
+Build the fixed LeseLang ${LESELANG_VERSION} revision ${LESELANG_SOURCE_REVISION} from a clean local
 checkout using cargo +stable, locked dependencies and offline mode. No source,
 dependency or Rust toolchain is downloaded. Run dependency fetching separately.
 
@@ -115,7 +115,7 @@ export async function prepareLeselang({ source, output = leselangInstallRoot() }
     if (after.sourceTrackedSha256 !== before.sourceTrackedSha256 || after.sourceTree !== before.sourceTree) throw new Error('Source checkout changed while compiling');
     const binary = await fs.readFile(path.join(build, 'lean', LESELANG_WORKER_NAME));
     const receipt = { schemaVersion: 1, sourceRepository: 'https://github.com/Team-silvortex/leselang',
-      sourceRevision: before.sourceRevision, sourceTree: before.sourceTree, sourceTrackedSha256: before.sourceTrackedSha256,
+      projectVersion: LESELANG_VERSION, sourceRevision: before.sourceRevision, sourceTree: before.sourceTree, sourceTrackedSha256: before.sourceTrackedSha256,
       protocolVersion: LESELANG_PROTOCOL_VERSION, binaryName: LESELANG_WORKER_NAME, binarySha256: sha256(binary),
       rustcVersion, rustcVersionSha256: sha256(rustcVersion), cargoVersion, buildArguments,
       platform: process.platform, arch: process.arch, preparedAt: new Date().toISOString() };
@@ -138,7 +138,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (options.help) process.stdout.write(HELP);
     else {
       const result = await prepareLeselang(options);
-      process.stdout.write(JSON.stringify({ available: true, executable: result.executable, sourceRevision: result.receipt.sourceRevision, protocolVersion: result.receipt.protocolVersion, reused: result.reused }) + '\n');
+      process.stdout.write(JSON.stringify({ available: true, executable: result.executable, projectVersion: LESELANG_VERSION, sourceRevision: result.receipt.sourceRevision, protocolVersion: result.receipt.protocolVersion, reused: result.reused }) + '\n');
     }
   } catch (error) {
     process.stderr.write(`LeseLang preparation failed: ${error.message}\n`);

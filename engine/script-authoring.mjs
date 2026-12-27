@@ -5,6 +5,7 @@ import { GODOT_ACTION_SCENE_RETRY_SCRIPT } from './godot-scene-retry-script.mjs'
 import { GODOT_ACTION_SCENE_SWITCH_SCRIPT, GODOT_EVENT_SCENE_SWITCH_SCRIPT } from './godot-scene-navigation-scripts.mjs';
 import { GODOT_PLANAR_INTENT_SCRIPT } from './godot-planar-intent-script.mjs';
 import { GODOT_PLATFORMER_COURSE_SCRIPT } from './godot-platformer-course-script.mjs';
+import { GODOT_CHECKPOINT_PROGRESS_SCRIPT } from './godot-checkpoint-progress-script.mjs';
 import { GODOT_CHARACTER_HEALTH_SCRIPT } from './godot-character-health-script.mjs';
 import { GODOT_CHARACTER_INTENT_SCRIPT } from './godot-character-intent-script.mjs';
 import { GODOT_PLATFORM_CONTROL_SCRIPT } from './godot-platform-control-script.mjs';
@@ -113,6 +114,8 @@ const starters = freeze([
     description: '绑定到启用重力与跳跃的角色实例。用 checkpoint_x、checkpoint_y 和 finish_x、finish_y 指定检查点与终点的中心，用 zone_width、zone_height 设置两个区域的大小。角色落到 fall_y 下方时死亡。激活检查点后，角色在 spawn_x、spawn_y 处复活。target_scene_id 可填另一成员场景的 UUID，留空则在本场景显示通关。', content: GODOT_PLATFORMER_COURSE_SCRIPT },
   { id: 'godot-character-health', languageId: 'gdscript', backendId: 'org.viento.godot4', label: 'Godot / 角色生命值与受伤',
     description: '绑定到角色物理体，给每个角色设置独立的 health_key。触发区可用 hazard.entered 发送角色实例编号。每次命中扣除 damage 并发布 hurt_event。生命值归零时还会发布 depleted_event，可连接失败场景。重试时把生命值重置为 max_health。', content: GODOT_CHARACTER_HEALTH_SCRIPT },
+  { id: 'godot-checkpoint-progress', languageId: 'gdscript', backendId: 'org.viento.godot4', label: 'Godot / 跨次游玩保存检查点',
+    description: '与已保存的关卡检查点行为绑定到同一角色。用「按名称连接行为参数」填入 course_binding_id。在组装的输入映射中为 save_checkpoint 和 continue_checkpoint 分配不同的按键。通过宿主授权存档后，玩家可保存检查点和掉落次数，在下次启动时继续。', content: GODOT_CHECKPOINT_PROGRESS_SCRIPT },
 ]);
 
 // Inspect own data descriptors before reading values. Unknown keys, accessors,

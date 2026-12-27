@@ -1,3 +1,4 @@
+import { prepareGodotPlaytest } from './godot4-playtest.mjs';
 import { applyGodotGameProgress, validateGodotGameProgressInventory, validateGodotProgressEnvironment, GAME_PROGRESS_RUNTIME_CAPABILITY } from './godot4-game-progress.mjs';
 import { applyGodotProjectMenu, PROJECT_MENU_CAPABILITY } from './godot4-project-menu.mjs';
 import { applyGodotProjectPause, PROJECT_PAUSE_CAPABILITY } from './godot4-project-pause.mjs';
@@ -184,6 +185,12 @@ async function fingerprint() {
     ['scripts/backends/godot4-animation-requests.mjs', new URL('./godot4-animation-requests.mjs', import.meta.url)],
     ['scripts/backends/godot4/animation-request-emitter.gd', new URL('./godot4/animation-request-emitter.gd', import.meta.url)],
     ['scripts/backends/godot4-execution-clock.mjs', new URL('./godot4-execution-clock.mjs', import.meta.url)],
+    ['engine/project-playtest.mjs', new URL('../../engine/project-playtest.mjs', import.meta.url)],
+    ['engine/project-playtest-anchors.mjs', new URL('../../engine/project-playtest-anchors.mjs', import.meta.url)],
+    ['engine/project-playtest-reader.mjs', new URL('../../engine/project-playtest-reader.mjs', import.meta.url)],
+    ['scripts/adapters/node-project-playtest.mjs', new URL('../adapters/node-project-playtest.mjs', import.meta.url)],
+    ['scripts/backends/godot4-playtest.mjs', new URL('./godot4-playtest.mjs', import.meta.url)],
+    ...['playtest-host.gd', 'playtest-budget.gd', 'playtest-emitter.gd'].map(name => ['scripts/backends/godot4/' + name, new URL('./godot4/' + name, import.meta.url)]),
     ['scripts/backends/godot4/execution-clock-host.gd', new URL('./godot4/execution-clock-host.gd', import.meta.url)],
     ['scripts/backends/godot4/execution-clock-budget.gd', new URL('./godot4/execution-clock-budget.gd', import.meta.url)],
     ['engine/project-execution-clock.mjs', new URL('../../engine/project-execution-clock.mjs', import.meta.url)],
@@ -485,7 +492,7 @@ async function cleanupProject(directory, { generatedFiles = [], resourceFiles = 
 
 export const GODOT4_EXECUTION_ADAPTER = Object.freeze({
   descriptor, contractVersion: 1, acceptsLegacyBuildRecords: true, buildPhases, runtimePhases,
-  availability, identify: identifyGodot, generate, fingerprint, executePhase,
+  availability, identify: identifyGodot, generate, fingerprint, executePhase, preparePlaytest: prepareGodotPlaytest,
   diagnostics(result, plan) {
     const diagnose = hasGodotPhysics(plan) ? godotPhysicsDiagnostics : plan.kind === 'project' ? godotAssemblyDiagnostics
       : plan.animation ? godotAnimationDiagnostics : plan.audio ? godotAudioDiagnostics

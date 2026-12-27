@@ -6,8 +6,10 @@ import { createProjectTaskReader } from '../lib/project-task-reader.mjs';
 test('preview, assembly and observation models only depend on portable code', async () => {
   for (const file of ['source-workspace', 'source-language', 'source-declarations', 'source-contract', 'source-folder', 'source-limits', 'source-text', 'leselang-source', 'godot-project-preview', 'leselang-godot-source', 'godot-project-diagnostics', 'leselang-preview-result',
     'scene-preview-model', 'scene3d-preview-model', 'project-assembly-editor', 'project-build-observations',
+    'project-playtest', 'project-playtest-reader', 'project-playtest-task',
     'editor-input-map', 'assembly-input-map-return', 'project-assembly-return', 'project-build-assembly-return',
-    'build-review-session', 'build-report-navigation', 'build-repair-session']) {
+    'project-build-reads', 'project-build-request', 'project-build-run',
+    'project-replay-scope', 'project-physics2d-replay-review', 'build-review-session', 'build-report-navigation', 'build-repair-session']) {
     await exclude('engine/' + file + '.mjs', /^(?!engine\/|\.\.\/node_modules\/yaml\/|node_modules\/yaml\/|yaml$)/);
   }
   await exclude('engine/source-workspace.mjs', /godot|bevy|project-build|scene-|leselang/);
@@ -48,16 +50,20 @@ test('artifact management and Lese task inspection cannot reach the build dispat
   await exclude('scripts/lib/project-build-artifacts.mjs', /\/(?:project-build-service|node-project-build|node-runtime-case-suite|doc-api-service)\.mjs$/);
   await exclude('scripts/lib/leselang-task-service.mjs', /\/(?:project-build-service|project-build-artifacts|doc-api-service|leselang-service|node-world-commands)\.mjs$/);
   assert.deepEqual(await dependencies('scripts/lib/project-task-reader.mjs'), []);
+  await exclude('scripts/lib/project-build-documents.mjs', /project-build-service\.mjs$|node-project-build\.mjs$|leselang/);
+  await exclude('engine/project-build-reads.mjs', /project-build-(?:run|request)\.mjs$|leselang/);
 });
 
 test('the Lese task bridge selects only reads, limits output and never forwards host commands', () => {
   const calls = [];
-  const reads = Object.fromEntries(['currentTask', 'readOutput', 'readDiagnostic', 'readDiagnosticChanges',
+  const reads = Object.fromEntries(['currentTask', 'readOutput', 'readPlayer', 'readPlaytest', 'readDiagnostic', 'readDiagnosticChanges',
     'readDiagnosticSources', 'readDiagnosticIndices'].map(key => [key, (...args) => calls.push([key, ...args])]));
   const read = createProjectTaskReader({ ...reads, get command() { assert.fail('Execution port was requested'); } });
   read({ type: 'current' });
   read({ type: 'summary', jobId: 'A', eventLimit: 100 });
   read({ type: 'logs', jobId: 'A', logLimit: 99999, logAfter: 23 });
+  read({ type: 'standalone', jobId: 'A', action: 'cancel' });
+  read({ type: 'playtest', jobId: 'A', action: 'run' });
   read({ type: 'diagnostic', jobId: 'A', index: 4 });
   read({ type: 'diagnosticChanges', jobId: 'A', previousJobId: 'B' });
   read({ type: 'diagnosticSources', jobId: 'A', previousJobId: 'B' });
@@ -68,7 +74,20 @@ test('the Lese task bridge selects only reads, limits output and never forwards 
     ['currentTask'],
     ['readOutput', { jobId: 'A', logAfter: 0, eventAfter: 0, logLimit: 0, eventLimit: 0 }],
     ['readOutput', { jobId: 'A', logAfter: 23, eventAfter: 0, logLimit: 256, eventLimit: 0 }],
-    ['readDiagnostic', 'A', 4], ['readDiagnosticChanges', 'A', 'B'], ['readDiagnosticSources', 'A', 'B'],
+    ['readPlayer', 'A'], ['readPlaytest', 'A'], ['readDiagnostic', 'A', 4], ['readDiagnosticChanges', 'A', 'B'], ['readDiagnosticSources', 'A', 'B'],
     ['readDiagnosticIndices', 'A', filters],
   ]);
+});
+
+test('run editors can prepare input but cannot import siblings, job transport or the dialog', async () => {
+  const panels = ['app-project-control', 'app-project-physics-replay', 'app-project-runtime-case'];
+  for (const file of panels) {
+    const name = 'web/modules/' + file + '.js';
+    await exclude(name, /app-project-(?:build|run-inputs)\.js$|app-(?:doc-service|services)\.js$|^scripts\//);
+    const imports = await dependencies(name);
+    for (const sibling of panels.filter(other => other !== file)) {
+      assert.ok(!imports.includes('web/modules/' + sibling + '.js'), file + ' depends on ' + sibling);
+    }
+  }
+  await exclude('web/modules/app-project-run-inputs.js', /app-project-build\.js$|app-(?:doc-service|services)\.js$|^scripts\//);
 });

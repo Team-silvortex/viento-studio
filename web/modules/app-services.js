@@ -1,5 +1,5 @@
 import { extractPayloadErrorMessage, requestAttempt } from '../../engine/editor-request-errors.mjs';
-import { API_RESPONSE } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_RESPONSE } from '../../engine/document-contract.mjs';
 import { t, uiMessage, asUiMessage } from '../i18n/index.js';
 import { diagnosticMessage } from '../i18n/diagnostics.js';
 

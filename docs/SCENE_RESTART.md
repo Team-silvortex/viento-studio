@@ -18,6 +18,8 @@
 | action_name | ui_accept | Registered action, e.g. restart |
 | state_values_json | `{"score":0,"health":100}` | Explicit reset keys; e.g. `{"score":0,"health":3,"door_open":false}` |
 
+Set the shared state in [**Values on level restart**](SCENE_BEHAVIORS.md#edit-retry-and-restart-values). Apply the values to the parameters before reviewing the binding.
+
 No target parameter. `{}` only recreates nodes; new ready can update values normally. Helper accepts exact full official LF/uniformCRLF with optional one initial BOM; edited code stays manual. Build capability/preflight only original official bytes.
 
 <a id="状态时间与输入"></a>

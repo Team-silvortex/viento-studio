@@ -1,5 +1,6 @@
 // Real browser explicit saved animation-clip usage and readonly source navigation; ordinary scalar editing and save remain separate.
 // Only temporary copied author files and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,9 +24,9 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
  'Only complete UUID strings in saved same-scene behavior parameters are matched; this is not static script analysis or persistent reference protection.',
  'The directory validates saved scene/animation registration and document semantics. No rendering, script execution or engine command is claimed.'
 ] };
-const sources = ['engine/scene-animation-usage.mjs', 'scripts/lib/scene-animation-usage-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
+const sources = editorHostInputs(['engine/scene-animation-usage.mjs', 'scripts/lib/scene-animation-usage-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
  'web/modules/app-scene-animation.js','web/modules/app-scene-animation-clips.js','web/modules/app-scene-animation-usage.js','web/modules/app-source-location.js','web/modules/app-source-reveal.js','web/scene-animation.css','web/modules/app-scene-animation-source.js', 'web/modules/app-runtime.js', 'web/modules/app-doc-service.js',
- 'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-animation-usage-smoke.mjs'];
+ 'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/scene-animation-usage-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };

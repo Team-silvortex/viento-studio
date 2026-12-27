@@ -1,4 +1,6 @@
 // Real saved Scene2D per-instance preview; disposable source and new evidence only.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -7,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { serve } from './helpers.mjs';
+import { previewEnvironment, serve } from './helpers.mjs';
 import { runCommand } from '../lib/process.mjs';
 import { buildHash } from '../adapters/node-build-snapshot.mjs';
 
@@ -28,17 +30,17 @@ const report = {
     'Refresh replaces the captured preview owner while the saved source remains identical; no author edit is needed to invalidate old callbacks.',
   ],
 };
-const sources = [
+const sources = editorHostInputs([
   'engine/studio-core.wasm', 'engine/scene-animation-core.mjs', 'engine/scene-animation-preview.mjs',
   'engine/scene-animation-instance-playback.mjs', 'engine/scene-animation-instance-visual-frame.mjs',
   'engine/scene-animation-visual-frame.mjs', 'scripts/lib/scene-preview-service.mjs',
-  'scripts/adapters/node-build-snapshot.mjs', 'scripts/lib/doc-api-service.mjs',
+  ...buildSnapshotFiles, 'scripts/lib/doc-api-service.mjs',
   'web/modules/app-scene-preview-animation.js', 'web/modules/app-scene-preview-instance-animation.js',
   'web/modules/app-scene-preview.js', 'web/modules/app-scene-preview-canvas.js',
   'web/modules/scene-animation-player.js', 'web/modules/app-project-build.js',
   'web/modules/app-studio-system.js', 'web/i18n/en.js', 'web/i18n/ja.js', 'web/scene-preview.css',
   'scripts/tests/scene-animation-instance-preview-smoke.mjs',
-];
+]);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name,
   buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
@@ -86,9 +88,7 @@ try {
       { id: loopClip, name: 'Loop / 循环 / ループ', startSeconds: 1, endSeconds: 3, loop: true },
     ] });
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-  const env = { ...process.env, VIENTO_APP_ROOT: appRoot, VIENTO_WORKSPACE_ROOT: root,
-    XDG_CACHE_HOME: path.join(temporary, 'cache'), XDG_CONFIG_HOME: path.join(temporary, 'config') };
-  delete env.VIENTO_GODOT_BIN; delete env.VIENTO_SESSION_TOKEN; delete env.VIENTO_PREFERENCES_PATH;
+  const env = previewEnvironment({ appRoot, root, temporary });
   const rebuilt = await runCommand(process.execPath, [path.join(appRoot, 'scripts/ops/rebuild.mjs')], { cwd: appRoot, env });
   assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt));
   const initial = await authorTree(root), base = await serve(fixture, appRoot, env);

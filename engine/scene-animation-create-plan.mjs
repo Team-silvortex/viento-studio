@@ -1,4 +1,4 @@
-// One identity-allocated starter track. Rust owns format validation; this pure
+// Ordered, identity-allocated starter tracks. Rust owns format validation. This
 // authoring plan owns neither scene lookup, files, playback nor rendering.
 import { inspectSceneAnimation } from './scene-animation-core.mjs';
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
@@ -9,25 +9,43 @@ function record(value, fields) {
   const keys = Reflect.ownKeys(value); if (keys.length !== fields.length || keys.some(key => typeof key !== 'string' || !fields.includes(key))) invalid();
   return Object.fromEntries(fields.map(key => { const d = Object.getOwnPropertyDescriptor(value, key); if (!d?.enumerable || !Object.hasOwn(d, 'value')) invalid(); return [key, d.value]; }));
 }
-function vector(value) {
-  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || Reflect.ownKeys(value).length !== 3
-    || Object.getOwnPropertyDescriptor(value, 'length')?.value !== 2) invalid();
-  return [0, 1].map(index => { const d = Object.getOwnPropertyDescriptor(value, String(index));
-    if (!d?.enumerable || !Object.hasOwn(d, 'value') || typeof d.value !== 'number' || !Number.isFinite(d.value)) invalid(); return d.value; });
+function list(value, min, max, capture) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) invalid();
+  const length = Object.getOwnPropertyDescriptor(value, 'length')?.value;
+  if (!Number.isInteger(length) || length < min || length > max || Reflect.ownKeys(value).length !== length + 1) invalid();
+  return Array.from({ length }, (_, index) => {
+    const d = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!d?.enumerable || !Object.hasOwn(d, 'value')) invalid();
+    return capture(d.value);
+  });
 }
+
+const trackFields = ['trackId', 'instanceId', 'property', 'endValue'];
+const identities = { offset2d: [0, 0], rotation2d: 0, scale2d: [1, 1], opacity: 1 };
+const finite = value => { if (!Number.isFinite(value)) invalid(); return value; };
+
+function linearTrack(raw, durationSeconds) {
+  const { trackId: id, instanceId, property } = raw;
+  if (![id, instanceId, property].every(value => typeof value === 'string') || !Object.hasOwn(identities, property)) invalid();
+  const start = identities[property];
+  const end = Array.isArray(start) ? list(raw.endValue, 2, 2, finite) : finite(raw.endValue);
+  return { id, instanceId, property, interpolation: 'linear', keyframes: [
+    { atSeconds: 0, value: start }, { atSeconds: durationSeconds, value: end },
+  ] };
+}
+
 export function createSceneAnimationCreationDraft(input) {
   try {
-    const raw = record(input, ['sceneObjectId', 'trackId', 'instanceId', 'property', 'durationSeconds', 'loop', 'endValue']);
-    if (['sceneObjectId', 'trackId', 'instanceId', 'property'].some(key => typeof raw[key] !== 'string')
-      || typeof raw.durationSeconds !== 'number' || !Number.isFinite(raw.durationSeconds) || typeof raw.loop !== 'boolean') invalid();
-    const identities = { offset2d: [0, 0], rotation2d: 0, scale2d: [1, 1], opacity: 1 };
-    if (!Object.hasOwn(identities, raw.property)) invalid();
-    const endValue = Array.isArray(identities[raw.property]) ? vector(raw.endValue) : raw.endValue;
-    if (!Array.isArray(endValue) && (typeof endValue !== 'number' || !Number.isFinite(endValue))) invalid();
+    // Preserve the single-track call shape. Overlapping or extra fields are invalid.
+    const multiple = Object.hasOwn(input, 'tracks');
+    const raw = record(input, ['sceneObjectId', 'durationSeconds', 'loop', ...(multiple ? ['tracks'] : trackFields)]);
+    const { sceneObjectId, durationSeconds, loop } = raw;
+    if (typeof sceneObjectId !== 'string' || !Number.isFinite(durationSeconds) || typeof loop !== 'boolean') invalid();
+    const tracks = multiple
+      ? list(raw.tracks, 1, 32, track => linearTrack(record(track, trackFields), durationSeconds))
+      : [linearTrack(raw, durationSeconds)];
     const { document } = inspectSceneAnimation({ format: 'viento-scene-animation', schemaVersion: 1,
-      sceneObjectId: raw.sceneObjectId, durationSeconds: raw.durationSeconds, loop: raw.loop,
-      tracks: [{ id: raw.trackId, instanceId: raw.instanceId, property: raw.property, interpolation: 'linear',
-        keyframes: [{ atSeconds: 0, value: identities[raw.property] }, { atSeconds: raw.durationSeconds, value: endValue }] }] });
+      sceneObjectId, durationSeconds, loop, tracks });
     return freeze({ ok: true, content: JSON.stringify(document, null, 2) + '\n', diagnostics: [] });
   } catch (error) {
     return freeze({ ok: false, content: null, diagnostics: [{ severity: 'error', code: error?.errorCode === 'studio_core_unavailable' ? error.errorCode : 'build_animation_invalid',

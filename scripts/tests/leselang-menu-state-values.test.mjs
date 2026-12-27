@@ -237,12 +237,16 @@ function menuRequest(view, operation, { offset, ...args }) {
 const recover = (parameters = fragment(), mode = 'both') => ({ parameters, item_id: 'retry', instance_id: actor.instanceId, mode });
 const move = (parameters = fragment(), direction = 'down') => ({ parameters, item_id: 'retry', direction });
 
-test('menu-edit keeps the 32-op World catalog stable, requires both directories and admits no proposal opt-in', () => {
+test('menu-edit keeps the 32-op World catalog stable, separates saved checkpoints from creation and admits no proposal opt-in', () => {
   assert.equal(LESELANG_OPERATIONS.length, 32);
-  assert.equal(LESELANG_MENU_OPERATIONS.length, 4);
+  assert.equal(LESELANG_MENU_OPERATIONS.length, 9);
   const manifest = describeLeselangMenuControl();
-  assert.deepEqual(manifest.operations.map(row => row.effect), ['read', 'read', 'pure', 'pure']);
-  for (const row of manifest.operations) assert.deepEqual(row.unavailableReasons,
+  assert.deepEqual(manifest.operations.map(row => row.effect), ['read', 'read', 'pure', 'pure', 'pure', 'pure', 'pure', 'pure', 'read']);
+  assert.deepEqual(manifest.operations.at(-1), { name: 'studio.behavior.checkpoint.plan', effect: 'read', available: false,
+    unavailableReasons: ['runtime_unavailable', 'behavior_references_unavailable'] });
+  assert.deepEqual(describeLeselangMenuControl({ runtimeAvailable: true, behaviorReferencesAvailable: true }).operations
+    .map(row => row.available), [false, false, false, false, true, true, true, true, true]);
+  for (const row of manifest.operations.slice(0, 4)) assert.deepEqual(row.unavailableReasons,
     ['runtime_unavailable', 'behavior_creation_unavailable', 'behavior_references_unavailable']);
   assert.deepEqual(manifest.proposals, { requestOptIn: false, maxPerRun: 0, programApply: false });
   const request = menuRequest({ worldId: 'test', revision }, 'move', move());
@@ -309,5 +313,158 @@ test('real Rust CLI moves a button in menu-edit only at the expected saved revis
   assert.deepEqual(items(result.report.result.value).map(row => row.id), ['restart', 'retry', 'finish']);
   await assert.rejects(run('--allow-proposals'), /read-only/);
   await assert.rejects(run('--expected-revision', revision), /leselang_world_changed|changed/i);
+  assert.deepEqual(await fingerprint(f.root), before);
+});
+
+const playerId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
+function checkpointDirectory(raw) {
+  const owner = raw.instances.find(row => row.instanceId === playerId);
+  raw.selectedAssembly.members.find(row => row.objectId === sceneId).recovery = [
+    { ...actor, instanceId: playerId, name: owner.name },
+  ];
+  return raw;
+}
+function checkpointRequest(f, instance_id = playerId) {
+  return { scope, expectedWorldId: f.view.worldId, expectedRevision: f.view.revision,
+    source: 'fn main(scene: string, assembly: string, player: string) = studio.behavior.checkpoint.plan('
+      + 'scene_object_id: scene, assembly_object_id: assembly, instance_id: player)',
+    arguments: { scene: sceneId, assembly: assemblyId, player: instance_id } };
+}
+test('real Rust VM plans a saved checkpoint without first-creation access or a player grant', native, async t => {
+  const f = await fixture(t, { noCreation: true, references: checkpointDirectory }), before = await fingerprint(f.root);
+  const info = await f.service.catalog({ scope });
+  assert.deepEqual(info.control.operations.map(row => row.available), [false, false, false, false, true, true, true, true, true]);
+  const result = await f.service.run(checkpointRequest(f)), plan = JSON.parse(result.report.result.value);
+  assert.equal(result.status, 'verified'); assert.deepEqual(result.proposals, []);
+  assert.equal(plan.worldId, f.view.worldId); assert.equal(plan.revision, f.view.revision);
+  assert.equal(plan.profile.gameId, f.view.world.projectId); assert.equal(plan.profile.assemblyId, assemblyId);
+  assert.equal(plan.instanceId, playerId); assert.deepEqual(plan.parameters, { course_binding_id: actor.courseBindingId });
+  assert.deepEqual(plan.profile.keys, ['checkpoint', 'deaths'].map(s => 'course.' + actor.courseBindingId + '.' + s));
+  assert.deepEqual(plan.inputs.map(row => row.status), ['missing', 'missing']);
+  assert.equal(plan.inputsReady, false); assert.equal(f.reads.creation, 0); assert.equal(f.reads.references, 1);
+  assert.ok(f.grants.length && f.grants.every(row => row.length === 1 && row[0] === 'studio.world.read'));
+  await assert.rejects(f.service.run(checkpointRequest(f, actor.instanceId)), diagnostic('leselang_directory_entry_missing'));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real Rust VM checkpoint plans reject unavailable references, denied grants and stale inputs or completion', native, async t => {
+  for (const [options, code, count] of [
+    [{ noReferences: true }, 'leselang_domain_unavailable', 0],
+    [{ grants: [] }, 'leselang_execution_failed', 0],
+    [{ references: raw => { raw.selectedAssembly.members[1].sourceRevision = revision; return checkpointDirectory(raw); } }, 'leselang_world_changed', 1],
+    [{ query: (v, n) => n === 2 ? { ...v, revision } : v }, 'leselang_world_changed', 1],
+  ]) {
+    const f = await fixture(t, { references: checkpointDirectory, ...options });
+    const before = await fingerprint(f.root);
+    await assert.rejects(f.service.run(checkpointRequest(f)), diagnostic(code));
+    assert.equal(f.reads.creation, 0); assert.equal(f.reads.references, count);
+    assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+  }
+});
+
+test('cancelling a real VM checkpoint read discards a late profile and preserves the saved World', { ...native, timeout: 15000 }, async t => {
+  const entered = gate(), release = gate(); t.after(() => release.resolve());
+  const f = await fixture(t, { references: async raw => { entered.resolve(); await release.promise; return checkpointDirectory(raw); } });
+  const before = await fingerprint(f.root), controller = new AbortController();
+  const run = f.service.run(checkpointRequest(f), { signal: controller.signal });
+  const cancelled = assert.rejects(run, diagnostic('leselang_cancelled'));
+  await entered.promise; controller.abort(); await cancelled;
+  const reads = f.reads.world; release.resolve(); await delay(20);
+  assert.equal(f.reads.world, reads); assert.equal(f.reads.creation, 0); assert.deepEqual(f.calls, []);
+  assert.deepEqual(await fingerprint(f.root), before);
+});
+
+
+const pausedParameters = () => '\uFEFF{\r\n "title":"休憩 😴", "display_mode":"paused", "probe":1e2,"zero":-0,\r\n "items_json" : '
+  + JSON.stringify('[ { "id":"finish", "label":"Exit", "command":"finish" } ]').replaceAll('\\"', '\\u0022')
+  + ', "note":"\\u754c"\r\n}\r\n';
+const buttonRequest = (view, operation, input) => {
+  const request = menuRequest(view, operation, input);
+  return { ...request, source: request.source.replace('studio.behavior.creation.menu.', 'studio.behavior.menu.') };
+};
+const newResume = (parameters = pausedParameters()) => ({ parameters, item_id: 'resume', label: 'Resume game', command: 'resume' });
+
+test('real VM edits paused buttons in a supplied fragment even after creation closes, with no save permission', native, async t => {
+  const f = await fixture(t, { noCreation: true }), before = await fingerprint(f.root);
+  const run = async (name, args) => {
+    const r = await f.service.run(buttonRequest(f.view, name, args));
+    assert.equal(r.status, 'verified');
+    assert.equal(r.report.effects, 1);
+    assert.deepEqual(r.proposals, []);
+    return r.report.result.value;
+  };
+  const original = pausedParameters();
+  const same = await run('set_label', { parameters: original, item_id: 'finish', label: 'Exit' });
+  assert.equal(same, original);
+  const labelled = await run('set_label', { parameters: original, item_id: 'finish', label: '结束 🎮' });
+  assert.equal(items(labelled)[0].label, '结束 🎮');
+  assert.ok(labelled.includes('\\u0022command\\u0022'));
+  const withResume = await run('append_action', newResume(labelled));
+  const moved = await run('move', { parameters: withResume, item_id: 'resume', direction: 'up' });
+  assert.deepEqual(items(moved), [{ id: 'resume', label: 'Resume game', command: 'resume' },
+    { id: 'finish', label: '结束 🎮', command: 'finish' }]);
+  const removed = await run('remove', { parameters: moved, item_id: 'resume' });
+  assert.equal(removed, labelled);
+  assert.equal(await run('set_label', { parameters: fragment(), item_id: 'retry', label: '再試行' }), fragment());
+  assert.equal(f.reads.creation, 0);
+  assert.ok(f.grants.length && f.grants.every(grant => grant.length === 1 && grant[0] === 'studio.world.read'));
+  assert.deepEqual(f.calls, []);
+  assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('menu buttons reject stale membership, revoked reads, wrong scope and stale completion without touching the author', native, async t => {
+  for (const [options, code, count] of [
+    [{ noReferences: true }, 'leselang_domain_unavailable', 0],
+    [{ grants: [] }, 'leselang_execution_failed', 0],
+    [{ references: raw => { raw.selectedAssembly.members[1].sourceRevision = revision; return raw; } }, 'leselang_world_changed', 1],
+    [{ query: (v, n) => n === 2 ? { ...v, revision } : v }, 'leselang_world_changed', 1],
+  ]) {
+    const f = await fixture(t, options), before = await fingerprint(f.root);
+    const request = buttonRequest(f.view, 'append_action', newResume());
+    await assert.rejects(f.service.run(request), diagnostic(code));
+    assert.equal(f.reads.creation, 0); assert.equal(f.reads.references, count);
+    assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+  }
+  const f = await fixture(t), before = await fingerprint(f.root);
+  const { scope: ignored, ...withoutScope } = buttonRequest(f.view, 'append_action', newResume());
+  await assert.rejects(f.service.run(withoutScope), diagnostic('leselang_execution_failed'));
+  await assert.rejects(f.service.run(buttonRequest(f.view, 'append_action', { ...newResume(), command: 'scene' })));
+  await assert.rejects(f.service.run(buttonRequest(f.view, 'remove', { parameters: pausedParameters(), item_id: 'finish' })));
+  assert.deepEqual(f.calls, []); assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('a late menu button result after cancellation cannot replace the author fragment', { ...native, timeout: 15000 }, async t => {
+  const entered = gate(), release = gate(); t.after(() => release.resolve());
+  const f = await fixture(t, { references: async raw => { entered.resolve(); await release.promise; return raw; } });
+  const before = await fingerprint(f.root), controller = new AbortController();
+  const run = f.service.run(buttonRequest(f.view, 'append_action', newResume()), { signal: controller.signal });
+  const cancelled = assert.rejects(run, diagnostic('leselang_cancelled'));
+  await entered.promise; controller.abort(); await cancelled;
+  const reads = f.reads.world; release.resolve(); await delay(20);
+  assert.equal(f.reads.world, reads); assert.equal(f.reads.creation, 0); assert.deepEqual(f.calls, []);
+  assert.deepEqual(await fingerprint(f.root), before);
+});
+
+test('real menu-edit CLI produces a typed pause action without changing saved files or widening permissions', native, async t => {
+  const f = await fixture(t);
+  const request = buttonRequest(f.view, 'append_action', newResume());
+  const file = path.join(f.root, 'pause-action.lese');
+  await fs.writeFile(file, request.source);
+  const before = await fingerprint(f.root);
+  const run = (args, ...extra) => promisify(execFile)(process.execPath, [
+    new URL('../leselang.mjs', import.meta.url).pathname, '--root', f.root, '--scope', scope, '--source', file,
+    ...Object.entries(args).flatMap(([key, value]) => ['--arg', key + '=' + value]), ...extra,
+  ], { env: { ...process.env, VIENTO_LESELANG_WORKER: worker } });
+  const args = request.arguments;
+  const result = JSON.parse((await run(args, '--expected-revision', f.view.revision)).stdout);
+  assert.equal(result.scope, scope);
+  assert.equal(result.report.effects, 1);
+  assert.deepEqual(result.proposals, []);
+  assert.deepEqual(items(result.report.result.value).map(button => button.command), ['finish', 'resume']);
+  assert.ok(result.report.result.value.includes('\\u0022command\\u0022'));
+  await assert.rejects(run(args, '--allow-proposals'), /read-only/);
+  await assert.rejects(run(args, '--expected-revision', revision), /leselang_world_changed|changed/i);
+  await assert.rejects(run({ ...args, label: '　' }, '--expected-revision', f.view.revision));
+  await assert.rejects(run({ ...args, command: 'restart' }, '--expected-revision', f.view.revision));
   assert.deepEqual(await fingerprint(f.root), before);
 });

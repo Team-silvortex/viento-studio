@@ -1,0 +1,438 @@
+{
+  "date": "2026-12-27",
+  "hostMode": "prepared private prefix, isolated X display",
+  "sourceChanges": {
+    "scripts/tests/desktop-progress-smoke.mjs": {
+      "before": "0bf980ee4b88fae3819905bb3f0f93da4ece326ceed981d2d341acaaacb7ad9c",
+      "after": "07b65ccda8394762f7ccefce64667155d8c16ac81a3ebefe9fb83dc57df40c50"
+    },
+    "scripts/tests/desktop-recovery-smoke.mjs": {
+      "before": null,
+      "after": "396f370fa2951bcdac30ae4a4c571a8284a7c17a3302d76d3b1fe0a858b2de78"
+    },
+    "scripts/tests/helpers/desktop-game.mjs": {
+      "before": "f507abbb9d60a80c636990050ce825edb400de8bf8823878a543234f3ef6ed90",
+      "after": "a82367339801162fa8ddae2ff523199bfc580666266d5fee56d1b084f02994a1"
+    },
+    "scripts/tests/helpers/desktop-progress-fixture.mjs": {
+      "before": null,
+      "after": "989c611200e4114438da0c3e621eeac4617fe3611b68abaa9f499060c3f4ec8d"
+    },
+    "scripts/tests/helpers/desktop_player_ui.py": {
+      "before": "49868712bc6de0c4f2a64b7c6ea159a4d8f4824ee56d28372307ef87fd60a6fb",
+      "after": "e5785dfb5b1d65f269af781573c4e3f124ecb4051a106020c9e902f2f1461744"
+    },
+    "scripts/tests/helpers/desktop_recovery.py": {
+      "before": null,
+      "after": "1e2a5dbdd4a78b0a8bd291172fd75569fa2bbc76747e357f6351ee34d603eb2d"
+    }
+  },
+  "cases": [
+    {
+      "name": "crossing",
+      "status": "succeeded",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1417,
+        "bytes": 15196801,
+        "manifestSha256": "29b2c26d5e6adbb3c7037c726fe731b821e5c7afe19f5b10e07250c340c9b2cb",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "studioSha256": "edf5b95fd0296188fdf7616aeae708fd4680bde3222c55b22c44bbd069e05508",
+      "phase": "after-temp-sync",
+      "previous": "sha256:3d513016ad0e7acf9757ed01a911934ad98815a1a93680299bac7547d7629ae8",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "status": "busy",
+        "revision": null,
+        "recoverable": true,
+        "action": "publish",
+        "evidence": "sha256:1faa49514e754bafe8fe6ee2b57494067c7d1d33a21e4d41c97b9b740f3d4435",
+        "commitId": "d3a1a4cd-2d96-4933-b898-3879704fbba5",
+        "generation": 2,
+        "candidateRevision": "sha256:138fa92ea79c3ae07a80999668463e4e5bf6d246294f0d1f6947a64ccf7fba50"
+      },
+      "archive": "sha256:89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+      "desktop": {
+        "game": "crossing",
+        "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+        "archive": "89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+        "actions": [
+          "import",
+          "return-to-previous",
+          "enter",
+          "select",
+          "review",
+          "build",
+          "profile",
+          "deferred",
+          "rechecked",
+          "recovered",
+          "loaded",
+          "ordinary",
+          "release"
+        ],
+        "emptySessionLock": true,
+        "authorFiles": 53,
+        "runs": [
+          {
+            "sessionId": "ab783299-9d29-4e4c-b0b3-8754737b42d3",
+            "buildId": "7f91a8a8-307b-4ca8-b81e-f12414268723",
+            "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+            "receipt": "sha256:05d20e9cee3d043b5e357bf001c7bbb8d03520a32457f0e2205694ae6a918e18",
+            "position": [
+              296,
+              419.99969482421875
+            ]
+          },
+          {
+            "sessionId": "33d5b610-1a61-4476-a795-a59adc3b78d6",
+            "buildId": "7f91a8a8-307b-4ca8-b81e-f12414268723",
+            "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+            "receipt": "sha256:1ebbc6a57eeae4c86cdf2c0dc1605687954fba7c922f2735b4c8a881e4113560",
+            "position": [
+              120,
+              419.99969482421875
+            ]
+          }
+        ],
+        "frozenFiles": 156,
+        "candidateInodeKept": true,
+        "slotUnchangedDuringPlay": true,
+        "exit": 0
+      },
+      "after": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:138fa92ea79c3ae07a80999668463e4e5bf6d246294f0d1f6947a64ccf7fba50",
+        "recoverable": false,
+        "action": null,
+        "evidence": null,
+        "commitId": null,
+        "generation": null,
+        "candidateRevision": null
+      }
+    },
+    {
+      "name": "courtyard",
+      "status": "succeeded",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1417,
+        "bytes": 15196801,
+        "manifestSha256": "29b2c26d5e6adbb3c7037c726fe731b821e5c7afe19f5b10e07250c340c9b2cb",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "studioSha256": "edf5b95fd0296188fdf7616aeae708fd4680bde3222c55b22c44bbd069e05508",
+      "archiver": "sha256:41a27b7716619906b5bc0909055d97406ec87603e5acb938be726cad26c99b16",
+      "phase": "after-temp-sync",
+      "previous": "sha256:535f403eb7353658f37279d82a94c445cb0e30e6416f59bd46bbab2d84de6df7",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c011ec70-2026-4113-8113-000000000001",
+          "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+          "slotId": "courtyard",
+          "contentVersion": 1
+        },
+        "status": "busy",
+        "revision": null,
+        "recoverable": true,
+        "action": "publish",
+        "evidence": "sha256:c7b104c38ad54bb9af099223a592748852e8d17d9c8d6722dc82a8e12951412f",
+        "commitId": "89d61093-e4d4-45b2-9b37-21c2c0606f8b",
+        "generation": 2,
+        "candidateRevision": "sha256:5d7f6e35de2a52e18d72dcaee8a77988429ffe70d3786173c8b81d23f4bff564"
+      },
+      "archive": "sha256:f9a5025935dff40e50104ec6a84c5c53e739169c804676d6e180a50876b6a359",
+      "desktop": {
+        "game": "courtyard",
+        "object": "c011ec70-2026-4113-8113-000000000100",
+        "archive": "f9a5025935dff40e50104ec6a84c5c53e739169c804676d6e180a50876b6a359",
+        "actions": [
+          "import",
+          "return-to-previous",
+          "click",
+          "select",
+          "review",
+          "build",
+          "profile",
+          "deferred",
+          "rechecked",
+          "recovered",
+          "loaded",
+          "ordinary",
+          "release"
+        ],
+        "emptySessionLock": true,
+        "authorFiles": 106,
+        "runs": [
+          {
+            "sessionId": "9cac1a54-636f-40a8-8d28-f899c96dea2c",
+            "buildId": "a31dfeaa-f7b2-4fd5-80c0-1e3863fb261b",
+            "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+            "receipt": "sha256:737690a7d119742e8a5ba82f26a74d7cb23ec85e0b88770cdaf9fa03d8b7f50b",
+            "score": 1,
+            "health": 2
+          },
+          {
+            "sessionId": "d14fed3e-23e2-49fa-bed2-1f3e8cdf648a",
+            "buildId": "a31dfeaa-f7b2-4fd5-80c0-1e3863fb261b",
+            "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+            "receipt": "sha256:a66ca90c7e602a1f1cd1ff49936d0ec9a6e1a4c06293e61e11f403df7e1ef63f",
+            "score": 0,
+            "health": 3
+          }
+        ],
+        "frozenFiles": 142,
+        "candidateInodeKept": true,
+        "slotUnchangedDuringPlay": true,
+        "exit": 0
+      },
+      "after": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c011ec70-2026-4113-8113-000000000001",
+          "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+          "slotId": "courtyard",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:5d7f6e35de2a52e18d72dcaee8a77988429ffe70d3786173c8b81d23f4bff564",
+        "recoverable": false,
+        "action": null,
+        "evidence": null,
+        "commitId": null,
+        "generation": null,
+        "candidateRevision": null
+      }
+    },
+    {
+      "name": "crossing",
+      "status": "succeeded",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1417,
+        "bytes": 15196801,
+        "manifestSha256": "29b2c26d5e6adbb3c7037c726fe731b821e5c7afe19f5b10e07250c340c9b2cb",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "studioSha256": "edf5b95fd0296188fdf7616aeae708fd4680bde3222c55b22c44bbd069e05508",
+      "phase": "after-publish",
+      "previous": "sha256:f525fe7b9517884e56f2bd546c0140dd9292ea60a1b7bdd09574727a14bcc4e9",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "status": "busy",
+        "revision": null,
+        "recoverable": true,
+        "action": "acknowledge",
+        "evidence": "sha256:2a87a42f949dd6a3b4751760c7146f5d761161c0cf05791a8e38d7109af538af",
+        "commitId": "04fd63d8-d845-428f-a061-f0e28d503e84",
+        "generation": 2,
+        "candidateRevision": "sha256:fc00d2a7e52be41e4dd84fecbd0ce0409b19e63f5cf5dceb48b0335aeb4c16e5"
+      },
+      "archive": "sha256:89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+      "desktop": {
+        "game": "crossing",
+        "object": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+        "archive": "89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7",
+        "actions": [
+          "import",
+          "return-to-previous",
+          "enter",
+          "select",
+          "review",
+          "build",
+          "profile",
+          "deferred",
+          "rechecked",
+          "recovered",
+          "loaded",
+          "ordinary",
+          "release"
+        ],
+        "emptySessionLock": true,
+        "authorFiles": 53,
+        "runs": [
+          {
+            "sessionId": "5370c4ae-6970-43ad-9075-78252fb2274e",
+            "buildId": "457f2893-d1fc-4931-a7d5-7f7982ca1ddb",
+            "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+            "receipt": "sha256:119affacc5ba3e616d8f59bd1e00a38e3e3aeb1506fafbb4fa9b7a9874275abb",
+            "position": [
+              296,
+              419.99969482421875
+            ]
+          },
+          {
+            "sessionId": "8c29bc5c-f3d7-440b-b6c0-a12e173e5ecd",
+            "buildId": "457f2893-d1fc-4931-a7d5-7f7982ca1ddb",
+            "snapshotId": "sha256:c16a0cc5ca39b658b93545ed9ffa9013d524e4f7cf2bdf081ec36b631866e7ff",
+            "receipt": "sha256:c758648860b0582549f77372fd3fc145eec61267364eca37a98f6539b7f33b9c",
+            "position": [
+              120,
+              419.99969482421875
+            ]
+          }
+        ],
+        "frozenFiles": 156,
+        "candidateInodeKept": true,
+        "slotUnchangedDuringPlay": true,
+        "exit": 0
+      },
+      "after": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c5c7a719-0d69-4090-ba0b-73320ea9da87",
+          "assemblyId": "b7c3de5e-fffd-4946-a019-18b7871d0b69",
+          "slotId": "course-b732xl3siaomjijmjdpeuoeuj",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:fc00d2a7e52be41e4dd84fecbd0ce0409b19e63f5cf5dceb48b0335aeb4c16e5",
+        "recoverable": false,
+        "action": null,
+        "evidence": null,
+        "commitId": null,
+        "generation": null,
+        "candidateRevision": null
+      }
+    },
+    {
+      "name": "courtyard",
+      "status": "succeeded",
+      "preparedEditor": {
+        "format": "viento-prepared-editor-check",
+        "schemaVersion": 1,
+        "files": 1417,
+        "bytes": 15196801,
+        "manifestSha256": "29b2c26d5e6adbb3c7037c726fe731b821e5c7afe19f5b10e07250c340c9b2cb",
+        "nodeVersion": "v24.20.0",
+        "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+      },
+      "studioSha256": "edf5b95fd0296188fdf7616aeae708fd4680bde3222c55b22c44bbd069e05508",
+      "archiver": "sha256:41a27b7716619906b5bc0909055d97406ec87603e5acb938be726cad26c99b16",
+      "phase": "after-publish",
+      "previous": "sha256:88392514f7dae0504fe929fb02e2e7c47ecfbdd8433dd774b36d6095e0ed996e",
+      "worker": "sha256:ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+      "before": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c011ec70-2026-4113-8113-000000000001",
+          "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+          "slotId": "courtyard",
+          "contentVersion": 1
+        },
+        "status": "busy",
+        "revision": null,
+        "recoverable": true,
+        "action": "acknowledge",
+        "evidence": "sha256:f27a6e8d649a233f5d158137cbedfdbfea743ef5b08ad36ff1cbdf415546079b",
+        "commitId": "1d0a064b-077c-40e0-a524-7e4cb5542d50",
+        "generation": 2,
+        "candidateRevision": "sha256:f6525bbba047ce927b34c86418d26c788b394e7611ac5c7a770da3f63a624db0"
+      },
+      "archive": "sha256:6401045920c22da70e77b233261b151f5e07b3fe8e894a910a9d8260d46bc8dc",
+      "desktop": {
+        "game": "courtyard",
+        "object": "c011ec70-2026-4113-8113-000000000100",
+        "archive": "6401045920c22da70e77b233261b151f5e07b3fe8e894a910a9d8260d46bc8dc",
+        "actions": [
+          "import",
+          "return-to-previous",
+          "click",
+          "select",
+          "review",
+          "build",
+          "profile",
+          "deferred",
+          "rechecked",
+          "recovered",
+          "loaded",
+          "ordinary",
+          "release"
+        ],
+        "emptySessionLock": true,
+        "authorFiles": 106,
+        "runs": [
+          {
+            "sessionId": "791d1f95-1289-424b-be20-f0738aff1c2c",
+            "buildId": "67a17293-942a-422f-ad34-a183aebc3c1e",
+            "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+            "receipt": "sha256:ad5122364d24e5283409ad115005bcaa185592f7789c92c1d85a73555b5f6bde",
+            "score": 1,
+            "health": 2
+          },
+          {
+            "sessionId": "6aabbfbe-21e0-4f21-80a1-b77ff5bfaef1",
+            "buildId": "67a17293-942a-422f-ad34-a183aebc3c1e",
+            "snapshotId": "sha256:007ca63823c52d0de9af8af0c3a4256bbedbb1ae6809036fe2d61db3e738fc24",
+            "receipt": "sha256:4c238163026f8852b2e254a6f12acf2ff82d489dadaf0e571860c25b43b143db",
+            "score": 0,
+            "health": 3
+          }
+        ],
+        "frozenFiles": 142,
+        "candidateInodeKept": true,
+        "slotUnchangedDuringPlay": true,
+        "exit": 0
+      },
+      "after": {
+        "format": "viento-game-progress-recovery-summary",
+        "schemaVersion": 1,
+        "identity": {
+          "gameId": "c011ec70-2026-4113-8113-000000000001",
+          "assemblyId": "c011ec70-2026-4113-8113-000000000100",
+          "slotId": "courtyard",
+          "contentVersion": 1
+        },
+        "status": "ready",
+        "revision": "sha256:f6525bbba047ce927b34c86418d26c788b394e7611ac5c7a770da3f63a624db0",
+        "recoverable": false,
+        "action": null,
+        "evidence": null,
+        "commitId": null,
+        "generation": null,
+        "candidateRevision": null
+      }
+    }
+  ]
+}

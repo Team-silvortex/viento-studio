@@ -1,0 +1,119 @@
+{
+  "format": "viento-menu-button-author-check",
+  "schemaVersion": 1,
+  "files": {
+    "game-browser.json.gz": {
+      "bytes": 272840,
+      "sha256": "7b770e86ea21706d8eb1e9cb68e6853492af6e55c68fa8639ca7b1bb250118d4",
+      "inputSha256": "14c07424502ee15bd5f02ae48fd04973692ade82ed2781aa47b7106f499ccf23"
+    },
+    "pause-en.png": {
+      "bytes": 66385,
+      "sha256": "cbae655327f5e9cacd1d1bbaf25e7b2b2be8986ec513a32a6b83bbc63329c58c"
+    },
+    "pause-ja.png": {
+      "bytes": 65248,
+      "sha256": "24bf2c6ce06a37b3af53a37c7868ea52366bffffb7fe6ecb01fc6b798d00a018"
+    },
+    "pause-zh-CN.png": {
+      "bytes": 64949,
+      "sha256": "1f7b0331a7048e61f1d83df634b50681c87182944b352040905ef8a00d809fd0"
+    },
+    "menu-browser.json.gz": {
+      "bytes": 21080,
+      "sha256": "e74f45bbad36345d2a0501037cfda044b5f8c63a9f52edbfbc462d368a042985",
+      "inputSha256": "653f0a0fb918ad4fe4eadd3968660d4913f362267f611acc03e1c7f563431aaa"
+    },
+    "input-map.json.gz": {
+      "bytes": 22644,
+      "sha256": "b2e3ee447f63c76b6e8a18cc9708457b4477ffe660b2aa6112c82250cac81f7c",
+      "inputSha256": "5c1f2be59aecc47b04029837274da4b834bd0b4d0e155a77bd6d25b2fd0bd126"
+    },
+    "rename.png": {
+      "bytes": 196352,
+      "sha256": "e9bfd29342e007aa3ef87314464d64e65241c8d33304f55235a8a8b3c930c7ec"
+    },
+    "compare.png": {
+      "bytes": 227057,
+      "sha256": "0797085bae95f9bcb622f19ee309f097ae0e3258b120ac036f80b3e89a477a50"
+    },
+    "game-windows.json.gz": {
+      "bytes": 20176,
+      "sha256": "10352d3537c50ab348bc16c8ac16fd152c5f14edcd4c022c9067e55eb46e6c6a",
+      "inputSha256": "b4b7008e528fdefd15533056f47a6bdc0445c7e685541f6e8ad376959b2202cf"
+    },
+    "menu-windows.json.gz": {
+      "bytes": 7947,
+      "sha256": "5be1d50cbfed0d6cb44b99fb72a6e8ce298e5d2648bd887cf51bb7a1dc198259",
+      "inputSha256": "23552f3ee3de932f40e3e1e9244df11082678ee39004a2724a26abbd33e3836c"
+    },
+    "lese-windows.json.gz": {
+      "bytes": 7933,
+      "sha256": "7d84ddd344dce2446cd2b283d10b80ca27f56da3ad9d365a4e64e8aa017ccc40",
+      "inputSha256": "1feb479ae789b1564b5e9f340e90ea21cf7fae97aac9cc18a31e7ac3c74815e3"
+    }
+  },
+  "runs": [
+    {
+      "project": "game",
+      "name": "original",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 139,
+      "rotationSamples": 44
+    },
+    {
+      "project": "game",
+      "name": "offline",
+      "visits": 7,
+      "stages": 18,
+      "screenshots": 22,
+      "events": 137,
+      "rotationSamples": 43
+    },
+    {
+      "project": "menu",
+      "name": "original",
+      "visits": 5,
+      "stages": 5,
+      "screenshots": 5,
+      "events": 21
+    },
+    {
+      "project": "menu",
+      "name": "offline",
+      "visits": 5,
+      "stages": 5,
+      "screenshots": 5,
+      "events": 21
+    },
+    {
+      "project": "lese",
+      "name": "original",
+      "visits": 5,
+      "stages": 5,
+      "screenshots": 5,
+      "events": 21
+    },
+    {
+      "project": "lese",
+      "name": "offline",
+      "visits": 5,
+      "stages": 5,
+      "screenshots": 5,
+      "events": 21
+    }
+  ],
+  "limitations": [
+    "The input-map run ends at the editor. Window checks use the separately authored menu workspace and its Lese twin.",
+    "Xvfb, software graphics and dummy audio. No physical audio, installation or release test.",
+    "Removed local executable and temporary author paths from the compressed reports. inputSha256 is the digest of the original report."
+  ],
+  "earlierAttempts": [
+    "A missing fixture in a temporary checkout was restored from the repository and the suite was run again with Xvfb.",
+    "The parent review survives a nested draft. A stale assertion confused a disabled Save button with invalidation. A second assertion expected a prior selection to be lost after explicit discard.",
+    "An X11 window disappeared between enumeration and name lookup during offline startup. Read the private display snapshot under a short server grab and release it before waiting. Replayed both pairs.",
+    "An early fixture read raced the HUD registry update and returned world_recovery_required. Wait for camera and HUD save completion before checking published data. Recreated the game from a blank template."
+  ]
+}

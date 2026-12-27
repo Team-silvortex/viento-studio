@@ -1,5 +1,5 @@
 import { t } from '../i18n/index.js';
-import { isMediaValue, mediaUrl, splitMediaText } from '../../scripts/lib/media-format.mjs';
+import { isMediaValue, mediaUrl, splitMediaText } from '../../engine/media-format.mjs';
 
 export function renderMedia(media) {
   const figure = document.createElement('figure');

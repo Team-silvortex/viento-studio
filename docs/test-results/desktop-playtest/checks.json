@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-27",
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1417,
+    "bytes": 15196801,
+    "manifestSha256": "29b2c26d5e6adbb3c7037c726fe731b821e5c7afe19f5b10e07250c340c9b2cb",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "hostSha256": "edf5b95fd0296188fdf7616aeae708fd4680bde3222c55b22c44bbd069e05508",
+  "sourceChanges": {
+    "scripts/tests/desktop-playtest-smoke.mjs": {
+      "before": null,
+      "after": "35c76fda39597a5688ea45de5d5974922fe0a2b679a3d9bf14fd821bccc19fd9"
+    },
+    "scripts/tests/helpers/desktop-game.mjs": {
+      "before": "a0430cb27513ee503fb320c2f52d1a0bd5e3776bd6de212ce343cdcf2801d547",
+      "after": "f507abbb9d60a80c636990050ce825edb400de8bf8823878a543234f3ef6ed90"
+    },
+    "scripts/tests/helpers/desktop_player_ui.py": {
+      "before": "7e25c69fba6495ffa5abf8fe5a454306077ce266d58e31bdff38155e70be9bd1",
+      "after": "49868712bc6de0c4f2a64b7c6ea159a4d8f4824ee56d28372307ef87fd60a6fb"
+    },
+    "scripts/tests/helpers/desktop_playtest.py": {
+      "before": null,
+      "after": "75ebad2608f711f6845ab605c41cb9069308c0f12e3da27b60f75dcb7b6c296c"
+    }
+  },
+  "runsSha256": "ed020d92a4ae0ee39b0b8cf3c60c3f1f60f708d7a737646667abf6e91e0bb0f2",
+  "sessions": {
+    "crossing-30": {
+      "wall": 34,
+      "played": 34,
+      "counts": [
+        11,
+        30,
+        26,
+        0
+      ],
+      "cycles": 5,
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "retention": {
+        "limit": 16,
+        "total": 36,
+        "retained": 16,
+        "dropped": 20
+      }
+    },
+    "courtyard-30": {
+      "wall": 35,
+      "played": 32,
+      "counts": [
+        15,
+        13,
+        29,
+        0
+      ],
+      "cycles": 13,
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "retention": {
+        "limit": 16,
+        "total": 37,
+        "retained": 16,
+        "dropped": 21
+      }
+    },
+    "crossing-1800": {
+      "wall": 1803,
+      "played": 1803,
+      "counts": [
+        1269,
+        3804,
+        3171,
+        0
+      ],
+      "cycles": 634,
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "retention": {
+        "limit": 16,
+        "total": 1799,
+        "retained": 16,
+        "dropped": 1783
+      }
+    },
+    "courtyard-1800": {
+      "wall": 1806,
+      "played": 1801,
+      "counts": [
+        838,
+        836,
+        1675,
+        0
+      ],
+      "cycles": 836,
+      "pending": {
+        "deliveries": 0,
+        "completions": 0,
+        "audio": 0,
+        "animation": 0
+      },
+      "retention": {
+        "limit": 16,
+        "total": 1805,
+        "retained": 16,
+        "dropped": 1789
+      }
+    }
+  }
+}

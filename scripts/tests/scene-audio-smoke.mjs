@@ -1,5 +1,6 @@
 // Real ordinary-editor audio changes, Godot execution and relocated delivery.
 // Only copied example author files and a fresh evidence directory are written.
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -25,7 +26,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],jobs:[]
  'Godot runs bounded headless logic with three audio commands. This browser workflow makes no speaker or audible-output claim; native PCM mixer capture is verified separately.',
  'Generated project ZIP is downloaded by Chrome, independently verified, extracted and run at a new path. It is source-engineering delivery, not a standalone game executable.'
 ]};
-const sources=['crates/viento-studio-core/src/scene_audio.rs','crates/viento-studio-core/src/lib.rs','engine/studio-core.mjs','engine/studio-core.wasm','engine/scene-audio-core.mjs','engine/scene-audio.mjs','engine/scene-audio-edit.mjs','engine/scene-audio-events.mjs','engine/backend-capabilities.mjs','engine/project-build-contract.mjs','engine/studio-modules.mjs','scripts/adapters/node-build-snapshot.mjs','scripts/adapters/node-project-build.mjs','scripts/backends/godot4-audio.mjs','scripts/backends/godot4/audio-runtime.gd','scripts/backends/godot4-adapter.mjs','web/modules/app-scene-audio.js','web/scene-audio.css','web/modules/app-scene-audio-source.js','web/modules/app-studio-system.js','web/modules/app-runtime.js','web/modules/app-project-build.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-audio-smoke.mjs'];
+const sources=['crates/viento-studio-core/src/scene_audio.rs','crates/viento-studio-core/src/lib.rs','engine/studio-core.mjs','engine/studio-core.wasm','engine/scene-audio-core.mjs','engine/scene-audio.mjs','engine/scene-audio-edit.mjs','engine/scene-audio-events.mjs','engine/backend-capabilities.mjs','engine/project-build-contract.mjs','engine/studio-modules.mjs',...buildSnapshotFiles,'scripts/adapters/node-project-build.mjs','scripts/backends/godot4-audio.mjs','scripts/backends/godot4/audio-runtime.gd','scripts/backends/godot4-adapter.mjs','web/modules/app-scene-audio.js','web/scene-audio.css','web/modules/app-scene-audio-source.js','web/modules/app-studio-system.js','web/modules/app-runtime.js','web/modules/app-project-build.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-audio-smoke.mjs'];
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};report.tool={sha256:buildHash(await fs.readFile(tool))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};

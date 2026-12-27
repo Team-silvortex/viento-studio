@@ -1,7 +1,7 @@
 // One saved scene identity directory. No resource bytes, runtime, build plan or
 // author transaction is needed to select or repair an animation target.
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureSceneAnimationTargetDirectory } from '../../engine/scene-animation-targets.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
@@ -29,11 +29,11 @@ function requestScene(input) {
     return descriptor.value;
   } catch { fail('invalid'); }
 }
-export function createSceneAnimationTargetsService(root) {
+export function createSceneAnimationTargetsService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sceneObjectId = requestScene(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

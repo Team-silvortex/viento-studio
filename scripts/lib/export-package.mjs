@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import yazl from 'yazl';
+import { PLAYER_FORMAT, PLAYER_PROFILE } from '../../engine/standalone-player.mjs';
 import { portablePath, readWorkspace, readRegistry, resolveAssetRoot, walkFiles, assertPortableFileTree } from './workspace.mjs';
 import { workspacePaths, resolveDocumentDefinition } from './project-layout.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
@@ -330,8 +331,10 @@ export async function writeExportZip(plan, output, signal) {
         zip.addBuffer(entry.buffer, entry.path);
         continue;
       }
-      zip.addReadStreamLazy(entry.path, { size: entry.stat.size, mtime: entry.stat.mtime, mode: 0o100644,
-        compress: /\.(md|txt|json|ya?ml)$/i.test(entry.path) }, (callback) => {
+      const player = plan.archiveManifest.format === PLAYER_FORMAT;
+      zip.addReadStreamLazy(entry.path, { size: entry.stat.size, mtime: entry.stat.mtime,
+        mode: player && entry.path === PLAYER_PROFILE.executable ? 0o100755 : 0o100644,
+        compress: player || /\.(md|txt|json|ya?ml)$/i.test(entry.path) }, (callback) => {
         track((async () => {
           stopped.signal.throwIfAborted();
           const file = await resolveContainedPath(entry.base, path.join(entry.base, entry.relative));
@@ -367,7 +370,7 @@ export async function writeExportZip(plan, output, signal) {
         })().catch(callback));
       });
     }
-    zip.addReadStreamLazy('manifest.json', (callback) => {
+    zip.addReadStreamLazy('manifest.json', plan.archiveManifest.format === PLAYER_FORMAT ? { mode: 0o100644 } : {}, (callback) => {
       track((async () => {
         stopped.signal.throwIfAborted();
         await plan.validateSnapshot(stopped.signal);

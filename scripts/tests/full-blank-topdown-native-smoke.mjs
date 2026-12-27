@@ -4,6 +4,7 @@ import '../adapters/node-studio-core.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { verifyCrystalRotations } from './helpers/verify-crystal-rotations.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +38,7 @@ async function inventory(root) {
   }
   return Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
 }
-const sourceNames = ['scripts/tests/full-blank-topdown-native-smoke.mjs', 'scripts/tests/helpers/full-blank-topdown-keyboard.py',
+const sourceNames = ['scripts/tests/helpers/verify-crystal-rotations.mjs', 'scripts/tests/full-blank-topdown-native-smoke.mjs', 'scripts/tests/helpers/full-blank-topdown-keyboard.py',
   'scripts/tests/helpers/topdown-flow-observer.gd', 'scripts/backends/godot4-adapter.mjs', 'scripts/backends/godot4/project-runtime.gd',
   'scripts/backends/godot4/retry-project-runtime.gd', 'scripts/backends/godot4/restart-project-runtime.gd',
   'scripts/backends/godot4/project-pause-runtime.gd', 'scripts/backends/godot4/project-pause-input.gd',
@@ -50,6 +51,20 @@ const registry = await readRegistry(source), byPath = sourcePath => {
 const read = async sourcePath => ({ record: byPath(sourcePath), value: JSON.parse((await fs.readFile(path.join(source, sourcePath), 'utf8')).replace(/^\uFEFF/, '')) });
 const assembly = await read('documents/projects/game.json');
 assert.equal(assembly.value.format, 'viento-project-assembly');
+const restartKey = process.env.VIENTO_TOPDOWN_RESTART_KEY ?? 'KeyR';
+assert.ok(['KeyR', 'KeyT'].includes(restartKey));
+const mapVariant = process.env.VIENTO_TOPDOWN_MAP_VARIANT ?? 'original';
+assert.ok(['original','alternate'].includes(mapVariant));
+const originalMap = await read('documents/inputs/keyboard.json');
+const keyboardMap = mapVariant === 'alternate' ? await read('documents/inputs/alternate.json') : originalMap;
+if (mapVariant === 'alternate') {
+  assert.equal(restartKey, 'KeyT');
+  assert.notEqual(assembly.value.inputMapId, originalMap.record.id);
+  assert.deepEqual(originalMap.value.actions, [{ name:'pause', keys:['KeyP'] },{ name:'restart_game', keys:['KeyR'] }]);
+  assert.deepEqual(keyboardMap.value.actions, [{ name:'pause', keys:['KeyP'] },{ name:'restart_game', keys:['KeyT'] }]);
+}
+assert.equal(assembly.value.inputMapId, keyboardMap.record.id);
+assert.deepEqual(keyboardMap.value.actions.filter(row => row.name === 'restart_game'), [{ name: 'restart_game', keys: [restartKey] }]);
 const scenes = Object.fromEntries(await Promise.all(['start', 'level', 'win', 'fail'].map(async name => [name, await read(`documents/scenes/${name}.json`)])));
 assert.deepEqual([...assembly.value.sceneIds].sort(), Object.values(scenes).map(row => row.record.id).sort());
 assert.equal(assembly.value.entrySceneId, scenes.start.record.id);
@@ -60,6 +75,14 @@ const identities = Object.fromEntries([...Object.entries(scenes).map(([name, sce
   ...level.actors.map((actor, index) => [301 + index, actor.instanceId])]);
 assert.equal(new Set(Object.values(identities)).size, 15, 'All scene and actor identities are distinct.');
 level.actors.forEach((actor, index) => assert.deepEqual(actor.position, positions[index], `Authored actor ${index} uses the declared reference route position.`));
+const animation = await read('documents/animations/crystals.json');
+assert.equal(animation.value.sceneObjectId, scenes.level.record.id);
+assert.equal(animation.value.durationSeconds, 2);
+assert.equal(animation.value.loop, true);
+assert.deepEqual(animation.value.tracks.map(({ id, ...track }) => track), [302, 303, 304].map(number => ({
+  instanceId: identities[number], property: 'rotation2d', interpolation: 'linear',
+  keyframes: [{ atSeconds: 0, value: 0 }, { atSeconds: 2, value: 360 }],
+})));
 const levelBehavior = await read('documents/behaviors/level.json');
 assert.equal(levelBehavior.value.sceneObjectId, scenes.level.record.id);
 const bindings = levelBehavior.value.bindings;
@@ -80,7 +103,7 @@ const eventAudio = Object.fromEntries(['game.collect', 'game.hazard'].map(name =
 }));
 const winPlayCues = winAudio.value.cues.filter(cue => cue.action === 'play'); assert.ok(winPlayCues.length > 0, 'Victory audio has an explicitly authored play cue.');
 for (const cue of winPlayCues) assert.ok(winAudio.value.tracks.some(track => track.id === cue.trackId), 'Victory cue belongs to a saved win track.');
-const contract = { assemblyId: assembly.record.id, assemblyTitle: assembly.value.title, identities, positions,
+const contract = { restartKey, mapVariant, inputMapId: keyboardMap.record.id, originalMapId: originalMap.record.id, assemblyId: assembly.record.id, assemblyTitle: assembly.value.title, identities, positions,
   start: scenes.start.record.id, game: scenes.level.record.id, win: scenes.win.record.id, fail: scenes.fail.record.id,
   eventAudio, winPlayCues, initialState: { score: 0, health: 3, door_open: false }, expectedVisits: [30, 31, 31, 32, 31, 33, 31].map(number => identities[number]),
   authorProvenance: 'External UI browser receipt must establish blank initialization and ordinary authoring; this driver only reads the retained root.' };
@@ -132,11 +155,18 @@ async function runWindow(directory, name, startMode) {
     for (const phase of ['waiting-for-release', 'running', 'paused']) assert.ok(pauseFrames.some(frame => frame.phase === phase), phase);
     assert.ok(pauseFrames.every((frame, index) => frame.sequence === index + 1));
     const keyboard = JSON.parse(await fs.readFile(path.join(target, 'keyboard.json')));
+    const rotation = verifyCrystalRotations(keyboard.samples, contract);
+    assert.equal(keyboard.flow.restartKey, restartKey);
+    if (restartKey === 'KeyT') {
+      assert.ok(keyboard.stages.some(stage => stage.label === 'former-restart-key-inactive' && stage.sample.visit === 2));
+      assert.deepEqual(keyboard.actions.filter(row => ['0x72', '0x74'].includes(row.symbol)).map(row => [row.symbol, row.down]),
+        [['0x72', true], ['0x72', false], ['0x74', true], ['0x74', false]]);
+    }
     for (const label of stageLabels) assert.ok(keyboard.stages.some(stage => stage.label === label), `Recorded stage ${label}`);
     const captures = Object.fromEntries(await Promise.all((await fs.readdir(path.join(target, 'frames'))).filter(file => file.endsWith('.png')).map(async file => [file, hash(await fs.readFile(path.join(target, 'frames', file)))])));
     assert.ok(Object.keys(captures).length >= 10, 'Capture scene visits and pause transitions.');
     for (const [file, bytes] of generated.files) assert.deepEqual(await fs.readFile(path.join(directory, file)), bytes, `Generated bytes remain exact: ${file}`);
-    const result = { name, ok: true, startMode, visits: visits.length, stages: keyboard.stages.length, events: received.events.length, acceptedAudio, pauseFrames: pauseFrames.length, screenshots: Object.keys(captures).length };
+    const result = { name, ok: true, startMode, restartKey, rotation, visits: visits.length, stages: keyboard.stages.length, events: received.events.length, acceptedAudio, pauseFrames: pauseFrames.length, screenshots: Object.keys(captures).length };
     await fs.writeFile(path.join(target, 'verification.json'), JSON.stringify({ ...result, flow, events: received.events, pauseFrames, captures }, null, 2) + '\n'); results.push(result);
   } finally {
     for (const file of [observerName + '.gd', observerName + '.gd.uid', observerName + '.tscn', 'topdown-flow.json']) await fs.rm(path.join(directory, file), { force: true });
@@ -176,7 +206,7 @@ try {
     generatedFiles: Object.fromEntries([...generated.files].map(([file, bytes]) => [file, hash(bytes)])),
     observerSource: { source: 'scripts/tests/helpers/topdown-flow-observer.gd', sha256: hash(originalObserver), transformation: 'Only extends selects generated outer runtime; independent monitor only observes.' },
     offline: { stagedAuthorAndBuildUnavailable: true, retainedBrowserAuthorUnmodified: true, zip: { bytes: (await fs.stat(zip)).size, sha256: hash(await fs.readFile(zip)), verified } },
-    limitations: ['Real Godot/Xvfb/Mesa with XTest keyboard/mouse/focus, not physical GPU/device or installed Studio.',
+    limitations: ['Real Godot/Xvfb/Mesa with Dummy audio and XTest keyboard/mouse/focus, not physical GPU/device or installed Studio.',
       'The input retained UI author root remains available and byte-exact. The separately staged author and original generated-build paths are unavailable for relocated execution; the ZIP is a Godot source project, not standalone engine-free distribution.',
       'Caller browser evidence must establish official-blank ordinary authoring. A reference-copy preflight of this driver cannot establish blank-project provenance.',
       'Gameplay routes cover collection, real door collision/opening, damage/outcomes, pause/focus/release, same-scene restart, both menu retries and admitted collect/hazard/victory audio play requests; these commands do not prove physical speaker output. This is not sustained-play, cross-launch progress or broader backend/platform acceptance.'] }, null, 2) + '\n');

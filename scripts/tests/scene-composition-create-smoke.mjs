@@ -1,5 +1,6 @@
 // Blank project -> GUI OC -> GUI game projection -> new recipe draft -> ordinary save -> Scene2D -> Godot.
 // This acceptance owns only a disposable workspace and a fresh evidence directory.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -29,11 +30,11 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'Only an empty org.viento.blank workspace is assembled before launch; the OC, compatible game projection, recipe and independent Scene2D are created through their actual GUI. Library project creation is not exercised.',
   'Godot verifies built project and headless actor logic. Media import, authored behaviors, ZIP delivery, rendered gameplay and standalone executables retain their separate acceptance evidence.',
 ] };
-const sources = ['engine/scene-composition-create.mjs', 'engine/scene-composition.mjs', 'engine/scene-composition-materialize.mjs',
+const sources = editorHostInputs(['engine/scene-composition-create.mjs', 'engine/scene-composition.mjs', 'engine/scene-composition-materialize.mjs',
   'web/modules/document-type-choices.js', 'web/modules/app-scene-composition-create.js', 'web/scene-composition-create.css', 'web/modules/app-runtime.js', 'web/modules/app-project-build.js',
   'web/modules/app-studio-system.js', 'engine/studio-modules.mjs', 'web/modules/app-object-projection.js', 'web/modules/app-world-browser.js',
   'scripts/lib/scene-composition-create-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
-  'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/helpers/projection-choice.mjs', 'scripts/tests/scene-composition-create-smoke.mjs'];
+  'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/tests/helpers/projection-choice.mjs', 'scripts/tests/scene-composition-create-smoke.mjs']);
 const cleanups = [], fixture = { after: cleanup => cleanups.push(cleanup) }, json = value => JSON.stringify(value, null, 2) + '\n';
 const wait = async (check, label, budget = 45000) => { for (let elapsed = 0; elapsed < budget; elapsed += 100) { if (await check()) return; await delay(100); } throw Error('Timed out: ' + label); };
 async function authorTree(root) {

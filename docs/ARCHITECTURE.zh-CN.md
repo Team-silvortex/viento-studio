@@ -156,17 +156,17 @@ Node 语义命令与旧文档保存共享登记锁。多记录发布先保存意
 
 ## LeseLang 控制 Studio
 
-`engine/leselang-control.mjs` 声明十六个类型化宿主操作、源码／参数边界和 opaque 提案 ID；独立控制清单分类 **13 个只读、1 个纯计算与 2 个提案**，列明副作用与当前不可用原因。`scripts/lib/leselang-service.mjs` 持有冻结保存态、领域回调、当前 grants 和有期限的提案记录；目录中的 `runtime` 与 `control` 只用于发现能力，实际派发仍检查授权和来源。
+`engine/leselang-control.mjs` 的 World 目录有 32 个操作，含 23 个读取、6 个纯参数编辑与 3 个提案。任务目录有 9 个读取操作，包括持续试玩状态。各目录独立授权。宿主在派发前检查保存态来源、修订、权限和端口可用性。
 
 服务通过可信 `runtime.describe()`／`runtime.createHost(options)` 端口使用执行器；默认 `scripts/lib/leselang-runtime.mjs` 封装本机工具发现、绝对路径和 worker v4 检查，再调用官方 Node SDK。当前仍以 `lese.operations`／worker v4 执行编译和 `poll → authorize → dispatch → accept`；请求不能注入执行器或指定本机可执行程序。Web 只持有程序草稿与审阅手势，没有模型调用或 Lese WASM 运行。原生 worker v4 是默认适配器的局部约束，通用运行器描述可不携带载体协议版本；控制服务仍含 Node 依赖，尚不能原样移到浏览器。
 
-当前只有字段修改与首次行为创建两条完整控制纵切。World 其他命令、资源／关系目录、已有行为编辑、组装、构建／运行任务与导出尚未全量映射，见[实际覆盖](LESELANG_CONTROL.md#当前覆盖与控制缺口)。后续 AI 对话与授权控制会话复用同一领域入口，按完整作者任务补接线；模型提供方、运行器、领域规则与渲染分开，避免将界面控制器或当前 HTTP 组织变成未来 ns-nova 的固定依赖。
+字段修改、首次行为创建与首次物理创建均沿现有领域服务预览和发布。源码格式化只填入可审阅草稿，外部换版后拒绝旧审阅。任务检查不授予启动和停止权限。详见[当前覆盖范围](LESELANG_CONTROL.md#coverage-and-control-gaps)。
 
-读取及纯参数填入使用 `studio.world.read`，字段提案使用 `studio.property.propose`，首次行为创建使用独立 `studio.behavior.propose`。目录复用已有动画／行为创建服务，纯 fill 复用同一 String 词元规则；写入只调用既有 `property.set` 或 `behavior.create` preview，行为提案审阅完整正文与两项逻辑变更后沿原三文件事务保存。一程序最多暂存一项提案；干净 worker 退出、SDK 单次验证和保存态修订复查全部通过后才发布。每服务最多16项、发布后5分钟失效。应用只接收 ID，在普通 World 发布前消费；失联、取消或坏回执返回 unknown，不自动重试、不回滚已提交写入。游戏行为、构建和原生 Nuis 执行沿各自接口继续演进。
+读取和参数操作使用 `studio.world.read`。字段、首次行为和首次物理提案分别检查 `studio.property.propose`、`studio.behavior.propose` 和 `studio.physics2d.propose`。每个程序最多暂存一项提案，worker 正常退出、SDK 单次验证及保存态复查通过后才发布。服务最多保留 16 项，5 分钟后失效。应用前消费提案 ID。结果未知时先核实保存态，不自动重试。
 
-固定上游 SHA 为 `1122a926b1aa80973dc526dc17180d39ff1fa577`。`scripts/vendor/leselang/` 保留 MIT 许可、官方 TypeScript 构建产生的27个运行JS模块及输入／输出摘要，无新增 npm 运行依赖。原生 worker 需显式准备到应用缓存；默认工具发现只检查文件和执行权限，不下载、不编译。准备器以已安装的 `cargo +stable --locked --offline` 覆盖上游 Rust1.98 pin，本机Rust1.95验证另留工具receipt。
+[LeseLang 0.5.1](https://github.com/Team-silvortex/leselang/blob/7e864cd7b05cdbe26a2fa516f19ab72f2d561539/project/version.json) 的 SDK 和原生 worker 固定在 `8452f423459db66140f47a055ff5073d23055693`。桥接包保留 39 个原样 JavaScript 模块、MIT 许可与摘要。工具按修订安装在应用缓存，发现工具时不下载、不编译。默认目录下的 worker 使用编译诊断 v2，手动指定的执行器沿用原请求。
 
-工作台模块 `org.viento.leselang-control` 提供 `workbench.leselang`，依赖文档与World，仍为 boot-only 装配。模块、宿主领域端口、运行器和当前写入策略分别判断。上游 LeseLang 0.2.4 的 WASM 执行采用 `javascript.registered`／start 3 与 JSPI，与本项目固定 profile／worker 不同；当前运行器分离只建立适配边界，未升级 SDK 或接通浏览器执行。完整操作、CLI、缓存及失败边界见[Lese控制指南](LESELANG_CONTROL.md)。
+工作台模块 `org.viento.leselang-control` 提供 `workbench.leselang`，依赖文档与 World。模块、领域端口、运行器和写入策略分别判断。SDK 中的 WebAssembly 传输入口服务于注册任务，Studio 尚未在浏览器中执行 Lese。详见[Lese 控制指南](LESELANG_CONTROL.zh-CN.md)。
 
 ## 构建与运行
 

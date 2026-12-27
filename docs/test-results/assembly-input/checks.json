@@ -1,0 +1,84 @@
+{
+  "format": "viento-assembly-input-check",
+  "schemaVersion": 1,
+  "files": {
+    "form-0.png": {
+      "bytes": 209497,
+      "sha256": "b365dd6011a7840ceb0c49ff0732a4d2a0d6f508b21c64200b317400c1d58edf"
+    },
+    "form-1.png": {
+      "bytes": 204859,
+      "sha256": "3078b008b7d74b48f02ee8f4c75122fdbe340aa408d388a81e42377d63b5edf7"
+    },
+    "form-2.png": {
+      "bytes": 209045,
+      "sha256": "542d8d71127b876127751f4d60244a04ab38b7427a0c49d37f33006d83fa0525"
+    },
+    "lese-0.png": {
+      "bytes": 282176,
+      "sha256": "b8df9859dd902cdded4406aa68915fece9dd1dda361ff07eedaa526378cc033c"
+    },
+    "lese-1.png": {
+      "bytes": 261418,
+      "sha256": "b0bb6c3da9e24dc6880b9b0ce1082db0e63f4f4510b2fb5265e00a4862342c4e"
+    },
+    "unlink-ja.png": {
+      "bytes": 88585,
+      "sha256": "0428985e5b875df06003e35ddd39a16e29fb04eb12f1e23efd378e183c6b8d4b"
+    },
+    "unlink-zh-CN.png": {
+      "bytes": 88338,
+      "sha256": "d87f5f3c924ad966308f2c7fe5a17e9eb692b4808c19c88a761d908e1ea69e82"
+    },
+    "unlink-en.png": {
+      "bytes": 86431,
+      "sha256": "a216144375cb3b11c40be3e7e4ae059926859d54195bb10fe3f00ef5d178a3a1"
+    },
+    "lese-2.png": {
+      "bytes": 245739,
+      "sha256": "ab34c97df35e1541d55586e692d7df996d7d6714fd90dbf7ccd01b5f41337374"
+    },
+    "lese-conflict.png": {
+      "bytes": 179415,
+      "sha256": "f9e77e2567ae58b724ba243aa42b612204638ad0a4a50c524fa8717d9415e468"
+    },
+    "browser.json.gz": {
+      "bytes": 8248,
+      "sha256": "8253fef9757da43142c8e53b915ec6539186e144009ce717ff23c6edb6a9abea",
+      "inputSha256": "3aa9108e1a644d2272a69be90fb55b3adbd6079276c9fd3b1114a520eb8a833a"
+    }
+  },
+  "edits": [
+    {
+      "previous": "fac97fa4-1910-4bfe-94d3-eb462d18e15e",
+      "next": "f1f9ef35-7479-457b-a7a4-4256f2401a39",
+      "before": "42b67577a49f57d65c4e6fafb0540b25709029d89a66ae360d1be0bb25140e80",
+      "after": "6eb044455eb94769ba355fe075844c75b17a9cf63a3632bae83753d73c3ed8e5"
+    },
+    {
+      "previous": "f1f9ef35-7479-457b-a7a4-4256f2401a39",
+      "next": null,
+      "before": "6eb044455eb94769ba355fe075844c75b17a9cf63a3632bae83753d73c3ed8e5",
+      "after": "b0772327c14ba6c6977ff9d49a83e4520277cba94507a0b4925069ceab67122f"
+    },
+    {
+      "previous": null,
+      "next": "fac97fa4-1910-4bfe-94d3-eb462d18e15e",
+      "before": "b0772327c14ba6c6977ff9d49a83e4520277cba94507a0b4925069ceab67122f",
+      "after": "42b67577a49f57d65c4e6fafb0540b25709029d89a66ae360d1be0bb25140e80"
+    }
+  ],
+  "conflict": {
+    "original": "691b5e7ec23383f82068b3b6f88f0d3beaad8796d6a1f5ca0ce9c17f8dcc0b74",
+    "external": "91b7ef6cd6bbd4b14ed12d966c055342d1e4977c1bc9ab29f77507c75ddb041c",
+    "kept": "91b7ef6cd6bbd4b14ed12d966c055342d1e4977c1bc9ab29f77507c75ddb041c",
+    "status": "The project changed. This proposal was not saved. Refresh the catalog and review again.",
+    "diagnostic": "Lese failed (409: Saved World changed; reload and run again.)"
+  },
+  "authorFiles": 86,
+  "limitations": [
+    "Chrome and the Linux source editor, using two independent copies of a saved game.",
+    "The final alternate layout matched the original input at all 86 files. A later conflict test ran only on the temporary working copy after the final export.",
+    "No new build or installed editor claim. See the prior creation and key replacement checks for independent Godot windows."
+  ]
+}

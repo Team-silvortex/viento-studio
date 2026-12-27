@@ -1,25 +1,44 @@
-const encoder = new TextEncoder();
 const JSON_LIMIT = 128 * 1024;
 const JSON_NODE_LIMIT = 8192;
+const CATALOG_LIMIT = 256 * 1024;
 export function fault(message) { throw new Error(message); }
-export function boundedText(value, limit, label, nonempty = false) {
-    if (typeof value !== "string" || (nonempty && value.trim().length === 0) || value.length > limit) {
-        return fault(`invalid_${label}`);
-    }
-    // Isolated UTF-16 surrogates do not round-trip as Rust UTF-8 strings.
-    for (let index = 0; index < value.length; index += 1) {
-        const unit = value.charCodeAt(index);
-        if (unit >= 0xd800 && unit <= 0xdbff) {
-            const next = value.charCodeAt(++index);
-            if (!(next >= 0xdc00 && next <= 0xdfff))
-                fault(`invalid_${label}`);
-        }
-        else if (unit >= 0xdc00 && unit <= 0xdfff) {
-            fault(`invalid_${label}`);
-        }
-    }
-    if (encoder.encode(value).length > limit)
+/** Validate every scalar while counting bytes, including both halves of surrogate pairs. */
+export function textBytes(value, limit, label) {
+    if (value.length > limit)
         fault(`invalid_${label}`);
+    const bytes = utf8Size(value);
+    if (!Number.isFinite(bytes) || bytes > limit)
+        fault(`invalid_${label}`);
+    return bytes;
+}
+// An isolated surrogate cannot round-trip as a Rust UTF-8 string.
+function utf8Size(value) {
+    let bytes = 0;
+    for (let index = 0; index < value.length; index++) {
+        const unit = value.charCodeAt(index);
+        if (unit < 0x80)
+            bytes++;
+        else if (unit < 0x800)
+            bytes += 2;
+        else if (unit < 0xd800 || unit > 0xdfff)
+            bytes += 3;
+        else {
+            const next = value.charCodeAt(++index);
+            if (unit > 0xdbff || !(next >= 0xdc00 && next <= 0xdfff))
+                return Infinity;
+            bytes += 4;
+        }
+    }
+    return bytes;
+}
+/** UTF-8 uses at most three bytes per UTF-16 unit of already validated text. */
+export function fitsUtf8(value, limit) {
+    return value.length <= limit && (value.length * 3 <= limit || utf8Size(value) <= limit);
+}
+export function boundedText(value, limit, label, nonempty = false) {
+    if (typeof value !== "string" || (nonempty && value.trim().length === 0))
+        fault(`invalid_${label}`);
+    textBytes(value, limit, label);
     return value;
 }
 export function fields(value, expected) {
@@ -41,40 +60,72 @@ export function fields(value, expected) {
     }
     return result;
 }
+// Only our own detached plans have fully validated, frozen arguments. A frozen
+// provider object can still have accessors or refer to mutable arguments.
+const ownedPlans = new WeakSet();
+function ownPlan(plan) {
+    ownedPlans.add(plan);
+    return Object.freeze(plan);
+}
+function identifier(value) {
+    return typeof value === "string" && value.length <= 64 && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(value)
+        && !["fn", "true", "false", "none", "body"].includes(value) && !value.startsWith("_lese_");
+}
+function checkNames(names, named) {
+    if (names.length > (named ? 8 : 1) || names.some(name => !identifier(name)))
+        fault("invalid_plan_arguments");
+}
+// fields() has already detached these data properties into a null-prototype record.
+function freezeArguments(values, names, named) {
+    let bytes = 0;
+    for (const name of names) {
+        const value = values[name];
+        if (typeof value !== "string")
+            fault("invalid_plan_text");
+        bytes += textBytes(value, 4096, "plan_text");
+        if (named && value.includes("\0"))
+            fault("invalid_plan_text");
+    }
+    if (named && bytes > 16 * 1024)
+        fault("invalid_plan_arguments");
+    return Object.freeze(values);
+}
+/** Capture only static task data. Every invocation owns a new plan and arguments. */
+export function prepareNamedPlan(task, summary, source, inputs) {
+    if (!identifier(task))
+        fault("invalid_plan_task");
+    boundedText(summary, 1024, "plan_summary", true);
+    boundedText(source, 16 * 1024, "plan_source", true);
+    const names = [...inputs];
+    checkNames(names, true);
+    return (args) => ownPlan({
+        summary, source, task, inputMode: "named_strings",
+        arguments: freezeArguments(fields(args, names), names, true),
+    });
+}
 export function proposal(value) {
+    if (ownedPlans.has(value))
+        return value;
     const plan = fields(value);
     const expected = ["summary", "source", "arguments", "task", "inputMode"];
     if (["summary", "source", "arguments"].some((key) => !(key in plan)) ||
         Object.keys(plan).some((key) => !expected.includes(key)))
         fault("invalid_agent_record");
-    const identifier = (value) => typeof value === "string"
-        && value.length <= 64 && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(value)
-        && !["fn", "true", "false", "none", "body"].includes(value) && !value.startsWith("_lese_");
     if ("task" in plan && !identifier(plan.task))
         fault("invalid_plan_task");
     if ("inputMode" in plan && plan.inputMode !== "named_strings")
         fault("invalid_plan_input_mode");
     const named = plan.inputMode === "named_strings";
     const arguments_ = fields(plan.arguments);
-    const entries = Object.entries(arguments_);
-    if (entries.length > (named ? 8 : 1) || entries.some(([name]) => !identifier(name)))
-        fault("invalid_plan_arguments");
-    const owned = Object.create(null);
-    let bytes = 0;
-    for (const [name, value] of entries) {
-        owned[name] = boundedText(value, 4096, "plan_text");
-        bytes += encoder.encode(owned[name]).length;
-        if (named && owned[name].includes("\0"))
-            fault("invalid_plan_text");
-    }
-    if (named && bytes > 16 * 1024)
-        fault("invalid_plan_arguments");
-    return Object.freeze({
+    const names = Object.keys(arguments_);
+    checkNames(names, named);
+    const owned = freezeArguments(arguments_, names, named);
+    return ownPlan({
         summary: boundedText(plan.summary, 1024, "plan_summary", true),
         source: boundedText(plan.source, 16 * 1024, "plan_source", true),
         ...("task" in plan ? { task: plan.task } : {}),
         ...(named ? { inputMode: "named_strings" } : {}),
-        arguments: Object.freeze(owned),
+        arguments: owned,
     });
 }
 /** Own and freeze bounded JSON, rejecting coercions, accessors and cycles. */
@@ -84,14 +135,13 @@ export function json(value, label, limit = JSON_LIMIT) {
     if (typeof value === "string")
         return boundedText(value, limit, label);
     let nodes = 0;
-    let textBytes = 0;
+    let totalBytes = 0;
     const seen = new Set();
     function string(value) {
-        const checked = boundedText(value, limit, label);
-        textBytes += encoder.encode(checked).length;
-        if (textBytes > limit)
+        totalBytes += textBytes(value, limit, label);
+        if (totalBytes > limit)
             fault(`oversized_${label}`);
-        return checked;
+        return value;
     }
     function copy(value, depth) {
         if (++nodes > JSON_NODE_LIMIT || depth > 32)
@@ -132,9 +182,47 @@ export function json(value, label, limit = JSON_LIMIT) {
         }
     }
     const result = copy(value, 0);
-    if (encoder.encode(JSON.stringify(result)).length > limit)
+    if (!fitsUtf8(JSON.stringify(result), limit))
         fault(`oversized_${label}`);
     return result;
+}
+// The public description keeps its original shape. Only an SDK-owned static
+// description can share its detached, bounded JSON across provider calls.
+const fixedCatalogs = new WeakMap();
+export function pinCatalog(description) {
+    fixedCatalogs.set(description, json(description, "catalog", CATALOG_LIMIT));
+    return description;
+}
+export function readCatalog(description) {
+    return fixedCatalogs.get(description) ?? json(description, "catalog", CATALOG_LIMIT);
+}
+const isJsonArray = Array.isArray;
+/** Compare values already owned by json(), including field order and signed zero. */
+export function sameJson(left, right) {
+    if (Object.is(left, right))
+        return true;
+    if (left === null || right === null || typeof left !== "object" || typeof right !== "object")
+        return false;
+    if (isJsonArray(left)) {
+        if (!isJsonArray(right) || left.length !== right.length)
+            return false;
+        for (let i = 0; i < left.length; i++) {
+            if (!sameJson(left[i], right[i]))
+                return false;
+        }
+        return true;
+    }
+    if (isJsonArray(right))
+        return false;
+    const keys = Object.keys(left), other = Object.keys(right);
+    if (keys.length !== other.length)
+        return false;
+    for (let index = 0; index < keys.length; index++) {
+        const key = keys[index];
+        if (key !== other[index] || !sameJson(left[key], right[key]))
+            return false;
+    }
+    return true;
 }
 export function errorText(error) {
     try {

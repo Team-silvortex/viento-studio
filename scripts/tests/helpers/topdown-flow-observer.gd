@@ -73,6 +73,11 @@ func _snapshot() -> Dictionary:
 					continue
 				var identity: String = declaration.get("instanceId", "")
 				actor_rows[identity] = {"objectId": declaration.get("objectId", ""), "position": [node.position.x, node.position.y], "visible": node.visible}
+				var visual = node.get_node_or_null("VientoVisual")
+				if visual is Node2D:
+					var artwork = visual.get_child(0) if visual.get_child_count() > 0 else null
+					actor_rows[identity]["visual"] = {"id": str(visual.get_instance_id()), "degrees": visual.rotation_degrees,
+						"visible": visual.is_visible_in_tree(), "drawable": (artwork is Sprite2D or artwork is Polygon2D) and artwork.is_visible_in_tree()}
 				if node is CollisionObject2D:
 					actor_rows[identity]["collisionLayer"] = node.collision_layer
 		for child in scene.get_children():

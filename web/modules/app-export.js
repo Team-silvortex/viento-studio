@@ -1,5 +1,5 @@
 import { t, getLanguage, onLanguageChange, translateMessage, asUiMessage } from '../i18n/index.js';
-import { API_PATHS } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_PATHS } from '../../engine/document-contract.mjs';
 import { requestExport, checkExport, releaseExport } from './app-doc-service.js';
 import { setupResourcePackages } from './app-resource-packages.js';
 

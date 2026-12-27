@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { getLeselangTool, leselangCacheRoot, leselangInstallRoot, LESELANG_SOURCE_REVISION, LESELANG_PROTOCOL_VERSION, LESELANG_WORKER_NAME } from '../lib/leselang-tool.mjs';
+import { getLeselangTool, leselangCacheRoot, leselangInstallRoot, LESELANG_VERSION, LESELANG_SOURCE_REVISION, LESELANG_PROTOCOL_VERSION, LESELANG_WORKER_NAME } from '../lib/leselang-tool.mjs';
 import { parsePrepareArguments, prepareLeselang } from '../prepare-leselang.mjs';
 import { runBuildProcess } from '../lib/build-process.mjs';
 
@@ -75,24 +75,42 @@ test('invalid preparation fails before creating an installation or invoking a bu
   const help = await runBuildProcess(process.execPath, [entry, '--help'], { timeoutMs: 10000 });
   assert.equal(help.exitCode, 0);
   assert.equal(help.status, 'succeeded');
+  assert.ok(help.stdout.includes(LESELANG_VERSION));
+  assert.ok(help.stdout.includes(LESELANG_SOURCE_REVISION));
 });
 
 test('vendored official SDK runtime matches its fixed-revision provenance and public entries import', async () => {
   const directory = fileURLToPath(new URL('../vendor/leselang/', import.meta.url));
   const provenance = JSON.parse(await fs.readFile(path.join(directory, 'provenance.json'), 'utf8'));
   assert.equal(provenance.sourceRevision, LESELANG_SOURCE_REVISION);
+  assert.equal(provenance.projectVersion, LESELANG_VERSION);
+  assert.equal(provenance.packageVersion, LESELANG_VERSION);
+  assert.match(provenance.registration.revision, /^[a-f0-9]{40}$/);
+  assert.equal(provenance.registration.path, 'project/version.json');
+  assert.match(provenance.registration.sha256, /^[a-f0-9]{64}$/);
   assert.equal(provenance.generatedBy.typescript, '5.9.3');
   assert.ok(Object.keys(provenance.inputSha256).includes('packages/javascript/package-lock.json'));
-  assert.ok(Object.keys(provenance.outputSha256).length >= 25);
+  const modules = (await fs.readdir(directory, { recursive: true }))
+    .filter(file => file.endsWith('.js')).map(file => file.split(path.sep).join('/')).sort();
+  assert.deepEqual(modules, Object.keys(provenance.outputSha256).sort());
+  assert.equal(modules.length, 39);
   for (const [file, expected] of Object.entries(provenance.outputSha256)) {
     const bytes = await fs.readFile(path.join(directory, file));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
     assert.ok(!bytes.includes(Buffer.from('sourceMappingURL=')), file);
   }
-  assert.match(await fs.readFile(path.join(directory, 'LICENSE'), 'utf8'), /MIT License/);
+  const license = await fs.readFile(path.join(directory, 'LICENSE'), 'utf8');
+  assert.match(license, /MIT License/);
+  assert.equal(createHash('sha256').update(license).digest('hex'), provenance.inputSha256['packages/javascript/LICENSE']);
   const root = await import('../vendor/leselang/index.js');
   const node = await import('../vendor/leselang/node/index.js');
   const operations = await import('../vendor/leselang/operations/index.js');
+  const dom = await import('../vendor/leselang/dom/index.js');
+  const wasm = await import('../vendor/leselang/wasm/index.js');
+  assert.equal(typeof dom.createDomTextControl, 'function');
+  assert.equal(typeof wasm.createWasmTransport, 'function');
+  assert.equal(typeof node.createNodeTaskHost, 'function');
+  assert.equal(typeof operations.prepareOperationInterface, 'function');
   assert.equal(typeof root.AgentSession, 'function');
   assert.equal(typeof node.createNodeOperationHost, 'function');
   assert.equal(typeof operations.defineOperation, 'function');

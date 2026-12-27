@@ -1,4 +1,5 @@
 import '../adapters/node-studio-core.mjs';
+import { beforeRejectedPlay, checkRejectedPlay } from './helpers/animation-rejected-play.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertBytesEqual } from './helpers/generated-project-assertions.mjs';
@@ -88,6 +89,28 @@ test('protocol10 declares trigger capability and inventory11 without changing re
   assert.ok(!(await godotAssemblyScripts(directory)).includes('project-animation-state-trigger-runtime.gd'));
 });
 
+test('extended playtest preserves an actual completion trigger, matched delivery and playback identities', {
+  ...real, skip: !tool || process.env.VIENTO_XVFB_TEST !== '1' ? 'Run on an isolated display with VIENTO_XVFB_TEST=1 and VIENTO_GODOT_BIN' : false,
+}, async t => {
+  const f = await build(t, { table: tableFor(5), body: [
+    'p.write_state("combat.enabled", true)', 'p.publish_event("action", true)', 'host.flush_requests()',
+    'host.elapsed_seconds += 0.5', 'host.total_seconds += 0.5', 'host.current.project_step(0.5)', 'host.flush_requests()',
+  ].map(row => '\t' + row).join('\n') });
+  const result = await runProjectBuild({ buildDirectory: f.output, tool, playtest: true, headless: false, smoke: false, timeoutMs: 30000 });
+  assert.equal(result.ok, true, JSON.stringify(result.record?.diagnostics || result.diagnostics));
+  const { anchors, peaks } = result.record.playtest.latest;
+  assert.deepEqual(anchors.entry.trigger, { kind: 'completed', completionSequence: 1, subscriptionId: 1 });
+  assert.equal(anchors.entry.bindingId, f.bindingId);
+  assert.equal(anchors.eventDelivery.status, 'handled');
+  assert.equal(anchors.completionDelivery.sequence, anchors.completion.sequence);
+  assert.equal(anchors.completionDelivery.subscriptionId, anchors.entry.trigger.subscriptionId);
+  assert.equal(anchors.completionDelivery.bindingId, f.bindingId);
+  assert.equal(anchors.completion.targetCommandSequence, null);
+  assert.ok(anchors.completion.commandSequence < anchors.animation.sequence);
+  assert.equal(peaks.completion, 1);
+  assert.ok(peaks.animation >= 2);
+});
+
 for (const version of [1, 2, 3, 4, 5]) test(`real v${version} preserves initial, event, completion and direct entry identity`, real, async t => {
   const f = await build(t, { table: tableFor(version), body: '\tp.write_state("combat.enabled",true)\n\tp.publish_event("action",true)\n\thost.flush_requests()\n\thost.elapsed_seconds+=0.5\n\thost.total_seconds+=0.5\n\thost.current.project_step(0.5)\n\thost.flush_requests()\n\treceiver._enter_state(1)\n\thost.flush_requests()' });
   const result = await run(f); passed(result);
@@ -165,8 +188,9 @@ test('real accepted event entry remains attributable when a preceding queued com
 });
 
 test('real rejected play has no successful event entry and retains the original accepted initialization', real, async t => {
-  const f = await build(t, { body: '\thost.animation_control.reserved_count=255\n\tp.publish_event("action",true)\n\thost.flush_requests()' }), result = await run(f);
-  assert.equal(result.ok, false); assert.ok(result.record.diagnostics.some(row => row.code === 'runtime_behavior_animation_limit'));
+  const f = await build(t, { body: beforeRejectedPlay + '\tp.publish_event("action",true)\n\thost.flush_requests()' }), result = await run(f);
+  checkRejectedPlay(result);
+  t.diagnostic(JSON.stringify(result.record.animationRequests.counts));
   assert.deepEqual(triggerRows(result), [{ kind: 'initial' }]);
 });
 

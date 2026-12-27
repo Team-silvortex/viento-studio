@@ -8,6 +8,7 @@ import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { createWorldQueryService } from '../adapters/node-world-projection.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
 import { createLeselangService } from '../lib/leselang-service.mjs';
+import { LESELANG_SOURCE_REVISION, LESELANG_VERSION } from '../lib/leselang-tool.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { createSceneBehaviorCreationService } from '../lib/scene-behavior-creation-service.mjs';
 import { createSceneAnimationDirectoryService } from '../lib/scene-animation-directory-service.mjs';
@@ -32,7 +33,8 @@ if(mode==='double'||mode==='operation-double')specs.push(specs[0]);
 if(specs.some(([name])=>!start.grants.includes(start.operations.find(op=>op.name===name).capability))){emit('error',{error:'missing_capability'});process.stdin.destroy();}
 else{
  for(const [operation,args,type] of specs){
-  emit('request',{challenge:'a'.repeat(64),request:{transport_version:1,...start.scope,request_id:effects+1,budget_ms:5000,operation,arguments:args}});
+  // A real worker gives each request its own challenge, including repeated operations.
+  emit('request',{challenge:(effects+1).toString(16).padStart(64,'0'),request:{transport_version:1,...start.scope,request_id:effects+1,budget_ms:5000,operation,arguments:args}});
   const wire=JSON.parse((await lines.next()).value);
   if(wire.reply.status!=='ok'){emit('error',{error:'callback_rejected'});process.stdin.destroy();process.exit(0);}
   effects++;result={type,value:wire.reply.value};
@@ -192,6 +194,40 @@ test('native Rust VM: real source executes, verifies a zero-write preview, and a
   assert.deepEqual(await fingerprints(f.root), before);
   assert.equal((await f.service.apply({ proposalId: result.proposals[0].id })).status, 'applied');
   assert.match(await fs.readFile(path.join(f.root, 'documents/characters/traveler.md'), 'utf8'), /生命：125/);
+});
+
+test('the pinned compiler locates invalid calls after Unicode without dispatching or exposing the program', native, async t => {
+  const runtime = createNodeLeselangRuntime({ resolveTool: async () => ({
+    available: true, executable: nativeWorker, protocolVersion: 4, sourceRevision: LESELANG_SOURCE_REVISION,
+  }) });
+  const f = await fixture(t, { runtime }), before = await fingerprints(f.root);
+  for (const [source, code] of [
+    ['fn main() = bind(note: "雪🚉", body: studio.world.absent())', 'unknown_operation'],
+    ['fn main() = studio.objects.page(search: "雪🚉", type_ref: "", offset: "bad")', 'argument_type_mismatch'],
+  ]) {
+    await assert.rejects(f.service.run({ ...f.input(source), arguments: {} }), error => {
+      assert.equal(error.errorCode, 'leselang_execution_failed');
+      const [detail] = error.payload.diagnostics;
+      assert.equal(detail.phase, 'compile');
+      assert.equal(detail.code, code);
+      const { span, utf16 } = detail;
+      assert.ok(utf16.start < span.start && utf16.start < utf16.end);
+      assert.equal(Buffer.from(source).toString('utf8', span.start, span.end), source.slice(utf16.start, utf16.end));
+      if (code === 'unknown_operation') assert.equal(detail.operation, 'studio.world.absent');
+      else assert.equal(detail.parameter, 'offset');
+      assert.doesNotMatch(JSON.stringify(error.payload), /雪|🚉|fn main/);
+      return true;
+    });
+  }
+  let nested = 'x0';
+  for (let i = 15; i >= 0; i--) nested = `bind(x${i}: studio.world.valid(), body: ${nested})`;
+  await assert.rejects(f.service.run({ ...f.input('fn main() = ' + nested), arguments: {} }), error => {
+    assert.equal(error.errorCode, 'leselang_execution_failed');
+    assert.deepEqual(error.payload.diagnostics, [{ phase: 'compile', code: 'syntax_call_depth_exceeded' }]);
+    return true;
+  });
+  assert.deepEqual(f.calls, []);
+  assert.deepEqual(await fingerprints(f.root), before);
 });
 
 test('native Rust compiler: missing proposal capability fails before any callback, and source errors publish nothing', native, async t => {
@@ -541,7 +577,7 @@ test('disposal cancels an injected host and closes it exactly once', async t => 
 
 test('catalog readiness separates runtime, live policy and missing domain inspection ports without constructing a host', async t => {
   const f = await fixture(t), catalog = await f.service.catalog();
-  assert.deepEqual(catalog.runtime, { id: 'native-worker', profile: 'lese.operations', protocolVersion: 4, available: true });
+  assert.deepEqual(catalog.runtime, { id: 'native-worker', sdkVersion: LESELANG_VERSION, profile: 'lese.operations', protocolVersion: 4, available: true });
   assert.equal(catalog.protocolVersion, 4);
   const policies = new Map(catalog.control.operations.map(item => [item.name, item]));
   assert.equal(policies.get('studio.world.summary').available, true);

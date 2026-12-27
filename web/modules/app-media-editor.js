@@ -1,5 +1,5 @@
 import { t, onLanguageChange, translateMessage, asUiMessage, uiMessage } from '../i18n/index.js';
-import { MEDIA_MAX_BYTES, mediaKindForName, mediaMarkup } from '../../scripts/lib/media-format.mjs';
+import { MEDIA_MAX_BYTES, mediaKindForName, mediaMarkup } from '../../engine/media-format.mjs';
 import { loadMediaAssets, uploadMediaFile, prepareDraftMedia } from './app-doc-service.js';
 import { renderMedia } from './app-media-render.js';
 

@@ -1,15 +1,23 @@
+import { PLAYER_KIND, PLAYER_TARGET } from '../../engine/standalone-player.mjs';
+import { planPlayerDelivery, supportsPlayer } from '../adapters/node-player-delivery.mjs';
+import { createPlayerTask } from './project-player-task.mjs';
+import { isPreviewRecoveryAction } from '../../engine/project-progress-recovery.mjs';
+import { isPreviewTransferAction } from '../../engine/project-progress-transfer.mjs';
+import { createProjectProgressPreview } from './project-progress-preview.mjs';
+import { capturePreviewProgressRun } from '../../engine/project-progress-preview.mjs';
+import { createPreviewProgressState, observePreviewProgress } from '../../engine/project-progress-task.mjs';
+import { PLAYTEST } from '../../engine/project-playtest.mjs';
 import { createJobRetention, retainJobOutput, retainJobEvent } from './project-task-output.mjs';
-import { captureDiagnosticBaseline, compareDiagnosticBaselines, diagnosticSourceSummary } from '../../engine/build-diagnostic-changes.mjs';
-import { captureBuildDiagnostic } from '../../engine/build-diagnostic.mjs';
-import { captureDiagnosticIndices } from '../../engine/build-diagnostic-navigation.mjs';
-import { captureProjectJobTask, captureProjectJobOutput, captureProjectJobOutputRequest } from '../../engine/project-job-output.mjs';
+import { captureDiagnosticBaseline } from '../../engine/build-diagnostic-changes.mjs';
+import { captureBuildStatusJob, createProjectBuildReads } from '../../engine/project-build-reads.mjs';
+import { checkBuildRequest } from '../../engine/project-build-request.mjs';
+import { captureBuildTask, bindBuildRun } from '../../engine/project-build-run.mjs';
+import { createBuildDocumentRouter } from './project-build-documents.mjs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { assertBuildSelection, matchesBuildSelection, buildSelectionConflict, captureBuildSnapshot, buildHash } from '../adapters/node-build-snapshot.mjs';
-import { isSavedTargetIdentity } from '../../engine/saved-target.mjs';
-import { captureSavedQueryData } from '../../engine/saved-query-data.mjs';
 import { buildProject, runProjectBuild, readFrozenProjectBuild, projectBuildCacheRoot } from '../adapters/node-project-build.mjs';
 import { executeRuntimeCaseSuite } from '../adapters/node-runtime-case-suite.mjs';
 import { checkExecutionBackendSupport } from '../../engine/backend-capabilities.mjs';
@@ -19,27 +27,22 @@ import { createExecutionToolStatus } from '../../engine/execution-tool-status.mj
 import { inspectSceneComposition } from '../../engine/scene-composition-document.mjs';
 import { querySceneRuntimeObservation } from '../../engine/scene-runtime-query.mjs';
 import { queryProjectRuntimeObservation } from '../../engine/project-runtime-query.mjs';
-import { validateSceneControlProgram, validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
-import { validateProjectPhysics2DInputReplay } from '../../engine/project-physics2d-input-replay.mjs';
-import { validateProjectPhysics2DReplayCase, evaluateProjectPhysics2DReplayCase } from '../../engine/project-physics2d-replay-case.mjs';
-import { validateProjectPhysics2DReplayPlan } from '../../engine/project-physics2d-replay-contract.mjs';
-import { validateRuntimeCase, validateRuntimeCasePlan, evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
+import { evaluateProjectPhysics2DReplayCase } from '../../engine/project-physics2d-replay-case.mjs';
+import { evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { buildTargetIdentity, summarizeBuildTargetPlan, entryScenePlan, isProjectControlEntryEligible } from '../../engine/build-target.mjs';
 import { inspectBuildDocument } from '../../engine/build-target-document.mjs';
-import { createProjectAssemblyDocumentService } from './project-assembly-documents.mjs';
-import { createRuntimeCaseDocumentService } from './runtime-case-documents.mjs';
-import { createPhysicsReplayDocumentService } from './physics-replay-documents.mjs';
+import { isInputActionWarning } from '../../engine/project-input-action-diagnostics.mjs';
 import { isSceneAuthorDocumentAction } from '../../engine/scene-author-document-contract.mjs';
 import { createSceneAuthorDocumentService } from './scene-author-documents.mjs';
-import { createPhysicsReplayCaseDocumentService } from './physics-replay-case-documents.mjs';
-import { createRuntimeCaseSuiteDocumentService, captureRuntimeCaseSuite } from './runtime-case-suites.mjs';
+import { captureRuntimeCaseSuite } from './runtime-case-suites.mjs';
 import { summarizeRuntimeCaseSuite } from '../../engine/runtime-case-suite.mjs';
 import { readRuntimeCaseReport } from './runtime-case-reports.mjs';
 import { createProjectBuildArtifacts } from './project-build-artifacts.mjs';
 
+import { projectRuntimeUuid as uuid } from '../../engine/project-runtime-contracts.mjs';
+
 const services = new Set();
-const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const fail = (code, message, status = 400) => createError(status, message, {}, code);
 const clone = value => JSON.parse(JSON.stringify(value));
 const terminal = new Set(['succeeded', 'failed', 'cancelled', 'timeout']);
@@ -51,19 +54,17 @@ export async function stopProjectBuildServices() {
 // This service owns jobs across HTTP requests. Only the host can select a tool
 // or cache root; HTTP receives opaque IDs and never supplies executable paths.
 export function createProjectBuildService(root, {
+  progressPreviewEnabled = false, previewRoot,
   enabled = process.platform === 'linux', godot = process.env.VIENTO_GODOT_BIN,
   tool = godot, backendId = DEFAULT_EXECUTION_BACKEND, backendRegistry = createExecutionBackendRegistry(), cacheRoot = projectBuildCacheRoot(), onAuthorWrite, deliveryEnabled = false, executionTimeoutMs = Number(process.env.VIENTO_EXECUTION_TIMEOUT_MS || 30000),
 } = {}) {
   if (!Number.isSafeInteger(executionTimeoutMs) || executionTimeoutMs < 1 || executionTimeoutMs > 300000) throw fail('build_timeout_invalid', 'Execution phase timeout must be 1–300000 ms.');
   const adapter = backendRegistry.resolve(backendId);
-  const assemblyDocuments = createProjectAssemblyDocumentService(root, { onWrite: onAuthorWrite });
+  const playerEnabled = enabled && deliveryEnabled && supportsPlayer(backendId);
+  const routeDocument = createBuildDocumentRouter(root, { onWrite: onAuthorWrite, invalidateCatalog: () => { catalogAt = 0; } });
   const sceneAuthorDocuments = createSceneAuthorDocumentService(root, {
     onWrite: onAuthorWrite, invalidRequest: () => fail('build_request_invalid', 'Unknown build request field.'),
   });
-  const caseDocuments = createRuntimeCaseDocumentService(root, { onWrite: onAuthorWrite });
-  const physicsReplayDocuments = createPhysicsReplayDocumentService(root, { onWrite: onAuthorWrite });
-  const physicsReplayCaseDocuments = createPhysicsReplayCaseDocumentService(root, { onWrite: onAuthorWrite });
-  const suiteDocuments = createRuntimeCaseSuiteDocumentService(root, { onWrite:onAuthorWrite });
   const caseOperations = new Set();
   const caseOperation = async operation => {
     const pending = operation(); caseOperations.add(pending);
@@ -79,10 +80,15 @@ export function createProjectBuildService(root, {
   const memberReports = new Map();
   const artifacts = createProjectBuildArtifacts(root, {
     cacheRoot, backendId, backendRegistry, descriptor: adapter.descriptor, readFrozen: readFrozenProjectBuild,
-    isClosed: () => closed, isHeld: () => Boolean(active || deliveryOperation), getWorkspaceId: () => workspaceId,
+    isClosed: () => closed, isHeld: () => Boolean(active || deliveryOperation || progressPreview.busy()), getWorkspaceId: () => workspaceId,
     deliveryEnabled: enabled && deliveryEnabled,
   });
 
+  const progressPreview = createProjectProgressPreview({ enabled: enabled && progressPreviewEnabled,
+    root, cacheRoot, descriptor: adapter.descriptor, artifacts, previewRoot,
+    isIdle: () => !closed && !active && !probe && !deliveryOperation });
+
+  const taskBusy = () => Boolean(active || probe || deliveryOperation || progressPreview.busy());
   async function toolState() {
     const candidate = await readExecutionToolCandidate(adapter, { toolPath: tool, enabled, platform: process.platform });
     // Discovery only observes the configured host file. A replaced tool must
@@ -155,58 +161,13 @@ export function createProjectBuildService(root, {
     // this catalog. A cached poll conveys no proof of a saved revision.
     const verified = refresh && job?.selection
       ? { selectionCurrent: Boolean(observed && matchesBuildSelection(observed, job.selection)) } : {};
-    return { ...tool, ...verified, assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
+    return { ...tool, ...verified, ...(progressPreview.available ? { progressPreview: true } : {}), ...(playerEnabled ? { playerTarget: PLAYER_TARGET } : {}), ...(adapter.preparePlaytest ? { playtest: { timeoutMs: PLAYTEST.timeoutMs } } : {}), assemblyDocuments: enabled, platform: process.platform, backend: clone(adapter.descriptor),
       ...artifacts.status(scenes, tool.supported), previewDocuments: clone(previewDocuments), catalogDiagnostic: clone(catalogDiagnostic),
-      job: raw || job === null ? clone(job) : clone({ ...Object.fromEntries(Object.entries(job).filter(([key]) => !['logs', 'events'].includes(key))),
-        output: { format: 'viento-project-job-output-reference', schemaVersion: 1 } }) };
-  }
-
-  function currentTask() {
-    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    return captureProjectJobTask(job);
-  }
-  function assertCurrentJob(jobId) {
-    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    if (!uuid(jobId) || jobId !== job?.id) throw fail('build_job_missing', 'Build task is not available.', 404);
-  }
-  function readDiagnostic(jobId, index) {
-    assertCurrentJob(jobId);
-    return captureBuildDiagnostic(job, index);
-  }
-  function readComparedPlan(jobId, previousJobId) {
-    assertCurrentJob(jobId);
-    const current = previousPlan?.jobId === previousJobId && captureDiagnosticBaseline(job);
-    const changes = current && compareDiagnosticBaselines(previousPlan, current);
-    if (!changes) throw fail('build_diagnostic_changes_unavailable', 'Choose consecutive completed plans for the same target.', 422);
-    return { current, changes };
-  }
-  function readDiagnosticChanges(jobId, previousJobId) {
-    return readComparedPlan(jobId, previousJobId).changes;
-  }
-  function readDiagnosticSources(jobId, previousJobId) {
-    const { current, changes } = readComparedPlan(jobId, previousJobId);
-    return diagnosticSourceSummary(changes, previousPlan.rows, current.rows);
-  }
-  function readDiagnosticIndices(jobId, filters) {
-    assertCurrentJob(jobId);
-    // Choose the comparison without invoking accessors before the engine
-    // validates the complete filter record.
-    const change = Object.getOwnPropertyDescriptor(filters ?? {}, 'change')?.value;
-    const changes = change === 'added' || change === 'remaining'
-      ? readDiagnosticChanges(jobId, Object.getOwnPropertyDescriptor(filters, 'previousJobId')?.value) : undefined;
-    return captureDiagnosticIndices(job, filters, changes);
-  }
-  function readOutput(request) {
-    if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    let input;
-    try { input = captureProjectJobOutputRequest(request); }
-    catch { throw fail('build_request_invalid', 'Invalid build output request.'); }
-    if (input.jobId !== job?.id) throw fail('build_job_missing', 'Build task is not available.', 404);
-    return captureProjectJobOutput(job, input);
+      job: captureBuildStatusJob(job, raw) };
   }
 
   async function checkTool() {
-    if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+    if (taskBusy()) throw fail('build_busy', 'A build task or tool check is already active.', 409);
     const owner = { controller: new AbortController(), promise: null };
     probe = owner;
     toolStatus = createExecutionToolStatus({ backendId, status: 'checking' });
@@ -246,6 +207,10 @@ export function createProjectBuildService(root, {
     // ring, including frames observed while cancellation terminates the tool.
     if (event.runtime) job.runtime = clone(event.runtime);
     if (event.physics && job.kind === 'run') job.physics = clone(event.physics);
+    if (event.previewProgressReceipts && job.progressPreview) {
+      job.progressPreview = observePreviewProgress(job.progressPreview, event.previewProgressReceipts);
+    }
+    if (event.playtest && job.kind === 'run' && !active.controller.signal.aborted) job.playtest = clone(event.playtest);
     if (event.pause && job.kind === 'run') job.pause = clone(event.pause);
     if (event.executionClock && job.kind === 'run') job.executionClock = clone(event.executionClock);
     if (event.executionFrames && job.kind === 'run') job.executionFrames = clone(event.executionFrames);
@@ -265,7 +230,7 @@ export function createProjectBuildService(root, {
     if (event.phase) job.phase = event.phase;
   }
 
-  async function runJob(payload, controller) {
+  async function runJob(payload, controller, previewGrant) {
     const owner = job;
     const ownedProgress = event => { if (job === owner && active?.controller === controller) progress(event); };
     try {
@@ -297,10 +262,15 @@ export function createProjectBuildService(root, {
       } else {
         const entry = artifacts.runnable(payload.buildId);
         await artifacts.verify(entry);
+        if (previewGrant && (previewGrant.entry !== entry || !artifacts.isSelected(entry))) {
+          throw fail('game_progress_review_stale', 'Review the selected assembly again.', 409);
+        }
         result = await runProjectBuild({ buildDirectory: entry.directory, tool, backendId, backendRegistry, signal: controller.signal,
           expectedBuildId:entry.id,expectedSnapshotId:entry.snapshotId,
+          ...(previewGrant ? { gameProgress: previewGrant.configuration } : {}),
           headless: payload.mode === 'headless', smoke: payload.mode === 'headless',
-          timeoutMs: payload.mode === 'window' ? 300000 : executionTimeoutMs,
+          ...(payload.mode === 'playtest' ? { playtest: true, timeoutMs: PLAYTEST.timeoutMs }
+            : { timeoutMs: payload.mode === 'window' || previewGrant ? 300000 : executionTimeoutMs }),
           ...(payload.controlProgram !== undefined ? { controlProgram: payload.controlProgram } : {}),
           ...(payload.physicsControlProgram !== undefined ? { physicsControlProgram: payload.physicsControlProgram } : {}),
           ...(payload.physicsReplayCase !== undefined ? { physicsReplayCase: payload.physicsReplayCase } : {}),
@@ -308,6 +278,15 @@ export function createProjectBuildService(root, {
           ...(payload.runtimeCase !== undefined ? { runtimeCase: payload.runtimeCase } : {}),
           ...(payload.runtimeCaseSceneId ? { runtimeCaseSceneId: payload.runtimeCaseSceneId } : {}), onProgress: ownedProgress });
         if (result.record?.runtime) job.runtime = clone(result.record.runtime);
+        if (previewGrant && result.record?.progress) {
+          const state = job.progressPreview, receipts = result.record.progress.receipts;
+          // Live receipts are in commit order. Persisted receipts are ordered
+          // by request ID, so only use them if a notification was missed.
+          if (!state.opened || state.saved + state.rejected + state.unknown < receipts.length) {
+            job.progressPreview = observePreviewProgress(state, receipts);
+          }
+        }
+        if (result.record?.playtest) job.playtest = clone(result.record.playtest);
         if (result.record?.physics) job.physics = clone(result.record.physics);
         if (result.record?.physicsControl) job.physicsControl = clone(result.record.physicsControl);
         if (result.record?.physicsVerification) job.physicsVerification = clone(result.record.physicsVerification);
@@ -323,7 +302,7 @@ export function createProjectBuildService(root, {
       }
       // A verification session commits its execution/evaluation status while
       // saving the final record. A later cancel cannot rewrite that result.
-      job.status = (payload.runtimeCase || payload.physicsControlProgram || payload.physicsReplayCase || payload.action==='suite-run') && result.record ? result.record.status
+      job.status = (payload.mode === 'playtest' || payload.runtimeCase || payload.physicsControlProgram || payload.physicsReplayCase || payload.action==='suite-run') && result.record ? result.record.status
         : controller.signal.aborted ? 'cancelled' : terminal.has(result.status) ? result.status : 'failed';
       if (payload.action!=='suite-run' && job.verification && job.status !== 'succeeded') job.verification.evaluation = clone(evaluateRuntimeCase(
         artifacts.runnable(payload.buildId).controlPlan, job.verification.definition, job.control?.samples || [], { complete: false }));
@@ -341,7 +320,7 @@ export function createProjectBuildService(root, {
         job.diagnosticsIncomplete = true;
       }
       if (reported.length > 256) {
-        const action = item => item.severity === 'warning' && ['build_input_action_unmapped', 'build_input_action_unconfigured'].includes(item.code);
+        const action = isInputActionWarning;
         const limitCode = 'build_input_action_unmapped_limit';
         const upstream = reported.find(item => item.code === limitCode && item.severity === 'warning');
         const total = reported.filter(action).length + (upstream?.omittedCount || 0);
@@ -370,6 +349,7 @@ export function createProjectBuildService(root, {
         message: controller.signal.aborted ? 'Build operation cancelled.' : 'Cannot complete this build operation.',
         objectId: job.sceneId, sourcePath: scenes.find(scene => scene.id === job.sceneId)?.sourcePath || '', propertyPath: '' }];
     } finally {
+      if (job.playtest && job.status !== 'succeeded') job.playtest.phase = 'incomplete';
       job.phase = 'completed'; job.finishedAt = new Date().toISOString(); active = null;
     }
   }
@@ -379,7 +359,7 @@ export function createProjectBuildService(root, {
       expectedSnapshotId:raw.expectedSnapshotId,runtimeCaseSceneId:raw.runtimeCaseSceneId};
     if(!uuid(request.buildId)||!uuid(request.suiteDocumentId)||typeof request.expectedVersion!=='string'
       ||!/^sha256:[a-f0-9]{64}$/.test(request.expectedVersion))throw fail('runtime_suite_document_request','Select an owned build and a saved suite revision.');
-    if(active||probe||deliveryOperation)throw fail('build_busy','A build task or tool check is already active.',409);
+    if(taskBusy())throw fail('build_busy','A build task or tool check is already active.',409);
     const state=await toolState();
     if(!state.supported)throw fail('build_platform_unsupported','Project builds are not enabled on this host.',403);
     if(!state.available)throw fail('build_tool_required','Configure the selected backend tool before running.',422);
@@ -410,7 +390,7 @@ export function createProjectBuildService(root, {
     // All member identities, budgets and definitions are detached before a slot
     // is allocated. Competing requests and a concurrent close recheck here.
     if(closed)throw fail('build_service_closed','Build service is closing.',503);
-    if(active||probe||deliveryOperation)throw fail('build_busy','A build task or tool check is already active.',409);
+    if(taskBusy())throw fail('build_busy','A build task or tool check is already active.',409);
     if(artifacts.runnable(request.buildId)!==entry)throw fail('build_artifact_missing','This build is no longer available; rebuild the scene.',404);
     const controller=new AbortController(),entries=capture.cases.map(item=>({documentId:item.documentId,title:item.title,
       sourceVersion:item.sourceVersion,state:'queued',executionStatus:null,sessionId:null,checkCount:item.document.case.checks.length,
@@ -421,6 +401,7 @@ export function createProjectBuildService(root, {
       status:'running',phase:'tool',createdAt:new Date().toISOString(),diagnostics:[],events:[],logs:'',retention:createJobRetention(),plan:null,runtime:null,
       suite:{documentId:capture.documentId,sourceVersion:capture.sourceVersion,sceneObjectId:capture.sceneObjectId,
         entries,summary:summarizeRuntimeCaseSuite(entries.map(row=>row.state))}};
+    progressPreview.invalidate();
     active={controller,promise:null};
     active.promise=Promise.resolve().then(()=>runJob({action:'suite-run',buildId:entry.id,capture,frozenPlan:frozen.plan},controller));
     return status();
@@ -428,34 +409,20 @@ export function createProjectBuildService(root, {
 
   async function command(payload) {
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
+    if (isPreviewRecoveryAction(payload?.action)) return caseOperation(() => progressPreview.recover(payload));
+    if (isPreviewTransferAction(payload?.action)) return caseOperation(() => progressPreview.transfer(payload));
+    if (payload?.action === 'progress-review') return caseOperation(() => progressPreview.review(payload));
+    if (payload?.mode === 'progress' || payload && Object.hasOwn(payload, 'progressReviewId')) {
+      payload = capturePreviewProgressRun(payload);
+    }
     if (isSceneAuthorDocumentAction(payload?.action)) {
       const result = await sceneAuthorDocuments.command(payload);
       if (payload.action.endsWith('-save')) catalogAt = 0;
       return result;
     }
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)
-      || !['plan', 'build', 'run', 'cancel', 'inspect', 'inspect-project', 'select-project', 'tool-check', 'case-list', 'case-load', 'case-save', 'physics-replay-list', 'physics-replay-load', 'physics-replay-save', 'physics-case-list', 'physics-case-load', 'physics-case-save', 'suite-list', 'suite-load', 'suite-save', 'suite-run', 'suite-report', 'assembly-list', 'assembly-load', 'assembly-save'].includes(payload.action)) throw fail('build_request_invalid', 'Invalid build action.');
-    if (Object.hasOwn(payload, 'selection')) {
-      const invalid = () => fail('build_request_invalid', 'Review one registered target with its saved World identity.');
-      payload = captureSavedQueryData(payload, invalid);
-      if (payload.action !== 'plan' || Object.hasOwn(payload, 'sceneId') || !uuid(payload.targetId)
-        || !isSavedTargetIdentity(payload.selection) || payload.targetId !== payload.selection.objectId) throw invalid();
-    }
-    const allowed = { plan: ['action', 'sceneId', 'targetId', 'selection'], build: ['action', 'sceneId', 'targetId', 'expectedSnapshotId'], run: ['action', 'buildId', 'mode', 'controlProgram', 'physicsControlProgram', 'physicsReplayCase', 'physicsReplaySceneId', 'runtimeCase', 'runtimeCaseSceneId', 'expectedSnapshotId'], cancel: ['action', 'jobId'],
-      inspect: ['action', 'jobId', 'instanceId', 'objectId'], 'inspect-project': ['action', 'buildId'], 'select-project': ['action', 'buildId'], 'tool-check': ['action'],
-      'physics-case-list': ['action', 'sceneId'], 'physics-case-load': ['action', 'documentId'],
-      'physics-case-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
-      'physics-replay-list': ['action', 'sceneId'], 'physics-replay-load': ['action', 'documentId'],
-      'physics-replay-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
-      'case-list': ['action', 'sceneId'], 'case-load': ['action', 'documentId'],
-      'case-save': ['action', 'sceneId', 'sceneVersion', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
-      'suite-list':['action','sceneId'],'suite-load':['action','documentId'],
-      'suite-save':['action','sceneId','sceneVersion','content','documentId','expectedVersion','sourcePath','documentType'],
-      'suite-run':['action','buildId','suiteDocumentId','expectedVersion','expectedSnapshotId','runtimeCaseSceneId'],
-      'assembly-list': ['action'], 'assembly-load': ['action', 'documentId'],
-      'assembly-save': ['action', 'worldId', 'baseRevision', 'content', 'documentId', 'expectedVersion', 'sourcePath', 'documentType'],
-      'suite-report':['action','jobId','documentId'] }[payload.action];
-    if (Object.keys(payload).some(key => !allowed.includes(key))) throw fail('build_request_invalid', 'Unknown build request field.');
+    const checked = checkBuildRequest(payload);
+    payload = checked.payload;
+    if (checked.document) return caseOperation(() => routeDocument(checked.document, payload));
     if (payload.action === 'inspect-project' || payload.action === 'select-project') {
       const requestId = payload.buildId, selecting = payload.action === 'select-project';
       if (!uuid(requestId)) throw fail('build_request_invalid', 'Select a recorded backend project.');
@@ -463,31 +430,15 @@ export function createProjectBuildService(root, {
       if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
       const selectedJob = job;
       const guard = () => {
-        if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+        if (taskBusy()) throw fail('build_busy', 'A build task or tool check is already active.', 409);
         if (selectedJob !== job) throw fail('backend_project_selection_changed', 'The runtime project selection changed during verification.', 409);
       };
       return caseOperation(async () => {
         const inspection = await artifacts.review(requestId, selecting ? guard : undefined);
+        if (selecting) progressPreview.invalidate();
         return selecting ? status() : inspection;
       });
     }
-    if (payload.action === 'assembly-list') return caseOperation(() => assemblyDocuments.list());
-    if (payload.action === 'assembly-load') return caseOperation(() => assemblyDocuments.load(payload.documentId));
-    if (payload.action === 'assembly-save') return caseOperation(async () => {
-      const result = await assemblyDocuments.save(payload); catalogAt = 0; return result;
-    });
-    if (payload.action === 'physics-case-list') return caseOperation(() => physicsReplayCaseDocuments.list(payload.sceneId));
-    if (payload.action === 'physics-case-load') return caseOperation(() => physicsReplayCaseDocuments.load(payload.documentId));
-    if (payload.action === 'physics-case-save') return caseOperation(() => physicsReplayCaseDocuments.save(payload));
-    if (payload.action === 'physics-replay-list') return caseOperation(() => physicsReplayDocuments.list(payload.sceneId));
-    if (payload.action === 'physics-replay-load') return caseOperation(() => physicsReplayDocuments.load(payload.documentId));
-    if (payload.action === 'physics-replay-save') return caseOperation(() => physicsReplayDocuments.save(payload));
-    if (payload.action === 'case-list') return caseOperation(() => caseDocuments.list(payload.sceneId));
-    if (payload.action === 'case-load') return caseOperation(() => caseDocuments.load(payload.documentId));
-    if (payload.action === 'case-save') return caseOperation(() => caseDocuments.save(payload));
-    if (payload.action === 'suite-list') return caseOperation(() => suiteDocuments.list(payload.sceneId));
-    if (payload.action === 'suite-load') return caseOperation(() => suiteDocuments.load(payload.documentId));
-    if (payload.action === 'suite-save') return caseOperation(() => suiteDocuments.save(payload));
     if (payload.action === 'suite-run') return caseOperation(()=>startSuite(payload));
     if (payload.action === 'suite-report') {
       const request={jobId:payload.jobId,documentId:payload.documentId};
@@ -506,47 +457,7 @@ export function createProjectBuildService(root, {
         return report;
       });
     }
-    if (Object.hasOwn(payload, 'runtimeCaseSceneId') && (!uuid(payload.runtimeCaseSceneId) || !Object.hasOwn(payload, 'runtimeCase'))) {
-      throw fail('runtime_case_scene_mismatch', 'A scene binding requires a runtime case and a valid scene identity.', 422);
-    }
-    if (Object.hasOwn(payload, 'physicsReplaySceneId') && (!uuid(payload.physicsReplaySceneId) || !Object.hasOwn(payload, 'physicsControlProgram') && !Object.hasOwn(payload, 'physicsReplayCase'))) {
-      throw fail('runtime_physics_replay_scene_mismatch', 'A physics replay scene binding requires its input program and a valid scene identity.', 422);
-    }
-    let controlProgram, runtimeCase, physicsControlProgram, physicsReplayCase;
-    if (Object.hasOwn(payload, 'physicsReplayCase')) {
-      if (['physicsControlProgram', 'controlProgram', 'runtimeCase'].some(key => Object.hasOwn(payload, key)))
-        throw fail('runtime_physics2d_case_invalid', 'Select only one replay or verification program.');
-      try { physicsReplayCase = validateProjectPhysics2DReplayCase(payload.physicsReplayCase); }
-      catch (error) { throw fail(error.errorCode || 'runtime_physics2d_case_invalid', 'Invalid physics verification case.'); }
-      if (payload.mode !== 'headless') throw fail('runtime_physics2d_input_unsupported', 'Physics verification requires headless mode.', 422);
-      physicsControlProgram = physicsReplayCase.program;
-    }
-    if (Object.hasOwn(payload, 'physicsControlProgram')) {
-      if (Object.hasOwn(payload, 'controlProgram') || Object.hasOwn(payload, 'runtimeCase'))
-        throw fail('runtime_physics2d_input_invalid', 'Select only one replay or verification program.');
-      try { physicsControlProgram = validateProjectPhysics2DInputReplay(payload.physicsControlProgram); }
-      catch { throw fail('runtime_physics2d_input_invalid', 'Invalid physics input replay program.'); }
-      if (payload.mode !== 'headless') throw fail('runtime_physics2d_input_unsupported', 'Physics input replay requires a finite headless run.', 422);
-    }
-    if (Object.hasOwn(payload, 'runtimeCase')) {
-      try { runtimeCase = validateRuntimeCase(payload.runtimeCase); }
-      catch (error) { throw fail(error.errorCode || 'runtime_case_invalid', 'Invalid runtime verification case.', error.errorCode === 'runtime_case_limit' ? 422 : 400); }
-      if (Object.hasOwn(payload, 'controlProgram')) throw fail('runtime_case_invalid', 'Select either a verification case or a control program.');
-      if (payload.mode !== 'headless') throw fail('runtime_case_unsupported', 'Runtime verification requires headless mode.', 422);
-    }
-    if (Object.hasOwn(payload, 'controlProgram')) {
-      try { controlProgram = validateSceneControlProgram(payload.controlProgram); }
-      catch (error) {
-        throw fail(error.errorCode === 'runtime_control_limit' ? 'runtime_control_limit' : 'runtime_control_invalid',
-          'Invalid finite control replay program.', error.errorCode === 'runtime_control_limit' ? 422 : 400);
-      }
-      if (payload.mode !== 'headless') throw fail('runtime_control_mode', 'Control replay requires headless mode.', 422);
-    }
-    // Capture request scalars and validated values before awaiting host state.
-    // Callers cannot change the job after ownership admission begins.
-    payload = { ...payload, ...(controlProgram ? { controlProgram } : {}), ...(runtimeCase ? { runtimeCase } : {}),
-      ...(physicsControlProgram && !physicsReplayCase ? { physicsControlProgram } : {}),
-      ...(physicsReplayCase ? { physicsReplayCase } : {}) };
+    payload = captureBuildTask(payload);
     if (payload.action === 'tool-check') return checkTool();
     if (payload.action === 'inspect') {
       if (!uuid(payload.jobId) || Object.hasOwn(payload, 'instanceId') && !uuid(payload.instanceId)
@@ -564,71 +475,19 @@ export function createProjectBuildService(root, {
     if (payload.action === 'cancel') {
       if (!uuid(payload.jobId) || payload.jobId !== job?.id) throw fail('build_job_missing', 'Build task is not available.', 404);
       if (active) { job.phase = 'cancelling'; active.controller.abort(); }
+      if (deliveryOperation?.task?.job === job) deliveryOperation.controller.abort();
       return status();
     }
-    if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+    if (taskBusy()) throw fail('build_busy', 'A build task or tool check is already active.', 409);
     const tool = await toolState();
     if (!tool.supported) throw fail('build_platform_unsupported', 'Project builds are not enabled on this host.', 403);
     if (payload.action !== 'plan' && !tool.available) throw fail('build_tool_required', 'Configure the selected backend tool on the local host before building.', 422);
     const controlBuild = payload.action === 'run' ? artifacts.runnable(payload.buildId) : undefined;
+    let replay;
     if (payload.action === 'run') {
-      if (!uuid(payload.buildId) || !controlBuild) throw fail('build_artifact_missing', 'This build is no longer available; rebuild the scene.', 404);
-      if (!['headless', 'window'].includes(payload.mode)) throw fail('build_request_invalid', 'Invalid runtime mode.');
-      const diagnostics = checkExecutionBackendSupport(adapter.descriptor, { operation: payload.mode === 'headless' ? 'headlessLogic' : 'windowPreview', platform: process.platform });
-      if (diagnostics.length) throw fail(diagnostics[0].code, diagnostics[0].message, 422);
-      if (physicsControlProgram && payload.physicsReplaySceneId && payload.physicsReplaySceneId !== controlBuild.entrySceneId) {
-        throw fail('runtime_physics_replay_scene_mismatch', 'The physics replay belongs to a different frozen entry scene.', 422);
-      }
-      if (physicsControlProgram && !controlBuild.physicsReplayAvailable) {
-        throw fail('runtime_physics2d_input_unsupported', 'This frozen project does not support physics input replay.', 422);
-      }
-      if (physicsControlProgram) {
-        try { validateProjectPhysics2DReplayPlan(controlBuild.physicsReplayPlan,
-          { backendId, capabilities: adapter.descriptor.capabilities, program: physicsControlProgram }); }
-        catch (error) { throw fail(error.errorCode || 'runtime_physics2d_input_unsupported', 'Physics input does not match this frozen build.', 422); }
-      }
-      if (physicsReplayCase) {
-        try { physicsReplayCase = validateProjectPhysics2DReplayCase(physicsReplayCase, controlBuild.physicsReplayPlan); }
-        catch (error) { throw fail(error.errorCode || 'runtime_physics2d_case_invalid', 'Physics verification does not match this frozen build.', 422); }
-        payload.physicsReplayCase = physicsReplayCase;
-      }
-      const projectControl = controlBuild.targetKind === 'project';
-      if (runtimeCase && projectControl && (controlBuild.planSchemaVersion !== 1
-        || !adapter.descriptor.capabilities.includes('project.runtime-case')
-        || !adapter.descriptor.capabilities.includes('project.control-replay') || !controlBuild.controlReplayAvailable)) {
-        throw fail('runtime_case_unsupported', 'This project build does not support entry-scene runtime verification.', 422);
-      }
-      if (Object.hasOwn(payload, 'expectedSnapshotId') && (!runtimeCase || !projectControl
-        || typeof payload.expectedSnapshotId !== 'string' || payload.expectedSnapshotId !== controlBuild.snapshotId)) {
-        throw fail('runtime_case_snapshot_mismatch', 'The verification does not match this frozen project snapshot.', 422);
-      }
-      if (runtimeCase && projectControl && payload.expectedSnapshotId !== controlBuild.snapshotId) {
-        throw fail('runtime_case_snapshot_mismatch', 'Select the frozen project snapshot for verification.', 422);
-      }
-      if (controlProgram && projectControl && (!adapter.descriptor.capabilities.includes('project.control-replay') || !controlBuild.controlReplayAvailable)) {
-        throw fail('runtime_control_unsupported', 'This project build does not support entry-scene control replay.', 422);
-      }
-      if (controlProgram && (!adapter.descriptor.capabilities.includes('runtime.control-replay')
-        || controlProgram.schemaVersion === 2 && !adapter.descriptor.capabilities.includes('runtime.control-replay.instances')
-        || ![1, 2].includes(projectControl ? controlBuild.controlPlanSchemaVersion : controlBuild.planSchemaVersion))) {
-        throw fail('runtime_control_unsupported', 'This build does not support finite control replay.', 422);
-      }
-      if (controlProgram) {
-        try { controlProgram = validateSceneControlPlan(controlBuild.controlPlan, controlProgram); }
-        catch (error) { throw fail(error.errorCode || 'runtime_control_invalid', 'Control replay does not match this frozen build.', 422); }
-      }
-      if (runtimeCase) {
-        if (projectControl ? payload.runtimeCaseSceneId !== controlBuild.controlSceneId
-          : payload.runtimeCaseSceneId && payload.runtimeCaseSceneId !== controlBuild.sceneId) {
-          throw fail('runtime_case_scene_mismatch', 'The case belongs to a different frozen scene.', 422);
-        }
-        if (!adapter.descriptor.capabilities.includes('runtime.control-replay')
-          || runtimeCase.program.schemaVersion === 2 && !adapter.descriptor.capabilities.includes('runtime.control-replay.instances')) {
-          throw fail('runtime_case_unsupported', 'This backend does not support this verification program.', 422);
-        }
-        try { runtimeCase = validateRuntimeCasePlan(controlBuild.controlPlan, runtimeCase); }
-        catch (error) { throw fail(error.errorCode || 'runtime_case_invalid', 'Runtime verification does not match this frozen build.', 422); }
-      }
+      replay = bindBuildRun(payload, { build: controlBuild, descriptor: adapter.descriptor, backendId,
+        platform: process.platform, playtest: Boolean(adapter.preparePlaytest) });
+      if (replay.physicsReplayCase) payload.physicsReplayCase = replay.physicsReplayCase;
     } else {
       if (Object.hasOwn(payload, 'targetId') === Object.hasOwn(payload, 'sceneId') || !uuid(payload.targetId ?? payload.sceneId)
         || payload.expectedSnapshotId !== undefined && (typeof payload.expectedSnapshotId !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(payload.expectedSnapshotId))) {
@@ -651,7 +510,10 @@ export function createProjectBuildService(root, {
     }
     // Recheck after await: simultaneous POSTs cannot both acquire the slot.
     if (closed) throw fail('build_service_closed', 'Build service is closing.', 503);
-    if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+    if (taskBusy()) throw fail('build_busy', 'A build task or tool check is already active.', 409);
+    const previewGrant = payload.mode === 'progress' ? progressPreview.claim(payload, controlBuild) : null;
+    progressPreview.invalidate();
+    const { physicsControlProgram, controlProgram, physicsReplayCase, runtimeCase } = replay ?? {};
     const controller = new AbortController();
     memberReports.clear();
     previousPlan = payload.action === 'plan' && job?.kind === 'plan' && job.backendId === backendId
@@ -664,6 +526,8 @@ export function createProjectBuildService(root, {
       backendId,
       ...(payload.selection ? { selection: payload.selection } : {}),
       ...((payload.targetKind || controlBuild?.targetKind) === 'project' ? { targetKind: 'project', targetId: payload.sceneId || controlBuild.sceneId } : {}),
+      ...(payload.mode === 'playtest' ? { mode: 'playtest' } : {}),
+      ...(previewGrant ? { mode: 'progress', progressPreview: createPreviewProgressState(previewGrant.review) } : {}),
       ...(payload.action === 'run' ? { buildId: controlBuild.id, snapshotId: controlBuild.snapshotId } : {}),
       status: 'running', phase: payload.action === 'run' ? 'tool' : 'snapshot', createdAt: new Date().toISOString(),
       diagnostics: [], events: [], logs: '', retention: createJobRetention(), plan: null, runtime: null,
@@ -678,7 +542,7 @@ export function createProjectBuildService(root, {
     // Start on a microtask after registering the owner; normal HTTP completion
     // does not cancel this task. Reopening the panel resumes observing it.
     active = { controller, promise: null };
-    active.promise = Promise.resolve().then(() => runJob(payload, controller));
+    active.promise = Promise.resolve().then(() => runJob(payload, controller, previewGrant));
     return status();
   }
 
@@ -691,33 +555,61 @@ export function createProjectBuildService(root, {
     const keys = ['kind', 'buildId', 'expectedSnapshotId', 'expectedManifestSha256'];
     if (!payload || Object.getPrototypeOf(payload) !== Object.prototype || Object.keys(payload).length !== keys.length
       || keys.some(key => !Object.hasOwn(payload, key) || !Object.hasOwn(Object.getOwnPropertyDescriptor(payload, key), 'value'))
-      || payload.kind !== 'backend-project' || !uuid(payload.buildId)
+      || !['backend-project', PLAYER_KIND].includes(payload.kind) || !uuid(payload.buildId)
       || typeof payload.expectedSnapshotId !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(payload.expectedSnapshotId)
       || typeof payload.expectedManifestSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(payload.expectedManifestSha256)) {
       throw fail('build_request_invalid', 'Select a verified backend project delivery.');
     }
     const request = { ...payload };
-    if (active || probe || deliveryOperation) throw fail('build_busy', 'A build task, tool check or delivery is already active.', 409);
+    if (request.kind === PLAYER_KIND && !playerEnabled) throw fail('player_unsupported', 'This host does not export Linux players.', 422);
+    if (taskBusy()) throw fail('build_busy', 'A build task, tool check or delivery is already active.', 409);
     const controller = new AbortController();
     let finish;
     const owner = { controller, promise: new Promise(resolve => { finish = resolve; }) };
+    progressPreview.invalidate();
     deliveryOperation = owner;
     const cancel = () => controller.abort(signal.reason);
     signal?.addEventListener('abort', cancel, { once: true });
-    const dispose = () => {
-      signal?.removeEventListener('abort', cancel);
-      if (deliveryOperation === owner) deliveryOperation = null;
-      finish();
+    let plan;
+    const dispose = async () => {
+      try {
+        owner.task?.reject();
+        await plan?.dispose?.();
+      } finally {
+        signal?.removeEventListener('abort', cancel);
+        if (deliveryOperation === owner) deliveryOperation = null;
+        finish();
+      }
+    };
+    const preparePlayer = async options => {
+      if (options.inspection.project.schemaVersion !== 2) throw fail('player_unsupported', 'Choose a verified Godot assembly.', 422);
+      controller.signal.throwIfAborted();
+      owner.task = createPlayerTask(options.inspection, controller.signal);
+      job = owner.task.job;
+      previousPlan = null; planWorkspaceId = null;
+      return planPlayerDelivery({ ...options, scratchRoot: cacheRoot, onPhase: owner.task.onPhase });
     };
     try {
-      const plan = await artifacts.deliveryPlan(request, controller.signal);
-      return { ...plan, signal: controller.signal, dispose };
-    } catch (error) { dispose(); throw error; }
+      plan = await artifacts.deliveryPlan(request, controller.signal, request.kind === PLAYER_KIND ? preparePlayer : undefined);
+      return { ...plan, signal: controller.signal, dispose,
+        ...(owner.task ? { publish: owner.task.publish, reject: owner.task.reject } : {}) };
+    } catch (error) {
+      owner.task?.reject(error);
+      await dispose();
+      if (controller.signal.aborted && !signal?.aborted && request.kind === PLAYER_KIND) {
+        throw fail('player_cancelled', 'Standalone player preparation was cancelled.', 409);
+      }
+      throw error;
+    }
   }
 
-  const service = { status, currentTask, readOutput, readDiagnostic, readDiagnosticChanges, readDiagnosticSources, readDiagnosticIndices, command, deliveryPlan, close() {
+  const reads = createProjectBuildReads(() => ({ closed, job, previousPlan }));
+  const service = { status, ...reads,
+    ...(progressPreview.available ? { observePreviewTransfer: progressPreview.observeTransfer, observePreviewRecovery: progressPreview.observeRecovery } : {}),
+    command, deliveryPlan, close() {
     if (closePromise) return closePromise;
     closed = true; previousPlan = null;
+    progressPreview.invalidate();
     if (active) { job.phase = 'cancelling'; active.controller.abort(); }
     if (probe) probe.controller.abort();
     if (deliveryOperation) deliveryOperation.controller.abort();

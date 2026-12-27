@@ -2,29 +2,29 @@
 
 Reviewed **2026-12-13**, source **0\.3\.5**, baseline commit `66600f4496d755213e25ccc03ca13d3d68dd05d6`.
 
-Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu\. Earlier scores and observations retain their own context\. Developer storage records a separate workflow\. Interrupted-save recovery and current installation remain open\. A separate workload audit compares six starter fixtures and checks browser composition in drama projects\. Existing gates and scores stay unchanged\. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace\. The atlas includes packaging evidence for source 0\.3\.6\. Source membership remains pinned to the reviewed 0\.3\.5 commit\. Source 0\.3\.7 adds packaging references for the reviewed object-action and build-diagnostic workflows\. Their execution records retain the original working-tree revisions\.
+Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu\. Earlier scores and observations retain their own context\. Developer storage records a separate workflow\. Interrupted-save recovery and current installation remain open\. A separate workload audit compares six starter fixtures and checks browser composition in drama projects\. Existing gates and scores stay unchanged\. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace\. The atlas includes packaging evidence for source 0\.3\.6\. Source membership remains pinned to the reviewed 0\.3\.5 commit\. Source 0\.3\.7 adds packaging references for the reviewed object-action and build-diagnostic workflows\. Their execution records retain the original working-tree revisions\. The post-0\.4\.2 working tree adds separate sustained-play and LeseLang 0\.5\.1 observations\. Historical release and source membership facts retain their original revisions\. The Linux standalone gate separately records two post-0\.4\.2 source editor exports\. Installed-candidate acceptance remains open\. The second game extends the Linux hosted recovery observations\. Its profile is independent of author archive migration\. Additional local player transfers are separate from author migration and standalone distribution\. Source-editor preview grants are checked independently from the installed application and player distribution\. Preview transfers use separate local Studio stores and share the portable transfer format\. The source editor also recovered interrupted preview transactions\. An isolated packaged Linux editor covers native delivery and prepared-runtime checks separately\. The installed candidate is still open\. The 0\.4\.3 source review adds a local browser observation for field comparisons and keyboard focus\. Historical install evidence and acceptance gates keep their original scope\.
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `aaee32d1f78e25b9665242c44a22a32086ce1ec64c56abf32c865ca6a275f363`.
+Baseline atlas SHA-256: `2b6042f62605486714b86868b734349f327fa10bb0ff066c3553ec10c3be652b`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 244 |
-| implementations | 760 |
-| bindings | 978 |
-| cells | 3912 |
-| evidence | 4746 |
-| dependencies | 755 |
-| workflows | 225 |
+| functions | 260 |
+| implementations | 839 |
+| bindings | 1057 |
+| cells | 4228 |
+| evidence | 4983 |
+| dependencies | 790 |
+| workflows | 242 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 58 |
-| observations | 66 |
+| contexts | 60 |
+| observations | 105 |
 | gates | 16 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
@@ -61,25 +61,25 @@ Version scope: Blank authoring on 0\.3\.5 and 0\.3\.8 working trees, followed by
 
 `progress-storage` · workload: At least one game progress item with identity, version and recovery outcomes · backend: Game runtime adapter, independently of author source and build cache · host: Explicit save-storage owner and actual exit/relaunch · platform: First Linux reference games; other hosts need their own evidence · control: Effect-specific progress operations; not existing session-only shared state · artifact: Versioned progress data separate from author archives, runtime observations and tools.
 
-Version scope: 0\.3\.8 working tree, 13 December 2026\. Node-hosted Godot on Linux with an explicit slot and a local filesystem supporting flock\.
+Version scope: 0\.3\.8 and post-0\.4\.2 working trees\. Linux with a local flock-capable filesystem, one explicitly bound profile per run\. Each observation records its version\.
 
 ### Bounded sustained reference-game play
 
 `sustained-games` · workload: Each complete game played for at least thirty minutes beyond old cumulative thresholds · backend: Primary Godot runtime with explicit bounded admission and retention · host: Actual play session and monotonic runtime observations · platform: Linux reference-game sessions; no physical GPU requirement inferred · control: Gameplay execution and recovery; a longer timeout does not supply new semantics · artifact: Session identity, retained bounded observations and memory/lifecycle evidence.
 
-Version scope: Open 0\.4 and 0\.5\.0 gates; short development smoke tests do not qualify
+Version scope: Post-0\.4\.2 working tree on Linux\. Candidate installation and standalone game delivery are separate gates\.
 
 ### Standalone Linux game distribution
 
-`standalone-linux` · workload: Deliver both complete games to a clean recipient environment · backend: Pinned Godot exporter and target templates, not a source-project launcher · host: Trusted export/build host and independent clean recipient environment · platform: Linux x86\_64, without installed Godot or Cargo · control: Explicit export task, cancel/result/inventory contract and artifact use · artifact: Standalone games with resource/font/license closure and checksums.
+`standalone-linux` · workload: Deliver both complete games to a clean recipient environment · backend: Official Godot 4\.7\.2 exporter and release template, Noto Sans CJK SC and JP · host: Linux source editor and CLI, isolated read-only game folders with Xvfb and Mesa llvmpipe · platform: Linux x86\_64, without installed Godot or Cargo · control: Explicit editor or CLI preparation, host cancellation and LeseLang 0\.5\.1 read-only observation · artifact: Standalone games with resource/font/license closure and checksums.
 
-Version scope: Open distribution gate; \.viento-build\.zip remains a generated source project
+Version scope: 0\.4\.2 working tree\. Session-only Linux releases from two portable author fixtures\.
 
 ### Current installed Studio candidate
 
 `installed-candidate` · workload: Repeat complete creation, recovery and delivery in the current installed candidate · backend: Actual supported tools and generated games, accepted independently · host: Installed Studio application and target desktop host · platform: Linux first; Windows, macOS and Android require separate contexts · control: Installed authoring and explicit build/delivery; source tests grant no installed authority · artifact: Current installer identity/digest and installation/use records.
 
-Version scope: Current source is 0\.3\.5; last separately accepted local installation is 0\.2\.0
+Version scope: Local installation evidence covers a narrower 0\.4\.2 workflow\. The new player and extended playtest still require an installed candidate\.
 
 ### Finite Bevy data-project entry
 
@@ -101,9 +101,9 @@ Version scope: Post-0\.3\.3 development evidence later included in 0\.3\.5; prof
 
 ### Restricted Lese Studio control
 
-`lese-reviewed` · workload: Saved-World inspection/pure edits/reviewed proposals plus a separately granted task-read scope · backend: Pinned official native Lese compiler/VM, carrier protocol 4 · host: Trusted Node operation host; GUI owns explicit review and application · platform: Recorded Linux native worker; no enabled browser WASM, AI chat or native Studio GUI · control: 32 World operations: 23 read, 6 pure, 3 propose; independent 3 host-task reads; no program-callable apply · artifact: Official SDK pin, domain proposal receipts and explicit single-dispatch author publication.
+`lese-reviewed` · workload: Saved-World inspection/pure edits/reviewed proposals plus a separately granted task-read scope · backend: Pinned LeseLang 0\.5\.1 SDK and external Rust worker on protocol 4 with optional compile diagnostics v2 · host: Trusted Node operation host; GUI owns explicit review and application · platform: Linux x86\_64 Node host, local browser and installed desktop smoke test\. No browser VM or autonomous AI chat\. · control: 32 World operations \(23 reads, six pure edits, three proposals\) plus nine separately granted task reads\. Programs cannot call apply\. · artifact: SDK provenance, Rust worker receipt, reviewed proposals and a local desktop AppImage identified by digest.
 
-Version scope: Lese pin 1122a926b1aa80973dc526dc17180d39ff1fa577; local source 0\.3\.5 catalogue, with historical per-slice execution evidence
+Version scope: Post-0\.4\.2 working tree using LeseLang 0\.5\.1 at 8452f423459db66140f47a055ff5073d23055693\. Historical observations retain their own versions\.
 
 ### Future Nuis/ns-nova Studio integration
 
@@ -381,6 +381,18 @@ Version scope: 0\.3\.9 working tree, 13 December 2026
 
 Version scope: 0\.3\.9 working tree, 13 December 2026
 
+### Working tree regression in separate runs
+
+`working-tree-checks` · workload: Application checks, Rust core and native or opt-in groups on disposable projects · backend: Godot, Bevy, local editor host, language servers, Rust core and Lese 0\.5\.1 · host: Linux local checkout and private test copies · platform: Linux x86\_64 with software rendering and virtual displays for window tests · control: Node tests, Rust test executables, local command-line tools and native VM cases · artifact: Grouped log digests and exact conditional-case matching.
+
+Version scope: 0\.4\.2 working tree\. The groups span development edits and are not a release certification\.
+
+### Field suggestion in a resized editor
+
+`field-review-043` · workload: Review a local property suggestion, inspect its source changes, apply or undo with confirmation and reopen the same work\. · backend: LeseLang 0\.5\.1 with the pinned local Rust worker · host: Studio browser editor on an isolated Node service · platform: Linux x86\_64, Chrome 159\.0\.8154\.112, including 320 × 240 CSS pixels · control: Manual local replies and keyboard input\. World preview and explicit application stay with the author\. · artifact: Browser receipt with source hashes, screenshots and a focused regression log.
+
+Version scope: 0\.4\.3 source candidate, disposable local example
+
 ## Scoped observations
 
 ### release-regression
@@ -483,13 +495,13 @@ Limitations: A completed measurement is not a performance-improvement gate\.; De
 
 Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **reported**.
 
-Current 32-operation World registry and separately granted first-physics proposal reuse domain preview/publication; retained tests cover permission/source/receipt boundaries and explicit single-dispatch application\.
+The 0\.3\.3 32-operation World registry and separately granted first-physics proposal reuse domain preview/publication; retained tests cover permission/source/receipt boundaries and explicit single-dispatch application\.
 
 Tested source revision: Unknown / not recorded; source version: 0\.3\.3 working tree; observation date: 2026-12-07. Command: Unknown / not recorded.
 
-Evidence: [docs/test-results/scene-physics2d-multibody-creation/README\.md](../docs/test-results/scene-physics2d-multibody-creation/README.md) (SHA-256 `7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9`); [docs/test-results/scene-physics2d-multibody-creation/verification\.json](../docs/test-results/scene-physics2d-multibody-creation/verification.json) (SHA-256 `fd5fe3b87ad13daee090342e592ed576b8d3bce60f96a970741fd799ee945e18`); [scripts/vendor/leselang/provenance\.json](../scripts/vendor/leselang/provenance.json) (SHA-256 `db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e`).
+Evidence: [docs/test-results/scene-physics2d-multibody-creation/README\.md](../docs/test-results/scene-physics2d-multibody-creation/README.md) (SHA-256 `7b221f4a88d10f121e15b51fbeef10d16ec66fe79c53a5e894fcba8cb5080ce9`); [docs/test-results/scene-physics2d-multibody-creation/verification\.json](../docs/test-results/scene-physics2d-multibody-creation/verification.json) (SHA-256 `fd5fe3b87ad13daee090342e592ed576b8d3bce60f96a970741fd799ee945e18`); [docs/test-results/leselang-0\.5\.1/provenance-0\.2\.3\.json](../docs/test-results/leselang-0.5.1/provenance-0.2.3.json) (SHA-256 `db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e`).
 
-Limitations: The pin is the implementation currently consumed, not a newly ratified team-wide API\.; The twenty-four author VM read/pure calls are separate from the independently tested physics proposal\.; Only property\.set, behavior\.create and physics2d\.create proposal publishers are exposed; no arbitrary writer, program apply, full-game automation or build/delivery control\.; The existing 4096-byte complete String budget can restrict body count before the GUI limit; current World registry is full\.
+Limitations: The archived 0\.2\.3 pin describes this historical check\. The 0\.5\.1 observation covers the current adapter\.; The twenty-four author VM read/pure calls are separate from the independently tested physics proposal\.; Only property\.set, behavior\.create and physics2d\.create proposal publishers are exposed; no arbitrary writer, program apply, full-game automation or build/delivery control\.; The existing 4096-byte complete String budget can restrict body count before the GUI limit; current World registry is full\.
 
 ### lese-owned-task-reads
 
@@ -1175,12 +1187,480 @@ Evidence: [docs/test-results/project-window-output/README\.md](../docs/test-resu
 
 Limitations: Temporary Crystal Courtyard title behavior under Xvfb and software rendering\.; No thirty-minute play, second game, cumulative gameplay threshold crossing or overall memory acceptance\.
 
+### extended-playtest-two-games
+
+Context: **Bounded sustained reference-game play** (`sustained-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two Linux source-editor sessions each passed 30 minutes on both clocks\. Crystal Courtyard recorded 802 publications and 1607 revisions\. Sky Crossing recorded 3642 and 3036\. Per-minute process measurements, 16 retained samples, live queue peaks, empty final queues, source checks, Lese reads, and separate runaway and stall probes cover this gate\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-26. Command: VIENTO\_PLAYTEST\_GAME=courtyard node scripts/tests/project-playtest-smoke\.mjs "$CHROME" &amp;&amp; VIENTO\_PLAYTEST\_GAME=crossing node scripts/tests/project-playtest-smoke\.mjs "$CHROME" &amp;&amp; xvfb-run -a node scripts/tests/project-playtest-limits-smoke\.mjs "$CHROME".
+
+Evidence: [docs/test-results/project-playtest/README\.md](../docs/test-results/project-playtest/README.md) (SHA-256 `cae6ec7cd4c06907d3d5cb6b26658bbae986f2fb3774039a1f5fc7044c48f759`); [docs/test-results/project-playtest/application\.tap\.gz](../docs/test-results/project-playtest/application.tap.gz) (SHA-256 `25b7a757fe25af9d827fd34466012ce102d32ff2f3169a69c58bdbd6c585e4cf`); [docs/test-results/project-playtest/checks\.json](../docs/test-results/project-playtest/checks.json) (SHA-256 `76b17f42e7a7f5d64ed2bf3ed7af27ff6fe818a5f2b2414ceb8fdd0e3974f95b`); [docs/test-results/project-playtest/core\.log\.gz](../docs/test-results/project-playtest/core.log.gz) (SHA-256 `4f86cd98b756e643b09d4aca354c153fdeccebba53c40062cdcd3b2df5d9961c`); [docs/test-results/project-playtest/courtyard-editor\.png](../docs/test-results/project-playtest/courtyard-editor.png) (SHA-256 `3759ef942d850dda085f9cbec90887490c310cb36508242b8fed114a4045b39e`); [docs/test-results/project-playtest/courtyard-game\.png](../docs/test-results/project-playtest/courtyard-game.png) (SHA-256 `b1ae0dc96361f90ef3a3fdc674ea81f7e351c61628392e9e9c87e22e15c399cf`); [docs/test-results/project-playtest/crossing-editor\.png](../docs/test-results/project-playtest/crossing-editor.png) (SHA-256 `8e55672da0617bb70af067cfef5f9aee5224fe12c90fb43b2efb61ca7b4a5bc6`); [docs/test-results/project-playtest/crossing-game\.png](../docs/test-results/project-playtest/crossing-game.png) (SHA-256 `fe539426e14ca7a921ce2d7864fbfd006f059999b7e5cdb139696b509693a122`); [docs/test-results/project-playtest/focused\.tap\.gz](../docs/test-results/project-playtest/focused.tap.gz) (SHA-256 `50506ad4ca903111054f9f5e6e115c00e4f28b5456b59bf63fe52b0ce2f9cb6f`); [docs/test-results/project-playtest/results\.json](../docs/test-results/project-playtest/results.json) (SHA-256 `8932a538a309aeb576c3eef6157d9c6181e67d427c5a088b4a9c25b1a93696b1`); [docs/test-results/project-playtest/trigger\.tap\.gz](../docs/test-results/project-playtest/trigger.tap.gz) (SHA-256 `10b32020f7a0d22ee7790c3defa2e63e7fecd325fae1f3b552a9c8d6f142ca2c`).
+
+Limitations: Xvfb, Mesa software rendering and synthetic keyboard input on Linux\. The sessions do not measure human usability, physical GPU or audible output\.; A 45-minute supervised mode retains sampled observations\. Arbitrary game code can allocate memory independently\. The process readings cover the Studio service and Godot\.; The installed candidate, standalone export, progress-enabled playtests and other platforms need separate checks\.
+
+### lese-051-compiler
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Native VM, editor and CLI tested typed compiler diagnostics, the correct Unicode range, proposals, cancellation, stale saved sources and draft retention after a conflicting save\. On the installed AppImage the user corrected each selected token and reran the program\. Keep editing restored a separate draft\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree with LeseLang 0\.5\.1; observation date: 2026-12-26. Command: node --test --test-concurrency=1 scripts/tests/\*leselang\*\.test\.mjs scripts/tests/\*-lese\.test\.mjs scripts/tests/source-language\{,-ports\}\.test\.mjs scripts/tests/godot-source-\*\.test\.mjs scripts/tests/i18n-coverage\.test\.mjs &amp;&amp; node --test --test-concurrency=1 scripts/tests/\{source-folder,world-read-services,godot-preview-http\}\.test\.mjs &amp;&amp; node scripts/tests/leselang-control-smoke\.mjs &amp;&amp; node scripts/tests/source-language-smoke\.mjs.
+
+Evidence: [docs/test-results/leselang-0\.5\.1/README\.md](../docs/test-results/leselang-0.5.1/README.md) (SHA-256 `91d798131d7e1f165b38c140ff535ae880e73a5eaa69463bb32c0868d025e8e1`); [docs/test-results/leselang-0\.5\.1/application\.tap\.gz](../docs/test-results/leselang-0.5.1/application.tap.gz) (SHA-256 `5eccbd284e76a8f1f9e2312f088cbb75e9d9fa917e1262167c45b6187e21dcc2`); [docs/test-results/leselang-0\.5\.1/compile-zh\.png](../docs/test-results/leselang-0.5.1/compile-zh.png) (SHA-256 `4324bcc618758e26e902f01773716bb11e47f54ad0f45e79ff3d6503d232b76a`); [docs/test-results/leselang-0\.5\.1/focused\.tap\.gz](../docs/test-results/leselang-0.5.1/focused.tap.gz) (SHA-256 `4e9ff5fa5d3c6522b0e75bdd24252089d7a5aa4ecaf9f37b4dd68f88069d3d78`); [docs/test-results/leselang-0\.5\.1/installed-compile\.png](../docs/test-results/leselang-0.5.1/installed-compile.png) (SHA-256 `8fca45455a6c4f5a20d77d236c81aa9851f1502122396e7ca4c05c2abd3dec18`); [docs/test-results/leselang-0\.5\.1/installed-prompt\.png](../docs/test-results/leselang-0.5.1/installed-prompt.png) (SHA-256 `7e15d66ffe49f763d952a69e7991c7f4d00d57adf388f05714865a229a851876`); [docs/test-results/leselang-0\.5\.1/installed-repaired\.png](../docs/test-results/leselang-0.5.1/installed-repaired.png) (SHA-256 `671f37469ee6c73dadea940fb9c4f7577e1d113f928f9a854b68b97a0adff4fc`); [docs/test-results/leselang-0\.5\.1/installed-resumed\.png](../docs/test-results/leselang-0.5.1/installed-resumed.png) (SHA-256 `e77a0cbd6fa9c5176823dde53fc01d882bd1c9e716a094d7c3b12daade7d6a40`); [docs/test-results/leselang-0\.5\.1/installed-type\.png](../docs/test-results/leselang-0.5.1/installed-type.png) (SHA-256 `97ad221d56ee41e3e4c4b7b0a397109400f04f18822e5309137ded7ccf02e560`); [docs/test-results/leselang-0\.5\.1/interfaces\.tap\.gz](../docs/test-results/leselang-0.5.1/interfaces.tap.gz) (SHA-256 `dc7562511a226ef493a4f9022b96369c95a3923141cbcb2e7f0ae369e33689cb`); [docs/test-results/leselang-0\.5\.1/language-conflict\.png](../docs/test-results/leselang-0.5.1/language-conflict.png) (SHA-256 `9009be55675be3810377263d1c5f04e39e3ad29200cd719fc2fe287ae063ac5b`); [docs/test-results/leselang-0\.5\.1/provenance-0\.2\.3\.json](../docs/test-results/leselang-0.5.1/provenance-0.2.3.json) (SHA-256 `db16bea3a34de69f7ee9d08068b81c056ab40db7036ad8c0c444a7c12fbd852e`); [docs/test-results/leselang-0\.5\.1/verification\.json](../docs/test-results/leselang-0.5.1/verification.json) (SHA-256 `eedf65cb83204d4237554726447212cc182721761fc7b6ee1105bd8f03c2dd22`).
+
+Limitations: Local Linux integration in disposable profiles\. These checks do not establish a new Studio release, clean-machine delivery, another OS or Lese WASM execution\.; The task extension has its own performance evidence\. This observation does not turn a historical playtest into a new platform result\.
+
+### linux-player-two-games
+
+Context: **Standalone Linux game distribution** (`standalone-linux`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Crystal Courtyard and Sky Crossing were rebuilt from the two portable archives, cancelled at separate phases, retried and downloaded through the editor\. Rust VM observations matched the receipts\. Both ZIPs started normally and displayed SC and JP glyphs in separate isolated Linux sessions\. Damaged fonts and changed archives failed\. CLI tests also covered concurrent source and destination edits\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-26. Command: node --test-reporter=tap scripts/tests/linux-player-cli-smoke\.mjs &amp;&amp; VIENTO\_PLAYER\_GAME=courtyard node scripts/tests/linux-player-smoke\.mjs "$CHROME" &amp;&amp; VIENTO\_PLAYER\_GAME=crossing node scripts/tests/linux-player-smoke\.mjs "$CHROME".
+
+Evidence: [docs/test-results/linux-player/README\.md](../docs/test-results/linux-player/README.md) (SHA-256 `9b15e322571a1f8533013dfc0be9a7e88ad413e2869b2cc20dfea255cfbb763f`); [docs/test-results/linux-player/cli\.tap\.gz](../docs/test-results/linux-player/cli.tap.gz) (SHA-256 `81411591303d88409f0e681b55c80b22057670830633f8bfb4a13e03d4949028`); [docs/test-results/linux-player/courtyard-entry-en\.png](../docs/test-results/linux-player/courtyard-entry-en.png) (SHA-256 `14aea9b0af6bb113a83fcb953b6a8e5ffa69fd7a4ae80d5fa0e2df8556956654`); [docs/test-results/linux-player/courtyard-level\.png](../docs/test-results/linux-player/courtyard-level.png) (SHA-256 `405fc78b32800e56df7d8d5cb1be3adde62f83fd9d835b3d92f2284a373755cd`); [docs/test-results/linux-player/courtyard-pause\.png](../docs/test-results/linux-player/courtyard-pause.png) (SHA-256 `504503c3776fdbbc8b63b570888251d3fe9f643639903446df3762622cd0f4f2`); [docs/test-results/linux-player/courtyard-ready\.png](../docs/test-results/linux-player/courtyard-ready.png) (SHA-256 `41a6c6dfe5bdf69f1dfae118ca13830a65f3957df4484bcec508315f955c6e36`); [docs/test-results/linux-player/crossing-entry-ja\.png](../docs/test-results/linux-player/crossing-entry-ja.png) (SHA-256 `b6492c28ba49bdcc8d51afe921f40c373264e6f25392aa67d7f9f4ada7e6dfea`); [docs/test-results/linux-player/crossing-level\.png](../docs/test-results/linux-player/crossing-level.png) (SHA-256 `ee361d4fbbf1fcea8d18ea821b7d7d961f49f649b23b4d1981f0ef261341bac1`); [docs/test-results/linux-player/crossing-mobile-ja\.png](../docs/test-results/linux-player/crossing-mobile-ja.png) (SHA-256 `9012518e444720df70f8909e46a8048d9a2e0881734125c2d499e74aa9d02492`); [docs/test-results/linux-player/focused\.tap\.gz](../docs/test-results/linux-player/focused.tap.gz) (SHA-256 `ae73bb6fe4f9efc971659e83535e6d824f378e4119f2928291ef4a006c1ead9e`); [docs/test-results/linux-player/results\.json](../docs/test-results/linux-player/results.json) (SHA-256 `42598397fbd4fb0d64ae68956f34de07fbdd299fb1765cc6ab6ce0ac6e554ffb`).
+
+Limitations: Private X11 on the same Linux host, software rendering, synthetic keyboard input and Dummy audio\. No physical GPU or audible playback check\.; Only the Linux x86\_64 Godot profile was exported\. Short player sessions have no persistent save permission\. The previous thirty-minute evidence belongs to hosted sessions\.; This source editor run does not cover the installed candidate, other backends, signing or public distribution\.
+
+### hosted-checkpoint-second-game
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R / A**. Outcome: **passed**. Provenance: **executed**.
+
+Studio and the Rust worker planned the same course profile\. Twelve hosted Sky Crossing launches included both recovery actions, conflict and protected slots\. A separate Crystal Courtyard run repeated ten sessions and three VM reads\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/checkpoint-progress-smoke\.mjs "$CHROME" "$CASE/editor" &amp;&amp; node scripts/tests/checkpoint-progress-native-smoke\.mjs "$CASE/editor" "$CASE/play".
+
+Evidence: [docs/test-results/checkpoint-progress/README\.md](../docs/test-results/checkpoint-progress/README.md) (SHA-256 `14ec9cf6dfccbcdc36a4d6e7d3087663e653774a06197cbe2789686ade779369`); [docs/test-results/checkpoint-progress/Sky-Crossing-Checkpoint\.viento\.zip](../docs/test-results/checkpoint-progress/Sky-Crossing-Checkpoint.viento.zip) (SHA-256 `89c046819d0951423861f8f796db2248a03ce300440fd8c07612f0d7584cd0c7`); [docs/test-results/checkpoint-progress/acknowledge-restored\.png](../docs/test-results/checkpoint-progress/acknowledge-restored.png) (SHA-256 `9e23a2dfb0522ce7e19482aaef16d0a3fda4c2c029685960a73fc193b7b3da9d`); [docs/test-results/checkpoint-progress/checkpoint-profile\.json](../docs/test-results/checkpoint-progress/checkpoint-profile.json) (SHA-256 `41bce0d92347bd17f62119712116ef5b6616340cf0e4fdc173cc2e2dd8b9beb0`); [docs/test-results/checkpoint-progress/checkpoint-reference\.png](../docs/test-results/checkpoint-progress/checkpoint-reference.png) (SHA-256 `6daba27c50420285d85c3629800dc5ac36b3ea34671cb72121e4127a9ee21d85`); [docs/test-results/checkpoint-progress/complete\.png](../docs/test-results/checkpoint-progress/complete.png) (SHA-256 `abd81fc7fbcbcc525ea2969ec3a8e156d79bdb6d7d60dc3c44786d648d0b75a5`); [docs/test-results/checkpoint-progress/conflict\.png](../docs/test-results/checkpoint-progress/conflict.png) (SHA-256 `e2b565ddfc16c1c507f6ad09c2d7a95a7ddbdfd9a5d8039080232f860590374a`); [docs/test-results/checkpoint-progress/continue-prompt\.png](../docs/test-results/checkpoint-progress/continue-prompt.png) (SHA-256 `580f337b7882e1c2f05f73dc03c5d3590e0ae78d56b64dc68481d0f998149d27`); [docs/test-results/checkpoint-progress/crystal-verification\.json\.gz](../docs/test-results/checkpoint-progress/crystal-verification.json.gz) (SHA-256 `713aa6a00f4d14985b497718c6e145c4ea052fd251cf6a497cbb22c477103d03`); [docs/test-results/checkpoint-progress/editor\.json](../docs/test-results/checkpoint-progress/editor.json) (SHA-256 `fbdffea9c3c1f1ae9da6cc1617d894e214ba682c7be249f50a00ca68f873eb12`); [docs/test-results/checkpoint-progress/focused\.tap\.gz](../docs/test-results/checkpoint-progress/focused.tap.gz) (SHA-256 `522422b5b478de37021419e17c42e5e4cf3475bc98f0e9a59ec516b192f75246`); [docs/test-results/checkpoint-progress/interrupted-run\.log\.gz](../docs/test-results/checkpoint-progress/interrupted-run.log.gz) (SHA-256 `ae763b558acd51bcb947f1bf23ff92254af9fea1c8adbf808683c7cd7ee8871f`); [docs/test-results/checkpoint-progress/publish-restored\.png](../docs/test-results/checkpoint-progress/publish-restored.png) (SHA-256 `5b27e0d91fa4c4c39ea7b532982b80b0c3a2638e9ed1f75d87be1b74c5a8d307`); [docs/test-results/checkpoint-progress/saved-fall\.png](../docs/test-results/checkpoint-progress/saved-fall.png) (SHA-256 `44635acf76c03bdb3b338b93ca909bc6279abbdaac2b1293d5362125b9eaa8cb`); [docs/test-results/checkpoint-progress/verification\.json](../docs/test-results/checkpoint-progress/verification.json) (SHA-256 `8aeac04786d792258f9bfaa4dace15b7681a29922f95585a76789c5819b3e1ca`).
+
+Limitations: Linux source editor, local files, private X11 displays with synthetic input and silent audio\. No installed or standalone progress grant\.; Interruptions stop a disposable storage writer at named operations\. A partial earlier run ended under memory pressure and contributes no passing launch\.
+
+### portable-slot-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Eight hosted launches of Crystal Courtyard and Sky Crossing used four transfer files\. Compared ten VM readings with local commands and resumed both games after verified import interruption\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/game-progress-transfer-smoke\.mjs "$CASE/games" &amp;&amp; node scripts/tests/game-progress-workflow-smoke\.mjs "$CASE/storage".
+
+Evidence: [docs/test-results/progress-transfer/README\.md](../docs/test-results/progress-transfer/README.md) (SHA-256 `dcb254d3d77e36296e246cf7ddce0cfca6305a804b793bb55123fb64e2eb4f11`); [docs/test-results/progress-transfer/application-history\.json](../docs/test-results/progress-transfer/application-history.json) (SHA-256 `dceca37f3d7f996b83f6975f467f340f5a295ba9fb1730197a1d9434773fa39d`); [docs/test-results/progress-transfer/courtyard-continued\.png](../docs/test-results/progress-transfer/courtyard-continued.png) (SHA-256 `b65b46f6bc867763515ff8287209ea9ffc5615d3b8584ef4015e81f61a2b6b0f`); [docs/test-results/progress-transfer/courtyard-recovered\.png](../docs/test-results/progress-transfer/courtyard-recovered.png) (SHA-256 `e406d1a0334344f59c50839c9b73ff38569b9adfd6fac4450260e227e097dccf`); [docs/test-results/progress-transfer/courtyard-returned\.png](../docs/test-results/progress-transfer/courtyard-returned.png) (SHA-256 `e406d1a0334344f59c50839c9b73ff38569b9adfd6fac4450260e227e097dccf`); [docs/test-results/progress-transfer/crossing-continued\.png](../docs/test-results/progress-transfer/crossing-continued.png) (SHA-256 `f3df96685b78864ec435eb298698c5e16f1bbb78e22a5e37d689651c318fd7ed`); [docs/test-results/progress-transfer/crossing-recovered\.png](../docs/test-results/progress-transfer/crossing-recovered.png) (SHA-256 `8c73614d7c587e97ebf3d9dde24d67995efa9a4c90a4ce1eecad727e4af502c0`); [docs/test-results/progress-transfer/crossing-returned\.png](../docs/test-results/progress-transfer/crossing-returned.png) (SHA-256 `a7f261146fdf51f4325e30a6824ccd49e88af5c505352a677f88a534a08a09fe`); [docs/test-results/progress-transfer/focused\.tap\.gz](../docs/test-results/progress-transfer/focused.tap.gz) (SHA-256 `8c818bc67addd5cb289da9d6c036a21d4f73ca1f53cff428f639a1ff24208cea`); [docs/test-results/progress-transfer/late-read-before\.tap\.gz](../docs/test-results/progress-transfer/late-read-before.tap.gz) (SHA-256 `0b8495689a8fb4560b8df2f3037bee2568abd0f889022d273e7d2136995135ff`); [docs/test-results/progress-transfer/previous\.json\.gz](../docs/test-results/progress-transfer/previous.json.gz) (SHA-256 `2ef7ee89244a91cbbd9c0d0a20af3140702b717d5d8fdba3a97fac26b4298824`); [docs/test-results/progress-transfer/storage-regression\.json](../docs/test-results/progress-transfer/storage-regression.json) (SHA-256 `4290d317f8129cd1b356252830735958670133e6ecc5c9370623687da8306d9f`); [docs/test-results/progress-transfer/verification\.json\.gz](../docs/test-results/progress-transfer/verification.json.gz) (SHA-256 `f853dffc0ad0740e0be7b9b3c527b0b56d1dd63b8764c4cc9ce2e370a74e11ed`).
+
+Limitations: Isolated local roots on Linux with software graphics and silent input-driven sessions\. No second computer, production player, physical GPU or installed candidate\.; Only explicit, compatible slot transfers were tested\. The VM plans changes and cannot publish files\. No power-loss or other-platform claims\.
+
+### editor-progress-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two games in the Linux source editor\. Each game saved before cancellation, resumed, ran without progress and refused a changed slot\. Verified eight native receipt queries and three UI languages\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_PREVIEW\_EVIDENCE="$CASE/games" node scripts/tests/project-progress-preview-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-progress/README\.md](../docs/test-results/editor-progress/README.md) (SHA-256 `4ac8326ec18dfda0354823b432f99fedac77daef9339b2989f2635608fdbc63b`); [docs/test-results/editor-progress/courtyard-continued\.png](../docs/test-results/editor-progress/courtyard-continued.png) (SHA-256 `4a44c15aa285a2f20c72ba9bc73ece877567eac87d90972bb55a9eff8c63b7a1`); [docs/test-results/editor-progress/courtyard-ordinary\.png](../docs/test-results/editor-progress/courtyard-ordinary.png) (SHA-256 `59622f2df384daaaf93390d7385f4e5a0e8e6c03ed96946cbaf12bcbe310d643`); [docs/test-results/editor-progress/courtyard-saved\.png](../docs/test-results/editor-progress/courtyard-saved.png) (SHA-256 `4e0469e2cd0be0d1b01d1207aa220cec5be91378b8a5e42dbd3635bf49e0a4f4`); [docs/test-results/editor-progress/crossing-continued\.png](../docs/test-results/editor-progress/crossing-continued.png) (SHA-256 `9e23a2dfb0522ce7e19482aaef16d0a3fda4c2c029685960a73fc193b7b3da9d`); [docs/test-results/editor-progress/crossing-en\.png](../docs/test-results/editor-progress/crossing-en.png) (SHA-256 `fab28def46800dba437c898b38671609b6b024ea1acfa79ee22c54e6f51e33e8`); [docs/test-results/editor-progress/crossing-ja-narrow\.png](../docs/test-results/editor-progress/crossing-ja-narrow.png) (SHA-256 `f3b44816eef18a113d611fcf011989ff18add85fb3c14c6e52de2abef1fcdc3a`); [docs/test-results/editor-progress/crossing-ordinary\.png](../docs/test-results/editor-progress/crossing-ordinary.png) (SHA-256 `c7f6dbcad0e4e0ef645ab26f3a8c670592455419721f82c5e7493d05a054344f`); [docs/test-results/editor-progress/crossing-review\.png](../docs/test-results/editor-progress/crossing-review.png) (SHA-256 `e8d3a45cc1ccd62d8c50ca7115d6c9fe7b065988dd8cc7e1e0429e7996510130`); [docs/test-results/editor-progress/crossing-saved\.png](../docs/test-results/editor-progress/crossing-saved.png) (SHA-256 `fb265bd76ae74bb85a8748af1792a1fa456ecca9487759b923dd36c8e874720f`); [docs/test-results/editor-progress/first\.json\.gz](../docs/test-results/editor-progress/first.json.gz) (SHA-256 `db187c0f465cf30bdb062df4ae11113fabebbe605054b887f10ee18afef25b5b`); [docs/test-results/editor-progress/focused\.tap\.gz](../docs/test-results/editor-progress/focused.tap.gz) (SHA-256 `26f065964dc7d7e9e404c2bbfebaed82f1246bba384ffd6df6ef5b8fbf5abb16`); [docs/test-results/editor-progress/history\.json](../docs/test-results/editor-progress/history.json) (SHA-256 `716e2641aea1893accea13a410876896f0bbffbeb361c057ac10faf64c52e447`); [docs/test-results/editor-progress/verification\.json\.gz](../docs/test-results/editor-progress/verification.json.gz) (SHA-256 `dd429e8508e104c82b94b0fce9083599f993185793ba5b475aab67478d5e2f9f`); [docs/test-results/editor-progress/wide-buttons\.json\.gz](../docs/test-results/editor-progress/wide-buttons.json.gz) (SHA-256 `77659546931d5fb9d22dd3a7b9cec69c90e16e30dea659d907ed7fe93f3a60f3`).
+
+Limitations: Isolated local game and profile copies, browser UI, synthetic input and software rendering\. No installed candidate or standalone persistence\.; Five-minute interactive runner, not the sustained-session mode\. No physical sound, GPU, power-loss or other-platform check\.
+
+### editor-transfer-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Both games exported progress, continued in an independent editor, returned and rejected a stale destination before a fresh replacement\. Verified scoped native plan reads and three UI languages\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_PREVIEW\_TRANSFER=1 VIENTO\_PREVIEW\_EVIDENCE="$CASE/games" node scripts/tests/project-progress-preview-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-transfer/README\.md](../docs/test-results/editor-transfer/README.md) (SHA-256 `edb7c8c3357408f96f3cea1e593fc6a3db7e3b4f06d1537b5fc3347d348ed0f2`); [docs/test-results/editor-transfer/courtyard-create\.png](../docs/test-results/editor-transfer/courtyard-create.png) (SHA-256 `e1038cb61781e17014cfd64607186c3ecea944d2b3acbbe37811555827e859fd`); [docs/test-results/editor-transfer/courtyard-replace-en\.png](../docs/test-results/editor-transfer/courtyard-replace-en.png) (SHA-256 `65f6673fd229a97d9c8a9ad73c310bb2d44a76625a196a49f165c29a185bb9f8`); [docs/test-results/editor-transfer/courtyard-replace-zh-CN\.png](../docs/test-results/editor-transfer/courtyard-replace-zh-CN.png) (SHA-256 `3f0640472311c6d9ac49af385e4da6e287fa107a5acba08d725f3490594f91c8`); [docs/test-results/editor-transfer/courtyard-returned\.png](../docs/test-results/editor-transfer/courtyard-returned.png) (SHA-256 `e406d1a0334344f59c50839c9b73ff38569b9adfd6fac4450260e227e097dccf`); [docs/test-results/editor-transfer/courtyard-unchanged\.png](../docs/test-results/editor-transfer/courtyard-unchanged.png) (SHA-256 `a0b279d546585c11ae6779143533016ed409a1e43f13e41cc010d0308eae6404`); [docs/test-results/editor-transfer/crossing-conflict\.png](../docs/test-results/editor-transfer/crossing-conflict.png) (SHA-256 `8b620225809a34b45c28b6c4d75ace32af22f31d5705d0096fc3716d5bc0279c`); [docs/test-results/editor-transfer/crossing-export\.png](../docs/test-results/editor-transfer/crossing-export.png) (SHA-256 `a1fbeee8a4ed25330a0ef30706d58b58e5c80730b786f307f154f2534196f518`); [docs/test-results/editor-transfer/crossing-replace-ja\.png](../docs/test-results/editor-transfer/crossing-replace-ja.png) (SHA-256 `6390a141030b2d167c9946f929e1589f8d61c089370e9f79015a7e7b5b00694c`); [docs/test-results/editor-transfer/crossing-returned\.png](../docs/test-results/editor-transfer/crossing-returned.png) (SHA-256 `7a955344062521ad2b1cd5e45b0e1a4f3c81d8c6533f7b8be603bd9b29338f63`); [docs/test-results/editor-transfer/focused\.tap\.gz](../docs/test-results/editor-transfer/focused.tap.gz) (SHA-256 `47bfded95cdce153a8b952b34dd5645af78e99f9353669ee8e32454ed855c3a1`); [docs/test-results/editor-transfer/history\.json](../docs/test-results/editor-transfer/history.json) (SHA-256 `c911f53b0c80ed69494880e07e856e35e41507712a2e8323e1c66f442db3f2ad`); [docs/test-results/editor-transfer/initial\.json\.gz](../docs/test-results/editor-transfer/initial.json.gz) (SHA-256 `f3b22f2a9cbfb918068e76936f1f067d928f998d2d52ff6afdaf8bd947ab1d05`); [docs/test-results/editor-transfer/repeat\.json\.gz](../docs/test-results/editor-transfer/repeat.json.gz) (SHA-256 `b843d560aca6ce2e6ed98b92b262a95c3bfc471d20651c69139803487536678b`); [docs/test-results/editor-transfer/second\.json\.gz](../docs/test-results/editor-transfer/second.json.gz) (SHA-256 `71b390539ba05c738a57c55c20a89ec403acc708cf6f3d60dd41cb8c0636b34f`); [docs/test-results/editor-transfer/verification\.json\.gz](../docs/test-results/editor-transfer/verification.json.gz) (SHA-256 `88e6442541f18ee5d5a7baf3d27f064b18fa92e65685fa0ecfb88edf525e4580`).
+
+Limitations: The test used local private roots, scripted browser controls, Xvfb input and software rendering on Linux\.; Separate short game launches\. No installed candidate, durable standalone storage, remote transfer or physical output test\.
+
+### editor-recovery-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Both projects preserved live writes, handled interrupted publication and acknowledgment, rejected stale confirmation, exported the verified result and continued playing\. Native queries matched each decision\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_PREVIEW\_RECOVERY=1 VIENTO\_PREVIEW\_EVIDENCE="$CASE/games" node scripts/tests/project-progress-preview-smoke\.mjs.
+
+Evidence: [docs/test-results/editor-recovery/README\.md](../docs/test-results/editor-recovery/README.md) (SHA-256 `145072e2156749a58803c325983a97ba41a1707ddbc83bcaf49b5de357b3a536`); [docs/test-results/editor-recovery/courtyard-acknowledge-ja\.png](../docs/test-results/editor-recovery/courtyard-acknowledge-ja.png) (SHA-256 `1203c79d828b719fe697794f1d58d9a11aa1194e6f6b65046212c601755350b7`); [docs/test-results/editor-recovery/courtyard-acknowledged\.png](../docs/test-results/editor-recovery/courtyard-acknowledged.png) (SHA-256 `e406d1a0334344f59c50839c9b73ff38569b9adfd6fac4450260e227e097dccf`); [docs/test-results/editor-recovery/courtyard-busy\.png](../docs/test-results/editor-recovery/courtyard-busy.png) (SHA-256 `6dcc446e6e72b378ad7e3600db6ffaae39126198340f6447c110d5515b92e545`); [docs/test-results/editor-recovery/courtyard-publish-en\.png](../docs/test-results/editor-recovery/courtyard-publish-en.png) (SHA-256 `dc18cead976acaa52d1e172c2fac72f38af6665085db3eda100f04fb2166c51c`); [docs/test-results/editor-recovery/courtyard-published\.png](../docs/test-results/editor-recovery/courtyard-published.png) (SHA-256 `ad3fae8961091d50f3b00dfdb536788c4b774370e3fed97a05d41f92149e8521`); [docs/test-results/editor-recovery/crossing-acknowledge-zh-CN\.png](../docs/test-results/editor-recovery/crossing-acknowledge-zh-CN.png) (SHA-256 `bda35a99b3cc304d3936f8895efaee4facb48d2d4c31f7be4270dc3004987698`); [docs/test-results/editor-recovery/crossing-acknowledged\.png](../docs/test-results/editor-recovery/crossing-acknowledged.png) (SHA-256 `5b27e0d91fa4c4c39ea7b532982b80b0c3a2638e9ed1f75d87be1b74c5a8d307`); [docs/test-results/editor-recovery/crossing-changed\.png](../docs/test-results/editor-recovery/crossing-changed.png) (SHA-256 `20a5e966a836c435b30793c38dc44c68a1b4063ec4c895ce68107abb5e5de75f`); [docs/test-results/editor-recovery/crossing-publish-ja\.png](../docs/test-results/editor-recovery/crossing-publish-ja.png) (SHA-256 `3438ff58d382e4a467ab06d878dfecdff4cd0b25f8c254389a7bf91d0126962e`); [docs/test-results/editor-recovery/crossing-published\.png](../docs/test-results/editor-recovery/crossing-published.png) (SHA-256 `d50e683a3a511f58c556b71a970e13cfa6e5c19ff693c2bd24fc2924bb0012ed`); [docs/test-results/editor-recovery/focused\.tap\.gz](../docs/test-results/editor-recovery/focused.tap.gz) (SHA-256 `18a60f73803d38b05edd7b399d60dea4afd220ff336d18d7335f426b93f6d04a`); [docs/test-results/editor-recovery/history\.json](../docs/test-results/editor-recovery/history.json) (SHA-256 `a4e6399f9b244ed901c38b76786d3598a1451f5b3cf177697e991e4f499b2e4b`); [docs/test-results/editor-recovery/initial\.json\.gz](../docs/test-results/editor-recovery/initial.json.gz) (SHA-256 `42824616a3334df4cf63b08e946ab77c26abda228c5dadc4262e099b98e8ee08`); [docs/test-results/editor-recovery/profile-check\.json\.gz](../docs/test-results/editor-recovery/profile-check.json.gz) (SHA-256 `de4339532f25e3528e71285aec05ac51908013e5dd4fc45e54389bce115eb2be`); [docs/test-results/editor-recovery/repeat\.json\.gz](../docs/test-results/editor-recovery/repeat.json.gz) (SHA-256 `e28594382768c1ed45a55dc17da1666ae7700897ab5c0b5f412f116a4dde57fa`); [docs/test-results/editor-recovery/verification\.json\.gz](../docs/test-results/editor-recovery/verification.json.gz) (SHA-256 `a4ea6c5a22c81504cbbd01cab28aeb77b31809de849d66014d58ad51b75ad604`).
+
+Limitations: An isolated matching writer was interrupted at deterministic points\. The editor and gameplay processes used ordinary APIs\.; Short local Linux trials in Chrome and Xvfb\. No hardware loss, power failure, installed candidate or physical output test\.
+
+### desktop-standalone-two-games
+
+Context: **Standalone Linux game distribution** (`standalone-linux`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+A temporary Tauri prefix imported two project copies, selected both assemblies in World, reviewed and built them, cancelled and retried each native save, and released the editor lock\. The exact downloaded games ran in isolated filesystems with packaged fonts\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TEST\_DESKTOP\_RUNTIME="$runtime" VIENTO\_PLAYER\_GAME=crossing "$sidecar" scripts/tests/desktop-player-smoke\.mjs.
+
+Evidence: [docs/test-results/prepared-editor/README\.md](../docs/test-results/prepared-editor/README.md) (SHA-256 `a4695c7259f38c1d24cce019b0ed7a59c777c19dbfbe98482bad228f36d33776`); [docs/test-results/prepared-editor/prepared\.json](../docs/test-results/prepared-editor/prepared.json) (SHA-256 `c3d61deee31be7f9cbb996038ec5a2995e5e35f8e71c50ad48a74ca194d6fbf5`); [docs/test-results/prepared-editor/crossing-desktop\.json](../docs/test-results/prepared-editor/crossing-desktop.json) (SHA-256 `cbe5fa286b34ad398015aa84325d6b72bfef33a80b96ddc6887dc00e2cef60d8`); [docs/test-results/prepared-editor/courtyard-desktop\.json](../docs/test-results/prepared-editor/courtyard-desktop.json) (SHA-256 `2046dd82aca7027f09624cef5c2c32dd3475794f32c02d204178c8cad7458523`); [docs/test-results/prepared-editor/selected\.png](../docs/test-results/prepared-editor/selected.png) (SHA-256 `634a744581f9e2dac2fec5a1e07829337aba5f2d8fbafa41af26de68d7b01cb8`); [docs/test-results/prepared-editor/prepared\.png](../docs/test-results/prepared-editor/prepared.png) (SHA-256 `4d82216c6d9dbf25414d648f38dfbf5672ddb3c8c58a123d3cef3ac8dbc71ab3`).
+
+Limitations: Isolated Linux x86\_64 prefix and software display\. No installation or existing user project was changed\.; The projects came from archives\. This does not establish from-blank creation in the installed application or physical GPU and audio coverage\.
+
+### prepared-progress-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Both games transferred reviewed saves between isolated roots, recovered interrupted slot writes and continued through the packaged editor runtime\. The Linux host rejected stale reviews and the native Lese readbacks agreed with the editor\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TEST\_DESKTOP\_RUNTIME="$runtime" VIENTO\_PREVIEW\_RECOVERY=1 VIENTO\_PREVIEW\_EVIDENCE="$case/recovery" "$sidecar" scripts/tests/project-progress-preview-smoke\.mjs.
+
+Evidence: [docs/test-results/prepared-editor/README\.md](../docs/test-results/prepared-editor/README.md) (SHA-256 `a4695c7259f38c1d24cce019b0ed7a59c777c19dbfbe98482bad228f36d33776`); [docs/test-results/prepared-editor/prepared\.json](../docs/test-results/prepared-editor/prepared.json) (SHA-256 `c3d61deee31be7f9cbb996038ec5a2995e5e35f8e71c50ad48a74ca194d6fbf5`); [docs/test-results/prepared-editor/preview\.json\.gz](../docs/test-results/prepared-editor/preview.json.gz) (SHA-256 `627b78a9efad94068a03b7af68bb3ca5e1167dfe583f999deff314073531e240`); [docs/test-results/prepared-editor/transfer\.json\.gz](../docs/test-results/prepared-editor/transfer.json.gz) (SHA-256 `f6e27c5a7ca8b0a0fbb652e4e2d1ae20faa305ec4a30162479f93be5752d3e35`); [docs/test-results/prepared-editor/recovery\.json\.gz](../docs/test-results/prepared-editor/recovery.json.gz) (SHA-256 `e253da35276ad1913b16ea48a3e51df500815bbd13bdef30dbab8c4fce772522`).
+
+Limitations: These save flows used the bundled Node and prepared editor bytes in an independent Chrome window\. They do not measure the native WebKit download handler\.; Only a disposable writer was interrupted\. The installations and the original workspaces were left alone\.
+
+### prepared-sustained-two-games
+
+Context: **Bounded sustained reference-game play** (`sustained-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Both packaged-host sessions ran for at least thirty minutes each with real input\. They crossed the cumulative thresholds, retained bounded samples and closed with terminal receipts and unchanged author files\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TEST\_DESKTOP\_RUNTIME="$runtime" VIENTO\_PLAYTEST\_GAME=crossing VIENTO\_PLAYTEST\_SECONDS=1800 "$sidecar" scripts/tests/project-playtest-smoke\.mjs.
+
+Evidence: [docs/test-results/prepared-editor/README\.md](../docs/test-results/prepared-editor/README.md) (SHA-256 `a4695c7259f38c1d24cce019b0ed7a59c777c19dbfbe98482bad228f36d33776`); [docs/test-results/prepared-editor/prepared\.json](../docs/test-results/prepared-editor/prepared.json) (SHA-256 `c3d61deee31be7f9cbb996038ec5a2995e5e35f8e71c50ad48a74ca194d6fbf5`); [docs/test-results/prepared-editor/crossing-soak\.json\.gz](../docs/test-results/prepared-editor/crossing-soak.json.gz) (SHA-256 `eb39f8b14ef817f62ad0b103a5a150c781bc2a8b454fe0dc7ef441c6fcd250d5`); [docs/test-results/prepared-editor/courtyard-soak\.json\.gz](../docs/test-results/prepared-editor/courtyard-soak.json.gz) (SHA-256 `5812af422d91e3df562c85cf2bdb05212f4b7111d483028ecd50b4f583f5025b`).
+
+Limitations: The editor ran in Chrome with prepared application files and the bundled Node\. Godot ran separately on Xvfb\. This is not an installed Tauri session\.; A first interrupted crossing run was excluded\. Only two complete, uninterrupted sessions count\.
+
+### first-animation-both-paths
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two blank projects produced three independent crystal rotations\. The initial review and copy-after-save routes each reopened, built and ran in original and relocated Godot windows\. Each game visited seven scenes over eighteen stages, with 43 artwork samples\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TOPDOWN\_ANIMATION=initial VIENTO\_FULL\_BLANK\_TOPDOWN\_OUTPUT="$out" node scripts/tests/full-blank-topdown-smoke\.mjs.
+
+Evidence: [docs/test-results/animation-first-tracks/README\.md](../docs/test-results/animation-first-tracks/README.md) (SHA-256 `bb62e0562afced842215948be00e929bd3f83f22e1325c1a7a7d64944160a941`); [docs/test-results/animation-first-tracks/checks\.json](../docs/test-results/animation-first-tracks/checks.json) (SHA-256 `5c3d0772f1a8b6ab7742ddf1ee4d5ac89bc8404a64cba085d9fa7d83173909b4`); [docs/test-results/animation-first-tracks/initial-browser\.json\.gz](../docs/test-results/animation-first-tracks/initial-browser.json.gz) (SHA-256 `0f264dce7d5944e4ab087c59bdc1d25e736795789002df2f92e3dea97f7f1943`); [docs/test-results/animation-first-tracks/initial-game\.json\.gz](../docs/test-results/animation-first-tracks/initial-game.json.gz) (SHA-256 `30af7fb922d9b178ae2c1ccd820c72028a31f873f91efba3130dded006d9c080`); [docs/test-results/animation-first-tracks/copy-after-save-browser\.json\.gz](../docs/test-results/animation-first-tracks/copy-after-save-browser.json.gz) (SHA-256 `5a63b5fe50efd980c669c754933c3fb8f5ecc312dadf39f12d41f1ca431ea370`); [docs/test-results/animation-first-tracks/copy-after-save-game\.json\.gz](../docs/test-results/animation-first-tracks/copy-after-save-game.json.gz) (SHA-256 `c1794e0e7fb30a48b7927f4fa9954228093cebd9117d4fecd07bf05d2804d39e`); [docs/test-results/animation-first-tracks/single\.json\.gz](../docs/test-results/animation-first-tracks/single.json.gz) (SHA-256 `66fcd418f044c9ffb973a725e4111fadf53b2d903c39cf921d8f8c928efe844a`).
+
+Limitations: Linux source editor, automatic blank template initialization, Xvfb and dummy audio\. A generated Godot ZIP requires Godot\.; The single-track and first-save paths are separate observations\. No installed version is implied\.
+
+### lese-animation-first-create
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The World form and a native Lese 0\.5\.1 proposal created equivalent ordered tracks and reopened their own exact saved source\. A competing creation blocked stale application and kept the local draft available to copy\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/animation-track-workflow-smoke\.mjs.
+
+Evidence: [docs/test-results/animation-first-tracks/README\.md](../docs/test-results/animation-first-tracks/README.md) (SHA-256 `bb62e0562afced842215948be00e929bd3f83f22e1325c1a7a7d64944160a941`); [docs/test-results/animation-first-tracks/browser\.json](../docs/test-results/animation-first-tracks/browser.json) (SHA-256 `6310d55cf1f5825923fe91eb87e4f7ec06ce1e5cc0008f780c1a08e4c15c5be0`); [docs/test-results/animation-first-tracks/form-en-1280\.png](../docs/test-results/animation-first-tracks/form-en-1280.png) (SHA-256 `bd6da0e7cde84d32827601e31e60fe4ac279cb534877549dc5a415b698003da5`); [docs/test-results/animation-first-tracks/lese-ja-390\.png](../docs/test-results/animation-first-tracks/lese-ja-390.png) (SHA-256 `9825906a4de62349e7ac0bb6b2d1bbb1e268a02ef33f328d3ff4af4d80fe9856`); [docs/test-results/animation-first-tracks/conflict-zh-CN-390\.png](../docs/test-results/animation-first-tracks/conflict-zh-CN-390.png) (SHA-256 `65bfaa9feb20f5736f9a2baf926b8947b8291ad1015ac1cdfbd38e97e4530cc2`).
+
+Limitations: Dedicated catalog\. No scripting authority over a running game\.; Linux browser and local Rust VM\. Other application integrations require separate review\.
+
+### native-linux-progress-picker
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two separate Tauri sessions restored author copies, imported reviewed slots, cancelled file selection and explicitly saved a new transfer\. Their SHA-256 values and sizes matched the native Lese plans\. The original slots, author bytes and session lock were checked\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_PLAYER\_GAME=crossing "$sidecar" scripts/tests/desktop-progress-smoke\.mjs.
+
+Evidence: [docs/test-results/desktop-progress/README\.md](../docs/test-results/desktop-progress/README.md) (SHA-256 `72fb953980559c874e28d1a5232b05e8160c1dd7796442cc219dab2f71f75ee2`); [docs/test-results/desktop-progress/checks\.json](../docs/test-results/desktop-progress/checks.json) (SHA-256 `b3e8c26c8fff25d1829376eb6fbb69510e2155960f6ab114f6a552c1677d3fd2`); [docs/test-results/desktop-progress/crossing-save\.json](../docs/test-results/desktop-progress/crossing-save.json) (SHA-256 `bb0c6a7b01aaed23d2fd86df657139242e63edf85403d4c55ecaa958d45c661a`); [docs/test-results/desktop-progress/courtyard-save\.json](../docs/test-results/desktop-progress/courtyard-save.json) (SHA-256 `5ef739a4430de8bbd2afca0994e0fb85802933b6ab27a83973c880c42441fbfb`); [docs/test-results/desktop-progress/result-save\.png](../docs/test-results/desktop-progress/result-save.png) (SHA-256 `fb8e18e2ab6cbddd548a5f221381993dbdaf3adc8f8c1289949e7c1d424800b6`); [docs/test-results/desktop-progress/result-cancel\.png](../docs/test-results/desktop-progress/result-cancel.png) (SHA-256 `f28a7f73bae3217066e07c370865a81e9c54c03ad5fd35e51eaf058193ef6a48`).
+
+Limitations: Prepared Linux prefix, virtual display, test profiles and isolated host roots\.; A local plan read cannot choose a file path or certify a disk write\. No existing installation was touched\.
+
+### desktop-large-export-storage
+
+Context: **Standalone Linux game distribution** (`standalone-linux`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Recovered from a real quota failure using a build-owned scratch directory\. A new temporary prefix exported both packages and ran both with clean filesystems in three locales\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_PLAYER\_GAME=courtyard "$sidecar" scripts/tests/desktop-player-smoke\.mjs.
+
+Evidence: [docs/test-results/desktop-progress/README\.md](../docs/test-results/desktop-progress/README.md) (SHA-256 `72fb953980559c874e28d1a5232b05e8160c1dd7796442cc219dab2f71f75ee2`); [docs/test-results/desktop-progress/checks\.json](../docs/test-results/desktop-progress/checks.json) (SHA-256 `b3e8c26c8fff25d1829376eb6fbb69510e2155960f6ab114f6a552c1677d3fd2`); [docs/test-results/desktop-progress/crossing-game\.json](../docs/test-results/desktop-progress/crossing-game.json) (SHA-256 `261001ab95ebe68cc1a49d266e313548ea11c81b911e09fe92d59af164067e99`); [docs/test-results/desktop-progress/courtyard-game\.json](../docs/test-results/desktop-progress/courtyard-game.json) (SHA-256 `fa15ea2a132b977bbb2c494967fd39e55fae1379bcf1c049991fb2ed8725649c`).
+
+Limitations: Linux player only\. The two games do not include persistent standalone saves\.; The first exhausted-quota attempts were excluded\. The corrected CLI and desktop exports are fresh runs\.
+
+### from-blank-menu-buttons
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+A complete four-scene project used default menu buttons and typed actions in all four scenes\. The editor and VM compared eight label, insert, order and remove operations\. Original and relocated Godot projects completed 18 stages over seven visits each\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_FULL\_BLANK\_TOPDOWN\_OUTPUT="$out" node scripts/tests/full-blank-topdown-smoke\.mjs.
+
+Evidence: [docs/test-results/menu-buttons/README\.md](../docs/test-results/menu-buttons/README.md) (SHA-256 `62b0b94fde551e7e724cbc2807a7e5b926ad654b4fd6cb100d84650ac2cdf7a3`); [docs/test-results/menu-buttons/checks\.json](../docs/test-results/menu-buttons/checks.json) (SHA-256 `90d15acce7ec272e111aa276895cb347e4b0ed6e718ff17f8d171fab94e060b5`); [docs/test-results/menu-buttons/regression\.json](../docs/test-results/menu-buttons/regression.json) (SHA-256 `2d78d2d865c2bfab44a360005c0124fde4260d0a654d8420e4ba780f554cfdc8`); [docs/test-results/menu-buttons/game-browser\.json\.gz](../docs/test-results/menu-buttons/game-browser.json.gz) (SHA-256 `7b770e86ea21706d8eb1e9cb68e6853492af6e55c68fa8639ca7b1bb250118d4`); [docs/test-results/menu-buttons/game-windows\.json\.gz](../docs/test-results/menu-buttons/game-windows.json.gz) (SHA-256 `10352d3537c50ab348bc16c8ac16fd152c5f14edcd4c022c9067e55eb46e6c6a`); [docs/test-results/menu-buttons/pause-en\.png](../docs/test-results/menu-buttons/pause-en.png) (SHA-256 `cbae655327f5e9cacd1d1bbaf25e7b2b2be8986ec513a32a6b83bbc63329c58c`); [docs/test-results/menu-buttons/pause-ja\.png](../docs/test-results/menu-buttons/pause-ja.png) (SHA-256 `24bf2c6ce06a37b3af53a37c7868ea52366bffffb7fe6ecb01fc6b798d00a018`); [docs/test-results/menu-buttons/pause-zh-CN\.png](../docs/test-results/menu-buttons/pause-zh-CN.png) (SHA-256 `1f7b0331a7048e61f1d83df634b50681c87182944b352040905ef8a00d809fd0`).
+
+Limitations: Linux source editor\. A blank template layout is initialized before authoring\. Xvfb and dummy audio\.; The game still uses an explicit restart override string\. The generated project ZIP requires Godot\. No installed claim\.
+
+### saved-menu-console-buttons
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+An existing binding was edited with the typed controls and compared against four menu-edit examples in the actual Lese console\. Only ordinary Save updated the file\. The twin project received separate creation proposals\. Both projects ran in their original and offline windows\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_CREATE\_MENU\_OUTPUT="$case" node scripts/tests/scene-behavior-create-menu-smoke\.mjs.
+
+Evidence: [docs/test-results/menu-buttons/README\.md](../docs/test-results/menu-buttons/README.md) (SHA-256 `62b0b94fde551e7e724cbc2807a7e5b926ad654b4fd6cb100d84650ac2cdf7a3`); [docs/test-results/menu-buttons/checks\.json](../docs/test-results/menu-buttons/checks.json) (SHA-256 `90d15acce7ec272e111aa276895cb347e4b0ed6e718ff17f8d171fab94e060b5`); [docs/test-results/menu-buttons/regression\.json](../docs/test-results/menu-buttons/regression.json) (SHA-256 `2d78d2d865c2bfab44a360005c0124fde4260d0a654d8420e4ba780f554cfdc8`); [docs/test-results/menu-buttons/menu-browser\.json\.gz](../docs/test-results/menu-buttons/menu-browser.json.gz) (SHA-256 `e74f45bbad36345d2a0501037cfda044b5f8c63a9f52edbfbc462d368a042985`); [docs/test-results/menu-buttons/input-map\.json\.gz](../docs/test-results/menu-buttons/input-map.json.gz) (SHA-256 `b2e3ee447f63c76b6e8a18cc9708457b4477ffe660b2aa6112c82250cac81f7c`); [docs/test-results/menu-buttons/menu-windows\.json\.gz](../docs/test-results/menu-buttons/menu-windows.json.gz) (SHA-256 `5be1d50cbfed0d6cb44b99fb72a6e8ce298e5d2648bd887cf51bb7a1dc198259`); [docs/test-results/menu-buttons/lese-windows\.json\.gz](../docs/test-results/menu-buttons/lese-windows.json.gz) (SHA-256 `7d84ddd344dce2446cd2b283d10b80ca27f56da3ad9d365a4e64e8aa017ccc40`); [docs/test-results/menu-buttons/rename\.png](../docs/test-results/menu-buttons/rename.png) (SHA-256 `e9bfd29342e007aa3ef87314464d64e65241c8d33304f55235a8a8b3c930c7ec`); [docs/test-results/menu-buttons/compare\.png](../docs/test-results/menu-buttons/compare.png) (SHA-256 `0797085bae95f9bcb622f19ee309f097ae0e3258b120ac036f80b3e89a477a50`).
+
+Limitations: All menu-edit examples are pure fragment edits\. The separate approved creation command is still required to create the twin behavior documents\.; Native Linux 0\.5\.1 worker, two temporary workspaces and a virtual display\.
+
+### blank-action-restart-values
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two empty workspaces, one with the animation tracks created together and one with a later copy\. The editor set the restart keys, then ran the original and relocated generated projects for seven visits each\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_FULL\_BLANK\_TOPDOWN\_OUTPUT="$out" node scripts/tests/full-blank-topdown-smoke\.mjs.
+
+Evidence: [docs/test-results/behavior-state/README\.md](../docs/test-results/behavior-state/README.md) (SHA-256 `1d87c3fcb87e93162addd4af279b14603452eb9e0547e628d6a8a22915f983b8`); [docs/test-results/behavior-state/checks\.json](../docs/test-results/behavior-state/checks.json) (SHA-256 `eb0eb7b00b99d505af9b68733f97b6a2eae92a604dd591ae6ebb3ebaa91e72bc`); [docs/test-results/behavior-state/regression\.json](../docs/test-results/behavior-state/regression.json) (SHA-256 `d8e6c9979648686603b3139b86c4ec973b31ad3538b8fda92975ec824edc9d88`); [docs/test-results/behavior-state/game-browser\.json\.gz](../docs/test-results/behavior-state/game-browser.json.gz) (SHA-256 `640e6e1c494766b7b6a5ab12cab4dff05ab31ad300a8e16da5e3045d5dd7f90d`); [docs/test-results/behavior-state/game-windows\.json\.gz](../docs/test-results/behavior-state/game-windows.json.gz) (SHA-256 `15edb5ff8bac80e822b2d5c1e3de32ba5c6b9295891c97d89617582ce03ef0d3`); [docs/test-results/behavior-state/copy-browser\.json\.gz](../docs/test-results/behavior-state/copy-browser.json.gz) (SHA-256 `f12461d7331b39d32e07c176d84dd700ad34e5e14a5779200c70bdbcb6dce6b3`); [docs/test-results/behavior-state/copy-windows\.json\.gz](../docs/test-results/behavior-state/copy-windows.json.gz) (SHA-256 `73bab3e4599f121c81b78f330bbb6aa0cf3ad428ab9c3a9a88d656205c64c057`); [docs/test-results/behavior-state/restart-en\.png](../docs/test-results/behavior-state/restart-en.png) (SHA-256 `2e0b7d680dfd5111f100fe8d27925aecde22676fc5ef9d7dcb931feeb224d2ad`); [docs/test-results/behavior-state/restart-ja\.png](../docs/test-results/behavior-state/restart-ja.png) (SHA-256 `c399326d70f7efa266e554b99daef57934050905a514f50c916a200664685fe9`); [docs/test-results/behavior-state/restart-zh-CN\.png](../docs/test-results/behavior-state/restart-zh-CN.png) (SHA-256 `a183535ddff7e7dc7415aa59cf2782ebb4c898261a8d58fdbe5ce6471f13b234`).
+
+Limitations: The second animation route predates the focus correction\. The initial route also checks keyboard focus\.; Virtual display and dummy audio\. No installed editor claim\.
+
+### saved-action-state-values
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Saved a version-checked parameter change on two disposable copies\. For each official starter, all four Lese console examples returned the expected fragment without saving\. A changed dependency retired an approved edit without altering either draft\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_STATE\_VALUES\_KIND=retry node scripts/tests/scene-behavior-state-values-smoke\.mjs.
+
+Evidence: [docs/test-results/behavior-state/README\.md](../docs/test-results/behavior-state/README.md) (SHA-256 `1d87c3fcb87e93162addd4af279b14603452eb9e0547e628d6a8a22915f983b8`); [docs/test-results/behavior-state/checks\.json](../docs/test-results/behavior-state/checks.json) (SHA-256 `eb0eb7b00b99d505af9b68733f97b6a2eae92a604dd591ae6ebb3ebaa91e72bc`); [docs/test-results/behavior-state/regression\.json](../docs/test-results/behavior-state/regression.json) (SHA-256 `d8e6c9979648686603b3139b86c4ec973b31ad3538b8fda92975ec824edc9d88`); [docs/test-results/behavior-state/restart-browser\.json\.gz](../docs/test-results/behavior-state/restart-browser.json.gz) (SHA-256 `ea7dd9e5806525c933d577a6d0a6d12e1472d732fd972c320a981cbba031f754`); [docs/test-results/behavior-state/retry-browser\.json\.gz](../docs/test-results/behavior-state/retry-browser.json.gz) (SHA-256 `94c729de2e5cfc761690e161950773aff0770a743277087ce095b90d2429c3cf`); [docs/test-results/behavior-state/retry-edit\.png](../docs/test-results/behavior-state/retry-edit.png) (SHA-256 `73869403315d6f31aacac4aa968afe47649fa158acb51e794a05814126f7b551`); [docs/test-results/behavior-state/retry-conflict\.png](../docs/test-results/behavior-state/retry-conflict.png) (SHA-256 `e6ea726aaab2ca6314fa4f46172f9a5c5f208d23c3bfb7879cea8545225185b7`); [docs/test-results/behavior-state/restart-console\.png](../docs/test-results/behavior-state/restart-console.png) (SHA-256 `13a4fa37cc77652c1fed578e2858c224f9b403f5138655961e59848e6c49dae9`).
+
+Limitations: The caller supplies a local parameter fragment\. The read grant cannot create a binding, restore stale approval or save to disk\.; No model or unattended project authoring\.
+
+### blank-game-key-replacement
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+From a previously blank-authored game, made two independent map edits, rebuilt both and exercised four Godot windows\. R kept score 1 and visit 2\. T restarted once at score 0 and visit 3\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TOPDOWN\_RESTART\_KEY=KeyT xvfb-run -a node scripts/tests/full-blank-topdown-native-smoke\.mjs "$author" "$proof".
+
+Evidence: [docs/test-results/input-rebind/README\.md](../docs/test-results/input-rebind/README.md) (SHA-256 `688ed5c021a9be9f7ef9e235c97ea5ed31dfdafa47f5ab0964dbe87d2d57d55b`); [docs/test-results/input-rebind/checks\.json](../docs/test-results/input-rebind/checks.json) (SHA-256 `8233a5be46e98854500b16e6e2c3f358047e37abfc03f4f7c2ff19a681642da7`); [docs/test-results/input-rebind/editor-windows\.json\.gz](../docs/test-results/input-rebind/editor-windows.json.gz) (SHA-256 `b6d76432233dface3b3bfba911821b8c7b57516486dd7c0a9d46e2a8d84c9ab9`); [docs/test-results/input-rebind/lese-windows\.json\.gz](../docs/test-results/input-rebind/lese-windows.json.gz) (SHA-256 `22199a8ec0ea9c32837f5061a6b43ff8150c191fc6dab8aee144b6cbb08e9d23`); [docs/test-results/input-rebind/editor-original-keyboard\.json\.gz](../docs/test-results/input-rebind/editor-original-keyboard.json.gz) (SHA-256 `22c54e4addd8e3604181c3c787816b3b26b7a160c0f23d276deda5f6069ec680`); [docs/test-results/input-rebind/editor-offline-keyboard\.json\.gz](../docs/test-results/input-rebind/editor-offline-keyboard.json.gz) (SHA-256 `0f8bf4f63796a36f24af1be17e5789fbea6504236e00a783a808aee97417c24f`); [docs/test-results/input-rebind/lese-original-keyboard\.json\.gz](../docs/test-results/input-rebind/lese-original-keyboard.json.gz) (SHA-256 `882714dc211b94f11f4578c394e51838ee7b3e6f776405b32257121053fc6161`); [docs/test-results/input-rebind/lese-offline-keyboard\.json\.gz](../docs/test-results/input-rebind/lese-offline-keyboard.json.gz) (SHA-256 `e7596569fe9a99ad91e529c5cc3862b5260154b687dd21086fe04948ec25900e`).
+
+Limitations: This is a follow-on edit of an existing disposable project\.; Virtual display, software graphics and dummy audio\. No installation or physical input devices\.
+
+### input-map-rebind-review
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Reviewed one physical key replacement with the native Rust VM\. The GUI and console agreed on all 84 files\. A changed saved keyboard map refused a second approved edit and preserved the external version\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_REBIND\_SOURCE="$author" VIENTO\_REBIND\_OUTPUT="$out" node scripts/tests/input-map-rebind-smoke\.mjs.
+
+Evidence: [docs/test-results/input-rebind/README\.md](../docs/test-results/input-rebind/README.md) (SHA-256 `688ed5c021a9be9f7ef9e235c97ea5ed31dfdafa47f5ab0964dbe87d2d57d55b`); [docs/test-results/input-rebind/checks\.json](../docs/test-results/input-rebind/checks.json) (SHA-256 `8233a5be46e98854500b16e6e2c3f358047e37abfc03f4f7c2ff19a681642da7`); [docs/test-results/input-rebind/regression\.json](../docs/test-results/input-rebind/regression.json) (SHA-256 `ded8706816fc9ba39536320c5f9c0354daab18bbfeb31338b491271679600bff`); [docs/test-results/input-rebind/lese-browser\.json\.gz](../docs/test-results/input-rebind/lese-browser.json.gz) (SHA-256 `3e0c35a8f5622b89c8c3fdea791e81ed75d040b383070d534d3f578b73a2407b`); [docs/test-results/input-rebind/editor-browser\.json\.gz](../docs/test-results/input-rebind/editor-browser.json.gz) (SHA-256 `1c513fe2d9fca8ecb77ed31bdb1d2067f7057c2aedebc6548864dd4ed432a107`); [docs/test-results/input-rebind/lese-review\.png](../docs/test-results/input-rebind/lese-review.png) (SHA-256 `27bf53b9c03dae4ecc5ebeff19da023f08e4fdd33a3383cc457cc78091a7bf6f`); [docs/test-results/input-rebind/lese-conflict\.png](../docs/test-results/input-rebind/lese-conflict.png) (SHA-256 `5985991b156628a33d7ff1144b99899948ba10b63bc0dcec17493654ed92960f`).
+
+Limitations: Separate input-map scope for one registered field\.; No map creation, assembly publication, build or execution grant\.
+
+### blank-game-alternate-layout
+
+Context: **Complete 2D games authored from blank** (`full-blank-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Created two separate keyboard maps from the same saved baseline through the form and the Lese console\. Each went through a distinct assembly save\. R remained inactive and T restarted once in four windows\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_TOPDOWN\_MAP\_VARIANT=alternate VIENTO\_TOPDOWN\_RESTART\_KEY=KeyT xvfb-run -a node scripts/tests/full-blank-topdown-native-smoke\.mjs "$author" "$proof".
+
+Evidence: [docs/test-results/input-map-creation/README\.md](../docs/test-results/input-map-creation/README.md) (SHA-256 `6361f535d453a59ced9de12182a926d4e160a0ad6b43dfa42fd01bfc9f2af5c6`); [docs/test-results/input-map-creation/checks\.json](../docs/test-results/input-map-creation/checks.json) (SHA-256 `0b04977a4a488b86df6d1c5b801cf8a512c962be91e4000bc5ef85bc26a0a4ee`); [docs/test-results/input-map-creation/editor-windows\.json\.gz](../docs/test-results/input-map-creation/editor-windows.json.gz) (SHA-256 `dbfe75cbff79df2893584ca86afb69c3bbb72db9b919c73c643dcd5158f218fb`); [docs/test-results/input-map-creation/lese-windows\.json\.gz](../docs/test-results/input-map-creation/lese-windows.json.gz) (SHA-256 `a6d57fefd42694bc4d9c9d497cb2a0b6414eaddbb6ac227d32eba83e59ce216e`); [docs/test-results/input-map-creation/editor-original-keyboard\.json\.gz](../docs/test-results/input-map-creation/editor-original-keyboard.json.gz) (SHA-256 `7103c55bab42dd96ffde9b305f79e47f953417d06348d774e552c1aa128e44f7`); [docs/test-results/input-map-creation/editor-offline-keyboard\.json\.gz](../docs/test-results/input-map-creation/editor-offline-keyboard.json.gz) (SHA-256 `23c354ca105eb5a5330d1ec0e75756980faff194529d8ffc97dd73f229ce3ab0`); [docs/test-results/input-map-creation/lese-original-keyboard\.json\.gz](../docs/test-results/input-map-creation/lese-original-keyboard.json.gz) (SHA-256 `4d074462f2e117b2c0c02545becb2213088f8ad47c423052d2396e568a7236fa`); [docs/test-results/input-map-creation/lese-offline-keyboard\.json\.gz](../docs/test-results/input-map-creation/lese-offline-keyboard.json.gz) (SHA-256 `972253417910f286babf38952409a4514e1319aed1500df16086cf4cfc8febe6`).
+
+Limitations: Follow-on edit to a disposable game previously created from blank\.; Virtual display and audio\. No installation or physical device test\.
+
+### input-map-create-review
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Read creation types and keys, checked a preview and approved one new map in the real editor\. The host supplied the UUID\. The new document reopened by identity for independent readback\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_CREATE\_MAP\_SOURCE="$author" VIENTO\_CREATE\_MAP\_OUTPUT="$out" node scripts/tests/input-map-create-smoke\.mjs.
+
+Evidence: [docs/test-results/input-map-creation/README\.md](../docs/test-results/input-map-creation/README.md) (SHA-256 `6361f535d453a59ced9de12182a926d4e160a0ad6b43dfa42fd01bfc9f2af5c6`); [docs/test-results/input-map-creation/checks\.json](../docs/test-results/input-map-creation/checks.json) (SHA-256 `0b04977a4a488b86df6d1c5b801cf8a512c962be91e4000bc5ef85bc26a0a4ee`); [docs/test-results/input-map-creation/regression\.json](../docs/test-results/input-map-creation/regression.json) (SHA-256 `8ed67769a55083639081455d5ac69ca7f59bec6a9e21eda5e7c8ccc1dd8bb303`); [docs/test-results/input-map-creation/lese-browser\.json\.gz](../docs/test-results/input-map-creation/lese-browser.json.gz) (SHA-256 `1ad469b2c9f8111a488c2c9eed06b415b6c5173d203933a7db92a8e3685f42b3`); [docs/test-results/input-map-creation/editor-browser\.json\.gz](../docs/test-results/input-map-creation/editor-browser.json.gz) (SHA-256 `9a2bd62a3b406aced004f0ded7e49c3f90ded2d563c0fd057954245e406e2cde`); [docs/test-results/input-map-creation/lese-create\.png](../docs/test-results/input-map-creation/lese-create.png) (SHA-256 `c05ce815960ae1c422756a715e6ec73fa520eeb901f20e070b2e758c829cd4a0`); [docs/test-results/input-map-creation/lese-attach\.png](../docs/test-results/input-map-creation/lese-attach.png) (SHA-256 `fc589ca5a8155f94369ed25bf267fe59905cd2fdabc6ca6ba16dd89ea6793b04`).
+
+Limitations: One new registered input map\.; No authority over existing maps, unsaved drafts, assembly publication or execution\.
+
+### assembly-input-review
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Seven console examples across 13 native calls and three confirmed writes\. Compared all three results with the assembly form\. A fourth proposal was refused on a changed map and retired\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_ASSEMBLY\_INPUT\_SOURCE="$author" VIENTO\_ASSEMBLY\_INPUT\_OUTPUT="$out" node scripts/tests/assembly-input-smoke\.mjs.
+
+Evidence: [docs/test-results/assembly-input/README\.md](../docs/test-results/assembly-input/README.md) (SHA-256 `195ac7a70b842c5878515f0eb7a836d0e6ead3f3dc0d1fd41135098becf7320e`); [docs/test-results/assembly-input/checks\.json](../docs/test-results/assembly-input/checks.json) (SHA-256 `6a8c4f60dcef43b4c15a7c450eb3998844dc84547fee7395270609df9954a8ce`); [docs/test-results/assembly-input/regression\.json](../docs/test-results/assembly-input/regression.json) (SHA-256 `fd243d67e7f8d885fa7cd36b3d69e486a969ad17380f953713c2ee043b3e9eb6`); [docs/test-results/assembly-input/browser\.json\.gz](../docs/test-results/assembly-input/browser.json.gz) (SHA-256 `8253fef9757da43142c8e53b915ec6539186e144009ce717ff23c6edb6a9abea`); [docs/test-results/assembly-input/lese-0\.png](../docs/test-results/assembly-input/lese-0.png) (SHA-256 `b8df9859dd902cdded4406aa68915fece9dd1dda361ff07eedaa526378cc033c`); [docs/test-results/assembly-input/form-0\.png](../docs/test-results/assembly-input/form-0.png) (SHA-256 `b365dd6011a7840ceb0c49ff0732a4d2a0d6f508b21c64200b317400c1d58edf`); [docs/test-results/assembly-input/lese-conflict\.png](../docs/test-results/assembly-input/lese-conflict.png) (SHA-256 `f9e77e2567ae58b724ba243aa42b612204638ad0a4a50c524fa8717d9415e468`); [docs/test-results/assembly-input/unlink-zh-CN\.png](../docs/test-results/assembly-input/unlink-zh-CN.png) (SHA-256 `d87f5f3c924ad966308f2c7fe5a17e9eb692b4808c19c88a761d908e1ea69e82`).
+
+Limitations: Only saved assembly input selection\.; No game launch or installed candidate claim\.
+
+### assembly-input-impact-review
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Thirty-two console calls and ten matching CLI reads across two games\. The editor and native Lese each cleared a warning on the same target\. An external edit after confirmed apply caused no replacement or second write\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: VIENTO\_ASSEMBLY\_INPUT\_SOURCE="$sample" VIENTO\_ASSEMBLY\_INPUT\_OUTPUT="$out" node scripts/tests/assembly-input-smoke\.mjs &amp;&amp; node scripts/tests/checkpoint-input-repair-smoke\.mjs.
+
+Evidence: [docs/test-results/assembly-input-impact/README\.md](../docs/test-results/assembly-input-impact/README.md) (SHA-256 `31248c354a44e58ae8594bcd720bf3fbf39306f3aecae6e02185b735bd5a4716`); [docs/test-results/assembly-input-impact/checks\.json](../docs/test-results/assembly-input-impact/checks.json) (SHA-256 `b217e0ddb52ab81a94c3f07aff0b75476f98d806a5b07650933fa0618532cc31`); [docs/test-results/assembly-input-impact/regression\.json](../docs/test-results/assembly-input-impact/regression.json) (SHA-256 `3265b055e618cc412b708cabdcd179ecca1a7275336421b8fe737b3744500bb5`); [docs/test-results/assembly-input-impact/cli\.json](../docs/test-results/assembly-input-impact/cli.json) (SHA-256 `82455824c5ac77ce74240769cbdb3c5cee0c5460c82fff03a7c3c78381f0250f`); [docs/test-results/assembly-input-impact/checkpoint\.json\.gz](../docs/test-results/assembly-input-impact/checkpoint.json.gz) (SHA-256 `d6136925ff64dbd0c9ea006002bb49b24ba57847e601dd1aba18a260bb8345b4`); [docs/test-results/assembly-input-impact/courtyard\.json\.gz](../docs/test-results/assembly-input-impact/courtyard.json.gz) (SHA-256 `19240387ff936f7a6b54acadad21f73f3487354a6de3c2f3990b0fd0235ee4d5`); [docs/test-results/assembly-input-impact/repair\.json\.gz](../docs/test-results/assembly-input-impact/repair.json.gz) (SHA-256 `06ac8a1af3449f35f9c81369dabe34a12392c9d82bbd2e9d527aa28f69e04b77`); [docs/test-results/assembly-input-impact/form-0\.png](../docs/test-results/assembly-input-impact/form-0.png) (SHA-256 `49c040000fbdedc2458473d615d6b34eb9e2d7b290c40a7e5c229541fc4c022c`); [docs/test-results/assembly-input-impact/lese-selection\.png](../docs/test-results/assembly-input-impact/lese-selection.png) (SHA-256 `51ccfb337febf66e75601c6f317acbe85236c46c862a4914fd0a9e6f350492db`); [docs/test-results/assembly-input-impact/lese-rechecked\.png](../docs/test-results/assembly-input-impact/lese-rechecked.png) (SHA-256 `9abeb9dfcd95da6629780750a9163271610b276159a3b00d43ec45b3ddb24ccf`); [docs/test-results/assembly-input-impact/later-retained\.png](../docs/test-results/assembly-input-impact/later-retained.png) (SHA-256 `7da1d0acd5acaac60d263ae24479abeee7251e6985c758ac3d6cbd81c86ca1b7`); [docs/test-results/assembly-input-impact/unlink-zh-CN\.png](../docs/test-results/assembly-input-impact/unlink-zh-CN.png) (SHA-256 `fbcc8dd5bdba2bf8735a8fdf198abcf8f5a6f5f4a33b1b4a50c272fbb1a7bf40`); [docs/test-results/assembly-input-impact/unlink-ja\.png](../docs/test-results/assembly-input-impact/unlink-ja.png) (SHA-256 `76af75ee321ddd6e7d90ca08f924490802ed667e73c89d55a3527cc63c3d166e`); [docs/test-results/assembly-input-impact/unlink-en\.png](../docs/test-results/assembly-input-impact/unlink-en.png) (SHA-256 `6e2ba96c222b3c541e3ca131f26a46ce4ad619173e5334a3b34e7c1186c55902`).
+
+Limitations: Known starters only\. Unknown scene use is reported explicitly\.; Linux source editor, not the installed candidate\.
+
+### saved-input-action-append
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Editor and native Lese produced matching review and source bytes for save and continue\. Ten Godot sessions preserved the saved files and verified the selected keys\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/checkpoint-action-smoke\.mjs &amp;&amp; node scripts/tests/checkpoint-action-native-smoke\.mjs "$VIENTO\_CHECKPOINT\_ACTION\_OUTPUT" "$work/games".
+
+Evidence: [docs/test-results/input-action-add/README\.md](../docs/test-results/input-action-add/README.md) (SHA-256 `c13f3f983bd0be5571c8f9850094fec5cbd9c1f4e0c7ae113111fa332975c72f`); [docs/test-results/input-action-add/checks\.json](../docs/test-results/input-action-add/checks.json) (SHA-256 `600d6491a0bd3cfa01370d0096bc643c7e35af8edaa1bf57537db5657b079286`); [docs/test-results/input-action-add/regression\.json](../docs/test-results/input-action-add/regression.json) (SHA-256 `0b24b364b5a56dc777089b56c8ccece52a9dbd6e885a590706a3d74dc855b7ba`); [docs/test-results/input-action-add/editor\.json\.gz](../docs/test-results/input-action-add/editor.json.gz) (SHA-256 `2a1f6ca376ac0711ac0abd8d6475d5010056476e5fb710d21bbbc5e556dae625`); [docs/test-results/input-action-add/runtime\.json\.gz](../docs/test-results/input-action-add/runtime.json.gz) (SHA-256 `afc9e9ff460ddc1bc8ea6e031b418309354139904b2d5a42ef2cbeb9b9f259b1`); [docs/test-results/input-action-add/creation\.json\.gz](../docs/test-results/input-action-add/creation.json.gz) (SHA-256 `888bcdcd08f2ff04ad96e930672674d2e9bfc7e2a36b2a323a3e92645e82ec6b`); [docs/test-results/input-action-add/warning\.png](../docs/test-results/input-action-add/warning.png) (SHA-256 `0bc458d96a07728a06f23a849ab57fd8934aa11cfdc4cd4845db0b2ca292ff0a`); [docs/test-results/input-action-add/form\.png](../docs/test-results/input-action-add/form.png) (SHA-256 `6961bbd74088343b77160de1554cac413aa5e9f270ea1b69cbe845f99cc381f5`); [docs/test-results/input-action-add/editor-ja\.png](../docs/test-results/input-action-add/editor-ja.png) (SHA-256 `0640e13a1bd1587a30dec16b6746f8d38e034efc2806d0dc9f9ee25cd7124c30`); [docs/test-results/input-action-add/lese-zh-CN\.png](../docs/test-results/input-action-add/lese-zh-CN.png) (SHA-256 `00413293a511065fd5236144330cce1da416f233743a23eb1d4214f127b291c8`); [docs/test-results/input-action-add/resolved\.png](../docs/test-results/input-action-add/resolved.png) (SHA-256 `a01eb7f8529aa50eae0c315efa686655b911d3408cb263558f64e2b05c2f416c`); [docs/test-results/input-action-add/continue-on-a\.png](../docs/test-results/input-action-add/continue-on-a.png) (SHA-256 `2e8ea85f58018fcf8ccc5fff40c1919ca7587527ae3f022130f4361d4ffbbfe6`); [docs/test-results/input-action-add/continued\.png](../docs/test-results/input-action-add/continued.png) (SHA-256 `9e23a2dfb0522ce7e19482aaef16d0a3fda4c2c029685960a73fc193b7b3da9d`).
+
+Limitations: Saved layouts only\. Suggestions know the map, not arbitrary user code\.; Linux source checkout with isolated game data\. No installed or release claim\.
+
+### saved-input-binding-change
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two surfaces produced the same map bytes, retained primary keys and proved the new secondary shortcut in isolated game launches\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/checkpoint-binding-smoke\.mjs &amp;&amp; node scripts/tests/checkpoint-action-native-smoke\.mjs "$VIENTO\_CHECKPOINT\_BINDING\_OUTPUT" "$work/games" --bindings.
+
+Evidence: [docs/test-results/input-key-bindings/README\.md](../docs/test-results/input-key-bindings/README.md) (SHA-256 `0bb6e143a8db17d8210b1da8df2a7126476d68cd3c3b5761348155c1e141428e`); [docs/test-results/input-key-bindings/checks\.json](../docs/test-results/input-key-bindings/checks.json) (SHA-256 `566f95bc6d1dd997b2e2e8241fd53bf86fb8ffa9af4b2e2c5fef02ed0d5e6509`); [docs/test-results/input-key-bindings/regression\.json](../docs/test-results/input-key-bindings/regression.json) (SHA-256 `60c3f30cc54cdd57acee4b2189ad5aafa3d98295812fe421c5464eb29cb985e0`); [docs/test-results/input-key-bindings/legacy\.json](../docs/test-results/input-key-bindings/legacy.json) (SHA-256 `0be31cf2a81fa78f8eb3ce47a71731196e43b95e3312b84ac56c793d14b1b059`); [docs/test-results/input-key-bindings/editor\.json\.gz](../docs/test-results/input-key-bindings/editor.json.gz) (SHA-256 `14b9c92a697e76e46288fe348d97ab5f94d23c51b5d082985e4b3f14c79156f5`); [docs/test-results/input-key-bindings/runtime\.json\.gz](../docs/test-results/input-key-bindings/runtime.json.gz) (SHA-256 `1e0e466020e9fe8017e2350884309e8aab18dc75544d5878b40f486880f70f44`); [docs/test-results/input-key-bindings/diagnostic\.png](../docs/test-results/input-key-bindings/diagnostic.png) (SHA-256 `35aaa1c4e6b7983a542b0adaac0051cf02448440cc8e5331be2108be8c35f807`); [docs/test-results/input-key-bindings/removal\.png](../docs/test-results/input-key-bindings/removal.png) (SHA-256 `9f99b5cf04d0e1349b8da1e645aaee628d332204405a0babd61f15ed994f8774`); [docs/test-results/input-key-bindings/console-ja\.png](../docs/test-results/input-key-bindings/console-ja.png) (SHA-256 `d4cf694ddd7f30c19da49545b5f2429a4bbe59a87e9bde2fd076a95ad018ac50`); [docs/test-results/input-key-bindings/addition\.png](../docs/test-results/input-key-bindings/addition.png) (SHA-256 `bb42275bd64bb9cbfcf1a78fed3c7785441e52ee5d2bc8cba4c41b8e1b71c760`); [docs/test-results/input-key-bindings/form-zh-CN\.png](../docs/test-results/input-key-bindings/form-zh-CN.png) (SHA-256 `3f02a8660216571bf284fe2ef2d82f46b5439d4924990c61ae37a1955e3fc099`); [docs/test-results/input-key-bindings/rechecked\.png](../docs/test-results/input-key-bindings/rechecked.png) (SHA-256 `a9364890a9741860ea43ee145cbf73168a6b1fb32f8b4c75b22ed163c99e3d01`); [docs/test-results/input-key-bindings/inactive\.png](../docs/test-results/input-key-bindings/inactive.png) (SHA-256 `426d7abf565e0308d974e544d70c12679b81c97c2a7717ccfac26acf37573471`); [docs/test-results/input-key-bindings/continued\.png](../docs/test-results/input-key-bindings/continued.png) (SHA-256 `d50e683a3a511f58c556b71a970e13cfa6e5c19ff693c2bd24fc2924bb0012ed`).
+
+Limitations: One existing action at a time\. No script or prompt edits\.; Linux source and private displays\. No installed or release claim\.
+
+### application-optional-match
+
+Context: **Working tree regression in separate runs** (`working-tree-checks`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The application pass ran 11,225 tests successfully and skipped 675\. Independent groups passed each optional title with at least its application multiplicity\. The Rust core passed 425\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: npm run core:test &amp;&amp; npm run check -- --app-only.
+
+Evidence: [docs/test-results/working-tree-verification/README\.md](../docs/test-results/working-tree-verification/README.md) (SHA-256 `c5304dff48e62df2992779b3a5bca50fbdc6a80706e95c971f5977ff232dd779`); [docs/test-results/working-tree-verification/checks\.json](../docs/test-results/working-tree-verification/checks.json) (SHA-256 `b03031aed8631ae543502a5a530c06c4ebf553d2815d5c61780a2062476bee78`); [docs/test-results/working-tree-verification/optional-matches\.json\.gz](../docs/test-results/working-tree-verification/optional-matches.json.gz) (SHA-256 `763817d857c6c05e955c921214f1845397525b9423ce7f2e8cfd466f18549cae`).
+
+Limitations: Grouped checks overlap\. The comparison is by title and count across runs\.; Does not establish installed or device behavior\.
+
+### desktop-sustained-two-games
+
+Context: **Bounded sustained reference-game play** (`sustained-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two full desktop playtests in private Linux Tauri/WebKitGTK prefixes\. Keyboard input, scene visits, delivery counts, retained samples and completed session identity were checked\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/desktop-playtest-smoke\.mjs with private staged resources and each example game.
+
+Evidence: [docs/test-results/desktop-playtest/README\.md](../docs/test-results/desktop-playtest/README.md) (SHA-256 `a8d17264c00ef48007281b0fafa05064c22b39373cedbc83510db2e6cfd07f58`); [docs/test-results/desktop-playtest/checks\.json](../docs/test-results/desktop-playtest/checks.json) (SHA-256 `5ee91de53d30621d333d8b790d8d0c80fbe31520882198a85c1afa38fa137faa`); [docs/test-results/desktop-playtest/runs\.json\.gz](../docs/test-results/desktop-playtest/runs.json.gz) (SHA-256 `d788423978844ccb1804cb0e7dc76bd332c025e7c2ba723729e9778a9f0aa0fb`).
+
+Limitations: Earlier resource tree only\. Synthetic input and a virtual display\. No installed-program, hardware, sound quality or release acceptance\.
+
+### desktop-interruption-two-games
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Post-sync and post-publication interruptions in both examples\. Defer, review, confirm, then compare saved and ordinary launches\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: node scripts/tests/desktop-recovery-smoke\.mjs for two games and both interrupted save phases.
+
+Evidence: [docs/test-results/desktop-recovery/README\.md](../docs/test-results/desktop-recovery/README.md) (SHA-256 `f4c9d86c0ff78e634e66bfc09afc6db84e48a1beb69e3326b407d99ca36471b6`); [docs/test-results/desktop-recovery/checks\.json](../docs/test-results/desktop-recovery/checks.json) (SHA-256 `3509339a15834afebdd287c92963e060f410860dab708f1d86d54b8ba149fb32`).
+
+Limitations: Private profile roots on Linux, without an installed acceptance claim\. The read-only control does not publish\.
+
+### desktop-profile-panel-split
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two example games on a second resource tree\. Inline and file profiles, recovery, independent browser receipts, ZIP delivery and short sessions\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: See docs/TESTING\.md staged Linux Build and run for the ordered test commands\..
+
+Evidence: [docs/test-results/desktop-panels/README\.md](../docs/test-results/desktop-panels/README.md) (SHA-256 `94a731742bd0dc0ba81fce437a41ce20e45a5055b9dd1640630793b5645808b3`); [docs/test-results/desktop-panels/checks\.json](../docs/test-results/desktop-panels/checks.json) (SHA-256 `8ba11ed0cf149b2fa0bf3c267bdc766b2ab9027ce071e584b794a79461721357`); [docs/test-results/desktop-panels/sessions\.json\.gz](../docs/test-results/desktop-panels/sessions.json.gz) (SHA-256 `7005d9e40a0036295ae616806a69e5ac1e3d9858645dea353bd2db5792b967e2`); [docs/test-results/desktop-panels/browser\.json\.gz](../docs/test-results/desktop-panels/browser.json.gz) (SHA-256 `69e8352855818d91fa0eb0caa3c164c0d80bc4579f6ddda77424a93f5da4c4b7`).
+
+Limitations: Three first attempts reached the saved window but timed out in the ordinary window\. All four repetitions kept the same hard memory limit and timeout\. No installed acceptance\.
+
+### lese-field-suggestion-offline
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The browser and CLI used a disposable registered field, the real local Lese VM and offline requests\. A delayed reply could not overwrite manual input\. Both runs reopened 134 after one explicit apply\. A separate model-driven suggestion of 159 stayed in the draft\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-27. Command: Run the focused test files and the two worker discovery modes in docs/test-results/lese-harness/README\.md\. Repeat the CLI fixture from docs/LESE\_HARNESS\.md\..
+
+Evidence: [docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md) (SHA-256 `bc88d81226641b96ca8bcaf6ed3e35d4b4a1fae0d5eed209eea7b047a65b67ab`); [docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json) (SHA-256 `2e927edd770402a6f2ac2fb6df28e2d0288788a3f3e04e64793ea2919bbbcb1a`); [docs/test-results/lese-harness/receipts\.json\.gz](../docs/test-results/lese-harness/receipts.json.gz) (SHA-256 `c863aef2d9e28263532ec43082f0d48baf9789c860c573d1bc669b38a354c7a7`); [docs/test-results/lese-harness/field-en\.png](../docs/test-results/lese-harness/field-en.png) (SHA-256 `c495a78d84ab7edd04ad2bafc29a45c3825c8fd202425f76377e82ef8a888a64`); [docs/test-results/lese-harness/unconfirmed\.png](../docs/test-results/lese-harness/unconfirmed.png) (SHA-256 `c7f99c4e40e3699f7d2d2c0b6b8c14ae3dfa6a5f6da7987e5515319b4ead08db`); [docs/test-results/lese-harness/driver-review\.png](../docs/test-results/lese-harness/driver-review.png) (SHA-256 `53e60a1a4ec93aaa5bd013d57de89e24ab6b6859c1f4e2265dec842ab47d3b36`).
+
+Limitations: Only one saved scalar\. No external model, paid request, installed desktop build, device or autonomous publication was exercised\.
+
+### lese-desktop-transport-comparison
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two isolated Linux desktop startup modules translated complete text and byte-split streams\. Each made ten local requests\. Earlier replies lost eligibility on cancellation or manual takeover\. Reopening in the ordinary editor verified the selected document and manual mode\. Separate controls exercised byte limits, source conflicts, CLI replay and loss of a save response\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: Follow docs/test-results/lese-harness/embedding\.md for the offline adapter check and desktop scenario\. Use limits\.md for the local worker and input cases\..
+
+Evidence: [docs/test-results/lese-harness/embedding\.md](../docs/test-results/lese-harness/embedding.md) (SHA-256 `889e013e158c974288477ab711e126402c7c8d227f896e5eaabb77172ee67fdd`); [docs/test-results/lese-harness/embedding\.json](../docs/test-results/lese-harness/embedding.json) (SHA-256 `1c0275a6c68b6a5af54189774774065b6ec2b255d66f83f27ac2d7dac87f6201`); [docs/test-results/lese-harness/embedded-review\.png](../docs/test-results/lese-harness/embedded-review.png) (SHA-256 `acbda83d11d2397d0ce91bd5fd9c8b5e8bf6cfd48809003561bbea5b86842c03`); [docs/test-results/lese-harness/adapter\.md](../docs/test-results/lese-harness/adapter.md) (SHA-256 `284199338732f36f48374555ec59d4862cf6ddd0b5157ed6666bc0e4a23a415c`); [docs/test-results/lese-harness/adapter-vectors\.json](../docs/test-results/lese-harness/adapter-vectors.json) (SHA-256 `4b28e038a8073243b390846caddafbc9cea33d415b8afe97ad80748f6dcd7234`); [docs/test-results/lese-harness/limits\.md](../docs/test-results/lese-harness/limits.md) (SHA-256 `9ab0c41b01b9a1c1ac01484ae88cec753d9ba873859386c8412650b65cfd0e93`); [docs/test-results/lese-harness/limits\.json](../docs/test-results/lese-harness/limits.json) (SHA-256 `496ded5a1ad0e8715de9c2b04723933c5cb5b7ef7930ea438b35b9ab8b5af05f`); [docs/test-results/lese-harness/limits\.json\.gz](../docs/test-results/lese-harness/limits.json.gz) (SHA-256 `68ea69d114a7e07639396518f59645628c5ec8a9325a5a045816eea4b70debae`); [docs/test-results/lese-harness/desktop\.md](../docs/test-results/lese-harness/desktop.md) (SHA-256 `0827ca141bfe304fc438738ed224b725a0d8b21892dd5833d0d45359148fb0eb`); [docs/test-results/lese-harness/desktop\.json](../docs/test-results/lese-harness/desktop.json) (SHA-256 `1a27850a8e91fdddeb8f87d3f2042ee458a9b48964c7e093e5e68b4ef4b755bd`); [docs/test-results/lese-harness/portable\.md](../docs/test-results/lese-harness/portable.md) (SHA-256 `835c5b4eebc7ce7e45bb10dcb03842f2f6d89cb01166b1196d5d99fe9418b6ce`); [docs/test-results/lese-harness/portable\.json](../docs/test-results/lese-harness/portable.json) (SHA-256 `26836ca145ee04689998e0e01e1d6818caabf9e326427f6bba499a4cbaabec03`).
+
+Limitations: One saved field\. Local fixtures only\. No external provider, automatic publication, remote cancellation or install\.; Screen-reader announcement of the input warning remains unverified\.
+
+### desktop-profile-recovery-architecture
+
+Context: **Cross-launch game progress** (`progress-storage`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Two disposable projects in the prepared Linux window\. Both profile sources, slot export and both interrupted save phases were followed by the reviewed recovery, a loaded game and an ordinary game\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: Run the desktop-progress and desktop-recovery commands under Staged Linux Build and run in docs/TESTING\.md for both games\..
+
+Evidence: [docs/test-results/architecture-verification/README\.md](../docs/test-results/architecture-verification/README.md) (SHA-256 `8d63d8db0597011d4aa55d1c8f6b6a075a5709b9d99513a708f4b7bb5f098b27`); [docs/test-results/architecture-verification/checks\.json](../docs/test-results/architecture-verification/checks.json) (SHA-256 `142be6113773e66024ee23bcc529d30fb0fc964c7a2d1338d7c5dce0db324410`); [docs/test-results/architecture-verification/runs\.json\.gz](../docs/test-results/architecture-verification/runs.json.gz) (SHA-256 `1e1fa121f6c6a642b85409b121039132c254ea4fc17da2740b4594c485307572`).
+
+Limitations: Isolated Linux x86\_64 build\. Recovery interrupted the test writer only\. Machine power loss remains untested\.
+
+### desktop-player-after-host-split
+
+Context: **Standalone Linux game distribution** (`standalone-linux`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Both projects exported through the prepared Linux editor\. The downloaded archives matched their recorded byte counts and digests\. Each opened in English, Chinese and Japanese\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: Repeat the two desktop-player cases in docs/TESTING\.md under Staged Linux Build and run\..
+
+Evidence: [docs/test-results/architecture-verification/README\.md](../docs/test-results/architecture-verification/README.md) (SHA-256 `8d63d8db0597011d4aa55d1c8f6b6a075a5709b9d99513a708f4b7bb5f098b27`); [docs/test-results/architecture-verification/checks\.json](../docs/test-results/architecture-verification/checks.json) (SHA-256 `142be6113773e66024ee23bcc529d30fb0fc964c7a2d1338d7c5dce0db324410`); [docs/test-results/architecture-verification/runs\.json\.gz](../docs/test-results/architecture-verification/runs.json.gz) (SHA-256 `1e1fa121f6c6a642b85409b121039132c254ea4fc17da2740b4594c485307572`).
+
+Limitations: Linux x86\_64 private build with the pinned export kit\. Other targets, an installer update and long-term standalone saves are outside this check\.
+
+### sustained-after-host-split
+
+Context: **Bounded sustained reference-game play** (`sustained-games`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Each of two games ran for at least 1,800 game seconds in its own prepared desktop window\. Short browser sessions with the same runtime exercised the Lese playtest operation\. The final receipts had no pending work and retained the latest 16 samples\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: Run project-playtest-smoke with the prepared editor and desktop-playtest-smoke with VIENTO\_PLAYTEST\_SECONDS=1800 for crossing and courtyard\. See docs/TESTING\.md\..
+
+Evidence: [docs/test-results/architecture-verification/README\.md](../docs/test-results/architecture-verification/README.md) (SHA-256 `8d63d8db0597011d4aa55d1c8f6b6a075a5709b9d99513a708f4b7bb5f098b27`); [docs/test-results/architecture-verification/checks\.json](../docs/test-results/architecture-verification/checks.json) (SHA-256 `142be6113773e66024ee23bcc529d30fb0fc964c7a2d1338d7c5dce0db324410`); [docs/test-results/architecture-verification/runs\.json\.gz](../docs/test-results/architecture-verification/runs.json.gz) (SHA-256 `1e1fa121f6c6a642b85409b121039132c254ea4fc17da2740b4594c485307572`).
+
+Limitations: Two Linux fixtures and the local engine on a virtual display\. No device, installed candidate or continuously running background service\.
+
+### architecture-application-case-comparison
+
+Context: **Working tree regression in separate runs** (`working-tree-checks`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Application baseline with 11,412 passes and 675 conditional cases\. Thirty supplemental reports covered all of them on one source fingerprint\. Group totals overlap\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: npm run check -- --app-only --case-report &lt;baseline\.json&gt; followed by the supplemental groups and node scripts/tests/remaining\.mjs --require-complete --summary &lt;baseline\.json&gt; &lt;reports\.\.\.&gt;\..
+
+Evidence: [docs/test-results/architecture-verification/README\.md](../docs/test-results/architecture-verification/README.md) (SHA-256 `8d63d8db0597011d4aa55d1c8f6b6a075a5709b9d99513a708f4b7bb5f098b27`); [docs/test-results/architecture-verification/checks\.json](../docs/test-results/architecture-verification/checks.json) (SHA-256 `142be6113773e66024ee23bcc529d30fb0fc964c7a2d1338d7c5dce0db324410`); [docs/test-results/architecture-verification/cases\.json\.gz](../docs/test-results/architecture-verification/cases.json.gz) (SHA-256 `b52f8be2e231696a086f852552bcd5c7ab308218a4e7d4f5e38e7b0ce8d4de17`).
+
+Limitations: Local development checkout\. Separate runtime, browser, platform and release checks are required\.
+
+### lese-field-author-review
+
+Context: **Restricted Lese Studio control** (`lese-reviewed`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The normal browser editor used the pinned LeseLang 0\.5\.1 Rust worker to check manual suggestions for a scene title, description, display switch and long narration\. Eight World preview requests and four explicit applies included an exact undo\. A held Enter, later typing after a lost response and an external blank line did not cause another write\. Only the selected file changed across 13 author files\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.2 working tree; observation date: 2026-12-28. Command: Run node scripts/tests/world-property-author-smoke\.mjs and the targeted files listed in docs/test-results/lese-harness/authoring\.md with a prepared local worker\..
+
+Evidence: [docs/test-results/lese-harness/authoring\.md](../docs/test-results/lese-harness/authoring.md) (SHA-256 `67e3d6cc06466403398940f6abad121ab84107a46f67ad7b2d4707e1e19e7472`); [docs/test-results/lese-harness/authoring\.json](../docs/test-results/lese-harness/authoring.json) (SHA-256 `5585fe5c1307f6a30db291e4dac41571dc2e71b5694d76e6120fb9a37c61662b`); [docs/test-results/lese-harness/authoring\.json\.gz](../docs/test-results/lese-harness/authoring.json.gz) (SHA-256 `f0bb05070936c5fb859d228402b60eaec694f22220c541f0cc83c3a40713d9eb`); [docs/test-results/lese-harness/author-undo\.png](../docs/test-results/lese-harness/author-undo.png) (SHA-256 `cd05c7a16cda2775ef68bc295fcfc20665135aff4f76c4c5be2e28f45fb799d3`); [docs/test-results/lese-harness/author-correction\.png](../docs/test-results/lese-harness/author-correction.png) (SHA-256 `cdfdb6b8277f8283ecefe830c7c1dd3358a7ce1bb668fe7aafd227d5ad499af1`); [docs/test-results/lese-harness/author-switch-en\.png](../docs/test-results/lese-harness/author-switch-en.png) (SHA-256 `4d91da43cadfb1b301b1e6d15b7168e3e7135cb75437c3f8fad8c9e238a132a6`).
+
+Limitations: One disposable browser project\. The visit cannot publish or grant undo\. No live model, installed desktop build, batch undo or release verification\.
+
+### field-keyboard-review-043
+
+Context: **Field suggestion in a resized editor** (`field-review-043`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+Tab and Shift\+Tab reached both comparison pairs\. The active control remained visible when shrinking and widening the viewport\. The changed emoji stayed visible inside each long text pane\. The ordinary editor handled eight World previews and four explicit writes including the confirmed inverse\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.3 source candidate; observation date: 2026-12-28. Command: With the pinned local worker prepared, run node scripts/tests/world-property-author-smoke\.mjs /usr/bin/google-chrome\. The focused test set is listed in docs/test-results/release-0\.4\.3/README\.md\..
+
+Evidence: [docs/test-results/release-0\.4\.3/field-review\.json](../docs/test-results/release-0.4.3/field-review.json) (SHA-256 `9ab19c103fdaec2b2d7ad00dc3e1e7e9094c5223e445ca248a065aca36d8ccbe`); [docs/test-results/release-0\.4\.3/keyboard-narrow\.png](../docs/test-results/release-0.4.3/keyboard-narrow.png) (SHA-256 `3dd6ad3ae8320d804bc9c3aedd17307aea14a67425be9f9435f208b2ea12d487`); [docs/test-results/release-0\.4\.3/narration\.png](../docs/test-results/release-0.4.3/narration.png) (SHA-256 `d6247bfd6694dbedeb45ff5938da4702d0d94fffcb1fea46b8fb25f54210cb43`); [docs/test-results/release-0\.4\.3/switch-en\.png](../docs/test-results/release-0.4.3/switch-en.png) (SHA-256 `126db1c7e5c4997437f40858449f2fe211b44780265bfba5fb531ef26e7f2a32`); [docs/test-results/release-0\.4\.3/focused\.tap\.gz](../docs/test-results/release-0.4.3/focused.tap.gz) (SHA-256 `94f2f86b25256cea32b3c8e502bc9cfb5f34fab8c7ddf28fa0ca5bb99902291d`).
+
+Limitations: A small CSS viewport simulates available space\. OS scaling and assistive technologies were not exercised\.; The smoke test used local replies\. It did not contact a model or verify an installed desktop build\.
+
 ## Local gates
 
 | State | Count |
 | --- | ---: |
-| open | 3 |
-| passed | 11 |
+| open | 1 |
+| passed | 13 |
 | failed | 0 |
 | blocked | 0 |
 | unreviewed | 2 |
@@ -1234,7 +1714,7 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `lese-local-control` · context `lese-reviewed` · state **passed** · permission **settled**.
 
-Functions: studio\.leselang\_control, studio\.leselang\_behavior\_creation, studio\.leselang\_task\_reads. Workflows: studio-leselang-behavior-creation, physics2d-multibody-first-create, leselang-current-host-task-reads. Dependencies: None recorded. Required evidence: I, R. Observations: lese-physics-contract, lese-owned-task-reads.
+Functions: studio\.leselang\_control, studio\.leselang\_behavior\_creation, studio\.leselang\_task\_reads, studio\.leselang\_compiler\_diagnostics, studio\.leselang\_field\_draft. Workflows: studio-leselang-behavior-creation, physics2d-multibody-first-create, leselang-current-host-task-reads, lese-compiler-feedback, lese-field-handoff. Dependencies: None recorded. Required evidence: I, R. Observations: lese-physics-contract, lese-owned-task-reads, lese-051-compiler, lese-animation-first-create, saved-menu-console-buttons, saved-action-state-values, input-map-rebind-review, input-map-create-review, assembly-input-review, assembly-input-impact-review, saved-input-action-append, saved-input-binding-change, lese-field-suggestion-offline, lese-desktop-transport-comparison, lese-field-author-review.
 
 Acceptance: Recorded World reads/pure edits/reviewed proposals and independent task reads preserve their typed effects, grants, revision checks and single-dispatch publication\.
 
@@ -1290,7 +1770,7 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `full-blank-first-game` · context `full-blank-games` · state **passed** · permission **settled**.
 
-Functions: workflow\.topdown\_collect, scene\.authoring\_workflow, scene\.camera2d, scene\.hud2d, scene\.audio\_authoring, authoring\.project\_menu. Workflows: topdown-reference-game, from-blank-one-collection, from-blank-complete-topdown. Dependencies: reference-game, blank-one-collection. Required evidence: I, R, A. Observations: full-blank-gui-vm, full-blank-native-source-artifact.
+Functions: workflow\.topdown\_collect, scene\.authoring\_workflow, scene\.camera2d, scene\.hud2d, scene\.audio\_authoring, authoring\.project\_menu. Workflows: topdown-reference-game, from-blank-one-collection, from-blank-complete-topdown. Dependencies: reference-game, blank-one-collection. Required evidence: I, R, A. Observations: full-blank-gui-vm, full-blank-native-source-artifact, first-animation-both-paths, from-blank-menu-buttons, blank-action-restart-values, blank-game-key-replacement, blank-game-alternate-layout.
 
 Acceptance: From official blank boilerplate, author the complete collection game in Studio, including gate/damage/outcomes/menu/restart/pause/resources, then save/reopen and run unchanged generated output\.
 
@@ -1304,13 +1784,13 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `progress-contract` · context `progress-storage` · state **passed** · permission **settled**.
 
-Functions: runtime\.project\_shared\_state, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress. Workflows: project-shared-state-to-delivery, game-progress-storage-cli-vm, game-progress-hosted-godot, topdown-progress-continue. Dependencies: full-blank-first-game. Required evidence: I, R. Observations: interrupted-save-relaunch.
+Functions: runtime\.project\_shared\_state, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress, runtime\.checkpoint\_progress, storage\.progress\_transfer, runtime\.editor\_progress, storage\.editor\_transfer, storage\.editor\_recovery. Workflows: project-shared-state-to-delivery, game-progress-storage-cli-vm, game-progress-hosted-godot, topdown-progress-continue, platformer-checkpoint-relaunch, player-slot-transfer, editor-playtest-slot, editor-transfer-return, editor-recovery-resume. Dependencies: full-blank-first-game. Required evidence: I, R. Observations: interrupted-save-relaunch, hosted-checkpoint-second-game, portable-slot-two-games, editor-progress-two-games, editor-transfer-two-games, editor-recovery-two-games, prepared-progress-two-games, native-linux-progress-picker, desktop-interruption-two-games, desktop-profile-panel-split, desktop-profile-recovery-architecture.
 
 Acceptance: A separately versioned progress store survives exit/relaunch and defines missing/corrupt/foreign/incompatible/interrupted outcomes without modifying author source or build cache\.
 
-Next falsifiable step: Exercise a second independently authored project and verify standalone storage separately\.
+Next falsifiable step: Repeat the recovery workflow in an installed candidate and test sustained sessions independently\.
 
-Reason / boundary: Separate, versioned Linux slots survive relaunch\. A verified interrupted transaction can be explicitly published or acknowledged\. Unverified evidence remains protected\. Fresh Godot runs, windowed Continue and native reads retained author and frozen inputs\.
+Reason / boundary: Separate, versioned Linux slots survive relaunch\. A verified interrupted transaction can be explicitly published or acknowledged\. Unverified evidence remains protected\. Fresh Godot runs, windowed Continue and native reads retained author and frozen inputs\. Both hosted reference games now resume after explicit recovery\. The second also checks the ungranted path and reopens the archive exported by Studio\. Reviewed transfers continued in both directions\. The recipient kept local commit, lock and recovery ownership\. The opt-in preview resumed both games after a stopped task and refused stale starts\. Two-way save handoff and explicit replacement were exercised in both reference games\. Interrupted Studio playtest saves were reviewed, recovered and used by both games\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -1330,15 +1810,15 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ### Thirty-minute bounded game sessions
 
-`sustained-play` · context `sustained-games` · state **open** · permission **settled**.
+`sustained-play` · context `sustained-games` · state **passed** · permission **settled**.
 
-Functions: runtime\.observation\_retention, execution\.backend\_middleware, runtime\.project\_shared\_state. Workflows: None recorded. Dependencies: full-blank-first-game, platformer-from-blank, progress-contract. Required evidence: I, R. Observations: interactive-project-window-output.
+Functions: runtime\.observation\_retention, execution\.backend\_middleware, runtime\.project\_shared\_state, runtime\.extended\_playtest. Workflows: extended-playtest. Dependencies: full-blank-first-game, platformer-from-blank, progress-contract. Required evidence: I, R. Observations: interactive-project-window-output, extended-playtest-two-games, prepared-sustained-two-games, desktop-sustained-two-games, sustained-after-host-split.
 
 Acceptance: Both actual games run for at least thirty minutes beyond old cumulative event/state thresholds with bounded ledgers/memory, causal identity and runaway rejection\.
 
-Next falsifiable step: Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
+Next falsifiable step: Repeat both runs with the installed candidate after standalone export and packaged-font checks\.
 
-Reason / boundary: The interactive output check covers a process limit only\. Cumulative gameplay admission and the editor window timeout still constrain both games\.
+Reason / boundary: Both unmodified reference projects exceeded the former cumulative limits in real time\. Separate fixtures checked same-tick refusal, timeout, host cancellation and playback identity\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -1358,15 +1838,15 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ### Clean Linux standalone game launch
 
-`standalone-games` · context `standalone-linux` · state **open** · permission **settled**.
+`standalone-games` · context `standalone-linux` · state **passed** · permission **settled**.
 
-Functions: build\.standalone\_distribution, backend\.project\_delivery. Workflows: None recorded. Dependencies: portable-author-games. Required evidence: I, R, A. Observations: None recorded.
+Functions: build\.standalone\_distribution, backend\.project\_delivery. Workflows: linux-standalone. Dependencies: portable-author-games. Required evidence: I, R, A. Observations: linux-player-two-games, desktop-standalone-two-games, desktop-large-export-storage, desktop-player-after-host-split.
 
 Acceptance: Pinned export tools/templates produce inventoried standalone games; clean Linux x86\_64 launches need no Godot/Cargo, use packaged licensed CJK fonts and handle cancellation/failure explicitly\.
 
-Next falsifiable step: Investigate exporter/template/font feasibility alongside authoring; accept final delivery only for the completed games\.
+Next falsifiable step: Repeat both game exports and launches from the installed candidate\.
 
-Reason / boundary: Current generated-project ZIP delivery requires engine tools and cannot satisfy this artifact gate\.
+Reason / boundary: Both verified ZIPs launched in clean Linux roots with bundled CJK faces and no editor, system fonts, network, Studio or Cargo\. The source editor owned cancellation and verified download receipts\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -1378,9 +1858,9 @@ Functions: delivery\.packaging, scene\.authoring\_workflow. Workflows: None reco
 
 Acceptance: Identify and install the current candidate, repeat both complete creation/delivery/recovery tasks in three UI languages, and record the required game sessions on that candidate\.
 
-Next falsifiable step: Prepare an actual candidate only after the full source authoring and delivery gates converge\.
+Next falsifiable step: Repeat both creation, recovery, transfer, sustained play and standalone delivery workflows in the installed candidate\. A temporary prefix and the bundled host in Chrome cover different parts of this gate\.
 
-Reason / boundary: The last separate local acceptance is 0\.2\.0; current 0\.3\.5 source/Chrome/native records do not update it\.
+Reason / boundary: The installed 0\.4\.2 checks cover a narrower workflow\. The two Linux game exports and extended runs were completed in the source editor\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
@@ -1414,8 +1894,7 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 ## Actionable next gates
 
-- **Thirty-minute bounded game sessions** (`sustained-play`): Separate admission, scheduling quota and retained observations; then record actual complete sessions\.
-- **Clean Linux standalone game launch** (`standalone-games`): Investigate exporter/template/font feasibility alongside authoring; accept final delivery only for the completed games\.
+- **Current installed candidate acceptance** (`installed-current`): Repeat both creation, recovery, transfer, sustained play and standalone delivery workflows in the installed candidate\. A temporary prefix and the bundled host in Chrome cover different parts of this gate\.
 
 ## Source membership, separate from maturity
 
@@ -1427,11 +1906,11 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `E02` · **strong** relationship · LeseLang official compiler/VM and JavaScript operation SDK → Viento Studio restricted host operations.
 
-Producer revision: 1122a926b1aa80973dc526dc17180d39ff1fa577. Consumer revision: 66600f4496d755213e25ccc03ca13d3d68dd05d6. Local gate: `lese-cross-project-review`.
+Producer revision: 8452f423459db66140f47a055ff5073d23055693. Consumer revision: Unknown / not recorded. Local gate: `lese-cross-project-review`.
 
-Contract: Current local consumption uses the pinned SDK and native worker protocol 4 with typed grants, frozen saved-state reads, bounded pure edits and separately reviewed single-dispatch proposals; task reads remain independent\.
+Contract: The 0\.5\.1 JavaScript bridge and Rust VM execute lese\.operations under worker protocol 4\. The host retains grants, compiler ranges, snapshot checks and explicit publication\.
 
-Scope: Candidate cross-project relation only\. The pinned implementation is actually consumed locally, but this row does not approve a future stable API, a shared runtime, automatic write authorization, an AI agent or broader joint acceptance\.
+Scope: Uncommitted consumer measured by file hashes\. The earlier pair was 1122a926b1aa80973dc526dc17180d39ff1fa577 and 66600f4496d755213e25ccc03ca13d3d68dd05d6\. Local checks do not approve a cross-project contract\.
 
 ### Nuis/ns-nova to future Viento native host
 

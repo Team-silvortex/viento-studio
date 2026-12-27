@@ -1,7 +1,7 @@
 <a id="项目运行菜单"></a>
 # Runtime project menus
 
-Runtime menus entered source **0.3.0**; this guide follows source **0.3.3**, including its reference-game composition. See [installation status](STATUS.md#versions-and-delivery). Menu setup uses ordinary TXT, behavior parameters, review, and normal save, separate from [read-only HUD](SCENE_HUD2D.md). Browser authoring, real-window keys/mouse, restart, and relocated ZIP each have distinct [menu evidence](test-results/project-menu/README.md); the exact preceding document is retained in [Chinese](PROJECT_MENU.zh-CN.md).
+Runtime menus entered source **0.3.0**; the reference-game composition dates to **0.3.3**. Source 0.4.3 includes the button form and matching Lese examples. See [installation status](STATUS.md#versions-and-delivery). Menu setup uses ordinary TXT, behavior parameters, review, and normal save, separate from [read-only HUD](SCENE_HUD2D.md). Browser authoring, real-window keys/mouse, restart, and relocated ZIP each have distinct [menu evidence](test-results/project-menu/README.md); the exact preceding document is retained in [Chinese](PROJECT_MENU.zh-CN.md).
 
 <a id="配置入口"></a>
 ## Configure a menu
@@ -44,6 +44,19 @@ Both new and existing official menus support recovery. Save the destination scen
 
 Recovery settings copy the current values. Reapply them after changing the destination, course binding or health settings. Only exact, valid saved starters qualify for discovery. Custom scripts can still use [typed state values](#edit-retry-and-restart-state-values).
 
+## Edit button text and actions
+
+Use the same controls before a first save or in an existing official menu binding. Choose the script and **Add missing parameters** if the menu has no buttons yet. The starter gives you **Exit**. Choose `scene` or `paused` as the `display_mode`, then **Load menu targets** and select the saved assembly containing this scene. Changing the mode does not convert an incompatible existing list.
+
+* Select a button under **Menu button order** and choose **Edit label**. Check the ID next to the input. Changing the label leaves the command, target and typed values intact.
+* Choose **Add action button** for a local action. In a paused menu choose **Resume game** or **End game**. In a scene menu choose **End game** or **Restart with empty overrides**. For a jump to a different scene, use [Append navigation button](#connect-buttons-by-scene-name). For a restart, you can add [initial values](#edit-retry-and-restart-state-values) after inserting the button.
+* Use an unused ID of up to 48 lowercase letters, digits or underscores beginning with a letter. A new or changed label needs at least one non-space character, at most 160 Unicode characters and no control characters. Menus hold one to eight buttons.
+* Choose **Apply to draft** to insert the edit. To delete an action, select it, choose **Remove button**, check the name and choose **Confirm removal**. You cannot delete the last button. **Cancel** keeps both the button and the earlier review.
+
+An open button edit or a pending state-value change pauses the outer review, binding switch and save. Apply the edit or discard it first. Applying a change invalidates the previous review. For a new behavior, review the source and save its relationships. For a saved behavior, check the full change, apply to the source draft, then use the regular **Save**. If the assembly or scene changed, keep the text you need, cancel and reload the directory before trying again.
+
+[Build a complete menu from the starter](FIRST_2D_GAME.md#configure-start-win-and-fail-menus) · [Compare a button with Lese](LESELANG_CONTROL.md#edit-a-menu-fragment) · [Browser and Godot results](test-results/menu-buttons/README.md)
+
 ## Change button order
 
 Select a row under **Menu button order** and choose **Move up** or **Move down**. The first button receives initial keyboard focus. Each move swaps adjacent items and keeps the selected button, including its target, label, values and original JSON spelling. A pending state draft blocks moves until you insert or discard it. Valid paused menus can reorder Resume and Finish. They have no recovery or navigation controls.
@@ -56,7 +69,7 @@ Studio offers **Menu state initial values** to both first behavior creation and 
 
 Local row edits preserve the menu parameters and existing review. **Insert button state values** rechecks the saved directory and contributes only the selected item's values to the ordinary parameter draft. A changed result requires fresh review; a semantically identical result preserves original literals and review. First creation uses its explicit save; existing behavior uses Check → Review → Apply to source draft → ordinary Save. Remove/clear affects only the local rows until Fill, including an explicit empty object that removes all overrides from that button.
 
-Only retry/restart entries in scene mode accept this helper. The existing limits remain: at most 16 keys, finite numeric/boolean/valid Unicode text scalars, no menu control characters and 4096 neutral payload bytes, plus the enclosing menu/String budgets. Other items, target IDs, labels and commands remain intact. Decoded menu source outside the selected values token stays intact; the enclosing parameter fragment changes only its `items_json` String token. Lese's pure [set_values](LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits) uses the same rule and returns complete parameters without saving. See [scoped acceptance](test-results/menu-state-values-authoring/README.md).
+Only retry/restart entries in scene mode accept this helper. A script triggered by an input action uses the separate [retry and restart value table](SCENE_BEHAVIORS.md#edit-retry-and-restart-values). The existing limits remain: at most 16 keys, finite numeric/boolean/valid Unicode text scalars, no menu control characters and 4096 neutral payload bytes, plus the enclosing menu/String budgets. Other items, target IDs, labels and commands remain intact. Decoded menu source outside the selected values token stays intact; the enclosing parameter fragment changes only its `items_json` String token. Lese's pure [set_values](LESELANG_CONTROL.md#first-create-menu-catalogs-and-pure-edits) uses the same rule and returns complete parameters without saving. See [scoped acceptance](test-results/menu-state-values-authoring/README.md).
 
 <a id="菜单项与命令"></a>
 ## Items and commands

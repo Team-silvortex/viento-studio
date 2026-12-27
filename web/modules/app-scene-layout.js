@@ -7,7 +7,7 @@ import { getStudioCoreMetadata } from '../../engine/studio-core.mjs';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { requestWorldCommand, readDocSource } from './app-doc-service.js';
 import { fetchJsonApiRequest } from './app-services.js';
-import { API_PATHS } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_PATHS } from '../../engine/document-contract.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { createSceneSourceLayoutDraft } from '../../engine/scene-source-layout.mjs';
 import { createSceneLayoutDraft } from '../../engine/scene-layout.mjs';

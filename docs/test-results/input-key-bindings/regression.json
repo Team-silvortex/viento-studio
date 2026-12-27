@@ -1,0 +1,255 @@
+{
+  "groupsOverlap": true,
+  "groups": [
+    {
+      "case": "Raw source",
+      "summary": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "1f9acee6203c474b75dc4f83350f12c63ce860e27222a47f69b565dc14b04cde",
+      "failures": []
+    },
+    {
+      "case": "One-action review compatibility",
+      "summary": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "32baa6aa3b75ac33dfcf5ef359467f139f46349cb95ac5c407b82a5a685886c7",
+      "failures": []
+    },
+    {
+      "case": "Domain and range checks",
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "034a0b5d7647125c61132a3da1f749a00ee927727e30deff559a70cfc253d11f",
+      "failures": []
+    },
+    {
+      "case": "Existing scopes and source diagnostics",
+      "summary": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "0b0c0707a4b8a0012c7ab7ea0ff5d136c10c0985ded05c6ea1c544706311d82f",
+      "failures": []
+    },
+    {
+      "case": "Shared test helper initially omitted its assertion import",
+      "summary": {
+        "tests": 9,
+        "pass": 4,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "0038152d11c6798109e278e08b54f4096a9ade38b868f965ddf88db7f8743f71",
+      "failures": [
+        "native VM suggests, previews and appends exactly one action with the ordinary form bytes",
+        "action suggestions and additions require separate capabilities and vanish when their host is missing",
+        "native action planning distinguishes duplicates, an occupied checkpoint key and an invalid map",
+        "native VM inspects, previews and confirms one binding add without reformatting the source",
+        "native VM inspects, previews and confirms one binding remove without reformatting the source"
+      ]
+    },
+    {
+      "case": "Repeated action and key review checks",
+      "summary": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "2261ffa4ec47f8b625bafdc1c52f742632bb39f9c1a3398707e65a9065603c20",
+      "failures": []
+    },
+    {
+      "case": "Single-use and grant checks",
+      "summary": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "4d674fc2d43f08db270d5438a3b6b2c1982ab10176042a12df9347d0ef9cc75e",
+      "failures": []
+    },
+    {
+      "case": "World launch and stale response behavior",
+      "summary": {
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "a6a5ef70d3550d061af16f15f0efd38562d25c7b4fb6e81d20ef23a25e3f94bb",
+      "failures": []
+    },
+    {
+      "case": "Map editor",
+      "summary": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "41cb439b3aae44a3344af04a0149d1869a7d4f1ae127cd21233fb55f413d0515",
+      "failures": []
+    },
+    {
+      "case": "Source adoption",
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "23a1aa2ed7931965b44d02cb298d9a8c009f47191dd9caff408c7cfc68f9368a",
+      "failures": []
+    },
+    {
+      "case": "Console and localized errors",
+      "summary": {
+        "tests": 52,
+        "pass": 52,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "d80d84c2310378a923cd5dc036a67e48ad55434b2ffdd5f79829145541344ee7",
+      "failures": []
+    },
+    {
+      "case": "Final integration group",
+      "summary": {
+        "tests": 970,
+        "pass": 970,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "inputSha256": "df766c529ff6bb16690a629b91d8ec762f25ea03ca180c681b04685ebc254313",
+      "failures": []
+    }
+  ],
+  "focusedFiles": [
+    "scripts/tests/leselang-input-action.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-input-map-create.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/project-input-map-ui.test.mjs",
+    "scripts/tests/build-repair-ui.test.mjs",
+    "scripts/tests/studio-modules-composition.test.mjs",
+    "scripts/tests/editor-repair-apply.test.mjs",
+    "scripts/tests/i18n-coverage.test.mjs",
+    "scripts/tests/leselang-assembly-input.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-animation-create.test.mjs",
+    "scripts/tests/project-assembly-editor.test.mjs",
+    "scripts/tests/project-assembly-source.test.mjs",
+    "scripts/tests/project-assembly-ui.test.mjs",
+    "scripts/tests/project-assembly-documents.test.mjs",
+    "scripts/tests/project-assembly-build-ui.test.mjs",
+    "scripts/tests/project-assembly-workflow.test.mjs",
+    "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+    "scripts/tests/assembly-input-map-return-ui.test.mjs",
+    "scripts/tests/assembly-input-impact.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/checkpoint-input-diagnostics.test.mjs",
+    "scripts/tests/godot-checkpoint-progress-parameters.test.mjs",
+    "scripts/tests/project-input-action-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-drop-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-planar-diagnostics.test.mjs",
+    "scripts/tests/project-input-action-v1-diagnostics.test.mjs",
+    "scripts/tests/project-pause-input-diagnostics.test.mjs",
+    "scripts/tests/scene-navigation-input-diagnostics.test.mjs",
+    "scripts/tests/scene-restart-input-diagnostics.test.mjs",
+    "scripts/tests/scene-retry-input-diagnostics.test.mjs",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/build-diagnostic-changes.test.mjs",
+    "scripts/tests/build-diagnostic-navigation.test.mjs",
+    "scripts/tests/build-diagnostic.test.mjs",
+    "scripts/tests/editor-creation-paths.test.mjs",
+    "scripts/tests/editor-creation.test.mjs",
+    "scripts/tests/editor-diagnostics.test.mjs",
+    "scripts/tests/editor-dialogs.test.mjs",
+    "scripts/tests/editor-draft.test.mjs",
+    "scripts/tests/editor-fields.test.mjs",
+    "scripts/tests/editor-filtering.test.mjs",
+    "scripts/tests/editor-index-refresh.test.mjs",
+    "scripts/tests/editor-keyboard.test.mjs",
+    "scripts/tests/editor-language.test.mjs",
+    "scripts/tests/editor-lifecycle.test.mjs",
+    "scripts/tests/editor-navigation.test.mjs",
+    "scripts/tests/editor-read-host.test.mjs",
+    "scripts/tests/editor-request-errors.test.mjs",
+    "scripts/tests/editor-runtime.test.mjs",
+    "scripts/tests/editor-save.test.mjs",
+    "scripts/tests/editor-scene-operations.test.mjs",
+    "scripts/tests/editor-scene-script.test.mjs",
+    "scripts/tests/editor-session.test.mjs",
+    "scripts/tests/editor-source-lifecycle.test.mjs",
+    "scripts/tests/editor-source-ports.test.mjs",
+    "scripts/tests/editor-templates.test.mjs",
+    "scripts/tests/editor-view.test.mjs",
+    "scripts/tests/editor-workspace.test.mjs",
+    "scripts/tests/i18n-diagnostics.test.mjs",
+    "scripts/tests/i18n.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/project-build-service.test.mjs",
+    "scripts/tests/studio-modules.test.mjs",
+    "scripts/tests/input-map-action.test.mjs",
+    "scripts/tests/input-map-source.test.mjs",
+    "scripts/tests/project-input-map-host.test.mjs",
+    "scripts/tests/project-input-map-godot.test.mjs",
+    "scripts/tests/bevy-project-input-boundary.test.mjs",
+    "scripts/tests/leselang-input-bindings.test.mjs",
+    "scripts/tests/input-map-bindings.test.mjs",
+    "scripts/tests/world-browser.test.mjs",
+    "scripts/tests/object-actions.test.mjs",
+    "scripts/tests/leselang-object-actions.test.mjs",
+    "scripts/tests/object-projection-ui.test.mjs",
+    "scripts/tests/world-object-create.test.mjs",
+    "scripts/tests/world-object-projection.test.mjs"
+  ]
+}

@@ -1,5 +1,6 @@
 // Real first-time physics2d creation, three-file commit/reconciliation and ordinary field editing.
 // Only copied example author files and a fresh evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -25,7 +26,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],errors:
  'Actual Chrome HTTP authoring in a disposable workspace; installed Tauri, Android, runtime camera frames and Bevy are not tested.',
  'Creation persists three related files; editing persists only the camera source.'
 ]};
-const sources=['engine/scene-camera2d.mjs','engine/scene-camera2d-edit.mjs','engine/world-camera2d-create.mjs','engine/world-command-contract.mjs','scripts/lib/scene-camera2d-documents.mjs','scripts/lib/runtime-author-documents.mjs','scripts/lib/world-camera2d-create-transaction.mjs','scripts/lib/world-transactions.mjs','scripts/adapters/node-world-commands.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/lib/doc-api-contract.mjs','web/modules/app-scene-camera2d.js','web/scene-camera2d.css','web/modules/app-project-build.js','web/modules/app-doc-service.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/helpers/scene-physics2d-author-fixture.mjs','scripts/tests/scene-camera2d-smoke.mjs'];
+const sources=editorHostInputs(['engine/scene-camera2d.mjs','engine/scene-camera2d-edit.mjs','engine/world-camera2d-create.mjs','engine/world-command-contract.mjs','scripts/lib/scene-camera2d-documents.mjs','scripts/lib/runtime-author-documents.mjs','scripts/lib/world-camera2d-create-transaction.mjs','scripts/lib/world-transactions.mjs','scripts/adapters/node-world-commands.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/lib/doc-api-contract.mjs','web/modules/app-scene-camera2d.js','web/scene-camera2d.css','web/modules/app-project-build.js','web/modules/app-doc-service.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/helpers/scene-physics2d-author-fixture.mjs','scripts/tests/scene-camera2d-smoke.mjs']);
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};report.tool={sha256:buildHash(await fs.readFile(tool))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};

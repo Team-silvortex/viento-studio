@@ -11,7 +11,7 @@
 1. Save start/play/failure scenes into one [assembly](PROJECT_ASSEMBLY.md), start as entry, with stable behavior carrier instances. [HUD](SCENE_HUD2D.md) may display score/health/hints.
 2. Save an input map, e.g. menu_confirm→Enter, explicitly reference/save it in assembly; starter creates no action.
 3. **New Script → Godot / Retry level by action**, review/create normal TXT/save.
-4. Associate/bind in start scene. Exact official source supports **Script parameter interface → Fill missing parameters**, preserving existing values. Custom code stays manual. Use [name-based references](SCENE_BEHAVIORS.md#按名称填写成员实例与输入动作) to explicitly select assembly/action/different target, fill state JSON, Check → full Review → Apply draft → normal Save.
+4. Associate/bind in start scene. Exact official source supports **Script parameter interface → Add missing parameters**, preserving existing values. Custom code stays manual. Use [name-based references](SCENE_BEHAVIORS.md#按名称填写成员实例与输入动作) to explicitly select assembly/action/different target, [edit the reset values](SCENE_BEHAVIORS.md#edit-retry-and-restart-values), apply them to the parameters and review the binding. Apply the review to your draft, then save.
 5. Reuse script in failure with same target/defaults, full lowercase play UUID (never failure itself).
 6. In play use [event navigation](SCENE_NAVIGATION.md), e.g. game.failed→failure. Damage/health/sensor gameplay publishes it; retry starter does not decide defeat.
 7. Save all inputs, check/rebuild/window-run; initial and retried level should have recreated nodes/position and explicit state. Cross-visit held confirm must release before re-press.
@@ -22,7 +22,7 @@
 | target_scene_id | Play scene UUID | Different current assembly member |
 | state_values_json | `{"level":1,"score":0,"health":100,"key_found":false}` | Only listed keys reset |
 
-Enter JSON directly in the parameter value; normal String serialization escapes source quotes. Missing defaults to `{"score":0,"health":100}`; `{}` recreates target without state overwrite. New keys may be created, unlisted keys never deleted, target ready may then update normally.
+Use **Values on retry** and choose **Apply to parameters**. You can also enter JSON in the raw string field. Studio escapes quotes in the source. Missing defaults to `{"score":0,"health":100}`; `{}` recreates target without state overwrite. New keys may be created, unlisted keys never deleted, target ready may then update normally.
 
 <a id="初始值的规则"></a>
 ## Initial values

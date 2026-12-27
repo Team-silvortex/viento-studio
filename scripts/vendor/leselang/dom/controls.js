@@ -1,17 +1,66 @@
+import { consumePromiseRejection } from "../native-promise.js";
 function fail(code) { throw new Error(code); }
 function requireFunction(value) {
     if (typeof value !== "function")
         fail("invalid_dom_control_options");
 }
-const bindings = new WeakMap();
-// This guard lasts only for synchronous agent event dispatch, never an await.
-let issuing;
+// Shell and component bundles can install separate copies of the DOM entry.
+// Keep element identity weak and coordinate only synchronous event dispatch.
+function createDomEvents() {
+    const elements = new WeakSet();
+    const issued = new WeakSet();
+    let issuing;
+    return Object.freeze({
+        reserve(element) {
+            if (elements.has(element))
+                fail("dom_control_already_bound");
+            elements.add(element);
+            return () => elements.delete(element);
+        },
+        accepts(event, expected) {
+            if (!issuing)
+                return !issued.has(event);
+            if (issuing.event === event && event === expected)
+                return true;
+            issuing.reject(new Error("dom_event_reentry"));
+            return false;
+        },
+        dispatch(event, reject, emit) {
+            if (issuing) {
+                const error = new Error("dom_event_reentry");
+                issuing.reject(error);
+                throw error;
+            }
+            // Remember the event even if an earlier listener removes the binding.
+            // A later dispatch to another control is never a new manual gesture.
+            issued.add(event);
+            issuing = { event, reject };
+            // A synchronous error notification can itself dispatch another event.
+            try {
+                emit();
+            }
+            catch (error) {
+                reject(error);
+            }
+            finally {
+                issuing = undefined;
+            }
+        },
+    });
+}
+const eventsKey = Symbol.for("@leselang/bridge/dom-events/v1");
+function domEvents() {
+    const existing = Object.getOwnPropertyDescriptor(globalThis, eventsKey);
+    if (existing)
+        return existing.value;
+    const events = createDomEvents();
+    Object.defineProperty(globalThis, eventsKey, { value: events });
+    return events;
+}
 function asyncResult(value) {
-    if (value instanceof Promise) {
-        // Refusing an async input/commit must not create an unhandled rejection.
-        void Promise.prototype.then.call(value, undefined, () => { });
+    // Refused async hooks may have been created in the element's own window.
+    if (consumePromiseRejection(value))
         return true;
-    }
     return (typeof value === "object" && value !== null || typeof value === "function") && "then" in value;
 }
 /** Event identity, not ambient context, associates an agent call with its handler. */
@@ -36,11 +85,8 @@ function bind(element, options, kind, handler, beforeCommit) {
     if (typeof EventConstructor !== "function")
         fail("invalid_dom_control_document");
     const eventType = kind === "button" ? "click" : "input";
-    const owner = {};
-    const ownedEvents = bindings.get(element) ?? new Set();
-    if (ownedEvents.has(eventType))
-        fail("dom_control_already_bound");
-    const seen = new WeakSet();
+    const events = domEvents();
+    const manualEvents = new WeakSet();
     const manual = new AbortController();
     let disposed = false, dispatching, handling;
     function current() {
@@ -55,8 +101,9 @@ function bind(element, options, kind, handler, beforeCommit) {
     }
     function actionable() {
         current();
-        if (element.disabled || (kind === "text" && element.readOnly))
+        if (element.disabled || element.matches?.(":disabled") || (kind === "text" && element.readOnly)) {
             fail("dom_control_not_actionable");
+        }
     }
     function reject(invocation, error) {
         if (!invocation.failed) {
@@ -130,12 +177,10 @@ function bind(element, options, kind, handler, beforeCommit) {
     function receive(event) {
         if (disposed)
             return;
-        if (issuing && (issuing.owner !== owner || issuing.event !== event)) {
-            issuing.reject(new Error("dom_event_reentry"));
+        if (!events.accepts(event, dispatching?.event))
             return;
-        }
         const active = dispatching ?? handling;
-        if (handling || (dispatching && (event !== dispatching.event || dispatching.consumed)) || seen.has(event)) {
+        if (handling || (dispatching ? dispatching.consumed : manualEvents.has(event))) {
             if (active)
                 reject(active, new Error("dom_event_reentry"));
             else
@@ -144,14 +189,17 @@ function bind(element, options, kind, handler, beforeCommit) {
         }
         const captured = dispatching ?? invocation(event, "manual");
         captured.consumed = true;
-        seen.add(event);
+        if (!dispatching)
+            manualEvents.add(event);
         handling = captured;
         try {
             captured.actionable();
             const result = handler(captured);
             if (result !== undefined) {
-                if (!(result instanceof Promise))
+                if (!(result instanceof Promise)) {
+                    consumePromiseRejection(result);
                     fail("invalid_dom_handler_result");
+                }
                 captured.completion = Promise.prototype.then.call(result, (value) => {
                     captured.finished = true;
                     if (value !== undefined)
@@ -171,33 +219,32 @@ function bind(element, options, kind, handler, beforeCommit) {
             handling = undefined;
         }
     }
-    ownedEvents.add(eventType);
-    bindings.set(element, ownedEvents);
+    const release = events.reserve(element);
     try {
         element.addEventListener(eventType, receive);
     }
     catch (error) {
-        ownedEvents.delete(eventType);
-        if (!ownedEvents.size)
-            bindings.delete(element);
+        release();
         throw error;
     }
     return {
-        read() { current(); const value = read(); current(); return value; },
+        read() {
+            current();
+            const value = read();
+            const pending = consumePromiseRejection(value);
+            current();
+            if (pending)
+                fail("async_dom_control_read");
+            return value;
+        },
         async dispatch(original, prepare, text) {
             actionable();
             if (dispatching || handling)
                 fail("dom_event_reentry");
-            if (issuing) {
-                const error = new Error("dom_event_reentry");
-                issuing.reject(error);
-                throw error;
-            }
             const event = new EventConstructor(eventType, { bubbles: true, cancelable: true });
             const captured = invocation(event, "agent", original);
             captured.text = text;
             dispatching = captured;
-            issuing = { event, owner, reject: (error) => reject(captured, error) };
             try {
                 const emit = () => {
                     if (prepare) {
@@ -207,18 +254,18 @@ function bind(element, options, kind, handler, beforeCommit) {
                     }
                     element.dispatchEvent(event);
                 };
-                if (prepare)
-                    captured.context.commit(emit);
-                else
-                    emit();
+                events.dispatch(event, (error) => reject(captured, error), () => {
+                    if (prepare)
+                        captured.context.commit(emit);
+                    else
+                        emit();
+                });
             }
             catch (error) {
                 reject(captured, error);
             }
             finally {
                 dispatching = undefined;
-                if (issuing?.owner === owner)
-                    issuing = undefined;
             }
             if (captured.failed)
                 throw captured.error;
@@ -237,9 +284,7 @@ function bind(element, options, kind, handler, beforeCommit) {
             disposed = true;
             manual.abort();
             element.removeEventListener(eventType, receive);
-            ownedEvents.delete(eventType);
-            if (!ownedEvents.size)
-                bindings.delete(element);
+            release();
         },
     };
 }

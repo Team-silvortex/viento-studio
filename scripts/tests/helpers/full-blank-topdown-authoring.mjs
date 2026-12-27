@@ -51,8 +51,11 @@ export async function createFullBlankSceneFacilities(ports, config) {
   assert.equal(JSON.parse(cameraSource).schemaVersion, 2);
   assert.deepEqual(JSON.parse(cameraSource).camera, expectedCamera);
   await screenshot('full-blank-camera-reviewed.png');
-  await click('#sceneCamera2DSave'); const camera = await saved('documents/cameras/level.json', cameraSource);
-  await settled('#sceneCamera2DDialog'); await onlyCreationPaths(beforeCamera, camera, levelScene);
+  // Source bytes become visible before the registry and commit receipt are
+  // complete. Read the registry only after the owning dialog finishes saving.
+  await click('#sceneCamera2DSave'); await settled('#sceneCamera2DDialog');
+  const camera = await saved('documents/cameras/level.json', cameraSource);
+  await onlyCreationPaths(beforeCamera, camera, levelScene);
   await close('#sceneCamera2DCancel', '#sceneCamera2DDialog');
   await leaveBuild(); await stage('UI follow camera with explicit world bounds Save');
 
@@ -102,28 +105,47 @@ export async function createFullBlankSceneFacilities(ports, config) {
   assert.equal(hudDocument.elements.length, 2);
   assert.deepEqual(hudDocument.elements.map(row => [row.kind, row.content.kind, row.content.key, row.content.prefix]), [['label', 'state', 'score', 'Score: '], ['label', 'state', 'health', 'Health: ']]);
   await screenshot('full-blank-score-health-hud-reviewed.png'); await click('#sceneHUD2DSave');
-  const hud = await saved('documents/hud/level.json', hudSource); await settled('#sceneHUD2DDialog');
+  await settled('#sceneHUD2DDialog');
+  const hud = await saved('documents/hud/level.json', hudSource);
   await onlyCreationPaths(beforeHud, hud, levelScene); await close('#sceneHUD2DCancel', '#sceneHUD2DDialog');
   await leaveBuild(); await stage('UI level score and health HUD Save');
 
-  // First creation supplies one visual rotation track. The existing field
-  // editor copies that real saved track to two explicit saved scene instances.
+  // Both routes remain executable. The current form can review all targets
+  // together. The older author task copies an already saved track.
+  const together = config.animationRoute === 'initial';
   await openBuild(levelScene.id); await enabled('#projectBuildSceneAnimation'); await click('#projectBuildSceneAnimation');
   await enabled('#sceneAnimationCreateDuration'); const beforeAnimation = await authorTree(author);
   await fill('#sceneAnimationCreateType', 'document', 'change'); await fill('#sceneAnimationCreatePath', 'documents/animations/crystals.json');
   await fill('#sceneAnimationCreateInstance', crystalIds[0], 'change'); await fill('#sceneAnimationCreateProperty', 'rotation2d', 'change');
   await fill('#sceneAnimationCreateDuration', '2'); await fill('#sceneAnimationCreateLoop', 'true', 'change'); await fill('#sceneAnimationCreateEndX', '360');
+  if (together) for (const instanceId of crystalIds.slice(1)) {
+    await enabled('#sceneAnimationCreateCopyTarget');
+    await fill('#sceneAnimationCreateCopyTarget', instanceId, 'change');
+    await click('#sceneAnimationCreateCopy');
+    assert.equal(await value('#sceneAnimationCreateInstance'), instanceId);
+    assert.equal(await value('#sceneAnimationCreateEndX'), '360');
+  }
   await enabled('#sceneAnimationCreateCheck'); await click('#sceneAnimationCreateCheck'); await enabled('#sceneAnimationCreateSave');
   assert.deepEqual(await authorTree(author), beforeAnimation);
   const initialAnimationSource = await text('#sceneAnimationCreateSourceText'), initialAnimation = JSON.parse(initialAnimationSource);
   assert.equal(initialAnimation.sceneObjectId, levelScene.id); assert.equal(initialAnimation.durationSeconds, 2); assert.equal(initialAnimation.loop, true);
-  assert.equal(initialAnimation.tracks.length, 1); assert.equal(initialAnimation.tracks[0].instanceId, crystalIds[0]);
-  assert.equal(initialAnimation.tracks[0].property, 'rotation2d');
-  assert.deepEqual(initialAnimation.tracks[0].keyframes, [{ atSeconds: 0, value: 0 }, { atSeconds: 2, value: 360 }]);
+  assert.deepEqual(initialAnimation.tracks.map(track => track.instanceId), together ? crystalIds : [crystalIds[0]]);
+  assert.equal(new Set(initialAnimation.tracks.map(track => track.id)).size, initialAnimation.tracks.length);
+  for (const track of initialAnimation.tracks) {
+    assert.match(track.id, uuid);
+    assert.equal(track.property, 'rotation2d');
+    assert.equal(track.interpolation, 'linear');
+    assert.deepEqual(track.keyframes, [{ atSeconds: 0, value: 0 }, { atSeconds: 2, value: 360 }]);
+  }
+  if (together) await screenshot('full-blank-three-crystal-rotation-reviewed.png');
   await click('#sceneAnimationCreateSave'); await enabled('#sceneAnimationCreateOpen');
   const initialSavedAnimation = await saved('documents/animations/crystals.json', initialAnimationSource);
   await onlyCreationPaths(beforeAnimation, initialSavedAnimation, levelScene);
   await close('#sceneAnimationCreateClose', '#sceneAnimationCreateDialog'); await leaveBuild();
+  if (together) {
+    await stage('UI first Save includes all three crystal rotations and both relations');
+    return { camera, audioLevel, audioWin, hud, animation: { ...initialSavedAnimation, ordinaryTrackCopySave: false } };
+  }
   await stage('UI first crystal rotation animation and relations Save');
 
   await openDocument(initialSavedAnimation.record, { behavior: false }); await enabled('#sceneAnimationBtn'); await click('#sceneAnimationBtn');

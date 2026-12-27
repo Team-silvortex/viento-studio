@@ -1,5 +1,6 @@
 // Real browser readonly audio usage checks; form references and saved text matches stay distinct.
 // Only temporary copied author files and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,9 +24,9 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
  'Behavior UUID matches are ordinary strings in one saved scene-selected document; no script interpretation, global usage guarantee, playback or engine execution.',
  'The usage service validates scene/audio/behavior registration. WAV bytes are absent; the World reader still reads document inventory and stats assets.'
 ] };
-const sources = ['engine/scene-audio-usage.mjs','scripts/lib/scene-audio-usage-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs',
+const sources = editorHostInputs(['engine/scene-audio-usage.mjs','scripts/lib/scene-audio-usage-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs',
  'web/modules/app-scene-audio.js','web/scene-audio.css','web/modules/app-scene-audio-source.js','web/modules/app-runtime.js','web/modules/app-doc-service.js',
- 'engine/scene-audio-edit.mjs','engine/scene-audio-core.mjs','engine/scene-behaviors.mjs','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-audio-usage-smoke.mjs'];
+ 'engine/scene-audio-edit.mjs','engine/scene-audio-core.mjs','engine/scene-behaviors.mjs','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-audio-usage-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };

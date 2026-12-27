@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { expandSceneComposition, MAX_SCENE_COMPOSITION_BYTES } from '../engine/scene-composition.mjs';
 import { inspectSceneComposition, validateSceneCompositionDependencies } from '../engine/scene-composition-document.mjs';
-import { readWorldSnapshot } from './adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from './adapters/node-world-snapshot.mjs';
 
 const fail = (errorCode, message) => Object.assign(new Error(message), { errorCode });
 const usage = 'Use --input <recipe.json> or --root <workspace> --object <UUID> [--revision sha256:...], optionally --emit scene|bundle.';

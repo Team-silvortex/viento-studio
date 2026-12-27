@@ -10,11 +10,15 @@ export const LESELANG_PROGRESS_READ_CAPABILITY = 'studio.progress.read';
 const operation = (name, parameters, result) => Object.freeze({ name, parameters: Object.freeze(parameters),
   result, capability: LESELANG_PROGRESS_READ_CAPABILITY });
 export const LESELANG_PROGRESS_RECOVERY = 'studio.progress.recovery.review';
+export const LESELANG_PROGRESS_EXPORT = 'studio.progress.transfer.export_plan';
+export const LESELANG_PROGRESS_IMPORT = 'studio.progress.transfer.import_plan';
 export const LESELANG_PROGRESS_OPERATIONS = Object.freeze([
   operation('studio.progress.summary', {}, 'string'),
   operation('studio.progress.keys.page', { offset: 'integer' }, 'string_list'),
   operation('studio.progress.value.read', { key: 'string' }, 'optional_string'),
   operation(LESELANG_PROGRESS_RECOVERY, {}, 'string'),
+  operation(LESELANG_PROGRESS_EXPORT, {}, 'string'),
+  operation(LESELANG_PROGRESS_IMPORT, { transfer_revision: 'string' }, 'string'),
 ]);
 const revision = value => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
 const invalid = () => leselangError('leselang_request_invalid', 'Invalid Leselang progress read request.');
@@ -66,7 +70,8 @@ export function leselangRecoverySummary(review) {
     status: snapshot.status, revision: snapshot.revision, recoverable, action, evidence, commitId, generation, candidateRevision });
 }
 export function describeLeselangProgressControl({ runtimeAvailable = false, progressSnapshotAvailable = false,
-  progressRecoveryAvailable = false, canReadProgress = false, progressStatus = null } = {}) {
+  progressRecoveryAvailable = false, progressProfileAvailable = false, progressTransferAvailable = false,
+  canReadProgress = false, progressStatus = null } = {}) {
   return {
     schemaVersion: 1, coverage: 'incremental', scope: LESELANG_PROGRESS_SCOPE, snapshot: 'durable-game-progress',
     operations: LESELANG_PROGRESS_OPERATIONS.map(({ name }) => {
@@ -74,12 +79,59 @@ export function describeLeselangProgressControl({ runtimeAvailable = false, prog
       if (runtimeAvailable !== true) unavailableReasons.push('runtime_unavailable');
       if (progressSnapshotAvailable !== true) unavailableReasons.push('progress_snapshot_unavailable');
       if (canReadProgress !== true) unavailableReasons.push('progress_read_policy_denied');
-      if (name === LESELANG_PROGRESS_RECOVERY) {
+      if ((name === LESELANG_PROGRESS_EXPORT || name === LESELANG_PROGRESS_IMPORT) && progressProfileAvailable !== true) {
+        unavailableReasons.push('progress_profile_unavailable');
+      }
+      if (name === LESELANG_PROGRESS_IMPORT) {
+        if (progressTransferAvailable !== true) unavailableReasons.push('progress_transfer_unavailable');
+      } else if (name === LESELANG_PROGRESS_RECOVERY) {
         if (progressRecoveryAvailable !== true) unavailableReasons.push('progress_recovery_unavailable');
       } else if (name !== 'studio.progress.summary' && progressStatus !== null && progressStatus !== 'ready') unavailableReasons.push('progress_not_ready');
       return { name, effect: 'read', available: unavailableReasons.length === 0, unavailableReasons };
     }),
     proposals: { requestOptIn: false, maxPerRun: 0, programApply: false },
-    unmapped: ['progress-writes', 'progress-recovery-apply', 'runtime-continue', 'author-world', 'host-tasks'],
+    unmapped: ['progress-writes', 'progress-recovery-apply', 'progress-transfer-write', 'runtime-continue', 'author-world', 'host-tasks'],
   };
+}
+
+// A local editor may expose the same two transfer *plans* for a selected
+// Studio slot. This narrower grant cannot read arbitrary progress values.
+export const LESELANG_PREVIEW_TRANSFER_SCOPE = 'preview-transfer';
+export const LESELANG_PREVIEW_TRANSFER_GRANT = 'studio.progress.preview.read';
+export const LESELANG_PREVIEW_TRANSFER_OPERATIONS = Object.freeze(LESELANG_PROGRESS_OPERATIONS
+  .filter(row => [LESELANG_PROGRESS_EXPORT, LESELANG_PROGRESS_IMPORT].includes(row.name))
+  .map(row => Object.freeze({ ...row, capability: LESELANG_PREVIEW_TRANSFER_GRANT })));
+
+export function isLeselangPreviewTransfer(value) {
+  return Boolean(value && typeof value === 'object' &&
+    Object.getOwnPropertyDescriptor(value, 'scope')?.value === LESELANG_PREVIEW_TRANSFER_SCOPE);
+}
+
+export function captureLeselangPreviewTransfer(input) {
+  const data = captureLeselangRecord(input, ['scope', 'source', 'arguments', 'expectedIdentity', 'expectedRevision', 'expectedReviewId']);
+  if (data.scope !== LESELANG_PREVIEW_TRANSFER_SCOPE || !projectRuntimeUuid(data.expectedReviewId)) throw invalid();
+  const { expectedReviewId, ...selection } = data;
+  return Object.freeze({ expectedReviewId, request: captureLeselangProgressRun({ ...selection, scope: LESELANG_PROGRESS_SCOPE }) });
+}
+
+// This registry shares only the metadata of the reviewed, blocked save.
+// A busy slot has no readable revision. Bind the transaction proof as well.
+export const LESELANG_PREVIEW_RECOVERY_SCOPE = 'preview-recovery';
+export const LESELANG_PREVIEW_RECOVERY_GRANT = 'studio.progress.preview.recovery.read';
+export const LESELANG_PREVIEW_RECOVERY_OPERATIONS = Object.freeze(LESELANG_PROGRESS_OPERATIONS
+  .filter(row => row.name === LESELANG_PROGRESS_RECOVERY)
+  .map(row => Object.freeze({ ...row, capability: LESELANG_PREVIEW_RECOVERY_GRANT })));
+
+export function isLeselangPreviewRecovery(value) {
+  return Boolean(value && typeof value === 'object'
+    && Object.getOwnPropertyDescriptor(value, 'scope')?.value === LESELANG_PREVIEW_RECOVERY_SCOPE);
+}
+
+export function captureLeselangPreviewRecovery(input) {
+  const data = captureLeselangRecord(input, ['scope','source','arguments','expectedIdentity','expectedRevision',
+    'expectedStatus','expectedReviewId','expectedEvidence']);
+  if (data.scope !== LESELANG_PREVIEW_RECOVERY_SCOPE || !projectRuntimeUuid(data.expectedReviewId)
+    || data.expectedStatus !== 'busy' || data.expectedRevision !== null || !revision(data.expectedEvidence)) throw invalid();
+  const { expectedReviewId, expectedEvidence, ...selection } = data;
+  return Object.freeze({ expectedReviewId, expectedEvidence, request: captureLeselangProgressRun({ ...selection, scope: LESELANG_PROGRESS_SCOPE }) });
 }

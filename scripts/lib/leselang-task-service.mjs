@@ -1,5 +1,8 @@
 // This scope has one read port. Session admission and VM disposal belong
 // to the shared control service. Task cancellation remains with the build host.
+import { validatePlayerTask } from '../../engine/standalone-player.mjs';
+import { validatePreviewProgressTask } from '../../engine/project-progress-task.mjs';
+import { validatePlaytestTask } from '../../engine/project-playtest-task.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { createOperationRegistry } from '../vendor/leselang/operations/index.js';
 import { diagnosticSourcesPage, validateDiagnosticChanges } from '../../engine/build-diagnostic-changes.mjs';
@@ -149,6 +152,51 @@ export function createLeselangTaskService({ queryTaskOutput, canReadTasks, runti
           const meta = stream => Object.fromEntries(['unit', 'limit', 'total', 'retained', 'dropped'].map(key => [key, stream[key]]));
           return leselangJson({ ...taskIdentity(value), status: value.status, phase: value.phase,
             retention: { logs: meta(value.logs), events: meta(value.events) } });
+        },
+        'studio.task.standalone': async ({ job_id }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          try {
+            const result = await taskQuery({ type: 'standalone', jobId: job_id }, context.signal);
+            if (result === null) throw leselangError('leselang_task_player_unavailable', 'Choose the current standalone delivery.', 422);
+            const value = validatePlayerTask(result);
+            sameTask(value, origin);
+            if (origin.status !== 'running' && (origin.status !== value.status || origin.phase !== value.phase)) throw taskChanged();
+            return leselangJson(value);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The standalone delivery observation is invalid.', 422);
+          }
+        },
+        'studio.task.progress': async ({ job_id }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          try {
+            const result = await taskQuery({ type: 'progress', jobId: job_id }, context.signal);
+            if (result === null) throw leselangError('leselang_task_progress_unavailable', 'Choose the current hosted progress preview.', 422);
+            const value = validatePreviewProgressTask(result);
+            sameTask(value, origin);
+            if (origin.status !== 'running' && origin.status !== value.status) throw taskChanged();
+            return leselangJson(value);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The progress observation is invalid.', 422);
+          }
+        },
+        'studio.task.playtest': async ({ job_id }, context) => {
+          if (!origin || job_id !== origin.jobId) throw taskChanged();
+          let value;
+          try {
+            const result = await taskQuery({ type: 'playtest', jobId: job_id }, context.signal);
+            if (result === null) throw leselangError('leselang_task_playtest_unavailable', 'Choose the current extended playtest.', 422);
+            value = validatePlaytestTask(result);
+          } catch (error) {
+            if (error?.errorCode === 'build_job_missing') throw taskChanged();
+            if (error?.errorCode?.startsWith('leselang_')) throw error;
+            throw leselangError('leselang_task_invalid', 'The playtest observation is invalid.', 422);
+          }
+          sameTask(value, origin);
+          return leselangJson(value);
         },
         'studio.task.logs': async ({ job_id, offset }, context) => leselangJson(await output(job_id, offset, true, context.signal)),
         'studio.task.preview_result': async ({ job_id, index }, context) => {

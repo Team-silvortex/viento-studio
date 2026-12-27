@@ -1,16 +1,13 @@
-import {
-  createDocumentStore, createProjectModel, parseSourceContent, createDocumentFieldDraft,
-  buildDocumentLayout, attachDocumentHierarchy, makeCapabilitiesPayload, API_PATHS,
-} from '../engine/index.mjs';
+import { createDocumentStore } from '../engine/document-store.mjs';
+import { createProjectModel } from '../engine/project.mjs';
+import { parseSourceContent } from '../engine/parse.mjs';
+import { createDocumentFieldDraft } from '../engine/fields.mjs';
+import { buildDocumentLayout } from '../engine/layout.mjs';
+import { attachDocumentHierarchy } from '../engine/document-model.mjs';
+import { makeCapabilitiesPayload, API_PATHS } from '../engine/document-contract.mjs';
+import { nativeFailure } from './native-error.mjs';
 
-export function nativeFailure(value) {
-  if (value instanceof Error) return value;
-  const payload = value?.payload || {};
-  if (Number.isFinite(payload.modifiedAt)) payload.lastModified = new Date(payload.modifiedAt).toISOString();
-  return Object.assign(new Error(value?.message || String(value)), {
-    statusCode: value?.statusCode || 500, errorCode: value?.errorCode || '', payload,
-  });
-}
+export { nativeFailure };
 
 export function createMobilePlatform({ invoke, workspaceId }) {
   const transactions = new Map();

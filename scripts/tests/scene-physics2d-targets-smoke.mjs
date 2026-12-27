@@ -1,5 +1,6 @@
 // Actual Chrome saved-instance directory → reviewed physics repair → ordinary Save → real Godot collision/events/animation.
 // Only disposable author workspaces and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -27,11 +28,11 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
   'Actual Chrome HTTP editor and Godot headless execution; no installed Tauri, Android, visual rendering or Bevy physics claim.',
   'Existing physics editing with saved-instance identities and an explicit unverified manual fallback. The directory is not a transaction or full build validation. Effective movement defaults, resources and simulation remain build concerns; no new solver or protocol.'
 ] };
-const sources = ['engine/scene-physics2d-targets.mjs','scripts/lib/scene-physics2d-targets-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/adapters/node-world-projection.mjs','web/modules/app-doc-service.js','web/modules/app-services.js','engine/studio-core.wasm','engine/scene-physics2d-edit.mjs','engine/scene-physics2d.mjs','engine/scene-physics2d-core.mjs',
+const sources = editorHostInputs(['engine/scene-physics2d-targets.mjs','scripts/lib/scene-physics2d-targets-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','scripts/adapters/node-world-projection.mjs','scripts/adapters/node-world-snapshot.mjs','web/modules/app-doc-service.js','web/modules/app-services.js','engine/studio-core.wasm','engine/scene-physics2d-edit.mjs','engine/scene-physics2d.mjs','engine/scene-physics2d-core.mjs',
   'web/modules/app-scene-physics2d.js','web/modules/app-scene-physics2d-source.js','web/scene-physics2d.css',
   'web/modules/app-runtime.js','web/modules/app-studio-system.js','engine/studio-modules.mjs','web/i18n/en.js','web/i18n/ja.js',
   'scripts/backends/godot4-physics.mjs','scripts/backends/godot4/physics-runtime.gd','scripts/backends/godot4/project-physics-runtime.gd',
-  'scripts/tests/helpers/scene-physics2d-author-fixture.mjs','scripts/tests/scene-physics2d-targets-smoke.mjs'];
+  'scripts/tests/helpers/scene-physics2d-author-fixture.mjs','scripts/tests/scene-physics2d-targets-smoke.mjs']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 report.tool = { sha256: buildHash(await fs.readFile(tool)) };

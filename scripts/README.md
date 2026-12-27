@@ -35,6 +35,12 @@ Use tested Node.js 24. Start opens an existing selected project in edit mode; br
 
 Startup verifies the document API contract before listening. Build tools are host-configured, not author-provided executable paths. POST build/export/write actions honor their token/origin boundaries; browsing/Android do not acquire desktop build rights.
 
+## Developer feedback
+
+Start with the [ownership map](../docs/ARCHITECTURE.md#reading-and-extension-map). For a local change, use [related tests](../docs/TESTING.md#choose-related-tests) and [optional case reports](../docs/TESTING.md#track-skipped-application-cases). The planner and report comparison read the same application source inventory. The full check keeps its own suite discovery.
+
+The [desktop input policy](../desktop/runtime-files.mjs) keeps developer tools in the source checkout. For a new service, review its host entry, subprocesses and production dependencies with the [packaging checks](../desktop/README.md#desktop-runtime-inputs).
+
 ## Author maintenance
 
 ```sh

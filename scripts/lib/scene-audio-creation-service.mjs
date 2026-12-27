@@ -1,5 +1,5 @@
 import '../adapters/node-studio-core.mjs';
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectAudioCreateScene } from '../../engine/world-audio-create.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
 import { sourceFileName } from '../../engine/source-path.mjs';
@@ -11,13 +11,13 @@ const freeze = value => { if (value && typeof value === 'object') { Object.value
 const label = value => String(value).slice(0, 160).replace(/[\ud800-\udbff]$/, '');
 const fail = () => { throw createError(400, 'Invalid audio creation context request.', {}, 'world_command_invalid'); };
 
-export function createSceneAudioCreationService(root) {
+export function createSceneAudioCreationService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(payload) {
     if (!payload || typeof payload !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(payload))) fail();
     const keys = Reflect.ownKeys(payload), property = Object.getOwnPropertyDescriptor(payload, 'sceneObjectId');
     if (keys.length !== 1 || keys[0] !== 'sceneObjectId' || !property?.enumerable || !Object.hasOwn(property, 'value') || !uuid(property.value)) fail();
     const sceneObjectId = property.value;
-    const observed = await readWorldSnapshot(root);
+    const observed = await readSnapshot(root);
     const { scene, manifest } = inspectAudioCreateScene(observed.source, observed.projection, sceneObjectId);
     const objects = new Map(observed.projection.objects.map(object => [object.id, object]));
     const resourceObjects = new Map(observed.projection.resources.map(resource => [resource.id, resource]));

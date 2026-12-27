@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parse } from 'acorn';
+import { sourceReferences } from './helpers/source-references.mjs';
 import { fixture, serve, request, write } from './helpers.mjs';
 import { writeDocumentAtomically } from '../lib/doc-file-store.mjs';
 import { API_PATHS } from '../lib/doc-api-contract.mjs';
@@ -36,15 +36,16 @@ test('browser module graph is served as JavaScript; server-only modules stay pri
     assert.match(response.headers.get('Content-Type'), /javascript/, pathname);
     assert.match(response.headers.get('Cache-Control'), /no-cache/, pathname);
     const source = await response.text();
-    const ast = parse(source, { sourceType: 'module', ecmaVersion: 'latest' });
-    for (const node of ast.body) {
-      if (!/^(ImportDeclaration|ExportAllDeclaration|ExportNamedDeclaration)$/.test(node.type) || !node.source) continue;
-      const specifier = node.source.value;
+    for (const { value: specifier } of sourceReferences(source)) {
       assert.match(specifier, /^(?:\.?\.?\/)/, `browser module needs an explicit path: ${pathname} → ${specifier}`);
       pending.push(new URL(specifier, `${base}${pathname}`).pathname);
     }
   }
-  assert.ok(visited.has('/scripts/lib/doc-api-contract.mjs'));
+  assert.equal([...visited].some(value => value.startsWith('/scripts/')), false, 'no host code in the editor graph');
+  // Retain the published paths for older clients, independently of the new editor.
+  for (const name of ['doc-api-contract', 'media-format', 'document-values']) {
+    assert.equal((await fetch(base + '/scripts/lib/' + name + '.mjs')).status, 200);
+  }
   assert.ok(visited.has('/engine/scene-source-layout.mjs'), 'source layout stays in the portable engine graph');
   assert.ok(visited.has('/engine/studio-core.mjs'), 'source layout delegates parsing and patching to the Rust bridge');
   assert.equal([...visited].some(value => value.startsWith('/node_modules/')), false, 'the editor no longer loads the host YAML distribution');

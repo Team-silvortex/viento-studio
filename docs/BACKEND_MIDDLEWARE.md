@@ -121,6 +121,12 @@ The host sends every admitted complete character to the live observers. The run 
 
 `outputRetention` records `unit` (`utf8-bytes`), `limit`, `total`, `retained`, `dropped` and `bytesPerSecond`. Counts describe decoded text. Admission measures raw bytes. The [editor and Lese task log](LESELANG_CONTROL.md#host-task-read-scope) has its own tail and offsets. Neither retention policy changes gameplay admission, elapsed time limits or lifecycle validation. See the [measured run](test-results/project-window-output/README.md).
 
+## Extended assembly playtests
+
+The optional `preparePlaytest` adapter hook receives a verified generated file map, assembly ID and session ID. The [Godot adapter](../scripts/backends/godot4-playtest.mjs) returns just the changed files for a temporary project. Any unexpected template layout fails before launch. The [host](../scripts/adapters/node-project-playtest.mjs) checks paths, sizes and ownership before applying the complete map. It owns timeout, heartbeat, cancellation and cleanup through the ordinary project session.
+
+The [playtest reader](../engine/project-playtest-reader.mjs) accepts a separate observation stream. It checks aggregate feasibility across samples. Godot enforces the exact sequence of charges and receipts at the point of use. The [summary projection](../engine/project-playtest-task.mjs) feeds both the editor and the read-only Lese service. The window execution capability, tool identity checks and finite preview protocol stay in force. See [playtest semantics and evidence](PROJECT_PLAYTEST.md#what-the-counters-prove).
+
 <a id="有限执行预算"></a>
 ## Finite execution budget
 

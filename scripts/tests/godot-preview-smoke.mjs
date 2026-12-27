@@ -4,14 +4,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { wait, viewer } from './helpers/source-browser.mjs';
-import { startGodotPreviewServer } from '../lib/godot-preview-server.mjs';
+import { editorSmokeHost } from './helpers/prepared-editor-runtime.mjs';
 import { nativeProject, brokenScript, validScript } from './helpers/native-godot-project.mjs';
 
+const editor = await editorSmokeHost();
+const { startGodotPreviewServer } = await editor.service(new URL('../lib/godot-preview-server.mjs', import.meta.url));
 const cleanup = [], errors = [];
 async function smoke() {
   assert.equal(process.platform, 'linux');
   assert.ok(process.env.VIENTO_GODOT_BIN, 'Set VIENTO_GODOT_BIN to a trusted Godot 4 editor');
   const f = await nativeProject({ after: action => cleanup.push(action) });
+  // This fixture exercises source repair and rerun without playing audio.
+  // Keep window diagnostics strict even when CI has no physical sound device.
+  await fs.appendFile(f.project, '\n[audio]\ndriver/driver="Dummy"\n');
   const entry = path.join(f.folder, 'main.tscn');
   const secondFile = 'scripts/follow.gd';
   const follow = 'extends Node\nfunc _ready():\n    var target = get_node_or_null("Missing")\n    print(target.get_parent())\n';
@@ -356,7 +361,7 @@ async function smoke() {
   await ready('#undoSave');
   assert.equal(await fs.readFile(path.join(f.folder, startFile), 'utf8'), validScript + '# broken_call\n');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ browser: (await call('Browser.getVersion')).product, engine: second.version,
+  console.log(JSON.stringify({ ...await editor.verified(), browser: (await call('Browser.getVersion')).product, engine: second.version, fixtureAudioDriver: 'Dummy',
     stale: changed.errorCode, line: first.problem.line, nextLine: followResult.problem.line, nextFile: followResult.problem.sourcePath,
     rerun: second.status, afterReload: stopped.status, liveStopAndEdit: true, keyboardAndLeseAgree: true,
     externalChangeReviewed: true, onlyReviewedSaves: true, batchRerun: true,

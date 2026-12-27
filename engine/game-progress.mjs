@@ -12,6 +12,7 @@ const revisionValid = value => typeof value === 'string' && /^sha256:[a-f0-9]{64
 const generationValid = value => Number.isSafeInteger(value) && value >= 1 && value <= GAME_PROGRESS_LIMITS.generation;
 const slotValid = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(value);
 const versionValid = value => Number.isSafeInteger(value) && value >= 1 && value <= 1000000000;
+export { slotValid as gameProgressSlotValid, versionValid as gameProgressVersionValid };
 export const gameProgressError = (code, message, statusCode = 422) => Object.assign(new TypeError(message), { errorCode: code, statusCode });
 const invalid = () => gameProgressError('game_progress_invalid', 'Expected bounded, unambiguous game-progress data.');
 const copy = value => { try { return copyProjectRuntimeData(value); } catch { throw invalid(); } };
@@ -48,7 +49,7 @@ function entriesValid(input, keys = null) {
   if (bytes > GAME_PROGRESS_LIMITS.bytes) throw invalid();
   return entries;
 }
-async function digestText(text, digest) {
+export async function digestGameProgressText(text, digest) {
   if (typeof digest !== 'function') throw gameProgressError('game_progress_digest_invalid', 'A trusted SHA-256 digest port is required.');
   const result = await digest(text), revision = typeof result === 'string' && /^[a-f0-9]{64}$/.test(result) ? `sha256:${result}` : result;
   if (!revisionValid(revision)) throw gameProgressError('game_progress_digest_invalid', 'The trusted digest port returned an invalid fingerprint.');
@@ -64,10 +65,10 @@ export async function createGameProgressRecord(input, { digest } = {}) {
   if (!uuid(commitId) || !generationValid(generation)) throw invalid();
   const payload = { format: 'viento-game-progress', schemaVersion: 1, identity: gameProgressIdentity(profile), commitId, generation,
     entries: entriesValid(values, profile.keys) };
-  const record = { ...payload, checksum: await digestText(canonicalJson(payload), digest) };
+  const record = { ...payload, checksum: await digestGameProgressText(canonicalJson(payload), digest) };
   const text = canonicalJson(record) + '\n';
   if (encoder.encode(text).length > GAME_PROGRESS_LIMITS.fileBytes) throw invalid();
-  return freeze({ text, record, revision: await digestText(text, digest) });
+  return freeze({ text, record, revision: await digestGameProgressText(text, digest) });
 }
 const messages = Object.freeze({ missing: 'No saved progress exists for this slot.', corrupt: 'Saved progress is malformed or its checksum does not match.',
   foreign: 'Saved progress belongs to another game, assembly or slot.', incompatible: 'Saved progress uses an unsupported schema, content version or key selection.',
@@ -97,7 +98,7 @@ export async function inspectGameProgress(input, { digest } = {}) {
   const { text } = request, profile = validateGameProgressProfile(request.profile);
   if (text === null) return gameProgressSnapshot(profile, 'missing');
   if (typeof text !== 'string') throw invalid();
-  const revision = await digestText(text, digest), failed = status => gameProgressSnapshot(profile, status, { revision });
+  const revision = await digestGameProgressText(text, digest), failed = status => gameProgressSnapshot(profile, status, { revision });
   if (encoder.encode(text).length > GAME_PROGRESS_LIMITS.fileBytes) return failed('corrupt');
   const parsed = parseJsonSource(text);
   if (!parsed.ok) return failed('corrupt');
@@ -111,7 +112,7 @@ export async function inspectGameProgress(input, { digest } = {}) {
     // Validate integrity before attribution; tampered identity is corruption,
     // never a valid foreign save or compatibility decision.
     const entries = entriesValid(record.entries);
-    if (record.checksum !== await digestText(canonicalJson(payloadOf({ ...record, entries })), digest)) return failed('corrupt');
+    if (record.checksum !== await digestGameProgressText(canonicalJson(payloadOf({ ...record, entries })), digest)) return failed('corrupt');
     if (['gameId', 'assemblyId', 'slotId'].some(key => identity[key] !== expected[key])) return failed('foreign');
     if (identity.contentVersion !== expected.contentVersion || entries.some(entry => !profile.keys.includes(entry.key))) return failed('incompatible');
     return gameProgressSnapshot(profile, 'ready', { revision, generation: record.generation, entries });

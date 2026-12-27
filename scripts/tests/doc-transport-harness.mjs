@@ -2,19 +2,33 @@ import { parseStatusCodeAsNumber, requestAttempt } from '../../engine/editor-req
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { injectedModuleBody } from './helpers/injected-module.mjs';
 
-// Keep the two production modules in separate scopes, with the same test
-// window. This also lets dialog tests supply their real HTTP adapter.
+let programs;
+async function compileTransport() {
+  const compile = async url => {
+    const source = injectedModuleBody(await readFile(url, 'utf8')).replace(/^export /gm, '');
+    return new vm.Script(source, { filename: url.pathname });
+  };
+  const [auth, inspections, service] = await Promise.all([
+    compile(new URL('../../web/modules/app-api-auth.js', import.meta.url)),
+    compile(new URL('../../web/modules/app-scene-inspection.js', import.meta.url)),
+    compile(new URL('../../web/modules/app-doc-service.js', import.meta.url)),
+  ]);
+  return { auth, inspections, service };
+}
+
+// Bind the real inspection functions to the same test window as the document
+// service. The authentication helper retains its own lexical scope.
 export async function loadDocTransport(transport) {
-  const [auth, service] = await Promise.all(['app-api-auth.js', 'app-doc-service.js'].map(name =>
-    readFile(new URL('../../web/modules/' + name, import.meta.url), 'utf8')));
+  const { auth, inspections, service } = await (programs ??= compileTransport());
   const browser = vm.createContext({ window: transport.window, localStorage: transport.localStorage });
-  vm.runInContext(auth.replace(/^export /gm, ''), browser, { filename: 'app-api-auth.js' });
+  auth.runInContext(browser);
   transport.withAuthHeaders = browser.withAuthHeaders;
   transport.normalizeStatusCode = parseStatusCodeAsNumber;
   transport.toAttemptRecord = requestAttempt;
-  const source = service.replace(/^import[\s\S]*?from ['"][^'"]+['"];\r?\n/gm, '').replace(/^export /gm, '');
-  vm.runInContext(source, transport, { filename: 'app-doc-service.js' });
+  inspections.runInContext(transport);
+  service.runInContext(transport);
 }
 
 // Keep browser storage isolated per test. Capture the request before the

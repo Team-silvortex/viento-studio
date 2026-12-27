@@ -74,12 +74,12 @@ test('a run requires proposal authority from the catalog, captured command and c
   }
 });
 
-test('the console only selects its four scopes and sends no proposal options for scoped reads', () => {
+test('the console rejects unsupported scopes and sends no proposal options for scoped reads', () => {
   const state = input(), session = createLeselangControlSession();
   for (const scope of ['host-task', 'object-actions', '', null]) {
     assert.equal(session.begin('catalog', { ...state, scope }), null);
   }
-  for (const scope of ['menu-edit', 'film', 'film-motion']) {
+  for (const scope of ['menu-edit', 'behavior-state', 'film', 'film-motion']) {
     const scoped = { ...state, scope };
     const current = open(scoped, { ...catalog(), canPropose: false, scope });
     assert.equal(current.begin('run', state), null);
@@ -118,6 +118,35 @@ test('a confirmed receipt survives switching projects without authorizing a refr
   assert.ok(session.accept(command, state, receipt()));
   assert.equal(session.owns(state), false);
   assert.deepEqual(session.receipt, receipt());
+  assert.equal(session.reviewedSourceChange, null);
   session.finish(command);
   assert.equal(session.begin('run', state), null);
+});
+
+test('input-map reviews require a trusted key, exact token, grant and matching scope', () => {
+  const scoped = { ...input(), scope:'input-map' };
+  const make = () => ({ ...proposal(), label:'[1] / keys / [1]', sourcePath:'documents/input/keyboard.json',
+    propertyPath:'/properties/field-3', objectRevision:'sha256:'+'b'.repeat(64),sourceRevision:'sha256:'+'c'.repeat(64),
+    beforeValue:'KeyR',afterValue:'KeyT', inputBinding:{ worldId:world.id,actionName:'restart',sharedWith:[],beforeText:'"KeyR"',
+      sourceRange:{ start:10,end:16,exact:true,encoding:'utf-16',propertyPath:'/actions/0/keys/0' },
+      afterSourceRevision:'sha256:'+'d'.repeat(64),revision:'sha256:'+'e'.repeat(64),proposalId:'proposal:'+'f'.repeat(64) } });
+  for(const change of [p=>{delete p.inputBinding;},p=>{p.inputBinding.worldId='foreign';},p=>{p.inputBinding.beforeText='"KeyS"';},
+    p=>{p.inputBinding.sourceRange.start++;},p=>{p.inputBinding.sharedWith=['restart'];},p=>{p.inputBinding.sourceRange.propertyPath='/actions/0/name';},
+    p=>{p.inputBinding.sourceRange.exact=false;},p=>{p.inputBinding.sourceRange.exact='true';},
+    p=>{p.inputBinding.proposalId=[p.inputBinding.proposalId];},p=>{p.propertyPath=[p.propertyPath];},
+    p=>{p.inputBinding.sourceRange.propertyPath=[p.inputBinding.sourceRange.propertyPath];},p=>{p.afterValue='Escape';},p=>{p.inputBinding.revision=world.revision;}]) {
+    const session=open(scoped,{...catalog(),scope:scoped.scope}), command=session.begin('run',scoped), p=make();change(p);
+    assert.throws(()=>session.accept(command,scoped,{...result(),scope:scoped.scope,proposals:[p]}));
+    assert.equal(session.hasReview,false);
+  }
+  const denied=open(scoped,{...catalog(),scope:scoped.scope,canPropose:false}), request=denied.begin('run',scoped);
+  assert.equal(request.allowProposals,false);
+  assert.throws(()=>denied.accept(request,scoped,{...result(),scope:scoped.scope,proposals:[make()]}),/read-only/);
+  const session=open(scoped,{...catalog(),scope:scoped.scope}), run=session.begin('run',scoped);
+  assert.ok(session.accept(run,scoped,{...result(),scope:scoped.scope,proposals:[make()]}));session.finish(run);
+  const apply=session.begin('apply',scoped);
+  assert.throws(()=>session.accept(apply,scoped,receipt()));
+  assert.equal(session.reviewedSourceChange,null);
+  assert.equal(session.applyRefusal(apply,{status:409,code:'leselang_world_changed',payload:{errorCode:'leselang_world_changed'}}),null);
+  session.finish(apply);assert.equal(session.begin('apply',scoped),null);assert.equal(session.receipt,null);
 });

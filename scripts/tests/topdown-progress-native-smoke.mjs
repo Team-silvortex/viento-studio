@@ -2,9 +2,8 @@
 // host. Each session owns a private X display, a CLI and a new game process.
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
-import { once } from 'node:events';
-import { createInterface } from 'node:readline';
+import { spawnSync } from 'node:child_process';
+import { progressDriver as driver, runHostedWindow } from './helpers/hosted-progress-window.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -19,14 +18,13 @@ assert.equal(await fs.realpath(directory), directory);
 assert.deepEqual(await fs.readdir(directory), []);
 const env = { ...process.env, XDG_DATA_HOME: path.join(directory, 'data'), XDG_CACHE_HOME: path.join(directory, 'cache'),
   XDG_CONFIG_HOME: path.join(directory, 'config'), GODOT_SILENCE_ROOT_WARNING: '1' };
-const driver = 'scripts/tests/helpers/topdown-progress-input.py';
 const author = path.join(root, 'examples/topdown-collect');
 const profileFile = path.join(author, 'progress-profile.json'), dataRoot = path.join(directory, 'player');
 const profile = JSON.parse(await fs.readFile(profileFile));
 const store = createGameProgressStore({ profile, dataRoot });
 const hash = data => createHash('sha256').update(data).digest('hex');
 const write = (name, data) => fs.writeFile(path.join(directory, name), JSON.stringify(data, null, 2) + '\n');
-const sources = [driver, 'scripts/tests/topdown-progress-native-smoke.mjs', 'scripts/project-build.mjs',
+const sources = [driver, 'scripts/tests/helpers/hosted-progress-window.mjs', 'scripts/tests/topdown-progress-native-smoke.mjs', 'scripts/project-build.mjs',
   'scripts/lib/game-progress-runtime-service.mjs', 'scripts/backends/godot4/progress-runtime.gd',
   'scripts/backends/godot4/progress-transport.gd', 'scripts/adapters/node-project-build.mjs',
   'scripts/adapters/node-game-progress.mjs', 'scripts/adapters/node-game-progress-journal.mjs', 'scripts/game-progress.mjs',
@@ -71,52 +69,18 @@ async function seed(selected) {
 }
 
 async function run(name, actions, { beforeInput, grant = profileFile } = {}) {
-  const args = ['scripts/project-build.mjs', '--command', 'run', '--build', build, '--tool', tool,
-    '--window', '--interactive', '--timeout-ms', '45000'];
-  if (grant) args.push('--progress-profile', grant, '--progress-data-root', dataRoot);
-  const child = spawn('python3', ['-B', driver, process.execPath, ...args], { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'] });
-  const closed = once(child, 'close');
-  const lines = createInterface({ input: child.stdout });
-  let errors = '', finished, ready = false, done = 0;
-  child.stderr.on('data', bytes => { errors += bytes.toString(); });
-  const input = [{ wait: 500 }, ...actions, key('Escape'), { finish: true }];
-  try {
-    for await (const line of lines) {
-      const event = JSON.parse(line);
-      if (event.ready) {
-        ready = true;
-        child.stdin.write(JSON.stringify(input[0]) + '\n');
-      } else if (event.done) {
-        if (++done === 1 && beforeInput) await beforeInput();
-        child.stdin.write(JSON.stringify(input[done]) + '\n');
-      } else if ('exit' in event) finished = event;
-    }
-    const [code] = await closed;
-    assert.equal(code, 0, errors.slice(-1600));
-    assert.equal(finished?.exit, 0, (finished?.stderr || finished?.stdout || errors).slice(-1600));
-    assert.ok(ready && done === input.length - 1);
-    const { record, ok } = JSON.parse(finished.stdout);
-    assert.ok(ok && record.status === 'succeeded', JSON.stringify(record.diagnostics).slice(0, 1200));
-    assert.deepEqual(record.diagnostics, []);
-    for (const p of record.phases) assert.doesNotMatch(p.stderr, /SCRIPT ERROR|^ERROR:/m);
-    assert.equal(record.events.find(e => e.event === 'ready').stateRevision, 0);
-    assert.equal(record.events.at(-1).event, 'finished');
-    const project = record.runtime.project;
-    const result = { name, sessionId: record.sessionId, input: input.map(x => x.capture ? path.basename(x.capture) : x),
-      progress: record.progress, visits: project.visits.map(x => x.sceneId),
-      state: Object.fromEntries(project.sharedState.entries.map(e => [e.key, e.value])),
-      events: record.events.filter(e => ['state','event-publish'].includes(e.event))
-        .map(({ event, name, value, key, revision, bindingId }) => ({ event, name, value, key, revision, bindingId })),
-      captures: await hashes(directory, actions.filter(a => a.capture).map(a => path.basename(a.capture))) };
-    await write(name + '.json', result);
-    report.runs.push(result);
-    console.log(name, result.state.score, result.state.health, result.progress?.receipts.map(x => x.status));
-    return result;
-  } finally {
-    child.stdin.end();
-    if (child.exitCode === null && !child.signalCode) child.kill('SIGTERM');
-    await closed;
-  }
+  const { record, input } = await runHostedWindow({ root, env, build, tool, grant, dataRoot, actions, beforeInput });
+  const project = record.runtime.project;
+  const result = { name, sessionId: record.sessionId, input: input.map(x => x.capture ? path.basename(x.capture) : x),
+    progress: record.progress, visits: project.visits.map(x => x.sceneId),
+    state: Object.fromEntries(project.sharedState.entries.map(e => [e.key, e.value])),
+    events: record.events.filter(e => ['state','event-publish'].includes(e.event))
+      .map(({ event, name, value, key, revision, bindingId }) => ({ event, name, value, key, revision, bindingId })),
+    captures: await hashes(directory, actions.filter(a => a.capture).map(a => path.basename(a.capture))) };
+  await write(name + '.json', result);
+  report.runs.push(result);
+  console.log(name, result.state.score, result.state.health, result.progress?.receipts.map(x => x.status));
+  return result;
 }
 
 const first = await run('first', [screen('new-game'), ...enter, ...pickup, key('Right', 1150), key('Down', 240), ...save, screen('saved')]);

@@ -1,5 +1,6 @@
 // Real browser saved-instance selection, source-safe catalog refresh and ordinary source saving.
 // Only temporary copied author files and a new evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -22,9 +23,9 @@ const report = { startedAt: new Date().toISOString(), steps: [], screenshots: []
  'Actual Chrome with local HTTP editor on a disposable copied animation workspace. No installed Tauri or Android device acceptance.',
  'The built-in preview renders schematic shapes from actual Rust samples. Real scene rendering and Godot delivery have separate evidence.',
 ] };
-const sources = ['engine/scene-animation-core.mjs','engine/scene-animation-edit.mjs','engine/scene-animation.mjs','engine/studio-core.mjs','engine/studio-core.wasm','engine/studio-modules.mjs',
+const sources = editorHostInputs(['engine/scene-animation-core.mjs','engine/scene-animation-edit.mjs','engine/scene-animation.mjs','engine/studio-core.mjs','engine/studio-core.wasm','engine/studio-modules.mjs',
  'web/modules/app-scene-animation.js','web/modules/app-scene-animation-source.js','web/modules/scene-animation-player.js','web/modules/scene-animation-preview.js','web/scene-animation.css',
- 'web/modules/app-runtime.js','web/modules/app-studio-system.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-animation-targets-smoke.mjs','engine/scene-animation-targets.mjs','scripts/lib/scene-animation-targets-service.mjs','scripts/lib/doc-server-routes.mjs','web/modules/app-doc-service.js'];
+ 'web/modules/app-runtime.js','web/modules/app-studio-system.js','web/i18n/en.js','web/i18n/ja.js','scripts/tests/scene-animation-targets-smoke.mjs','engine/scene-animation-targets.mjs','scripts/lib/scene-animation-targets-service.mjs','scripts/lib/doc-server-routes.mjs','web/modules/app-doc-service.js']);
 report.sources = Object.fromEntries(await Promise.all(sources.map(async name => [name, buildHash(await fs.readFile(path.join(appRoot, name)))])));
 report.node = { version: process.version, sha256: buildHash(await fs.readFile(process.execPath)) };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };

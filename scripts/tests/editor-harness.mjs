@@ -5,13 +5,18 @@ import { createEditorSceneScript } from '../../engine/editor-scene-script.mjs';
 import { createEditorNavigationView } from '../../web/modules/app-editor-navigation.js';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import { injectedModuleBody } from './helpers/injected-module.mjs';
 import { webcrypto } from 'node:crypto';
 import { createSourceNavigator } from '../../engine/editor-navigation.mjs';
 import { createEditorNavigationSession } from '../../engine/editor-navigation-session.mjs';
 import { API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion } from '../lib/doc-api-contract.mjs';
 import { getDocTemplate } from '../../web/modules/app-type-templates.js';
 import { t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage } from '../../web/i18n/index.js';
-import { isComposingInput } from '../../web/modules/app-keyboard.js';
+import { createEditorControlContext } from '../../engine/editor-control-context.mjs';
+import { createEditorMode } from '../../engine/editor-mode.mjs';
+import { readEditorMode, reflectEditorMode } from '../../web/modules/app-editor-mode.js';
+import { createEditorShortcuts } from '../../web/modules/app-editor-shortcuts.js';
+import { createEditorSaveFeedback } from '../../web/modules/app-editor-save-feedback.js';
 import { diagnosticMessage } from '../../web/i18n/diagnostics.js';
 import { createEditorSourcePorts } from '../../engine/editor-source-ports.mjs';
 import { createEditorInputMap } from '../../engine/editor-input-map.mjs';
@@ -99,6 +104,44 @@ export function deferred() {
   return { promise, resolve, reject };
 }
 
+// Compile only on first use. The dialog harness also imports Element from
+// here and needs no editor program. Instances still own their injected
+// functions, document, sessions, globals and asynchronous continuations.
+let compiledEditor;
+async function compileEditor() {
+  const view = async url => injectedModuleBody(await fs.readFile(url, 'utf8'));
+  const [labels, stateSource, sceneTools, sourceTools, runtimeSource] = await Promise.all([
+    view(new URL('../../web/modules/app-request-labels.js', import.meta.url)),
+    view(new URL('../../web/modules/app-state.js', import.meta.url)),
+    view(new URL('../../web/modules/app-scene-source-tools.js', import.meta.url)),
+    view(new URL('../../web/modules/app-editor-source-tools.js', import.meta.url)),
+    view(new URL('../../web/modules/app-runtime.js', import.meta.url)),
+  ]);
+  return new vm.Script(`
+    ${labels.replace(/^export /gm, '')}
+    ${stateSource.replaceAll('export ', '')}
+    const state = appState;
+    ${sceneTools.replace(/^export /gm, '')}
+    ${sourceTools.replace(/^export /gm, '')}
+    ${runtimeSource.replace('export { initApp, getStudioSystemSnapshot };', '')}
+    Object.assign(globalThis, sceneDrafts, {
+      state, directory, documentView, diagnostics, editorSource, inputMap, creation, inputs, paths,
+      handleEditorSaveShortcut: shortcuts.save,
+      handleCreatePathKeydown: shortcuts.path,
+      handleWindowKeydown: shortcuts.keydown,
+      getScenePreviewDraft: editorPreview.draft,
+      getSceneCompositionSource: editorPreview.composition,
+      sceneScriptReturnContext: sceneScript.context,
+      prepareExistingBehaviorScript: sceneScript.prepare,
+      restoreExistingBehaviorScript: sceneScript.restore,
+      releaseExistingBehaviorScript: sceneScript.release,
+      openSceneScriptReturnSource: sceneScript.open,
+      createScriptDraft: sceneCreators.script,
+      createCompositionDraft: sceneCreators.composition,
+    });
+  `, { filename: 'editor-harness-runtime.js' });
+}
+
 export async function editorHarness(overrides = {}) {
   const elements = new Map();
   const document = {
@@ -118,7 +161,8 @@ export async function editorHarness(overrides = {}) {
     localStorage: { getItem: () => null, setItem() {} },
     window: { confirm: () => false },
     API_PATHS, API_ERRORS, API_RESPONSE, getCreatePathError, normalizeDocumentVersion, getDocTemplate,
-    t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage, diagnosticMessage, isComposingInput,
+    t, localize, getLanguage, onLanguageChange, translatePage, translateMessage, asUiMessage, diagnosticMessage,
+    createEditorControlContext, createEditorMode, readEditorMode, reflectEditorMode, createEditorShortcuts, createEditorSaveFeedback,
     inspectSceneBehaviorDirectory: async () => { throw new Error('Saved behavior directory is not configured in this editor harness'); },
     inspectSceneBehaviorCreation: async () => { throw new Error('Behavior creation directory is not configured in this editor harness'); },
     createSceneScriptReturnHost: options => createSceneScriptReturnHost({ ...options, getContext: () => structuredClone(options.getContext()) }),
@@ -169,17 +213,8 @@ export async function editorHarness(overrides = {}) {
     writeDoc: async () => ({ version: '2' }),
     ...overrides,
   });
-  const stripImports = (source) => source.replace(/^import[\s\S]*?from ['"][^'"]+['"];\n/gm, '');
-  const stateSource = stripImports(await fs.readFile(new URL('../../web/modules/app-state.js', import.meta.url), 'utf8')).replaceAll('export ', '');
-  const runtimeSource = stripImports(await fs.readFile(new URL('../../web/modules/app-runtime.js', import.meta.url), 'utf8')).replace('export { initApp, getStudioSystemSnapshot };', '');
-  vm.runInContext(`${stateSource}\nconst state = appState;\n${runtimeSource}\n` +
-    'globalThis.state = state; globalThis.directory = directory; globalThis.documentView = documentView; globalThis.diagnostics = diagnostics;' +
-    'globalThis.editorSource = editorSource; globalThis.inputMap = inputMap;' +
-    'globalThis.creation = creation; globalThis.inputs = inputs; globalThis.paths = paths;' +
-    'Object.assign(globalThis, sceneDrafts, { getScenePreviewDraft: editorPreview.draft, getSceneCompositionSource: editorPreview.composition,' +
-    'sceneScriptReturnContext: sceneScript.context, prepareExistingBehaviorScript: sceneScript.prepare, restoreExistingBehaviorScript: sceneScript.restore,' +
-    'releaseExistingBehaviorScript: sceneScript.release, openSceneScriptReturnSource: sceneScript.open,' +
-    'createScriptDraft: sceneCreators.script, createCompositionDraft: sceneCreators.composition });', context);
+  const program = await (compiledEditor ??= compileEditor());
+  program.runInContext(context);
   Object.assign(context, {
     scriptCreateContext: context.creation.context, compositionCreateContext: context.creation.context,
     renderCreateTypeOptions: context.creation.options, setCreateTypeState: context.creation.select,
@@ -205,5 +240,16 @@ export async function editorHarness(overrides = {}) {
     context.applyEditMode(doc, true);
     context.setEditSessionClean(content, version);
   };
-  return { runtime: context, state: context.state, doc, source, element: document.getElementById, begin };
+  // Exercise real page composition. Substitute only the leaf tools observed by
+  // the test, without mutating the runtime's private controller variables.
+  const bindPage = (ports = {}) => {
+    const noop = () => {};
+    Object.assign(context, {
+      bindEditorEvents: noop, onLanguageChange: noop, setupSourceHistory: noop,
+      setupSourcePosition: noop, setupSourceIndentation: noop, setupSourceSearch: noop,
+      setupSourceDiagnostic: noop, ...ports,
+    });
+    context.bindEditorPage();
+  };
+  return { runtime: context, state: context.state, doc, source, element: document.getElementById, begin, bindPage };
 }

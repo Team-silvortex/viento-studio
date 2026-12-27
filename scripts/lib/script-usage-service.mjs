@@ -1,6 +1,6 @@
 // A bounded read of current-workspace registered script references. No source
 // execution, scene validation, asset read, dependency creation or author write.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { captureScriptUsageDirectory, SCRIPT_USAGE_LIMITS } from '../../engine/script-usage.mjs';
 import { normalizeSourcePath } from '../../engine/source-path.mjs';
 import { createError } from '../../engine/service-error.mjs';
@@ -25,11 +25,11 @@ function requestPath(input) {
     || !path(property.value) || !property.value.toLowerCase().endsWith('.txt')) fail('invalid');
   return property.value;
 }
-export function createScriptUsageService(root) {
+export function createScriptUsageService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sourcePath = requestPath(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

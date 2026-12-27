@@ -1,6 +1,6 @@
 // HUD authoring reads one registered scene snapshot. First creation goes
 // through hud2d.create; subsequent saves use the ordinary revision guard.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectHUD2DCreateScene } from '../../engine/world-hud2d-create.mjs';
 import { inspectSceneHUD2DDocument, validateSceneHUD2DDependencies } from '../../engine/scene-hud2d.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';

@@ -1,0 +1,86 @@
+[
+  {
+    "milestone": "pre-recovery transfer checks",
+    "digest": "sha256:3491c4f258834db23187214fe181d68f9da8eb3b60c2c909f6c2f58ad9a65f80",
+    "summary": {
+      "tests": 502,
+      "pass": 502,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 161660.771951
+    },
+    "errors": []
+  },
+  {
+    "milestone": "previous transport count expected seven calls",
+    "digest": "sha256:6af1125c5393b065db53de6800ee152b0a4e95bef93a59932c5f9f1bbb7ee6e4",
+    "summary": {
+      "tests": 3,
+      "pass": 2,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 171.881767
+    },
+    "errors": [
+      "3 - the real control HTTP transport uses fixed routes, bearer headers and caller cancellation without leaking action into the body"
+    ]
+  },
+  {
+    "milestone": "updated precise transport coverage",
+    "digest": "sha256:33df0d9ec8255c8c9a3a4374112170bee0440511c46be874759cc80ab8b0716d",
+    "summary": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 130.399786
+    },
+    "errors": []
+  },
+  {
+    "milestone": "first browser run",
+    "digest": "sha256:602c678c69793dcd1a52f075bb8e0ff49978e030ffefc7c71abf5c0760758475",
+    "result": "Failed",
+    "description": "The initial checkpoint omits the fall entry. Continue sets the live count to zero. The test now checks both the saved absence and the numeric runtime value."
+  },
+  {
+    "milestone": "second browser run",
+    "digest": "sha256:307d94c43792efdd9c8696c9d52ec192ee9c5babc27727fa3ec2309f6e8752e2",
+    "result": "Failed",
+    "description": "The receipt check mistook the shared prefix of the game and assembly IDs for a private pickup ID. The corrected test compares the complete profile, then checks every allowed field and the absence of game data in the rest of the receipt."
+  },
+  {
+    "milestone": "repeat",
+    "digest": "sha256:b502e2700dc55d9f68bfa34cd399e51597c78496117805f905d4b67846660228",
+    "result": "Passed",
+    "recoveriesInspected": 8,
+    "taskReads": 12,
+    "launches": 8,
+    "staleApprovalsRefused": 2
+  },
+  {
+    "milestone": "verification",
+    "digest": "sha256:9aeb8f49517029096b26ca321d37b66485a137c93a4dc445b6798f745e85eca9",
+    "result": "Passed",
+    "recoveriesInspected": 8,
+    "taskReads": 12,
+    "launches": 8,
+    "staleApprovalsRefused": 2
+  },
+  {
+    "milestone": "39-file focused regression",
+    "digest": "sha256:7c14642c94d1beadc091a77bfb8bbe47aba3db87d7df35d1a8fd0a9e7a15324b",
+    "summary": {
+      "tests": 517,
+      "pass": 517,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 161420.953304
+    },
+    "errors": []
+  }
+]

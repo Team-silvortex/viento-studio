@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNodeLeselangRuntime, captureLeselangRuntimeDescription } from '../lib/leselang-runtime.mjs';
+import { LESELANG_VERSION } from '../lib/leselang-tool.mjs';
 
-const description = { id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 };
+const description = { sdkVersion: LESELANG_VERSION, id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 };
 const errorCode = code => error => error.errorCode === code;
 const options = () => ({ profile: 'lese.operations', registry: {}, grants() {}, observe() {}, verify() {}, timeoutMs: 3000 });
 
@@ -46,7 +47,7 @@ test('native runtime resolves again for execution and never falls back after ava
 });
 
 test('native execution binds the trusted executable and forwards the existing host verification ports', async () => {
-  const signal = new AbortController().signal, supplied = { ...options(), signal, executable: '/untrusted/replacement' };
+  const signal = new AbortController().signal, supplied = { ...options(), signal, executable: '/untrusted/replacement', compileDiagnostics: 'v2' };
   const host = { execute() {}, verify() {}, close() {} };
   let received, resolvedSignal;
   const runtime = createNodeLeselangRuntime({ resolveTool: async settings => {
@@ -55,6 +56,7 @@ test('native execution binds the trusted executable and forwards the existing ho
   assert.equal(await runtime.createHost(supplied), host);
   assert.equal(resolvedSignal, signal); assert.equal(received.executable, process.execPath);
   assert.equal(Object.hasOwn(received, 'signal'), false);
+  assert.equal(received.compileDiagnostics, undefined);
   for (const key of ['registry', 'grants', 'observe', 'verify']) assert.equal(received[key], supplied[key]);
   await assert.rejects(runtime.createHost({ ...supplied, profile: 'javascript.registered' }), errorCode('leselang_runtime_invalid'));
 });
@@ -80,6 +82,8 @@ test('runtime descriptions reject false profiles, malformed carrier metadata, pa
   assert.equal(captureLeselangRuntimeDescription({ ...withoutCarrier, protocolVersion: 8 }).protocolVersion, 8);
   for (const value of [{ ...description, profile: 'javascript.registered' }, { ...description, protocolVersion: '4' },
     { ...description, protocolVersion: 0 }, { ...description, protocolVersion: Number.MAX_SAFE_INTEGER + 1 },
+    { ...description, sdkVersion: '1/2/3' }, { ...description, sdkVersion: '0.5.1/private/path' },
+    { ...description, sdkVersion: 4 }, { ...description, sdkVersion: '1000000.0.0' },
     { ...description, available: 1 }, { ...description, id: '/private/path' },
     { ...description, reason: '/private/path' }, { ...description, executable: process.execPath }, null]) {
     assert.throws(() => captureLeselangRuntimeDescription(value), errorCode('leselang_runtime_invalid'));

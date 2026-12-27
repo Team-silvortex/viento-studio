@@ -1,3 +1,5 @@
+import { parseArgs } from 'node:util';
+import { runAppTests } from './tests/helpers/run-app-tests.mjs';
 import { prepareStudioCore } from './build-studio-core.mjs';
 import fs from 'node:fs/promises';
 import { INDEX_OUTPUT } from './lib/paths.mjs';
@@ -8,6 +10,9 @@ import { runDocApiContractPreflight } from './lib/verify-doc-api-contract.mjs';
 import { verifyReleaseVersions } from '../desktop/version.mjs';
 
 async function main() {
+  const { values } = parseArgs({ options: {
+    'app-only': { type: 'boolean' }, 'case-report': { type: 'string' },
+  } });
   await prepareStudioCore();
   const release = await verifyReleaseVersions();
   console.log(`版本一致性检查通过：${release.version}（构建 ${release.buildVersion}）`);
@@ -26,7 +31,7 @@ async function main() {
   console.log(`语法检查通过：${files.length} 个 JavaScript 文件`);
   await runDocApiContractPreflight();
   console.log('API 契约预检通过');
-  if (!process.argv.includes('--app-only')) {
+  if (!values['app-only']) {
     for (const script of ['validate-standard-docs.mjs', 'validate-data-template-alignment.mjs']) {
       const result = await runNodeScript(path.join('scripts', script), ['--strict']);
       console.log(result.stdout);
@@ -39,7 +44,9 @@ async function main() {
   }
   const tests = (await fs.readdir('scripts/tests')).filter((name) => name.endsWith('.test.mjs'));
   console.log(`运行应用测试：${tests.length} 个文件（并发 2）`);
-  await runCommand(process.execPath, ['--test', '--test-reporter=tap', '--test-concurrency=2', ...tests.map((name) => path.join('scripts/tests', name))], { stdio: 'inherit' });
+  await runAppTests(tests.map(name => path.join('scripts/tests', name)), {
+    concurrency: 2, report: values['case-report'],
+  });
 }
 
 main().catch((error) => {

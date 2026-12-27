@@ -6,6 +6,10 @@ Android reuses the editor and shared Rust/WASM core with application-private wor
 
 World commands, scene workbenches, backend builds, project-type/template configuration and asset access/management/playback are not connected. Media bytes/references can migrate without making those interfaces available. No Node or local HTTP service runs on Android.
 
+## Library startup
+
+The library and editor share a [small error adapter](native-error.mjs). It preserves native conflict details, including read-only results. Opening a document loads the [document adapter](platform.mjs) with specific engine imports. The mobile package has no dependency on the Node service directory. When adding a local module, include it in [preparation](prepare.mjs) and repeat the [browser check](../docs/TESTING.md#check-the-mobile-library-in-a-browser) before testing on a device.
+
 ## Storage and recovery
 
 Native Rust owns app_data_dir()/workspaces/; frontend requests use workspace UUID and logical paths, never arbitrary directories. New workspaces use v3 and the same independent starter packages as desktop. Archive transfer accepts registered v2/v3; upgrade v1 on desktop first. Duplicate workspace identity is not overwritten.

@@ -1,5 +1,7 @@
 // Actual Studio HTTP UI over a copied reference-game workspace. All writes stay
 // in /tmp; this checks author inspection/edit/save/build, not from-blank creation.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -24,7 +26,7 @@ if (!tool || !path.isAbsolute(tool)) throw Error('Set VIENTO_GODOT_BIN to an abs
 if (!output.startsWith('/tmp/')) throw Error('This smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceNames = ['web/modules/app-project-build.js', 'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/modules/app-scene-preview.js', 'web/modules/app-scene-preview-canvas.js', 'web/modules/app-scene-physics2d.js', 'web/modules/app-scene-hud2d.js', 'web/modules/app-scene-behaviors.js', 'web/modules/app-scene-behavior-parameters.js', 'engine/scene-behaviors-edit.mjs', 'engine/godot-project-menu-script.mjs', 'engine/godot-project-pause-script.mjs', 'engine/godot-scene-restart-script.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/adapters/node-project-build.mjs', 'scripts/adapters/node-build-snapshot.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs'];
+const sourceNames = editorHostInputs(['web/modules/app-project-build.js', 'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/modules/app-scene-preview.js', 'web/modules/app-scene-preview-canvas.js', 'web/modules/app-scene-physics2d.js', 'web/modules/app-scene-hud2d.js', 'web/modules/app-scene-behaviors.js', 'web/modules/app-scene-behavior-parameters.js', 'engine/scene-behaviors-edit.mjs', 'engine/godot-project-menu-script.mjs', 'engine/godot-project-pause-script.mjs', 'engine/godot-scene-restart-script.mjs', 'web/i18n/en.js', 'web/i18n/ja.js', 'scripts/adapters/node-project-build.mjs', ...buildSnapshotFiles, 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const hashes = {};

@@ -1,22 +1,14 @@
 # 用 LeseLang 控制 Studio
 
-当前源码为 Studio 自身提供 **Lese 控制**：程序读取已保存的 World、对象、字段和场景目录，按已保存动画片段填写参数 JSON，或准备一个字段修改／首次行为创建提案。审阅后显式应用提案，才沿既有 `property.set` 或 `behavior.create` 保存。执行使用独立的原生 Rust LeseLang 编译器与 VM；控制台不调用模型。
+当前工作树使用 **LeseLang 0.5.1**。在编辑器打开 **Lese 控制**，已保存的 World 信息旁会显示 SDK 版本。桌面应用版本、SDK 版本、worker 协议版本分别管理。程序由独立的 Rust 编译器和虚拟机执行。游戏行为仍由 Godot GDScript 或 Bevy Rust 承担。
 
-这是编辑器控制接口。游戏行为仍使用已有的 Godot GDScript／Bevy Rust 路径；LeseLang 没有成为场景行为语言。上述纵切已纳入 0.3.2 源码；当前工作树进一步分离运行器与控制服务，并提供操作分类和可用条件，方便后续接入 AI 对话与不同宿主。当前仍使用原生 worker，没有接入模型、完整自动化或 Lese WASM 执行。本机安装仍为 0.2.0，本轮不构建或更新安装包。
+使用默认版本目录时，编译器会报告未知操作、参数类型不匹配及部分编译限制。控制台在草稿中选中有位置的错误，保留用户输入。CLI 和 HTTP 的首条诊断中，`span` 是 UTF-8 字节范围，`utf16` 是编辑器使用的 UTF-16 码元范围，均从零开始、右端不含。只提供原因的诊断不会移动选区。外部指定的 worker 版本未知，沿用基础协议 4。
 
 ## 当前覆盖与控制缺口
 
-当前 **16 个 VM 操作分别为 13 个只读、1 个纯参数填入、2 个提案操作**。它们形成字段修改与首次行为创建两条控制纵切；Studio 已有领域能力和 World 命令并未全部映射到 Lese。
+[当前 World 目录](LESELANG_CONTROL.md#the-32-saved-world-host-operations)有 32 项操作，其中 23 个读取、6 个纯参数编辑、3 个提案。字段修改、首次行为创建和首次物理创建都需审阅后明确应用。菜单、影视、任务、进度、源码等范围有各自的目录和授权。
 
-| 作者任务 | Lese 当前范围 | 仍需接线 |
-| --- | --- | --- |
-| 理解保存态工程 | World 概况、是否存在 error 级诊断、对象搜索／分页、对象来源及字段读取 | 诊断明细、完整正文、关系与资源目录；概况中的数量不能代替这些内容 |
-| 修改既有字段 | 有界字段读取、一个 `property.set` 预览及宿主明确应用 | 多对象字段批次；当前不提供任意正文或任意属性路径写入 |
-| 首次连接场景行为 | 场景实例／脚本目录、动画片段目录、纯参数填入及一个 `behavior.create` 提案 | 已关联行为的编辑、脚本创建往返、音轨／成员／输入动作辅助；现有作者界面具有这些能力不代表 Lese 已接通 |
-| 创建设定、投影和场景 | 可查询已有对象及字段 | `object.create`、`projection.create`／`projection.update`、`scene.create`／`scene.update` |
-| 连接资源及场景子系统 | 可查询部分行为与动画声明 | `relation.add`、`resource.bind`；声音、动画、物理、相机和 HUD 的创建与编辑 |
-| 组装、验证与交付 | 尚无对应 Lese 操作 | 组装、构建计划、运行、任务状态／取消／结果、导出和工程交付 |
-| 代理与跨宿主执行 | 类型化目录、提案及单次应用可供宿主复用 | AI 对话、模型配置、持久代理会话、自动应用策略及 WASM／原生 GUI 适配 |
+[任务目录](LESELANG_CONTROL.md#host-task-read-scope)提供 9 个读取操作。`studio.task.playtest` 可查询当前持续试玩的状态和计数。启动及取消仍由宿主负责。源码格式化只提供草稿，保存前要重新核对。文件被外部改写时会拒绝旧审阅，保留未保存输入。各范围的限制见[英文主文档](LESELANG_CONTROL.md#coverage-and-control-gaps)。
 
 领域命令及其副作用见 [World 合同](../engine/world-command-contract.mjs)，作者和任务服务见 [本机服务装配](../scripts/lib/doc-api-service.mjs)。新增入口继续复用这些规则；字段提案不能作为跨越其他领域检查的通用写文件接口。
 
@@ -26,10 +18,10 @@
 
 Studio 附带官方 JavaScript 桥接模块，Rust worker 由本机显式准备。读取操作目录只检查工具是否存在且可执行，不启动 worker、不下载依赖，也不探测任意程序的版本。真正执行时，SDK 按严格 worker v4 协议校验交付。
 
-固定上游为 [Team-silvortex/leselang](https://github.com/Team-silvortex/leselang/tree/1122a926b1aa80973dc526dc17180d39ff1fa577)，源码修订：
+[0.5.1 版本登记](https://github.com/Team-silvortex/leselang/blob/7e864cd7b05cdbe26a2fa516f19ab72f2d561539/project/version.json)明确指定下列[实现修订](https://github.com/Team-silvortex/leselang/tree/8452f423459db66140f47a055ff5073d23055693)。请使用这一修订构建 SDK 和 worker。实现提交本身的版本索引仍显示上一版。
 
 ```text
-1122a926b1aa80973dc526dc17180d39ff1fa577
+8452f423459db66140f47a055ff5073d23055693
 ```
 
 先准备该修订的干净本地 checkout。初次获取源码、Rust 工具链和 Cargo 依赖由开发者显式完成；准备命令不会代办下载。以下路径需换成本机绝对路径，在 Studio 仓库执行：
@@ -59,6 +51,8 @@ npm run leselang:prepare -- --source /absolute/path/to/leselang --output /absolu
 
 `--output` 是直接包含 worker 和 receipt 的最终目录。内部工具发现接口的 `cacheRoot` 则是上表的应用缓存根，两者含义不同。自定义位置通过启动 Studio 时的 **`VIENTO_LESELANG_WORKER` 绝对可执行文件路径**选择；该变量是可信本机配置，不接受程序、HTTP 请求或模型输出指定。准备命令不修改环境、工程或用户偏好。
 
+维护时可按[版本核对清单](TESTING.md#checking-the-lese-version)比较上游登记版本与工作树使用的源码修订。应用启动时不会联网检查或自动更换执行器。
+
 ## 在编辑器中使用
 
 1. 在本机 Node 编辑宿主打开工程，保存或取消当前正文草稿，等待其他工程操作结束。
@@ -70,7 +64,10 @@ npm run leselang:prepare -- --source /absolute/path/to/leselang --output /absolu
 
 读取和运行可停止；应用进入普通 World 发布后，界面等待回执并阻止重复应用。只读编辑状态仅可查询。Android、静态浏览和远程宿主没有因此获得本机进程执行能力。
 
-## 十六个宿主操作
+<a id="十六个宿主操作"></a>
+## 早期十六个宿主操作示例
+
+下表保留第一批签名，完整目录以当前应用返回的 catalog 和[英文操作表](LESELANG_CONTROL.md#the-32-saved-world-host-operations)为准。
 
 catalog 的执行 profile 为 `lese.operations`。每条 operation 声明 `name`、命名 `parameters`、`result` 和 `capability`，不携带 handler 或权限授予。
 
@@ -191,8 +188,8 @@ CLI 同样只读取或准备提案。它退出时释放服务，输出中的 ID 
 
 | 字段 | 含义 |
 | --- | --- |
-| `runtime` | 当前适配器必填的 `id`、`profile`（`lese.operations`）、`available`，以及可选的 `protocolVersion`、`reason`；默认 `native-worker`，不包含本机路径 |
-| `control.operations` | 每项现有操作的 `name`、`effect`（`read`／`pure`／`propose`）、`available`、`unavailableReasons`；仅两个提案操作附对应 World `command` |
+| `runtime` | 必填 `id`、`profile` 和 `available`。默认适配器返回 `sdkVersion` 和 `protocolVersion`，不公开本机路径。 |
+| `control.operations` | 每项现有操作的 `name`、`effect`（`read`／`pure`／`propose`）、`available`、`unavailableReasons`；三个 World 提案操作附对应 World `command` |
 | `control.proposals` | 程序须主动请求提案、每次最多一项；`programApply: false` 表明程序不能自行应用 |
 | `control.apply` | 宿主 `apply` 只接收 `proposalId`，要求明确应用并只派发一次；结果未知时先刷新再行动 |
 
@@ -212,21 +209,9 @@ CLI 同样只读取或准备提案。它退出时释放服务，输出中的 ID 
 
 ### WASM 接入的实际边界
 
-上游 LeseLang 0.2.4（源码修订 `6de947fbf8558206babe231a6a9858ecbd407575`）已有 WASM 路径，实际入口见其[官方接入说明](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/docs/javascript-sdk.md)、[WASM transport](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/packages/javascript/src/wasm/index.ts) 与 [Rust WASM 入口](https://github.com/Team-silvortex/leselang/blob/6de947fbf8558206babe231a6a9858ecbd407575/hosts/wasm/src/lib.rs)。
+0.5.1 SDK 随附注册任务的 WebAssembly 传输入口。Studio 继续使用 Node 操作宿主和外置 Rust worker。浏览器内执行 Lese 还需要单独的 WebAssembly 模块、JSPI 和操作适配验证。Studio 自身的 Rust 编辑核心使用的 WebAssembly 与此独立。
 
-| 执行边界 | Studio 当前固定接入 | 上游该修订的 WASM |
-| --- | --- | --- |
-| Profile 与启动 | `lese.operations`／worker v4 | `javascript.registered`／registered v3（`start` schema 3） |
-| 宿主入口 | `createNodeOperationHost` 与类型化操作 registry | `createWasmTransport(module, { semantics })` 与 registered 任务语义 |
-| 浏览器要求 | 当前不在浏览器运行 Lese VM | JSPI：`WebAssembly.Suspending` 与 `WebAssembly.promising` |
-
-因此上游支持 WASM 不表示当前固定 SDK 和执行合同可以直接替换。本轮保留 `1122a926b1aa80973dc526dc17180d39ff1fa577` 的 SDK 与工具来源，未导入或重打包新上游产物；可信运行器描述要求 `lese.operations` profile，但不将所有载体绑定到 worker v4，只有默认原生适配器严格核对该版本。新增载体仍需完成操作语义、异步回调与验证适配。
-
-后续适配应先核对上游公开执行接口、操作声明、异步宿主回调、预算／取消和结果验证，并用相同作者任务比较原生与 WASM 的语义结果。浏览器的 JSPI 支持、模块加载和移动端 WebView 各自验收；缺少所需能力时显示不可用。适配器内部的协议与传输变化不应改变领域身份、来源修订或把模型连接到 DOM、文件系统与 Shell。
-
-`scripts/vendor/leselang/` 是固定源码修订的官方 TypeScript SDK，经其锁定的 **TypeScript 5.9.3** 构建后原样保留的 **27 个运行 JS 模块**，无新增 npm 运行依赖。MIT 许可见其 `LICENSE`，输入与输出 SHA-256、构建命令和版本见 `provenance.json`；不手改第三方生成模块。上游项目版本为 0.2.3，crate／SDK manifest 版本为 0.1.0，不能混用版本号推断兼容。
-
-本机 Linux 已验证真实 Rust worker 的编译、提案、普通 World 应用、缺权限拒绝、撤权及取消；模块和 UI 测试分别验证界面来源与审阅守护。Windows／macOS 安装、Android、本机 GUI 原生迁移和完整代理工作流仍需各自验收，不继承这次 Linux 结果。
+[桥接包](../scripts/vendor/leselang/README.md)包含官方 TypeScript 5.9.3 构建的 39 个原样 JavaScript 模块、MIT 许可和输入输出摘要，无新增 npm 运行依赖。[Linux 验证记录](test-results/leselang-0.5.1/README.md)包含控制台、编译定位、真实 VM 和源码冲突检查。
 
 ## AI 助手的渐进接入
 
@@ -241,7 +226,7 @@ CLI 同样只读取或准备提案。它退出时释放服务，输出中的 ID 
 
 ## 主线能力的同步验收
 
-完善主线能力时，Lese 接入属于同一轮交付。当前十六个操作覆盖保存态查询、纯动画参数填入及字段／首次行为提案；后续沿真实作者任务扩展控制范围，受影响的既有缺口同步补齐。开发时先列明领域能力、现有 GUI／CLI 端口及对应 Lese 操作或缺口，再完成下列交付项：
+完善主线能力时，Lese 接入属于同一轮交付。后续沿真实作者任务扩展控制范围，受影响的既有缺口同步补齐。开发时先列明领域能力、现有 GUI／CLI 端口及对应 Lese 操作或缺口，再完成下列交付项：
 
 | 交付项 | 验收要求 |
 | --- | --- |

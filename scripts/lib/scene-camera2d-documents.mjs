@@ -1,6 +1,6 @@
 // Camera authoring uses the same revision-checked source writer as runtime cases.
 // Creation is exclusively camera2d.create, including its scene opt-in transaction.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { inspectCamera2DCreateScene } from '../../engine/world-camera2d-create.mjs';
 import { inspectSceneCamera2DDocument, validateSceneCamera2DDependencies } from '../../engine/scene-camera2d.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';

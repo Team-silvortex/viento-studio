@@ -67,6 +67,8 @@ The official script supports one checkpoint per player binding. Review checks th
 
 [Editor and native checks](test-results/platformer-course/README.md) · [Control the same draft with Lese](LESELANG_CONTROL.md#platformer-course-parameters)
 
+To carry the checkpoint and fall count into another hosted session, add the [optional save companion](SECOND_2D_GAME.md#add-optional-checkpoint-saves) to this same character. The [profile plan](LESELANG_CONTROL.md#plan-a-saved-checkpoint) uses the saved course binding. Preserve that identity when editing the level.
+
 ## Character health and recovery
 
 [Import Sky Crossing – Second Chance](test-results/menu-recovery-order/Sky%20Crossing%20-%20Second%20Chance.viento.zip) for a working two-scene example or [create it from Blank](SECOND_2D_GAME.md). Open the assembly in **Build and run**. Walk right onto the spikes, wait, then walk through the checkpoint and back. Press Enter to retry. To avoid the first hit, jump over the spikes with Space.
@@ -97,7 +99,7 @@ Choose three different event names. Keys and names start with an ASCII letter an
 
 **Retry must restore health explicitly.** Re-entering a scene preserves partial health and zero. In the menu's [character recovery controls](PROJECT_MENU.md#configure-character-recovery), choose the character and restore full health. Choose both options to use the [course checkpoint](#author-a-platformer-course) as well. For a two-point character with the default key, the resulting values are `{"health":2,"course.<bindingId>.revive":true}`. Studio fills in the course binding ID. The next visit consumes that flag and uses the active checkpoint or original start. Falling alone preserves existing health.
 
-For action-based retry and restart, edit `state_values_json`. Their default health value is 100. Assembly review flags a reset outside the target character's range and points to the responsible parameter, including menu `items_json`. Omitted keys retain their prior values. Review also checks character identity, key collisions and parameter types. Starter-specific checks use the exact original LF script. Parameter discovery additionally accepts a BOM and uniform CRLF.
+For action-based retry and restart, [edit the individual reset values](#edit-retry-and-restart-values). Their default health value is 100. Assembly review flags a reset outside the target character's range and points to the responsible parameter, including menu `items_json`. Omitted keys retain their prior values. Review also checks character identity, key collisions and parameter types. Starter-specific checks use the exact original LF script. Parameter discovery additionally accepts a BOM and uniform CRLF.
 
 [Windowed checks and limitations](test-results/character-health/README.md) · [Edit the same draft through Lese](LESELANG_CONTROL.md#character-health-parameters)
 
@@ -401,9 +403,21 @@ Create/save/link **Godot / Retry level on action**, then explicitly fill missing
 | --- | --- | --- |
 | `action_name` | `ui_accept` | Registered action such as `start_retry`; mapping is separate |
 | `target_scene_id` | Empty | Another assembly member |
-| `state_values_json` | `{"score":0,"health":100}` | Explicit game-specific values, e.g. health3 |
+| `state_values_json` | `{"score":0,"health":100}` | Choose the game's reset values, for example health 3 |
 
 Existing keys, including wrong-typed ones, are not overwritten. Resolve duplicates/32-row limit manually. The helper does not run retry or guess game health. See [Retry rules](SCENE_RETRY.md#初始值的规则) and [blank-structure pilot](test-results/scene-retry-parameters/README.md), which is not full-game reconstruction or the desktop library creation-dialog test.
+
+## Edit retry and restart values
+
+Choose the saved official Godot **Retry level by action** or **Restart current level on action** script. In a new or existing binding, fill any missing parameters first. Select the action by name. A retry also needs a different destination in the saved assembly.
+
+1. In **Values on retry** or **Values on level restart**, change a value, remove a row or choose **Add state value**. Pick number, boolean or text explicitly. For a three-heart game, set `health` to the number 3. The starter's default of 100 may exceed the player's limit.
+2. Choose **Apply to parameters**. Focus returns to the updated parameter. **Discard state draft** restores the loaded rows. Until either action, a pending edit locks the surrounding binding and its review. Clearing the list still requires application. An empty list means keep the current shared state.
+3. Check all bindings and review the document. For first creation, use the reviewed create action. For a saved document, apply the reviewed change to the source draft, then use ordinary **Save**. A changed dependency invalidates approval. Keep the pending text you need and reopen against the current source before reviewing again.
+
+Use up to 16 distinct keys and 4,096 UTF-8 bytes for the entire decoded object. Keys begin with an ASCII letter. Up to 63 more letters, digits, periods, hyphens or underscores may follow. The reserved names `constructor` and `prototype` are invalid. Numbers must be finite, with magnitude at most one billion. A text value of `"false"` and a boolean `false` are different.
+
+The table updates the String parameter `state_values_json`. The source still carries ordinary JSON. Correct a missing, duplicate, mistyped or malformed field in the parameters before using the table. Custom scripts stay in the general parameter editor. Menu buttons use [their own draft](PROJECT_MENU.md). See [Lese operations](LESELANG_CONTROL.md#edit-retry-and-restart-values) and [browser and game evidence](test-results/behavior-state/README.md).
 
 <a id="从脚本查看使用位置"></a>
 ## Find script usage
@@ -442,6 +456,8 @@ Official menu TXT explicitly fills `title`, `items_json`, and `display_mode`, pr
 
 <a id="按名称连接菜单按钮"></a>
 ## Connect menu buttons by member name
+
+For label changes, adding **Resume**, **End game** or **Restart**, removal and order, see [Edit button text and actions](PROJECT_MENU.md#edit-button-text-and-actions). The same controls work during first creation and when you reopen the saved binding. An unfinished button or state draft must be applied or cancelled before switching the binding or applying the outer review.
 
 Load the saved assembly to connect a scene or retry button by name. New retry buttons start with empty values. Choose **Load current button values** to [configure character recovery](PROJECT_MENU.md#configure-character-recovery) or add typed overrides. After inserting the values, adjust [button order](PROJECT_MENU.md#change-button-order), then check, review, apply and save. Paused menus support ordering only.
 

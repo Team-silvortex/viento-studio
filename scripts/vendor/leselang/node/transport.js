@@ -2,138 +2,45 @@ import { Buffer } from "node:buffer";
 import { spawn } from "node:child_process";
 import { isAbsolute } from "node:path";
 import { clearTimeout, setTimeout } from "node:timers";
-import { GuiWorkerClock } from "./worker-profile.js";
+import { isPromise } from "node:util/types";
+import { consumePromiseRejection } from "../native-promise.js";
+import { pinCatalog } from "../agent/data.js";
+import { registrySchemas } from "../operations/schema.js";
+import { WorkerProcess } from "./worker-process.js";
+import { DEFAULT_WORKER_VERSION, FRAME_LIMIT, REQUEST_LIMIT, admitWorkerChallenge, checkWorkerRequestSize, decodeWorkerJson, exact, fitsDecodedText, validText } from "./worker-protocol.js";
+import { GuiWorkerClock, OperationWorkerClock } from "./worker-profile.js";
+import { NodeOperationCompileError, NodeOperationCompileReasonError, readCompileDiagnostic } from "./compile-diagnostic.js";
+// Private to the paired benchmark. No subscriber runs inside the exchange.
+// One row per admitted request, cleared at the start of the next call.
+export const exchangeProbe = Symbol("exchangeProbe");
 const START_LIMIT = 128 * 1024;
-const REQUEST_LIMIT = 64 * 1024;
 const REPORT_LIMIT = 128 * 1024;
-const FRAME_LIMIT = 512 * 1024;
 const CATALOG_LIMIT = 256 * 1024;
 const STDERR_LIMIT = 128 * 1024;
+// The reference worker caps its structured observations at 96 KiB, plus terminal metadata.
+const LOG_LIMIT = 98 * 1024;
 const OUTPUT_LIMIT = 256 * REQUEST_LIMIT + FRAME_LIMIT;
-const VERSION = 1;
+const sequentialReport = ["agent_worker_version", "kind", "scope", "report_json", "next_challenge"];
+const compiledReport = [...sequentialReport, "compilation"];
 const failure = (code) => new Error(code);
+function encodeStart(frame) {
+    const bytes = Buffer.from(JSON.stringify(frame) + "\n");
+    if (bytes.length > START_LIMIT)
+        throw failure("node_worker_start_limit");
+    return bytes;
+}
 const label = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
-function validText(value, limit) {
-    if (typeof value !== "string" || Buffer.byteLength(value) > limit)
-        return false;
-    for (let index = 0; index < value.length; index++) {
-        const unit = value.charCodeAt(index);
-        if (unit >= 0xd800 && unit <= 0xdbff) {
-            const next = value.charCodeAt(++index);
-            if (!(next >= 0xdc00 && next <= 0xdfff))
-                return false;
-        }
-        else if (unit >= 0xdc00 && unit <= 0xdfff)
-            return false;
-    }
-    return true;
-}
-/** Strict bounded envelope JSON. Report JSON stays an opaque original string. */
-export function decodeWorkerJson(bytes, version = VERSION) {
-    const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    let offset = 0, nodes = 0;
-    const invalid = () => { throw failure("node_worker_invalid_json"); };
-    const whitespace = () => { while (/[\x20\t\r\n]/.test(source[offset] ?? "x"))
-        offset++; };
-    const string = () => {
-        if (source[offset] !== '"')
-            invalid();
-        const start = offset++;
-        while (offset < source.length) {
-            const unit = source[offset++];
-            if (unit === "\\")
-                offset++;
-            else if (unit === '"') {
-                const value = JSON.parse(source.slice(start, offset));
-                if (!validText(value, FRAME_LIMIT))
-                    invalid();
-                return value;
-            }
-        }
-        return invalid();
-    };
-    const value = (depth) => {
-        if (++nodes > 16_384 || depth > 32)
-            invalid();
-        whitespace();
-        const token = source[offset];
-        if (token === '"')
-            return string();
-        if (token === "{") {
-            offset++;
-            whitespace();
-            const object = Object.create(null);
-            if (source[offset] === "}") {
-                offset++;
-                return object;
-            }
-            for (;;) {
-                whitespace();
-                const key = string();
-                if (Object.hasOwn(object, key))
-                    invalid();
-                whitespace();
-                if (source[offset++] !== ":")
-                    invalid();
-                object[key] = value(depth + 1);
-                whitespace();
-                const next = source[offset++];
-                if (next === "}")
-                    return object;
-                if (next !== ",")
-                    invalid();
-            }
-        }
-        if (token === "[") {
-            offset++;
-            whitespace();
-            const array = [];
-            if (source[offset] === "]") {
-                offset++;
-                return array;
-            }
-            for (;;) {
-                array.push(value(depth + 1));
-                whitespace();
-                const next = source[offset++];
-                if (next === "]")
-                    return array;
-                if (next !== ",")
-                    invalid();
-            }
-        }
-        for (const [word, result] of [["null", null], ["true", true], ["false", false]]) {
-            if (source.startsWith(word, offset)) {
-                offset += word.length;
-                return result;
-            }
-        }
-        const number = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(source.slice(offset));
-        if (!number)
-            return invalid();
-        offset += number[0].length;
-        const result = Number(number[0]);
-        // Protocol 4 emits canonical integer tokens. Converting first without
-        // checking the spelling can round a fractional request ID into a valid one.
-        if (!Number.isSafeInteger(result) || (version === 4 && String(result) !== number[0]))
-            invalid();
-        return result;
-    };
-    const result = value(0);
-    whitespace();
-    if (offset !== source.length)
-        invalid();
-    return result;
-}
-export function exact(record, keys) {
-    if (!record || typeof record !== "object" || Array.isArray(record)
-        || Object.keys(record).length !== keys.length || keys.some((key) => !Object.hasOwn(record, key))) {
-        throw failure("node_worker_invalid_frame");
-    }
-}
 const record = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 const sameEndpoint = (a, b) => record(a) && record(b) && a.window === b.window && a.epoch === b.epoch;
 const sameScope = (a, b) => record(a) && record(b) && sameEndpoint(a, b) && a.session === b.session;
+function notifyObserver(observer, value) {
+    if (!observer)
+        return;
+    try {
+        consumePromiseRejection(observer(value));
+    }
+    catch { /* Diagnostics cannot change the worker outcome. */ }
+}
 /**
  * One fresh worker per task. Application state remains in the parent process.
  * A report never completes execute until the child has actually closed cleanly.
@@ -162,9 +69,15 @@ export function createWorkerTransport(options, operationMode) {
         throw failure("node_worker_invalid_timeout");
     const executable = options.executable, args = [...(options.args ?? [])];
     const catalog = options.catalog, onStderr = options.onStderr;
+    let fixedDescription;
     const allowedNames = new Set(operationMode ? operationMode.operations.map((op) => op.name)
         : ["gui.list", "gui.find", "gui.observe", "gui.set_text", "gui.click"]);
     let active = null;
+    let idle;
+    function discardIdle() {
+        idle?.discard();
+        idle = undefined;
+    }
     let closed = false;
     let endpoint = null;
     function available(signal) {
@@ -178,39 +91,86 @@ export function createWorkerTransport(options, operationMode) {
         if (active)
             throw failure("node_worker_busy");
     }
-    function launch(mode, signal, run, first) {
+    function launch(mode, signal, run, start, onOperationProfile) {
         available(signal);
-        const version = run?.version ?? VERSION;
+        const version = run?.version ?? DEFAULT_WORKER_VERSION;
+        const log = run?.log;
+        // Logs and timing samples describe the entire lifetime of one child.
+        const sequential = onOperationProfile || log ? undefined : operationMode?.workerReuse;
+        const marks = sequential && options[exchangeProbe];
+        if (marks)
+            marks.length = 0;
+        const reuseVersion = sequential === "sequential-v2" ? 2 : 1;
+        const first = start && !sequential ? encodeStart(start) : undefined;
         return new Promise((resolve, reject) => {
             const profile = onProfile && mode === "--serve";
-            const launchArgs = profile ? [...args, "--profile-gui", mode] : [...args, mode];
-            const clock = profile ? new GuiWorkerClock() : undefined;
-            const child = spawn(executable, launchArgs, { shell: false, stdio: ["pipe", "pipe", "pipe"] });
+            if (!sequential)
+                discardIdle();
+            const resumed = idle?.resume() ? idle : undefined;
+            idle = undefined;
+            const launchArgs = [...args];
+            if (profile)
+                launchArgs.push("--profile-gui");
+            if (onOperationProfile)
+                launchArgs.push("--profile-operations=v1");
+            if (log)
+                launchArgs.push("--log-session", log.sessionId, "--log-level", log.minLevel);
+            launchArgs.push(sequential ? `--serve-operations=v${reuseVersion}` : mode);
+            const guiClock = profile ? new GuiWorkerClock() : undefined;
+            const operationClock = onOperationProfile ? new OperationWorkerClock() : undefined;
+            const clock = guiClock ?? operationClock;
+            const child = resumed?.child ?? spawn(executable, launchArgs, { shell: false });
             clock?.spawnReturned();
+            const connection = resumed ?? new WorkerProcess(child);
+            const { challenges } = connection;
             let error = null;
+            let terminalFailure;
             let forceKill;
             let timer;
             let terminal = false, report;
             let pending = null;
-            let stdoutBytes = 0, stderrBytes = 0, lastSerial = 0, buffer = Buffer.alloc(0);
-            const stderrDecoder = new TextDecoder("utf-8", { fatal: true });
+            let awaitingReady = !!sequential && !connection.nextChallenge;
+            let operationRefused = false;
+            let stdoutBytes = 0, stderrBytes = 0, lastSerial = 0;
+            let buffer = Buffer.alloc(0), buffered = 0;
+            // Only descriptions and split frames need storage beyond the current pipe chunk.
+            function append(part) {
+                const length = buffered + part.length;
+                if (length > buffer.length) {
+                    const capacity = Math.max(length, Math.min(FRAME_LIMIT, buffer.length * 2));
+                    const grown = Buffer.allocUnsafe(capacity);
+                    buffer.copy(grown, 0, 0, buffered);
+                    buffer = grown;
+                }
+                part.copy(buffer, buffered);
+                buffered = length;
+            }
+            let stderrDecoder;
             const current = {
                 scope: run?.scope,
                 fail(reason) {
-                    if (error)
+                    if (error || active !== current)
                         return;
+                    operationClock?.stop();
                     error = reason instanceof Error ? reason : failure("node_worker_failed");
                     pending = null;
                     operationMode?.retire();
+                    notifyObserver(run?.onInterrupted, undefined);
                     child.stdin.destroy();
                     try {
                         child.kill("SIGTERM");
                     }
                     catch { /* The close event owns settlement. */ }
-                    forceKill = setTimeout(() => { try {
-                        child.kill("SIGKILL");
-                    }
-                    catch { } }, 100);
+                    forceKill = setTimeout(() => {
+                        try {
+                            child.kill("SIGKILL");
+                        }
+                        catch { }
+                        // A descendant may retain the worker's pipe handles after its exit.
+                        // Drain diagnostics during the kill grace period, then detach our ends.
+                        child.stdout.destroy();
+                        child.stderr.destroy();
+                    }, 100);
                 },
                 reply(reply) {
                     if (error || !pending)
@@ -219,45 +179,81 @@ export function createWorkerTransport(options, operationMode) {
                     if (!sameScope(reply, current.scope) || reply.transport_version !== 1 || reply.request_id !== pending.serial) {
                         throw failure("node_worker_foreign_reply");
                     }
+                    operationClock?.reply();
+                    const timing = marks?.[pending.serial - 1];
+                    if (timing)
+                        timing.encode = process.hrtime.bigint();
                     const bytes = Buffer.from(JSON.stringify({ agent_worker_version: version, kind: "reply",
                         challenge: pending.challenge, reply }) + "\n");
+                    if (timing)
+                        timing.encoded = process.hrtime.bigint();
                     if (bytes.length > REQUEST_LIMIT)
                         throw failure("node_worker_reply_limit");
                     // Retire this delivery before callbacks or the next worker request.
+                    if (operationMode && reply.status !== "ok")
+                        operationRefused = true;
                     pending = null;
-                    return new Promise((yes, no) => child.stdin.write(bytes, (writeError) => {
-                        if (writeError) {
-                            current.fail(failure("node_worker_write_failed"));
-                            no(writeError);
-                        }
-                        else
-                            yes();
-                    }));
+                    return new Promise((yes, no) => {
+                        if (timing)
+                            timing.write = process.hrtime.bigint();
+                        child.stdin.write(bytes, (writeError) => {
+                            if (writeError) {
+                                current.fail(failure("node_worker_write_failed"));
+                                no(writeError);
+                            }
+                            else
+                                yes();
+                        });
+                    });
                 },
             };
             active = current;
             const abort = () => {
                 if (!error)
-                    clock?.cancel();
+                    guiClock?.cancel();
                 current.fail(failure("node_worker_cancelled"));
             };
             const sendStart = () => {
-                if (!error && first)
-                    child.stdin.write(first, (writeError) => {
+                if (error || !start)
+                    return;
+                try {
+                    const bytes = first ?? encodeStart({ ...start, start_challenge: connection.nextChallenge });
+                    child.stdin.write(bytes, (writeError) => {
                         if (writeError)
                             current.fail(failure("node_worker_write_failed"));
                     });
+                }
+                catch (caught) {
+                    current.fail(caught);
+                }
             };
             signal.addEventListener("abort", abort, { once: true });
             timer = setTimeout(() => current.fail(failure("node_worker_deadline")), timeoutMs);
             const frame = (bytes) => {
                 if (terminal)
                     throw failure("node_worker_after_terminal");
-                const message = decodeWorkerJson(bytes, version);
+                const decode = marks ? process.hrtime.bigint() : 0n;
+                const message = decodeWorkerJson(bytes, version, !!operationClock);
+                const decoded = marks ? process.hrtime.bigint() : 0n;
                 if (!record(message) || message.agent_worker_version !== version)
                     throw failure("node_worker_invalid_version");
+                if (awaitingReady) {
+                    exact(message, ["agent_worker_version", "kind", "reuse_version", "challenge"]);
+                    if (message.kind !== "operations_ready" || message.reuse_version !== reuseVersion)
+                        throw failure("node_worker_missing_ready");
+                    connection.nextChallenge = admitWorkerChallenge(message.challenge, challenges);
+                    awaitingReady = false;
+                    sendStart();
+                    return;
+                }
                 if (clock && message.kind === "profile_ready") {
-                    exact(message, ["agent_worker_version", "kind"]);
+                    if (operationClock) {
+                        exact(message, ["agent_worker_version", "kind", "profile_version"]);
+                        if (message.profile_version !== 1)
+                            throw failure("node_worker_invalid_profile_version");
+                    }
+                    else
+                        exact(message, ["agent_worker_version", "kind"]);
                     clock.ready();
                     sendStart();
                     return;
@@ -265,12 +261,15 @@ export function createWorkerTransport(options, operationMode) {
                 if (clock && clock.readyAt === undefined)
                     throw failure("node_worker_missing_ready");
                 if (message.kind === "request") {
+                    if (child.exitCode !== null || child.signalCode !== null)
+                        throw failure("node_worker_incomplete_result");
                     exact(message, ["agent_worker_version", "kind", "challenge", "request"]);
-                    if (bytes.length > REQUEST_LIMIT || pending || typeof message.challenge !== "string"
-                        || !/^[0-9a-f]{64}$/.test(message.challenge)) {
-                        throw failure("node_worker_invalid_request");
-                    }
                     const request = message.request;
+                    checkWorkerRequestSize(version, bytes.length, request);
+                    if (pending)
+                        throw failure("node_worker_invalid_request");
+                    if (operationRefused)
+                        throw failure("operation_after_failure");
                     exact(request, ["transport_version", "window", "epoch", "session", "request_id", "budget_ms", "operation", "arguments"]);
                     if (!run || !sameScope(request, run.scope) || request.transport_version !== 1
                         || typeof request.request_id !== "number" || request.request_id !== lastSerial + 1 || request.request_id > 256
@@ -279,34 +278,93 @@ export function createWorkerTransport(options, operationMode) {
                         || !request.arguments || typeof request.arguments !== "object" || Array.isArray(request.arguments)) {
                         throw failure("node_worker_foreign_request");
                     }
+                    const challenge = admitWorkerChallenge(message.challenge, challenges);
                     lastSerial = request.request_id;
-                    pending = { challenge: message.challenge, serial: lastSerial };
-                    run.onRequest(request);
+                    const delivery = { challenge, serial: lastSerial };
+                    pending = delivery;
+                    operationClock?.request();
+                    if (marks)
+                        marks.push({ decode, decoded, dispatch: process.hrtime.bigint(), encode: 0n, encoded: 0n, write: 0n });
+                    let dispatched;
+                    try {
+                        dispatched = run.onRequest(request);
+                    }
+                    catch (reason) {
+                        if (pending === delivery)
+                            throw reason;
+                        return;
+                    }
+                    if (dispatched !== undefined && isPromise(dispatched)) {
+                        // Only an explicit reply completes the exchange. A callback that
+                        // rejects after that reply no longer owns the pending request.
+                        void Promise.prototype.then.call(dispatched, undefined, (reason) => {
+                            if (active === current && pending === delivery)
+                                current.fail(reason);
+                        });
+                    }
                 }
                 else if (message.kind === "report") {
-                    exact(message, clock ? ["agent_worker_version", "kind", "report_json", "worker_profile"]
-                        : ["agent_worker_version", "kind", "report_json"]);
-                    if (pending || !validText(message.report_json, REPORT_LIMIT) || !message.report_json)
+                    if (sequential) {
+                        exact(message, reuseVersion === 2 ? compiledReport : sequentialReport);
+                        if (reuseVersion === 2 && message.compilation !== "compiled"
+                            && !(resumed && message.compilation === "reused"))
+                            throw failure("node_worker_invalid_frame");
+                        exact(message.scope, ["window", "epoch", "session"]);
+                        if (!sameScope(message.scope, run?.scope))
+                            throw failure("node_worker_foreign_report");
+                        connection.nextChallenge = admitWorkerChallenge(message.next_challenge, challenges);
+                    }
+                    else
+                        exact(message, (guiClock || (operationClock && Object.hasOwn(message, "worker_profile")))
+                            ? ["agent_worker_version", "kind", "report_json", "worker_profile"]
+                            : ["agent_worker_version", "kind", "report_json"]);
+                    // Decoding the frame already checked both literal UTF-8 and escaped surrogates.
+                    if (pending || !fitsDecodedText(message.report_json, REPORT_LIMIT) || !message.report_json)
                         throw failure("node_worker_invalid_report");
-                    if (clock) {
+                    operationClock?.terminal(message.worker_profile, lastSerial, true);
+                    if (guiClock) {
                         const fields = message.worker_profile;
                         exact(fields, ["compile_ns", "vm_local_ns", "exchange_ns", "exchange_count"]);
-                        clock.report(fields, lastSerial);
+                        guiClock.report(fields, lastSerial);
                     }
                     terminal = true;
                     report = message.report_json;
+                    marks?.report?.push(decode, decoded, process.hrtime.bigint());
                 }
                 else if (message.kind === "error") {
-                    exact(message, ["agent_worker_version", "kind", "error"]);
+                    const detailed = Object.hasOwn(message, "diagnostic") && operationMode?.compileDiagnostics;
+                    const keys = ["agent_worker_version", "kind", "error"];
+                    if (detailed)
+                        keys.push("diagnostic");
+                    if (operationClock && Object.hasOwn(message, "worker_profile"))
+                        keys.push("worker_profile");
+                    exact(message, keys);
                     if (!validText(message.error, 1024) || !message.error)
                         throw failure("node_worker_invalid_error");
                     terminal = true;
-                    throw failure(`node_worker_failed: ${message.error}`);
+                    const failureMessage = `node_worker_failed: ${message.error}`;
+                    if (detailed) {
+                        if (lastSerial !== 0 || !run)
+                            throw failure("node_worker_invalid_diagnostic");
+                        const diagnostic = readCompileDiagnostic(message.diagnostic, run.source, detailed);
+                        terminalFailure = "operation" in diagnostic
+                            ? new NodeOperationCompileError(failureMessage, diagnostic)
+                            : new NodeOperationCompileReasonError(failureMessage, diagnostic);
+                    }
+                    else
+                        terminalFailure = failure(failureMessage);
+                    if (!operationClock)
+                        throw terminalFailure;
+                    operationClock.terminal(message.worker_profile, lastSerial, false);
+                    // Fence outstanding work now. Keep observing the stream and process
+                    // until both settle so a partial terminal cannot pass as a complete sample.
+                    pending = null;
+                    operationMode?.retire();
                 }
                 else
                     throw failure("node_worker_unknown_frame");
             };
-            child.stdout.on("data", (chunk) => {
+            function stdout(chunk) {
                 if (error)
                     return;
                 try {
@@ -314,102 +372,178 @@ export function createWorkerTransport(options, operationMode) {
                     if (stdoutBytes > (mode === "--describe" ? CATALOG_LIMIT : OUTPUT_LIMIT))
                         throw failure("node_worker_output_limit");
                     if (mode === "--describe") {
-                        buffer = Buffer.concat([buffer, chunk]);
+                        append(chunk);
                         return;
                     }
-                    if (terminal && chunk.length)
-                        throw failure("node_worker_after_terminal");
                     let start = 0;
-                    for (let end = 0; end < chunk.length; end++) {
-                        if (chunk[end] !== 10)
-                            continue;
-                        const part = chunk.subarray(start, end + 1);
-                        if (buffer.length + part.length > FRAME_LIMIT)
+                    while (start < chunk.length) {
+                        if (terminal)
+                            throw failure("node_worker_after_terminal");
+                        const lf = chunk.indexOf(10, start);
+                        const end = lf < 0 ? chunk.length : lf + 1;
+                        const part = chunk.subarray(start, end);
+                        if (buffered + part.length > FRAME_LIMIT)
                             throw failure("node_worker_frame_limit");
-                        const line = Buffer.concat([buffer, part]);
-                        buffer = Buffer.alloc(0);
-                        frame(line);
-                        start = end + 1;
+                        if (lf < 0) {
+                            append(part);
+                            break;
+                        }
+                        if (buffered) {
+                            append(part);
+                            frame(buffer.subarray(0, buffered));
+                            buffered = 0;
+                        }
+                        else {
+                            frame(part);
+                        }
+                        start = end;
                     }
-                    const remainder = chunk.subarray(start);
-                    if (terminal && remainder.length)
-                        throw failure("node_worker_after_terminal");
-                    if (buffer.length + remainder.length > FRAME_LIMIT)
-                        throw failure("node_worker_frame_limit");
-                    buffer = Buffer.concat([buffer, remainder]);
+                    if (sequential && terminal && !error) {
+                        if (operationRefused)
+                            throw failure("operation_after_failure");
+                        if (signal.aborted || closed)
+                            throw failure("node_worker_cancelled");
+                        stderrDecoder?.decode();
+                        detach(marks?.report);
+                        if (connection.park())
+                            idle = connection;
+                        marks?.report?.push(process.hrtime.bigint());
+                        resolve(report);
+                    }
                 }
                 catch (caught) {
                     current.fail(caught);
                 }
-            });
-            child.stderr.on("data", (chunk) => {
-                if (error)
+            }
+            let partialLogLine = "", skippingLogLine = false, logBytes = 0;
+            function stderr(chunk) {
+                if (error && !log && !onStderr)
                     return;
                 try {
                     stderrBytes += chunk.length;
-                    if (stderrBytes > STDERR_LIMIT)
+                    if (stderrBytes > STDERR_LIMIT + (log ? LOG_LIMIT : 0))
                         throw failure("node_worker_stderr_limit");
+                    stderrDecoder ??= new TextDecoder("utf-8", { fatal: true });
                     const text = stderrDecoder.decode(chunk, { stream: true });
-                    try {
-                        onStderr?.(text);
+                    if (log) {
+                        let start = 0;
+                        while (start < text.length) {
+                            const end = text.indexOf("\n", start);
+                            const part = text.slice(start, end < 0 ? undefined : end);
+                            if (partialLogLine.length + part.length > 1024) {
+                                skippingLogLine = true;
+                                partialLogLine = "";
+                            }
+                            if (!skippingLogLine)
+                                partialLogLine += part;
+                            if (end < 0)
+                                break;
+                            if (!skippingLogLine && log.acceptRuntimeLine(partialLogLine))
+                                logBytes += Buffer.byteLength(partialLogLine) + 1;
+                            partialLogLine = "";
+                            skippingLogLine = false;
+                            start = end + 1;
+                        }
+                        if (stderrBytes - Math.min(LOG_LIMIT, logBytes) - Buffer.byteLength(partialLogLine) > STDERR_LIMIT) {
+                            throw failure("node_worker_stderr_limit");
+                        }
                     }
-                    catch { /* Diagnostics never grant authority. */ }
+                    notifyObserver(onStderr, text);
                 }
                 catch (caught) {
                     current.fail(caught);
                 }
-            });
-            child.stdin.on("error", () => current.fail(failure("node_worker_write_failed")));
-            child.stdout.on("error", () => current.fail(failure("node_worker_read_failed")));
-            child.stderr.on("error", () => current.fail(failure("node_worker_read_failed")));
-            child.on("error", () => current.fail(failure("node_worker_spawn_failed")));
-            child.on("close", (code, exitSignal) => {
-                const closeAt = clock && process.hrtime.bigint();
+            }
+            function detach(times) {
                 clearTimeout(timer);
                 clearTimeout(forceKill);
                 signal.removeEventListener("abort", abort);
                 if (active === current)
                     active = null;
+                times?.push(process.hrtime.bigint());
                 operationMode?.retire();
+                times?.push(process.hrtime.bigint());
+            }
+            function close(code, exitSignal) {
+                const closeAt = clock && process.hrtime.bigint();
+                detach();
+                let usableTerminal = false;
                 try {
                     if (error) {
-                        if (clock && closeAt !== undefined && clock.readyAt !== undefined && signal.aborted
+                        if (guiClock && closeAt !== undefined && guiClock.readyAt !== undefined && signal.aborted
                             && error.message === "node_worker_cancelled")
-                            onProfile(clock.finish(closeAt, lastSerial));
+                            notifyObserver(onProfile, guiClock.finish(closeAt, lastSerial));
                         throw error;
                     }
                     if (signal.aborted || closed)
                         throw failure("node_worker_cancelled");
+                    stderrDecoder?.decode();
+                    if (stderrBytes - Math.min(LOG_LIMIT, logBytes) > STDERR_LIMIT)
+                        throw failure("node_worker_stderr_limit");
+                    if (terminalFailure) {
+                        usableTerminal = !exitSignal && code !== null && code > 0 && !buffered && child.stdout.readableEnded;
+                        throw terminalFailure;
+                    }
                     if (exitSignal || code !== 0)
                         throw failure("node_worker_exit_failed");
-                    stderrDecoder.decode();
                     if (mode === "--describe") {
-                        decodeWorkerJson(buffer);
-                        resolve(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
+                        const description = buffer.subarray(0, buffered);
+                        decodeWorkerJson(description);
+                        resolve(new TextDecoder("utf-8", { fatal: true }).decode(description));
                     }
                     else {
-                        if (pending || buffer.length || !terminal || typeof report !== "string")
+                        if (pending || buffered || !terminal || typeof report !== "string")
                             throw failure("node_worker_incomplete_result");
-                        if (clock && closeAt !== undefined)
-                            onProfile(clock.finish(closeAt, lastSerial));
+                        if (operationRefused)
+                            throw failure("operation_after_failure");
+                        if (guiClock && closeAt !== undefined)
+                            notifyObserver(onProfile, guiClock.finish(closeAt, lastSerial));
+                        usableTerminal = true;
                         resolve(report);
                     }
                 }
                 catch (caught) {
                     reject(caught);
                 }
-            });
+                finally {
+                    if (operationClock && closeAt !== undefined) {
+                        notifyObserver(onOperationProfile, operationClock.summary(closeAt, lastSerial, usableTerminal));
+                    }
+                }
+            }
+            connection.task = {
+                stdout, stderr, close, fail: current.fail,
+                end() {
+                    // No terminal frame can follow EOF, even if the process is still running.
+                    if (mode === "--serve" && !terminal)
+                        current.fail(failure("node_worker_incomplete_result"));
+                },
+                exit(code, exitSignal) {
+                    const expectedFailure = operationClock && terminalFailure && code !== null && code > 0;
+                    if (exitSignal || (code !== 0 && !expectedFailure))
+                        current.fail(failure("node_worker_exit_failed"));
+                    else if (pending)
+                        current.fail(failure("node_worker_incomplete_result"));
+                },
+            };
             if (signal.aborted)
                 abort();
-            if (!clock)
+            if (!clock && !awaitingReady)
                 sendStart();
         });
     }
     return {
+        discardIdle,
         async describe(signal) {
             if (operationMode) {
                 available(signal);
-                return Object.freeze({ schema_version: 1, profile: operationMode.profile, operations: operationMode.operations });
+                if (fixedDescription)
+                    return fixedDescription;
+                const { profile, operations } = operationMode;
+                const description = Object.freeze({ schema_version: 1, profile, operations });
+                if (registrySchemas.has(operations))
+                    fixedDescription = pinCatalog(description);
+                return description;
             }
             const base = await launch("--describe", signal);
             if (closed || signal.aborted)
@@ -421,13 +555,13 @@ export function createWorkerTransport(options, operationMode) {
                 throw failure("node_worker_invalid_catalog");
             return described;
         },
-        async execute(run, signal) {
+        async execute(run, signal, onOperationProfile) {
             available(signal);
             if (!run)
                 throw failure("node_worker_invalid_scope");
-            const selected = run.scope, onRequest = run.onRequest;
+            const selected = run.scope, onRequest = run.onRequest, onInterrupted = run.onInterrupted;
             const scope = Object.freeze({ window: selected?.window, epoch: selected?.epoch, session: selected?.session });
-            if (typeof onRequest !== "function" || !label(scope.window)
+            if (typeof onRequest !== "function" || (onInterrupted !== undefined && typeof onInterrupted !== "function") || !label(scope.window)
                 || !label(scope.epoch) || !label(scope.session))
                 throw failure("node_worker_invalid_scope");
             if (endpoint && !sameEndpoint(endpoint, scope))
@@ -460,17 +594,16 @@ export function createWorkerTransport(options, operationMode) {
                     throw failure("node_worker_invalid_arguments");
                 arguments_[name] = field.value;
             }
-            const captured = { scope, onRequest, version };
-            const bytes = Buffer.from(JSON.stringify({ agent_worker_version: version, kind: "start",
+            const captured = { scope, source, onRequest, onInterrupted, version, log: run.log };
+            const start = { agent_worker_version: version, kind: "start",
                 scope, source, arguments: arguments_,
                 ...(version === 3 ? { input_mode: namedInputs ? "named_strings" : "single_string" } : {}),
                 // Omit the historical default so existing v4 workers still admit this frame.
                 ...(operationMode?.profile === "lese.operations" ? { profile: operationMode.profile } : {}),
-                ...(operationMode ? { operations: operationMode.operations, grants: operationMode.grants() } : {}) }) + "\n");
-            if (bytes.length > START_LIMIT)
-                throw failure("node_worker_start_limit");
+                ...(operationMode?.compileDiagnostics ? { compile_diagnostics: operationMode.compileDiagnostics } : {}),
+                ...(operationMode ? { operations: operationMode.operations, grants: operationMode.grants() } : {}) };
             endpoint ??= Object.freeze({ window: scope.window, epoch: scope.epoch });
-            return launch("--serve", signal, captured, bytes);
+            return launch("--serve", signal, captured, start, operationMode ? onOperationProfile : undefined);
         },
         reply(reply) {
             // A late old reply must not retire the currently running new child.
@@ -495,6 +628,7 @@ export function createWorkerTransport(options, operationMode) {
             if (closed)
                 return;
             closed = true;
+            discardIdle();
             active?.fail(failure("node_worker_closed"));
         },
     };

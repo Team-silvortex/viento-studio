@@ -75,6 +75,7 @@ export function createEditorModulePorts({
     world: { ...authors, ...world, setBusy: busy('world') },
     leselang: {
       getContext: control.getContext, setBusy: control.setBusy, applied: world.applied,
+      ...(control.requestModel === undefined ? {} : { requestModel: control.requestModel }),
       request(payload, options) {
         const context = control.getContext();
         if (!context.available || context.busy || context.dirty || context.creating || payload?.action === 'apply' && !context.editable) {

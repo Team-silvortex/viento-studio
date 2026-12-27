@@ -283,3 +283,78 @@ test('input-map suspension never interrupts an active or uncertain assembly save
  const h = await returnFixture(); h.click('Save'); await settle(); assert.equal(h.controller.suspendForInputMap(), false);
  h.gate().reject(Error('lost reply')); await settle(); assert.equal(h.controller.suspendForInputMap(), false); assert.equal(h.el('Save').disabled, true);
 });
+
+
+// Author reads must not grant a write after the editor changed ownership.
+async function inputComparison() {
+  const read = deferred();
+  const h = await harness({ request(payload) {
+    if (payload.action === 'assembly-list') return copy(h.catalog());
+    if (payload.action === 'assembly-load') return copy(h.documents.get(payload.documentId));
+    if (payload.action === 'assembly-input-inspect') return read.promise;
+    assert.fail('Review cannot save');
+  } });
+  const maps = [5, 6].map(n => ({ id: id(n), title: 'Map ' + n, path: 'documents/input-' + n + '.json', version: sha('map'+n) }));
+  Object.assign(h.catalog(), { inputMaps: maps, inputInspection: true });
+  const saved = h.persist({ sourcePath: 'documents/game.json', content: JSON.stringify({
+    format: 'viento-project-assembly', schemaVersion: 2, title: 'Game', entrySceneId: id(1), sceneIds: [id(1)], inputMapId: id(5),
+  }) });
+  await h.open(saved.id); h.set('InputMap', id(6), 'change'); h.review();
+  const request = h.calls.at(-1);
+  assert.equal(request.action, 'assembly-input-inspect');
+  assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('InputImpact').hidden, true);
+  const shape = (index, key) => {
+    const { id, path, version } = maps[index];
+    return { id, path, version, actions: [{ name: 'restart_game', keys: [key] }] };
+  };
+  const reply = { request, previous: shape(0,'KeyR'), next: shape(1,'KeyT'),
+    usage: { unexaminedBindings: 3, checkpointBindings: 0, references: [['restart_game', 2]] } };
+  assert.deepEqual(request, { action: 'assembly-input-inspect', worldId: saved.worldId, baseRevision: saved.baseRevision,
+    documentId: saved.id, expectedVersion: saved.version, inputMapId: id(6) });
+  return { h, reply, read };
+}
+
+test('assembly action comparison becomes reviewable only after a matching read and vanishes on local changes', async () => {
+  const { h, read, reply } = await inputComparison();
+  assert.equal(h.controller.isBusy(), true);
+  read.resolve(reply); await settle();
+  assert.equal(h.controller.isBusy(), false);
+  assert.equal(h.el('InputImpact').hidden, false); assert.equal(h.el('Save').disabled, false);
+  assert.equal(JSON.parse(h.el('Source').textContent).inputMapId, id(6));
+  h.set('Name','held title'); assert.equal(h.el('InputImpact').hidden, true);
+  assert.equal(h.el('Save').disabled, true);
+  h.add(2); h.review(); await settle();
+  assert.equal(h.el('Save').disabled, false);
+  assert.equal(h.calls.filter(row => row.action === 'assembly-input-inspect').length, 1);
+  assert.match(h.el('InputImpact').children.at(-1).textContent, /场景成员已改动/);
+  assert.deepEqual(h.applied, []); h.controller.dispose();
+});
+
+test('assembly comparison refuses stale identities, malformed usage, changed controls and late reads after disposal', async () => {
+  for (const mode of ['path', 'revision', 'map', 'missing', 'usage', 'edit', 'silent', 'session', 'dirty', 'dispose']) {
+    const { h, read, reply } = await inputComparison();
+    if (mode === 'path') reply.previous.path = 'documents/other.json';
+    if (mode === 'revision') reply.request = { ...reply.request, baseRevision: sha('changed') };
+    if (mode === 'map') reply.next.version = sha('changed');
+    if (mode === 'missing') reply.next = null;
+    if (mode === 'usage') reply.usage.references.push(['unknown', 1]);
+    if (mode === 'edit') h.set('InputMap', id(5), 'change');
+    if (mode === 'silent') h.el('InputMap').value = id(5);
+    if (mode === 'session') h.context.sourceToken = 'elsewhere';
+    if (mode === 'dirty') h.context.dirty = true;
+    const save = h.el('Save'), impact = h.el('InputImpact');
+    if (mode === 'dispose') h.controller.dispose();
+    read.resolve(reply); await settle();
+    assert.equal(h.controller.isBusy(), false, mode);
+    assert.equal(save.disabled, true, mode);
+    assert.equal(impact.hidden, true, mode);
+    if (mode === 'dispose') assert.ok(!save.isConnected && !impact.isConnected);
+    assert.deepEqual(h.applied, []);
+    assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0);
+    if (['path','revision','map','missing','usage'].includes(mode)) {
+      assert.equal(h.el('InputMap').value, id(6)); assert.equal(h.el('Error').hidden, false, mode);
+    }
+    h.controller.dispose();
+  }
+});

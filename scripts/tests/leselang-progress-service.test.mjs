@@ -8,6 +8,8 @@ import { createNodeOperationHost } from '../vendor/leselang/node/index.js';
 import { createLeselangProgressService } from '../lib/leselang-progress-service.mjs';
 import { createLeselangService } from '../lib/leselang-service.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
+import { gameProgressSnapshot } from '../../engine/game-progress.mjs';
+import { createGameProgressTransfer, planGameProgressImport } from '../../engine/game-progress-transfer.mjs';
 import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
 import { runLeselang } from '../leselang.mjs';
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, revision = 'sha256:'+'a'.repeat(64);
@@ -42,7 +44,8 @@ function fixture(t, options = {}) {
     grants.push(settings.grants()); const host = createNodeOperationHost({ ...settings, registry });
     return { execute: (...args) => host.execute(...args), async verify(...args) { const result = await host.verify(...args); await options.afterVerify?.(controls); return result; }, close: () => host.close() };
   } });
-  const service = createLeselangService({ queryProgressRecovery: options.recovery, queryWorld: async request => { worldReads.push(request); assert.fail('Progress must not read author World'); }, executeWorldCommand: async request => { commands.push(request); assert.fail('Progress must not publish author commands'); },
+  const service = createLeselangService({ queryProgressRecovery: options.recovery, progressProfile: options.profile,
+    queryProgressTransfer: options.transfer, queryWorld: async request => { worldReads.push(request); assert.fail('Progress must not read author World'); }, executeWorldCommand: async request => { commands.push(request); assert.fail('Progress must not publish author commands'); },
     ...(options.missingPort ? {} : { queryProgressSnapshot }), ...(options.defaultPolicy ? {} : { canReadProgress: () => permitted }), runtime, timeoutMs: 3000 });
   t.after(() => service.dispose()); return { service, controls, reads, commands, worldReads, dispatches, grants };
 }
@@ -174,7 +177,9 @@ test('explicit local progress CLI catalog uses a whitelist profile and no World 
   const args = ['--scope', 'game-progress', '--progress-profile', profilePath, '--data-root', dataRoot];
   const result = await runLeselang([...args, '--catalog']); assert.equal(result.scope, 'game-progress'); assert.equal(result.progress.status, 'missing'); assert.equal(result.world, undefined);
   await assert.rejects(fs.stat(dataRoot), { code: 'ENOENT' });
-  for (const extra of [['--root', directory], ['--expected-revision', '*'], ['--allow-proposals']]) await assert.rejects(runLeselang([...args, '--catalog', ...extra]));
+  for (const extra of [['--progress-transfer', 'local.json'], ['--progress-profile', profilePath], ['--data-root', dataRoot],
+    ['--progress-transfer', profilePath, '--progress-transfer', profilePath], ['--scope', 'game-progress'],
+    ['--root', directory], ['--expected-revision', '*'], ['--allow-proposals']]) await assert.rejects(runLeselang([...args, '--catalog', ...extra]));
   await fs.writeFile(profilePath, JSON.stringify(profile).replace('"keys":["score"]', '"keys":["score"],"keys":["all"]'));
   await assert.rejects(runLeselang([...args, '--catalog']), /unambiguous JSON/);
 });
@@ -239,7 +244,7 @@ test('recovery review requires an explicit blocked status, trusted port and live
   let reads = 0;
   const f = fixture(t, { runtime, snapshot: blocked(), recovery: () => { reads++; return review(); } });
   const result = await f.service.catalog(catalog());
-  assert.equal(result.control.operations.at(-1).available, true);
+  assert.equal(result.control.operations.find(row => row.name === recoveryOp).available, true);
   assert.equal(reads, 0);
   await assert.rejects(f.service.run(input(undefined, { expectedRevision: null })), errorCode('leselang_progress_changed'));
   await assert.rejects(f.service.run(recoveryInput('interrupted')), errorCode('leselang_progress_changed'));
@@ -339,4 +344,113 @@ test('native progress CLI keeps an unknown writer and distinguishes a blocked sl
     if (previous === undefined) delete process.env.VIENTO_LESELANG_WORKER;
     else process.env.VIENTO_LESELANG_WORKER = previous;
   }
+});
+
+const transferProfile = { format: 'viento-game-progress-profile', schemaVersion: 1, ...identity(), keys: ['empty', 'false', 'text', 'zero'] };
+const transferDigest = text => createHash('sha256').update(text).digest('hex');
+const transferFile = (saved = snapshot()) => createGameProgressTransfer({ profile: transferProfile, snapshot: saved }, { digest: transferDigest });
+const exportInput = () => input('fn main() = studio.progress.transfer.export_plan()');
+const importInput = (digest, expectedRevision = null) => input('fn main(r: string) = studio.progress.transfer.import_plan(transfer_revision: r)',
+  { expectedRevision, arguments: { r: digest } });
+
+test('the transfer catalog requires a profile and an explicit file, without reading either file or values for discovery', async t => {
+  const noGrant = fixture(t, { runtime: fakeRuntime() });
+  const hidden = (await noGrant.service.catalog(catalog())).control.operations;
+  assert.deepEqual(hidden[4].unavailableReasons, ['progress_profile_unavailable']);
+  assert.deepEqual(hidden[5].unavailableReasons, ['progress_profile_unavailable', 'progress_transfer_unavailable']);
+  const empty = gameProgressSnapshot(transferProfile, 'missing');
+  const f = fixture(t, { runtime: fakeRuntime(), snapshot: empty, profile: transferProfile, transfer: () => assert.fail('no discovery read') });
+  const withGrant = (await f.service.catalog(catalog())).control.operations;
+  assert.deepEqual(withGrant[4].unavailableReasons, ['progress_not_ready']);
+  assert.deepEqual(withGrant[5].unavailableReasons, []); assert.equal(withGrant[5].available, true);
+});
+
+test('actual VM computes the exact exported revision and a transfer plan over the granted missing, identical or differing target', native, async t => {
+  const { transfer, summary } = await transferFile();
+  const exp = fixture(t, { profile: transferProfile });
+  const receipt = await exp.service.run(exportInput());
+  assert.deepEqual(JSON.parse(receipt.report.result.value), summary);
+  assert.equal(receipt.report.effects, 1); assert.deepEqual(receipt.proposals, []);
+  assert.deepEqual(exp.grants, [['studio.progress.read']]);
+  assert.doesNotMatch(JSON.stringify(receipt), /日本語|dataRoot|path\.json|commitId/);
+  for (const [action, target] of [['create', gameProgressSnapshot(transferProfile, 'missing')], ['unchanged', snapshot()],
+    ['replace', { ...snapshot(), revision: 'sha256:' + 'c'.repeat(64), entries: [{ key: 'text', value: 'local private' }] }]]) {
+    let reads = 0;
+    const f = fixture(t, { profile: transferProfile, snapshot: target, transfer: async (expected, { signal }) => {
+      reads++; assert.deepEqual(expected, identity()); assert.ok(signal instanceof AbortSignal); return transfer;
+    } });
+    const result = await f.service.run(importInput(summary.transferRevision, target.revision));
+    const plan = JSON.parse(result.report.result.value);
+    assert.equal(plan.action, action); assert.equal(reads, 2);
+    assert.deepEqual(plan, await planGameProgressImport({ profile: transferProfile, transfer, snapshot: target }, { digest: transferDigest }));
+    assert.doesNotMatch(JSON.stringify(result), /日本語|local private|commitId|dataRoot/);
+    assert.deepEqual(result.proposals, []); assert.equal(result.report.effects, 1);
+    assert.deepEqual(f.commands, []); assert.deepEqual(f.worldReads, []); assert.deepEqual(f.grants, [['studio.progress.read']]);
+  }
+});
+
+test('actual VM cannot name an input path, bypass a denied read, change a digest or read unbound transfer bytes', native, async t => {
+  const { transfer, summary } = await transferFile(), request = importInput(summary.transferRevision, revision);
+  let reads = 0;
+  const options = { profile: transferProfile, transfer: () => { reads++; return transfer; } };
+  const denied = fixture(t, { ...options, permitted: false });
+  await assert.rejects(denied.service.run(request), errorCode('leselang_progress_read_forbidden'));
+  await assert.rejects(denied.service.run(exportInput()), errorCode('leselang_progress_read_forbidden'));
+  assert.equal(denied.reads.length, 0);
+  const missing = fixture(t, { profile: transferProfile });
+  await assert.rejects(missing.service.run(request), callbackError('leselang_progress_transfer_unavailable'));
+  const f = fixture(t, options);
+  await assert.rejects(f.service.run({ ...request, transfer: '/tmp/private-transfer' }), errorCode('leselang_request_invalid'));
+  await assert.rejects(f.service.run(importInput('/tmp/private-transfer', revision)), callbackError('leselang_progress_invalid'));
+  assert.equal(reads, 0);
+  await assert.rejects(f.service.run(importInput(revision, revision)), callbackError('leselang_progress_changed'));
+  assert.equal(reads, 1);
+  const malformed = fixture(t, { ...options, transfer: () => ({ ...transfer, entries: [] }) });
+  await assert.rejects(malformed.service.run(request), callbackError('leselang_progress_invalid'));
+  const bad = fixture(t, { ...options, transfer: () => { throw new Error('/private/do-not-leak'); } });
+  await assert.rejects(bad.service.run(request), err => callbackError('leselang_progress_unavailable')(err) && !JSON.stringify(err).includes('/private/'));
+});
+
+test('actual VM rechecks both endpoints and the read grant after verification before returning a transfer plan', native, async t => {
+  const { transfer, summary } = await transferFile(), newer = await transferFile({ ...snapshot(), generation: 2 });
+  for (const edit of ['slot', 'file', 'grant']) {
+    let current = transfer;
+    const f = fixture(t, { profile: transferProfile, transfer: () => current, afterVerify(controls) {
+      if (edit === 'slot') controls.snapshot = { ...snapshot(), revision: 'sha256:' + 'd'.repeat(64) };
+      if (edit === 'file') current = newer.transfer;
+      if (edit === 'grant') controls.permitted = false;
+    } });
+    await assert.rejects(f.service.run(importInput(summary.transferRevision, revision)),
+      errorCode(edit === 'grant' ? 'leselang_progress_read_forbidden' : 'leselang_progress_changed'));
+    assert.deepEqual(f.commands, []);
+  }
+});
+
+test('cancelling the actual VM while a file read is delayed drops the late transfer and admits a fresh observation', native, async t => {
+  const { transfer, summary } = await transferFile(), late = deferred(), entered = deferred();
+  let count = 0;
+  const f = fixture(t, { profile: transferProfile, transfer: async () => {
+    count++;
+    if (count !== 1) return transfer;
+    entered.resolve(); return late.promise;
+  } });
+  const controller = new AbortController(), request = importInput(summary.transferRevision, revision);
+  const running = f.service.run(request, { signal: controller.signal });
+  const stopped = assert.rejects(running, errorCode('leselang_cancelled'));
+  await entered.promise; controller.abort(); await stopped;
+  const next = await f.service.run(request);
+  late.resolve({ ...transfer, entries: [] });
+  assert.equal(JSON.parse(next.report.result.value).action, 'unchanged');
+  assert.equal(count, 3); assert.deepEqual(f.commands, []);
+});
+
+test('a slow final transfer read cannot hide a destination change that occurs while its file is open', native, async t => {
+  const { transfer, summary } = await transferFile();
+  let count = 0;
+  const f = fixture(t, { profile: transferProfile, transfer: () => {
+    if (++count === 2) f.controls.snapshot = { ...snapshot(), revision: 'sha256:' + 'e'.repeat(64) };
+    return transfer;
+  } });
+  await assert.rejects(f.service.run(importInput(summary.transferRevision, revision)), errorCode('leselang_progress_changed'));
+  assert.equal(count, 2);
 });

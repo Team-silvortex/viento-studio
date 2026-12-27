@@ -8,7 +8,7 @@ import { createSourceFolderService } from '../lib/source-folder-service.mjs';
 import { createGodotPreviewService } from '../lib/godot-preview-service.mjs';
 import { sourceGrants } from '../lib/source-server.mjs';
 import { descriptor } from './helpers/source-language.mjs';
-import { sourceFixture, linux } from './helpers/source-folder.mjs';
+import { review, sourceFixture, ticket, linux } from './helpers/source-folder.mjs';
 
 const worker = process.env.VIENTO_LESELANG_TEST_WORKER;
 const native = { skip: linux.skip || (!worker || !path.isAbsolute(worker)) && 'Set VIENTO_LESELANG_TEST_WORKER' };
@@ -120,6 +120,27 @@ test('real Rust VM rejects changed disk, a newer result and revoked grants at th
   intercept = () => write('README.md', 'changed');
   await reject(control.run(request), 'leselang_language_changed');
   assert.equal(app.status().lastEdit, null);
+});
+
+test('a verified formatting proposal is not a save ticket and a later external edit wins over its reviewed draft', native, async t => {
+  const { app, view, bind, text, read, write } = await setup(t);
+  const control = bind(app, sourceGrants(false));
+  const request = command(view, 'sample.json', 'format', 'propose_format()');
+  const [proposal] = (await control.run(request)).proposals;
+  const draft = proposal.edits[0];
+  assert.equal(draft.original, text);
+  await reject(app.applyEdit({ editId: proposal.resultId, digest: proposal.version }), 'workspace_edit_expired');
+  assert.equal(await read('sample.json'), text);
+  const plan = await app.reviewEdit({ ...review(view), index: request.query.index, content: draft.content });
+  const external = '\ufeff{"value":42}\r\n';
+  await write('sample.json', external);
+  await reject(app.applyEdit(ticket(plan)), 'workspace_source_changed');
+  assert.equal(await read('sample.json'), external);
+  const receipt = app.status().lastEdit;
+  assert.equal(receipt.editId, plan.editId);
+  assert.equal(receipt.status, 'failed');
+  assert.equal(receipt.errorCode, 'workspace_source_changed');
+  assert.equal(draft.content, '\ufeff{\r\n  "value": 12\r\n}\r\n');
 });
 
 test('real Rust VM cancellation during verification returns no proposal and a second scope cannot overlap', native, async t => {

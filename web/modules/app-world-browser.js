@@ -1,11 +1,14 @@
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest } from './app-services.js';
 import { WORLD_API_PATH, queryWorldProjection } from '../../engine/world-query.mjs';
-import { canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS } from '../../engine/world-command-contract.mjs';
+import { canSetObjectProperty, canRelateObject, MAX_CHANGESET_COMMANDS, MAX_PROPERTY_VALUE_LENGTH } from '../../engine/world-command-contract.mjs';
 import { requestWorldCommand } from './app-doc-service.js';
 import { setupWorldSceneAuthoring } from './app-world-scene-authoring.js';
 import { setupObjectActions } from './app-object-actions.js';
 import { setupObjectProjection } from './app-object-projection.js';
+import { propertyValueCell } from './world-property-comparison.js';
+import { mountPropertyEditor } from './world-property-editor.js';
+import { visitPropertyEdit } from '../../engine/world-property-session.mjs';
 
 const diagnosticLabels = {
   'object-projection-invalid': '投影配置无效，请检查原文与诊断。',
@@ -19,8 +22,8 @@ const diagnosticLabels = {
   'resource-unavailable': '素材缺失或需要检查',
 };
 
-export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
-  getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
+export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating = () => false, sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
+  propertyDraft, getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
   const button = document.getElementById('worldBrowserBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
@@ -38,6 +41,12 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
       <button type="button" id="worldSceneCreate" class="doc-btn doc-btn-ghost" data-i18n="创建二维场景" hidden></button>
       <label for="worldSearch" data-i18n="搜索对象"></label><input id="worldSearch" type="search" data-i18n-placeholder="名称、身份或原文路径" autocomplete="off" />
       <div id="worldObjects" class="world-object-list"></div></section>
+      <section id="worldOutsideSearch" class="world-outside-search" aria-labelledby="worldOutsideTitle" hidden>
+        <h3 id="worldOutsideTitle" data-i18n="当前对象不在搜索结果中"></h3>
+        <p id="worldOutsideSource"></p>
+        <p id="worldOutsideHint" role="status"></p>
+        <button type="button" id="worldShowSelected" class="doc-btn doc-btn-ghost" data-i18n="清空搜索，返回当前对象"></button>
+      </section>
       <section id="worldInspector" class="world-inspector" aria-labelledby="worldObjectName"></section></div>
     <details class="world-diagnostics"><summary id="worldDiagnosticSummary"></summary><ul id="worldDiagnostics"></ul></details>`;
   document.body.append(dialog);
@@ -86,7 +95,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
       try { await applied(result); } catch (error) { refreshError ||= error; }
       render(); if (refreshError) throw refreshError;
     }, closed: () => { (el('worldProjectionEdit') || el('worldProjectionSource') || el('worldProjectionCreate') || el('worldRefresh'))?.focus(); } });
-  const dirty = () => Boolean(creation || relationDraft || resourceDraft || draft && draft.value !== draft.original);
+  const dirty = () => Boolean(creation || relationDraft || resourceDraft || draft && (draft.pending || !draft.undoOf && draft.value !== draft.original));
   const canDiscard = (all = false) => !(dirty() || all && queued.length) || window.confirm(t('有未保存的对象修改，确定丢弃？'));
   const canWrite = () => {
     const context = getContext();
@@ -102,7 +111,52 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
   function node(tag, text, className = '') {
     const element = document.createElement(tag); element.textContent = text; element.className = className; return element;
   }
+  let propertyView, savedField;
+  // This opportunity belongs to one confirmed publication in this open World.
+  // Switching workspace, reloading the World or writing again retires it.
+  function checkFieldAccess() {
+    const workspace = getContext().workspace;
+    const granted = writable && !button.hidden && dialog.open && !recoveryNeeded;
+    if (savedField && (!granted || savedField.workspace !== workspace)) savedField = null;
+    const offer = el('worldPropertyUndo');
+    if (offer) {
+      offer.hidden = !savedField;
+      offer.disabled = busy || !canEdit() || isIndexUpdating();
+    }
+    // A later permission grant or return to the previous workspace cannot
+    // reauthorize an old review. Keep any author's text available to copy.
+    if (draft && (!granted || draft.workspace !== workspace) && !draft.retired) {
+      draft.retired = true;
+      draft.preview = null;
+      draft.message = draft.undoOf ? '撤销预览已失效。请取消撤销并刷新工程。' : '编辑会话已变化。请复制草稿，刷新工程后再编辑。';
+      const message = el('worldPropertyMessage');
+      if (message) message.textContent = t(draft.message);
+    }
+    return granted && !draft?.retired;
+  }
+  function canUndoField(saved) {
+    return Boolean(checkFieldAccess() && saved && saved === savedField && !busy
+      && !hasPendingEdits() && canEdit() && !isIndexUpdating()
+      && saved.workspace === getContext().workspace && saved.epoch === generation
+      && saved.undo.request.objectId === selectedId && saved.undo.request.baseRevision === projection?.world.revision);
+  }
+  function renderUndoField(inspector) {
+    const saved = savedField;
+    if (!canUndoField(saved)) return;
+    const title = saved.localized ? t(saved.label) : saved.label;
+    const undo = node('button', t('预览撤销「{0}」的修改', title), 'doc-btn doc-btn-ghost');
+    undo.id = 'worldPropertyUndo'; undo.type = 'button';
+    undo.addEventListener('click', () => {
+      if (inspector.hidden || !canUndoField(saved) || undo !== el('worldPropertyUndo')) return;
+      draft = { ...saved.undo, workspace: saved.workspace, kind: saved.kind, label: saved.label, localized: saved.localized, message: '', preview: null };
+      notice = '';
+      void runCommand('preview');
+    });
+    inspector.append(undo);
+  }
+  function clearPropertyView() { propertyView?.dispose(); propertyView = null; }
   function renderInspector() {
+    clearPropertyView();
     const inspector = el('worldInspector'); inspector.replaceChildren();
     if (busy || creation || !projection || !selectedId || button.hidden) objectActions.clear();
     if (creation) { renderCreation(inspector); return; }
@@ -115,6 +169,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
       facts.append(node('dt', label), node('dd', value));
     }
     inspector.append(facts);
+    renderUndoField(inspector);
     if (!busy && !button.hidden) objectActions.render(inspector, projection, object);
     if (relationDraft) { renderRelationEditor(inspector); return; }
     if (resourceDraft) { renderResourceEditor(inspector); return; }
@@ -175,18 +230,20 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
         const tr = document.createElement('tr');
         const binding = object.propertyBindings.find(item => item.propertyPath === `/properties/${key}`);
         const labelKey = isProjection && field.label === 'title' && !field.group ? '标题' : field.label;
-        const displayLabel = isProjection ? t(labelKey) : field.label;
+        const displayLabel = isProjection ? t(labelKey) : [field.group, field.label].filter(Boolean).join(' / ');
         const configurationField = authored?.template.snapshot.fields.find(item => item.label === field.label);
         const enumLabel = configurationField?.type === 'enum' && configurationField.id === authored?.template.snapshot.runtime?.controls && ['arrows', 'none'].includes(field.value) ? t(field.value === 'arrows' ? '方向键' : '无内置控制') : field.value;
         const displayValue = isProjection && field.kind === 'boolean' ? t(field.value === 'true' ? '是' : '否') : enumLabel;
-        tr.append(node('td', isProjection ? displayLabel : [field.group, field.label].filter(Boolean).join(' / ')), node('td', displayValue),
+        tr.append(node('td', displayLabel), propertyValueCell(node, displayLabel, displayValue),
           node('td', `${binding.authorityRef.range.start}–${binding.authorityRef.range.end} (UTF-16)`));
         if (editable) {
           const edit = node('button', t('修改属性'), 'doc-btn doc-btn-ghost'); edit.type = 'button'; edit.disabled = busy;
           edit.setAttribute('aria-label', t('修改属性：{0}', displayLabel));
+          edit.setAttribute('data-property-path', binding.propertyPath);
           edit.addEventListener('click', () => {
             if (busy || !canEdit() || !canDiscard()) return;
-            draft = { original: field.value, value: field.value, label: labelKey, localized: isProjection, preview: null, message: '',
+            draft = { workspace: getContext().workspace, original: field.value, value: field.value, kind: field.kind, localized: isProjection, preview: null, message: '',
+              label: isProjection ? labelKey : displayLabel,
               request: { command: 'property.set', mode: 'preview', worldId: projection.world.id, baseRevision: projection.world.revision,
                 objectId: object.id, objectRevision: object.revision, sourceRevision: binding.sourceRevision,
                 propertyPath: binding.propertyPath, value: field.value, actorRef: { kind: 'user', id: 'local-ui' } } };
@@ -238,10 +295,25 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     if (!links.children.length) links.append(node('li', t('暂无关系或素材绑定。')));
     inspector.append(links);
   }
+  // Filtering never changes the edit target. Hide a filtered-out inspector
+  // without rebuilding it, so its draft, selection and review survive.
+  function showFilteredSelection(objects) {
+    const active = !creation && selectedId && !objects.some(item => item.id === selectedId)
+      && projection?.objects.find(item => item.id === selectedId);
+    el('worldOutsideSearch').hidden = !active;
+    el('worldInspector').hidden = Boolean(active);
+    el('worldShowSelected').disabled = busy || !active;
+    el('worldOutsideSource').textContent = active ? active.documentRefs[0].sourcePath : '';
+    el('worldOutsideHint').textContent = !active ? '' : dirty()
+      ? t('未保存的修改仍在。返回当前对象可继续编辑。')
+      : !objects.length ? t('清空搜索可返回当前对象。')
+      : objects.length === 1 ? t('选择搜索结果或按回车切换对象。') : t('请选择一个结果，或清空搜索返回当前对象。');
+  }
   function renderList() {
     const list = el('worldObjects'); list.replaceChildren();
-    if (!projection) return;
+    if (!projection) { showFilteredSelection([]); return; }
     const { objects } = queryWorldProjection(projection, { command: 'object.list', search: el('worldSearch').value.slice(0, 200) });
+    showFilteredSelection(objects);
     for (const object of objects) {
       const item = node('button', '', 'world-object'); item.type = 'button';
       item.setAttribute('aria-pressed', String(object.id === selectedId));
@@ -257,7 +329,19 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     }
     if (!objects.length) list.append(node('p', t('没有匹配的对象。')));
   }
+  function updateFieldActions() {
+    const enabled = checkFieldAccess() && !busy && canEdit() && !isIndexUpdating();
+    const changed = draft && !draft.pending && draft.value !== draft.original && draft.value.length <= MAX_PROPERTY_VALUE_LENGTH;
+    if (el('worldPropertyPreview')) el('worldPropertyPreview').disabled = !enabled || !changed;
+    if (el('worldPropertyApply')) el('worldPropertyApply').disabled = !enabled || !changed || !draft.preview || queued.length > 0;
+    if (el('worldPropertyStage')) el('worldPropertyStage').disabled = !enabled || !changed || !draft.preview
+      || queued.length >= MAX_CHANGESET_COMMANDS || queued.some(item => item.request.objectId === draft.request.objectId);
+    if (el('worldPropertyRecheck')) el('worldPropertyRecheck').disabled = !enabled;
+    if (el('worldPropertyDiff')) el('worldPropertyDiff').hidden = !draft?.preview;
+    propertyView?.refresh();
+  }
   function updateDraftActions() {
+    updateFieldActions();
     sceneAuthoring.updateCreate();
     dialog.dataset.dirty = String(dirty() || queued.length > 0);
     el('worldCreate').disabled = busy || Boolean(creation) || !canCreate();
@@ -272,13 +356,8 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
       || !resourceDraft.request.slot.trim() || !projection.resources.some(item => item.id === resourceDraft.request.resourceId);
     if (el('worldResourceApply')) el('worldResourceApply').disabled = el('worldResourcePreview').disabled || !resourceDraft?.preview;
     if (el('worldResourceDiff')) el('worldResourceDiff').hidden = !resourceDraft?.preview;
-    if (el('worldPropertyPreview')) el('worldPropertyPreview').disabled = busy || !dirty();
-    if (el('worldPropertyApply')) el('worldPropertyApply').disabled = busy || !draft?.preview || !dirty() || queued.length > 0;
-    if (el('worldPropertyStage')) el('worldPropertyStage').disabled = busy || !draft?.preview || !dirty()
-      || queued.length >= MAX_CHANGESET_COMMANDS || queued.some(item => item.request.objectId === draft.request.objectId);
     if (el('worldBatchPreview')) el('worldBatchPreview').disabled = busy || dirty() || !canEdit();
     if (el('worldBatchApply')) el('worldBatchApply').disabled = busy || dirty() || !canEdit() || !batchPreview;
-    if (el('worldPropertyDiff')) el('worldPropertyDiff').hidden = !draft?.preview;
   }
   function renderResourceEditor(inspector) {
     const section = node('section', '', 'world-property-editor');
@@ -467,62 +546,111 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     } finally { busy = false; setBusy(false); render(); el(creation?.preview ? 'worldCreateApply' : creation ? 'worldCreateContent' : 'worldCreate')?.focus(); }
   }
   function renderPropertyEditor(inspector) {
-    const section = node('section', '', 'world-property-editor');
-    section.append(node('h4', t('修改属性：{0}', draft.localized ? t(draft.label) : draft.label)));
-    const label = node('label', t('新值')); label.htmlFor = 'worldPropertyValue';
-    const input = document.createElement('textarea'); input.id = 'worldPropertyValue'; input.rows = 3;
-    input.maxLength = 262144; input.value = draft.value; input.disabled = busy;
-    input.addEventListener('input', () => { draft.value = input.value; draft.preview = null; draft.message = ''; updateDraftActions(); el('worldPropertyMessage').textContent = ''; });
-    const message = node('p', t(draft.message)); message.id = 'worldPropertyMessage'; message.setAttribute('role', 'status');
-    const actions = node('div', '', 'world-actions');
-    for (const [id, label, action] of [['worldPropertyPreview', '预览修改', () => void runCommand('preview')],
-      ['worldPropertyApply', '应用修改', () => void runCommand('apply')],
-      ['worldPropertyCancel', '取消修改', () => { if (!busy && canDiscard()) { draft = null; renderInspector(); updateDraftActions(); } }]]) {
-      const button = node('button', t(label), 'doc-btn'); button.type = 'button'; button.id = id; button.disabled = busy;
-      button.addEventListener('click', action); actions.append(button);
-    }
-    if (batchSupported) {
-      const stage = node('button', t('加入待提交修改'), 'doc-btn doc-btn-ghost'); stage.type = 'button'; stage.id = 'worldPropertyStage';
-      stage.addEventListener('click', () => {
-        if (stage.disabled || !canEdit()) return;
+    const selected = draft, epoch = generation;
+    propertyView = mountPropertyEditor({ parent: inspector, node, draft, busy, port: propertyDraft,
+      current: () => selected === draft && generation === epoch && dialog.open && !busy && !button.hidden,
+      canSuggest: () => !draft.undoOf && !draft.retired && draft.workspace === getContext().workspace && canEdit() && !draft.pending && !queued.length && !recoveryNeeded && selectedId === selected.request.objectId,
+      recheck: () => void runCommand('recheck'),
+      change(value, message) {
+        draft.value = value; draft.preview = null;
+        if (!draft.retired) draft.message = message;
+        updateDraftActions();
+      },
+      preview: () => void runCommand('preview'), apply: () => void runCommand('apply'),
+      cancel() {
+        if (!canDiscard()) return;
+        draft = null; renderInspector(); updateDraftActions();
+        const source = selected.undoOf && el('worldPropertyUndo');
+        const edit = Array.from(el('worldInspector').querySelectorAll('[data-property-path]'))
+          .find(button => button.dataset.propertyPath === selected.request.propertyPath);
+        (source || edit || el('worldSearch')).focus();
+      },
+      stage: !batchSupported || draft.undoOf ? null : () => {
+        if (!checkFieldAccess() || !canEdit() || isIndexUpdating() || !draft.preview) return;
         queued.push({ request: { ...draft.request, value: draft.value }, label: draft.label,
           before: draft.preview.change.beforeText, after: draft.preview.change.afterText });
         draft = null; batchPreview = null; notice = ''; render(); el('worldBatchPreview')?.focus();
-      });
-      actions.append(stage);
-    }
-    const diff = node('div', '', 'world-property-diff'); diff.id = 'worldPropertyDiff';
-    if (draft.preview) for (const [label, value] of [['修改前', draft.preview.change.beforeText], ['修改后', draft.preview.change.afterText]]) {
-      diff.append(node('h5', t(label)), node('pre', value));
-    }
-    section.append(label, input, message, actions, diff); inspector.append(section); updateDraftActions();
+      },
+    });
+    updateDraftActions();
   }
   async function runCommand(mode) {
-    if (busy || !draft || !canEdit() || mode === 'apply' && (!draft.preview || queued.length)) return;
-    busy = true; setBusy(true); draft.message = mode === 'preview' ? '正在预览属性修改…' : '正在保存属性修改…'; render();
+    if (busy || !draft || !canEdit() || isIndexUpdating() || Boolean(draft.pending) !== (mode === 'recheck')
+      || mode !== 'recheck' && draft.value.length > MAX_PROPERTY_VALUE_LENGTH
+      || mode === 'apply' && (!draft.preview || queued.length)) return;
+    const owner = draft, epoch = generation, workspace = getContext().workspace;
+    const current = () => owner === draft && epoch === generation && workspace === getContext().workspace && dialog.open;
+    if (!checkFieldAccess()) {
+      updateFieldActions(); el('worldPropertyMessage')?.focus();
+      return;
+    }
+    const review = draft.pending || draft.preview;
+    if (mode === 'apply') { savedField = null; draft.pending = review; }
+    draft.preview = null;
+    draft.message = mode === 'preview' ? '正在预览属性修改…' : mode === 'apply' ? '正在保存属性修改…' : '正在核对已保存的字段…';
+    busy = true; setBusy(true); render();
     try {
-      const result = await requestWorldCommand({ ...draft.request, value: draft.value, mode });
-      if (mode === 'preview') { draft.preview = result; draft.message = '预览已就绪；应用时会再次检查版本。'; }
-      else {
-        draft = null; notice = '属性已保存。'; updateDraftActions();
-        try { await applied(result); }
-        catch { notice = '属性已保存，但文档预览更新失败，请重新构建。'; }
-        try { await readProjection(); }
-        catch { failed = true; projection = null; notice = '属性已保存，但世界读取失败，请刷新核对。'; }
-      }
+      const result = await visitPropertyEdit({ mode, view: projection, request: draft.request, value: draft.value,
+        review, undoOf: owner.undoOf, send: requestWorldCommand, read: loadProjection });
+      if (!current()) return;
+      if (result.phase === 'preview') {
+        if (draft.retired) return;
+        draft.preview = result.review;
+        draft.message = draft.undoOf ? '请核对原文差异。确认撤销后才会写回。' : '预览已就绪。点击「应用修改」后会再次核对版本并保存。';
+      } else if (result.phase === 'confirmed') {
+        projection = result.latest;
+        // Hold later typing across the catalog callback. The callback can
+        // refresh controls before it returns the accepted workspace identity.
+        const continued = result.continued ? { ...owner, ...result.continued, pending: null, preview: null,
+          message: '已核对上次修改。后续草稿仍保留，请重新预览。' } : null;
+        draft = null;
+        notice = mode === 'recheck' ? '原文已与上次预览一致，未重复提交。'
+          : owner.undoOf ? '已撤销上次属性修改，原文已核对。'
+          : result.receipt.status === 'unchanged' ? '已核对原文。属性值没有变化。' : '属性已保存。';
+        updateDraftActions();
+        try {
+          const context = getContext();
+          if (context.dirty || context.creating) throw Error('The editor has a newer draft.');
+          const index = await applied(result.receipt);
+          const next = getContext().workspace;
+          const sameOwner = workspace === next || (workspace?.id && workspace.id === next?.id
+            && index?.prior === workspace && index.refreshed === next);
+          if (epoch === generation && dialog.open && sameOwner && !owner.retired) {
+            if (result.undo) savedField = { undo: result.undo, epoch, workspace: next, kind: owner.kind, label: owner.label, localized: owner.localized };
+            if (continued) continued.workspace = next;
+          }
+        } catch { notice = '属性已保存，但文档预览更新失败，请重新构建。'; }
+        if (continued && epoch === generation && dialog.open && !draft) draft = continued;
+      } else if (result.phase === 'original' && mode === 'recheck') {
+        draft.pending = null;
+        draft.message = '原文仍为修改前的版本。未重复提交，请检查草稿后再预览。';
+      } else draft.message = draft.undoOf ? '工程版本已变化。请取消撤销并刷新，核对最新原文。'
+        : '未核对到预览中的版本。请保留草稿并刷新核对。';
     } catch (error) {
-      draft.preview = null;
-      const code = error.payload?.errorCode || error.payload?.data?.errorCode;
+      if (!current()) return;
+      const code = error.payload?.errorCode || error.payload?.data?.errorCode || error.errorCode || error.code;
       recoveryNeeded = ['world_recovery_required', 'world_recovery_conflict', 'world_journal_invalid'].includes(code);
-      draft.message = ['world_revision_conflict', 'world_read_conflict'].includes(code)
-        ? '工程版本已变化。草稿仍保留，请复制内容后刷新，再重新预览。'
+      if (draft.undoOf && ['world_property_undo_inexact', 'world_revision_conflict', 'world_read_conflict'].includes(code)) {
+        savedField = null;
+        if (!draft.pending) draft.retired = true;
+      }
+      draft.message = code === 'world_property_undo_inexact' ? '无法精确还原原文格式，已停止撤销。请在原文编辑器中核对。'
+        : ['world_revision_conflict', 'world_read_conflict'].includes(code)
+        ? draft.undoOf ? '工程版本已变化。请取消撤销并刷新，核对最新原文。' : '工程版本已变化。草稿仍保留，请复制内容后刷新，再重新预览。'
         : code === 'world_projection_invalid' ? '投影配置无效，请检查标出的位置。'
         : code === 'world_property_roundtrip' ? '此值会改变其他字段或文档结构，请使用原文编辑器。'
         : code === 'world_property_value_invalid' ? '值与属性类型不符，请检查数字或布尔值。'
+        : draft.pending ? '提交结果待核对。请检查已保存的值，不会自动重试。'
+        : draft.undoOf ? '无法预览撤销。原文未修改，请重试或刷新工程。'
         : '请求未完成。草稿仍保留；请刷新核对已保存内容后再预览。';
     } finally {
       busy = false; setBusy(false); render();
-      el(draft?.preview ? 'worldPropertyApply' : draft ? 'worldPropertyValue' : 'worldRefresh')?.focus();
+      if (draft?.undoOf) el('worldPropertyMessage')?.focus();
+      else if (draft?.preview) {
+        const next = [el('worldPropertyApply'), el('worldPropertyStage')].find(button => button && !button.disabled && !button.hidden);
+        (next || el('worldPropertyMessage'))?.focus();
+      } else if (draft) el('worldPropertyValue')?.focus();
+      else (el('worldPropertyUndo') || el('worldRefresh'))?.focus();
     }
   }
   function renderBatch() {
@@ -606,18 +734,24 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     renderBatch(); renderList(); renderInspector();
     updateDraftActions();
   }
-  async function readProjection() {
+  async function loadProjection() {
     const current = generation, workspace = getContext().workspace;
     const { payload } = await fetchJsonApiRequest(WORLD_API_PATH, { cache: 'no-store' }, 45000, t('读取世界'));
     if (current !== generation || !dialog.open) return;
     if (workspace !== getContext().workspace || (workspace?.id && workspace.id !== payload.world?.projectId)) {
       throw new Error('World workspace changed during refresh.');
     }
-    projection = payload; failed = false;
+    return payload;
+  }
+  async function readProjection() {
+    const payload = await loadProjection();
+    if (!payload) return;
+    savedField = null; projection = payload; failed = false;
     if (!projection.objects.some(object => object.id === selectedId)) selectedId = projection.objects[0]?.id || '';
   }
   async function refresh() {
     if (busy || !canDiscard(true)) return;
+    savedField = null;
     const current = ++generation; busy = true; failed = false; projection = null; draft = null; creation = null; relationDraft = null; resourceDraft = null; queued = []; batchPreview = null; notice = ''; render();
     try {
       await readProjection();
@@ -629,15 +763,25 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
     }
     finally { if (current === generation) { busy = false; render(); } }
   }
+  // A saved document may already be on disk while the editor still owns
+  // the previous index. Never start an object session on that old identity.
+  // This updates only the launcher, without reading World or replaying clicks.
+  function refreshEntry() {
+    if (dialog.open) updateFieldActions();
+    const pending = isIndexUpdating();
+    button.disabled = pending;
+    button.setAttribute('aria-busy', String(pending));
+    button.title = pending ? t('正在更新工程索引，完成后可打开世界与对象。') : '';
+  }
   function openWorld() {
-    if (button.hidden || button.disabled || dialog.open) return false;
+    if (button.hidden || button.disabled || dialog.open || isIndexUpdating()) return false;
     dialog.showModal();
     void refresh();
     return true;
   }
   button.addEventListener('click', openWorld);
   // Navigation only. The fresh World read decides whether to offer recovery.
-  const canReviewRecovery = () => recoverySupported && !busy && !getContext().busy && isProjectReady()
+  const canReviewRecovery = () => recoverySupported && !busy && !getContext().busy && isProjectReady() && !isIndexUpdating()
     && !button.hidden && !button.disabled && !dialog.open;
   const recoveryReview = Object.freeze({
     available: canReviewRecovery,
@@ -659,13 +803,31 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('keydown', event => {
     event.stopPropagation();
+    // Preview can move focus to Apply before the author releases Enter.
+    // Require a distinct key press for the next button, including Take and Undo.
+    if (event.repeat && event.key === 'Enter' && event.target?.tagName === 'BUTTON'
+      && (event.target.id === 'worldPropertyUndo' || event.target.closest?.('.world-property-editor'))) event.preventDefault();
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault();
   });
-  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; objectActions.clear(); } });
+  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; savedField = null; clearPropertyView(); objectActions.clear(); } });
   el('worldSearch').maxLength = 200;
   el('worldSearch').addEventListener('input', renderList);
-  onLanguageChange(() => { if (dialog.open) render(); });
-  return { recoveryReview, setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
+  el('worldShowSelected').addEventListener('click', () => {
+    if (busy || el('worldOutsideSearch').hidden) return;
+    el('worldSearch').value = ''; renderList();
+    el('worldObjects').querySelector('[aria-pressed="true"]')?.focus();
+  });
+  el('worldSearch').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.repeat || event.isComposing || event.keyCode === 229 || busy || creation
+      || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !el('worldSearch').value.trim()) return;
+    const matches = el('worldObjects').querySelectorAll('button');
+    if (matches.length !== 1) return;
+    event.preventDefault();
+    if (matches[0].getAttribute('aria-pressed') === 'true') matches[0].focus();
+    else matches[0].click();
+  });
+  onLanguageChange(() => { refreshEntry(); if (dialog.open) render(); });
+  return { refreshEntry, recoveryReview, setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
     setSceneAuthoring(rows) { sceneOffers = rows; },
     setAvailable(available, commands = []) {
       // Host capabilities can arrive before the first project index. Wait
@@ -673,6 +835,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, sceneAuthorTool
       const ready = available && isProjectReady();
       button.hidden = !ready;
       writable = commands.includes('property.set');
+      refreshEntry();
       sceneAuthoring.configure(ready ? commands : [], sceneOffers);
       if (ready) objectActions.sync(); else objectActions.clear();
       batchSupported = commands.includes('changeset.apply');

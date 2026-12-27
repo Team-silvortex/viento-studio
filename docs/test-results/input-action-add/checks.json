@@ -1,0 +1,158 @@
+{
+  "format": "viento-input-action-verification",
+  "schemaVersion": 1,
+  "results": {
+    "save-lese": {
+      "key": "KeyS",
+      "source": "sha256:2fca5dd213d2d4fc5da11e8361e3f33d58cdf439b88baac7853fb51c5085a55b",
+      "snapshot": "sha256:37ed48d71c79f51a98407624edafbda8a46f8f09eba1665f426a2cd8f789ee3f",
+      "frozenFiles": 156,
+      "sessions": 2,
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    },
+    "save-editor": {
+      "key": "KeyS",
+      "source": "sha256:2fca5dd213d2d4fc5da11e8361e3f33d58cdf439b88baac7853fb51c5085a55b",
+      "snapshot": "sha256:37ed48d71c79f51a98407624edafbda8a46f8f09eba1665f426a2cd8f789ee3f",
+      "frozenFiles": 156,
+      "sessions": 2,
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    },
+    "continue-lese": {
+      "key": "KeyA",
+      "source": "sha256:a7fef7aea26ba81816a72b7bb7716157172049d97e039f019aa5a77dffe2490e",
+      "snapshot": "sha256:27c417cebfa21021fe20e76b2d46d5f8d1f68511869283e5298f3338edfe17c0",
+      "frozenFiles": 156,
+      "sessions": 3,
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    },
+    "continue-editor": {
+      "key": "KeyA",
+      "source": "sha256:a7fef7aea26ba81816a72b7bb7716157172049d97e039f019aa5a77dffe2490e",
+      "snapshot": "sha256:27c417cebfa21021fe20e76b2d46d5f8d1f68511869283e5298f3338edfe17c0",
+      "frozenFiles": 156,
+      "sessions": 3,
+      "resolved": [
+        0
+      ],
+      "smallestButtonHeight": 44
+    }
+  },
+  "node": "v24.21.0",
+  "browser": "Chrome/159.0.8154.112",
+  "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "godot": "sha256:d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+  "processCount": 10,
+  "firstAttempt": {
+    "reason": "The first inventory assertion treated the two required runtime session records as frozen build changes.",
+    "addedOnly": [
+      "+   'sessions/bffb4c6c-f83c-4671-a10c-4eed7928ff87/session.json': 'sha256:710e1a08a3aff4d36c5f30305d942ce23e4352ced802b860433a368c7daef1b1',",
+      "+   'sessions/c37b30e7-4876-41d8-a97e-b9518ede045b/session.json': 'sha256:bb350517024a7478e69971454fb6018b5279e6b1f628f7d61c8d6974e82bac5e',"
+    ],
+    "sha256": "c019a50f6ef0653ccc2492585d464428de6227563461d3626b67788e78ba8504"
+  },
+  "files": {
+    "editor": "01869ce4dd71629127de47ccf5860cd71a83f5bc43a7df747039ad4f7aac392d",
+    "runtime": "b4c9a9320f9f679ce387c54d6fb2831ce8cc8da282392dbb7ceec27e22b7cd56",
+    "creation": "e1f55b68cf38852b9aa80e4c7829d0c33eadce990412b2b066084834bcb1c5d2"
+  },
+  "screenshots": {
+    "warning.png": {
+      "source": "ui6/continue-editor-entry.png",
+      "sha256": "0bc458d96a07728a06f23a849ab57fd8934aa11cfdc4cd4845db0b2ca292ff0a",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "form.png": {
+      "source": "ui6/continue-editor-draft.png",
+      "sha256": "6961bbd74088343b77160de1554cac413aa5e9f270ea1b69cbe845f99cc381f5",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "editor-ja.png": {
+      "source": "ui6/continue-editor-ja.png",
+      "sha256": "0640e13a1bd1587a30dec16b6746f8d38e034efc2806d0dc9f9ee25cd7124c30",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "lese-zh-CN.png": {
+      "source": "ui6/continue-lese-zh-CN.png",
+      "sha256": "00413293a511065fd5236144330cce1da416f233743a23eb1d4214f127b291c8",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "resolved.png": {
+      "source": "ui6/continue-lese-rechecked.png",
+      "sha256": "a01eb7f8529aa50eae0c315efa686655b911d3408cb263558f64e2b05c2f416c",
+      "size": [
+        1440,
+        937
+      ]
+    },
+    "continue-on-a.png": {
+      "source": "games3/continue-editor/prompt.png",
+      "sha256": "2e8ea85f58018fcf8ccc5fff40c1919ca7587527ae3f022130f4361d4ffbbfe6",
+      "size": [
+        960,
+        540
+      ]
+    },
+    "continued.png": {
+      "source": "games3/continue-lese/continued.png",
+      "sha256": "9e23a2dfb0522ce7e19482aaef16d0a3fda4c2c029685960a73fc193b7b3da9d",
+      "size": [
+        960,
+        540
+      ]
+    }
+  },
+  "source": {
+    "engine/build-repair-session.mjs": "6a6024ac9ec9437a9e5700f554353d4c90db2541676452e1c6df2b17760b013b",
+    "engine/editor-input-map.mjs": "79ce2063c3431b1e83a7d19ccdf3d8ba33fc51ec1fe620039842b605e00967d0",
+    "engine/editor-repair-apply.mjs": "e06d53b8927190899bbdd27305d83ae52c6146f9562e052a143ffe7b0456ef9c",
+    "engine/input-action-review.mjs": "2b8353cf7a1247a712d54c62841a89402f7a8621467cc325958812cb19e85bb9",
+    "engine/input-map-action.mjs": "cf027f6e8f47477b3ded743234bdf9bdfbf3ee0f832757029b15236c8fa153d2",
+    "engine/leselang-control-manifest.mjs": "473fb737443e096e2456d54f261e6102f901d1d5481c55d285a4da64f46381d5",
+    "engine/leselang-control-session.mjs": "dbe410814488040d3322c0e592288db5431e623098956cfcb6633b5308203da8",
+    "engine/leselang-control.mjs": "928d642957a5450ec1bd9932e4cabceabe4285eed0cc1f3029a263842e2509c8",
+    "scripts/leselang.mjs": "3d4c78605aab2b879862555fb43af777ec3367e9c46149f5c049d85d717bf245",
+    "scripts/lib/doc-api-service.mjs": "a0ed25156bbe1b970e035539303b00b179de6a97c9507bd1e335fa191c3019ef",
+    "scripts/lib/input-action-publisher.mjs": "1a3abfa1a38f73aa638c0893bb0b2896d5263b05f3485c6f9e3b2b6620de1afc",
+    "scripts/lib/leselang-input-action.mjs": "639f9af8d9e47431d0c48fd503578ae888baf8e1f5af467df99b5631fb631c8d",
+    "scripts/lib/leselang-input-map.mjs": "3a2eda91d74d0f5ea9c3b067adff2f96919f31a5fa1e446bb29526282f09531d",
+    "scripts/lib/leselang-service.mjs": "50f03d0fe72da56e687fa112e5fa50ef9ba46fad818a785b4f0bf4efa278b35f",
+    "scripts/tests/checkpoint-action-native-smoke.mjs": "90a555e50cf6222a50eb278ab310bc490cc24cee736333dbff361a55518eddcc",
+    "scripts/tests/checkpoint-action-smoke.mjs": "6c12adbcea15e537dd7aac26c3c55419d46edb979d3a2c1c13873fff7c78a22b",
+    "scripts/tests/dialog-harness.mjs": "12b82600b331b7e749f34116655965337fb7a4c0db06f622c3fb1c52a27eec79",
+    "scripts/tests/input-map-action.test.mjs": "5c9e10fa68c1b583c3d67400171f7156bd74046a75967c4c0b8a9b6e6ee41eb6",
+    "scripts/tests/leselang-control-ui.test.mjs": "124e618fd1cce6142e3893fb2fb2394f4c01cc039e946f684c65ce00843d4a9f",
+    "scripts/tests/leselang-input-action.test.mjs": "6b22aee4a45d39063d422996c9e743d71e49ab1036a75c58cebdd5ec2ce1dd5e",
+    "scripts/tests/project-input-map-ui.test.mjs": "fbd68b253352374b97bd7925ebe7243fb9d7859c90398460b595385fe213ca03",
+    "web/i18n/en.js": "9983f460e6a2a35c16881db32c5d4f731a6425b38646ceb7c5de3a3632aefb4b",
+    "web/i18n/ja.js": "edb63f4b3526dc8437fe3184c3275f004bde2bbbee57c7e995d2b80b441f3faa",
+    "web/modules/app-build-repair.js": "1a19caf8829b391b0ba8befa3f0eb6d43106af9c79524986d20f27edf541d0c7",
+    "web/modules/app-input-map.js": "e056921f3b1427a3ffb9f5abfed44c0d49a7ccaad872abc95914e7f37d05bde3",
+    "web/modules/app-leselang-control.js": "aa57674663df08fd69a03e32198798020bdffecf71ad73e6ea6d578d917c32a8",
+    "web/modules/app-runtime.js": "e66f5778888f18a11a6427fb949107aa2f48cb78eb5c4047789a84fe7b37ac5c",
+    "web/modules/app-studio-assembly.js": "45f2d5e81260ae976b3bd08b6e27e1eb09417be4b630a8dddbe3da052d5f088e",
+    "web/modules/leselang-proposal-review.js": "5b2aae80f1fcc5728da2f2e0a36ce23d12c937d6cfd07754a9eaaa33054f5aac",
+    "web/project-assembly.css": "30406ce90ce56591008106d01caf74c1f55b25b18a01df5952dde408db7cb99c"
+  }
+}

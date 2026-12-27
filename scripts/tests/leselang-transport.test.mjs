@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { docTransportHarness } from './doc-transport-harness.mjs';
 import { editorHarness } from './editor-harness.mjs';
-import { LESELANG_API_PATHS, LESELANG_MENU_SCOPE, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
+import { LESELANG_PREVIEW_TRANSFER_SCOPE, LESELANG_PREVIEW_RECOVERY_SCOPE } from '../../engine/leselang-progress-control.mjs';
+import { LESELANG_API_PATHS, isLeselangProposalScope, LESELANG_STATE_SCOPE, LESELANG_MENU_SCOPE, isLeselangFilmScope } from '../../engine/leselang-control.mjs';
 
 const stop = new Error('captured independent Studio module ports');
 async function fixture() {
@@ -58,7 +59,7 @@ test('control owns its busy state without invalidating its source; it blocks sib
 
 test('the real control HTTP transport uses fixed routes, bearer headers and caller cancellation without leaking action into the body', async () => {
   const { calls, transport } = await docTransportHarness({
-    LESELANG_API_PATHS, LESELANG_MENU_SCOPE, isLeselangFilmScope, payload: { received: true }, getToken: () => ' control-token ',
+    LESELANG_API_PATHS, isLeselangProposalScope, LESELANG_STATE_SCOPE, LESELANG_MENU_SCOPE, LESELANG_PREVIEW_TRANSFER_SCOPE, LESELANG_PREVIEW_RECOVERY_SCOPE, isLeselangFilmScope, payload: { received: true }, getToken: () => ' control-token ',
   });
   const signal = new AbortController().signal;
   for (const action of ['catalog', 'run', 'apply']) {
@@ -76,13 +77,15 @@ test('the real control HTTP transport uses fixed routes, bearer headers and call
   assert.equal(url, '/api/leselang?scope=menu-edit');
   assert.equal(options.signal, signal); assert.equal(options.headers.Authorization, 'Bearer control-token');
   assert.equal(options.method, undefined); assert.equal(options.body, undefined);
-  for (const payload of [{ scope: 'other' }, { scope: 'menu-edit', root: '/tmp' }, { allowProposals: true }]) {
+  for (const payload of [{ scope: 'other' }, { scope: 'preview-transfer', expectedReviewId: 'private' }, { scope: 'preview-recovery', expectedReviewId: 'private' }, { scope: 'menu-edit', root: '/tmp' }, { scope: 'behavior-state', root: '/tmp' }, { scope: 'animation-create', allowProposals: true }, { scope: 'input-map-create', allowProposals: true }, { scope: 'input-map', root: '/tmp' }, { allowProposals: true }]) {
     await assert.rejects(transport.requestLeselangControl({ action: 'catalog', ...payload }), /Unknown Leselang catalog scope/);
   }
-  for (const scope of ['film', 'film-motion']) {
+  const readScopes = ['assembly-input', 'input-map-create', 'input-map', 'animation-create', 'behavior-state', 'film', 'film-motion', 'preview-transfer', 'preview-recovery'];
+  assert.equal(calls.length, 4, 'invalid catalog requests never reach the transport');
+  for (const scope of readScopes) {
     await transport.requestLeselangControl({ action: 'catalog', scope }, { signal });
     assert.equal(calls.at(-1)[0], '/api/leselang?scope=' + scope);
     assert.equal(calls.at(-1)[1].signal, signal);
   }
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 4 + readScopes.length);
 });

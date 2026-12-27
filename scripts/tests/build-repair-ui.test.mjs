@@ -574,3 +574,24 @@ test('the repair session keeps an observed invalidation revoked without a view o
   assert.equal(reviews[1].isCurrent(), true);
   assert.deepEqual(reads.map(query => query.command), ['object.list', 'object.actions', 'object.list', 'object.actions']);
 });
+
+
+test('a failed refresh only retires its own save ticket and cannot clear a later return', async () => {
+  const h = await fixture();
+  const old = h.host.captureSave();
+  h.begin();
+  const current = h.host.captureSave();
+  h.host.abandonSave(old);
+  assert.equal(h.panel.hidden, false);
+  assert.ok(!h.host.saved(old, memberPath, rev('c')));
+  assert.equal(h.host.saved(current, memberPath, rev('c')), true);
+  h.update({ version: rev('c') });
+  h.host.abandonSave(current);
+  assert.equal(h.panel.hidden, false);
+  assert.equal(h.launch.disabled, false);
+  const failed = h.host.captureSave();
+  h.host.abandonSave(failed);
+  assert.equal(h.panel.hidden, true);
+  assert.ok(!h.host.saved(failed, memberPath, rev('d')));
+  assert.deepEqual(h.calls, []);
+});

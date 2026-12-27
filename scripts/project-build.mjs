@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { captureBuildSnapshot, readBuildFile, buildError } from './adapters/node-build-snapshot.mjs';
 import { buildProject, runProjectBuild, readFrozenProjectBuild } from './adapters/node-project-build.mjs';
+import { exportPlayerDelivery, verifyPlayerDelivery } from './adapters/node-player-delivery.mjs';
 import { inspectBackendProject } from './adapters/node-backend-project.mjs';
 import { executeRuntimeCaseSuite } from './adapters/node-runtime-case-suite.mjs';
 import { captureRuntimeCaseSuite } from './lib/runtime-case-suites.mjs';
@@ -15,22 +16,50 @@ import { validateRuntimeCase, RUNTIME_CASE_FILE_MAX_BYTES } from '../engine/runt
 import { entryScenePlan, isProjectControlEntryEligible } from '../engine/build-target.mjs';
 import { inspectRuntimeCaseDocument } from '../engine/runtime-case-document.mjs';
 import { parseJsonSource } from '../engine/json-source.mjs';
+import { PLAYTEST } from '../engine/project-playtest.mjs';
 import { validateGameProgressProfile, GAME_PROGRESS_LIMITS } from '../engine/game-progress.mjs';
 
 export async function runProjectBuildCommand(argv, { signal } = {}) {
   const { values } = parseArgs({ args: argv, strict: true, options: {
     command: { type: 'string', default: 'plan' }, root: { type: 'string' }, scene: { type: 'string' }, target: { type: 'string' },
     godot: { type: 'string' }, backend: { type: 'string' }, tool: { type: 'string' },
-    output: { type: 'string' }, build: { type: 'string' },
+    output: { type: 'string' }, build: { type: 'string' }, package: { type: 'string' }, sha256: { type: 'string' },
     'timeout-ms': { type: 'string' }, window: { type: 'boolean' },
-    interactive: { type: 'boolean' }, capture: { type: 'boolean' },
+    interactive: { type: 'boolean' }, playtest: { type: 'boolean' }, capture: { type: 'boolean' },
     'control-program': { type: 'string' },
     'runtime-case': { type: 'string' },
     'runtime-suite': { type: 'string' },
     'progress-profile': { type: 'string' }, 'progress-data-root': { type: 'string' },
   } });
-  if (!['plan', 'build', 'run', 'inspect', 'tool-check'].includes(values.command)) throw new Error('Use --command plan, build, run, inspect or tool-check.');
+  const playerFailure = error => {
+    if (signal?.aborted) throw Object.assign(new Error('Player delivery cancelled.'), { name: 'AbortError', errorCode: 'player_cancelled' });
+    throw error;
+  };
+  if (values.command === 'standalone') {
+    if (!values.build || !values.output?.toLowerCase().endsWith('.zip') || Object.keys(values).some(key => !['command','build','output'].includes(key))) {
+      throw buildError('build_request_invalid', 'Use standalone with --build <frozen directory> and --output <new .zip>.');
+    }
+    return exportPlayerDelivery({ buildDirectory: values.build, output: values.output, signal }).catch(playerFailure);
+  }
+  if (values.command === 'verify-player') {
+    if (!values.package || values.sha256 !== undefined && !/^[a-f0-9]{64}$/.test(values.sha256)
+      || Object.keys(values).some(key => !['command','package','sha256'].includes(key))) {
+      throw buildError('build_request_invalid', 'Use verify-player with --package <ZIP> and an optional --sha256 <digest>.');
+    }
+    return { ok: true, delivery: await verifyPlayerDelivery(path.resolve(values.package), { signal, expectedSha256: values.sha256 }).catch(playerFailure) };
+  }
+  if (values.package !== undefined || values.sha256 !== undefined) throw buildError('build_request_invalid', 'Use --package or --sha256 only with verify-player.');
+  if (!['plan', 'build', 'run', 'inspect', 'tool-check'].includes(values.command)) throw new Error('Use --command plan, build, run, inspect, tool-check, standalone or verify-player.');
   const progressRequested = values['progress-profile'] !== undefined || values['progress-data-root'] !== undefined;
+  if (values.playtest) {
+    if (values.command !== 'run' || !values.build || progressRequested || values.capture
+      || ['root', 'scene', 'target', 'output'].some(key => values[key] !== undefined)
+      || ['control-program', 'runtime-case', 'runtime-suite'].some(key => values[key] !== undefined)) {
+      throw buildError('runtime_playtest_mode', 'Use --playtest on a frozen assembly without progress, capture or replay.');
+    }
+    values.window = true;
+    values.interactive = true;
+  }
   if (progressRequested && (values.command !== 'run' || values.interactive !== true || values.capture
     || !values.build || values.root !== undefined || values.scene !== undefined || values.target !== undefined || values.output !== undefined
     || ['control-program', 'runtime-case', 'runtime-suite'].some(key => values[key] !== undefined)
@@ -47,8 +76,8 @@ export async function runProjectBuildCommand(argv, { signal } = {}) {
       ...(values.backend !== undefined ? { backendId: values.backend } : {}), signal }) };
   }
   const checkingTool = values.command === 'tool-check';
-  const timeoutMs = Number(values['timeout-ms'] ?? (checkingTool ? '12000' : '30000'));
-  const maxTimeout = checkingTool ? 12000 : 3600000;
+  const timeoutMs = Number(values['timeout-ms'] ?? (checkingTool ? 12000 : values.playtest ? PLAYTEST.timeoutMs : 30000));
+  const maxTimeout = checkingTool ? 12000 : values.playtest ? PLAYTEST.timeoutMs : 3600000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > maxTimeout) throw new Error(`Timeout must be 1–${maxTimeout} milliseconds.`);
   const hostEnvironment = { ...process.env }, requestedTool = values.tool ?? values.godot;
   const configuration = executionHostConfiguration({ env: hostEnvironment, backendId: values.backend, tool: requestedTool });
@@ -158,6 +187,7 @@ export async function runProjectBuildCommand(argv, { signal } = {}) {
       ...(runtimeCase ? { runtimeCase } : {}),
       ...(runtimeCaseSceneId ? { runtimeCaseSceneId } : {}),
       ...(gameProgress ? { gameProgress } : {}),
+      ...(values.playtest ? { playtest: true } : {}),
       signal, timeoutMs, headless: !values.window, smoke: !values.interactive, capture: Boolean(values.capture) });
   }
   if (!values.root || Boolean(values.scene) === Boolean(values.target) || values.build || values.window || values.interactive || values.capture) throw new Error('Plan/build require --root <workspace> and either --target <document UUID or source path> or legacy --scene.');

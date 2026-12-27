@@ -4,6 +4,8 @@
 
 Open **World & objects**, select a saved object, then expand **Actions and outputs** under its identity and source revision. The first click reads the list. Collapse and reopen it to check again after changing tools. The panel leaves the current draft alone.
 
+Type a title or path in the World search box. When the filter hides the current selection, its actions disappear and the previous path stays visible. **Clear search and return to selection** brings the same object back. To switch, click a result or press Enter with exactly one match after finishing text composition. Filtering alone keeps the draft. [See the desktop check](test-results/prepared-editor/README.md).
+
 A chapter and a playable scene can live in the same project. The chapter offers two reading formats and a backup of the entire author project. An explicitly saved Scene2D or project assembly adds planning, generation and execution. A screenplay scene, a composition recipe and a JSON snippet inside a chapter remain ordinary documents.
 
 | Choice | Output | Where to proceed |
@@ -22,7 +24,7 @@ A chapter and a playable scene can live in the same project. The chapter offers 
 3. Review the selected name and source path. Choose whether to include attached documents such as a character’s backstory. You can change the format here.
 4. Choose **Start export**. In the browser, select **Download file** once the archive is ready. Closing before Start prepares nothing. Closing restores the choices in the regular Export dialog.
 
-Save or finish pending edits first. If the saved version changes, close the dialog, refresh **World & objects**, then select the object again. The original selection cannot silently switch to a newer revision or to the active document.
+Save or finish pending edits first. During a document save or index rebuild, **World & objects** waits for the editor to finish updating its index. Select it again when it becomes available. The [delayed-index check](test-results/input-key-bindings/README.md) exercises this handoff. If the saved version changes, close the dialog, refresh **World & objects**, then select the object again. The original selection cannot silently switch to a newer revision or to the active document.
 
 A registered Scene2D can produce a reading copy while Build is disabled. A document identified by its path can also be shared. Sharing keeps its registration status unchanged. Workspace backup, project generation and game execution still use their own entry points.
 

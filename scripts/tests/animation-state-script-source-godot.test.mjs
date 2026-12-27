@@ -56,8 +56,17 @@ func _probe() -> void:
   assert.equal(built.ok,true,JSON.stringify(built.diagnostics||built.record?.diagnostics));
   const result=await runProjectBuild({buildDirectory:output,tool,headless:true,smoke:false});
   assert.equal(result.ok,true,JSON.stringify(result.record?.diagnostics));
+  // A newly generated, shared-scope state controller must preserve the
+  // event and completion origins on both sides of ZIP relocation.
+  assert.equal(built.record.backend.version,adapter.descriptor.version);
+  assert.equal(built.record.backend.protocolVersion,10);
   const verifyEvents=events=>{
-    assert.equal(events[0].protocol,9);
+    assert.equal(events[0].protocol,10);
+    const entries=events.filter(row=>row.event==='animation-state-entered');
+    assert.deepEqual(entries.map(row=>row.stateIndex),[0,1,0]);
+    assert.deepEqual(entries.map(row=>row.trigger),[{kind:'initial'},
+      {kind:'event',eventSequence:2,subscriptionId:1},{kind:'completed',completionSequence:1,subscriptionId:1}]);
+    assert.ok(entries.every(row=>row.bindingId===f.bindingId));
     assert.deepEqual(events.filter(row=>row.event==='event-publish').map(row=>[row.name,row.recipients.length]),[['action',0],['combat.attack',1]]);
     const commands=events.filter(row=>row.event==='animation-command');
     assert.deepEqual(commands.filter(row=>row.command.action==='select').map(row=>row.command.clipId),[f.clipIds[0][0],f.clipIds[0][1],f.clipIds[0][0]]);

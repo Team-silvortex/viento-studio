@@ -1,7 +1,9 @@
 // Source-bound menu proposals for one first-behavior parameter fragment. Saved
 // reference capture owns membership; ordinary behavior creation owns publication.
 import { sceneBehaviorCreateReferencesMatchOrigin, listSceneBehaviorCreateStringParameters } from './scene-behavior-create-references.mjs';
-import { inspectProjectMenuTargets, projectMenuItemMovePlan, editProjectMenuItemTarget, appendProjectMenuNavigationItem, editProjectMenuItemValues } from './project-menu-item-edit.mjs';
+import { inspectProjectMenuTargets, projectMenuItemMovePlan, projectMenuButtonFields, projectMenuButtonEditPlan, editProjectMenuItemTarget, appendProjectMenuNavigationItem, editProjectMenuItemValues } from './project-menu-item-edit.mjs';
+import { isCapturedBehaviorDirectory } from './scene-behavior-reference-directory.mjs';
+import { jsonStringOffsets } from './json-scalar-source.mjs';
 import { parseJsonSource, locateJsonSource } from './json-source.mjs';
 
 const invalid = () => { throw Object.assign(new TypeError('Expected first-behavior scene menu parameters and an explicit saved assembly.'), {
@@ -15,7 +17,11 @@ function record(input, keys) {
   return Object.fromEntries(keys.map(key => [key, descriptors[key].value]));
 }
 function capture({ content, catalog, origin }, allowPaused = false) {
-  if (!sceneBehaviorCreateReferencesMatchOrigin(catalog, origin) || !catalog.selectedAssembly) invalid();
+  if (!sceneBehaviorCreateReferencesMatchOrigin(catalog, origin)) invalid();
+  return menuParameters(content, catalog, allowPaused);
+}
+function menuParameters(content, catalog, allowPaused) {
+  if (!isCapturedBehaviorDirectory(catalog) || !catalog.selectedAssembly) invalid();
   const members = catalog.selectedAssembly.members, scene = catalog.scene;
   if (!members.some(member => ['objectId', 'sourcePath', 'sourceRevision'].every(key => member[key] === scene[key]))) invalid();
   // The shared first-creation authority checks every scalar, duplicate decoded
@@ -39,22 +45,41 @@ export function inspectSceneBehaviorCreateMenu(input) {
   const value = record(input, ['content', 'catalog', 'origin']), { itemsJson, options, displayMode } = capture(value, true);
   return inspectProjectMenuTargets(itemsJson, options, displayMode);
 }
+function outerOffsets(content, offsets) {
+  return jsonStringOffsets(content, '/items_json', offsets, invalid);
+}
+
+export function proposeSceneBehaviorCreateMenuButton(action, input) {
+  const value = record(input, ['content', 'catalog', 'origin', ...projectMenuButtonFields(action)]);
+  if (!sceneBehaviorCreateReferencesMatchOrigin(value.catalog, value.origin)) invalid();
+  const { origin, ...edit } = value;
+  return proposeReferencedMenuButton(action, edit);
+}
+
+// A caller with a saved, revision-checked reference directory can also edit
+// a supplied fragment after the first binding has already been saved. This
+// produces text only. No first-creation eligibility or save grant is implied.
+export function proposeReferencedMenuButton(action, input) {
+  const keys = action === 'move' ? ['itemId', 'direction'] : projectMenuButtonFields(action);
+  const { content, catalog, ...fields } = record(input, ['content', 'catalog', ...keys]);
+  const { itemsJson, options, displayMode } = menuParameters(content, catalog, true);
+  if (action === 'move') return move(content, itemsJson, displayMode, { ...options, ...fields });
+  const plan = projectMenuButtonEditPlan(itemsJson, action, { ...options, ...fields }, displayMode);
+  if (plan.itemsJson === itemsJson) return Object.freeze({ content, changed: false, selectedId: plan.selectedId });
+  const [start, end] = outerOffsets(content, [plan.start, plan.end]);
+  const next = content.slice(0, start) + JSON.stringify(plan.insert).slice(1, -1) + content.slice(end);
+  if (listSceneBehaviorCreateStringParameters(next).find(row => row.name === 'items_json')?.value !== plan.itemsJson) invalid();
+  return Object.freeze({ content: next, changed: true, selectedId: plan.selectedId });
+}
+
 export function proposeSceneBehaviorCreateMenuMove(input) {
   const value = record(input, ['content', 'catalog', 'origin', 'itemId', 'direction']);
   const { itemsJson, options, displayMode } = capture(value, true), { content, itemId, direction } = value;
-  const plan = projectMenuItemMovePlan(itemsJson, { ...options, itemId, direction }, displayMode);
-  const range = locateJsonSource(parseJsonSource(content), '/items_json');
-  if (!range?.exact || range.encoding !== 'utf-16') invalid();
-  // Each JSON escape in this already-validated string decodes to one UTF-16
-  // code unit. Preserve alternative outer spellings (e.g. \u0022 vs \").
-  let cursor = range.start + 1, decoded = 0;
-  const [a, b, c, d] = plan.offsets.map(offset => {
-    while (decoded < offset) {
-      cursor += content[cursor] !== '\\' ? 1 : content[cursor + 1] === 'u' ? 6 : 2;
-      decoded++;
-    }
-    return cursor;
-  });
+  return move(content, itemsJson, displayMode, { ...options, itemId, direction });
+}
+function move(content, itemsJson, displayMode, input) {
+  const plan = projectMenuItemMovePlan(itemsJson, input, displayMode);
+  const [a, b, c, d] = outerOffsets(content, plan.offsets);
   const next = content.slice(0, a) + content.slice(c, d) + content.slice(b, c) + content.slice(a, b) + content.slice(d);
   if (listSceneBehaviorCreateStringParameters(next).find(row => row.name === 'items_json')?.value !== plan.itemsJson) invalid();
   return Object.freeze({ content: next, changed: true });

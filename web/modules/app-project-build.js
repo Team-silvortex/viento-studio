@@ -1,12 +1,11 @@
 import { setupSceneAuthorTools } from './app-scene-author-tools.js';
+import { progressMarkup, setupProjectProgressPreview } from './app-project-progress.js';
+import { playtestMarkup, renderProjectPlaytest } from './app-project-playtest.js';
+import { errorLabels, phaseLabels, kindLabels, statusLabels, capabilityLabels, toolReasonLabels } from './project-build-labels.js';
+import { runInputMarkup, setupProjectRunInputs } from './app-project-run-inputs.js';
 import { setupProjectJobOutput } from './app-project-job-output.js';
 import { validateProjectPauseObservation } from '../../engine/project-pause-observation.mjs';
-import { setupPhysicsReplayTargets } from './app-physics-replay-targets.js';
 import { setupProjectPhysicsObservation } from './app-project-physics-observation.js';
-import { validateProjectPhysics2DObservation } from '../../engine/project-physics2d-trace.mjs';
-import { validateProjectPhysics2DInputReplay } from '../../engine/project-physics2d-input-replay.mjs';
-import { validateProjectPhysics2DReplayCase } from '../../engine/project-physics2d-replay-case.mjs';
-import { PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS, setProjectPhysics2DInputReplayRange, convertProjectPhysics2DInputReplayToInstances } from '../../engine/project-physics2d-input-replay-edit.mjs';
 import { setupProjectAnimationTargetReview } from './app-project-animation-target-review.js';
 import { setupProjectAnimationStateEntryObservation } from './app-project-animation-state-entry-observation.js';
 import { setupProjectAnimationStateObservation } from './app-project-animation-state-observation.js';
@@ -23,7 +22,7 @@ import { createBuildReviewSession } from '../../engine/build-review-session.mjs'
 import { buildProblemsSnapshot, captureProblemOrigin, createBuildReportNavigation } from '../../engine/build-report-navigation.mjs';
 import { setupProjectProblems } from './app-project-problems.js';
 import { setupSceneBehaviorLinks } from './app-scene-behavior-links.js';
-import { inspectSceneBehaviorDirectory, requestWorldCommand } from './app-doc-service.js';
+import { inspectSceneBehaviorDirectory } from './app-scene-inspection.js';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { fetchJsonApiRequest } from './app-services.js';
 import { PROJECT_BUILD_API_PATH } from '../../engine/project-build-contract.mjs';
@@ -32,189 +31,13 @@ import { setupScenePreview } from './app-scene-preview.js';
 import { setupSceneLayout } from './app-scene-layout.js';
 import { setupSceneAuthoring } from './app-scene-authoring.js';
 import { canExecuteBackend } from '../../engine/backend-capabilities.mjs';
-import { canonicalJson } from '../../engine/canonical-json.mjs';
 import * as buildObservations from '../../engine/project-build-observations.mjs';
-import { validateSceneControlProgram, validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
 import { validateExecutionToolStatus } from '../../engine/execution-tool-status.mjs';
-import { validateRuntimeCase, validateRuntimeCasePlan, evaluateRuntimeCase } from '../../engine/runtime-verification-case.mjs';
-import { setupRuntimeCaseDocuments } from './app-runtime-case-documents.js';
-import { setupPhysicsReplayDocuments } from './app-physics-replay-documents.js';
-import { setupPhysicsCaseDocuments } from './app-physics-case-documents.js';
-import { requestProjectBuildDocument, requestExport, checkExport, releaseExport } from './app-doc-service.js';
+import { requestProjectBuildDocument, requestExport, checkExport, releaseExport, requestWorldCommand } from './app-doc-service.js';
 import { setupRuntimeCaseSuites } from './app-runtime-case-suites.js';
 import { setupRuntimeCaseReport } from './app-runtime-case-report.js';
 import { setupBackendProjectDelivery } from './app-backend-project-delivery.js';
 import { setupBackendProject } from './app-backend-project.js';
-const errorLabels = {
-  build_scene_retry_target_invalid: '关卡重试目标无效。请选择组装中的其他成员场景，并填写完整的小写 UUID。',
-  build_scene_retry_parameter_invalid: '关卡重试动作无效。请填写已注册的非空动作名称。',
-  build_scene_retry_values_invalid: '关卡重试初始值无效。请输入最多16个标量键、4096 UTF-8字节的严格 JSON 对象。',
-  build_scene_retry_limit: '关卡重试诊断过多，部分问题已省略。请先修复已列出的行为绑定。',
-  build_scene_retry_invalid: '关卡重试声明不可用，请重新读取并检查行为原文。',
-  build_project_menu_configuration_invalid: "菜单参数无效，请检查标题、显示模式和按钮 JSON。",
-  build_project_menu_duplicate: "同一场景的每种显示模式只能配置一个官方菜单，请移除重复绑定。",
-  build_project_menu_pause_required: "暂停菜单需要在同一场景绑定官方暂停脚本。",
-  build_project_menu_limit: "菜单诊断过多，请先修复已列出的问题。",
-  build_project_menu_invalid: "菜单来源不可用，请重新读取并检查行为原文。",
-  build_project_menu_inventory_invalid: "冻结工程的菜单文件已变化，请重新构建。",
-  build_project_menu_requires_project: "运行菜单需要项目组装，请选择包含该场景的组装。",
-  build_project_pause_duplicate: "同一场景只能配置一个官方暂停控制器，请移除重复绑定。",
-  build_project_pause_parameter_invalid: "暂停参数无效，请选择有效的暂停动作；Escape 保留为结束。",
-  build_project_pause_text_invalid: "暂停提示须为1至160个Unicode字符，且不含控制字符。",
-  build_project_pause_limit: "暂停诊断过多，请先修复已列出的问题。",
-  build_project_pause_invalid: "暂停来源不可用，请重新读取并检查行为原文。",
-  build_project_pause_inventory_invalid: "冻结工程的暂停文件已变化，请重新构建。",
-  build_project_pause_requires_project: "暂停需要项目组装，请选择包含该场景的组装。",
-  build_character_health_requires_project: '角色生命值需要在组装工程中运行。',
-  build_character_health_invalid: '角色生命值来源不可用，请重新读取行为原文。',
-  build_character_health_player: '请将生命值脚本绑定到角色物理体，每个角色只能绑定一次。',
-  build_character_health_parameter: '请检查生命值参数名称。生命上限和单次伤害须为 1 到 1000000 之间的整数。',
-  build_character_health_key: '请选择有效的生命值状态键，同一场景的不同角色须使用不同的键。',
-  build_character_health_event: '请使用有效且互不相同的伤害、受伤和生命耗尽事件名。',
-  build_character_health_reset: '重试或重开时，生命值须为 0 到目标角色生命值上限之间的整数。',
-  build_character_health_limit: '角色生命值问题过多，请先修复已列出的行为绑定。',
-  build_platformer_course_invalid: '关卡流程来源不可用，请重新读取行为原文。',
-  build_platformer_course_player: '关卡流程须绑定启用重力与跳跃的角色，每个角色只能绑定一次。',
-  build_platformer_course_parameter: '请检查关卡流程参数名称和数值，区域宽高必须大于零。',
-  build_platformer_course_overlap: '检查点与终点区域不能重叠或接触。',
-  build_platformer_course_fall: '出生点、复活点、检查点和终点区域都必须在掉落线以上。',
-  build_platformer_course_target: '请选择组装中的其他场景作为通关目标，或留空在本关结束。',
-  build_platformer_course_limit: '关卡流程问题过多，请先修复已列出的行为绑定。',
-  build_scene_restart_parameter_invalid: "原地重启参数无效，请检查动作名称和初始值。",
-  build_scene_restart_values_invalid: "原地重启初始值须为至多16个标量键、4096字节的严格JSON对象。",
-  build_scene_restart_limit: "原地重启诊断过多，请先修复已列出的问题。",
-  build_scene_restart_invalid: "原地重启来源不可用，请重新读取并检查行为原文。",
-  build_scene_restart_inventory_invalid: "冻结工程的原地重启文件已变化，请重新构建。",
-  build_scene_restart_requires_project: "原地重启需要项目组装，请选择包含该场景的组装。",
-  build_scene_retry_inventory_invalid: '冻结工程的关卡重试文件已变化，请重新构建。',
-  build_scene_navigation_target_invalid: '场景导航目标无效。请选择组装中的其他成员场景，并填写完整的小写 UUID。',
-  build_scene_navigation_parameter_invalid: '场景导航参数无效。请检查动作名称、事件名称和载荷筛选。',
-  build_scene_navigation_limit: '场景导航诊断过多，部分问题已省略。请先修复已列出的行为绑定。',
-  build_scene_navigation_invalid: '场景导航声明不可用，请重新读取并检查行为原文。',
-  build_hud2d_invalid: 'HUD 配置无效，请检查元素、状态键和场景引用。',
-  build_hud2d_dependency_unavailable: 'HUD 引用的场景不可用，请重新读取工程。',
-  build_hud2d_requires_project: '二维 HUD 需要项目组装。请用当前场景创建组装后再构建。',
-  build_hud2d_inventory_invalid: '冻结工程的 HUD 文件已变化，请重新构建。',
-  runtime_hud2d_invalid: 'HUD 运行声明或状态不可用，请检查场景后重新构建。',
-  build_camera2d_invalid: '运行相机配置无效，请检查取景方式、数值、场景引用和目标实例。',
-  build_camera2d_requires_project: '二维运行相机需要项目组装。请用当前场景创建组装后再构建。',
-  build_camera2d_inventory_invalid: '冻结工程的相机文件已变化，请重新构建。',
-  runtime_camera2d_invalid: '运行相机目标或声明不可用，请检查场景后重新构建。',
-  build_physics_invalid: '场景物理配置无效，请检查物理体、实例编号、形状和碰撞层。',
-  build_physics_requires_project: '二维物理需要项目组装。请用当前场景创建组装后再构建。',
-  build_physics_control_replay_unsupported: '物理工程暂不支持有限控制回放，请使用无头测试或窗口预览。',
-  runtime_physics2d_input_projection_invalid: '冻结工程的物理输入继承链不受支持，请重新构建并检查后端能力。',
-  runtime_physics2d_input_target_invalid: '逐角色输入含当前冻结工程不可用的目标，请修正 JSON 后再运行。',
-  runtime_physics2d_input_invalid: '物理输入回放格式有误：需要 30 个完整布尔输入步骤，末步全部释放。',
-  runtime_physics2d_case_invalid: '物理验收无效或引用了当前构建以外的实例、碰撞体，请核对后重新运行。',
-  runtime_physics2d_input_unsupported: '物理输入回放仅支持单场景、含二维物理且无行为、声音和动画的 Godot 项目。',
-  build_input_action_unconfigured: '项目没有配置输入映射。请检查行为动作参数；脚本也可能在运行时注册该动作。',
-  build_input_action_unmapped: '行为动作未在项目输入映射中找到。请检查行为参数和映射；脚本也可能在运行时注册该动作。',
-  build_input_action_unmapped_limit: '行为输入动作提示过多，部分提示已省略。请检查已列出的行为参数。',
-  build_animation_state_clip_missing: '动画状态引用的片段不在当前场景中。请重新选择片段，或清空该状态的片段参数。',
-  build_animation_state_animation_missing: '动画状态控制器所在的场景没有动画。请添加场景动画，或移除该控制器绑定。',
-  build_animation_state_target_missing: '动画状态控制器绑定的实例没有动画轨道。请为该实例添加轨道，或修改控制器绑定。',
-  build_animation_state_preflight_limit: '动画绑定错误过多，部分诊断已省略。请修正已列出的问题后重新检查计划。',
-  build_animation_instances_require_project: '逐实例动画需要项目组装。请用当前场景创建组装后，再检查计划和构建。',
-  runtime_behavior_animation_state_entry_invalid: '动画状态进入记录与构建时的控制器身份或状态不一致，运行已停止。',
-  runtime_behavior_animation_state_entry_limit: '动画状态进入记录超出本次运行的 128 条限制，运行已停止；请减少重复进入或拆分测试。',
-  build_animation_state_parameters_invalid: '动画状态脚本的片段参数必须是空字符串或小写 UUID，请检查行为绑定。',
-  build_projection_invalid: '场景引用的投影无效，请检查投影原文。',
-  build_projection_source: '投影的来源对象不可读取或不是普通对象，请检查来源。',
-  build_projection_unlinked: '投影缺少来源关系，请检查对象登记。',
-  build_projection_runtime: '此投影不支持当前二维场景，请选择兼容的游戏投影。',
-  build_scene_required: '请选择已登记且可读取的场景文档。',
-  build_scene_format: '场景必须使用 viento-scene2d 第 1、2 或 3 版 JSON 格式。',
-  build_scene_json: '场景 JSON 格式有误，请打开原文检查。',
-  build_scene_value: '场景字段的值不符合要求，请检查标出的位置。',
-  build_scene_title_unicode: '场景标题包含无效的 Unicode 字符，请删除或重新输入该字符。',
-  build_actor_value: '角色字段的值不符合要求，请检查标出的位置。',
-  build_actor_missing: '场景引用的角色不存在或原文不可用。',
-  build_actor_duplicate: '同一个角色不能在场景中重复声明。',
-  build_group_value: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_group_missing: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_group_duplicate: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_group_parent: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_group_cycle: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_group_depth: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_actor_group: '场景分组无效，请检查分组身份、名称和父级关系。',
-  build_instance_missing: '每个场景实例都需要有效的 UUID 身份。',
-  build_instance_duplicate: '场景实例身份不能重复，请为复制的实例使用新身份。',
-  build_actor_unlinked: '请先在世界与对象中登记场景到角色的关系。',
-  build_image_unsupported: '请选择已登记的 PNG、JPEG、WebP 或 SVG 图片。',
-  build_image_unbound: '请先在世界与对象中将图片绑定到角色或场景。',
-  build_image_unverified: '图片缺少有效的内容校验信息，请重新导入。',
-  build_resource_changed: '图片内容与登记信息不符，请重新导入后检查计划。',
-  build_resource_unavailable: '构建所需素材不可读取，请检查素材位置。',
-  build_selection_conflict: '所选对象或工程已变化。请返回世界与对象，刷新后重新审查。',
-  build_review_replaced: '当前任务与本次审查不匹配。请返回世界与对象，刷新后重新审查。',
-  build_review_unknown: '尚未确认审查结果。请在构建与运行中刷新状态，避免重复提交。',
-  build_input_changed: '工程内容已变化，请重新检查计划再构建。',
-  build_snapshot_conflict: '工程内容已变化，请重新检查计划再构建。',
-  build_snapshot_changed: '工程内容已变化，请重新检查计划再构建。',
-  build_input_limit: '构建输入超出限制，请减少场景或素材大小。',
-  build_feature_unsupported: '场景使用了当前后端尚未支持的功能。',
-  build_capability_missing: '当前后端缺少此场景所需的能力。',
-  build_platform_unsupported: '当前构建后端不支持此平台。',
-  build_tool_required: '宿主尚未配置构建工具，可先检查计划。',
-  build_tool_unavailable: '宿主配置的构建工具无法运行，请检查工具配置。',
-  build_tool_version: '宿主配置的构建工具版本不受支持。',
-  build_backend_invalid: '构建后端的能力声明无效，请检查宿主配置。',
-  build_backend_plan_unsupported: '当前构建后端不支持此计划格式。',
-  build_execution_unsupported: '当前构建后端未提供此执行能力。',
-  build_busy: '当前工程已有任务运行，请等待完成或取消。',
-  build_job_busy: '当前工程已有任务运行，请等待完成或取消。',
-  build_job_missing: '任务记录已变化，请刷新状态。',
-  build_not_found: '构建产物不可用，请重新构建。',
-  build_artifact_missing: '构建产物不可用，请重新构建。',
-  build_local_only: '构建与运行仅允许在本机编辑器中使用。',
-  build_service_closed: '服务端可能在重启或部署窗口，稍后请再尝试',
-  build_request_invalid: '构建请求格式无效，请刷新页面后重试。',
-  build_failed: '构建或运行失败，请查看原始日志。',
-  runtime_build_invalid: '构建产物不可用，请重新构建。',
-  runtime_artifact_changed: '构建产物已变化，请重新构建。',
-  runtime_adapter_changed: '构建后端已更新，请重新构建。',
-  runtime_tool_changed: '构建工具已变化，请重新构建。',
-  runtime_protocol_invalid: '运行返回了无效事件，请查看原始日志。',
-  runtime_protocol_incomplete: '运行未完成预期的启动或测试流程，请查看原始日志。',
-  runtime_control_invalid: '控制回放格式有误，请检查步长、步骤和方向键值。',
-  runtime_control_limit: '控制回放超出对象样本预算，请减少步骤或场景对象。',
-  runtime_control_mode: '控制回放仅支持有限的无头测试。',
-  runtime_control_unsupported: '当前后端或场景不支持控制回放。',
-  runtime_control_target_missing: '控制程序引用的实例不属于这份构建，请核对实例标识。',
-  runtime_control_trace_invalid: '控制回放返回了无效样本，请查看原始日志。',
-  runtime_control_trace_incomplete: '控制回放未返回完整步骤，请查看原始日志。',
-  runtime_case_invalid: '运行验收格式有误，请检查控制程序和预期检查。',
-  runtime_case_snapshot_mismatch: '冻结项目快照已改变，请刷新并重新选择运行工程。',
-  runtime_case_scene_mismatch: '验收不属于冻结项目的入口场景，请刷新并核对。',
-  runtime_case_limit: '运行验收超出限制，请减少检查或控制步骤。',
-  runtime_case_unsupported: '运行验收仅支持无行为的第 2 版场景与有限无头控制回放。',
-  runtime_case_target_missing: '验收引用的实例不属于当前构建，请核对实例标识。',
-  runtime_case_sample_invalid: '运行验收收到无效样本，请查看原始日志。',
-  runtime_suite_document_conflict: '验收组原文已变化。请重新载入，或另存为新组；当前成员选择已保留。',
-  runtime_suite_scene_conflict: '场景原文已变化。请刷新列表并重新载入验收组；当前成员选择已保留。',
-  runtime_suite_scene_mismatch: '此验收组属于另一个场景。请选择对应场景，或明确作为新组。',
-  runtime_suite_invalid: '验收组格式有误，请核对成员和保存位置。',
-  runtime_suite_limit: '验收组超出 16 份用例、4096 份实例步骤或 1024 条检查的限制。',
-  runtime_suite_member_missing: '验收组成员缺失或无效，请刷新并核对已保存用例。',
-  runtime_suite_dependency_unavailable: '工程来源不可读取，不能载入、保存或启动批量验收。已启动批次继续使用捕获内容。',
-  godot_error: 'Godot 报告了错误，请检查原文位置和日志。',
-  build_cancelled: '任务已取消。', runtime_cancelled: '任务已取消。', build_process_cancelled: '任务已取消。',
-  build_process_timeout: '任务超时，进程已停止。', build_tool_timeout: '查询构建工具版本超时，请检查工具配置。',
-  build_process_failed: '构建或运行失败，请查看原始日志。',
-  world_recovery_required: '工程存在未完成的提交，请先在世界与对象中恢复。',
-};
-const phaseLabels = { snapshot: '正在冻结工程快照…', tool: '正在检查构建工具…', generate: '正在生成产物…',
-  import: '正在导入资源…', 'script-check': '正在检查生成的脚本…', 'cargo-check': '正在编译检查 Rust 行为…', starting: '正在启动任务…',
-  running: '任务正在运行…', cancelling: '正在取消任务…', completed: '任务已结束。' };
-const kindLabels = { plan: '检查计划', build: '构建场景', run: '运行场景', suite: '批量运行验收' };
-const statusLabels = { running: '进行中', succeeded: '已完成', failed: '失败', cancelled: '已取消', timeout: '超时' };
-const capabilityLabels = { build: '构建场景', headlessLogic: '无头逻辑测试', windowPreview: '独立窗口预览', windowCapture: '窗口截图',
-  offscreenRender: '离屏渲染', embeddedViewport: '嵌入式视口', gpuCompute: 'GPU 计算' };
-const toolReasonLabels = { platform_unsupported: errorLabels.build_platform_unsupported, tool_missing: errorLabels.build_tool_required,
-  tool_version: errorLabels.build_tool_version, tool_timeout: errorLabels.build_tool_timeout,
-  tool_failed: '构建工具身份检查失败，请检查宿主工具配置。', tool_output_limit: '工具返回内容超出限制，检查已停止。',
-  tool_cancelled: '工具检查已取消。', tool_changed: '构建工具已变化，请重新检查。' };
 
 export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext = () => ({}), getSceneDraft = async () => null, applySceneDraft = async () => ({ applied: false }), getCompositionSource = async () => null, applyCompositionDraft = async () => ({ applied: false }), applyCompositionBatchDraft = async () => ({ applied: false }), applyCompositionFragmentDraft = async () => ({ applied: false }), applyCompositionPlacementDraft = async () => ({ applied: false }), applyCompositionStructureDraft = async () => ({ applied: false }), applyCompositionPlacementsDraft = async () => ({ applied: false }), applyCompositionGroupsDraft = async () => ({ applied: false }), applyCompositionDefinitionsDraft = async () => ({ applied: false }), openSource = () => false, openAuthorSource = () => false, requestScriptCreation, requestInputMapCreation, getReferences, getAudioTracks, getAnimationClips, setBusy = () => {}, applied = async () => {} } = {}) {
   const button = document.getElementById('projectBuildBtn');
@@ -263,68 +86,12 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     <button id="projectBuildPhysicsCaseRun" type="button" class="doc-btn doc-btn-ghost" data-i18n="运行物理验收" hidden></button>
     <button id="projectBuildCaseRun" type="button" class="doc-btn doc-btn-ghost" data-i18n="运行验收" hidden></button>
     <button id="projectBuildWindow" type="button" class="doc-btn doc-btn-ghost" data-i18n="窗口预览"></button>
+    <button id="projectBuildPlaytest" type="button" class="doc-btn doc-btn-ghost" data-i18n="持续试玩" aria-describedby="projectBuildPlaytestHint" hidden></button>
     <button id="projectBuildCancel" type="button" class="doc-btn doc-btn-ghost" data-i18n="取消任务" hidden></button></div>
-    <details id="projectBuildControlEditor" class="build-control-editor" hidden><summary data-i18n="编辑控制回放"></summary>
-    <p id="projectBuildControlProjectHint" class="build-hint" hidden data-i18n="项目回放仅作用于冻结工程的启动场景，不切换场景，也不使用项目键盘输入映射。"></p>
-    <p class="build-hint" data-i18n="方向键按固定步长逐步回放；仅用于本次无头测试，不写入作品文件。"></p>
-    <div class="build-control-target"><label for="projectBuildControlTarget" data-i18n="输入示例的目标"></label><select id="projectBuildControlTarget"></select>
-    <button id="projectBuildControlExample" type="button" class="doc-btn doc-btn-ghost" data-i18n="生成输入示例"></button></div>
-    <p id="projectBuildControlTargetHint" class="build-hint" hidden data-i18n="实例输入按步骤独立生效；某一步未列出的实例会释放方向键，不延续上一步输入。"></p>
-    <label for="projectBuildControlProgram" data-i18n="控制步骤（JSON）"></label><textarea id="projectBuildControlProgram" spellcheck="false" maxlength="262144" rows="9" aria-describedby="projectBuildControlBudget projectBuildControlError"></textarea>
-    <p id="projectBuildControlBudget" class="build-hint"></p><p id="projectBuildControlError" role="alert" hidden></p></details>
-    <details id="projectBuildPhysicsReplayEditor" class="build-control-editor" hidden><summary data-i18n="编辑物理输入回放"></summary>
-    <p class="build-hint" data-i18n="仅支持单场景的有限物理回放；全局输入共享动作，逐角色输入按实例独立。固定 30 步、每步 1/60 秒，末步释放。作者行为、声音和动画不参与此回放；运行不写入作品，可显式保存文档。完成只表示输入与采样结束，不表示玩法验收通过。"></p>
-    <div id="projectBuildPhysicsDocuments"></div>
-    <div id="projectBuildPhysicsReplayTargets"></div>
-    <button id="projectBuildPhysicsReplayExample" type="button" class="doc-btn doc-btn-ghost" data-i18n="生成物理输入示例"></button>
-    <p id="projectBuildPhysicsTimelineHint" class="build-hint" data-i18n="点击或按空格切换输入；方向键在时间轴中移动。第 30 步固定释放。JSON 不合法时保留原文并停用时间轴。"></p>
-    <div class="build-physics-range" role="group" data-i18n-aria-label="批量编辑输入范围">
-      <label for="projectBuildPhysicsRangeAction" data-i18n="动作"></label><select id="projectBuildPhysicsRangeAction">
-        <option value="left" data-i18n="向左"></option><option value="right" data-i18n="向右"></option><option value="up" data-i18n="向上"></option><option value="down" data-i18n="向下"></option><option value="jump" data-i18n="跳跃"></option></select>
-      <label for="projectBuildPhysicsRangeStart" data-i18n="起始步"></label><input id="projectBuildPhysicsRangeStart" type="number" min="1" max="30" value="1">
-      <label for="projectBuildPhysicsRangeEnd" data-i18n="结束步"></label><input id="projectBuildPhysicsRangeEnd" type="number" min="1" max="30" value="1">
-      <button id="projectBuildPhysicsRangePress" type="button" class="doc-btn doc-btn-ghost" data-i18n="范围内按下"></button><button id="projectBuildPhysicsRangeRelease" type="button" class="doc-btn doc-btn-ghost" data-i18n="范围内释放"></button>
-    </div><p id="projectBuildPhysicsRangeError" role="alert" hidden></p>
-    <div id="projectBuildPhysicsTimeline" class="build-physics-timeline" role="group" data-i18n-aria-label="物理输入时间轴" aria-describedby="projectBuildPhysicsTimelineHint"></div>
-    <p id="projectBuildPhysicsTimelineInvalid" class="build-hint" role="status" hidden data-i18n="请先修正 JSON，时间轴不会覆盖当前文本。"></p>
-    <label for="projectBuildPhysicsReplayProgram" data-i18n="物理输入步骤（JSON）"></label><textarea id="projectBuildPhysicsReplayProgram" spellcheck="false" maxlength="262144" rows="9" aria-describedby="projectBuildPhysicsReplayError"></textarea>
-    <p id="projectBuildPhysicsReplayError" role="alert" hidden></p></details>
-    <p id="projectBuildPhysicsReplayStatus" role="status" aria-live="polite" hidden></p>
-    <details id="projectBuildPhysicsCaseEditor" class="build-control-editor" hidden><summary data-i18n="编辑物理验收"></summary>
-    <p class="build-hint" data-i18n="验收使用独立的输入和预期；碰撞表示该步骤的运动扫掠，不代表着地或触发器。运行结果与验收结果分别显示。"></p>
-    <div id="projectBuildPhysicsCaseDocuments"></div>
-    <button id="projectBuildPhysicsCaseInput" type="button" class="doc-btn doc-btn-ghost" data-i18n="将当前输入复制到验收"></button>
-    <button id="projectBuildPhysicsCaseUseInput" type="button" class="doc-btn doc-btn-ghost" data-i18n="将验收输入载入回放"></button>
-    <button id="projectBuildPhysicsCaseSample" type="button" class="doc-btn doc-btn-ghost" data-i18n="从完整物理回放生成预期"></button>
-    <p class="build-hint" data-i18n="生成会替换验收草稿；生成后请调整容差和预期。"></p>
-    <fieldset class="build-physics-case-fields"><legend data-i18n="添加或替换检查"></legend>
-    <label for="projectBuildPhysicsCaseInstance" data-i18n="角色实例编号"></label><input id="projectBuildPhysicsCaseInstance" type="text" maxlength="36" list="projectBuildPhysicsCaseInstances"><datalist id="projectBuildPhysicsCaseInstances"></datalist>
-    <label for="projectBuildPhysicsCaseStep" data-i18n="检查步骤"></label><input id="projectBuildPhysicsCaseStep" type="number" min="1" max="30" value="30">
-    <label><input id="projectBuildPhysicsCasePosition" type="checkbox"> <span data-i18n="检查位置"></span></label>
-    <label for="projectBuildPhysicsCaseX" data-i18n="预期 X"></label><input id="projectBuildPhysicsCaseX" type="number" step="any" value="0">
-    <label for="projectBuildPhysicsCaseY" data-i18n="预期 Y"></label><input id="projectBuildPhysicsCaseY" type="number" step="any" value="0">
-    <label for="projectBuildPhysicsCaseToleranceX" data-i18n="X 容差"></label><input id="projectBuildPhysicsCaseToleranceX" type="number" min="0" step="any" value="0.01">
-    <label for="projectBuildPhysicsCaseToleranceY" data-i18n="Y 容差"></label><input id="projectBuildPhysicsCaseToleranceY" type="number" min="0" step="any" value="0.01">
-    <label for="projectBuildPhysicsCaseContact" data-i18n="扫掠碰撞"></label><select id="projectBuildPhysicsCaseContact"><option value="none" data-i18n="不检查"></option><option value="yes" data-i18n="有碰撞"></option><option value="no" data-i18n="无碰撞"></option></select>
-    <label for="projectBuildPhysicsCaseBody" data-i18n="碰撞体编号（可选）"></label><input id="projectBuildPhysicsCaseBody" type="text" maxlength="36">
-    <button id="projectBuildPhysicsCaseAdd" type="button" class="doc-btn doc-btn-ghost" data-i18n="应用检查"></button></fieldset>
-    <label for="projectBuildPhysicsCaseProgram" data-i18n="物理验收定义（JSON）"></label><textarea id="projectBuildPhysicsCaseProgram" spellcheck="false" maxlength="262144" rows="9" aria-describedby="projectBuildPhysicsCaseError"></textarea>
-    <p id="projectBuildPhysicsCaseError" role="alert" hidden></p></details>
-    <section id="projectBuildPhysicsCaseResult" class="build-case-result" hidden aria-labelledby="projectBuildPhysicsCaseTitle"><h3 id="projectBuildPhysicsCaseTitle" data-i18n="物理验收结果"></h3>
-    <p id="projectBuildPhysicsCaseSummary" role="status" aria-live="polite"></p><ul id="projectBuildPhysicsCaseChecks"></ul></section>
-    <p id="projectBuildPhysicsCaseSelectionStatus" class="build-hint" role="status" aria-live="polite" hidden></p>
-    <details id="projectBuildCaseEditor" class="build-control-editor" hidden><summary data-i18n="编辑运行验收"></summary>
-    <p id="projectBuildCaseSceneHint" class="build-hint" data-i18n="按实例和步骤检查位置或状态；运行使用冻结构建，保存用例需明确操作。执行完成与验收通过分别显示。"></p>
-    <p id="projectBuildCaseProjectHint" class="build-hint" data-i18n="用例绑定入口场景，可被使用该场景的其他项目复用。运行使用冻结场景；保存校验当前作者场景，两者可能不同。" hidden></p>
-    <div id="projectBuildCaseDocuments"></div>
-    <button id="projectBuildCaseGenerate" type="button" class="doc-btn doc-btn-ghost" data-i18n="从完整控制采样生成验收"></button>
-    <p id="projectBuildCaseHint" class="build-hint" data-i18n="可以粘贴验收 JSON，或先完成一次控制回放，再明确生成最后一步的预期检查。生成会替换当前验收文本。"></p>
-    <label for="projectBuildCaseProgram" data-i18n="验收定义（JSON）"></label><textarea id="projectBuildCaseProgram" spellcheck="false" maxlength="262144" rows="9" aria-describedby="projectBuildCaseHint projectBuildCaseError"></textarea>
-    <p id="projectBuildCaseError" role="alert" hidden></p></details>
-    <div id="projectBuildSuites"></div>
-    <div id="projectBuildCaseReport"></div>
-    <section id="projectBuildCaseResult" class="build-case-result" hidden aria-labelledby="projectBuildCaseTitle"><h3 id="projectBuildCaseTitle" data-i18n="运行验收结果"></h3>
-    <p id="projectBuildCaseSummary" role="status" aria-live="polite"></p><ul id="projectBuildCaseChecks"></ul></section>
+    <p id="projectBuildPlaytestHint" class="build-hint" hidden></p>
+${playtestMarkup}
+${progressMarkup}
+${runInputMarkup}
     <p id="projectBuildStatus" role="status" aria-live="polite"></p><p id="projectBuildPauseStatus" class="build-hint" role="status" aria-live="polite" hidden></p><p id="projectBuildError" role="alert" hidden></p>
     <div id="projectBuildBackendProjects"></div>
     <section id="projectBuildPlanSummary" class="build-summary" hidden aria-labelledby="projectBuildPlanTitle"><h3 id="projectBuildPlanTitle" data-i18n="构建计划"></h3><p id="projectBuildPlanCounts"></p><p id="projectBuildBehaviorCounts" hidden></p><p id="projectBuildSnapshot" class="build-monospace"></p></section>
@@ -353,464 +120,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     <p id="projectBuildOutputStatus" class="build-hint" role="status" aria-live="polite" hidden></p><button id="projectBuildOutputMore" type="button" class="doc-btn doc-btn-ghost" hidden></button><details id="projectBuildRaw"><summary data-i18n="原始细节与日志"></summary><pre id="projectBuildLogs" tabindex="0" aria-describedby="projectBuildLogRetention projectBuildEventRetention"></pre></details></div></section>`;
   document.body.append(dialog);
   const el = id => dialog.querySelector(`#${id}`);
-  const released = () => ({ left: false, right: false, up: false, down: false });
-  const defaultControlProgram = () => ({ format: 'viento-runtime-control', schemaVersion: 1, fixedDelta: 0.25,
-    steps: [{ ...released(), right: true }, released(), { ...released(), left: true }, released()] });
-  el('projectBuildControlProgram').value = JSON.stringify(defaultControlProgram(), null, 2);
-  const defaultPhysicsReplay = () => ({ format: 'viento-physics2d-input-replay', schemaVersion: 1, fixedDelta: 1 / 60,
-    steps: Array.from({ length: 30 }, (_, index) => ({ left: false, right: index < 18, up: false, down: false, jump: index === 6 })) });
-  el('projectBuildPhysicsReplayProgram').value = JSON.stringify(defaultPhysicsReplay(), null, 2);
-  let physicsReplayError = '', physicsDocuments = null;
-  let physicsCaseError = '', physicsCaseDocuments = null, physicsCaseSelectionRevision = 0;
-  const physicsTargets = setupPhysicsReplayTargets({ container: el('projectBuildPhysicsReplayTargets'), getProgram: readPhysicsReplay,
-    onSelect: () => renderPhysicsReplay(),
-    onConvert: ids => {
-      if (!mayStart('run', 'headless') || !hasPhysicsReplayCapability() || !physicsReplayBuildSupported()) return;
-      if (physicsDocuments && !physicsDocuments.confirmReplace()) return;
-      let program; try { program = convertProjectPhysics2DInputReplayToInstances(readPhysicsReplay(), ids); } catch { return; }
-      el('projectBuildPhysicsReplayProgram').value = JSON.stringify(program, null, 2);
-      physicsCaseSelectionRevision++; physicsDocuments?.changed(); physicsReplayError = ''; renderPhysicsReplay(); renderPhysicsCase();
-    },
-  });
-  // Construct once: polling and language changes must not replace the focused cell.
-  const physicsTimeline = el('projectBuildPhysicsTimeline');
-  const physicsActionLabels = { left: '向左', right: '向右', up: '向上', down: '向下', jump: '跳跃' };
-  const physicsTimelineCells = [];
-  let physicsTimelineFocus = 0;
-  for (const action of PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS) {
-    const row = document.createElement('div'); row.className = 'build-physics-timeline-row';
-    const label = document.createElement('span'); label.className = 'build-physics-timeline-label'; row.append(label);
-    const cells = [];
-    for (let step = 0; step < 30; step++) {
-      const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'build-physics-timeline-cell';
-      cell.dataset.action = action; cell.dataset.step = String(step); cell.textContent = String(step + 1);
-      cell.addEventListener('click', () => {
-        if (step === 29) return;
-        let program; try { program = readPhysicsReplay(); } catch { return; }
-        if (!physicsTargets.canEdit(program)) return;
-        const updated = setProjectPhysics2DInputReplayRange(program, action, step, step, !physicsTargets.stepInput(program, step)[action], physicsTargets.selectedInstance(program));
-        el('projectBuildPhysicsReplayProgram').value = JSON.stringify(updated, null, 2);
-        physicsReplayError = ''; physicsCaseSelectionRevision++; physicsDocuments?.changed(); renderPhysicsReplay(); renderPhysicsCase();
-      });
-      cell.addEventListener('focus', () => { physicsTimelineFocus = PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS.indexOf(action) * 30 + step; });
-      cell.addEventListener('keydown', event => {
-        let index = physicsTimelineFocus;
-        if (event.key === 'ArrowLeft') index = Math.max(index - 1, Math.floor(index / 30) * 30);
-        else if (event.key === 'ArrowRight') index = Math.min(index + 1, Math.floor(index / 30) * 30 + 29);
-        else if (event.key === 'ArrowUp') index = Math.max(index - 30, index % 30);
-        else if (event.key === 'ArrowDown') index = Math.min(index + 30, 120 + index % 30);
-        else if (event.key === 'Home') index = Math.floor(index / 30) * 30;
-        else if (event.key === 'End') index = Math.floor(index / 30) * 30 + 29;
-        else return;
-        event.preventDefault(); physicsTimelineFocus = index; renderPhysicsTimeline();
-        const target = physicsTimelineCells[Math.floor(index / 30)].cells[index % 30];
-        target.focus(); target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      });
-      row.append(cell); cells.push(cell);
-    }
-    physicsTimeline.append(row); physicsTimelineCells.push({ label, cells, action });
-  }
-  window.addEventListener('resize', () => {
-    if (dialog.open && physicsTimeline.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
-  function renderPhysicsTimeline() {
-    let program = null; try { program = readPhysicsReplay(); } catch { /* Retain invalid JSON verbatim. */ }
-    el('projectBuildPhysicsTimelineInvalid').hidden = Boolean(program);
-    if (!el('projectBuildPhysicsRangeError').hidden) el('projectBuildPhysicsRangeError').textContent = t('请输入有效的 1–30 步范围；按下范围不能包含第 30 步。');
-    el('projectBuildPhysicsRangePress').disabled = !physicsTargets.canEdit(program); el('projectBuildPhysicsRangeRelease').disabled = !physicsTargets.canEdit(program);
-    physicsTimelineCells.forEach(({ label, cells, action }, row) => {
-      label.textContent = t(physicsActionLabels[action]);
-      cells.forEach((cell, step) => {
-        const pressed = Boolean(physicsTargets.stepInput(program, step)[action]);
-        cell.disabled = !physicsTargets.canEdit(program);
-        cell.tabIndex = row * 30 + step === physicsTimelineFocus ? 0 : -1;
-        cell.setAttribute('aria-pressed', String(pressed));
-        cell.setAttribute('aria-disabled', String(step === 29));
-        cell.setAttribute('aria-label', t('第 {0} 步：{1}，{2}', step + 1, t(physicsActionLabels[action]), t(step === 29 ? '固定释放' : pressed ? '按下' : '释放')));
-      });
-    });
-  }
-  const hasPhysicsReplayCapability = () => projectTarget() && data?.backend?.id === 'org.viento.godot4'
-    && Boolean(data?.backend?.capabilities?.includes('physics.observe2d') && supportsExecution('headlessLogic')
-      && matchedBuild()?.physicsReplayAvailable === true);
-  const physicsReplayBuildSupported = () => matchedBuild()?.targetKind === 'project' && matchedBuild()?.sceneCount === 1;
-  function readPhysicsReplay() {
-    let value;
-    try { value = JSON.parse(el('projectBuildPhysicsReplayProgram').value); }
-    catch { throw Object.assign(new Error('Invalid physics replay JSON.'), { errorCode: 'runtime_physics2d_input_json' }); }
-    return validateProjectPhysics2DInputReplay(value);
-  }
-  function renderPhysicsReplay() {
-    const supported = hasPhysicsReplayCapability();
-    el('projectBuildPhysicsReplay').hidden = !supported;
-    el('projectBuildPhysicsReplayEditor').hidden = !supported;
-    el('projectBuildPhysicsReplay').disabled = !supported || !physicsReplayBuildSupported() || !mayStart('run', 'headless') || Boolean(physicsDocuments && !physicsDocuments.runAllowed());
-    el('projectBuildPhysicsReplayExample').disabled = !supported || !physicsReplayBuildSupported() || !mayStart('run', 'headless');
-    const ownedBuild = matchedBuild();
-    physicsTargets.setState({ visible: supported, supported: supported && ownedBuild?.physicsReplayInstancesAvailable === true
-      && data?.backend?.capabilities?.includes('physics.input-replay-instances2d'), targets: ownedBuild?.physicsReplayTargets,
-      editable: supported && available && dialog.open && activeTab === 'build', owner: `${data?.backend?.id}:${ownedBuild?.id}:${ownedBuild?.snapshotId}` });
-    renderPhysicsTimeline();
-    physicsDocuments?.render();
-    el('projectBuildPhysicsReplayError').hidden = !physicsReplayError;
-    el('projectBuildPhysicsReplayError').textContent = physicsReplayError ? t(physicsReplayError) : '';
-    const status = el('projectBuildPhysicsReplayStatus');
-    const job = physicsReplayJob(), replay = job?.physicsControl;
-    status.hidden = true; status.textContent = '';
-    if (!supported || !job
-      || !replay || typeof replay !== 'object' || Array.isArray(replay)
-      || Object.keys(replay).length !== 3 || !['program', 'sha256', 'complete'].every(key => Object.hasOwn(replay, key))
-      || typeof replay.complete !== 'boolean' || !/^sha256:[a-f0-9]{64}$/.test(replay.sha256 || '')) return;
-    try { validateProjectPhysics2DInputReplay(replay.program); }
-    catch { return; }
-    const result = job.status === 'running' ? '进行中' : job.status === 'succeeded' && replay.complete ? '已完成' : '未完成';
-    status.textContent = t('物理输入回放：{0} · 30 步 · {1}。完成只表示输入流程与采样结束，不表示玩法验收通过。', t(result), replay.sha256);
-    status.hidden = false;
-  }
-  function physicsCaseRead() {
-    const text = el('projectBuildPhysicsCaseProgram').value;
-    if (new TextEncoder().encode(text).length > 262144) throw new Error('too large');
-    return validateProjectPhysics2DReplayCase(JSON.parse(text));
-  }
-  function physicsReplayJob() {
-    return available && dialog.open && activeTab === 'build' ? buildObservations.physicsReplayJob(buildScope()) : null;
-  }
-  function physicsCaseOwnedJob() {
-    return hasPhysicsReplayCapability() && physicsReplayBuildSupported() ? physicsReplayJob() : null;
-  }
-  function sampledPhysicsCase() {
-    const job = physicsCaseOwnedJob(), build = matchedBuild();
-    if (!job || job.status !== 'succeeded' || job.physicsControl?.complete !== true) return null;
-    try {
-      const program = validateProjectPhysics2DInputReplay(job.physicsControl.program);
-      if (canonicalJson(program) !== canonicalJson(readPhysicsReplay())) return null;
-      const observation = validateProjectPhysics2DObservation(job.physics);
-      if (observation.phase !== 'finished' || observation.limited || observation.assemblyId !== selected) return null;
-      const rows = observation.samples.filter(row => row.stepIndex === 30 && row.sceneId === build.entrySceneId);
-      if (!rows.length || rows.length > 128) return null;
-      return validateProjectPhysics2DReplayCase({ format: 'viento-physics2d-replay-case', schemaVersion: 1, program,
-        checks: rows.map(row => ({ instanceId: row.instanceId, stepIndex: 30,
-          positionAfter: { value: row.positionAfter, tolerance: [0.01, 0.01] } })) });
-    } catch { return null; }
-  }
-  // Acceptance facts and the current drafts are checked again at each click.
-  // The observer receives only a sample identity, never an acceptance verdict.
-  function checkedPhysicsCaseResult() {
-    const job = physicsCaseOwnedJob(), build = matchedBuild(), context = getContext();
-    const verification = job?.physicsVerification;
-    if (!verification || context.dirty || context.creating || context.busy
-      || physicsDocuments && !physicsDocuments.runAllowed() || physicsCaseDocuments && !physicsCaseDocuments.runAllowed()) return null;
-    try {
-      const caseText = el('projectBuildPhysicsCaseProgram').value, inputText = el('projectBuildPhysicsReplayProgram').value;
-      const definition = validateProjectPhysics2DReplayCase(verification.definition);
-      if (canonicalJson(definition) !== canonicalJson(physicsCaseRead()) || canonicalJson(definition.program) !== canonicalJson(readPhysicsReplay())
-        || canonicalJson(definition.program) !== canonicalJson(validateProjectPhysics2DInputReplay(job.physicsControl?.program))
-        || !/^sha256:[a-f0-9]{64}$/.test(verification.sha256 || '') || !/^sha256:[a-f0-9]{64}$/.test(job.physicsControl?.sha256 || '')) return null;
-      const evaluation = verification.evaluation;
-      if (!evaluation || !['passed', 'failed', 'incomplete'].includes(evaluation.status) || !Array.isArray(evaluation.checks)
-        || evaluation.status !== 'incomplete' && (job.status !== 'succeeded' || job.physicsControl?.complete !== true)
-        || evaluation.status === 'incomplete' && evaluation.checks.length !== 0) return null;
-      let observation = null, samples = [];
-      if (evaluation.status !== 'incomplete') {
-        try { observation = validateProjectPhysics2DObservation(job.physics); }
-        catch { return { unlocatable: true }; }
-        if (observation.phase !== 'finished' || observation.limited || observation.assemblyId !== selected) return { unlocatable: true };
-        const checks = [];
-        for (const check of definition.checks) {
-          const matches = observation.samples.filter(row => row.visitIndex === 1 && row.sceneId === build.entrySceneId
-            && row.instanceId === check.instanceId && row.stepIndex === check.stepIndex);
-          if (matches.length !== 1) return { unlocatable: true };
-          const sample = matches[0]; samples.push(sample);
-          const result = { instanceId: check.instanceId, stepIndex: check.stepIndex, passed: true };
-          if (check.positionAfter) {
-            const expected = check.positionAfter.value, tolerance = check.positionAfter.tolerance, actual = sample.positionAfter;
-            const passed = actual.every((value, axis) => Math.abs(value - expected[axis]) <= tolerance[axis]);
-            result.positionAfter = { expected, tolerance, actual, passed }; result.passed &&= passed;
-          }
-          if (check.contact) {
-            const actual = check.contact.bodyId ? sample.contacts.some(item => item.collider?.bodyId === check.contact.bodyId) : sample.contacts.length > 0;
-            const passed = actual === check.contact.exists;
-            result.contact = { ...check.contact, actual, passed }; result.passed &&= passed;
-          }
-          checks.push(result);
-        }
-        if (canonicalJson(evaluation) !== canonicalJson({ status: checks.every(check => check.passed) ? 'passed' : 'failed', checks })) return null;
-      }
-      const observed = observation ? physicsObservation() : null;
-      const owner = JSON.stringify([dialogSession, acceptedBackend, selected, job.id, build.id, build.snapshotId,
-        context.path || '', context.sceneDraftToken || '', physicsCaseSelectionRevision, caseText, inputText, verification.sha256, job.physicsControl.sha256,
-        observed?.sessionOwner || '', observed?.owner || '', evaluation, samples]);
-      return { job, build, definition, evaluation, samples, observed, owner };
-    } catch { return null; }
-  }
-  let physicsCaseRowsOwner = '', physicsCaseRowsEpoch = 0, physicsCaseRows = [];
-  function clearPhysicsCaseRows() {
-    if (physicsCaseRowsOwner || physicsCaseRows.length) physicsCaseRowsEpoch++;
-    physicsCaseRowsOwner = ''; physicsCaseRows = [];
-    if (el('projectBuildPhysicsCaseChecks').children.length) el('projectBuildPhysicsCaseChecks').replaceChildren();
-  }
-  const physicsCaseSelectionAllowed = () => !checkingTool() && !physicsDocuments?.isBusy()
-    && !physicsCaseDocuments?.isBusy() && !caseDocuments?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy();
-  function renderPhysicsCase() {
-    const supported = hasPhysicsReplayCapability() && physicsReplayBuildSupported();
-    physicsCaseDocuments?.render();
-    el('projectBuildPhysicsCaseEditor').hidden = !supported;
-    el('projectBuildPhysicsCaseRun').hidden = !supported;
-    el('projectBuildPhysicsCaseRun').disabled = !supported || !mayStart('run', 'headless') || Boolean(physicsCaseDocuments && !physicsCaseDocuments.runAllowed());
-    el('projectBuildPhysicsCaseSample').disabled = !supported || !mayStart('run', 'headless') || !sampledPhysicsCase();
-    el('projectBuildPhysicsCaseError').hidden = !physicsCaseError;
-    el('projectBuildPhysicsCaseError').textContent = physicsCaseError ? t(physicsCaseError) : '';
-    const list = el('projectBuildPhysicsCaseChecks'), result = el('projectBuildPhysicsCaseResult');
-    const status = el('projectBuildPhysicsCaseSelectionStatus'); status.hidden = true; status.textContent = '';
-    result.hidden = true;
-    const targets = el('projectBuildPhysicsCaseInstances'); targets.replaceChildren();
-    const sampled = sampledPhysicsCase();
-    for (const check of sampled?.checks || []) {
-      const option = document.createElement('option'); option.value = check.instanceId; targets.append(option);
-    }
-    const checked = checkedPhysicsCaseResult();
-    if (!checked || checked.unlocatable) {
-      clearPhysicsCaseRows();
-      if (checked?.unlocatable) { status.hidden = false; status.textContent = t('物理样本不可定位：验收未完成或记录不完整。'); }
-      return;
-    }
-    const { evaluation, samples, observed } = checked;
-    if (physicsCaseRowsOwner !== checked.owner) {
-      clearPhysicsCaseRows(); physicsCaseRowsOwner = checked.owner;
-      const epoch = physicsCaseRowsEpoch;
-      physicsCaseRows = evaluation.checks.map((check, index) => {
-        const item = node('li', '', 'build-case-check'), label = node('p'); item.append(label);
-        item.dataset.instanceId = check.instanceId; item.dataset.stepIndex = String(check.stepIndex); item.dataset.passed = String(check.passed);
-        const position = check.positionAfter ? node('p', '', 'build-monospace') : null;
-        const contact = check.contact ? node('p', '', 'build-monospace') : null;
-        if (position) item.append(position); if (contact) item.append(contact);
-        let button = null;
-        const sample = samples[index];
-        if (sample && observed && typeof physicsObserver.selectSample === 'function') {
-          button = node('button', '', 'doc-btn doc-btn-ghost build-physics-case-sample'); button.type = 'button'; item.append(button);
-          const owner = checked.owner;
-          const request = { sessionOwner: observed.sessionOwner, navigationOwner: observed.owner,
-            backendId: checked.job.backendId, jobId: checked.job.id, buildId: checked.build.id, snapshotId: checked.build.snapshotId,
-            assemblyId: selected, visitIndex: sample.visitIndex, sceneId: sample.sceneId,
-            instanceId: sample.instanceId, stepIndex: sample.stepIndex, sequence: sample.sequence };
-          button.addEventListener('click', () => {
-            // Detached buttons and a previous context never regain authority,
-            // even if a later draft or task returns to identical bytes (ABA).
-            if (epoch !== physicsCaseRowsEpoch || !list.contains(button) || !physicsCaseSelectionAllowed()) return;
-            const current = checkedPhysicsCaseResult();
-            if (!current || current.unlocatable || current.owner !== owner || physicsCaseRowsOwner !== owner) {
-              clearPhysicsCaseRows();
-              if (dialog.open) { status.hidden = false; status.textContent = t('当前物理样本已变化，请刷新验收结果后重试。'); }
-              return;
-            }
-            if (epoch !== physicsCaseRowsEpoch || !list.contains(button)) return;
-            if (physicsObserver.selectSample(request) !== true) {
-              status.hidden = false; status.textContent = t('当前物理样本已变化，请刷新验收结果后重试。');
-            }
-          });
-        }
-        list.append(item); return { check, item, label, position, contact, button };
-      });
-    }
-    el('projectBuildPhysicsCaseSummary').textContent = t({ passed: '物理验收通过', failed: '物理验收未通过', incomplete: '物理验收未完成' }[evaluation.status]);
-    for (const row of physicsCaseRows) {
-      const { check } = row;
-      row.label.textContent = t('实例 {0} · 第 {1} 步 · {2}', check.instanceId, check.stepIndex, t(check.passed ? '检查通过' : '检查未通过'));
-      if (row.position) row.position.textContent = t('位置：预期 {0} ± {1}，实际 {2} · {3}',
-        JSON.stringify(check.positionAfter.expected), JSON.stringify(check.positionAfter.tolerance), JSON.stringify(check.positionAfter.actual),
-        t(check.positionAfter.passed ? '检查通过' : '检查未通过'));
-      if (row.contact) row.contact.textContent = t('扫掠碰撞（{0}）：预期 {1}，实际 {2} · {3}', check.contact.bodyId || t('任意碰撞体'),
-        t(check.contact.exists ? '有碰撞' : '无碰撞'), t(check.contact.actual ? '有碰撞' : '无碰撞'), t(check.contact.passed ? '检查通过' : '检查未通过'));
-      if (row.button) { row.button.textContent = t('查看本步物理样本'); row.button.disabled = !physicsCaseSelectionAllowed(); }
-    }
-    if (evaluation.status === 'incomplete' || physicsCaseRows.some(row => !row.button)) {
-      status.hidden = false; status.textContent = t('物理样本不可定位：验收未完成或记录不完整。');
-    }
-    result.hidden = false;
-  }
-  let controlError = '', controlTarget = '', controlTargetOwner = '';
-  const hasProjectControl = () => {
-    const build = matchedBuild(), source = build?.controlSourcePath;
-    return Boolean(data?.backend?.capabilities?.includes('project.control-replay') && build?.controlReplayAvailable === true
-      && build.controlSceneId === build.entrySceneId && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(build.controlSceneId || '')
-      && typeof source === 'string' && source.length > 0 && source.length <= 4096
-      && !/[\\\0]/.test(source) && !source.startsWith('/') && !/^[A-Za-z]:\//.test(source)
-      && !source.split('/').includes('..') && source.split('/').some(part => part && part !== '.')
-      && !source.split('/').filter(part => part && part !== '.').join('/').startsWith('.')
-      && Number.isSafeInteger(build.controlActorCount) && build.controlActorCount >= 1 && build.controlActorCount <= 128
-      && [1, 2].includes(build.controlPlanSchemaVersion));
-  };
-  const hasControlCapability = () => Boolean(data?.backend?.capabilities?.includes('runtime.control-replay')
-    && supportsExecution('headlessLogic') && (!projectTarget() || hasProjectControl()));
-  const controlPlanVersion = () => projectTarget() ? matchedBuild()?.controlPlanSchemaVersion : matchedBuild()?.planSchemaVersion;
-  const controlActorCount = () => projectTarget() ? matchedBuild()?.controlActorCount : matchedBuild()?.actorCount;
-  const hasInstanceControlCapability = () => hasControlCapability()
-    && Boolean(data?.backend?.capabilities?.includes('runtime.control-replay.instances'));
-  function instanceControlTargets(requireInstanceCapability = true) {
-    const build = matchedBuild();
-    if (!(requireInstanceCapability ? hasInstanceControlCapability() : hasControlCapability()) || controlPlanVersion() !== 2 || !Array.isArray(build.controlTargets)
-      || build.controlTargets.length < 1 || build.controlTargets.length > 128
-      || Number.isSafeInteger(controlActorCount()) && build.controlTargets.length !== controlActorCount()) return [];
-    const seen = new Set(), targets = [];
-    const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-    for (const target of build.controlTargets) {
-      if (!target || typeof target !== 'object' || Array.isArray(target) || !uuid(target.instanceId) || !uuid(target.objectId)
-        || typeof target.name !== 'string' || seen.has(target.instanceId)) return [];
-      seen.add(target.instanceId); targets.push(target);
-    }
-    return targets;
-  }
-  const controlSceneSupported = () => {
-    const version = controlPlanVersion();
-    if (projectTarget()) return matchedBuild()?.controlReplayAvailable === true && [1, 2].includes(version);
-    return version === undefined ? !(planScene === selected && Number.isSafeInteger(plan?.behaviorBindingCount)) : [1, 2].includes(version);
-  };
-  function readControlProgram() {
-    let input;
-    try { input = JSON.parse(el('projectBuildControlProgram').value); }
-    catch { throw Object.assign(new Error('Invalid control JSON.'), { errorCode: 'runtime_control_json' }); }
-    const program = validateSceneControlProgram(input);
-    if (program.schemaVersion === 2) {
-      const targets = instanceControlTargets();
-      if (!targets.length) throw Object.assign(new Error('Instance replay is not supported by this frozen build.'), { errorCode: 'runtime_control_unsupported' });
-      validateSceneControlPlan({ format: 'viento-build-plan', kind: 'scene2d', schemaVersion: 2,
-        scene: { objectId: projectTarget() ? matchedBuild()?.controlSceneId : selected,
-          sourcePath: projectTarget() ? matchedBuild()?.controlSourcePath : selectedScene()?.sourcePath },
-        actors: targets.map(target => ({ instanceId: target.instanceId, objectId: target.objectId })) }, program);
-    }
-    const actorCount = controlActorCount() ?? (!projectTarget() && planScene === selected ? plan?.actorCount : undefined);
-    if (Number.isSafeInteger(actorCount) && actorCount * program.steps.length > 1024) {
-      throw Object.assign(new Error('Control sample budget exceeded.'), { errorCode: 'runtime_control_limit' });
-    }
-    return program;
-  }
-  function renderControlProgram() {
-    const supported = hasControlCapability();
-    el('projectBuildControl').hidden = !supported;
-    el('projectBuildControl').disabled = !mayStart('run', 'headless') || !supported || !controlSceneSupported();
-    el('projectBuildControlEditor').hidden = !supported;
-    el('projectBuildControlProjectHint').hidden = !supported || !projectTarget();
-    const build = matchedBuild(), targets = instanceControlTargets(), targetPicker = el('projectBuildControlTarget');
-    const owner = build ? JSON.stringify([acceptedBackend, build.id, build.snapshotId, selected]) : '';
-    if (controlTargetOwner !== owner) { controlTargetOwner = owner; controlTarget = ''; }
-    if (controlTarget && !targets.some(target => target.instanceId === controlTarget)) controlTarget = '';
-    const signature = JSON.stringify([owner, targets, t('全部方向键实例（全局）')]);
-    if (targetPicker.dataset.targets !== signature) {
-      targetPicker.replaceChildren();
-      const global = node('option', t('全部方向键实例（全局）')); global.value = ''; targetPicker.append(global);
-      for (const target of targets) {
-        const name = target.name.slice(0, 160);
-        const option = node('option', `${target.instanceId.slice(-8)} · ${name}`);
-        option.value = target.instanceId; option.title = `${name} · ${target.instanceId}`; targetPicker.append(option);
-      }
-      targetPicker.dataset.targets = signature;
-    }
-    targetPicker.value = controlTarget;
-    targetPicker.disabled = !mayStart('run', 'headless') || !controlSceneSupported();
-    el('projectBuildControlExample').disabled = !mayStart('run', 'headless') || !controlSceneSupported()
-      || Boolean(controlTarget && !targets.some(target => target.instanceId === controlTarget));
-    let instanceProgram = Boolean(controlTarget);
-    try { instanceProgram ||= JSON.parse(el('projectBuildControlProgram').value)?.schemaVersion === 2; } catch { /* Local partial JSON is retained. */ }
-    el('projectBuildControlTargetHint').hidden = !instanceProgram;
-    let budget = t('步长大于 0 且不超过 0.25 秒；1–64 步，总时长不超过 8 秒，最后一步释放全部方向键。每次最多 1024 个对象样本。');
-    try {
-      const program = readControlProgram();
-      budget = t('{0} 步 · 每步 {1} 秒 · 共 {2} 秒', program.steps.length, program.fixedDelta,
-        Number((program.steps.length * program.fixedDelta).toFixed(6)));
-    } catch { /* Keep local input and its selection intact while polling. */ }
-    el('projectBuildControlBudget').textContent = budget;
-    el('projectBuildControlError').hidden = !controlError;
-    el('projectBuildControlError').textContent = controlError ? t(controlError) : '';
-  }
-  let caseError = '', caseDocuments = null, caseSuites = null, caseReport = null, backendProjects = null, delivery = null;
-  // Temporary project cases must never inherit or overwrite a saved scene case.
-  const caseDrafts = new Map();
-  let caseDraftOwner = null;
-  const runtimeCaseOwner = () => projectTarget() ? JSON.stringify(['project', acceptedBackend, selected, matchedBuild()?.id || '',
-    matchedBuild()?.snapshotId || '', matchedBuild()?.controlSceneId || '']) : 'scene';
-  function selectCaseDraft() {
-    const owner = runtimeCaseOwner();
-    if (owner === caseDraftOwner) return;
-    const input = el('projectBuildCaseProgram');
-    if (caseDraftOwner !== null) caseDrafts.set(caseDraftOwner, { text: input.value, start: input.selectionStart, end: input.selectionEnd });
-    const draft = caseDrafts.get(owner);
-    input.value = draft?.text || '';
-    if (draft) { input.selectionStart = draft.start; input.selectionEnd = draft.end; }
-    caseDraftOwner = owner; caseError = '';
-  }
-  function runtimeCasePlan() {
-    if (projectTarget() && (matchedBuild()?.planSchemaVersion !== 1
-      || !data?.backend?.capabilities?.includes('project.runtime-case'))) return null;
-    const targets = instanceControlTargets(false);
-    return targets.length ? { format: 'viento-build-plan', kind: 'scene2d', schemaVersion: 2,
-      scene: { objectId: projectTarget() ? matchedBuild()?.controlSceneId : selected,
-        sourcePath: projectTarget() ? matchedBuild()?.controlSourcePath : selectedScene()?.sourcePath },
-      actors: targets.map(({ instanceId, objectId }) => ({ instanceId, objectId })) } : null;
-  }
-  function readRuntimeCase() {
-    const text = el('projectBuildCaseProgram').value;
-    if (new TextEncoder().encode(text).length > 262144) throw Object.assign(new Error('Runtime case input is too large.'), { errorCode: 'runtime_case_limit' });
-    let value;
-    try { value = JSON.parse(text); }
-    catch { throw Object.assign(new Error('Invalid verification JSON.'), { errorCode: 'runtime_case_json' }); }
-    const definition = validateRuntimeCase(value), frozenPlan = runtimeCasePlan();
-    if (!frozenPlan || definition.program.schemaVersion === 2 && !hasInstanceControlCapability()) {
-      throw Object.assign(new Error('Runtime verification is not supported by this build.'), { errorCode: 'runtime_case_unsupported' });
-    }
-    return validateRuntimeCasePlan(frozenPlan, definition);
-  }
-  function sampledRuntimeCase() {
-    const job = data?.job, build = matchedBuild(), frozenPlan = runtimeCasePlan();
-    if (!frozenPlan || job?.kind !== 'run' || job.status !== 'succeeded' || job.buildId !== build?.id
-      || job.backendId !== data?.backend?.id || job.snapshotId !== build.snapshotId || job.runtime?.phase !== 'finished'
-      || !Array.isArray(job.control?.samples)) return null;
-    try {
-      const program = validateSceneControlProgram(job.control.program), samples = job.control.samples;
-      if (samples.length !== program.steps.length) return null;
-      const last = samples.at(-1);
-      const definition = validateRuntimeCasePlan(frozenPlan, { format: 'viento-runtime-case', schemaVersion: 1, program,
-        checks: last.actors.map(actor => ({ instanceId: actor.instanceId, stepIndex: last.stepIndex,
-          position: { value: actor.position, tolerance: 0.0001 }, state: actor.state })) });
-      return evaluateRuntimeCase(frozenPlan, definition, samples, { complete: true }).status === 'passed' ? definition : null;
-    } catch { return null; }
-  }
-  function renderRuntimeCase() {
-    selectCaseDraft();
-    const supported = Boolean(runtimeCasePlan()), permitted = mayStart('run', 'headless') && supported;
-    const project = projectTarget(), projectSupported = project && hasControlCapability()
-      && matchedBuild()?.planSchemaVersion === 1 && data?.backend?.capabilities?.includes('project.runtime-case');
-    el('projectBuildCaseRun').hidden = !hasControlCapability() || project && !projectSupported;
-    el('projectBuildCaseRun').disabled = !permitted || Boolean(caseDocuments && !caseDocuments.runAllowed());
-    el('projectBuildCaseEditor').hidden = !selectedScene() || project && !projectSupported;
-    el('projectBuildCaseSceneHint').hidden = project;
-    el('projectBuildCaseProjectHint').hidden = !project;
-    el('projectBuildCaseDocuments').hidden = project && !projectSupported;
-    el('projectBuildCaseGenerate').disabled = !permitted || !sampledRuntimeCase();
-    el('projectBuildCaseError').hidden = !caseError;
-    el('projectBuildCaseError').textContent = caseError ? t(caseError) : '';
-    const job = data?.job, verification = job?.verification, list = el('projectBuildCaseChecks');
-    list.replaceChildren();
-    el('projectBuildCaseResult').hidden = job?.kind !== 'run' || !verification || job.buildId !== matchedBuild()?.id || job.snapshotId !== matchedBuild()?.snapshotId || job.backendId !== data?.backend?.id;
-    if (el('projectBuildCaseResult').hidden) return;
-    try {
-      const definition = validateRuntimeCasePlan(runtimeCasePlan(), verification.definition);
-      if (canonicalJson(validateSceneControlProgram(job.control?.program)) !== canonicalJson(definition.program)) throw new Error('Verification program mismatch.');
-      const evaluation = evaluateRuntimeCase(runtimeCasePlan(), definition, job.control?.samples || [],
-        { complete: job.status === 'succeeded' && verification.evaluation?.complete === true });
-      if (canonicalJson(evaluation) !== canonicalJson(verification.evaluation)) throw new Error('Invalid verification result.');
-      const statuses = { passed: '验收通过', failed: '验收未通过', incomplete: '验收未完成' };
-      el('projectBuildCaseSummary').textContent = t('{0} · 通过 {1} · 未通过 {2} · 无样本 {3}',
-        t(statuses[evaluation.status]), evaluation.passedChecks, evaluation.failedChecks, evaluation.unavailableChecks);
-      for (const check of evaluation.checks) {
-        const item = node('li', '', 'build-case-check');
-        item.append(node('p', t('实例 {0} · 第 {1} 步 · {2}', check.instanceId, check.stepIndex + 1,
-          t({ passed: '检查通过', failed: '检查未通过', unavailable: '缺少有效样本' }[check.status]))));
-        item.append(node('p', t('预期：{0}', JSON.stringify(check.expected)), 'build-monospace'));
-        item.append(node('p', check.actual ? t('实际：{0}', JSON.stringify(check.actual)) : t('缺少有效样本'), 'build-monospace'));
-        list.append(item);
-      }
-    } catch { el('projectBuildCaseSummary').textContent = t('验收结果不可读取，请刷新状态。'); }
-  }
+  let inputs, caseSuites, caseReport, backendProjects, delivery;
   let animationCreationSupported = false;
   let physics2DCreationSupported = false;
   let camera2DSupported = false;
@@ -973,7 +283,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   const catalogUnavailable = () => data?.catalogDiagnostic?.code === 'build_catalog_unavailable';
   const checkingTool = () => toolCheckBusy || data?.toolStatus?.status === 'checking';
   const mayCheckTool = () => !reviews.active && activeTab === 'build' && available && data?.supported && Boolean(data?.toolStatus)
-    && !requestBusy && !running() && !checkingTool() && !caseDocuments?.isBusy() && !physicsDocuments?.isBusy() && !physicsCaseDocuments?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy();
+    && !requestBusy && !running() && !checkingTool() && !inputs?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy();
   const ready = () => {
     const context = getContext();
     return !reviews.active && available && data?.supported && context.editable && !context.dirty && !context.creating && !context.busy;
@@ -1410,11 +720,26 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       if (source && !source.disabled) source.focus();
     }
   }
-  const mayStart = (action, mode) => activeTab === 'build' && !errorMessage && !requestBusy && !running() && !checkingTool() && !caseDocuments?.isBusy() && !physicsDocuments?.isBusy() && !physicsCaseDocuments?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy() && ready() && Boolean(selectedScene())
+  const supportsPlaytest = () => projectTarget() && data?.playtest?.timeoutMs > 0 && supportsExecution('windowPreview');
+  const mayStart = (action, mode) => activeTab === 'build' && !errorMessage && !requestBusy && !running() && !checkingTool() && !inputs?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy() && ready() && Boolean(selectedScene())
     && (action === 'run' || liveScene())
     && (action === 'plan' || data.available && backendUnchanged() && (action === 'build'
       ? supportsExecution('build') && planBackend === acceptedBackend && planScene === selected && Boolean(plan)
-      : action === 'run' && supportsExecution(mode === 'headless' ? 'headlessLogic' : mode === 'window' ? 'windowPreview' : '') && Boolean(matchedBuild())));
+      : action === 'run' && (mode === 'playtest' ? supportsPlaytest() && matchedBuild()?.targetKind === 'project'
+        : supportsExecution(mode === 'headless' ? 'headlessLogic' : mode === 'window' ? 'windowPreview' : '') && Boolean(matchedBuild()))));
+  const progressPreview = setupProjectProgressPreview(el, {
+    context: () => {
+      const build = matchedBuild();
+      if (!available || !dialog.open || reviews.active || activeTab !== 'build' || data?.progressPreview !== true
+        || !projectTarget() || build?.targetKind !== 'project' || !supportsExecution('windowPreview')) return null;
+      return { session: dialogSession, build, canStart: mayStart('run', 'window'), job: data.job,
+        invalidated: invalidatedRuntimeJobs.has(data.job?.id) };
+    },
+    review: async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }, 15000, t('审查试玩存档'))).payload,
+    run: body => dispatchTask(body),
+  });
   const diagnosticLabel = code => errorLabels[code] || (typeof code === 'string' && /^(?:build_|runtime_)?behavior_/.test(code)
     ? '行为绑定或脚本有误，请检查标出的位置和原始日志。' : '构建请求未完成，请刷新状态核对结果。');
   const friendly = code => t(diagnosticLabel(code));
@@ -1567,15 +892,17 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     el('projectBuildCreateBehavior').hidden = projectTarget() || activeTab === 'preview' || !behaviorCreationSupported;
     el('projectBuildCreateBehavior').disabled = requestBusy || running() || !ready() || !liveScene();
     // Select the draft and its document owner before computing busy/run guards.
-    selectCaseDraft(); caseDocuments?.render();
+  inputs.selectDraft();
     el('projectBuildPlan').disabled = !mayStart('plan');
     el('projectBuildGenerate').textContent = t(projectTarget() ? '构建项目' : '构建场景');
     el('projectBuildGenerate').disabled = !mayStart('build');
+    progressPreview.render();
+    renderProjectPlaytest(el, {
+      enabled: supportsPlaytest(), canStart: mayStart('run', 'playtest'), timeoutMs: data?.playtest?.timeoutMs,
+      current: buildObservations.matchedPlaytest(buildScope()),
+    });
     el('projectBuildHeadless').disabled = !mayStart('run', 'headless'); el('projectBuildWindow').disabled = !mayStart('run', 'window');
-    renderControlProgram();
-    renderPhysicsReplay();
-    renderPhysicsCase();
-    renderRuntimeCase();
+  inputs.render();
     caseSuites?.render();
     el('projectBuildSuites').hidden = projectTarget() && !projectSuiteAvailable();
     el('projectBuildCaseReport').hidden = projectTarget() && !projectSuiteAvailable();
@@ -1586,7 +913,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     el('projectBuildCancel').hidden = !active;
     el('projectBuildCancel').disabled = requestBusy || cancelling || Boolean(review && !reviews.owns(job));
     el('projectBuildStatus').textContent = review && errorMessage ? '' : requestBusy ? t('正在读取构建状态…') : job
-      ? `${t(kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}` : t('请选择场景并检查计划。');
+      ? `${t(job.mode === 'progress' ? '带存档试玩' : job.mode === 'playtest' ? '持续试玩' : kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}` : t('请选择场景并检查计划。');
     el('projectBuildError').hidden = !errorMessage; el('projectBuildError').textContent = errorMessage;
     const summary = planScene === selected && (!review || !errorMessage && review.isCurrent()) ? plan : null;
     el('projectBuildPlanSummary').hidden = !summary;
@@ -1602,7 +929,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   }
   function schedule() {
     clearTimeout(timer); timer = null;
-    if (available && (running() || checkingTool())) timer = setTimeout(() => { timer = null; void refresh(); }, errorMessage ? 3000 : 1000);
+    if (available && (running() || checkingTool() || delivery?.isPreparingPlayer?.())) timer = setTimeout(() => { timer = null; void refresh(); }, errorMessage ? 3000 : 1000);
   }
   function accept(payload) {
     if (!payload || typeof payload !== 'object' || !Array.isArray(payload.scenes)) throw new Error('Invalid build state');
@@ -1658,60 +985,14 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     } catch (error) { if (epoch === requestEpoch) fail(error); }
     finally { if (epoch === requestEpoch) { requestBusy = false; render(); schedule(); } }
   }
-  async function submit(action, mode, replay = false, verify = false, physicsReplay = false, physicsVerify = false) {
+  async function submit(action, mode, prepare) {
     if (reviews.active && (action !== 'cancel' || !reviews.owns(data?.job))) return;
     if (action === 'cancel' ? !running() || requestBusy || cancelling : !mayStart(action, mode)) { render(); return; }
-    let controlProgram, runtimeCase, physicsControlProgram, physicsReplayCase;
-    if (physicsVerify) {
-      if (!hasPhysicsReplayCapability() || !physicsReplayBuildSupported() || physicsCaseDocuments && !physicsCaseDocuments.runAllowed()) { render(); return; }
-      try {
-        physicsReplayCase = physicsCaseRead();
-        if (canonicalJson(physicsReplayCase.program) !== canonicalJson(readPhysicsReplay())) throw new Error('input mismatch');
-        if (!physicsTargets.accepts(physicsReplayCase.program)) throw Object.assign(new Error('target'), { errorCode: 'runtime_physics2d_input_target_invalid' });
-        physicsCaseError = '';
-      } catch {
-        physicsCaseError = '物理验收格式或输入不匹配，请检查定义并明确复制当前输入。';
-        el('projectBuildPhysicsCaseEditor').open = true; renderPhysicsCase(); el('projectBuildPhysicsCaseProgram').focus(); return;
-      }
-    }
-    if (physicsReplay) {
-      if (!hasPhysicsReplayCapability() || !physicsReplayBuildSupported() || physicsDocuments && !physicsDocuments.runAllowed()) { render(); return; }
-      try {
-        physicsControlProgram = readPhysicsReplay();
-        if (!physicsTargets.accepts(physicsControlProgram)) throw Object.assign(new Error('target'), { errorCode: 'runtime_physics2d_input_target_invalid' });
-        physicsReplayError = '';
-      }
-      catch (error) {
-        physicsReplayError = error.errorCode === 'runtime_physics2d_input_target_invalid' ? '逐角色输入含当前冻结工程不可用的目标，请修正 JSON 后再运行。' : error.errorCode === 'runtime_physics2d_input_json' ? '物理输入步骤不是有效的 JSON，请检查后重试。'
-          : errorLabels[error.errorCode] || errorLabels.runtime_physics2d_input_invalid;
-        el('projectBuildPhysicsReplayEditor').open = true; renderPhysicsReplay(); el('projectBuildPhysicsReplayProgram').focus(); return;
-      }
-    }
-    if (verify) {
-      if (caseDocuments && !caseDocuments.runAllowed()) { render(); return; }
-      try { runtimeCase = readRuntimeCase(); caseError = ''; }
-      catch (error) {
-        caseError = error.errorCode === 'runtime_case_json' ? '验收定义不是有效的 JSON，请检查后重试。'
-          : errorLabels[error.errorCode] || errorLabels.runtime_case_invalid;
-        el('projectBuildCaseEditor').open = true; renderRuntimeCase(); el('projectBuildCaseProgram').focus(); return;
-      }
-    }
-    if (replay) {
-      if (!hasControlCapability() || !controlSceneSupported()) { render(); return; }
-      try { controlProgram = readControlProgram(); controlError = ''; }
-      catch (error) {
-        controlError = error.errorCode === 'runtime_control_json' ? '控制步骤不是有效的 JSON，请检查后重试。'
-          : errorLabels[error.errorCode] || errorLabels.runtime_control_invalid;
-        el('projectBuildControlEditor').open = true; renderControlProgram(); el('projectBuildControlProgram').focus(); return;
-      }
-    }
+    const fields = prepare?.();
+    if (prepare && !fields) return;
     clearTimeout(timer); timer = null;
     const body = action === 'cancel' ? { action, jobId: data.job.id }
-      : action === 'run' ? { action, buildId: matchedBuild().id, mode, ...(controlProgram ? { controlProgram } : {}),
-        ...(physicsControlProgram ? { physicsControlProgram, ...(physicsDocuments?.boundSceneId() ? { physicsReplaySceneId: physicsDocuments.boundSceneId() } : {}) } : {}),
-        ...(physicsReplayCase ? { physicsReplayCase, ...(physicsCaseDocuments?.boundSceneId() ? { physicsReplaySceneId: physicsCaseDocuments.boundSceneId() } : {}) } : {}),
-        ...(runtimeCase ? { runtimeCase, ...(projectTarget() ? { runtimeCaseSceneId: matchedBuild().controlSceneId, expectedSnapshotId: matchedBuild().snapshotId }
-          : caseDocuments?.boundSceneId() ? { runtimeCaseSceneId: caseDocuments.boundSceneId() } : {}) } : {}) }
+      : action === 'run' ? { ...fields, action, buildId: matchedBuild().id, mode }
       : { action, ...(projectTarget() ? { targetId: selected } : { sceneId: selected }), ...(action === 'build' ? { expectedSnapshotId: plan.snapshotId } : {}) };
     return dispatchTask(body);
   }
@@ -1754,46 +1035,21 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       }
     }
   }
-  caseDocuments = setupRuntimeCaseDocuments({
-    container: el('projectBuildCaseDocuments'),
-    getState: () => ({ ...getContext(), sceneId: projectTarget() ? matchedBuild()?.controlSceneId || '' : selectedScene()?.id || '',
-      contextKey: runtimeCaseOwner(), project: projectTarget(),
-      frozenSceneVersion: projectTarget() ? matchedBuild()?.scenes?.find(item => item.sceneId === matchedBuild()?.controlSceneId)?.sourceRevision || '' : '',
-      available: available && (!projectTarget() || Boolean(runtimeCasePlan())),
-      visible: dialog.open, session: dialogSession, active: requestBusy || running() || checkingTool() || caseSuites?.isBusy(), offline: catalogUnavailable() }),
-    getText: () => el('projectBuildCaseProgram').value,
-    setText: text => { el('projectBuildCaseProgram').value = text; caseError = ''; },
-    request: typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
-      : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('管理运行验收文档'))).payload,
-    onChange: render,
+  const documentRequest = label => typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
+    : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body) }, 45000, t(label))).payload;
+  inputs = setupProjectRunInputs(el, {
+    node, getContext, documentRequest, physicsObservation,
+    selectSample: physicsObserver.selectSample?.bind(physicsObserver),
+    physicsReplayJob: () => buildObservations.physicsReplayJob(buildScope()),
+    canRun: () => mayStart('run', 'headless'), run: prepare => void submit('run', 'headless', prepare), refresh: render,
+    read: () => ({ project: projectTarget(), build: matchedBuild(), backend: data?.backend, backendIdentity: acceptedBackend,
+      headless: supportsExecution('headlessLogic'), targetId: selected, scene: selectedScene(), job: data?.job,
+      plan: planScene === selected ? plan : null, session: dialogSession, open: dialog.open, editing: activeTab === 'build',
+      available, offline: catalogUnavailable(), checking: checkingTool(), taskBusy: requestBusy || running() || checkingTool(),
+      suiteBusy: caseSuites?.isBusy(), projectBusy: backendProjects?.isBusy?.() || delivery?.isBusy() }),
   });
-  physicsDocuments = setupPhysicsReplayDocuments({
-    container: el('projectBuildPhysicsDocuments'),
-    getState: () => ({ ...getContext(), sceneId: hasPhysicsReplayCapability() ? matchedBuild()?.entrySceneId || '' : '',
-      buildIdentity: JSON.stringify([matchedBuild()?.id || '', matchedBuild()?.snapshotId || '', data?.backend?.id || '']),
-      available: available && hasPhysicsReplayCapability(), visible: dialog.open && activeTab === 'build', session: dialogSession,
-      active: requestBusy || running() || checkingTool() || caseDocuments?.isBusy() || physicsCaseDocuments?.isBusy() || caseSuites?.isBusy() || backendProjects?.isBusy?.() || delivery?.isBusy(),
-      offline: catalogUnavailable() }),
-    getText: () => el('projectBuildPhysicsReplayProgram').value,
-    setText: text => { physicsCaseSelectionRevision++; el('projectBuildPhysicsReplayProgram').value = text; physicsReplayError = ''; },
-    request: typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
-      : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('管理物理回放文档'))).payload,
-    onChange: () => { physicsCaseSelectionRevision++; render(); },
-  });
-  physicsCaseDocuments = setupPhysicsCaseDocuments({
-    container: el('projectBuildPhysicsCaseDocuments'),
-    getState: () => ({ ...getContext(), sceneId: hasPhysicsReplayCapability() ? matchedBuild()?.entrySceneId || '' : '',
-      buildIdentity: JSON.stringify([matchedBuild()?.id || '', matchedBuild()?.snapshotId || '', data?.backend?.id || '']),
-      available: available && hasPhysicsReplayCapability(), visible: dialog.open && activeTab === 'build', session: dialogSession,
-      active: requestBusy || running() || checkingTool() || caseDocuments?.isBusy() || physicsDocuments?.isBusy() || caseSuites?.isBusy() || backendProjects?.isBusy?.() || delivery?.isBusy(),
-      offline: catalogUnavailable() }),
-    getText: () => el('projectBuildPhysicsCaseProgram').value,
-    setText: text => { physicsCaseSelectionRevision++; el('projectBuildPhysicsCaseProgram').value = text; physicsCaseError = ''; },
-    request: typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
-      : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('管理物理验收文档'))).payload,
-    onChange: () => { physicsCaseSelectionRevision++; render(); },
-  });
-  const projectSuiteAvailable = () => Boolean(runtimeCasePlan() && (!projectTarget() || data?.backend?.capabilities?.includes('project.runtime-case-suite')));
+  const projectSuiteAvailable = inputs.canUseSuites;
   async function runSuite({ suiteDocumentId, expectedVersion }) {
     if (!mayStart('run', 'headless') || !projectSuiteAvailable() || catalogUnavailable()) { render(); return; }
     const body = { action: 'suite-run', buildId: matchedBuild().id, suiteDocumentId, expectedVersion,
@@ -1814,24 +1070,26 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
     getState: () => ({ available: available && (!projectTarget() || projectSuiteAvailable()), visible: dialog.open, session: dialogSession,
       sceneId: projectTarget() ? matchedBuild()?.controlSceneId || '' : selectedScene()?.id || '', targetId: selected,
       snapshotId: matchedBuild()?.snapshotId || '', buildId: matchedBuild()?.id || '', backendId: data?.backend?.id || '', job: data?.job }),
-    request: typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
-      : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('读取用例报告'))).payload,
+    request: documentRequest('读取用例报告'),
   });
   delivery = setupBackendProjectDelivery({
-    getContext: () => ({ available: available && data?.projectManagement?.delivery === 'viento-build-delivery-v1', visible: dialog.open && activeTab === 'build', session: dialogSession,
+    getContext: () => ({ available: available && data?.projectManagement?.delivery === 'viento-build-delivery-v1', playerTarget: data?.playerTarget, playerTask: data?.job, visible: dialog.open && activeTab === 'build', session: dialogSession,
       sceneId: selectedScene()?.id || '', backendId: data?.backend?.id || '', backendIdentity: acceptedBackend,
-      busy: requestBusy || running() || checkingTool() || caseDocuments?.isBusy() || physicsDocuments?.isBusy() || physicsCaseDocuments?.isBusy() || caseSuites?.isBusy() }),
+      busy: requestBusy || running() || checkingTool() || inputs?.isBusy() || caseSuites?.isBusy() }),
     prepare: (payload, signal) => requestExport(payload, signal),
-    checkDownload: (id, signal) => checkExport(id, signal), release: id => releaseExport(id), onChange: render,
+    checkDownload: (id, signal) => checkExport(id, signal), release: id => releaseExport(id), onChange: () => {
+      render();
+      if (delivery?.isPreparingPlayer?.() && !timer) schedule();
+    },
   });
   backendProjects = setupBackendProject({ container: el('projectBuildBackendProjects'),
     getState: () => ({ available, visible: dialog.open && activeTab === 'build', session: dialogSession,
       sceneId: selectedScene()?.id || '', backendId: data?.backend?.id || '', backendIdentity: acceptedBackend, requestEpoch,
-      projects: data?.projects, projectManagement: data?.projectManagement, latestBuild: matchedBuild(),
+      projects: data?.projects, projectManagement: data?.projectManagement, playerTarget: data?.playerTarget, latestBuild: matchedBuild(),
       busy: requestBusy || running() || checkingTool() || delivery?.isBusy(),
-      canSelect: !delivery?.isBusy() && !requestBusy && !running() && !checkingTool() && !caseDocuments?.isBusy() && !physicsDocuments?.isBusy() && !physicsCaseDocuments?.isBusy() && !caseSuites?.isBusy() }),
+      canSelect: !delivery?.isBusy() && !requestBusy && !running() && !checkingTool() && !inputs?.isBusy() && !caseSuites?.isBusy() }),
     onChange: render,
-    onDeliver: (receipt, owner) => delivery.open(receipt, owner),
+    onDeliver: (receipt, owner, kind) => delivery.open(receipt, owner, kind),
     onSelect: (status, owner) => {
       if (!dialog.open || activeTab !== 'build' || dialogSession !== owner.session || selected !== owner.sceneId
         || acceptedBackend !== owner.backendIdentity || requestEpoch !== owner.requestEpoch || backendSignature(status.backend) !== acceptedBackend) return false;
@@ -1846,14 +1104,11 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       body: JSON.stringify(body) }, 15000, t('读取后端工程详情'))).payload,
   });
   caseSuites = setupRuntimeCaseSuites({ container: el('projectBuildSuites'),
-    getState: () => ({ ...getContext(), sceneId: projectTarget() ? matchedBuild()?.controlSceneId || '' : selectedScene()?.id || '',
-      targetId: selected, contextKey: runtimeCaseOwner(), project: projectTarget(),
-      frozenSceneVersion: projectTarget() ? matchedBuild()?.scenes?.find(item => item.sceneId === matchedBuild()?.controlSceneId)?.sourceRevision || '' : '',
+    getState: () => ({ ...getContext(), ...inputs.getBinding(), targetId: selected,
       available: available && (!projectTarget() || projectSuiteAvailable()), visible: dialog.open, session: dialogSession,
-      active: requestBusy || running() || checkingTool() || caseDocuments?.isBusy() || physicsDocuments?.isBusy() || physicsCaseDocuments?.isBusy(), offline: catalogUnavailable(),
+      active: requestBusy || running() || checkingTool() || inputs?.isBusy(), offline: catalogUnavailable(),
       snapshotId: matchedBuild()?.snapshotId || '', buildId: matchedBuild()?.id || '', backendId: data?.backend?.id || '', canRun: mayStart('run', 'headless') && projectSuiteAvailable(), job: data?.job }),
-    request: typeof requestProjectBuildDocument === 'function' ? requestProjectBuildDocument
-      : async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, t('管理运行验收文档'))).payload,
+    request: documentRequest('管理运行验收文档'),
     onRun: runSuite, onInspect: documentId => void caseReport.open(documentId), onChange: render,
   });
   // Review is an explicit plan request. Never pass through the ordinary
@@ -1920,6 +1175,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   function finishDialogClose() {
     if (dialog.open || handledCloseSession === dialogSession) return;
     handledCloseSession = dialogSession;
+    progressPreview.reset();
     const origin = reviews.active;
     if (origin) {
       // Closing leaves the host job alone. An unacknowledged POST may
@@ -1928,9 +1184,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
       schedule();
     }
     jobOutput.closed();
-    caseDocuments.closed();
-    physicsDocuments?.closed();
-    physicsCaseDocuments?.closed();
+    inputs.closed();
     caseSuites.closed();
     caseReport.closed();
     backendProjects.closed();
@@ -1981,99 +1235,7 @@ export function setupProjectBuild({ sceneAuthorTools, connectRepair, getContext 
   el('projectBuildPlan').addEventListener('click', () => void submit('plan'));
   el('projectBuildGenerate').addEventListener('click', () => void submit('build'));
   el('projectBuildHeadless').addEventListener('click', () => void submit('run', 'headless'));
-  el('projectBuildControl').addEventListener('click', () => void submit('run', 'headless', true));
-  el('projectBuildPhysicsReplay').addEventListener('click', () => void submit('run', 'headless', false, false, true));
-  el('projectBuildPhysicsCaseRun').addEventListener('click', () => void submit('run', 'headless', false, false, false, true));
-  el('projectBuildPhysicsCaseProgram').addEventListener('input', () => { physicsCaseError = ''; physicsCaseSelectionRevision++; physicsCaseDocuments?.changed(); renderPhysicsCase(); });
-  el('projectBuildPhysicsCaseInput').addEventListener('click', () => {
-    try {
-      const current = el('projectBuildPhysicsCaseProgram').value;
-      let value = current.trim() ? JSON.parse(current) : { format: 'viento-physics2d-replay-case', schemaVersion: 1, checks: [] };
-      if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.checks)) throw new Error('invalid');
-      value.program = readPhysicsReplay(); el('projectBuildPhysicsCaseProgram').value = JSON.stringify(value, null, 2);
-      physicsCaseSelectionRevision++; physicsCaseDocuments?.changed(); physicsCaseError = ''; renderPhysicsCase();
-    } catch { physicsCaseError = '物理验收格式或输入不匹配，请检查定义并明确复制当前输入。'; renderPhysicsCase(); }
-  });
-  el('projectBuildPhysicsCaseUseInput').addEventListener('click', () => {
-    try {
-      const value = physicsCaseRead();
-      if (physicsDocuments && !physicsDocuments.confirmReplace()) return;
-      el('projectBuildPhysicsReplayProgram').value = JSON.stringify(value.program, null, 2);
-      physicsCaseSelectionRevision++; physicsDocuments?.generated(); physicsReplayError = ''; physicsCaseError = ''; render();
-    } catch { physicsCaseError = '物理验收格式或输入不匹配，请检查定义并明确复制当前输入。'; renderPhysicsCase(); }
-  });
-  el('projectBuildPhysicsCaseSample').addEventListener('click', () => {
-    const value = sampledPhysicsCase();
-    if (!value || !mayStart('run', 'headless')) return;
-    if (el('projectBuildPhysicsCaseProgram').value.trim() && !window.confirm(t('生成会替换验收草稿，继续吗？'))) return;
-    el('projectBuildPhysicsCaseProgram').value = JSON.stringify(value, null, 2); physicsCaseSelectionRevision++; physicsCaseDocuments?.generated(); physicsCaseError = ''; renderPhysicsCase();
-  });
-  el('projectBuildPhysicsCaseAdd').addEventListener('click', () => {
-    try {
-      let value = JSON.parse(el('projectBuildPhysicsCaseProgram').value);
-      if (!Array.isArray(value.checks)) throw new Error('invalid');
-      const number = id => { const raw = el(id).value; if (!raw.trim() || !Number.isFinite(Number(raw))) throw new Error('invalid'); return Number(raw); };
-      const check = { instanceId: el('projectBuildPhysicsCaseInstance').value.trim(), stepIndex: number('projectBuildPhysicsCaseStep') };
-      if (el('projectBuildPhysicsCasePosition').checked) check.positionAfter = { value: [number('projectBuildPhysicsCaseX'), number('projectBuildPhysicsCaseY')], tolerance: [number('projectBuildPhysicsCaseToleranceX'), number('projectBuildPhysicsCaseToleranceY')] };
-      const contact = el('projectBuildPhysicsCaseContact').value;
-      if (contact === 'yes' || contact === 'no') { check.contact = { exists: contact === 'yes' }; const body = el('projectBuildPhysicsCaseBody').value.trim(); if (body) check.contact.bodyId = body; }
-      value.checks = value.checks.filter(row => row.instanceId !== check.instanceId || row.stepIndex !== check.stepIndex).concat(check);
-      value = validateProjectPhysics2DReplayCase(value);
-      el('projectBuildPhysicsCaseProgram').value = JSON.stringify(value, null, 2); physicsCaseSelectionRevision++; physicsCaseDocuments?.changed(); physicsCaseError = ''; renderPhysicsCase();
-    } catch { physicsCaseError = '检查无效，请核对实例、步骤、位置、容差和碰撞体编号。'; renderPhysicsCase(); }
-  });
-  el('projectBuildPhysicsReplayExample').addEventListener('click', () => {
-    if (!mayStart('run', 'headless') || !hasPhysicsReplayCapability() || !physicsReplayBuildSupported()) { render(); return; }
-    if (physicsDocuments && !physicsDocuments.confirmReplace()) return;
-    const input = el('projectBuildPhysicsReplayProgram'); input.value = JSON.stringify(defaultPhysicsReplay(), null, 2);
-    physicsCaseSelectionRevision++; physicsDocuments?.generated(); physicsReplayError = ''; renderPhysicsReplay(); renderPhysicsCase(); input.focus(); input.selectionStart = input.selectionEnd = 0;
-  });
-  function editPhysicsRange(pressed) {
-    let program; try { program = readPhysicsReplay(); } catch { renderPhysicsReplay(); return; }
-    if (!physicsTargets.canEdit(program)) return;
-    const action = el('projectBuildPhysicsRangeAction').value;
-    const startText = el('projectBuildPhysicsRangeStart').value, endText = el('projectBuildPhysicsRangeEnd').value;
-    const start = Number(startText), end = Number(endText), error = el('projectBuildPhysicsRangeError');
-    if (!PROJECT_PHYSICS2D_INPUT_REPLAY_ACTIONS.includes(action) || !/^\d+$/.test(startText) || !/^\d+$/.test(endText)
-      || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end > 30 || start > end || (pressed && end === 30)) {
-      error.hidden = false; error.textContent = t('请输入有效的 1–30 步范围；按下范围不能包含第 30 步。'); return;
-    }
-    const updated = setProjectPhysics2DInputReplayRange(program, action, start - 1, end - 1, pressed, physicsTargets.selectedInstance(program));
-    if (JSON.stringify(program) !== JSON.stringify(updated)) {
-      el('projectBuildPhysicsReplayProgram').value = JSON.stringify(updated, null, 2);
-      physicsCaseSelectionRevision++; physicsDocuments?.changed();
-    }
-    physicsReplayError = ''; error.hidden = true; renderPhysicsReplay(); renderPhysicsCase();
-  }
-  el('projectBuildPhysicsRangePress').addEventListener('click', () => editPhysicsRange(true));
-  el('projectBuildPhysicsRangeRelease').addEventListener('click', () => editPhysicsRange(false));
-  el('projectBuildPhysicsReplayProgram').addEventListener('input', () => { physicsReplayError = ''; physicsCaseSelectionRevision++; physicsDocuments?.changed(); renderPhysicsReplay(); renderPhysicsCase(); });
-  el('projectBuildCaseRun').addEventListener('click', () => void submit('run', 'headless', false, true));
-  el('projectBuildCaseGenerate').addEventListener('click', () => {
-    if (!mayStart('run', 'headless')) { render(); return; }
-    const definition = sampledRuntimeCase();
-    if (!definition) { renderRuntimeCase(); return; }
-    const input = el('projectBuildCaseProgram'); input.value = JSON.stringify(definition, null, 2);
-    caseDocuments.generated();
-    caseError = ''; el('projectBuildCaseEditor').open = true; renderRuntimeCase(); input.focus(); input.selectionStart = input.selectionEnd = 0;
-  });
-  el('projectBuildCaseProgram').addEventListener('input', () => { caseError = ''; caseDocuments.changed(); renderRuntimeCase(); });
-  el('projectBuildControlTarget').addEventListener('change', () => {
-    controlTarget = el('projectBuildControlTarget').value; renderControlProgram();
-  });
-  el('projectBuildControlExample').addEventListener('click', () => {
-    if (!mayStart('run', 'headless') || !hasControlCapability() || !controlSceneSupported()) { render(); return; }
-    const target = controlTarget && instanceControlTargets().find(item => item.instanceId === controlTarget);
-    if (controlTarget && !target) { renderControlProgram(); return; }
-    const example = defaultControlProgram();
-    if (target) {
-      example.schemaVersion = 2;
-      example.steps = example.steps.map(step => ({ inputs: [{ instanceId: target.instanceId, ...step }] }));
-    }
-    const input = el('projectBuildControlProgram'); input.value = JSON.stringify(validateSceneControlProgram(example), null, 2);
-    controlError = ''; renderControlProgram(); input.focus(); input.selectionStart = input.selectionEnd = 0;
-  });
-  el('projectBuildControlProgram').addEventListener('input', () => { controlError = ''; renderControlProgram(); });
+  el('projectBuildPlaytest').addEventListener('click', () => void submit('run', 'playtest'));
   el('projectBuildWindow').addEventListener('click', () => void submit('run', 'window'));
   el('projectBuildCancel').addEventListener('click', () => void submit('cancel'));
   el('projectBuildRuntimeSearch').addEventListener('input', () => { runtimeSearch = el('projectBuildRuntimeSearch').value; renderRuntimeObjects(); });

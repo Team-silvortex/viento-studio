@@ -1,5 +1,6 @@
 // Single-track pause/resume/seek through actual Chrome WebAudio; author data stays isolated.
 // Only copied example author files and a fresh evidence directory are written.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -22,7 +23,7 @@ const report={startedAt:new Date().toISOString(),steps:[],screenshots:[],errors:
  'Audition is a single selected track at form volume/loop; no scene cue timeline, Godot/Bevy runtime, or source/metadata save is executed.',
  'The separately saved author binding/catalog is read-only; successful audition verifies only the read WAV snapshot. Builds independently validate their own resources.'
 ]};
-const sources=['engine/studio-core.mjs','engine/studio-core.wasm','engine/audio-wav.mjs','engine/scene-audio-audition.mjs','engine/scene-audio-resources.mjs','engine/scene-audio-creation-contract.mjs','engine/scene-audio-edit.mjs','scripts/lib/audio-wav.mjs','scripts/lib/doc-server.mjs','scripts/lib/doc-server-static-routes.mjs','scripts/lib/scene-audio-creation-service.mjs','web/modules/app-scene-audio-source.js','web/modules/app-scene-audio-media.js','web/modules/scene-audio-audition.js','web/modules/app-scene-audio.js','web/modules/app-runtime.js','web/i18n/en.js','web/i18n/ja.js','web/scene-audio.css','scripts/tests/scene-audio-audition-transport-smoke.mjs'];
+const sources=editorHostInputs(['engine/studio-core.mjs','engine/studio-core.wasm','engine/audio-wav.mjs','engine/scene-audio-audition.mjs','engine/scene-audio-resources.mjs','engine/scene-audio-creation-contract.mjs','engine/scene-audio-edit.mjs','scripts/lib/audio-wav.mjs','scripts/lib/doc-server.mjs','scripts/lib/doc-server-static-routes.mjs','scripts/lib/scene-audio-creation-service.mjs','web/modules/app-scene-audio-source.js','web/modules/app-scene-audio-media.js','web/modules/scene-audio-audition.js','web/modules/app-scene-audio.js','web/modules/app-runtime.js','web/i18n/en.js','web/i18n/ja.js','web/scene-audio.css','scripts/tests/scene-audio-audition-transport-smoke.mjs']);
 report.sources=Object.fromEntries(await Promise.all(sources.map(async name=>[name,buildHash(await fs.readFile(path.join(appRoot,name)))])));
 report.node={version:process.version,sha256:buildHash(await fs.readFile(process.execPath))};
 const cleanups=[],fixture={after:callback=>cleanups.push(callback)};

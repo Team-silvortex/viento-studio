@@ -1,3 +1,6 @@
+import { capturePlayerTask, PLAYER_KIT, PLAYER_FORMAT, PLAYER_PROFILE, PLAYER_TARGET } from '../../engine/standalone-player.mjs';
+import { capturePreviewProgressTask } from '../../engine/project-progress-task.mjs';
+import { capturePlaytestTask } from '../../engine/project-playtest-task.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -29,6 +32,9 @@ async function fixture(t, options = {}) {
   let current = Object.hasOwn(options, 'job') ? options.job : job(), permitted = Object.hasOwn(options, 'permitted') ? options.permitted : true;
   const controls = { get job() { return current; }, setJob: value => { current = value; }, setPermitted: value => { permitted = value; }, calls };
   const rawQuery = request => request.type === 'current' ? captureProjectJobTask(current)
+    : request.type === 'standalone' ? capturePlayerTask(current)
+    : request.type === 'progress' ? capturePreviewProgressTask(current)
+    : request.type === 'playtest' ? capturePlaytestTask(current)
     : request.type === 'diagnostic' ? captureBuildDiagnostic(current, request.index) : captureProjectJobOutput(current,
     { jobId: request.jobId, logAfter: request.logAfter ?? 0, eventAfter: 0, logLimit: request.type === 'logs' ? 256 : 0, eventLimit: 0 });
   const queryTaskOutput = async (request, { signal } = {}) => {
@@ -57,7 +63,7 @@ const withJob = (operation, offset = '0') => `fn main(job: string) = studio.task
 test('task discovery needs no World capture, worker launch or author publication', async t => {
   const f = await fixture(t, { runtime: { describe: async () => ({ id: 'native-worker', profile: 'lese.operations', available: true, protocolVersion: 4 }), createHost() { assert.fail('Catalog cannot start VM'); } } });
   const result = await f.service.catalog({ scope: 'host-task' }); assert.equal(result.scope, 'host-task'); assert.equal(result.available, true);
-  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 8); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
+  assert.equal(result.currentTask.jobId, id(1)); assert.equal(result.operations.length, 11); assert.equal(result.world, undefined); assert.equal(result.canPropose, false);
   assert.ok(result.control.operations.every(op => op.available)); assert.deepEqual(f.worldReads, []); await f.unchanged();
 });
 
@@ -90,6 +96,128 @@ test('native Rust VM: current summary logs read one exact host task and preserve
   }
   assert.ok(f.grants.every(value => value.length === 1 && value[0] === 'studio.task.read'));
   assert.deepEqual(f.worldReads, []); await f.unchanged(); assert.equal(await fs.readFile(f.author, 'utf8'), f.original);
+});
+
+function player(complete = false) {
+  const base = job(''), digest = fingerprint('fixture');
+  const source = { buildId: base.buildId, snapshotId: base.snapshotId, manifestSha256: digest,
+    backendId: base.backendId, assemblyId: id(7), sourceRevision: revision, entrySceneId: id(8),
+    generatorSha256: digest, buildToolSha256: digest };
+  const files = [...PLAYER_KIT, ...['game.pck','README.txt'].map(path => ({ path, size: 512, sha256: digest }))];
+  const manifest = { format: PLAYER_FORMAT, schemaVersion: 1, profile: PLAYER_PROFILE, source, files };
+  return { ...base, kind: 'standalone', phase: complete ? 'ready' : 'package', status: complete ? 'succeeded' : 'running',
+    directory: '/tmp/private', downloadId: id(9), player: { target: PLAYER_TARGET, source, errorCode: null,
+      result: complete ? { manifest, manifestSha256: digest, archiveSha256: fingerprint('ZIP'), bytes: 44123456 } : null } };
+}
+const inspectPlayer = f => f.input(withJob('standalone'), { arguments: { job: id(1) } });
+
+test('native standalone task reads expose verified provenance but never grant a download, delivery or publication', native, async t => {
+  const f = await fixture(t, { job: player() });
+  for (const current of [player(), player(true),
+    ...['player_storage_full', 'player_storage_quota'].map(errorCode => ({ ...player(), status: 'failed', phase: 'failed',
+      player: { ...player().player, errorCode } })),
+    { ...player(), status: 'cancelled', phase: 'cancelled',
+    player: { ...player().player, errorCode: 'player_cancelled' } }]) {
+    f.controls.setJob(current);
+    const value = (await f.service.run(inspectPlayer(f))).report.result.value;
+    assert.deepEqual(JSON.parse(value), capturePlayerTask(current));
+    assert.ok(Buffer.byteLength(value) < 4096);
+    assert.ok(!value.includes('/tmp/') && !value.includes(id(9)));
+  }
+  f.controls.setJob(job());
+  await assert.rejects(f.service.run(inspectPlayer(f)), diagnostic('leselang_task_player_unavailable'));
+  f.controls.setPermitted(false);
+  await assert.rejects(f.service.run(inspectPlayer(f)), errorCode('leselang_task_read_forbidden'));
+  const changed = await fixture(t, { job: player(), afterVerify: controls => controls.setJob({ ...player(), buildId: id(6) }) });
+  await assert.rejects(changed.service.run(inspectPlayer(changed)), errorCode('leselang_task_changed'));
+  const malformed = await fixture(t, { job: player(true), receipt(value, request) {
+    if (request.type === 'standalone') value.result.manifest.files[0].sha256 = '0'.repeat(64);
+    return value;
+  } });
+  await assert.rejects(malformed.service.run(inspectPlayer(malformed)), diagnostic('leselang_task_invalid'));
+  for (const owner of [f, changed, malformed]) await owner.unchanged();
+});
+
+test('a cancelled native delivery observation leaves the package owner running', native, async t => {
+  const entered = deferred(), pending = deferred(), controller = new AbortController();
+  const f = await fixture(t, { job: player(), query: async (request, controls, read) => {
+    if (request.type === 'standalone') { entered.resolve(); return pending.promise; }
+    return read(request);
+  } });
+  const result = f.service.run(inspectPlayer(f), { signal: controller.signal });
+  await entered.promise;
+  controller.abort();
+  await assert.rejects(result, errorCode('leselang_cancelled'));
+  pending.resolve(capturePlayerTask(f.controls.job));
+  assert.equal(f.controls.job.status, 'running');
+  assert.equal((await f.service.run(f.input())).status, 'verified');
+  await f.unchanged();
+});
+
+const playtest = () => ({
+  ...job(), mode: 'playtest', targetKind: 'project', targetId: id(3), sceneId: id(3),
+  playtest: { sessionId: id(4), assemblyId: id(3), phase: 'playing', retention: { total: 130, retained: 16 },
+    pending: { deliveries: 1, completions: 0, audio: 1, animation: 0 },
+    latest: { sessionId: id(4), assemblyId: id(3), sceneId: id(5), wallMs: 130001, gameMs: 115006,
+      peaks: { event: 4, completion: 2, audio: 1, animation: 3, targets: 1 },
+      totals: { sceneVisits: 70, eventPublishes: 370 }, lastEvent: { label: 'actor.hurt', payload: 'not shared' },
+      lastState: { label: 'health', value: 'not shared' },
+      counts: { stateRevision: 1700, handled: 370, skipped: 10, audioApplied: 11, animationApplied: 10 } } },
+});
+const inspectPlaytest = f => f.input(withJob('playtest'), { arguments: { job: id(1) } });
+
+test('native playtest observation follows the frozen run and returns only counters, labels and identities', native, async t => {
+  const f = await fixture(t, { job: playtest() });
+  const current = await f.service.run(inspectPlaytest(f));
+  assert.equal(current.status, 'verified');
+  assert.deepEqual(JSON.parse(current.report.result.value), {
+    jobId: id(1), backendId: 'org.viento.godot4', buildId: id(2), snapshotId: revision, kind: 'run',
+    status: 'running', assemblyId: id(3), sessionId: id(4), sceneId: id(5), phase: 'playing',
+    lastEvent: 'actor.hurt', lastState: 'health', wallMs: 130001, gameMs: 115006, events: 370,
+    visits: 70, stateChanges: 1700, pending: 2, samples: 130, retained: 16, handled: 370,
+    skipped: 10, audioApplied: 11, animationApplied: 10, queuePeak: 4, targetPeak: 1, rejected: '',
+  });
+  assert.ok(Buffer.byteLength(current.report.result.value) <= 4096);
+  assert.deepEqual(f.grants, [['studio.task.read']]);
+  assert.deepEqual(f.worldReads, []);
+  assert.deepEqual(current.proposals, []);
+  assert.deepEqual(f.calls.map(call => call.type), ['current', 'playtest', 'current']);
+  const cancelled = playtest();
+  cancelled.status = 'cancelled'; cancelled.playtest.phase = 'incomplete';
+  f.controls.setJob(cancelled);
+  const final = JSON.parse((await f.service.run(inspectPlaytest(f))).report.result.value);
+  assert.equal(final.status, 'cancelled');
+  assert.equal(final.phase, 'incomplete');
+  await f.unchanged();
+});
+
+test('native playtest reads reject other modes, denied grants, malformed output and changed jobs', native, async t => {
+  const f = await fixture(t);
+  await assert.rejects(f.service.run(inspectPlaytest(f)), diagnostic('leselang_task_playtest_unavailable'));
+  f.controls.setPermitted(false);
+  await assert.rejects(f.service.run(inspectPlaytest(f)), errorCode('leselang_task_read_forbidden'));
+  const bad = await fixture(t, { job: playtest(), receipt: (value, request) => request.type === 'playtest'
+    ? { ...value, stateValue: 'private' } : value });
+  await assert.rejects(bad.service.run(inspectPlaytest(bad)), diagnostic('leselang_task_invalid'));
+  const changed = await fixture(t, { job: playtest(), afterVerify: controls => controls.setJob({ ...playtest(), snapshotId: 'sha256:' + 'b'.repeat(64) }) });
+  await assert.rejects(changed.service.run(inspectPlaytest(changed)), errorCode('leselang_task_changed'));
+  for (const owner of [f, bad, changed]) await owner.unchanged();
+});
+
+test('cancelling a native playtest observation cannot interrupt the engine or publish the late reply', native, async t => {
+  const entered = deferred(), pending = deferred(), controller = new AbortController();
+  const f = await fixture(t, { job: playtest(), query: async (request, controls, read) => {
+    if (request.type === 'playtest') { entered.resolve(); return pending.promise; }
+    return read(request);
+  } });
+  const result = f.service.run(inspectPlaytest(f), { signal: controller.signal });
+  await entered.promise;
+  controller.abort();
+  await assert.rejects(result, errorCode('leselang_cancelled'));
+  pending.resolve(capturePlaytestTask(f.controls.job));
+  assert.equal(f.controls.job.status, 'running');
+  assert.equal((await f.service.run(f.input())).status, 'verified');
+  await f.unchanged();
 });
 
 test('native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds', native, async t => {
@@ -505,3 +633,58 @@ for (const filters of [{}, { path: 'documents/scenes/demo.json' }]) {
     await revoked.unchanged();
   });
 }
+
+const progressJob = () => ({ ...job(), mode: 'progress', targetKind: 'project', targetId: id(3),
+  progressPreview: {
+    identity: { gameId: id(4), assemblyId: id(3), slotId: 'review-1', contentVersion: 2 },
+    initialRevision: null, initialGeneration: null, opened: true, saved: 1, rejected: 2, unknown: 0,
+    lastSavedRevision: 'sha256:' + 'd'.repeat(64),
+  } });
+const inspectProgress = f => f.input(withJob('progress'), { arguments: { job: id(1) } });
+
+test('native hosted progress observation keeps save results across cancellation without exposing player data', native, async t => {
+  const f = await fixture(t, { job: progressJob() });
+  for (const status of ['running', 'cancelled']) {
+    const current = { ...progressJob(), status };
+    f.controls.setJob(current);
+    const result = await f.service.run(inspectProgress(f));
+    assert.equal(result.status, 'verified');
+    assert.deepEqual(JSON.parse(result.report.result.value), { jobId: id(1), buildId: id(2), backendId: 'org.viento.godot4',
+      snapshotId: revision, kind: 'run', status, ...current.progressPreview });
+    assert.deepEqual(result.proposals, []);
+    assert.ok(Buffer.byteLength(result.report.result.value) <= 4096);
+  }
+  assert.deepEqual(f.grants, [['studio.task.read'], ['studio.task.read']]);
+  assert.deepEqual(f.worldReads, []);
+  assert.deepEqual(f.calls.map(row => row.type), ['current','progress','current','current','progress','current']);
+  await f.unchanged();
+});
+
+test('native hosted progress rejects other modes, denied access, injected player data and stale replies', native, async t => {
+  const f = await fixture(t);
+  await assert.rejects(f.service.run(inspectProgress(f)), diagnostic('leselang_task_progress_unavailable'));
+  f.controls.setPermitted(false);
+  await assert.rejects(f.service.run(inspectProgress(f)), errorCode('leselang_task_read_forbidden'));
+  const raw = await fixture(t, { job: progressJob(), receipt: (value, request) => request.type === 'progress'
+    ? { ...value, entries: [{ key: 'coins', value: 17 }] } : value });
+  await assert.rejects(raw.service.run(inspectProgress(raw)), diagnostic('leselang_task_invalid'));
+  const stale = await fixture(t, { job: progressJob(), afterVerify: controls => controls.setJob({ ...progressJob(), buildId: id(8) }) });
+  await assert.rejects(stale.service.run(inspectProgress(stale)), errorCode('leselang_task_changed'));
+  for (const owner of [f, raw, stale]) await owner.unchanged();
+});
+
+test('native hosted progress cancellation abandons the observer and drains late data without cancelling a run', native, async t => {
+  const entered = deferred(), late = deferred(), controller = new AbortController();
+  const f = await fixture(t, { job: progressJob(), query: async (request, controls, read) => {
+    if (request.type === 'progress') { entered.resolve(); return late.promise; }
+    return read(request);
+  } });
+  const pending = f.service.run(inspectProgress(f), { signal: controller.signal });
+  await entered.promise;
+  controller.abort();
+  await assert.rejects(pending, errorCode('leselang_cancelled'));
+  late.resolve(capturePreviewProgressTask(f.controls.job));
+  assert.equal(f.controls.job.status, 'running');
+  assert.equal((await f.service.run(f.input())).status, 'verified');
+  await f.unchanged();
+});

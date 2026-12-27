@@ -1,0 +1,17 @@
+.state-value-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,0.82fr) minmax(0,1.25fr) minmax(75px,auto); align-items:end; gap:8px; margin:10px 0; }
+.state-value-row button { white-space:normal; }
+@media(max-width:640px) { .state-value-row { grid-template-columns:minmax(0,1fr); } }
+.state-value-row label { display:grid; gap:5px; min-width:0; }
+.state-value-row input,.state-value-row select,.state-value-row textarea { width:100%; min-width:0; box-sizing:border-box; }
+.scene-behavior-create-dialog .state-value-row textarea,.scene-behaviors-dialog .state-value-row textarea { min-height:3.5em; resize:vertical; }
+.behavior-state-values { margin:12px 0; border:1px solid #33536a; padding:10px 12px; border-radius:8px; min-width:0; }
+.behavior-state-values .state-values-actions .doc-btn,.state-value-row .doc-btn { min-height:36px; }
+.behavior-state-values h4 { margin:0 0 6px; }
+.behavior-state-values p { margin:6px 0; overflow-wrap:anywhere; }
+.behavior-state-values .state-values-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.behavior-state-values [role=status][data-warning=true] { color:var(--warn,#ffd289); }
+@media(max-width:640px) {
+  .behavior-state-values .state-values-actions .doc-btn,.state-value-row .doc-btn { min-height:44px; }
+  .behavior-state-values .state-values-actions > button { flex:1 1 120px; }
+  .behavior-state-values .state-value-row { border-top:1px solid #33536a; padding-top:10px; }
+}

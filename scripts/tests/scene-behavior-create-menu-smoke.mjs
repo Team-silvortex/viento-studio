@@ -1,5 +1,6 @@
 // Actual Studio authoring from an initialized official blank workspace.
 // Project-library/native picker creation is explicitly outside this browser case.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -20,6 +21,8 @@ import { listScriptStarters } from '../../engine/script-authoring.mjs';
 import { getLeselangTool } from '../lib/leselang-tool.mjs';
 import { captureBuildSnapshot } from '../adapters/node-build-snapshot.mjs';
 
+import { editSavedMenuButtons, compareSavedMenuButtons, savedRetryLabel } from './helpers/saved-menu-buttons.mjs';
+
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
 const inputMapReturnTrial = process.env.VIENTO_CREATE_MENU_INPUT_RETURN === '1';
 const expectedDocuments = inputMapReturnTrial ? 11 : 10;
@@ -30,7 +33,7 @@ if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const worker = await getLeselangTool(); assert.equal(worker.available, true, 'Prepare the real native Lese worker.');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const sourceNames = ['engine/project-menu-item-edit.mjs','engine/project-menu.mjs','engine/godot-project-menu-script.mjs','engine/godot-project-menu-parameters.mjs','engine/script-authoring.mjs','engine/script-parameter-interface.mjs','engine/script-parameter-discovery.mjs','engine/scene-behaviors.mjs','engine/scene-behaviors-edit.mjs','engine/json-source.mjs','web/modules/app-scene-behavior-menu-targets.js','web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-parameters.js','web/modules/app-scene-behavior-references.js','web/modules/app-script-create.js','web/modules/app-scene-behavior-create.js','web/modules/app-project-build.js','web/modules/app-project-assembly.js','web/modules/app-scene-create.js','web/modules/app-runtime.js','web/modules/app-state.js','web/modules/app-doc-service.js','scripts/lib/scene-behavior-reference-directory-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/scene-behaviors.css','web/scene-behavior-menu-targets.css','web/i18n/en.js','web/i18n/ja.js'];
+const sourceNames = editorHostInputs(['engine/project-menu-item-edit.mjs','engine/project-menu.mjs','engine/godot-project-menu-script.mjs','engine/godot-project-menu-parameters.mjs','engine/script-authoring.mjs','engine/script-parameter-interface.mjs','engine/script-parameter-discovery.mjs','engine/scene-behaviors.mjs','engine/scene-behaviors-edit.mjs','engine/json-source.mjs','web/modules/app-scene-behavior-menu-targets.js','web/modules/app-scene-behaviors.js','web/modules/app-scene-behavior-parameters.js','web/modules/app-scene-behavior-references.js','web/modules/app-script-create.js','web/modules/app-scene-behavior-create.js','web/modules/app-project-build.js','web/modules/app-project-assembly.js','web/modules/app-scene-create.js','web/modules/app-runtime.js','web/modules/app-state.js','web/modules/app-doc-service.js','scripts/lib/scene-behavior-reference-directory-service.mjs','scripts/lib/doc-api-service.mjs','scripts/lib/doc-server-routes.mjs','web/scene-behaviors.css','web/scene-behavior-menu-targets.css','web/i18n/en.js','web/i18n/ja.js']);
 sourceNames.push('web/modules/app-assembly-input-map-return.js','web/modules/app-studio-system.js','web/modules/app-input-map.js','web/modules/app-project-menu-state-values.js','engine/scene-behavior-create-menu.mjs','engine/scene-behavior-create-references.mjs','web/modules/app-scene-behavior-create-menu.js','web/scene-behavior-create.css','engine/leselang-control.mjs','engine/leselang-control-manifest.mjs','scripts/lib/leselang-service.mjs','scripts/lib/leselang-runtime.mjs','scripts/tests/scene-behavior-create-menu-smoke.mjs');
 sourceNames.push(
   'engine/editor-input-map.mjs', 'engine/assembly-input-map-return.mjs',
@@ -50,6 +53,10 @@ async function authorTree(root) {
   return Object.fromEntries(Object.entries(result).sort());
 }
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };
+for (const name of ['web/modules/app-project-menu-buttons.js', 'web/modules/app-project-menu-order.js',
+  'scripts/tests/helpers/saved-menu-buttons.mjs', 'web/modules/app-leselang-control.js']) {
+  if (!sourceNames.includes(name)) sourceNames.push(name);
+}
 const report = { startedAt: new Date().toISOString(), steps: [], screenshots: [], errors: [], dialogs: [], layout: {}, stages: [], limitations: [
   'The harness initializes the official blank template layout with one generic document type and zero authored documents/assets/registrations. It does not automate desktop-library project creation, native folder pickers, installed Tauri or Android.',
   'Every definition, three scenes, ordinary official menu and signal TXT sources, behavior bindings and assembly are created through actual Studio controls; no prepared scene/gameplay metadata is injected.',
@@ -100,7 +107,7 @@ try {
   const fill = (selector, value, event = 'input') => evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));})()`);
   const value = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).value`);
   const enabled = selector => wait(() => evaluate(`document.querySelector(${JSON.stringify(selector)})?.disabled===false&&!document.querySelector(${JSON.stringify(selector)}).hidden`), selector + ' enabled');
-  const screenshot = async name => { if (!(inputMapReturnTrial ? ['input-map-en-390.png','input-map-ja-390.png','input-map-zh-CN-390.png','assembly-returned.png','lese-input-map-location.png','failure.png'] : ['first-menu-en-390.png','first-menu-ja-390.png','first-menu-zh-CN-390.png','existing-menu-values.png','lese-first-menu-review.png','failure.png']).includes(name)) return; const image = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(image.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); report.screenshots.push({ name, bytes: bytes.length, sha256: hash(bytes) }); };
+  const screenshot = async name => { if (!(inputMapReturnTrial ? ['input-map-en-390.png','input-map-ja-390.png','input-map-zh-CN-390.png','assembly-returned.png','lese-input-map-location.png','failure.png'] : ['first-menu-en-390.png','first-menu-ja-390.png','first-menu-zh-CN-390.png','existing-menu-values.png','saved-menu-rename.png','saved-menu-compare.png','lese-first-menu-review.png','failure.png']).includes(name)) return; const image = await call('Page.captureScreenshot', { format: 'png' }), bytes = Buffer.from(image.data, 'base64'); await fs.writeFile(path.join(output, name), bytes); report.screenshots.push({ name, bytes: bytes.length, sha256: hash(bytes) }); };
   const open = async () => { await enabled('#sceneBehaviorsBtn'); await click('#sceneBehaviorsBtn'); await wait(() => evaluate(`document.querySelector('#sceneBehaviorsDialog').open&&!document.querySelector('#sceneBehaviorsFields').hidden&&!document.querySelector('#sceneBehaviorsInstance').disabled`), 'existing behavior fields ready'); };
   const close = async () => { await click('#sceneBehaviorsCancel'); await wait(() => evaluate("!document.querySelector('#sceneBehaviorsDialog').open"), 'existing behavior form closed'); };
   const openDocument = async record => {
@@ -265,10 +272,19 @@ try {
       const afterRetarget=await param();assert.equal(beforeRetarget.slice(0,location.start),afterRetarget.slice(0,location.start));assert.ok(afterRetarget.includes('"ti\\u0074le"'));assert.ok(afterRetarget.includes('"items_\\u006ason"'));
       await append('retry','Retry game · 重试关卡 · ゲーム再試行','retry',gameScene.id);assert.deepEqual(JSON.parse(JSON.parse(await param()).items_json).at(-1).values,{});
       await menuLoad();await click('#sceneBehaviorCreateCheck');await enabled('#sceneBehaviorCreateSave');
+      const previewText = () => evaluate("document.querySelector('#sceneBehaviorCreateSourceText').textContent");
+      const beforePreview = await previewText(); assert.ok(beforePreview);
       const beforeValues=await param();await loadValues('sceneBehaviorCreateMenuValues','retry');
       assert.equal(await param(),beforeValues);assert.equal(await evaluate("document.querySelector('#sceneBehaviorCreateSave').disabled"),false);
       await addValues('sceneBehaviorCreateMenuValues',initialRetryValues);assert.equal(await param(),beforeValues,'typed local rows do not alter parameters');
-      assert.equal(await evaluate("document.querySelector('#sceneBehaviorCreateSave').disabled"),false,'local typed draft retains approval');
+      assert.equal(await previewText(), beforePreview, 'local typed draft keeps the unchanged preview');
+      assert.equal(await evaluate("document.querySelector('#sceneBehaviorCreateSave').disabled"), true, 'block Save until the local edit is applied or discarded');
+      await click('#sceneBehaviorCreateMenuValuesDiscard'); await enabled('#sceneBehaviorCreateSave');
+      assert.equal(await previewText(), beforePreview); assert.equal(await param(), beforeValues);
+      assert.equal(await value('#sceneBehaviorCreateMenuValuesSelect'), 'retry', 'discard keeps the explicitly selected button');
+      await enabled('#sceneBehaviorCreateMenuValuesLoad'); await click('#sceneBehaviorCreateMenuValuesLoad');
+      await enabled('#sceneBehaviorCreateMenuValuesAdd');
+      await addValues('sceneBehaviorCreateMenuValues', initialRetryValues);
       await applyValues('sceneBehaviorCreateMenuValues',initialRetryValues,async()=>JSON.parse(await param()));
       assert.equal(await evaluate("document.querySelector('#sceneBehaviorCreateSave').disabled"),true,'changed state values revoke old review');
       report.steps.push('First-create typed state rows set number/boolean/Unicode String values before Save; read/local edits preserve parameters and review, explicit fill revokes old review.');
@@ -321,6 +337,9 @@ try {
   assert.equal(await value(existingPrefix + 'Order'), 'retry');
   assert.deepEqual(await authorTree(author), beforeExisting);
   report.steps.push('The reopened menu retained its selection after state insertion. Moving Retry up and back preserved the exact menu text before normal review and save.');
+  const savedButtonSteps = await editSavedMenuButtons({ enabled, click, fill, wait, evaluate, value, parameters: existingParameters,
+    initialValues: finalRetryValues, screenshot });
+  assert.deepEqual(await authorTree(author), beforeExisting);
   await enabled('#sceneBehaviorsCheck');await click('#sceneBehaviorsCheck');await enabled('#sceneBehaviorsApply');
   const candidate=await evaluate("document.querySelector('#sceneBehaviorsAfter').textContent"),beforeBindings=bindingBytes(beforeExistingSource),afterBindings=bindingBytes(candidate);
   for(const[id,raw]of Object.entries(beforeBindings))if(id!==behaviors.start.bindingId)assert.equal(afterBindings[id],raw,'unrelated binding bytes unchanged');
@@ -331,6 +350,10 @@ try {
   finalSaved=await authorTree(author);assert.deepEqual(finalSaved,{...beforeExisting,[behaviors.start.record.sourcePath]:hash(candidate)});
   await openDocument(behaviors.start.record);await open();await fill('#sceneBehaviorsBinding',behaviors.start.bindingId,'change');assert.deepEqual(await existingParameters(),behaviors.start.parameters);await close();assert.deepEqual(await authorTree(author),finalSaved);
   report.steps.push('Saved existing menu edits typed state values, checks/reviews/applies then ordinary Save; reopened values and unrelated binding raw bytes remain exact.');
+  report.savedButtonComparisons = await compareSavedMenuButtons({ enabled, click, fill, wait, evaluate, value, sceneId: startScene.id,
+    assemblyId: assembly.id, steps: savedButtonSteps, screenshot });
+  assert.deepEqual(await authorTree(author), finalSaved);
+  report.steps.push('Saved menu actions and the four menu-edit examples agreed. Only ordinary Save wrote the changed Retry label.');
 
   const finalDirectory=path.join(output,'author-final');await fs.mkdir(finalDirectory);for(const name of Object.keys(finalSaved)){const target=path.join(finalDirectory,name);await fs.mkdir(path.dirname(target),{recursive:true});await fs.copyFile(path.join(author,name),target);}assert.deepEqual(await authorTree(finalDirectory),finalSaved);
   const captured=await captureBuildSnapshot(author,assembly.id);assert.equal(captured.ok,true,JSON.stringify(captured.diagnostics));assert.equal(captured.plan.scenes.length,3);
@@ -366,7 +389,7 @@ try {
     const members=await lese('fn main(scene: string, assembly: string) = studio.behavior.creation.menu.members.page(scene_object_id: scene, assembly_object_id: assembly, offset: 0)',{scene:scene.id,assembly:assembly.id});assert.deepEqual(new Set(members.result.value),new Set([startScene.id,gameScene.id,resultScene.id]));
     let parameters=initialParameters;const appendLese=async(id,label,command,target)=>{const result=await lese('fn main(scene: string, assembly: string, parameters: string, item: string, label: string, command: string, target: string) = studio.behavior.creation.menu.append(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: item, label: label, command: command, target_scene_id: target)',{scene:scene.id,assembly:assembly.id,parameters,item:id,label,command,target});parameters=result.result.value;runs.push({name,kind:'append',result});};
     if(name==='start'){
-      await appendLese('go','See result · 查看结果 · 結果へ','scene',gameScene.id);const retarget=await lese('fn main(scene: string, assembly: string, parameters: string, item: string, target: string) = studio.behavior.creation.menu.set_target(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: item, target_scene_id: target)',{scene:scene.id,assembly:assembly.id,parameters,item:'go',target:resultScene.id});parameters=retarget.result.value;runs.push({name,kind:'retarget',result:retarget});await appendLese('retry','Retry game · 重试关卡 · ゲーム再試行','retry',gameScene.id);
+      await appendLese('go','See result · 查看结果 · 結果へ','scene',gameScene.id);const retarget=await lese('fn main(scene: string, assembly: string, parameters: string, item: string, target: string) = studio.behavior.creation.menu.set_target(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: item, target_scene_id: target)',{scene:scene.id,assembly:assembly.id,parameters,item:'go',target:resultScene.id});parameters=retarget.result.value;runs.push({name,kind:'retarget',result:retarget});await appendLese('retry',savedRetryLabel,'retry',gameScene.id);
     }else await appendLese('back','Back · 返回 · 戻る','scene',startScene.id);
     if(name==='start'){
       const changed=await lese('fn main(scene: string, assembly: string, parameters: string, values: string) = studio.behavior.creation.menu.set_values(scene_object_id: scene, assembly_object_id: assembly, parameters: parameters, item_id: "retry", values_json: values)',{scene:scene.id,assembly:assembly.id,parameters,values:JSON.stringify(finalRetryValues)});

@@ -12,6 +12,7 @@ import {
 import { createDocumentService } from './lib/doc-api-service.mjs';
 import { handleApiRequest } from './lib/doc-server-routes.mjs';
 import { handleStaticRequest } from './lib/doc-server-static-routes.mjs';
+import { createDesktopProgressExport } from './lib/desktop-progress-export.mjs';
 import { createDesktopSession } from './lib/desktop-session.mjs';
 import { recoverWorldTransaction } from './lib/world-transactions.mjs';
 import { stopSceneAuthorDocumentServices } from './lib/scene-author-documents.mjs';
@@ -45,9 +46,13 @@ const docService = createDocumentService({
   state: apiState,
   filmDeliveryEnabled: isLoopbackHost(HOST),
   filmRenderEnabled: process.env.VIENTO_DISABLE_FILM_RENDER !== '1' && isLoopbackHost(HOST),
+  progressPreviewEnabled: process.env.VIENTO_DISABLE_PROGRESS_PREVIEW !== '1' && isLoopbackHost(HOST),
   projectBuildEnabled: process.env.VIENTO_DISABLE_PROJECT_BUILD !== '1' && process.platform === 'linux' && isLoopbackHost(HOST),
 });
-const desktopSession = createDesktopSession(process.env.VIENTO_SESSION_TOKEN, { exports: docService.exports });
+const progressExport = process.env.VIENTO_SESSION_TOKEN ? createDesktopProgressExport({
+  directory: process.env.VIENTO_PROGRESS_EXPORT_DIR, command: input => docService.projectBuild.command(input),
+}) : null;
+const desktopSession = createDesktopSession(process.env.VIENTO_SESSION_TOKEN, { exports: docService.exports, progressExport });
 
 function resolveWriteAuthMode() {
   const explicit = process.env.DOC_API_REQUIRE_WRITE_AUTH;
@@ -238,6 +243,7 @@ let shuttingDown = false;
 export async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
+  progressExport?.close();
   server.close();
   try { await Promise.all([stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices(), stopFilmRenderServices(), docService.filmDelivery?.close(), stopRunningCommands()]); }
   finally { server.closeAllConnections(); process.exit(0); }

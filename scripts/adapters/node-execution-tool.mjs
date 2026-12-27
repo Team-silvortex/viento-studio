@@ -1,6 +1,6 @@
 // Tool selection is trusted local-host configuration, never HTTP author data.
 import { DEFAULT_EXECUTION_BACKEND } from './node-execution-backends.mjs';
-import { buildError } from './node-build-snapshot.mjs';
+import { buildError } from './node-build-files.mjs';
 
 const toolEnvironments = Object.freeze({
   'org.viento.godot4': 'VIENTO_GODOT_BIN',

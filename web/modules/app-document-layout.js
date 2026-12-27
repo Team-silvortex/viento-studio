@@ -1,7 +1,7 @@
 import { renderStructuredBlocks } from './app-structured.js';
-import { isMediaValue } from '../../scripts/lib/media-format.mjs';
+import { isMediaValue } from '../../engine/media-format.mjs';
 import { renderMedia, renderMediaText } from './app-media-render.js';
-import { splitValueFields } from '../../scripts/lib/document-values.mjs';
+import { splitValueFields } from '../../engine/document-values.mjs';
 import { t } from '../i18n/index.js';
 
 export function hasDocumentLayout(doc) {

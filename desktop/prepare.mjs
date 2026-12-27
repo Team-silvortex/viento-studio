@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runCommand } from '../scripts/lib/process.mjs';
+import { copyRuntimeInputs } from './runtime-files.mjs';
 import { verifyReleaseVersions } from './version.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -66,14 +67,7 @@ async function prepareResources() {
   const output = path.join(desktop, 'resources');
   const stage = await fs.mkdtemp(path.join(desktop, '.resources-'));
   try {
-    for (const name of ['engine', 'scripts', 'web', 'schemas']) {
-      await fs.cp(path.join(root, name), path.join(stage, name), {
-        recursive: true,
-        filter: (source) => !path.basename(source).startsWith('.')
-          && source !== path.join(root, 'scripts', 'tests') && source !== path.join(root, 'web', 'data')
-          && source !== path.join(root, 'scripts', 'backends', 'bevy-rust', 'target'),
-      });
-    }
+    await copyRuntimeInputs(root, stage);
     await fs.mkdir(path.join(stage, 'node_modules'), { recursive: true });
     const lock = JSON.parse(await fs.readFile(path.join(root, 'package-lock.json'), 'utf8'));
     for (const [relative, dependency] of Object.entries(lock.packages)) {

@@ -2,7 +2,7 @@ import { createSceneCompositionMaterialization, buildSceneCompositionMaterializa
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { WORLD_API_PATH } from '../../engine/world-query.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
-import { API_PATHS } from '../../scripts/lib/doc-api-contract.mjs';
+import { API_PATHS } from '../../engine/document-contract.mjs';
 import { fetchJsonApiRequest } from './app-services.js';
 import { readDocSource, requestWorldCommand } from './app-doc-service.js';
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';

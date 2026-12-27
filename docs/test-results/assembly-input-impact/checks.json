@@ -1,0 +1,128 @@
+{
+  "format": "viento-assembly-input-impact",
+  "schemaVersion": 1,
+  "files": {
+    "form-0.png": {
+      "bytes": 216210,
+      "sha256": "49c040000fbdedc2458473d615d6b34eb9e2d7b290c40a7e5c229541fc4c022c"
+    },
+    "unlink-ja.png": {
+      "bytes": 93946,
+      "sha256": "76af75ee321ddd6e7d90ca08f924490802ed667e73c89d55a3527cc63c3d166e"
+    },
+    "unlink-zh-CN.png": {
+      "bytes": 88801,
+      "sha256": "fbcc8dd5bdba2bf8735a8fdf198abcf8f5a6f5f4a33b1b4a50c272fbb1a7bf40"
+    },
+    "unlink-en.png": {
+      "bytes": 81166,
+      "sha256": "6e2ba96c222b3c541e3ca131f26a46ce4ad619173e5334a3b34e7c1186c55902"
+    },
+    "checkpoint.json.gz": {
+      "bytes": 6779,
+      "sha256": "d6136925ff64dbd0c9ea006002bb49b24ba57847e601dd1aba18a260bb8345b4",
+      "inputSha256": "92f891d40ec61d53f3f02bdbf8386ba68412a68585ae3dea52e91169fb7b1a09"
+    },
+    "courtyard.json.gz": {
+      "bytes": 8933,
+      "sha256": "19240387ff936f7a6b54acadad21f73f3487354a6de3c2f3990b0fd0235ee4d5",
+      "inputSha256": "d0d025c0516f394906dc8ccfb1396d9523cfde192b485501c89373f82c90f1b1"
+    },
+    "lese-selection.png": {
+      "bytes": 263468,
+      "sha256": "51ccfb337febf66e75601c6f317acbe85236c46c862a4914fd0a9e6f350492db"
+    },
+    "lese-rechecked.png": {
+      "bytes": 244207,
+      "sha256": "9abeb9dfcd95da6629780750a9163271610b276159a3b00d43ec45b3ddb24ccf"
+    },
+    "later-retained.png": {
+      "bytes": 201264,
+      "sha256": "7da1d0acd5acaac60d263ae24479abeee7251e6985c758ac3d6cbd81c86ca1b7"
+    },
+    "repair.json.gz": {
+      "bytes": 6203,
+      "sha256": "06ac8a1af3449f35f9c81369dabe34a12392c9d82bbd2e9d527aa28f69e04b77",
+      "inputSha256": "70be3fa1d8e51cfcfd709fb093fa791d25c6376e854bd9b595984c7fd6df3af8"
+    }
+  },
+  "cases": {
+    "checkpoint": {
+      "files": 55,
+      "changes": [
+        {
+          "previous": "c75a3b45-4fe7-468b-b11d-d4f306129e63",
+          "next": "faa8f851-d79e-4603-b311-9f17f42dd156",
+          "before": "0a3609874eed6183d2396796ba6b3a5ba81478b88f5b6bb51a708262cbf1f4ac",
+          "after": "cdd7713ae83237d0a46c7258e224566f3f4bb3688a62ba0bfc8da609e2ee6f8c"
+        },
+        {
+          "previous": "faa8f851-d79e-4603-b311-9f17f42dd156",
+          "next": null,
+          "before": "cdd7713ae83237d0a46c7258e224566f3f4bb3688a62ba0bfc8da609e2ee6f8c",
+          "after": "0bc0c40e8f1c02cfd462f2f497c067e69a05d1b4067263120a8ce885193ceb39"
+        },
+        {
+          "previous": null,
+          "next": "c75a3b45-4fe7-468b-b11d-d4f306129e63",
+          "before": "0bc0c40e8f1c02cfd462f2f497c067e69a05d1b4067263120a8ce885193ceb39",
+          "after": "0a3609874eed6183d2396796ba6b3a5ba81478b88f5b6bb51a708262cbf1f4ac"
+        }
+      ],
+      "runs": 16,
+      "applyStatus": [
+        200,
+        200,
+        200,
+        409
+      ],
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+    },
+    "courtyard": {
+      "files": 86,
+      "changes": [
+        {
+          "previous": "fac97fa4-1910-4bfe-94d3-eb462d18e15e",
+          "next": "f1f9ef35-7479-457b-a7a4-4256f2401a39",
+          "before": "42b67577a49f57d65c4e6fafb0540b25709029d89a66ae360d1be0bb25140e80",
+          "after": "6eb044455eb94769ba355fe075844c75b17a9cf63a3632bae83753d73c3ed8e5"
+        },
+        {
+          "previous": "f1f9ef35-7479-457b-a7a4-4256f2401a39",
+          "next": null,
+          "before": "6eb044455eb94769ba355fe075844c75b17a9cf63a3632bae83753d73c3ed8e5",
+          "after": "b0772327c14ba6c6977ff9d49a83e4520277cba94507a0b4925069ceab67122f"
+        },
+        {
+          "previous": null,
+          "next": "fac97fa4-1910-4bfe-94d3-eb462d18e15e",
+          "before": "b0772327c14ba6c6977ff9d49a83e4520277cba94507a0b4925069ceab67122f",
+          "after": "42b67577a49f57d65c4e6fafb0540b25709029d89a66ae360d1be0bb25140e80"
+        }
+      ],
+      "runs": 16,
+      "applyStatus": [
+        200,
+        200,
+        200,
+        409
+      ],
+      "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+    },
+    "repair": {
+      "sourcePath": "documents/inputs/shared.json",
+      "propertyPath": "/actions/2/keys/1",
+      "resolution": [
+        0
+      ],
+      "guarded": true,
+      "committed": "1df9152350d9f1d89bbf2bfcb46ab5ca6626a2dee0c5f07c372a6a6f90ba9c38",
+      "external": "f748281d17f918699082ee59334e518894d8c83147d5a6e81e2c32e6a24890bb"
+    }
+  },
+  "limitations": [
+    "Two disposable layouts in each of two Linux Chrome projects. Only recognized starter bindings are counted. The comparison does not run scripts.",
+    "Repair uses a disposable checkpoint project with an intentionally shared secondary key. Only plan review and source repair were executed here.",
+    "No installed editor, game distribution or engine rerun claim."
+  ]
+}

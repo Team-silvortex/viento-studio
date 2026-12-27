@@ -1,19 +1,5 @@
 import { createProjectTaskReader } from './project-task-reader.mjs';
-import { createScenePhysics2DSpaceService } from './scene-physics2d-space-service.mjs';
-import { createScriptUsageService } from './script-usage-service.mjs';
-import { createSceneAnimationUsageService } from './scene-animation-usage-service.mjs';
-import { createScenePhysics2DCreationService } from './scene-physics2d-creation-service.mjs';
-import { createSceneAnimationCreationService } from './scene-animation-creation-service.mjs';
-import { createSceneAnimationTargetsService } from './scene-animation-targets-service.mjs';
-import { createScenePhysics2DTargetsService } from './scene-physics2d-targets-service.mjs';
-import { createSceneAudioUsageService } from './scene-audio-usage-service.mjs';
-import { createSceneAnimationDirectoryService } from './scene-animation-directory-service.mjs';
-import { createSceneAudioDirectoryService } from './scene-audio-directory-service.mjs';
-import { createSceneCompositionCreateService } from './scene-composition-create-service.mjs';
-import { createSceneBehaviorDirectoryService } from './scene-behavior-directory-service.mjs';
-import { createSceneAudioCreationService } from './scene-audio-creation-service.mjs';
-import { createStudioWorldReadServices } from './studio-world-read-services.mjs';
-import { createSceneBehaviorAuthoringService } from './scene-behavior-authoring-service.mjs';
+import { createEditorInspectionHost } from './editor-inspection-host.mjs';
 import {
   EDIT_ROOT_PREFIXES,
   normalizeStandardizeSourceFilter,
@@ -37,6 +23,7 @@ import {
   normalizeRequestId,
 } from './doc-api-contract.mjs';
 import { createApiMetrics } from './doc-api-metrics.mjs';
+import { createInputActionPublisher, createInputBindingPublisher } from './input-action-publisher.mjs';
 import { createDocumentStore } from '../../engine/document-store.mjs';
 import { createError } from '../../engine/service-error.mjs';
 import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
@@ -49,6 +36,7 @@ import { executionHostConfiguration } from '../adapters/node-execution-tool.mjs'
 import { createScenePreviewService } from './scene-preview-service.mjs';
 import { createFilmHost } from './film-host.mjs';
 import { createLeselangService } from './leselang-service.mjs';
+import { bindGameProgressTransfer } from '../adapters/node-game-progress-transfer.mjs';
 import { createGameProgressStore } from '../adapters/node-game-progress.mjs';
 import { gameProgressIdentity, validateGameProgressIdentity } from '../../engine/game-progress.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
@@ -69,29 +57,16 @@ function getDefaultIndexCacheTtl(rawTtl) {
 }
 
 function createDocumentService(options = {}) {
-  const scriptUsage = createScriptUsageService(PROJECT_ROOT);
-  const sceneCompositionCreate = createSceneCompositionCreateService(PROJECT_ROOT);
-  const sceneBehaviorAuthoring = createSceneBehaviorAuthoringService(PROJECT_ROOT);
-  const sceneAudioCreation = createSceneAudioCreationService(PROJECT_ROOT);
-  const sceneAnimationDirectory = createSceneAnimationDirectoryService(PROJECT_ROOT);
-  const sceneAudioDirectory = createSceneAudioDirectoryService(PROJECT_ROOT);
   const authoringCapabilities = sceneAuthoringHost();
   const projectBuildEnabled = options.projectBuildEnabled ?? process.platform === 'linux';
   // A disabled Build endpoint still reports its existing unsupported status.
   // Stale backend and timeout preferences must not prevent authoring startup.
   const execution = projectBuildEnabled ? executionHostConfiguration() : { tool: null, executionTimeoutMs: 30000 };
-  const { queryWorld, behaviorCreation: sceneBehaviorCreation, behaviorReferences: sceneBehaviorReferenceDirectory } = createStudioWorldReadServices(PROJECT_ROOT,
+  const inspections = createEditorInspectionHost(PROJECT_ROOT,
     { actionHost: { enabled: projectBuildEnabled, execution, authoring: authoringCapabilities } });
-  const sceneAudioUsage = createSceneAudioUsageService(PROJECT_ROOT);
-  const sceneAnimationUsage = createSceneAnimationUsageService(PROJECT_ROOT);
-  const sceneAnimationTargets = createSceneAnimationTargetsService(PROJECT_ROOT);
-  const scenePhysics2DSpace = createScenePhysics2DSpaceService(PROJECT_ROOT);
-  const scenePhysics2DTargets = createScenePhysics2DTargetsService(PROJECT_ROOT);
-  const scenePhysics2DCreation = createScenePhysics2DCreationService(PROJECT_ROOT);
-  const sceneAnimationCreation = createSceneAnimationCreationService(PROJECT_ROOT);
-  const sceneBehaviorDirectory = createSceneBehaviorDirectoryService(PROJECT_ROOT);
   const commandWorld = createWorldCommandService(PROJECT_ROOT);
-  const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...execution, onAuthorWrite: invalidateIndexCache, deliveryEnabled: true });
+  const projectBuild = createProjectBuildService(PROJECT_ROOT, { enabled: projectBuildEnabled, ...execution, onAuthorWrite: invalidateIndexCache, deliveryEnabled: true,
+    progressPreviewEnabled: options.progressPreviewEnabled === true });
   const exports = createExportService(PROJECT_ROOT, { planBackendProjectDelivery: (payload, signal) => projectBuild.deliveryPlan(payload, signal) });
   const scenePreview = createScenePreviewService(PROJECT_ROOT, { enabled: projectBuildEnabled });
   const resourcePackages = createResourcePackageService(PROJECT_ROOT, { imported: () => { reloadWorkspaceManifest(); invalidateIndexCache(); } });
@@ -140,26 +115,38 @@ function createDocumentService(options = {}) {
     return read({ signal: request.signal });
   };
   const film = createFilmHost(PROJECT_ROOT, options);
-  const leselangControl = createLeselangService({ queryWorld, executeWorldCommand, ...film.controls,
+  const leselangControl = createLeselangService({ ...inspections.controls, executeWorldCommand, ...film.controls,
+    publishInputBinding: createInputBindingPublisher(PROJECT_ROOT, {
+      resolvePath: resolveEditableFilePath, onWrite: invalidateIndexCache,
+    }),
+    publishInputAction: createInputActionPublisher(PROJECT_ROOT, {
+      resolvePath: resolveEditableFilePath, onWrite: invalidateIndexCache,
+    }),
+    assemblyDocuments: projectBuildEnabled ? {
+      list: () => projectBuild.command({ action: 'assembly-list' }),
+      load: documentId => projectBuild.command({ action: 'assembly-load', documentId }),
+      inspectInputs: ({ worldId, baseRevision, documentId, expectedVersion, inputMapId }) =>
+        projectBuild.command({ action: 'assembly-input-inspect', worldId, baseRevision, documentId, expectedVersion, inputMapId }),
+      save: ({ worldId, baseRevision, content, documentId, expectedVersion }) =>
+        projectBuild.command({ action: 'assembly-save', worldId, baseRevision, content, documentId, expectedVersion }),
+    } : undefined,
     canReadProgress: () => progressStore !== null,
     queryProgressSnapshot: progressQuery(progressStore?.read),
+    progressProfile: options.gameProgress?.profile,
+    queryProgressTransfer: !progressStore || options.gameProgressTransfer === undefined ? undefined
+      : progressQuery(bindGameProgressTransfer({ file: options.gameProgressTransfer, dataRoot: options.gameProgress.dataRoot })),
     queryProgressRecovery: progressStore ? progressQuery(progressStore.reviewRecovery) : undefined,
+    observePreviewTransfer: projectBuild.observePreviewTransfer, observePreviewRecovery: projectBuild.observePreviewRecovery,
     queryTaskOutput: createProjectTaskReader(projectBuild),
     canReadTasks: () => projectBuildEnabled === true,
-    inspectBehaviorCreation: payload => sceneBehaviorCreation.inspect(payload),
-    inspectPhysics2DCreation: payload => scenePhysics2DCreation.inspect(payload),
-    inspectBehaviorReferences: payload => sceneBehaviorReferenceDirectory.inspect(payload),
-    inspectAnimationDirectory: payload => sceneAnimationDirectory.inspect(payload),
     canPropose: () => !state.rebuildInProgress });
 
   async function getCapabilities() {
     return { ...makeCapabilitiesPayload(state.editablePrefixes, state.backstoryMergeMode), ...authoringCapabilities,
-      semanticCommands: [...authoringCapabilities.semanticCommands], resourcePackages: true, scriptUsage: true,
-      sceneBehaviorAuthoring: true, sceneBehaviorDirectory: true, sceneAudioDirectory: true, sceneAnimationDirectory: true,
-      sceneBehaviorReferences: true, sceneAudioUsage: true, sceneAnimationUsage: true, sceneAnimationTargets: true,
-      scenePhysics2DTargets: true, scenePhysics2DSpace: true, projectBuild: projectBuildEnabled,
+      semanticCommands: [...authoringCapabilities.semanticCommands], resourcePackages: true,
+      ...inspections.capabilities, projectBuild: projectBuildEnabled,
       ...film.capabilities(),
-      scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true };
+      scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true, leselangPropertyDraft: true };
   }
 
   function getRuntimeConfig() {
@@ -337,24 +324,9 @@ function createDocumentService(options = {}) {
     projectBuild,
     sceneAuthorDocuments,
     scenePreview,
-    sceneBehaviorAuthoring,
-    sceneBehaviorCreation,
-    sceneAudioCreation,
-    sceneAudioDirectory,
+    ...inspections.services,
     ...film.services,
-    sceneBehaviorReferenceDirectory,
-    sceneAnimationDirectory,
-    sceneAudioUsage,
-    sceneAnimationUsage,
-    scriptUsage,
-    sceneAnimationTargets,
-    scenePhysics2DTargets,
-    scenePhysics2DSpace,
-    sceneAnimationCreation,
-    scenePhysics2DCreation,
-    sceneBehaviorDirectory,
-    sceneCompositionCreate,
-    queryWorld,
+    queryWorld: inspections.controls.queryWorld,
     async transactionStatus() {
       const { pending, receipt } = await readTransactionStatus(PROJECT_ROOT);
       return { pending, receipt };

@@ -1,0 +1,303 @@
+{
+  "format": "viento-field-input-recheck",
+  "schemaVersion": 1,
+  "observedOn": "2026-12-27",
+  "sourceVersion": "0.4.2 working tree",
+  "source": "dd0928c64b5a0b79eab9386ef10afc092c9705e0688332b9fc487c84a07230d1",
+  "platform": "Linux x86_64",
+  "browser": "Chrome/159.0.8154.112",
+  "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "checks": {
+    "targeted": {
+      "tests": 363,
+      "pass": 363,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "milliseconds": 41692.578,
+      "tapSha256": "7141bbab02cf79d8c0da3add4dd6ad083c68ebc6d572f0efe847e3bc7ffdcddb",
+      "orderedTitlesSha256": "f629392f117b1c448d46a165527bfa7e20027cdbef83af675a05f32a308d4207"
+    },
+    "targetedFiles": [
+      "world-browser",
+      "object-projection-ui",
+      "studio-modules-composition",
+      "studio-system-ui",
+      "editor-control-context",
+      "i18n-coverage",
+      "i18n-diagnostics",
+      "i18n",
+      "leselang-property-draft",
+      "leselang-model-port",
+      "leselang-property-harness",
+      "leselang-harness-cli",
+      "leselang-control-session",
+      "leselang-service",
+      "leselang-http",
+      "leselang-transport",
+      "leselang-runtime",
+      "leselang-control",
+      "leselang-control-ui",
+      "leselang-control-manifest",
+      "leselang-scope-registry",
+      "preview-host-environment",
+      "leselang-input-map",
+      "leselang-menu-state-values",
+      "world-commands",
+      "editor-lifecycle",
+      "browser-module-graph",
+      "browser-module-inputs",
+      "project-module-boundaries"
+    ],
+    "replaySha256": "b5f62b2288acff9f70d7cca566f8a91e6ee43847b117b5b4d8de394ed761fa84",
+    "preparedInputs": 1455,
+    "fixtureOnlyFiles": 16,
+    "initialPasteError": {
+      "goalBytesBefore": 2060,
+      "goalBytesAfter": 2048,
+      "programBytesBefore": 8213,
+      "programBytesAfter": 8192,
+      "multibyteReplyBefore": 8220,
+      "multibyteReplyAfter": 0,
+      "logSha256": "57f354ceec6d7615eeedb01b90d6f8276e1946c170d72bf7c45d9ea6d9ec5ced"
+    },
+    "driver": {
+      "replaySha256": "4b28e038a8073243b390846caddafbc9cea33d415b8afe97ad80748f6dcd7234",
+      "casesPerHost": 19,
+      "callsPerHost": 27,
+      "hosts": 2,
+      "network": false
+    },
+    "browsers": {
+      "bounds2": {
+        "sha256": "9824fb87aa3d319c66044d062b3d36152ff2cef828a0d31a6e5aa92a22b005f3",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 1,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 9,
+        "pinned": true,
+        "lostReply": false,
+        "peakBytes": 574627840
+      },
+      "dropped1": {
+        "sha256": "c6f8719cc24fcb0170aa31cbb0f103fd0e63eedd43517b900a82b6614e214076",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 0,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 10,
+        "pinned": false,
+        "lostReply": true,
+        "peakBytes": 410501120
+      },
+      "packaged": {
+        "sha256": "9f49eb37cace1dc56561707ba1d614d1fab47e12e2ad51d74bd110c520883296",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "driver": {
+          "mode": "offline-stream-fixture",
+          "requests": 6,
+          "cancelled": 2,
+          "observations": 1,
+          "corrections": 1,
+          "verifies": 3,
+          "saved": false
+        },
+        "steps": 9,
+        "pinned": true,
+        "lostReply": false,
+        "peakBytes": 1135411200
+      }
+    }
+  },
+  "desktop": {
+    "runs": {
+      "manualSave": {
+        "format": "viento-field-desktop-check",
+        "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+        "actions": [
+          "import",
+          "select 100",
+          "scope",
+          "observe",
+          "verify",
+          "take",
+          "preview",
+          "apply",
+          "release",
+          "select 125",
+          "reopen",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "36bed13d44881363ca300766e29d24751621dac6f40072ad82fc9dc55f96abc1",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+        },
+        "pastes": {
+          "goal-limit": {
+            "retained": 2049,
+            "limit": 2048,
+            "blocked": true,
+            "focused": true
+          },
+          "reply-limit": {
+            "retained": 8213,
+            "limit": 8192,
+            "blocked": true,
+            "focused": true
+          },
+          "reply-wide": {
+            "retained": 8220,
+            "limit": 8192,
+            "blocked": true,
+            "focused": true
+          }
+        },
+        "visibleStatus": "Property saved.",
+        "changed": [
+          "documents/characters/traveler.md"
+        ],
+        "exit": 0,
+        "receiptSha256": "2ae58185ca8bc5b80923f3b70cf736e439da4c22de09bb379dd5c8d2ab320450",
+        "logSha256": "f9e04faa7f7709398e70f8343cb2af9ab3d98dc33127ef8d3c2a128b16026c94",
+        "screensSha256": {
+          "field": "8fcd08db0f91609933cf323ef46f7f43f84c986bfc9e9364fbf9bf455e392a98",
+          "goal-limit": "7e5dcfba7cec893967e31be307449306a0b749e823fa3a7bc31dbdf158fb3768",
+          "request": "3d77db487a45f8688898939d56a9484124c61adb2083251b6ae28c7192d3d86d",
+          "reply-limit": "0aefe8cef6a41a503f5dd2f6a1d3e575aa99a22ae3b68eb8669bfe839e853078",
+          "reply-wide": "b3b533ac18dcc82bbe4343ec2685e704ebd5a8a8ffbdd4aa24b5201a6ad620c5",
+          "readback": "8856844d1898ae130a626bb2b60eb4f6ff52408ba452fc6029011718a29e292b",
+          "review": "f5e1cf41dd34de66cc7d71615cb1c02d24fa03ad259fe3624b34f675e95e4d7a",
+          "taken": "895ace055c4325290e0f09732e45746268441f4f423ab64cd1e3a18dfdf863fb",
+          "preview": "4378fb0e638283809a078a7e4905375c0630f71a41cedc2db6a3de8ef5760dc9",
+          "status": "61896683bfcfcb580e4b750e0494b9ea43a930cf82c2d8bade6f1fab20ebd9ac",
+          "saved": "e07badcf90ef83f39b5e38ebb469d903c106db32a6044441d2c9c06d9e10f99d",
+          "reopen": "9f0f2232e166fe25675ef50c906b00c642c29d015e98c8b46de2a211f230f342"
+        },
+        "filesIncludingSessionLock": 11
+      },
+      "freshProcess": {
+        "format": "viento-field-desktop-check",
+        "archive": "4b7b5ffee0e41b82dfb93ad0310c17454dd61b4c3151566fde8686f28a4199b8",
+        "actions": [
+          "select 125",
+          "fresh process",
+          "cancel",
+          "review 150",
+          "takeover 137",
+          "preview 137",
+          "edit 139 invalidated preview",
+          "no resurrection",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "45435f102f0ef06854defe3fc6e515da3bd04caae77edaafb8ea09c3113f8eb8",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "reopened": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd",
+          "after": "a75059ed4b12cf933f482c2a931ebe15207794a6ccca60c8bf18735923a686cd"
+        },
+        "changed": [],
+        "exit": 0,
+        "receiptSha256": "03341e33a1e7151dfb382d98d2db193363b869894e18823ae0358281c26e1228",
+        "logSha256": "8d995628af580ca8e893ef47bb971d5fc5aa4a913af3ad8614e8a7a9dc892fae",
+        "screensSha256": {
+          "cold": "23e9ab707725b4db52160fc48348f236cb9ab7d9861ef22dc0c88190e74d7305",
+          "human": "29b94ae24ce88cfe1cb7f49f62ce25405741eb74ed655ca341ea9c114f711f72",
+          "human-preview": "b83be00851f5adb84b89ee98dee3fd39c140fe03a0bfcdc7912635ff7d8ae65a",
+          "reset": "a09b43eda81df531273c2839f6b7b26cd41711016551fc1650b15a7c5bc33050"
+        }
+      },
+      "externalEdits": {
+        "format": "viento-field-desktop-check",
+        "archive": "0fc6ea1a939025c8c1b2148f110cdac0c02c291e54b992433a076df1c6b56c65",
+        "actions": [
+          "import",
+          "select 100",
+          "one repair",
+          "review after correction",
+          "external 109",
+          "stale adoption refused",
+          "reselected 109 and previewed 134",
+          "external 111",
+          "stale publish refused and draft retained",
+          "recheck did not overwrite",
+          "declined discard kept 134",
+          "latest 111 visible after discarding trial draft",
+          "release"
+        ],
+        "host": "077a3aea65a870805023c9219c81a7d1b0cb0dc69f084455f1f10004c36b6a1a",
+        "driver": "bd3136218c59a54919e4334b583d37eefca5bb0a98691b117caecea333a18302",
+        "fixture": "09479a1420fd54e2afc8b48e3a0269cbdbf6628a3aaa1916094841fad3e745f5",
+        "worker": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+        "source": {
+          "before": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "seed": "482cac83dddfa2ed48c360bd6c5b2e5420a7f8ce9205e139bd9d7b2c68438c69",
+          "after": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af"
+        },
+        "external": "f7e43b6fb09173a9cfb8e405bd86d7483fcf8b8a42b981f3a22ada29ed1aa0ab",
+        "latest": "63a2911d13e2a406898e2df784ec06898326b092bf589b794c701f783a9487af",
+        "changedByStudio": [],
+        "exit": 0,
+        "receiptSha256": "520e2fe41f86714877c0544d47861bb86b19e5a90c7d1ca9d2293a9aea5a570a",
+        "logSha256": "70774052e9a23b71876b2956b87c10e09d0d962c87f9dffc69dae2ab2a925338",
+        "screensSha256": {
+          "field": "65f6b8a06377037926deffbaab25cf2fd5da331812c1ac4a7e20ec956bc5b342",
+          "compiler": "9c4aa899db0be2210b2e97c042d95e50fe92372bbc16c2fbe8769fabd7cbb793",
+          "corrected": "2b0c3862bfff152e67b460015f99e999a0bbe45013b1e681f5731c0e3b733f46",
+          "stale": "8ac43675b2b508c0d39118af09d7bbb711e2990377cd79efd21e8f1956da576b",
+          "conflict": "a2b8482b133a22b2a1b930cf2711dd781af58b0fba901af1e72743caad1b9667",
+          "rechecked": "2d392cec3539a413c5e1b7b6dd8d40d8b485f30031e57db4ede8d32967f82d19"
+        },
+        "filesIncludingSessionLock": 11
+      }
+    },
+    "initialDriverTimeout": {
+      "logSha256": "382e6ef0b02481642376b594810113e0d49ff3c8fa51d8cabb34158336f1a1ce",
+      "screenSha256": "80401e753e216eba68829427dedb7df6ca5d1cd0fb451cade90690f3994bcd0b",
+      "step": "AT-SPI read of visible size feedback"
+    },
+    "frames": 22
+  },
+  "stagedRuntime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1455,
+    "bytes": 15074447,
+    "manifestSha256": "034aa0fc7acea7d7bfe52d86943c000d551b585c0bc5310c687c555405dc7db8",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "screenshots": {
+    "desktop-byte-limit.png": "0aefe8cef6a41a503f5dd2f6a1d3e575aa99a22ae3b68eb8669bfe839e853078",
+    "narrow-byte-limit.png": "762d5d3c0afb8a6aad88a5a292769477c800c24e48fab53b72e09699aa7c7fb6"
+  },
+  "traces": {
+    "sha256": "68ea69d114a7e07639396518f59645628c5ec8a9325a5a045816eea4b70debae",
+    "sharedInputs": 167
+  },
+  "networkProvider": false,
+  "installed": false
+}

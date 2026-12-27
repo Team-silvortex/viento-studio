@@ -1,11 +1,10 @@
 // Read-only delivery planning and verification. Never adopts or executes a package.
 import fs from 'node:fs/promises';
-import { constants, open as openFile, close as closeFile, fstat as statFile } from 'node:fs';
+import { constants } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { addAbortSignal } from 'node:stream';
-import { promisify } from 'node:util';
-import yauzl from 'yauzl';
+import { readDeliveryArchive } from './node-delivery-archive.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
 import { createBackendProjectDeliveryReview, validateBackendProjectDeliveryReview } from '../../engine/backend-project-delivery.mjs';
 import { BACKEND_PROJECT_MANIFEST_MAX_BYTES } from '../../engine/backend-project.mjs';
@@ -20,19 +19,6 @@ const identity = stat => `${stat.dev}:${stat.ino}`;
 const fail = (code = 'backend_project_delivery_invalid') => { throw Object.assign(new Error('The backend project delivery is invalid or changed.'), { errorCode: code, statusCode: 409 }); };
 const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
-const openFd = promisify(openFile), closeFd = promisify(closeFile), statFd = promisify(statFile);
-// ZIP CRC is independent of the provenance SHA-256: ordinary extractors must
-// accept the same bytes. Keep the incremental implementation usable on Node 18.
-const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
-  let value = index;
-  for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-  return value >>> 0;
-});
-function crc32(bytes, previous = 0) {
-  let crc = previous ^ 0xffffffff;
-  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
 
 function readme(review) {
   const p = review.project, rust = p.project.kind === 'bevy-rust-project';
@@ -124,50 +110,9 @@ export async function planBackendProjectDelivery({ inspection, assertCurrent, si
 }
 
 export async function verifyBackendProjectDelivery(file, { signal } = {}) {
-  signal?.throwIfAborted();
-  let zip, fd;
-  try {
-    fd = await openFd(file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
-    const before = await statFd(fd);
-    if (!before.isFile() || before.size > TOTAL_BYTES + MANIFEST_BYTES + README_BYTES + 1024 * 1024) fail();
-    zip = await new Promise((resolve, reject) => yauzl.fromFd(fd, { lazyEntries: true, autoClose: false,
-      strictFileNames: true, validateEntrySizes: true }, (error, value) => error ? reject(error) : resolve(value)));
-    let zipFailure; zip.on('error', error => { zipFailure = error; });
-    const entries = new Map(); let total = 0;
-    for await (const entry of zip.eachEntry()) {
-      signal?.throwIfAborted();
-      const mode = (entry.externalFileAttributes >>> 16) & 0o170000;
-      if (entries.size >= 1154 || !portablePath(entry.fileName) || entries.has(entry.fileName)
-        || mode && mode !== 0o100000 || entry.externalFileAttributes & 0x10 || entry.isEncrypted() || ![0, 8].includes(entry.compressionMethod)
-        || entry.uncompressedSize > (entry.fileName === 'manifest.json' ? MANIFEST_BYTES : entry.fileName === 'README.md' ? README_BYTES : FILE_BYTES)) fail();
-      total += entry.uncompressedSize;
-      if (total > TOTAL_BYTES + MANIFEST_BYTES + README_BYTES) fail();
-      entries.set(entry.fileName, entry);
-    }
-    assertPortableFileTree(entries.keys());
-    const consume = async (entry, expected, collect = false) => {
-      if (!entry) fail();
-      const local = await zip.readLocalFileHeaderPromise(entry, { minimal: false });
-      if (!entry.fileNameRaw.equals(Buffer.from(entry.fileName, 'utf8')) || !local.fileName.equals(entry.fileNameRaw)
-        || local.compressionMethod !== entry.compressionMethod || local.generalPurposeBitFlag !== entry.generalPurposeBitFlag
-        || yauzl.getFileNameLowLevel(local.generalPurposeBitFlag, local.fileName, yauzl.parseExtraFields(local.extraField), true) !== entry.fileName) fail();
-      if (!(entry.generalPurposeBitFlag & 8) && (local.crc32 !== entry.crc32
-        || local.compressedSize !== entry.compressedSize || local.uncompressedSize !== entry.uncompressedSize)) fail();
-      const stream = await zip.openReadStreamPromise(entry), digest = createHash('sha256'), chunks = []; let size = 0, crc = 0;
-      if (signal) addAbortSignal(signal, stream);
-      try {
-        for await (const chunk of stream) {
-          signal?.throwIfAborted(); size += chunk.length;
-          if (size > entry.uncompressedSize) fail();
-          digest.update(chunk); crc = crc32(chunk, crc); if (collect) chunks.push(chunk);
-        }
-        const sha256 = digest.digest('hex');
-        if (size !== entry.uncompressedSize || crc !== entry.crc32 || expected && (size !== expected.size || sha256 !== expected.sha256)) fail();
-        return { size, sha256, ...(collect ? { bytes: Buffer.concat(chunks) } : {}) };
-      } finally { stream.destroy(); }
-    };
-    const { bytes } = await consume(entries.get('manifest.json'), null, true);
-    let manifest; try { manifest = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch { fail(); }
+  return readDeliveryArchive(file, { signal, fail, maxEntries: 1154, maxBytes: TOTAL_BYTES + MANIFEST_BYTES + README_BYTES,
+    entryLimit: name => name === 'manifest.json' ? MANIFEST_BYTES : name === 'README.md' ? README_BYTES : FILE_BYTES,
+  }, async ({ manifest, entries, consume, before }) => {
     if (!exact(manifest, ['format', 'schemaVersion', 'provenance', 'files']) || manifest.format !== 'viento-build-delivery' || manifest.schemaVersion !== 1) fail();
     const review = validateBackendProjectDeliveryReview(manifest.provenance);
     // The pre-manifest ceiling admits new generated controller wrappers. Only
@@ -186,15 +131,6 @@ export async function verifyBackendProjectDelivery(file, { signal } = {}) {
       if (entries.get(row.path)?.uncompressedSize !== row.size) fail();
       await consume(entries.get(row.path), row);
     }
-    if (zipFailure || signature(await statFd(fd)) !== signature(before) || signature(await fs.lstat(file)) !== signature(before)) fail();
-    signal?.throwIfAborted();
     return Object.freeze({ delivery: review, fileCount: expected.size, assetCount: review.project.resources.length, bytes: before.size });
-  } catch (error) {
-    signal?.throwIfAborted();
-    if (error.errorCode?.startsWith('backend_project_delivery_')) throw error;
-    fail();
-  } finally {
-    if (zip) await new Promise(resolve => { zip.reader.once('close', resolve); zip.reader.once('error', resolve); zip.close(); });
-    else if (fd !== undefined) await closeFd(fd);
-  }
+  });
 }

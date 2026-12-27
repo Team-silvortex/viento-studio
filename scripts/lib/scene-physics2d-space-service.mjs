@@ -1,6 +1,6 @@
 // An observed saved-scene layout, independent of Build, engine installations,
 // existing physics declarations and media-byte acquisition.
-import { readWorldSnapshot } from '../adapters/node-world-projection.mjs';
+import { readWorldSnapshot } from '../adapters/node-world-snapshot.mjs';
 import { resolveScene2DModel } from '../../engine/scene-model.mjs';
 import { captureScenePhysics2DSpaceDirectory } from '../../engine/scene-physics2d-space.mjs';
 import { getCreatePathError } from '../../engine/document-contract.mjs';
@@ -20,11 +20,11 @@ function requestScene(input) {
     return descriptor.value;
   } catch { fail('invalid'); }
 }
-export function createScenePhysics2DSpaceService(root) {
+export function createScenePhysics2DSpaceService(root, { readSnapshot = readWorldSnapshot } = {}) {
   return Object.freeze({ async inspect(input) {
     const sceneObjectId = requestScene(input);
     let observed;
-    try { observed = await readWorldSnapshot(root); }
+    try { observed = await readSnapshot(root); }
     catch (error) {
       if (['world_read_conflict', 'world_recovery_required', 'world_journal_invalid'].includes(error.errorCode)) fail('conflict');
       fail(error.statusCode === 413 ? 'limit' : 'unavailable');

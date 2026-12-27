@@ -1,4 +1,5 @@
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
+import { renderInputImpact } from './input-impact-view.js';
 import { createProjectAssemblyReturn } from '../../engine/project-assembly-return.mjs';
 import * as assemblyEditor from '../../engine/project-assembly-editor.mjs';
 
@@ -13,7 +14,8 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     <div class="project-assembly-members"><section><label for="projectAssemblyCandidate" data-i18n="可添加场景"></label><select id="projectAssemblyCandidate"></select><button id="projectAssemblyAdd" type="button" class="doc-btn" data-i18n="加入项目"></button></section>
     <section><label for="projectAssemblyMembers" data-i18n="有序场景成员"></label><select id="projectAssemblyMembers" size="8"></select><div class="project-assembly-actions"><button id="projectAssemblyUp" type="button" class="doc-btn" data-i18n="上移"></button><button id="projectAssemblyDown" type="button" class="doc-btn" data-i18n="下移"></button><button id="projectAssemblyRemove" type="button" class="doc-btn" data-i18n="移除成员"></button></div></section></div>
     <label for="projectAssemblyEntry" data-i18n="启动场景"></label><select id="projectAssemblyEntry"></select><p id="projectAssemblyCount"></p>
-    <label for="projectAssemblyInputMap" data-i18n="项目输入映射"></label><select id="projectAssemblyInputMap" aria-describedby="projectAssemblyInputMapHint"></select><button id="projectAssemblyCreateInputMap" type="button" class="doc-btn" data-i18n="创建输入映射并返回组装"></button><p id="projectAssemblyInputMapHint" data-i18n="选择已保存的输入映射文档；保存组装后重新构建才会生效。无映射时保留原输入设置。"></p></fieldset>
+    <label for="projectAssemblyInputMap" data-i18n="项目输入映射"></label><select id="projectAssemblyInputMap" aria-describedby="projectAssemblyInputMapHint"></select><button id="projectAssemblyCreateInputMap" type="button" class="doc-btn" data-i18n="创建输入映射并返回组装"></button><p id="projectAssemblyInputMapHint" data-i18n="选择输入映射后，保存组装并重新构建。解除关联会保留映射文件，但依赖它的操作可能失效。"></p></fieldset>
+    <section id="projectAssemblyInputImpact" class="input-impact" hidden></section>
     <details id="projectAssemblyReview" hidden open><summary data-i18n="待保存组装原文"></summary><pre id="projectAssemblySource"></pre></details></div>
     <p id="projectAssemblyStatus" role="status" aria-live="polite"></p><p id="projectAssemblyError" role="alert" hidden></p>
     <footer><button id="projectAssemblyCheck" type="button" class="doc-btn" data-i18n="审阅组装"></button><button id="projectAssemblySave" type="button" class="doc-btn" data-i18n="保存组装"></button><button id="projectAssemblyCancel" type="button" class="doc-btn" data-i18n="取消"></button></footer>`;
@@ -62,6 +64,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     el('Remove').disabled = !can || index < 0; el('Up').disabled = !can || index < 1; el('Down').disabled = !can || index < 0 || index === draft.sceneIds.length - 1;
     el('Check').disabled = !can; el('Save').disabled = !can || !preview || preview.signature !== signature();
     el('Close').disabled = el('Cancel').disabled = busy;
+    renderInputImpact(el('InputImpact'), owns() && preview?.comparison, t, document);
     el('Review').hidden = !preview; el('Source').textContent = preview?.content || '';
     el('Count').textContent = t('已选择 {0} / 32 个场景', draft?.sceneIds.length || 0);
     el('Status').textContent = t(!owns() && dialog.open ? '当前作者会话已变化，请返回后重新打开组装。' : pending ? '组装保存结果尚未确认。请重新读取工程核对，勿重复保存。' : busy ? '正在处理项目组装…' : message);
@@ -126,17 +129,45 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     } catch { if (owns(token)) error = '无法载入组装，请在原文编辑器修复；当前草稿已保留。'; return false; }
     finally { if (token === epoch && !disposed) { notifyBusy(false); render(); } }
   }
-  function review() {
+  async function review() {
     if (!writable()) return false; fields(); preview = null; error = '';
+    let checked;
     try {
-      preview = assemblyEditor.reviewDraft({ catalog, draft, loaded, baseline });
-      message = '请核对成员顺序、启动场景与完整原文，再保存组装。';
+      checked = assemblyEditor.reviewDraft({ catalog, draft, loaded, baseline });
     } catch (failure) {
       error = failure.reason === 'inputMap'
         ? '所选输入映射不可用，请刷新目录、修复映射文档或选择其他映射；也可选择不使用输入映射。'
         : '组装设置无效，请选择 1–32 个不同场景、有效启动场景和 JSON 保存位置。';
+      render(); return false;
     }
-    render(); return Boolean(preview);
+    const token = epoch;
+    let reading = false;
+    try {
+      const review = assemblyEditor.inputReview(catalog, loaded, draft);
+      let comparison = review;
+      if (review?.request) {
+        reading = true; notifyBusy(true); render();
+        const raw = await request(review.request);
+        if (!owns(token) || getContext().editable !== true || getContext().dirty || getContext().creating) return false;
+        fields();
+        if (signature() !== checked.signature) return false;
+        comparison = review.accept(raw);
+      }
+      preview = Object.freeze({ ...checked, comparison });
+      message = '请核对成员顺序、启动场景与完整原文，再保存组装。';
+    } catch {
+      if (owns(token)) {
+        preview = null;
+        error = '按键比较已过期或无法确认。请刷新目录后重新审阅，组装草稿已保留。';
+      }
+    } finally {
+      if (token === epoch && !disposed) {
+        if (reading) notifyBusy(false);
+        render();
+        if (preview?.comparison && owns(token)) el('InputImpact').scrollIntoView?.({ block: 'nearest' });
+      }
+    }
+    return Boolean(preview);
   }
   async function save() {
     if (!writable() || !preview || preview.signature !== signature()) return false;

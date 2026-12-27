@@ -17,7 +17,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). The [0.4.2 release](RELEASE_0.4.2.md) adds two Linux Library entries for existing code.
+For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). The [0.4.3 source release](RELEASE_0.4.3.md) adds [field suggestions](LESE_HARNESS.md) and [Linux game export](LINUX_PLAYER.md). The two Linux Library entries for existing code first shipped in [0.4.2](RELEASE_0.4.2.md).
 
 ## Start the desktop host
 

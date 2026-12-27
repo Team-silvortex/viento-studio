@@ -20,7 +20,7 @@ const report = { browser: '', steps: [], errors: [], readinessPolicy: 'Do not im
 const cleanups = [];
 const sourceFiles = ['scripts/lib/project-templates.json', 'scripts/lib/project-layout.mjs', 'engine/project.mjs', 'engine/parser.mjs',
   'src-tauri/src/project_templates.rs', 'src-tauri/src/workspace.rs', 'src-tauri/src/mobile_storage.rs', 'src-tauri/src/mobile_archive.rs',
-  'mobile/platform.mjs', 'mobile/library.js', 'mobile/editor.js', 'desktop/ui/app.js', 'web/i18n/en.js', 'web/i18n/ja.js',
+  'mobile/platform.mjs', 'mobile/native-error.mjs', 'mobile/library.js', 'mobile/editor.js', 'desktop/ui/app.js', 'web/i18n/en.js', 'web/i18n/ja.js',
   'desktop/ui/project-template-picker.js', 'desktop/ui/index.html', 'desktop/ui/style.css',
   'mobile/index.html', 'mobile/mobile.css', 'mobile/prepare.mjs',
   'scripts/tests/project-templates-smoke.mjs', 'scripts/tests/mobile-native-harness.mjs', 'scripts/tests/mobile-browser.mjs'];
@@ -172,6 +172,14 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 430, height: 920, deviceScaleFactor: 1, mobile: true });
   await call('Page.navigate', { url: mobileUrl });
   await wait(() => evaluate(`document.querySelector('#projectTemplate')?.options.length === 6 && !document.querySelector('#projectTemplate').disabled`), 'mobile catalogue');
+  // Observe the actual library navigation, before opening any editor.
+  report.mobileLibraryModules = await evaluate(`performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name).pathname)
+    .filter(name => /\\.m?js$/.test(name)).sort()`);
+  assert.ok(report.mobileLibraryModules.includes('/mobile/library.js'));
+  for (const name of report.mobileLibraryModules) {
+    assert.doesNotMatch(name, /^\/(engine\/|scripts\/|vendor\/yaml\/|web\/modules\/|mobile\/platform\.mjs)/);
+  }
   assert.equal(await evaluate(`document.querySelector('#projectTemplate').value`), 'org.viento.blank');
   await input('#projectTemplate', 'org.viento.oc-drama', 'change');
   await click('#settingsBtn'); await input('#languageSelect', 'ja', 'change');

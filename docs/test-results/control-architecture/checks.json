@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-27",
+  "node": "24.21.0",
+  "worker": "0.5.1",
+  "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "catalogComparison": {
+    "variants": 884,
+    "dimensions": {
+      "scopes": 13,
+      "ports": 17,
+      "runtime": 2,
+      "proposal": 2
+    },
+    "exportsSha256": "0061e95d35d0dcdbaa1a5ddbe6c12d9bcc6f3937f1692a1a3a6f01c7f4fa845a",
+    "catalogRowsSha256": "d36c20d13dabaa4d2cd41b5fff40b07447fcf8774ed626d57160429494be6533",
+    "beforeReportSha256": "4ce83143640ccfdcb0846565e56601f3fe7df409562267e02fe7792a8ebdb135",
+    "afterReportSha256": "4ce83143640ccfdcb0846565e56601f3fe7df409562267e02fe7792a8ebdb135"
+  },
+  "console": {
+    "scopes": 12,
+    "entries": 105,
+    "programs": 97,
+    "orderedExampleSha256": "a32361cab25ca2ee07f35830cb005d99812e2e9be0dddc95cdc978d9a5eb8218"
+  },
+  "linesBeforeAfter": {
+    "scripts/lib/leselang-service.mjs": [
+      816,
+      303
+    ],
+    "web/modules/app-leselang-control.js": [
+      490,
+      276
+    ]
+  },
+  "sourceChanges": {
+    "engine/leselang-control-session.mjs": {
+      "before": "63fd2f613778d9b1eb2f5dd61ed8317a36cb42f156be021f26ce6100d0286549",
+      "after": "e82d9a1c1c58228fc1044c8d22ef589aeab775d8d007e3e7f50c9c2f051b0124"
+    },
+    "engine/leselang-control.mjs": {
+      "before": "2857ad754cda0e1eb68d15475a5e1eb863a5e6ff15f28b1ea5a1a0c22561574a",
+      "after": "e6ac419cc4f4ddb90cc7e3f730cfce60d228c8f8853b4cc866b6695761d50956"
+    },
+    "engine/leselang-operations.mjs": {
+      "before": null,
+      "after": "81d93998f9054eb3b6d59608ef5bd1634035880e09bed0ae3085f99cf409b024"
+    },
+    "engine/leselang-scopes.mjs": {
+      "before": null,
+      "after": "3a61c6eb1b659aa5f29b364adb702abe5c80d84c416eeaa9426c5f8941c7f3c0"
+    },
+    "scripts/leselang.mjs": {
+      "before": "5f20f3b4faf39df900f567e8f607684fa6d6662ea41728fbbfff94ade7fcf908",
+      "after": "0d2afdd8e7acdd71dff9088c61733340abf8eb31f01e7486befedfc2e23003c8"
+    },
+    "scripts/lib/content-revision.mjs": {
+      "before": null,
+      "after": "ee10de62f5ff517872fbff4117dc96d2536952e61bd7218956b4b2068475f6ef"
+    },
+    "scripts/lib/leselang-animation-service.mjs": {
+      "before": "7e342115707c88671fea4af4c9dfa66fcbeda488cdcfba50c7234e5e0d0cca53",
+      "after": "77126d9eafea5e0e4c39eb2a43141f03e99f1647a37932cd617d3ab9d77415cc"
+    },
+    "scripts/lib/leselang-assembly-reader.mjs": {
+      "before": "8cf30919b51d6a8e1fb69c52056e1819aee7fe3d7a03614ff67cd2431d60e9a3",
+      "after": "ef5d1ee4e2bd324e558f0a038827aec5768abc2e348137902fe8d80920781477"
+    },
+    "scripts/lib/leselang-behavior-state.mjs": {
+      "before": "c2c56cc6fd74bda64e1af90baa2a35e33934a44f3137dde53375f54eb26dfc6d",
+      "after": "c22a606462ecfc82dd11783136c35c61f0ca23da00ad7217fa172bfab3a9e6ea"
+    },
+    "scripts/lib/leselang-input-action.mjs": {
+      "before": "7213970c286dfb75e25faadd8ccd61992873268b227f2e9d30178c4d725b157d",
+      "after": "a29c6e1c58c4be5f5c9b14aba22e1d815186da2ec8f567cb0aeec793ca9e6f6a"
+    },
+    "scripts/lib/leselang-input-map-create.mjs": {
+      "before": "b6677450ff4e9f2dde1552d684ea04247f03a0599d38380b926f05059f50cef5",
+      "after": "cb34f4cc6c225ad2c778ffd3ddd1bcf62f4d9e78fc969f0f105f2020396ab5f0"
+    },
+    "scripts/lib/leselang-input-map.mjs": {
+      "before": "3a2eda91d74d0f5ea9c3b067adff2f96919f31a5fa1e446bb29526282f09531d",
+      "after": "0b285096a3f0be7a52a59e521f7c02dee5716ecbdc0696f641b32640509d78b0"
+    },
+    "scripts/lib/leselang-progress-service.mjs": {
+      "before": "6a8d6c98faa82172e64ecbd5b088a736d9455979411672aca11839133103100d",
+      "after": "0db805048d938c1ecc6f6cb5eb01edb3f8c475dbf49d8f6bd8b731ef5990f0d7"
+    },
+    "scripts/lib/leselang-scene-handlers.mjs": {
+      "before": null,
+      "after": "fdbd98f458b1fb6a621ec234f30179374a86c99be0e37cd3eaced655511fa999"
+    },
+    "scripts/lib/leselang-scene-queries.mjs": {
+      "before": null,
+      "after": "ed44776328caf09a415b1b30d6ef4de5542e5610debddc0f16aebe98d3a6d034"
+    },
+    "scripts/lib/leselang-service.mjs": {
+      "before": "d599ea433ac6571efa5145edf463680f977583072d4cd9cf529f66e67a078713",
+      "after": "90418ce9905ea9fc60aa5d5f8ef7c99a91207ce03afff0b5328ea558e51a40b7"
+    },
+    "scripts/lib/leselang-world-objects.mjs": {
+      "before": null,
+      "after": "7357f01b54882807391cdad39a512f79949242e74e2c140dd82d8fb5f916e9d5"
+    },
+    "scripts/lib/leselang-world-scopes.mjs": {
+      "before": null,
+      "after": "79cce9ba7940dc8d23e2f5201719eb184bfeffd5c3211dee90d0a9b9b615de68"
+    },
+    "scripts/lib/world-transaction-state.mjs": {
+      "before": "76ad888adecf5cc285e6f16d670aaf305608e3ed9a036ec309969493a74d31f9",
+      "after": "c86665429f8e446bb2d0a97c7a490fcfe82c826517c45c3a50e2de02488c65ca"
+    },
+    "scripts/tests/dialog-harness.mjs": {
+      "before": "dcfa66d5398c95bfe4a1f2736ed5e72eb97e5d96ae9f4228677dacaad5b0b929",
+      "after": "43be98fc538f241a4757efdc72c3d9f6820d9273bc7d468147685a9ef8833dd9"
+    },
+    "scripts/tests/leselang-console-examples.test.mjs": {
+      "before": null,
+      "after": "913da32234d8da1a928fa4a52aee15a6631006f524da3aa5e06dee2ccc6b068f"
+    },
+    "scripts/tests/leselang-control-ui.test.mjs": {
+      "before": "3713d84712b9399dee82e0153e12e0a3cbb1830a72290ee7b21463293ee2a966",
+      "after": "1500317926a4d3a466ec3c50a07b20df980e641e9868d1d02a0212697a8b13e9"
+    },
+    "scripts/tests/leselang-scope-registry.test.mjs": {
+      "before": null,
+      "after": "1670f0579668d074b6189036b1740e64f9d4df920fe39d7d621dad0c4d1b78f3"
+    },
+    "scripts/tests/project-build-ui.test.mjs": {
+      "before": "8fa57617ff4b70ef9766b387970a9489d756feccbd381de1076f219e13a1dfc5",
+      "after": "ad92a09d7b1220702ca5cc191ff3436c05d64ce649af67626efe15f2bff6c685"
+    },
+    "web/i18n/en.js": {
+      "before": "3e25d468a92836957f430264da94f1389679b4d3c40b4c3c5844a2fdbaadc44d",
+      "after": "54968c41aa864ba6a7701c7fa3b74c55197d926bcd0910e7c7888d529632d9ba"
+    },
+    "web/i18n/ja.js": {
+      "before": "937053932f6cbe061045ef62913dee37724a0305f251e1faaac834e50ff69502",
+      "after": "de437759a294bb7ef81568c793a55736f8ee97fe16c06aafccd2c076f15b7d34"
+    },
+    "web/modules/app-leselang-control.js": {
+      "before": "bcb167bb18504a95a3cc677407e23e19d24ede3bacb4726cce68dfbf00f93d79",
+      "after": "3b8229da288e138fcff273cdf1d3559171297306f78174ecbdc4283484409452"
+    },
+    "web/modules/app-progress-profile.js": {
+      "before": "df1c51e36b81af2539ddcaf987754260bf2da7e86d289a2c53a1bd0843737b35",
+      "after": "dc24b2bbfa5ff609be3990445c128835a0a49c70453eb3c1a0816e0e01c1cccc"
+    },
+    "web/modules/app-project-progress.js": {
+      "before": "f35bc66965d924116070e19b71cef739aedfcfcce9c476afd915481b887e8ecd",
+      "after": "5aacd497930f284c772d2a441e91448d60bc54d3a2ca6129a3b7ace42485c1b5"
+    },
+    "web/modules/leselang-console-film.js": {
+      "before": null,
+      "after": "32505bf3b83aa53076908aaf140cedc73338f48616e74407107ae2259ad02b6e"
+    },
+    "web/modules/leselang-console-input.js": {
+      "before": null,
+      "after": "86bdf830731e6cae980b21c3168dc20d89577e4d10f86ad3766909557d3ff0a2"
+    },
+    "web/modules/leselang-console-scene.js": {
+      "before": null,
+      "after": "625097ffe8012ae44f0a0705e2d5e5a3dfe6188f29650c2819b74032a866d5fc"
+    },
+    "web/modules/leselang-console.js": {
+      "before": null,
+      "after": "ee0bf24582ceec911a0553ce0231cbcbbd3bbf589b341592608ad84f046d17dd"
+    },
+    "web/modules/leselang-example.js": {
+      "before": null,
+      "after": "31699ff15aaf43225cc46a6832296f8311d4ab152608ba9d82abb61c25e28389"
+    },
+    "web/modules/progress-profile-feedback.js": {
+      "before": null,
+      "after": "fb3a344aed0de2fa1bcae864f6c7088160eedf7e7d845aa63a247c1b784f36e4"
+    }
+  },
+  "suites": [
+    "scripts/tests/leselang-animation-create.test.mjs",
+    "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+    "scripts/tests/leselang-assembly-input.test.mjs",
+    "scripts/tests/leselang-behavior-state.test.mjs",
+    "scripts/tests/leselang-console-examples.test.mjs",
+    "scripts/tests/leselang-control-manifest.test.mjs",
+    "scripts/tests/leselang-control-session.test.mjs",
+    "scripts/tests/leselang-control-ui.test.mjs",
+    "scripts/tests/leselang-control.test.mjs",
+    "scripts/tests/leselang-film.test.mjs",
+    "scripts/tests/leselang-http.test.mjs",
+    "scripts/tests/leselang-input-action.test.mjs",
+    "scripts/tests/leselang-input-bindings.test.mjs",
+    "scripts/tests/leselang-input-map-create.test.mjs",
+    "scripts/tests/leselang-input-map.test.mjs",
+    "scripts/tests/leselang-menu-state-values.test.mjs",
+    "scripts/tests/leselang-menu.test.mjs",
+    "scripts/tests/leselang-object-actions.test.mjs",
+    "scripts/tests/leselang-physics2d-create.test.mjs",
+    "scripts/tests/leselang-progress-control.test.mjs",
+    "scripts/tests/leselang-progress-profile.test.mjs",
+    "scripts/tests/leselang-progress-service.test.mjs",
+    "scripts/tests/leselang-project-capabilities.test.mjs",
+    "scripts/tests/leselang-runtime.test.mjs",
+    "scripts/tests/leselang-scalar-parameters.test.mjs",
+    "scripts/tests/leselang-scope-registry.test.mjs",
+    "scripts/tests/leselang-service.test.mjs",
+    "scripts/tests/leselang-source-location.test.mjs",
+    "scripts/tests/leselang-task-control.test.mjs",
+    "scripts/tests/leselang-task-host.test.mjs",
+    "scripts/tests/leselang-task-service.test.mjs",
+    "scripts/tests/leselang-tool.test.mjs",
+    "scripts/tests/leselang-transport.test.mjs",
+    "scripts/tests/project-build-ui.test.mjs",
+    "scripts/tests/project-module-boundaries.test.mjs",
+    "scripts/tests/project-progress-preview.test.mjs",
+    "scripts/tests/project-progress-recovery.test.mjs",
+    "scripts/tests/project-progress-transfer.test.mjs",
+    "scripts/tests/world-transactions.test.mjs"
+  ],
+  "regression": {
+    "tests": 567,
+    "pass": 567,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 254422.911,
+    "tapSha256": "cfc6715d72a34f7dd3d6e678a0f4683ed6ac0d326c4969bb680c6d61e270a618",
+    "orderedTitlesSha256": "8defe453eb4a0247baf2e15ca812e993fd1959d933fb1ae30a78a6d13dd68621"
+  },
+  "exampleAndRegistry": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 892.586,
+    "tapSha256": "e9932f4c4ebc879ed6635644a30194d677c4c118d7185e538ef4157e32ed3ba3",
+    "orderedTitlesSha256": "fcd820bc212bc5a146d276c60744ccfc27b859c33a8d77051ecbe77e37400972"
+  },
+  "formRechecks": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "milliseconds": 2030.174,
+    "tapSha256": "db15ef31bac778747c75a524c41d82a5b60efe533ee947dbc59b7346bce974de",
+    "orderedTitlesSha256": "b9facf1f4c03310300f0453d2fb0d1262456c15f80823ca45b72aeaa899066bd"
+  }
+}

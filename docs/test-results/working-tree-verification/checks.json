@@ -1,0 +1,659 @@
+{
+  "format": "viento-working-tree-checks",
+  "schemaVersion": 1,
+  "app": {
+    "command": "npm run check -- --app-only",
+    "node": "v24.21.0",
+    "files": 1072,
+    "syntaxChecked": 2396,
+    "logSha256": "0be40a4df7141b37697785ae335021f0f98ba4b7fdcb055f3e1210d38e49180d",
+    "counts": {
+      "tests": 11900,
+      "pass": 11225,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 675,
+      "todo": 0
+    }
+  },
+  "rust": {
+    "command": "npm run core:test",
+    "counts": {
+      "passed": 425,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered out": 0
+    },
+    "logSha256": "513d3ec7eada7c56d98c2b7879a60f1c2a7b13924c74f2f36ab2101dbdeb9c09"
+  },
+  "supplemental": {
+    "groups": [
+      {
+        "id": "mapFull",
+        "label": "Input maps and automation",
+        "logSha256": "636573b55a5da2de673261fa7441bf08b5f75785a4440126a915e804780d6a22",
+        "counts": {
+          "tests": 619,
+          "pass": 619,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+          "scripts/tests/assembly-input-map-return-ui.test.mjs",
+          "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+          "scripts/tests/bevy-project-assembly.test.mjs",
+          "scripts/tests/editor-keyboard.test.mjs",
+          "scripts/tests/input-map-source.test.mjs",
+          "scripts/tests/leselang-animation-create.test.mjs",
+          "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+          "scripts/tests/leselang-behavior-state.test.mjs",
+          "scripts/tests/leselang-control-manifest.test.mjs",
+          "scripts/tests/leselang-control-session.test.mjs",
+          "scripts/tests/leselang-control-ui.test.mjs",
+          "scripts/tests/leselang-control.test.mjs",
+          "scripts/tests/leselang-film.test.mjs",
+          "scripts/tests/leselang-http.test.mjs",
+          "scripts/tests/leselang-input-map.test.mjs",
+          "scripts/tests/leselang-menu-state-values.test.mjs",
+          "scripts/tests/leselang-menu.test.mjs",
+          "scripts/tests/leselang-object-actions.test.mjs",
+          "scripts/tests/leselang-physics2d-create.test.mjs",
+          "scripts/tests/leselang-progress-control.test.mjs",
+          "scripts/tests/leselang-progress-service.test.mjs",
+          "scripts/tests/leselang-project-capabilities.test.mjs",
+          "scripts/tests/leselang-runtime.test.mjs",
+          "scripts/tests/leselang-scalar-parameters.test.mjs",
+          "scripts/tests/leselang-service.test.mjs",
+          "scripts/tests/leselang-source-location.test.mjs",
+          "scripts/tests/leselang-task-control.test.mjs",
+          "scripts/tests/leselang-task-host.test.mjs",
+          "scripts/tests/leselang-task-service.test.mjs",
+          "scripts/tests/leselang-tool.test.mjs",
+          "scripts/tests/leselang-transport.test.mjs",
+          "scripts/tests/project-assembly-backend-project.test.mjs",
+          "scripts/tests/project-assembly-build-ui.test.mjs",
+          "scripts/tests/project-assembly-documents.test.mjs",
+          "scripts/tests/project-assembly-editor.test.mjs",
+          "scripts/tests/project-assembly-packages.test.mjs",
+          "scripts/tests/project-assembly-snapshot.test.mjs",
+          "scripts/tests/project-assembly-ui.test.mjs",
+          "scripts/tests/project-assembly-workflow.test.mjs",
+          "scripts/tests/project-assembly.test.mjs",
+          "scripts/tests/project-input-map-godot.test.mjs",
+          "scripts/tests/project-input-map-host.test.mjs",
+          "scripts/tests/project-input-map-ui.test.mjs",
+          "scripts/tests/topdown-collect-leselang.test.mjs",
+          "scripts/tests/world-commands.test.mjs",
+          "scripts/tests/world-read-services.test.mjs",
+          "scripts/tests/world-snapshot-reader.test.mjs",
+          "scripts/tests/project-templates.test.mjs",
+          "scripts/tests/archive-registry.test.mjs",
+          "scripts/tests/export-metrics-lifecycle.test.mjs"
+        ]
+      },
+      {
+        "id": "extraCore12b",
+        "label": "Core, storage and language servers",
+        "logSha256": "de0f1f9c922cfeba4baa3bd1efa662bba36e0808f4a526a1fc071655004711d8",
+        "counts": {
+          "tests": 433,
+          "pass": 433,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/animation-state-branches-core.test.mjs",
+          "scripts/tests/animation-state-combinations-core.test.mjs",
+          "scripts/tests/animation-state-conditions-core.test.mjs",
+          "scripts/tests/animation-state-selectors-core.test.mjs",
+          "scripts/tests/animation-state-table-core.test.mjs",
+          "scripts/tests/archive-registry.test.mjs",
+          "scripts/tests/export.test.mjs",
+          "scripts/tests/film-render.test.mjs",
+          "scripts/tests/film-template-workflow.test.mjs",
+          "scripts/tests/mobile-archive.test.mjs",
+          "scripts/tests/mobile-platform.test.mjs",
+          "scripts/tests/predecessor-compatibility.test.mjs",
+          "scripts/tests/project-templates.test.mjs",
+          "scripts/tests/resource-packages.test.mjs",
+          "scripts/tests/scene-animation-clips-core.test.mjs",
+          "scripts/tests/scene-animation-core.test.mjs",
+          "scripts/tests/scene-animation-retime-core.test.mjs",
+          "scripts/tests/scene-animation-sprites-core.test.mjs",
+          "scripts/tests/scene-animation-track-copy-core.test.mjs",
+          "scripts/tests/scene-animation-transport-core.test.mjs",
+          "scripts/tests/scene-audio-core.test.mjs",
+          "scripts/tests/source-language-ports.test.mjs",
+          "scripts/tests/studio-profile-project.test.mjs",
+          "scripts/tests/world-object-create.test.mjs",
+          "scripts/tests/world-relations.test.mjs",
+          "scripts/tests/world-resources.test.mjs",
+          "scripts/tests/export-metrics-lifecycle.test.mjs",
+          "scripts/tests/leselang-control-session.test.mjs",
+          "scripts/tests/leselang-control-ui.test.mjs",
+          "scripts/tests/leselang-input-map.test.mjs"
+        ]
+      },
+      {
+        "id": "rustBevy12",
+        "label": "Bevy Rust",
+        "logSha256": "17c682076daaba15a84022ebd3392c3ea6c65f4d7a3c791b983d6a082aac482e",
+        "counts": {
+          "tests": 24,
+          "pass": 24,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/bevy-rust-project.test.mjs",
+          "scripts/tests/bevy-rust-fixed-step.test.mjs"
+        ]
+      },
+      {
+        "id": "shared12",
+        "label": "Shared build and delivery",
+        "logSha256": "ab24e63ed4b0eb804700b591194c0aea6d25618a566e4c98bf0f66b855f1d522",
+        "counts": {
+          "tests": 101,
+          "pass": 101,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/backend-project-cli.test.mjs",
+          "scripts/tests/bevy-adapter.test.mjs",
+          "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+          "scripts/tests/bevy-project-delivery-regression.test.mjs",
+          "scripts/tests/bevy-project-runtime-case.test.mjs",
+          "scripts/tests/bevy-project-runtime.test.mjs",
+          "scripts/tests/bevy-scene-unicode.test.mjs",
+          "scripts/tests/bevy-workflow.test.mjs",
+          "scripts/tests/execution-tool-cli.test.mjs",
+          "scripts/tests/execution-tool-probe.integration.test.mjs",
+          "scripts/tests/project-build-http.test.mjs",
+          "scripts/tests/runtime-case-cli.test.mjs",
+          "scripts/tests/runtime-control-backends.test.mjs",
+          "scripts/tests/runtime-instance-backends.test.mjs",
+          "scripts/tests/scene-control-cli.test.mjs",
+          "scripts/tests/scene-instance-control-cli.test.mjs",
+          "scripts/tests/scene-runtime-query-host.test.mjs"
+        ]
+      },
+      {
+        "id": "windowsCorrected",
+        "label": "Godot editor and game windows",
+        "logSha256": "11ff831366910db913a4ebd3fe85581b7d56d318e25479ec0135d8578107b280",
+        "counts": {
+          "tests": 58,
+          "pass": 58,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/godot-project-menu-native.test.mjs",
+          "scripts/tests/godot-project-pause-native.test.mjs",
+          "scripts/tests/godot-scene-navigation-native.test.mjs",
+          "scripts/tests/godot-scene-restart-native.test.mjs",
+          "scripts/tests/godot-scene-retry-native.test.mjs",
+          "scripts/tests/godot4-camera2d-limits-native.test.mjs",
+          "scripts/tests/godot4-camera2d-native.test.mjs",
+          "scripts/tests/godot4-hud2d-native.test.mjs",
+          "scripts/tests/project-animation-state-entry-trigger-godot.test.mjs",
+          "scripts/tests/project-input-map-godot.test.mjs",
+          "scripts/tests/topdown-collect-native.test.mjs",
+          "scripts/tests/project-animation-state-entry-godot.test.mjs"
+        ]
+      },
+      {
+        "id": "audio13",
+        "label": "Godot audio",
+        "logSha256": "ee91abfd2225d1bcb6fdd5fec4acf6d30384a35e244540cde0557e5eef672f79",
+        "counts": {
+          "tests": 51,
+          "pass": 51,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/project-audio-control-godot.test.mjs",
+          "scripts/tests/project-audio-control-workflow.test.mjs",
+          "scripts/tests/project-audio-requests-backends.test.mjs",
+          "scripts/tests/project-audio-requests-godot.test.mjs",
+          "scripts/tests/scene-audio-godot.test.mjs",
+          "scripts/tests/scene-audio-track-workflow.test.mjs",
+          "scripts/tests/scene-audio-trigger-workflow.test.mjs"
+        ]
+      },
+      {
+        "id": "stateSuite16",
+        "label": "Animation states",
+        "logSha256": "b93b70915596c5c9692e21e82a51fa1aeee8f6759af420de9f0863fc919c2eea",
+        "counts": {
+          "tests": 146,
+          "pass": 146,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/animation-state-conditions-godot.test.mjs",
+          "scripts/tests/animation-state-event-preview-godot.test.mjs",
+          "scripts/tests/animation-state-script-godot.test.mjs",
+          "scripts/tests/animation-state-script-reedit-workflow.test.mjs",
+          "scripts/tests/animation-state-script-source-godot.test.mjs",
+          "scripts/tests/animation-state-script-workflow.test.mjs",
+          "scripts/tests/animation-state-trial-sequence-godot.test.mjs",
+          "scripts/tests/project-animation-state-entry-inventory.test.mjs",
+          "scripts/tests/project-animation-state-godot.test.mjs"
+        ]
+      },
+      {
+        "id": "anim16",
+        "label": "Animation playback",
+        "logSha256": "05fd8a8484421a5132a02538652a3515d8c0a1d279f5e8910c9854b957b927a7",
+        "counts": {
+          "tests": 178,
+          "pass": 178,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/animation-branches-godot.test.mjs",
+          "scripts/tests/animation-combinations-godot.test.mjs",
+          "scripts/tests/animation-selectors-godot.test.mjs",
+          "scripts/tests/project-animation-clips-godot.test.mjs",
+          "scripts/tests/project-animation-clips-workflow.test.mjs",
+          "scripts/tests/project-animation-completion-authoring-workflow.test.mjs",
+          "scripts/tests/project-animation-completion-godot.test.mjs",
+          "scripts/tests/project-animation-completion-queue.test.mjs",
+          "scripts/tests/project-animation-control-godot.test.mjs",
+          "scripts/tests/project-animation-control-workflow.test.mjs",
+          "scripts/tests/project-animation-preflight-workflow.test.mjs",
+          "scripts/tests/project-animation-requests-godot.test.mjs",
+          "scripts/tests/project-animation-target-delivery.test.mjs",
+          "scripts/tests/project-animation-target-godot.test.mjs",
+          "scripts/tests/project-event-animation-authoring-workflow.test.mjs",
+          "scripts/tests/project-event-animation-godot.test.mjs",
+          "scripts/tests/scene-animation-creation-workflow.test.mjs",
+          "scripts/tests/scene-animation-godot.test.mjs",
+          "scripts/tests/scene-animation-retime-workflow.test.mjs",
+          "scripts/tests/scene-animation-scene-preview-http.test.mjs",
+          "scripts/tests/scene-animation-sprite-godot.test.mjs",
+          "scripts/tests/scene-animation-track-copy-workflow.test.mjs",
+          "scripts/tests/scene-behavior-animation-workflow.test.mjs"
+        ]
+      },
+      {
+        "id": "physics16",
+        "label": "Physics and contacts",
+        "logSha256": "5c74404b5f22b81c187f3efe9ea21b9877736f68686ff22e6f14b931a9287630",
+        "counts": {
+          "tests": 285,
+          "pass": 278,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 7,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/character-contact-event-starter.test.mjs",
+          "scripts/tests/character-drop-through-starter.test.mjs",
+          "scripts/tests/character-intent-starter.test.mjs",
+          "scripts/tests/character-motion-event-starters.test.mjs",
+          "scripts/tests/godot-character-health-native.test.mjs",
+          "scripts/tests/godot-platformer-course-native.test.mjs",
+          "scripts/tests/physics-replay-case-document-e2e.test.mjs",
+          "scripts/tests/physics-sensor-occupancy-starter.test.mjs",
+          "scripts/tests/planar-intent-port.test.mjs",
+          "scripts/tests/planar-intent-starter.test.mjs",
+          "scripts/tests/platform-control-starter.test.mjs",
+          "scripts/tests/platform-endpoint-event-starter.test.mjs",
+          "scripts/tests/project-character-intent-godot.test.mjs",
+          "scripts/tests/project-physics2d-input-replay-godot.test.mjs",
+          "scripts/tests/project-physics2d-input-replay-host.test.mjs",
+          "scripts/tests/project-physics2d-instance-input-replay-godot.test.mjs",
+          "scripts/tests/project-physics2d-replay-case-host.test.mjs",
+          "scripts/tests/project-physics2d-replay-documents-e2e.test.mjs",
+          "scripts/tests/project-planar-intent-godot.test.mjs",
+          "scripts/tests/scene-physics2d-character-events-backends.test.mjs",
+          "scripts/tests/scene-physics2d-character-intent-official-build.test.mjs",
+          "scripts/tests/scene-physics2d-character-motion-backends.test.mjs",
+          "scripts/tests/scene-physics2d-contact-events-backends.test.mjs",
+          "scripts/tests/scene-physics2d-drop-through-backends.test.mjs",
+          "scripts/tests/scene-physics2d-godot.test.mjs",
+          "scripts/tests/scene-physics2d-observation-backends.test.mjs",
+          "scripts/tests/scene-physics2d-one-way-backends.test.mjs",
+          "scripts/tests/scene-physics2d-planar-contacts-backends.test.mjs",
+          "scripts/tests/scene-physics2d-platform-control-backends.test.mjs",
+          "scripts/tests/scene-physics2d-platform-events-backends.test.mjs",
+          "scripts/tests/scene-physics2d-platform-motion-backends.test.mjs",
+          "scripts/tests/scene-physics2d-platform-vertical-backends.test.mjs",
+          "scripts/tests/scene-physics2d-response-backends.test.mjs",
+          "scripts/tests/scene-physics2d-workflow.test.mjs"
+        ]
+      },
+      {
+        "id": "physicsCapture16",
+        "label": "Missing capture outputs",
+        "logSha256": "ff5280a303d2fba5fd694bca69ba21835cc683828b4f7e5ff5ba7a9e3f73bfee",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/scene-physics2d-character-events-backends.test.mjs",
+          "scripts/tests/scene-physics2d-character-motion-backends.test.mjs",
+          "scripts/tests/scene-physics2d-contact-events-backends.test.mjs",
+          "scripts/tests/scene-physics2d-drop-through-backends.test.mjs",
+          "scripts/tests/scene-physics2d-observation-backends.test.mjs",
+          "scripts/tests/scene-physics2d-one-way-backends.test.mjs",
+          "scripts/tests/scene-physics2d-planar-contacts-backends.test.mjs"
+        ],
+        "filter": "window capture"
+      },
+      {
+        "id": "runtime16",
+        "label": "Runtime and checkpoints",
+        "logSha256": "514ee179ba382ec14c3ca28bfcd9290eee36e7eb0e52a6f3b8dfc0380d59a68e",
+        "counts": {
+          "tests": 83,
+          "pass": 83,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/project-event-positions-godot.test.mjs",
+          "scripts/tests/project-events-godot.test.mjs",
+          "scripts/tests/project-events-workflow.test.mjs",
+          "scripts/tests/project-execution-budget-backends.test.mjs",
+          "scripts/tests/project-execution-budget-godot.test.mjs",
+          "scripts/tests/project-execution-clock-godot.test.mjs",
+          "scripts/tests/project-execution-clock-lifecycle-godot.test.mjs",
+          "scripts/tests/project-execution-frames-godot.test.mjs",
+          "scripts/tests/project-runtime-retention-host.test.mjs",
+          "scripts/tests/scene-group-runtime.test.mjs",
+          "scripts/tests/scene-instance-runtime.test.mjs"
+        ]
+      },
+      {
+        "id": "build16",
+        "label": "Backend builds",
+        "logSha256": "70db96639940ea7a37d60ac5a9f675264bd046b95873c5610743a772adbf212a",
+        "counts": {
+          "tests": 78,
+          "pass": 78,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/backend-middleware.test.mjs",
+          "scripts/tests/godot4-behaviors.test.mjs",
+          "scripts/tests/godot4-progress-transport-native.test.mjs",
+          "scripts/tests/godot4-project-menu.test.mjs",
+          "scripts/tests/godot4-project.test.mjs",
+          "scripts/tests/project-build.test.mjs",
+          "scripts/tests/project-causal-anchors-godot.test.mjs",
+          "scripts/tests/project-input-action-diagnostics.test.mjs",
+          "scripts/tests/project-input-action-drop-godot-e2e.test.mjs",
+          "scripts/tests/project-input-action-v1-diagnostics.test.mjs",
+          "scripts/tests/project-scene-switching-godot.test.mjs",
+          "scripts/tests/project-scene-switching-workflow.test.mjs",
+          "scripts/tests/project-shared-state-godot.test.mjs",
+          "scripts/tests/project-shared-state-workflow.test.mjs"
+        ]
+      },
+      {
+        "id": "other16",
+        "label": "Remaining native cases",
+        "logSha256": "a00aa5fd673df5b06c12d8a9662ecb7b046902915fe21381a6d75a6d297c391d",
+        "counts": {
+          "tests": 113,
+          "pass": 113,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/godot-checkpoint-progress-native.test.mjs",
+          "scripts/tests/projection-build.test.mjs",
+          "scripts/tests/projection-edit.test.mjs",
+          "scripts/tests/scene-author-documents.test.mjs",
+          "scripts/tests/scene-authoring.test.mjs",
+          "scripts/tests/scene-behavior-parameter-workflow.test.mjs",
+          "scripts/tests/scene-behavior-workflow.test.mjs",
+          "scripts/tests/scene-composition-preview-host.test.mjs",
+          "scripts/tests/scene-composition-workflow.test.mjs",
+          "scripts/tests/scene-composition.test.mjs",
+          "scripts/tests/scene-edit.test.mjs",
+          "scripts/tests/scene-preview-http.test.mjs",
+          "scripts/tests/scene3d-export.test.mjs",
+          "scripts/tests/topdown-progress-title-native.test.mjs"
+        ]
+      },
+      {
+        "id": "inputRepeat19",
+        "label": "Input control after key changes",
+        "logSha256": "bbb503eab95bfbc5410591ebe2e0f3c4d71c1307e66cec71a5f76da5a73e8143",
+        "counts": {
+          "tests": 681,
+          "pass": 681,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "files": [
+          "scripts/tests/archive-registry.test.mjs",
+          "scripts/tests/assembly-input-map-build-return-ui.test.mjs",
+          "scripts/tests/assembly-input-map-return-ui.test.mjs",
+          "scripts/tests/bevy-project-assembly.test.mjs",
+          "scripts/tests/bevy-project-assembly-workflow.test.mjs",
+          "scripts/tests/editor-keyboard.test.mjs",
+          "scripts/tests/export-metrics-lifecycle.test.mjs",
+          "scripts/tests/input-map-action.test.mjs",
+          "scripts/tests/input-map-bindings.test.mjs",
+          "scripts/tests/input-map-source.test.mjs",
+          "scripts/tests/leselang-animation-create.test.mjs",
+          "scripts/tests/leselang-assembly-input.test.mjs",
+          "scripts/tests/leselang-assembly-input-map-return.test.mjs",
+          "scripts/tests/leselang-behavior-state.test.mjs",
+          "scripts/tests/leselang-control.test.mjs",
+          "scripts/tests/leselang-control-manifest.test.mjs",
+          "scripts/tests/leselang-control-session.test.mjs",
+          "scripts/tests/leselang-control-ui.test.mjs",
+          "scripts/tests/leselang-film.test.mjs",
+          "scripts/tests/leselang-http.test.mjs",
+          "scripts/tests/leselang-input-action.test.mjs",
+          "scripts/tests/leselang-input-bindings.test.mjs",
+          "scripts/tests/leselang-input-map.test.mjs",
+          "scripts/tests/leselang-input-map-create.test.mjs",
+          "scripts/tests/leselang-menu.test.mjs",
+          "scripts/tests/leselang-menu-state-values.test.mjs",
+          "scripts/tests/leselang-object-actions.test.mjs",
+          "scripts/tests/leselang-physics2d-create.test.mjs",
+          "scripts/tests/leselang-progress-control.test.mjs",
+          "scripts/tests/leselang-progress-service.test.mjs",
+          "scripts/tests/leselang-project-capabilities.test.mjs",
+          "scripts/tests/leselang-runtime.test.mjs",
+          "scripts/tests/leselang-scalar-parameters.test.mjs",
+          "scripts/tests/leselang-service.test.mjs",
+          "scripts/tests/leselang-source-location.test.mjs",
+          "scripts/tests/leselang-task-control.test.mjs",
+          "scripts/tests/leselang-task-host.test.mjs",
+          "scripts/tests/leselang-task-service.test.mjs",
+          "scripts/tests/leselang-tool.test.mjs",
+          "scripts/tests/leselang-transport.test.mjs",
+          "scripts/tests/project-assembly.test.mjs",
+          "scripts/tests/project-assembly-backend-project.test.mjs",
+          "scripts/tests/project-assembly-build-ui.test.mjs",
+          "scripts/tests/project-assembly-documents.test.mjs",
+          "scripts/tests/project-assembly-editor.test.mjs",
+          "scripts/tests/project-assembly-packages.test.mjs",
+          "scripts/tests/project-assembly-snapshot.test.mjs",
+          "scripts/tests/project-assembly-ui.test.mjs",
+          "scripts/tests/project-assembly-workflow.test.mjs",
+          "scripts/tests/project-input-map-godot.test.mjs",
+          "scripts/tests/project-input-map-host.test.mjs",
+          "scripts/tests/project-input-map-ui.test.mjs",
+          "scripts/tests/project-templates.test.mjs",
+          "scripts/tests/topdown-collect-leselang.test.mjs",
+          "scripts/tests/world-commands.test.mjs",
+          "scripts/tests/world-read-services.test.mjs",
+          "scripts/tests/world-snapshot-reader.test.mjs"
+        ]
+      }
+    ],
+    "groupsOverlap": true,
+    "fileUnion": 222,
+    "totalPasses": 2850,
+    "optionalCases": 675,
+    "distinctOptionalTitles": 666
+  },
+  "earlierAttempts": [
+    {
+      "id": "extraCore12",
+      "counts": {
+        "tests": 374,
+        "pass": 373,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "unsuccessful": [
+        {
+          "title": "real rust-analyzer returns symbols, diagnostics and cross-file definition from the private mirror",
+          "matchingGroups": [
+            "extraCore12b"
+          ]
+        }
+      ],
+      "logSha256": "ab5755211640ad3e245b3ca6ef8272da4f3228270a63a78bff561be4434b0bf9"
+    },
+    {
+      "id": "nativeUi12",
+      "counts": {
+        "tests": 48,
+        "pass": 47,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "unsuccessful": [
+        {
+          "title": "real rejected play has no successful event entry and retains the original accepted initialization",
+          "matchingGroups": [
+            "windowsCorrected"
+          ]
+        }
+      ],
+      "logSha256": "c110722e7438ce0da8b6310aae79f69d236b31547ac83d02cca575142beb184e"
+    },
+    {
+      "id": "animStates13",
+      "counts": {
+        "tests": 146,
+        "pass": 143,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "unsuccessful": [
+        {
+          "title": "actual project event guards match Rust typed comparisons, exact doubles and strings while false guards keep subscriptions alive",
+          "matchingGroups": [
+            "stateSuite16"
+          ]
+        },
+        {
+          "title": "real 32 explicit self edges inherit the bounded command queue after initial entry",
+          "matchingGroups": [
+            "stateSuite16"
+          ]
+        },
+        {
+          "title": "real saved BOM/CRLF source reopens, edits its event, and retains its exact declaration in an independently runnable ZIP",
+          "matchingGroups": [
+            "stateSuite16"
+          ]
+        }
+      ],
+      "logSha256": "dbfd257ed53ea343d5751e6d0d2194eaeaf9d45e649fd26eae902807247a1642"
+    },
+    {
+      "id": "stateFix16",
+      "counts": {
+        "tests": 4,
+        "pass": 2,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "unsuccessful": [
+        {
+          "title": "real 32 explicit self edges inherit the bounded command queue after initial entry",
+          "matchingGroups": [
+            "stateSuite16"
+          ]
+        },
+        {
+          "title": "real saved BOM/CRLF source reopens, edits its event, and retains its exact declaration in an independently runnable ZIP",
+          "matchingGroups": [
+            "stateSuite16"
+          ]
+        }
+      ],
+      "logSha256": "155ec2113afb3fc9ffe295bb87fca2b7c452654ef50598a3ee123858bcaa60e2"
+    }
+  ],
+  "localToolSha256AtReview": {
+    "VIENTO_GODOT_BIN": "d0214fafa4af018589761b772f38be02b421cd021ed69c45c1d7a4bcd2acbb04",
+    "VIENTO_LESELANG_TEST_WORKER": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+    "VIENTO_TEST_ARCHIVE_BINARY": "41a27b7716619906b5bc0909055d97406ec87603e5acb938be726cad26c99b16",
+    "VIENTO_MOBILE_STORE_BIN": "accfdfc433833a069b6e4e922c20a9735902f325efd0396f44a856a9b5cde8d5",
+    "VIENTO_BEVY_BIN": "0f15d7ad897a5b4dbc58574cec14eb81284e5c0ba75634bd86232a8de2c1781f",
+    "VIENTO_BEVY_OLD_BIN": "69cb452d306e7d96fbc1fe02007826615bd9d5eca3a7daf1a9e4c545a4134eaf",
+    "VIENTO_STUDIO_CORE_BIN": "74ece9818d931a66aff4baf162c851cb572da39a4185adda4ec8e46c6081b833",
+    "VIENTO_TEST_TYPESCRIPT": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39",
+    "VIENTO_TEST_RUST_ANALYZER": "750a6955ef2fdc3d6a685e7e5bea5e17d7f60fcc5b39854751112c23f532cf81",
+    "VIENTO_TEST_CLANGD": "3fd3f51675b4d84759c82fc8d4ca632e924e2c56fd4a4637185c5eb5d9dcadd5"
+  },
+  "captureSha256": {
+    "shot-CONTACTS.png": "b92327bfa8991843d0a90cbd289eac304c9c4da90deafc5779a35305ed3efffd",
+    "shot-DROP_THROUGH.png": "8a51cbfa6e7b2ef0276fbc9a93a2d60f5a1b343692303545d683652ae8cd4488",
+    "shot-EVENTS.png": "b92327bfa8991843d0a90cbd289eac304c9c4da90deafc5779a35305ed3efffd",
+    "shot-MOTION.png": "100291d654e7b8596aa06e59f65d6dd3d28662fee72ef319e31108d30760883a",
+    "shot-OBSERVATION.png": "b3885d5c598b9a46954246ae8967f4c7c129e4d76ffd4ae775efa5c2a4198f5c",
+    "shot-ONE_WAY.png": "04360f4f9fddf9c1fc37498a1710b3e3f6853b2ec3dfc97671939d528b707e7b",
+    "shot-PLANAR_CONTACTS.png": "d95a4187da5b0fc292ac7e8527d31aecbfd12adf35bc4b85fecd3803b0359c14"
+  }
+}

@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildHash, readBuildFile, buildError } from './node-build-snapshot.mjs';
+import { buildHash, readBuildFile, buildError } from './node-build-files.mjs';
 import { resolveContainedPath } from '../lib/contained-path.mjs';
 
 // Kept in memory by the creating host. Stored manifests never grant ownership.

@@ -1,5 +1,7 @@
 // Actual Studio restart author task on a disposable gameplay-only reference-game fixture.
 // The canonical sample, generated runtime and prior evidence stay unchanged.
+import { editorHostInputs } from './helpers/editor-host-inputs.mjs';
+import { buildSnapshotFiles } from './helpers/build-snapshot-sources.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -24,15 +26,15 @@ const output = path.resolve(process.env.VIENTO_SCENE_RESTART_BROWSER_OUTPUT || `
 if (!output.startsWith('/tmp/')) throw Error('This browser smoke writes evidence only beneath /tmp.');
 await fs.mkdir(output, { recursive: true }); if ((await fs.readdir(output)).length) throw Error('Use a new empty evidence directory.');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const sourceNames = ['engine/godot-scene-restart-script.mjs', 'engine/godot-scene-restart-parameters.mjs',
+const sourceNames = editorHostInputs(['engine/godot-scene-restart-script.mjs', 'engine/godot-scene-restart-parameters.mjs',
   'engine/project-scene-restart-diagnostics.mjs', 'engine/script-authoring.mjs', 'engine/script-parameter-discovery.mjs',
   'engine/script-parameter-interface.mjs', 'engine/project-input-action-diagnostics.mjs', 'engine/project-assembly-plan.mjs',
   'engine/scene-behaviors.mjs', 'engine/scene-behaviors-edit.mjs', 'engine/scene-behavior-directory.mjs',
   'scripts/lib/scene-behavior-authoring-service.mjs', 'scripts/lib/doc-api-service.mjs', 'scripts/lib/doc-server-routes.mjs',
-  'scripts/adapters/node-build-snapshot.mjs', 'web/modules/app-script-create.js', 'web/modules/app-scene-behavior-links.js',
+  ...buildSnapshotFiles, 'web/modules/app-script-create.js', 'web/modules/app-scene-behavior-links.js',
   'web/modules/app-scene-behaviors.js', 'web/modules/app-scene-behavior-parameters.js', 'web/modules/app-project-build.js',
   'web/modules/app-runtime.js', 'web/modules/app-state.js', 'web/modules/app-doc-service.js', 'web/scene-behaviors.css',
-  'web/i18n/en.js', 'web/i18n/ja.js'];
+  'web/i18n/en.js', 'web/i18n/ja.js']);
 const sourceHashes = async () => Object.fromEntries(await Promise.all(sourceNames.map(async name => [name, hash(await fs.readFile(path.join(appRoot, name)))])));
 async function authorTree(root) {
   const result = {};
