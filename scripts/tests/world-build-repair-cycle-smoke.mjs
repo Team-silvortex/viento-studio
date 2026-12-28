@@ -102,6 +102,16 @@ try {
       assert.equal(await evaluate("document.querySelectorAll('#projectBuildDiagnostics .project-problem-source').length"), 0);
       assert.deepEqual(await Promise.all(files.map(read)), clean);
       report.checks.push('The seventh plan was clean. No stale issue remained selectable and all four scenes matched the original valid bytes.');
+      await click('#projectBuildReviewContinue');
+      await ready('#projectBuildDialog[open]:not([data-review]) #projectBuildPlanSummary');
+      assert.equal(await evaluate("document.querySelector('#projectBuildScene').value"), assemblyId);
+      assert.equal(await evaluate("document.querySelector('#sourceReviewPanel').hidden"), true);
+      assert.ok((await evaluate("document.querySelector('#projectBuildSnapshot').textContent")).includes(job.plan.snapshotId));
+      assert.equal((await state()).job.id, job.id);
+      assert.equal(report.posts.filter(row => !row.payload.action.endsWith('-list')).length, round + 1);
+      assert.equal(report.saves.length, round);
+      assert.deepEqual(await authors(), hashes);
+      report.checks.push('Continuing from the repaired source transferred the same assembly and snapshot. No extra task or save was submitted.');
       break;
     }
     const { index, reason, replacement, introduceColor } = step;

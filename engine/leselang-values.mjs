@@ -3,6 +3,7 @@
 import { createError } from './service-error.mjs';
 
 export const leselangError = (code, message, status = 400, payload = {}) => createError(status, message, payload, code);
+export const leselangErrorCode = error => error?.payload?.errorCode || error?.payload?.data?.errorCode || error?.errorCode || error?.code;
 export const invalidLeselangRecord = () => { throw leselangError('leselang_request_invalid', 'Invalid Leselang control request.'); };
 const encoder = new TextEncoder();
 export function captureLeselangRecord(value, required, optional = []) {

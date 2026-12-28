@@ -35,6 +35,10 @@ The [selected-object review](OBJECT_ACTIONS.md#review-the-selected-build) opens 
 
 Track status through `GET /api/project-build?raw=0`. The existing `cancel` action requires the current `jobId`. The normal Build picker still accepts plans without a selection. A read-only Lese program can prepare the payload and observe a submitted task through separate scopes. The host owns submission, cancellation and permission checks.
 
+**Go to Build and run** reads the saved catalog again before leaving the review. The editor checks the same task, backend, selection, plan and diagnostics, including rows hidden by filters. The read uses `GET /api/project-build?raw=0&refresh=1` and requires `selectionCurrent: true`. It starts no task. If you close the review or begin editing while the read is pending, its reply cannot move you into Build.
+
+An edit to another assembly member can invalidate the plan even when the assembly file itself is unchanged. Return to **World & objects**, refresh and review the target again. In the ordinary Build picker, choose **Check plan**. Once the host reports a changed selection or rejects a snapshot, a cached poll or a reopened panel cannot approve that job again. A fresh plan can still produce the same snapshot. Cancelling an in-progress check remains tied to its own job.
+
 ## Fix a diagnostic and review again
 
 1. In **Current task problems**, choose **Open source** on a completed plan or build diagnostic with a saved location. Check the highlighted value and the original build target above the editor. A problem in a member scene can belong to the entire assembly.
@@ -254,9 +258,11 @@ One backend is fixed per service start; author backend choices do not switch it.
 3. Explicitly **Headless test** or **Window preview** the successful frozen output. Later author edits require another build.
 4. Inspect [runtime objects](RUNTIME_OBJECTS.md), events, diagnostics, logs, and source mappings. State changes without new position samples are labeled.
 5. Inspect backend-project inventory/provenance, then explicitly prepare/download delivery. Later author edits cannot leak into it.
-6. **Cancel task** stops execution. Return/Esc merely closes the panel; reopen to observe the continuing task. Service/project shutdown cancels and awaits exit. Delivery has its own cancel/temp cleanup; desktop save dialogs must finish/cancel first.
+6. **Cancel task** requests a stop for the displayed job ID. **Back to editor** or **Esc** closes the panel and leaves the job running. Reopen it to check progress. Shutting down the service or project stops the job and waits for exit. Delivery has separate cancellation and cleanup controls. Finish or cancel an open desktop save dialog first.
 
-One service has one task slot, including delivery until ZIP writing/final verification ends. Window stages allow five minutes; headless defaults30 seconds. Host `VIENTO_EXECUTION_TIMEOUT_MS` accepts1–300000 ms; browser requests cannot override it. Successful projects persist in a local catalog across service starts but require revalidation and explicit run selection. Auto-cleanup retains the latest three service-owned unchanged ordinary outputs; external changes/new files/links/reports prevent deletion and are explained. Other sessions/CLI output are not silently adopted or cleaned. See [Backend projects](BACKEND_PROJECTS.md).
+While the host is stopping a job, a second click cannot send another cancellation. If a reply is lost, wait for the next status check or choose **Refresh status**. A failed check keeps the button locked until a valid status arrives. If the job is still running and the host reports no cancellation in progress, you can try again. When another client starts a new job, the panel shows the new job's own controls even if it missed the previous job's final status. [Lese task reads](LESELANG_CONTROL.md#host-task-read-scope) remain read-only. Cancelling an observation leaves the engine job running.
+
+One service has one task slot, including delivery until ZIP writing and final verification end. Window stages allow five minutes. Headless execution defaults to 30 seconds. The host accepts `VIENTO_EXECUTION_TIMEOUT_MS` from 1 to 300000 ms. Browser requests cannot override it. Successful projects persist in a local catalog across service starts but require revalidation and explicit run selection. Auto-cleanup retains the latest three service-owned unchanged ordinary outputs; external changes/new files/links/reports prevent deletion and are explained. Other sessions/CLI output are not silently adopted or cleaned. See [Backend projects](BACKEND_PROJECTS.md).
 
 If saved source goes offline after a successful capture, existing frozen tasks/builds remain inspectable/runnable and the last scene list gets a separate source warning. New plans/builds need source restored; an initially invalid project still fails.
 

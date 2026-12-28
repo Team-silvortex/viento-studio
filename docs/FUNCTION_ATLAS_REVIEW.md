@@ -6,26 +6,26 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `48cd720c4d4d02374fdcd5b02c3887759051cac5215a801519a80c8bfb7bbcd0`.
+Baseline atlas SHA-256: `2b02df307cc356fb1f9db2018d7c20d6b2ab2a7fa1fdf8a65e4b14335a34c778`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 260 |
-| implementations | 839 |
-| bindings | 1057 |
-| cells | 4228 |
-| evidence | 4984 |
-| dependencies | 790 |
-| workflows | 242 |
+| functions | 262 |
+| implementations | 847 |
+| bindings | 1065 |
+| cells | 4260 |
+| evidence | 5028 |
+| dependencies | 795 |
+| workflows | 244 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 60 |
-| observations | 105 |
-| gates | 16 |
+| contexts | 62 |
+| observations | 107 |
+| gates | 18 |
 | sourceMembership | 1 |
 | crossProjectEdges | 2 |
 
@@ -392,6 +392,18 @@ Version scope: 0\.4\.2 working tree\. The groups span development edits and are 
 `field-review-043` · workload: Review a local property suggestion, inspect its source changes, apply or undo with confirmation and reopen the same work\. · backend: LeseLang 0\.5\.1 with the pinned local Rust worker · host: Studio browser editor on an isolated Node service · platform: Linux x86\_64, Chrome 159\.0\.8154\.112, including 320 × 240 CSS pixels · control: Manual local replies and keyboard input\. World preview and explicit application stay with the author\. · artifact: Browser receipt with source hashes, screenshots and a focused regression log.
 
 Version scope: 0\.4\.3 source candidate, disposable local example
+
+### Assistant in the source editor
+
+`assistant-source-editor` · workload: Brainstorm a scene, quote one exchange, select a saved field and transfer a reviewed suggestion into the ordinary editor\. · backend: Local LeseLang 0\.5\.1 Rust worker, protocol 4\. No engine integration required\. · host: Node service and Chrome, with manual replay, offline injection and a private session host\. · platform: Linux x86\_64, Chrome 159 source editor · control: Disposable text reply registry or existing property draft registry\. One approved observation and optional compile correction\. Author owns publication\. · artifact: Temporary source checkout, synthetic projects, offline application fingerprint and a separate two-model sample\..
+
+Version scope: Post-0\.4\.3 working tree\. Live sample before final feedback and startup refinements\. Offline browser runs after those changes\.
+
+### Template rules and field ownership
+
+`assistant-template-fields` · workload: Create an outline, game character and film shot, review several fields at once, then apply the same rule to changed local inputs\. · backend: Local LeseLang 0\.5\.1 Rust worker with protocol 4\. No engine or network model required\. · host: Private Node desktop session with two offline providers, the field editor and manual CLI replay\. · platform: Linux x86\_64, Chrome 159 with Chinese, English and Japanese controls · control: One explicit slot selection\. A separate opt-in passes local values to the worker\. Review, adoption and author save remain distinct\. · artifact: Temporary source checkout, real template definitions, synthetic project, recorded request paths and UI captures\..
+
+Version scope: Post-0\.4\.3 working tree\. Browser run on the application source fingerprint in workload\.json\.
 
 ## Scoped observations
 
@@ -1655,12 +1667,36 @@ Evidence: [docs/test-results/release-0\.4\.3/field-review\.json](../docs/test-re
 
 Limitations: A small CSS viewport simulates available space\. OS scaling and assistive technologies were not exercised\.; The smoke test used local replies\. It did not contact a model or verify an installed desktop build\.
 
+### lese-assistant-editor-visit
+
+Context: **Assistant in the source editor** (`assistant-source-editor`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor isolated discussion from unsaved work, sent only an explicit quote, retired a late reply and checked the field again before handoff\. The ordinary author performed one preview and apply and reopened the exact saved field\. The private driver retained its request cap across reload\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.3 working tree; observation date: 2026-12-28. Command: Run the offline test commands in docs/test-results/lese-harness/assistant\.md with the local worker and Chrome\..
+
+Evidence: [docs/test-results/lese-harness/assistant\.md](../docs/test-results/lese-harness/assistant.md) (SHA-256 `96e2115cb9e8c81785a738be59a41983899b30e4cfa293a607eff4145564f744`); [docs/test-results/lese-harness/assistant\.json](../docs/test-results/lese-harness/assistant.json) (SHA-256 `994e57358b5131e27fda3abb6fb1fba3086838eceb0799710cb1cc31a58d0c6a`); [docs/test-results/lese-harness/assistant-discussion\.png](../docs/test-results/lese-harness/assistant-discussion.png) (SHA-256 `d4a79681559ea12a69ab2cb6bc58b5b5d6682ffdbc828f67261105ee815a669c`); [docs/test-results/lese-harness/assistant-field\.png](../docs/test-results/lese-harness/assistant-field.png) (SHA-256 `7281739a6bdd91e47500ec790301b26c86b125cf51d851bec2afd6adababc193`).
+
+Limitations: The live sample used two models on one synthetic workload\. Both ended at ordinary preview\. The final offline run checked publication and byte preservation\.; No installed app, mobile device, autonomous publishing, persistent chat, provider billing reconciliation or remote termination guarantee\.
+
+### lese-template-rule-replay
+
+Context: **Template rules and field ownership** (`assistant-template-fields`). Categories: **I / R**. Outcome: **passed**. Provenance: **executed**.
+
+The real editor selected two providers with a shared model ID, withdrew a stale review, preserved unrelated work on undo and reopened all three saved documents\. A rule replayed against changed unsaved fields without a new driver request\. External changes stopped adoption\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.3 working tree; observation date: 2026-12-28. Command: Use the offline reproduction steps in docs/test-results/lese-harness/workload\.md with a local Rust worker and Chrome\..
+
+Evidence: [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md) (SHA-256 `0a9f413230cb76c158bcc0d76db2e04aee5c3c77a5f841a9d2304b8a0d7d614d`); [docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json) (SHA-256 `6b31b3693d797f83e1999d2dafad14c7234479c3bc863d77b78d7a51f90df8dd`); [docs/test-results/lese-harness/workload-outline-fields\.png](../docs/test-results/lese-harness/workload-outline-fields.png) (SHA-256 `df50ef2f581cb6aa9834f07092adf1c48f4784f40f8d1a9c53af46454aac3963`); [docs/test-results/lese-harness/workload-rule\.png](../docs/test-results/lese-harness/workload-rule.png) (SHA-256 `50959de0b5e9a52e4766b866215b8e8d623a5e2f47b89c9b86421c12ba21f37a`); [docs/test-results/lese-harness/workload-rule-replay\.png](../docs/test-results/lese-harness/workload-rule-replay.png) (SHA-256 `664272d8da360c6cbb154be57f5dab111932b228944b4bf6d42004228320072e`); [docs/test-results/lese-harness/workload-shot-narrow\.png](../docs/test-results/lese-harness/workload-shot-narrow.png) (SHA-256 `25dac2e139cbb316e24c0feb434602c0ff9837b6fd709266b8a0bb7cb964dcd6`); [docs/test-results/lese-harness/workload-manual-conflict\.png](../docs/test-results/lese-harness/workload-manual-conflict.png) (SHA-256 `99d18da0bf0fc69c4f551620d380714e45ed8a8cca26fe9455d4e6e9c94f5523`).
+
+Limitations: The browser used two deterministic offline providers and one private session\. The worker ran locally\. No live quality, credentials or billing claim\.; Checks cover one scalar batch and manual save\. No multi-file changes, media bindings, installed build, mobile device or autonomous publication\.
+
 ## Local gates
 
 | State | Count |
 | --- | ---: |
 | open | 1 |
-| passed | 13 |
+| passed | 15 |
 | failed | 0 |
 | blocked | 0 |
 | unreviewed | 2 |
@@ -1889,6 +1925,34 @@ Acceptance: A versioned callable native provider and reviewed narrow contract pa
 Next falsifiable step: Keep current domains replaceable; start the joint experiment only when an actual tool and concrete author workload are available\.
 
 Reason / boundary: Design direction alone supplies no provider revision, approved API, native execution, GUI, GPU or joint result\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Discuss an idea and hand one selected field back to the author
+
+`assistant-reviewed-field` · context `assistant-source-editor` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_assistant, studio\.leselang\_field\_draft, world\.property-set. Workflows: lese-assistant-dialog. Dependencies: lese-local-control. Required evidence: I, R. Observations: lese-assistant-editor-visit.
+
+Acceptance: Verify a text reply and explicit quote without implicit project context\. Reject stale ownership and late completion\. Require a fresh handoff and separate ordinary author preview and publication\. Reopen the saved source\.
+
+Next falsifiable step: Before enabling paid use in a distributed build, verify the installed host, revocation and spending enforcement across a full restart\.
+
+Reason / boundary: Real browser and local Rust VM checks cover the source workflow and cancellation\. The private session driver was exercised separately\. Installation remains outside this gate\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Reuse a Lese program across local drafts and verify manual takeover
+
+`assistant-template-handoff` · context `assistant-template-fields` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_assistant, studio\.leselang\_workload, authoring\.field-edit. Workflows: lese-template-draft. Dependencies: lese-local-control. Required evidence: I, R. Observations: lese-template-rule-replay.
+
+Acceptance: Run template visits from real author controls with distinct model choices\. Confirm local rule replay without another driver request, undo, exact document readback and withdrawal after an external edit\.
+
+Next falsifiable step: Validate another author surface with its own parser and revision rules before extending control to a different type of change\.
+
+Reason / boundary: The offline editor ran the typed operation through the local worker and recorded three separate author saves\. External edits and withdrawn offers did not overwrite work\.
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 

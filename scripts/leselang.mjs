@@ -19,7 +19,7 @@ import { bindGameProgressTransfer } from './adapters/node-game-progress-transfer
 import { createGameProgressStore } from './adapters/node-game-progress.mjs';
 import { createLeselangProgressService } from './lib/leselang-progress-service.mjs';
 
-async function readBoundedText(filename, maximum, label) {
+async function readBoundedText(filename, maximum, label, preserveBom = false) {
   const file = await fs.open(path.resolve(filename), 'r'); let bytes;
   try {
     const stat = await file.stat();
@@ -27,7 +27,7 @@ async function readBoundedText(filename, maximum, label) {
     bytes = await file.readFile();
   } finally { await file.close(); }
   if (bytes.length > maximum) throw new Error(`${label} exceeds its byte budget.`);
-  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: preserveBom }).decode(bytes);
 }
 async function readProgram(values) {
   const source = await readBoundedText(values.source, LESELANG_LIMITS.sourceBytes, 'Program source'), arguments_ = Object.create(null);
@@ -71,10 +71,17 @@ async function runProgress(values, signal) {
   } finally { service.dispose(); }
 }
 
-export async function runLeselang(argv, { signal, requestModel } = {}) {
-  if (argv[0] === 'harness') {
-    const { runLesePropertyHarness } = await import('./lib/leselang-harness-cli.mjs');
-    return runLesePropertyHarness(argv.slice(1), { signal, requestModel, readBoundedText });
+export async function runLeselang(argv, { signal, requestModel, modelProviders } = {}) {
+  if (['assistant', 'harness', 'workload'].includes(argv[0])) {
+    const { runLeseDiscussion, runLesePropertyHarness, runLeseWorkload } = await import('./lib/leselang-harness-cli.mjs');
+    const { assistantModelOptions } = await import('../engine/assistant-models.mjs');
+    const options = assistantModelOptions({ requestModel, modelProviders });
+    if (argv[0] === 'assistant' && argv.length === 2 && argv[1] === '--list-models') {
+      if (signal) signal.throwIfAborted();
+      return { models: options.modelCatalog?.choices ?? [] };
+    }
+    const run = { assistant: runLeseDiscussion, harness: runLesePropertyHarness, workload: runLeseWorkload }[argv[0]];
+    return run(argv.slice(1), { ...options, signal, readBoundedText });
   }
   const { values, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
     root: { type: 'string' }, source: { type: 'string' }, catalog: { type: 'boolean' },
@@ -139,7 +146,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
   runLeselang(process.argv.slice(2), { signal: controller.signal }).then(result => {
     console.log(JSON.stringify(result, null, 2));
-    const card = process.argv[2] === 'harness' && result.status === 'ready' && result.card;
+    const card = ['harness', 'assistant', 'workload'].includes(process.argv[2]) && result.status === 'ready' && result.card;
     if (result.status && result.status !== 'verified' && !card) process.exitCode = 1;
   }).catch(error => {
     console.error(JSON.stringify({ ok: false, error: error.message, errorCode: error.errorCode || 'leselang_cli_failed', ...error.payload }));

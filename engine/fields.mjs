@@ -4,12 +4,13 @@ import { parseDocument, isMap, isSeq, isScalar } from 'yaml';
 import { parseTextContent } from './parser.mjs';
 import { parserOptionsForSource } from './legacy-profile.mjs';
 import { splitValueFields } from './document-values.mjs';
+import { sectionFields } from './section-fields.mjs';
 
 const invalid = message => userError(message, 400, 'field_draft_invalid');
 const number = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 
 // Values point into the current draft, never the generated, lossy display index.
-export function createDocumentFieldDraft(content, sourcePath, descriptor = {}) {
+export function createDocumentFieldDraft(content, sourcePath, descriptor = {}, { includeSections = false } = {}) {
   const extension = sourceExtension(sourcePath).toLowerCase();
   const format = extension === '.json' ? 'json' : ['.yaml', '.yml'].includes(extension) ? 'yaml' : 'text';
   const fields = [];
@@ -42,6 +43,10 @@ export function createDocumentFieldDraft(content, sourcePath, descriptor = {}) {
       }
       const kind = number.test(value) ? 'number' : /^(true|false)$/.test(value) ? 'boolean' : 'string';
       add({ key: block.key, group: groupFor(block.key) ?? section, label: block.key, kind, value, start, end });
+    }
+    if (includeSections === true && !fields.length && descriptor.parserProfile !== 'legacy-hero') {
+      sectionFields(content, parsed.blocks, add);
+      if (fields.length) return { format, fields, omitted, layout: 'sections' };
     }
   } else {
     const bom = content.startsWith('\uFEFF') ? 1 : 0, source = content.slice(bom);

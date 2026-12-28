@@ -2,7 +2,7 @@
 
 [Retained Chinese reference](README.zh-CN.md) · [Documentation policy](../docs/DOCUMENTATION.md)
 
-The [0.4.3 source release](../docs/RELEASE_0.4.3.md) adds field suggestions and Linux game export. The [0.4.2 release](../docs/RELEASE_0.4.2.md) introduced source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [desktop checks](../docs/test-results/release-0.4.2/README.md) for the tested scope and [Get started](../docs/GETTING_STARTED.md) for development.
+The [0.4.4 source release](../docs/RELEASE_0.4.4.md) adds a [built-in assistant](../docs/LESE_HARNESS.md) for discussion, field suggestions and template drafts. [0.4.3](../docs/RELEASE_0.4.3.md) added Linux game export. The [0.4.2 release](../docs/RELEASE_0.4.2.md) introduced source folders and existing Godot projects on Linux. See [Status](../docs/STATUS.md#versions-and-delivery) for the current installation, [desktop checks](../docs/test-results/release-0.4.2/README.md) for the tested scope and [Get started](../docs/GETTING_STARTED.md) for development.
 
 ## Host and data
 

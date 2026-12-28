@@ -21,6 +21,10 @@ export async function exerciseDriver({ browser, base, open, show, text, status, 
   await show();
   assert.equal(await value('#worldPropertyValue'), '134');
   assert.match(await text('#worldSuggestionStart'), /请求字段建议/);
+  assert.equal(await text('#worldSuggestionModel'), '发送至 Studio · Offline fixture');
+  const usage = () => text('#worldSuggestionUsage');
+  assert.ok(await evaluate(`document.querySelector('#worldSuggestionModel').getBoundingClientRect().bottom
+    < document.querySelector('label[for="worldSuggestionGoal"]').getBoundingClientRect().top`));
   const bridge = "(await import('/web/app.js'))";
   const trace = () => evaluate(bridge + '.trace');
   const count = step => report.posts.filter(row => row[1] === 'property-draft' && row[2] === step).length;
@@ -44,6 +48,7 @@ export async function exerciseDriver({ browser, base, open, show, text, status, 
     if (action === 'cancel') await click('#worldSuggestionStop');
     else await insert('#worldPropertyValue', '137');
     assert.equal((await trace()).at(-1).aborted, true);
+    if (action === 'cancel') assert.match(await usage(), /1 轮，尚无用量回执/);
     await evaluate(bridge + '.releaseReply()');
     assert.equal(await value('#worldPropertyValue'), action === 'cancel' ? '134' : '137');
     if (action === 'edit') await insert('#worldPropertyValue', '134');
@@ -60,12 +65,34 @@ export async function exerciseDriver({ browser, base, open, show, text, status, 
   assert.equal(count('check'), checks);
   assert.equal((await trace()).length, 3);
   await grants();
+  const resize = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  if (!report.pinned) await resize(390, 850);
+  await start('Truncated');
+  await ready('#worldSuggestionStart');
+  assert.match(await status(), /回复不完整/);
+  assert.match(await usage(), /1 轮，1 轮.*输入 92、输出 16/);
+  assert.equal(count('check'), checks);
+  assert.equal(await value('#worldPropertyValue'), '134');
+  for (const name of ['Status', 'Usage']) {
+    assert.ok(await evaluate(`((e) => {
+      const r = e.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e;
+    })(document.querySelector('#worldSuggestion${name}'))`), name + ' in view');
+  }
+  assert.ok(await evaluate(`['Model', 'Budget', 'Receipt'].every(name => {
+    const e = document.querySelector('#worldSuggestion' + name);
+    return e.scrollWidth <= e.clientWidth + 1;
+  })`));
+  await shot('driver-incomplete');
+  if (!report.pinned) await resize(1440, 1050);
+  report.steps.push('A truncated response displayed its usage and left the saved value and draft untouched.');
+  await grants();
   await start('Add 25');
   if (!report.pinned) {
     await ready('#worldSuggestionStart');
     assert.match(await status(), /未能验证/);
     assert.equal(count('check'), checks + 2);
-    assert.equal((await trace()).length, 5);
+    assert.equal((await trace()).length, 6);
     assert.equal(await value('#worldPropertyValue'), '134');
     assert.equal(await checked('Observe'), false);
     assert.equal(await checked('Repair'), false);
@@ -73,13 +100,14 @@ export async function exerciseDriver({ browser, base, open, show, text, status, 
   }
   await ready('#worldSuggestionTake');
   assert.equal(count('check'), checks + 3);
-  assert.equal(count('inspect'), probes + 6);
+  assert.equal(count('inspect'), probes + 7);
   const log = await trace();
-  assert.equal(log.length, 6);
+  assert.equal(log.length, 7);
+  assert.match(await usage(), report.pinned ? /3 轮，3 轮.*输入 51、输出 36/ : /1 轮，1 轮.*输入 17、输出 12/);
   const cards = log.slice(-3).map(row => row.card);
   for (const { card } of log) {
     assert.deepEqual(Object.keys(card).sort(), ['maxOutputBytes', 'messages', 'output']);
-    assert.doesNotMatch(JSON.stringify(card), /traveler|sha256:|生命|旅人|field-1|world:|sourcePath/);
+    assert.doesNotMatch(JSON.stringify(card), /traveler|sha256:|生命|旅人|field-1|world:|sourcePath|Offline fixture/);
   }
   assert.doesNotMatch(JSON.stringify(cards[0]), /134/);
   assert.deepEqual(JSON.parse(cards[1].messages.at(-1).content), { savedField: { kind: 'number', value: '134' } });
@@ -94,7 +122,7 @@ export async function exerciseDriver({ browser, base, open, show, text, status, 
   await shot('driver-review');
   await click('#worldSuggestionTake');
   await ready('#worldPropertyPreview');
-  assert.equal(count('inspect'), probes + 7);
+  assert.equal(count('inspect'), probes + 8);
   assert.equal(await value('#worldPropertyValue'), '159');
   assert.equal(await evaluate("document.querySelector('#worldPropertyApply').disabled"), true);
   assert.equal(report.posts.filter(row => row[1] === 'property.set' && row[2] === 'apply').length, 1);

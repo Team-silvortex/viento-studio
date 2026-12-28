@@ -39,7 +39,7 @@ const initial = () => ({ supported: true, available: true, platform: 'linux', ba
   latestBuild: { id: buildId, sceneId, backendId, snapshotId: revision(1), title: 'First scene', planSchemaVersion: 2, actorCount: 1 },
   projects: [summary(buildId), summary(previousBuild)],
   projectManagement: { format: 'viento-backend-project-management', schemaVersion: 1, scope: 'host-catalog', retentionLimit: 3, preservedCount: 0, previousSessions: 'explicit-verify',catalogDiagnostic:null }, job: null });
-async function view({ state = initial(), current = {}, forceState } = {}) {
+async function view({ state = initial(), current = {} } = {}) {
   const calls = [], context = { editable: true, dirty: false, creating: false, busy: false, path: 'documents/scenes/first.json', ...current };
   const h = await dialogHarness('app-project-build', { PROJECT_BUILD_API_PATH,
     canExecuteBackend:(value,operation,platform)=>canExecuteBackend(value===undefined?undefined:clone(value),operation,platform),
@@ -48,7 +48,7 @@ async function view({ state = initial(), current = {}, forceState } = {}) {
     fetchJsonApiRequest: async (url, request) => {
       const pending = deferred(), body = request.body ? JSON.parse(request.body) : null;
       calls.push({ url, body, ...pending });
-      if (!request.method) pending.resolve({ payload: new URL(url, 'http://localhost').searchParams.get('refresh') === '1' && forceState ? forceState : state });
+      if (!request.method) pending.resolve({ payload: await state });
       return pending.promise;
     },
   });
@@ -59,6 +59,7 @@ async function view({ state = initial(), current = {}, forceState } = {}) {
   controller.setAvailable(true, [], { scenePreview: true }); h.element('projectBuildBtn').click(); await flushDialogs();
   return { ...h, controller, calls, context,
     async resolve(value) { calls.at(-1).resolve({ payload: realm(value) }); await flushDialogs(); },
+    setState(value) { state = value; },
     async refresh(value) { state = value; h.element('projectBuildRefresh').click(); await flushDialogs(); },
     async activate(id=previousBuild) { h.element('backendProjectSelect').value=id;h.element('backendProjectSelect').dispatch('change');h.element('backendProjectActivate').click();await flushDialogs(); },
     async inspect(id = previousBuild) { h.element('backendProjectSelect').value = id; h.element('backendProjectSelect').dispatch('change'); h.element('backendProjectInspect').click(); await flushDialogs(); },
@@ -102,6 +103,73 @@ test('descriptor or request epoch change invalidates pending select even when sc
  if(change==='request'){h.element('projectBuildHeadless').click();assert.equal(h.calls.at(-1).body.buildId,buildId);}
  }
 });
+test('closing details or revisiting Build while switching cannot dispatch the previous target', async () => {
+  for (const close of ['details', 'dialog', 'tab']) {
+    const h = await view();
+    await h.activate();
+    const pending = h.calls.at(-1);
+    if (close === 'details') h.element('backendProjectClose').click();
+    if (close === 'dialog') {
+      h.element('projectBuildClose').click(); await flushDialogs();
+      h.element('projectBuildBtn').click(); await flushDialogs();
+    }
+    if (close === 'tab') {
+      h.element('projectBuildTabPreview').click(); h.element('projectBuildTabBuild').click();
+    }
+    assert.equal(h.element('backendProjectDetails').hidden, true);
+    assert.equal(h.element('projectBuildHeadless').disabled, true, close);
+    assert.equal(h.element('backendProjectActivate').disabled, true);
+    h.element('projectBuildHeadless').click(); h.element('backendProjectActivate').click();
+    h.setState(restored());
+    pending.resolve({ payload: initial() }); await flushDialogs();
+    assert.equal(h.calls.at(-1).url, `${PROJECT_BUILD_API_PATH}?raw=0&refresh=1`);
+    assert.equal(h.element('backendProjectDetails').hidden, true);
+    assert.equal(h.element('projectBuildHeadless').disabled, false);
+    h.element('projectBuildHeadless').click();
+    assert.deepEqual(h.calls.filter(call => call.body).map(call => call.body), [
+      { action: 'select-project', buildId: previousBuild }, { action: 'run', buildId: previousBuild, mode: 'headless' },
+    ]);
+  }
+});
+
+test('a refresh started before selection finished cannot certify a stale run target', async () => {
+  for (const overlap of [false, true]) {
+    const h = await view(), stale = deferred();
+    await h.activate();
+    const pending = h.calls.at(-1);
+    await h.refresh(overlap ? stale.promise : initial());
+    h.setState(restored());
+    pending.resolve({ payload: restored() }); await flushDialogs();
+    if (overlap) {
+      assert.equal(h.element('projectBuildHeadless').disabled, true);
+      stale.resolve(initial()); await flushDialogs();
+    }
+    assert.equal(h.calls.filter(call => !call.body).length, 3);
+    assert.equal(h.calls.filter(call => call.body).length, 1);
+    assert.equal(h.element('backendProjectDetails').hidden, true);
+    h.element('projectBuildHeadless').click();
+    assert.deepEqual(h.calls.at(-1).body, { action: 'run', buildId: previousBuild, mode: 'headless' });
+  }
+});
+
+test('reopening during an old read reconciles a switch that settled while the panel was closed', async () => {
+  const h = await view(), stale = deferred();
+  await h.activate();
+  const pending = h.calls.at(-1);
+  await h.refresh(stale.promise);
+  h.element('projectBuildClose').click(); await flushDialogs();
+  h.setState(restored());
+  pending.resolve({ payload: restored() }); await flushDialogs();
+  assert.equal(h.element('projectBuildDialog').open, false);
+  assert.equal(h.calls.length, 3);
+  h.element('projectBuildBtn').click(); await flushDialogs();
+  assert.equal(h.element('projectBuildHeadless').disabled, true);
+  stale.resolve(initial()); await flushDialogs();
+  assert.equal(h.calls.filter(call => !call.body).length, 3);
+  h.element('projectBuildHeadless').click();
+  assert.deepEqual(h.calls.at(-1).body, { action: 'run', buildId: previousBuild, mode: 'headless' });
+});
+
 test('frozen-only scene permits explicit run selection and run while denying plan/build/edit/create from offline authors',async()=>{
  const state=initial();state.scenes=state.scenes.slice(0,1).map(row=>({...row,frozenOnly:true}));state.previewDocuments=[];state.catalogDiagnostic={code:'build_catalog_unavailable'};state.latestBuild=null;
  const h=await view({state});h.controller.setAvailable(true,[],{scenePreview:true,sceneCreate:true,sceneUpdate:true});
@@ -128,8 +196,9 @@ test('explicit status refresh bypasses host catalog cache and immediately reconc
  for(const removed of [false,true]){
   const state=initial(),fresh=initial();fresh.catalogDiagnostic={code:'build_catalog_unavailable'};
   if(removed){fresh.projects=[];fresh.latestBuild=null;}
-  const h=await view({state,forceState:fresh});assert.equal(h.element('projectBuildPlan').disabled,false);assert.equal(h.element('projectBuildHeadless').disabled,false);
-  h.element('projectBuildRefresh').click();await flushDialogs();
+  const h=await view({state});assert.equal(h.element('projectBuildPlan').disabled,false);assert.equal(h.element('projectBuildHeadless').disabled,false);
+  assert.equal(h.calls.at(-1).url,`${PROJECT_BUILD_API_PATH}?raw=0&refresh=1`);
+  await h.refresh(fresh);
   assert.equal(h.calls.at(-1).url,`${PROJECT_BUILD_API_PATH}?raw=0&refresh=1`);assert.equal(h.calls.at(-1).body,null);
   assert.equal(h.element('projectBuildPlan').disabled,true);assert.equal(h.element('projectBuildGenerate').disabled,true);
   assert.equal(h.element('projectBuildHeadless').disabled,removed);

@@ -1,3 +1,4 @@
+import { bindWorkloadFields } from './workload-fields.mjs';
 import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from './source-draft.mjs';
 import { canonicalizeSourcePath, getSourcePath } from './editor-workspace.mjs';
 
@@ -109,6 +110,32 @@ export function createEditorInput(host) {
     }
   }
 
+  // The field surface retains its input identity and baselines. Only the
+  // selected slots can be replaced in one synchronous handoff to that surface.
+  function workload() {
+    const surface = view.fields(), session = host.session(), start = epoch;
+    const creating = state.isCreating, baseline = host.baseline();
+    const path = target(), documentType = type();
+    const owner = () => active() && host.editable() && !host.busy() && state.editInputMode === 'fields'
+      && creating === state.isCreating && baseline === host.baseline()
+      && host.session() === session && start === epoch && fieldPath === path && path === target()
+      && documentType === type() && surface === view.fields();
+    if (!surface?.capture || !owner()) return null;
+    const capture = surface.capture();
+    if (!capture) return null;
+    const current = () => owner() && capture.current();
+    // A fresh source read never updates the editor cache or rebases an
+    // author's dirty values. Saving still owns its normal lock and conflict UI.
+    async function verifySource(signal) {
+      if (creating) return true;
+      const info = await host.readBaseline(path, signal);
+      return Boolean(info?.version && info.version === baseline.version && info.content === baseline.content);
+    }
+    const draft = bindWorkloadFields({ ...capture, current, verifySource,
+      readFields: (content, signal) => host.readFields(content, path, documentType, signal) });
+    return Object.freeze({ ...draft, focus: capture.focus });
+  }
+
   function change(mode) {
     if (!active() || !host.editable() || host.busy()) return;
     if (mode === 'fields') return fields();
@@ -122,7 +149,7 @@ export function createEditorInput(host) {
   }
 
   return {
-    content, source, commit, replace, select, change, fields, reset, cancelFields, pathChanged, canUseBlocks,
+    content, source, commit, replace, select, change, fields, workload, reset, cancelFields, pathChanged, canUseBlocks,
     validate: () => state.editInputMode !== 'fields' || Boolean(view.fields()?.validate()),
     get epoch() { return epoch; },
     get blockPath() { return blockPath; },

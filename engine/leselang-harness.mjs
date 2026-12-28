@@ -53,7 +53,7 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
   }
   async function run() {
     if (phase !== 'idle') throw spent();
-    let correction = null, repaired = false, observation = null;
+    let correction = null, repaired = false, observation = null, rejectedUsage;
     try {
       while (round < budget) {
         assertCurrent();
@@ -71,7 +71,12 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
           if (stop.aborted || !owns() || seen.has(step)) return;
           seen.add(step);
           emit('requesting', { step });
-        } });
+        } }).catch(error => {
+          // Only the model port can attach validated counts to a stop.
+          // Domain errors and late completions have no reporting authority.
+          rejectedUsage = error?.payload?.usage;
+          throw error;
+        });
         assertCurrent();
         emit('checking', reply.usage ? { usage: reply.usage } : {});
         assertCurrent();
@@ -93,7 +98,7 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
           emit('observed');
           continue;
         }
-        if (!['review', 'ask', 'unsupported'].includes(outcome.phase)) throw spent();
+        if (!['review', 'ask', 'unsupported', 'answer'].includes(outcome.phase)) throw spent();
         result = outcome;
         emit(outcome.phase);
         assertCurrent();
@@ -104,7 +109,7 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
       result = null;
       if (stop.aborted) { emit('cancelled'); throw cancelled(); }
       if (!owns() || error?.errorCode === 'leselang_handoff_stale') { emit('stale'); throw stale(); }
-      emit('failed');
+      emit('failed', rejectedUsage ? { usage: rejectedUsage } : {});
       throw error;
     }
   }
@@ -117,5 +122,32 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
     },
     get events() { return Object.freeze(ledger.slice()); },
     get result() { return result && !stop.aborted && owns() ? result : null; },
+  });
+}
+
+// A draft may cross into its original editor once, after a fresh inspection.
+// Cancellation also retires an inspection already in progress.
+export function createDraftHarness({ request, visit, allowObservation, allowRepair, current, signal, timeoutMs, onEvent }) {
+  const lifetime = new AbortController();
+  const stop = signal ? AbortSignal.any([signal, lifetime.signal]) : lifetime.signal;
+  const task = createLeseHarness({ request, visit, allowObservation, allowRepair,
+    current, signal: stop, timeoutMs, onEvent });
+  let spent = false;
+  return Object.freeze({
+    run: task.run,
+    cancel() { lifetime.abort(); },
+    get phase() { return task.phase; },
+    get events() { return task.events; },
+    get result() { return task.result; },
+    // This returns values to the original editor only. No apply command or
+    // preview entitlement survives adoption, even for a byte-identical edit.
+    async take() {
+      const result = task.result;
+      if (spent || result?.phase !== 'review') throw stale();
+      spent = true;
+      const value = await visit.refresh(stop, result);
+      if (task.result !== result) throw stale();
+      return value;
+    },
   });
 }

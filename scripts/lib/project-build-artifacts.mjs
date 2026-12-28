@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createError } from '../../engine/service-error.mjs';
+import { isBackendProjectVerificationConflict } from '../../engine/project-build-contract.mjs';
 import { buildHash, readBuildFile } from '../adapters/node-build-files.mjs';
 import { buildTargetIdentity } from '../../engine/build-target.mjs';
 import { validateSceneControlPlan } from '../../engine/scene-control-program.mjs';
@@ -310,6 +311,11 @@ export function createProjectBuildArtifacts(root, {
       select(summary, frozen.plan);
     } catch (error) {
       if (!['build_busy', 'build_service_closed', 'backend_project_selection_changed'].includes(error.errorCode)) summary.availability = 'unavailable';
+      // File adapters report domain codes without transport metadata.
+      // Preserve known conflicts without forwarding adapter messages or paths.
+      if (!error.statusCode && isBackendProjectVerificationConflict(error.errorCode)) {
+        throw fail(error.errorCode, 'The generated project could not be verified. Refresh its details or rebuild it.', 409);
+      }
       throw error;
     }
   }

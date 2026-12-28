@@ -23,7 +23,7 @@ export function setupInputMap({ getContext, applyDraft }) {
   <label for="inputMapKeyChoice" data-i18n="新物理键"></label><select id="inputMapKeyChoice" aria-describedby="inputMapKeyUsage"></select>
   <p id="inputMapKeyUsage" role="status" aria-live="polite"></p>
   <div class="project-assembly-actions"><button id="inputMapReplaceKey" type="button" class="doc-btn" aria-describedby="inputMapKeyUsage"></button>
-    <button id="inputMapAddKey" type="button" class="doc-btn" data-i18n="添加按键"></button></div></section></div>
+    <button id="inputMapAddKey" type="button" class="doc-btn" aria-describedby="inputMapKeyUsage" data-i18n="添加按键"></button></div></section></div>
   <p id="inputMapCheckpointWarning" role="status" hidden></p>
   <details id="inputMapReview" hidden open><summary id="inputMapReviewTitle" data-i18n="输入映射原文审阅"></summary>
     <div id="inputMapReviewSources">
@@ -40,7 +40,7 @@ export function setupInputMap({ getContext, applyDraft }) {
   const current = () => {
     if (!session || !dialog.open || disposed) return false;
     const now = contextFor(session.forcedCreate), valid = now.mode === session.mode && now.token === session.token;
-    if (session.forcedCreate && !valid) session.invalidated = true;
+    if (!valid) session.invalidated = true;
     return valid && !session.invalidated;
   };
   // Notification is not a save receipt. Revoke the session before invoking it;
@@ -53,6 +53,7 @@ export function setupInputMap({ getContext, applyDraft }) {
   function render(selectedKey) {
     translatePage(dialog); button.textContent = t('输入映射'); button.hidden = button.disabled = !getContext().mode;
     if (!dialog.open || !session) return;
+    const focused = document.activeElement;
     const valid = current(), row = actions[selected];
     options(el('Actions'), actions.map((action, index) => [String(index), action.name || t('未命名动作')]), String(selected));
     const preferredKey = typeof selectedKey === 'string' ? selectedKey : el('Keys').value;
@@ -79,9 +80,18 @@ export function setupInputMap({ getContext, applyDraft }) {
     el('RemoveKey').disabled = !valid || !row || row.keys.length <= 1 || !el('Keys').value;
     el('Check').disabled = !valid; el('Apply').disabled = !valid || !review || review.signature !== sig();
     el('Prior').hidden = session.mode === 'create';
-    el('Review').hidden = !review; el('Before').textContent = review?.before || ''; el('After').textContent = review?.after || '';
+    // A successful handoff may synchronously refresh the host. Hide obsolete
+    // source without dropping the receipt identity used by the caller below.
+    const visibleReview = valid ? review : null;
+    el('Review').hidden = !visibleReview; el('Before').textContent = visibleReview?.before || ''; el('After').textContent = visibleReview?.after || '';
     el('Status').textContent = t(valid ? message : '当前作者会话已变化，请返回后重新打开输入映射。'); el('Error').hidden = !error; el('Error').textContent = error ? t(error) : '';
     dialog.dataset.dirty = String(Boolean(dirty()));
+    // A disabled control can lose focus immediately. Recover only when this
+    // dialog owned focus before the refresh.
+    if (focused?.disabled && dialog.contains(focused)) {
+      if (!valid) el('Close').focus();
+      else if (focused === el('Apply')) el('Check').focus();
+    }
   }
   function changed(selectedKey) { review = null; error = ''; message = '检查后审阅原文，再应用到草稿。'; render(selectedKey); }
   function openSession(forcedCreate = false, continuation = null, prefill = null) {
@@ -131,7 +141,11 @@ export function setupInputMap({ getContext, applyDraft }) {
     session = null; actions = []; review = null; composing = false; dialog.dataset.dirty = 'false'; if (dialog.open) dialog.close(); render(); opener?.focus?.(); notify(callback); return true;
   }
   function check() {
-    if (!current()) return false; review = null; error = '';
+    if (!current()) { if (session) render(); return false; }
+    // A browser can update a field without an input event. Review and
+    // re-render the same visible name, including on validation failure.
+    actions[selected].name = el('Name').value;
+    review = null; error = '';
     try {
       const { before, after } = reviewInputMap(session, { actions: rawActions(), path: el('Path').value, type: el('Type').value });
       review = { signature: sig(), before, after }; message = '请审阅完整原文；应用后仍需普通保存。';
@@ -143,7 +157,9 @@ export function setupInputMap({ getContext, applyDraft }) {
     } catch { error = '输入映射无效：检查动作名称、重复按键和保存位置。'; render(); return false; }
   }
   function apply() {
-    if (!current() || !review || review.signature !== sig()) return false;
+    if (!current()) { if (session) render(); return false; }
+    if (!review) return false;
+    if (review.signature !== sig()) { actions[selected].name = el('Name').value; changed(); return false; }
     const owner = session, checked = review;
     const isCurrent = () => session === owner && review === checked && current() && checked.signature === sig();
     let result;
@@ -166,7 +182,12 @@ export function setupInputMap({ getContext, applyDraft }) {
   for (const name of ['Path', 'Type']) el(name).addEventListener(name === 'Path' ? 'input' : 'change', changed);
   el('KeyChoice').addEventListener('change', render); el('Keys').addEventListener('change', render);
   el('AddAction').addEventListener('click', () => { if (!current() || actions.length >= 64) return; actions.push({ name: '', keys: ['KeyA'] }); selected = actions.length - 1; changed(); el('Name').focus(); });
-  el('RemoveAction').addEventListener('click', () => { if (!current() || actions.length <= 1) return; actions.splice(selected, 1); selected = Math.min(selected, actions.length - 1); changed(); });
+  el('RemoveAction').addEventListener('click', () => {
+    if (!current() || actions.length <= 1) return;
+    actions.splice(selected, 1);
+    selected = Math.min(selected, actions.length - 1);
+    changed(); el('Actions').focus();
+  });
   el('ReplaceKey').addEventListener('click', () => {
     const row = actions[selected], from = el('Keys').value, to = el('KeyChoice').value;
     if (!current() || !row || !row.keys.includes(from) || row.keys.includes(to) || !PROJECT_INPUT_MAP_KEYS.includes(to)) return;
@@ -178,6 +199,7 @@ export function setupInputMap({ getContext, applyDraft }) {
     const row = actions[selected];
     try { row.keys = [...changedInputKeys(row.keys, operation, key)]; } catch { return; }
     changed(operation === 'add' ? key : undefined);
+    el('Keys').focus();
   }
   el('AddKey').addEventListener('click', () => editKeys('add', el('KeyChoice').value));
   el('RemoveKey').addEventListener('click', () => editKeys('remove', el('Keys').value));

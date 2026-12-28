@@ -110,10 +110,73 @@ try {
     await evaluate(`(await import('/web/i18n/index.js')).applyLanguage('en')`);
     await wait(() => evaluate(`document.querySelector('#projectBuildStatus').textContent.includes('Running') || document.querySelector('#projectBuildLogs').textContent.includes('"ready"')`), 'reopened active task');
     await screenshot('running-en.png');
-    await click('#projectBuildCancel');
+    // Hold the first real cancellation reply so a second client can start
+    // a new preview before this panel observes any intervening status poll.
+    await evaluate(`(() => {
+      const original = window.fetch.bind(window);
+      window.__cancelJobs = [];
+      window.fetch = async (url, init) => {
+        const response = await original(url, init);
+        let body;
+        try { body = JSON.parse(init?.body || 'null'); } catch {}
+        if (body?.action === 'cancel') {
+          window.__cancelJobs.push(body.jobId);
+          if (window.__cancelJobs.length === 1) {
+            const payload = await response.clone().json();
+            window.__cancelStatus = (payload.data || payload).job.status;
+            await new Promise(resolve => { window.__releaseCancel = resolve; });
+          }
+        }
+        return response;
+      };
+    })()`);
+    await click('#projectBuildCancel'); await click('#projectBuildCancel');
+    await wait(() => evaluate(`typeof window.__releaseCancel === 'function'`), 'first cancellation reply');
     const cancelled = await complete('run', ran.id); assert.equal(cancelled.id, running.id); assert.equal(cancelled.status, 'cancelled');
     report.window = { ok: true, jobId: running.id, renderer: running.logs.match(/(?:OpenGL|Vulkan).*|Using Device:.*|Compatibility - Using Device:.*/g) || [] };
     report.steps.push('Real graphical preview reaches ready; close/reopen panel retains the active task; Cancel stops the owned runtime.');
+
+    const replacement = await evaluate(`(async () => {
+      const { fetchJsonApiRequest } = await import('/web/modules/app-services.js');
+      const { payload } = await fetchJsonApiRequest('/api/project-build', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'run', buildId: ${JSON.stringify(running.buildId)}, mode: 'window' }) });
+      window.__releaseCancel();
+      return { id: payload.job.id, firstReply: window.__cancelStatus };
+    })()`);
+    assert.notEqual(replacement.id, running.id);
+    await enabled('#projectBuildRefresh'); await click('#projectBuildRefresh');
+    await wait(async () => {
+      const job = (await state()).job;
+      assert.equal(job.id, replacement.id); assert.equal(job.status, 'running');
+      return job.events.some(event => event.event === 'ready');
+    }, 'replacement window ready', 90000);
+    await enabled('#projectBuildCancel'); await click('#projectBuildCancel');
+    const stopped = await complete('run', running.id);
+    assert.equal(stopped.id, replacement.id); assert.equal(stopped.status, 'cancelled');
+    await wait(() => evaluate('window.__cancelJobs.length === 2'), 'second cancellation reply');
+    assert.deepEqual(await evaluate('window.__cancelJobs'), [running.id, replacement.id]);
+    report.replacement = replacement;
+    if (env.VIENTO_LESELANG_WORKER) {
+      const readTask = jobId => evaluate(`(async () => {
+        const { requestLeselangControl } = await import('/web/modules/app-doc-service.js');
+        try {
+          return await requestLeselangControl({ action: 'run', scope: 'host-task',
+            source: 'fn main(job: string) = studio.task.summary(job_id: job)',
+            arguments: { job: ${JSON.stringify(jobId)} }, expectedJobId: ${JSON.stringify(jobId)} });
+        } catch (error) { return { code: error.code, status: error.status }; }
+      })()`);
+      assert.deepEqual(await readTask(cancelled.id), { code: 'leselang_task_changed', status: 409 });
+      const read = await readTask(stopped.id);
+      assert.equal(read.status, 'verified'); assert.deepEqual(read.proposals, []); assert.equal(read.report.effects, 1);
+      const task = JSON.parse(read.report.result.value);
+      assert.equal(task.jobId, stopped.id);
+      for (const key of ['kind', 'backendId', 'buildId', 'snapshotId', 'status', 'phase']) assert.equal(task[key], stopped[key], key);
+      assert.equal((await state()).job.id, stopped.id);
+      report.task = task;
+      report.steps.push('The native Lese task reader rejects the old ID and verifies the replacement, its frozen input and its cancellation.');
+    } else report.limitations.push('Set VIENTO_LESELANG_WORKER for the native task ownership cross-check.');
+    report.steps.push('An intervening client starts a second real preview. Each cancel action targets exactly one distinct job.');
   } else report.limitations.push('No DISPLAY/WAYLAND_DISPLAY; graphical preview and cancellation after ready were not exercised.');
 
   await enabled('#projectBuildPlan');

@@ -33,7 +33,7 @@ async function harness(options = {}) {
     PROJECT_BUILD_API_PATH,
     fetchJsonApiRequest: async (url, request) => {
       const waiting = deferred(); calls.push({ url, request, body: request.body ? JSON.parse(request.body) : null, ...waiting });
-      if (!request.method) waiting.resolve({ payload: state });
+      if (!request.method) waiting.resolve({ payload: await state });
       return waiting.promise;
     }, ...options.overrides,
   });
@@ -282,6 +282,55 @@ test('closing a running task preserves it and polling, while dirty drafts still 
   const key = h.element('projectBuildDialog').dispatch('keydown', { key: 's', ctrlKey: true });
   assert.equal(key.defaultPrevented, true); assert.equal(key.stopped, true);
   h.element('projectBuildDialog').dispatch('cancel'); assert.equal(h.element('projectBuildDialog').open, false);
+});
+
+test('cancellation belongs to one job even when a later job replaces it before a terminal poll', async () => {
+  const first = { ...initial(), job: job('run', 'running', { id: 'run-first' }) };
+  const next = { ...initial(), job: job('run', 'running', { id: 'run-next' }) };
+  for (const replacement of ['response', 'poll']) {
+    const h = await harness({ state: first }), cancel = h.element('projectBuildCancel');
+    const commands = () => h.calls.map(call => call.body).filter(Boolean);
+    cancel.click(); cancel.click();
+    await h.resolve(replacement === 'response' ? next : first);
+    if (replacement === 'poll') {
+      assert.equal(cancel.disabled, true);
+      cancel.click(); await h.tick();
+      assert.equal(cancel.disabled, true);
+      h.setState(next); await h.tick();
+    }
+    assert.deepEqual(commands(), [{ action: 'cancel', jobId: 'run-first' }]);
+    assert.equal(cancel.disabled, false, replacement);
+    cancel.click();
+    assert.deepEqual(commands().at(-1), { action: 'cancel', jobId: 'run-next' });
+    await h.resolve({ ...next, job: { ...next.job, status: 'cancelled' } });
+    assert.equal(h.timers.size, 0);
+  }
+});
+
+test('a cancelling phase observed from another client cannot send a second cancellation', async () => {
+  const h = await harness({ state: { ...initial(), job: job('run', 'running', { phase: 'cancelling' }) } });
+  const cancel = h.element('projectBuildCancel');
+  assert.equal(cancel.hidden, false);
+  assert.equal(cancel.disabled, true);
+  cancel.click();
+  assert.equal(h.calls.filter(call => call.body).length, 0);
+});
+
+test('a lost cancel waits for confirmed status before another explicit attempt', async () => {
+  const state = { ...initial(), job: job('run') };
+  const h = await harness({ state }), cancel = h.element('projectBuildCancel');
+  cancel.click(); h.calls.at(-1).reject(new Error('lost cancel response')); await flushDialogs();
+  assert.match(h.element('projectBuildError').textContent, /刷新状态/);
+  assert.equal(cancel.disabled, true);
+  cancel.click();
+  h.setState({}); await h.tick();
+  assert.equal(cancel.disabled, true);
+  h.setState(state); await h.tick();
+  assert.equal(h.calls.filter(call => call.body).length, 1);
+  assert.equal(cancel.disabled, false);
+  cancel.click();
+  assert.deepEqual(h.calls.at(-1).body, { action: 'cancel', jobId: state.job.id });
+  await h.resolve({ ...state, job: job('run', 'cancelled') });
 });
 
 test('a lost submission response is reconciled with GET without resubmitting the task', async () => {
@@ -683,6 +732,210 @@ async function selectionHarness() {
   return { ...h, open, state, result, command, posts };
 }
 
+test('a negative saved-selection refresh retires the reviewed plan across handoff and cached status reads', async () => {
+  for (const handedOff of [false, true]) {
+    const h = await selectionHarness(); h.open();
+    const done = h.result();
+    await h.resolve(done);
+    const next = h.element('projectBuildReviewContinue');
+    assert.equal(next.disabled, false);
+    if (handedOff) {
+      h.setState({ ...done, selectionCurrent: true });
+      next.click(); await flushDialogs();
+      assert.equal(h.state.left, 1);
+    }
+    h.setState({ ...done, selectionCurrent: false });
+    await h.refresh();
+    assert.equal(h.element('projectBuildPlanSummary').hidden, true);
+    assert.match(h.element('projectBuildError').textContent, /已变化/);
+    assert.equal(h.element('projectBuildStatus').textContent, '');
+    next.click();
+    assert.equal(h.state.left, Number(handedOff));
+    h.element('projectBuildGenerate').click();
+    assert.deepEqual(h.posts(), [h.command]);
+    h.element('projectBuildClose').click(); await flushDialogs();
+    h.setState(done);
+    h.element('projectBuildBtn').click(); await flushDialogs();
+    h.element('projectBuildScene').value = scenes[1].id; h.element('projectBuildScene').dispatch('change');
+    await h.refresh();
+    assert.equal(h.element('projectBuildGenerate').disabled, true);
+    assert.equal(h.element('projectBuildPlan').disabled, false);
+    h.element('projectBuildPlan').click();
+    await h.resolve(h.result('succeeded', { id: 'new-review', selection: undefined }));
+    assert.equal(h.element('projectBuildGenerate').disabled, false);
+    assert.equal(h.element('projectBuildError').hidden, true);
+  }
+});
+
+test('a rejected snapshot stays retired when the reconciliation read returns the last success', async () => {
+  const h = await harness(); await h.finishPlan();
+  h.element('projectBuildGenerate').click();
+  h.calls.at(-1).reject(Object.assign(new Error('changed'), { payload: { errorCode: 'build_snapshot_conflict' } }));
+  await flushDialogs(); await h.tick();
+  assert.equal(h.element('projectBuildPlanSummary').hidden, true);
+  assert.match(h.element('projectBuildError').textContent, /工程内容已变化/);
+  assert.equal(h.element('projectBuildPlan').disabled, false);
+  h.element('projectBuildGenerate').click();
+  assert.deepEqual(h.calls.filter(call => call.body).map(call => call.body.action), ['plan', 'build']);
+  h.element('projectBuildPlan').click();
+  await h.resolve({ ...initial(), job: job('plan', 'succeeded', { id: 'new-plan', plan }) });
+  assert.equal(h.element('projectBuildGenerate').disabled, false);
+});
+
+test('leaving review checks the live editor again even before the next paint', async () => {
+  const h = await selectionHarness(); h.open(); await h.resolve(h.result());
+  const next = h.element('projectBuildReviewContinue');
+  for (const field of ['dirty', 'creating', 'editable', 'busy']) {
+    h.current[field] = field !== 'editable';
+    next.click();
+    assert.equal(h.state.left, 0, field);
+    h.controller.setAvailable(true);
+    assert.equal(next.disabled, true, field);
+    h.current[field] = field === 'editable';
+    h.controller.setAvailable(true);
+    assert.equal(next.disabled, false, field);
+  }
+  h.setState({ ...h.result(), selectionCurrent: true });
+  next.click(); await flushDialogs();
+  assert.equal(h.state.left, 1);
+  assert.deepEqual(h.posts(), [h.command]);
+});
+
+test('a stale pinned assembly found in the source editor stays retired in the ordinary build picker', async () => {
+  for (const returning of [true, false]) {
+    const h = await inspectSavedReport({ project: true, oneFile: true });
+    h.live.state = { ...h.state, selectionCurrent: false };
+    const step = { signal: new AbortController().signal, isCurrent: () => true };
+    assert.equal(await (returning ? h.back() : h.origins[0].navigation.moveFile(1, step)), false);
+    assert.equal(h.opened.length, 1);
+    h.live.state = { ...h.state };
+    delete h.live.state.selectionCurrent;
+    h.element('projectBuildBtn').click(); await flushDialogs();
+    h.element('projectBuildScene').value = h.state.job.targetId;
+    h.element('projectBuildScene').dispatch('change');
+    await h.refresh();
+    assert.equal(h.element('projectBuildGenerate').disabled, true);
+    assert.match(h.element('projectBuildError').textContent, /已变化/);
+    assert.equal(h.element('projectBuildPlan').disabled, false);
+  }
+});
+
+test('a running review keeps its cancellation handle but cannot report a stale clean result', async () => {
+  const h = await selectionHarness(), results = [];
+  h.open({ fromSource: true, previousJobId: 'previous', onReviewed: (...args) => results.push(args) });
+  await h.resolve(h.result('running'));
+  h.setState({ ...h.result('running'), selectionCurrent: false });
+  await h.refresh();
+  assert.deepEqual(results, []);
+  assert.equal(h.element('projectBuildCancel').disabled, false);
+  h.setState(h.result());
+  await h.tick(); await h.refresh();
+  assert.deepEqual(results, [['job-plan', undefined]]);
+  assert.equal(h.element('projectBuildPlanSummary').hidden, true);
+  assert.equal(h.element('projectBuildReviewContinue').hidden, true);
+  assert.deepEqual(h.posts(), [h.command]);
+});
+
+test('a recheck cannot acknowledge the original plan as a new task for the same selection', async () => {
+  const h = await selectionHarness(), results = [];
+  h.open({ fromSource: true, previousJobId: 'job-plan', onReviewed: (...args) => results.push(args) });
+  await h.resolve(h.result());
+  assert.match(h.element('projectBuildError').textContent, /不匹配/);
+  h.element('projectBuildReviewContinue').click();
+  assert.equal(h.state.left, 0);
+  assert.deepEqual(results, []);
+  assert.deepEqual(h.posts(), [h.command]);
+});
+
+test('handoff reads the saved selection once and transfers only the exact result the author reviewed', async () => {
+  for (const mutate of [
+    value => { value.selectionCurrent = false; },
+    value => { delete value.selectionCurrent; },
+    value => { value.job.id = 'replacement'; },
+    value => { value.job.plan.snapshotId = 'sha256:' + '5'.repeat(64); },
+    value => { value.job.diagnostics.push({ code: 'build_actor_value' }); },
+    value => { value.job.diagnosticsIncomplete = true; },
+    value => { value.backend.version = '0.2.1'; },
+  ]) {
+    const h = await selectionHarness(); h.open(); await h.resolve(h.result());
+    const changed = { ...h.result(), selectionCurrent: true };
+    mutate(changed); h.setState(changed);
+    const before = h.calls.length, next = h.element('projectBuildReviewContinue');
+    next.focus(); next.click(); next.click(); await flushDialogs();
+    assert.equal(h.state.left, 0);
+    assert.equal(h.document.activeElement?.id, 'projectBuildClose');
+    assert.equal(h.calls.length, before + 1);
+    assert.equal(h.calls.at(-1).url, PROJECT_BUILD_API_PATH + '?raw=0&refresh=1');
+    assert.equal(h.element('projectBuildPlanSummary').hidden, true);
+    assert.equal(h.element('projectBuildError').hidden, false);
+    assert.deepEqual(h.posts(), [h.command]);
+  }
+});
+
+test('a handoff read cannot dismiss a new review or take over a draft started while it was pending', async () => {
+  for (const close of [true, false]) {
+    const h = await selectionHarness(), waiting = deferred();
+    h.open(); await h.resolve(h.result());
+    h.setState(waiting.promise);
+    const next = h.element('projectBuildReviewContinue');
+    next.click();
+    assert.equal(next.disabled, true);
+    if (close) {
+      h.element('projectBuildClose').click(); await flushDialogs();
+      assert.equal(h.open(), true);
+      await h.resolve(h.result('succeeded', { id: 'fresh-plan' }));
+    } else h.current.dirty = true;
+    waiting.resolve({ ...h.result(), selectionCurrent: true }); await flushDialogs();
+    assert.equal(h.state.left, 0);
+    assert.equal(h.element('projectBuildDialog').dataset.review, 'scene2d');
+    assert.equal(h.element('projectBuildError').hidden, true);
+    assert.equal(h.element('projectBuildPlanSummary').hidden, false);
+    assert.equal(next.disabled, !close);
+    assert.equal(h.posts().length, close ? 2 : 1);
+  }
+});
+
+test('a lost handoff read neither posts a replacement nor steals focus from an author inspecting the report', async () => {
+  const h = await selectionHarness(), waiting = deferred();
+  const done = h.result('succeeded', { diagnostics: [{ code: 'build_actor_value', severity: 'warning' }] });
+  h.open(); await h.resolve(done);
+  h.setState(waiting.promise);
+  const next = h.element('projectBuildReviewContinue');
+  next.focus(); next.click();
+  const search = h.element('projectBuildProblemsSearch');
+  search.focus(); waiting.reject(new Error('offline')); await flushDialogs();
+  assert.equal(h.state.left, 0);
+  assert.equal(h.document.activeElement?.id, search.id);
+  assert.equal(h.element('projectBuildError').hidden, false);
+  assert.equal(h.element('projectBuildPlanSummary').hidden, true);
+  assert.equal(h.timers.size, 0);
+  assert.deepEqual(h.posts(), [h.command]);
+});
+
+test('opening Build from another editor checks the current catalog before trusting an earlier selection', async () => {
+  const h = await selectionHarness(), previous = h.result();
+  h.setState({ ...previous, selectionCurrent: false });
+  h.element('projectBuildBtn').click(); await flushDialogs();
+  assert.equal(h.calls.at(-1).url, PROJECT_BUILD_API_PATH + '?raw=0&refresh=1');
+  assert.equal(h.element('projectBuildGenerate').disabled, true);
+  assert.deepEqual(h.posts(), []);
+});
+
+test('a rejected selection before allocation cannot revive the matching plan via the ordinary picker', async () => {
+  const h = await selectionHarness();
+  h.open(); await h.resolve(h.result());
+  h.element('projectBuildClose').click(); await flushDialogs();
+  h.open();
+  h.calls.at(-1).reject({ payload: { errorCode: 'build_selection_conflict' } }); await flushDialogs();
+  h.element('projectBuildClose').click(); await flushDialogs();
+  h.element('projectBuildBtn').click(); await flushDialogs();
+  h.element('projectBuildScene').value = scenes[1].id; h.element('projectBuildScene').dispatch('change');
+  await h.refresh();
+  assert.equal(h.element('projectBuildGenerate').disabled, true);
+  assert.equal(h.element('projectBuildPlan').disabled, false);
+  assert.match(h.element('projectBuildError').textContent, /工程内容已变化/);
+});
+
 test('refreshing an interrupted review settles the source once even without a comparison baseline', async () => {
   for (const [status, fields] of [
     ['cancelled', {}], ['timeout', {}],
@@ -729,7 +982,8 @@ test('World review bypasses preview and prior choices, preserving an explicit, s
   assert.equal(h.element('projectBuildPlanSummary').hidden, false);
   for (const id of ['projectBuildPlan', 'projectBuildGenerate', 'projectBuildHeadless', 'projectBuildToolCheck', 'projectBuildTabPreview']) h.element(id).click();
   assert.deepEqual(h.posts(), [h.command]);
-  h.element('projectBuildReviewContinue').click();
+  h.setState({ ...done, selectionCurrent: true });
+  h.element('projectBuildReviewContinue').click(); await flushDialogs();
   assert.equal(h.state.left, 1);
   assert.equal(h.element('projectBuildDialog').dataset.review, undefined);
   assert.equal(h.element('projectBuildScene').value, scenes[1].id);
@@ -1070,8 +1324,6 @@ test('a single-file source walk commits the new scope only after a verified open
 });
 
 test('a changed review or a cancelled status read cannot retarget a file walk', async () => {
-  const h = await inspectSavedReport({ project: true, oneFile: true });
-  const { navigation } = h.origins[0];
   for (const mutate of [
     value => { value.selectionCurrent = false; },
     value => { value.job.diagnostics[0].propertyPath = '/moved'; },
@@ -1080,14 +1332,20 @@ test('a changed review or a cancelled status read cannot retarget a file walk', 
     value => { value.job.id = 'another-job'; },
     value => { value.supported = false; },
   ]) {
+    const h = await inspectSavedReport({ project: true, oneFile: true });
     h.live.state = structuredClone(h.state); mutate(h.live.state);
-    assert.equal(await navigation.moveFile(1, { signal: new AbortController().signal, isCurrent: () => true }), false);
+    assert.equal(await h.origins[0].navigation.moveFile(1, { signal: new AbortController().signal, isCurrent: () => true }), false);
+    assert.deepEqual(h.reads, [PROJECT_BUILD_API_PATH + '?raw=0&refresh=1']);
+    assert.equal(h.opened.length, 1);
   }
+  const h = await inspectSavedReport({ project: true, oneFile: true });
+  const { navigation } = h.origins[0];
   const waiting = deferred(), request = new AbortController();
   h.live.state = waiting.promise;
   const pending = navigation.moveFile(1, { signal: request.signal, isCurrent: () => true });
-  request.abort(); waiting.resolve(h.state);
+  request.abort(); waiting.resolve({ ...h.state, selectionCurrent: false });
   assert.equal(await pending, false);
+  assert.equal(navigation.current(), true, 'an aborted read cannot retire the report');
   assert.equal(h.source.value, scenes[0].sourcePath);
   assert.deepEqual([...navigation.indices], [0]);
   assert.equal(h.opened.length, 1);
@@ -1111,7 +1369,6 @@ test('returning to a saved report reuses the filtered row and reads the pinned t
 });
 
 test('a report cannot return after a sibling edit, task replacement or a change to a filtered-out row or plan', async () => {
-  const h = await inspectSavedReport({ project: true });
   for (const mutate of [
     value => { value.selectionCurrent = false; },
     value => { delete value.selectionCurrent; },
@@ -1124,8 +1381,10 @@ test('a report cannot return after a sibling edit, task replacement or a change 
     value => { value.job.plan.snapshotId = 'sha256:' + '8'.repeat(64); },
     value => { value.catalogDiagnostic = { code: 'build_catalog_invalid' }; },
   ]) {
+    const h = await inspectSavedReport({ project: true });
     h.live.state = structuredClone(h.state); mutate(h.live.state);
     assert.equal(await h.back(), false);
+    assert.deepEqual(h.reads, [PROJECT_BUILD_API_PATH + '?raw=0&refresh=1']);
     assert.equal(h.dialog.open, false);
   }
 });

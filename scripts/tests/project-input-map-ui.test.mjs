@@ -237,3 +237,209 @@ test('freeing a secondary key is a discardable draft for the exact competing ass
    assert.equal(h.controller.openRemoval(hint),false);
  }
 });
+
+function activate(h, id) {
+  const button = h.el(id);
+  assert.equal(button.disabled, false, id + ' is unavailable');
+  button.focus();
+  button.click();
+}
+function focused(h, id) {
+  assert.equal(h.document.activeElement?.id, 'inputMap' + id);
+  assert.equal(h.el(id).disabled, false);
+}
+
+test('keyboard add keeps both duplicate and shared-key guidance on the selected binding', async () => {
+  const h = await harness('edit');
+  h.context.content = JSON.stringify({ format: 'viento-input-map', schemaVersion: 1,
+    actions: [{ name: 'jump', keys: ['Space'] }, { name: 'dash', keys: ['KeyD'] }] });
+  h.controller.open();
+  h.set('KeyChoice', 'KeyD', 'change');
+  assert.match(h.el('KeyUsage').textContent, /dash/);
+  activate(h, 'AddKey');
+  focused(h, 'Keys');
+  assert.equal(h.el('Keys').value, 'KeyD');
+  assert.equal(h.el('AddKey').getAttribute('aria-describedby'), 'inputMapKeyUsage');
+  assert.match(h.el('KeyUsage').textContent, /已绑定 KeyD/);
+  assert.match(h.el('KeyUsage').textContent, /dash/);
+  assert.ok(h.el('AddKey').disabled && h.el('ReplaceKey').disabled);
+  h.click('AddKey');
+  h.click('Check');
+  assert.deepEqual(JSON.parse(h.el('After').textContent).actions[0].keys, ['Space', 'KeyD']);
+  assert.equal(h.writes.length, 0);
+});
+
+test('removing the second binding retains keyboard access to the surviving key', async () => {
+  const h = await harness('edit');
+  h.controller.open();
+  h.set('KeyChoice', 'KeyJ', 'change');
+  h.click('AddKey');
+  activate(h, 'RemoveKey');
+  focused(h, 'Keys');
+  assert.equal(h.el('Keys').value, 'Space');
+  assert.ok(h.el('RemoveKey').disabled);
+  assert.equal(h.el('Dialog').dataset.dirty, 'false');
+  assert.equal(h.writes.length, 0);
+});
+
+test('removing an action focuses the surviving action when the remove button disables', async () => {
+  const h = await harness('edit');
+  h.controller.open();
+  h.click('AddAction');
+  h.set('Name', 'dash');
+  activate(h, 'RemoveAction');
+  focused(h, 'Actions');
+  assert.equal(h.el('Name').value, 'jump');
+  assert.ok(h.el('RemoveAction').disabled);
+  assert.equal(h.el('Dialog').dataset.dirty, 'false');
+  assert.equal(h.writes.length, 0);
+});
+
+test('failed handoff keeps a draft and offers a keyboard path to review it again', async () => {
+  const h = await harness('edit', { applyDraft: () => ({ applied: false }) });
+  h.controller.open();
+  h.set('Name', 'dash');
+  h.click('Check');
+  activate(h, 'Apply');
+  focused(h, 'Check');
+  assert.ok(h.el('Apply').disabled);
+  assert.equal(h.el('Name').value, 'dash');
+  assert.equal(h.el('Error').hidden, false);
+  h.click('Check');
+  assert.equal(JSON.parse(h.el('After').textContent).actions[0].name, 'dash');
+});
+
+test('a changed owner cannot keep focus on a disabled Apply or receive the previous draft', async () => {
+  const h = await harness('edit');
+  h.controller.open();
+  h.set('Name', 'dash');
+  h.click('Check');
+  h.el('Apply').focus();
+  h.context.token = 'two';
+  h.context.content = h.context.content.replace('jump', 'swim');
+  h.controller.refresh();
+  focused(h, 'Close');
+  h.click('Apply');
+  assert.equal(h.writes.length, 0);
+  h.runtime.window.confirm = () => true;
+  h.click('Cancel');
+  h.controller.open();
+  assert.equal(h.el('Name').value, 'swim');
+  assert.ok(h.el('Apply').disabled);
+});
+
+test('native text undo and redo events invalidate review and cancellation respects the current draft', async () => {
+  const h = await harness('edit');
+  const opener = h.el('Btn');
+  opener.focus();
+  opener.click();
+  const name = h.el('Name');
+  h.set('Name', 'dash');
+  for (const [inputType, text, dirty] of [['historyUndo','jump','false'], ['historyRedo','dash','true']]) {
+    h.click('Check');
+    assert.equal(h.el('Apply').disabled, false);
+    name.focus();
+    const shortcut = name.dispatch('keydown', { key:'z', ctrlKey:true, shiftKey:inputType === 'historyRedo', bubbles:true });
+    assert.ok(shortcut.stopped && !shortcut.defaultPrevented);
+    name.value = text;
+    name.dispatch('input', { inputType, bubbles:true });
+    focused(h, 'Name');
+    assert.equal(h.el('Dialog').dataset.dirty, dirty);
+    assert.ok(h.el('Review').hidden && h.el('Apply').disabled);
+  }
+  h.runtime.window.confirm = () => false;
+  name.dispatch('keydown', { key:'Escape', bubbles:true });
+  focused(h, 'Name');
+  assert.equal(name.value, 'dash');
+  assert.ok(h.el('Dialog').open);
+  h.runtime.window.confirm = () => true;
+  name.dispatch('keydown', { key:'Escape', bubbles:true });
+  assert.equal(h.el('Dialog').open, false);
+  focused(h, 'Btn');
+  assert.equal(h.writes.length, 0);
+  opener.click();
+  assert.equal(name.value, 'jump');
+  assert.ok(h.el('Apply').disabled);
+});
+
+test('short viewports let the whole input form scroll instead of shrinking the body to zero', async () => {
+  const css = await fs.readFile(new URL('../../web/project-assembly.css', import.meta.url), 'utf8');
+  const short = css.match(/@media\s*\(max-height:[^)]+\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/)?.[1] ?? '';
+  assert.match(short, /\.project-assembly\[open\]\s*\{[^}]*overflow:\s*auto/);
+  assert.match(short, /\.project-assembly\s*>\s*\*\s*\{[^}]*flex:\s*none/);
+  assert.match(short, /\.project-assembly\s+\.project-assembly-body\s*\{[^}]*overflow:\s*visible/);
+});
+
+test('a silently changed action stays visible and requires a fresh review before handoff', async () => {
+  const h = await harness('edit');
+  h.controller.open(); h.click('Check');
+  h.el('Name').value = 'glide';
+  activate(h, 'Apply');
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.el('Review').hidden, true);
+  assert.equal(h.el('Apply').disabled, true);
+  assert.equal(h.el('Name').value, 'glide');
+  assert.equal(h.el('Dialog').dataset.dirty, 'true');
+  focused(h, 'Check');
+  h.click('Check');
+  assert.equal(JSON.parse(h.el('After').textContent).actions[0].name, 'glide');
+  assert.equal(h.el('Name').value, 'glide');
+  h.click('Apply');
+  assert.equal(JSON.parse(h.writes[0].content).actions[0].name, 'glide');
+});
+
+test('checking the visible action twice never restores the previous name or approves different text', async () => {
+  const h = await harness('edit');
+  h.controller.open();
+  h.el('Name').value = 'glide';
+  for (let i = 0; i < 2; i++) {
+    h.click('Check');
+    assert.equal(h.el('Name').value, 'glide');
+    assert.equal(JSON.parse(h.el('After').textContent).actions[0].name, 'glide');
+    assert.equal(h.el('Apply').disabled, false);
+  }
+  assert.equal(h.writes.length, 0);
+});
+
+test('an ordinary form cannot reuse an old review after seeing the editor change and return', async () => {
+  for (const mode of ['create', 'edit']) {
+    const h = await harness(mode);
+    h.controller.open(); h.set('Name', 'glide'); h.click('Check');
+    h.context.token = 'away';
+    activate(h, 'Apply');
+    assert.equal(h.writes.length, 0);
+    focused(h, 'Close');
+    assert.equal(h.el('Review').hidden, true);
+    assert.equal(h.el('After').textContent, '');
+    h.context.token = 'one';
+    h.controller.refresh();
+    assert.equal(h.el('Check').disabled, true);
+    assert.equal(h.el('Apply').disabled, true);
+    assert.equal(h.el('Name').value, 'glide');
+    h.click('Apply');
+    assert.equal(h.writes.length, 0);
+    h.runtime.window.confirm = () => true;
+    h.click('Cancel');
+    assert.equal(h.controller.open(), true);
+    assert.equal(h.el('Check').disabled, false);
+  }
+});
+
+test('a synchronous host refresh during a successful handoff still closes the accepted form once', async () => {
+  let accepted = 0, focusedEditor = 0;
+  const h = await harness('edit', { applyDraft(proposal) {
+    accepted++;
+    h.context.content = proposal.content;
+    h.context.token = 'accepted';
+    h.controller.refresh();
+    return { applied: true, content: proposal.content, focus() { focusedEditor++; } };
+  } });
+  h.controller.open(); h.set('Name', 'glide'); h.click('Check');
+  activate(h, 'Apply');
+  assert.equal(h.el('Dialog').open, false);
+  assert.equal(accepted, 1);
+  assert.equal(focusedEditor, 1);
+  h.controller.open();
+  assert.equal(h.el('Name').value, 'glide');
+  assert.equal(h.el('Apply').disabled, true);
+});

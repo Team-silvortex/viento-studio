@@ -38,7 +38,7 @@ function sourceDiff(node, review, undo) {
 
 // This view owns its input and assistance lifetime. The World controller
 // retains the selected draft, user confirmation and ordinary command ports.
-export function mountPropertyEditor({ parent, node, draft, busy, current, canSuggest, port, change, preview, apply, recheck, cancel, stage }) {
+export function mountPropertyEditor({ parent, node, draft, busy, current, canSuggest, port, attachAssistant, objectName, change, preview, apply, recheck, cancel, stage }) {
   const section = node('section', '', 'world-property-editor');
   const title = draft.localized ? t(draft.label) : draft.label;
   const undo = Boolean(draft.undoOf);
@@ -46,7 +46,10 @@ export function mountPropertyEditor({ parent, node, draft, busy, current, canSug
   const message = node('p', t(draft.message)); message.id = 'worldPropertyMessage';
   message.setAttribute('role', 'status'); message.tabIndex = -1;
   const actions = node('div', '', 'world-actions');
-  let disposed = false, suggestion, reset, state, blank;
+  let disposed = false, suggestion, reset, state, blank, assistant, ask;
+  function openAssistant() {
+    return Boolean(ask && !ask.disabled && !ask.hidden && editable() && assistant?.open(ask));
+  }
   const owns = () => !disposed && current();
   function button(id, text, handler, ghost = false) {
     const control = node('button', text, ghost ? 'doc-btn doc-btn-ghost' : 'doc-btn');
@@ -63,6 +66,13 @@ export function mountPropertyEditor({ parent, node, draft, busy, current, canSug
     blank = node('small', '', 'world-property-space'); blank.id = 'worldPropertyBlank';
     blank.hidden = true;
     caption.append(label, state);
+    if (attachAssistant && port) {
+      ask = node('button', t('AI 助手'), 'doc-btn world-assistant-open');
+      ask.id = 'worldPropertyAssistant'; ask.type = 'button'; ask.hidden = true;
+      ask.setAttribute('aria-haspopup', 'dialog'); ask.setAttribute('aria-controls', 'studioAssistantDialog');
+      ask.addEventListener('click', openAssistant);
+      caption.append(ask);
+    }
     input.id = label.htmlFor; input.value = draft.value; input.disabled = busy;
     input.setAttribute('aria-describedby', 'worldPropertyState worldPropertyBlank worldPropertyMessage');
     section.append(caption, input, blank);
@@ -141,24 +151,30 @@ export function mountPropertyEditor({ parent, node, draft, busy, current, canSug
     if (!port) return;
     if (!suggestion && editable() && port.available()) {
       const { worldId, baseRevision, objectId, objectRevision, sourceRevision, propertyPath } = draft.request;
-      suggestion = setupPropertySuggestion({ parent: section, port, original: draft.original, current: editable,
-        label: title, kind: draft.kind,
-        target: { worldId, baseRevision, objectId, objectRevision, sourceRevision, propertyPath },
-        take(value) {
-          if (!editable()) return;
-          draft.redo = undefined;
-          input.value = value;
-          change(value, '已采用到草稿。请预览后再应用。');
-          input.focus();
-        },
-      });
+      const target = { worldId, baseRevision, objectId, objectRevision, sourceRevision, propertyPath };
+      function adopt(value) {
+        if (!editable()) return false;
+        draft.redo = undefined;
+        input.value = value;
+        change(value, '已采用到草稿。请预览后再应用。');
+        input.focus();
+      }
+      const selection = { port, original: draft.original, current: editable, target, label: title, kind: draft.kind };
+      assistant = attachAssistant?.({ ...selection, objectName, adopt });
+      suggestion = setupPropertySuggestion({ ...selection, parent: section, take: adopt, occupancy(occupied) {
+        if (!ask) return;
+        ask.disabled = occupied;
+        ask.title = occupied ? t('请先结束下方的 Lese 字段建议。') : '';
+      } });
     }
     suggestion?.refresh();
+    if (ask) ask.hidden = !assistant?.refresh();
   }
   function dispose() {
     disposed = true;
     window.removeEventListener('resize', reflow);
+    assistant?.dispose();
     suggestion?.dispose();
   }
-  return { refresh, dispose };
+  return { refresh, dispose, openAssistant };
 }

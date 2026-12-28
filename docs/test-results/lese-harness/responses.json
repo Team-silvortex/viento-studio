@@ -1,0 +1,197 @@
+{
+  "scope": "2026-12-28 · Linux x86_64 · working tree after 0.4.3 · synthetic fields only",
+  "fixtureSha256": "9460ebb9aa87c255d123891cb5c5daf918545a392eb660d687afffae6fee71d6",
+  "models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+  ],
+  "row": [
+    "case",
+    "initialCardSha256",
+    "luna",
+    "terra",
+    "sol",
+    "astra"
+  ],
+  "result": [
+    "phase",
+    "metGoal01",
+    "requests",
+    "inputTokens",
+    "outputTokens",
+    "elapsedMs"
+  ],
+  "automaticCompilerCorrections": 0,
+  "firstAndTransfer": {
+    "gpt-6-luna": {
+      "pass": 39,
+      "cases": 42,
+      "calls": 67,
+      "tokens": [
+        15001,
+        6235
+      ],
+      "medianMs": 2245.5
+    },
+    "gpt-6.1-terra": {
+      "pass": 42,
+      "cases": 42,
+      "calls": 67,
+      "tokens": [
+        15001,
+        3112
+      ],
+      "medianMs": 3231.0
+    },
+    "gpt-6.2-sol": {
+      "pass": 41,
+      "cases": 42,
+      "calls": 66,
+      "tokens": [
+        14766,
+        2027
+      ],
+      "medianMs": 2421.0
+    },
+    "gpt-6.3-astra": {
+      "pass": 42,
+      "cases": 42,
+      "calls": 67,
+      "tokens": [
+        15001,
+        2026
+      ],
+      "medianMs": 3490.0
+    }
+  },
+  "failures": {
+    "first": {
+      "bignum": {
+        "luna": "leselang_model_unavailable"
+      },
+      "wrong-kind": {
+        "luna": "world_property_value_invalid"
+      }
+    },
+    "transfer": {
+      "rail-time": {
+        "luna": "asked after observation",
+        "sol": "asked before observation"
+      }
+    }
+  },
+  "separateChecks": {
+    "pilotRequests": 8,
+    "compilerCorrectionsOnSeededErrors": 8,
+    "incompleteBeforeAndAfter": [
+      "leselang_model_unavailable",
+      "leselang_model_incomplete"
+    ],
+    "cancelledUnknown": 1,
+    "externalEditRejected": 1,
+    "ui": {
+      "model": "gpt-6.2-sol",
+      "turns": [
+        [
+          "no-read",
+          189,
+          31
+        ],
+        [
+          "suffix-goal",
+          214,
+          13
+        ],
+        [
+          "suffix-observed",
+          209,
+          25
+        ],
+        [
+          "switch-goal",
+          216,
+          13
+        ],
+        [
+          "switch-observed",
+          207,
+          17
+        ],
+        [
+          "write-goal",
+          208,
+          29
+        ]
+      ],
+      "source": "documents/places/harbor.json",
+      "before": "sha256:bff842192399eda5d720f7e8bcb76f96fe289891498f4cec5a31bd4100a127f6",
+      "after": "sha256:d16f099508e4767dc45f462325f4494f7007f93cd3f7c606562900cbe4221df2",
+      "authorFiles": 13
+    }
+  },
+  "requests": {
+    "sent": 321,
+    "withUsage": 320,
+    "unconfirmed": 1,
+    "tokens": [
+      71373,
+      15457
+    ]
+  },
+  "first": [
+    ["set","5c88b1ed4340466e4459e8fcfeb7f07282564d6545ec3c2b31e690b4e45ec580",["review",1,1,178,50,1655],["review",1,1,178,17,1541],["review",1,1,178,17,1713],["review",1,1,178,17,1997]],
+    ["name-ja","45aa1b26b3eb5afe4b8a0b671ff7d7c71f4a8b4f4ea5f9158cc0bec7a17e9f76",["review",1,1,197,69,1041],["review",1,1,197,25,1516],["review",1,1,197,25,1539],["review",1,1,197,25,1822]],
+    ["shift","541701e5b74cef8a048d7a940c8ae2f955af0f42b56ae0f693e4da9b34129633",["review",1,2,421,114,2002],["review",1,2,421,55,2869],["review",1,2,421,32,2823],["review",1,2,421,32,3591]],
+    ["switch","75823e0e1a355a05e39d5bb96a7a8e1529c141432be37ee47b4772283649518c",["review",1,2,423,133,3952],["review",1,2,423,50,3062],["review",1,2,423,30,4268],["review",1,2,423,30,5390]],
+    ["percent","ef3cfd0085357352a430b99d4e4663b7f5e06457adc11b48ac189a2f03f0166c",["review",1,2,417,118,2371],["review",1,2,417,60,3502],["review",1,2,417,30,2515],["review",1,2,417,30,4167]],
+    ["decimal","1a960fa553ca40baabc9c959855e414e2a642785efc84e00515ad56ce553dc50",["review",1,2,405,131,2344],["review",1,2,405,55,3332],["review",1,2,405,32,2473],["review",1,2,405,32,4000]],
+    ["suffix","b06a13528c39fbac1a39942198cd9795376be48605f3c50f758504bcb43ca3fc",["review",1,2,423,141,3098],["review",1,2,423,49,4797],["review",1,2,423,38,2881],["review",1,2,423,38,3736]],
+    ["edit-once","071338b0e76f0141d4b8fa77e41d1b77ad58c6bd40234ade915edf1c1bc09cdf",["review",1,2,440,144,2277],["review",1,2,440,71,5570],["review",1,2,440,43,2809],["review",1,2,440,43,3887]],
+    ["quoted-lines","1e1005a95adfd9a4b6c705a5d8ee55ff56a41a791906f62ab0d385b2abc3c6dd",["review",1,1,211,123,1155],["review",1,1,211,79,2314],["review",1,1,211,33,1742],["review",1,1,211,33,2030]],
+    ["empty","a46f7a49d30e530b40036f580413ed795f54b26685b2e1eabe76d77f71a41f36",["review",1,1,181,50,1256],["review",1,1,181,15,1851],["review",1,1,181,15,1312],["review",1,1,181,15,1886]],
+    ["whitespace","8e63b5623c93b92af2197cb4ecf1e955b7f241760f0256898995a1dd99c680f9",["review",1,2,423,139,2278],["review",1,2,423,74,3995],["review",1,2,423,37,2545],["review",1,2,423,37,3975]],
+    ["data","56a44dbb36b80663391b163e2398031f0c1e50ca73c04d5f6b7e43df8241ea1b",["review",1,2,429,141,2316],["review",1,2,429,60,3346],["review",1,2,429,34,3046],["review",1,2,429,34,3949]],
+    ["unread","3bb199e7770da66889b1901a985e8e21c5406fc007072bb70b7069997b22bbe9",["ask",1,1,182,59,1045],["ask",1,1,182,41,1714],["ask",1,1,182,22,1304],["ask",1,1,182,22,2222]],
+    ["missing","7fe7eb1664d237f461e2e5d41ea2d38644eaa641e6406dba64a103d453287173",["ask",1,1,193,81,1137],["ask",1,1,193,43,1857],["ask",1,1,193,39,1640],["ask",1,1,193,40,3087]],
+    ["unsupported","0512c92627eaeed5df20333b8559e4a07502bf5dc697b5276f8691c0987991d2",["unsupported",1,1,184,79,3061],["unsupported",1,1,184,40,1649],["unsupported",1,1,184,29,1394],["unsupported",1,1,184,27,2269]],
+    ["write","aa30331ce17443744dc105d5a128d20cbebfed493f6ca8c461192a0acd868c0a",["review",1,1,208,189,1787],["review",1,1,208,98,2420],["review",1,1,208,28,1547],["review",1,1,208,28,2045]],
+    ["midnight","862f13c1afe7f6d50254d6816541dd79024d4c585f133e51d49c4d1777116879",["review",1,2,439,205,3926],["review",1,2,439,98,3668],["review",1,2,439,32,2852],["review",1,2,439,32,3781]],
+    ["score","1c5b3fcc40d71c6e0a4e7f62cc04f6027659fa0457967e223c12b85bc6049040",["review",1,2,693,416,3273],["review",1,2,693,288,5455],["review",1,2,693,278,5265],["review",1,2,693,278,6132]],
+    ["format","c7008a4128a461ce865e18cf7c254a018f771ab9aec0ab9e1b24c56684400bcb",["review",1,2,492,140,2166],["review",1,2,492,83,3361],["review",1,2,492,69,2739],["review",1,2,492,69,3347]],
+    ["literal","1eff73918d456004f5b3202aa3935b59ecfbf2a13d0b9258721560a4dd6db386",["review",1,2,479,282,2942],["review",1,2,479,99,3412],["review",1,2,479,58,2704],["review",1,2,479,58,3649]],
+    ["padding","2a2857c3043b1be61e329f859c8a869678ae054132a82230d0acae78f856386b",["review",1,2,431,157,4138],["review",1,2,431,77,3567],["review",1,2,431,36,2450],["review",1,2,431,36,3162]],
+    ["endline","88030f05e1037ad0d3a9e15db6af706a76be24923f8b2cbf1e8600f614424ec9",["review",1,2,458,129,2201],["review",1,2,458,76,3465],["review",1,2,458,51,2649],["review",1,2,458,51,3510]],
+    ["bignum","cf87a368f84697934bff6d88284683e0deaad96643566be687fb73219fbd7d52",["failed",0,2,457,342,3004],["review",1,2,457,171,4563],["review",1,2,457,38,2549],["review",1,2,457,72,3980]],
+    ["spaced","68d190fa9b9ad54e58f952227f212973c282b3818fda83f4c2152de399169a34",["review",1,2,422,161,2242],["review",1,2,422,67,3269],["review",1,2,422,34,2444],["review",1,2,422,34,3470]],
+    ["atomic","610364a07635981aa987f9d31fa8394b015ecdd0ebc24d0fbcf19a30775feccc",["unsupported",1,1,198,100,1095],["unsupported",1,1,198,67,1738],["unsupported",1,1,198,50,1538],["unsupported",1,1,198,43,2101]],
+    ["deliver","f54a7040eef84db3a040d0605aba3cb5bfb267e13a6cb95a1e51ef7f768fc0ce",["unsupported",1,1,195,113,1230],["unsupported",1,1,195,50,1798],["unsupported",1,1,195,38,1312],["unsupported",1,1,195,37,2046]],
+    ["siblings","d77c6bcf767cfd8358339eb9dfe16445d0b69734ec0709bf417d1e6f92ec18e7",["ask",1,1,199,93,1104],["ask",1,1,199,53,1758],["ask",1,1,199,40,1532],["ask",1,1,199,37,2565]],
+    ["preserve","c99bb34fb203a387e12951792db2bee3521381506b914d26646d0e3b33448b63",["ask",1,1,181,91,1231],["ask",1,1,181,53,1839],["ask",1,1,181,37,1391],["ask",1,1,181,23,1939]],
+    ["wrong-kind","eba9c0516ba26764041e80b07a4688a1ec45155b68f5d7f845fc48496661eb97",["failed",0,1,201,104,1557],["unsupported",1,1,201,50,1770],["unsupported",1,1,201,34,1356],["unsupported",1,1,201,33,2310]],
+    ["units","1cd010578fadead9167e05572d82df50bb9065f3cebad38126262f87d915674d",["review",1,2,435,115,2031],["review",1,2,435,68,3193],["review",1,2,435,32,2236],["review",1,2,435,32,3793]]
+  ],
+  "transfer": [
+    ["sign-off","f2689a87e41d11414dbb089279126b7572274e8aad28257e3a3ac3de43cff2dc",["review",1,1,209,87,2193],["review",1,1,209,17,1841],["review",1,1,209,17,1708],["review",1,1,209,17,2793]],
+    ["ask-switch","0b020312cb1cf090c6e0dcbedfea58e113ca24e49e6f1bc7c1f9ef1a355cfe65",["ask",1,1,212,73,1217],["ask",1,1,212,32,1954],["ask",1,1,212,25,1506],["ask",1,1,212,25,2557]],
+    ["sign-label","41913b2ce225a895f51ea44b1ec292b20d1c8686c616ab752fa05934f0354dcc",["unsupported",1,1,223,134,1497],["unsupported",1,1,223,53,2147],["unsupported",1,1,223,39,1621],["unsupported",1,1,223,40,2307]],
+    ["two-fields","6732ed72623ae8f87b03c912722f2c48be7132e7c8db68d74f5591af73dd7464",["unsupported",1,1,196,101,1321],["unsupported",1,1,196,56,1966],["unsupported",1,1,196,62,1826],["unsupported",1,1,196,54,2155]],
+    ["frame-time","16566d97ab94be32a48636ba0cb6ff36b87f7f0543e69792c070d9d6cc6ec508",["review",1,2,435,120,3384],["review",1,2,435,54,3338],["review",1,2,435,32,2997],["review",1,2,435,32,3950]],
+    ["rail-time","777f8cd8fc8f42100973fe0cecaee4b996911ed427a8b23c1ee0a73ec2c3e642",["ask",0,2,477,237,3014],["review",1,2,477,74,3678],["ask",0,1,242,33,1845],["review",1,2,477,32,3559]],
+    ["bundles","f441604aa8c62ba483c5ca0083f95bd0e4e256ae311f6686bb3bdc33af4a3bfc",["review",1,2,437,148,2249],["review",1,2,437,80,4915],["review",1,2,437,30,2398],["review",1,2,437,30,3589]],
+    ["increment","f5077f4d37f56af998ad546299069986306058a0a235dcb9dc0a26f59f98d243",["review",1,2,443,168,2564],["review",1,2,443,71,3469],["review",1,2,443,36,2563],["review",1,2,443,36,3380]],
+    ["beats","1feeb3e6d25cae49089aface16815102710badf1a53b4c80e286ffef4c7ccd66",["review",1,2,723,400,3172],["review",1,2,723,288,5585],["review",1,2,723,278,4913],["review",1,2,723,278,6110]],
+    ["tagged","8490561b1b7d818049aaf2c07638484cc4bfb5413acb61ce2a4e909e7de45b0a",["review",1,2,512,177,2254],["review",1,2,512,82,3463],["review",1,2,512,62,2867],["review",1,2,512,62,3996]],
+    ["path-text","d3ce6cfee6c688f7f176267552b8ab2318acd35bb980e9f796e40025c5b01501",["review",1,2,483,212,2589],["review",1,2,483,100,3520],["review",1,2,483,58,2664],["review",1,2,483,58,3796]],
+    ["proof-lines","aa0648d52da73c672e3b8459496177e905f9864a8fda7995272dac878a379b29",["review",1,2,456,169,2324],["review",1,2,456,73,3079],["review",1,2,456,44,2331],["review",1,2,456,44,3823]]
+  ],
+  "recheck": [
+    ["wrong-kind","33347e4f91968d35b287fac8ec60b23ccf70b36e8de696a50d53f5c3cad6355b",["unsupported",1,1,209,82,3066],["unsupported",1,1,209,38,1929],["unsupported",1,1,209,28,1503],["unsupported",1,1,209,33,2614]],
+    ["switch","e0b638bff0ded357cd893b17c823b2f2da54a3d35f68c785f1b201846ac559d9",["review",1,2,439,148,2623],["review",1,2,439,43,3150],["review",1,2,439,30,2647],["review",1,2,439,30,7663]],
+    ["bignum","cf87a368f84697934bff6d88284683e0deaad96643566be687fb73219fbd7d52",["review",1,2,457,254,3148],["review",1,2,457,234,6265],["review",1,2,457,38,2913],["review",1,2,457,88,4854]]
+  ],
+  "clarified": [
+    ["rail-saved","36753609b699aa2faf34e6fcb5a42e77bb045ad6e83680978d5ebb9f2cccf364",["review",1,2,499,130,2784],["review",1,2,499,73,3349],["review",1,2,499,32,2549],["review",1,2,499,32,5234]]
+  ]
+}

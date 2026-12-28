@@ -13,6 +13,7 @@ import { createDocumentService } from './lib/doc-api-service.mjs';
 import { handleApiRequest } from './lib/doc-server-routes.mjs';
 import { handleStaticRequest } from './lib/doc-server-static-routes.mjs';
 import { createDesktopProgressExport } from './lib/desktop-progress-export.mjs';
+import { createDesktopAssistant } from './lib/desktop-assistant.mjs';
 import { createDesktopSession } from './lib/desktop-session.mjs';
 import { recoverWorldTransaction } from './lib/world-transactions.mjs';
 import { stopSceneAuthorDocumentServices } from './lib/scene-author-documents.mjs';
@@ -53,6 +54,17 @@ const progressExport = process.env.VIENTO_SESSION_TOKEN ? createDesktopProgressE
   directory: process.env.VIENTO_PROGRESS_EXPORT_DIR, command: input => docService.projectBuild.command(input),
 }) : null;
 const desktopSession = createDesktopSession(process.env.VIENTO_SESSION_TOKEN, { exports: docService.exports, progressExport });
+
+let assistant, receivedRequest = false, shuttingDown = false;
+// An embedding process may attach once, before opening its local editor.
+// No environment switch, file, request or workspace can install a model.
+export function attachDesktopAssistant(options) {
+  if (!desktopSession || HOST !== '127.0.0.1' || PORT !== 0 || receivedRequest || assistant || shuttingDown) {
+    throw Error('An unused private desktop session on a temporary loopback port is required.');
+  }
+  assistant = createDesktopAssistant(options);
+  return assistant.close;
+}
 
 function resolveWriteAuthMode() {
   const explicit = process.env.DOC_API_REQUIRE_WRITE_AUTH;
@@ -198,12 +210,13 @@ function printSecurityBaselineTemplate() {
 }
 
 const server = createServer(async (req, res) => {
+  receivedRequest = true;
   try {
     let url;
     try { url = new URL(req.url, `http://localhost:${PORT}`); }
     catch { sendApiError(res, 400, 'bad request URL', { errorCode: 'bad_path' }); return; }
     const pathname = url.pathname;
-    if (desktopSession && await desktopSession(req, res, pathname)) return;
+    if (desktopSession && await desktopSession(req, res, pathname, assistant)) return;
 
     const handledByApi = await handleApiRequest({
       pathname,
@@ -239,10 +252,10 @@ server.listen(PORT, HOST, () => {
   console.log(`Backstory merge mode: ${BACKSTORY_MERGE_MODE}`);
 });
 
-let shuttingDown = false;
 export async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
+  assistant?.close();
   progressExport?.close();
   server.close();
   try { await Promise.all([stopSceneAuthorDocumentServices(), stopProjectBuildServices(), stopScenePreviewServices(), stopFilmRenderServices(), docService.filmDelivery?.close(), stopRunningCommands()]); }

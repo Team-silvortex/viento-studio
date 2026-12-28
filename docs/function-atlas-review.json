@@ -4,7 +4,7 @@
     "date": "2026-12-13",
     "sourceVersion": "0.3.5",
     "sourceCommit": "66600f4496d755213e25ccc03ca13d3d68dd05d6",
-    "atlasSha256": "48cd720c4d4d02374fdcd5b02c3887759051cac5215a801519a80c8bfb7bbcd0",
+    "atlasSha256": "2b02df307cc356fb1f9db2018d7c20d6b2ab2a7fa1fdf8a65e4b14335a34c778",
     "scope": "Local review of 0.3.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu. Earlier scores and observations retain their own context. Developer storage records a separate workflow. Interrupted-save recovery and current installation remain open. A separate workload audit compares six starter fixtures and checks browser composition in drama projects. Existing gates and scores stay unchanged. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace. The atlas includes packaging evidence for source 0.3.6. Source membership remains pinned to the reviewed 0.3.5 commit. Source 0.3.7 adds packaging references for the reviewed object-action and build-diagnostic workflows. Their execution records retain the original working-tree revisions. The post-0.4.2 working tree adds separate sustained-play and LeseLang 0.5.1 observations. Historical release and source membership facts retain their original revisions. The Linux standalone gate separately records two post-0.4.2 source editor exports. Installed-candidate acceptance remains open. The second game extends the Linux hosted recovery observations. Its profile is independent of author archive migration. Additional local player transfers are separate from author migration and standalone distribution. Source-editor preview grants are checked independently from the installed application and player distribution. Preview transfers use separate local Studio stores and share the portable transfer format. The source editor also recovered interrupted preview transactions. An isolated packaged Linux editor covers native delivery and prepared-runtime checks separately. The installed candidate is still open. The 0.4.3 source review adds a local browser observation for field comparisons and keyboard focus. Historical install evidence and acceptance gates keep their original scope."
   },
   "contexts": [
@@ -667,6 +667,28 @@
       "control": "Manual local replies and keyboard input. World preview and explicit application stay with the author.",
       "artifact": "Browser receipt with source hashes, screenshots and a focused regression log",
       "versionScope": "0.4.3 source candidate, disposable local example"
+    },
+    {
+      "id": "assistant-source-editor",
+      "label": "Assistant in the source editor",
+      "workload": "Brainstorm a scene, quote one exchange, select a saved field and transfer a reviewed suggestion into the ordinary editor.",
+      "backend": "Local LeseLang 0.5.1 Rust worker, protocol 4. No engine integration required.",
+      "host": "Node service and Chrome, with manual replay, offline injection and a private session host.",
+      "platform": "Linux x86_64, Chrome 159 source editor",
+      "control": "Disposable text reply registry or existing property draft registry. One approved observation and optional compile correction. Author owns publication.",
+      "artifact": "Temporary source checkout, synthetic projects, offline application fingerprint and a separate two-model sample.",
+      "versionScope": "Post-0.4.3 working tree. Live sample before final feedback and startup refinements. Offline browser runs after those changes."
+    },
+    {
+      "id": "assistant-template-fields",
+      "label": "Template rules and field ownership",
+      "workload": "Create an outline, game character and film shot, review several fields at once, then apply the same rule to changed local inputs.",
+      "backend": "Local LeseLang 0.5.1 Rust worker with protocol 4. No engine or network model required.",
+      "host": "Private Node desktop session with two offline providers, the field editor and manual CLI replay.",
+      "platform": "Linux x86_64, Chrome 159 with Chinese, English and Japanese controls",
+      "control": "One explicit slot selection. A separate opt-in passes local values to the worker. Review, adoption and author save remain distinct.",
+      "artifact": "Temporary source checkout, real template definitions, synthetic project, recorded request paths and UI captures.",
+      "versionScope": "Post-0.4.3 working tree. Browser run on the application source fingerprint in workload.json."
     }
   ],
   "observations": [
@@ -6414,6 +6436,92 @@
         "The smoke test used local replies. It did not contact a model or verify an installed desktop build."
       ],
       "command": "With the pinned local worker prepared, run node scripts/tests/world-property-author-smoke.mjs /usr/bin/google-chrome. The focused test set is listed in docs/test-results/release-0.4.3/README.md."
+    },
+    {
+      "id": "lese-assistant-editor-visit",
+      "context": "assistant-source-editor",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.4.3 working tree",
+      "observedAt": "2026-12-28",
+      "refs": [
+        {
+          "path": "docs/test-results/lese-harness/assistant.md",
+          "sha256": "96e2115cb9e8c81785a738be59a41983899b30e4cfa293a607eff4145564f744"
+        },
+        {
+          "path": "docs/test-results/lese-harness/assistant.json",
+          "sha256": "994e57358b5131e27fda3abb6fb1fba3086838eceb0799710cb1cc31a58d0c6a"
+        },
+        {
+          "path": "docs/test-results/lese-harness/assistant-discussion.png",
+          "sha256": "d4a79681559ea12a69ab2cb6bc58b5b5d6682ffdbc828f67261105ee815a669c"
+        },
+        {
+          "path": "docs/test-results/lese-harness/assistant-field.png",
+          "sha256": "7281739a6bdd91e47500ec790301b26c86b125cf51d851bec2afd6adababc193"
+        }
+      ],
+      "scope": "The editor isolated discussion from unsaved work, sent only an explicit quote, retired a late reply and checked the field again before handoff. The ordinary author performed one preview and apply and reopened the exact saved field. The private driver retained its request cap across reload.",
+      "limitations": [
+        "The live sample used two models on one synthetic workload. Both ended at ordinary preview. The final offline run checked publication and byte preservation.",
+        "No installed app, mobile device, autonomous publishing, persistent chat, provider billing reconciliation or remote termination guarantee."
+      ],
+      "command": "Run the offline test commands in docs/test-results/lese-harness/assistant.md with the local worker and Chrome."
+    },
+    {
+      "id": "lese-template-rule-replay",
+      "context": "assistant-template-fields",
+      "evidenceTypes": [
+        "I",
+        "R"
+      ],
+      "outcome": "passed",
+      "provenance": "executed",
+      "sourceRevision": null,
+      "sourceVersion": "0.4.3 working tree",
+      "observedAt": "2026-12-28",
+      "refs": [
+        {
+          "path": "docs/test-results/lese-harness/workload.md",
+          "sha256": "0a9f413230cb76c158bcc0d76db2e04aee5c3c77a5f841a9d2304b8a0d7d614d"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload.json",
+          "sha256": "6b31b3693d797f83e1999d2dafad14c7234479c3bc863d77b78d7a51f90df8dd"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload-outline-fields.png",
+          "sha256": "df50ef2f581cb6aa9834f07092adf1c48f4784f40f8d1a9c53af46454aac3963"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload-rule.png",
+          "sha256": "50959de0b5e9a52e4766b866215b8e8d623a5e2f47b89c9b86421c12ba21f37a"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload-rule-replay.png",
+          "sha256": "664272d8da360c6cbb154be57f5dab111932b228944b4bf6d42004228320072e"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload-shot-narrow.png",
+          "sha256": "25dac2e139cbb316e24c0feb434602c0ff9837b6fd709266b8a0bb7cb964dcd6"
+        },
+        {
+          "path": "docs/test-results/lese-harness/workload-manual-conflict.png",
+          "sha256": "99d18da0bf0fc69c4f551620d380714e45ed8a8cca26fe9455d4e6e9c94f5523"
+        }
+      ],
+      "scope": "The real editor selected two providers with a shared model ID, withdrew a stale review, preserved unrelated work on undo and reopened all three saved documents. A rule replayed against changed unsaved fields without a new driver request. External changes stopped adoption.",
+      "limitations": [
+        "The browser used two deterministic offline providers and one private session. The worker ran locally. No live quality, credentials or billing claim.",
+        "Checks cover one scalar batch and manual save. No multi-file changes, media bindings, installed build, mobile device or autonomous publication."
+      ],
+      "command": "Use the offline reproduction steps in docs/test-results/lese-harness/workload.md with a local Rust worker and Chrome."
     }
   ],
   "gates": [
@@ -6956,6 +7064,66 @@
       "acceptance": "A versioned callable native provider and reviewed narrow contract pass identity/revision/effect/observation/recovery conformance, unsupported-input rejection and host cancellation/cleanup.",
       "next": "Keep current domains replaceable; start the joint experiment only when an actual tool and concrete author workload are available.",
       "reason": "Design direction alone supplies no provider revision, approved API, native execution, GUI, GPU or joint result.",
+      "owner": null,
+      "reviewer": null
+    },
+    {
+      "id": "assistant-reviewed-field",
+      "label": "Discuss an idea and hand one selected field back to the author",
+      "context": "assistant-source-editor",
+      "functions": [
+        "studio.leselang_assistant",
+        "studio.leselang_field_draft",
+        "world.property-set"
+      ],
+      "workflows": [
+        "lese-assistant-dialog"
+      ],
+      "dependsOn": [
+        "lese-local-control"
+      ],
+      "permission": "settled",
+      "state": "passed",
+      "requiredEvidence": [
+        "I",
+        "R"
+      ],
+      "observations": [
+        "lese-assistant-editor-visit"
+      ],
+      "acceptance": "Verify a text reply and explicit quote without implicit project context. Reject stale ownership and late completion. Require a fresh handoff and separate ordinary author preview and publication. Reopen the saved source.",
+      "next": "Before enabling paid use in a distributed build, verify the installed host, revocation and spending enforcement across a full restart.",
+      "reason": "Real browser and local Rust VM checks cover the source workflow and cancellation. The private session driver was exercised separately. Installation remains outside this gate.",
+      "owner": null,
+      "reviewer": null
+    },
+    {
+      "id": "assistant-template-handoff",
+      "label": "Reuse a Lese program across local drafts and verify manual takeover",
+      "context": "assistant-template-fields",
+      "functions": [
+        "studio.leselang_assistant",
+        "studio.leselang_workload",
+        "authoring.field-edit"
+      ],
+      "workflows": [
+        "lese-template-draft"
+      ],
+      "dependsOn": [
+        "lese-local-control"
+      ],
+      "permission": "settled",
+      "state": "passed",
+      "requiredEvidence": [
+        "I",
+        "R"
+      ],
+      "observations": [
+        "lese-template-rule-replay"
+      ],
+      "acceptance": "Run template visits from real author controls with distinct model choices. Confirm local rule replay without another driver request, undo, exact document readback and withdrawal after an external edit.",
+      "next": "Validate another author surface with its own parser and revision rules before extending control to a different type of change.",
+      "reason": "The offline editor ran the typed operation through the local worker and recorded three separate author saves. External edits and withdrawn offers did not overwrite work.",
       "owner": null,
       "reviewer": null
     }

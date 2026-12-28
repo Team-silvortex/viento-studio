@@ -1,11 +1,13 @@
 import { createStudioComposition } from '../../engine/studio-composition.mjs';
-import { createPropertyDraftPort } from '../../engine/leselang-property-port.mjs';
+import { createWorkloadHarness } from '../../engine/leselang-workload.mjs';
+import { createDraftPort, createPropertyDraftPort, createDiscussionPort } from '../../engine/leselang-property-port.mjs';
 
 function capturePorts(ports, name) {
   const captured = { ...ports[name] };
   // These nested adapters have independent authority. Capture their callbacks
   // before awaiting language preferences, preserving the underlying host objects.
-  const nested = name === 'scripts' ? ['sceneReturn', 'editStateTable', 'usage'] : name === 'inputMap' ? ['assemblyReturn'] : [];
+  const nested = name === 'scripts' ? ['sceneReturn', 'editStateTable', 'usage'] : name === 'inputMap' ? ['assemblyReturn']
+    : name === 'leselang' ? ['discussion', 'workload'] : [];
   for (const key of nested) if (captured[key]) captured[key] = Object.freeze({ ...captured[key] });
   return Object.freeze(captured);
 }
@@ -117,12 +119,24 @@ export function createStudioAssembly(bindings) {
       mount('sceneAnimation');
       mount('sceneAudio');
       const sceneAuthorTools = own(setupSceneAuthorTools?.()) ?? null;
-      const { requestModel, ...controlPorts } = injected.leselang ?? {};
-      const propertyDraft = active('leselang') && createPropertyDraftPort({
-        enabled: composition.propertyDraftAvailable, getContext: controlPorts.getContext,
-        request: controlPorts.request, requestModel,
-      });
-      const world = mount('world', { ...injected.world, sceneAuthorTools, ...(propertyDraft ? { propertyDraft } : {}) });
+      const { requestModel, modelLabel, modelCatalog, discussion: talk, workload: fields, ...controlPorts } = injected.leselang ?? {};
+      const model = { getContext: controlPorts.getContext, request: controlPorts.request, requestModel, modelLabel, modelCatalog };
+      const propertyDraft = active('leselang') && createPropertyDraftPort({ ...model, enabled: composition.propertyDraftAvailable });
+      const discussion = active('leselang') && bindings.setupStudioAssistant
+        && createDiscussionPort({ getContext: (talk ?? controlPorts).getContext, request: (talk ?? controlPorts).request,
+          requestModel, modelLabel, modelCatalog, enabled: () => composition.discussionAvailable() && (injected.world?.isProjectReady?.() ?? true) });
+      const template = discussion && fields && createDraftPort({ ...model, getContext: fields.getContext,
+        request: fields.request, enabled: composition.workloadAvailable,
+        canBindInputs: () => composition.workloadInputsAvailable() && fields.getContext()?.localInputs === true,
+      }, createWorkloadHarness);
+      let world;
+      const assistant = discussion && own(bindings.setupStudioAssistant({
+        ...(template ? { template, captureWorkload: fields.capture } : {}),
+        discussion, canPick: () => world?.canChooseAssistantField?.() === true,
+        pick: back => world?.chooseAssistantField?.(back) === true,
+      }));
+      world = mount('world', { ...injected.world, sceneAuthorTools, ...(propertyDraft ? { propertyDraft } : {}),
+        ...(assistant?.attachField ? { attachAssistant: assistant.attachField } : {}) });
       const leselang = mount('leselang', {
         ...controlPorts,
         getContext() {
@@ -152,7 +166,7 @@ export function createStudioAssembly(bindings) {
       const media = mount('media', mediaPorts);
       const sceneViews = Object.keys(spatialViews).map(name => mount(name));
 
-      const refreshable = [leselang, scriptReturn, mapReturn, inputMap, controllers.get('compositionCreate'),
+      const refreshable = [leselang, assistant, scriptReturn, mapReturn, inputMap, controllers.get('compositionCreate'),
         scriptCreation, editing, usageReader, behaviorEditor, controllers.get('sceneAudio'),
         controllers.get('scenePhysics2D'), controllers.get('sceneAnimation'), media, ...sceneViews];
       function refreshMedia() {
@@ -172,6 +186,7 @@ export function createStudioAssembly(bindings) {
           ? request => behaviorBuild.openReview(request) : null);
         if (delivery === current) world?.setAvailable?.(grants.world, grants.worldCommands);
         if (delivery === current) behaviorBuild?.setAvailable?.(grants.build, grants.buildCommands, grants.buildOptions);
+        if (delivery === current) assistant?.refresh?.();
         return snapshot();
       }
       function updateCapabilities(payload) {
@@ -185,7 +200,8 @@ export function createStudioAssembly(bindings) {
       function snapshot() {
         return composition.snapshot([...controllers.keys()]);
       }
-      return Object.freeze({ refreshMedia, updateCapabilities, updateProject, snapshot });
+      return Object.freeze({ refreshMedia, updateCapabilities, updateProject, snapshot,
+        ...(assistant?.openWorkload ? { openWorkload: assistant.openWorkload, canFill: assistant.canFill } : {}) });
     }
   };
 }

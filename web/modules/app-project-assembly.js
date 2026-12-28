@@ -25,7 +25,18 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   const identity = value => JSON.stringify([value.session, value.sourceToken]);
   let available = false, disposed = false, owner = '', epoch = 0, busy = false, seedSceneId = '', sceneOwner = '', catalog = null, loaded = null, draft = null, baseline = '', preview = null, pending = null, needsRefresh = false, selectedMember = '', error = '', message = '', opener;
   const owns = token => !disposed && dialog.open && available && (token === undefined || token === epoch) && getContext().visible === true && identity(getContext()) === owner && (!sceneOwner || getContext().sceneId === sceneOwner);
-  const writable = () => owns() && !busy && !pending && !needsRefresh && catalog && draft && getContext().editable === true && !getContext().dirty && !getContext().creating && !getContext().busy;
+  let comparing = null;
+  // The build host excludes this dialog's own read/write from context.busy.
+  function authorReady(token) {
+    if (!owns(token)) return false;
+    const context = getContext();
+    return context.editable === true && !context.dirty && !context.creating && !context.busy;
+  }
+  const writable = () => !busy && !pending && !needsRefresh && catalog && draft && authorReady();
+  function expireReview() {
+    comparing = preview = null;
+    message = '这次保存确认已过期，请重新审阅。';
+  }
   const signature = () => JSON.stringify(draft), dirty = () => Boolean(mapReturn.pending || pending || draft && signature() !== baseline);
   const notifyBusy = value => { busy = value; setBusy(value); };
   function fields() { if (draft) { draft.title = el('Name').value; draft.path = el('Path').value; draft.type = el('Type').value; draft.entrySceneId = el('Entry').value; draft.inputMapId = el('InputMap').value; } }
@@ -42,9 +53,14 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   }
   function render() {
     if (disposed) return; mapReturn.observe(); translatePage(dialog);
+    // Once the editor moves away, returning to the same visible values
+    // cannot make an earlier comparison or approval current again.
+    if (!pending && (comparing || preview) && !authorReady()) expireReview();
     renderDocuments();
     options(el('Type'), (catalog?.defaults.documentTypes || []).map(item => [item.id, t(item.label)]), draft?.type || '');
-    options(el('Candidate'), (catalog?.scenes || []).filter(item => !draft?.sceneIds.includes(item.id)).map(item => [item.id, `${item.title} · ${item.path}`]), el('Candidate').value || (catalog?.scenes || []).find(item => !draft?.sceneIds.includes(item.id))?.id || '');
+    const candidates = (catalog?.scenes || []).filter(item => !draft?.sceneIds.includes(item.id));
+    const candidate = candidates.find(item => item.id === el('Candidate').value) ?? candidates[0];
+    options(el('Candidate'), candidates.map(item => [item.id, `${item.title} · ${item.path}`]), candidate?.id || '');
     const memberRows = (draft?.sceneIds || []).map((id, index) => [id, `${index + 1}. ${sceneLabel(id)}`]);
     options(el('Members'), memberRows, selectedMember); options(el('Entry'), memberRows, draft?.entrySceneId || '', '选择启动场景');
     const maps = catalog?.inputMaps || [];
@@ -81,7 +97,30 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
     draft = next;
     seedSceneId = ''; sceneOwner = ''; selectedMember = draft.sceneIds[0] || ''; baseline = signature(); preview = null; pending = null; needsRefresh = false; error = ''; message = '组装已载入，可调整成员与启动场景。';
   }
+  // A matching receipt commits the document. Refreshing the surrounding
+  // build list can fail independently, including after a lost reply.
+  async function confirmSave(result, token) {
+    const session = getContext().session;
+    let refreshed = authorReady(token);
+    takeDocument(result);
+    if (refreshed) {
+      try { await applied(result.value); } catch { refreshed = false; }
+    }
+    if (disposed || token !== epoch || !dialog.open) return false;
+    const context = getContext();
+    if (context.session !== session || !context.visible) return false;
+    if (!refreshed) {
+      message = '';
+      error = '组装已保存，但构建目录刷新失败。请刷新状态核对。';
+      return true;
+    }
+    if (context.dirty || context.creating) return false;
+    owner = identity(context);
+    message = '组装已保存，可在构建目标中选择。';
+    return true;
+  }
   function newDraft(scene = null) {
+    el('Documents').value = '';
     const title = scene ? t('{0} 的项目组装', scene.title) : t('新项目组装');
     loaded = null; draft = assemblyEditor.newDraft(catalog, title, scene);
     seedSceneId = ''; sceneOwner = scene?.id || ''; selectedMember = scene?.id || ''; baseline = scene ? '' : signature(); preview = null; needsRefresh = false; error = '';
@@ -89,6 +128,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   }
   async function refresh() {
     if (!owns() || busy) return false;
+    if (preview && !pending) expireReview();
     const token = epoch; notifyBusy(true); error = ''; render();
     try {
       const next = assemblyEditor.checkedCatalog(await request({ action: 'assembly-list' })); if (!owns(token)) return false;
@@ -102,10 +142,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
         const match = catalog.documents.find(item => item.path === pending.path && (!pending.id || item.id === pending.id));
         if (match) {
           const checked = assemblyEditor.checkedDocument(await request({ action: 'assembly-load', documentId: match.id }), match.id); if (!owns(token)) return false;
-          if (assemblyEditor.matchesSave(pending, checked.value)) {
-            takeDocument(checked);
-            await applied(checked.value); if (token !== epoch || !dialog.open || getContext().session !== JSON.parse(owner)[0] || !getContext().visible || getContext().dirty || getContext().creating) return false; owner = identity(getContext()); message = '组装已保存，可在构建目标中选择。';
-          }
+          if (assemblyEditor.matchesSave(pending, checked.value)) return await confirmSave(checked, token);
         }
       } else {
         needsRefresh = false;
@@ -146,9 +183,10 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
       const review = assemblyEditor.inputReview(catalog, loaded, draft);
       let comparison = review;
       if (review?.request) {
-        reading = true; notifyBusy(true); render();
+        reading = true; comparing = checked; notifyBusy(true); render();
+        if (comparing !== checked) return false;
         const raw = await request(review.request);
-        if (!owns(token) || getContext().editable !== true || getContext().dirty || getContext().creating) return false;
+        if (comparing !== checked || !authorReady(token)) return false;
         fields();
         if (signature() !== checked.signature) return false;
         comparison = review.accept(raw);
@@ -156,13 +194,13 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
       preview = Object.freeze({ ...checked, comparison });
       message = '请核对成员顺序、启动场景与完整原文，再保存组装。';
     } catch {
-      if (owns(token)) {
+      if (owns(token) && (!reading || comparing === checked)) {
         preview = null;
         error = '按键比较已过期或无法确认。请刷新目录后重新审阅，组装草稿已保留。';
       }
     } finally {
       if (token === epoch && !disposed) {
-        if (reading) notifyBusy(false);
+        if (reading) { comparing = null; notifyBusy(false); }
         render();
         if (preview?.comparison && owns(token)) el('InputImpact').scrollIntoView?.({ block: 'nearest' });
       }
@@ -171,17 +209,21 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   }
   async function save() {
     if (!writable() || !preview || preview.signature !== signature()) return false;
-    fields(); if (preview.signature !== signature()) { preview = null; render(); return false; }
+    fields(); if (preview.signature !== signature()) { expireReview(); render(); return false; }
     const token = epoch, reviewed = preview;
     notifyBusy(true); error = ''; render();
     try {
       const plan = await assemblyEditor.prepareSave(reviewed, draft, catalog);
-      if (!owns(token) || reviewed !== preview || reviewed.signature !== signature()) return false;
+      if (token !== epoch || reviewed !== preview) return false;
+      // Preparation yields while hashing. Check both the live editor and
+      // controls one last time before dispatch. A sent request keeps its ticket.
+      if (!authorReady(token)) { expireReview(); return false; }
+      fields();
+      if (reviewed.signature !== signature()) { expireReview(); return false; }
       pending = plan.pending;
       const result = assemblyEditor.checkedDocument(await request(plan.payload), pending.id); if (!owns(token)) return false;
       if (!assemblyEditor.matchesSave(pending, result.value)) throw Error('Unconfirmed assembly save.');
-      takeDocument(result);
-      await applied(result.value); if (token !== epoch || !dialog.open || getContext().session !== JSON.parse(owner)[0] || !getContext().visible || getContext().dirty || getContext().creating) return false; owner = identity(getContext()); message = '组装已保存，可在构建目标中选择。'; return true;
+      return await confirmSave(result, token);
     } catch (failure) {
       if (owns(token)) {
         if (assemblyEditor.saveRejected(failure)) { pending = null; needsRefresh = true; }
@@ -228,7 +270,7 @@ export function setupProjectAssembly({ getContext, setBusy = () => {}, request, 
   });
   const open = (documentId = '') => openDraft(documentId);
   const openForScene = sceneId => assemblyEditor.validId(sceneId) ? openDraft('', sceneId) : Promise.resolve(false);
-  function changed() { fields(); preview = null; error = ''; render(); }
+  function changed() { fields(); comparing = preview = null; error = ''; render(); }
   for (const name of ['Name', 'Path']) el(name).addEventListener('input', changed);
   for (const name of ['Type', 'Entry', 'InputMap']) el(name).addEventListener('change', changed);
   el('Documents').addEventListener('change', render); el('Candidate').addEventListener('change', render);

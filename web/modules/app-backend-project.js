@@ -1,6 +1,7 @@
 import { t, translatePage, onLanguageChange } from '../i18n/index.js';
 import { PLAYER_TARGET, PLAYER_KIND } from '../../engine/standalone-player.mjs';
 import { canonicalJson } from '../../engine/canonical-json.mjs';
+import { isBackendProjectVerificationConflict } from '../../engine/project-build-contract.mjs';
 import { validateBackendProjectManifest, backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
 
 // Viewing is independent of execution; only an explicit verified selection changes its target.
@@ -9,8 +10,8 @@ export function setupBackendProject({ container, request, getState, onChange = (
     <h3 id="backendProjectTitle" data-i18n="后端工程"></h3>
     <p id="backendProjectIntroduction" class="build-hint"></p>
     <p id="backendProjectDiagnostic" class="build-hint" role="status" hidden></p>
-    <p id="backendProjectRuntime" class="backend-project-runtime" role="status"></p>
-    <div class="backend-project-picker"><label for="backendProjectSelect" data-i18n="选择后端工程"></label><select id="backendProjectSelect"></select>
+    <p id="backendProjectRuntime" class="backend-project-runtime" role="status" tabindex="-1"></p>
+    <div class="backend-project-picker"><label for="backendProjectSelect" data-i18n="选择后端工程"></label><select id="backendProjectSelect" aria-describedby="backendProjectOrigin"></select>
     <button id="backendProjectInspect" type="button" class="doc-btn doc-btn-ghost" data-i18n="查看工程详情"></button></div>
     <button id="backendProjectActivate" type="button" class="doc-btn" hidden data-i18n="设为运行工程"></button>
     <p id="backendProjectOrigin" class="build-hint"></p><p id="backendProjectAvailability" class="build-hint"></p>
@@ -55,7 +56,7 @@ export function setupBackendProject({ container, request, getState, onChange = (
     runtime_artifact_changed: '工程文件或清单已变化，无法显示为完整工程。请检查保留原因并重新构建。',
     runtime_build_invalid: '工程清单无效，无法显示详情。请重新构建。',
   };
-  let selected = '', detailId = '', origin = null, response = null, busy = false, busyAction = '', epoch = 0, errorKey = '', disposed = false;
+  let selected = '', detailId = '', origin = null, response = null, busyAction = '', epoch = 0, errorKey = '', disposed = false;
   const catalogEnabled = () => getState().projectManagement?.scope === 'host-catalog'
     && getState().projectManagement?.previousSessions === 'explicit-verify';
   const node = (tag, text, className = '') => { const element = document.createElement(tag); element.textContent = text; element.className = className; return element; };
@@ -72,6 +73,16 @@ export function setupBackendProject({ container, request, getState, onChange = (
     });
   }
   const currentProject = (id = selected) => projects().find(item => item.id === id);
+  // A detail read updates only the row it actually checked. A new host
+  // catalog supersedes the hint even when all public IDs are unchanged.
+  const checks = new WeakMap();
+  const availability = row => checks.get(row) ?? row?.availability;
+  function showFailure(error, row, fallback) {
+    const code = error?.payload?.errorCode || error?.payload?.data?.errorCode || error?.errorCode || error?.code;
+    if (catalogEnabled() && (isBackendProjectVerificationConflict(code)
+      || code === 'build_artifact_missing' || code === 'backend_project_missing')) checks.set(row, 'unavailable');
+    errorKey = Object.hasOwn(errors, code) ? errors[code] : fallback;
+  }
   function ownership(id = detailId) {
     const state = getState(), project = currentProject(id);
     if (!project || project.status !== 'succeeded') return null;
@@ -79,8 +90,15 @@ export function setupBackendProject({ container, request, getState, onChange = (
       buildId: project.id, snapshotId: project.snapshotId, status: project.status, retention: project.retention,
       retentionReason: project.retentionReason ?? null, origin: project.origin ?? null };
   }
-  const owns = () => Boolean(origin && canonicalJson(ownership()) === canonicalJson(origin));
-  function clear() { detailId = ''; origin = null; response = null; busy = false; busyAction = ''; errorKey = ''; epoch++; }
+  const owns = () => Boolean(origin && canonicalJson(ownership()) === canonicalJson(origin)
+    && (!response || !catalogEnabled() || availability(currentProject(detailId)) === 'verified'));
+  const isBusy = () => Boolean(busyAction);
+  function clear() {
+    detailId = ''; origin = null; response = null; errorKey = ''; epoch++;
+    // Dismissal detaches the view. The host may still be changing the
+    // execution target, so retain that one operation until it settles.
+    if (busyAction !== 'select') busyAction = '';
+  }
   function field(list, label, value, monospace = false) {
     list.append(node('dt', t(label)), node('dd', String(value ?? t('未记录')), monospace ? 'build-monospace' : ''));
   }
@@ -205,7 +223,7 @@ export function setupBackendProject({ container, request, getState, onChange = (
   function render() {
     if (disposed) return;
     if (origin && !owns()) clear();
-    const rows = projects();
+    const rows = projects(), busy = isBusy();
     if (!rows.some(item => item.id === selected)) selected = rows[0]?.id || '';
     translatePage(container);
     const state = getState(), management = state.projectManagement, catalog = catalogEnabled(), diagnostic = management?.catalogDiagnostic;
@@ -220,7 +238,14 @@ export function setupBackendProject({ container, request, getState, onChange = (
     const picker = el('Select'), signature = canonicalJson(rows.map(item => [item.id, item.title, t(statuses[item.status]), item.retention, item.origin ?? null, item.availability ?? null, catalog ? t(item.origin === 'previous-session' ? '历史工程' : '本次服务工程') : '']));
     if (picker.dataset.projects !== signature) {
       picker.replaceChildren();
-      for (const item of rows) { const option = node('option', t('{0} · {1} · {2}', item.title, catalog ? `${t(item.origin === 'previous-session' ? '历史工程' : '本次服务工程')} · ${t(statuses[item.status])}` : t(statuses[item.status]), item.id.slice(-8))); option.value = item.id; picker.append(option); }
+      for (const item of rows) {
+        const status = t(statuses[item.status]);
+        const label = catalog ? `${t(item.origin === 'previous-session' ? '历史工程' : '本次服务工程')} · ${status}` : status;
+        // Native pickers clip the tail first. Keep same-title builds distinguishable.
+        const option = node('option', t('{0} · {1} · {2}', item.id.slice(-8), item.title, label));
+        option.value = item.id;
+        picker.append(option);
+      }
       picker.dataset.projects = signature;
     }
     picker.value = selected; picker.disabled = busy;
@@ -229,16 +254,20 @@ export function setupBackendProject({ container, request, getState, onChange = (
     const row = currentProject();
     el('Activate').hidden = !catalog;
     el('Activate').disabled = busy || state.canSelect === false || row?.status !== 'succeeded' || row?.id === runtime?.id;
-    el('Origin').hidden = !catalog; el('Availability').hidden = !catalog;
-    el('Origin').textContent = row ? t(row.origin === 'previous-session' ? '来源：以前的服务；历史记录仍需显式核对。' : '来源：本次服务生成。') : '';
-    el('Availability').textContent = row ? t({ unchecked: '此工程尚未在本次服务核对；可以查看详情或尝试设为运行工程。', verified: '工程文件已核对；这不代表当前工具可用，运行时仍会重新核对。', unavailable: '上次核对未通过；修复后可再次查看或尝试设为运行工程。' }[row.availability] || '未记录') : '';
-    el('Selection').textContent = row?.retention === 'preserved'
+    el('Origin').hidden = !row; el('Availability').hidden = !catalog;
+    const source = catalog && row ? t(row.origin === 'previous-session' ? '来源：以前的服务。' : '来源：本次服务生成。') : '';
+    el('Origin').textContent = row ? [t('所选构建：{0}', row.id), source].filter(Boolean).join(' · ') : '';
+    el('Availability').textContent = row ? t({ unchecked: '此工程尚未在本次服务核对；可以查看详情或尝试设为运行工程。', verified: '工程文件已核对；这不代表当前工具可用，运行时仍会重新核对。', unavailable: '上次核对未通过；修复后可再次查看或尝试设为运行工程。' }[availability(row)] || '未记录') : '';
+    el('Selection').textContent = busyAction === 'select' && !detailId ? t('正在核对并选择运行工程…') : row?.retention === 'preserved'
       ? t(retentionReasons[row.retentionReason] || '此工程已保留，不参与自动回收。')
       : row && row.status !== 'succeeded' ? t('此构建未成功，保留记录可用于排查，不能查看完整工程或运行。') : '';
     el('Details').hidden = !detailId;
     el('Error').hidden = !errorKey; el('Error').textContent = errorKey ? t(errorKey) : '';
+    const inspection = response?.inspection;
     el('Status').textContent = !detailId ? '' : busy ? t(busyAction === 'select' ? '正在核对并选择运行工程…' : '正在读取后端工程详情…')
-      : response ? t(response.inspection.complete ? '冻结工程清单与生成文件已核对；未启动引擎或检查当前工具。' : '工程记录已读取，但文件核对未完整通过。') : '';
+      : !inspection ? '' : inspection.complete ? t('冻结工程清单与生成文件已核对；未启动引擎或检查当前工具。')
+      : catalog && inspection.extraPaths.length ? t('清单内文件已核对。目录中还有清单外内容，可在下方查看。')
+      : t('工程记录已读取，但文件核对未完整通过。');
     const canDeliver = Boolean(response && owns() && response.inspection.recorded && response.inspection.manifestSha256);
     const deliverySupported = state.projectManagement?.delivery === 'viento-build-delivery-v1' && typeof onDeliver === 'function';
     el('Deliver').hidden = !canDeliver; el('Deliver').disabled = busy || state.busy === true || !deliverySupported;
@@ -249,33 +278,43 @@ export function setupBackendProject({ container, request, getState, onChange = (
     if (response && owns()) renderProject();
   }
   async function open(id = selected) {
-    if (disposed || busy || currentProject(id)?.status !== 'succeeded') return false;
+    const row = currentProject(id);
+    if (disposed || isBusy() || row?.status !== 'succeeded') return false;
     clear(); selected = id; detailId = id; origin = ownership(id);
     if (!origin) { clear(); render(); return false; }
-    const token = ++epoch; busy = true; busyAction = 'inspect'; render(); onChange();
+    const token = ++epoch; busyAction = 'inspect'; render(); onChange();
     try {
       const result = await request({ action: 'inspect-project', buildId: id });
       if (disposed || token !== epoch || !owns()) return false;
+      const current = currentProject(id);
+      if (catalogEnabled() && current !== row && current.availability !== 'verified') {
+        errorKey = errors.backend_project_catalog_changed;
+        return false;
+      }
       const project = validateBackendProjectManifest(result?.project);
       if (project.buildId !== origin.buildId || project.snapshotId !== origin.snapshotId || project.backend.id !== origin.backendId || backendProjectSourceIdentity(project).objectId !== origin.sceneId
         || typeof result.buildDirectory !== 'string' || !result.buildDirectory || result.buildDirectory.length > 4096
         || /[\u0000-\u001f\u007f]/.test(result.buildDirectory)) throw Object.assign(new Error('Mismatched backend project.'), { errorCode: 'backend_project_invalid' });
       const inspection = readInspection(result.inspection);
+      if (catalogEnabled()) checks.set(current, 'verified');
       response = { project, inspection, buildDirectory: result.buildDirectory };
       return true;
     } catch (error) {
-      if (!disposed && token === epoch && owns()) errorKey = errors[error.errorCode] || '无法读取工程详情，请刷新列表后重试。';
+      if (!disposed && token === epoch && owns()) {
+        showFailure(error, row, '无法读取工程详情，请刷新列表后重试。');
+      }
       return false;
     } finally {
-      if (!disposed && token === epoch) { busy = false; busyAction = ''; render(); onChange(); }
+      if (!disposed && token === epoch) { busyAction = ''; render(); onChange(); }
     }
   }
   async function activate(id = selected) {
-    if (disposed || busy || !catalogEnabled() || getState().canSelect === false || currentProject(id)?.status !== 'succeeded' || getState().latestBuild?.id === id) return false;
+    const row = currentProject(id);
+    if (disposed || isBusy() || !catalogEnabled() || getState().canSelect === false || row?.status !== 'succeeded' || getState().latestBuild?.id === id) return false;
     clear(); selected = id; detailId = id; origin = ownership(id);
     if (!origin) { clear(); render(); return false; }
     const selectionOwner = { ...origin, requestEpoch: getState().requestEpoch ?? null }; let accepted = false;
-    const token = ++epoch; busy = true; busyAction = 'select'; render(); onChange();
+    const token = ++epoch; busyAction = 'select'; render(); onChange();
     try {
       const status = await request({ action: 'select-project', buildId: id });
       if (disposed || token !== epoch || !owns()) return false;
@@ -291,10 +330,14 @@ export function setupBackendProject({ container, request, getState, onChange = (
       }
       accepted = onSelect(status, selectionOwner) !== false; return accepted;
     } catch (error) {
-      if (!disposed && token === epoch && owns()) errorKey = errors[error.errorCode] || '无法选择运行工程，请刷新状态核对结果后重试。';
+      if (!disposed && token === epoch && owns()) showFailure(error, row, '无法选择运行工程，请刷新状态核对结果后重试。');
       return false;
     } finally {
-      if (!disposed && token === epoch) { busy = false; busyAction = ''; render(); onChange(); onSelectSettled({ owner: selectionOwner, accepted }); }
+      if (!disposed) {
+        busyAction = '';
+        onSelectSettled({ owner: selectionOwner, accepted });
+        render(); onChange();
+      }
     }
   }
   function readInspection(input) {
@@ -323,20 +366,20 @@ export function setupBackendProject({ container, request, getState, onChange = (
     }
     return { recorded, complete, manifestSha256, extraPaths: rows };
   }
-  el('Select').addEventListener('change', () => { if (busy) return; clear(); selected = el('Select').value; render(); });
+  el('Select').addEventListener('change', () => { if (isBusy()) return; clear(); selected = el('Select').value; render(); });
   el('Inspect').addEventListener('click', () => void open());
   el('Activate').addEventListener('click', () => void activate());
   const canPackage = state => state.playerTarget === PLAYER_TARGET && response?.project?.schemaVersion === 2
     && response.project.backend.id === 'org.viento.godot4' && response.project.source.planKind === 'project';
   function deliver(kind) {
-    if (disposed || busy || getState().busy === true || !response || !owns() || !response.inspection.recorded || !response.inspection.manifestSha256
+    if (disposed || isBusy() || getState().busy === true || !response || !owns() || !response.inspection.recorded || !response.inspection.manifestSha256
       || getState().projectManagement?.delivery !== 'viento-build-delivery-v1' || typeof onDeliver !== 'function') return;
     if (kind === PLAYER_KIND && !canPackage(getState())) return;
     onDeliver(response, Object.freeze({ ...origin }), kind);
   }
   el('Deliver').addEventListener('click', () => deliver('backend-project'));
   el('Player').addEventListener('click', () => deliver(PLAYER_KIND));
-  el('Close').addEventListener('click', () => { clear(); render(); el('Inspect').focus(); onChange(); });
+  el('Close').addEventListener('click', () => { clear(); render(); el(isBusy() ? 'Runtime' : 'Inspect').focus(); onChange(); });
   const unsubscribe = onLanguageChange(render); render();
-  return { open, activate, render, isBusy: () => busy, closed() { clear(); render(); }, dispose() { if (disposed) return; clear(); disposed = true; unsubscribe?.(); container.replaceChildren(); }, destroy() { this.dispose(); } };
+  return { open, activate, render, isBusy, closed() { clear(); render(); }, dispose() { if (disposed) return; clear(); disposed = true; busyAction = ''; unsubscribe?.(); container.replaceChildren(); }, destroy() { this.dispose(); } };
 }

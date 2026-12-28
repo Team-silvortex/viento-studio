@@ -483,7 +483,7 @@ export async function prepareDraftMedia(content, sourcePath, assetIds = [], docu
 export async function loadDocumentFields(content, sourcePath, documentType, signal) {
   return (await fetchJsonApiRequest(API_PATHS.FIELDS, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, sourcePath, documentType }), signal,
+    body: JSON.stringify({ content, sourcePath, documentType, includeSections: true }), signal,
   }), 15000, t('读取字段'))).payload;
 }
 

@@ -29,6 +29,7 @@ assert.ok(output.startsWith('/tmp/') && (await fs.realpath(path.dirname(output))
 await fs.mkdir(output, { mode: 0o700 });
 const digest = data => createHash('sha256').update(data).digest('hex');
 const hashes = () => browserSourceHashes('control', ['scripts/tests/leselang-harness-smoke.mjs',
+  'web/modules/leselang-suggestion-feedback.js', 'engine/leselang-assistant-input.mjs',
   'web/app.js', 'engine/editor-module-ports.mjs', 'engine/studio-composition.mjs',
   'scripts/tests/fixtures/leselang-driver.js', 'scripts/tests/helpers/leselang-driver-browser.mjs',
   'scripts/tests/helpers/editor-browser.mjs', 'scripts/tests/helpers/leselang-property-fixture.mjs',

@@ -88,3 +88,28 @@ test('a report walk guards the previous editor until selection and transfers the
   session++;
   assert.equal(walk.navigation.current(), false);
 });
+
+test('explicit selection drift retires that task, not its cancellation handle or a new plan of the same snapshot', () => {
+  const reviews = createBuildReviewSession({ captureFilters: assert.fail });
+  const state = status(reviews.start(origin, {}));
+  const handoff = ({ job }) => reviews.canContinue({ job, targetId: project.id, planJob: job.id, snapshotId: job.plan.snapshotId });
+  const cached = structuredClone(state); delete cached.selectionCurrent;
+  reviews.accept(cached, true);
+  assert.equal(handoff(cached), true);
+  reviews.accept({ ...state, selectionCurrent: false }, true);
+  assert.equal(reviews.owns(state.job), true);
+  assert.equal(handoff(state), false);
+  reviews.accept(cached, true);
+  assert.equal(handoff(cached), false);
+  reviews.end();
+  const fresh = status(reviews.start(origin, { status: cached }), 'B');
+  reviews.accept(fresh, true);
+  assert.equal(handoff(fresh), true);
+});
+
+test('an explicit plan must not acknowledge the task seen before dispatch', () => {
+  const reviews = createBuildReviewSession({ captureFilters: assert.fail });
+  const state = status(reviews.start(origin, { status: { job: { id: 'A' } } }));
+  assert.throws(() => reviews.accept(state, true), { errorCode: 'build_review_replaced' });
+  assert.equal(reviews.owns(state.job), false);
+});

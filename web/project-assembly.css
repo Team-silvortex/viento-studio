@@ -16,3 +16,11 @@
   #inputMapDialog footer .doc-btn { flex: 1 1 120px; min-width: 0; }
   #inputMapDialog select[size] { min-height: 112px; max-height: 144px; }
 }
+
+/* At short heights the fixed header and wrapped footer can consume the
+   entire dialog. Scroll them with the form instead of collapsing the list. */
+@media (max-height: 32rem) {
+  .project-assembly[open] { overflow: auto; }
+  .project-assembly > * { flex: none; }
+  .project-assembly .project-assembly-body { overflow: visible; }
+}

@@ -85,6 +85,22 @@ test('catalog restores unchecked histories without automatically selecting an ex
  assert.match(h.element('backendProjectAvailability').textContent,/尚未/);assert.match(h.element('backendProjectSelection').textContent,/以前服务/);
  assert.equal(h.calls.length,0);assert.equal(h.accepted.length,0);
 });
+test('same-title options lead with a short ID and expose the complete selection before activation', async () => {
+  const title = 'Repeated title '.repeat(9);
+  const h = await view({ rows: [earlier({ title }), earlier({ id: buildId, title })],
+    current: { latestBuild: { id: buildId, sceneId, backendId, snapshotId: revision(1) } } });
+  const select = h.element('backendProjectSelect');
+  for (const option of select.children) {
+    assert.ok(option.textContent.startsWith(option.value.slice(-8)));
+    h.select(option.value);
+    assert.equal(select.getAttribute('aria-describedby'), 'backendProjectOrigin');
+    assert.ok(h.element('backendProjectOrigin').textContent.includes(option.value));
+    assert.ok(h.element('backendProjectRuntime').textContent.includes(buildId));
+    assert.equal(h.element('backendProjectActivate').disabled, option.value === buildId);
+  }
+  assert.equal(h.calls.length, 0);
+});
+
 test('inspect history is readonly; only explicit select command changes the runtime identity',async()=>{
  const h=await view({rows:[earlier()],current:{latestBuild:{id:buildId,sceneId,backendId,snapshotId:revision(1)}}});
  h.respond(receipt(manifest({build:oldBuildId})));assert.equal(await h.open(),true);assert.equal(h.state.latestBuild.id,buildId);
@@ -93,6 +109,85 @@ test('inspect history is readonly; only explicit select command changes the runt
  assert.equal(h.accepted.length,1);assert.equal(h.state.latestBuild.id,oldBuildId);assert.match(h.element('backendProjectRuntime').textContent,new RegExp(oldBuildId));
  assert.equal(h.element('backendProjectActivate').disabled,true);assert.equal(await h.activate(),false);
 });
+test('an inspection updates the history hint without granting a run or mutating the host row', async () => {
+  const row = Object.freeze(earlier()), h = await view({ rows: [row] });
+  h.respond(receipt(manifest({ build: oldBuildId })));
+  assert.equal(await h.open(), true);
+  assert.match(h.element('backendProjectAvailability').textContent, /工程文件已核对/);
+  assert.doesNotMatch(h.element('backendProjectOrigin').textContent, /仍需显式核对/);
+  assert.match(h.element('backendProjectRuntime').textContent, /尚未设置/);
+  h.element('backendProjectClose').click();
+  assert.match(h.element('backendProjectAvailability').textContent, /工程文件已核对/);
+  assert.equal(row.availability, 'unchecked');
+  assert.deepEqual(h.calls, [{ action: 'inspect-project', buildId: oldBuildId }]);
+});
+
+test('a verified manifest with additional entries distinguishes the directory from the listed files', async () => {
+  const h = await view({ rows: [earlier()] });
+  h.respond(receipt(manifest({ build: oldBuildId }), { complete: false, extraPaths: [{ path: 'sessions', kind: 'directory' }] }));
+  assert.equal(await h.open(), true);
+  assert.match(h.element('backendProjectAvailability').textContent, /工程文件已核对/);
+  assert.match(h.element('backendProjectStatus').textContent, /清单外内容/);
+  assert.match(h.element('backendProjectExtraPaths').textContent, /sessions/);
+  assert.equal(h.accepted.length, 0);
+});
+
+test('a new unverified catalog row revokes stale details and delivery until an explicit recheck', async () => {
+  for (const availability of ['unchecked', 'unavailable']) {
+    const h = await view({ rows: [earlier({ availability: 'verified' })] });
+    h.respond(receipt(manifest({ build: oldBuildId })));
+    assert.equal(await h.open(), true);
+    assert.equal(h.element('backendProjectDeliver').hidden, false);
+    h.setState({ ...h.state, projects: [earlier({ availability })] });
+    assert.equal(h.element('backendProjectDetails').hidden, true);
+    assert.equal(h.element('backendProjectContent').textContent, '');
+    assert.equal(h.element('backendProjectDeliver').hidden, true);
+    assert.equal(h.element('backendProjectActivate').disabled, false);
+    assert.equal(await h.open(), true);
+    assert.match(h.element('backendProjectAvailability').textContent, /工程文件已核对/);
+    h.setState({ ...h.state, projects: [earlier({ availability: 'verified' })] });
+    assert.equal(h.element('backendProjectDetails').hidden, false);
+  }
+});
+
+test('inspection replies cannot override a newer failed verification for the same build', async () => {
+  const h = await view({ rows: [earlier({ availability: 'verified' })] });
+  const pending = deferred(); h.respond(() => pending.promise);
+  const open = h.open();
+  h.setState({ ...h.state, projects: [earlier({ availability: 'unavailable' })] });
+  pending.resolve(receipt(manifest({ build: oldBuildId })));
+  assert.equal(await open, false);
+  assert.match(h.element('backendProjectAvailability').textContent, /上次核对/);
+  assert.equal(h.element('backendProjectContent').textContent, '');
+  assert.equal(h.element('backendProjectDeliver').hidden, true);
+  assert.equal(h.controller.isBusy(), false);
+});
+
+test('HTTP and desktop inspection failures show the same reason as a direct service error', async () => {
+  for (const failure of [{ code: 'backend_project_changed' }, { payload: { errorCode: 'backend_project_changed' } },
+    { payload: { data: { errorCode: 'backend_project_changed' } } }]) {
+    const h = await view({ rows: [earlier({ availability: 'verified' })] });
+    h.respond(() => { throw Object.assign(new Error('host error'), failure); });
+    assert.equal(await h.open(), false);
+    assert.match(h.element('backendProjectError').textContent, /文件或清单已变化/);
+    assert.match(h.element('backendProjectAvailability').textContent, /上次核对/);
+    assert.equal(await h.activate(), false);
+    assert.match(h.element('backendProjectError').textContent, /文件或清单已变化/);
+    assert.equal(h.accepted.length, 0);
+  }
+});
+
+test('a changed artifact removes the verified hint and permits a manual retry', async () => {
+  const h = await view({ rows: [earlier({ availability: 'verified' })] });
+  h.respond(() => { throw Object.assign(new Error('changed'), { errorCode: 'backend_project_changed' }); });
+  assert.equal(await h.open(), false);
+  assert.match(h.element('backendProjectAvailability').textContent, /上次核对/);
+  assert.equal(h.element('backendProjectInspect').disabled, false);
+  h.respond(receipt(manifest({ build: oldBuildId })));
+  assert.equal(await h.open(), true);
+  assert.match(h.element('backendProjectAvailability').textContent, /工程文件已核对/);
+});
+
 test('unavailable historical entries permit explicit retry while failed builds do not',async()=>{
  const h=await view({rows:[earlier({availability:'unavailable'})]});assert.equal(h.element('backendProjectActivate').disabled,false);
  assert.match(h.element('backendProjectAvailability').textContent,/上次核对/);h.respond(selectedStatus(h.state));assert.equal(await h.activate(),true);

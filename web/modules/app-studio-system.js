@@ -14,6 +14,7 @@ import { setupSettings } from '../i18n/settings.js';
 import { setupMediaEditor } from './app-media-editor.js';
 import { setupExport } from './app-export.js';
 import { setupProjectSettings } from './app-project-settings.js';
+import { setupStudioAssistant } from './app-studio-assistant.js';
 import { setupLeselangControl } from './app-leselang-control.js';
 import { setupWorldBrowser } from './app-world-browser.js';
 import { setupSceneAuthorTools } from './app-scene-author-tools.js';
@@ -36,7 +37,7 @@ export const setupStudioSystem = createStudioAssembly({
   setupSceneAnimation, setupSceneCompositionCreate, setupScriptCreate,
   setupSceneAudio, setupSceneBehaviors, setupSettings,
   setupMediaEditor, setupExport, setupProjectSettings,
-  setupLeselangControl, setupWorldBrowser, setupSceneAuthorTools,
+  setupStudioAssistant, setupLeselangControl, setupWorldBrowser, setupSceneAuthorTools,
   setupProjectBuild, setupScene3DPreview, setupScene3DTransforms,
   setupScene3DObjects, setupScene3DEnvironment, setupScene3DProperties,
   setupScene3DTranslation, setupScene3DAlignment, setupScene3DDistribution,

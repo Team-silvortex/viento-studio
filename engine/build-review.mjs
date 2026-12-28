@@ -20,18 +20,22 @@ export function matchesBuildReview({ body, kind, path, jobId, backend }, state) 
     && (kind !== 'project' || Boolean(plan.entrySceneId && plan.entrySceneId === target.entrySceneId));
 }
 
-// Reopening a finished report is stricter than polling a running review.
-// Every row matters because the editor retains the whole filtered order.
+// Both handoff and report return must verify the finished result against
+// the saved selection. A clean plan can be handed off without any rows.
 // Logs and output references may differ between compact and full status.
-export function matchesReviewedReport(review, previous, state) {
+export function matchesReviewedResult(review, previous, state) {
   const job = state?.job;
   if (state?.selectionCurrent !== true || !Array.isArray(state.scenes) || !previous || previous.id !== review.jobId
     || !['failed', 'succeeded'].includes(previous.status) || job?.status !== previous.status
     || previous.kind !== 'plan' || previous.diagnosticsIncomplete || job.diagnosticsIncomplete
-    || !Array.isArray(previous.diagnostics) || !previous.diagnostics.length
+    || !Array.isArray(previous.diagnostics) || !Array.isArray(job.diagnostics)
     || previous.previousPlanJobId !== job.previousPlanJobId
     || !matchesBuildReview(review, state)) return false;
   return canonicalJson(previous.selection) === canonicalJson(job.selection)
     && canonicalJson(previous.plan) === canonicalJson(job.plan)
     && canonicalJson(previous.diagnostics) === canonicalJson(job.diagnostics);
+}
+
+export function matchesReviewedReport(review, previous, state) {
+  return Boolean(previous?.diagnostics?.length && matchesReviewedResult(review, previous, state));
 }

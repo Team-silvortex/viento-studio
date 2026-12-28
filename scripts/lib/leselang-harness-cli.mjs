@@ -2,8 +2,14 @@
 // driver. A real adapter can only be supplied by the embedding application.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { prepareDocumentFields, createDocumentFieldDraft } from './document-field-draft.mjs';
+import { bindWorkloadFields } from '../../engine/workload-fields.mjs';
+import { createWorkloadHarness, workloadVisit } from '../../engine/leselang-workload.mjs';
 import { parseArgs } from 'node:util';
 import { leselangError } from '../../engine/leselang-control.mjs';
+import { parseJsonSource } from '../../engine/json-source.mjs';
+import { discussionVisit, createDiscussionHarness } from '../../engine/leselang-assistant.mjs';
 import { DRAFT_LIMITS, propertyTarget } from '../../engine/leselang-property-draft.mjs';
 import { createPropertyHarness, inspectPropertyCard } from '../../engine/leselang-property-harness.mjs';
 import { createWorldCommandService } from '../adapters/node-world-commands.mjs';
@@ -12,14 +18,22 @@ import { createLeselangService } from './leselang-service.mjs';
 import { checkSignal } from './leselang-execution.mjs';
 
 const usage = () => { throw new Error('Usage: leselang harness --root <workspace> --object <id> --property <path> --goal <text> '
-  + '--allow-draft (--card | --expected-revision <sha256:...> --reply <file.lese> ...) [--allow-observation] [--allow-repair]'); };
+  + '--allow-draft (--card | --expected-revision <sha256:...> --reply <file.lese> ...) [--allow-observation] [--allow-repair] [--quote <pair.json>]'); };
 
-export async function runLesePropertyHarness(argv, { signal, requestModel, readBoundedText }) {
+function selectedDriver(key, { requestModel, modelCatalog }) {
+  if (key === undefined) return requestModel;
+  if (!modelCatalog || requestModel !== undefined) throw TypeError('This host has no model picker.');
+  return modelCatalog.resolve(key).requestModel;
+}
+
+export async function runLesePropertyHarness(argv, ports) {
+  const { signal, readBoundedText } = ports;
   const { values, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
-    root: { type: 'string' }, object: { type: 'string' }, property: { type: 'string' }, goal: { type: 'string' },
-    'expected-revision': { type: 'string' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
+    model: { type: 'string' }, root: { type: 'string' }, object: { type: 'string' }, property: { type: 'string' }, goal: { type: 'string' },
+    'expected-revision': { type: 'string' }, quote: { type: 'string' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
     'allow-draft': { type: 'boolean' }, 'allow-observation': { type: 'boolean' }, 'allow-repair': { type: 'boolean' },
   } });
+  const requestModel = selectedDriver(values.model, ports);
   const selectors = tokens.filter(token => token.kind === 'option' && token.name !== 'reply').map(token => token.name);
   const allowObservation = values['allow-observation'] === true, allowRepair = values['allow-repair'] === true;
   const files = values.reply ?? [], pinned = values['expected-revision'];
@@ -29,6 +43,7 @@ export async function runLesePropertyHarness(argv, { signal, requestModel, readB
     || [values.card, files.length > 0, Boolean(requestModel)].filter(Boolean).length !== 1
     || !values.card && !pinned) usage();
   if (signal) checkSignal(signal);
+  const quote = await readQuote(values.quote, readBoundedText);
   const root = await fs.realpath(path.resolve(values.root));
   const { controls } = createStudioWorldReadServices(root);
   const view = await controls.queryWorld({ command: 'world.inspect' });
@@ -39,15 +54,113 @@ export async function runLesePropertyHarness(argv, { signal, requestModel, readB
   const target = propertyTarget({ id: view.worldId, revision: view.revision }, object, binding);
   const service = createLeselangService({ ...controls, executeWorldCommand: createWorldCommandService(root) });
   try {
-    const options = { goal: values.goal, target, control: service.run, allowDraft: true, allowObservation, allowRepair, signal };
+    const options = { goal: values.goal, quote, target, control: service.run, allowDraft: true, allowObservation, allowRepair, signal };
     if (values.card) return { status: 'ready', target, card: await inspectPropertyCard(options) };
-    const replies = [];
-    for (const file of files) replies.push(await readBoundedText(file, DRAFT_LIMITS.sourceBytes, 'Lese reply'));
-    let index = 0;
-    const task = createPropertyHarness({ ...options, request: requestModel ?? (() =>
-      ({ finish: 'complete', text: replies[index++] })) });
-    const result = await task.run();
-    if (index !== replies.length) throw new Error('The task ended before all supplied replies were consumed.');
-    return { status: 'verified', result, events: task.events };
+    return await execute(createPropertyHarness, options, files, requestModel, readBoundedText);
+  } finally { service.dispose(); }
+}
+
+async function readQuote(file, readBoundedText) {
+  if (file === undefined) return;
+  const parsed = parseJsonSource(await readBoundedText(file, 40960, 'Quoted exchange'));
+  if (!parsed.ok) throw new Error('Expected one quoted exchange as unambiguous JSON.');
+  return parsed.value;
+}
+
+async function execute(makeTask, options, files, requestModel, readBoundedText) {
+  const replies = [];
+  for (const file of files) replies.push(await readBoundedText(file, DRAFT_LIMITS.sourceBytes, 'Lese reply'));
+  let index = 0;
+  const task = makeTask({ ...options, request: requestModel ?? (() => ({ finish: 'complete', text: replies[index++] })) });
+  const result = await task.run();
+  if (index !== replies.length) throw new Error('The task ended before all supplied replies were consumed.');
+  return { status: 'verified', result, events: task.events };
+}
+
+export async function runLeseDiscussion(argv, ports) {
+  const { signal, readBoundedText } = ports;
+  const { values, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
+    model: { type: 'string' }, goal: { type: 'string' }, quote: { type: 'string' }, 'allow-reply': { type: 'boolean' },
+    'allow-repair': { type: 'boolean' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
+  } });
+  const requestModel = selectedDriver(values.model, ports);
+  const flags = tokens.filter(t => t.kind === 'option' && t.name !== 'reply').map(t => t.name);
+  const allowRepair = values['allow-repair'] === true, files = values.reply ?? [];
+  if (!values.goal?.trim() || !values['allow-reply'] || flags.length !== new Set(flags).size
+    || files.some(name => !name) || files.length > 1 + Number(allowRepair)
+    || requestModel !== undefined && typeof requestModel !== 'function'
+    || [values.card, files.length > 0, Boolean(requestModel)].filter(Boolean).length !== 1) {
+    throw new Error('Usage: leselang assistant --goal <text> --allow-reply (--card | --reply <file.lese> ...) [--allow-repair] [--quote <pair.json>]');
+  }
+  if (signal) checkSignal(signal);
+  const quote = await readQuote(values.quote, readBoundedText);
+  const unavailable = () => { throw new Error('A discussion has no World.'); };
+  const service = createLeselangService({ queryWorld: unavailable, executeWorldCommand: unavailable,
+    canPropose: () => false, canReply: () => true });
+  try {
+    const options = { goal: values.goal, quote, allowReply: true, allowRepair, signal, control: service.run };
+    if (values.card) return { status: 'ready', card: await discussionVisit(options).prepare({ signal }) };
+    return await execute(createDiscussionHarness, options, files, requestModel, readBoundedText);
+  } finally { service.dispose(); }
+}
+
+// A standalone draft uses its extension. With --root, resolve its registered
+// project parser and field groups again on every inspection, just like Studio.
+export async function runLeseWorkload(argv, ports) {
+  const { signal, readBoundedText } = ports;
+  const { values: v, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
+    draft: { type: 'string' }, root: { type: 'string' }, 'list-fields': { type: 'boolean' }, 'local-inputs': { type: 'boolean' },
+    fields: { type: 'string' }, model: { type: 'string' }, goal: { type: 'string' },
+    'expected-revision': { type: 'string' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
+    'allow-draft': { type: 'boolean' }, 'allow-repair': { type: 'boolean' },
+  } });
+  const usage = () => { throw Error('Usage: leselang workload [--root <project>] --draft <file> '
+    + '(--list-fields | --fields 0,1 --goal <text> --allow-draft [--local-inputs] (--card | --expected-revision <sha256:...> --reply <file.lese> ...))'); };
+  const switches = tokens.filter(t => t.name !== 'reply').map(t => t.name);
+  const requestModel = selectedDriver(v.model, ports);
+  const list = v['list-fields'], allowRepair = v['allow-repair'] === true, replies = v.reply ?? [];
+  if (!v.draft || v.root === '' || switches.length !== new Set(switches).size
+    || !['.md', '.txt', '.json', '.yaml', '.yml'].includes(path.extname(v.draft).toLowerCase())) usage();
+  if (list) {
+    if (tokens.some(t => !['draft', 'root', 'list-fields'].includes(t.name))) usage();
+  } else if (!v['allow-draft'] || !v.goal?.trim() || !v.fields || !/^(?:0|[1-9]\d{0,3})(?:,(?:0|[1-9]\d{0,3})){0,7}$/.test(v.fields)
+    || replies.length > 1 + Number(allowRepair) || replies.some(file => !file)
+    || [v.card, replies.length > 0, Boolean(requestModel)].filter(Boolean).length !== 1
+    || !v.card && !v['expected-revision']) usage();
+
+  signal?.throwIfAborted();
+  const root = v.root && await fs.realpath(path.resolve(v.root));
+  const file = path.resolve(root || '.', v.draft);
+  const sourcePath = root ? path.relative(root, file).split(path.sep).join('/') : path.basename(file);
+  if (root && (sourcePath.startsWith('../') || path.isAbsolute(sourcePath) || await fs.realpath(file) !== file)) usage();
+  const read = () => readBoundedText(file, 2 * 1024 * 1024, 'Field draft', true);
+  const source = await read();
+  const parse = content => root ? prepareDocumentFields(root, { content, sourcePath, includeSections: true })
+    : createDocumentFieldDraft(content, sourcePath, {}, { includeSections: true });
+  const model = await parse(source);
+  const revision = 'sha256:' + createHash('sha256').update(JSON.stringify([sourcePath, source, model])).digest('hex');
+  const stale = () => leselangError('leselang_handoff_stale', 'Refresh the draft and its field layout.', 409);
+  if (v['expected-revision'] !== undefined && v['expected-revision'] !== revision) throw stale();
+  async function readFields(content, stop) {
+    stop?.throwIfAborted();
+    const result = await parse(content);
+    if (await read() !== source) throw stale();
+    stop?.throwIfAborted();
+    return result;
+  }
+  const draft = bindWorkloadFields({ source, model, values: model.fields.map(field => field.value),
+    current: () => !signal?.aborted, readFields });
+  signal?.throwIfAborted();
+  if (list) return { status: 'verified', revision, fields: draft.choices.map(({ value, ...rest }) => rest) };
+  const workload = draft.select(v.fields.split(',').map(Number));
+  const unavailable = () => { throw new Error('A template visit has no World.'); };
+  const service = createLeselangService({ queryWorld: unavailable, executeWorldCommand: unavailable,
+    canPropose: () => false, canFill: () => true, canBindInputs: () => v['local-inputs'] === true });
+  try {
+    const options = { goal: v.goal, allowDraft: true, localInputs: v['local-inputs'], allowRepair, signal, workload, control: service.run };
+    if (v.card) return { status: 'ready', revision, card: await workloadVisit(options).prepare({ signal }) };
+    const verified = await execute(createWorkloadHarness, options, replies, requestModel, readBoundedText);
+    await workload.inspect(signal);
+    return { ...verified, revision, fields: workload.fields };
   } finally { service.dispose(); }
 }

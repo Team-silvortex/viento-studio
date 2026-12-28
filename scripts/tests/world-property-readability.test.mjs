@@ -11,7 +11,7 @@ import { queryWorldProjection } from '../../engine/world-query.mjs';
 
 const title = '纸船邮局';
 
-async function open(t, value = title, ports = {}) {
+async function open(t, value = title, ports = {}, model = {}) {
   const content = '# 纸船邮局\n\n场景名称：' + value + '\n灯塔：白色\n';
   const calls = [], context = { editable: true, available: true, sourceToken: 'local' };
   // Register this read-back before the fixture's cleanup hook.
@@ -24,7 +24,7 @@ async function open(t, value = title, ports = {}) {
   file = await propertyFixture(t, { ports });
   await fs.writeFile(file.file, content);
   const view = await file.query({ command: 'world.inspect' });
-  const port = createPropertyDraftPort({ enabled: () => true, getContext: () => context,
+  const port = createPropertyDraftPort({ ...model, enabled: () => true, getContext: () => context,
     request({ action, ...command }, options) {
       assert.equal(action, 'run');
       calls.push(command.step);
@@ -74,6 +74,85 @@ async function open(t, value = title, ports = {}) {
   return { field, s, calls, edit, type, wait, expand, offer, runtime: h.runtime, active: () => h.document.activeElement };
 }
 
+test('a host names its model before consent, then completed replies contribute tokens exactly once', native, async t => {
+  const cards = [];
+  const { s, field, wait, type, expand, calls } = await open(t, title, {}, {
+    modelLabel: 'Example · Small',
+    requestModel(card, { onProgress }) {
+      cards.push(card);
+      onProgress('receiving');
+      onProgress('receiving');
+      const text = cards.length === 1 ? 'fn main() = studio.draft.observe()'
+        : 'fn main() = studio.draft.replace(value: "星河邮局")';
+      return { finish: 'complete', text, usage: { inputTokens: cards.length * 10, outputTokens: 3 } };
+    },
+  });
+  expand();
+  assert.equal(s('Model').textContent, '发送至 Example · Small');
+  assert.equal(s('Start').getAttribute('aria-describedby'), 'worldSuggestionModel worldSuggestionBudget');
+  assert.equal(s('Usage').hidden, true);
+  s('Observe').checked = true;
+  type(s('Goal'), '修改标题');
+  assert.equal(cards.length, 0);
+  s('Start').click();
+  await wait(() => !s('Result').hidden);
+  assert.equal(s('Usage').hidden, false);
+  assert.match(s('Usage').textContent, /2 轮，2 轮.*输入 30、输出 6/);
+  assert.equal(cards.length, 2);
+  assert.doesNotMatch(JSON.stringify(cards), /Example|Small/);
+  assert.equal(field('Value').value, title);
+  s('Stop').click();
+  s('Start').click();
+  await wait(() => !s('Result').hidden);
+  assert.match(s('Usage').textContent, /1 轮，1 轮.*输入 30、输出 3/);
+  s('Take').click();
+  await wait(() => field('Value').value === '星河邮局');
+  assert.match(field('State').textContent, /未保存/);
+  assert.deepEqual(calls, ['inspect', 'check', 'inspect', 'check', 'inspect', 'check', 'inspect']);
+});
+
+test('a stopped model turn explains the reason, retains its counts and leaves the author in control', async t => {
+  let finish;
+  const { s, field, wait, type, expand, calls } = await open(t, title, { runtime: inspectionOnly(true) }, {
+    requestModel: () => ({ finish, usage: { inputTokens: 92, outputTokens: 16 } }),
+  });
+  expand();
+  assert.match(s('Budget').textContent, /取消后仍可能计费/);
+  type(s('Goal'), '修改场景名');
+  for (const [state, reason] of [['invalid', /格式/], ['incomplete', /不完整/], ['refused', /拒绝/],
+    ['denied', /权限/], ['limited', /限制/]]) {
+    finish = state;
+    s('Repair').checked = true;
+    s('Start').click();
+    await wait(() => !s('Start').disabled);
+    assert.match(s('Status').textContent, reason);
+    assert.match(s('Usage').textContent, /1 轮，1 轮.*输入 92、输出 16/);
+    assert.equal(s('Result').hidden, true);
+    assert.equal(s('Repair').checked, false);
+    assert.equal(field('Value').value, title);
+  }
+  assert.deepEqual(calls, Array(5).fill('inspect'));
+});
+
+test('cancelling a provider request never claims zero tokens or credits a late reply', async t => {
+  let release;
+  const { s, wait, type, expand, calls } = await open(t, title, { runtime: inspectionOnly(true) }, {
+    requestModel() { return new Promise(resolve => { release = resolve; }); },
+  });
+  expand();
+  type(s('Goal'), '修改场景名');
+  s('Start').click();
+  await wait(() => Boolean(release));
+  assert.match(s('Usage').textContent, /1 轮，尚无用量回执/);
+  s('Stop').click();
+  release({ finish: 'complete', text: 'fn main() = studio.draft.ask(note: "Which?")',
+    usage: { inputTokens: 50, outputTokens: 13 } });
+  await flushDialogs();
+  assert.match(s('Usage').textContent, /尚无用量回执/);
+  assert.equal(s('Result').hidden, true);
+  assert.deepEqual(calls, ['inspect']);
+});
+
 test('saved, edited and reset states name the current draft without replacing an empty input', async t => {
   const { field, type, calls } = await open(t);
   assert.match(field('State').textContent, /已保存/);
@@ -96,6 +175,8 @@ test('saved, edited and reset states name the current draft without replacing an
 test('empty goal and reply explain why the next button is disabled without requesting help', async t => {
   const { s, expand, type, calls, wait } = await open(t, title, { runtime: inspectionOnly(true) });
   expand();
+  assert.equal(s('Model').hidden, true);
+  assert.equal(s('Usage').hidden, true);
   assert.equal(s('GoalHint').hidden, false);
   assert.equal(s('Start').disabled, true);
   type(s('Goal'), '\n \t');

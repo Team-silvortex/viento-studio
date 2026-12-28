@@ -23,7 +23,7 @@ const configurations = [
 for (const configuration of configurations) if (!configuration.tool || !path.isAbsolute(configuration.tool)) throw new Error(`Set ${configuration.key} to an existing absolute trusted tool.`);
 const report = { startedAt: new Date().toISOString(), browser: '', steps: [], jobs: [], projects: [], layout: {}, errors: [], limitations: [
   'Actual source HTTP editor, host restart with identical root/cache, existing trusted Godot/Bevy binaries, and persistent project catalog. No Cargo/native build, fake backend, installed Tauri or Android device.',
-  'Timing gates delay actual select HTTP responses only, after host verification/selection; no manifest, tool, service restart or selected target is mocked.',
+  'Timing gates delay dispatch or delivery of actual select HTTP requests; no manifest, tool, service restart or selected target is mocked.',
   'Screenshots cover visible portions of the structured details. Complete inventories are asserted by DOM and actual service payload, not by screenshot alone.',
 ] };
 const cleanups = [], fixture = { after: callback => cleanups.push(callback) };
@@ -97,7 +97,11 @@ try {
       await call('Emulation.clearDeviceMetricsOverride'); await call('Page.navigate', { url: `${base}/web/?mode=edit` });
       await wait(() => evaluate(`document.readyState==='complete' && (await import('/web/modules/app-state.js')).appState.editBackendAvailable && document.querySelector('#projectBuildBtn')?.hidden===false`), 'editor ready');
       await evaluate(`(() => { const original=window.fetch.bind(window); window.__projectCatalogRequests=[]; window.fetch=async (input,init)=>{
-        const response=await original(input,init);let body;try{body=JSON.parse(init?.body||'null')}catch{}
+        let body; try { body = JSON.parse(init?.body || 'null'); } catch {}
+        if (body?.action === 'select-project' && window.__waitBeforeSelect) {
+          await new Promise(resolve => { window.__dispatchSelect = resolve; });
+        }
+        const response=await original(input,init);
         if(['select-project','inspect-project'].includes(body?.action)){const value=await response.clone().json();window.__projectCatalogRequests.push({body,payload:value.data||value});
           if(body.action==='select-project'&&window.__holdProjectSelect)await new Promise(resolve=>{window.__releaseProjectSelect=resolve;});}
         return response;
@@ -124,6 +128,9 @@ try {
     await wait(() => evaluate(`document.querySelector('#backendProjectContent').textContent.includes(${JSON.stringify(firstBuildId)})&&document.querySelector('#backendProjectError').hidden`), 'restored project detail');
     assert.equal((await state()).latestBuild, null);
     const detail = await evaluate(`window.__projectCatalogRequests.at(-1).payload`); assert.equal(detail.inspection.complete,true);
+    const checkHint = key => evaluate(`document.querySelector('#backendProjectAvailability').textContent === (await import('/web/i18n/index.js')).t(${JSON.stringify(key)})`);
+    const verifiedHint = '工程文件已核对；这不代表当前工具可用，运行时仍会重新核对。';
+    assert.equal(await checkHint(verifiedHint), true);
     assert.equal(detail.project.project.kind,configuration.expectedKind);
     report.projects.push({backendId:configuration.id,buildId:firstBuildId,manifest:detail.project,inspection:detail.inspection});
     report.steps.push(`${configuration.id}: real host restart restores unchecked historical entries; inspection remains readonly and does not authorize running.`);
@@ -137,6 +144,7 @@ try {
       await enabled('#backendProjectInspect'); await fill('#backendProjectSelect',lastBuildId); await click('#backendProjectInspect');
       await wait(()=>evaluate(`document.querySelector('#backendProjectContent').textContent.includes(${JSON.stringify(lastBuildId)})`),'other historical detail');
       assert.equal((await state()).latestBuild.id,firstBuildId);
+      await enabled('#backendProjectActivate');
       for(const language of ['zh-CN','en','ja']) {
         await evaluate(`(await import('/web/i18n/index.js')).applyLanguage(${JSON.stringify(language)})`);
         await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
@@ -144,6 +152,8 @@ try {
         const layout=await evaluate(`(()=>{const dialog=document.querySelector('#projectBuildDialog'),button=document.querySelector('#backendProjectActivate').getBoundingClientRect();return{noHorizontalOverflow:dialog.scrollWidth<=dialog.clientWidth,selectVisible:button.top>=0&&button.bottom<=innerHeight,button:document.querySelector('#backendProjectActivate').textContent,origin:document.querySelector('#backendProjectOrigin').textContent,runtime:document.querySelector('#backendProjectRuntime').textContent,option:document.querySelector('#backendProjectSelect').selectedOptions[0].textContent}})()`);
         assert.equal(layout.noHorizontalOverflow,true);assert.equal(layout.selectVisible,true);
         assert.equal(layout.button,{'zh-CN':'设为运行工程',en:'Use for running',ja:'実行プロジェクトに設定'}[language]);
+        assert.ok(layout.option.startsWith(lastBuildId.slice(-8)));
+        assert.ok(layout.origin.includes(lastBuildId));
         assert.ok(layout.runtime.includes(firstBuildId));assert.ok(layout.option.includes({'zh-CN':'历史工程',en:'Previous project',ja:'履歴プロジェクト'}[language]));
         report.layout[language]=layout;await screenshot(`catalog-narrow-${language}.png`);
       }
@@ -154,13 +164,16 @@ try {
       assert.equal((await state()).latestBuild.id,lastBuildId);
       await click('#projectBuildClose');await click('#projectBuildBtn');await enabled('#projectBuildRefresh');
       await wait(()=>evaluate(`document.querySelector('#backendProjectRuntime').textContent.includes(${JSON.stringify(lastBuildId)})`),'reopened GET target');
-      await evaluate(`(()=>{window.__holdProjectSelect=false;window.__releaseProjectSelect();delete window.__releaseProjectSelect})()`);await delay(250);
+      assert.equal(await evaluate(`document.querySelector('#projectBuildHeadless').disabled`), true);
+      await evaluate(`(()=>{window.__holdProjectSelect=false;window.__releaseProjectSelect();delete window.__releaseProjectSelect})()`);
+      await enabled('#projectBuildHeadless');
       assert.equal(await evaluate(`document.querySelector('#backendProjectDetails').hidden`),true);
       // A forced refresh also rejects an older in-flight mutation receipt and keeps its verified GET target.
       await fill('#backendProjectSelect',firstBuildId);await evaluate(`window.__holdProjectSelect=true`);await click('#backendProjectActivate');
       await wait(()=>evaluate(`typeof window.__releaseProjectSelect==='function'`),'second select gate');await click('#projectBuildRefresh');
       await wait(()=>evaluate(`document.querySelector('#backendProjectRuntime').textContent.includes(${JSON.stringify(firstBuildId)})`),'refreshed GET target');
-      await evaluate(`(()=>{window.__holdProjectSelect=false;window.__releaseProjectSelect();delete window.__releaseProjectSelect})()`);await delay(250);
+      await evaluate(`(()=>{window.__holdProjectSelect=false;window.__releaseProjectSelect();delete window.__releaseProjectSelect})()`);
+      await enabled('#projectBuildHeadless');
       assert.equal(await evaluate(`document.querySelector('#backendProjectDetails').hidden`),true);
       report.steps.push('Delayed actual selection responses after close/reopen or forced refresh cannot overwrite the current owner; GET recovers the host-selected target without a repeated mutation.');
       // The same service can run frozen data after author files go offline; no new plan or build is admitted.
@@ -175,6 +188,71 @@ try {
         await click('#projectBuildHeadless');const offline=await complete('run',run.id);assert.equal(offline.buildId,firstBuildId);
         report.steps.push('Actual author-directory outage shows the author-offline diagnostic and retains historical Run; plan/build remain blocked and no author files are recreated.');
       } catch(error) {report.offlineFailure={service:await state(),page:await evaluate(`({text:document.querySelector('#projectBuildDialog').innerText,refreshDisabled:document.querySelector('#projectBuildRefresh').disabled,planDisabled:document.querySelector('#projectBuildPlan').disabled})`)};throw error;} finally {await fs.rename(moved,root);}
+
+      // A refresh can finish before the requested selection even reaches the host.
+      // Closing details must not enable Run or replay the selection in that gap.
+      await enabled('#projectBuildRefresh'); await click('#projectBuildRefresh'); await enabled('#projectBuildPlan');
+      const priorJob = (await state()).job.id;
+      const switchCount = () => evaluate(`window.__projectCatalogRequests.filter(item => item.body.action === 'select-project').length`);
+      const beforeSwitch = await switchCount();
+      await fill('#backendProjectSelect', lastBuildId); await enabled('#backendProjectActivate');
+      await evaluate('window.__waitBeforeSelect = true'); await click('#backendProjectActivate');
+      await wait(() => evaluate(`typeof window.__dispatchSelect === 'function'`), 'pending selection dispatch');
+      await click('#backendProjectClose');
+      assert.equal(await evaluate('document.activeElement.id'), 'backendProjectRuntime');
+      await click('#projectBuildRefresh'); await enabled('#projectBuildRefresh');
+      assert.equal((await state()).latestBuild.id, firstBuildId);
+      for (const selector of ['#projectBuildHeadless', '#backendProjectActivate']) {
+        assert.equal(await evaluate(`document.querySelector('${selector}').disabled`), true);
+        await click(selector);
+      }
+      await evaluate('(() => { window.__waitBeforeSelect = false; window.__dispatchSelect(); })()');
+      await enabled('#projectBuildHeadless');
+      assert.equal(await switchCount(), beforeSwitch + 1);
+      assert.equal(await evaluate(`document.querySelector('#backendProjectDetails').hidden`), true);
+      assert.equal((await state()).latestBuild.id, lastBuildId);
+      assert.equal((await state()).job.id, priorJob);
+      await click('#projectBuildHeadless');
+      const switchedRun = await complete('run', priorJob);
+      assert.equal(switchedRun.buildId, lastBuildId);
+      report.steps.push('After details close and a pre-switch refresh, the next explicit run uses the newly confirmed build. One selection, no automatic run.');
+
+      // A second inspector discovers a changed output while the first view
+      // still holds its detail receipt. Modify only this disposable cache.
+      await enabled('#projectBuildHeadless'); await fill('#backendProjectSelect', firstBuildId);
+      await click('#backendProjectInspect');
+      await wait(() => evaluate(`!document.querySelector('#backendProjectDeliver').hidden`), 'verified delivery offer');
+      const generated = await fs.realpath(path.join(detail.buildDirectory, 'project/project.godot'));
+      assert.ok(generated.startsWith(await fs.realpath(env.XDG_CACHE_HOME) + path.sep));
+      const original = await fs.readFile(generated);
+      try {
+        await fs.appendFile(generated, '\n; temporary generated file change\n');
+        const changed = await evaluate(`(async () => {
+          const { fetchJsonApiRequest } = await import('/web/modules/app-services.js');
+          try {
+            await fetchJsonApiRequest('/api/project-build', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'inspect-project', buildId: ${JSON.stringify(firstBuildId)} }) });
+          } catch (error) { return { code: error.code, status: error.status }; }
+        })()`);
+        assert.deepEqual(changed, { code: 'backend_project_changed', status: 409 });
+        await click('#projectBuildRefresh'); await enabled('#projectBuildRefresh');
+        assert.equal(await checkHint('上次核对未通过；修复后可再次查看或尝试设为运行工程。'), true);
+        assert.equal(await evaluate(`document.querySelector('#backendProjectDetails').hidden && document.querySelector('#backendProjectDeliver').hidden`), true);
+        await click('#backendProjectInspect');
+        await wait(() => evaluate(`!document.querySelector('#backendProjectError').hidden`), 'actionable inspection conflict');
+        assert.equal(await evaluate(`document.querySelector('#backendProjectError').textContent ===
+          (await import('/web/i18n/index.js')).t('工程文件或清单已变化，无法显示为完整工程。请检查保留原因并重新构建。')`), true);
+      } finally { await fs.writeFile(generated, original); }
+      await click('#backendProjectInspect');
+      await wait(() => checkHint(verifiedHint), 'explicit inspection after repair');
+      assert.equal(await evaluate(`!document.querySelector('#backendProjectDeliver').hidden && document.querySelector('#backendProjectError').hidden`), true);
+      const rechecked = await evaluate('window.__projectCatalogRequests.at(-1).payload.inspection');
+      assert.equal(rechecked.manifestSha256, detail.inspection.manifestSha256);
+      assert.equal(rechecked.complete, false);
+      assert.ok(rechecked.extraPaths.some(row => row.path === 'sessions' && row.kind === 'directory'));
+      assert.equal(await evaluate(`document.querySelector('#backendProjectExtraPaths').textContent.includes('sessions')`), true);
+      assert.equal((await state()).latestBuild.id, lastBuildId);
+      report.steps.push('A changed generated file revokes outdated details and delivery. Explicit inspection after restoration updates the hint without switching the run target.');
     } else {
       assert.equal(detail.project.files.length,1);assert.equal(detail.project.project.kind,'bevy-scene');
       await enabled('#backendProjectInspect');await click('#backendProjectInspect');

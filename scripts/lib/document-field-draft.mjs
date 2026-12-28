@@ -19,5 +19,5 @@ export async function prepareDocumentFields(root, payload = {}) {
   const registry = await readRegistry(root);
   const record = registry.documents.find(record => record.sourcePath === sourcePath);
   const descriptor = resolveDocumentDefinition(manifest, sourcePath, record || (documentType ? { documentType } : {}));
-  return createDocumentFieldDraft(content, sourcePath, descriptor);
+  return createDocumentFieldDraft(content, sourcePath, descriptor, { includeSections: payload.includeSections });
 }

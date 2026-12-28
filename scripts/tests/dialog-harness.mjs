@@ -41,6 +41,7 @@ import { createAnimationStateGraph, layoutAnimationStateGraph } from '../../engi
 import { captureSceneAnimationSpriteLayout, scenePreviewImageDimensions } from '../../engine/scene-animation-sprite-layout.mjs';
 import { PLAYER_KIND, PLAYER_TARGET, PLAYER_KIT, PLAYER_PROFILE, playerFileName, playerSource, validatePlayerReceipt } from '../../engine/standalone-player.mjs';
 import { backendProjectSourceIdentity } from '../../engine/backend-project.mjs';
+import { isBackendProjectVerificationConflict } from '../../engine/project-build-contract.mjs';
 import { filterProjectProblems } from '../../engine/project-problems.mjs';
 import { createSceneAuthoringWorkflow } from '../../engine/scene-authoring-workflow.mjs';
 import { SCENE_PREVIEW_API_PATH } from '../../engine/scene-preview-contract.mjs';
@@ -214,6 +215,7 @@ export async function dialogHarness(module, overrides = {}) {
     captureSceneAnimationSpriteLayout: value => captureSceneAnimationSpriteLayout(JSON.parse(JSON.stringify(value))), scenePreviewImageDimensions,
     PLAYER_KIND, PLAYER_TARGET, PLAYER_KIT, PLAYER_PROFILE, playerFileName, playerSource,
     validatePlayerReceipt: (value, source) => validatePlayerReceipt(JSON.parse(JSON.stringify(value)), source),
+    isBackendProjectVerificationConflict,
     backendProjectSourceIdentity: value => backendProjectSourceIdentity(JSON.parse(JSON.stringify(value))),
     // Browser modules share a realm. This VM fixture transports catalog/source
     // JSON DTOs into the host-imported workflow realm at injected port returns.
@@ -356,7 +358,9 @@ export async function dialogHarness(module, overrides = {}) {
     runtime.visitPropertyEdit = (await import('../../engine/world-property-session.mjs')).visitPropertyEdit;
     runtime.MAX_PROPERTY_VALUE_LENGTH = (await import('../../engine/world-command-contract.mjs')).MAX_PROPERTY_VALUE_LENGTH;
     runtime.DRAFT_LIMITS = (await import('../../engine/leselang-property-draft.mjs')).DRAFT_LIMITS;
-    runtime.leselangTextIssue = (await import('../../engine/leselang-values.mjs')).leselangTextIssue;
+    const { leselangTextIssue, leselangErrorCode } = await import('../../engine/leselang-values.mjs');
+    Object.assign(runtime, { leselangTextIssue, leselangErrorCode });
+    await loadDialogModule(runtime, new URL('../../web/modules/leselang-suggestion-feedback.js', import.meta.url), ['validInput', 'suggestionFeedback']);
     await loadDialogModule(runtime, new URL('../../web/modules/world-property-comparison.js', import.meta.url), ['showPropertyChange', 'propertyValueCell', 'propertyWhitespace', 'setupComparisonPane', 'revealChange']);
     await loadDialogModule(runtime, new URL('../../web/modules/world-property-suggestion.js', import.meta.url), ['setupPropertySuggestion']);
     await loadDialogModule(runtime, new URL('../../web/modules/world-property-editor.js', import.meta.url), ['mountPropertyEditor']);

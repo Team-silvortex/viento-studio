@@ -1,6 +1,6 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-12-28**。源码版本 **0.4.3**；审查基线为提交 `754a0ee1c1b45323be6e3e1b63c5b1882da2bc72`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-28**。源码版本 **0.4.4**；审查基线为提交 `32ca8a41755ee27931216beb0c504cdfcab15d8a`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
@@ -20,14 +20,14 @@
 | 项目 | 数量 |
 | --- | ---: |
 | 架构区域 | 11 |
-| 功能 | 260 |
-| 实现单元（含规划占位） | 839 |
-| 已审查实现关系 | 1057 |
-| 显式评分单元 | 4228 |
-| 语义依赖边 | 790 |
-| 工作流切片 | 242 |
+| 功能 | 262 |
+| 实现单元（含规划占位） | 847 |
+| 已审查实现关系 | 1065 |
+| 显式评分单元 | 4260 |
+| 语义依赖边 | 795 |
+| 工作流切片 | 244 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 4343 |
+| 引用并校验指纹的文件 | 4395 |
 
 ## 评分锚点
 
@@ -344,6 +344,8 @@
 | [Locate an occupied secondary key → release it → add an alternative → verify both keys in fresh sessions](function-atlas.html#workflow=repair-and-extend-checkpoint-keys) | [Compare shortcut changes and repair blocked checkpoint controls](#authoring.input_impact) → [Edit the keys of an existing action](#authoring.input_map_bindings) → [Repair a diagnostic and review the original build target](#build.diagnostic_repair) → [Compare consecutive plan diagnostics](#build.diagnostic_changes) → [Save and resume a platformer checkpoint](#runtime.checkpoint_progress) | 本次未登记额外缺口（不表示完成） | A saved input map and reviewed assembly in a Linux checkout\. Hardware and installation checks remain open\. |
 | [Prepare allowed save fields → review a slot → continue a game](function-atlas.html#workflow=draft-and-review-profile) | [Draft a game save profile](#runtime.progress_profile) → [Review an isolated playtest slot and resume a saved game in the editor](#runtime.editor_progress) → [Save and resume a platformer checkpoint](#runtime.checkpoint_progress) | 本次未登记额外缺口（不表示完成） | An optional profile route on a saved assembly\. Game behavior owns each actual save\. |
 | [Select a saved field → check a short Lese program → review in the draft → confirm the saved source](function-atlas.html#workflow=lese-field-handoff) | [World／Object／Resource 观察投影与查询](#world.query) → [Review a provider-independent suggestion for one saved property](#studio.leselang_field_draft) → [单对象单属性语义修改](#world.property-set) | 本次未登记额外缺口（不表示完成） | The driver ends at a suggestion\. The author owns adoption, ordinary preview and publication\. Rechecking a missing receipt performs no write\. The author can review and confirm one inverse while its exact source and session still match\. |
+| [Discuss an idea → select a saved field → inspect a suggestion → review and apply in World](function-atlas.html#workflow=lese-assistant-dialog) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Review a provider-independent suggestion for one saved property](#studio.leselang_field_draft) → [单对象单属性语义修改](#world.property-set) | 本次未登记额外缺口（不表示完成） | Discussion ends with plain text\. Selecting a field starts a new thread\. A suggestion fills the existing draft only after a fresh check and explicit adoption\. Publication remains a separate ordinary editor action\. |
+| [Choose a template → run a Lese program on selected slots → review → edit or undo → save and reopen](function-atlas.html#workflow=lese-template-draft) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One ordinary document\. A model choice can be replaced with local replay\. The worker checks the program\. Only the field editor can take the batch and the author controls saving\. |
 
 ## 功能与实现切片
 
@@ -5037,14 +5039,50 @@
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Lese model requests and task limits**；Copy bounded message cards and final replies, stop on incomplete streams, and track the optional read and compiler correction\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/adapter\.md](../docs/test-results/lese-harness/adapter.md)、[docs/test-results/lese-harness/adapter-vectors\.json](../docs/test-results/lese-harness/adapter-vectors.json) |
-| 可移植 JS 语义 | **Property visit, typed decisions and handoff**；Bind a saved target, expose three draft operations and a separately granted read, recheck the selection and hand over one scalar\. Describe accepted boolean strings on switch cards without granting access to their saved value\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json)、[docs/test-results/lese-harness/portable\.md](../docs/test-results/lese-harness/portable.md)、[docs/test-results/lese-harness/portable\.json](../docs/test-results/lese-harness/portable.json) |
-| 本机服务与适配 | **Local Lese draft inspection and CLI replay**；Admit one visit, check the host grant, seal one intent, validate one World preview and return a local review without issuing an application ID\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json)、[docs/test-results/lese-harness/portable\.md](../docs/test-results/lese-harness/portable.md) |
-| 交互与渲染 | **Field suggestions inside World and objects**；Show the action card, request limit, local program, original value and suggestion\. An explicit handoff fills the ordinary editor\. Keep failed manual replies editable, select compiler errors and highlight changes\. Draft recovery and a separately confirmed inverse stay with the author\. Keyboard users can compare saved, proposed and draft values and keep their place when resizing the panel\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json)、[docs/test-results/lese-harness/limits\.md](../docs/test-results/lese-harness/limits.md) |
+| 可移植 JS 语义 | **Lese model requests and task limits**；Copy bounded message cards and final replies, stop on incomplete streams, and track the optional read and compiler correction\. Report bounded usage on a terminal stop without forwarding any program\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/responses\.md](../docs/test-results/lese-harness/responses.md)、[docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/adapter\.md](../docs/test-results/lese-harness/adapter.md) |
+| 可移植 JS 语义 | **Property visit, typed decisions and handoff**；Bind a saved target, expose three draft operations and a separately granted read, recheck the selection and hand over one scalar\. Describe accepted boolean strings on switch cards without granting access to their saved value\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/responses\.md](../docs/test-results/lese-harness/responses.md)、[docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json)、[docs/test-results/lese-harness/portable\.md](../docs/test-results/lese-harness/portable.md) |
+| 本机服务与适配 | **Local Lese draft inspection and CLI replay**；Admit one visit, check the host grant, seal one intent, validate one World preview and return a local review without issuing an application ID\. A separately injected Node driver can relay card messages to Responses and return one text or a typed stop\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/responses\.md](../docs/test-results/lese-harness/responses.md)、[docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json) |
+| 交互与渲染 | **Field suggestions inside World and objects**；Show the action card, request limit, local program, original value and suggestion\. An explicit handoff fills the ordinary editor\. Keep failed manual replies editable, select compiler errors and highlight changes\. Draft recovery and a separately confirmed inverse stay with the author\. Keyboard users can compare saved, proposed and draft values and keep their place when resizing the panel\. A connected host can identify the model before a request and show metered turns and stop reasons\. | 4 / 4 / 4 / 3 | [docs/test-results/lese-harness/responses\.md](../docs/test-results/lese-harness/responses.md)、[docs/test-results/lese-harness/README\.md](../docs/test-results/lese-harness/README.md)、[docs/test-results/lese-harness/checks\.json](../docs/test-results/lese-harness/checks.json) |
 
-平台：Linux source editor and CLI with LeseLang 0.5.1、Local browser with manual replies or a host-supplied offline adapter。边界：A local inspector binds the object and its revisions. The model port receives a limited action card and a cancellation signal.；One optional read and one optional compiler correction can add at most two calls. No unknown outcome permits an automatic retry.；One verified receipt permits a review. Adoption returns text to the original draft. Publication requires an ordinary preview, explicit apply and a fresh read.；This visit has no provider configuration, autonomous publication, project-wide model access or persistent session.；The author can reset and restore a draft locally. Only one acknowledged single-field save in the open World can offer an exact, separately confirmed inverse.。
+平台：Linux source editor and CLI with LeseLang 0.5.1、Local browser with manual replies or a host-supplied offline adapter、Working tree after 0.4.3 · Node host with opt-in Responses adapter on synthetic projects。边界：A local inspector binds the object and its revisions. The model port receives a limited action card and a cancellation signal.；One optional read and one optional compiler correction can add at most two calls. No unknown outcome permits an automatic retry.；One verified receipt permits a review. Adoption returns text to the original draft. Publication requires an ordinary preview, explicit apply and a fresh read.；The default editor uses local replies. A trusted host can supply one model and a display label. No project-selected driver, autonomous publication, project-wide model access or persistent session.；The author can reset and restore a draft locally. Only one acknowledged single-field save in the open World can offer an exact, separately confirmed inverse.；The host can report token counts on a stopped turn. A stop conveys no program and authorizes no repair or automatic retry.。
 
-下一步：Test a separately configured provider at the same adapter boundary with consent and cancellation evidence.
+下一步：Verify destination, permission, spending limits across restarts and source readback before exposing an external provider in an installed editor.
+
+<a id="studio.leselang_assistant"></a>
+### Discuss a creative goal and review one selected field in the assistant
+
+`studio.leselang_assistant` · 创作与工程 · 源码交付
+
+入口：AI assistant → ask or quote one exchange → choose a field → review → hand text to the author
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Assistant turn, quote and ownership**；Bound one explicit quote, track separate turns and permissions, retire late completions and consume a field offer before reinspection\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/assistant\.md](../docs/test-results/lese-harness/assistant.md)、[docs/test-results/lese-harness/assistant\.json](../docs/test-results/lese-harness/assistant.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+| 本机服务与适配 | **Discussion inspector and local CLI**；Verify one reply with a disposable Rust VM visit, check live permission and refuse World operations or publication\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/assistant\.md](../docs/test-results/lese-harness/assistant.md)、[docs/test-results/lese-harness/assistant\.json](../docs/test-results/lese-harness/assistant.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+| 桌面宿主 | **Optional private desktop session driver**；Attach one process-owned driver, validate the complete card and origin, reserve identifier and capacity before dispatch, and retain the physical slot through disconnect\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/assistant\.md](../docs/test-results/lese-harness/assistant.md)、[docs/test-results/lese-harness/assistant\.json](../docs/test-results/lese-harness/assistant.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+| 交互与渲染 | **Assistant dialog and selected field handoff**；Show the destination, grants, input feedback and checked answer\. Keep discussion separate from unsaved text\. Only the selected field can receive the reviewed value\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/assistant\.md](../docs/test-results/lese-harness/assistant.md)、[docs/test-results/lese-harness/assistant\.json](../docs/test-results/lese-harness/assistant.json)、[docs/test-results/lese-harness/assistant-discussion\.png](../docs/test-results/lese-harness/assistant-discussion.png) |
+| 桌面宿主 | **Assistant provider catalog and request routing**；Resolve qualified IDs inside the host, pin one driver for a turn and reserve a shared slot for desktop requests\. An unresolved request cannot authorize a retry\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+
+平台：Linux source checkout with LeseLang 0.5.1 and Chrome、CLI discussion without opening a project、Private desktop HTTP session in Chrome, with an explicitly supplied host driver。边界：Discussion accepts a goal and one explicitly selected pair of plain texts. Its single reply operation has no World access or publication rights.；Field visits have separate history and grants. Author selection binds one saved field. A fresh check precedes a single handoff to the existing property editor.；Default startup uses manual replay. A private driver may handle one request at a time. Stop retires local authority immediately. A lost result cannot authorize a retry.；An in-memory request ceiling survives page reloads within one attached host. No installed provider settings, durable budget, persistent chat history or automatic publication.；A host catalog can supply several models. Each turn is pinned to one qualified choice. Changing the choice clears the quote, grants and unclaimed review. The default host has no catalog.。
+
+下一步：Verify host consent, credential and budget management across restarts before enabling a paid provider in a distributed build.
+
+<a id="studio.leselang_workload"></a>
+### Fill selected template fields with a reusable Lese program
+
+`studio.leselang_workload` · 创作与工程 · 源码交付
+
+入口：Fields → Fill with assistant → select rows → check a program → review differences → accept or undo → author save and reopen
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Template slots, local arguments and candidate validation**；Bind stable slots, check capabilities, reparse original and candidate bytes and release one reviewed batch to the current editor\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+| 本机服务与适配 | **Local template VM and CLI**；Build a fresh operation signature and check the selected input policy, typed output and single VM receipt\. The CLI checks a source and layout revision\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
+| 交互与渲染 | **Field selection, comparison and batch undo**；Display selected fields and current values, compare a verified batch and return it to Fields\. Preserve unrelated edits on undo and withdraw stale reviews\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/test-results/lese-harness/workload-outline-fields\.png](../docs/test-results/lese-harness/workload-outline-fields.png) |
+
+平台：Linux source checkout, Chrome 159 and the local LeseLang 0.5.1 Rust worker、CLI inspection and review of a document with an optional project root。边界：Bind one to eight existing scalar fields or short sections in source order. The card contains their descriptors and the goal. A separate grant passes values to the local worker.；The only VM operation returns a private receipt. The parser must preserve the layout and every unselected value. Existing files must still match the read source.；The editor can take a reviewed batch once. Authors keep control of edits, undo and normal saving. The CLI ends at review.；No media binding, structural editing, automatic file writes, installed host or paid provider trial in this workflow.。
+
+下一步：Validate additional workload types against their actual editor constraints and confirm the same handoff and readback before adding new operations.
 
 ## 旧功能链路映射
 

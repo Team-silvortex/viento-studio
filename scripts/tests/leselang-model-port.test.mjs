@@ -91,6 +91,35 @@ function fake(options = {}) {
   return { task, trace };
 }
 
+test('a text-free terminal receipt records usage once and cannot enter checking or correction', async () => {
+  for (const finish of ['incomplete', 'refused', 'invalid', 'limited', 'denied']) {
+    const errorCode = finish === 'invalid' ? invalid.errorCode : 'leselang_model_' + finish;
+    const { task, trace } = fake({ allowRepair: true, allowObservation: true, request: () => ({ finish, usage }) });
+    await assert.rejects(task.run(), { errorCode });
+    assert.deepEqual(trace.map(r => r[0]), ['prepare']);
+    assert.deepEqual(task.events.filter(e => e.usage), [{ phase: 'failed', round: 1, usage }]);
+    assert.ok(Object.isFrozen(task.events.at(-1).usage));
+    assert.equal(task.result, null);
+  }
+});
+
+test('only a validated terminal receipt can report usage on failure', async () => {
+  let accessed = false;
+  const stop = { finish: 'denied', usage };
+  for (const reply of [
+    { ...stop, text: source }, { ...stop, detail: 'private' }, { ...stop, get text() { accessed = true; } },
+    { ...stop, usage: { ...usage, outputTokens: -1 } }, { ...stop, finish: 'unknown' },
+  ]) {
+    const { task } = fake({ request: () => reply });
+    await assert.rejects(task.run(), invalid);
+    assert.equal(task.events.some(e => e.usage), false);
+  }
+  assert.equal(accessed, false);
+  const { task } = fake({ request() { throw Object.assign(Error('private'), { payload: { usage } }); } });
+  await assert.rejects(task.run(), { errorCode: 'leselang_model_unavailable' });
+  assert.equal(task.events.some(e => e.usage), false);
+});
+
 test('a task is single-use and records only bounded phase, progress and usage information', async () => {
   const { task, trace } = fake({ request(input, { onProgress }) {
     assert.deepEqual(input, card);
@@ -164,7 +193,7 @@ test('the portable driver and harness never import Studio operations, views or h
   const transport = /^(?!engine\/(?:leselang-(?:model-port|values)|service-error)\.mjs$)/;
   await exclude('engine/leselang-harness.mjs', transport);
   await exclude('engine/leselang-property-port.mjs',
-    /^(?!engine\/(?:leselang-(?:model-port|values|harness|property-harness|property-draft)|canonical-json|service-error)\.mjs$)/);
+    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant|assistant-input|property-harness|property-draft)|canonical-json|service-error)\.mjs$)/);
 });
 
 test('outbound cards copy bounded data and reject accidental extra fields before any adapter call', async () => {

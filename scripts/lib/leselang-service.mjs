@@ -17,6 +17,9 @@ import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_READ_CAPABILITY,
   LESELANG_PROPOSE_CAPABILITY, LESELANG_BEHAVIOR_PROPOSE_CAPABILITY, LESELANG_PHYSICS2D_PROPOSE_CAPABILITY,
   captureLeselangRun, captureLeselangApply, leselangError, leselangObject } from '../../engine/leselang-control.mjs';
 import { createLeselangTaskService } from './leselang-task-service.mjs';
+import { ASSISTANT_SCOPE } from '../../engine/leselang-assistant.mjs';
+import { WORKLOAD_SCOPE } from '../../engine/leselang-workload.mjs';
+import { createAssistantInspector, createWorkloadInspector } from './leselang-assistant.mjs';
 import { isPropertyDraft } from '../../engine/leselang-property-draft.mjs';
 import { createPropertyDraftInspector } from './leselang-property-draft.mjs';
 import { readSelectedProperty, verifyPropertyPreview, matchesPropertyReceipt, propertyReadback } from '../../engine/world-property-review.mjs';
@@ -26,10 +29,10 @@ const conflict = () => leselangError('leselang_world_changed', 'Saved World chan
 
 export function createLeselangService({ queryWorld, executeWorldCommand, assemblyDocuments, assemblyReader = assemblyDocuments, publishInputAction, publishInputBinding,
   inspectInputMap, inspectInputMapCreation, filmEpisode, filmRenderStatus, inspectBehaviorCreation, inspectAnimationDirectory,
-  inspectBehaviorReferences, inspectPhysics2DCreation, inspectAnimationCreation, canPropose = () => true,
+  inspectBehaviorReferences, inspectPhysics2DCreation, inspectAnimationCreation, canPropose = () => true, canReply = () => false, canFill = () => false, canBindInputs = () => false,
   canReadFilmRenderStatus = () => true, queryTaskOutput, canReadTasks = () => false, observePreviewTransfer, observePreviewRecovery, queryProgressSnapshot, queryProgressRecovery, progressProfile, queryProgressTransfer, canReadProgress = () => false,
   runtime = createNodeLeselangRuntime(), now = Date.now, timeoutMs = 15000 } = {}) {
-  if ([queryWorld, executeWorldCommand, canPropose, canReadTasks, canReadFilmRenderStatus, now].some(value => typeof value !== 'function')
+  if ([queryWorld, executeWorldCommand, canPropose, canReply, canFill, canBindInputs, canReadTasks, canReadFilmRenderStatus, now].some(value => typeof value !== 'function')
     || !runtime || typeof runtime.describe !== 'function' || typeof runtime.createHost !== 'function') {
     throw new TypeError('Leselang requires trusted saved-World host ports.');
   }
@@ -85,6 +88,8 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
     if (entry.expiresAt <= now()) { proposals.delete(proposalId); throw leselangError('leselang_proposal_expired', 'This proposal expired; run again.', 409); }
     return entry;
   }
+  const workloadDraft = createWorkloadInspector({ runtime, timeoutMs, canBindInputs, allowed: () => !disposed && canFill() === true });
+  const assistantReply = createAssistantInspector({ runtime, timeoutMs, allowed: () => !disposed && canReply() === true });
   const propertyDraft = createPropertyDraftInspector({ runtime, timeoutMs, allowed, snapshot,
     preview: input => executeWorldCommand({ ...input, command: 'property.set', mode: 'preview' }) });
   const tasks = createLeselangTaskService({ queryTaskOutput, canReadTasks, runtime, timeoutMs });
@@ -125,6 +130,12 @@ export function createLeselangService({ queryWorld, executeWorldCommand, assembl
       return resolveScope(request.scope, view).catalog(execution);
     },
     async run(raw, { signal: externalSignal } = {}) {
+      if (raw != null && Object.getOwnPropertyDescriptor(raw, 'scope')?.value === ASSISTANT_SCOPE) {
+        return runInspection(externalSignal, session => assistantReply(raw, session));
+      }
+      if (raw != null && Object.getOwnPropertyDescriptor(raw, 'scope')?.value === WORKLOAD_SCOPE) {
+        return runInspection(externalSignal, session => workloadDraft(raw, session));
+      }
       if (isPropertyDraft(raw)) return runInspection(externalSignal, session => propertyDraft(raw, session));
       if (isLeselangPreviewRecovery(raw)) return runInspection(externalSignal, ({ signal }) => previewRecovery.run(raw, { signal }));
       if (isLeselangPreviewTransfer(raw)) return runInspection(externalSignal, ({ signal }) => previewTransfer.run(raw, { signal }));

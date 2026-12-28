@@ -23,7 +23,7 @@ const diagnosticLabels = {
 };
 
 export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating = () => false, sceneAuthorTools, getReferences, getAudioTracks, getAnimationClips, openAuthorSource,
-  propertyDraft, getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
+  propertyDraft, attachAssistant, currentDocument, getContext = () => ({}), setBusy = () => {}, applied = async () => {}, openSource = () => false } = {}) {
   const button = document.getElementById('worldBrowserBtn');
   if (!button) return { setAvailable() {} };
   const dialog = document.createElement('dialog');
@@ -111,7 +111,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
   function node(tag, text, className = '') {
     const element = document.createElement(tag); element.textContent = text; element.className = className; return element;
   }
-  let propertyView, savedField;
+  let propertyView, savedField, returnToAssistant = null;
   // This opportunity belongs to one confirmed publication in this open World.
   // Switching workspace, reloading the World or writing again retires it.
   function checkFieldAccess() {
@@ -237,8 +237,9 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
         tr.append(node('td', displayLabel), propertyValueCell(node, displayLabel, displayValue),
           node('td', `${binding.authorityRef.range.start}–${binding.authorityRef.range.end} (UTF-16)`));
         if (editable) {
-          const edit = node('button', t('修改属性'), 'doc-btn doc-btn-ghost'); edit.type = 'button'; edit.disabled = busy;
-          edit.setAttribute('aria-label', t('修改属性：{0}', displayLabel));
+          const pick = returnToAssistant && propertyDraft?.available() && !queued.length && !recoveryNeeded;
+          const edit = node('button', pick ? t('在助手中打开') : t('修改属性'), 'doc-btn doc-btn-ghost'); edit.type = 'button'; edit.disabled = busy;
+          edit.setAttribute('aria-label', pick ? t('在助手中打开「{0}」', displayLabel) : t('修改属性：{0}', displayLabel));
           edit.setAttribute('data-property-path', binding.propertyPath);
           edit.addEventListener('click', () => {
             if (busy || !canEdit() || !canDiscard()) return;
@@ -247,7 +248,10 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
               request: { command: 'property.set', mode: 'preview', worldId: projection.world.id, baseRevision: projection.world.revision,
                 objectId: object.id, objectRevision: object.revision, sourceRevision: binding.sourceRevision,
                 propertyPath: binding.propertyPath, value: field.value, actorRef: { kind: 'user', id: 'local-ui' } } };
+            returnToAssistant = null;
+            el('worldClose').textContent = t('返回编辑器');
             notice = ''; el('worldCommandStatus').textContent = ''; renderInspector(); updateDraftActions(); el('worldPropertyValue').focus();
+            if (pick) propertyView?.openAssistant?.();
           });
           tr.lastElementChild.append(edit);
         }
@@ -547,7 +551,8 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
   }
   function renderPropertyEditor(inspector) {
     const selected = draft, epoch = generation;
-    propertyView = mountPropertyEditor({ parent: inspector, node, draft, busy, port: propertyDraft,
+    propertyView = mountPropertyEditor({ parent: inspector, node, draft, busy, port: propertyDraft, attachAssistant,
+      objectName: projection.objects.find(item => item.id === selectedId)?.name,
       current: () => selected === draft && generation === epoch && dialog.open && !busy && !button.hidden,
       canSuggest: () => !draft.undoOf && !draft.retired && draft.workspace === getContext().workspace && canEdit() && !draft.pending && !queued.length && !recoveryNeeded && selectedId === selected.request.objectId,
       recheck: () => void runCommand('recheck'),
@@ -716,7 +721,10 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
   function render() {
     translatePage(dialog);
     el('worldStatus').textContent = busy ? t('正在处理世界…') : failed ? t('无法读取世界，请检查工程后重试。') : projection ? t('{0} 个对象 · {1} 个资源', projection.objects.length, projection.resources.length) : '';
-    el('worldCommandStatus').textContent = t(notice);
+    if (returnToAssistant && (creation || relationDraft || resourceDraft || queued.length || !canEdit())) returnToAssistant = null;
+    if (returnToAssistant) el('worldClose').textContent = t('返回助手');
+    el('worldCommandStatus').textContent = returnToAssistant && !busy && !failed && !notice
+      ? t('选择对象后，在要修改的属性旁点“在助手中打开”。') : t(notice);
     el('worldName').textContent = projection?.world.name || '';
     el('worldRefresh').disabled = busy;
     el('worldClose').disabled = busy;
@@ -747,6 +755,11 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
     const payload = await loadProjection();
     if (!payload) return;
     savedField = null; projection = payload; failed = false;
+    if (returnToAssistant) {
+      const path = currentDocument?.();
+      const object = path && projection.objects.find(item => item.documentRefs?.[0]?.sourcePath === path);
+      if (object) selectedId = object.id;
+    }
     if (!projection.objects.some(object => object.id === selectedId)) selectedId = projection.objects[0]?.id || '';
   }
   async function refresh() {
@@ -779,7 +792,17 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
     void refresh();
     return true;
   }
-  button.addEventListener('click', openWorld);
+  button.addEventListener('click', () => { returnToAssistant = null; openWorld(); });
+  const canChooseAssistantField = () => Boolean(attachAssistant && propertyDraft?.available() && canEdit()
+    && !button.hidden && !button.disabled && !busy && !dialog.open && !hasPendingEdits() && !isIndexUpdating());
+  function chooseAssistantField(back) {
+    if (typeof back !== 'function' || !canChooseAssistantField()) return false;
+    returnToAssistant = back;
+    el('worldSearch').value = '';
+    if (!openWorld()) { returnToAssistant = null; return false; }
+    el('worldSearch').focus();
+    return true;
+  }
   // Navigation only. The fresh World read decides whether to offer recovery.
   const canReviewRecovery = () => recoverySupported && !busy && !getContext().busy && isProjectReady() && !isIndexUpdating()
     && !button.hidden && !button.disabled && !dialog.open;
@@ -798,7 +821,13 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
       sourcePath: [root, type.directory, 'new-object.md'].filter(Boolean).join('/'), content: '', actorRef: { kind: 'user', id: 'local-ui' } } };
     render(); el('worldCreatePath').focus();
   });
-  const close = () => { if (!busy && canDiscard(true)) { draft = null; creation = null; relationDraft = null; resourceDraft = null; queued = []; batchPreview = null; render(); dialog.close(); } };
+  function close() {
+    if (busy || !canDiscard(true)) return;
+    const back = returnToAssistant;
+    returnToAssistant = null;
+    draft = null; creation = null; relationDraft = null; resourceDraft = null; queued = []; batchPreview = null;
+    render(); dialog.close(); back?.();
+  }
   el('worldClose').addEventListener('click', close);
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('keydown', event => {
@@ -809,7 +838,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
       && (event.target.id === 'worldPropertyUndo' || event.target.closest?.('.world-property-editor'))) event.preventDefault();
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') event.preventDefault();
   });
-  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; savedField = null; clearPropertyView(); objectActions.clear(); } });
+  dialog.addEventListener('close', () => { if (!dialog.open) { generation++; busy = false; returnToAssistant = null; savedField = null; clearPropertyView(); objectActions.clear(); } });
   el('worldSearch').maxLength = 200;
   el('worldSearch').addEventListener('input', renderList);
   el('worldShowSelected').addEventListener('click', () => {
@@ -827,7 +856,7 @@ export function setupWorldBrowser({ isProjectReady = () => true, isIndexUpdating
     else matches[0].click();
   });
   onLanguageChange(() => { refreshEntry(); if (dialog.open) render(); });
-  return { refreshEntry, recoveryReview, setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
+  return { refreshEntry, recoveryReview, chooseAssistantField, canChooseAssistantField, setDocumentExport: objectActions.setDocumentExport, setBuildReview: objectActions.setBuildReview,
     setSceneAuthoring(rows) { sceneOffers = rows; },
     setAvailable(available, commands = []) {
       // Host capabilities can arrive before the first project index. Wait

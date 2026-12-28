@@ -26,6 +26,7 @@ async function requestModel(card, { signal, onProgress }) {
     return { finish: 'complete', text: source };
   }
   if (goal === 'Incomplete') return stream(source, false);
+  if (goal === 'Truncated') return { finish: 'incomplete', usage: { inputTokens: 92, outputTokens: 16 } };
   if (goal === 'Set 159') return stream(source, true);
   if (goal !== 'Add 25') throw Error('Unexpected test goal');
   onProgress('receiving');
@@ -35,4 +36,4 @@ async function requestModel(card, { signal, onProgress }) {
   return stream('fn main() = studio.draft.observe()', true);
 }
 
-initApp({ requestModel });
+initApp({ requestModel, modelLabel: 'Studio · Offline fixture' });

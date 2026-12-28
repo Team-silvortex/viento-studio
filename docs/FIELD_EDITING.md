@@ -4,6 +4,20 @@
 
 The field table edits existing values in the same draft used by source and section modes. Desktop, browser and Android preview support field editing; media selection remains desktop/browser-only.
 
+## Fill selected fields with the assistant
+
+In Studio 0.4.4, open **Fields → Fill with assistant** in an editable document. Choose up to eight scalar fields by group or name. Compare **Draft** and **Suggestion** before accepting. Existing edits outside the batch stay in place. **Undo last fill** restores changed rows until you edit one of them, accept another batch, save or leave Fields. The normal **Save** control publishes the document.
+
+The [template guide](LESE_HARNESS.md#fill-a-template-with-lese) includes a local rule that joins two fields without sending their values to a model. The [outline, character and film check](test-results/lese-harness/workload.md) shows the same controls on three templates. Use the ordinary editor for media, long text and individual corrections.
+
+## Edit section text
+
+When a Markdown or text template has headings and no recognized scalar fields, **Fields** shows **Section text**. Choose a blank section or one with a single line, such as the theme of an outline. Type directly or select **Fill with assistant**. A page with a single top-level title offers one **Body** row. The title stays in the source.
+
+The editor uses literal headings from the document parser. It skips parent headings, multiple paragraphs, multi-line dialogue, lists, tables, media and fenced code. Use **Source** or **Blocks** for those parts. The next time you open Fields, a section that has grown into a multi-line passage stays in the document and leaves the short-text table.
+
+To make your own template, put each short entry under its own heading, for example `## Setting` followed by a blank line, then `## Stakes`. Repeated headings have individual source positions. If you also define scalar fields, the table uses those fields. Section text stays out of World metadata.
+
 ## Use the table
 
 1. Open a document, enter editing, and choose Field editing. New documents may enter it after loading a template.

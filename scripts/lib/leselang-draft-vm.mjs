@@ -7,7 +7,7 @@ import { checkSignal, freeze } from './leselang-execution.mjs';
 
 const rejected = () => leselangError('leselang_draft_unverified', 'The draft did not return one verified receipt.', 422);
 
-export async function runLeseDraft({ runtime, timeoutMs, operations, decide, source, allowed }, { signal, adopt }) {
+export async function runLeseDraft({ runtime, timeoutMs, operations, decide, source, allowed, inputs = {} }, { signal, adopt }) {
   let intent, proof, attempted = false;
   const granted = () => !signal.aborted && allowed() === true;
   const registry = createOperationRegistry(operations.map(schema => ({
@@ -24,7 +24,7 @@ export async function runLeseDraft({ runtime, timeoutMs, operations, decide, sou
       });
     },
   })));
-  const plan = freeze({ summary: 'Check one isolated Studio draft', source, arguments: {}, inputMode: 'named_strings' });
+  const plan = freeze({ summary: 'Check one isolated Studio draft', source, arguments: inputs, inputMode: 'named_strings' });
   const grants = [...new Set(operations.map(schema => schema.capability))];
   const matches = report => Boolean(intent && proof && report?.profile === LESELANG_PROFILE && report.effects === 1
     && report.result?.type === 'string' && report.result.value === proof);

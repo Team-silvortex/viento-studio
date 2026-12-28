@@ -102,13 +102,26 @@ try {
   await call('Emulation.clearDeviceMetricsOverride');
   const assembly = await select(assemblyId, assemblyPath, 'project');
   const previous = await open(assembly);
-  await capture('assembly-review.png'); await back();
+  await capture('assembly-review.png');
   assert.deepEqual(await authors(), report.before);
   report.checks.push('Assembly review kept the assembly ID, separate from its audio entry scene and the previous target.');
-  await ready(review);
   await fs.appendFile(path.join(author, scenePath), '\n');
   const changed = await authors();
   assert.notEqual(changed[scenePath], report.before[scenePath]);
+  await evaluate("document.querySelector('#projectBuildReviewContinue').focus()");
+  await click('#projectBuildReviewContinue');
+  await ready('#projectBuildError');
+  assert.match(await evaluate("document.querySelector('#projectBuildError').textContent"), /已变化/);
+  assert.equal(await evaluate("document.querySelector('#projectBuildStatus').textContent"), '');
+  assert.equal(await evaluate('document.activeElement.id'), 'projectBuildClose');
+  for (const id of ['projectBuildReviewContinue', 'projectBuildPlanSummary', 'projectBuildReviewEntry']) {
+    assert.equal(await evaluate("document.getElementById('" + id + "').checkVisibility()"), false);
+  }
+  assert.equal((await state()).job.id, previous.id);
+  assert.equal(posts().length, 2);
+  await capture('expired-assembly.png'); await back();
+  report.checks.push('Continuing after a member edit retired the assembly plan, entry and handoff without posting a task.');
+  await ready(review);
   await open(assembly, 409);
   await ready('#projectBuildError');
   report.staleMessage = await evaluate("document.querySelector('#projectBuildError').textContent");

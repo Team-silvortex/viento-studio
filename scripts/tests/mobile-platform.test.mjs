@@ -70,6 +70,11 @@ test('mobile platform uses native private storage for create / parse / field edi
   assert.equal(index.workspace.paths.documents, 'documents');
   const fields = (await json('/api/doc/fields', { content: original, sourcePath })).body;
   assert.deepEqual(fields, createDocumentFieldDraft(original, sourcePath, { documentType: 'character', parserProfile: 'structured' }));
+  const outline = { sourcePath, content: '# A\r\n## Opening\r\n' };
+  assert.deepEqual((await json('/api/doc/fields', outline)).body.fields, []);
+  const projected = (await json('/api/doc/fields', { ...outline, includeSections: true })).body;
+  assert.equal(projected.layout, 'sections');
+  assert.equal(serializeFieldDraft(outline.content, projected, ['Night']), '# A\r\n## Opening\r\n\r\nNight\r\n');
   const entry = fields.fields.find((field) => field.key === '生命');
   assert.ok(entry);
   const changed = serializeFieldDraft(original, fields, fields.fields.map((field) => field === entry ? '175' : field.value));

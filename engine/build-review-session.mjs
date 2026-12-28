@@ -1,7 +1,7 @@
 import { createBuildReviewRequest } from './object-actions.mjs';
 import { captureBuildDiagnostic } from './build-diagnostic.mjs';
 import { captureDiagnosticBaseline, compareDiagnosticBaselines } from './build-diagnostic-changes.mjs';
-import { matchesBuildReview } from './build-review.mjs';
+import { matchesBuildReview, matchesReviewedResult } from './build-review.mjs';
 import { canonicalJson } from './canonical-json.mjs';
 
 // A saved edit is a hint for the next comparison, never a build parameter.
@@ -19,6 +19,19 @@ function repairIndex(job, previousJobId, repaired) {
 export function createBuildReviewSession({ captureFilters }) {
   let active = null, baseline = null, changes = null, transfer = null, completion = null;
 
+  // Only a forced catalog read carries a selection verdict. A later cached
+  // poll cannot undo a rejection, even after closing the review. A new task
+  // may legitimately produce the same snapshot.
+  const retiredPlans = new Set();
+  const isRetired = id => retiredPlans.has(id);
+  function retirePlan(id) {
+    if (id) retiredPlans.add(id);
+  }
+  function checkSelection(status) {
+    const job = status?.job;
+    if (status?.selectionCurrent === false && job?.kind === 'plan' && job.selection) retirePlan(job.id);
+  }
+
   function start({ receipt, title, path, isCurrent, leave, focus, fromSource = false,
     backendId, previousJobId, repaired, onReviewed }, { blocked, status }) {
     if (blocked || active || backendId && status?.backend && backendId !== status.backend.id || !isCurrent()) return null;
@@ -27,22 +40,29 @@ export function createBuildReviewSession({ captureFilters }) {
     transfer = filters ? { filters, repairedIndex: repairIndex(status?.job, previousJobId, repaired), interacted: false } : null;
     completion = fromSource ? onReviewed : null;
     changes = null;
-    active = Object.freeze({ body, kind: receipt.targetKind, title, path, isCurrent, leave, focus, fromSource, backendId, previousJobId, jobId: '' });
+    const prior = status?.job;
+    const sameSelection = prior?.kind === 'plan' && prior.sceneId === body.targetId && prior.selection
+      && canonicalJson(prior.selection) === canonicalJson(body.selection);
+    active = Object.freeze({ body, kind: receipt.targetKind, title, path, isCurrent, leave, focus, fromSource,
+      backendId, previousJobId, priorTaskId: prior?.id, priorSelectionId: sameSelection ? prior.id : '', jobId: '' });
     return body;
   }
 
   // A verified report return reuses the existing filters and baseline.
   // It has no submission and no pending source completion.
   function resume(report) {
-    if (active || !report.isCurrent() || report.jobId !== baseline?.jobId) return false;
+    if (active || isRetired(report.jobId) || !report.isCurrent() || report.jobId !== baseline?.jobId) return false;
     active = Object.freeze({ ...report, fromSource: true, resumedReport: true });
     return true;
   }
 
-  function accept(status, visible) {
+  function accept(status, visible, handoff) {
+    checkSelection(status);
     if (!active) return;
     if (!visible || !active.isCurrent() || active.backendId && active.backendId !== status.backend?.id
-      || !matchesBuildReview(active, status)) {
+      || !(handoff && !isRetired(active.jobId)
+        ? matchesReviewedResult(active, handoff, status) : matchesBuildReview(active, status))
+      || !active.jobId && (status.job.id === active.priorTaskId || status.job.id === active.previousJobId)) {
       throw Object.assign(new Error('Review target or task changed.'), { errorCode: 'build_review_replaced' });
     }
     if (!active.jobId) active = Object.freeze({ ...active, jobId: status.job.id, backend: status.backend });
@@ -54,7 +74,7 @@ export function createBuildReviewSession({ captureFilters }) {
   }
 
   function canContinue({ job, targetId, planJob, snapshotId }) {
-    return owns(job) && job.status === 'succeeded' && targetId === active.body.targetId
+    return owns(job) && !isRetired(job.id) && job.status === 'succeeded' && targetId === active.body.targetId
       && job.id === planJob && Boolean(snapshotId) && job.plan?.snapshotId === snapshotId;
   }
 
@@ -65,6 +85,11 @@ export function createBuildReviewSession({ captureFilters }) {
   function observe(job, backendId, invalidated) {
     if (job?.kind !== 'plan' || job.backendId !== backendId || invalidated) { resetHistory(); return; }
     if (job.status === 'running') { changes = null; return; }
+    if (isRetired(job.id)) {
+      resetHistory();
+      complete(job.id);
+      return;
+    }
     if (job.id === baseline?.jobId) return;
     const previous = baseline;
     baseline = captureDiagnosticBaseline(job);
@@ -73,12 +98,16 @@ export function createBuildReviewSession({ captureFilters }) {
     const delta = consecutive && compareDiagnosticBaselines(previous, baseline);
     changes = delta ? { ...delta, previousRows: previous.rows }
       : active?.fromSource || consecutive ? { unavailable: true } : null;
+    complete(job.id, baseline?.rows.length);
+  }
+
+  function complete(jobId, count) {
     // Cancelled, timed-out and incomplete plans have no comparable baseline.
     // Retire the callback before notifying so even a reentrant refresh is safe.
-    if (completion && active?.jobId === job.id) {
+    if (completion && active?.jobId === jobId) {
       const notify = completion;
       completion = null;
-      notify(job.id, baseline?.rows.length);
+      notify(jobId, count);
     }
   }
 
@@ -95,6 +124,7 @@ export function createBuildReviewSession({ captureFilters }) {
 
   return Object.freeze({
     start, resume, accept, owns, canContinue, observe, resetHistory, takeTransfer, end,
+    retirePlan, isRetired, checkSelection,
     interact() { if (transfer?.repairedIndex !== undefined) transfer.interacted = true; },
     get active() { return active; },
     get changes() { return changes; },

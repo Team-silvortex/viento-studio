@@ -1,3 +1,5 @@
+import { captureWorkloadCommand } from './leselang-workload.mjs';
+import { captureAssistantCommand } from './leselang-assistant.mjs';
 import { canonicalizeSourcePath } from './editor-workspace.mjs';
 
 function restrictedDirectory(has, key, code, read) {
@@ -33,6 +35,33 @@ export function sceneDraftPorts(scene, preview) {
       applyCompositionDefinitionsDraft: scene.applySceneCompositionDefinitionsDraft,
     },
   };
+}
+
+// A text-only visit can run alongside unsaved author work. It receives a
+// project generation, never the document path, draft, or ordinary control port.
+function discussionOnly(control) {
+  const { getDiscussionContext: getContext, request } = control;
+  return Object.freeze({ getContext, request({ action, ...body }, options) {
+    const context = getContext();
+    if (action !== 'run' || context.available !== true || context.busy) {
+      throw Object.assign(new Error('Discussion is unavailable.'), { errorCode: 'leselang_reply_forbidden' });
+    }
+    return request({ action, ...captureAssistantCommand(body) }, options);
+  } });
+}
+
+// A field draft can be dirty or newly created. Only this isolated inspection
+// may use that state. Keep the normal console and saved World guards intact.
+function workloadOnly(control) {
+  const { getWorkloadContext: getContext, captureWorkload: capture, request } = control;
+  return Object.freeze({ getContext, capture, request({ action, ...body }, options) {
+    const context = getContext();
+    if (action !== 'run' || context.available !== true || !context.editable || context.busy
+      || body.localInputs === true && context.localInputs !== true) {
+      throw Object.assign(new Error('Template draft is unavailable.'), { errorCode: 'leselang_workload_forbidden' });
+    }
+    return request({ action, ...captureWorkloadCommand(body) }, options);
+  } });
 }
 
 // Bind the editor's live capabilities to the named Studio modules. Each
@@ -75,7 +104,11 @@ export function createEditorModulePorts({
     world: { ...authors, ...world, setBusy: busy('world') },
     leselang: {
       getContext: control.getContext, setBusy: control.setBusy, applied: world.applied,
+      ...(control.getWorkloadContext && control.captureWorkload ? { workload: workloadOnly(control) } : {}),
+      ...(control.getDiscussionContext ? { discussion: discussionOnly(control) } : {}),
       ...(control.requestModel === undefined ? {} : { requestModel: control.requestModel }),
+      ...(control.modelCatalog ? { modelCatalog: control.modelCatalog } : {}),
+      ...(control.modelLabel === undefined ? {} : { modelLabel: control.modelLabel }),
       request(payload, options) {
         const context = control.getContext();
         if (!context.available || context.busy || context.dirty || context.creating || payload?.action === 'apply' && !context.editable) {

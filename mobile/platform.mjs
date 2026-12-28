@@ -116,7 +116,7 @@ export function createMobilePlatform({ invoke, workspaceId }) {
         if (typeof body.content !== 'string' || typeof body.sourcePath !== 'string') return json({ ok: false, error: 'bad path' }, 400);
         const record = documents.find((record) => record.sourcePath === canonical(body.sourcePath));
         const descriptor = model.resolveDocumentDefinition(manifest, canonical(body.sourcePath), record || (body.documentType ? { documentType: body.documentType } : {}));
-        return json(createDocumentFieldDraft(body.content, body.sourcePath, descriptor));
+        return json(createDocumentFieldDraft(body.content, body.sourcePath, descriptor, { includeSections: body.includeSections }));
       }
       if (method === 'GET' && pathname === API_PATHS.PROJECT) return json({ project: model.projectDefinition(manifest) });
       return json({ ok: false, error: '当前移动端预览版尚不支持此操作' }, 501);

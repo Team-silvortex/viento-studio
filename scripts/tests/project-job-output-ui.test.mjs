@@ -151,13 +151,17 @@ async function panel({ initial = job(), hold, statusError } = {}) {
 }
 
 test('integrated compact panel reads visible behavior events and formats logs only after details open', async () => {
-  const h = await panel(); assert.ok(h.calls[0].url.endsWith('?raw=0')); assert.equal(h.outputs().length, 1);
+  const h = await panel();
+  assert.equal(h.calls[0].url, PROJECT_BUILD_API_PATH + '?raw=0&refresh=1');
+  assert.equal(h.outputs().length, 1);
   assert.equal(h.element('projectBuildBehaviorEventList').children.length, 1); assert.ok(!h.element('projectBuildLogs').textContent.includes('private log'));
   assert.equal(h.element('projectBuildLogRetention').hidden, false); assert.match(h.element('projectBuildLogRetention').textContent, /UTF-16/);
   const pre = h.element('projectBuildLogs'), details = h.element('projectBuildRaw'); details.open = true; details.dispatch('toggle'); await flushDialogs();
   assert.equal(h.outputs().length, 2); assert.ok(pre.textContent.includes('private log 😀')); assert.ok(pre.textContent.includes('<script>literal</script>')); assert.equal(pre.children.length, 0);
   pre.focus(); pre.scrollTop = 50; const rows = h.element('projectBuildBehaviorEventList').children.slice();
-  h.element('projectBuildRefresh').click(); await flushDialogs(); assert.equal(h.outputs().length, 2); assert.equal(h.document.activeElement, pre); assert.equal(pre.scrollTop, 50);
+  h.element('projectBuildRefresh').click(); await flushDialogs();
+  assert.equal(h.calls.at(-1).url, PROJECT_BUILD_API_PATH + '?raw=0&refresh=1');
+  assert.equal(h.outputs().length, 2); assert.equal(h.document.activeElement, pre); assert.equal(pre.scrollTop, 50);
   assert.equal(h.element('projectBuildRaw'), details); assert.equal(h.element('projectBuildLogs'), pre); assert.deepEqual(h.element('projectBuildBehaviorEventList').children, rows);
   for (const locale of ['en', 'ja']) { h.language(locale); assert.equal(h.document.activeElement, pre); assert.equal(h.element('projectBuildRaw').open, true); }
 });
@@ -169,11 +173,13 @@ test('integrated preview tab and closed dialog stop output reads while main stat
   h.element('projectBuildTabBuild').click(); await flushDialogs(); assert.equal(held.length, 2); h.element('projectBuildClose').click(); await flushDialogs(); assert.equal(held[1].options.signal.aborted, true);
   held[1].pending.resolve(captureProjectJobOutput(full, held[1].input)); await flushDialogs(); assert.equal(h.element('projectBuildLogs').textContent, '');
   assert.ok(h.timers.size, 'existing running status poll is preserved'); const [timer, callback] = [...h.timers][0]; h.timers.delete(timer); callback(); await flushDialogs();
-  assert.equal(held.length, 2); assert.ok(h.calls.at(-1).url.endsWith('?raw=0'));
+  assert.equal(held.length, 2); assert.equal(h.calls.at(-1).url, PROJECT_BUILD_API_PATH + '?raw=0');
 });
 
 test('compact status errors are not retried as a full-raw request', async () => {
-  const h = await panel({ statusError: true }); assert.equal(h.calls.length, 1); assert.ok(h.calls[0].url.endsWith('?raw=0')); assert.equal(h.outputs().length, 0);
+  const h = await panel({ statusError: true }); assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0].url, PROJECT_BUILD_API_PATH + '?raw=0&refresh=1');
+  assert.equal(h.outputs().length, 0);
   assert.equal(h.element('projectBuildError').hidden, false);
 });
 

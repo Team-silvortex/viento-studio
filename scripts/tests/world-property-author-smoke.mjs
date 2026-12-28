@@ -20,6 +20,7 @@ const hashes = () => browserSourceHashes('control', [
   'scripts/tests/world-property-author-smoke.mjs', 'scripts/tests/helpers/editor-browser.mjs',
   'scripts/tests/helpers/leselang-property-fixture.mjs', 'scripts/tests/fixtures/predecessor/v3.json',
   'scripts/tests/helpers/world-build-browser.mjs', 'scripts/tests/helpers/world-behavior-create-fixture.mjs',
+  'web/modules/leselang-suggestion-feedback.js', 'engine/leselang-assistant-input.mjs',
   'web/app.js', 'web/modules/app-world-browser.js', 'web/modules/world-property-editor.js',
   'web/modules/world-property-comparison.js', 'web/modules/world-property-suggestion.js', 'web/modules/app-studio-assembly.js',
   'engine/leselang-property-harness.mjs', 'engine/leselang-property-port.mjs', 'engine/leselang-harness.mjs',

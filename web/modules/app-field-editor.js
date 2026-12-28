@@ -1,9 +1,10 @@
 import { t } from '../i18n/index.js';
 import { fieldValueValid, serializeFieldDraft } from './app-field-draft.js';
 
-export function createFieldEditor({ document, element, changed, translate = t }) {
+export function createFieldEditor({ document, element, changed, assistant, translate = t }) {
   const t = translate;
   let source = '', model = null, rows = [], groups = [], busy = false, composing = false;
+  let revision = 0, undo = null;
   const make = (tag, className = '', text = '') => {
     const node = document.createElement(tag); node.className = className; node.textContent = text; return node;
   };
@@ -14,6 +15,11 @@ export function createFieldEditor({ document, element, changed, translate = t })
   const filterText = make('span'); filterLabel.appendChild(onlyChanged); filterLabel.appendChild(filterText);
   const count = make('span', 'doc-field-count'); count.setAttribute('aria-live', 'polite');
   toolbar.appendChild(search); toolbar.appendChild(filterLabel); toolbar.appendChild(count);
+  const fill = make('button', 'doc-btn doc-field-fill'), revert = make('button', 'doc-btn doc-btn-ghost doc-field-revert');
+  fill.type = revert.type = 'button';
+  fill.id = 'docFieldFill'; revert.id = 'docFieldRevert';
+  fill.hidden = revert.hidden = true;
+  if (assistant) { toolbar.appendChild(fill); toolbar.appendChild(revert); }
   const hint = make('p', 'doc-field-hint'), list = make('div', 'doc-field-groups'), empty = make('p', 'doc-field-empty');
   element.replaceChildren(toolbar, hint, list, empty);
   const values = () => rows.map(row => row.input.value);
@@ -43,10 +49,15 @@ export function createFieldEditor({ document, element, changed, translate = t })
   }
   function refreshLanguage() {
     search.placeholder = t('筛选字段名或值'); search.setAttribute('aria-label', t('筛选字段名或值'));
+    fill.textContent = t('用助手填写');
+    revert.textContent = t('撤销本批填写');
     filterText.textContent = t('只看已修改');
-    hint.textContent = t('直接修改右侧的值，保存后生效。未列出的正文保持原样。')
-      + (model?.omitted ? ' ' + t('复杂引用、空值与空集合请在源码中编辑。') : '');
-    for (const group of groups) group.title.textContent = group.name || t('字段');
+    const sections = model?.layout === 'sections';
+    hint.textContent = sections
+      ? t('这里列出空章节和单行正文。标题保持原样。多行内容请在源码或分段模式中编辑。')
+      : t('直接修改右侧的值，保存后生效。未列出的正文保持原样。')
+        + (model?.omitted ? ' ' + t('复杂引用、空值与空集合请在源码中编辑。') : '');
+    for (const group of groups) group.title.textContent = group.name || (sections ? t('章节正文') : t('字段'));
     for (const row of rows) {
       row.kind.textContent = t({ string: '文本', number: '数值', boolean: '开关' }[row.field.kind]);
       row.reset.textContent = t('恢复'); row.reset.title = t('恢复此字段的原值');
@@ -57,6 +68,8 @@ export function createFieldEditor({ document, element, changed, translate = t })
     filter();
   }
   function load(nextSource, nextModel) {
+    revision++;
+    undo = null;
     source = nextSource; model = nextModel; rows = []; groups = []; composing = false;
     search.value = ''; onlyChanged.checked = false; list.replaceChildren();
     const byName = new Map();
@@ -83,14 +96,69 @@ export function createFieldEditor({ document, element, changed, translate = t })
       const error = make('span', 'doc-field-error'); error.id = `docFieldError-${index}`; error.setAttribute('aria-live', 'polite');
       cell.appendChild(input); cell.appendChild(reset); cell.appendChild(error); node.appendChild(label); node.appendChild(cell); group.table.appendChild(node);
       const row = { field, node, input, kind, reset, error, baseline: field.value }; rows.push(row); group.rows.push(row);
-      const update = () => { refreshRow(row); changed(); };
+      const update = () => {
+        revision++;
+        if (undo?.some(entry => entry.index === index && entry.after !== input.value)) forgetUndo();
+        refreshRow(row);
+        changed();
+      };
       input.addEventListener('input', update); input.addEventListener('change', () => { update(); filter(); });
       reset.addEventListener('click', () => { if (busy) return; input.value = row.baseline; update(); filter(); (node.hidden ? search : input).focus(); });
     });
     refreshLanguage(); setBusy(busy);
   }
+  function forgetUndo() { undo = null; revert.hidden = true; }
+  function reveal(indices) {
+    search.value = ''; onlyChanged.checked = false;
+    const touched = new Set(indices.map(i => rows[i]));
+    for (const row of touched) refreshRow(row);
+    for (const group of groups) if (group.rows.some(row => touched.has(row))) group.node.open = true;
+    filter();
+  }
+  function capture() {
+    if (busy || !model || !validate()) return null;
+    const start = revision, before = values();
+    const current = () => !busy && revision === start && rows.every((row, i) => row.input.value === before[i]);
+    function adopt({ changes, candidate }) {
+      if (!current()) return false;
+      const edits = changes.filter(({ index, value }) => value !== before[index]);
+      if (!edits.length || edits.some(({ index, value }) => !rows[index] || !fieldValueValid(rows[index].field, value))) return false;
+      for (const { index, value } of edits) rows[index].input.value = value;
+      // A select or textarea can normalize an assignment. Never acknowledge a
+      // partial batch or a different draft than the one the author reviewed.
+      if (serializeFieldDraft(source, model, values()) !== candidate) {
+        for (const { index } of edits) rows[index].input.value = before[index];
+        return false;
+      }
+      revision++;
+      undo = edits.map(({ index, value }) => ({ index, before: before[index], after: value }));
+      revert.hidden = false;
+      reveal(edits.map(edit => edit.index));
+      changed();
+      return true;
+    }
+    function focus() { if (undo) rows[undo[0].index].input.focus(); }
+    return { source, model, values: before, current, adopt, focus };
+  }
+  fill.addEventListener('click', () => {
+    if (!busy && !fill.hidden && assistant?.available()) assistant.open(fill);
+  });
+  revert.addEventListener('click', () => {
+    if (busy || !undo) return;
+    if (undo.some(({ index, after }) => rows[index].input.value !== after)) { forgetUndo(); return; }
+    const indices = undo.map(item => item.index);
+    for (const { index, before } of undo) rows[index].input.value = before;
+    revision++;
+    forgetUndo();
+    reveal(indices);
+    changed();
+    rows[indices[0]].input.focus();
+  });
   function setBusy(value) {
     busy = value;
+    fill.hidden = !assistant?.available() || !rows.length;
+    revert.hidden = !undo;
+    fill.disabled = revert.disabled = busy;
     for (const row of rows) {
       row.input.readOnly = busy; row.input.disabled = busy && row.field.kind === 'boolean'; refreshRow(row);
     }
@@ -106,11 +174,11 @@ export function createFieldEditor({ document, element, changed, translate = t })
   search.addEventListener('compositionend', () => { composing = false; filter(); });
   search.addEventListener('input', event => { if (!composing && !event.isComposing) filter(); });
   onlyChanged.addEventListener('change', filter);
-  return { load, setBusy, validate, refreshLanguage,
+  return { load, setBusy, validate, refreshLanguage, capture,
     focus: () => { (rows[0]?.input || search).focus(); },
     refreshValues: () => { rows.forEach(refreshRow); },
     content: () => model ? serializeFieldDraft(source, model, values()) : source,
-    commit: () => { rows.forEach(row => { row.baseline = row.input.value; refreshRow(row); }); filter(); },
+    commit: () => { revision++; forgetUndo(); rows.forEach(row => { row.baseline = row.input.value; refreshRow(row); }); filter(); },
     textInputs: () => rows.filter(row => row.field.kind === 'string').map(row => row.input),
     isMediaReference: input => rows.find(row => row.input === input)?.field.mediaReference || false,
   };

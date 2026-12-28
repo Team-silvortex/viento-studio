@@ -57,7 +57,7 @@ export function changeMember(draft, catalog, action, id) {
   if (action === 'add') {
     if (index >= 0 || sceneIds.length >= PROJECT_ASSEMBLY_MAX_SCENES || !catalog.scenes.some(scene => scene.id === id)) return null;
     sceneIds.push(id);
-    if (!entrySceneId) entrySceneId = id;
+    if (sceneIds.length === 1) entrySceneId = id;
   } else if (index < 0) return null;
   else if (action === 'remove') {
     sceneIds.splice(index, 1);

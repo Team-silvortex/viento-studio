@@ -26,6 +26,7 @@ import { createEditorSourceView } from '../../web/modules/app-editor-source.js';
 import { createEditorReads } from '../../engine/editor-reads.mjs';
 import { createEditorView } from '../../web/modules/app-editor-view.js';
 import { editorViewState } from '../../engine/editor-view.mjs';
+import { assistantModelOptions } from '../../engine/assistant-models.mjs';
 import { createProjectLifecycle } from '../../engine/editor-lifecycle.mjs';
 import { createEditorModulePorts, sceneDraftPorts } from '../../engine/editor-module-ports.mjs';
 import { bindEditorEvents } from '../../web/modules/app-editor-events.js';
@@ -154,7 +155,7 @@ export async function editorHarness(overrides = {}) {
   };
   const context = vm.createContext({
     createEditorInputMap, createEditorSource, cacheEditorSource, forgetEditorSource, createEditorSourceView,
-    ...editorWorkspace, ...editorSession, ...editorSave, createEditorPreview, createEditorFeedback, createEditorModulePorts, bindEditorEvents, createProjectLifecycle, createEditorView, editorViewState, createEditorSourcePorts, createEditorReads,
+    ...editorWorkspace, ...editorSession, ...editorSave, createEditorPreview, createEditorFeedback, createEditorModulePorts, bindEditorEvents, assistantModelOptions, createProjectLifecycle, createEditorView, editorViewState, createEditorSourcePorts, createEditorReads,
     URL, Set, Map, console, crypto: webcrypto, TextEncoder, createSourceNavigator, createEditorNavigationSession, createEditorNavigationView, setTimeout, clearTimeout, setInterval, clearInterval, document, AbortController,
     location: { href: 'http://127.0.0.1/web/?mode=edit', search: '?mode=edit' },
     history: { replaceState() {} },

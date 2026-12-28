@@ -9,6 +9,9 @@ const copy = value => JSON.parse(JSON.stringify(value));
 function offers(payload, sceneTools) {
   const result = {
     leselangControl: payload?.leselangControl === true,
+    ...(payload?.leselangWorkloadInputs === true ? { leselangWorkloadInputs: true } : {}),
+    ...(payload?.leselangWorkload === true ? { leselangWorkload: true } : {}),
+    ...(payload?.leselangAssistant === true ? { leselangAssistant: true } : {}),
     ...(payload?.leselangPropertyDraft === true ? { leselangPropertyDraft: true } : {}),
     semanticProjection: payload?.semanticProjection === true,
     semanticCommands: Array.isArray(payload?.semanticCommands) ? payload.semanticCommands.filter(command => typeof command === 'string') : [],
@@ -42,6 +45,9 @@ export function createStudioComposition({ features = {}, implementations = [], c
   let host = offers(null, false);
   const leselangAvailable = () => active('leselang') && host.leselangControl;
 
+  const discussionAvailable = () => leselangAvailable() && host.leselangAssistant === true;
+  const workloadAvailable = () => discussionAvailable() && host.leselangWorkload === true;
+  const workloadInputsAvailable = () => workloadAvailable() && host.leselangWorkloadInputs === true;
   const propertyDraftAvailable = () => leselangAvailable() && host.leselangPropertyDraft === true
     && host.semanticProjection && host.semanticCommands.includes('property.set');
 
@@ -79,5 +85,5 @@ export function createStudioComposition({ features = {}, implementations = [], c
       initializedModules: initialized.map(name => STUDIO_MODULE_IDS[name]), plan, hostCapabilities: host });
   }
 
-  return Object.freeze({ active, leselangAvailable, propertyDraftAvailable, availability, updateProject, updateCapabilities, snapshot });
+  return Object.freeze({ active, leselangAvailable, discussionAvailable, workloadAvailable, workloadInputsAvailable, propertyDraftAvailable, availability, updateProject, updateCapabilities, snapshot });
 }

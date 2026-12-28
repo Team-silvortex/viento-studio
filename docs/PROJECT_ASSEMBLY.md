@@ -24,9 +24,13 @@ Source/session/selection changes invalidate old selections. A scene disappearing
 4. Check and build the saved assembly. One generated project includes every member and begins at the chosen entry.
 5. Review assembly provenance, member revisions, resources, and generated inventory in backend project details before [delivering it](BACKEND_PROJECTS.md#交付生成工程).
 
-Load another saved assembly or create a separate one from the same editor. Multiple assemblies may reference the same scene. Removing membership does not delete source; member order does not imply navigation.
+The first scene added to an empty assembly becomes its entry. Removing that entry while other members remain clears the selection. Choose a new entry explicitly, even if you add another scene. The available scene list advances after each addition.
 
-Source, metadata, or member changes after review reject the old save while preserving inputs. Reload and review again. Creation cannot overwrite a target path. If communication leaves the save outcome unknown, reread and compare path, stable identity, source, and revisions before retrying; do not automatically repeat an unconfirmed write.
+Multiple assemblies can reference the same scene. Removing a member leaves its source intact. Choosing **New assembly** clears the previous document selection.
+
+Changes to the source, metadata or members can invalidate a review. Studio checks the visible fields and editor state again before sending the save request. It keeps the draft if the review expires. Reload the project if needed and review again. Creation cannot overwrite an existing path.
+
+If a save reply goes missing, use **Reload project** to check the registered document and its exact contents before trying another save. If Studio confirms the save but cannot refresh the build list, refresh the build status. The assembly is already saved.
 
 <a id="作者数据与依赖"></a>
 ## Author data and dependencies
@@ -54,7 +58,7 @@ Limits: 32 KiB source, a title of 1–160 UTF-16 units, and 1–32 distinct lowe
 ## Project keyboard input maps
 
 1. Save or finish the current draft and open **Input map**. Add actions and physical keys. New maps require a JSON path and existing type.
-2. **Check input map → review complete source → Apply to source draft → ordinary Save**. Applying alone does not persist it. Reopen a valid saved map to edit later.
+2. **Check input map → review complete source → Apply to source draft → ordinary Save**. Applying alone does not persist it. Reopen a valid saved map to edit later. If a field changes after review, check the updated text again. If you switch documents, close the old form and reopen the input map for the active document.
 3. In **Project assembly → Project input map**, explicitly select the saved map or **No input map**, review, and save the assembly. Saving a map and referencing it are two independent writes.
 4. Fill behavior parameters with the action names the scripts require. Character intent uses `left_action`, `right_action`, `jump_action`; drop-through uses `drop_action`. The declaration does not rewrite scripts or bindings. Check and rebuild after changes.
 

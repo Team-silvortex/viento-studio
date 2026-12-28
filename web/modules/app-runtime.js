@@ -57,6 +57,7 @@ import { createEditorInput } from '../../engine/editor-input.mjs';
 import { createInputView } from './app-editor-input.js';
 import { createDocumentForm } from './app-document-create.js';
 import { setupFilmEpisodeEditor } from './app-film-episode.js';
+import { assistantModelOptions } from '../../engine/assistant-models.mjs';
 import { setupStudioSystem } from './app-studio-system.js';
 import { createSourceNavigator } from '../../engine/editor-navigation.mjs';
 import { createEditorNavigationSession } from '../../engine/editor-navigation-session.mjs';
@@ -398,6 +399,8 @@ function refreshSourceTools() { sourceTools?.refresh(); }
 const inputView = createInputView({
   document, elements: domElements, labels: APP_RUNTIME_TEXTS.editBlock, t,
   changed: refreshEditSessionDirtyState, refreshSource: refreshSourceTools,
+  assistant: { available: () => studioSystem?.canFill?.() === true,
+    open: launcher => studioSystem?.openWorkload?.(launcher) },
 });
 
 const inputs = createEditorInput({
@@ -406,6 +409,8 @@ const inputs = createEditorInput({
   changed: refreshEditSessionDirtyState, controls: syncEditorBusyUi, refresh: refreshEditButtons,
   idle: () => editorView.inputs(currentEditorView()),
   createPath: () => creation.complete(creation.path()), checkPath: () => creation.validate(true).isValid,
+  baseline: () => documentSession.baseline,
+  readBaseline: (path, signal) => editorSource.read(path, signal),
   readFields: (...args) => loadDocumentFields(...args), status: setEditorStatus,
   fieldStatus(kind, error) {
     if (kind === 'loading') return setEditorStatus(t('正在读取字段…'));
@@ -1109,8 +1114,9 @@ function loadData(preferredPath = '', options = {}) {
   });
 }
 
-function initApp(options) {
-  return projectLifecycle.start(options);
+function initApp(options = {}) {
+  const models = assistantModelOptions(options);
+  return projectLifecycle.start({ ...options, modelProviders: undefined, modelCatalog: models.modelCatalog });
 }
 
 function mountFilmEditor() {
@@ -1133,7 +1139,7 @@ function mountFilmEditor() {
   });
 }
 
-function editorModulePorts(requestModel) {
+function editorModulePorts({ requestModel, modelLabel, modelCatalog } = {}) {
   const drafts = sceneDraftPorts(sceneDrafts, editorPreview);
   const { tools, directories } = createSceneSourceTools({
     editor: { readEditor: readEditorDraft, digestBytes, writeDraft: sceneDrafts.writeDraft, focus: sceneDrafts.focus },
@@ -1186,10 +1192,24 @@ function editorModulePorts(requestModel) {
       // Initial load has no workspace yet. A legacy catalog may use null.
       isProjectReady: () => state.workspace !== undefined && !projectLifecycle.mismatch,
       isIndexUpdating: () => Boolean(state.isSaving || state.isRebuilding),
+      currentDocument: () => state.activeEditSource || (getActiveDoc() && getSourcePath(getActiveDoc())),
       openSource: sourceNavigator.openDocument, applied: handleWorldApplied,
     },
     control: {
-      getContext: leselangControlContext, requestModel,
+      getContext: leselangControlContext, requestModel, modelLabel, modelCatalog,
+      captureWorkload: () => inputs.workload(),
+      getWorkloadContext: () => ({
+        available: state.workspace !== undefined && !projectLifecycle.mismatch && state.editBackendAvailable
+          && projectLifecycle.has('leselangControl') && projectLifecycle.has('leselangWorkload'),
+        editable: isEditModeActive() && isInEditSession() && state.editInputMode === 'fields',
+        localInputs: projectLifecycle.has('leselangWorkloadInputs'),
+        busy: isEditorBusy(), sourceToken: [projectLifecycle.generation, documentSession.token,
+          documentSession.epoch, inputs.epoch, documentSession.baseline.version].join(':'),
+      }),
+      getDiscussionContext: () => ({
+        available: state.workspace !== undefined && projectLifecycle.has('leselangControl') && projectLifecycle.has('leselangAssistant'),
+        busy: isEditorBusy(), sourceToken: projectLifecycle.generation,
+      }),
       setBusy(busy) { leselangBusy = busy === true; refreshEditButtons(); },
       request: (payload, options) => requestLeselangControl(payload, options),
     },
@@ -1270,7 +1290,7 @@ function bindEditorPage() {
 
 async function mountEditor(options) {
   // Supplied only by the embedding host. Projects and page settings never select a driver.
-  const ports = editorModulePorts(options.requestModel);
+  const ports = editorModulePorts(options);
   mountFilmEditor();
   studioSystem = await setupStudioSystem({ settings: options.settings, features: options.features, ports });
   bindEditorPage();

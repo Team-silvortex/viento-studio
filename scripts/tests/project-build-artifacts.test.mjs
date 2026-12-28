@@ -70,6 +70,32 @@ for (const backend of ['godot', 'bevy']) {
   });
 }
 
+test('inspection and selection return the same actionable conflict for a changed generated file', async t => {
+  const { open, id, directory } = await fixture(t);
+  const restored = open();
+  await restored.readCatalog();
+  const receipt = await restored.review(id);
+  const file = path.join(directory, receipt.project.project.entry);
+  const original = await fs.readFile(file);
+  await fs.appendFile(file, '\n; edited after generation\n');
+  for (const guard of [undefined, () => {}]) {
+    await assert.rejects(restored.review(id, guard), error => {
+      assert.equal(error.errorCode, 'backend_project_changed');
+      assert.equal(error.statusCode, 409);
+      assert.deepEqual(error.payload, {});
+      assert.equal(error.message.includes(directory), false);
+      return true;
+    });
+    const state = restored.status([], true);
+    assert.equal(state.projects[0].availability, 'unavailable');
+    assert.equal(state.latestBuild, null);
+  }
+  await fs.writeFile(file, original);
+  assert.equal((await restored.review(id)).inspection.complete, true);
+  assert.equal(restored.status([], true).projects[0].availability, 'verified');
+  assert.equal(restored.status([], true).latestBuild, null);
+});
+
 test('a newer explicit selection wins even when an earlier frozen read finishes last', async t => {
   const { open, id, frozen } = await fixture(t);
   let release, started, first = true;

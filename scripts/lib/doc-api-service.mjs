@@ -116,6 +116,9 @@ function createDocumentService(options = {}) {
   };
   const film = createFilmHost(PROJECT_ROOT, options);
   const leselangControl = createLeselangService({ ...inspections.controls, executeWorldCommand, ...film.controls,
+    canReply: () => !state.rebuildInProgress,
+    canFill: () => !state.rebuildInProgress,
+    canBindInputs: () => !state.rebuildInProgress,
     publishInputBinding: createInputBindingPublisher(PROJECT_ROOT, {
       resolvePath: resolveEditableFilePath, onWrite: invalidateIndexCache,
     }),
@@ -146,7 +149,8 @@ function createDocumentService(options = {}) {
       semanticCommands: [...authoringCapabilities.semanticCommands], resourcePackages: true,
       ...inspections.capabilities, projectBuild: projectBuildEnabled,
       ...film.capabilities(),
-      scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true, leselangPropertyDraft: true };
+      scenePreview: projectBuildEnabled, sceneAnimationPreview: projectBuildEnabled, leselangControl: true, leselangPropertyDraft: true, leselangAssistant: true,
+      leselangWorkload: true, leselangWorkloadInputs: true };
   }
 
   function getRuntimeConfig() {

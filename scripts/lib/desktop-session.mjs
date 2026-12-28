@@ -12,7 +12,7 @@ export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, {
   if (!token) return null;
   if (!/^[a-f\d-]{32,64}$/i.test(token)) throw new Error('Invalid desktop session token');
   const emit = (event) => console.log(`VIENTO_EVENT ${JSON.stringify(event)}`);
-  return async (req, res, pathname) => {
+  return async (req, res, pathname, assistant) => {
     const cookieName = preview ? 'viento-preview-' + req.socket.localPort : 'viento-session';
     const origin = `http://127.0.0.1:${req.socket.localPort}`;
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -28,6 +28,10 @@ export function createDesktopSession(token = process.env.VIENTO_SESSION_TOKEN, {
     }
     const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith(cookieName + '='));
     if (!equalsSecret(cookie?.slice(cookieName.length + 1), token)) return reject(401, 'Desktop session required');
+    if (desktop && !preview && assistant) {
+      if (pathname === '/web/app.js' && req.method === 'GET') { assistant.startup(res); return true; }
+      if (pathname === '/__desktop/assistant/reply') { await assistant.reply(req, res, origin); return true; }
+    }
     if (pathname === '/__desktop/library' && req.method === 'POST') {
       emit({ type: 'library' }); res.writeHead(204); res.end(); return true;
     }

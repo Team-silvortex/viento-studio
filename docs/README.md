@@ -6,7 +6,7 @@ Start with the task you want to complete. A **workspace** is an independent auth
 
 [Get started](GETTING_STARTED.md) · [Workflow](PROJECT_WORKFLOW.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [0.5.0 gates](MILESTONE_0.5.0.md) · [Documentation policy](DOCUMENTATION.md)
 
-English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.3 source release](RELEASE_0.4.3.md) adds field suggestions, playtest saves and standalone Linux game export. See [source verification](test-results/release-0.4.3/README.md) and [installation status](STATUS.md). Previous release notes cover [existing source trees and Godot projects](RELEASE_0.4.2.md), [editor navigation and Night Ferry](RELEASE_0.4.1.md), [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
+English is the primary language of the maintained guides. Linked `*.zh-CN.md` companions preserve earlier Chinese references. The [0.4.4 source release](RELEASE_0.4.4.md) adds the built-in assistant, host model selection and reusable template rules. See [source verification](test-results/release-0.4.4/README.md) and [installation status](STATUS.md). Previous release notes cover [field suggestions, playtest saves and Linux game export](RELEASE_0.4.3.md), [existing source trees and Godot projects](RELEASE_0.4.2.md), [editor navigation and Night Ferry](RELEASE_0.4.1.md), [film rendering, review and delivery](RELEASE_0.4.0.md), [the second platformer and rough cuts](RELEASE_0.3.9.md), [cross-file review](RELEASE_0.3.8.md), [saved object actions](RELEASE_0.3.7.md), [the first game from Blank](RELEASE_0.3.6.md) and [the initial control workbench](RELEASE_0.3.3.md).
 
 ## First use and project data
 
@@ -88,6 +88,7 @@ Generated source-project ZIPs require their engine tools. The first complete fro
 | Create an object, add a relation or bind an existing asset | [Object creation](WORLD_OBJECT_CREATE.md), [relations](WORLD_RELATIONS.md), [resources](WORLD_RESOURCES.md) |
 | Review multi-source proposals, commit and recover | [Transactions](WORLD_TRANSACTIONS.md) |
 | Create several purpose-specific projections of one OC | [Object projections](OBJECT_PROJECTIONS.md) |
+| Discuss an idea or fill a template | [AI assistant](LESE_HARNESS.md#chat-with-the-built-in-assistant), [template review and undo](LESE_HARNESS.md#fill-a-template-with-lese), [local inputs](LESE_HARNESS.md#run-a-rule-against-local-values) |
 | Review a Lese suggestion before adopting a field edit | [Field suggestions](LESE_HARNESS.md#try-a-suggestion), [author takeover](LESE_HARNESS.md#taking-over) |
 | Query saved state and explicitly review/apply supported proposals with Lese | [LeseLang control](LESELANG_CONTROL.md) |
 | Inspect schemas and extra runtime validation | [Schemas](../schemas/README.md) |

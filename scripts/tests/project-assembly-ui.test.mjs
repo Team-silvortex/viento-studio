@@ -358,3 +358,170 @@ test('assembly comparison refuses stale identities, malformed usage, changed con
     h.controller.dispose();
   }
 });
+
+test('a removed entry stays unassigned when another scene joins a nonempty assembly', async () => {
+  const h = await harness();
+  h.catalog().scenes.push({ id: id(3), title: 'Bridge', path: 'documents/scenes/3.json', version: sha('scene3') });
+  await h.open();
+  h.add(1); h.add(2);
+  h.set('Members', id(1), 'change');
+  h.click('Remove');
+  assert.equal(h.el('Entry').value, '');
+  h.add(3);
+  assert.equal(h.el('Entry').value, '');
+  h.review();
+  assert.equal(h.el('Save').disabled, true);
+  h.set('Entry', id(2), 'change'); h.review();
+  const final = JSON.parse(h.el('Source').textContent);
+  assert.equal(final.entrySceneId, id(2));
+  assert.deepEqual(final.sceneIds, [id(2), id(3)]);
+  h.controller.dispose();
+});
+
+test('Add selects another available candidate and never a scene already in the assembly', async () => {
+  const h = await harness();
+  await h.open();
+  assert.equal(h.el('Candidate').value, id(1));
+  h.click('Add');
+  assert.equal(h.el('Candidate').value, id(2));
+  assert.equal(h.el('Add').disabled, false);
+  h.click('Add');
+  assert.equal(h.el('Candidate').value, '');
+  assert.equal(h.el('Add').disabled, true);
+  h.click('Remove');
+  assert.equal(h.el('Candidate').value, id(2));
+  h.controller.dispose();
+});
+
+test('a fresh assembly no longer advertises the previous loaded document as the current selection', async () => {
+  const h = await harness();
+  const loaded = h.persist({ sourcePath: 'documents/projects/dawn.json', content: JSON.stringify({
+    format: 'viento-project-assembly', schemaVersion: 1, title: 'Dawn', entrySceneId: id(1), sceneIds: [id(1)],
+  }) });
+  await h.open(loaded.id);
+  assert.equal(h.el('Documents').value, loaded.id);
+  h.click('New');
+  assert.equal(h.el('Documents').value, '');
+  assert.equal(h.el('Load').disabled, true);
+  assert.equal(h.el('Path').disabled, false);
+  assert.notEqual(h.el('Path').value, loaded.path);
+  h.controller.dispose();
+});
+
+test('a confirmed save with an unavailable build list is still reported as saved, including after reconciliation', async () => {
+  for (const lostReply of [false, true]) {
+    const h = await harness({ applied: async () => { throw Error('Build catalog unavailable'); } });
+    await h.open(); h.add(1); h.set('Name', 'Dawn'); h.review(); h.click('Save');
+    await settle();
+    const saved = h.persist(h.calls.at(-1));
+    if (lostReply) {
+      h.gate().reject(Error('No reply'));
+      await settle(); h.click('Refresh');
+    } else h.gate().resolve(saved);
+    await settle();
+    assert.equal(h.applied.length, 1);
+    assert.equal(h.el('Documents').value, saved.id);
+    assert.equal(h.el('Dialog').dataset.dirty, 'false');
+    assert.equal(h.el('Save').disabled, true);
+    assert.equal(h.el('Error').hidden, false);
+    assert.equal(h.el('Error').textContent, '组装已保存，但构建目录刷新失败。请刷新状态核对。');
+    assert.equal(h.calls.filter(x => x.action === 'assembly-save').length, 1);
+    h.controller.dispose();
+  }
+});
+
+test('preparing the reviewed bytes never dispatches after the editor becomes unavailable', async () => {
+  for (const change of [{ dirty: true }, { creating: true }, { editable: false }, { busy: true }]) {
+    const h = await harness();
+    await h.open(); h.add(1); h.set('Name', 'Dawn'); h.review();
+    assert.equal(h.el('Save').disabled, false);
+    h.click('Save');
+    Object.assign(h.context, change);
+    await settle();
+    assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0, JSON.stringify(change));
+    assert.equal(h.controller.isBusy(), false);
+    assert.equal(h.el('Name').value, 'Dawn');
+    Object.assign(h.context, { dirty: false, creating: false, busy: false, editable: true });
+    h.controller.refresh();
+    assert.equal(h.el('Save').disabled, true);
+    h.review();
+    assert.equal(h.el('Save').disabled, false);
+    h.controller.dispose();
+  }
+});
+
+test('changing the visible draft during preparation requires a new review before saving', async () => {
+  const h = await harness();
+  await h.open(); h.add(1); h.review(); h.click('Save');
+  h.el('Name').value = 'Late title';
+  await settle();
+  assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0);
+  assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('Name').value, 'Late title');
+  h.review();
+  assert.equal(JSON.parse(h.el('Source').textContent).title, 'Late title');
+  h.controller.dispose();
+});
+
+test('an observed source change cannot revive either a comparison in flight or a completed review', async () => {
+  for (const stage of ['reading', 'reviewed', 'preparing']) {
+    const { h, read, reply } = await inputComparison();
+    if (stage !== 'reading') {
+      read.resolve(reply); await settle();
+      assert.equal(h.el('Save').disabled, false);
+    }
+    if (stage === 'preparing') h.click('Save');
+    const sourceToken = h.context.sourceToken;
+    h.context.sourceToken = 'other'; h.controller.refresh();
+    h.context.sourceToken = sourceToken; h.controller.refresh();
+    if (stage === 'reading') read.resolve(reply);
+    await settle();
+    assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 0, stage);
+    assert.equal(h.el('Save').disabled, true, stage);
+    assert.equal(h.el('InputImpact').hidden, true, stage);
+    assert.equal(h.el('Review').hidden, true, stage);
+    assert.equal(h.el('InputMap').value, id(6));
+    h.review(); await settle();
+    assert.equal(h.el('Save').disabled, false, stage);
+    h.controller.dispose();
+  }
+});
+
+test('a failed catalog refresh retires the old review while keeping the draft for a fresh read', async () => {
+  let fail = false;
+  const h = await harness({ request: async payload => {
+    assert.equal(payload.action, 'assembly-list');
+    if (fail) throw Error('Catalog unavailable');
+    return copy(h.catalog());
+  } });
+  await h.open(); h.add(1); h.set('Name', 'Bridge'); h.review();
+  assert.equal(h.el('Save').disabled, false);
+  fail = true; h.click('Refresh'); await settle();
+  assert.equal(h.el('Save').disabled, true);
+  assert.equal(h.el('Review').hidden, true);
+  assert.equal(h.el('Name').value, 'Bridge');
+  assert.equal(h.el('Error').hidden, false);
+  fail = false; h.click('Refresh'); await settle(); h.review();
+  assert.equal(h.el('Save').disabled, false);
+  assert.equal(JSON.parse(h.el('Source').textContent).title, 'Bridge');
+  h.controller.dispose();
+});
+
+test('a late receipt never rebuilds over unrelated work and never sends another save', async () => {
+  for (const change of [{ dirty: true }, { creating: true }, { editable: false }, { busy: true }]) {
+    const h = await harness();
+    await h.open(); h.add(1); h.review(); h.click('Save'); await settle();
+    const saved = h.persist(h.calls.at(-1));
+    Object.assign(h.context, change);
+    h.gate().resolve(saved); await settle();
+    assert.equal(h.applied.length, 0, JSON.stringify(change));
+    assert.equal(h.el('Dialog').dataset.dirty, 'false');
+    assert.equal(h.el('Documents').value, saved.id);
+    assert.equal(h.el('Error').textContent, '组装已保存，但构建目录刷新失败。请刷新状态核对。');
+    Object.assign(h.context, { dirty: false, creating: false, busy: false, editable: true });
+    h.controller.refresh();
+    assert.equal(h.el('Save').disabled, true);
+    assert.equal(h.calls.filter(row => row.action === 'assembly-save').length, 1);
+    h.controller.dispose();
+  }
+});

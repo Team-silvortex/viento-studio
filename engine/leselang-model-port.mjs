@@ -5,6 +5,12 @@ import { captureLeselangRecord, leselangError, leselangText } from './leselang-v
 const invalid = () => leselangError('leselang_model_reply_invalid', 'A complete Lese reply is required.', 422);
 const stopped = () => leselangError('leselang_cancelled', 'The Lese request was cancelled.', 409);
 
+export function assistantModelLabel(value) {
+  if (typeof value !== 'string' || !value.trim() || value.length > 120
+    || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) throw TypeError('Invalid model label.');
+  return value.trim();
+}
+
 const fitsOutput = n => Number.isSafeInteger(n) && n > 0 && n <= 32768;
 const utf8 = new TextEncoder();
 
@@ -36,14 +42,36 @@ function captureUsage(raw) {
   return Object.freeze(usage);
 }
 
-export function captureLeseReply(raw, maxOutputBytes) {
+// An adapter can report a terminal stop without disclosing provider text.
+// Only the exact no-text shape may carry usage on a rejected turn.
+const stops = new Map([
+  ['incomplete', 'leselang_model_incomplete'],
+  ['refused', 'leselang_model_refused'],
+  ['invalid', 'leselang_model_reply_invalid'],
+  ['denied', 'leselang_model_denied'],
+  ['limited', 'leselang_model_limited'],
+]);
+
+// A trusted bridge can carry terminal usage without serializing exceptions.
+export function captureLeseOutcome(raw, maxOutputBytes) {
   try {
-    const reply = captureLeselangRecord(raw, ['text', 'finish'], ['usage']);
-    if (!fitsOutput(maxOutputBytes) || reply.finish !== 'complete') throw invalid();
-    const text = leselangText(reply.text, maxOutputBytes, { nonempty: true });
-    return Object.freeze({ text, finish: 'complete',
-      ...(Object.hasOwn(reply, 'usage') ? { usage: captureUsage(reply.usage) } : {}) });
+    const reply = captureLeselangRecord(raw, ['finish'], ['text', 'usage']);
+    if (!fitsOutput(maxOutputBytes)) throw invalid();
+    const counts = Object.hasOwn(reply, 'usage') ? { usage: captureUsage(reply.usage) } : {};
+    if (reply.finish === 'complete') {
+      const text = leselangText(reply.text, maxOutputBytes, { nonempty: true });
+      return Object.freeze({ text, finish: 'complete', ...counts });
+    }
+    if (!stops.has(reply.finish) || Object.hasOwn(reply, 'text')) throw invalid();
+    return Object.freeze({ finish: reply.finish, ...counts });
   } catch { throw invalid(); }
+}
+
+export function captureLeseReply(raw, maxOutputBytes) {
+  const reply = captureLeseOutcome(raw, maxOutputBytes);
+  if (reply.finish === 'complete') return reply;
+  throw leselangError(stops.get(reply.finish), 'The model did not return an executable reply.', 422,
+    reply.usage ? { usage: reply.usage } : {});
 }
 
 // Optional helper after decoding a provider's wire format. Wait for EOF too,

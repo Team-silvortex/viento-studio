@@ -100,7 +100,7 @@ function parseTextContent(rawText, relPath = '', options = {}) {
   let hasSourceHeading = false;
   const headingStack = [];
   const headingIds = new Set();
-  const addHeading = (level, text) => {
+  const addHeading = (level, text, index) => {
     const base = toSlug(text, 'section');
     let id = base;
     for (let suffix = 2; headingIds.has(id); suffix += 1) id = `${base}-${suffix}`;
@@ -109,7 +109,12 @@ function parseTextContent(rawText, relPath = '', options = {}) {
     while (headingStack.length && headingStack.at(-1).level >= level) headingStack.pop();
     (headingStack.at(-1)?.children || outline).push(node);
     headingStack.push(node);
-    blocks.push({ type: 'heading', level, title: text, anchor: node.anchor });
+    const block = { type: 'heading', level, title: text, anchor: node.anchor };
+    // Only literal headings have a source span. A synthesized file title
+    // must never turn into an editable section or a shared field label.
+    const line = sourceLines[index];
+    if (line) block.sourceRange = [line.index, line.index + line[0].length];
+    blocks.push(block);
   };
   let paragraph = [];
   const flushParagraph = () => {
@@ -147,7 +152,7 @@ function parseTextContent(rawText, relPath = '', options = {}) {
     if (heading) {
       flushParagraph();
       hasSourceHeading = true;
-      addHeading(heading.level, heading.title);
+      addHeading(heading.level, heading.title, i);
       i += 1;
       continue;
     }

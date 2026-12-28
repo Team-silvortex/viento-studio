@@ -9,7 +9,7 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
-For a first experiment with a model driver, follow the [field suggestion guide](LESE_HARNESS.md). It covers manual replay, permission choices, the neutral adapter and recovery after a lost response.
+For a first experiment, open the [AI assistant](LESE_HARNESS.md#chat-with-the-built-in-assistant) in Studio 0.4.4 or follow the [field suggestion guide](LESE_HARNESS.md#try-a-suggestion). It covers manual replay, permission choices, the neutral adapter and recovery after a lost response. The [opt-in Node driver](LESE_HARNESS.md#openai-responses-in-a-node-host) uses that same visit.
 
 The [shared read host](../scripts/lib/studio-world-read-services.mjs) provides the CLI and console with the same typed bindings. Five scene reads cover behavior creation and references, animation directories and creation, and physics creation. World and input-map reads keep their own contracts. Additional panel services stay inside the [editor host](ARCHITECTURE.md#editor-inspection-and-http-dispatch). Registering a panel never adds a worker operation, a source-text grant or a write. Check the [host measurements](test-results/host-inspection-boundaries/README.md) when changing these bindings.
 
@@ -19,7 +19,7 @@ The [editor control context](ARCHITECTURE.md#editor-modes-activity-and-source-id
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.4.3** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
+The default World catalog in **0.4.4** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -35,7 +35,8 @@ The default World catalog in **0.4.3** has **32 operations** with 23 reads, six 
 | Observe host tasks | Current task, retention, logs, individual diagnostics, plan comparisons, [counts by file](#read-changes-by-file) and [indices by file](#filter-diagnostic-indices-by-source-file) | Task start/cancel, raw event bodies, complete runtime/build results |
 | Observe player progress | Three separately granted reads of a committed slot, one [recovery review](#read-an-interrupted-save-decision) and two [transfer plans](#review-a-progress-transfer), including saves from [hosted Godot runs](GAME_PROGRESS.md#run-a-godot-project-with-progress) | Lese save, recovery application, run control and GUI commands |
 | Assemble, validate, deliver | Saved identity, source location, [applicable actions](OBJECT_ACTIONS.md#read-through-lese), [new input maps](#create-a-keyboard-input-map), [one new action](#add-an-action-to-a-saved-layout), [key additions and removals](#add-or-remove-a-key-on-an-existing-action), [reviewed key replacement](#rebind-a-saved-input-key) and [assembly map selection](#select-or-unlink-an-assembly-input-map) | Action removal, renaming and reordering, general assembly editing, build plan/run, export/delivery |
-| Agent and cross-host execution | [One selected property](LESE_HARNESS.md), local replay, injected driver, isolated Lese verification and human handoff | Live provider settings, persistent agent sessions, autonomous publication, WASM or native GUI drivers |
+| Fill a template | [Draft up to eight fields](#template-field-drafts), optionally transform local values with a reusable Lese program, then review one batch | Media binding, structural edits, multi-file edits and VM save |
+| Agent and cross-host execution | [Text discussion and one selected property](LESE_HARNESS.md), explicit single-exchange quotes, local replay, a [host model catalog](LESE_HARNESS.md#choose-a-model), isolated Lese verification and human handoff | Installed provider settings, persistent agent sessions, autonomous publication, WASM or native GUI drivers |
 
 Use the [World command contract](../engine/world-command-contract.mjs) and [local service assembly](../scripts/lib/doc-api-service.mjs). Field proposals are not a generic file-writing escape hatch. Extend by complete author tasks with context, proposals, results, and diagnostics rather than creating an alias for every button. Preserve domain identities/contracts when replacing the host with ns-nova.
 
@@ -456,7 +457,7 @@ Supply empty `arguments`. The `studio.progress.preview.recovery.read` grant expo
 
 ## Prepare the local execution tool
 
-Studio 0.4.3 pairs **LeseLang 0.5.1** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
+Studio 0.4.4 pairs **LeseLang 0.5.1** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
 
 In **Lese control**, the version next to the saved World identifies the bundled SDK. The catalog exposes it as `runtime.sdkVersion`. Studio 0.4.3 and worker protocol 4 have separate version numbers. An explicit `VIENTO_LESELANG_WORKER` path overrides revision-based selection. Studio never assigns the SDK version to an unknown external executable.
 
@@ -1220,7 +1221,19 @@ A manually specified worker keeps the original protocol 4 request because its re
 <a id="ai-助手的渐进接入"></a>
 ## Incremental assistant integration
 
-The [field suggestion harness](LESE_HARNESS.md#typed-operations-and-permissions) creates a separate `property-draft` registry with three basic operations and one optional read. The HTTP editor and CLI share the same local inspector. The driver receives a bounded action card. Only an explicit author action can take a suggestion into the active draft. The [local checks](test-results/lese-harness/README.md) cover revision changes and manual intervention across requests.
+Studio 0.4.4 adds an [assistant dialog](LESE_HARNESS.md#chat-with-the-built-in-assistant) with its own permission boundary. The [editor and CLI check](test-results/lese-harness/assistant.md) covers real Rust VM verification. The saved-World console, its operation count and its proposal grants stay unchanged.
+
+| Visit | Required authority | Received data | Result |
+| --- | --- | --- | --- |
+| `assistant-reply` | Host `canReply`, per-turn `allowReply`, capability `studio.assistant.reply` | Goal and optional single quote. No file or World identity. | `studio.assistant.reply(text: string) → string` seals one bounded text answer. No proposal ID or apply operation. |
+| `workload-draft` | Host `canFill` and turn `allowDraft`. Optional `canBindInputs` and `localInputs` | Selected descriptors and goal for the driver. Current values only as optional local VM arguments. | `studio.workload.fill` seals one ordered set of suggestions. Only the field editor can accept it. |
+| `property-draft` | Existing host and selection checks, `allowDraft`, optional one-read grant | Goal, field type, optional quote and optionally one saved value | Verified decision for one revision. Only the author can hand its value to the editor. |
+
+`POST /api/leselang/run` with `scope: "assistant-reply"` accepts `step: "inspect"` or `step: "check"`, `allowReply: true` and a `source` string only for `check`. Both check live permission. The inspector reports its one operation, then checks a program in a fresh worker visit. A successful check returns `status: "verified"`, `action: "answer"` and `text`. Missing authority, an unavailable worker, invalid programs or receipts and cancellation cannot create a draft. The [CLI example](LESE_HARNESS.md#try-a-discussion-from-the-cli) uses the same inspector. No Lese program can configure the provider.
+
+Each dialog turn starts with new grants and may quote only one local exchange. A quote contributes plain text. It conveys no read, write or recovery rights. The dialog retires pending work on dismissal or owner replacement and consumes a field offer before rechecking the origin. A late return has no authority. The [opt-in desktop driver](LESE_HARNESS.md#attach-a-private-desktop-driver) keeps its own in-flight request until settlement. The default entry never sends a paid request.
+
+The [field suggestion harness](LESE_HARNESS.md#typed-operations-and-permissions) creates a separate `property-draft` registry with three basic operations and one optional read. The HTTP editor and CLI share the same local inspector. The driver receives a bounded action card. Only an explicit author action can take a suggestion into the active draft. The [local checks](test-results/lese-harness/README.md) cover revision changes and manual intervention across requests. The [live comparison](test-results/lese-harness/responses.md) covers a Node host on synthetic projects. A stopped reply can report validated token counts but cannot run a program, activate compiler repair or publish a change. The host controls credentials and provider selection outside the VM. All existing signatures and grants are unchanged.
 
 For the [single-field author workflow](LESE_HARNESS.md#edit-a-title-a-description-or-a-switch), the card describes the two valid boolean strings. A rejected manual program can be corrected locally with fresh grants. The same `studio.draft.replace` signature covers text, numbers and switches. Reset, restore and undo belong to the editor. The model receives no inverse command, save authority or new operation. [The browser run](test-results/lese-harness/authoring.md) checks the boundary with the local Rust worker.
 
@@ -1233,7 +1246,38 @@ The [assembly and input-map workflow](PROJECT_ASSEMBLY.md#create-an-input-map-an
 
 Lese can discover an ordinarily saved map through `studio.objects.page`, inspect its registered identity/source revision with `studio.object.summary`, and locate `/actions` with `studio.object.source_location`. These calls observe saved state. The [creation scope](#create-a-keyboard-input-map) can independently propose a new registered map. The real Rust VM comparison checks those identities and ranges after ordinary document Save and keeps existing menu pure-fill behavior separate. The separate [input-map scope](#rebind-a-saved-input-key) adds one reviewed replacement for an existing key. [Assembly map selection](#select-or-unlink-an-assembly-input-map) works on a valid saved assembly. The open assembly draft and return ticket remain local. See [scoped evidence](test-results/assembly-input-map-return/README.md).
 
-The eventual assistant should complete inspectable author tasks through these domain services. The console has no model or chat yet. Add context/diagnostics first, then a small reviewed task, task state/cancel/results, and finally an explicit trusted session policy for automation. Models cannot grant themselves permission or replay unknown writes. Dialog, provider, VM carrier, and domain services stay separate. Future ns-nova replaces host implementation while retaining task semantics, IDs, revisions, grants, and results; HTTP routes and JS object layouts are not permanent contracts. WASM does not require every feature to be mapped first.
+The assistant lives alongside the console. Extending it to another author task requires a scoped operation set, explicit grants, progress and cancellation, a reviewed handoff and fresh readback. Models cannot grant themselves permission or replay unknown writes. Keep task semantics, IDs, revisions, grants and results independent of the current dialog, provider, VM carrier and HTTP transport so a future ns-nova host can reuse the same boundaries.
+
+### Template field drafts
+
+The [template visit](../engine/leselang-workload.mjs) binds one to eight scalar fields in document order. The [section projection](FIELD_EDITING.md#edit-section-text) also exposes short text under leaf headings as string slots when a text document has no scalar fields. The author chooses them in [Fields](LESE_HARNESS.md#fill-a-template-with-lese) or by zero-based index in the [CLI](LESE_HARNESS.md#replay-a-template-from-the-cli). The [host catalog](LESE_HARNESS.md#choose-a-model) selects the driver. Neither a document nor a Lese program can select one. The request card contains the goal, slot names, group and field labels, scalar kinds and instructions. Treat these names as information you are sharing. A template visit has no quote, observation or file read operation in its registry.
+
+The editor discovers `leselangWorkload` and, separately, `leselangWorkloadInputs`. Both host grants default to false in the service. The document server permits them outside a rebuild. The following two JSON bodies illustrate consecutive requests to `POST /api/leselang/run` with local arguments enabled.
+
+```json
+{"scope":"workload-draft","step":"inspect","allowDraft":true,"kinds":["string","string"],"localInputs":true}
+```
+
+```json
+{"scope":"workload-draft","step":"check","allowDraft":true,"kinds":["string","string"],"localInputs":true,"arguments":{"f1":"S-07","f2":"Quay"},"source":"fn main(f1: string, f2: string) = studio.workload.fill(f1: f1, f2: concat(left: f1, right: concat(left: \" · \", right: f2)))"}
+```
+
+- **Inspect** returns `ready` with exactly one operation. The host creates the signature `studio.workload.fill(f1: string, …) → string` for this selection. Permission is checked again for each call.
+- **Check** requires `source`. With `localInputs`, only this step carries the exact set of string arguments. Omit both `localInputs` and `arguments` for a zero-argument program. Accepted kinds are `string`, `number` and `boolean`. Validate the returned strings against the [field limits](LESE_HARNESS.md#run-a-rule-against-local-values). A fresh Rust worker visit must return the sole operation’s receipt. The host then returns `status` of `verified`, `action` of `fill` and ordered `values`, here `["S-07","S-07 · Quay"]`. Both responses include `scope` and echo `localInputs` when enabled. The receipt cannot authorize a World apply.
+- **Review** uses the [ordinary field serializer](../engine/workload-fields.mjs) and parser. The editor checks draft ownership, row order and identity, all values, and the saved version and text for existing documents. The CLI binds path, source and parsed layout to a revision. A new document has only local draft ownership. The CLI stops at review. A single explicit handoff can update the GUI draft. Saving remains an independent editor action.
+- **Stop** retires the turn and its review. The driver may still be settling. Only a granted correction of a confirmed pre-dispatch compiler error can make another request. The correction carries the failed program and compiler context. Local argument values stay within the Studio host and worker.
+
+| Diagnostic | Author action |
+| --- | --- |
+| `leselang_workload_forbidden` | Verify the host capability and grant for this turn, including local inputs when used. |
+| `leselang_workload_selection` or `leselang_workload_inputs` | Choose supported rows and check argument lengths. |
+| `leselang_workload_structure` | Inspect formatting and scalar kinds. The candidate did not round-trip. |
+| `leselang_workload_source_changed` or `leselang_handoff_stale` | Keep unsaved work, reconcile the current file and reselect the fields. |
+| `leselang_draft_unverified` | Inspect the program and returned values. No verified batch is available. |
+
+For the editor and `workload` CLI, `includeSections: true` opts into [section slots](../engine/section-fields.mjs) on a field read. A projected model carries `layout` of `sections`. The default `POST /api/doc/fields` response and the World metadata reader keep their existing scalar behavior. A change from section text to a list, heading or metadata invalidates review. Image, video and audio references in current field text also block selection and output.
+
+The [offline acceptance record](test-results/lese-harness/workload.md) covers permission denial, a rule reused on different unsaved values, a stale external edit, cancellation, batch undo and exact readback. Media bindings, schema changes, multi-document publication and unattended saving remain outside this operation.
 
 <a id="主线能力的同步验收"></a>
 ## Mainline and Lese acceptance

@@ -88,6 +88,11 @@ test('field API parses the current unsaved draft with registered type rules and 
   const registry = await readRegistry(root), base = await serve(t, root);
   const result = await request(base, '/api/doc/fields', { sourcePath, content: original.replace('100', '175') });
   assert.equal(result.status, 200); assert.equal(result.data.fields[0].value, '175');
+  const sections = { sourcePath, content: '# Note\n\n## Opening\n\n' };
+  assert.deepEqual((await request(base, '/api/doc/fields', sections)).data.fields, []);
+  const projected = await request(base, '/api/doc/fields', { ...sections, includeSections: true });
+  assert.equal(projected.data.layout, 'sections');
+  assert.deepEqual(projected.data.fields.map(f => f.label), ['Opening']);
   for (const payload of [null, {}, { sourcePath: '../private.md', content: original }, { sourcePath: 'design-data/x.json', content: '{' }]) {
     assert.equal((await request(base, '/api/doc/fields', payload)).status, 400);
   }

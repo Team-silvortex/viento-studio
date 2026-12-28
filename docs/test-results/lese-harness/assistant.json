@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-28",
+  "scope": "Linux x86_64 source checkout after 0.4.3, temporary synthetic projects only",
+  "installed": false,
+  "browser": "Chrome/159.0.8154.112",
+  "lese": {
+    "pinned": true,
+    "protocolVersion": 4,
+    "version": "0.5.1",
+    "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+  },
+  "offline": {
+    "appTestSource": "8ca5f5b8759f2228bdadea824399eb0a2438a830d12c2135eef810f7183d0177",
+    "editor": {
+      "checks": [
+        "Manual replay, IME, keyboard, intact oversize input, plain text, quote removal, close and three locales.",
+        "Injected driver, refusal with usage, one authorized compiler repair, one selected quote, cancellation and late completion.",
+        "World selection, one field read, expired historical review, draft handoff, separate preview and apply, exact source and fresh reopen.",
+        "Text-only discussion while editing leaves the unsaved draft intact, including Ctrl+S. No field selection or implicit source sharing."
+      ],
+      "browserErrors": 0,
+      "worldCommands": [
+        [
+          "property.set",
+          "preview"
+        ],
+        [
+          "property.set",
+          "apply"
+        ]
+      ],
+      "lesePublishes": 0
+    },
+    "privateSession": {
+      "checks": [
+        "A private desktop startup received no request until Send, then one goal and one quoted follow-up.",
+        "A separate two-request field visit used one approved read and handed text only to the editor.",
+        "A reload cleared the UI, retained the four-request ceiling and refused a fifth request before the driver."
+      ],
+      "browserErrors": 0,
+      "worldCommands": [],
+      "lesePublishes": 0
+    },
+    "oldFieldFlow": {
+      "checks": [
+        "Selected field and opt-in controls stay within 390px in English, Japanese and Chinese.",
+        "Long pastes stay intact with localized byte limits. Exact 2048-byte goals and 8192-byte replies still reach review.",
+        "Unconfirmed receipt refused. Asking for clarification leaves the field untouched.",
+        "An edit during a held response takes over. Reverting the text cannot restore the old review.",
+        "A second editor changed the file. A fresh visit refused the earlier handoff.",
+        "One approved read returned only 109. Taking 134 filled the draft. Ordinary preview remained a separate step.",
+        "Dropped a successful response. Explicit read confirmed the saved field without a second publish.",
+        "The injected adapter ignored abort. Cancel and author input both invalidated its reply before VM verification.",
+        "A truncated response displayed its usage and left the saved value and draft untouched.",
+        "An incomplete stream stopped immediately. A new goal read 134 once, corrected one compiler error and handed off 159 to the draft only.",
+        "One author apply. Reopened the same object at its new revision. Only the selected field changed."
+      ],
+      "browserErrors": 0
+    },
+    "authorFlow": {
+      "checks": [
+        "Corrected manual text stayed local until checked again. Draft reset and redo had no World requests.",
+        "Held Enter stopped at preview. A fresh press saved once. Auto-repeat could not start undo.",
+        "Only explicit undo confirmation restored every original byte including BOM and CRLF.",
+        "After an edited suggestion was saved, a lost response kept later typing. Recheck allowed a new preview without replay or undo.",
+        "Boolean type feedback, selection and review worked at 390 px in three languages.",
+        "An external blank line invalidated undo even though all field values were identical.",
+        "Keyboard review covered both comparison pairs at 320 × 240 CSS pixels and returned to the same edit button.",
+        "Both long comparisons revealed the changed emoji. An oversized follow-up kept the tail and blocked publication. Reset and cancel wrote nothing.",
+        "Reopened the saved description and boolean. Only the selected source changed. No Lese publication."
+      ],
+      "browserErrors": 0
+    }
+  },
+  "live": {
+    "stage": "Earlier UI build before offline feedback, launch-state and unsaved-editor refinements",
+    "transport": "Private desktop editor, explicitly injected OpenAI Responses driver",
+    "savedProjectChanged": false,
+    "modelRuns": [
+      {
+        "model": "gpt-6.1-terra",
+        "countsByRequest": [
+          [
+            188,
+            65,
+            513
+          ],
+          [
+            239,
+            50,
+            489
+          ],
+          [
+            219,
+            13,
+            284
+          ],
+          [
+            211,
+            37,
+            396
+          ]
+        ],
+        "answers": [
+          "雨歇渡口，孤灯照着粼粼水纹。",
+          "After the rain, a solitary lamp lights the rippling water at the ferry crossing."
+        ],
+        "savedAndProposed": [
+          "旅人",
+          "旅人·夜航"
+        ],
+        "worldCommands": [
+          "property.set preview"
+        ],
+        "estimateUsdMicros": 1682
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "countsByRequest": [
+          [
+            188,
+            33,
+            706
+          ],
+          [
+            239,
+            37,
+            848
+          ],
+          [
+            219,
+            13,
+            568
+          ],
+          [
+            211,
+            21,
+            632
+          ]
+        ],
+        "answers": [
+          "雨歇了，渡口的灯在船尾碎成几瓣。",
+          "The rain had let up, and the light from the ferry landing broke into petals in the boat’s wake."
+        ],
+        "savedAndProposed": [
+          "旅人",
+          "旅人·夜航"
+        ],
+        "worldCommands": [
+          "property.set preview"
+        ],
+        "estimateUsdMicros": 2754
+      }
+    ],
+    "requestOrder": [
+      "discussion",
+      "quoted follow-up",
+      "read request",
+      "field suggestion"
+    ],
+    "countOrder": [
+      "input tokens",
+      "output tokens",
+      "estimated cost in USD micros"
+    ],
+    "totalEstimatedUsdMicros": 4436
+  },
+  "images": {
+    "assistant-discussion.png": "d4a79681559ea12a69ab2cb6bc58b5b5d6682ffdbc828f67261105ee815a669c",
+    "assistant-field.png": "7281739a6bdd91e47500ec790301b26c86b125cf51d851bec2afd6adababc193"
+  }
+}

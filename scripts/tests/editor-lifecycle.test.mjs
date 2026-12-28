@@ -160,6 +160,29 @@ test('World and Build release only their own busy state, and browser exit protec
   assert.equal(ports.scene3dRemoval.applyDraft, h.runtime.applyScene3DRemovalDraft);
 });
 
+test('unsaved source permits only a granted discussion reply through a separate project-generation port', async () => {
+  const calls = [], command = { action: 'run', scope: 'assistant-reply', allowReply: true, step: 'inspect' };
+  const h = await editorHarness({ detectEditBackendAvailability: async () => ({ available: true,
+    payload: { leselangControl: true, leselangAssistant: true } }), requestLeselangControl: data => calls.push(data) });
+  setupIndex(h);
+  const { leselang } = h.runtime.editorModulePorts();
+  assert.throws(() => leselang.discussion.request(command), { errorCode: 'leselang_reply_forbidden' });
+  h.state.workspace = { id: 'private' };
+  h.begin();
+  await h.runtime.detectEditBackend();
+  h.state.editHasUnsavedChanges = true;
+  const port = leselang.discussion;
+  assert.ok(Object.isFrozen(port));
+  assert.deepEqual(Object.keys(port.getContext()).sort(), ['available', 'busy', 'sourceToken']);
+  assert.equal(port.getContext().available, true);
+  assert.throws(() => leselang.request(command), { errorCode: 'leselang_editor_unavailable' });
+  for (const patch of [{ action: 'apply' }, { scope: 'property-draft' }, { allowReply: false }, { target: {} }, { allowProposals: true }]) {
+    assert.throws(() => port.request({ ...command, ...patch }));
+  }
+  port.request(command);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [command]);
+});
+
 test('a foreign index suspends Lese and World, then a recovered project requires a fresh source token', async () => {
   const h = await editorHarness({ detectEditBackendAvailability: async () => ({ available: true, payload: { leselangControl: true } }),
     requestLeselangControl: () => assert.fail('foreign project must not dispatch') });
@@ -219,4 +242,35 @@ test('changing projects resets old search, selection and the previous file previ
   assert.equal(h.element('searchInput').value, '');
   assert.equal(h.source.value, '');
   assert.equal(h.state.activePath, '');
+});
+
+test('dirty template authority remains separate from saved field, console and discussion requests', async () => {
+  let granted = false;
+  const calls = [], command = { action: 'run', scope: 'workload-draft', allowDraft: true, kinds: ['string'], step: 'inspect' };
+  const h = await editorHarness({ detectEditBackendAvailability: async () => ({ available: true,
+    payload: { leselangControl: true, leselangAssistant: true, leselangWorkload: granted } }),
+    requestLeselangControl: data => calls.push(data) });
+  setupIndex(h);
+  h.state.workspace = { id: 'private' };
+  h.begin();
+  await h.runtime.detectEditBackend();
+  const { leselang } = h.runtime.editorModulePorts(), port = leselang.workload;
+  assert.ok(Object.isFrozen(port));
+  assert.throws(() => port.request(command));
+  h.state.editInputMode = 'fields';
+  assert.throws(() => port.request(command));
+  granted = true;
+  await h.runtime.detectEditBackend();
+  h.state.editHasUnsavedChanges = true;
+  assert.throws(() => leselang.request(command), { errorCode: 'leselang_editor_unavailable' });
+  assert.throws(() => leselang.discussion.request(command));
+  for (const patch of [{ action: 'apply' }, { scope: 'property-draft' }, { scope: 'assistant-reply' }, { target: {} },
+    { allowDraft: false }, { allowObservation: true }, { allowProposals: true }, { kinds: [] }]) {
+    assert.throws(() => port.request({ ...command, ...patch }));
+  }
+  assert.throws(() => port.request({ ...command, localInputs: true }), { errorCode: 'leselang_workload_forbidden' });
+  port.request(command);
+  h.state.isSaving = true;
+  assert.throws(() => port.request(command));
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [command]);
 });

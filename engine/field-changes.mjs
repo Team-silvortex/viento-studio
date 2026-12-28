@@ -14,7 +14,8 @@ export function serializeFieldDraft(source, model, values) {
   for (const { field, value } of patches) {
     const replacement = model.format === 'text' ? serializeSourceDraft(source.slice(field.start, field.end), value, source.match(/\r\n|\r|\n/)?.[0])
       : (field.kind === 'string' ? JSON.stringify(value) : value.trim()) + (field.suffix || '');
-    output = output.slice(0, field.start) + replacement + output.slice(field.end);
+    const text = model.layout === 'sections' ? (field.prefix || '') + replacement + (field.suffix || '') : replacement;
+    output = output.slice(0, field.start) + text + output.slice(field.end);
   }
   return output;
 }

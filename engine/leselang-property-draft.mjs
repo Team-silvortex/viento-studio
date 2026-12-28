@@ -1,9 +1,10 @@
 // A separate, disposable Lese registry. Property identity belongs to the
 // operator. Model code can describe one intent, never select a target.
 import { captureLeselangRecord, leselangError, leselangText } from './leselang-values.mjs';
+import { DRAFT_LIMITS } from './leselang-assistant-input.mjs';
 
+export { DRAFT_LIMITS };
 export const PROPERTY_DRAFT_SCOPE = 'property-draft';
-export const DRAFT_LIMITS = Object.freeze({ sourceBytes: 8192, goalBytes: 2048, valueBytes: 4096, noteBytes: 1024 });
 const operation = (verb, parameters) => Object.freeze({
   name: 'studio.draft.' + verb, parameters: Object.freeze(parameters), result: 'string',
   capability: verb === 'observe' ? 'studio.draft.observe' : 'studio.draft.prepare',

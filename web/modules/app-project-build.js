@@ -150,7 +150,7 @@ ${runInputMarkup}
     // the previous window's pending requests, focus tickets or other tools.
     if (!resumeReport) problemSession++;
   }
-  let errorMessage = '', errorDetails = '', plan = null, planScene = '', planJob = '', cancelling = false, invalidatedPlanJob = '', invalidatedSnapshot = '';
+  let errorMessage = '', errorDetails = '', plan = null, planScene = '', planJob = '', invalidatedPlanJob = '', invalidatedSnapshot = '';
   let acceptedBackend = null, planBackend = '';
   const invalidatedBackendJobs = new Set(), invalidatedBuilds = new Set();
   const invalidatedRuntimeJobs = new Set();
@@ -279,15 +279,20 @@ ${runInputMarkup}
     openSource: (sourcePath, options = {}) => navigateOwnedSource([sourcePath, options], typeof options.isCurrent === 'function' ? options.isCurrent : () => true, openAuthorSource, true),
   }) : { open() {}, setAvailable() {} };
 
+  let cancellation = null, selectionReadPending = false;
   const running = () => data?.job?.status === 'running';
+  const mayCancel = () => running() && !requestBusy && typeof data.job.id === 'string' && Boolean(data.job.id)
+    && data.job.phase !== 'cancelling' && cancellation?.jobId !== data.job.id
+    && (!reviews.active || reviews.owns(data.job));
   const catalogUnavailable = () => data?.catalogDiagnostic?.code === 'build_catalog_unavailable';
   const checkingTool = () => toolCheckBusy || data?.toolStatus?.status === 'checking';
   const mayCheckTool = () => !reviews.active && activeTab === 'build' && available && data?.supported && Boolean(data?.toolStatus)
     && !requestBusy && !running() && !checkingTool() && !inputs?.isBusy() && !caseSuites?.isBusy() && !backendProjects?.isBusy?.() && !delivery?.isBusy();
-  const ready = () => {
+  const editorReady = () => {
     const context = getContext();
-    return !reviews.active && available && data?.supported && context.editable && !context.dirty && !context.creating && !context.busy;
+    return context.editable && !context.dirty && !context.creating && !context.busy;
   };
+  const ready = () => !reviews.active && available && data?.supported && editorReady();
   const liveScene = () => Boolean(selectedScene() && selectedScene().frozenOnly !== true && !catalogUnavailable());
   const authorTools = (sceneAuthorTools || setupSceneAuthorTools()).connect({
     requestScriptCreation, getReferences, getAudioTracks, getAnimationClips,
@@ -746,7 +751,8 @@ ${runInputMarkup}
   const repair = connectRepair?.(openReview);
   const problemContext = () => ({
     status: data, session: problemSession, backendIdentity: acceptedBackend, baselineJobId: reviews.baselineJobId,
-    valid: available && !catalogUnavailable() && backendUnchanged() && !invalidatedBackendJobs.has(data?.job?.id),
+    valid: available && !catalogUnavailable() && backendUnchanged() && !invalidatedBackendJobs.has(data?.job?.id)
+      && !reviews.isRetired(data?.job?.id),
     inSource: !dialog.open && !document.querySelector('dialog[open]'),
   });
   function reopenReport(report, payload, index) {
@@ -784,9 +790,17 @@ ${runInputMarkup}
           context: problemContext, problems, label: diagnosticLabel, openReport: reopenReport, openSource,
           beginRepair: item => repair.begin(item),
           canResume: () => ready() && !requestBusy && !checkingTool() && !suspendedBehaviorCreation && !assemblyReturn.pending,
-          readStatus: async ({ signal, refresh }) => (await fetchJsonApiRequest(
-            PROJECT_BUILD_API_PATH + (refresh ? '?raw=0&refresh=1' : '?raw=0'),
-            { signal, cache: 'no-store' }, refresh ? 45000 : 15000, t('读取构建状态'))).payload,
+          async readStatus({ signal, refresh }) {
+            const { payload } = await fetchJsonApiRequest(
+              PROJECT_BUILD_API_PATH + (refresh ? '?raw=0&refresh=1' : '?raw=0'),
+              { signal, cache: 'no-store' }, refresh ? 45000 : 15000, t('读取构建状态'));
+            // A return or file step can discover drift while Build is closed.
+            if (refresh && !signal.aborted && origin.session === problemSession && payload?.job?.id === data?.job?.id) {
+              reviews.checkSelection(payload);
+              if (reviews.isRetired(planJob)) { plan = null; planScene = ''; }
+            }
+            return payload;
+          },
         }));
       }
       return opened;
@@ -815,7 +829,8 @@ ${runInputMarkup}
     el('projectBuildClose').textContent = t(!review ? '返回编辑器' : review.fromSource ? '返回原文' : '返回世界与对象');
     el('projectBuildReview').hidden = !review;
     el('projectBuildReviewContinue').hidden = !review || !plan || Boolean(errorMessage);
-    el('projectBuildProblems').hidden = Boolean(review && !job?.diagnostics?.length && !(job && reviews.changes));
+    const retired = reviews.isRetired(job?.id);
+    el('projectBuildProblems').hidden = retired || Boolean(review && !job?.diagnostics?.length && !(job && reviews.changes));
     if (review) {
       const target = selectedScene();
       el('projectBuildReviewTarget').textContent = t('{0} · {1}', t(review.kind === 'project' ? '项目组装' : '场景'), target?.title || review.title);
@@ -911,10 +926,13 @@ ${runInputMarkup}
     delivery?.refresh();
     if (data?.projectManagement?.scope === 'host-catalog') el('projectBuildRunNote').textContent = t('新设计先检查计划再构建；历史工程需明确设为运行工程。所有测试、控制与预览使用当前运行工程的冻结快照，无头测试不验证画面。');
     el('projectBuildCancel').hidden = !active;
-    el('projectBuildCancel').disabled = requestBusy || cancelling || Boolean(review && !reviews.owns(job));
-    el('projectBuildStatus').textContent = review && errorMessage ? '' : requestBusy ? t('正在读取构建状态…') : job
+    el('projectBuildCancel').disabled = !mayCancel();
+    const staleTarget = retired && job.sceneId === selected;
+    el('projectBuildStatus').textContent = review && errorMessage || staleTarget && !active ? '' : requestBusy ? t('正在读取构建状态…') : job
       ? `${t(job.mode === 'progress' ? '带存档试玩' : job.mode === 'playtest' ? '持续试玩' : kindLabels[job.kind] || '构建任务')} · ${t(statusLabels[job.status] || '进行中')}${active ? ` · ${t(phaseLabels[job.phase] || '任务正在运行…')}` : ''}` : t('请选择场景并检查计划。');
-    el('projectBuildError').hidden = !errorMessage; el('projectBuildError').textContent = errorMessage;
+    const warning = errorMessage || (staleTarget
+      ? friendly(review && !review.fromSource ? 'build_selection_conflict' : 'build_input_changed') : '');
+    el('projectBuildError').hidden = !warning; el('projectBuildError').textContent = warning;
     const summary = planScene === selected && (!review || !errorMessage && review.isCurrent()) ? plan : null;
     el('projectBuildPlanSummary').hidden = !summary;
     el('projectBuildPlanCounts').textContent = summary ? summary.kind === 'project' ? t('{0} · {1} 个场景 · {2} 个角色 · {3} 个资源', summary.title, summary.sceneCount, summary.actorCount, summary.resourceCount) : t('{0} · {1} 个角色 · {2} 个资源', summary.title, summary.actorCount, summary.resourceCount) : '';
@@ -923,15 +941,19 @@ ${runInputMarkup}
     el('projectBuildBehaviorCounts').hidden = !hasBehaviorCounts;
     el('projectBuildBehaviorCounts').textContent = hasBehaviorCounts ? t('{0} 个行为绑定 · {1} 份行为源码', summary.behaviorBindingCount, summary.behaviorSourceCount) : '';
     el('projectBuildSnapshot').textContent = summary ? t('快照：{0}', summary.snapshotId) : '';
-    renderProblems(job);
+    renderProblems(retired ? null : job);
     renderRuntimeObjects();
     jobOutput.render(job, errorDetails);
   }
   function schedule() {
     clearTimeout(timer); timer = null;
+    if (selectionReadPending && !requestBusy) {
+      selectionReadPending = false;
+      if (available && dialog.open && !reviews.active) { void refresh(true); return; }
+    }
     if (available && (running() || checkingTool() || delivery?.isPreparingPlayer?.())) timer = setTimeout(() => { timer = null; void refresh(); }, errorMessage ? 3000 : 1000);
   }
-  function accept(payload) {
+  function accept(payload, handoff) {
     if (!payload || typeof payload !== 'object' || !Array.isArray(payload.scenes)) throw new Error('Invalid build state');
     if (payload.previewDocuments !== undefined && !Array.isArray(payload.previewDocuments)) throw new Error('Invalid preview documents');
     if (payload.catalogDiagnostic !== undefined && payload.catalogDiagnostic !== null
@@ -942,7 +964,7 @@ ${runInputMarkup}
       if (checkedTool.backendId !== payload.backend?.id) throw new Error('Invalid tool backend identity');
       payload = { ...payload, toolStatus: checkedTool };
     }
-    reviews.accept(payload, dialog.open);
+    reviews.accept(payload, dialog.open, handoff);
     const nextBackend = backendSignature(payload.backend);
     if (acceptedBackend !== null && nextBackend !== acceptedBackend) {
       reviews.resetHistory();
@@ -957,37 +979,43 @@ ${runInputMarkup}
     if (payload.job?.kind === 'plan') {
       if (payload.job.status === 'succeeded' && payload.job.plan && typeof payload.job.id === 'string' && payload.job.id.length > 0
         && payload.job.backendId === payload.backend?.id
-        && !invalidatedBackendJobs.has(payload.job.id)
+        && !invalidatedBackendJobs.has(payload.job.id) && !reviews.isRetired(payload.job.id)
         && (invalidatedPlanJob ? payload.job.id !== invalidatedPlanJob : !invalidatedSnapshot || payload.job.plan.snapshotId !== invalidatedSnapshot)) {
         plan = payload.job.plan; planScene = payload.job.sceneId; planJob = payload.job.id || ''; planBackend = acceptedBackend;
       }
-      else if (payload.job.status !== 'running') { plan = null; planScene = ''; }
+      else if (payload.job.status !== 'running' || reviews.isRetired(payload.job.id)) { plan = null; planScene = ''; }
     }
     if ((payload.job?.diagnostics || []).some(item => ['build_input_changed', 'build_snapshot_conflict', 'build_snapshot_changed'].includes(item.code))) { plan = null; planScene = ''; }
     reviews.observe(payload.job, payload.backend?.id, invalidatedBackendJobs.has(payload.job?.id));
-    if (!running()) cancelling = false;
+    // A lost cancel reply blocks another click until a valid status read.
+    // Acknowledged cancellations stay pinned only to the same running job.
+    if (cancellation && (!cancellation.confirmed || !running() || cancellation.jobId !== data.job.id)) cancellation = null;
   }
   function fail(error) {
     const code = error.payload?.errorCode || error.payload?.data?.errorCode || error.errorCode;
+    if (code === 'build_selection_conflict') reviews.retirePlan(reviews.active?.priorSelectionId);
     if (reviews.active && code === 'build_review_replaced') {
-      data = null; plan = null; planScene = ''; cancelling = false;
+      data = null; plan = null; planScene = ''; cancellation = null;
     }
     errorMessage = friendly(code || (reviews.active ? 'build_review_unknown' : '')); errorDetails = `${code || 'request_failed'}\n${error.message || ''}`;
-    if (['build_input_changed', 'build_snapshot_conflict', 'build_snapshot_changed'].includes(code)) { plan = null; planScene = ''; }
+    if (['build_input_changed', 'build_snapshot_conflict', 'build_snapshot_changed'].includes(code)) {
+      if (plan) reviews.retirePlan(planJob);
+      plan = null; planScene = '';
+    }
   }
-  async function refresh(force = false) {
+  async function refresh(force = false, handoff = null) {
     if (!available || requestBusy || reviews.active && !reviews.active.jobId) return;
     const epoch = ++requestEpoch; requestBusy = true; render();
     try {
-      const { payload } = await fetchJsonApiRequest(force ? `${PROJECT_BUILD_API_PATH}?raw=0&refresh=1` : `${PROJECT_BUILD_API_PATH}?raw=0`, { cache: 'no-store' }, 15000, t('读取构建状态'));
-      if (epoch !== requestEpoch) return;
-      accept(payload); errorMessage = ''; errorDetails = '';
-    } catch (error) { if (epoch === requestEpoch) fail(error); }
+      const { payload } = await fetchJsonApiRequest(force ? `${PROJECT_BUILD_API_PATH}?raw=0&refresh=1` : `${PROJECT_BUILD_API_PATH}?raw=0`, { cache: 'no-store' }, force ? 45000 : 15000, t('读取构建状态'));
+      if (epoch !== requestEpoch || selectionReadPending) return;
+      accept(payload, handoff); errorMessage = ''; errorDetails = '';
+      return true;
+    } catch (error) { if (epoch === requestEpoch && !selectionReadPending) fail(error); }
     finally { if (epoch === requestEpoch) { requestBusy = false; render(); schedule(); } }
   }
   async function submit(action, mode, prepare) {
-    if (reviews.active && (action !== 'cancel' || !reviews.owns(data?.job))) return;
-    if (action === 'cancel' ? !running() || requestBusy || cancelling : !mayStart(action, mode)) { render(); return; }
+    if (action === 'cancel' ? !mayCancel() : !mayStart(action, mode)) { render(); return; }
     const fields = prepare?.();
     if (prepare && !fields) return;
     clearTimeout(timer); timer = null;
@@ -997,15 +1025,18 @@ ${runInputMarkup}
     return dispatchTask(body);
   }
   async function dispatchTask(body) {
-    if (body.action === 'cancel') cancelling = true;
     if (body.action === 'plan') { plan = null; planScene = ''; }
     const epoch = ++requestEpoch; requestBusy = true; errorMessage = ''; errorDetails = ''; render();
     try {
       const { payload } = await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 15000, t('提交构建任务'));
       if (epoch !== requestEpoch) return;
       accept(payload);
+      if (body.action === 'cancel' && running() && data.job.id === body.jobId) cancellation = { jobId: body.jobId, confirmed: true };
     } catch (error) {
-      if (epoch === requestEpoch) { fail(error); cancelling = false; }
+      if (epoch === requestEpoch) {
+        fail(error);
+        if (body.action === 'cancel' && running()) cancellation = { jobId: body.jobId, confirmed: false };
+      }
       // A lost response can still have started a job. Reconcile with GET only.
     } finally {
       if (epoch === requestEpoch) {
@@ -1096,9 +1127,11 @@ ${runInputMarkup}
       accept(status); render(); return true;
     },
     onSelectSettled: ({ owner, accepted }) => {
-      // Selection may have succeeded at the host even if its response was lost. Reconcile with GET only.
-      if (!accepted && dialog.open && activeTab === 'build' && dialogSession === owner.session && selected === owner.sceneId
-        && acceptedBackend === owner.backendIdentity && requestEpoch === owner.requestEpoch) void refresh(true);
+      // A detached or stale reply cannot authorize a target. Even a GET
+      // already in flight may predate the host switch. Read once after it.
+      if (accepted || !available || reviews.active || acceptedBackend !== owner.backendIdentity) return;
+      if (requestBusy) selectionReadPending = true;
+      else if (dialog.open) void refresh(true);
     },
     request: async body => (await fetchJsonApiRequest(PROJECT_BUILD_API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body) }, 15000, t('读取后端工程详情'))).payload,
@@ -1114,16 +1147,15 @@ ${runInputMarkup}
   // Review is an explicit plan request. Never pass through the ordinary
   // picker defaults or consume an earlier plan for the same document.
   function openReview(options) {
-    const context = getContext();
     const blocked = !available || dialog.open || requestBusy || running() || checkingTool()
-      || suspendedBehaviorCreation || assemblyReturn.pending || !context.editable || context.busy || context.dirty || context.creating;
+      || suspendedBehaviorCreation || assemblyReturn.pending || !editorReady();
     const body = reviews.start(options, { blocked, status: data });
     if (!body) return false;
     clearTimeout(timer); timer = null;
     beginDialogSession();
     dialog.dataset.review = reviews.active.kind;
     activeTab = 'build'; selected = body.targetId;
-    data = null; plan = null; planScene = ''; planJob = ''; planBackend = ''; cancelling = false;
+    data = null; plan = null; planScene = ''; planJob = ''; planBackend = ''; cancellation = null;
     dialog.showModal(); dialog.scrollTop = 0;
     void dispatchTask(body);
     return true;
@@ -1134,22 +1166,30 @@ ${runInputMarkup}
     dialog.addEventListener(event, reviews.interact, { capture: true, passive: true });
   }
   function canContinueReview() {
-    return dialog.open && !getContext().busy && !requestBusy && !errorMessage && planScene === selected
+    return dialog.open && available && data?.supported && editorReady() && !requestBusy && !errorMessage && planScene === selected
       && planBackend === acceptedBackend && backendUnchanged() && liveScene()
       && reviews.canContinue({ job: data?.job, targetId: selected, planJob, snapshotId: plan?.snapshotId });
   }
   function endReview() {
     reviews.end(); delete dialog.dataset.review;
   }
-  el('projectBuildReviewContinue').addEventListener('click', () => {
-    if (!canContinueReview() || !reviews.active.leave()) return;
+  el('projectBuildReviewContinue').addEventListener('click', async () => {
+    if (!canContinueReview()) return;
+    const owner = reviews.active, next = el('projectBuildReviewContinue');
+    const focused = document.activeElement === next;
+    const verified = await refresh(true, data.job);
+    if (reviews.active !== owner || !dialog.open) return;
+    if (!verified || !canContinueReview() || !owner.leave()) {
+      if (focused && [next, dialog, document.body].includes(document.activeElement)) el('projectBuildClose').focus();
+      return;
+    }
     selections.build = selected; endReview(); render();
     el('projectBuildScene').focus();
   });
   button.addEventListener('click', () => { if (available && !dialog.open) {
     if (reviews.active) { requestEpoch++; requestBusy = false; endReview(); }
     beginDialogSession();
-    render(); dialog.showModal(); void refresh();
+    render(); dialog.showModal(); void refresh(true);
   } });
   el('projectBuildAssembly').addEventListener('click', () => { if (data?.assemblyDocuments === true && activeTab === 'build' && !requestBusy && !running() && !checkingTool() && ready() && !catalogUnavailable()) void assemblyEditor.open(projectTarget() && liveScene() ? selected : ''); });
   el('projectBuildAssemblyFromScene').addEventListener('click', () => { if (maySeedAssembly()) void assemblyEditor.openForScene(selected); });
@@ -1266,7 +1306,7 @@ ${runInputMarkup}
     sceneMaterializer.setAvailable(previewSupported && creationSupported);
     sceneLayout.setAvailable(previewSupported && updateSupported);
     sceneLayout.setSourceAvailable?.(previewSupported);
-    if (!available) { problemSession++; reviews.resetHistory(); jobOutput.closed(); requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
+    if (!available) { selectionReadPending = false; problemSession++; reviews.resetHistory(); jobOutput.closed(); requestEpoch++; requestBusy = false; toolCheckBusy = false; clearTimeout(timer); timer = null; if (dialog.open) dialog.close(); }
     render();
   } };
 }

@@ -419,13 +419,16 @@ test('Studio exposes only the selected field port and rechecks editor ownership 
       return { status: 'ready', target: command.target, scope: command.scope, kind: 'string',
         operations: propertyDraftOperations(false) };
     },
+    modelLabel: 'Example · Local',
     requestModel(card, options) { entered.resolve({ card, options }); return gate.promise; } };
   const h = fixture();
   const system = await h.setup({ ports: { leselang: control } });
   system.updateCapabilities({ semanticProjection: true, semanticCommands: ['property.set'], leselangControl: true, leselangPropertyDraft: true });
   const world = h.calls.get('world')[0], consolePorts = h.calls.get('leselang')[0], port = world.propertyDraft;
   assert.ok(!world.request && !world.requestModel && !consolePorts.requestModel);
-  assert.deepEqual(Object.keys(port).sort(), ['available', 'create', 'mode']);
+  assert.equal(consolePorts.modelLabel, undefined);
+  assert.deepEqual(Object.keys(port).sort(), ['available', 'create', 'mode', 'modelLabel']);
+  assert.equal(port.modelLabel, 'Example · Local');
   assert.equal(port.mode, 'model');
   const rev = 'sha256:' + '0'.repeat(64);
   const target = { worldId: 'private-world', objectId: 'private-object', baseRevision: rev,
@@ -439,4 +442,71 @@ test('Studio exposes only the selected field port and rechecks editor ownership 
   gate.resolve({ finish: 'complete', text: 'fn main() = studio.draft.replace(value: "Short")' });
   await assert.rejects(pending, { errorCode: 'leselang_handoff_stale' });
   assert.deepEqual(calls.map(c => [c.action, c.scope, c.step]), [['run', 'property-draft', 'inspect']]);
+});
+
+test('the assistant waits for the project, keeps discussion separate and delegates field picking to the mounted World', async () => {
+  let assistant, ready = false, picks = 0, consoleRequests = 0;
+  const attachField = () => {};
+  const setupStudioAssistant = ports => { assistant = ports; return { refresh() {}, attachField }; };
+  const h = fixture({ factories: { setupStudioAssistant } });
+  const context = { available: true, dirty: true, editable: true, sourceToken: 'document' };
+  const talk = { getContext: () => ({ available: true, sourceToken: 3 }), request() {} };
+  const leselang = { getContext: () => context, request() { consoleRequests++; }, discussion: talk };
+  const system = await h.setup({ ports: { leselang, world: { isProjectReady: () => ready } } });
+  h.controllers.world.canChooseAssistantField = () => !context.dirty;
+  h.controllers.world.chooseAssistantField = back => { picks++; back(); return true; };
+  const grants = { semanticProjection: true, semanticCommands: ['property.set'], leselangControl: true,
+    leselangAssistant: true, leselangPropertyDraft: true };
+  system.updateCapabilities(grants);
+  assert.equal(assistant.discussion.enabled(), false);
+  ready = true;
+  system.updateProject({ id: 'first' });
+  const world = h.calls.get('world')[0], consolePorts = h.calls.get('leselang')[0];
+  assert.equal(assistant.discussion.available(), true);
+  assert.equal(assistant.discussion.owner(), 3);
+  assert.equal(world.propertyDraft.available(), false);
+  assert.equal(world.attachAssistant, attachField);
+  assert.equal(assistant.canPick(), false);
+  assert.ok(!world.discussion && !world.requestModel && !consolePorts.discussion && !consolePorts.requestModel);
+  context.dirty = false;
+  assert.equal(world.propertyDraft.available(), true);
+  assert.equal(assistant.canPick(), true);
+  let returned = 0;
+  assert.equal(assistant.pick(() => { returned++; }), true);
+  assert.equal(picks, 1);
+  assert.equal(returned, 1);
+  system.updateCapabilities({ ...grants, leselangAssistant: false });
+  assert.equal(assistant.discussion.available(), false);
+  assert.equal(world.propertyDraft.available(), true);
+  assert.equal(consoleRequests, 0);
+  const hidden = fixture({ factories: { setupStudioAssistant() { assert.fail('Disabled module must not mount'); } } });
+  await hidden.setup({ features: { leselang: false }, ports: { leselang } });
+});
+
+test('the picker and template visit receive independent capabilities without exposing host code', async () => {
+  const { createAssistantModels } = await import('../../engine/assistant-models.mjs');
+  const modelCatalog = createAssistantModels([{ id: 'demo', label: 'Offline', models: [
+    { id: 'small', label: 'Small', requestModel() { assert.fail('Driver called during boot'); } }] }]);
+  let assistant;
+  const h = fixture({ factories: { setupStudioAssistant(ports) { assistant = ports; return { refresh() {} }; } } });
+  const capture = () => {};
+  const fields = { getContext: () => ({ available: true, editable: true, localInputs: true, sourceToken: 'one' }), request() {}, capture };
+  const leselang = { ...fields, workload: fields, modelCatalog };
+  delete leselang.capture;
+  const system = await h.setup({ ports: { leselang } });
+  const grants = { leselangControl: true, leselangAssistant: true, leselangWorkload: true };
+  system.updateCapabilities(grants);
+  assert.equal(assistant.template.available(), true);
+  assert.equal(assistant.captureWorkload, capture);
+  assert.equal(assistant.template.canBindInputs(), false);
+  system.updateCapabilities({ ...grants, leselangWorkloadInputs: true });
+  assert.equal(assistant.template.canBindInputs(), true);
+  for (const port of [h.calls.get('world')[0], h.calls.get('leselang')[0], assistant.discussion, assistant.template]) {
+    for (const key of ['requestModel', 'modelCatalog', 'workload', 'resolve', 'captureWorkload']) assert.equal(port[key], undefined);
+  }
+  assert.equal(assistant.template.models, modelCatalog.choices);
+  assert.equal(assistant.discussion.mode, 'manual');
+  system.updateCapabilities({ ...grants, leselangWorkload: false });
+  assert.equal(assistant.template.available(), false);
+  assert.equal(assistant.discussion.available(), true);
 });

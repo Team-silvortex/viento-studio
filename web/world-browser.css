@@ -88,6 +88,10 @@
 .world-property-editor .doc-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .world-suggestion { margin-top: 12px; border-top: 1px solid #b5cfc0; padding-top: 12px; overflow-wrap: anywhere; }
 .world-suggestion summary { cursor: pointer; font-weight: 600; }
+#worldSuggestionModel:not([hidden]) { display: block; margin-bottom: 10px; }
+#worldSuggestionReceipt { scroll-margin-block: 12px; }
+#worldSuggestionReceipt p { margin: 8px 0; }
+#worldSuggestionUsage { color: #395e50; }
 .world-suggestion summary:focus-visible { outline: 2px solid #24684b; outline-offset: 3px; }
 .world-suggestion-hint, .world-suggestion [role="status"] { font-size: .9em; line-height: 1.55; }
 .world-suggestion-option { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; cursor: pointer; }
