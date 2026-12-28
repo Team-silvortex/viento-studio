@@ -17,7 +17,7 @@ Choose a host, then create or open a workspace. The application, workspaces, ass
 | Edit an existing workspace in a browser | Start the local editing service below |
 | Try Android | Follow the separate [Android host guide](../mobile/README.md) and its device limits |
 
-For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). The [0.4.4 source release](RELEASE_0.4.4.md) adds the [AI assistant](LESE_HARNESS.md) and [template rules](LESE_HARNESS.md#fill-a-template-with-lese). [Linux game export](LINUX_PLAYER.md) arrived in [0.4.3](RELEASE_0.4.3.md). The two Linux Library entries for existing code first shipped in [0.4.2](RELEASE_0.4.2.md).
+For the current source version, local Linux installation and platform checks, see [Status](STATUS.md#versions-and-delivery). Try a [live naming rule](TEMPLATE_RULES.md#try-the-included-rule) in [0.4.5](RELEASE_0.4.5.md). [0.4.4](RELEASE_0.4.4.md) introduced the [AI assistant](LESE_HARNESS.md). [Linux game export](LINUX_PLAYER.md) arrived in [0.4.3](RELEASE_0.4.3.md). The two Linux Library entries for existing code first shipped in [0.4.2](RELEASE_0.4.2.md).
 
 ## Start the desktop host
 

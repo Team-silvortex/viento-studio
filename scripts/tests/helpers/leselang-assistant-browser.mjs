@@ -13,7 +13,7 @@ import { propertyFixture } from './leselang-property-fixture.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
-export async function startAssistantBrowser(fixture, report, output, start = serve, prepare) {
+export async function startAssistantBrowser(fixture, report, output, start = serve, prepare, { deferPinnedWorker = false } = {}) {
   report.source = appTestSource(root);
   const verifySource = () => assert.equal(appTestSource(root), report.source, 'The tested sources changed during this run.');
   const tool = await getLeselangTool();
@@ -24,13 +24,16 @@ export async function startAssistantBrowser(fixture, report, output, start = ser
   await prepare?.(f);
   const pinned = tool.sourceRevision === LESELANG_SOURCE_REVISION;
   report.runtime = { pinned, protocolVersion: tool.protocolVersion };
-  const env = { ...previewEnvironment({ appRoot: root, root: f.root, temporary }),
+  const env = { ...previewEnvironment({ appRoot: root, root: f.root, temporary }), HOME: temporary,
+    LOCALAPPDATA: path.join(temporary, 'local'),
     XDG_DATA_HOME: path.join(temporary, 'data'), VIENTO_LESELANG_WORKER: pinned ? undefined : tool.executable };
-  if (pinned) {
-    const dest = leselangInstallRoot({ cacheRoot: leselangCacheRoot({ env }) });
+  async function stageWorker() {
+    const dest = leselangInstallRoot({ cacheRoot: leselangCacheRoot({ env, home: temporary }) });
+    assert.ok(dest.startsWith(temporary + path.sep));
     await fs.mkdir(dest, { recursive: true });
-    await fs.copyFile(tool.executable, path.join(dest, LESELANG_WORKER_NAME));
+    await fs.copyFile(tool.executable, path.join(dest, LESELANG_WORKER_NAME), fs.constants.COPYFILE_EXCL);
   }
+  if (pinned && !deferPinnedWorker) await stageWorker();
   await runCommand(process.execPath, [path.join(root, 'scripts/ops/rebuild.mjs')], { cwd: root, env });
   const base = await start(fixture, root, env);
   const browser = await launchEditorBrowser({ fixture, profile: path.join(temporary, 'chrome'), report,
@@ -39,6 +42,13 @@ export async function startAssistantBrowser(fixture, report, output, start = ser
       if (url.origin !== base || request.method !== 'POST') return;
       const body = JSON.parse(request.postData || '{}');
       report.posts.push([url.pathname, body.scope || body.command || null, body.step || body.mode || null]);
+    },
+    response({ response }) {
+      if (!report.apiResponses) return;
+      const url = new URL(response.url);
+      if (url.origin !== base || !url.pathname.startsWith('/api/')) return;
+      const key = response.status + ' ' + url.pathname;
+      report.apiResponses[key] = (report.apiResponses[key] ?? 0) + 1;
     },
   });
   const { evaluate, call, paused, navigate } = browser;
@@ -70,5 +80,6 @@ export async function startAssistantBrowser(fixture, report, output, start = ser
       await call('Fetch.disable');
     })()]);
   }
-  return { f, base, ...browser, el, text, focused, locale, resize, shot, fits, loadTestDriver, verifySource };
+  return { f, base, ...browser, el, text, focused, locale, resize, shot, fits, loadTestDriver, verifySource,
+    ...(pinned && deferPinnedWorker ? { stageWorker } : {}) };
 }

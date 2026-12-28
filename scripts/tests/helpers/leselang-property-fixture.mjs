@@ -12,6 +12,16 @@ export const worker = process.env.VIENTO_LESELANG_TEST_WORKER;
 export const native = { skip: worker && path.isAbsolute(worker)
   && await fs.access(worker, fs.constants.X_OK).then(() => true, () => false)
   ? false : 'The independently built Leselang worker v4 is unavailable.' };
+// In-process CLI tests must exercise the same binary as the native fixture,
+// including on hosts with an empty or differently pinned tool cache.
+export function useCliWorker(t) {
+  const previous = process.env.VIENTO_LESELANG_WORKER;
+  process.env.VIENTO_LESELANG_WORKER = worker;
+  t.after(() => {
+    if (previous === undefined) delete process.env.VIENTO_LESELANG_WORKER;
+    else process.env.VIENTO_LESELANG_WORKER = previous;
+  });
+}
 export const replace = 'fn main() = studio.draft.replace(value: "125")';
 export const observe = 'fn main() = studio.draft.observe()';
 export const complete = text => ({ finish: 'complete', text });

@@ -19,7 +19,7 @@ export function fieldNames(workload) {
   });
 }
 
-export function workloadReview(workload, values, current) {
+export function workloadReview(workload, values, current, changesOnly = false) {
   const table = node('table', 'assistant-batch-review');
   table.tabIndex = -1;
   const common = workload.fields.every(field => field.group === workload.fields[0].group);
@@ -34,6 +34,7 @@ export function workloadReview(workload, values, current) {
   }
   const body = table.createTBody();
   workload.fields.forEach((field, i) => {
+    if (changesOnly && workload.original[i] === values[i]) return;
     const row = body.insertRow();
     const heading = node('th'), name = [!common && field.group, field.label].filter(Boolean).join(' / ');
     heading.scope = 'row';

@@ -98,7 +98,7 @@ export function createLeseHarness({ request, visit, current = () => true, onEven
           emit('observed');
           continue;
         }
-        if (!['review', 'ask', 'unsupported', 'answer'].includes(outcome.phase)) throw spent();
+        if (!['review', 'ask', 'unsupported', 'answer', 'keep'].includes(outcome.phase)) throw spent();
         result = outcome;
         emit(outcome.phase);
         assertCurrent();

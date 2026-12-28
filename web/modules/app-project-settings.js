@@ -5,8 +5,9 @@ import { renderDocumentLayout } from './app-document-layout.js';
 import { serializeSourceDraft } from './app-editor-draft.js';
 import { isComposingInput } from './app-keyboard.js';
 import { setupProjectCapabilities } from './app-project-capabilities.js';
+import { setupTemplateRules } from './project-template-rules.js';
 
-export function setupProjectSettings({ getContext, applied, setBusy }) {
+export function setupProjectSettings({ getContext, applied, setBusy, ruleTransfer, ruleTrial }) {
   const dialog = document.createElement('dialog');
   dialog.id = 'projectSettingsDialog'; dialog.className = 'project-settings';
   dialog.setAttribute('aria-labelledby', 'projectSettingsTitle');
@@ -27,6 +28,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
         <div class="project-type-properties"><label><span data-i18n="叙事中仍需识别的字段"></span><textarea id="projectAllowedFields" rows="4"></textarea></label><label><span data-i18n="可包含子字段的长文本字段"></span><textarea id="projectMultilineFields" rows="4"></textarea></label><label><span data-i18n="结束长文本的字段"></span><textarea id="projectBoundaryFields" rows="4"></textarea></label></div>
         <p data-i18n="字段分组可重新安排展示顺序；未列出的内容仍会保留。"></p><div id="projectFieldGroups"></div><button type="button" id="projectGroupAdd" data-i18n="添加字段分组"></button>
       </details>
+      <details id="projectTemplateRules"></details>
     </fieldset></form></div>
     <section id="projectTemplatePreviewPanel" hidden><h3 data-i18n="模板预览"></h3><div id="projectTemplatePreviewContent" class="project-template-preview"></div></section></div>
     <footer class="project-settings-actions"><button type="button" id="projectTypeCancel" data-i18n="取消新增" hidden></button><button type="button" id="projectTemplatePreview" data-i18n="预览解析结果"></button><button type="submit" form="projectTypeForm" id="projectTemplateSave" data-i18n="保存并应用"></button></footer>`;
@@ -38,6 +40,24 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   // Native close events are queued and may arrive after a new session opens.
   dialog.addEventListener('close', () => { if (!dialog.open) capabilities.closed(); });
   let configuration, selected = '', returnType = '', original = '', busy = false, changed = false;
+  const rulePanel = el('projectTemplateRules');
+  const rules = setupTemplateRules({ container: rulePanel, transfer: ruleTransfer, service: ruleTrial, t, changed: () => track(),
+    snapshot: () => dialog.open && configuration && !busy ? { ...payload(), workspaceId: configuration.workspace.id } : null,
+    preview: (value, signal) => requestProject('preview', value, { signal }),
+    async readSlots(done) {
+      if (!configuration || busy) return;
+      let slots;
+      await run(async () => {
+        const value = payload();
+        // Incomplete rule edits must not prevent the author from discovering
+        // fields to repair the binding. Save checks the full declaration.
+        delete value.type.fieldRules;
+        slots = (await requestProject('preview', { ...value, includeRuleSlots: true })).ruleSlots;
+        message.textContent = slots ? '' : t('当前后端不支持模板联动。');
+      });
+      if (slots && dialog.open) done(slots);
+    },
+  });
   const lines = (id) => el(id).value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const payload = () => {
     const entry = configuration?.entries.find((entry) => entry.type.id === selected);
@@ -46,7 +66,9 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
       allowedFieldKeys: lines('projectAllowedFields'), multilineFieldKeys: lines('projectMultilineFields'), boundaryFieldKeys: lines('projectBoundaryFields'),
     };
     if (el('projectTitleField').value.trim()) parserOptions.titleField = el('projectTitleField').value.trim();
+    const fieldRules = rules.value();
     return { revision: configuration?.revision, create: !selected, type: { ...previous,
+      ...(previous.fieldRules || fieldRules.length ? { fieldRules } : {}),
       id: el('projectTypeId').value.trim(), label: el('projectTypeLabel').value.trim(), directory: el('projectTypeDirectory').value.trim(), parserProfile: el('projectTypeProfile').value,
       parserOptions, fieldGroups: [...el('projectFieldGroups').children].map((row) => ({ title: row.querySelector('input').value.trim(), fields: row.querySelector('textarea').value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) })),
     }, format: el('projectTemplateFormat').value, content: serializeSourceDraft(entry?.content || '', el('projectTemplateContent').value) };
@@ -63,7 +85,11 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
     cancel.disabled = busy || !configuration;
     el('projectTypeAdd').disabled = busy || !configuration || creating;
   }
-  const track = () => { updateActions(); el('projectTemplatePreviewPanel').hidden = true; };
+  const track = event => {
+    rules.stopTrial();
+    if (event && !rulePanel.contains(event.target)) rules.invalidate();
+    updateActions(); el('projectTemplatePreviewPanel').hidden = true;
+  };
   const canDiscard = () => !dirty() || window.confirm(t('类型或模板有未保存的修改，确定丢弃？'));
   function addGroup(group = { title: '', fields: [] }) {
     const row = document.createElement('div'); row.className = 'project-field-group';
@@ -71,7 +97,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
     name.dataset.i18nPlaceholder = '分组名称'; name.dataset.i18nAriaLabel = '分组名称';
     const fields = document.createElement('textarea'); fields.rows = 3; fields.value = group.fields.join('\n'); fields.placeholder = t('每行一个字段名'); fields.setAttribute('aria-label', t('每行一个字段名'));
     fields.dataset.i18nPlaceholder = '每行一个字段名'; fields.dataset.i18nAriaLabel = '每行一个字段名';
-    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = t('移除分组'); remove.addEventListener('click', () => { row.remove(); track(); });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = t('移除分组'); remove.addEventListener('click', () => { row.remove(); rules.invalidate(); track(); });
     remove.dataset.i18n = '移除分组';
     row.append(name, fields, remove); el('projectFieldGroups').appendChild(row);
   }
@@ -87,6 +113,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
     el('projectTitleField').value = type.parserOptions?.titleField || '';
     for (const [field, key] of [['projectAllowedFields', 'allowedFieldKeys'], ['projectMultilineFields', 'multilineFieldKeys'], ['projectBoundaryFields', 'boundaryFieldKeys']]) el(field).value = (type.parserOptions?.[key] || (key === 'allowedFieldKeys' ? ['_header'] : [])).join('\n');
     el('projectFieldGroups').replaceChildren(); (type.fieldGroups || []).forEach(addGroup);
+    rules.load(configuration.workspace.id, type, configuration.entries);
     el('projectTypeList').value = id;
     original = JSON.stringify(payload()); updateActions();
     dialog.querySelector('.project-settings-body').scrollTop = 0;
@@ -102,13 +129,20 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   }
   async function run(action) {
     if (busy) return;
+    rules.stopTrial();
     busy = true; setBusy(true); dialog.setAttribute('aria-busy', 'true');
     el('projectTemplatePreview').disabled = true; el('projectTemplateSave').disabled = true;
     el('projectTypeFields').disabled = true; el('projectTypeList').disabled = true; el('projectSettingsClose').disabled = true; updateActions();
     message.textContent = t('正在处理项目配置…');
     try { await action(); }
     catch (error) { message.textContent = error.message || String(error); }
-    finally { busy = false; setBusy(false); dialog.setAttribute('aria-busy', 'false'); el('projectTypeFields').disabled = !configuration; el('projectTypeList').disabled = !configuration; el('projectSettingsClose').disabled = false; el('projectTemplatePreview').disabled = !configuration; el('projectTemplateSave').disabled = !configuration; updateActions(); }
+    finally {
+      busy = false; setBusy(false); dialog.setAttribute('aria-busy', 'false');
+      el('projectTypeFields').disabled = !configuration; el('projectTypeList').disabled = !configuration;
+      el('projectSettingsClose').disabled = false; el('projectTemplatePreview').disabled = !configuration;
+      el('projectTemplateSave').disabled = !configuration;
+      updateActions(); rules.refreshTrial();
+    }
   }
   const showPreview = (preview) => { el('projectTemplatePreviewContent').replaceChildren(...renderDocumentLayout(preview)); el('projectTemplatePreviewPanel').hidden = false; el('projectTemplatePreviewPanel').scrollIntoView({ block: 'nearest' }); };
   async function open() {
@@ -124,7 +158,7 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   }
   async function close() {
     if (busy || !canDiscard()) return;
-    const finish = () => { capabilities.closed(); configuration = undefined; dialog.dataset.dirty = 'false'; dialog.close(); };
+    const finish = () => { capabilities.closed(); rules.stopTrial(); configuration = undefined; dialog.dataset.dirty = 'false'; dialog.close(); };
     if (changed) await run(async () => { await applied(); changed = false; finish(); });
     else finish();
   }
@@ -152,20 +186,25 @@ export function setupProjectSettings({ getContext, applied, setBusy }) {
   });
   el('projectTypeList').addEventListener('change', () => { if (busy || !configuration) return; if (canDiscard()) choose(el('projectTypeList').value); else el('projectTypeList').value = selected; });
   el('projectTypeAdd').addEventListener('click', () => { if (busy || !configuration || !selected) return; if (canDiscard()) { choose(''); el('projectTypeLabel').focus(); } });
-  el('projectGroupAdd').addEventListener('click', () => { addGroup(); track(); });
+  el('projectGroupAdd').addEventListener('click', () => { addGroup(); rules.invalidate(); track(); });
   el('projectTypeForm').addEventListener('input', track);
   el('projectTypeForm').addEventListener('change', track);
-  el('projectTemplatePreview').addEventListener('click', () => void run(async () => { showPreview(await requestProject('preview', payload())); message.textContent = t('解析通过，可以保存模板。'); }));
+  el('projectTemplatePreview').addEventListener('click', () => void run(async () => {
+    const value = payload();
+    showPreview(await requestProject('preview', value));
+    message.textContent = value.type.fieldRules?.length ? t('字段路径和类型匹配。Lese 源码将在开启本地预览时检查。') : t('解析通过，可以保存模板。');
+  }));
   el('projectTypeForm').addEventListener('submit', (event) => {
     event.preventDefault();
     void run(async () => {
       const value = payload();
-      configuration = await requestProject('save', value); changed = true;
+      configuration = await requestProject('save', value); changed = true; rules.saved();
       list(); choose(value.type.id); showPreview(configuration.preview); capabilities.refresh();
       message.textContent = configuration.indexWarning ? translateDiagnostic(configuration.indexWarningMessage, configuration.indexWarning) : t('已保存。新建文档将使用这份模板。');
     });
   });
   onLanguageChange(() => {
+    rules.relabel();
     translatePage(); message.textContent = translateMessage(message.textContent);
     if (configuration) el('projectSettingsName').textContent = configuration.workspace.name + (configuration.workspace.example?.id ? ` · ${t('官方示范')}` : '');
   });

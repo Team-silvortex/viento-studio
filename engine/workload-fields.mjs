@@ -1,7 +1,7 @@
 // Bind a template to the active field editor, independently of the UI and
 // the source of the suggestions. Field ordinals identify duplicate labels.
 import { serializeFieldDraft, fieldValueValid } from './field-changes.mjs';
-import { createError } from './service-error.mjs';
+import { createError, isRequestLimited } from './service-error.mjs';
 import { isMediaValue, splitMediaText } from './media-format.mjs';
 
 export const MAX_WORKLOAD_FIELDS = 8;
@@ -46,10 +46,10 @@ export function bindWorkloadFields({ source, model, values, readFields, current,
     available: workloadFieldAllowed(field) && (snapshot[index] === field.value || !hasMedia(snapshot[index])),
   })));
   const bytes = serializeFieldDraft(source, model, snapshot);
-  function select(indices) {
+  function selection(indices, named) {
     if (!Array.isArray(indices) || !indices.length || indices.length > MAX_WORKLOAD_FIELDS
       || new Set(indices).size !== indices.length) throw invalid();
-    const order = [...indices].sort((a, b) => a - b);
+    const order = named ? [...indices] : [...indices].sort((a, b) => a - b);
     const fields = Object.freeze(order.map((index, n) => {
       if (!Number.isInteger(index) || !choices[index]?.available) throw invalid();
       const { group, label, kind } = choices[index];
@@ -70,10 +70,21 @@ export function bindWorkloadFields({ source, model, values, readFields, current,
       }
       guard(signal);
     }
+    function verifyRule(parsed) {
+      if (!named) return;
+      if (!model.templateRules?.revision || parsed?.templateRules?.revision !== model.templateRules.revision) {
+        throw createError(409, 'Reopen Fields to review the current template rule.', {}, 'leselang_template_changed');
+      }
+      if (order.some(i => !model.fields[i].rulePath || parsed.fields?.[i]?.kind !== model.fields[i].kind || parsed.fields[i].ruleAmbiguous
+        || JSON.stringify(parsed.fields[i].rulePath) !== JSON.stringify(model.fields[i].rulePath))) throw drift();
+    }
     async function inspect(signal) {
+      // A rejected recheck must retire the previous preview as well.
+      checked = undefined;
       guard(signal);
       const parsed = await readFields(bytes, signal);
       guard(signal);
+      verifyRule(parsed);
       if (!sameLayout(model, parsed, snapshot)) throw stale();
       await checkSource(signal);
     }
@@ -93,10 +104,12 @@ export function bindWorkloadFields({ source, model, values, readFields, current,
       try { parsed = await readFields(candidate, signal); }
       catch (error) {
         guard(signal);
+        if (isRequestLimited(error)) throw error;
         if (error?.errorCode === 'leselang_handoff_stale') throw stale();
         throw drift();
       }
       guard(signal);
+      verifyRule(parsed);
       if (!sameLayout(model, parsed, next)) throw drift();
       await checkSource(signal);
       checked = Object.freeze({ changes: Object.freeze(changes), candidate });
@@ -108,7 +121,8 @@ export function bindWorkloadFields({ source, model, values, readFields, current,
       spent = true;
       return adopt(checked) === true;
     }
-    return Object.freeze({ fields, original, inspect, preview, current: owns, adopt: apply });
+    return Object.freeze({ indices: Object.freeze(order), fields, original, inspect, preview, current: owns, adopt: apply });
   }
-  return Object.freeze({ choices, select, current });
+  return Object.freeze({ choices, select: indices => selection(indices, false),
+    selectNamed: indices => selection(indices, true), current });
 }

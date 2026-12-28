@@ -1,0 +1,9 @@
+fn main(f1: string, f2: string, f3: string) =
+  choose(when: or(left: eq(left: f1, right: ""), right: eq(left: f2, right: "")),
+    then: studio.workload.keep(note: "Waiting for the code and title"),
+    otherwise: bind(label: concat(left: f1, right: concat(left: " · ", right: f2)),
+      body: choose(when: eq(left: f3, right: label),
+        then: studio.workload.keep(note: "Label is up to date"),
+        otherwise: choose(when: eq(left: f3, right: ""),
+          then: studio.workload.fill(f1: f1, f2: f2, f3: label),
+          otherwise: studio.workload.keep(note: "Keeping the handwritten label")))))

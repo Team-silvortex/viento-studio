@@ -1,0 +1,139 @@
+{
+  "source": "e6ae3cb03ae7ef027f664ce8653cec318b58aa5e9ec41eeac7f7ad70bf9c0f13",
+  "platform": "Linux x86_64",
+  "version": "0.4.4 + unpublished template rule changes",
+  "app": {
+    "command": "npm run check -- --app-only --case-report <temporary copy>",
+    "syntaxFiles": 2578,
+    "versionCheck": true,
+    "apiContract": true,
+    "caseReportSha256": "becc21ebfcf2d00c37aab331955117d3155b2c8667e0dcbda6adccf3b009990f",
+    "files": 1115,
+    "tests": 12298,
+    "passed": 11611,
+    "skipped": 687,
+    "failed": 0,
+    "cancelled": 0,
+    "skipReasonCounts": {
+      "VIENTO_GODOT_BIN": 601,
+      "no reason recorded": 61,
+      "VIENTO_BEVY_BIN": 2,
+      "VIENTO_BEVY_RUST_TEST_CARGO": 2,
+      "VIENTO_XVFB_TEST": 1,
+      "VIENTO_STUDIO_CORE_BIN": 12,
+      "VIENTO_PHYSICS_PLATFORM_CONTROL_CAPTURE": 1,
+      "VIENTO_PHYSICS_PLATFORM_VERTICAL_CAPTURE": 1,
+      "other": 6
+    },
+    "overlappingSubsetsByFilePrefix": {
+      "leselang-": {
+        "files": 47,
+        "tests": 536,
+        "passed": 536,
+        "skipped": 0
+      },
+      "leselang-template-": {
+        "files": 3,
+        "tests": 21,
+        "passed": 21,
+        "skipped": 0
+      },
+      "leselang-field-rule.": {
+        "files": 1,
+        "tests": 10,
+        "passed": 10,
+        "skipped": 0
+      },
+      "leselang-workload.": {
+        "files": 1,
+        "tests": 13,
+        "passed": 13,
+        "skipped": 0
+      },
+      "field-draft.": {
+        "files": 1,
+        "tests": 12,
+        "passed": 12,
+        "skipped": 0
+      },
+      "project-module-boundaries.": {
+        "files": 1,
+        "tests": 8,
+        "passed": 8,
+        "skipped": 0
+      },
+      "project-templates.": {
+        "files": 1,
+        "tests": 7,
+        "passed": 7,
+        "skipped": 0
+      },
+      "i18n": {
+        "files": 3,
+        "tests": 11,
+        "passed": 11,
+        "skipped": 0
+      },
+      "editor-language.": {
+        "files": 1,
+        "tests": 16,
+        "passed": 16,
+        "skipped": 0
+      },
+      "function-atlas": {
+        "files": 4,
+        "tests": 77,
+        "passed": 77,
+        "skipped": 0
+      }
+    }
+  },
+  "native": {
+    "command": "cargo test --locked --offline --manifest-path src-tauri/Cargo.toml",
+    "passed": 68,
+    "failed": 0,
+    "ignored": 1,
+    "ignoredCase": "workspace::tests::full_project_migration_roundtrip",
+    "scope": "Temporary copy. Unit tests omitted packaged sidecars and resources in the build configuration. The subsequent Linux build and staging used the prepared runtime and real sidecar."
+  },
+  "offlineBrowserChecks": [
+    {
+      "flow": "checkout-template-rules",
+      "verifiedSteps": 8
+    },
+    {
+      "flow": "staged-template-rules",
+      "verifiedSteps": 8
+    },
+    {
+      "flow": "interrupted-read",
+      "verifiedSteps": 9
+    },
+    {
+      "flow": "checkout-field-rule",
+      "verifiedSteps": 6
+    },
+    {
+      "flow": "checkout-workload",
+      "verifiedSteps": 8
+    },
+    {
+      "flow": "checkout-assistant",
+      "verifiedSteps": 4
+    },
+    {
+      "flow": "checkout-assistant-desktop",
+      "verifiedSteps": 3
+    }
+  ],
+  "preparedManifest": "7f713bb1411b8108d7f73ef9d475f19ddc475409b7e77a61f7b815c6f57a809e",
+  "recordSha256": {
+    "template-rules.json": "44992967abc3db21568134313531caf1a708c3a7be0ed42acc2be417bd41571c",
+    "template-rules-desktop.json": "52287dec25a1633def875c01bb878c32ca87cb4ba1ac15f026443a80440b6677",
+    "template-rules-coverage.json": "2f263ceaed01159c8d7093097c01924d746269620723b4e0eb3ae15684709b73",
+    "template-rules-retry.json": "f01e78443f749113467c39f6c89bc0abe3ccb87d5b085fa41a08474e6147a311",
+    "template-rules-recipe.json": "6b5b699716554f94c5aefa4624efba37f8d0b679d99a4764ef2e28011b553c63",
+    "template-rules-tauri.json": "01b95e60942a75ff40891ef60215e52fc06a08a8cc18b7e50696d305606e4d85",
+    "template-rules-webkit.json": "b4937f96595e45aafef569eb70e0c14118e53047878ad5bbcd363b2eb1840f2b"
+  }
+}

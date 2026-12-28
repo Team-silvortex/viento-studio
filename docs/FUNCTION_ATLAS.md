@@ -1,6 +1,6 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-12-28**。源码版本 **0.4.4**；审查基线为提交 `32ca8a41755ee27931216beb0c504cdfcab15d8a`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-28**。源码版本 **0.4.5**；审查基线为提交 `97f22454b2c718c03935b8d709480d71bffecd5f`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
@@ -20,14 +20,14 @@
 | 项目 | 数量 |
 | --- | ---: |
 | 架构区域 | 11 |
-| 功能 | 262 |
-| 实现单元（含规划占位） | 847 |
-| 已审查实现关系 | 1065 |
-| 显式评分单元 | 4260 |
-| 语义依赖边 | 795 |
-| 工作流切片 | 244 |
+| 功能 | 264 |
+| 实现单元（含规划占位） | 854 |
+| 已审查实现关系 | 1073 |
+| 显式评分单元 | 4292 |
+| 语义依赖边 | 799 |
+| 工作流切片 | 246 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 4395 |
+| 引用并校验指纹的文件 | 4451 |
 
 ## 评分锚点
 
@@ -346,6 +346,8 @@
 | [Select a saved field → check a short Lese program → review in the draft → confirm the saved source](function-atlas.html#workflow=lese-field-handoff) | [World／Object／Resource 观察投影与查询](#world.query) → [Review a provider-independent suggestion for one saved property](#studio.leselang_field_draft) → [单对象单属性语义修改](#world.property-set) | 本次未登记额外缺口（不表示完成） | The driver ends at a suggestion\. The author owns adoption, ordinary preview and publication\. Rechecking a missing receipt performs no write\. The author can review and confirm one inverse while its exact source and session still match\. |
 | [Discuss an idea → select a saved field → inspect a suggestion → review and apply in World](function-atlas.html#workflow=lese-assistant-dialog) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Review a provider-independent suggestion for one saved property](#studio.leselang_field_draft) → [单对象单属性语义修改](#world.property-set) | 本次未登记额外缺口（不表示完成） | Discussion ends with plain text\. Selecting a field starts a new thread\. A suggestion fills the existing draft only after a fresh check and explicit adoption\. Publication remains a separate ordinary editor action\. |
 | [Choose a template → run a Lese program on selected slots → review → edit or undo → save and reopen](function-atlas.html#workflow=lese-template-draft) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One ordinary document\. A model choice can be replaced with local replay\. The worker checks the program\. Only the field editor can take the batch and the author controls saving\. |
+| [Verify a local rule → follow draft edits → keep or suggest → author takeover → save and reopen](function-atlas.html#workflow=lese-live-field-rule) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [Preview a local Lese rule as the author edits](#studio.leselang_field_rule) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One open document and one in-memory rule\. Only a fresh accepted batch can reach the ordinary field editor\. The CLI stops at a verified result\. |
+| [Save a rule on a type → map another layout → rehearse locally → review in Fields → save and reopen](function-atlas.html#workflow=lese-template-rules) | [工程自定义类型、解析规则与文档模板](#project.type-templates) → [Keep a Lese rule on a document type and reuse it across drafts](#studio.leselang_template_rules) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One opt-in rule on a current draft\. A reusable definition carries source and typed selectors\. Each activation needs fresh permission\. CLI and sample previews stop at a checked result\. |
 
 ## 功能与实现切片
 
@@ -5083,6 +5085,42 @@
 平台：Linux source checkout, Chrome 159 and the local LeseLang 0.5.1 Rust worker、CLI inspection and review of a document with an optional project root。边界：Bind one to eight existing scalar fields or short sections in source order. The card contains their descriptors and the goal. A separate grant passes values to the local worker.；The only VM operation returns a private receipt. The parser must preserve the layout and every unselected value. Existing files must still match the read source.；The editor can take a reviewed batch once. Authors keep control of edits, undo and normal saving. The CLI ends at review.；No media binding, structural editing, automatic file writes, installed host or paid provider trial in this workflow.。
 
 下一步：Validate additional workload types against their actual editor constraints and confirm the same handoff and readback before adding new operations.
+
+<a id="studio.leselang_field_rule"></a>
+### Preview a local Lese rule as the author edits
+
+`studio.leselang_field_rule` · 创作与工程 · 源码交付
+
+入口：Fields → Fill with assistant → allow local arguments → verify a program → start live preview → edit → review or keep → save and reopen
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 可移植 JS 语义 | **Live rule owner and current draft inspection**；Bind a verified rule to one field editor, retire stale reviews and check the entire current draft before a single handoff\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/field-rule\.md](../docs/test-results/lese-harness/field-rule.md)、[docs/test-results/lese-harness/field-rule\.json](../docs/test-results/lese-harness/field-rule.json)、[docs/RELEASE\_0\.4\.5\.md](../docs/RELEASE_0.4.5.md) |
+| 本机服务与适配 | **Local template VM and CLI**；Offer keep alongside fill only for granted local inputs, verify one typed receipt and share inspection with the CLI\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/field-rule\.md](../docs/test-results/lese-harness/field-rule.md)、[docs/test-results/lese-harness/field-rule\.json](../docs/test-results/lese-harness/field-rule.json)、[docs/RELEASE\_0\.4\.5\.md](../docs/RELEASE_0.4.5.md) |
+| 交互与渲染 | **Field editor rule preview, comparison and takeover**；Show selected slots, program, keep reason or changed rows\. Return accepted values to the existing draft and its undo path\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/field-rule\.md](../docs/test-results/lese-harness/field-rule.md)、[docs/test-results/lese-harness/field-rule\.json](../docs/test-results/lese-harness/field-rule.json)、[docs/test-results/lese-harness/field-rule-preview\.png](../docs/test-results/lese-harness/field-rule-preview.png) |
+
+平台：Linux source checkout with Chrome 159 and the pinned LeseLang 0.5.1 Rust worker、CLI one-shot inspection and replay。边界：A verified local turn can hand off its source and selected slot identities on explicit request. There is no model connection in a running rule.；One open Fields draft, up to eight scalar slots, one check at a time and 64 checks per binding. Composition waits. A new edit immediately retires the old review.；Each visit verifies one fill or keep receipt. Keep gives a reason without a proposal. Only the author may take a fresh proposal into the current draft.；Saving, leaving Fields and stopping end the binding. A separate explicit action can stage source and selectors for the template editor. No active grant persists.。
+
+下一步：Check the handoff through the installed desktop window. Template publication and reuse have separate coverage.
+
+<a id="studio.leselang_template_rules"></a>
+### Keep a Lese rule on a document type and reuse it across drafts
+
+`studio.leselang_template_rules` · 创作与工程 · 源码交付
+
+入口：Project types and templates → Template rules → write, stage or remap → test with sample values → save type → Fields → review source and grant preview → take or keep → save and reopen
+
+| 架构 | 实现／职责 | 四项评分 | 证据入口 |
+| --- | --- | --- | --- |
+| 工程定义与格式 | **Type-owned program declarations and starter content**；Declare ordered paths, kinds, program text and identity on the document type\. Seed a new verification type in Software design 1\.1\.0\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
+| 可移植 JS 语义 | **Parser paths, local rehearsal and field binding**；Resolve paths by parser identity, check a sample or follow one draft and withdraw stale reviews before handoff\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
+| 本机服务与适配 | **Project publication, CLI replay, preview service and package boundary**；Validate the saved type under its revision, serve scoped fields, separate preview traffic from saves, and offer reviewed CLI execution\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
+| 交互与渲染 | **Template editor and per-document rule review**；Stage a checked program, copy a mapping, locate a compiler diagnostic, compare values, take changes into the draft and undo\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
+| 存储与事务 | **Native validation and portable workspace declarations**；Keep type declarations in isolated projects and full backups without transferring a live grant\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
+
+平台：Linux source checkout and staged desktop service in Chrome 159 with the LeseLang 0.5.1 Rust worker、Staged Linux Tauri window with WebKitGTK 2.52.6 on a virtual display, two cold restarts and a fresh grant on the copied program、CLI inspection and one local preview on a template or registered document、Desktop archive and mobile storage CLI round trip。边界：Up to eight declarations per type. Each program reads one to eight ordered text arguments from distinct typed paths. A copied program has an independent mapping. No model, callback or saved permission is required.；The author starts each preview. The local worker can fill the selected fields or return a keep reason. A trial in settings has no adoption or save path. Entering Fields and restoring a backup never run a program.；Recheck owner, saved bytes, active draft, slot kinds and layout before handoff. A temporary limit or missing worker waits for manual retry. A conflicting source or type retires the preview.；Projects and full backups carry declarations. Resource packages omit them. Author adoption, type publication and document saving are separate actions. The staged binary was exercised without installation. No Android device or external model was used.。
+
+下一步：Repeat the missing-worker and template handoff checks on an installed package.
 
 ## 旧功能链路映射
 

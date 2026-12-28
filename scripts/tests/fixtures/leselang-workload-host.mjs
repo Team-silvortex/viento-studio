@@ -1,6 +1,7 @@
 // Two offline adapters intentionally reuse one model id. Each validates the
 // exact card it is prepared to answer. No credentials or remote requests.
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { attachDesktopAssistant } from '../../doc-site-server.mjs';
 import { complete } from '../helpers/leselang-property-fixture.mjs';
 import { workloadInstructions, localWorkloadInstructions } from '../../../engine/leselang-workload.mjs';
@@ -17,6 +18,12 @@ function synthetic(id, label, goal, group, names, values) {
 
 attachDesktopAssistant({ maxRequests: 5, modelProviders: [
   { id: 'paper', label: 'Paper Lab', models: [
+    { id: 'label', label: 'Label', async requestModel({ messages }) {
+      const fields = ['Code', 'Title', 'Label'].map((label, i) => ({ slot: 'f' + (i + 1), group: '', label, kind: 'string' }));
+      assert.deepEqual(messages, [{ role: 'system', content: localWorkloadInstructions },
+        { role: 'user', content: JSON.stringify({ goal: 'Create the label only if empty', fields }) }]);
+      return complete(await fs.readFile(new URL('leselang-field-label.lese', import.meta.url), 'utf8'));
+    } },
     synthetic('compact', 'Compact', '港口的引航员', '基本信息', ['名称', '定位'], ['星野澪', '引航员']),
     synthetic('writer', 'Writer', '另一位引航员', '基本信息', ['名称', '定位'], ['白川', '见习引航员']),
     { id: 'rules', label: 'Rules', requestModel({ messages }) {

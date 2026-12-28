@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { runLeselang } from '../leselang.mjs';
-import { native, worker, code, complete, propertyFixture, deferred } from './helpers/leselang-property-fixture.mjs';
+import { native, useCliWorker, code, complete, propertyFixture, deferred } from './helpers/leselang-property-fixture.mjs';
 import { createDocumentFieldDraft } from '../../engine/fields.mjs';
 import { bindWorkloadFields } from '../../engine/workload-fields.mjs';
 import { assistantCard } from '../../engine/leselang-assistant-input.mjs';
@@ -62,6 +62,26 @@ test('saved and unsaved inline media stay with the media editor', async () => {
     assert.equal(dirty.choices[0].available, false);
     await assert.rejects(draft.select([0]).preview(['New ' + media]), code('leselang_workload_selection'));
   }
+});
+
+test('a temporary parse limit withdraws any older proposal and remains distinguishable from a layout change', async () => {
+  const limited = Object.assign(Error('Too many requests'), { code: 'rate_limited' });
+  let available = true;
+  const { draft, saved } = fields(mixed, 'example.json', {}, { readFields(content) {
+    if (!available) throw limited;
+    return createDocumentFieldDraft(content, 'example.json');
+  } });
+  const selected = draft.select([0, 1, 2]);
+  await selected.preview(valid);
+  available = false;
+  await assert.rejects(selected.preview(valid), error => error === limited);
+  assert.equal(selected.adopt(valid), false);
+  assert.deepEqual(saved, []);
+  available = true;
+  await selected.inspect();
+  await selected.preview(valid);
+  assert.equal(selected.adopt(valid), true);
+  assert.equal(saved.length, 1);
 });
 
 test('reparse checks every value and the complete layout before releasing a proposal', async () => {
@@ -191,9 +211,7 @@ test('lost ownership, permission changes, cancelled reads and late outcomes reti
 
 test('a CLI draft revision binds the parser and exact source and never publishes a reply', native, async t => {
   const f = await propertyFixture(t);
-  const old = process.env.VIENTO_LESELANG_WORKER;
-  process.env.VIENTO_LESELANG_WORKER = worker;
-  t.after(() => { if (old === undefined) delete process.env.VIENTO_LESELANG_WORKER; else process.env.VIENTO_LESELANG_WORKER = old; });
+  useCliWorker(t);
   const file = path.join(f.root, 'test.json'), reply = path.join(f.root, 'reply.lese');
   await fs.writeFile(file, mixed);
   await fs.writeFile(reply, program(valid));
@@ -314,9 +332,7 @@ test('an adopted suggestion is impossible after cancelling an in-flight local re
 
 test('CLI replay recomputes from local inputs without a provider or authority to write', native, async t => {
   const f = await propertyFixture(t);
-  const prior = process.env.VIENTO_LESELANG_WORKER;
-  process.env.VIENTO_LESELANG_WORKER = worker;
-  t.after(() => { if (prior === undefined) delete process.env.VIENTO_LESELANG_WORKER; else process.env.VIENTO_LESELANG_WORKER = prior; });
+  useCliWorker(t);
   const draft = path.join(f.root, 'scene.json'), rule = path.join(f.root, 'rule.lese');
   await fs.writeFile(rule, localRule);
   const base = ['workload', '--draft', draft, '--fields', '0,1', '--allow-draft', '--goal', goal];

@@ -1,6 +1,22 @@
 import { t } from '../i18n/index.js';
 import { leselangTextIssue, leselangErrorCode } from '../../engine/leselang-values.mjs';
 
+export function assistantFailure(code, kind) {
+  if (code === 'rate_limited') return t('本机请求过于频繁。草稿已保留，请稍后手动重试。');
+  if (code === 'leselang_workload_inputs') return t('本地参数每项最多 4096 字节，合计最多 16384 字节。请减少字段或关闭本地参数。');
+  if (code === 'leselang_workload_source_changed') return t('无法确认原文件仍是同一版本。草稿已保留，请核对文件后再试。');
+  if (code === 'leselang_workload_forbidden') return t('当前模板填写不可用，请重新选择字段。');
+  if (code === 'leselang_workload_structure') return t('建议会改变字段结构，未采用。请检查字段类型和格式。');
+  if (code === 'leselang_workload_selection') return t('请选择可填写的普通字段。');
+  if (code === 'leselang_handoff_stale') return t('草稿已变化，请重新选择字段。');
+  if (code === 'leselang_assistant_handoff') return t('未能确认交接结果。请核对字段草稿，这条建议不会重复采用。');
+  if (code === 'leselang_reply_forbidden') return t('当前未获准讨论，请检查宿主权限。');
+  if (code === 'leselang_busy') return t('Lese 正在处理另一次操作，请稍后再试。');
+  if (code === 'leselang_execution_failed') return t('Lese 编译未通过。请检查回复中的函数名和引号。');
+  if (code === 'leselang_draft_unverified') return t('未能验证这条回复，请检查后再试。');
+  return suggestionFeedback({ errorCode: code }, kind);
+}
+
 // HTML maxlength silently drops a paste's tail in UTF-16 code units. A valid
 // prefix is not the program the author supplied. Keep the full input editable.
 export function validInput(input, hint, bytes, emptyHint = '') {

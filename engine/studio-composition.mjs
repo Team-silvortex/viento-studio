@@ -48,6 +48,7 @@ export function createStudioComposition({ features = {}, implementations = [], c
   const discussionAvailable = () => leselangAvailable() && host.leselangAssistant === true;
   const workloadAvailable = () => discussionAvailable() && host.leselangWorkload === true;
   const workloadInputsAvailable = () => workloadAvailable() && host.leselangWorkloadInputs === true;
+  const templateRulesAvailable = () => leselangAvailable() && host.leselangWorkload === true && host.leselangWorkloadInputs === true;
   const propertyDraftAvailable = () => leselangAvailable() && host.leselangPropertyDraft === true
     && host.semanticProjection && host.semanticCommands.includes('property.set');
 
@@ -85,5 +86,6 @@ export function createStudioComposition({ features = {}, implementations = [], c
       initializedModules: initialized.map(name => STUDIO_MODULE_IDS[name]), plan, hostCapabilities: host });
   }
 
-  return Object.freeze({ active, leselangAvailable, discussionAvailable, workloadAvailable, workloadInputsAvailable, propertyDraftAvailable, availability, updateProject, updateCapabilities, snapshot });
+  return Object.freeze({ active, leselangAvailable, discussionAvailable, workloadAvailable, workloadInputsAvailable, templateRulesAvailable,
+    propertyDraftAvailable, availability, updateProject, updateCapabilities, snapshot });
 }

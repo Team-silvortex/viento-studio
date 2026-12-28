@@ -1,9 +1,11 @@
 import { userError } from './user-message.mjs';
 import { legacyDocumentDefaults } from './document-model.mjs';
+import { validateTemplateRules } from './template-rules.mjs';
 
 export const LEGACY_PATHS = Object.freeze({ documents: 'design-data', templates: 'data-template', metadata: 'metadata' });
 
 export function validateParserDefinition(type) {
+  if (type.fieldRules !== undefined) validateTemplateRules(type.fieldRules);
   const options = type.parserOptions;
   if (options !== undefined) {
     if (!options || typeof options !== 'object' || Array.isArray(options)
@@ -62,7 +64,9 @@ export function createProjectModel(defaults) {
       configurable: Boolean(manifest && manifest.version >= 2), projectTypes: Boolean(manifest?.documentTypes || manifest?.version === 3),
       ...(manifest?.studioProfile !== undefined ? { studioProfile: JSON.parse(JSON.stringify(manifest.studioProfile)) } : {}),
       ...(manifest?.example ? { example: manifest.example } : {}),
-      documentTypes: types.map((type) => ({ ...JSON.parse(JSON.stringify(type)),
+      // Published indexes and resource packages only need parser settings.
+      // The editor reads rule programs explicitly from the owning manifest.
+      documentTypes: types.map(({ fieldRules, ...type }) => ({ ...JSON.parse(JSON.stringify(type)),
         ...((manifest?.documentTypes || manifest?.version === 3) && type.template ? { templateSource: `${paths.templates}/${type.template}` } : {}),
         // An explicit project owns its template bytes. Matching a builtin
         // filename must never inject another project's/domain's template.

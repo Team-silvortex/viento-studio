@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { canonicalJson } from '../../engine/canonical-json.mjs';
+import { createDocumentFieldDraft } from '../../engine/fields.mjs';
+import { matchTemplateRule, ruleFormat, templateSlots } from '../../engine/template-rule-binding.mjs';
 import { readWorkspace, readRegistry, withRegistryLock, writeJson } from './workspace.mjs';
 import { PROJECT_DEFAULTS, projectDefinition, workspacePaths, validateProjectTypes } from './project-layout.mjs';
 import { resolveContainedPath } from './contained-path.mjs';
@@ -33,7 +36,7 @@ async function definitions(root, manifest) {
   return types;
 }
 
-export function previewProjectTemplate(manifest, { type, content, format = 'md' } = {}) {
+export function previewProjectTemplate(manifest, { type, content, format = 'md', includeRuleSlots = false, includeRuleSample = false } = {}) {
   if (!type || typeof content !== 'string' || Buffer.byteLength(content) > 1024 * 1024 || !formats.includes(format)) throw fail('模板内容或格式无效（最多 1 MB）');
   validateProjectTypes({ ...manifest, documentTypes: [type] });
   const directory = type.directory ? `${type.directory}/` : '';
@@ -41,7 +44,44 @@ export function previewProjectTemplate(manifest, { type, content, format = 'md' 
   if (pathError) throw fail(pathError);
   const parsed = parseSourceContent(content, `template.${format}`, { ...type, parserOptions: type.parserOptions || {} });
   if (parsed.parseError) throw fail(userMessage`模板解析失败：${parsed.parseError}`);
-  return { title: parsed.title, layout: buildDocumentLayout(parsed), parser: parsed.profile };
+  const preview = { title: parsed.title, layout: buildDocumentLayout(parsed), parser: parsed.profile };
+  if (includeRuleSlots === true || includeRuleSample === true || type.fieldRules?.length) {
+    const model = createDocumentFieldDraft(content, `template.${format}`, { ...type, parserOptions: type.parserOptions || {} },
+      { includeSections: true, includeRulePaths: true });
+    const fields = templateSlots(model), layout = ruleFormat(model);
+    for (const rule of type.fieldRules ?? []) {
+      const match = matchTemplateRule(rule, layout, fields);
+      if (match.issue === 'format') throw fail(userMessage`规则“${rule.label}”的字段布局与模板不符。`, 422);
+      if (match.issue) throw fail(userMessage`规则“${rule.label}”无法匹配模板中的${match.slot}，请检查字段路径和类型。`, 422);
+    }
+    if (includeRuleSlots === true) preview.ruleSlots = { format: layout,
+      fields: fields.filter(field => field && !field.issue).map(({ path, kind }) => ({ path, kind })) };
+    // A request for sample spans remains a pure parse. Only a separate,
+    // local and explicitly granted workload visit may execute the program.
+    if (includeRuleSample === true) preview.ruleSample = { ...model, templateRules: { workspaceId: manifest.id,
+      typeId: type.id, rules: type.fieldRules ?? [], revision: hash(canonicalJson([manifest.id, format, type])) } };
+  }
+  return preview;
+}
+
+async function templateContent(root, manifest, type) {
+  if (!type.template) return projectDefinition({ ...manifest, documentTypes: [type] }).documentTypes[0].content;
+  const file = await resolveContainedPath(root, path.join(root, workspacePaths(manifest).templates, type.template));
+  if ((await fs.stat(file)).size > 1024 * 1024) throw fail('模板超过 1 MB');
+  return fs.readFile(file, 'utf8');
+}
+
+// A single local rule check never needs to load the other templates or
+// enumerate the project registry. Only explicitly declared types own rules.
+export async function readRuleTemplate(root, id) {
+  const manifest = readWorkspace(root);
+  const type = manifest?.documentTypes?.find(item => item.id === id);
+  if (!type || manifest.version < 2) return;
+  const format = type.template ? formatOf(type.template) : 'md';
+  const content = await templateContent(root, manifest, type);
+  const revision = hash(canonicalJson([manifest.id, manifest.version, type, content]));
+  return { content, revision, parse: source => previewProjectTemplate(manifest,
+    { type, content: source, format, includeRuleSample: true }).ruleSample };
 }
 
 export async function readProjectConfiguration(root) {
@@ -55,20 +95,17 @@ export async function readProjectConfiguration(root) {
   const warningMessages = [];
   const entries = [];
   for (const type of types) {
-    let content = projectDefinition({ ...manifest, documentTypes: [type] }).documentTypes[0].content;
+    let content = '';
     let problem = '';
     let problemMessage;
     const format = type.template ? formatOf(type.template) : 'md';
-    if (type.template) {
-      revision.update(type.template);
-      try {
-        const file = await resolveContainedPath(root, path.join(root, workspacePaths(manifest).templates, type.template));
-        if ((await fs.stat(file)).size > 1024 * 1024) throw fail('模板超过 1 MB');
-        content = await fs.readFile(file, 'utf8'); revision.update(content);
-      } catch (error) {
-        problemMessage = userMessage`类型“${type.label}”的模板不可用：${error.code === 'ENOENT' ? userMessage('模板文件缺失') : error.payload?.userMessage || error.message}`;
-        problem = userMessageText(problemMessage); content = ''; revision.update(problem);
-      }
+    if (type.template) revision.update(type.template);
+    try {
+      content = await templateContent(root, manifest, type);
+      if (type.template) revision.update(content);
+    } catch (error) {
+      problemMessage = userMessage`类型“${type.label}”的模板不可用：${error.code === 'ENOENT' ? userMessage('模板文件缺失') : error.payload?.userMessage || error.message}`;
+      problem = userMessageText(problemMessage); revision.update(problem);
     }
     if (!problem) try { previewProjectTemplate(manifest, { type, content, format }); }
     catch (error) { problemMessage = userMessage`类型“${type.label}”的模板不可用：${error.payload?.userMessage || error.message}`; problem = userMessageText(problemMessage); }
@@ -90,10 +127,15 @@ export async function saveProjectTemplate(root, payload = {}) {
     const current = await readProjectConfiguration(root);
     if (payload.revision !== current.revision) throw fail('项目配置或模板已改变，请重新打开后再保存', 409);
     const manifest = readWorkspace(root);
-    const preview = previewProjectTemplate(manifest, payload);
-    const oldType = current.entries.find((entry) => entry.type.id === payload.type.id)?.type;
+    const oldType = current.entries.find((entry) => entry.type.id === payload.type?.id)?.type;
     if (payload.create === true && oldType) throw fail('类型标识已存在，请使用其他标识。', 409);
+    // Require the same complete type as preview even when an older entry
+    // can supply omitted optional fields.
+    validateProjectTypes({ ...manifest, documentTypes: [payload.type] });
     const type = { ...oldType, ...payload.type };
+    // A client that predates rules may omit them. Validate what will
+    // actually be written, including any retained selectors.
+    const preview = previewProjectTemplate(manifest, { ...payload, type });
     // Publish the template first under an immutable content address, then
     // atomically switch one manifest. An interruption cannot leave it pointing
     // at a partially written or missing template.

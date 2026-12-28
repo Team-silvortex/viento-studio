@@ -1000,3 +1000,26 @@ test('a missing project service retains its draft and does not suggest reinstall
   assert.equal(h.el('Arguments').value, '{"name":"draft"}');
   assert.equal(h.calls.length, 2);
 });
+
+test('compiler selection follows textarea line endings and expires after editing or closing', async () => {
+  const { compileSelection } = await import('../../web/modules/leselang-compile-feedback.js');
+  const source = 'fn main() =\r\n  bind(note: "雪🚉",\r\n  body: studio.workload.absent())';
+  const start = source.indexOf('studio'), end = source.indexOf('(', start);
+  const detail = { phase: 'compile', utf16: { start, end } };
+  const ranges = [];
+  const field = { value: source.replaceAll('\r\n', '\n'), focus() {}, setSelectionRange(a, b) { ranges.push(this.value.slice(a, b)); } };
+  const select = compileSelection(field, source, detail);
+  select();
+  assert.deepEqual(ranges, ['studio.workload.absent']);
+  const split = source.indexOf('🚉') + 1;
+  for (const utf16 of [{ start: split, end }, { start: 0, end: split }, { start: source.indexOf('\n'), end },
+    { start: -1, end }, { start: 0, end: source.length + 1 }]) {
+    assert.equal(compileSelection(field, source, { ...detail, utf16 }), undefined);
+  }
+  field.value += ' ';
+  select();
+  field.value = field.value.trimEnd();
+  field.isConnected = false;
+  select();
+  assert.equal(ranges.length, 1);
+});

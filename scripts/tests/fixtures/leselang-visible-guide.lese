@@ -1,0 +1,6 @@
+fn main(f1: string, f2: string, f3: string) =
+  choose(when: eq(left: f2, right: "false"),
+    then: studio.workload.keep(note: "Actor hidden"),
+    otherwise: choose(when: eq(left: f3, right: "0"),
+      then: studio.workload.keep(note: "Choose a level"),
+      otherwise: studio.workload.fill(f1: concat(left: "Guide #", right: f3), f2: f2, f3: f3)))

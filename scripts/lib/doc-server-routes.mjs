@@ -244,6 +244,12 @@ function applyRateLimit(response, request, pathname = '') {
     : pathname === FILM_RENDER_PATH ? ':film-render'
     : pathname === SCENE_PREVIEW_API_PATH ? ':scene-preview'
     : pathname === API_PATHS.MEDIA_INSERT ? ':media-preview'
+    // A settled field edit can parse twice, inspect and check one program,
+    // and reread the baseline twice. Each stage keeps the configured limit.
+    // Document writes, template saves and explicit Lese apply stay together.
+    : request.method === API_METHODS.POST && (pathname === API_PATHS.FIELDS || pathname === API_PATHS.PROJECT_PREVIEW) ? ':draft-parse'
+    : request.method === API_METHODS.POST && pathname === LESELANG_API_PATHS.run ? ':lese-run'
+    : request.method === API_METHODS.GET && pathname === API_PATHS.DOC ? ':source-read'
     : pathname === PROJECT_BUILD_API_PATH && request.method === API_METHODS.GET ? ':build-status' : ''}`;
   const state = getRateLimitState(clientId, now);
   state.count += 1;

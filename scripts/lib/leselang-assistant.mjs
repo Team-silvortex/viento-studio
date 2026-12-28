@@ -1,5 +1,5 @@
 import { ASSISTANT_SCOPE, ASSISTANT_OPERATIONS, captureAssistantCommand, captureAssistantReply } from '../../engine/leselang-assistant.mjs';
-import { WORKLOAD_SCOPE, captureWorkloadCommand, workloadOperations, captureWorkloadReply } from '../../engine/leselang-workload.mjs';
+import { WORKLOAD_SCOPE, captureWorkloadCommand, workloadOperations, captureWorkloadReply } from '../../engine/leselang-workload-inspection.mjs';
 import { leselangError } from '../../engine/leselang-values.mjs';
 import { runLeseDraft } from './leselang-draft-vm.mjs';
 import { captureLeselangRuntimeDescription } from './leselang-runtime.mjs';
@@ -15,8 +15,8 @@ export function createAssistantInspector(ports) {
 export function createWorkloadInspector(ports) {
   return (raw, session) => {
     const command = captureWorkloadCommand(raw);
-    return inspect(ports, session, command, WORKLOAD_SCOPE, workloadOperations(command.kinds),
-      (name, args) => captureWorkloadReply(command.kinds, name, args), 'leselang_workload_forbidden');
+    return inspect(ports, session, command, WORKLOAD_SCOPE, workloadOperations(command.kinds, command.localInputs),
+      (name, args) => captureWorkloadReply(command.kinds, name, args, command.localInputs), 'leselang_workload_forbidden');
   };
 }
 

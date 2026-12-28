@@ -14,16 +14,20 @@ export function createAssistantSession({ port, field, workload, current, notify 
   const selection = () => port.models?.find(entry => entry.key === modelKey);
   const manual = () => !modelKey && port.mode === 'manual';
   let history = [], next = 0, dropped = 0, active = null, proposal = null, retired = false;
+  let rule = null;
   function valid() {
     if (retired) return false;
-    try { return current() === true && (!workload || workload.current() === true) && port.available() && owner === port.owner?.(); }
+    try {
+      return current() === true && (!workload || workload.current() === true) && port.available() && owner === port.owner?.()
+        && (!(active?.localInputs || rule) || port.canBindInputs?.() === true);
+    }
     catch { return false; }
   }
   const owns = ticket => active === ticket && valid();
   function snapshot() {
     return Object.freeze({ ...(port.models ? { modelKey, modelLabel: selection()?.destination } : {}), turns: Object.freeze(history.slice()), dropped, retired,
       busy: active !== null, accepting: active?.accepting === true, card: active?.card ?? null,
-      reviewId: proposal?.id ?? null });
+      reviewId: proposal?.id ?? null, ruleId: rule?.id ?? null });
   }
   function publish() {
     // Observers cannot revive a retired ticket or turn a good receipt into a retry.
@@ -34,15 +38,25 @@ export function createAssistantSession({ port, field, workload, current, notify 
     if (last?.id === ticket.id) history[history.length - 1] = Object.freeze({ ...last, ...changes });
   }
   function withdraw() {
-    const previous = proposal;
-    proposal = null;
+    const previous = proposal ?? rule;
+    proposal = rule = null;
     previous?.task.cancel();
   }
   function revise(id) {
-    if (active || !workload || !proposal || id !== proposal.id || !refresh()) return false;
+    const offer = proposal ?? rule;
+    if (active || !workload || !offer || id !== offer.id || !refresh()) return false;
     withdraw();
     publish();
     return true;
+  }
+  // An author can keep only the latest verified local program. A binding
+  // gets no prior argument values, model driver, proof or adoption permit.
+  function takeRule(id) {
+    if (active || !rule || id !== rule.id || !refresh()) return null;
+    const binding = Object.freeze({ source: rule.program, indices: workload.indices, fields: workload.fields });
+    withdraw();
+    publish();
+    return binding;
   }
   function selectModel(key) {
     if (active || !refresh() || !port.models || key !== '' && !port.models.some(item => item.key === key)) return false;
@@ -126,7 +140,7 @@ export function createAssistantSession({ port, field, workload, current, notify 
     if (quoteId !== null && !row) return false;
     const quote = row ? Object.freeze({ goal: row.goal, text: row.text }) : undefined;
     withdraw();
-    const ticket = { id: ++next, manual: manual() };
+    const ticket = { id: ++next, manual: manual(), localInputs };
     active = ticket;
     if (history.length === ASSISTANT_HISTORY_LIMIT) { history.shift(); dropped++; }
     history.push(Object.freeze({ id: ticket.id, goal, phase: 'preparing', round: 0, sent: 0,
@@ -155,6 +169,10 @@ export function createAssistantSession({ port, field, workload, current, notify 
       });
       const result = await ticket.task.run();
       if (active !== ticket || !refresh()) return false;
+      if (localInputs && (result.phase === 'review' || result.phase === 'keep')) {
+        ticket.program = result.source;
+        rule = ticket;
+      }
       if (result.phase === 'review' && workload) {
         if (result.values.some((value, i) => value !== workload.original[i])) proposal = ticket;
       } else if (result.phase === 'review') {
@@ -166,7 +184,7 @@ export function createAssistantSession({ port, field, workload, current, notify 
       }
       active = null;
       update(ticket, { phase: result.phase, source: result.source,
-        ...(workload ? { values: result.values } : { text: result.value ?? result.note ?? result.text }) });
+        ...(workload && result.phase !== 'keep' ? { values: result.values } : { text: result.value ?? result.note ?? result.text }) });
       publish();
       return true;
     } catch (error) { return fail(ticket, error); }
@@ -174,7 +192,7 @@ export function createAssistantSession({ port, field, workload, current, notify 
   async function take(id) {
     if (active || !proposal || proposal.id !== id || !refresh()) return false;
     const ticket = proposal;
-    proposal = null;
+    proposal = rule = null;
     active = ticket;
     ticket.accepting = true;
     publish();
@@ -192,5 +210,5 @@ export function createAssistantSession({ port, field, workload, current, notify 
       return true;
     } catch (error) { return fail(ticket, error); }
   }
-  return Object.freeze({ snapshot, selectModel, revise, send, submit, cancel, clear, close, take, refresh, dispose });
+  return Object.freeze({ snapshot, selectModel, revise, send, submit, cancel, clear, close, take, takeRule, refresh, dispose });
 }

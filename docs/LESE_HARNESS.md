@@ -8,9 +8,9 @@ Use the [AI assistant](#chat-with-the-built-in-assistant) to discuss an idea, su
 
 ## Fill a template with Lese
 
-In Studio 0.4.4, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
+In Studio 0.4.5, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
 
-For a document with headings and no scalar fields, Fields offers the empty or single-line text under [eligible headings](FIELD_EDITING.md#edit-section-text). A blank page with one title offers a body row. Use the original editor for multi-line dialogue and media. Studio 0.4.4 has a [native worker check](test-results/lese-harness/workload.md#template-coverage) for every current template.
+For a document with headings and no scalar fields, Fields offers the empty or single-line text under [eligible headings](FIELD_EDITING.md#edit-section-text). A blank page with one title offers a body row. Use the original editor for multi-line dialogue and media. The [0.4.5 starter survey](test-results/lese-harness/template-rules.md#starter-coverage) covers 36 layouts with the native worker.
 
 1. Create a character, outline or shot from its template, or open an existing editable document. Choose **Fields → Fill with assistant**. While in Fields, you can also choose **AI assistant → Fill template**. Cancel to return to the launcher. A discussion you left unfinished keeps its unsent text.
 2. Search by field or group and check up to eight entries. **Select visible** works when the resulting selection fits. The order of the source fields assigns `f1`, `f2` and so on, even if you clicked in reverse order. Check the list before sending. Names and group titles can themselves contain private text.
@@ -37,6 +37,35 @@ fn main(f1: string, f2: string) = studio.workload.fill(f1: f1, f2: concat(left: 
 You should see `S-07` and `S-07 · Quay`. Expand **View Lese reply → Copy Lese program**, change the inputs in Fields and start a new manual turn with the same slot order and local inputs enabled. The same source computes a new result. Copying the program carries no host arguments or permission. Review the slot meanings every time.
 
 Each result is a nonempty single line of at most 4,096 UTF-8 bytes, without leading or trailing whitespace. Numbers must be finite JSON numbers expressed as strings. A switch accepts `"true"` or `"false"`. Each local argument is at most 4,096 bytes and all arguments together are at most 16,384 bytes. Use the ordinary editor for long prose, media references and structural edits. Embedded image, audio and video references in a saved or edited value exclude that row from assistant selection. A reply cannot introduce an embedded reference. The parser can infer a new scalar type when you fill a plain text field. Structured files keep their scalar types.
+
+### Keep a rule live while editing
+
+**Source 0.4.5.** A rule can listen to the draft until you leave Fields. Try a label for an exhibition. It needs a code and a title, and the author may prefer a handwritten label.
+
+1. In a disposable Markdown document, enter the following lines in **Source**. Switch to **Fields** and choose **Fill with assistant**.
+
+```text
+Code:
+Title: Morning mist
+Label:
+Copies: 2
+```
+
+2. Select **Code**, **Title** and **Label**. Choose **Manual verification**, enable **Let Lese use selected values locally**, enter `Create the label only if empty` and prepare the card. Paste the [tested Lese program](../scripts/tests/fixtures/leselang-field-label.lese) and check the reply. With a host model you can ask it for the same conditional behavior. Inspect the actual program before enabling it.
+3. Expect a message asking for the missing code. Choose **Start live preview**. Expand **View rule** to compare the program with the `f1` through `f3` badges. Type `H-03` in **Code**. The panel should offer `H-03 · Morning mist`. Type a custom **Label** to see the rule leave your text alone.
+4. Clear **Label**, review the difference and choose **Use in field draft**. The editor focuses the changed row. You can undo that batch, make another edit, or choose **Stop preview**. Use **Save changes** to publish. Saving or leaving Fields ends the session. Reopening the document loads the saved values with no running rule.
+
+Live preview uses the latest verified program once you ask it to follow a draft. It has no model connection. Further edits invalidate any pending suggestion immediately. The editor waits for text composition to finish and 350 ms of quiet before checking the latest complete draft. Only the selected values become local VM arguments. Adoption itself never triggers another run. A preview session permits 64 local checks and gives each check or handoff 15 seconds. A timed-out visit, a changed source file or an uncertain handoff requires you to inspect the draft and start a new session.
+
+For an example with three different kinds of input, create the rows `Display: Guide #1`, `Visible: true` and `Level: 1` in that order. Verify the [guide rule](../scripts/tests/fixtures/leselang-visible-guide.lese) with local inputs. The first output already matches. Start live preview, switch visibility off, set the level to zero and turn visibility back on. Read the two different reasons to keep the name. Enter level 8 to see the proposed name `Guide #8`.
+
+The [browser walkthrough](test-results/lese-harness/field-rule.md) also covers undo, a manual replay, an external edit and a byte-for-byte saved-file check.
+
+### Reuse a template rule
+
+A [project-owned rule](TEMPLATE_RULES.md) gives the same controller a program and an ordered list of typed paths. **Fields → Template rules** works with the local Lese worker even when the assistant and every model driver are unavailable. The author grants the selected arguments for one document at a time. The picker explains which slot blocks a run if a name is missing, ambiguous or retyped.
+
+To keep a verified live program, choose **View rule → Stage for template editor**. In **Project types and templates**, add it to that same type, inspect any source literals, test with template values and save explicitly. You may also [remap it to another type](TEMPLATE_RULES.md#copy-a-rule-to-another-type). The [CLI](TEMPLATE_RULES.md#inspect-and-test-from-the-cli) can inspect and run one saved declaration against the template defaults or a registered document. It never requests a model or a correction.
 
 ### Replay a template from the CLI
 

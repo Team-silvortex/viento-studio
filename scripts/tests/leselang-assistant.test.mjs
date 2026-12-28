@@ -24,9 +24,9 @@ const task = (f, request, options) => createDiscussionHarness({ goal, allowReply
 
 test('discussion has one pure operation and a strictly bounded plain quote, independent of field and publisher ports', async () => {
   await exclude('engine/leselang-assistant.mjs',
-    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant-input)|canonical-json|service-error)\.mjs$)/);
+    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant-input)|canonical-json|plain-data|service-error)\.mjs$)/);
   await exclude('engine/leselang-assistant-session.mjs',
-    /^(?!engine\/(?:leselang-(?:values|assistant-input|property-draft)|service-error)\.mjs$)/);
+    /^(?!engine\/(?:leselang-(?:values|assistant-input|property-draft)|plain-data|service-error)\.mjs$)/);
   assert.deepEqual(ASSISTANT_OPERATIONS.map(op => op.name), ['studio.assistant.reply']);
   assert.deepEqual(captureAssistantCommand(check()), check());
   for (const bad of [{ ...inspect, source }, { ...inspect, target: {} }, { ...inspect, allowObservation: false },

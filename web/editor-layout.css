@@ -216,6 +216,15 @@ textarea.doc-field-input { resize: vertical; }
 .doc-field-error { grid-column: 1 / -1; color: #eeaaaa; font-size: 12px; }
 .doc-field-reset { opacity: .8; }
 .doc-field-reset:disabled { opacity: .3; }
+/* A wrapped toolbar can be taller than the entire field viewport. Keep
+   Save reachable above it and let the document header scroll away. */
+@media (max-width: 760px), (max-height: 550px) {
+  .is-writing .content-frame:has(.doc-field-editor:not(.is-hidden)) { overflow: auto; scroll-padding-block: 8px 76px; }
+  .is-writing :is(.doc-meta, .doc-edit-panel, .doc-editor-surface):has(.doc-field-editor:not(.is-hidden)),
+  .is-writing .doc-field-editor { flex: 1 0 auto; overflow: visible; }
+  .is-writing .doc-edit-panel:has(.doc-field-editor:not(.is-hidden)) .doc-edit-footer { position: sticky; bottom: 0; }
+  .doc-field-toolbar { position: static; gap: 8px 10px; }
+}
 @media (max-width: 760px) {
   .doc-field-editor { padding-inline: 12px; }
   .doc-field-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -283,7 +292,7 @@ textarea.doc-field-input { resize: vertical; }
   .is-editor-mode .brand-copy h1 { max-width: 120px; }
   .is-writing .doc-edit-actions { width: 100%; justify-content: flex-end; }
   .is-writing .doc-edit-mode-bar { width: 100%; }
-  .is-writing .doc-edit-mode-bar .doc-btn { flex: 1; }
+  .is-writing .doc-edit-mode-bar .doc-btn { flex: 1 1 auto; padding-inline: 5px; white-space: normal; overflow-wrap: anywhere; }
 }
 .release-version { flex-shrink: 0; font-size: 11px; color: #91a3bf; white-space: nowrap; }
 /* Export is available in reading mode and in the empty-project view. */
@@ -349,6 +358,75 @@ ul.doc-package-entries { padding: 12px 12px 12px 30px; overflow-wrap: anywhere; 
 .project-settings #projectSettingsClose { flex-shrink: 0; }
 .project-settings #projectTypeCancel { margin-right: auto; }
 .project-field-group { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: start; margin: 10px 0; }
+#projectTemplateRules { margin: 16px 0; padding-block: 12px; border-top: 1px solid #2b4158; }
+#projectTemplateRules summary { cursor: pointer; color: #9ee5cf; }
+#projectTemplateRules [hidden], #docFieldRules[hidden] { display: none; }
+.project-rule { padding: 6px 14px 14px; margin: 12px 0; border-radius: 10px; border: 1px solid #36516a; }
+.project-rule-params > div, .project-rule-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.project-rule-params > div { margin-block: 8px; color: #c8dbf0; }
+.project-rule-params span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.project-rule-buttons select { flex: 1 1 12rem; }
+#projectRuleReuse { margin-block-start: 10px; }
+.project-rule-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 12px; }
+.project-rule-targets label { min-width: 0; overflow-wrap: anywhere; }
+.project-rule-mapping p { font-size: 13px; color: #c8dbf0; overflow-wrap: anywhere; }
+.project-settings .project-rule-program { font: 13px/1.6 ui-monospace, monospace; tab-size: 2; }
+.project-settings .project-rule-remove { color: #ffc8be; }
+.project-settings .project-rule-test { color: #a0ead6; border-color: #34605e; }
+.project-rule-buttons .project-rule-remove { margin-inline-start: auto; }
+.project-rule-locate { display: block; margin-block-start: 8px; }
+.project-rule-result {
+  --assistant-line: #2d425c;
+  --assistant-green: #88e0c9;
+  --assistant-secondary: #adc1dd;
+  margin-block-start: 12px; font-size: 13px; color: #d3e6ff; overflow-wrap: anywhere;
+}
+.project-rule-result .assistant-batch-review pre {
+  margin: 0; padding: 4px; font: inherit;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 12em; overflow: auto; background: #091423; border-radius: 5px;
+}
+.project-settings .project-rule-status { color: #97dac6; }
+.project-settings .project-rule-status:empty { margin: 0; }
+.template-rule-picker {
+  /* The dialog lives outside the editor. WebKitGTK paints its native
+     selector and permission checkbox using the dialog's own scheme. */
+  color-scheme: dark;
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid #38546c;
+  border-radius: 14px;
+  padding: clamp(12px, 3vw, 24px);
+  background: #101b2b;
+  color: #dce9f6;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.template-rule-picker[open] { display: flex; flex-direction: column; gap: 14px; }
+.template-rule-picker::backdrop { background: #030a15c9; }
+.template-rule-picker h2 { margin: 0; font-size: 19px; }
+.template-rule-body { min-height: 94px; overflow: auto; overscroll-behavior: contain; padding: 4px; }
+.template-rule-picker select {
+  display: block; width: 100%; max-width: 100%; box-sizing: border-box;
+  border: 1px solid #3d5973; border-radius: 7px; padding: 10px 8px; margin-top: 4px;
+  background: #0a1423; color: #e2efff; font: inherit; text-overflow: ellipsis;
+}
+.template-rule-slots { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
+.template-rule-slots li { border-radius: 5px; padding: 4px 8px; background: #17383d; color: #a0ead6; font-size: 13px; }
+.template-rule-picker [role="status"], .template-rule-slots .has-rule-issue { color: #ffd09c; }
+.template-rule-picker summary { cursor: pointer; color: #bdd0eb; }
+.template-rule-picker pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; padding: 10px;
+  border-radius: 8px; font: 13px/1.65 ui-monospace, monospace; color: #c6dcfa; background: #091424;
+}
+.template-rule-grant { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.template-rule-grant input { flex: none; accent-color: #85d6bd; width: 17px; height: 17px; margin: 3px 0 0; }
+.template-rule-picker footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.template-rule-picker footer .doc-btn { min-height: 38px; padding: 7px 14px; font-size: 14px; }
+#templateRuleStart:not(:disabled) { background: #85d8ba; color: #10251f; border-color: transparent; }
+.template-rule-picker :focus-visible, #projectTemplateRules :focus-visible { outline: 2px solid #85d6bd; outline-offset: 2px; }
 .project-template-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 720px) { .project-settings { padding: 16px; } .project-settings-grid, .project-type-properties, .project-template-preview { grid-template-columns: 1fr; } .project-settings aside select { max-height: 120px; } .project-field-group { grid-template-columns: 1fr; } }
 /* Keep project actions reachable while a long template or its preview scrolls. */

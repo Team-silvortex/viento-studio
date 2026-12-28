@@ -6,12 +6,12 @@ import { starterText } from './studio-assistant-messages.js';
 
 // One modal for the application. Discussion and each mounted field own
 // separate, memory-only threads. Only the owning field can adopt a review.
-export function setupStudioAssistant({ discussion, canPick, pick, template, captureWorkload }) {
+export function setupStudioAssistant({ discussion, canPick, pick, template, captureWorkload, ruleControl }) {
   const button = document.getElementById('studioAssistantBtn');
   if (!button) return null;
   const view = createAssistantDialog(), { dialog, el } = view;
   const bindings = new Set();
-  let chooser = null, shown = null, composing = false, disposed = false;
+  let chooser = null, shown = null, following = null, composing = false, disposed = false;
   const own = thread => shown === thread && dialog.open;
   function dismiss() {
     const thread = shown;
@@ -83,7 +83,7 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
     return Object.freeze({ refresh, open, dispose() { retired = true; release(); bindings.delete(release); } });
   }
   const general = bind();
-  const canFill = () => !disposed && Boolean(template && discussion.available() && template.available());
+  const canFill = () => !disposed && !following && Boolean(template && discussion.available() && template.available());
   function openWorkload(launcher, returnToChat = false) {
     if (chooser || shown || !canFill()) return false;
     const draft = captureWorkload();
@@ -100,7 +100,14 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
       onSelect(workload) {
         chooser = null;
         const binding = bind(undefined, workload);
-        if (current() && binding.open(launcher)) shown.focusDraft = draft.focus;
+        if (current() && binding.open(launcher)) {
+          shown.focusDraft = draft.focus;
+          if (draft.follow && ruleControl) shown.follow = rule => draft.follow({
+            binding: rule, control: ruleControl,
+            allowed: () => !disposed && owner === discussion.owner() && template.available() && template.canBindInputs?.() === true,
+            release: () => { following = null; },
+          });
+        }
         else { binding.dispose(); back(); }
       },
     });
@@ -108,6 +115,7 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
   }
   function refresh() {
     if (disposed) return;
+    following?.refresh();
     button.hidden = !discussion.enabled();
     button.disabled = !general.refresh();
     button.title = button.disabled ? t('请先结束编辑或等待工程就绪。') : '';
@@ -155,13 +163,13 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
     if (focus === document.body || focus === dialog || focus === el('Stop') || focus === el('Goal')) {
       // Start at the first selected slot, even when the confirmation button
       // is below the fold. Enter must never confirm a newly arrived batch.
-      const table = thread.workload && el('Log').lastElementChild?.querySelector('.assistant-batch-review');
-      if (table) {
-        table.focus({ preventScroll: true });
-        table.scrollIntoView({ block: 'nearest' });
+      const result = thread.workload && el('Log').lastElementChild?.querySelector('.assistant-batch-review, .assistant-keep');
+      if (result) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: 'nearest' });
         const body = el('Body');
-        if (table.clientHeight > body.clientHeight) {
-          body.scrollTop += table.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+        if (result.clientHeight > body.clientHeight) {
+          body.scrollTop += result.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
         }
       } else (el('Take') ?? el('Goal')).focus();
     }
@@ -191,8 +199,20 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
   });
   el('Revise').addEventListener('click', () => {
     if (!shown?.workload || el('Revise').disabled) return;
-    const { reviewId, turns } = shown.session.snapshot();
-    if (shown.session.revise(reviewId)) restoreGoal(turns.at(-1).goal);
+    const { reviewId, ruleId, turns } = shown.session.snapshot();
+    if (shown.session.revise(reviewId ?? ruleId)) restoreGoal(turns.at(-1).goal);
+  });
+  el('FollowFields').addEventListener('click', () => {
+    if (!shown?.follow || following || el('FollowFields').disabled) return;
+    const { session, follow } = shown;
+    const rule = session.takeRule(session.snapshot().ruleId);
+    if (rule) following = follow(rule);
+    if (!following) {
+      if (shown) el('Status').textContent = t('草稿已变化，请重新选择字段。');
+      return;
+    }
+    dismiss();
+    following.start();
   });
   el('TakeFields').addEventListener('click', () => {
     if (!shown?.workload || el('TakeFields').disabled) return;
@@ -254,7 +274,7 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
     switch (target.dataset.action) {
       case 'starter': restoreGoal(starterText(shown.field?.kind, id)); break;
       case 'copy': void copyText(row, target); break;
-      case 'copy-program': if (row?.values) void copyText(row, target, true); break;
+      case 'copy-program': if (row?.values || row?.phase === 'keep') void copyText(row, target, true); break;
       case 'quote':
         if (!row || row.text === undefined) return;
         shown.quoteId = id;
@@ -298,6 +318,7 @@ export function setupStudioAssistant({ discussion, canPick, pick, template, capt
   dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener('close', () => { if (!dialog.open) dismiss(); });
   function leave() {
+    following?.stop();
     chooser?.close();
     for (const release of bindings) release();
   }

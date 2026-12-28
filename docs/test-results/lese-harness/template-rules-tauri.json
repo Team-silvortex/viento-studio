@@ -1,0 +1,199 @@
+{
+  "status": "passed",
+  "source": "e6ae3cb03ae7ef027f664ce8653cec318b58aa5e9ec41eeac7f7ad70bf9c0f13",
+  "hostSha256": "857fd40253a2e7c3b1c1d8c7e54d2ec06529ea88929226efd73fb1b35337c6fe",
+  "runtime": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1487,
+    "bytes": 15385642,
+    "manifestSha256": "7f713bb1411b8108d7f73ef9d475f19ddc475409b7e77a61f7b815c6f57a809e",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba",
+  "host": "Linux Tauri development binary in an uninstalled desktop staging tree. Xvfb 1366 × 920 with a 1280 × 820 editor.",
+  "fixture": {
+    "starter": "org.viento.software-design",
+    "version": "1.1.0",
+    "profile": "Temporary library with one native starter in Recent, isolated XDG and D-Bus session"
+  },
+  "observations": [
+    "Opened the temporary project from the library with no worker in its local cache. The dialog showed the rule, two ordered inputs and an unchecked local grant.",
+    "Kept editing while the worker was unavailable. After provisioning the pinned worker in the temporary profile, chose Check again.",
+    "Adopted 验证 · 雨后, undid the name and extended the subject to 雨后的晴空. Adopted the fresh review. Created the file in Fields.",
+    "Closed both windows, relaunched and reopened the saved verification. The handwritten expected result remained and no rule was active.",
+    "Selected Component, reused verification-name and mapped 对象 to 职责. The existing 名称 was preselected. Adapted the copied name, ID and program.",
+    "Tested the unsaved program on the template. The empty purpose gave a keep note. An independent read found the project manifest unchanged before Save and apply.",
+    "Created a component and started its preview with a fresh grant using Tab, Space and Return. Entered 同步场景字幕 and adopted 组件 · 同步场景字幕. Saved with Ctrl+S.",
+    "Closed both windows again, relaunched and opened the component from the two-document catalog. Both fields matched and live preview was off."
+  ],
+  "documents": [
+    {
+      "type": "verification",
+      "rule": "verification-name",
+      "slots": [
+        {
+          "kind": "string",
+          "path": [
+            "对象"
+          ]
+        },
+        {
+          "kind": "string",
+          "path": [
+            "名称"
+          ]
+        }
+      ],
+      "sourceBytes": 122,
+      "sourceSha256": "f1387b4d80863117b5cea903034784582f05956a25df867306f9594c6b0fa9ac",
+      "programSha256": "8bff70a96e76ed84c5dde1affc386104493d61efc6d2a8eb44988401749e8913"
+    },
+    {
+      "type": "component",
+      "rule": "component-name",
+      "slots": [
+        {
+          "path": [
+            "职责"
+          ],
+          "kind": "string"
+        },
+        {
+          "path": [
+            "名称"
+          ],
+          "kind": "string"
+        }
+      ],
+      "sourceBytes": 101,
+      "sourceSha256": "5aeb29b13b1aecd04b9bb0582ca2323e23df58f8c84264222682dae11366013c",
+      "programSha256": "bcbad909ca1e7cb05aa0abf1bac721a828f7f0e3ba7b4c478f5a748a3f16502d"
+    }
+  ],
+  "cli": [
+    {
+      "stage": "after-restart",
+      "type": "verification",
+      "target": "template",
+      "rule": "verification-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "请先填写验证对象"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:bc36f441ded36f3c7838f5c041d931b90ecb1239df3ad40eb9ff8c099d19ec52"
+    },
+    {
+      "stage": "after-restart",
+      "type": "verification",
+      "target": "draft",
+      "rule": "verification-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "保留已有的验证名称"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:95973ad96cdb1e5e1f68e4663168006d6f4cf980a364c5e53b66f0250b34e8b6"
+    },
+    {
+      "stage": "after-restart",
+      "type": "component",
+      "target": "template",
+      "rule": "component-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "请先填写组件职责"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:154c7aaf718e6c218afddaafb67d4fb1b929121fd5720e568e43da3657a4f284"
+    },
+    {
+      "stage": "after-restart",
+      "type": "component",
+      "target": "draft",
+      "rule": "component-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "保留已有的组件名称"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:fa5057ec3cea136be5e618c72d8957e2d41e19e9c9f83b3b3bb7190df10fc4e3"
+    },
+    {
+      "stage": "after-mobile-storage-round-trip",
+      "type": "verification",
+      "target": "template",
+      "rule": "verification-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "请先填写验证对象"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:bc36f441ded36f3c7838f5c041d931b90ecb1239df3ad40eb9ff8c099d19ec52"
+    },
+    {
+      "stage": "after-mobile-storage-round-trip",
+      "type": "verification",
+      "target": "draft",
+      "rule": "verification-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "保留已有的验证名称"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:95973ad96cdb1e5e1f68e4663168006d6f4cf980a364c5e53b66f0250b34e8b6"
+    },
+    {
+      "stage": "after-mobile-storage-round-trip",
+      "type": "component",
+      "target": "template",
+      "rule": "component-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "请先填写组件职责"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:154c7aaf718e6c218afddaafb67d4fb1b929121fd5720e568e43da3657a4f284"
+    },
+    {
+      "stage": "after-mobile-storage-round-trip",
+      "type": "component",
+      "target": "draft",
+      "rule": "component-name",
+      "kind": "verified",
+      "result": {
+        "phase": "keep",
+        "note": "保留已有的组件名称"
+      },
+      "missingInputGrant": "leselang_workload_forbidden",
+      "revision": "sha256:fa5057ec3cea136be5e618c72d8957e2d41e19e9c9f83b3b3bb7190df10fc4e3"
+    }
+  ],
+  "archive": {
+    "desktopExportBytes": 6098,
+    "mobileExportBytes": 6098,
+    "restoredDocumentBytes": true,
+    "restoredRegistrations": true,
+    "restoredTemplateBytes": true,
+    "restoredManifestValues": true,
+    "initialVerificationUnchanged": true,
+    "cliPreservedProjectBytes": true,
+    "revisionsAndResultsMatched": true
+  },
+  "evidence": {
+    "template-rule-tauri-grant.png": "d1d6ac12ef3e5beb455fd752b7ce37a503634726857e355561017fa1ffc4d661",
+    "template-rule-tauri-map.png": "175cfbad75fd191eba6626c6eeebb2803619ca39e2d036aba79188fb665d3169",
+    "template-rule-tauri-review.png": "047587aaa17bc43cbc0d19e22426eb47585b29745fdc086153ee8c14cd2885ce",
+    "template-rule-tauri-reopen.png": "1c88dd14fedb68ba4148cf5e2d665d0328572107e1de8ac8494f093dca11b700"
+  }
+}

@@ -190,10 +190,10 @@ test('a pre-aborted request, pause at a phase boundary or a manual takeover stop
 });
 
 test('the portable driver and harness never import Studio operations, views or host adapters', async () => {
-  const transport = /^(?!engine\/(?:leselang-(?:model-port|values)|service-error)\.mjs$)/;
+  const transport = /^(?!engine\/(?:leselang-(?:model-port|values)|plain-data|service-error)\.mjs$)/;
   await exclude('engine/leselang-harness.mjs', transport);
   await exclude('engine/leselang-property-port.mjs',
-    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant|assistant-input|property-harness|property-draft)|canonical-json|service-error)\.mjs$)/);
+    /^(?!engine\/(?:leselang-(?:model-port|values|harness|assistant|assistant-input|property-harness|property-draft)|canonical-json|plain-data|service-error)\.mjs$)/);
 });
 
 test('outbound cards copy bounded data and reject accidental extra fields before any adapter call', async () => {

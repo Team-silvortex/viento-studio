@@ -1,10 +1,13 @@
 import { t } from '../i18n/index.js';
 import { fieldValueValid, serializeFieldDraft } from './app-field-draft.js';
+import { mountFieldRule } from './field-rule-preview.js';
+import { openTemplateRulePicker } from './template-rule-picker.js';
+import { portableRule } from '../../engine/template-rule-binding.mjs';
 
-export function createFieldEditor({ document, element, changed, assistant, translate = t }) {
+export function createFieldEditor({ document, element, changed, assistant, templateRules, translate = t }) {
   const t = translate;
   let source = '', model = null, rows = [], groups = [], busy = false, composing = false;
-  let revision = 0, undo = null;
+  let revision = 0, undo = null, rule = null, picker = null;
   const make = (tag, className = '', text = '') => {
     const node = document.createElement(tag); node.className = className; node.textContent = text; return node;
   };
@@ -19,9 +22,15 @@ export function createFieldEditor({ document, element, changed, assistant, trans
   fill.type = revert.type = 'button';
   fill.id = 'docFieldFill'; revert.id = 'docFieldRevert';
   fill.hidden = revert.hidden = true;
-  if (assistant) { toolbar.appendChild(fill); toolbar.appendChild(revert); }
+  const templates = make('button', 'doc-btn doc-btn-ghost');
+  templates.type = 'button'; templates.id = 'docFieldRules'; templates.hidden = true;
+  if (templateRules) toolbar.appendChild(templates);
+  if (assistant) toolbar.appendChild(fill);
+  if (assistant || templateRules) toolbar.appendChild(revert);
   const hint = make('p', 'doc-field-hint'), list = make('div', 'doc-field-groups'), empty = make('p', 'doc-field-empty');
-  element.replaceChildren(toolbar, hint, list, empty);
+  const panel = make('section', 'doc-field-rule');
+  panel.hidden = true;
+  element.replaceChildren(toolbar, panel, hint, list, empty);
   const values = () => rows.map(row => row.input.value);
   const modified = row => row.input.value !== row.baseline;
   function filter() {
@@ -48,6 +57,10 @@ export function createFieldEditor({ document, element, changed, assistant, trans
     row.reset.disabled = busy || !modified(row);
   }
   function refreshLanguage() {
+    rule?.relabel();
+    picker?.relabel();
+    actions();
+    templates.textContent = t('模板联动 ({0})', model?.templateRules?.rules.length ?? 0);
     search.placeholder = t('筛选字段名或值'); search.setAttribute('aria-label', t('筛选字段名或值'));
     fill.textContent = t('用助手填写');
     revert.textContent = t('撤销本批填写');
@@ -68,6 +81,7 @@ export function createFieldEditor({ document, element, changed, assistant, trans
     filter();
   }
   function load(nextSource, nextModel) {
+    stopRule();
     revision++;
     undo = null;
     source = nextSource; model = nextModel; rows = []; groups = []; composing = false;
@@ -95,13 +109,20 @@ export function createFieldEditor({ document, element, changed, assistant, trans
       const reset = make('button', 'doc-btn doc-btn-ghost doc-field-reset'); reset.type = 'button';
       const error = make('span', 'doc-field-error'); error.id = `docFieldError-${index}`; error.setAttribute('aria-live', 'polite');
       cell.appendChild(input); cell.appendChild(reset); cell.appendChild(error); node.appendChild(label); node.appendChild(cell); group.table.appendChild(node);
-      const row = { field, node, input, kind, reset, error, baseline: field.value }; rows.push(row); group.rows.push(row);
-      const update = () => {
+      const row = { field, node, input, kind, reset, error, baseline: field.value, last: input.value }; rows.push(row); group.rows.push(row);
+      let preedit = false;
+      const update = event => {
+        if (row.last === input.value) return false;
+        row.last = input.value;
         revision++;
+        rule?.changed(preedit || event?.isComposing === true);
         if (undo?.some(entry => entry.index === index && entry.after !== input.value)) forgetUndo();
         refreshRow(row);
         changed();
+        return true;
       };
+      input.addEventListener('compositionstart', () => { preedit = true; revision++; rule?.changed(true); });
+      input.addEventListener('compositionend', () => { preedit = false; if (!update()) rule?.changed(); });
       input.addEventListener('input', update); input.addEventListener('change', () => { update(); filter(); });
       reset.addEventListener('click', () => { if (busy) return; input.value = row.baseline; update(); filter(); (node.hidden ? search : input).focus(); });
     });
@@ -115,8 +136,8 @@ export function createFieldEditor({ document, element, changed, assistant, trans
     for (const group of groups) if (group.rows.some(row => touched.has(row))) group.node.open = true;
     filter();
   }
-  function capture() {
-    if (busy || !model || !validate()) return null;
+  function capture({ passive = false } = {}) {
+    if (busy || !model || !validate(!passive)) return null;
     const start = revision, before = values();
     const current = () => !busy && revision === start && rows.every((row, i) => row.input.value === before[i]);
     function adopt({ changes, candidate }) {
@@ -131,6 +152,7 @@ export function createFieldEditor({ document, element, changed, assistant, trans
         return false;
       }
       revision++;
+      for (const { index } of edits) rows[index].last = rows[index].input.value;
       undo = edits.map(({ index, value }) => ({ index, before: before[index], after: value }));
       revert.hidden = false;
       reveal(edits.map(edit => edit.index));
@@ -140,6 +162,37 @@ export function createFieldEditor({ document, element, changed, assistant, trans
     function focus() { if (undo) rows[undo[0].index].input.focus(); }
     return { source, model, values: before, current, adopt, focus };
   }
+  function stopRule() { picker?.close(); rule?.stop(); }
+  function actions() {
+    fill.hidden = Boolean(rule) || !assistant?.available() || !rows.length;
+    templates.hidden = Boolean(rule) || !model?.templateRules?.rules.length;
+    templates.disabled = busy || !templateRules?.()?.available();
+    templates.title = templates.disabled ? t('当前环境未启用本机 Lese 字段输入。') : '';
+  }
+  function follow(binding, create, release) {
+    if (busy || rule || picker || !(binding.template ? templateRules : assistant)) return null;
+    const stage = !binding.template && model.templateRules && templateRules?.()?.stage;
+    const declaration = stage && portableRule(model, binding);
+    rule = mountFieldRule({ document, panel, toolbar, rows, binding, create, t,
+      ...(declaration ? { stage: () => stage(model.templateRules, declaration) } : {}),
+      focusDraft() { if (undo) rows[undo[0].index].input.focus(); },
+      close(restore) {
+        rule = null;
+        release();
+        actions();
+        const launcher = binding.template ? templates : fill;
+        if (restore) (launcher.hidden || launcher.disabled ? search : launcher).focus();
+      },
+    });
+    templates.hidden = fill.hidden = true;
+    return rule;
+  }
+  templates.addEventListener('click', () => {
+    if (busy || picker || rule || templates.hidden || templates.disabled) return;
+    const visit = templateRules()?.prepare();
+    if (!visit) return;
+    picker = openTemplateRulePicker({ document, visit, launcher: templates, t, closed() { picker = null; } });
+  });
   fill.addEventListener('click', () => {
     if (!busy && !fill.hidden && assistant?.available()) assistant.open(fill);
   });
@@ -147,8 +200,9 @@ export function createFieldEditor({ document, element, changed, assistant, trans
     if (busy || !undo) return;
     if (undo.some(({ index, after }) => rows[index].input.value !== after)) { forgetUndo(); return; }
     const indices = undo.map(item => item.index);
-    for (const { index, before } of undo) rows[index].input.value = before;
+    for (const { index, before } of undo) rows[index].last = rows[index].input.value = before;
     revision++;
+    rule?.changed();
     forgetUndo();
     reveal(indices);
     changed();
@@ -156,16 +210,19 @@ export function createFieldEditor({ document, element, changed, assistant, trans
   });
   function setBusy(value) {
     busy = value;
-    fill.hidden = !assistant?.available() || !rows.length;
+    if (busy) stopRule();
+    actions();
+    picker?.update();
     revert.hidden = !undo;
     fill.disabled = revert.disabled = busy;
     for (const row of rows) {
       row.input.readOnly = busy; row.input.disabled = busy && row.field.kind === 'boolean'; refreshRow(row);
     }
   }
-  function validate() {
+  function validate(focus = true) {
     const invalid = rows.find(row => !fieldValueValid(row.field, row.input.value));
     if (!invalid) return true;
+    if (!focus) return false;
     search.value = ''; onlyChanged.checked = false; filter();
     const group = groups.find(group => group.rows.includes(invalid)); group.node.open = true;
     refreshRow(invalid); invalid.input.focus(); return false;
@@ -174,11 +231,18 @@ export function createFieldEditor({ document, element, changed, assistant, trans
   search.addEventListener('compositionend', () => { composing = false; filter(); });
   search.addEventListener('input', event => { if (!composing && !event.isComposing) filter(); });
   onlyChanged.addEventListener('change', filter);
-  return { load, setBusy, validate, refreshLanguage, capture,
+  return { load, setBusy, validate, refreshLanguage, capture, follow, stopRule,
     focus: () => { (rows[0]?.input || search).focus(); },
-    refreshValues: () => { rows.forEach(refreshRow); },
+    refreshValues() {
+      const edited = rows.some(row => row.last !== row.input.value);
+      for (const row of rows) { row.last = row.input.value; refreshRow(row); }
+      if (!edited) return;
+      if (undo?.some(({ index, after }) => rows[index].input.value !== after)) forgetUndo();
+      revision++;
+      rule?.changed();
+    },
     content: () => model ? serializeFieldDraft(source, model, values()) : source,
-    commit: () => { revision++; forgetUndo(); rows.forEach(row => { row.baseline = row.input.value; refreshRow(row); }); filter(); },
+    commit: () => { stopRule(); revision++; forgetUndo(); rows.forEach(row => { row.baseline = row.input.value; refreshRow(row); }); filter(); },
     textInputs: () => rows.filter(row => row.field.kind === 'string').map(row => row.input),
     isMediaReference: input => rows.find(row => row.input === input)?.field.mediaReference || false,
   };

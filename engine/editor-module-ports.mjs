@@ -1,4 +1,4 @@
-import { captureWorkloadCommand } from './leselang-workload.mjs';
+import { captureWorkloadCommand } from './leselang-workload-inspection.mjs';
 import { captureAssistantCommand } from './leselang-assistant.mjs';
 import { canonicalizeSourcePath } from './editor-workspace.mjs';
 

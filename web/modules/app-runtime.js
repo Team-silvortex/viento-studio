@@ -401,6 +401,7 @@ const inputView = createInputView({
   changed: refreshEditSessionDirtyState, refreshSource: refreshSourceTools,
   assistant: { available: () => studioSystem?.canFill?.() === true,
     open: launcher => studioSystem?.openWorkload?.(launcher) },
+  templateRules: () => studioSystem?.templateRules,
 });
 
 const inputs = createEditorInput({
@@ -1203,6 +1204,9 @@ function editorModulePorts({ requestModel, modelLabel, modelCatalog } = {}) {
           && projectLifecycle.has('leselangControl') && projectLifecycle.has('leselangWorkload'),
         editable: isEditModeActive() && isInEditSession() && state.editInputMode === 'fields',
         localInputs: projectLifecycle.has('leselangWorkloadInputs'),
+        // A named rule follows this editor mount across draft edits. The
+        // per-edit token below still retires every outstanding suggestion.
+        mountToken: [projectLifecycle.generation, documentSession.token, inputs.epoch, documentSession.baseline.version].join(':'),
         busy: isEditorBusy(), sourceToken: [projectLifecycle.generation, documentSession.token,
           documentSession.epoch, inputs.epoch, documentSession.baseline.version].join(':'),
       }),

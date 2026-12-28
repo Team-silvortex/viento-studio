@@ -320,6 +320,7 @@ export async function dialogHarness(module, overrides = {}) {
       CHECKPOINT_INPUT_ACTIONS, checkpointInputMapping, checkpointConflictBinding });
     runtime.reviewInputMap = (owner, fields) => reviewInputMap(owner, JSON.parse(JSON.stringify(fields)));
   }
+  if (module === 'app-leselang-control') Object.assign(runtime, await import('../../web/modules/leselang-compile-feedback.js'));
   if (module === 'app-project-build' || module === 'app-leselang-control') {
     runtime.profileIssueKey = (await import('../../web/modules/progress-profile-feedback.js')).profileIssueKey;
   }
@@ -350,6 +351,7 @@ export async function dialogHarness(module, overrides = {}) {
     if (module !== 'app-scene-outline') vm.runInContext(outlineSource, runtime);
   }
   if (module === 'app-project-settings') {
+    runtime.setupTemplateRules = (await import('../../web/modules/project-template-rules.js')).setupTemplateRules;
     const capabilities = (await fs.readFile(new URL('../../web/modules/app-project-capabilities.js', import.meta.url), 'utf8'))
       .replace(/^import[^\n]+\n/gm, '').replaceAll('export ', '');
     vm.runInContext(`(() => { ${capabilities}\nglobalThis.setupProjectCapabilities = setupProjectCapabilities; })()`, runtime);

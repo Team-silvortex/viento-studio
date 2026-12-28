@@ -46,6 +46,20 @@ test('assembly and preview panels never load the build dialog or a backend adapt
   }
 });
 
+test('plain data shared by project definitions and portable Lese messages has no imports', async () => {
+  assert.deepEqual(await dependencies('engine/plain-data.mjs'), []);
+});
+
+test('reading a project or validating a rule declaration does not load a field editor or runtime', async () => {
+  for (const entry of ['engine/project.mjs', 'engine/template-rules.mjs']) {
+    await exclude(entry, /leselang|template-rule-(?:binding|port|trial)|workload-fields|^(?:scripts|web|node:)\b/);
+  }
+  for (const entry of ['engine/template-rule-binding.mjs', 'engine/template-rule-port.mjs', 'engine/template-rule-trial.mjs',
+    'engine/leselang-field-rule.mjs', 'engine/leselang-workload-inspection.mjs']) {
+    await exclude(entry, /^(?!engine\/)|leselang-model|project-build-|\/adapters\//);
+  }
+});
+
 test('artifact management and Lese task inspection cannot reach the build dispatcher', async () => {
   await exclude('scripts/lib/project-build-artifacts.mjs', /\/(?:project-build-service|node-project-build|node-runtime-case-suite|doc-api-service)\.mjs$/);
   await exclude('scripts/lib/leselang-task-service.mjs', /\/(?:project-build-service|project-build-artifacts|doc-api-service|leselang-service|node-world-commands)\.mjs$/);

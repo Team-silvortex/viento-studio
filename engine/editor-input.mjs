@@ -1,4 +1,7 @@
 import { bindWorkloadFields } from './workload-fields.mjs';
+import { createFieldRule } from './leselang-field-rule.mjs';
+import { bindTemplateRules } from './template-rule-binding.mjs';
+import { isRequestLimited } from './service-error.mjs';
 import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from './source-draft.mjs';
 import { canonicalizeSourcePath, getSourcePath } from './editor-workspace.mjs';
 
@@ -55,6 +58,7 @@ export function createEditorInput(host) {
     const previous = state.editInputMode;
     const showFields = mode === 'fields' && view.fields() && (options.fieldReady || previous === 'fields');
     const next = showFields ? 'fields' : mode === 'blocks' && canUseBlocks(doc) ? 'blocks' : 'source';
+    if (previous === 'fields' && next !== previous) view.fields()?.stopRule?.();
     if (previous !== next && previous !== 'source') replace(content());
     state.editInputMode = next;
     if (next === 'blocks' && (previous !== next || blockPath !== doc.path || !blocks)) renderBlocks(doc);
@@ -112,7 +116,7 @@ export function createEditorInput(host) {
 
   // The field surface retains its input identity and baselines. Only the
   // selected slots can be replaced in one synchronous handoff to that surface.
-  function workload() {
+  function workload(passive = false) {
     const surface = view.fields(), session = host.session(), start = epoch;
     const creating = state.isCreating, baseline = host.baseline();
     const path = target(), documentType = type();
@@ -121,7 +125,7 @@ export function createEditorInput(host) {
       && host.session() === session && start === epoch && fieldPath === path && path === target()
       && documentType === type() && surface === view.fields();
     if (!surface?.capture || !owner()) return null;
-    const capture = surface.capture();
+    const capture = surface.capture({ passive });
     if (!capture) return null;
     const current = () => owner() && capture.current();
     // A fresh source read never updates the editor cache or rebases an
@@ -129,11 +133,28 @@ export function createEditorInput(host) {
     async function verifySource(signal) {
       if (creating) return true;
       const info = await host.readBaseline(path, signal);
+      // A temporary request limit does not imply an external edit. The
+      // author can explicitly retry, which reads the baseline again.
+      if (isRequestLimited(info?.error)) throw info.error;
       return Boolean(info?.version && info.version === baseline.version && info.content === baseline.content);
     }
     const draft = bindWorkloadFields({ ...capture, current, verifySource,
       readFields: (content, signal) => host.readFields(content, path, documentType, signal) });
-    return Object.freeze({ ...draft, focus: capture.focus });
+    const rules = bindTemplateRules(capture.model, draft);
+    function follow({ binding, allowed, control, release }) {
+      if (!current() || !allowed()) return null;
+      if (binding.template) binding = rules.binding(binding.template.id);
+      // A field edit invalidates this particular capture, but not the
+      // document mount. Every pass binds a fresh, complete revision.
+      return surface.follow?.(binding, notify => createFieldRule({
+        binding, control, notify, current: () => owner() && allowed(),
+        capture: indices => {
+          const snapshot = workload(true);
+          return binding.template ? snapshot?.rules?.select(binding.template.id) : snapshot?.select(indices);
+        },
+      }), release);
+    }
+    return Object.freeze({ ...draft, rules, focus: capture.focus, follow });
   }
 
   function change(mode) {

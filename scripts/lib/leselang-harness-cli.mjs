@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto';
 import { prepareDocumentFields, createDocumentFieldDraft } from './document-field-draft.mjs';
 import { bindWorkloadFields } from '../../engine/workload-fields.mjs';
 import { createWorkloadHarness, workloadVisit } from '../../engine/leselang-workload.mjs';
+import { previewTemplateRule } from '../../engine/template-rule-trial.mjs';
+import { bindTemplateRules } from '../../engine/template-rule-binding.mjs';
 import { parseArgs } from 'node:util';
 import { leselangError } from '../../engine/leselang-control.mjs';
 import { parseJsonSource } from '../../engine/json-source.mjs';
@@ -104,24 +106,59 @@ export async function runLeseDiscussion(argv, ports) {
   } finally { service.dispose(); }
 }
 
+async function templateSample(root, id, stale) {
+  const { readRuleTemplate } = await import('./project-service.mjs');
+  const entry = await readRuleTemplate(root, id).catch(() => undefined);
+  if (!entry) throw leselangError('leselang_template_missing', 'Check the template and its type.', 404);
+  const read = async () => {
+    const next = await readRuleTemplate(root, id).catch(() => undefined);
+    if (next?.revision !== entry.revision) throw stale();
+    return entry.content;
+  };
+  return { sourcePath: 'template:' + id, source: entry.content, read, parse: entry.parse };
+}
+
+async function documentDraft(root, pathInput, named, readBoundedText, usage) {
+  const file = path.resolve(root || '.', pathInput);
+  const sourcePath = root ? path.relative(root, file).split(path.sep).join('/') : path.basename(file);
+  if (root && (sourcePath.startsWith('../') || path.isAbsolute(sourcePath) || await fs.realpath(file) !== file)) usage();
+  return { sourcePath, read: () => readBoundedText(file, 2 * 1024 * 1024, 'Field draft', true),
+    parse: content => root ? prepareDocumentFields(root, { content, sourcePath, includeSections: true, includeRules: named })
+      : createDocumentFieldDraft(content, sourcePath, {}, { includeSections: true }) };
+}
+
 // A standalone draft uses its extension. With --root, resolve its registered
 // project parser and field groups again on every inspection, just like Studio.
 export async function runLeseWorkload(argv, ports) {
   const { signal, readBoundedText } = ports;
   const { values: v, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
     draft: { type: 'string' }, root: { type: 'string' }, 'list-fields': { type: 'boolean' }, 'local-inputs': { type: 'boolean' },
+    'list-rules': { type: 'boolean' }, rule: { type: 'string' }, 'show-rule': { type: 'boolean' }, template: { type: 'string' },
     fields: { type: 'string' }, model: { type: 'string' }, goal: { type: 'string' },
     'expected-revision': { type: 'string' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
     'allow-draft': { type: 'boolean' }, 'allow-repair': { type: 'boolean' },
   } });
-  const usage = () => { throw Error('Usage: leselang workload [--root <project>] --draft <file> '
-    + '(--list-fields | --fields 0,1 --goal <text> --allow-draft [--local-inputs] (--card | --expected-revision <sha256:...> --reply <file.lese> ...))'); };
+  const usage = () => { throw Error('Usage: leselang workload [--root <project>] (--draft <file> | --template <type-id>) '
+    + '(--list-fields | --fields 0,1 --goal <text> --allow-draft [--local-inputs] (--card | --expected-revision <sha256:...> --reply <file.lese> ...) '
+    + '| --list-rules | --rule <id> (--show-rule | --allow-draft --local-inputs --expected-revision <sha256:...>))'); };
   const switches = tokens.filter(t => t.name !== 'reply').map(t => t.name);
-  const requestModel = selectedDriver(v.model, ports);
+  const named = v.rule !== undefined || v['list-rules'] || v['show-rule'];
+  const requestModel = named ? undefined : selectedDriver(v.model, ports);
   const list = v['list-fields'], allowRepair = v['allow-repair'] === true, replies = v.reply ?? [];
-  if (!v.draft || v.root === '' || switches.length !== new Set(switches).size
-    || !['.md', '.txt', '.json', '.yaml', '.yml'].includes(path.extname(v.draft).toLowerCase())) usage();
-  if (list) {
+  if (v.root === '' || switches.length !== new Set(switches).size) usage();
+  if (v.template !== undefined) {
+    if (!named || !v.template || v.draft !== undefined) usage();
+  } else if (!v.draft || !['.md', '.txt', '.json', '.yaml', '.yml'].includes(path.extname(v.draft).toLowerCase())) usage();
+  if (named) {
+    if (!v.root || (!v['list-rules'] && !v.rule)) usage();
+    const allowed = v['list-rules'] ? ['list-rules'] : v['show-rule'] ? ['rule', 'show-rule']
+      : ['rule', 'allow-draft', 'local-inputs', 'expected-revision'];
+    if (tokens.some(t => !['root', 'draft', 'template', ...allowed].includes(t.name))) usage();
+    if (!v['list-rules'] && !v['show-rule']) {
+      if (!v['allow-draft'] || !v['local-inputs']) throw leselangError('leselang_workload_forbidden', 'Grant this draft and local inputs.', 403);
+      if (!v['expected-revision']) usage();
+    }
+  } else if (list) {
     if (tokens.some(t => !['draft', 'root', 'list-fields'].includes(t.name))) usage();
   } else if (!v['allow-draft'] || !v.goal?.trim() || !v.fields || !/^(?:0|[1-9]\d{0,3})(?:,(?:0|[1-9]\d{0,3})){0,7}$/.test(v.fields)
     || replies.length > 1 + Number(allowRepair) || replies.some(file => !file)
@@ -130,16 +167,13 @@ export async function runLeseWorkload(argv, ports) {
 
   signal?.throwIfAborted();
   const root = v.root && await fs.realpath(path.resolve(v.root));
-  const file = path.resolve(root || '.', v.draft);
-  const sourcePath = root ? path.relative(root, file).split(path.sep).join('/') : path.basename(file);
-  if (root && (sourcePath.startsWith('../') || path.isAbsolute(sourcePath) || await fs.realpath(file) !== file)) usage();
-  const read = () => readBoundedText(file, 2 * 1024 * 1024, 'Field draft', true);
-  const source = await read();
-  const parse = content => root ? prepareDocumentFields(root, { content, sourcePath, includeSections: true })
-    : createDocumentFieldDraft(content, sourcePath, {}, { includeSections: true });
+  const stale = () => leselangError('leselang_handoff_stale', 'Refresh the draft and its field layout.', 409);
+  const input = v.template ? await templateSample(root, v.template, stale)
+    : await documentDraft(root, v.draft, named, readBoundedText, usage);
+  const { sourcePath, read, parse } = input;
+  const source = input.source ?? await read();
   const model = await parse(source);
   const revision = 'sha256:' + createHash('sha256').update(JSON.stringify([sourcePath, source, model])).digest('hex');
-  const stale = () => leselangError('leselang_handoff_stale', 'Refresh the draft and its field layout.', 409);
   if (v['expected-revision'] !== undefined && v['expected-revision'] !== revision) throw stale();
   async function readFields(content, stop) {
     stop?.throwIfAborted();
@@ -152,12 +186,22 @@ export async function runLeseWorkload(argv, ports) {
     current: () => !signal?.aborted, readFields });
   signal?.throwIfAborted();
   if (list) return { status: 'verified', revision, fields: draft.choices.map(({ value, ...rest }) => rest) };
-  const workload = draft.select(v.fields.split(',').map(Number));
+  const catalog = named && bindTemplateRules(model, draft);
+  if (v['list-rules']) return { status: 'verified', revision,
+    rules: catalog?.entries.map(({ source, ...entry }) => entry) ?? [] };
+  const entry = named && catalog?.entries.find(rule => rule.id === v.rule);
+  if (named && !entry) throw leselangError('leselang_template_missing', 'No such rule on this document type.', 404);
+  if (v['show-rule']) return { status: 'verified', revision, rule: entry };
+  const workload = named ? undefined : draft.select(v.fields.split(',').map(Number));
   const unavailable = () => { throw new Error('A template visit has no World.'); };
   const service = createLeselangService({ queryWorld: unavailable, executeWorldCommand: unavailable,
     canPropose: () => false, canFill: () => true, canBindInputs: () => v['local-inputs'] === true });
   try {
     const options = { goal: v.goal, allowDraft: true, localInputs: v['local-inputs'], allowRepair, signal, workload, control: service.run };
+    if (named) {
+      const { fields, result } = await previewTemplateRule({ ...options, catalog, id: v.rule });
+      return { status: 'verified', revision, rule: v.rule, fields, result };
+    }
     if (v.card) return { status: 'ready', revision, card: await workloadVisit(options).prepare({ signal }) };
     const verified = await execute(createWorkloadHarness, options, replies, requestModel, readBoundedText);
     await workload.inspect(signal);

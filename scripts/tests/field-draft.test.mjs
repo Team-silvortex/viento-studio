@@ -82,6 +82,47 @@ test('invalid structured syntax is refused; numeric editing keeps partial values
   for (const value of ['-2', '0', '0.5', '1e3', '900719925474099312345']) assert.equal(fieldValueValid({ kind: 'number', value: '1' }, value), true);
 });
 
+test('template parsing, local checks and source rechecks have bounded allowances independent of saving', async t => {
+  const root = await fixture(t), file = 'design-data/preview.md';
+  const content = '# Story\n\nTitle: Morning\n';
+  await write(root, file, content);
+  await registerWorkspace(root);
+  const base = await serve(t, root, { DOC_API_RATE_LIMIT_MAX_REQUESTS: '2' });
+  const fields = () => request(base, '/api/doc/fields', { content, sourcePath: file, includeRules: true });
+  const preview = () => request(base, '/api/project/preview', {
+    type: { id: 'story', label: 'Story', directory: 'stories', parserProfile: 'structured' },
+    content, format: 'md', includeRuleSlots: true,
+  });
+  const inspect = () => request(base, '/api/leselang/run', {
+    scope: 'workload-draft', step: 'inspect', kinds: ['string'], allowDraft: false,
+  });
+  const read = () => request(base, '/api/doc?path=' + file);
+  const limited = async pending => {
+    const { status, data } = await pending;
+    assert.equal(status, 429);
+    assert.equal(data.errorCode, 'rate_limited');
+    assert.ok(data.retryAfterSeconds > 0);
+  };
+  assert.equal((await fields()).status, 200);
+  assert.equal((await preview()).status, 200);
+  await limited(fields());
+  await limited(preview());
+  // A denied request still spends one visit and never needs a worker.
+  assert.equal((await inspect()).status, 403);
+  assert.equal((await inspect()).status, 403);
+  await limited(inspect());
+  const before = (await read()).data;
+  assert.equal(before.content, content);
+  assert.equal((await read()).status, 200);
+  await limited(read());
+  const save = expectedVersion => request(base, '/api/doc', { path: file, expectedVersion, content: content + 'Edited\n' });
+  const saved = await save(before.version);
+  assert.equal(saved.status, 200);
+  assert.equal((await save(before.version)).status, 409);
+  await limited(save(saved.data.version));
+  assert.equal(await fs.readFile(path.join(root, file), 'utf8'), content + 'Edited\n');
+});
+
 test('field API parses the current unsaved draft with registered type rules and never writes files or metadata', async t => {
   const root = await fixture(t), sourcePath = 'design-data/字段.md', original = '# 角色\n\n生命：100\n';
   await write(root, sourcePath, original); await registerWorkspace(root);

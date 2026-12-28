@@ -2,7 +2,7 @@ import { createFieldEditor } from './app-field-editor.js';
 
 // Surface adapters render values supplied by the editor. Mode changes, field
 // request ownership and round-tripping the source belong to the input model.
-export function createInputView({ document, elements, labels, changed, refreshSource, assistant, t }) {
+export function createInputView({ document, elements, labels, changed, refreshSource, assistant, templateRules, t }) {
   const { editEditorEl: source, editFieldEditorEl: fields, editBlockEditorEl: blocks } = elements;
   let controller = null;
 
@@ -49,6 +49,7 @@ export function createInputView({ document, elements, labels, changed, refreshSo
   }
 
   function clear() {
+    controller?.stopRule();
     controller = null;
     fields?.classList.add('is-hidden');
     fields?.replaceChildren();
@@ -64,7 +65,7 @@ export function createInputView({ document, elements, labels, changed, refreshSo
     resizeAll: () => blocks?.querySelectorAll('.doc-block-editor-text').forEach(resize),
     fields: () => controller,
     loadFields(content, model) {
-      controller ||= createFieldEditor({ document, element: fields, changed, assistant, translate: t });
+      controller ||= createFieldEditor({ document, element: fields, changed, assistant, templateRules, translate: t });
       controller.load(content, model);
     },
     mediaInput(mode, preferred) {

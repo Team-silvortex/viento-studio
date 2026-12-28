@@ -1,0 +1,191 @@
+{
+  "source": "e6ae3cb03ae7ef027f664ce8653cec318b58aa5e9ec41eeac7f7ad70bf9c0f13",
+  "preparedManifest": "7f713bb1411b8108d7f73ef9d475f19ddc475409b7e77a61f7b815c6f57a809e",
+  "worker": "8452f423459db66140f47a055ff5073d23055693",
+  "program": "docs/examples/working-title.lese",
+  "programSha256": "5978478b405fe3a58a9f0eb426344950dc8ec9a7ee04ef8d5a42b24ad6392f3e",
+  "controls": "Staged project service, typed remapping and local CLI rehearsal on disposable starter copies.",
+  "trials": [
+    {
+      "package": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "item",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "用途"
+        ],
+        [
+          "基本信息",
+          "名称"
+        ]
+      ],
+      "checks": [
+        {
+          "input": [
+            "",
+            ""
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "请先填写用途或目标"
+          }
+        },
+        {
+          "input": [
+            "记录沿途的鸟鸣",
+            ""
+          ],
+          "checked": {
+            "phase": "review",
+            "values": [
+              "记录沿途的鸟鸣",
+              "暂名 · 记录沿途的鸟鸣"
+            ]
+          }
+        },
+        {
+          "input": [
+            "记录沿途的鸟鸣",
+            "林间留声机"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        },
+        {
+          "input": [
+            "记录沿途的鸟鸣",
+            "暂名 · 记录沿途的鸟鸣"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        }
+      ]
+    },
+    {
+      "package": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "ability",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "用途"
+        ],
+        [
+          "基本信息",
+          "名称"
+        ]
+      ],
+      "checks": [
+        {
+          "input": [
+            "",
+            ""
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "请先填写用途或目标"
+          }
+        },
+        {
+          "input": [
+            "让花朵随歌声绽放",
+            ""
+          ],
+          "checked": {
+            "phase": "review",
+            "values": [
+              "让花朵随歌声绽放",
+              "暂名 · 让花朵随歌声绽放"
+            ]
+          }
+        },
+        {
+          "input": [
+            "让花朵随歌声绽放",
+            "春之回声"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        },
+        {
+          "input": [
+            "让花朵随歌声绽放",
+            "暂名 · 让花朵随歌声绽放"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        }
+      ]
+    },
+    {
+      "package": "org.viento.oc-film.shorts",
+      "version": "1.0.0",
+      "type": "episode",
+      "format": "json",
+      "paths": [
+        [
+          "goal"
+        ],
+        [
+          "title"
+        ]
+      ],
+      "checks": [
+        {
+          "input": [
+            "",
+            ""
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "请先填写用途或目标"
+          }
+        },
+        {
+          "input": [
+            "在末班车前找到失物",
+            ""
+          ],
+          "checked": {
+            "phase": "review",
+            "values": [
+              "在末班车前找到失物",
+              "暂名 · 在末班车前找到失物"
+            ]
+          }
+        },
+        {
+          "input": [
+            "在末班车前找到失物",
+            "最后一班车"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        },
+        {
+          "input": [
+            "在末班车前找到失物",
+            "暂名 · 在末班车前找到失物"
+          ],
+          "checked": {
+            "phase": "keep",
+            "note": "保留已有名称"
+          }
+        }
+      ]
+    }
+  ]
+}

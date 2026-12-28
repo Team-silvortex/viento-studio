@@ -334,3 +334,49 @@
   .assistant-chooser input[type=search] { font-size: 16px; }
   .assistant-choice { gap: 9px; padding-inline: 10px; }
 }
+
+/* A linked rule belongs to the open Fields view, outside the assistant dialog. */
+.doc-field-rule {
+  --assistant-line: #2d425c;
+  --assistant-green: #88e0c9;
+  --assistant-secondary: #adc1dd;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #34605e;
+  border-radius: 8px;
+  background: #0e1929;
+  color: #e2e8f1;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.field-rule-head, .field-rule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.field-rule-head strong, #docFieldRuleJump { color: #88e0c9; }
+.field-rule-head small { color: var(--assistant-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+#docFieldRuleStop { margin-inline-start: auto; }
+.field-rule-source { margin-block: 6px; color: var(--assistant-secondary); }
+.field-rule-source summary { cursor: pointer; }
+.doc-field-rule pre {
+  max-height: 12em;
+  margin: 4px 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #091423;
+  border-radius: 5px;
+  padding: 5px 7px;
+}
+.doc-field-rule .assistant-batch-review pre { font: inherit; margin: 0; }
+.field-rule-status { margin: 4px 0; }
+.field-rule-status:focus-visible, .field-rule-source summary:focus-visible { outline: 2px solid var(--assistant-green); }
+.doc-field-rule:is([data-phase="failed"], [data-phase="limit"]) .field-rule-status { color: #ffd09c; }
+.field-rule-actions:not(:empty) { margin-top: 10px; justify-content: end; }
+.field-rule-slot { display: inline-block; padding: 0 5px; border-radius: 4px; color: #a0ead6; background: #173d40; font: 12px/1.6 ui-monospace, monospace; }
+.doc-field-kind:has(+ .field-rule-slot) { display: inline-block; margin-inline: 8px 5px; }
+@media (min-width: 761px) and (min-height: 551px) {
+  .doc-field-editor:has(#docFieldRuleJump) { scroll-padding-top: 85px; }
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .doc-field-rule { padding: 8px; }
+  .doc-field-rule .assistant-batch-review pre { padding-inline: 3px; }
+}

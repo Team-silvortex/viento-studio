@@ -18,7 +18,7 @@ import { LESELANG_PROFILE, LESELANG_LIMITS, LESELANG_READ_CAPABILITY,
   captureLeselangRun, captureLeselangApply, leselangError, leselangObject } from '../../engine/leselang-control.mjs';
 import { createLeselangTaskService } from './leselang-task-service.mjs';
 import { ASSISTANT_SCOPE } from '../../engine/leselang-assistant.mjs';
-import { WORKLOAD_SCOPE } from '../../engine/leselang-workload.mjs';
+import { WORKLOAD_SCOPE } from '../../engine/leselang-workload-inspection.mjs';
 import { createAssistantInspector, createWorkloadInspector } from './leselang-assistant.mjs';
 import { isPropertyDraft } from '../../engine/leselang-property-draft.mjs';
 import { createPropertyDraftInspector } from './leselang-property-draft.mjs';

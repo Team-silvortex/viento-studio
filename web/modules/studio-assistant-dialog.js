@@ -56,8 +56,11 @@ export function createAssistantDialog() {
     </section>
     <div id="studioAssistantBatch" hidden>
       <p class="assistant-caption" id="studioAssistantBatchHint" data-i18n="采用后可以继续编辑或撤销本批填写。只有点击保存才会写入文档。"></p>
+      <p class="assistant-caption" id="studioAssistantRuleHint" hidden></p>
       <div class="assistant-sendbar">
         <button type="button" id="studioAssistantRevise" data-i18n="修改本轮目标"></button>
+        <button type="button" id="studioAssistantFollowFields" aria-describedby="studioAssistantRuleHint"
+          data-i18n="开启联动预览" hidden disabled></button>
         <button type="button" id="studioAssistantTakeFields" class="assistant-primary"
           aria-describedby="studioAssistantBatchHint" data-i18n="采用到字段草稿"></button>
       </div>
@@ -157,7 +160,7 @@ export function createAssistantDialog() {
     const { field, manual } = thread;
     el('Log').setAttribute('aria-busy', String(state.busy));
     const scroller = el('Body');
-    const follow = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 72;
+    const atEnd = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 72;
     const changedCard = lastCard !== state.card;
     const message = view.render(state, field ?? thread.workload, manual);
     if (el('Status').textContent !== message) el('Status').textContent = message;
@@ -168,9 +171,14 @@ export function createAssistantDialog() {
       el('Card').value = state.card?.messages.map(m => m.role + '\n' + m.content).join('\n\n') ?? '';
     }
     el('Manual').hidden = el('Check').hidden = !state.card;
-    const batch = Boolean(thread.workload && state.reviewId !== null && !state.busy);
+    const follow = Boolean(thread.follow && state.ruleId != null && !state.busy && thread.canBindInputs?.());
+    const batch = Boolean(thread.workload && (state.reviewId !== null || follow) && !state.busy);
     el('Batch').hidden = !batch;
-    el('TakeFields').disabled = el('Revise').disabled = !batch;
+    el('Revise').disabled = !batch;
+    el('TakeFields').hidden = el('TakeFields').disabled = !batch || state.reviewId === null;
+    el('BatchHint').hidden = follow;
+    el('FollowFields').hidden = el('FollowFields').disabled = el('RuleHint').hidden = !follow;
+    el('RuleHint').textContent = follow ? t('联动会在编辑时用所选值在本机重新运行此规则，不再请求模型。仅预览，保存或退出字段编辑时结束。') : '';
     el('Compose').hidden = Boolean(state.card) || batch;
     el('Privacy').parentElement.hidden = batch;
     el('Stop').hidden = !state.busy;
@@ -180,7 +188,7 @@ export function createAssistantDialog() {
     el('Fill').disabled = el('Pick').disabled = state.busy;
     el('ModelPicker').disabled = state.busy;
     update(thread, state);
-    if (follow || changedCard) {
+    if (atEnd || changedCard) {
       scroller.scrollTop = scroller.scrollHeight;
       // Show the beginning of a long answer, preserving a reader who scrolled up.
       const latest = el('Log').lastElementChild?.querySelector('.assistant-answer');

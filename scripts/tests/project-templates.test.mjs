@@ -52,17 +52,22 @@ test('builtin project packages are closed, parseable and independent of the phys
   assert.equal(createHash('sha256').update(canonicalJson(legacy)).digest('hex'), '30545b1162327ee60172cdbe0255a3f85729f668d036a7ff358be8259fe1dc90');
 });
 
-test('adding film preserves every existing starter and compatibility package exactly', () => {
+test('starter digests stay pinned and software design 1.1 only adds its verification rule', () => {
   const expected = {
     'org.viento.oc-film': '3f5b734e248497dee8318536fe88c1d74412b84a8f71339e3a0f4242233f5c8c',
     'org.viento.blank': 'ea28edcb46ca9807a6547970f2769a98e337bd932f07593a5a7a41e250e4ee18',
     'org.viento.oc-game': 'f8349c5f930f50a276ae4a150b68a9343052f69e67b7cb4489149c9862d9465c',
     'org.viento.oc-literature': '80fb30367da7d98bfee47c28580bcb4b4c39cee17f55da744f9ac0e055274b2e',
     'org.viento.oc-drama': '9feed52072e3f6858b4ebe786b7a229f59191008c012245802a1b11af93f65cd',
-    'org.viento.software-design': 'a7789fe04034e7d8e7cdda9877ce16084d6834428e8db359f09b179683ce6287',
+    'org.viento.software-design': '8ef9803bd5439a1ad8b6919362e0da1efeb3ed41cd7a50abdeaf59aad8320bdd',
     'org.viento.oc-narrative': '30545b1162327ee60172cdbe0255a3f85729f668d036a7ff358be8259fe1dc90',
   };
   const packages = new Map([...catalog.templates, ...catalog.compatibilityTemplates].map(item => [item.packageId, item]));
+  const previous = structuredClone(packages.get('org.viento.software-design'));
+  assert.equal(previous.version, '1.1.0');
+  previous.version = '1.0.0';
+  delete previous.documentTypes.find(type => type.id === 'verification').fieldRules;
+  assert.equal(createHash('sha256').update(canonicalJson(previous)).digest('hex'), 'a7789fe04034e7d8e7cdda9877ce16084d6834428e8db359f09b179683ce6287');
   for (const [id, digest] of Object.entries(expected)) {
     assert.ok(packages.has(id), id);
     assert.equal(createHash('sha256').update(canonicalJson(packages.get(id))).digest('hex'), digest, id);

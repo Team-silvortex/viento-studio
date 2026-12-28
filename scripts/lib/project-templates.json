@@ -308,7 +308,7 @@
       "format": "viento-project-template",
       "schemaVersion": 1,
       "packageId": "org.viento.software-design",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "label": "软件设计",
       "description": "组件、接口、流程与验证文档，用于设计和梳理软件工程。",
       "documentTypes": [
@@ -375,6 +375,18 @@
           "directory": "verification",
           "parserProfile": "structured",
           "template": "verification.yaml",
+          "fieldRules": [
+            {
+              "id": "verification-name",
+              "label": "按对象命名验证",
+              "format": "yaml",
+              "slots": [
+                { "path": ["对象"], "kind": "string" },
+                { "path": ["名称"], "kind": "string" }
+              ],
+              "source": "fn main(f1: string, f2: string) =\n  choose(when: eq(left: f1, right: \"\"),\n    then: studio.workload.keep(note: \"请先填写验证对象\"),\n    otherwise: choose(when: or(left: eq(left: f2, right: \"新建验证\"), right: eq(left: f2, right: \"\")),\n      then: studio.workload.fill(f1: f1, f2: concat(left: \"验证 · \", right: f1)),\n      otherwise: studio.workload.keep(note: \"保留已有的验证名称\")))\n"
+            }
+          ],
           "parserOptions": {
             "titleField": "名称"
           },

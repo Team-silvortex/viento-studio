@@ -6,9 +6,23 @@ The field table edits existing values in the same draft used by source and secti
 
 ## Fill selected fields with the assistant
 
-In Studio 0.4.4, open **Fields → Fill with assistant** in an editable document. Choose up to eight scalar fields by group or name. Compare **Draft** and **Suggestion** before accepting. Existing edits outside the batch stay in place. **Undo last fill** restores changed rows until you edit one of them, accept another batch, save or leave Fields. The normal **Save** control publishes the document.
+In Studio 0.4.5, open **Fields → Fill with assistant** in an editable document. Choose up to eight scalar fields by group or name. Compare **Draft** and **Suggestion** before accepting. Existing edits outside the batch stay in place. **Undo last fill** restores changed rows until you edit one of them, accept another batch, save or leave Fields. The normal **Save** control publishes the document.
 
 The [template guide](LESE_HARNESS.md#fill-a-template-with-lese) includes a local rule that joins two fields without sending their values to a model. The [outline, character and film check](test-results/lese-harness/workload.md) shows the same controls on three templates. Use the ordinary editor for media, long text and individual corrections.
+
+### Live preview
+
+In Studio 0.4.5, select **Start live preview** after checking a rule with local inputs. The marked rows supply the rule's arguments. Edit a value, then choose **Review changes** to see the affected rows. **Use in field draft** makes an undoable edit. A rule can also display a reason for keeping the current values. In that case there is nothing to accept.
+
+The rule runs locally until you stop it, save or leave Fields. A new edit retires the previous suggestion. A conflict with an external editor leaves both copies alone. Compare the files before starting over. Try the [three-field example](LESE_HARNESS.md#keep-a-rule-live-while-editing).
+
+### Use a rule saved with a template
+
+Open **Fields → Template rules** to review a rule on the current document type. The numbered badges identify its arguments. Expand the code, grant access to these fields for this session and choose **Start local preview**. No model setup is required. Compare and undo changes with the same controls as a live field preview.
+
+A named rule follows paths and scalar kinds across documents. If the picker flags a missing, duplicate or changed field, review the highlighted parameter before starting. A template change during a review blocks acceptance and preserves your draft. Reopen Fields to see the new declaration.
+
+Use [Project types and templates](TEMPLATE_RULES.md) to write, test or adapt a rule. A manually verified rule can also be [staged from Fields](TEMPLATE_RULES.md#make-a-rule). Only the author can publish the template or save the document.
 
 ## Edit section text
 

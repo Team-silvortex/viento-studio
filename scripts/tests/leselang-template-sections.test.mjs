@@ -7,7 +7,7 @@ import { serializeFieldDraft } from '../../engine/field-changes.mjs';
 import { parseTextContent } from '../../engine/parser.mjs';
 import { bindWorkloadFields } from '../../engine/workload-fields.mjs';
 import { createWorkloadHarness } from '../../engine/leselang-workload.mjs';
-import { native, code, complete, propertyFixture } from './helpers/leselang-property-fixture.mjs';
+import { native, code, complete, propertyFixture, useCliWorker } from './helpers/leselang-property-fixture.mjs';
 import { runLeselang } from '../leselang.mjs';
 
 const sections = { includeSections: true };
@@ -107,6 +107,7 @@ test('a fresh Rust visit can fill every built-in template without a template-spe
 
 test('CLI shares section projection and rejects a heading edited after card creation', native, async t => {
   const f = await propertyFixture(t);
+  useCliWorker(t);
   const file = path.join(f.root, 'scene.md'), source = '# Private\n\n## Location\n\n## Lines\n\n';
   await fs.writeFile(file, source);
   const args = ['workload', '--draft', file, '--fields', '0', '--goal', 'Set a location', '--allow-draft'];

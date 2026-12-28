@@ -8,11 +8,12 @@ English is the maintained documentation language. The [retained Chinese referenc
 | Concept | Purpose | Current support |
 | --- | --- | --- |
 | Document template | Initial Markdown, text, JSON, or YAML for a document type | Editable, previewable, and saved inside each project |
+| [Template rule](TEMPLATE_RULES.md) | A named Lese program and an ordered list of field paths on a document type | Local preview on request in Studio 0.4.5 |
 | Project starter package | A set of document types and template files copied when a project is created | Built-in selection; no third-party installation or upgrade UI |
 | OC projection subtemplate | A use-specific configuration derived from a shared OC, with inherited fields and a complete saved snapshot | See [Object projections](OBJECT_PROJECTIONS.md) |
 | Future type packages / project plugins | Broader object semantics and project capabilities | Not implemented by the current starter-package mechanism |
 
-A document template is initial content, not a required-field validator, script, or variable substitution system. Authors can add fields and blocks afterward. The starter determines which documents a new project offers. Running a game or workflow requires its own tools. For film editing, the [Shorts preset](#film-production-presets) adds the episode document used by the [timeline](FILM_TIMELINE.md) and [local MP4 renderer](FILM_TIMELINE.md#render-an-mp4-on-linux).
+The template file supplies initial content. Authors can add fields and blocks afterward. Optional rules live on the type and leave that file unchanged during preview. The starter determines which documents a new project offers. Running a game or workflow requires its own tools. For film editing, the [Shorts preset](#film-production-presets) adds the episode document used by the [timeline](FILM_TIMELINE.md) and [local MP4 renderer](FILM_TIMELINE.md#render-an-mp4-on-linux).
 
 <a id="内置工程模板包"></a>
 ## Built-in starter packages
@@ -27,6 +28,10 @@ New projects default to the blank package. Desktop and Android native hosts read
 | `org.viento.oc-drama` | Play overview, character, act, scene, stage direction, prop | Markdown |
 | `org.viento.oc-film` | Film overview, character, story outline, screenplay scene, storyboard, location, production plan, prop | Markdown |
 | `org.viento.software-design` | Document, component, interface, workflow, verification | Markdown / YAML |
+
+Studio 0.4.5 ships `org.viento.software-design` **1.1.0** with [a verification naming rule](TEMPLATE_RULES.md#try-the-included-rule). It reads the subject before the name even though the YAML file presents them in the opposite order. Other starters keep their original definitions. Projects created with 1.0.0 keep their local copies and provenance.
+
+The optional [working title example](TEMPLATE_RULES.md#suggest-a-working-title) uses one program on game items, game abilities and short episodes. Each type owns the paths to its own fields.
 
 ### Film production presets
 
@@ -115,6 +120,7 @@ Notes: null
 | `template` | Optional path relative to the template root; Markdown, text, JSON, or YAML; new documents inherit its extension |
 | `parserOptions` | Title key, allowed prose fields, multiline fields, and boundaries |
 | `fieldGroups` | Display groups matching exact field names |
+| `fieldRules` | Optional [ordered rule declarations](TEMPLATE_RULES.md#store-a-declaration) with a local program and typed selectors |
 
 A project supports at most 100 types. Type IDs and default directories must be unique, and paths must remain within their root. Creation and template settings reject hidden paths, `node_modules`, reserved names, and excessive filename segments. An invalid existing definition can be opened for correction without rewriting source documents.
 
@@ -126,7 +132,7 @@ A project supports at most 100 types. Type IDs and default directories must be u
 - `multilineFieldKeys` permits colon-containing subcontent until another multiline field, a `boundaryFieldKeys` entry, or an ordinary block boundary.
 - `fieldGroups` matches exact names. Arrays, objects, `0`, `false`, `null`, repeated fields, and unselected blocks remain available. Without groups, presentation follows source order.
 
-Field names allow at most 120 UTF-16 units; each field-rule list allows 200 entries. There are at most 50 display groups, and a field cannot occur in multiple groups. See the [type schema](../schemas/project-type-v1.schema.json). Explicit project definitions take precedence over legacy parsing configuration in registrations. `legacy-hero` is a compatibility entry only when no explicit project definition applies.
+Field names allow at most 120 UTF-16 units; each parser option list allows 200 entries. A type can have up to eight Lese rules. There are at most 50 display groups, and a field cannot occur in multiple groups. See the [type schema](../schemas/project-type-v1.schema.json). Explicit project definitions take precedence over legacy parsing configuration in registrations. `legacy-hero` is a compatibility entry only when no explicit project definition applies.
 
 <a id="模板保存与冲突"></a>
 ### Saving templates and resolving conflicts
@@ -134,6 +140,8 @@ Field names allow at most 120 UTF-16 units; each field-rule list allows 200 entr
 The UI accepts template content up to 1 MB and saves it as `templates/types/<type-id>/<content-fingerprint>.<extension>`. It writes the complete new template before atomically switching the manifest. After success, cleanup removes only the replaced, unreferenced automatic template whose content has not been externally changed. Handwritten and imported templates remain.
 
 The configuration revision covers the manifest and template bytes. An external or second-window edit makes an old save fail with a conflict; reopen settings before editing again. HTTP writes use the document service's session and authentication. Full project migration includes templates. A missing referenced template produces a visible warning and an empty draft, never content from a different built-in package.
+
+[Testing a rule](TEMPLATE_RULES.md#make-a-rule) exercises a single unsaved program on the current template values. The parse preview, definition check and project save validate field names and kinds without executing a program. A full backup preserves rules. A resource package carries the template content and parser configuration only.
 
 <a id="统一调用路径"></a>
 ## Shared parsing path

@@ -1,5 +1,7 @@
 import { createStudioComposition } from '../../engine/studio-composition.mjs';
 import { createWorkloadHarness } from '../../engine/leselang-workload.mjs';
+import { createRuleTransfer, createTemplateRulePort } from '../../engine/template-rule-port.mjs';
+import { createTemplateTrialPort } from '../../engine/template-rule-trial.mjs';
 import { createDraftPort, createPropertyDraftPort, createDiscussionPort } from '../../engine/leselang-property-port.mjs';
 
 function capturePorts(ports, name) {
@@ -122,16 +124,21 @@ export function createStudioAssembly(bindings) {
       const { requestModel, modelLabel, modelCatalog, discussion: talk, workload: fields, ...controlPorts } = injected.leselang ?? {};
       const model = { getContext: controlPorts.getContext, request: controlPorts.request, requestModel, modelLabel, modelCatalog };
       const propertyDraft = active('leselang') && createPropertyDraftPort({ ...model, enabled: composition.propertyDraftAvailable });
+      const rules = active('leselang') && fields ? createTemplateRulePort({ ...fields, enabled: composition.templateRulesAvailable }) : null;
+      const transfer = rules && active('project') ? createRuleTransfer() : null;
+      const trial = transfer && createTemplateTrialPort({ enabled: composition.templateRulesAvailable,
+        getContext: controlPorts.getContext, request: controlPorts.request });
       const discussion = active('leselang') && bindings.setupStudioAssistant
         && createDiscussionPort({ getContext: (talk ?? controlPorts).getContext, request: (talk ?? controlPorts).request,
           requestModel, modelLabel, modelCatalog, enabled: () => composition.discussionAvailable() && (injected.world?.isProjectReady?.() ?? true) });
       const template = discussion && fields && createDraftPort({ ...model, getContext: fields.getContext,
-        request: fields.request, enabled: composition.workloadAvailable,
+        request: fields.request, enabled: () => composition.workloadAvailable() && !rules?.active(),
         canBindInputs: () => composition.workloadInputsAvailable() && fields.getContext()?.localInputs === true,
       }, createWorkloadHarness);
       let world;
       const assistant = discussion && own(bindings.setupStudioAssistant({
-        ...(template ? { template, captureWorkload: fields.capture } : {}),
+        ...(template ? { template, captureWorkload: fields.capture,
+          ruleControl: (command, options) => fields.request({ ...command, action: 'run' }, options) } : {}),
         discussion, canPick: () => world?.canChooseAssistantField?.() === true,
         pick: back => world?.chooseAssistantField?.(back) === true,
       }));
@@ -157,7 +164,8 @@ export function createStudioAssembly(bindings) {
       if (mapReturn) buildPorts.requestInputMapCreation = () => mapReturn.request();
       if (scriptReturn) buildPorts.requestScriptCreation = intent => scriptReturn.request(intent);
       behaviorBuild = mount('build', buildPorts);
-      mount('project');
+      mount('project', transfer ? { ...injected.project, ruleTransfer: { read: transfer.read, clear: transfer.clear },
+        ruleTrial: { available: trial.available, run: trial.run } } : injected.project);
       const exports = mount('export', { ...injected.export, recoveryReview: world?.recoveryReview });
       if (typeof exports?.exportDocument === 'function') world?.setDocumentExport?.(request => exports.exportDocument(request));
       const mediaPorts = { ...injected.media };
@@ -186,6 +194,8 @@ export function createStudioAssembly(bindings) {
           ? request => behaviorBuild.openReview(request) : null);
         if (delivery === current) world?.setAvailable?.(grants.world, grants.worldCommands);
         if (delivery === current) behaviorBuild?.setAvailable?.(grants.build, grants.buildCommands, grants.buildOptions);
+        if (delivery === current) rules?.refresh();
+        if (delivery === current) trial?.refresh();
         if (delivery === current) assistant?.refresh?.();
         return snapshot();
       }
@@ -194,6 +204,7 @@ export function createStudioAssembly(bindings) {
         return applyCapabilities();
       }
       function updateProject(workspace) {
+        transfer?.update(workspace?.id);
         composition.updateProject(workspace);
         return applyCapabilities();
       }
@@ -201,6 +212,8 @@ export function createStudioAssembly(bindings) {
         return composition.snapshot([...controllers.keys()]);
       }
       return Object.freeze({ refreshMedia, updateCapabilities, updateProject, snapshot,
+        ...(rules ? { templateRules: Object.freeze({ available: rules.available, prepare: rules.prepare,
+          ...(transfer ? { stage: transfer.stage } : {}) }) } : {}),
         ...(assistant?.openWorkload ? { openWorkload: assistant.openWorkload, canFill: assistant.canFill } : {}) });
     }
   };

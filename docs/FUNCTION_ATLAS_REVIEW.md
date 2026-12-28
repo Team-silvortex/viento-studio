@@ -6,20 +6,20 @@ Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, prog
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `2b02df307cc356fb1f9db2018d7c20d6b2ab2a7fa1fdf8a65e4b14335a34c778`.
+Baseline atlas SHA-256: `f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740`.
 
 ## Current inventory
 
 | Baseline item | Count |
 | --- | ---: |
 | architectures | 11 |
-| functions | 262 |
-| implementations | 847 |
-| bindings | 1065 |
-| cells | 4260 |
-| evidence | 5028 |
-| dependencies | 795 |
-| workflows | 244 |
+| functions | 264 |
+| implementations | 854 |
+| bindings | 1073 |
+| cells | 4292 |
+| evidence | 5067 |
+| dependencies | 799 |
+| workflows | 246 |
 
 | Review item | Count |
 | --- | ---: |

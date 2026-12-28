@@ -34,6 +34,9 @@ function validateManifest(manifest) {
     || manifest.documents.length + manifest.assets.length === 0) invalid();
   const paths = workspacePaths(manifest.source);
   if (JSON.stringify(Object.entries(manifest.source.paths || {}).sort()) !== JSON.stringify(Object.entries(paths).sort())) invalid();
+  // Resource transfer can carry parser settings. Only a project template
+  // or full workspace archive can introduce a local program.
+  if (manifest.types.some(type => type && Object.hasOwn(type, 'fieldRules'))) invalid();
   if (manifest.types.length) validateProjectTypes({ version: manifest.source.version, documentTypes: manifest.types });
   const ids = new Set(), allowed = new Set();
   for (const doc of manifest.documents) {

@@ -33,6 +33,6 @@ export function sectionFields(source, blocks, add) {
       field.prefix = ending ? nl : nl + nl;
       field.suffix = next && !raw ? nl + nl : ending ? nl : '';
     }
-    add(field);
+    add(field, body);
   }
 }

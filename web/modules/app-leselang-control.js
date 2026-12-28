@@ -1,4 +1,5 @@
 import { profileIssueKey } from './progress-profile-feedback.js';
+import { compileFeedback, compileSelection } from './leselang-compile-feedback.js';
 import { createReadSlot } from '../../engine/editor-reads.mjs';
 import { createLeselangControlSession } from '../../engine/leselang-control-session.mjs';
 import { describeLeseProposal } from './leselang-proposal-review.js';
@@ -79,21 +80,7 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
     if (issue) return () => t(issue);
     if (detail?.code === 'leselang_input_binding_invalid') return () => t('请检查动作和按键。每个动作须保留 1 到 16 个不同的物理键。');
     if (detail?.code === 'leselang_input_action_invalid') return () => t('请使用未被占用的动作名和有效按键，并检查映射容量。');
-    if (detail?.phase !== 'compile') return;
-    switch (detail.code) {
-      case 'unknown_operation': return () => t('当前操作目录中找不到 {0}。请检查名称或操作范围，草稿已保留。', detail.operation);
-      case 'argument_type_mismatch': return () => t('{0} 的参数 {1} 需要 {2}，实际为 {3}。草稿已保留。', detail.operation, detail.parameter, detail.expected, detail.actual);
-      case 'syntax_call_depth_exceeded': return () => t('调用嵌套过深，请拆分表达式。草稿已保留。');
-      case 'control_source_rejected': return () => t('程序超过编译限制，请拆分后重试。草稿已保留。');
-    }
-  }
-  function selectCompileError(error, source) {
-    const detail = error?.payload?.diagnostics?.[0], field = el('Source');
-    const { start, end } = detail?.utf16 ?? {};
-    if (detail?.phase !== 'compile' || field.value !== source || typeof field.setSelectionRange !== 'function'
-      || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end > source.length) return;
-    field.focus();
-    field.setSelectionRange(start, end);
+    return compileFeedback(detail, t);
   }
   function revoke(message = '输入已变化，旧提案已撤销。', reset = false) {
     if (!session.revoke({ reset })) return;
@@ -207,8 +194,9 @@ export function setupLeselangControl({ getContext = () => ({}), request = async 
           : '应用结果未确认。请重新读取工程核对；不会自动重试。';
         diagnostic = errorDetails(error);
         if (action === 'run' && dialog.open) {
-          status = operationStatus(error?.payload?.diagnostics?.[0]) ?? status;
-          selectCompileError(error, command.source);
+          const detail = error?.payload?.diagnostics?.[0];
+          status = operationStatus(detail) ?? status;
+          compileSelection(el('Source'), command.source, detail)?.();
         }
       }
     } finally {

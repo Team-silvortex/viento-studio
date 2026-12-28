@@ -17,6 +17,8 @@ const ROOTS: [&str; 4] = ["design-data", "data-template", "assets", "metadata"];
 const GENERIC_ROOTS: [&str; 4] = ["documents", "templates", "assets", "metadata"];
 #[path = "project_templates.rs"]
 pub mod project_templates;
+#[path = "template_rules.rs"]
+mod template_rules;
 const WORKSPACE_LAYOUT: &str = include_str!("../../scripts/lib/workspace-layout.json");
 fn data_roots(version: u32) -> [&'static str; 4] {
     if version == 3 {
@@ -302,6 +304,9 @@ fn validate_studio_profile(profile: &serde_json::Value) -> Result<()> {
 }
 
 fn validate_parser_definition(definition: &serde_json::Value) -> Result<()> {
+    if let Some(rules) = definition.get("fieldRules") {
+        template_rules::validate(rules)?;
+    }
     let field_name = |value: &serde_json::Value| {
         value
             .as_str()

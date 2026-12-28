@@ -1,0 +1,628 @@
+{
+  "source": "e6ae3cb03ae7ef027f664ce8653cec318b58aa5e9ec41eeac7f7ad70bf9c0f13",
+  "preparedManifest": "7f713bb1411b8108d7f73ef9d475f19ddc475409b7e77a61f7b815c6f57a809e",
+  "worker": "8452f423459db66140f47a055ff5073d23055693",
+  "programs": [
+    {
+      "id": "review-title",
+      "source": "fn main(f1: string, f2: string) =\n  studio.workload.fill(f1: concat(left: \"Review · \", right: f2), f2: f2)"
+    },
+    {
+      "id": "mark",
+      "source": "fn main(f1: string) = studio.workload.fill(f1: concat(left: \"Review · \", right: f1))"
+    }
+  ],
+  "inputs": [
+    "初雪",
+    "月光"
+  ],
+  "expected": {
+    "single": [
+      "Review · 初雪"
+    ],
+    "pair": [
+      "Review · 月光",
+      "月光"
+    ]
+  },
+  "types": [
+    {
+      "starter": "org.viento.blank",
+      "version": "1.0.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "document",
+          "Body"
+        ]
+      ],
+      "single": "review",
+      "pair": "insufficient-distinct-fields"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "设计目标"
+        ],
+        [
+          "内容"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "character",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "名称"
+        ],
+        [
+          "基本信息",
+          "定位"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "ability",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "名称"
+        ],
+        [
+          "基本信息",
+          "用途"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "item",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "名称"
+        ],
+        [
+          "基本信息",
+          "用途"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "level",
+      "format": "sections",
+      "paths": [
+        [
+          "体验目标"
+        ],
+        [
+          "空间与环境"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "quest",
+      "format": "sections",
+      "paths": [
+        [
+          "背景与目标"
+        ],
+        [
+          "触发条件"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "faction",
+      "format": "sections",
+      "paths": [
+        [
+          "宗旨与立场"
+        ],
+        [
+          "成员与组织"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-game",
+      "version": "1.0.0",
+      "type": "rule",
+      "format": "sections",
+      "paths": [
+        [
+          "设计目的"
+        ],
+        [
+          "适用范围"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "主题与体裁"
+        ],
+        [
+          "创作意图"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "character",
+      "format": "text",
+      "paths": [
+        [
+          "身份与处境",
+          "姓名"
+        ],
+        [
+          "身份与处境",
+          "身份"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "outline",
+      "format": "sections",
+      "paths": [
+        [
+          "主题"
+        ],
+        [
+          "叙事视角"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "chapter",
+      "format": "sections",
+      "paths": [
+        [
+          "正文"
+        ]
+      ],
+      "single": "review",
+      "pair": "insufficient-distinct-fields"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "place",
+      "format": "sections",
+      "paths": [
+        [
+          "环境与氛围"
+        ],
+        [
+          "历史与日常"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "organization",
+      "format": "sections",
+      "paths": [
+        [
+          "宗旨"
+        ],
+        [
+          "成员与关系"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-literature",
+      "version": "1.0.0",
+      "type": "concept",
+      "format": "sections",
+      "paths": [
+        [
+          "定义"
+        ],
+        [
+          "规则与边界"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "主题与形式"
+        ],
+        [
+          "人物表"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "character",
+      "format": "text",
+      "paths": [
+        [
+          "人物小传",
+          "姓名"
+        ],
+        [
+          "人物小传",
+          "身份"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "act",
+      "format": "sections",
+      "paths": [
+        [
+          "戏剧目标"
+        ],
+        [
+          "主要冲突"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "scene",
+      "format": "sections",
+      "paths": [
+        [
+          "时间与地点"
+        ],
+        [
+          "在场人物"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "stage-direction",
+      "format": "text",
+      "paths": [
+        [
+          "提示信息",
+          "所属场次"
+        ],
+        [
+          "提示信息",
+          "触发时机"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-drama",
+      "version": "1.0.0",
+      "type": "prop",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "名称"
+        ],
+        [
+          "基本信息",
+          "使用人物"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "形式与题材"
+        ],
+        [
+          "主题与一句话故事"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "character",
+      "format": "text",
+      "paths": [
+        [
+          "身份与处境",
+          "姓名"
+        ],
+        [
+          "身份与处境",
+          "身份"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "outline",
+      "format": "sections",
+      "paths": [
+        [
+          "主题"
+        ],
+        [
+          "主要人物与冲突"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "scene",
+      "format": "sections",
+      "paths": [
+        [
+          "在场人物"
+        ],
+        [
+          "声音与衔接"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "shot",
+      "format": "text",
+      "paths": [
+        [
+          "镜头信息",
+          "镜头号"
+        ],
+        [
+          "镜头信息",
+          "所属场次"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "location",
+      "format": "text",
+      "paths": [
+        [
+          "地点信息",
+          "名称"
+        ],
+        [
+          "地点信息",
+          "所在位置"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "production-plan",
+      "format": "sections",
+      "paths": [
+        [
+          "目标与范围"
+        ],
+        [
+          "分场与镜头安排"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film",
+      "version": "1.0.0",
+      "type": "prop",
+      "format": "text",
+      "paths": [
+        [
+          "基本信息",
+          "名称"
+        ],
+        [
+          "基本信息",
+          "使用人物"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.software-design",
+      "version": "1.1.0",
+      "type": "document",
+      "format": "sections",
+      "paths": [
+        [
+          "document",
+          "Body"
+        ]
+      ],
+      "single": "review",
+      "pair": "insufficient-distinct-fields"
+    },
+    {
+      "starter": "org.viento.software-design",
+      "version": "1.1.0",
+      "type": "component",
+      "format": "yaml",
+      "paths": [
+        [
+          "名称"
+        ],
+        [
+          "职责"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.software-design",
+      "version": "1.1.0",
+      "type": "interface",
+      "format": "yaml",
+      "paths": [
+        [
+          "名称"
+        ],
+        [
+          "错误处理"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.software-design",
+      "version": "1.1.0",
+      "type": "workflow",
+      "format": "sections",
+      "paths": [
+        [
+          "目标"
+        ],
+        [
+          "输入与前提"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.software-design",
+      "version": "1.1.0",
+      "type": "verification",
+      "format": "yaml",
+      "paths": [
+        [
+          "名称"
+        ],
+        [
+          "对象"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    },
+    {
+      "starter": "org.viento.oc-film.shorts",
+      "version": "1.0.0",
+      "type": "episode",
+      "format": "json",
+      "paths": [
+        [
+          "title"
+        ],
+        [
+          "goal"
+        ]
+      ],
+      "single": "review",
+      "pair": "review"
+    }
+  ],
+  "totals": {
+    "projects": 7,
+    "types": 36,
+    "paired": 33,
+    "unpaired": 3,
+    "single": 36
+  }
+}

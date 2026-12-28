@@ -1,0 +1,8 @@
+fn main(f1: string, f2: string) =
+  choose(when: eq(left: f2, right: ""),
+    then: choose(when: eq(left: f1, right: ""),
+      then: studio.workload.keep(note: "请先填写用途或目标"),
+      otherwise: studio.workload.fill(
+        f1: f1,
+        f2: concat(left: "暂名 · ", right: f1))),
+    otherwise: studio.workload.keep(note: "保留已有名称"))

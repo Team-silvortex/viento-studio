@@ -464,13 +464,13 @@ export async function releaseExport(id) {
   }), 10000, t('清理导出临时文件'));
 }
 
-export async function requestProject(action = 'read', payload) {
+export async function requestProject(action = 'read', payload, { signal } = {}) {
   const url = action === 'preview' ? API_PATHS.PROJECT_PREVIEW : API_PATHS.PROJECT;
   const options = action === 'read' ? { cache: 'no-store' } : withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   });
   const label = t(action === 'read' ? '读取项目配置' : action === 'preview' ? '预览模板' : '保存项目配置');
-  return (await fetchJsonApiRequest(url, options, 120000, label)).payload;
+  return (await fetchJsonApiRequest(url, signal ? { ...options, signal } : options, 120000, label)).payload;
 }
 
 export async function prepareDraftMedia(content, sourcePath, assetIds = [], documentType, signal) {
@@ -483,7 +483,7 @@ export async function prepareDraftMedia(content, sourcePath, assetIds = [], docu
 export async function loadDocumentFields(content, sourcePath, documentType, signal) {
   return (await fetchJsonApiRequest(API_PATHS.FIELDS, withAuthHeaders({
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, sourcePath, documentType, includeSections: true }), signal,
+    body: JSON.stringify({ content, sourcePath, documentType, includeSections: true, includeRules: true }), signal,
   }), 15000, t('读取字段'))).payload;
 }
 

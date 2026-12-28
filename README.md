@@ -83,7 +83,7 @@ npm run desktop:dev
 
 - **Authoring.** [Edit source or fields](docs/FIELD_EDITING.md) and [link media](docs/MEDIA_RESOURCES.md). Each [workspace](docs/WORKSPACE_LAYOUT.md) owns its types, templates, documents and assets outside the app. [Epic of Viento Line](docs/examples/README.md) is a separate example world.
 - **Sharing.** [Export a project or selected resources](docs/PROJECT_WORKFLOW.md#7-share-reuse-or-migrate). Choose `.viento.zip` for someone who will keep editing and `.viento-package.zip` for reuse in another project.
-- **Assistant.** [Discuss an idea](docs/LESE_HARNESS.md#chat-with-the-built-in-assistant) or [fill a character, outline or shot template](docs/LESE_HARNESS.md#fill-a-template-with-lese). Try a Lese rule on local values, review the changes in Fields and decide what to save. Manual verification needs no online account. A host can [offer a choice of models](docs/LESE_HARNESS.md#choose-a-model).
+- **Assistant.** [Discuss an idea](docs/LESE_HARNESS.md#chat-with-the-built-in-assistant) or [fill a character, outline or shot template](docs/LESE_HARNESS.md#fill-a-template-with-lese). [Save a Lese rule on a type](docs/TEMPLATE_RULES.md), watch suggestions update as you edit and choose what to keep. Try [one naming rule across games and film](docs/TEMPLATE_RULES.md#suggest-a-working-title). Manual verification needs no online account. A host can [offer a choice of models](docs/LESE_HARNESS.md#choose-a-model).
 - **Architecture.** The [Web/Tauri host](docs/ARCHITECTURE.md) offers [LeseLang control](docs/LESELANG_CONTROL.md#coverage-and-control-gaps) for selected tasks. Try a [field suggestion](docs/LESE_HARNESS.md#try-a-suggestion) with local replies or a host-supplied model driver. [Bevy](docs/BEVY_BACKEND.md) is headless. A native GUI and runtime with Nuislang, ns-nova and yalivia are [future work](docs/ROADMAP.md).
 
 <a id="参与开发"></a>
@@ -92,4 +92,4 @@ For a local edit, [find the owning module](docs/ARCHITECTURE.md#reading-and-exte
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.4 release notes](docs/RELEASE_0.4.4.md) · [Source checks](docs/test-results/release-0.4.4/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.5 release notes](docs/RELEASE_0.4.5.md) · [Source checks](docs/test-results/release-0.4.5/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
