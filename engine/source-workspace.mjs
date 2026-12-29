@@ -1,3 +1,6 @@
+import { sourceError } from './source-limits.mjs';
+import { changeRegion, checkSourceText, joinSourceParts } from './source-text.mjs';
+
 // A literal search works on the original text. Rows and display columns are
 // one-based. Both offsets are UTF-16, one in the file and one in the visible
 // row, so the host and a native text control can address the same occurrence.
@@ -8,11 +11,22 @@ const count = text => {
   return points;
 };
 
-export function* literalMatches(content, { text, matchCase, wholeWord }) {
+function literalPattern({ text, matchCase, wholeWord }) {
   if (!text || /[\r\n]/.test(text)) throw new RangeError('Expected one nonempty line');
   const literal = text.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\$&');
   const source = wholeWord ? '(?<!' + identifier + ')' + literal + '(?!' + identifier + ')' : literal;
-  const pattern = new RegExp(source, matchCase ? 'gu' : 'giu');
+  return new RegExp(source, matchCase ? 'gu' : 'giu');
+}
+
+// In-file find operates on LF display text. Keep just the UTF-16 offsets,
+// even for a query that occurs at every character in a large document.
+export function findSourceOffsets(display, text) {
+  if (!text || /[\r\n]/.test(text)) return [];
+  return Array.from(display.matchAll(literalPattern({ text })), match => match.index);
+}
+
+export function* literalMatches(content, query) {
+  const pattern = literalPattern(query);
   const newline = /\r\n?|\n/g;
   let base = content.charCodeAt(0) === 0xfeff ? 1 : 0, line = 1;
   let previous = base, column = 1;
@@ -52,7 +66,7 @@ export function replaceMatches(content, hits, replacement) {
     cursor = start + text.length;
   }
   parts.push(content.slice(cursor));
-  return parts.join('');
+  return joinSourceParts(parts);
 }
 
 // Literal replacement preserves row counts. Split distant changed rows
@@ -81,6 +95,61 @@ export function firstExternalRun(proposed, external = []) {
   const index = proposed.findIndex(run => external.some(change =>
     run.line < change.line + Math.max(1, change.added) && change.line < run.line + Math.max(1, run.removed)));
   return Math.max(0, index);
+}
+
+const staleComparison = () => sourceError('workspace_source_changed', 409);
+
+// Reindex by path. Only the originally dirty tabs belong in the comparison.
+// Keep the rest in tab order, reusing text only when the indexed bytes match.
+export async function compareSourceTabs(tabs, project, focus, inspect, read) {
+  const revision = tabs.revision, open = tabs.entries();
+  const { snapshotId, project: disk } = await inspect();
+  if (!snapshotId || disk?.snapshotId !== snapshotId) throw staleComparison();
+  const positions = new Map(disk.files.map((file, i) => [file.path, i]));
+  const entries = [], files = [], changed = new Map();
+  for (const tab of open) {
+    const dirty = tab.text !== tab.content;
+    const index = positions.get(tab.path), target = disk.files[index];
+    if (!target?.readable) {
+      if (dirty) throw Object.assign(staleComparison(), { unavailablePath: tab.path });
+      continue;
+    }
+    const previous = project.files[tab.index];
+    let content = tab.content;
+    if (dirty || previous?.path !== tab.path || !previous.sha256 || previous.sha256 !== target.sha256) {
+      try {
+        const saved = await read({ index, snapshotId });
+        if (saved.index !== index || saved.path !== tab.path || saved.snapshotId !== snapshotId) throw staleComparison();
+        content = checkSourceText(saved.content);
+      } catch (error) {
+        if ((error.code || error.errorCode) !== 'workspace_source_encoding') throw error;
+        if (dirty) throw Object.assign(sourceError('workspace_source_encoding'), { unavailablePath: tab.path });
+        continue;
+      }
+    }
+    const next = { ...tab, index, snapshotId, content, text: dirty ? tab.text : content };
+    entries.push(next);
+    if (!dirty) continue;
+    files.push(next);
+    if (content !== tab.content && content !== tab.text) changed.set(tab.path, changedRuns(changeRegion(tab.content, content)));
+  }
+  if (!files.length || tabs.revision !== revision) throw staleComparison();
+  const pending = files.filter(file => file.text !== file.content);
+  const active = changed.keys().next().value ?? pending.find(file => file.path === focus)?.path ?? pending[0]?.path ?? focus;
+  return { active, files, changed, comparison: { revision, snapshotId, entries } };
+}
+
+// The dialog may stay open while another editor saves. A fresh inspection
+// rotates the review ID even when all bytes still match the displayed diff.
+export function rebaseSourceTabs(tabs, comparison, latest) {
+  const { revision, snapshotId, entries } = comparison;
+  if (revision !== tabs.revision || !latest.canEdit || !latest.reviewId || latest.snapshotId !== snapshotId
+    || latest.project?.snapshotId !== snapshotId) throw staleComparison();
+  return entries.map(tab => {
+    const file = latest.project.files[tab.index];
+    if (!file?.readable || file.path !== tab.path) throw staleComparison();
+    return { ...tab, reviewId: latest.reviewId };
+  });
 }
 
 // The owner decides when to confirm and save. Background tabs are kept in

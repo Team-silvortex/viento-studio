@@ -1,6 +1,6 @@
 # Edit a source folder
 
-On Linux, Studio 0.4.2 can open a folder of existing source files directly. No engine, compiler, project import or Lese installation is required for manual editing.
+On Linux, Studio can open a folder of existing source files directly. No engine, compiler, project import or Lese installation is required for manual editing.
 
 ## Choose the right entry
 
@@ -16,6 +16,8 @@ Opening a source folder does not add it to recent Viento projects, create metada
 
 ## Navigate and check code
 
+**Ctrl+F** finds individual occurrences, including repeats on one line. Use **Enter** and **Shift+Enter** to move between them. **Esc** closes Find. Choose **Edit source** to select just that occurrence. An empty query or a miss keeps the current line for editing and Lese suggestions. You can also click a line in a large plain-text file to target it directly.
+
 Choose **ƒ** beside **Find in files**. **Ctrl+Shift+O** lists symbols, **F12** follows a definition and **Ctrl+Shift+M** checks the active file where supported. See [language services](LANGUAGE_SERVICES.md) for coverage, optional TypeScript, rust-analyzer and clangd configuration, read-only use and formatting review.
 
 ## Try a two-file change
@@ -24,7 +26,7 @@ Choose **ƒ** beside **Find in files**. **Ctrl+Shift+O** lists symbols, **F12** 
 2. Choose **Find in files** or press **Ctrl+Shift+F**. Enter `SignalLoop`, choose **ab** for whole words and press **Enter**. **Aa** enables exact case. **Path contains** filters relative paths without regard to case.
 3. Use **F4** and **Shift+F4** to visit matches. Clear the README checkbox. Press **Ctrl+Shift+H**, enter `StoryLoop` and choose **Replace in drafts**. An empty replacement deletes just the checked occurrences. **Undo replace** restores the previous drafts until the next edit.
 4. Switch between draft tabs. Each tab keeps its position. **Ctrl+F** searches the active file. **Alt+Left** and **Alt+Right** revisit locations within this index. Manual searches include unsaved text.
-5. **Ctrl+S** reviews the current draft. **Ctrl+Shift+S** reviews all changes. Check each path, line range, encoding and before/after text. Return to editing to revise a candidate. Only confirming the save writes the reviewed versions.
+5. **Ctrl+S** reviews the current modified draft. If only background tabs have changes, it opens the set. **Ctrl+Shift+S** reviews all changes. Check each path, line range, encoding and before/after text. Return to editing to revise a candidate. Only confirming the save writes the reviewed versions.
 6. **Undo last save** loads the previous set into drafts. For a single file, select it first. Review again and confirm to restore the original bytes.
 
 The editor keeps unsaved drafts in window memory and one previous save in the current host session. Save before reloading, closing or switching projects. Returning to the Library keeps the current editor open. The optional [Lese controls](LESELANG_CONTROL.md#inspect-a-source-folder) read saved text and can suggest a line or selected replacements for review.
@@ -35,16 +37,26 @@ The editor keeps unsaved drafts in window memory and one previous save in the cu
 - The folder reader skips dot names, unsupported files and directories named `build`, `dist`, `exports`, `node_modules`, `target` or `__pycache__`. A directory with `workspace.json`, `.viento` or `project.godot` is treated as a separate project. Select its dedicated entry at the root. A parent folder skips its contents.
 - Choose a real directory, below the filesystem root. The Linux host uses `/proc` and `flock`. Links and special files at indexed paths are refused. Saves require owned, writable, single-link regular files. File creation, deletion and renaming are outside this editor.
 - The index admits up to 16,384 files, 32,768 visited entries, 32 directory levels, 512 MiB combined and 128 MiB per indexed file. Text buffers have a separate 1 MiB limit. Search skips invalid UTF-8 and counts skipped text. The editor retains the UTF-8 signature and original line endings when replacing text.
-- Up to 32 draft tabs and 32 files per save are supported. The originals and candidates each have a 4 MiB combined limit. Split larger changes into reviewed batches.
-- Searches match non-overlapping literal text on one line. Text and path filters accept 256 UTF-16 units each. Replacement accepts 4,096. The view stops at 500 matches. Truncated searches and results spanning more than 32 files start unchecked. Narrow the query to inspect later matches.
+- Up to 32 draft tabs and 32 files per save are supported. When all tabs are occupied, **F4** can still show a match in the reader. Close a clean tab, then choose **Edit source** to edit that match or **Suggest line edit** to propose a change to the line. The originals and candidates each have a 4 MiB combined limit. Split larger changes into reviewed batches.
+- **Find in files** matches non-overlapping literal text on one line. Text and path filters accept 256 UTF-16 units each. Replacement accepts 4,096. The view stops at 500 matches. Truncated searches and results spanning more than 32 files start unchecked. Narrow the query to inspect later matches.
 
 ## Conflicts and recovery
 
-If another editor saves a file, choose **Compare with disk**. Review external changes before choosing **Keep draft against this version**. That updates the comparison baseline. Merge any wanted changes into the draft yourself and review again. After a lost reply, use **Verify saved result**. The editor checks the existing receipt without resending the write.
+If another editor saves a file, choose **Compare with disk**. The comparison starts with an external change that still differs from your draft. **Matches disk** means the bytes already agree. **Back to editor** keeps the current drafts and their original baselines.
+
+Choose **Keep draft against this version** to recheck the indexed files. If the snapshot changed again, compare again. If a draft's file is missing or unreadable, restore a readable UTF-8 file at the indicated path and retry. The drafts stay open during these checks.
+
+On success, Studio updates the comparison baseline without writing files. It retains readable tabs in order and reloads externally changed clean tabs. Only drafts that still differ need a save. Merge any external changes you want to keep, then review and confirm the remaining edits. See the [conflict checks](test-results/source-disk-comparison/README.md).
+
+After a lost reply, use **Verify saved result**. The editor keeps the submitted draft unchanged while it checks the existing receipt. Formatting and replacement undo stay disabled until you resolve the save. If it succeeded, **Undo last save** puts the previous bytes into a new draft. You can inspect that draft before confirming another save.
+
+When a line begins after a CR and ends with LF, clearing its contents leaves two separate breaks. The editor encodes the empty row with CR followed by CRLF. If you refill it before saving and the line endings still align with the saved file, the original LF returns. The [source checks](test-results/source-draft-roundtrip/README.md) include this case across tabs.
 
 Each file is replaced by rename under a shared directory lock. Multiple renames can be visible to other applications. Studio stages originals beside the targets and records an in-progress batch under `$XDG_STATE_HOME/io.viento.studio/source-edits` (by default `~/.local/state/io.viento.studio/source-edits`). Godot keeps its existing `godot-edits` records. A failed batch rolls back in reverse order where safe.
 
-After interruption, reopen the same directory in the same mode with write access. Choose **Review interrupted save**, check the list and choose **Restore files**. If a file or backup changed externally, keep the files and the recovery record intact while reconciling the differences. The host refuses to overwrite a conflicting change.
+When Studio detects an interrupted batch, choose **Review interrupted save** in a writable window for that folder. Inspect the list before choosing **Restore files**. A read-only window can refresh after recovery. If a file or backup changed externally, keep the files and the recovery record intact while reconciling the differences. The host refuses to overwrite a conflicting change.
+
+If the recovery reply is lost, choose **Review interrupted save** again. Studio checks for a remaining record before offering another restore. When the record is gone, it refreshes a clean workspace or offers **Compare with disk** for unsaved drafts. You can return to editing and reopen the comparison later. See the [recovery checks](test-results/source-workspace-sweep/README.md).
 
 ## Review from the terminal
 
@@ -62,7 +74,9 @@ npm run --silent source:open -- --folder "$FOLDER" --command review-edit \
   --expected-snapshot "$BASE" --file core/dispatch.rs --input "$CANDIDATE"
 ```
 
-Inspect the diff, expected path and next snapshot. To apply that exact candidate, pass the review's full `digest` as `EDIT`.
+Inspect the diff, expected path and next snapshot. A review also compares the line breaks at matching line numbers. When their types differ, the optional `lineEndings` field reports the count, the first one-based line and its `before` and `after` separators. A batch gives this information per file in `changes`. A row insertion can shift line numbers. Check the text diff alongside this count.
+
+To apply that exact candidate, pass the review's full `digest` as `EDIT`.
 
 ```sh
 EDIT='sha256:…'

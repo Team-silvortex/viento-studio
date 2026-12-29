@@ -7,31 +7,39 @@ const el = id => document.getElementById(id);
 // A returned edit only populates the ordinary source editor.
 export function setupSourceControl({ reader, state, editor, request, update, errorText, profile }) {
   const result = el('taskResult'), dialog = el('lineProposal'), field = el('lineContent');
-  let active, selected;
+  // The Godot task inspector shares this output. Retire only our own text
+  // when the selection changes or a draft closes.
+  const output = document.createTextNode('');
+  let active, selected, message;
+  function show(text, kind) {
+    message = kind;
+    output.data = text;
+    result.replaceChildren(output);
+    result.scrollTop = 0;
+  }
   function capture() {
     const file = reader.selection(), host = state();
     if (!file || host.snapshotId !== file.snapshotId || editor.active || editor.busy || host.busy) return null;
     return { ...file, reviewId: host.reviewId, original: displaySource(file.content).split('\n')[file.line - 1] };
   }
   function cancel() {
-    if (active) {
-      active.abort();
-      active = null;
-      result.textContent = '';
-    }
+    active?.abort();
+    active = message = null;
+    output.remove();
   }
   function render() {
     const current = reader.selection(), host = state();
     const blocked = !current || editor.active || editor.busy || active || host.busy || host.reading;
+    if (message === 'limit' && !editor.atTabLimit || message === 'draft' && !editor.active) output.remove();
     el('sourceInfo').disabled = Boolean(blocked);
-    el('proposeLine').disabled = Boolean(blocked || !host.canEdit || host.running);
+    el('proposeLine').disabled = Boolean(blocked || !host.canEdit || host.running || editor.unresolved);
   }
   async function perform(file, replacement) {
     if (!file || active) return;
     const proposing = replacement !== undefined;
     const { reviewId, snapshotId, index, path, original, line } = file;
     const current = active = new AbortController();
-    result.textContent = t('正在读取…');
+    show(t('正在读取…'));
     update();
     try {
       const reply = await request('/api/leselang/run', {
@@ -45,8 +53,7 @@ export function setupSourceControl({ reader, state, editor, request, update, err
       if (!target || reply.scope !== profile.fileScope || reply.status !== 'verified' || [target, reply.source].some(record =>
         record?.reviewId !== reviewId || record.snapshotId !== snapshotId || record.index !== index || record.path !== path)) throw Error();
       if (!proposing) {
-        result.textContent = JSON.stringify(JSON.parse(reply.report.result.value), null, 2);
-        result.scrollTop = 0;
+        show(JSON.stringify(JSON.parse(reply.report.result.value), null, 2));
         return;
       }
       const [proposal] = reply.proposals;
@@ -55,10 +62,11 @@ export function setupSourceControl({ reader, state, editor, request, update, err
         || proposal.expected !== original || proposal.replacement !== replacement) throw Error();
       const content = replaceSourceLine(target.content, line, original, replacement);
       active = null;
-      editor.begin(content, line);
-      result.textContent = t('已生成第 {0} 行的草稿。请检查内容并审阅保存。', line);
+      if (editor.begin(content, line)) show(t('已生成第 {0} 行的草稿。请检查内容并审阅保存。', line), 'draft');
+      else show(errorText(editor.atTabLimit ? 'workspace_tab_limit' : 'workspace_busy'));
     } catch (error) {
-      if (active === current) result.textContent = error.code ? errorText(error.code) : t('无法生成结果，请核对当前源码和 Lese 运行环境。');
+      const code = error.code || error.errorCode;
+      if (active === current) show(code ? errorText(code) : t('无法生成结果，请核对当前源码和 Lese 运行环境。'));
     } finally {
       if (active === current) active = null;
       update();
@@ -66,6 +74,7 @@ export function setupSourceControl({ reader, state, editor, request, update, err
   }
   el('sourceInfo').onclick = () => perform(capture());
   el('proposeLine').onclick = () => {
+    if (editor.atTabLimit) return show(errorText('workspace_tab_limit'), 'limit');
     selected = capture();
     if (!selected) return;
     el('lineLocation').textContent = selected.path + ':' + selected.line;

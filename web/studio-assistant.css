@@ -353,7 +353,13 @@
 .field-rule-head, .field-rule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .field-rule-head strong, #docFieldRuleJump { color: #88e0c9; }
 .field-rule-head small { color: var(--assistant-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
-#docFieldRuleStop { margin-inline-start: auto; }
+.field-rule-controls { display: flex; gap: 8px; max-width: 100%; margin-inline-start: auto; }
+.field-rule-controls .doc-btn { flex: 1; min-width: 0; min-height: 40px; height: auto; white-space: normal; }
+.field-rule-choices { min-width: 0; margin: 8px 0 0; padding: 4px 10px; border: 1px solid var(--assistant-line); border-radius: 6px; }
+.field-rule-choices legend, .field-rule-held { color: var(--assistant-green); }
+.field-rule-choices label { display: flex; gap: 8px; align-items: center; min-height: 34px; cursor: pointer; }
+.field-rule-choices input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--assistant-green); }
+.field-rule-held { margin: 4px 0; }
 .field-rule-source { margin-block: 6px; color: var(--assistant-secondary); }
 .field-rule-source summary { cursor: pointer; }
 .doc-field-rule pre {
@@ -379,4 +385,8 @@
 @media (max-width: 760px), (max-height: 550px) {
   .doc-field-rule { padding: 8px; }
   .doc-field-rule .assistant-batch-review pre { padding-inline: 3px; }
+}
+@media (max-width: 460px) {
+  .field-rule-controls { width: 100%; }
+  .field-rule-controls .doc-btn { padding: 6px; }
 }

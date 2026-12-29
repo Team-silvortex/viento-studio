@@ -20,6 +20,7 @@ async function smoke() {
   await f.write('project/index.ts', original);
   await f.write('project/logic.ts', library);
   await f.write('project/levels.json', json);
+  await f.write('project/unreadable.txt', Buffer.from([0xff]));
   const app = await sourceCommand(['--folder', folder]);
   cleanup.push(() => app.close());
   const { click, ready, text, evaluate, call, reload, open } = await viewer(path.join(f.root, 'browser'), app.url, cleanup, errors, '#startEdit');
@@ -92,6 +93,7 @@ async function smoke() {
     }
     await click('#languageRows button');
     await wait(async () => await selected() === 'value', 'diagnostic range');
+    assert.match(await text('#languageRows'), /TS2322/, 'same-file jump retains diagnostics');
     await action('format');
     await ready('#stageFormat');
     assert.ok(await evaluate('document.querySelector("#leseFormat").hidden'));
@@ -140,6 +142,38 @@ async function smoke() {
     await action('format');
     await ready('[data-language-action="format"]');
     assert.ok(await evaluate('document.querySelector("#languageProposal").hidden'));
+    // A formatter can turn an unsaved edit back into the exact saved text.
+    // Opening another clean tab must not hide undo or make it close that tab.
+    await click('#startEdit');
+    await position('  "score"', 2);
+    await call('Input.insertText', { text: '    ' });
+    const handwritten = await value();
+    await action('format');
+    await click('#stageFormat');
+    await ready('#undoReplace');
+    assert.equal(await value(), saved.slice(1).replaceAll('\r\n', '\n'));
+    assert.equal(await evaluate('document.querySelectorAll("#draftTabs .dirty").length'), 0);
+    await file('index.ts');
+    await click('#startEdit');
+    await file('logic.ts');
+    await click('#startEdit');
+    await click('#stopEdit');
+    assert.ok(await evaluate('document.querySelector("#undoReplace").checkVisibility()'), 'undo survives closing an unrelated clean tab');
+    await file('levels.json');
+    assert.ok(await evaluate('document.querySelector("#undoReplace").checkVisibility()'), 'undo survives navigation');
+    await click('#undoReplace');
+    assert.equal(await value(), handwritten);
+    assert.ok(await evaluate(`!!document.querySelector('#draftTabs [data-path="index.ts"]')`), 'keep unrelated clean tab');
+    assert.ok(await evaluate(`!document.querySelector('#draftTabs [data-path="logic.ts"]')`), 'keep unrelated tab closed');
+    assert.equal(await f.read('project/levels.json'), saved);
+    // Closing the actual target must retire its undo, even if clean.
+    await click('#showLanguage');
+    await action('format');
+    await click('#stageFormat');
+    await ready('#undoReplace');
+    await click('#stopEdit');
+    assert.ok(await evaluate('document.querySelector("#undoReplace").hidden'));
+    assert.ok(await evaluate('!document.querySelector("#discardDraft").open'));
     await click('#undoSave');
     await ready('#reviewEdit');
     await click('#reviewEdit');
@@ -188,6 +222,73 @@ async function smoke() {
     await click('#discardConfirm');
     await ready('#startEdit');
     assert.equal(await f.read('project/levels.json'), external);
+    await action('format');
+    await ready('#stageFormat');
+    await click('#showFiles');
+    await click('#files [title="unreadable.txt"]');
+    await wait(async () => (await text('#sourceNote')).includes('UTF-8'), 'unreadable selection');
+    await click('#showLanguage');
+    assert.equal(await text('#languageRows'), '', 'failed file read must retire the previous preview');
+    assert.ok(await evaluate('document.querySelector("#languageProposal").hidden'));
+    await file('levels.json');
+    await click('#showLanguage');
+    assert.equal(await text('#languageRows'), '');
+    // Lose both the reply to a successful save and the first receipt lookup.
+    // The author must still be able to reconcile the exact draft without a second write.
+    await action('format');
+    await click('#stageFormat');
+    await ready('#undoReplace');
+    const staged = await value();
+    await click('#reviewEdit');
+    await ready('#confirmSave');
+    await evaluate(`(() => {
+      const send = window.fetch, receipts = [];
+      window.endReceiptCheck = () => {
+        window.fetch = send;
+        delete window.endReceiptCheck;
+        return receipts;
+      };
+      window.fetch = async (url, init) => {
+        const response = await send(url, init);
+        if (url.endsWith('/edit/apply') || url.endsWith('/edit/result')) {
+          receipts.push([url.split('/').pop(), JSON.parse(init.body).editId]);
+          if (receipts.length <= 2) {
+            await response.text();
+            throw new TypeError('Dropped test reply');
+          }
+        }
+        return response;
+      };
+    })()`);
+    await click('#confirmSave');
+    await ready('#querySave');
+    const committed = '\ufeff' + staged.replaceAll('\n', '\r\n');
+    assert.equal(await f.read('project/levels.json'), committed);
+    await evaluate('document.querySelector("#undoReplace").click()');
+    assert.equal(await value(), staged);
+    assert.ok(await evaluate('document.querySelector("#undoReplace").disabled'));
+    assert.ok(await evaluate(input + '.readOnly'));
+    // A comparison can observe the same bytes without settling the receipt.
+    // Returning to the editor must leave its identity and locks intact.
+    await click('#compareSource');
+    await ready('#confirmRebase');
+    assert.match(await text('#editSummary'), /与磁盘一致|Matches disk|ディスクと一致/);
+    await click('#editReview [value=back]');
+    assert.ok(await evaluate(input + '.readOnly && document.querySelector("#undoReplace").disabled'));
+    assert.equal(await value(), staged);
+    await click('#querySave');
+    await ready('#undoSave');
+    const receipts = await evaluate('window.endReceiptCheck()');
+    assert.deepEqual(receipts.map(row => row[0]), ['apply', 'result', 'result']);
+    assert.ok(receipts[0][1] && receipts.every(row => row[1] === receipts[0][1]));
+    assert.equal(await f.read('project/levels.json'), committed);
+    await click('#undoSave');
+    await ready('#reviewEdit');
+    assert.equal(await value(), external.slice(1).replaceAll('\r\n', '\n'));
+    assert.equal(await f.read('project/levels.json'), committed);
+    await click('#refresh');
+    await click('#discardConfirm');
+    await ready('#startEdit');
     await f.write('demo/project.godot', 'config_version=5\n[application]\nconfig/name="Station"\nrun/main_scene="res://main.tscn"\n');
     await f.write('demo/main.tscn', '[gd_scene format=3]\n[node name="Station" type="Node"]');
     await f.write('demo/main.gd', 'extends Node\nfunc _ready():\n    proceed()\n');
@@ -210,6 +311,7 @@ async function smoke() {
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ ...await editor.verified(), browser: (await call('Browser.getVersion')).product,
       definition: true, caretMoved: true, cancel: true, dirtyDependency: true, diagnosticRange: true, undoDraft: true, stale: true,
+      reconciledFormat: true, singleSave: true, compareKeptReceipt: true, undoAcrossTabs: true, undoTabClose: true, failedReadRetired: true,
       locales: ['en', 'ja', 'zh-CN'], verifiedProposal: true, absentWorker: true, reviewedSave: true, restoredBytes: true, staleSaveRefused: true, draftRetained: true, readOnlyGodot: true }));
   } catch (error) {
     console.error(await evaluate('["path","languageStatus","languageRows","editMessage","error"].map(id=>document.getElementById(id)?.textContent?.slice(0,100))').catch(() => []), errors);

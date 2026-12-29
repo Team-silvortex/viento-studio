@@ -169,6 +169,10 @@ const guide = `# 当前功能图谱：架构、功能、实现与成熟度
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
 
+[分场景复核与下一项验收](function-atlas-review.html) · [验证等级对照表](FUNCTION_ATLAS_REVIEW.md)
+
+下表保留历次评分及理由。查看最新实测时，请在复核页搜索实现关系编号，例如 \`b968\`。源码归属、工作树测试和安装验收分别登记。
+
 ## 模型与缺省语义
 
 使用四维坐标 **T[架构 A, 功能 F, 实现 I, 评分维度 M] = 0–5 或 null**，按 COO 坐标列表保存。M 包含实现、验证、解耦、交付四项；它们是有序等级，**不计算总平均、完成百分比或测试覆盖率**。一个功能可有多条实现关系，例如布局规则同时关联 Rust 核心、WASM 桥和 JS 草稿视图。

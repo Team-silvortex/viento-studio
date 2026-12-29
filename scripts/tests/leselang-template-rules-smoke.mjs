@@ -53,23 +53,38 @@ try {
     await evaluate(el(input) + '.scrollIntoView({block:"center"})');
     await settled();
     await click(input);
-    const measure = () => evaluate(`((e) => {
+    const sample = `((e) => {
       const r = e.getBoundingClientRect(), x = r.left + r.width / 2;
       const hit = y => document.elementFromPoint(x, y) === e;
-      return { top: Math.round(r.top), bottom: Math.round(r.bottom), visible: hit(r.top + 4) && hit(r.bottom - 4),
+      const panel = e.closest('.doc-edit-panel');
+      const moving = panel.getAnimations({ subtree: true }).map(a => a.transitionProperty)
+        .filter(p => p && /^(padding-|min-height|font-size|line-height)/.test(p));
+      return { moving: [...new Set(moving)].sort(), toolbar: panel.querySelector('.doc-edit-toolbar').getBoundingClientRect().height,
+        top: r.top, bottom: r.bottom, visible: hit(r.top + 4) && hit(r.bottom - 4),
+        scroll: [e.closest('.doc-field-editor').scrollTop, e.closest('.content-frame').scrollTop],
         focused: document.activeElement === e, caret: [e.selectionStart, e.selectionEnd] };
-    })(${el(input)})`);
-    const before = await measure();
+    })(${el(input)})`;
+    const before = await evaluate(sample);
     assert.ok(before.visible && before.focused, JSON.stringify(before));
+    await evaluate(`(() => {
+      const panel = ${el(panel)}, steps = [];
+      const observer = new MutationObserver(() => steps.push({ phase: panel.dataset.phase, ...${sample} }));
+      observer.observe(panel, { attributes: true, attributeFilter: ['data-phase'] });
+      window.finishTypingTrace = () => { observer.disconnect(); delete window.finishTypingTrace; return steps; };
+    })()`);
     await insert(input, value);
     await phase(result);
     await settled();
-    const after = await measure();
-    const receipt = { width: await evaluate('innerWidth'), result, before, after };
+    const after = await evaluate(sample);
+    const receipt = { width: await evaluate('innerWidth'), result, before, steps: await evaluate('finishTypingTrace()'), after };
     (report.typing ??= []).push(receipt);
-    assert.ok(after.visible && after.focused, JSON.stringify(receipt));
-    assert.ok(Math.abs(after.top - before.top) <= 1, JSON.stringify(receipt));
-    assert.deepEqual(after.caret, [value.length, value.length]);
+    assert.deepEqual(before.moving, [], JSON.stringify(receipt));
+    assert.deepEqual(receipt.steps.map(step => step.phase), ['pending', 'checking', result]);
+    for (const step of [...receipt.steps, after]) {
+      assert.deepEqual(step.moving, [], JSON.stringify(receipt));
+      assert.ok(step.visible && step.focused && Math.abs(step.top - before.top) <= 1, JSON.stringify(receipt));
+      assert.deepEqual(step.caret, [value.length, value.length]);
+    }
   }
   async function fits(selector, name) {
     await shot(name);
@@ -359,8 +374,24 @@ try {
   await start('review-title');
   await phase('review');
   assert.match(await text(title), /故事送审名/);
+  const pause = '#docFieldRulePause', heldTitle = '#docFieldRulePreserve input[value="f1"]';
+  await click(pause);
+  await phase('paused');
+  await click(heldTitle);
   await insert(field(0), '初雪');
+  assert.equal(await visible(take), false);
+  await click(pause);
+  await phase('unchanged');
+  assert.equal(await value(field(1)), '暂定');
+  assert.match(await text('.field-rule-held'), /f1 · 送审标题/);
+  await click(pause);
+  assert.ok(await evaluate(el(heldTitle) + '.checked'));
+  await click(heldTitle);
+  await click('#docFieldRulePreserve input[value="f2"]');
+  await click(pause);
   await wait(async () => await visible(take) && /Review · 初雪/.test(await text('.field-rule-diff')), 'rebound story fields');
+  assert.match(await text('.field-rule-held'), /f2 · 场景/);
+  report.steps.push('The named rule used its mapped slot order. Protecting the title suppressed the offer. Returning the title while retaining the new scene produced a fresh review without remapping.');
   await fits('#docFieldEditor', 'story');
   await click(take);
   await phase('applied');

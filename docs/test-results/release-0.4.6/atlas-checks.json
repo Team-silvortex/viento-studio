@@ -1,0 +1,121 @@
+{
+  "catalogVersion": "0.4.6",
+  "catalog": {
+    "ok": true,
+    "mode": "check",
+    "architectures": 11,
+    "functions": 264,
+    "implementations": 854,
+    "bindings": 1073,
+    "cells": 4292,
+    "dependencyEdges": 799,
+    "workflows": 251,
+    "historicalChains": 50,
+    "referencedFiles": 4472
+  },
+  "review": {
+    "ok": true,
+    "mode": "check",
+    "baselineCounts": {
+      "architectures": 11,
+      "functions": 264,
+      "implementations": 854,
+      "bindings": 1073,
+      "cells": 4292,
+      "evidence": 5089,
+      "dependencies": 799,
+      "workflows": 251
+    },
+    "reviewCounts": {
+      "contexts": 81,
+      "observations": 136,
+      "gates": 30,
+      "sourceMembership": 2,
+      "crossProjectEdges": 2,
+      "scopedVerifications": 39
+    },
+    "gateStates": {
+      "open": 1,
+      "passed": 27,
+      "failed": 0,
+      "blocked": 0,
+      "unreviewed": 2,
+      "not-applicable": 0
+    },
+    "inventory": {
+      "observationsOutsideGatesAndReleases": 62,
+      "namedGapReferences": 35,
+      "distinctGapFunctions": 5,
+      "workflowsWithoutGapReview": 74,
+      "workflowsWithNamedGaps": 31,
+      "workflowsWithEmptyGaps": 146,
+      "functionsOutsideWorkflows": 5
+    },
+    "readyGates": [
+      "installed-current"
+    ],
+    "evidenceTypes": [
+      "D",
+      "I",
+      "R",
+      "A"
+    ]
+  },
+  "pinnedSource": {
+    "version": "0.4.5",
+    "revision": "375bff3fad36e9671a5e9cff06b6e8b3aa5ee942",
+    "atlasSha256": "f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740",
+    "fileCount": 1362,
+    "fileListSha256": "f18fe95082740d17efcac0f64fc6e807821d1dce904cfb16e2e51abb70b6dbad"
+  },
+  "pinnedFeatures": 256,
+  "preserved": {
+    "workingTreeCells": 4292,
+    "workingTreeObservations": 135,
+    "preReleaseGates": 30
+  },
+  "reviewBrowser": {
+    "browser": "Chrome/159.0.8154.112",
+    "evidence": "release-inclusion",
+    "binding": "b968",
+    "feature": "studio.source_workspace",
+    "layout": [
+      {
+        "width": 1100,
+        "available": 1085,
+        "content": 1085,
+        "gates": 0,
+        "observations": 1
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 30,
+        "observations": 136
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 30,
+        "observations": 136
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 1,
+        "observations": 1
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 1,
+        "observations": 1
+      }
+    ],
+    "errors": []
+  }
+}

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { changedRuns, firstExternalRun, createDraftSet, literalMatches, replaceMatches } from '../../engine/source-workspace.mjs';
+import { changedRuns, firstExternalRun, createDraftSet, findSourceOffsets, literalMatches, replaceMatches } from '../../engine/source-workspace.mjs';
+import { displaySource } from '../../engine/source-text.mjs';
 import { WORKSPACE_LIMITS } from '../../engine/source-contract.mjs';
 import { createGodotPreviewService } from '../lib/godot-preview-service.mjs';
 import { previewCommand } from '../godot-preview.mjs';
@@ -51,6 +52,27 @@ test('literal occurrences preserve code points, UTF-16 ranges, mixed separators,
     assert.equal(hit.prefix, '…' + 'x'.repeat(60));
     assert.equal(hit.suffix, 'y'.repeat(80) + '…');
   }
+});
+
+test('in-file find agrees with project occurrences in display coordinates', () => {
+  const raw = '\ufeff🌿 Cue CUE cue\r\n  second cue # 🎬\rΩω Kk\n[]\\[]\\ aaa';
+  const display = displaySource(raw);
+  assert.deepEqual(findSourceOffsets(display, 'cue'), [3, 7, 11, 24]);
+  for (const text of ['cue', 'ω', 'K', '🎬', '[]\\', 'aa', 'missing']) {
+    const hits = [...literalMatches(raw, { text })];
+    assert.deepEqual(findSourceOffsets(display, text), hits.map(hit => displaySource(raw.slice(0, hit.start)).length));
+  }
+  assert.deepEqual(findSourceOffsets(display, ''), []);
+  assert.deepEqual(findSourceOffsets(display, 'a\nb'), []);
+});
+
+test('removing adjacent occurrences cannot collapse a blank line or shift later matches', () => {
+  const raw = '\ufeffA\rcuecue\nB\r\ncue';
+  const hits = [...literalMatches(raw, query({ wholeWord: false }))];
+  const changed = replaceMatches(raw, hits.slice(0, 2), '');
+  assert.equal(changed, '\ufeffA\r\r\nB\r\ncue');
+  assert.equal([...literalMatches(changed, query())][0].line, 4);
+  assert.equal(replaceMatches(raw, hits.slice(0, 1), ''), '\ufeffA\rcue\nB\r\ncue');
 });
 
 test('review separates distant edits but keeps insertion and encoding changes in one range', () => {

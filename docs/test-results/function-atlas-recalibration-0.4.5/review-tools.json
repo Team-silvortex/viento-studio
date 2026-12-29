@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-29",
+  "scope": "Offline review tools and generated documentation. No product acceptance is implied.",
+  "files": {
+    "docs/function-atlas.json": "ba3e8afafa01746ea7049ffd75c3fb94bdf47b92b2c8bdc5b2ea0dbf93113cfa",
+    "docs/function-atlas.html": "62622803503dca3f219df471c0299db7030efebd2f2f90856508ddd64463c5eb",
+    "docs/function-atlas-review.json": "fd50677d7060714cb6f044225404a4d7b6885b18dc42909dbd9e33da7e44ff3a",
+    "docs/function-atlas-review.html": "98a78356fe29b29270258eddd071f378fce5c182a62479957bf499a5d13a4209",
+    "docs/FUNCTION_ATLAS.md": "536068a557fd773f2aebc14d9ab2149df100eab53785c4eb3c15e870d83a054f",
+    "docs/FUNCTION_ATLAS_REVIEW.md": "a6096b9eed2e2f4521e4ac9ca323ee003688d49fa7a460ca49ddd9c98e002a5f",
+    "scripts/function-atlas-release.mjs": "ab5778d8091e3c94545d7dc567588f36916a136a096e9905d492681716a1ef41",
+    "scripts/function-atlas-scopes.mjs": "9eba53bb651f1888ab49def59d03f2cda5e92e424527725d136bf94d8bec061d",
+    "scripts/tests/function-atlas-review-smoke.mjs": "f378f894d75df59c4f14893610aff4fe45d31502b5bc709ea48c2d835b508f8c"
+  },
+  "checks": [
+    {
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/function-atlas*.test.mjs scripts/tests/source-archive.test.mjs",
+      "tests": 88,
+      "pass": 88,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap scripts/tests/browser-module-graph.test.mjs scripts/tests/desktop-runtime-files.test.mjs scripts/tests/mobile-platform.test.mjs",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "atlas": {
+    "command": "node scripts/tests/function-atlas-smoke.mjs /usr/bin/google-chrome",
+    "temporaryCopy": true,
+    "groups": [
+      "A direct offline workflow URL expands its ordered functional stages and separately lists planned gaps; the normal binding list contains only the executable stage scope.",
+      "The materialization binding shows its four original scores, reasons and source/report links; planned-gap navigation escapes the stage filter without losing workflow context; browser back/forward restores both routes.",
+      "Workflow overview reset clears conflicting filters while keeping the route; full reset restores all bindings. Unknown or duplicate route parameters cannot silently select another scope. Priority links open their actual feature bindings.",
+      "At 390 CSS pixels the workflow and binding details fit horizontally; light/dark themes produce different backgrounds; keyboard Tab retains a visible focus ring and links hand off focus to their semantic target.",
+      "A separate generated fixture renders hostile labels literally, blocks executable file links and initiates no HTTP request. The real atlas data and four-axis scores are untouched."
+    ],
+    "layout": {
+      "light": {
+        "width": 390,
+        "scrollWidth": 375,
+        "theme": "light",
+        "background": "rgb(243, 245, 248)",
+        "stageCount": 10
+      },
+      "dark": {
+        "width": 390,
+        "scrollWidth": 375,
+        "theme": "dark",
+        "background": "rgb(12, 19, 32)",
+        "stageCount": 10
+      }
+    },
+    "errors": []
+  },
+  "review": {
+    "command": "node scripts/tests/function-atlas-review-smoke.mjs /usr/bin/google-chrome",
+    "temporaryCopy": true,
+    "browser": "Chrome/159.0.8154.112",
+    "evidence": "release-inclusion",
+    "binding": "b968",
+    "feature": "studio.source_workspace",
+    "layout": [
+      {
+        "width": 1100,
+        "available": 1085,
+        "content": 1085,
+        "gates": 0,
+        "observations": 1
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 29,
+        "observations": 128
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 29,
+        "observations": 128
+      },
+      {
+        "width": 390,
+        "available": 375,
+        "content": 375,
+        "gates": 1,
+        "observations": 1
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 1,
+        "observations": 1
+      },
+      {
+        "width": 320,
+        "available": 305,
+        "content": 305,
+        "gates": 1,
+        "observations": 2
+      }
+    ],
+    "errors": []
+  }
+}

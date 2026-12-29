@@ -26,7 +26,9 @@ export function renderAtlasHtml(data) {
 <a class="skip" href="#results">跳到功能绑定</a>
 <main class="page">
 <header class="top"><div class="top-main"><h1>Viento 功能图谱</h1><p class="muted">架构 × 功能 × 实现 × 成熟度维度 · 稀疏坐标记录</p><p id="meta" class="small muted meta"></p></div><label class="field theme"><span>显示主题</span><select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label></header>
-<div class="notice"><p id="scope"></p><p class="small muted">只记录明确关联的坐标，不生成全部笛卡尔积。空白／— 表示未评分，不是 0 分；0 分是明确记录的阶段。各维度独立阅读，不计算平均分或覆盖率。报告链接是保留的历史证据，本页更新不代表本轮重新测试。</p></div>
+<div class="notice"><p><a href="function-atlas-review.html">查看分场景验证、源码归属与待验收项</a></p>
+<p class="small muted">列表保留各绑定原始评分。— 表示未评分，0 表示已评估的阶段。交付标签按已核对的源码版本更新，安装验收单独记录。</p>
+<details><summary>展开历次审查范围</summary><p id="scope"></p></details></div>
 <noscript><p class="no-script">交互筛选需要 JavaScript。此页面数据已内嵌，不访问网络；也可阅读同目录下的 Markdown 与 JSON 版本。</p></noscript>
 <form id="filters" class="filters" role="search" aria-label="筛选功能图谱">
 <label class="field search"><span>搜索功能、实现、路径或证据</span><input id="search" type="search" placeholder="例如：场景、Rust、迁移、Godot" autocomplete="off"></label>
@@ -176,6 +178,9 @@ export function renderAtlasHtml(data) {
     const feature=features.get(binding.function)||{}, implementation=implementations.get(binding.implementation)||{};
     const back=node('button','返回所选行','link-button');back.type='button';back.addEventListener('click',()=>{const row=[...$('list').querySelectorAll('button')].find(item=>item.dataset.binding===binding.id);if(row){row.focus();row.scrollIntoView({block:'center'});}});panel.append(back,node('h2',feature.label||binding.function));
     const tags=node('div'); [feature.group,deliveryNames[feature.delivery]||feature.delivery].filter(Boolean).forEach(text=>tags.append(node('span',text,'tag'))); panel.append(tags);
+    const review=node('a','查询该功能的源码归属与验收记录');
+    review.href='function-atlas-review.html#feature-'+encodeURIComponent(binding.function);
+    panel.append(review);
     const defs=node('dl'); addDefinition(defs,'架构层',labelOf(architecture,binding.architecture)); addDefinition(defs,'实现单元',implementation.label||binding.implementation); addDefinition(defs,'实现类型 / 语言',[implementation.kind,...languages(implementation)].filter(Boolean)); addDefinition(defs,'绑定职责',binding.role); addDefinition(defs,'实际入口',feature.entry); addDefinition(defs,'适用平台',feature.platforms); addDefinition(defs,'稳定标识',[binding.function,binding.id]); panel.append(defs);
     panel.append(node('h3','各维度评分')); const scores=node('div'); maturity.forEach(dimension=>{ const cell=scoreFor(binding,dimension), valid=cell&&Number.isInteger(cell.value), block=node('div',undefined,'detail-score'); block.append(node('strong',dimension.label+' · '+(valid?cell.value+' / 5':'未评分'))); if(valid&&dimension.levels?.[cell.value])block.append(node('span',dimension.levels[cell.value],'small muted')); block.append(node('p',cell?.reason||'此坐标未记录评分；不能按 0 分解释。','small')); scores.append(block); }); panel.append(scores);
     appendList(panel,'当前边界',textArray(feature.boundary)); if(feature.next){panel.append(node('h3','下一步'),node('p',feature.next));}

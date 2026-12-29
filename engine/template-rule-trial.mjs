@@ -10,17 +10,17 @@ const stale = () => leselangError('leselang_template_changed', 'Check the curren
 
 // Single visit used by the editor's sample and the CLI. There is no adopt,
 // save, model, follow-up or automatic repair port.
-export async function previewTemplateRule({ catalog, id, allowDraft, localInputs, signal, control }) {
+export async function previewTemplateRule({ catalog, id, allowDraft, localInputs, signal, control, preserve }) {
   signal?.throwIfAborted();
   if (allowDraft !== true || localInputs !== true) throw forbidden();
   const entry = catalog?.entries.find(item => item.id === id);
   if (!entry) throw leselangError('leselang_template_missing', 'No such rule on this document type.', 404);
   const workload = catalog.select(id);
-  const visit = workloadInspection({ workload, allowDraft, localInputs, control });
+  const visit = workloadInspection({ workload, allowDraft, localInputs, control, preserve });
   await visit.inspect(signal);
   const checked = await visit.check(entry.source, { signal });
   signal?.throwIfAborted();
-  const result = checked.phase === 'keep' ? { phase: 'keep', note: checked.note } : { phase: 'review', values: checked.values };
+  const { source, ...result } = checked;
   return { fields: workload.fields, original: workload.original, result };
 }
 

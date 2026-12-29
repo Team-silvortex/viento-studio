@@ -13,6 +13,8 @@
 
 Opening, parsing, creating or restoring a project never starts a program. Each live preview follows at most 64 checks in one field editor. New input withdraws the previous suggestion immediately. Studio waits for text composition to finish. Applying a suggestion does not trigger another run. Saving, leaving Fields or stopping ends the preview.
 
+**Source 0.4.6.** [Pause, edit and resume](LESE_HARNESS.md#pause-edit-and-resume) also works with a named rule. To keep the verification name in this example, protect the **name** badge `f2`. The program still sees the subject and the name. If only the name would have changed, the preview offers nothing to adopt. Pausing has no effect on the saved template or the next document.
+
 ## When preview stops
 
 | What you see | What to do |

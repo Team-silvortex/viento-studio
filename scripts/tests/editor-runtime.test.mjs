@@ -588,13 +588,13 @@ test('conflict reload uses the newly read version, even if the server changed ag
   assert.equal(state.editHasUnsavedChanges, false);
 });
 
-test('failed forced saves keep the original baseline so a normal retry asks about the conflict again', async () => {
+test('failed reviewed overwrites keep the original baseline so a normal retry asks about the conflict again', async () => {
   const writes = [], actions = ['3', '3', '2'];
   let stored = '另一位作者的更新';
   const { runtime, state, source, begin } = await editorHarness({
     writeDoc: async (payload) => {
       writes.push(payload);
-      if (payload.force) throw Object.assign(new Error('保存连接中断'), { status: 503 });
+      if (writes.length === 2) throw Object.assign(new Error('保存连接中断'), { status: 503 });
       if (payload.expectedVersion !== '2') throw Object.assign(new Error('document was modified by another client'), {
         status: 409, payload: { error: 'document was modified by another client', currentVersion: '2' },
       });
@@ -612,7 +612,7 @@ test('failed forced saves keep the original baseline so a normal retry asks abou
   await runtime.saveCurrentDoc();
   assert.equal(stored, '另一位作者的更新', 'ordinary retry must not silently overwrite the remote content');
   assert.equal(versionAfterFailure, '1');
-  assert.deepEqual(writes.map(({ expectedVersion, force }) => [expectedVersion, force]), [['1', false], ['1', true], ['1', false]]);
+  assert.deepEqual(writes.map(({ expectedVersion, force }) => [expectedVersion, force]), [['1', false], ['2', false], ['1', false]]);
   assert.equal(actions.length, 0);
   assert.equal(source.value, '我的未保存草稿');
   assert.equal(state.editHasUnsavedChanges, true);
@@ -661,7 +661,7 @@ for (const [label, choices, approved] of [
     const { runtime, state, source, begin, element } = await editorHarness({
       writeDoc: async (payload) => {
         writes.push(payload);
-        if (!payload.force) throw Object.assign(new Error('document was modified by another client'), {
+        if (payload.expectedVersion !== '2') throw Object.assign(new Error('document was modified by another client'), {
           status: 409, payload: { error: 'document was modified by another client', currentVersion: '2' },
         });
         return { version: '3' };
@@ -679,7 +679,8 @@ for (const [label, choices, approved] of [
     await runtime.saveCurrentDoc();
     assert.deepEqual(modes, choices.length === 2 ? ['default', 'force'] : ['default']);
     assert.equal(writes.length, approved ? 2 : 1);
-    assert.equal(writes.at(-1).force, approved);
+    assert.ok(writes.every(write => write.force === false && write.content === draft));
+    assert.deepEqual(writes.map(write => write.expectedVersion), approved ? ['1', '2'] : ['1']);
     assert.equal(runtime.getCurrentEditContent(), draft);
     assert.equal(state.activeEditSourceVersion, approved ? '3' : '1');
     assert.equal(state.editHasUnsavedChanges, !approved);

@@ -10,6 +10,8 @@ On Linux, starting with Studio 0.4.2, **Library → Open source folder** and **L
 4. Select a JSON file. **Ctrl+Shift+M** checks syntax. Click a diagnostic to visit its source range. **Preview formatting** shows a suggested change. Choose **Use in draft** to try it, then **Undo formatting** to restore the previous draft before editing further. **Ctrl+S** opens the ordinary [save review](SOURCE_WORKSPACE.md#try-a-two-file-change).
 5. Choose **Cancel** or press **Escape** during analysis. Editing, refreshing, navigating away or closing the session also retires pending work. Moving the caret retires an automatic jump.
 
+You can follow several diagnostics in one file without rerunning the tool. Switching files or failing to load the selected file clears the previous results. If formatting restores the saved text, **Undo formatting** still recovers your handwritten draft after a tab switch. You can open and close other unmodified tabs without losing undo. Closing the formatted tab ends that undo.
+
 Only reviewing and confirming a save publishes changes. Read-only sessions still support inspection and navigation. A saved-only [Lese proposal](LESELANG_CONTROL.md#inspect-a-language-result) is available from the formatting preview when there are no dirty tabs. If the Lese worker is missing, the manual preview stays available.
 
 ## What each provider understands

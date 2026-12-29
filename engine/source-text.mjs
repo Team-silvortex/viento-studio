@@ -25,9 +25,41 @@ export function sourceFormat(text) {
     + ' · ' + (endings.join(' / ') || 'LF') };
 }
 
+// A text diff normalizes newlines. Two files can also have the same format
+// label while different rows use CRLF. Compare breaks at shared row numbers,
+// independently of the visible text range. Keep only the first example.
+export function sourceReviewFormat(before, after) {
+  const original = sourceFormat(before), candidate = sourceFormat(after);
+  const result = { originalFormat: original.label, candidateFormat: candidate.label };
+  if (before === after || !original.mixed && !candidate.mixed && original.first === candidate.first) return result;
+  const left = before.matchAll(separators), right = after.matchAll(separators);
+  const label = value => value === '\n' ? 'LF' : value === '\r' ? 'CR' : 'CRLF';
+  for (let line = 1; ; line++) {
+    const a = left.next().value, b = right.next().value;
+    if (!a || !b) break;
+    if (a[0] === b[0]) continue;
+    result.lineEndings ??= { count: 0, line, before: label(a[0]), after: label(b[0]) };
+    result.lineEndings.count++;
+  }
+  return result;
+}
+
 // Text areas use LF and omit a leading signature. Keep the exact file in the
 // draft. Reapply only the edited lines, keeping both untouched runs intact.
 export const displaySource = text => withoutBom(text).replace(/\r\n?/g, '\n');
+
+// Each part ends at a complete character or newline. If an edit leaves a
+// CR next to an independent LF, encode the two breaks as CR followed by CRLF.
+export function joinSourceParts(parts) {
+  let output = '', afterCR = false;
+  for (const part of parts) {
+    if (!part) continue;
+    if (afterCR && part.startsWith('\n')) output += '\r';
+    output += part;
+    afterCR = part.endsWith('\r');
+  }
+  return output;
+}
 
 function ranges(before, after) {
   const old = before.split('\n'), next = after.split('\n');
@@ -37,21 +69,29 @@ function ranges(before, after) {
   return { old, next, start, end, stop };
 }
 
-export function sourceFromInput(current, input) {
+export function sourceFromInput(current, input, baseline = current) {
   const format = sourceFormat(current);
   const prefix = format.bom ? bom : '';
   const text = input.replace(/\r\n?/g, '\n');
   if (!format.mixed) return prefix + (format.first === '\n' ? text : text.replace(/\n/g, format.first));
   const previous = displaySource(current);
   if (previous === text) return current;
-  const { next, start, end, stop } = ranges(previous, text);
-  const endings = current.match(separators);
+  const { old, next, start, end, stop } = ranges(previous, text);
+  let endings = current.match(separators);
+  // A draft can temporarily need CR + CRLF to represent an empty row.
+  // Reuse the saved LF when filling it, only if every break still aligns
+  // and the only differences are these protected empty rows.
+  if (end === stop && current !== baseline && current.includes('\r\r\n')) {
+    const saved = baseline.match(separators);
+    if (saved?.length === endings.length && saved.every((ending, i) => ending === endings[i]
+      || old[i] === '' && saved[i - 1] === '\r' && ending === '\n' && endings[i] === '\r\n')) endings = saved;
+  }
   const fallback = endings[start] ?? endings[start - 1] ?? format.first;
-  return prefix + next.map((line, i) => {
+  return prefix + joinSourceParts(next.map((line, i) => {
     if (i === next.length - 1) return line;
     const original = i < start ? i : i >= stop ? end + i - stop : i === stop - 1 && end > start ? end - 1 : i < end ? i : -1;
     return line + (endings[original] ?? fallback);
-  }).join('');
+  }));
 }
 
 export function changeRegion(before, after) {
@@ -79,5 +119,5 @@ export function replaceSourceLine(content, line, expected, replacement) {
   if (line !== index || !content.startsWith(expected, offset)
     || !['', '\r', '\n'].includes(content.charAt(offset + expected.length))) throw sourceError('workspace_source_changed', 409);
   if (expected === replacement) throw sourceError('workspace_edit_unchanged', 409);
-  return checkSourceText(content.slice(0, offset) + replacement + content.slice(offset + expected.length));
+  return checkSourceText(joinSourceParts([content.slice(0, offset), replacement, content.slice(offset + expected.length)]));
 }

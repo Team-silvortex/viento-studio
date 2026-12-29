@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { setImmediate } from 'node:timers/promises';
+import { compareSourceTabs, createDraftSet, rebaseSourceTabs } from '../../engine/source-workspace.mjs';
 import { createSourceWorkspace } from '../lib/source-workspace.mjs';
 import { createSourceFolderService } from '../lib/source-folder-service.mjs';
 import { startSourceFolderServer } from '../lib/source-folder-server.mjs';
 import { createSourceControl } from '../lib/leselang-source-control.mjs';
 import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { sourceCommand } from '../source-folder.mjs';
-import { linux, query, review, sourceFixture, ticket } from './helpers/source-folder.mjs';
+import { interruptFolderWrite, linux, query, review, sourceFixture, ticket } from './helpers/source-folder.mjs';
 
 const reject = (promise, errorCode) => assert.rejects(promise, { errorCode });
 const search = view => ({ ...review(view), drafts: [], query });
@@ -92,6 +92,109 @@ test('plain folders cannot silently take over another project layout during open
   }
 });
 
+test('disk comparison tracks paths across reindexing, keeps clean tabs and only saves remaining differences', linux, async t => {
+  const { app, read, write, texts } = await open(t);
+  const view = await app.inspect(), tabs = createDraftSet();
+  const [clean, matched, pending] = Object.keys(texts);
+  const inspect = () => app.inspect({ refresh: true });
+  for (const [index, file] of view.project.files.entries()) {
+    const content = texts[file.path];
+    tabs.put({ ...review(view), index, path: file.path, content, text: index ? content.replace('SignalLoop', 'StoryLoop') : content });
+  }
+  const originalTabs = tabs.entries(), reads = [];
+  const compare = () => compareSourceTabs(tabs, view.project, matched, inspect, query => {
+    reads.push(query.index);
+    return app.source(query);
+  });
+  await write('0-new.md', 'earlier in the index');
+  await write(matched, tabs.get(matched).text);
+  const external = texts[pending].replace('北風', '外部');
+  await write(pending, external);
+  const first = await compare();
+  assert.deepEqual(reads, [2, 3], 'reuse only the byte-identical clean tab');
+  assert.equal(first.active, pending);
+  assert.deepEqual([...first.changed.keys()], [pending]);
+  assert.deepEqual(first.files.map(file => file.path), [matched, pending]);
+  await write(clean, 'new reference');
+  const changed = await inspect();
+  assert.throws(() => rebaseSourceTabs(tabs, first.comparison, changed), { errorCode: 'workspace_source_changed' });
+  assert.deepEqual(tabs.entries(), originalTabs);
+  const second = await compare();
+  const current = await inspect();
+  const snapshot = rebaseSourceTabs(tabs, second.comparison, current);
+  assert.deepEqual(snapshot.map(row => [row.index, row.path, row.reviewId, row.snapshotId]), [clean, matched, pending]
+    .map((file, index) => [index + 1, file, current.reviewId, current.snapshotId]));
+  assert.equal(snapshot[0].content, 'new reference');
+  assert.equal(snapshot[0].text, 'new reference');
+  assert.equal(snapshot[1].content, snapshot[1].text);
+  assert.equal(snapshot[2].content, external);
+  assert.equal(snapshot[2].text, tabs.get(pending).text);
+  assert.equal(await read(pending), external);
+  assert.equal(app.status().lastEdit, null);
+  const plan = await app.reviewEdit({ ...review(current), index: snapshot[2].index, content: snapshot[2].text });
+  const saved = await app.applyEdit(ticket(plan));
+  assert.equal(saved.lastEdit.path, pending);
+  assert.equal(await read(pending), tabs.get(pending).text);
+  assert.equal((await app.previousSource({ snapshotId: saved.snapshotId, index: 3, editId: plan.editId })).content, external);
+});
+
+test('a second external save or a later draft revision invalidates comparison before any draft becomes clean', linux, async t => {
+  const { app, write, texts, read } = await open(t);
+  const view = await app.inspect(), tabs = createDraftSet(), path = 'README.md';
+  const original = { ...review(view), path, index: 0, content: texts[path], text: '手写\r\n' };
+  tabs.put(original);
+  const inspect = () => app.inspect({ refresh: true });
+  const compare = (get = query => app.source(query)) => compareSourceTabs(tabs, view.project, path, inspect, get);
+  await write(path, original.text);
+  const match = await compare();
+  assert.equal(match.changed.size, 0);
+  await write(path, 'another save');
+  const later = await inspect();
+  assert.throws(() => rebaseSourceTabs(tabs, match.comparison, later), { errorCode: 'workspace_source_changed' });
+  assert.deepEqual(tabs.changes(), [original]);
+  const replacement = { ...original, text: 'new draft' };
+  await reject(compare(async query => {
+    const response = await app.source(query);
+    tabs.put(replacement);
+    return response;
+  }), 'workspace_source_changed');
+  const ready = await compare();
+  tabs.put(original);
+  const fresh = await inspect();
+  assert.throws(() => rebaseSourceTabs(tabs, ready.comparison, fresh), { errorCode: 'workspace_source_changed' });
+  assert.deepEqual(tabs.changes(), [original]);
+  assert.equal(await read(path), 'another save');
+  assert.equal(app.status().lastEdit, null);
+});
+
+test('comparison tolerates missing or unreadable clean tabs but cannot drop a draft or trust a mismatched source', linux, async t => {
+  const { app, folder, write, texts } = await open(t);
+  const view = await app.inspect(), tabs = createDraftSet();
+  const [missing, invalid, dirty] = Object.keys(texts);
+  for (const [index, file] of view.project.files.entries()) {
+    const content = texts[file.path];
+    tabs.put({ ...review(view), index, path: file.path, content, text: file.path === dirty ? 'draft' : content });
+  }
+  const inspect = () => app.inspect({ refresh: true });
+  const compare = (get = query => app.source(query)) => compareSourceTabs(tabs, view.project, dirty, inspect, get);
+  await fs.unlink(path.join(folder, missing));
+  await write(invalid, Buffer.from([255]));
+  const answer = await compare();
+  const current = await inspect();
+  assert.deepEqual(rebaseSourceTabs(tabs, answer.comparison, current).map(row => row.path), [dirty]);
+  for (const change of [{ index: 7 }, { path: 'other' }, { snapshotId: 'retired' }]) {
+    await reject(compare(async query => ({ ...await app.source(query), ...change })), 'workspace_source_changed');
+  }
+  await write(dirty, Buffer.from([255]));
+  await assert.rejects(compare(), { errorCode: 'workspace_source_encoding', unavailablePath: dirty });
+  await write(dirty, 'a\0b');
+  await reject(compare(), 'workspace_source_encoding');
+  await fs.unlink(path.join(folder, dirty));
+  await assert.rejects(compare(), { errorCode: 'workspace_source_changed', unavailablePath: dirty });
+  assert.equal(tabs.entries().length, 3);
+  assert.equal(tabs.get(dirty).text, 'draft');
+});
+
 test('search reads drafts, confirms one reviewed selection, preserves the rest, and restores the original bytes', linux, async t => {
   const { app, folder, read, texts } = await open(t);
   const view = await app.inspect();
@@ -127,6 +230,29 @@ test('search reads drafts, confirms one reviewed selection, preserves the rest, 
   const fresh = await sourceCommand(['--command', 'inspect', '--folder', folder]);
   assert.equal(fresh.snapshotId, view.snapshotId);
   assert.equal(fresh.files, 3);
+});
+
+test('CLI batch review and apply keep a cleared row between CR and LF in each selected file', linux, async t => {
+  const { folder, root, read, write } = await sourceFixture(t);
+  const before = '\ufeffNorth\rClearRow\nSouth\r\n';
+  const files = ['notes/a.txt', 'notes/b.txt'];
+  for (const file of files) await write(file, before);
+  const call = (action, ...args) => sourceCommand(['--folder', folder, '--command', action, ...args]);
+  const { snapshotId } = await call('inspect');
+  const base = ['--expected-snapshot', snapshotId];
+  const { query, hits, digest } = await call('search', ...base, '--query', 'ClearRow');
+  assert.deepEqual(hits.map(row => row.path), files);
+  const input = path.join(root, 'clear.json');
+  await fs.writeFile(input, JSON.stringify({ query, digest, selection: hits.map(row => row.id), replacement: '' }));
+  const args = [...base, '--input', input];
+  const plan = await call('review-batch', ...args);
+  assert.deepEqual(plan.changes.map(row => [row.line, row.removed, row.added, row.after]), files.map(() => [2, 1, 1, '']));
+  assert.deepEqual(plan.changes.map(row => row.lineEndings), files.map(() => ({ count: 1, line: 2, before: 'LF', after: 'CRLF' })));
+  for (const file of files) assert.equal(await read(file), before);
+  const apply = () => call('apply-batch', ...args, '--expected-edit', plan.digest);
+  assert.equal((await apply()).snapshotId, plan.nextSnapshotId);
+  await reject(apply(), 'workspace_source_changed');
+  for (const file of files) assert.equal(await read(file), '\ufeffNorth\r\r\nSouth\r\n');
 });
 
 test('the CLI resolves selected hits, requires the reviewed digest, and exposes no execution switch', linux, async t => {
@@ -167,18 +293,7 @@ test('an interrupted folder write restores exactly its own admitted sources, aft
   });
   process.env.XDG_STATE_HOME = path.join(root, 'local');
   const { snapshotId } = await app.inspect();
-  const child = spawnSync(process.execPath, ['--input-type=module', '-e', [
-    'import fs from "node:fs/promises";',
-    'import { createSourceFolderService } from ' + JSON.stringify(new URL('../lib/source-folder-service.mjs', import.meta.url).href) + ';',
-    'const service = createSourceFolderService({ folder: process.argv[1] });',
-    'const { reviewId, snapshotId } = await service.inspect();',
-    'const edits = [1, 2].map(index => ({ index, content: "during" }));',
-    'const { editId, digest } = await service.reviewBatch({ reviewId, snapshotId, edits });',
-    'const rename = fs.rename;',
-    'fs.rename = async (...args) => { await rename(...args); process.exit(73); };',
-    'await service.applyEdit({ editId, digest });',
-  ].join('\n'), folder], { encoding: 'utf8', timeout: 15000 });
-  assert.equal(child.status, 73, child.stderr);
+  interruptFolderWrite(folder);
   await reject(app.inspect({ refresh: true }), 'workspace_recovery_required');
   const pending = await app.inspectRecovery({});
   assert.deepEqual(pending.files.map(file => file.restore), [true, false]);

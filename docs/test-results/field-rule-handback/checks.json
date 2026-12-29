@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-29",
+  "platform": "linux x64",
+  "base": "375bff3fad36e9671a5e9cff06b6e8b3aa5ee942",
+  "source": "2489d493bb1ee4e868028fbf1d6a26e91f038c577fb121fe05b121bfe46678b8",
+  "scope": "Working tree only, synthetic projects, local drivers. Suites overlap. No install, external model, or real project.",
+  "node": "v24.21.0",
+  "worker": {
+    "release": "0.5.1",
+    "revision": "8452f423459db66140f47a055ff5073d23055693",
+    "protocol": 4,
+    "sha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+  },
+  "localHelpers": {
+    "workspace-archive": "ef497d7df43678be7b1358ef39386387c863900f599a2fd422cd598b9e35ac21",
+    "mobile-storage": "a023f6c3bd86cb015c9c4e9d8cc0b609d8a74f344d204c9cb3497e9d8f345e50"
+  },
+  "suites": [
+    {
+      "command": "node --test --test-reporter=tap scripts/tests/leselang-{field-rule,workload,template-rules,assistant-session}.test.mjs scripts/tests/i18n*.test.mjs scripts/tests/project-module-boundaries.test.mjs scripts/tests/editor-fields.test.mjs",
+      "tests": 79,
+      "pass": 79,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap --test-concurrency=2 scripts/tests/leselang-*.test.mjs",
+      "tests": 541,
+      "pass": 541,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "node --test --test-reporter=tap --test-concurrency=2 scripts/tests/studio-modules*.test.mjs scripts/tests/browser-module*.test.mjs scripts/tests/editor-{control-context,mode,keyboard,draft,language,runtime}.test.mjs scripts/tests/source-{position-host,search-host,location-ui}.test.mjs",
+      "tests": 189,
+      "pass": 189,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "focusedCases": [
+    "language changes update retained UI references while preserving authored labels and interpolation values",
+    "English and Japanese catalogues preserve all message parameters",
+    "field identity, invalid drafts and the per-binding run limit are checked before VM dispatch",
+    "a missing local worker pauses live checks until explicit retry with the latest draft",
+    "pause and hand back to the same local program with an author-owned outline and title",
+    "a paused readback cannot apply, and handback drains it before checking the latest revision once",
+    "handback never restores a withdrawn grant, stale source, stopped visit or uncertain receipt",
+    "a protected field still needs a valid VM result and cannot be substituted in final readback",
+    "local CLI replay preserves the selected inputs without sharing them on a model card",
+    "reusing a rule preserves its signature across templates and excludes missing, duplicate and retyped targets",
+    "stopping a named rule after native dispatch retires a late verified result without a second visit",
+    "template selection preserves order, duplicate keys, unsaved values, BOM, CRLF and omitted nodes",
+    "CLI replay recomputes from local inputs without a provider or authority to write"
+  ],
+  "originalSourceHost": {
+    "status": "passed",
+    "source": "2489d493bb1ee4e868028fbf1d6a26e91f038c577fb121fe05b121bfe46678b8",
+    "runtime": {
+      "pinned": true,
+      "protocolVersion": 4
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "totals": {
+      "syntheticRequests": 1,
+      "checks": 27,
+      "explicitSaves": 1
+    },
+    "steps": [
+      "The synthetic adapter received only the goal and selected descriptors. One keep reply, no adoption, then explicit activation on the open Fields draft.",
+      "Three edits produced one check. Handwriting removed the action immediately. Composing text produced zero checks until the committed value generated a fresh diff.",
+      "An invalid number kept its focus and blocked checking. At 390 px the author adopted a single changed row and undid it without touching separate edits. No self-trigger or disk writes.",
+      "At 320 × 568 a rule with initially identical output stayed available. Visibility and level selected two keep reasons and one text change. Undo preserved the later switch and level.",
+      "Paused a three-field rewrite, changed the title by hand, protected two inputs, resumed across a language change, reviewed one row and undid only that row.",
+      "Manual replay worked at 320 px. Switching to Source retired the binding. Explicit Save and reload kept the same document ID, BOM, CRLF, trailing spaces and unrelated edits. No rule restarted.",
+      "The same rule recognized an existing label after reopening. An external edit between preview and adoption blocked the stale action and further replay. Both the external file and local draft survived."
+    ],
+    "errors": [],
+    "handback": {
+      "from": "Evening",
+      "latest": "夕照",
+      "kept": [
+        "Code",
+        "Title"
+      ],
+      "suggested": "H-03 · 夕照",
+      "localChecksPaused": 0,
+      "modelRequestsOnResume": 0,
+      "checksOnResume": 1,
+      "program": "fn main(f1: string, f2: string, f3: string) = studio.workload.fill(f1: \"Changed\", f2: \"Changed\", f3: concat(left: f1, right: concat(left: \" · \", right: f2)))"
+    },
+    "ruleSha256": "07139176a9238a09a965a5a84c2f8fbe3b02d89be4197f035399674d717e98a8",
+    "guideSha256": "6f173eb81ab1e6117b881b79f15c9c2a9242b1fe800f4e6ce32c94332947a346"
+  },
+  "embeddedNodeWithSourceFixture": {
+    "totals": {
+      "syntheticRequests": 1,
+      "checks": 27,
+      "explicitSaves": 1
+    },
+    "handback": {
+      "from": "Evening",
+      "latest": "夕照",
+      "kept": [
+        "Code",
+        "Title"
+      ],
+      "suggested": "H-03 · 夕照",
+      "localChecksPaused": 0,
+      "modelRequestsOnResume": 0,
+      "checksOnResume": 1,
+      "program": "fn main(f1: string, f2: string, f3: string) = studio.workload.fill(f1: \"Changed\", f2: \"Changed\", f3: concat(left: f1, right: concat(left: \" · \", right: f2)))"
+    }
+  },
+  "templateSource": {
+    "status": "passed",
+    "source": "2489d493bb1ee4e868028fbf1d6a26e91f038c577fb121fe05b121bfe46678b8",
+    "runtime": {
+      "pinned": true,
+      "protocolVersion": 4
+    },
+    "browser": "Chrome/159.0.8154.112",
+    "totals": {
+      "modelRequests": 0,
+      "localChecks": 18,
+      "documentSaves": 3,
+      "templateSaves": 2
+    },
+    "steps": [
+      "With an empty cache both settings and Fields explained the missing runtime. Typing preserved a handwritten value without another request. Retried explicitly after staging the pinned worker in the disposable cache.",
+      "Created a verification from the starter, inspected its code and ordered slots, cancelled by keyboard, opted in locally, previewed, took, undid and preserved a handwritten name. Only Save wrote bytes. Reopening left the rule off.",
+      "Stopped a sample with a successful worker response still in transit. It left no result, changed value or saved declaration.",
+      "Tested unsaved defaults, a compiler failure and a corrected program locally. Editing retired the trial. Staged a manually verified program and saved three declarations without values or grants. Parse preview and save never ran Lese.",
+      "Copied a YAML rule to Markdown sections on another type. Duplicate targets were blocked and changing the template retired the mapping. Tested the new name and mapping on a narrow screen. The original rule stayed intact.",
+      "The named rule used its mapped slot order. Protecting the title suppressed the offer. Returning the title while retaining the new scene produced a fresh review without remapping.",
+      "Created a story from the second type, opted in separately and edited the scene. The copied program suggested a new review heading, which was accepted, saved and reopened with no active grant.",
+      "Changing the rule cleared the grant. The staged rule ran on another file with reversed slots and an extra field. The new rule kept the draft. Both exact files reopened independently.",
+      "An external program change between preview and adoption blocked the old result without retry. A number in place of a text slot disabled activation before dispatch."
+    ],
+    "errors": []
+  },
+  "injectedLimit": {
+    "totals": {
+      "modelRequests": 0,
+      "localChecks": 19,
+      "documentSaves": 3,
+      "templateSaves": 2
+    },
+    "limit": 1,
+    "step": "Injected one HTTP 429 on the final baseline read. No adoption or automatic retry occurred. A manual retry checked the newest draft once."
+  },
+  "preparedTemplate": {
+    "preparedEditor": {
+      "format": "viento-prepared-editor-check",
+      "schemaVersion": 1,
+      "files": 1487,
+      "bytes": 15410586,
+      "manifestSha256": "b9592455253cc150faa8ea97cb1482497f67d4cacf9e260715c4c60d7691cca7",
+      "nodeVersion": "v24.20.0",
+      "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+      "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+    },
+    "totals": {
+      "modelRequests": 0,
+      "localChecks": 18,
+      "documentSaves": 3,
+      "templateSaves": 2
+    },
+    "runtime": {
+      "pinned": true,
+      "protocolVersion": 4
+    },
+    "status": "passed",
+    "browser": "Chrome/159.0.8154.112"
+  },
+  "preparedCLI": {
+    "review": {
+      "revision": "sha256:8fe54ec31ae0d58e4e1564bc37784eb1b3d90f3baf1c4e342adf0c617dbda4d2",
+      "result": {
+        "phase": "review",
+        "source": "fn main(f1: string, f2: string, f3: string) = studio.workload.fill(f1: \"Changed\", f2: \"Changed\", f3: concat(left: f1, right: concat(left: \" · \", right: f2)))",
+        "values": [
+          "H-03",
+          "夕照",
+          "H-03 · 夕照"
+        ],
+        "preserved": [
+          "f1",
+          "f2"
+        ]
+      },
+      "fields": [
+        {
+          "slot": "f1",
+          "group": "",
+          "label": "Code",
+          "kind": "string"
+        },
+        {
+          "slot": "f2",
+          "group": "",
+          "label": "Title",
+          "kind": "string"
+        },
+        {
+          "slot": "f3",
+          "group": "",
+          "label": "Label",
+          "kind": "string"
+        }
+      ],
+      "status": "verified"
+    },
+    "stale": {
+      "ok": false,
+      "error": "Refresh the draft and its field layout.",
+      "errorCode": "leselang_handoff_stale"
+    },
+    "cardExcludedOriginals": true,
+    "unchangedSha256DuringCheck": "14b3de9e0a49deed85b98b4a447e6794566c6e5276fb3a07c2280c70195e6819",
+    "unchangedSha256AfterExternalEdit": "a5a7831ee9f832ae9c6ebfd1ef07f3450329666a3a1ca4d287bf7d0abbbd3425"
+  },
+  "inputs": {
+    "engine/leselang-field-rule.mjs": "7bf40a8da89732f0014fb3458a8c698438cab907c6a47cd2895d5b1f95b983a1",
+    "engine/leselang-workload-inspection.mjs": "8fe2517bb29d0d13b342ddf332e4897069cabf48e3234fe133be94e2f282daec",
+    "engine/workload-fields.mjs": "7d9080b80365d68a50d4cdaabb890f9a5ae47525d8baddce4eff24daf7846fc7",
+    "engine/template-rule-trial.mjs": "3b8b20da41b8b762cb8e48aa2f78103a31bf48f36e782b068e0f3ddb5203ed0c",
+    "scripts/lib/leselang-harness-cli.mjs": "fc9d78737aae979954b91b390a3d0c132cb820af18ef6ebefd2780a8acb456c2",
+    "web/modules/field-rule-preview.js": "e492eb81dca0d6acd64c3c99cd9fb9c926ea4ed8c75bb344a35de2e054f106ee",
+    "web/i18n/en.js": "f53c4703bb9b4a40d2d8cfe65b1eeb027f48bea0788edfe6b1c36eb04bc9981a",
+    "web/i18n/ja.js": "4eb7ba8b7384514977bd1d7ac0bebaae30aee4dac0b29417daa45c669b6560d0",
+    "web/editor-layout.css": "ab93208c6c9f311171d5ec10bbcd1f09ad954aa78971f82c608f8f6e07860b84",
+    "web/studio-assistant.css": "d20033e251252f51661c12f677d6c921b7bafb9771ff6f82103d21c7d8197df1",
+    "scripts/tests/leselang-field-rule.test.mjs": "fb243a7a5f42063a2e6e5ab4b41391677856be4ab59d535546ce88bee1327346",
+    "scripts/tests/leselang-template-rules.test.mjs": "c94af056f2eda7e68b3a865667b9fb0d529ee960e8f7dcd07f45e1696859bd5d",
+    "scripts/tests/leselang-field-rule-smoke.mjs": "07de2dc13ddeed6f62160da02417a57addb3cdfeaf86011c48d96165159c7540",
+    "scripts/tests/leselang-template-rules-smoke.mjs": "05dd699d3e0eb94cd2d46ce4c683f2681466e3997c5b292a3b8cc5df0d46f67c"
+  },
+  "evidence": {
+    "positions.json": "42ef898c115101be92af5e38868d2edbccae704a1675d36775e0029b7b0a0f94",
+    "takeover.png": "29bdf0237e6f3c0546009f4e755d716cd115b7c054f76ce7dd3795f0dfb620c3",
+    "handback.png": "3e3a714dbc8a201a5ad1ca708c1c216659a0b87c04462b3d0458e5e91ea677b4"
+  }
+}

@@ -88,14 +88,16 @@ export function bindWorkloadFields({ source, model, values, readFields, current,
       if (!sameLayout(model, parsed, snapshot)) throw stale();
       await checkSource(signal);
     }
-    async function preview(replacements, signal) {
+    async function preview(replacements, signal, preserved = []) {
       checked = undefined;
       guard(signal);
       if (!Array.isArray(replacements) || replacements.length !== fields.length) throw invalid();
       const next = snapshot.slice();
       const changes = order.map((index, n) => {
         const value = replacements[n];
-        if (!workloadValueValid(fields[n].kind, value)) throw invalid();
+        // An author's untouched input may be empty or span several lines.
+        // A protected slot must match this exact capture, even at adoption.
+        if (preserved.includes(fields[n].slot) ? value !== original[n] : !workloadValueValid(fields[n].kind, value)) throw invalid();
         next[index] = value;
         return Object.freeze({ index, value });
       });

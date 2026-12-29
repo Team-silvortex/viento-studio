@@ -134,25 +134,26 @@ export async function runLeseWorkload(argv, ports) {
   const { values: v, tokens } = parseArgs({ args: argv, strict: true, tokens: true, options: {
     draft: { type: 'string' }, root: { type: 'string' }, 'list-fields': { type: 'boolean' }, 'local-inputs': { type: 'boolean' },
     'list-rules': { type: 'boolean' }, rule: { type: 'string' }, 'show-rule': { type: 'boolean' }, template: { type: 'string' },
-    fields: { type: 'string' }, model: { type: 'string' }, goal: { type: 'string' },
+    fields: { type: 'string' }, model: { type: 'string' }, goal: { type: 'string' }, preserve: { type: 'string' },
     'expected-revision': { type: 'string' }, card: { type: 'boolean' }, reply: { type: 'string', multiple: true },
     'allow-draft': { type: 'boolean' }, 'allow-repair': { type: 'boolean' },
   } });
   const usage = () => { throw Error('Usage: leselang workload [--root <project>] (--draft <file> | --template <type-id>) '
-    + '(--list-fields | --fields 0,1 --goal <text> --allow-draft [--local-inputs] (--card | --expected-revision <sha256:...> --reply <file.lese> ...) '
-    + '| --list-rules | --rule <id> (--show-rule | --allow-draft --local-inputs --expected-revision <sha256:...>))'); };
+    + '(--list-fields | --fields 0,1 --goal <text> --allow-draft [--local-inputs [--preserve f1]] (--card | --expected-revision <sha256:...> --reply <file.lese> ...) '
+    + '| --list-rules | --rule <id> (--show-rule | --allow-draft --local-inputs [--preserve f1] --expected-revision <sha256:...>))'); };
   const switches = tokens.filter(t => t.name !== 'reply').map(t => t.name);
   const named = v.rule !== undefined || v['list-rules'] || v['show-rule'];
   const requestModel = named ? undefined : selectedDriver(v.model, ports);
   const list = v['list-fields'], allowRepair = v['allow-repair'] === true, replies = v.reply ?? [];
   if (v.root === '' || switches.length !== new Set(switches).size) usage();
+  if (v.preserve !== undefined && (!v['local-inputs'] || !/^f[1-8](?:,f[1-8]){0,6}$/.test(v.preserve))) usage();
   if (v.template !== undefined) {
     if (!named || !v.template || v.draft !== undefined) usage();
   } else if (!v.draft || !['.md', '.txt', '.json', '.yaml', '.yml'].includes(path.extname(v.draft).toLowerCase())) usage();
   if (named) {
     if (!v.root || (!v['list-rules'] && !v.rule)) usage();
     const allowed = v['list-rules'] ? ['list-rules'] : v['show-rule'] ? ['rule', 'show-rule']
-      : ['rule', 'allow-draft', 'local-inputs', 'expected-revision'];
+      : ['rule', 'allow-draft', 'local-inputs', 'expected-revision', 'preserve'];
     if (tokens.some(t => !['root', 'draft', 'template', ...allowed].includes(t.name))) usage();
     if (!v['list-rules'] && !v['show-rule']) {
       if (!v['allow-draft'] || !v['local-inputs']) throw leselangError('leselang_workload_forbidden', 'Grant this draft and local inputs.', 403);
@@ -197,7 +198,8 @@ export async function runLeseWorkload(argv, ports) {
   const service = createLeselangService({ queryWorld: unavailable, executeWorldCommand: unavailable,
     canPropose: () => false, canFill: () => true, canBindInputs: () => v['local-inputs'] === true });
   try {
-    const options = { goal: v.goal, allowDraft: true, localInputs: v['local-inputs'], allowRepair, signal, workload, control: service.run };
+    const options = { goal: v.goal, allowDraft: true, localInputs: v['local-inputs'], preserve: v.preserve?.split(','),
+      allowRepair, signal, workload, control: service.run };
     if (named) {
       const { fields, result } = await previewTemplateRule({ ...options, catalog, id: v.rule });
       return { status: 'verified', revision, rule: v.rule, fields, result };

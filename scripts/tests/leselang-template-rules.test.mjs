@@ -220,6 +220,9 @@ test('the CLI reads the active rule, runs only with two grants and never delegat
   await assert.rejects(cli('--rule', 'other', '--show-rule'), code('leselang_template_missing'));
   const result = await cli(...run);
   assert.deepEqual(result.result, { phase: 'review', values: ['晨雾', '验证 · 晨雾'] });
+  const protectedName = await cli(...run, '--preserve', 'f2');
+  assert.deepEqual(protectedName.result, { phase: 'review', values: ['晨雾', '新建验证'], preserved: ['f2'] });
+  await assert.rejects(cli(...run, '--preserve', 'f3'), code('leselang_draft_unverified'));
   assert.doesNotMatch(JSON.stringify(result), /Private draft|formatting|额外|studio\.workload/);
   assert.equal(await f.read(), text);
   const controller = new AbortController();

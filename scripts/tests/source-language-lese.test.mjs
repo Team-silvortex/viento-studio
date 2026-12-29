@@ -5,6 +5,9 @@ import { createNodeLeselangRuntime } from '../lib/leselang-runtime.mjs';
 import { createSourceControl } from '../lib/leselang-source-control.mjs';
 import { createTaskOutputControl } from '../lib/leselang-output-control.mjs';
 import { createSourceFolderService } from '../lib/source-folder-service.mjs';
+import { createSourceWorkspace } from '../lib/source-workspace.mjs';
+import { folderSourceStore } from '../adapters/node-source-folder.mjs';
+import { replaceSourceLine } from '../../engine/source-text.mjs';
 import { createGodotPreviewService } from '../lib/godot-preview-service.mjs';
 import { sourceGrants } from '../lib/source-server.mjs';
 import { descriptor } from './helpers/source-language.mjs';
@@ -19,11 +22,11 @@ const command = (view, path, action, operation, line, column) => ({
   source: 'fn main() = studio.language.' + operation, allowProposals: action === 'format',
 });
 
-async function setup(t) {
+async function setup(t, text = '\ufeff{"value":12}\r\n', provider) {
   const f = await sourceFixture(t);
-  const text = '\ufeff{"value":12}\r\n';
   await f.write('sample.json', text);
-  const app = createSourceFolderService(f);
+  const app = provider ? createSourceWorkspace({ store: folderSourceStore(f.folder), languages: [provider] })
+    : createSourceFolderService(f);
   t.after(() => app.close());
   const view = await app.inspect();
   const options = { runtime: createNodeLeselangRuntime({ resolveTool: async () =>
@@ -64,6 +67,38 @@ test('a missing VM does not dispatch a language tool or retire the manual format
   t.after(() => control.close());
   await reject(control.run(command(view, 'sample.json', 'format', 'propose_format()')), 'leselang_worker_unavailable');
   assert.deepEqual(await app.checkLanguage({ ...base, resultId }), { resultId });
+});
+
+test('real Rust VM line, search and formatting proposals agree on a blank row before review and save', native, async t => {
+  const text = '\ufeff{\r  \n"count":1\r\n}';
+  const expected = '\ufeff{\r\r\n"count":1\r\n}';
+  const { app, view, bind, read } = await setup(t, text, {
+    id: 'trim', languages: { json: 'json' }, actions: ['format'],
+    analyze: () => ({ edits: [{ start: 2, end: 4, text: '' }] }),
+  });
+  const control = bind(app, sourceGrants(false));
+  const format = command(view, 'sample.json', 'format', 'propose_format()');
+  const { index } = format.query;
+  const base = { expectedReviewId: view.reviewId, expectedSnapshotId: view.snapshotId, arguments: {}, allowProposals: true };
+  const [line] = (await control.run({ ...base, scope: 'source-file', index,
+    source: 'fn main() = studio.source.propose_line(line: 2, expected: "  ", replacement: "")' })).proposals;
+  const query = { text: '  ', path: 'sample.json', matchCase: true, wholeWord: false };
+  const search = { ...review(view), drafts: [], query };
+  const { digest } = await app.search(search);
+  const [batch] = (await control.run({ ...base, scope: 'source-search', query, expectedDigest: digest, selection: [0],
+    source: 'fn main() = studio.source.propose_replace(replacement: "")' })).proposals;
+  const replacement = await app.replace({ ...search, digest, selection: batch.selection, replacement: batch.replacement });
+  const [proposal] = (await control.run(format)).proposals;
+  const { content } = proposal.edits[0];
+  assert.deepEqual([replaceSourceLine(text, line.line, line.expected, line.replacement), replacement.edits[0].content, content],
+    [expected, expected, expected]);
+  const plan = await app.reviewEdit({ ...review(view), index, content });
+  assert.deepEqual([plan.line, plan.removed, plan.added], [2, 1, 1]);
+  assert.equal(await read('sample.json'), text);
+  const saved = await app.applyEdit(ticket(plan));
+  assert.equal(await read('sample.json'), expected);
+  const previous = await app.previousSource({ editId: plan.editId, snapshotId: saved.snapshotId, index });
+  assert.equal(previous.content, text);
 });
 
 test('real Rust VM binds one saved result, selects a symbol and proposes only the exact host formatter output', native, async t => {

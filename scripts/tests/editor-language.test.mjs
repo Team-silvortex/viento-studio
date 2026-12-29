@@ -188,6 +188,14 @@ for (const mode of ['default', 'force']) test(`language: ${mode} conflict retain
   assert.match(h.element('docSaveConflictDialogTitle').textContent, mode === 'force' ? /overwrite/i : /conflict/i);
   assert.equal(h.element('docSaveConflictDialogWarning').classList.contains('is-hidden'), mode !== 'force');
   assert.equal(h.element('docSaveConflictReloadBtn').classList.contains('is-hidden'), mode === 'force');
+  if (mode === 'force') {
+    for (const [locale, message] of [['en', /version shown above/], ['ja', /上記のバージョン/], ['zh-CN', /只会覆盖上面显示的版本/]]) {
+      h.switchLanguage(locale);
+      assert.match(h.element('docSaveConflictDialogWarning').textContent, message);
+      assert.match(h.element('docSaveConflictDialogMessage').textContent, /12345678/);
+      assert.equal(settled, false);
+    }
+  }
   h.runtime.resolveSaveConflictAction('cancel'); assert.equal(await decision, 'cancel');
   assert.equal(h.runtime.getCurrentEditContent(), content);
   assert.deepEqual(h.writes, []);

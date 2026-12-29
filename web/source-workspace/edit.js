@@ -1,6 +1,6 @@
 import { t } from '/i18n/index.js';
 import { checkSourceText, changeRegion } from '../../engine/source-text.mjs';
-import { createDraftSet, changedRuns } from '../../engine/source-workspace.mjs';
+import { compareSourceTabs, createDraftSet, rebaseSourceTabs } from '../../engine/source-workspace.mjs';
 import { WORKSPACE_LIMITS } from '../../engine/source-contract.mjs';
 import { setupSourceInput } from './input.js';
 import { setupEditReview } from './review.js';
@@ -16,6 +16,7 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
   let active, work, unknown, afterDiscard, message, tabKey, undoFill;
   const current = () => tabs.get(active);
   const dirty = () => input.composing || tabs.changes().length > 0;
+  const atTabLimit = () => tabs.entries().length >= WORKSPACE_LIMITS.files;
   const blocked = () => work || input.composing || window.__vientoCloseGuard || review.open || discard.open;
   function canStart() {
     const host = state(), file = reader.selection();
@@ -28,24 +29,32 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     tabs.put({ ...file, line: position.line, text: input.content, position });
     if (undoFill && undoFill.revision !== tabs.revision) undoFill = null;
   }
-  function notice(text, code) {
-    message = text ? { text, code } : null;
+  function notice(text, code, retryCompare = false) {
+    message = text ? { text, code, retryCompare } : null;
     showMessage();
   }
   function showMessage() {
     el('editNotice').hidden = !message;
     el('editMessage').textContent = message?.text() || '';
     el('editNotice').classList.toggle('warning', Boolean(message?.code));
-    el('compareSource').hidden = !dirty() || !conflicts.includes(message?.code);
+    el('compareSource').hidden = !dirty() || !(message?.retryCompare || conflicts.includes(message?.code));
     el('querySave').hidden = !unknown;
     el('hideNotice').hidden = Boolean(unknown);
     el('undoReplace').textContent = undoFill?.format ? t('撤销格式化') : t('撤销替换');
     el('undoReplace').hidden = !undoFill || undoFill.revision !== tabs.revision;
   }
-  function failure(error) {
+  function failure(error, comparing = false) {
     const code = error.code || error.errorCode || 'workspace_host_failed';
     if (code === 'workspace_recovery_required') recoveryRequired();
-    notice(() => errorText(code), code);
+    const path = comparing && error.unavailablePath;
+    const describe = () => {
+      if (path) return code === 'workspace_source_encoding'
+        ? t('无法将 {0} 作为 UTF-8 文本读取。请修复文件后重新对比，草稿仍在。', path)
+        : t('找不到或无法读取 {0}。请恢复文件后重新对比，草稿仍在。', path);
+      if (comparing && code === 'workspace_source_changed') return t('磁盘内容已变化。草稿仍在，请重新对比。');
+      return errorText(code);
+    };
+    notice(describe, code, comparing && code !== 'workspace_recovery_required');
   }
   function renderTabs(files) {
     const key = JSON.stringify([active, files.map(f => [f.path, f.text !== f.content])]);
@@ -102,7 +111,8 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
       || !host.undo.files && reader.selection()?.index !== host.undo.index;
     el('undoSave').disabled = locked;
     el('undoSave').textContent = host.undo?.files ? t('撤销上次保存 ({0})', host.undo.files.length) : t('撤销上次保存');
-    el('querySave').disabled = el('compareSource').disabled = el('undoReplace').disabled = busy;
+    el('querySave').disabled = el('compareSource').disabled = busy;
+    el('undoReplace').disabled = locked;
     input.lock(busy || Boolean(unknown));
     showMessage();
   }
@@ -117,16 +127,18 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     update();
   }
   function begin(content, line, hit) {
-    if (!canStart()) return;
+    if (!canStart()) return false;
     const file = reader.selection();
     try {
       checkSourceText(file.content);
       checkSourceText(content ?? file.content);
-      if (tabs.entries().length >= WORKSPACE_LIMITS.files) throw problem('workspace_tab_limit');
-    } catch (error) { failure(error); return; }
+      if (atTabLimit()) throw problem('workspace_tab_limit');
+    } catch (error) { failure(error); return false; }
     haltReads();
-    if (!dirty()) notice();
-    mount({ ...file, text: content ?? file.content, reviewId: state().reviewId }, line, hit);
+    if (!dirty() && !undoFill) notice();
+    const selection = content === undefined && line === undefined ? reader.findHit : hit;
+    mount({ ...file, text: content ?? file.content, reviewId: state().reviewId }, line, selection);
+    return true;
   }
   function cached(path, snapshotId) {
     const file = tabs.get(path);
@@ -146,7 +158,7 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
   function leave() {
     if (blocked() || unknown) return true;
     if (active) detach();
-    if (!dirty()) notice();
+    if (!dirty() && !undoFill) notice();
     update();
     return false;
   }
@@ -164,8 +176,8 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     ask(file.text === file.content ? [] : [file], () => {
       if (active === path) detach();
       tabs.remove(path);
-      undoFill = null;
-      if (!dirty()) notice();
+      if (undoFill && (undoFill.previous.has(path) || undoFill.revision !== tabs.revision)) undoFill = null;
+      if (message?.code === 'workspace_tab_limit' || !dirty() && !undoFill) notice();
       update();
     });
   }
@@ -197,18 +209,13 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     const tab = tabs.get(file.path);
     return tab && tab.content === file.content && tab.snapshotId === file.snapshotId && tab.text === file.text;
   }
-  async function compare(files, focus) {
-    const latest = await post('review', {});
-    const revised = [], changed = new Map();
-    for (const file of files) {
-      const index = latest.project.files.findIndex(f => f.path === file.path && f.readable);
-      if (index < 0) throw problem('workspace_source_changed');
-      const saved = await post('source', { index, snapshotId: latest.snapshotId });
-      if (saved.index !== index || saved.path !== file.path || saved.snapshotId !== latest.snapshotId) throw problem('workspace_source_changed');
-      if (saved.content !== file.content) changed.set(file.path, changedRuns(changeRegion(file.content, saved.content)));
-      revised.push({ ...file, ...saved, reviewId: latest.reviewId });
-    }
-    review.show({ latest, active: changed.keys().next().value ?? focus, files: revised, changed });
+  const inspect = () => post('review', {});
+  function compareAfterRecovery() {
+    // A failed file read may have left the draft in a background tab.
+    // Keep comparison available if the author goes back to editing.
+    if (!reader.selection()) reader.reveal(tabs.changes()[0]?.path, undefined, true);
+    notice(() => t('草稿仍在，请对比磁盘版本后再保存。'), undefined, true);
+    return prepare('compare');
   }
   async function prepare(mode = 'all') {
     if (blocked() || !dirty() || state().running || state().busy) return;
@@ -220,7 +227,10 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     work = 'review'; update();
     try {
       for (const file of files) checkSourceText(file.text);
-      if (mode === 'compare') return await compare(files, focus);
+      if (mode === 'compare') {
+        const result = await compareSourceTabs(tabs, state().project, focus, inspect, query => post('source', query));
+        return review.show(result);
+      }
       if (unknown) throw problem('workspace_edit_unknown');
       if (files.some(file => file.snapshotId !== snapshotId || file.reviewId !== reviewId)) throw problem('workspace_review_changed');
       const plan = files.length > 1
@@ -232,7 +242,7 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
         throw problem('workspace_review_changed');
       }
       review.show({ active: focus, files, plan, complete: files.length === changes.length });
-    } catch (error) { failure(error); }
+    } catch (error) { failure(error, mode === 'compare'); }
     finally { work = null; update(); }
   }
 
@@ -285,16 +295,19 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
   }
   async function rebase(item) {
     if (blocked()) return;
-    const line = item.focus?.line ?? (active === item.active ? input.cursor() : undefined);
     work = 'review'; update();
     try {
+      const latest = await inspect();
+      const next = rebaseSourceTabs(tabs, item.comparison, latest);
       detach();
       tabs.clear();
-      for (const file of item.files) tabs.put(file);
+      for (const file of next) tabs.put(file);
       unknown = undoFill = null;
-      await accept(item.latest, { path: item.focus?.path ?? item.active, line }, false);
-      notice(() => t('已更新磁盘基准。请检查草稿，尚未写入。'));
-    } finally { work = null; update(); }
+      await accept(latest, item.focus, false);
+      notice(dirty() ? () => t('已更新磁盘基准。请检查草稿，尚未写入。')
+        : () => t('草稿与磁盘一致。本次核对未写入文件。'));
+    } catch (error) { failure(error, true); }
+    finally { work = null; update(); }
   }
 
   function snapshot() {
@@ -305,13 +318,14 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     if (blocked() || unknown || state().busy || !state().canEdit || state().running || !edits?.length) throw problem('workspace_busy');
     capture();
     if (revision !== tabs.revision || reviewId !== state().reviewId || snapshotId !== state().snapshotId) throw problem('workspace_search_expired');
-    const changes = new Set(edits.map(file => file.path));
-    if (changes.size !== edits.length || edits.some(({ path, index, original }) => {
-      const tab = tabs.get(path);
+    // Clean tabs may open without changing the draft revision. Undo owns
+    // only the tabs touched by this fill, even when it restored saved text.
+    const previous = new Map(edits.map(({ path }) => [path, tabs.get(path)]));
+    if (previous.size !== edits.length || edits.some(({ path, index, original }) => {
+      const tab = previous.get(path);
       return !reader.owns(index, path) || tab && (tab.content !== original || tab.index !== index);
     })) throw problem('workspace_search_expired');
-    const previous = tabs.entries();
-    const retained = previous.filter(file => !changes.has(file.path));
+    const retained = tabs.entries().filter(file => !previous.has(file.path));
     if (retained.length + edits.length > WORKSPACE_LIMITS.files) throw problem('workspace_tab_limit');
     const next = edits.map(({ path, index, line, content, original }) => ({ path, index, snapshotId, reviewId, line,
       content: checkSourceText(original), text: checkSourceText(content) }));
@@ -328,12 +342,15 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
     update();
   }
   function revertFill() {
-    if (!undoFill || blocked() || undoFill.revision !== tabs.revision) return;
+    // Receipt lookup still needs the exact tabs sent for publication.
+    if (!undoFill || blocked() || unknown || state().busy || state().running || undoFill.revision !== tabs.revision) return;
     const { previous, previousPath, format } = undoFill;
     undoFill = null;
     detach();
-    tabs.clear();
-    for (const file of previous) tabs.put(file);
+    for (const [path, file] of previous) {
+      if (file) tabs.put(file);
+      else tabs.remove(path);
+    }
     reader.reveal(previousPath ?? reader.selection()?.path, undefined, true);
     notice(format ? () => t('已恢复格式化前的草稿。') : () => t('已撤销替换，保留原来的草稿。'));
     update();
@@ -379,7 +396,8 @@ export function setupSourceEditor({ reader, state, post, update, accept, errorTe
       event.returnValue = true;
     }
   });
-  return { begin, render, guard, prepare, cached, resume, leave, snapshot, stage, failure, caret: input.caret, find: input.find, focus: input.focus,
+  return { begin, render, guard, prepare, compareAfterRecovery, cached, resume, leave, snapshot, stage, failure, caret: input.caret, find: input.find, focus: input.focus,
+    get atTabLimit() { return atTabLimit(); },
     translate() { tabKey = null; if (active) input.cursor(); }, get busy() { return Boolean(work || input.composing); },
     get active() { return Boolean(active); }, get dirty() { return dirty(); }, get unresolved() { return Boolean(unknown); } };
 }

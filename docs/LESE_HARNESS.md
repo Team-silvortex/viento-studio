@@ -8,7 +8,7 @@ Use the [AI assistant](#chat-with-the-built-in-assistant) to discuss an idea, su
 
 ## Fill a template with Lese
 
-In Studio 0.4.5, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
+In Studio 0.4.6, the assistant uses the same [field editor](FIELD_EDITING.md) for game characters, literary outlines, film shots and custom documents. A project supplies the document parser, labels and groups. The host supplies the model choices. A Lese program describes what to put in the selected slots. The [browser walkthrough](test-results/lese-harness/workload.md) shows the complete workflow.
 
 For a document with headings and no scalar fields, Fields offers the empty or single-line text under [eligible headings](FIELD_EDITING.md#edit-section-text). A blank page with one title offers a body row. Use the original editor for multi-line dialogue and media. The [0.4.5 starter survey](test-results/lese-harness/template-rules.md#starter-coverage) covers 36 layouts with the native worker.
 
@@ -61,6 +61,18 @@ For an example with three different kinds of input, create the rows `Display: Gu
 
 The [browser walkthrough](test-results/lese-harness/field-rule.md) also covers undo, a manual replay, an external edit and a byte-for-byte saved-file check.
 
+### Pause, edit and resume
+
+**Source 0.4.6.** Suppose the rule can rewrite your whole exhibition label. You want to choose the title yourself and leave the caption to the rule.
+
+1. Choose **Pause preview**. The old suggestion disappears. Type `夕照` in **Title** and keep **Label** empty. You can continue writing without a check after each edit.
+2. Under **Keep my values (optional)**, check **Code** and **Title**. Leave **Label** unchecked. If you check everything, uncheck one field to resume or choose **Stop preview** to finish on your own.
+3. Choose **Resume preview**. With code `H-03` and the [tested rewrite](test-results/field-rule-handback/README.md), the only proposed change is **Label** to `H-03 · 夕照`. Check the difference before choosing **Use in field draft**. **Undo last fill** clears that caption and keeps your handwritten title.
+
+The same program can still **read** the protected fields locally. Protection keeps the latest text you typed, including later edits. Pause again to change your selection. Resuming makes no new model request and keeps the original check limit. **Save changes** remains separate. A different file or template needs a fresh review.
+
+Try [Harbor Light](test-results/field-rule-handback/story.md) in a Literature project. Keep an outline, write one line of dialogue and return the prose to a local rule. The walkthrough includes both project snapshots for comparison.
+
 ### Reuse a template rule
 
 A [project-owned rule](TEMPLATE_RULES.md) gives the same controller a program and an ordered list of typed paths. **Fields → Template rules** works with the local Lese worker even when the assistant and every model driver are unavailable. The author grants the selected arguments for one document at a time. The picker explains which slot blocks a run if a name is missing, ambiguous or retyped.
@@ -84,6 +96,8 @@ revision="$(node -p 'require(process.argv[1]).revision' "$work/card.json")"
 ```
 
 The first command lists zero-based field indexes without values. The card contains the selected descriptors. Keep the envelope’s `revision` locally. Replay returns `status: verified`, `result.phase: review` and the two computed strings. Inspect `shot.json` to confirm it still contains `Quay`. After a source or layout change, request a new card and review the indexes again. To use registered groups, supply `--root /path/to/project --draft documents/shots/opening.md`. Without a project, the file extension selects the standard parser. Omit `--local-inputs` for a program with no parameters.
+
+For local replay in 0.4.6, add `--preserve f1` to the card and reply commands to keep the current shot number. The CLI reports the effective values in `result.values` and the protected slots in `result.preserved` for a fill. Use slot names from the ordered field list. A [named rule](TEMPLATE_RULES.md) uses its declared order, which can differ from the file. These commands only preview the result.
 
 ## Choose a model
 

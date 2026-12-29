@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-29",
+  "status": "passed",
+  "steps": [
+    "Created a Literature project, saved a named chapter rule, seeded a chapter through isolated native storage and imported the verified archive at a fresh root.",
+    "Protected the outline and dialogue, typed a new line and returned the prose to the same local rule. Two differences became one. Undo restored the prior prose. Only explicit Save wrote the revision.",
+    "Reopened the revised chapter without a running rule. Reimported both unchanged archives. Chapter and project identities matched and both documents matched their expected bytes."
+  ],
+  "errors": [],
+  "posts": [
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "inspect"
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "check"
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "inspect"
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "check"
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "inspect"
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "inspect"
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "check"
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/leselang/run",
+      "workload-draft",
+      "inspect"
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ],
+    [
+      "/api/doc",
+      null,
+      null
+    ],
+    [
+      "/api/rebuild",
+      null,
+      null
+    ],
+    [
+      "/api/doc/fields",
+      null,
+      null
+    ]
+  ],
+  "apiResponses": {
+    "200 /api/capabilities": 2,
+    "200 /api/doc": 15,
+    "200 /api/doc/fields": 12,
+    "200 /api/leselang/run": 8,
+    "200 /api/rebuild": 1
+  },
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1487,
+    "bytes": 15410586,
+    "manifestSha256": "b9592455253cc150faa8ea97cb1482497f67d4cacf9e260715c4c60d7691cca7",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "source": "2489d493bb1ee4e868028fbf1d6a26e91f038c577fb121fe05b121bfe46678b8",
+  "runtime": {
+    "pinned": true,
+    "protocolVersion": 4
+  },
+  "browser": "Chrome/159.0.8154.112",
+  "results": {
+    "modelRequests": 0,
+    "saves": 1,
+    "localChecks": 3,
+    "checksWhilePaused": 0,
+    "checksOnResume": 1,
+    "changedRows": [
+      2,
+      1
+    ],
+    "sameIdentity": true,
+    "projectId": "16f249b2-d2a8-4e3c-896c-1facdd55ec1c",
+    "documentId": "5acf9909-8341-4140-b9e8-4994476ff45e",
+    "sourcePath": "documents/chapters/harbor-light.md",
+    "original": "8d4799c59ae566b1973d5bb4b1828473d0b8bedf49edc40166f27773ab99e735",
+    "revised": "7d5b4e06e8e88b786b4805698ba8d76f58de45044de6aadfd5040119beb3cd29",
+    "outline": "23ac7088fa96a8e2352170af9c55046a0d3489a28d50b2965893229ba615530d",
+    "handwritten": "总得有人替他们留盏灯。",
+    "otherText": "99185d5cbb82f498356da124e6bc653beb5520a687e74f44a33fd922bc6fd7c8",
+    "archivedInitial": "5bc849403998d38364ef773aaae5eef5f0376831c4a2a26d6d07091a4088e4e3",
+    "archivedRevision": "44f92d02c4c0fc494d96097389560ab9edefd233c55379f6826615b9712e645a"
+  }
+}

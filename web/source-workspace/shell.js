@@ -22,6 +22,9 @@ const messages = {
   leselang_language_changed: () => t('源码或结果已变化，请重新分析。'),
   workspace_search_expired: () => t('匹配范围已变化，请重新查找。'),
   workspace_recovery_required: () => t('上次批量保存未完成。请先检查恢复记录。'),
+  workspace_recovery_readonly: () => t('批量保存中断。请在可写窗口检查恢复记录，然后刷新此只读窗口。'),
+  workspace_recovery_unknown: () => t('恢复结果待核对。请再次检查恢复记录，系统不会自动重试。'),
+  workspace_recovery_changed: () => t('恢复记录已变化，请重新检查。'),
   workspace_recovery_conflict: () => t('恢复已停止。文件或备份已变化，请保留现场并手动核对。'),
   workspace_edit_forbidden: () => t('无法编辑此文件。请检查写入权限、只读模式和硬链接。'),
   workspace_edit_busy: () => t('另一个窗口正在保存此工程，请稍后重新审阅。'),
@@ -65,6 +68,7 @@ export async function openSourceWorkspace(profile, attach) {
     return typeof message === 'function' ? message() : t('操作失败，请检查输出并重试。') + (code ? ' (' + code + ')' : '');
   }
   async function request(url, data, signal) {
+    const owner = generation;
     try {
       const reply = await fetchJson(url, data, signal);
       // A reconciled save can report a failure inside a successful reply.
@@ -72,6 +76,13 @@ export async function openSourceWorkspace(profile, attach) {
       return reply;
     } catch (error) {
       if (error.code && typeof error.code === 'string') error.code = normalize(error.code);
+      if (error.code === 'workspace_recovery_required') {
+        // A pending journal can block the very first index, or appear
+        // while another window is reading a file. Status needs no index.
+        const writable = canEdit ?? (await fetchJson(profile.api + 'status', undefined, signal).catch(() => null))?.canEdit;
+        if (writable === false) error.code = 'workspace_recovery_readonly';
+        else if (writable && owner === generation && !signal?.aborted) recoveryRequired();
+      }
       throw error;
     }
   }
@@ -87,7 +98,7 @@ export async function openSourceWorkspace(profile, attach) {
   }
   const reader = setupReader(data => post('source', data), errorText, {
     profile, beforeNavigate,
-    onSelection() { sourceControl.cancel(); language.navigate(); update(); },
+    onSelection(index) { sourceControl.cancel(); language.navigate(index); update(); },
     onEdit: () => editor.begin(), editor: () => editor,
   });
   function recoveryRequired() { needsRecovery = true; update(); }
@@ -166,7 +177,7 @@ export async function openSourceWorkspace(profile, attach) {
     } catch (error) {
       if (serial !== generation) return;
       issue = error.code || 'workspace_host_failed';
-      if (issue === 'workspace_recovery_required') needsRecovery = true;
+      if (issue === 'workspace_recovery_readonly') needsRecovery = false;
       project = reviewId = canEdit = undo = null;
       reader.load(null);
       runtime?.clear();
@@ -195,6 +206,15 @@ export async function openSourceWorkspace(profile, attach) {
   };
   const recovery = el('recoveryDialog');
   let record;
+  async function resumeAfterRecovery() {
+    record = pending = issue = null;
+    needsRecovery = false;
+    if (editor.dirty) await editor.compareAfterRecovery();
+    else {
+      const refresh = () => load(true);
+      if (!editor.guard(refresh)) await refresh();
+    }
+  }
   async function handleRecovery(apply) {
     if (state().busy || state().running || editor.busy || window.__vientoCloseGuard) return;
     haltReads();
@@ -219,17 +239,17 @@ export async function openSourceWorkspace(profile, attach) {
         recovery.showModal();
       } else {
         const answer = await post('edit/recover', { digest: record.digest });
-        record = null;
-        needsRecovery = false;
-        pending = null;
-        issue = null;
-        if (editor.dirty) await editor.prepare('compare');
-        else await load(true);
-        if (answer.warning) issue = answer.warning;
+        if (answer?.recovered !== true) throw Error();
+        await resumeAfterRecovery();
+        if (!issue && answer.warning) issue = answer.warning;
       }
     } catch (error) {
       record = null;
-      issue = error.code || 'workspace_host_failed';
+      // A missing record on inspection can follow a lost response or
+      // recovery elsewhere. Re-read the folder without replaying a write.
+      if (!apply && error.code === 'workspace_edit_expired') await resumeAfterRecovery();
+      else if (apply && error.code === 'workspace_edit_expired') issue = 'workspace_recovery_changed';
+      else issue = error.code || (apply ? 'workspace_recovery_unknown' : 'workspace_host_failed');
     } finally { pending = null; update(); }
   }
   el('recover').onclick = () => handleRecovery(false);

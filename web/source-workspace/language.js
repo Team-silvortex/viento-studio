@@ -60,7 +60,8 @@ export function setupLanguagePanel({ reader, state, editor, post, request, error
     status.textContent = statusText(file, capabilities);
     status.classList.toggle('warning', Boolean(error));
     el('cancelLanguage').hidden = !active;
-    el('languageProposal').hidden = !result?.edits?.length || !state().canEdit;
+    rows.hidden = !file;
+    el('languageProposal').hidden = !file || !result?.edits?.length || !state().canEdit;
     el('stageFormat').disabled = el('leseFormat').disabled = Boolean(blocked() || active);
     el('leseFormat').hidden = Boolean(snapshot.drafts.length);
   }
@@ -179,7 +180,14 @@ export function setupLanguagePanel({ reader, state, editor, post, request, error
     showPane('languagePanel');
     void analyze(action, action === 'definition');
   });
-  return { cancel, render, navigate() { cancel(); error = null; }, translate: draw, show(value) {
+  function navigate(index) {
+    // Keep the list for another jump in the same file. A different target
+    // or a failed read has no claim on the previous file's results.
+    if (result && result.query.index !== index) return clear();
+    cancel();
+    error = null;
+  }
+  return { cancel, render, navigate, translate: draw, show(value) {
     open = value;
     if (!value) cancel();
     render();

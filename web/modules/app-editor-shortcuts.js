@@ -33,11 +33,13 @@ export function createEditorShortcuts(document, elements, actions) {
   function keydown(event) {
     if (event.defaultPrevented || isComposingInput(event)) return;
     save(event);
-    if (event.defaultPrevented || event.repeat || !conflictOpen()) return;
+    if (event.defaultPrevented || event.repeat || !conflictOpen() || document.querySelector?.('dialog[open]')
+      || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (['1', '2', '3'].includes(event.key)) {
       event.preventDefault();
       actions.resolve(event.key);
     } else if (event.key === 'Escape' && actions.pending()) {
+      event.preventDefault();
       actions.resolve('cancel');
     }
   }

@@ -21,11 +21,14 @@ export function createEditorSaveFeedback({ t, labels, messages, statusText, repo
     statusText(notices[kind]());
   }
 
-  function failure({ error, code, status }, creating) {
+  function failure({ error, code, status, reviewed }, creating) {
     if (creating && code === API_ERRORS.alreadyExists) return statusText(messages.createPathExists);
     if (status === 400 && code === API_ERRORS.missingContent) return statusText(messages.saveMissingContent);
     if (!creating && status === 404 && code === API_ERRORS.docNotFound) return statusText(messages.saveDocMissing);
     if (!creating && status === 409 && code === API_ERRORS.missingExpectedVersion) return statusText(messages.lockVersionMissing);
+    if (reviewed && status === 409 && code === API_ERRORS.conflict) {
+      return statusText(t('确认期间文件再次更改。未覆盖文件，草稿已保留。请再次保存以核对最新版本。'));
+    }
     const message = friendly(error);
     if (!creating && status === 409) return statusText(`${messages.saveConflict}：${message}`);
     const label = creating ? labels.createDoc : labels.saveDoc;

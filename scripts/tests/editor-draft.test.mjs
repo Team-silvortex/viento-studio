@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBlockDraft, serializeBlockDraft, serializeSourceDraft } from '../../web/modules/app-editor-draft.js';
+import { editorHarness } from './editor-harness.mjs';
 
 const markdown = '# 标题\n\n说明：原文\n\n保留两个空格。  \n换行。\n\n```js\nconst x = 1;\n\nconsole.log(x);\n```\n\n| 项 | 值 |\n| :--- | ---: |\n| A | 1 |\n';
 
@@ -12,6 +13,45 @@ test('source drafting restores browser-normalized newlines and preserves untouch
   assert.equal(serializeSourceDraft('首行\r\n末行\r\n', '首行\n新增\n末行\n'), '首行\r\n新增\r\n末行\r\n');
   assert.equal(serializeSourceDraft('删除\r\n', ''), '');
   assert.equal(serializeSourceDraft('', '新增\n'), '新增\n');
+});
+
+test('clearing a line between CR and LF survives a source save and reopen', async () => {
+  let saved = { content: '\uFEFF# 路线\n一\r二\n三  \n', version: '1' };
+  const h = await editorHarness({
+    readDocSource: async () => saved,
+    writeDoc: async ({ content }) => (saved = { content, version: '2' }),
+  });
+  h.runtime.rebuildIndexForDoc = async () => {};
+  await h.runtime.enterEditMode();
+  const edited = h.source.value.replace('二', '');
+  h.source.value = edited;
+  h.runtime.handleSourceInput();
+  await h.runtime.saveCurrentDoc();
+  assert.equal(saved.version, '2');
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  h.runtime.exitEditMode();
+  await h.runtime.enterEditMode();
+  assert.equal(h.source.value, edited);
+  assert.equal(h.runtime.getCurrentEditContent(), saved.content);
+});
+
+test('mixed delimiters cannot swallow blank lines at either end of a source or block edit', () => {
+  const display = text => text.replace(/\r\n?/g, '\n');
+  const endings = ['\n', '\r', '\r\n'];
+  for (const first of endings) for (const left of endings) for (const right of endings) {
+    const source = 'A' + first + 'B' + left + 'C' + right + 'D';
+    for (const value of ['A\nB\n\nD', 'A\nB\n\n\nD', 'A\nB\n\nC\nD']) {
+      assert.equal(display(serializeSourceDraft(source, value)), value);
+      assert.equal(display(serializeBlockDraft(createBlockDraft(source), [value])), value);
+    }
+  }
+  assert.equal(display(serializeBlockDraft(createBlockDraft('A\r\rB\n'), ['A', ''])), 'A\n\n\n');
+});
+
+test('separate line edits retain the unchanged middle in source and block mode', () => {
+  const original = 'A\r\nB  \nC\rD\r\n', expected = original.replace('A', '甲').replace('D', '丁');
+  assert.equal(serializeSourceDraft(original, '甲\nB  \nC\n丁\n'), expected);
+  assert.equal(serializeBlockDraft(createBlockDraft(original), ['甲\nB  \nC\n丁']), expected);
 });
 
 test('block mode round trips source exactly, including whitespace, fences and table alignment', () => {

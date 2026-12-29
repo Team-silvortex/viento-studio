@@ -8,7 +8,7 @@ English is the maintained documentation language. The [retained Chinese referenc
 | Concept | Purpose | Current support |
 | --- | --- | --- |
 | Document template | Initial Markdown, text, JSON, or YAML for a document type | Editable, previewable, and saved inside each project |
-| [Template rule](TEMPLATE_RULES.md) | A named Lese program and an ordered list of field paths on a document type | Local preview on request in Studio 0.4.5 |
+| [Template rule](TEMPLATE_RULES.md) | A named Lese program and an ordered list of field paths on a document type | Local preview on request in Studio 0.4.6 |
 | Project starter package | A set of document types and template files copied when a project is created | Built-in selection; no third-party installation or upgrade UI |
 | OC projection subtemplate | A use-specific configuration derived from a shared OC, with inherited fields and a complete saved snapshot | See [Object projections](OBJECT_PROJECTIONS.md) |
 | Future type packages / project plugins | Broader object semantics and project capabilities | Not implemented by the current starter-package mechanism |
@@ -29,7 +29,7 @@ New projects default to the blank package. Desktop and Android native hosts read
 | `org.viento.oc-film` | Film overview, character, story outline, screenplay scene, storyboard, location, production plan, prop | Markdown |
 | `org.viento.software-design` | Document, component, interface, workflow, verification | Markdown / YAML |
 
-Studio 0.4.5 ships `org.viento.software-design` **1.1.0** with [a verification naming rule](TEMPLATE_RULES.md#try-the-included-rule). It reads the subject before the name even though the YAML file presents them in the opposite order. Other starters keep their original definitions. Projects created with 1.0.0 keep their local copies and provenance.
+Studio 0.4.6 ships `org.viento.software-design` **1.1.0** with [a verification naming rule](TEMPLATE_RULES.md#try-the-included-rule). It reads the subject before the name even though the YAML file presents them in the opposite order. Other starters keep their original definitions. Projects created with 1.0.0 keep their local copies and provenance.
 
 The optional [working title example](TEMPLATE_RULES.md#suggest-a-working-title) uses one program on game items, game abilities and short episodes. Each type owns the paths to its own fields.
 

@@ -2,6 +2,16 @@
 
 The [relationship atlas](FUNCTION_ATLAS.md), [offline atlas](function-atlas.html), [COO JSON](function-atlas.json) and [dependency graph](function-atlas.mmd) locate reviewed architecture/function/implementation relationships. The [contextual review](FUNCTION_ATLAS_REVIEW.md), [offline review](function-atlas-review.html) and [review JSON](function-atlas-review.json) record the current acceptance questions separately. English is the maintained entry language; original evidence retains its recorded language.
 
+## Current review
+
+The [0.4.6 field handback](function-atlas.html#workflow=lese-field-handback) adds a route through the existing field, template and Lese bindings. The [follow-up](test-results/field-rule-handback/README.md) keeps both failed positioning observations, compares the release and records the narrower scope of each passing check. The original release inventory and historical scores remain intact.
+
+The [29 December recalibration](reports/function-network-calibration-2026-12-29.md) pins 0.4.5 source and keeps later working-tree observations separate. Open the [offline review](function-atlas-review.html) and search for a binding such as `b968`. Follow the comparison back to the exact architecture, function and implementation. The original atlas links back to all gates for that function.
+
+The [workflow index](function-atlas-review.html#survey) groups named gaps by function. Open a group to see the affected routes. Separate lists identify missing gap assessments and functions outside any recorded workflow. A gap on one route stays open to review even when the same function works on another route.
+
+Use **Show evidence outside gates and releases** to find observations without either kind of link. Clear the filter to return to all gates and observations. An observation can preserve a failure even after a later attempt succeeds.
+
 ## Three records with different meanings
 
 | Record | Question it answers | What it does not imply |
@@ -21,6 +31,10 @@ An absent tuple means no reviewed relationship was recorded. Explicit zero is an
 Each registered relation keeps four cells and its original reasons. A source file, test definition, executed report, installed-app acceptance and standalone game each prove their own scope. Source inclusion is recorded independently in `sourceMembership`; it does not increase an old delivery score. An unlisted feature is not classified by that membership record.
 
 Dependency edges point from prerequisite to consumer. Existing `requires` and `planned` edges express semantic prerequisites or intended integration, not imports or runtime call order. Workflow steps index business paths. Missing `gaps` means no recorded gap review; an explicit empty list means no additional gap was registered in that review. Neither means completion.
+
+Review schema 2 adds a sparse `verifications` list. Each entry names a gate, a dated regression observation, explicit binding IDs, a verification level and a reason. The comparison reads its historical value from the matching coordinate. The reviewed level describes only the named path and version. A new run needs a new observation. A later source refresh never expands a prior result.
+
+The reviewer can record an isolated test (2), integration check (3) or observed workflow (4) with a passing regression gate and a shared report. Current installed-target acceptance requires its own evidence. An omitted binding remains unassessed in this review. Older schema 1 reviews remain readable.
 
 ## Context and evidence
 
@@ -51,7 +65,7 @@ A gate names its exact context, related function/workflow IDs, acceptance condit
 
 A passed gate requires passed observations for every requested evidence class, settled permission and passed prerequisites. Open and failed gates become eligible next tasks only after those prerequisites are passed and the permission decision is settled. Blocked, unreviewed and not-applicable gates are not recommended automatically. Eligibility is a planning decision; actual execution still uses current host grants, revisions, review/apply, lock and recovery contracts.
 
-The [extended playtest](PROJECT_PLAYTEST.md) has its own working-tree function and a workflow that joins assembly review, build, execution and the current-task query. Its 30-minute evidence belongs to the Linux source-editor context. Standalone games and installed Studio have separate gates.
+The [extended playtest](PROJECT_PLAYTEST.md) has a source-release function and a workflow that joins assembly review, build, execution and the current-task query. Its 30-minute evidence belongs to the Linux source-editor context. Standalone games and installed Studio have separate gates.
 
 Passing every registered gate would still not establish overall completion. This review intentionally names a bounded set of mainline acceptance questions; omitted controls, contexts, transitions and failure cases remain unreviewed. [Status](STATUS.md), [Roadmap](ROADMAP.md) and the [0.5.0 exit gates](MILESTONE_0.5.0.md) retain their respective product and sequencing authority.
 
@@ -61,11 +75,20 @@ The repository owns its detailed functional facts. The Space [Development Tensor
 
 Local `crossProjectEdges` distinguish strong dependencies for a declared path, soft dependencies with alternatives, and research collaboration. Unknown producer/consumer revisions remain null. Candidate Nuis/native and other workload interfaces are not approved APIs or delivered integrations. The local schema is a Viento review format, not a frozen team-wide interchange contract.
 
-GUI, CLI and Lese have separate evidence scopes even when they share a domain rule. The default 32 World operations, [nine working-tree task reads](LESELANG_CONTROL.md#host-task-read-scope), four progress reads, two [object action reads](OBJECT_ACTIONS.md), four [menu operations](LESELANG_CONTROL.md#menu-edit-scope) and 32 [film operations](LESELANG_CONTROL.md#film-episode-scope) live in separate registries. [Local discovery checks](test-results/object-actions/README.md) establish output and revision agreement only. Task dispatch, artifact acceptance and native Studio delivery require their own evidence.
+GUI, CLI and Lese have separate evidence scopes even when they share a domain rule. The [checked declarations](test-results/function-atlas-recalibration-0.4.5/runs.json) cover 32 World operations, [11 host-task reads](LESELANG_CONTROL.md#host-task-read-scope), [six progress reads](LESELANG_CONTROL.md#game-progress-read-scope), two [object action reads](OBJECT_ACTIONS.md), nine [menu operations](LESELANG_CONTROL.md#menu-edit-scope), 32 [film operations](LESELANG_CONTROL.md#film-episode-scope), 22 [film motion operations](LESELANG_CONTROL.md#film-motion-scope) and four preview-task reads. Operations overlap between scopes. The [control guide](LESELANG_CONTROL.md) describes the grants and remaining limits. Task dispatch, artifact acceptance and native Studio delivery require their own evidence.
 
 The [Shorts workflow](test-results/film-shorts/README.md) tracks one episode through native creation, authoring, saved reads, edit handoff, external MP4 review and archive recovery. The working-tree observation covers a synthetic candidate. The [timeline check](test-results/film-timeline/README.md) follows two cuts through frame edits, source seeking, projected cues, Lese inspection and archive recovery. The [playback check](test-results/film-playback/README.md) covers continuous playback and samples the Web Audio signal on both versions. Hardware output latency, rendering and production master approval remain open.
 
 ## Maintain the records
+
+To inspect a source release, pass its full local commit ID. The audit reads the atlas from that commit, checks `VERSION` and verifies each distinct implementation file against the recorded SHA-256. The output includes the sorted file-list digest, source function IDs and any working-tree labels in that release. The `--check` form also compares the baseline membership and its pinned atlas with the local Git objects. Both commands are read-only.
+
+```sh
+node scripts/function-atlas-release.mjs 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942
+node scripts/function-atlas-release.mjs --check
+```
+
+For a new reviewed release, save that command's output as `docs/test-results/function-atlas-recalibration-<version>/release.json`. Pin the inventory and the original committed `docs/function-atlas.json` in the same source inspection. The release regression compares the saved inventory, source membership and committed implementation bytes. Keep older receipts and observations intact.
 
 Edit the relationship catalogue only when its relations, evidence or scores actually change. Preserve historical observations and regenerate the original views:
 

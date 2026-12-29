@@ -31,7 +31,10 @@ export function createFieldEditor({ document, element, changed, assistant, templ
   const panel = make('section', 'doc-field-rule');
   panel.hidden = true;
   element.replaceChildren(toolbar, panel, hint, list, empty);
-  const values = () => rows.map(row => row.input.value);
+  // A textarea displays CR and CRLF as LF, including line breaks decoded
+  // from JSON/YAML escapes. Keep the scalar behind its original display.
+  const fieldValue = row => row.input.value === row.initial ? row.field.value : row.input.value;
+  const values = () => rows.map(fieldValue);
   const modified = row => row.input.value !== row.baseline;
   function filter() {
     const query = search.value.trim().toLocaleLowerCase();
@@ -109,7 +112,9 @@ export function createFieldEditor({ document, element, changed, assistant, templ
       const reset = make('button', 'doc-btn doc-btn-ghost doc-field-reset'); reset.type = 'button';
       const error = make('span', 'doc-field-error'); error.id = `docFieldError-${index}`; error.setAttribute('aria-live', 'polite');
       cell.appendChild(input); cell.appendChild(reset); cell.appendChild(error); node.appendChild(label); node.appendChild(cell); group.table.appendChild(node);
-      const row = { field, node, input, kind, reset, error, baseline: field.value, last: input.value }; rows.push(row); group.rows.push(row);
+      const initial = input.value;
+      const row = { field, node, input, kind, reset, error, initial, baseline: initial, last: initial };
+      rows.push(row); group.rows.push(row);
       let preedit = false;
       const update = event => {
         if (row.last === input.value) return false;
@@ -139,7 +144,7 @@ export function createFieldEditor({ document, element, changed, assistant, templ
   function capture({ passive = false } = {}) {
     if (busy || !model || !validate(!passive)) return null;
     const start = revision, before = values();
-    const current = () => !busy && revision === start && rows.every((row, i) => row.input.value === before[i]);
+    const current = () => !busy && revision === start && rows.every((row, i) => fieldValue(row) === before[i]);
     function adopt({ changes, candidate }) {
       if (!current()) return false;
       const edits = changes.filter(({ index, value }) => value !== before[index]);
@@ -200,7 +205,11 @@ export function createFieldEditor({ document, element, changed, assistant, templ
     if (busy || !undo) return;
     if (undo.some(({ index, after }) => rows[index].input.value !== after)) { forgetUndo(); return; }
     const indices = undo.map(item => item.index);
-    for (const { index, before } of undo) rows[index].last = rows[index].input.value = before;
+    for (const { index, before } of undo) {
+      const row = rows[index];
+      row.input.value = before;
+      row.last = row.input.value;
+    }
     revision++;
     rule?.changed();
     forgetUndo();

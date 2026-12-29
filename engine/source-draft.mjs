@@ -1,18 +1,29 @@
+import { joinSourceParts } from './source-text.mjs';
+
 const normalizeNewlines = (text) => text.replace(/\r\n|\r/g, '\n');
 
 // Textarea values always use LF. Keep the source's untouched lines byte-exact.
 function serializeSourceDraft(source, value, preferredNewline) {
+  const display = normalizeNewlines(value);
+  const newline = source.match(/\r\n|\r|\n/)?.[0] || preferredNewline || '\n';
+  if (newline === '\n' && !source.includes('\r')) return display;
+  if (display === normalizeNewlines(source)) return source;
   const original = source.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter(Boolean) || [];
-  const edited = normalizeNewlines(value).match(/[^\n]*(?:\n|$)/g)?.filter(Boolean) || [];
+  const edited = display.match(/[^\n]*(?:\n|$)/g)?.filter(Boolean) || [];
+  if (original.length === edited.length) {
+    return joinSourceParts(edited.map((line, i) => normalizeNewlines(original[i]) === line
+      ? original[i] : line.replace(/\n$/, newline)));
+  }
   let start = 0;
   while (start < original.length && start < edited.length && normalizeNewlines(original[start]) === edited[start]) start += 1;
   let end = 0;
   while (end < original.length - start && end < edited.length - start
     && normalizeNewlines(original[original.length - 1 - end]) === edited[edited.length - 1 - end]) end += 1;
-  const newline = source.match(/\r\n|\r|\n/)?.[0] || preferredNewline || '\n';
-  return original.slice(0, start).join('')
-    + edited.slice(start, edited.length - end).join('').replace(/\n/g, newline)
-    + original.slice(original.length - end).join('');
+  return joinSourceParts([
+    original.slice(0, start).join(''),
+    edited.slice(start, edited.length - end).join('').replace(/\n/g, newline),
+    original.slice(original.length - end).join(''),
+  ]);
 }
 
 function blockType(text) {
@@ -67,11 +78,14 @@ function createBlockDraft(source = '') {
 }
 
 function serializeBlockDraft(draft, values = draft.blocks.map((block) => block.value)) {
-  return draft.blocks.map((block, index) => {
+  const parts = [];
+  draft.blocks.forEach((block, index) => {
     const value = values[index] ?? block.value;
-    const content = value === block.value ? block.original : normalizeNewlines(value).replace(/\n/g, draft.newline);
-    return block.prefix + content + block.ending;
-  }).join('') + draft.trailing;
+    const content = value === block.value ? block.original : serializeSourceDraft(block.original, value, draft.newline);
+    parts.push(block.prefix, content, block.ending);
+  });
+  parts.push(draft.trailing);
+  return joinSourceParts(parts);
 }
 
 export { createBlockDraft, serializeBlockDraft, serializeSourceDraft };

@@ -12,7 +12,7 @@ This window uses the [shared source workspace](SOURCE_WORKSPACE.md). The Godot a
 
 1. Close any open Studio editor. In the desktop **Library**, choose **Open Godot project** and select the project's `project.godot` file.
 2. If the host has no configured editor, select a trusted **Godot 4 editor executable** outside the project. Cancel the executable picker to browse only. A launcher can set [VIENTO_GODOT_BIN](GODOT_TOOLCHAIN.md) in advance.
-3. Review the main scene, inspect **Project settings** and filter **Project files** by name, path or kind. Choose **Find** or press **Ctrl+F** to search the open file. Press **Enter** or **Shift+Enter** to move between matching lines.
+3. Review the main scene, inspect **Project settings** and filter **Project files** by name, path or kind. Choose **Find** or press **Ctrl+F** to search the open file. Press **Enter** or **Shift+Enter** to move between individual occurrences, including repeats on a line.
 4. Choose **Run project**. Confirm the name, entry scene and short snapshot ID. Choose **Trust and run** only for a project you trust. Import can execute editor plugins before the game window opens.
 5. Watch **Output** and **Problems**. Studio follows the first linked error, even when a game stays open after a runtime error. Choosing another file or output tab takes priority. Select any linked problem to show its source line. **F8** and **Shift+F8** cycle through linked problems, skipping entries without a location. The Lese task reader follows the selected problem index.
 6. Close the game window to finish, or choose **Stop preview** to cancel. To run another project, close the preview editor and return to the Library.
@@ -25,7 +25,7 @@ The desktop Library can come to the front while a preview is active. The current
 
 ## Repair a problem and rerun
 
-1. Choose **Edit source** or double-click a displayed line. When a game is still active, choose **Stop and edit**. Studio waits for cleanup and opens the selected location if it is still current. The editor selects the target line, including indentation.
+1. Choose **Edit source** or double-click a displayed line. When a game is still active, choose **Stop and edit**. Studio waits for cleanup and opens the selected location if it is still current. The editor selects the target line, including indentation. After a successful **Find**, **Edit source** selects only the match.
 2. Edit the text. Use **Tab** and **Shift+Tab** to change indentation, **Ctrl+F** to find text in the draft and **Esc** to return to the match. The footer shows the caret location and file format. During input method composition the editor uses native text and waits for the candidate to be committed before enabling review. You can also ask [Lese for a one-line draft](LESELANG_CONTROL.md#suggest-a-godot-source-change).
 3. Press **Ctrl+S** or choose **Review save** for the active draft. Compare the path, affected lines, format and two versions. Arrow controls cycle between separate groups of changed lines when line counts align. Insertions and deletions can show a single range spanning unchanged lines. **Back to editor** keeps the draft.
 4. Choose **Save changes** to save this file. Other drafts stay open on the new snapshot. **Save and run** is available when the review covers all unsaved files and a Godot executable is configured. It also confirms the displayed project, entry scene and proposed snapshot for a new run. Studio follows the next linked error. A failed run leaves your saved edits in place.
@@ -51,7 +51,7 @@ Each file you edit gets a tab. A dot marks unsaved work. The file list, history,
 ### Protect your draft
 
 - **Cancel editing** and the tab close button affect just that tab. Refreshing lists all unsaved files before clearing the workspace. Desktop close checks background drafts and pending operations. A browser may show a leave warning. Unsaved tabs live in memory and a page reload discards them.
-- If another editor changed the project, use **Compare with disk** and inspect each affected file. A label identifies externally changed files. The comparison starts with the first overlapping change when it can align the lines. **Keep draft against this version** updates the comparison baseline for all unsaved tabs. Include any external changes you want to keep manually before confirming another save. To accept the external version, discard the relevant draft and refresh when other edits are safe.
+- If another editor changed the project, use **Compare with disk** and inspect each affected file. The comparison prioritizes outstanding differences. **Keep draft against this version** rechecks the snapshot and updates the baseline without saving or running the project. If the disk changed again, compare again. Tabs marked **Matches disk** can stay open without another write. Merge wanted external changes before confirming another save. See [conflicts and recovery](SOURCE_WORKSPACE.md#conflicts-and-recovery).
 - If the save reply is lost, Studio asks for its receipt once. Use **Verify saved result** if the outcome remains uncertain. Studio never resends the save or launches the game on a recovered reply. If the session ended, reopen the file and compare before saving again.
 - With a missing or invalid entry scene, repair the entry externally before opening the project. A proposed change to `project.godot` or a scene UID must still resolve the configured main scene. Godot checks script syntax and behavior on import and execution.
 
@@ -127,7 +127,7 @@ A changed input, replaced file identity or different project snapshot requires a
 
 A batch stages replacements and backups beside their targets. Each rename is atomic. External programs can observe intermediate states. While publishing, Studio keeps a per-project recovery record in `$XDG_STATE_HOME/io.viento.studio/godot-edits` (by default `~/.local/state/io.viento.studio/godot-edits`). This private directory must be outside the project. Source bodies stay in the project. Keep the same project location and user state directory until the operation finishes.
 
-If a write fails, Studio rolls back the published files under the same lock. An interruption can leave a pending record. Reopen the project, choose **Review interrupted save**, inspect the file list and choose **Restore files**. The equivalent CLI flow uses a fresh recovery digest.
+If a write fails, Studio rolls back the published files under the same lock. An interruption can leave a pending record. In a writable project window, choose **Review interrupted save**, inspect the file list and choose **Restore files**. If the reply is lost, inspect the record again and [compare any unsaved drafts](SOURCE_WORKSPACE.md#conflicts-and-recovery). The equivalent CLI flow uses a fresh recovery digest.
 
 ```sh
 npm run --silent godot:preview -- --command inspect-recovery --project "$PROJECT"

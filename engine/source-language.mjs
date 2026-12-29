@@ -4,7 +4,7 @@
 import { exact } from './source-contract.mjs';
 import { sourceError, SOURCE_LIMITS } from './source-limits.mjs';
 import { createSourceLineIndex } from './source-position.mjs';
-import { checkSourceText, displaySource, sourceFormat } from './source-text.mjs';
+import { checkSourceText, displaySource, joinSourceParts, sourceFormat } from './source-text.mjs';
 
 export const LANGUAGE_LIMITS = Object.freeze({ documents: 256, bytes: 8 * SOURCE_LIMITS.sourceBytes,
   items: 256, label: 512, edits: 4096, timeoutMs: 15000 });
@@ -97,7 +97,8 @@ export function formatLanguageDocument(original, edits) {
   if (!Array.isArray(edits) || edits.length > LANGUAGE_LIMITS.edits) throw invalidLanguageResult();
   const text = displaySource(original), { bom, first } = sourceFormat(original);
   const { position } = languageCoordinates(text);
-  let output = original.slice(0, Number(bom)), cursor = 0, raw = Number(bom), size = 0, previous = -1;
+  const parts = [original.slice(0, Number(bom))];
+  let cursor = 0, raw = Number(bom), size = 0, previous = -1;
   const advance = target => {
     while (cursor < target) {
       if (original[raw] === '\r' && original[raw + 1] === '\n') raw++;
@@ -115,11 +116,12 @@ export function formatLanguageDocument(original, edits) {
     previous = start;
     const from = raw;
     advance(start);
-    output += original.slice(from, raw);
+    parts.push(original.slice(from, raw));
     const replaced = raw;
     advance(end);
     const normalized = insert.replace(/\r\n?/g, '\n');
-    output += normalized === text.slice(start, end) ? original.slice(replaced, raw) : normalized.replace(/\n/g, first);
+    parts.push(normalized === text.slice(start, end) ? original.slice(replaced, raw) : normalized.replace(/\n/g, first));
   }
-  return checkSourceText(output + original.slice(raw));
+  parts.push(original.slice(raw));
+  return checkSourceText(joinSourceParts(parts));
 }

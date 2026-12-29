@@ -41,6 +41,39 @@ test('fields, blocks and source share a lossless draft; saving twice retains onl
   await h.runtime.saveCurrentDoc(); assert.equal(h.writes[1].content, expected.replace('150', '200')); assert.equal(h.writes[1].expectedVersion, '2');
 });
 
+for (const [extension, text] of [
+  ['json', '\uFEFF{ "name": "旅人", "body": "朝\\r\\n昼\\r夜\\n🌙" }\r\n'],
+  ['yaml', '\uFEFFname: "旅人"\r\nbody: "朝\\r\\n昼\\r夜\\n🌙" # keep  \r\n'],
+]) test(extension + ' escaped line breaks survive Fields, batch undo, row reset and a neighboring save', async () => {
+  const h = await setup({ readDocSource: async () => ({ content: text, version: '1' }) }, 'design-data/story.' + extension);
+  await h.runtime.enterFieldEditMode();
+  const [name, body] = h.fields();
+  const reset = h.element('docFieldEditor').querySelectorAll('.doc-field-reset')[1];
+  assert.equal(body.value, '朝\n昼\n夜\n🌙');
+  assert.equal(h.runtime.getCurrentEditContent(), text);
+  assert.equal(h.runtime.captureEditorDraft(), null);
+  assert.ok(reset.disabled);
+  const selection = h.runtime.editorModulePorts().leselang.workload.capture().select([1]);
+  assert.deepEqual(selection.original, ['朝\r\n昼\r夜\n🌙']);
+  await selection.inspect();
+  const preview = await selection.preview(['临时正文']);
+  assert.equal(selection.adopt(['临时正文']), true);
+  assert.equal(h.runtime.getCurrentEditContent(), preview.candidate);
+  h.element('docFieldRevert').click();
+  assert.equal(h.runtime.getCurrentEditContent(), text);
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  name.value = '同伴'; name.dispatch('input');
+  body.value = '试写'; body.dispatch('input'); reset.click();
+  const expected = text.replace('旅人', '同伴');
+  assert.equal(h.runtime.getCurrentEditContent(), expected);
+  assert.equal(h.writes.length, 0);
+  await h.runtime.saveCurrentDoc();
+  assert.deepEqual(h.writes.map(write => write.content), [expected]);
+  assert.equal(h.state.editHasUnsavedChanges, false);
+  h.runtime.setEditInputMode('source');
+  assert.equal(h.runtime.getCurrentEditContent(), expected);
+});
+
 test('invalid numeric input stays editable, blocks saving and is focused without losing other field changes', async () => {
   const h = await setup(); await h.runtime.enterFieldEditMode();
   h.fields()[0].value = '-'; h.fields()[0].dispatch('input');

@@ -1,0 +1,46 @@
+{
+  "version": "0.4.6",
+  "host": "Linux x86_64",
+  "scope": "Native archive helper and opt-in Rust test on four synthetic project copies. This checks byte preservation and restoration, without a Library picker, a large personal work, a game build or a play session.",
+  "test": "workspace::tests::full_project_migration_roundtrip",
+  "testBinarySha256": "b3731aba1a10c93275b1cce0924789d707e78781ba1ac0c272ae716fb36c9483",
+  "archiveHelperSha256": "4ae47d0838f5703e86e73eca2a7b3f140f5bdd21d05c3ac784c219162b78a962",
+  "runs": [
+    {
+      "archive": "docs/test-results/portable-author-games/Full from blank Crystal Courtyard.viento.zip",
+      "sha256": "8fc0cc4fb75e898ff74e308e7bca6c3c47be3c67e0a4dd16e9844da9282928f2",
+      "files": 85,
+      "unpackedBytes": 108524,
+      "roundTripArchiveBytes": 86766,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/portable-author-games/Sky Crossing - Second Chance.viento.zip",
+      "sha256": "0c1c66e77029c36ce2069ce9bd9e15ff1a91f17bcab586f8111b3fdb776b029c",
+      "files": 49,
+      "unpackedBytes": 52804,
+      "roundTripArchiveBytes": 41019,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/field-rule-handback/Harbor-Light.viento.zip",
+      "sha256": "5bc849403998d38364ef773aaae5eef5f0376831c4a2a26d6d07091a4088e4e3",
+      "files": 12,
+      "unpackedBytes": 4312,
+      "roundTripArchiveBytes": 5718,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    },
+    {
+      "archive": "docs/test-results/field-rule-handback/Harbor-Light-Revision.viento.zip",
+      "sha256": "44f92d02c4c0fc494d96097389560ab9edefd233c55379f6826615b9712e645a",
+      "files": 12,
+      "unpackedBytes": 4486,
+      "roundTripArchiveBytes": 5859,
+      "matchesEveryArchivedPayload": true,
+      "outcome": "passed"
+    }
+  ]
+}

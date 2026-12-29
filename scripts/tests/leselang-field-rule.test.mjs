@@ -298,9 +298,14 @@ test('field identity, invalid drafts and the per-binding run limit are checked b
   assert.deepEqual(visited, []);
   invalid = false;
   for (let i = 0; i < FIELD_RULE_LIMIT; i++) {
-    assert.ok(rule.check());
-    await phase('review');
+    if (i === FIELD_RULE_LIMIT - 1) {
+      assert.ok(rule.pause());
+      assert.ok(rule.resume(['f1']));
+    } else assert.ok(rule.check());
+    assert.equal((await phase('review')).runs, i + 1);
   }
+  assert.equal(rule.pause(), false);
+  assert.equal(rule.resume(), false);
   rule.changed();
   assert.equal(rule.snapshot().phase, 'limit');
   assert.equal(visited.length, FIELD_RULE_LIMIT);
@@ -351,4 +356,136 @@ test('a timed-out worker cannot publish, even when a newer edit is queued and ca
   assert.equal(rule.check(), false);
   assert.equal(rule.snapshot(), expired);
   assert.deepEqual(visited, []);
+});
+
+const rewrite = 'fn main(f1: string, f2: string, f3: string) = studio.workload.fill('
+  + 'f1: "New outline", f2: "New title", f3: concat(left: f2, right: " · next"))';
+
+test('pause and hand back to the same local program with an author-owned outline and title', native, async t => {
+  const f = await propertyFixture(t, { ports }), d = desk();
+  const { rule, phase, edit } = link(t, d, { binding: { ...d.binding, source: rewrite }, control: f.service.run });
+  rule.check();
+  const first = await phase('review');
+  assert.equal(first.values[1], 'New title');
+  assert.equal(rule.pause(), true);
+  assert.equal(rule.pause(), false);
+  assert.equal(rule.check(), false);
+  assert.equal(await rule.take(first.id), false);
+  edit(1, '雨中');
+  edit(3, 'Separate author note');
+  await next();
+  assert.equal(rule.snapshot().phase, 'paused');
+  assert.equal(rule.snapshot().runs, 1);
+  for (const invalid of [['f4'], ['f2', 'f2'], ['f1', 'f2', 'f3'], [0], 'f1']) {
+    assert.throws(() => rule.resume(invalid));
+    assert.equal(rule.snapshot().phase, 'paused');
+  }
+  const saved = ['f2', 'f1'];
+  assert.ok(rule.resume(saved));
+  saved.pop();
+  assert.equal(rule.resume(), false);
+  const result = await phase('review');
+  assert.deepEqual(result.preserved, ['f1', 'f2']);
+  assert.deepEqual(result.values, ['', '雨中', '雨中 · next']);
+  assert.equal(await rule.take(first.id), false);
+  assert.ok(await rule.take(result.id));
+  assert.deepEqual(d.values, ['', '雨中', '雨中 · next', 'Separate author note']);
+  assert.equal(d.adopted[0], original.replace('晨雾', '雨中').replace('"label":""', '"label":"雨中 · next"')
+    .replace('untouched', 'Separate author note'));
+  edit(1, 'New direction');
+  assert.deepEqual((await phase('review')).values, ['', 'New direction', 'New direction · next']);
+  assert.ok(rule.pause());
+  edit(1, '手', true);
+  assert.ok(rule.resume([]));
+  assert.equal(rule.snapshot().phase, 'composing');
+  assert.equal(rule.check(), false);
+  edit(1, '手稿');
+  assert.deepEqual((await phase('review')).values, ['New outline', 'New title', '手稿 · next']);
+  assert.equal(rule.snapshot().runs, 4);
+  assert.deepEqual(f.calls, []);
+  assert.equal(await f.read(), f.original);
+});
+
+test('a paused readback cannot apply, and handback drains it before checking the latest revision once', async t => {
+  const d = desk(), entered = deferred(), release = deferred();
+  const { rule, phase, edit, visited } = link(t, d);
+  rule.check();
+  const review = await phase('review');
+  d.read = async signal => { entered.resolve(signal); await release.promise; return true; };
+  const pending = rule.take(review.id);
+  const signal = await entered.promise;
+  assert.ok(rule.pause());
+  assert.ok(signal.aborted);
+  edit(0, 'Handwritten');
+  assert.ok(rule.resume(['f1']));
+  assert.equal(rule.check(), false);
+  assert.equal(visited.length, 1);
+  release.resolve();
+  assert.equal(await pending, false);
+  const fresh = await phase('review');
+  assert.deepEqual(d.adopted, []);
+  assert.equal(visited.length, 2);
+  assert.equal(visited[1].f1, 'Handwritten');
+  assert.equal(fresh.values[0], 'Handwritten');
+  assert.ok(await rule.take(fresh.id));
+});
+
+test('handback never restores a withdrawn grant, stale source, stopped visit or uncertain receipt', async t => {
+  for (const loss of ['permission', 'source', 'stop', 'unknown']) {
+    const d = desk(), { rule, phase, edit, visited } = link(t, d);
+    rule.check();
+    const review = await phase('review');
+    if (loss === 'unknown') {
+      d.lostReceipt = true;
+      assert.equal(await rule.take(review.id), false);
+      assert.equal(rule.pause(), false);
+    } else {
+      assert.ok(rule.pause());
+      edit(1, 'Mine');
+      if (loss === 'permission') d.current = false;
+      if (loss === 'source') d.readable = false;
+      if (loss === 'stop') rule.stop();
+    }
+    assert.equal(rule.resume(['f2']), loss === 'source');
+    if (loss === 'source') assert.equal((await phase('failed')).code, 'leselang_workload_source_changed');
+    d.current = d.readable = true;
+    assert.equal(rule.resume(), false);
+    assert.equal(rule.check(), false);
+    assert.equal(await rule.take(review.id), false);
+    assert.equal(visited.length, 1);
+    assert.equal(d.adopted.length, loss === 'unknown' ? 1 : 0);
+  }
+});
+
+test('a protected field still needs a valid VM result and cannot be substituted in final readback', async () => {
+  const d = desk(), workload = d.capture([0, 1, 2]);
+  const options = { workload, preserve: ['f1'], allowDraft: true, localInputs: true,
+    control: c => c.step === 'inspect'
+      ? { scope: c.scope, status: 'ready', localInputs: true, operations: workloadOperations(c.kinds, true) }
+      : { ...verified, action: 'fill', values: ['', 'New title', 'Other'] } };
+  assert.throws(() => workloadInspection({ ...options, localInputs: false }), code('leselang_workload_forbidden'));
+  const visit = workloadInspection(options);
+  await assert.rejects(visit.check(rewrite, {}), code('leselang_draft_unverified'));
+  await assert.rejects(visit.refresh(undefined, { values: ['Changed', 'New title', 'Other'] }), code('leselang_workload_selection'));
+  assert.equal(workload.adopt(['Changed', 'New title', 'Other']), false);
+});
+
+test('local CLI replay preserves the selected inputs without sharing them on a model card', native, async t => {
+  const f = await propertyFixture(t);
+  useCliWorker(t);
+  const doc = path.join(f.root, 'draft.json'), file = path.join(f.root, 'story.lese');
+  await fs.writeFile(doc, original);
+  await fs.writeFile(file, rewrite);
+  const args = ['workload', '--draft', doc, '--fields', '2,0,1', '--allow-draft', '--goal', 'Continue'];
+  await assert.rejects(runLeselang([...args, '--preserve', 'f2', '--card']), /Usage:/);
+  args.push('--local-inputs', '--preserve', 'f2,f1');
+  const card = await runLeselang([...args, '--card']);
+  assert.doesNotMatch(JSON.stringify(card), /晨雾|untouched/);
+  args.push('--expected-revision', card.revision, '--reply', file);
+  const { result } = await runLeselang(args);
+  assert.deepEqual(result.preserved, ['f1', 'f2']);
+  assert.deepEqual(result.values, ['', '晨雾', '晨雾 · next']);
+  assert.equal(await fs.readFile(doc, 'utf8'), original);
+  await fs.writeFile(doc, original.replace('晨雾', '雨中'));
+  await assert.rejects(runLeselang(args), code('leselang_handoff_stale'));
 });

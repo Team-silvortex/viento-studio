@@ -2,7 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { changeRegion, sourceFormat } from '../../engine/source-text.mjs';
+import { changeRegion, sourceReviewFormat } from '../../engine/source-text.mjs';
 import { WORKSPACE_LIMITS, exact } from '../../engine/source-contract.mjs';
 import { SOURCE_LIMITS, sourceError } from '../../engine/source-limits.mjs';
 
@@ -121,8 +121,7 @@ export async function workspaceCommand(profile, argv, { signal, onReady } = {}) 
         for (const { path, index } of plan.files) {
           const { content: before } = await host.source({ index, snapshotId: summary.snapshotId }, { signal });
           const { content } = edits.find(change => change.index === index);
-          changes.push({ path, ...changeRegion(before, content), originalFormat: sourceFormat(before).label,
-            candidateFormat: sourceFormat(content).label });
+          changes.push({ path, ...changeRegion(before, content), ...sourceReviewFormat(before, content) });
         }
         return { ...plan, changes };
       }
@@ -137,8 +136,7 @@ export async function workspaceCommand(profile, argv, { signal, onReady } = {}) 
       const select = { snapshotId: summary.snapshotId, index };
       const { content: before } = await host.source(select);
       const { editId, reviewId: _, ...plan } = await host.reviewEdit({ ...select, reviewId, content }, { signal });
-      if (values.command === 'review-edit') return { ...plan, changes: changeRegion(before, content),
-        originalFormat: sourceFormat(before).label, candidateFormat: sourceFormat(content).label };
+      if (values.command === 'review-edit') return { ...plan, changes: changeRegion(before, content), ...sourceReviewFormat(before, content) };
       signal?.throwIfAborted();
       const result = await host.applyEdit({ editId, digest: values['expected-edit'] });
       return { ...result.lastEdit, snapshotId: result.snapshotId, previousSnapshotId: summary.snapshotId };

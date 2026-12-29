@@ -44,6 +44,63 @@ test('search, state and context intersect, and reset restores the full recorded 
   h.choose('search', 'Bevy is not accepted'); assert.equal(h.cards().length, 0); h.el('reset').click(); assert.equal(h.cards().length, 8); assert.equal(h.el('context-detail').children.length, 0);
 });
 
+test('search exposes evidence outside gates and deep links reveal its original dated details', async () => {
+  const values = input();
+  values.review.observations.push({ ...values.review.observations[0], id: 'ungated', context: 'empty', scope: 'Standalone evidence',
+    refs: [{ path: 'docs/isolated-run.json', sha256: 'b'.repeat(64) }] });
+  const h = await fixture(values);
+  h.choose('search', 'isolated-run.json');
+  assert.equal(h.cards().length, 0);
+  assert.equal(h.el('evidence-panel').open, true);
+  assert.equal(h.el('observations').children.length, 1);
+  h.choose('state', 'passed');
+  assert.equal(h.el('evidence-panel').hidden, true);
+  h.runtime.window.location = { hash: '#observation-ungated' };
+  h.runtime.window.dispatch('hashchange');
+  const entry = h.el('observation-ungated');
+  assert.equal(h.el('state').value, '');
+  assert.equal(h.el('context').value, 'empty');
+  assert.equal(h.document.activeElement, entry);
+  assert.equal(entry.open, true);
+  entry.dispatch('toggle'); entry.dispatch('toggle');
+  assert.equal(entry.children.length, 2);
+  assert.match(entry.textContent, /Standalone evidence/);
+  assert.equal(entry.querySelector('a').href, '../docs/isolated-run.json');
+  h.el('show-independent').click();
+  assert.equal(h.el('state').value, 'independent');
+  assert.equal(h.el('search').value, '');
+  assert.equal(h.el('observations').children.length, 1);
+  assert.equal(h.el('observations').children[0].id, 'observation-ungated');
+  assert.equal(h.el('show-independent').hidden, true);
+  h.el('reset').click();
+  assert.equal(h.el('observations').children.length, 2);
+});
+
+test('a scoped comparison opens the original binding, and exact feature lookup distinguishes source membership', async () => {
+  const values = input();
+  values.atlas.bindings = [{ id: 'b123', architecture: 'a', function: 'scene', implementation: 'i' }];
+  values.atlas.cells = [{ coordinates: ['a', 'scene', 'i', 'verification'], value: 3 }];
+  values.review.verifications = [{ gate: 'pilot', observation: 'historical', bindings: ['b123'], level: 4, reason: 'Scoped browser run' }];
+  values.atlas.axes.function.push({ id: 'sc', label: 'Another function' });
+  values.atlas.workflows.push({ id: 'gap1', label: 'One', gaps: ['sc'] }, { id: 'gap2', label: 'Two', gaps: ['sc'] });
+  values.review.sourceMembership[0].functions.push('sc');
+  const h = await fixture(values);
+  h.choose('search', 'b123');
+  assert.deepEqual(h.cards().map(item => item.dataset.gate), ['pilot']);
+  const result = h.cards()[0].querySelectorAll('a').find(item => item.href.includes('&binding='));
+  assert.equal(result.href, 'function-atlas.html#feature=scene&binding=b123');
+  assert.match(result.textContent, /3 → 4/);
+  h.runtime.window.location = { hash: '#feature-sc' }; h.runtime.window.dispatch('hashchange');
+  assert.equal(h.cards().length, 0);
+  assert.match(h.el('context-detail').textContent, /Another function.*0\.3\.5/);
+  h.runtime.window.location.hash = '#survey'; h.runtime.window.dispatch('hashchange');
+  assert.equal(h.el('survey').open, true);
+  assert.match(h.el('survey').textContent, /Gap review missing · 1/);
+  assert.match(h.el('survey').textContent, /sc · 2/);
+  assert.ok(h.el('survey').querySelectorAll('a').some(node => node.href === 'function-atlas.html#workflow=gap2'));
+  assert.ok(h.el('survey').querySelectorAll('a').some(node => node.href === 'function-atlas.html#workflow=author'));
+});
+
 test('evidence preserves original provenance, unknown revisions and source membership as independent facts', async () => {
   const values = input(), before = structuredClone(values), h = await fixture(values);
   assert.deepEqual(values, before); assert.equal(values.atlas.cells[0].value, 2);

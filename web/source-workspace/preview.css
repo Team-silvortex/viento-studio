@@ -72,7 +72,8 @@ pre, code { font-family: var(--mono); }
 #code { width: max-content; min-width: 100%; padding: 12px 0; line-height: 1.7; font-size: 13px; font-variant-ligatures: none; tab-size: 4; }
 .row { display: block; min-height: 1.7em; padding-right: 25px; }
 .row::before { content: attr(data-line); user-select: none; display: inline-block; width: 4.6em; text-align: right; color: #6f89a7; border-right: 1px solid #1f3044; padding-right: 1em; margin-right: 1.3em; }
-.row.focus { background: #223951; box-shadow: inset 3px 0 var(--accent); }
+#code > .focus { background: #223951; }
+.row.focus { box-shadow: inset 3px 0 var(--accent); }
 .row.focus::before { color: var(--accent); }
 .comment { color: #8da4bb; }
 .string { color: #a0dcb8; }

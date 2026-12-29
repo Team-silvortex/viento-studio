@@ -87,13 +87,27 @@ export function workloadInput(goal, fields) {
   return JSON.stringify({ goal: leselangText(goal, DRAFT_LIMITS.goalBytes, { nonempty: true }), fields: slots(fields) });
 }
 
+// Preservation belongs to the local author. It can only narrow a previously
+// granted selection, never change its ordering or the program's arguments.
+export function preservedWorkloadSlots(fields, input) {
+  if (input === undefined || Array.isArray(input) && input.length === 0 && Reflect.ownKeys(input).length === 1) return Object.freeze([]);
+  const names = list(input, name => {
+    if (!fields.some(field => field.slot === name)) throw invalid();
+    return name;
+  });
+  if (names.length >= fields.length || new Set(names).size !== names.length) throw invalid();
+  return Object.freeze(fields.map(field => field.slot).filter(name => names.includes(name)));
+}
+
 // The same checks serve a first answer, CLI replay and subsequent local edits.
 // This part of the visit has no model, conversation, or permission to publish.
-export function workloadInspection({ workload, allowDraft, control, localInputs = false }) {
+export function workloadInspection({ workload, allowDraft, control, localInputs = false, preserve }) {
   if (allowDraft !== true) throw denied();
   if (![control, workload?.inspect, workload?.preview, workload?.current].every(fn => typeof fn === 'function')) invalidLeselangRecord();
   const kinds = Object.freeze(slots(workload.fields).map(field => field.kind));
   if (typeof localInputs !== 'boolean') invalidLeselangRecord();
+  if (preserve !== undefined && !localInputs) throw denied();
+  const preserved = preservedWorkloadSlots(workload.fields, preserve);
   const args = localInputs ? localArguments(kinds, workload.original) : undefined;
   const inputs = localInputs ? { localInputs: true } : {};
   const scope = WORKLOAD_SCOPE;
@@ -117,14 +131,19 @@ export function workloadInspection({ workload, allowDraft, control, localInputs 
       return Object.freeze({ phase: 'keep', source, note });
     }
     if (info.action !== 'fill' || Object.hasOwn(info, 'note')) throw invalid();
-    const values = list(info.values, (value, index) => scalar(kinds[index], value));
+    // Validate every VM output before projecting the permitted edits. The
+    // document parser and final readback must both see the projected draft.
+    const values = list(info.values, (value, index) => {
+      const checked = scalar(kinds[index], value);
+      return preserved.includes(slot(index)) ? args[slot(index)] : checked;
+    });
     if (values.length !== kinds.length) throw invalid();
-    await workload.preview(values, signal);
-    return Object.freeze({ phase: 'review', source, values });
+    await workload.preview(values, signal, preserved);
+    return Object.freeze({ phase: 'review', source, values, ...(preserved.length ? { preserved } : {}) });
   }
   async function refresh(signal, result) {
     await inspect(signal);
-    await workload.preview(result.values, signal);
+    await workload.preview(result.values, signal, preserved);
     return result.values;
   }
   return Object.freeze({ inspect, check, refresh });

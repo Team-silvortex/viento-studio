@@ -95,6 +95,43 @@ test('IME: candidate numbers and held keys cannot choose a destructive conflict 
   assert.deepEqual(choices, ['2']);
 });
 
+test('tab shortcuts and keys in a foreground dialog cannot discard or overwrite a conflicted draft', async () => {
+  let reads = 0;
+  const h = await keyboardHarness({
+    writeDoc: async () => { throw Object.assign(new Error('conflict'), {
+      status: 409, payload: { error: 'document was modified by another client', currentVersion: '2' },
+    }); },
+    readDocSource: async () => { reads++; return { content: 'external', version: '2' }; },
+  });
+  const draft = h.runtime.captureEditorDraft();
+  const saving = h.runtime.saveCurrentDoc();
+  await flushDialogs();
+  const dialog = h.element('docSaveConflictDialog');
+  assert.equal(dialog.classList.contains('is-hidden'), false);
+  const press = options => {
+    const event = key(h.source, { ctrlKey: false, key: '1', ...options });
+    h.runtime.handleWindowKeydown(event);
+    return event.defaultPrevented;
+  };
+  for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'shiftKey']) {
+    for (const digit of ['1', '2', '3']) assert.equal(press({ key: digit, [modifier]: true }), false);
+  }
+  h.runtime.document.querySelector = () => ({ open: true });
+  assert.equal(press({}), false);
+  assert.equal(press({ key: 'Escape' }), false);
+  h.runtime.document.querySelector = () => null;
+  assert.equal(press({ key: '3' }), true);
+  await flushDialogs();
+  assert.ok(dialog.classList.contains('doc-conflict-force'));
+  assert.equal(press({ key: '3', metaKey: true }), false);
+  assert.equal(press({ key: 'Escape' }), true);
+  await saving;
+  assert.equal(reads, 0);
+  assert.deepEqual(h.runtime.captureEditorDraft(), draft);
+  assert.equal(h.state.isSaving, false);
+  assert.ok(dialog.classList.contains('is-hidden'));
+});
+
 test('IME: search keeps the committed query until composition finishes and resumes a cancelled pending search', async () => {
   const timers = new Map(), rendered = []; let timer = 0;
   const h = await keyboardHarness({ setTimeout: callback => { timers.set(++timer, callback); return timer; }, clearTimeout: id => timers.delete(id) });

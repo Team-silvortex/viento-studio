@@ -6,13 +6,13 @@ The field table edits existing values in the same draft used by source and secti
 
 ## Fill selected fields with the assistant
 
-In Studio 0.4.5, open **Fields → Fill with assistant** in an editable document. Choose up to eight scalar fields by group or name. Compare **Draft** and **Suggestion** before accepting. Existing edits outside the batch stay in place. **Undo last fill** restores changed rows until you edit one of them, accept another batch, save or leave Fields. The normal **Save** control publishes the document.
+In Studio 0.4.6, open **Fields → Fill with assistant** in an editable document. Choose up to eight scalar fields by group or name. Compare **Draft** and **Suggestion** before accepting. Existing edits outside the batch stay in place. **Undo last fill** restores changed rows until you edit one of them, accept another batch, save or leave Fields. The normal **Save** control publishes the document.
 
 The [template guide](LESE_HARNESS.md#fill-a-template-with-lese) includes a local rule that joins two fields without sending their values to a model. The [outline, character and film check](test-results/lese-harness/workload.md) shows the same controls on three templates. Use the ordinary editor for media, long text and individual corrections.
 
 ### Live preview
 
-In Studio 0.4.5, select **Start live preview** after checking a rule with local inputs. The marked rows supply the rule's arguments. Edit a value, then choose **Review changes** to see the affected rows. **Use in field draft** makes an undoable edit. A rule can also display a reason for keeping the current values. In that case there is nothing to accept.
+In Studio 0.4.6, select **Start live preview** after checking a rule with local inputs. The marked rows supply the rule's arguments. Edit a value, then choose **Review changes** to see the affected rows. **Use in field draft** makes an undoable edit. A rule can also display a reason for keeping the current values. In that case there is nothing to accept.
 
 The rule runs locally until you stop it, save or leave Fields. A new edit retires the previous suggestion. A conflict with an external editor leaves both copies alone. Compare the files before starting over. Try the [three-field example](LESE_HARNESS.md#keep-a-rule-live-while-editing).
 
@@ -53,11 +53,13 @@ Prose allowlists still protect dialogue from being guessed as properties. Add/de
 
 Only changed value ranges are rewritten; untouched text, names, spaces, comments, BOM and line endings remain exact. Large integers avoid floating-point conversion. Changed YAML multiline strings use escaped quoted values while preserving adjacent field boundaries. Anchors, aliases, custom tags, nulls and empty collections remain in source with a source-mode explanation. Invalid numbers or malformed/over-limit structures keep the draft and prevent field saving.
 
+**Source 0.4.6.** A JSON or YAML string can contain escaped `\r\n` or `\r` characters. Fields displays them as line breaks. Opening the table, restoring the row, undoing a fill or saving a different field keeps the original escapes. Use **Source** to change the escape spelling directly.
+
 ## Media and conflicts
 
 On desktop/browser, insert a media marker at a text-field caret, or replace an existing media object's `src` with a same-kind stable reference. Android preserves archive bytes/references but has no asset picker/access/playback integration.
 
-Save uses the ordinary revision conflict checks. A conflict retains the draft; resolve it instead of repeatedly forcing Save. Index-refresh failure is distinguished from source-write failure. Android additionally keeps workspace-isolated recovery drafts; desktop closing still requires save or explicit discard.
+Save uses the [ordinary conflict controls](PROJECT_WORKFLOW.md#6-save-and-inspect-the-result). Review the version before overwriting. Index-refresh failure is distinguished from source-write failure. Android additionally keeps workspace-isolated recovery drafts; desktop closing still requires save or explicit discard.
 
 See [Engine](../engine/README.md), [Testing](TESTING.md) and the original [field implementation report](FIELD_EDITING_b.4.3.md) for earlier scoped evidence.
 

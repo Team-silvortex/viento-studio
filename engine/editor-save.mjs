@@ -21,7 +21,7 @@ function writeError(payload) {
 }
 
 // Only a recognized conflict may lead to a second write. A cancelled dialog,
-// lost response, failed force or stale session always ends this dispatch.
+// lost response, second conflict or stale session always ends this dispatch.
 export async function dispatchEditorSave(command, { write, isCurrent, resolveConflict }) {
   if (!command || !isCurrent()) return { kind: 'stale' };
   let request = command;
@@ -34,14 +34,17 @@ export async function dispatchEditorSave(command, { write, isCurrent, resolveCon
       const code = writeError(error?.payload);
       const rawStatus = error?.status ?? error?.statusCode;
       const status = Number(rawStatus) || Number(String(rawStatus).match(/\b\d{3}\b/)?.[0]) || 0;
-      if (request.isCreate || request.force || status !== 409 || code !== API_ERRORS.conflict
-        || !normalizeDocumentVersion(error?.payload?.currentVersion)) {
-        return { kind: 'failed', error, status, code };
+      const reviewed = request !== command;
+      const currentVersion = normalizeDocumentVersion(error?.payload?.currentVersion);
+      if (reviewed || request.isCreate || request.force || status !== 409 || code !== API_ERRORS.conflict || !currentVersion) {
+        return { kind: 'failed', error, status, code, reviewed };
       }
-      const action = await resolveConflict(error.payload, isCurrent);
+      const action = await resolveConflict(Object.freeze({ ...error.payload, currentVersion }), isCurrent);
       if (action !== 'force') return { kind: 'resolved', action };
       if (!isCurrent()) return { kind: 'stale' };
-      request = Object.freeze({ ...command, force: true });
+      // Approval covers only the version shown in the dialog. Keep the
+      // original draft lock intact and let storage reject any later edit.
+      request = Object.freeze({ ...command, expectedVersion: currentVersion });
       continue;
     }
     const version = normalizeDocumentVersion(reply?.version);

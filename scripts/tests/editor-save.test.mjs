@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { prepareEditorSave, dispatchEditorSave } from '../../engine/editor-save.mjs';
-import { API_ERRORS } from '../../engine/document-contract.mjs';
+import { API_ERRORS, API_REQUEST_KEYS } from '../../engine/document-contract.mjs';
+import { createDocumentStore } from '../../engine/document-store.mjs';
 import { editorBaseline } from '../../engine/editor-session.mjs';
+import { createNodeDocumentStorage } from '../adapters/node-document-storage.mjs';
+import { documentContentVersion } from '../lib/doc-file-store.mjs';
+import { bindEditorEvents } from '../../web/modules/app-editor-events.js';
+import { dialogHarness } from './dialog-harness.mjs';
 import { editorHarness, deferred } from './editor-harness.mjs';
 
 const path = 'documents/test.md', content = '\uFEFF# 修改\r\n正文  \r\n';
@@ -23,7 +31,7 @@ test('existing commands bind source and revision while creation binds the chosen
   assert.deepEqual(create, { isCreate: true, pathValue: path, content, documentType: 'script' });
 });
 
-test('a force decision preserves the original request, and even a second conflict ends the command', async () => {
+test('an overwrite changes only the expected revision, and a second conflict ends the command', async () => {
   const writes = [];
   let reviews = 0;
   const result = await dispatchEditorSave(prepareEditorSave(draft, path), {
@@ -32,7 +40,76 @@ test('a force decision preserves the original request, and even a second conflic
   });
   assert.equal(result.kind, 'failed');
   assert.equal(reviews, 1);
-  assert.deepEqual(writes, [false, true].map(force => ({ pathValue: path, content, expectedVersion: '1', force })));
+  assert.deepEqual(writes, ['1', '2'].map(expectedVersion => ({ pathValue: path, content, expectedVersion, force: false })));
+});
+
+test('overwrite approval is for the displayed revision only, even if another editor saves during confirmation', async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), 'viento-editor-conflict-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const file = join(root, 'draft.md'), original = '\uFEFF# 初稿\r\n正文  \r\n';
+  const reviewed = original.replace('初稿', '外部一'), newer = original.replace('初稿', '外部二');
+  await fs.writeFile(file, original);
+  const requests = [], published = [], dialogs = [];
+  const store = createDocumentStore({
+    editablePrefixes: ['design-data/'], onWrite: path => published.push(path),
+    storage: createNodeDocumentStorage({ root, resolvePath: async relativePath =>
+      ({ relativePath, absolutePath: file, exists: true }) }),
+  });
+  const ui = await dialogHarness('app-doc-service', {
+    API_REQUEST_KEYS,
+    async fetchJsonApiRequest(_url, { body }) {
+      const request = JSON.parse(body);
+      requests.push(request);
+      try { return { payload: await store.writeDoc(request) }; }
+      catch (error) { throw Object.assign(error, { payload: { ...error.payload, errorCode: error.errorCode } }); }
+    },
+  });
+  ui.document.addEventListener = (...args) => ui.document.body.addEventListener(...args);
+  const h = await editorHarness({ document: ui.document, window: ui.runtime.window, writeDoc: ui.runtime.writeDoc,
+    readDocSource: ({ pathValue }) => store.getDocByPath(pathValue) });
+  h.bindPage({ bindEditorEvents });
+  let rebuilds = 0;
+  h.runtime.rebuildIndexForDoc = async () => { rebuilds++; };
+  await h.runtime.enterEditMode();
+  const source = ui.element('docSourceEditor');
+  source.value = content;
+  source.dispatch('input');
+  const before = h.runtime.captureEditorDraft();
+  assert.equal(before.content, content);
+  await fs.writeFile(file, reviewed);
+  const ask = h.runtime.openSaveConflictDialog;
+  h.runtime.openSaveConflictDialog = async (payload, options) => {
+    dialogs.push([payload.currentVersion, options?.mode || 'default']);
+    const decision = ask(payload, options);
+    assert.ok(ui.element('docSaveConflictDialogMessage').textContent.includes(payload.currentVersion.slice(7, 15)));
+    if (dialogs.length === 2) await fs.writeFile(file, newer);
+    ui.element('docSaveConflictForceBtn').click();
+    return decision;
+  };
+  await h.runtime.saveCurrentDoc();
+  assert.equal(await fs.readFile(file, 'utf8'), newer);
+  assert.deepEqual(published, []);
+  assert.equal(rebuilds, 0);
+  assert.deepEqual(h.runtime.captureEditorDraft(), before);
+  assert.equal(h.state.activeEditSourceVersion, documentContentVersion(original));
+  assert.equal(h.state.isSaving, false);
+  assert.equal(source.readOnly, false);
+  assert.equal(ui.element('docSaveBtn').disabled, false);
+  assert.match(ui.element('docEditStatus').textContent, /文件再次更改.*草稿已保留/);
+  assert.equal(requests.length, 2);
+  assert.equal(dialogs.length, 2);
+  // The author can explicitly review and approve the now-current version.
+  await h.runtime.saveCurrentDoc();
+  assert.deepEqual(dialogs, [reviewed, newer].flatMap(text =>
+    ['default', 'force'].map(mode => [documentContentVersion(text), mode])));
+  assert.deepEqual(requests.map(r => r[API_REQUEST_KEYS.expectedVersion]),
+    [original, reviewed, original, newer].map(documentContentVersion));
+  assert.ok(requests.every(r => !r.force && r.content === content && r.path === h.doc.sourcePath));
+  assert.deepEqual(published, [h.doc.sourcePath]);
+  assert.equal(rebuilds, 1);
+  assert.equal(h.runtime.captureEditorDraft(), null);
+  assert.equal(h.state.activeEditSourceVersion, documentContentVersion(content));
+  assert.equal(await fs.readFile(file, 'utf8'), content);
 });
 
 test('lost or inconsistent receipts keep the old revision and cannot trigger a preview rebuild', async () => {

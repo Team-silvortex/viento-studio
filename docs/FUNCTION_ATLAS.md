@@ -1,8 +1,12 @@
 # 当前功能图谱：架构、功能、实现与成熟度
 
-核对日期：**2026-12-28**。源码版本 **0.4.5**；审查基线为提交 `97f22454b2c718c03935b8d709480d71bffecd5f`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
+核对日期：**2026-12-29**。源码版本 **0.4.6**；审查基线为提交 `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`，各项交付状态见下文。范围为本仓库已识别的能力与明确规划，不是全部未来功能的穷举，也不是运行时逐函数调用图。各项实测范围与执行条件见对应证据；源码验证不等于新安装包或设备验收。
 
 [离线交互图谱](function-atlas.html) · [稀疏张量 JSON](function-atlas.json) · [依赖图 Mermaid](function-atlas.mmd) · [二维功能对接表](FUNCTION_MAPPING_2D.md) · [架构边界](ARCHITECTURE.md) · [当前平台](STATUS.md) · [旧 b.4.3 功能网络](FUNCTION_NETWORK.md)
+
+[分场景复核与下一项验收](function-atlas-review.html) · [验证等级对照表](FUNCTION_ATLAS_REVIEW.md)
+
+下表保留历次评分及理由。查看最新实测时，请在复核页搜索实现关系编号，例如 `b968`。源码归属、工作树测试和安装验收分别登记。
 
 ## 模型与缺省语义
 
@@ -25,9 +29,9 @@
 | 已审查实现关系 | 1073 |
 | 显式评分单元 | 4292 |
 | 语义依赖边 | 799 |
-| 工作流切片 | 246 |
+| 工作流切片 | 251 |
 | 旧链路已映射 | 50 |
-| 引用并校验指纹的文件 | 4451 |
+| 引用并校验指纹的文件 | 4472 |
 
 ## 评分锚点
 
@@ -94,7 +98,8 @@
 5. **Keep source transfer and standalone Linux delivery distinct**：A generated Godot project still needs development tools\. The separate Linux release ZIP has a pinned runtime and licensed CJK font\. 验收：Repeat both exports and clean recipient launches from the installed Studio candidate\. Keep the source-only and Bevy paths scoped separately\. 涉及 [项目级多场景组装、启动入口与统一工程交付](#build.project_assembly)、[项目内运行时场景切换与逐访问观察](#runtime.project_scene_switching)、[项目会话共享标量状态与历史写入来源](#runtime.project_shared_state)、[已核对生成工程的可移植交付包](#backend.project_delivery)、[Deliver a standalone Linux game](#build.standalone_distribution)。
 6. **补真实交付与目标平台证据**：Rust布局、来源/实例/分组、单源草稿预览及坐标回写已纳入0\.0\.7源码并保留专题证据；对应Tauri安装产物与目标WebView仍需实测。 验收：对对应实际安装包重跑Linux关键流程及Android设备范围；Windows/macOS单独验收。 涉及 [源码、桌面与移动资源交付](#delivery.packaging)、[Android 无 Node 编辑宿主](#host.android-editing)、[Rust布局草稿、原子批次与撤销历史](#core.history_migration)、[布局草稿、多选与显式事务保存](#scene.layout_draft)、[Rust布局检查、保存与未知结果工作流](#core.save_state_migration)、[Scene2D v2 独立实例与定义复用](#scene.instances_v2)、[Scene2D v3 逻辑分组、共享大纲与后代选择](#scene.groups_v3)、[当前场景原文草稿的只读预览与精确定位](#scene.text_draft_preview)、[当前源码草稿的布局调整与精确回写](#scene.source_layout)。
 7. **在已有持久目录之上补删除审阅与缓存迁移**：跨服务工程登记、恢复与显式运行选择已接入，不再将它们写为未来任务；当前缺少手动移除／删除审阅、跨路径迁移及可见容量预算。 验收：只处理应用拥有且经审阅的派生产物；保留作者数据、外部修改、未知文件和旧会话报告，分别验收取消／恢复。 涉及 [后端工程持久列表、冻结选择与旧执行链对接](#backend.project_catalog)、[后端派生工程清单、只读核对与服务回收](#backend.project_management)。
-8. **把第一款参考初稿变成顺畅可复建的作者任务**：参考游戏、名称选择、绑定复制、同场景重启、暂停/恢复与键鼠运行菜单已有分项证据；从空白完整作者任务和跨编辑区交接仍待完成。 验收：在内置编辑器从空白完成第一款关卡，保存重开/换根后复现完整键鼠游戏；阶段出口单独验收，不以已有参考副本代替从空白任务。 涉及 [俯视收集参考游戏初稿与真实玩法交付](#workflow.topdown_collect)、[按动作／事件导航场景的内置作者链](#authoring.scene_navigation)、[失败页重试关卡与显式状态初始化](#authoring.scene_retry)、[独立场景创作流程、候选验收与宿主接口](#scene.authoring_workflow)、[原地重启当前场景与指定共享值复位](#authoring.scene_restart)、[项目暂停与按键释放后恢复](#authoring.project_pause)、[独立运行菜单与键鼠释放后执行](#authoring.project_menu)。
+8. **Repeat the two blank-project workflows in installed Studio**：The source editor has separate records for authoring, recovery, sustained play and two Linux exports\. The installed candidate still needs its own evidence\. 验收：Record installer identity and run both tasks in English, Japanese and Simplified Chinese\. Reopen, recover and relocate each project, then verify play and standalone delivery on that candidate\. 涉及 [俯视收集参考游戏初稿与真实玩法交付](#workflow.topdown_collect)、[按动作／事件导航场景的内置作者链](#authoring.scene_navigation)、[失败页重试关卡与显式状态初始化](#authoring.scene_retry)、[独立场景创作流程、候选验收与宿主接口](#scene.authoring_workflow)、[原地重启当前场景与指定共享值复位](#authoring.scene_restart)、[项目暂停与按键释放后恢复](#authoring.project_pause)、[独立运行菜单与键鼠释放后执行](#authoring.project_menu)。
+9. **Check the active field while the rule preview changes height**：One 390 px working-tree run moved the focused field by two pixels\. Three further runs met the original limit\. 验收：Repeat review → keep → review at 390 px and record each top offset, focus, visibility and caret\. Keep the one-pixel threshold and compare the same inputs on the pinned release\. 涉及 [Keep a Lese rule on a document type and reuse it across drafts](#studio.leselang_template_rules)、[字段表原位保真编辑](#authoring.field-edit)。
 
 ## 业务工作流
 
@@ -102,7 +107,7 @@
 
 | 路径 | 功能步骤 | 已登记缺口 | 适用边界 |
 | --- | --- | --- | --- |
-| [工程创建与日常创作](function-atlas.html#workflow=W01) | [作品库、起始模板与最近工程](#host.library) → [五类独立工程起始模板包](#project.starter-packs) → [工程自定义类型、解析规则与文档模板](#project.type-templates) → [源码／分段草稿、创建、保存与冲突](#authoring.document-edit) → [通用解析、静态索引与阅读](#authoring.parse-index) | 缺口尚未梳理 | 桌面与本机编辑；Android支持其中编辑/模板子集。 |
+| [工程创建与日常创作](function-atlas.html#workflow=W01) | [作品库、起始模板与最近工程](#host.library) → [五类独立工程起始模板包](#project.starter-packs) → [工程自定义类型、解析规则与文档模板](#project.type-templates) → [源码／分段草稿、创建、保存与冲突](#authoring.document-edit) → [通用解析、静态索引与阅读](#authoring.parse-index) | 缺口尚未梳理 | 桌面与本机编辑；Android支持其中编辑/模板子集。 Source 0\.4\.6\. Check a later external save during confirmation and compare the reopened source after edits in Source, Blocks and Fields\. |
 | [字段与语义变更](function-atlas.html#workflow=W02) | [字段表原位保真编辑](#authoring.field-edit) → [World／Object／Resource 观察投影与查询](#world.query) → [单对象单属性语义修改](#world.property-set) → [批量属性提交、读取屏障与崩溃恢复](#world.changeset) → [通用解析、静态索引与阅读](#authoring.parse-index) | 缺口尚未梳理 | 当前批次只改既有对象属性；不是通用混合事务。 |
 | [身份、关系和资源](function-atlas.html#workflow=W03) | [新对象正文与登记共同创建](#world.object-create) → [引用／共享归属关系追加](#world.relation-add) → [为对象追加已登记素材用途](#world.resource-bind) → [World／Object／Resource 观察投影与查询](#world.query) | 缺口尚未梳理 | 各命令独立提交；不要把该顺序解释成一个原子批次。 |
 | [一个OC的多用途投影](function-atlas.html#workflow=W04) | [新对象正文与登记共同创建](#world.object-create) → [同一 OC 的子模板及多份用途投影创建／编辑](#projection.authoring) → [Scene2D v2 独立实例与定义复用](#scene.instances_v2) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) | 缺口尚未梳理 | 投影是独立作者定义；已纳入源码交付的v2允许同一投影的多个实例，v1保留原限制与显式升级。 |
@@ -348,6 +353,11 @@
 | [Choose a template → run a Lese program on selected slots → review → edit or undo → save and reopen](function-atlas.html#workflow=lese-template-draft) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One ordinary document\. A model choice can be replaced with local replay\. The worker checks the program\. Only the field editor can take the batch and the author controls saving\. |
 | [Verify a local rule → follow draft edits → keep or suggest → author takeover → save and reopen](function-atlas.html#workflow=lese-live-field-rule) | [Discuss a creative goal and review one selected field in the assistant](#studio.leselang_assistant) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [Preview a local Lese rule as the author edits](#studio.leselang_field_rule) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One open document and one in-memory rule\. Only a fresh accepted batch can reach the ordinary field editor\. The CLI stops at a verified result\. |
 | [Save a rule on a type → map another layout → rehearse locally → review in Fields → save and reopen](function-atlas.html#workflow=lese-template-rules) | [工程自定义类型、解析规则与文档模板](#project.type-templates) → [Keep a Lese rule on a document type and reuse it across drafts](#studio.leselang_template_rules) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | One opt-in rule on a current draft\. A reusable definition carries source and typed selectors\. Each activation needs fresh permission\. CLI and sample previews stop at a checked result\. |
+| [Change interface language → retain the active field draft → read translated feedback](function-atlas.html#workflow=language-draft-continuity) | [源码／分段草稿、创建、保存与冲突](#authoring.document-edit) → [中英日界面切换及草稿保留](#authoring.languages) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | English, Japanese and Simplified Chinese in the local editor\. Authored labels and values keep their spelling\. Native IME behavior and device fonts require platform checks\. |
+| [Identify the workspace → check its registry → rebind the external asset store → verify identities](function-atlas.html#workflow=workspace-asset-rebinding) | [程序/工程/本机数据隔离](#storage.application-isolation) → [工程核验、外置素材绑定和旧登记迁移](#storage.workspace-maintenance) → [通用解析、静态索引与阅读](#authoring.parse-index) | 本次未登记额外缺口（不表示完成） | Explicitly selected local workspace, external media and registry checks\. Rebinding leaves originals in place\. Full archive transfer and Android storage have separate contracts\. |
+| [Open a local workspace → inspect saved content → check edit and read-only behavior](function-atlas.html#workflow=editor-read-only-service) | [程序/工程/本机数据隔离](#storage.application-isolation) → [本机编辑/只读服务与能力边界](#host.local-service) → [源码／分段草稿、创建、保存与冲突](#authoring.document-edit) | 本次未登记额外缺口（不表示完成） | Local document service and read-only preview on Linux\. The service tests use disposable fixtures\. Installed desktop startup, external tools and device sessions have their own checks\. |
+| [Create a flat Scene2D → edit inherited values → reopen, build and check the result](function-atlas.html#workflow=scene-v1-preservation) | [同一 OC 的子模板及多份用途投影创建／编辑](#projection.authoring) → [Scene2D v1 创建与来源保真的编辑](#scene.authoring_v1) → [冻结输入、可移植计划与能力检查](#build.snapshot_plan) | 本次未登记额外缺口（不表示完成） | Explicit v1 actor declarations, layout, media references and overrides in the source workflow\. The case preserves absent fields and does not require conversion to the newer instance or group formats\. |
+| [Pause a field preview → keep handwritten fields → return the rest → adopt, undo and reopen](function-atlas.html#workflow=lese-field-handback) | [Keep a Lese rule on a document type and reuse it across drafts](#studio.leselang_template_rules) → [Fill selected template fields with a reusable Lese program](#studio.leselang_workload) → [Preview a local Lese rule as the author edits](#studio.leselang_field_rule) → [字段表原位保真编辑](#authoring.field-edit) | 本次未登记额外缺口（不表示完成） | Source 0\.4\.6\. A named template or a manually verified rule follows one open draft\. Resume checks current local inputs, preserving chosen values\. Adoption and saving remain separate author decisions\. CLI replay stops at review\. No cross-document delegation\. |
 
 ## 功能与实现切片
 
@@ -389,7 +399,7 @@
 | 交互与渲染 | **Mounted source tools**；Bind the five text tools to one live textarea and expose refresh, diagnostic and location actions\. | 4 / 4 / 4 / 3 | [docs/test-results/editor-host-boundaries/README\.md](../docs/test-results/editor-host-boundaries/README.md)、[docs/RELEASE\_0\.4\.3\.md](../docs/RELEASE_0.4.3.md)、[docs/test-results/release-0\.4\.3/source-membership\.json](../docs/test-results/release-0.4.3/source-membership.json) |
 | 交互与渲染 | **Scene source tool assembly**；Bind each source host to its tool-specific capabilities, directory queries and the editor draft ports\. | 4 / 4 / 4 / 3 | [docs/test-results/scene-service-boundaries/README\.md](../docs/test-results/scene-service-boundaries/README.md)、[docs/RELEASE\_0\.4\.3\.md](../docs/RELEASE_0.4.3.md)、[docs/test-results/release-0\.4\.3/source-membership\.json](../docs/test-results/release-0.4.3/source-membership.json) |
 
-平台：桌面／本机浏览器；具体界面与安装验收分开、Android编辑子集；媒体/World另列。边界：保存与重建分离；冲突及失败保留草稿；Android 私有存储与恢复草稿已接入，桌面草稿不跨重启持久；当前已登记场景的原文草稿可只读预览并按hash定位，具体范围见scene.text_draft_preview；不扩展普通文档保存或多文件草稿事务。。
+平台：桌面／本机浏览器；具体界面与安装验收分开、Android编辑子集；媒体/World另列。边界：保存与重建分离；冲突及失败保留草稿；Android 私有存储与恢复草稿已接入，桌面草稿不跨重启持久；当前已登记场景的原文草稿可只读预览并按hash定位，具体范围见scene.text_draft_preview；不扩展普通文档保存或多文件草稿事务。；Source 0.4.6. Overwrite requires a second confirmation for the displayed revision. A second conflict leaves the draft and its original lock intact.。
 
 下一步：桌面持久草稿／永久撤销历史；从界面抽离统一草稿状态机。
 
@@ -406,7 +416,7 @@
 | 可移植 JS 语义 | **fields\.mjs / field-changes\.mjs**；共享JS契约/领域规划；纯规则与源范围编辑仍在这一层。 | 4 / 4 / 3 / 3 | [docs/test-results/field-editing-2026-09-24/results\.json](../docs/test-results/field-editing-2026-09-24/results.json)、[docs/test-results/workflow-b\.4\.5/results\.json](../docs/test-results/workflow-b.4.5/results.json)、[docs/test-results/release-0\.0\.7/results\.json](../docs/test-results/release-0.0.7/results.json) |
 | 本机服务与适配 | **document-field-draft\.mjs**；本机服务编排及宿主适配；领域计算与持久化按对应模块分工。 | 4 / 4 / 3 / 3 | [docs/test-results/field-editing-2026-09-24/results\.json](../docs/test-results/field-editing-2026-09-24/results.json)、[docs/test-results/workflow-b\.4\.5/results\.json](../docs/test-results/workflow-b.4.5/results.json)、[docs/test-results/release-0\.0\.7/results\.json](../docs/test-results/release-0.0.7/results.json) |
 
-平台：桌面／本机浏览器；具体界面与安装验收分开、Android编辑子集；媒体/World另列。边界：仅编辑可映射的已有标量；保留 BOM/CRLF/注释/未改字节；JSON/YAML 层级编辑、锚点等回源码模式。
+平台：桌面／本机浏览器；具体界面与安装验收分开、Android编辑子集；媒体/World另列。边界：仅编辑可映射的已有标量；保留 BOM/CRLF/注释/未改字节；JSON/YAML 层级编辑、锚点等回源码模式；Source 0.4.6. Fields preserves escaped CR and CRLF in unchanged JSON and YAML strings through reset and undo.。
 
 下一步：新增／删除字段及结构变更；字段语义下沉 Rust；Android 素材选择未接。
 
@@ -3873,7 +3883,7 @@
 
 平台：Node与浏览器纯语义，Linux HTTP编辑器Chrome156中英日390px、Godot4.7.2独立音频清理修订，Xvfb/Mesa llvmpipe软件OpenGL；0.2.10源码收录（开发实测为0.2.9工作树）。边界：独立64KiB作者v1，Scene2D1/2/3双向引用，0–32有序唯一UUID的label/bar、九点锚、整数像素几何与显式状态键；不自动升级场景或迁移旧作品。；纯view输入文档、viewport及最多64状态键值；缺失/0/false/空串分别处理，数值确定量化3位、最终256码点截断，数值条夹取显示；共享状态C0/DEL仅显示替换，不写状态或终止运行。；内置列表/字段及临时样本预览与作者持久化分离；完整候选审阅后显式保存，冲突保留草稿/重新读取重审，不确定结果只核对不重试创建。多行按CR/LF显示，字体/行距仅示意。；首次hud2d.create以日志v14发布HUD正文/登记/场景引用3份映像，冻结Scene与OC证据复核恢复；旧日志继续读取，Scene正文原字节不变；既有HUD只版本保护更新正文。；build从文档反推scene.hud2d，单场景/member/assembly并集、registered provider与actual producer分别校验，删flag不能降级忽略HUD；包从正文派生scene依赖，最终目标源和双向登记重新验证。；Godot项目专属CanvasLayer层与相机分离，每访问创建/离场释放，revision或viewport变化刷新，忽略鼠标/焦点；同步处理禁用process边界，保证旧smoke冻结同帧像素正确。无HUD文件/sourceMap/cap/version保持，源码fingerprint真实更新。；执行descriptor及HUD生成层0.45.0，运行协议不升级；相机v1/v2仍生成0.43/0.44内部层，HUD外层认证后才信任相机内层，拒绝篡改/孤儿/缺失/链接。；新增76项72通过4原生条件跳过，独立Godot4/4含15观察/4PNG/九锚/标准ZIP离线，Chrome105断言33源码/9三语截图；全app有2634来源守卫，旧5专题292文件/13020历史证据/83GD文本保留。未证明安装、硬GPU、Bevy、菜单输入/字体资源、持续运行、存档或独立发行。。
 
-下一步：按0.5.0两款参考小游戏补菜单输入、失败重开/暂停、跨启动存档、持续运行及干净环境独立发行；领域与渲染/宿主/后端独立替换为ns-nova。
+下一步：Check the HUD and licensed font at target display scales in both installed-candidate game exports. Verify each backend and host separately.
 
 <a id="authoring.scene_navigation"></a>
 ### 按动作／事件导航场景的内置作者链
@@ -3907,7 +3917,7 @@
 
 平台：Linux Node作者/构建服务与Chrome156，中英日390px、Godot4.7.2音频清理修订，Xvfb/Mesa软件GL和XTest合成窗口输入。边界：仅另一个真实组装成员，普通TXT参数action_name/target_scene_id/state_values_json；不把当前场景切换伪装为重启，不改旧导航源码或语义。；严格JSON0–16个标量键、原文4096UTF8字节，解码重复键/BOM/尾逗号/无效Unicode/null/容器拒绝；JS预检与实际Godot17例逐项比较。；独立viento_project_retry访问端口与原项目/动画端口身份并存；复制声明初始值，目标/竞争/容量/预算检查后共用pending_scene槽，接受时不改状态。；按声明键预留最坏变更额度，原访问后续写入还须保证覆盖后的64键/容量；队列按旧规则排空后，离场前一次合并到最新状态。目标行为/HUD看到完整覆盖，未列键保持。；实际变化的键按请求者冻结来源发连续state事件；结束/中止不执行覆盖，已预留额度不退；同值预留仍计入预算，业务修订与累计额度分别维护。；原访问的输入/事件/状态/媒体/重试接口随离场失效；目标节点/行为/HUD重新建立。场景局部计时归零，累计时间/访问/修订/事件/预算继续，不是全新会话或存档。；所有新Godot组装使用0.46.0最终重试层与project.scene-retry能力；原入口/设置/时钟设置分别保留认证，旧业务协议4/7/10/11和原85GD/text字节保持，仅新增一份GD。；真实Chrome保存/三语17来源、原生3/3与6合同场景/2窗口8访问8PNG、作者包恢复和标准ZIP离线各有独立证据；原窗口键盘为XTest合成事件。；不包含同场景即时重启、完整伤害/胜负规则、暂停/鼠标菜单、跨启动存档、30分钟运行、无引擎工具独立发行、Bevy重试或新安装验收。。
 
-下一步：用参考小游戏补实际收集/伤害/胜负规则，再接暂停/输入工作流与存档、持续运行和独立发行；原生实现传承请求、来源、完整候选和失效合同。
+下一步：Repeat checkpoint and retry flows from both installed author projects and verify the resumed state after relocation.
 
 <a id="workflow.topdown_collect"></a>
 ### 俯视收集参考游戏初稿与真实玩法交付
@@ -3922,9 +3932,9 @@
 | 执行后端 | **晶石庭院普通作者数据与独立Godot行为**；普通Godot行为消费既有项目端口与原生传感器，不扩展或修改生成器。 | 3 / 3 / 3 / 3 | [docs/test-results/topdown-collect/README\.md](../docs/test-results/topdown-collect/README.md)、[docs/test-results/topdown-collect/final-verification\.json](../docs/test-results/topdown-collect/final-verification.json)、[docs/test-results/topdown-collect/native-final/keyboard/protocol\.json](../docs/test-results/topdown-collect/native-final/keyboard/protocol.json) |
 | 验证与维护 | **参考游戏原窗口、作者编辑、迁移与源码分发回归**；实际键盘驱动物理玩法，浏览器和三种包各以独立入口验收。 | 3 / 3 / 3 / 3 | [docs/test-results/topdown-collect/README\.md](../docs/test-results/topdown-collect/README.md)、[docs/test-results/topdown-collect/final-verification\.json](../docs/test-results/topdown-collect/final-verification.json)、[docs/test-results/topdown-collect/native-final/keyboard/protocol\.json](../docs/test-results/topdown-collect/native-final/keyboard/protocol.json) |
 
-平台：Linux Node服务与Chrome156，中英日390px作者检查、Godot4.7.2音频清理修订；Xvfb/Mesa软件图形及XTest合成键盘。边界：一份独立合成作者工程，原设定与游戏投影分开；四个Scene2D与11个关卡实例，三个晶体复用定义并保留独立实例。；普通GDScript通过现有项目端口与原生触发区完成计分、伤害、门和胜负；不增加后端协议或运行时模板，不修补生成工程，不使用得分／通关测试键。；拾取隐藏并关闭触发监测，门隐藏并关闭碰撞，直到场景退出前保留实例；没有通用动态增删对象能力声明。；每次进入危险区扣一点生命，停留不重复；不同成员重试只复位score／health／door_open，局部去重状态随重建清空，其他会话与预算继续。；Published initial-gameplay and later composition reports retain their original execution dates and scopes. Source 0.3.3 includes the existing menu/pause/restart composition; it does not establish complete 0.3/0.5 milestone acceptance or a new installation.；两种作者包的独立库存／正常资源导入与换根重建保留原文、身份和素材；完整作者ZIP隔离解包验证不冒充所有宿主导入窗口。；本轮普通作者工程将开始／通关／失败页改为键鼠菜单，首项显式重试且保留原三个初始值，另可结束预览；关卡P暂停／恢复、暂停菜单继续／结束、R原地新尝试。关卡原11条玩法绑定保留，合计14条绑定／8份实际脚本，既有设定、素材和旧脚本原文保持。；本轮实际Chrome在临时作者副本完成菜单字段检查、取消、应用、普通保存与重开，24张截图和21组三语390px布局另行留证；真实Rust VM查询三个控制脚本并复用既有字段提案／明确单次应用修改暂停菜单标题，不代表新增Lese操作、所有玩法自动控制或WASM执行。；本轮Godot原窗口和标准生成工程ZIP离线各完成7次访问、15个阶段、137条项目事件、7条暂停帧和19张截图，实际键鼠覆盖开始、真实收集、P暂停／恢复、松键门禁、R原地重开、开门通关、失败重试与暂停结束；观察器只读，生成器与运行协议未改。；The later full-blank-topdown acceptance records a complete ordinary blank-template author task with fresh identities and imported assets, supported native Lese comparisons and real Godot gameplay from that exact saved closure. Its final report owns the precise author, engine and portability scope; earlier reference, one-collectible and preflight records retain their original boundaries. Finite sessions and English runtime text remain: pause-menu restart, cross-launch saves, thirty-minute play, font delivery, standalone games, Bevy gameplay parity and a current installed Studio candidate are separate unaccepted gates.。
+平台：Linux Node服务与Chrome156，中英日390px作者检查、Godot4.7.2音频清理修订；Xvfb/Mesa软件图形及XTest合成键盘。边界：一份独立合成作者工程，原设定与游戏投影分开；四个Scene2D与11个关卡实例，三个晶体复用定义并保留独立实例。；普通GDScript通过现有项目端口与原生触发区完成计分、伤害、门和胜负；不增加后端协议或运行时模板，不修补生成工程，不使用得分／通关测试键。；拾取隐藏并关闭触发监测，门隐藏并关闭碰撞，直到场景退出前保留实例；没有通用动态增删对象能力声明。；每次进入危险区扣一点生命，停留不重复；不同成员重试只复位score／health／door_open，局部去重状态随重建清空，其他会话与预算继续。；Published initial-gameplay and later composition reports retain their original execution dates and scopes. Source 0.3.3 includes the existing menu/pause/restart composition; it does not establish complete 0.3/0.5 milestone acceptance or a new installation.；两种作者包的独立库存／正常资源导入与换根重建保留原文、身份和素材；完整作者ZIP隔离解包验证不冒充所有宿主导入窗口。；本轮普通作者工程将开始／通关／失败页改为键鼠菜单，首项显式重试且保留原三个初始值，另可结束预览；关卡P暂停／恢复、暂停菜单继续／结束、R原地新尝试。关卡原11条玩法绑定保留，合计14条绑定／8份实际脚本，既有设定、素材和旧脚本原文保持。；本轮实际Chrome在临时作者副本完成菜单字段检查、取消、应用、普通保存与重开，24张截图和21组三语390px布局另行留证；真实Rust VM查询三个控制脚本并复用既有字段提案／明确单次应用修改暂停菜单标题，不代表新增Lese操作、所有玩法自动控制或WASM执行。；本轮Godot原窗口和标准生成工程ZIP离线各完成7次访问、15个阶段、137条项目事件、7条暂停帧和19张截图，实际键鼠覆盖开始、真实收集、P暂停／恢复、松键门禁、R原地重开、开门通关、失败重试与暂停结束；观察器只读，生成器与运行协议未改。；The later full-blank-topdown acceptance records a complete ordinary blank-template author task with fresh identities and imported assets, supported native Lese comparisons and real Godot gameplay from that exact saved closure. Its final report owns the precise author, engine and portability scope; earlier reference, one-collectible and preflight records retain their original boundaries. Finite sessions and English runtime text remain: pause-menu restart, cross-launch saves, thirty-minute play, font delivery, standalone games, Bevy gameplay parity and a current installed Studio candidate are separate unaccepted gates.；Later source-editor gates separately record the platformer, portable author archives, sustained play and two standalone Linux games. The earlier reference observation retains its limits. Installed Studio and Bevy gameplay require independent evidence.。
 
-下一步：Build on the accepted complete from-blank author task: establish separately versioned progress storage/recovery and bounded sustained execution, then author the platformer and prove standalone delivery and a current installed candidate. Retain source/host/backend/control contexts; this scoped development acceptance neither raises historical maturity scores nor completes 0.5.0.
+下一步：Repeat both game authoring and delivery tasks on the installed candidate. Check standalone save support independently of the hosted profile.
 
 <a id="behavior.parameter_references"></a>
 ### 按名称连接成员、实例与输入动作参数
@@ -3992,7 +4002,7 @@
 
 平台：Linux Node作者/构建服务与Chrome156，中英日390px、Godot4.7.2音频清理修订；Xvfb/Mesa软件GL和XTest键盘。边界：独立viento_project_restart.request_restart(values)端口，不填目标；普通导航和失败页retry端口继续拒绝自身。单成员组装允许，单独scene生成明确拒绝。；普通官方TXT与两String参数，显式补齐默认ui_accept及score0/health100，作者另填游戏值；不创建输入映射。参数助手四种完整换行/BOM表示，专用预检和能力推导只匹配原始官方正文。；只推导有效稳定UUID、唯一且实际绑定的精确来源；成员、组装、descriptor及生成后能力分别检查，删标记不能降级。自定义源码不被解释为官方模板。；最多16标量键/4096UTF8字节严格JSON；受理后预留每键一次状态额度并复制覆盖，共用切换槽；离场边界合并最新共享状态，未列键保留。拒绝不改状态/额度，结束/中止取消覆盖但不退预约。；同一有限会话增加访问，旧对象及所有访问端口撤销，物理/行为/相机/HUD/音轨/动画重新实例化；场景局部计时归零，总时间/身份/修订/预算继续，64访问等旧累计上限保持。；可信生成能力显式启用同场景reader；默认旧reader仍拒绝，观察可选project.sceneRestart严格true后自洽查询，退出间隙清除旧样本，旧访问帧拒绝。业务线协议4/7/10/11与作者/事务格式保持。；Godot0.47.0独立最外层认证新文件和成对settings，包住保留的0.46.0retry；旧86后端GD/text不改，标准生成ZIP离线重跑。Bevy和原生ns-nova未接。；真实UI在参考游戏一次性副本创建TXT/引用/绑定/两参数；原11绑定原字节保留。测试准备仅是原有输入映射/menu进度/音轨loop；原生窗口使用该UI保存100文件，不是完整从空白游戏。；不代表暂停/鼠标菜单、跨启动存档、30分钟运行、独立无引擎发行、硬件GPU、Bevy对等或新安装验收；开发验收时应用0.2.10；现纳入0.3.0源码，安装验收仍0.2.0。；The course starter uses the existing restart transaction for fall death. A per-binding request survives into the next visit and is consumed once. Checkpoint activation selects the configured spawn. This never saves a player slot.。
 
-下一步：在同场景重建的明确生命周期基础上接暂停/恢复与鼠标键盘菜单，继续从空白关卡作者任务；持续运行、存档和独立发行按0.4工作包推进。
+下一步：Recheck restart from play and pause in the installed candidate. Verify which state survives each action.
 
 <a id="authoring.project_pause"></a>
 ### 项目暂停与按键释放后恢复
@@ -4010,7 +4020,7 @@
 
 平台：Linux Node作者与Chrome三语390px、Godot4.7.2音频修订/Xvfb/Mesa软件GL/XTest键盘。边界：只匹配实际绑定的原始官方TXT，成员/组装/descriptor/生成能力独立准入；project.pause可选，无暂停工程保留原0.47生成字节。；三String参数为动作名、暂停文案和恢复等待文案；参数助手支持完整LF/CRLF与单BOM，专用预检和能力推导仍只匹配原始正文。同场景一个控制器，不自动创建输入映射。；Godot0.48独立暂停外层包住原0.47重启，玩法宿主PAUSABLE，独立内置ALWAYS子树只处理按键/焦点/文案，普通作者回调不获ALWAYS权限。；只在非物理回调、无刷新/切换/retry/事件和音频动画待队列安全点受理；拒绝不改变游戏状态/序号/预算。；同步停住物理、普通回调、动画、原生音轨与游戏时钟；恢复先等待焦点和全部已注册动作松开，焦点丢失暂停且恢复焦点不恢复游戏。；恢复保持同一访问、节点、状态和累计额度；墙钟超时/输出上限不中止，Escape/关闭/取消仍能结束，关闭时不先恢复玩法。；独立VIENTO_PROJECT_PAUSE旁路仅观察，不成为执行权限；严格校验访问/序号/冻结时钟，默认32保留窗口/最大128，观察失败保留最后已接受状态并标未完成。；真实UI创建普通TXT/引用/绑定/三参数，原12绑定字节保持；参考副本102文件与标准作者ZIP真实Rust恢复，原生原工程/标准构建ZIP离线分别验证。；业务协议4/7/10/11、作者/事务格式保持；Bevy/ns-nova未实现。仍未覆盖鼠标菜单、从空白完整游戏、跨启动存档、30分钟运行和独立无引擎发行。。
 
-下一步：接鼠标/键盘菜单与从空白关卡的完整作者任务，按0.3阶段门槛补齐；持续运行、存档、独立发行后续工作包。
+下一步：Check pause and resume across keyboard and pointer input in both installed-candidate workflows. Preserve input release checks.
 
 <a id="authoring.project_menu"></a>
 ### 独立运行菜单与键鼠释放后执行
@@ -4028,7 +4038,7 @@
 
 平台：Linux Node作者服务、Chrome156中英日390px、Godot4.7.2音频修订/Xvfb/Mesa软件GL/XTest键鼠。边界：只识别精确且实际绑定的官方普通TXT，成员/组装/descriptor/生成输出分别要求project.menu和project.pause；自定义源不推断，单独scene生成拒绝。；配置仅title/items_json/display_mode三String；每模式每场景一份，默认Exit。1–8项/8192UTF8字节，旧String4096UTF16单元保持，160标量标签、严格JSON/重复键/Unicode/精确命令字段校验。；中立values预算为ASCII键与标量载荷，最多16键/4096字节；文本不含C0/C1。通用Double语义保留，Godot会读成零的极小非零数显式拒绝；全零指数只规范解析副本，原作者JSON保持。；场景命令只允许scene/retry/restart/finish，复用原导航/重试/重开端口与累计额度；暂停模式只resume/finish，同场景官方暂停控制器仍须显式绑定，不暂时恢复普通玩法执行跳转。；内置真实GUI持有按钮和焦点，不授予作者ALWAYS或任意回调；首次显示/重新聚焦/执行前等待全部注册动作与鼠标键释放，长按/重复键不重复提交，失焦撤销待执行选择，旧访问/移除节点的端口失效。；scene菜单不冻结InputMap轮询，标题和结果推荐独立成员；paused菜单沿原冻结层替代基础提示，恢复保持同一访问/节点/状态。业务协议4/7/10/11、作者格式、事务日志和89份旧GD/text保持。；当前descriptor0.49.0；仅含菜单工程叠加0.49.0认证外层，无菜单暂停工程0.48.0、普通0.47.0生成字节保持。Bevy/ns-nova尚未接入，不从Godot能力推导其他后端。；真实Chrome创建普通TXT/引用/绑定/三参数，原13条绑定逐字节保持；UI104作者文件和标准作者ZIP真实Rust恢复。原生4/4含拒绝与失效、原窗口/标准ZIP离线完整流程、场景重开鼠标和Enter长按释放。；不代表从空白完成整款游戏、暂停中重开/导航事务、跨启动存档、30分钟运行、字体闭包、独立无引擎发行、硬GPU/真实设备或候选安装；开发验收时应用0.2.10；现纳入0.3.0源码，安装验收仍0.2.0。。
 
-下一步：按真实作者任务从空白复建第一款关卡，统一找参数和跨编辑区交接；暂停中重开需独立受控事务。持续运行、存档与独立发行仍按0.4/0.5门槛推进。
+下一步：Exercise the two author-created menus after reopening and moving their projects on the installed candidate. Keep the export and save profile scopes separate.
 
 <a id="project.film_template"></a>
 ### 影视创作模板、剧本与分镜素材迁移
@@ -4203,7 +4213,7 @@
 <a id="behavior.creation_menu_targets"></a>
 ### First behavior menu targets by saved scene name
 
-`behavior.creation_menu_targets` · 创作与工程 · 未发布工作树
+`behavior.creation_menu_targets` · 创作与工程 · 源码交付
 
 入口：Saved assembly → select or add a button → edit label, command, order or values → review → first save with relations
 
@@ -4238,15 +4248,15 @@
 <a id="studio.scene_source_worker"></a>
 ### Stateless Rust source tasks outside the browser UI thread
 
-`studio.scene_source_worker` · 创作与工程 · 未发布工作树
+`studio.scene_source_worker` · 创作与工程 · 源码交付
 
 入口：Source draft → Worker inspect → layout → Worker review/final patch → guarded memory apply → ordinary Save
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Exact source-task transport and compatible core receipt validation**；Exact source-task transport and compatible core receipt validation; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[scripts/tests/scene-source-task\.test\.mjs](../scripts/tests/scene-source-task.test.mjs) |
-| 可移植 JS 语义 | **Asynchronous source-layout draft preparation with generation and abort ownership**；Asynchronous source-layout draft preparation with generation and abort ownership; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[scripts/tests/scene-source-task\.test\.mjs](../scripts/tests/scene-source-task.test.mjs) |
-| 交互与渲染 | **Dedicated source Worker carrier, shared module bytes and guarded ordinary editor flow**；Dedicated source Worker carrier, shared module bytes and guarded ordinary editor flow; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[scripts/tests/scene-source-task\.test\.mjs](../scripts/tests/scene-source-task.test.mjs) |
+| 可移植 JS 语义 | **Exact source-task transport and compatible core receipt validation**；Exact source-task transport and compatible core receipt validation; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
+| 可移植 JS 语义 | **Asynchronous source-layout draft preparation with generation and abort ownership**；Asynchronous source-layout draft preparation with generation and abort ownership; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
+| 交互与渲染 | **Dedicated source Worker carrier, shared module bytes and guarded ordinary editor flow**；Dedicated source Worker carrier, shared module bytes and guarded ordinary editor flow; execution boundary changes without new authoring or runtime authority\. | 4 / 4 / 3 / 2 | [docs/test-results/scene-source-worker/README\.md](../docs/test-results/scene-source-worker/README.md)、[docs/test-results/scene-source-worker/browser/browser\.json](../docs/test-results/scene-source-worker/browser/browser.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 
 平台：Actual Chrome158 HTTP editor、Node24 domain/host tests and native Rust VM/CLI contract regression。边界：One reusable dedicated Worker per port; capacity one, no queue, bounded exact source requests/results and explicit unavailable/busy failures.；Cancellation/timeout/crash retires the worker; monotonic task IDs, worker generation, geometry revision and source/session/content epochs reject stale or ABA results.；The same cached at-most4MiB WASM byte snapshot feeds main geometry and an independent Worker instance; byte/cache/copy costs are not a measured heap bound.；Only existing stateless source inspect/patch computations move. Mutable layout/history, provenance decoding and ordinary Save retain current owners. Default synchronous domain/core APIs remain compatible.；No author-write or generic RPC authority in the worker. All22 Lese signatures/grants, two proposal publishers, Rust ABI/source feature and runtime/schema/version contracts remain unchanged.；Actual128actor120KiB96task Chrome fixture records RAF/timer progress; it does not establish installed-host, whole-project native or large-scene capacity.。
 
@@ -4255,7 +4265,7 @@
 <a id="studio.scene_preview_image_ownership"></a>
 ### Preview image leases across saved/source and composition layout
 
-`studio.scene_preview_image_ownership` · 创作与工程 · 未发布工作树
+`studio.scene_preview_image_ownership` · 创作与工程 · 源码交付
 
 入口：Decoded preview → exact provenance owner → temporary handoff before await → child lease → independent close → final disposal
 
@@ -4272,7 +4282,7 @@
 <a id="studio.project_job_output"></a>
 ### Bounded current-job raw output independent of status polling
 
-`studio.project_job_output` · 创作与工程 · 未发布工作树
+`studio.project_job_output` · 创作与工程 · 源码交付
 
 入口：Ordinary plan/build/run → compact status → visible event delta and explicit raw-log details → bounded cursor append/gap → consumer revocation
 
@@ -4289,7 +4299,7 @@
 <a id="studio.leselang_task_reads"></a>
 ### Independent read-only Lese host-task scope
 
-`studio.leselang_task_reads` · 创作与工程 · 未发布工作树
+`studio.leselang_task_reads` · 创作与工程 · 源码交付
 
 入口：Explicit host-task catalog and expected job UUID/null → task-only typed registry/grant → shared host task output → native VM verification → final stable-owner check
 
@@ -4305,7 +4315,7 @@
 <a id="studio.native_json_source_locations"></a>
 ### Bounded Rust JSON source-location computation
 
-`studio.native_json_source_locations` · 创作与工程 · 未发布工作树
+`studio.native_json_source_locations` · 创作与工程 · 源码交付
 
 入口：Exact JSON source and typed pointer batch → Rust scanner → ordered UTF-16 token locations → independently checked receipt
 
@@ -4321,7 +4331,7 @@
 <a id="world.saved_source_locations"></a>
 ### Saved-World source locations shared by GUI CLI and Lese
 
-`world.saved_source_locations` · 创作与工程 · 未发布工作树
+`world.saved_source_locations` · 创作与工程 · 源码交付
 
 入口：Existing saved World snapshot and revision → object.locate → shared Rust source query → ordinary diagnostic jump or typed Lese source_location → final owner verification
 
@@ -4338,7 +4348,7 @@
 <a id="project.capability_requirements"></a>
 ### Saved project capability requirements shared by GUI CLI and Lese
 
-`project.capability_requirements` · 创作与工程 · 未发布工作树
+`project.capability_requirements` · 创作与工程 · 源码交付
 
 入口：Saved studioProfile v1 → shared World snapshot and registered requirement plan → read-only settings view, HTTP/CLI or typed Lese → revision and ownership verification
 
@@ -4356,13 +4366,13 @@
 <a id="storage.game_progress"></a>
 ### Independent durable game-progress storage foundation
 
-`storage.game_progress` · 宿主与存储 · 未发布工作树
+`storage.game_progress` · 宿主与存储 · 源码交付
 
 入口：Explicit bounded profile and exact slot inspection → reviewed complete entries → once-only locked CAS apply → independent process reinspection
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Portable bounded game-progress profile, envelope and save proposal**；Owns data-only profile/envelope identity, limits, integrity and review semantics; it cannot choose paths, modify author sources or initialize runtime session state\. | 2 / 2 / 1 / 0 | [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md)、[docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json)、[scripts/tests/game-progress\.test\.mjs](../scripts/tests/game-progress.test.mjs) |
+| 可移植 JS 语义 | **Portable bounded game-progress profile, envelope and save proposal**；Owns data-only profile/envelope identity, limits, integrity and review semantics; it cannot choose paths, modify author sources or initialize runtime session state\. | 2 / 2 / 1 / 0 | [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md)、[docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 存储与事务 | **Node progress slot lock, exact-byte CAS and conservative publication receipt**；Own the player slot and cooperative revision check\. Seal only a synced candidate\. Verify the lease and exact physical files before explicit publish or acknowledgement\. | 2 / 2 / 1 / 0 | [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md)、[docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json)、[docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) |
 | 本机服务与适配 | **Explicit independent progress inspect/review/apply CLI**；Expose inspect, review and apply, with separate recovery review and application\. Reconstruct each decision against current storage before dispatch\. | 2 / 2 / 1 / 0 | [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md)、[docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json)、[docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) |
 | 验证与维护 | **Isolated progress contract/store/host/CLI/VM conformance and failure probes**；Verify interruption, live contention, unknown evidence, changed data, cancellation and acknowledgement loss with temporary slots and separate processes\. | 2 / 2 / 1 / 0 | [docs/test-results/game-progress-storage/README\.md](../docs/test-results/game-progress-storage/README.md)、[docs/test-results/game-progress-storage/verification\.json](../docs/test-results/game-progress-storage/verification.json)、[docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) |
@@ -4374,7 +4384,7 @@
 <a id="studio.leselang_progress_reads"></a>
 ### Independent read-only Lese game-progress scope
 
-`studio.leselang_progress_reads` · 创作与工程 · 未发布工作树
+`studio.leselang_progress_reads` · 创作与工程 · 源码交付
 
 入口：Explicit host-bound progress profile → exact identity/revision → independent typed read registry/grant → actual Rust VM callback verification → final unchanged snapshot
 
@@ -4391,15 +4401,15 @@
 <a id="runtime.game_progress"></a>
 ### Selected game progress across hosted Godot launches
 
-`runtime.game_progress` · 运行后端与演进 · 未发布工作树
+`runtime.game_progress` · 运行后端与演进 · 源码交付
 
 入口：Explicit profile and frozen assembly → pinned slot → normal behavior state writes → observed revision → reviewed save → relaunch
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Portable runtime progress selection**；Select entries from the observed binding and revision using only portable inputs\. | 3 / 3 / 3 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[scripts/tests/game-progress-runtime\.test\.mjs](../scripts/tests/game-progress-runtime.test.mjs) |
-| 本机服务与适配 | **Run-scoped progress host**；Bind the frozen project and external slot, coordinate capture and retire requests on stop\. | 3 / 3 / 2 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[scripts/tests/game-progress-runtime-service\.test\.mjs](../scripts/tests/game-progress-runtime-service.test.mjs) |
-| 执行后端 | **Generated Godot progress port**；Provide startup reads and visit-owned receipts without changing project events\. | 3 / 3 / 2 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[scripts/tests/godot4-game-progress\.test\.mjs](../scripts/tests/godot4-game-progress.test.mjs) |
+| 可移植 JS 语义 | **Portable runtime progress selection**；Select entries from the observed binding and revision using only portable inputs\. | 3 / 3 / 3 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
+| 本机服务与适配 | **Run-scoped progress host**；Bind the frozen project and external slot, coordinate capture and retire requests on stop\. | 3 / 3 / 2 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
+| 执行后端 | **Generated Godot progress port**；Provide startup reads and visit-owned receipts without changing project events\. | 3 / 3 / 2 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 验证与维护 | **Progress workflow and lifecycle probes**；Compare disk revisions and Rust VM observations across process restarts, relocation and both interruption points\. | 2 / 3 / 2 / 0 | [docs/test-results/game-progress-runtime/README\.md](../docs/test-results/game-progress-runtime/README.md)、[docs/test-results/game-progress-runtime/verification\.json](../docs/test-results/game-progress-runtime/verification.json)、[docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) |
 | 执行后端 | **Crystal Courtyard checkpoint menu and level behaviors**；Restore selected values at spawn through Continue, including after reviewed recovery\. Suppress already collected sensors\. | 3 / 3 / 2 / 0 | [docs/test-results/topdown-progress/README\.md](../docs/test-results/topdown-progress/README.md)、[docs/test-results/topdown-progress/verification\.json](../docs/test-results/topdown-progress/verification.json)、[docs/test-results/game-progress-recovery/README\.md](../docs/test-results/game-progress-recovery/README.md) |
 
@@ -4410,14 +4420,14 @@
 <a id="delivery.source_evidence_profiles"></a>
 ### Local evidence checkout and source archive profiles
 
-`delivery.source_evidence_profiles` · 验证与交付 · 未发布工作树
+`delivery.source_evidence_profiles` · 验证与交付 · 源码交付
 
 入口：Inspect inventory → select verified local Git attachments → full or indexed lean source delivery → restore exact bytes
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 构建与分发 | **Evidence selection and platform staging**；Keep historical attachments recoverable and avoid duplicating them in a lean development archive\. | 3 / 3 / 2 / 0 | [docs/DEVELOPMENT\_STORAGE\.md](../docs/DEVELOPMENT_STORAGE.md)、[scripts/tests/evidence-checkout\.test\.mjs](../scripts/tests/evidence-checkout.test.mjs)、[scripts/tests/build-cleanup-policy\.test\.mjs](../scripts/tests/build-cleanup-policy.test.mjs) |
-| 验证与维护 | **Storage and source delivery verification**；Check exact stored bytes, independent checkout ownership and fixed staging cleanup in disposable repositories\. | 2 / 3 / 2 / 0 | [scripts/tests/evidence-checkout\.test\.mjs](../scripts/tests/evidence-checkout.test.mjs)、[scripts/tests/build-cleanup-policy\.test\.mjs](../scripts/tests/build-cleanup-policy.test.mjs)、[scripts/tests/source-archive\.test\.mjs](../scripts/tests/source-archive.test.mjs) |
+| 构建与分发 | **Evidence selection and platform staging**；Keep historical attachments recoverable and avoid duplicating them in a lean development archive\. | 3 / 3 / 2 / 0 | [docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json)、[docs/DEVELOPMENT\_STORAGE\.md](../docs/DEVELOPMENT_STORAGE.md)、[scripts/tests/evidence-checkout\.test\.mjs](../scripts/tests/evidence-checkout.test.mjs) |
+| 验证与维护 | **Storage and source delivery verification**；Check exact stored bytes, independent checkout ownership and fixed staging cleanup in disposable repositories\. | 2 / 3 / 2 / 0 | [docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json)、[scripts/tests/evidence-checkout\.test\.mjs](../scripts/tests/evidence-checkout.test.mjs)、[scripts/tests/build-cleanup-policy\.test\.mjs](../scripts/tests/build-cleanup-policy.test.mjs) |
 
 平台：Linux development checkout with Python 3 and Git、Extracted full source trees retain non-Git packaging。边界：Local sparse checkout is opt-in. Only matching committed and indexed regular files outside required evidence can be omitted. An independent sparse profile is preserved.；Full packaging reads omitted objects locally. Lean delivery includes a recovery index and needs matching source history for offline evidence audits.；Platform staging cleanup keeps the shared core and runtime download. This developer workflow exposes no author, player, Lese or installer mutation authority.。
 
@@ -4426,16 +4436,16 @@
 <a id="world.object_actions"></a>
 ### Actions and outputs for a saved object
 
-`world.object_actions` · 创作与工程 · 未发布工作树
+`world.object_actions` · 创作与工程 · 源码交付
 
 入口：Select saved object → recognize the source declaration → check host services and tool presence → display applicable outputs
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Saved target recognition and object action receipt**；Map source and host facts to exact ordered rows\. Reconstruct and check the receipt before display or VM use\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
-| 本机服务与适配 | **Object action queries on the local host and CLI**；Bind a saved source to export eligibility, build recognition and passive tool availability without creating a job\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/object-actions\.test\.mjs](../scripts/tests/object-actions.test.mjs) |
+| 可移植 JS 语义 | **Saved target recognition and object action receipt**；Map source and host facts to exact ordered rows\. Reconstruct and check the receipt before display or VM use\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
+| 本机服务与适配 | **Object action queries on the local host and CLI**；Bind a saved source to export eligibility, build recognition and passive tool availability without creating a job\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 交互与渲染 | **On-demand output list in the object inspector**；A collapsed inspector reads one saved selection and retires stale replies without taking ownership of a draft\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[docs/test-results/input-key-bindings/README\.md](../docs/test-results/input-key-bindings/README.md) |
-| 本机服务与适配 | **Independent Lese object action read**；Offer one typed World read in the object-actions scope with no proposals or execution grants\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[scripts/tests/leselang-object-actions\.test\.mjs](../scripts/tests/leselang-object-actions.test.mjs) |
+| 本机服务与适配 | **Independent Lese object action read**；Offer one typed World read in the object-actions scope with no proposals or execution grants\. | 4 / 4 / 3 / 2 | [docs/test-results/object-actions/README\.md](../docs/test-results/object-actions/README.md)、[docs/test-results/object-actions/verification\.json](../docs/test-results/object-actions/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 
 平台：Linux local HTTP editor in Chrome 159, Node 24 CLI and Rust Lese worker 4。边界：Document exports and the complete author backup remain visible without an engine. Only registered Scene2D and project assembly declarations add build operations.；The host checks the local access boundary and tool file availability. A candidate still requires verification. Discovery produces no archive or build, issues no proposal and cannot authorize a job.；The World revision covers saved inputs. Tool and permission facts can change independently. The GUI discards late reads and the VM checks World and source identity.；The default 32 World signatures remain fixed. The separate object-actions registry exposes two reads for discovery and review preparation. Asset and generated project delivery have separate selectors.。
 
@@ -4464,15 +4474,15 @@
 <a id="world.saved_targets"></a>
 ### Saved selection across document sharing and build replay
 
-`world.saved_targets` · 创作与工程 · 未发布工作树
+`world.saved_targets` · 创作与工程 · 源码交付
 
 入口：Select an object → inspect outputs → review a reading copy against its saved revision, or reconstruct an executable target from its own snapshot
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Saved source identity and target lookup**；Bind object and World identity to the exact saved path, registration and source revision\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/workload-architecture-smoke\.mjs](../scripts/tests/workload-architecture-smoke.mjs) |
+| 可移植 JS 语义 | **Saved source identity and target lookup**；Bind object and World identity to the exact saved path, registration and source revision\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 可移植 JS 语义 | **Shared plan resolution for fresh and frozen inputs**；Plan from one supplied observation, keeping editor-only model metadata separate from the frozen payload\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[docs/test-results/project-architecture/README\.md](../docs/test-results/project-architecture/README.md) |
-| 本机服务与适配 | **Revision-checked document export from a World selection**；Recheck four fields from the object action receipt, reuse one registry capture and verify each source while preparing the archive\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[scripts/tests/export\.test\.mjs](../scripts/tests/export.test.mjs) |
+| 本机服务与适配 | **Revision-checked document export from a World selection**；Recheck four fields from the object action receipt, reuse one registry capture and verify each source while preparing the archive\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 交互与渲染 | **Review another document without switching the active editor**；Open the existing export dialog for the selected object, retire stale responses and restore ordinary choices on exit\. | 4 / 4 / 3 / 2 | [docs/test-results/saved-targets/README\.md](../docs/test-results/saved-targets/README.md)、[docs/test-results/saved-targets/verification\.json](../docs/test-results/saved-targets/verification.json)、[docs/test-results/input-key-bindings/README\.md](../docs/test-results/input-key-bindings/README.md) |
 
 平台：Linux x86_64, local Node 24 editor, Chrome 159, Rust Lese worker 4, Godot and Bevy。边界：The World inspector opens HTML and Markdown export with the saved object while a separate source stays active. Backup, generation and execution still use their own entry points.；The host rechecks World and source revisions. A path-derived document stays shareable without gaining executable registration. The Lese object action read can identify a selection but cannot create a job.；Fresh builds and frozen reconstruction share the selector and planner. Animation preflight is specific to fresh builds. Draft and recipe previews are independent.；Snapshot and document package formats are unchanged. Backend fingerprints track the new source dependency.。
@@ -4482,7 +4492,7 @@
 <a id="build.selected_review"></a>
 ### Review a selected scene or assembly from World
 
-`build.selected_review` · 创作与工程 · 未发布工作树
+`build.selected_review` · 创作与工程 · 源码交付
 
 入口：World & objects → Actions and outputs → Review build plan → Go to Build and run
 
@@ -4490,7 +4500,7 @@
 | --- | --- | --- | --- |
 | 可移植 JS 语义 | **Typed review request and matching plan response**；Prepare a plan request from a saved directory\. Verify the target, task, source, snapshot and backend before transfer\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[docs/test-results/build-diagnostic-return/README\.md](../docs/test-results/build-diagnostic-return/README.md) |
 | 本机服务与适配 | **Selected plan admission and snapshot capture**；Recheck the registration and saved World before allocating a job and again on the snapshot inputs\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[docs/test-results/build-diagnostic-return/README\.md](../docs/test-results/build-diagnostic-return/README.md) |
-| 本机服务与适配 | **Read-only Lese request preparation**；Expose studio\.object\.build\_review under the existing World read grant\. A separate host request starts the plan\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[scripts/tests/leselang-object-actions\.test\.mjs](../scripts/tests/leselang-object-actions.test.mjs) |
+| 本机服务与适配 | **Read-only Lese request preparation**；Expose studio\.object\.build\_review under the existing World read grant\. A separate host request starts the plan\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) |
 | 交互与渲染 | **World selection to Build review and explicit handoff**；Open a constrained review with diagnostics and cancellation\. Preserve the selected object and transfer the reviewed plan on confirmation\. | 4 / 4 / 3 / 2 | [docs/test-results/world-build-review/README\.md](../docs/test-results/world-build-review/README.md)、[docs/test-results/world-build-review/verification\.json](../docs/test-results/world-build-review/verification.json)、[docs/test-results/full-blank-platformer/README\.md](../docs/test-results/full-blank-platformer/README.md) |
 
 平台：Linux x86_64, Node 24 local editor, Chrome 159, Rust Lese worker 4 and Godot 4.7.2。边界：Review requires an explicit request. It preserves the active source and accepts a registered scene or project assembly with the same saved World and source revisions.；A missing engine does not block a plan. The host checks local access, identity and job ownership. Generation and execution need separate requests.；The Lese object-actions scope prepares a read-only request. The separate host-task scope reads status and individual diagnostics. Neither scope starts or cancels a job.；A refreshed status checks the saved selection against the same World read as the scene catalog. Cached task reads alone cannot establish that an old report is current.；The browser test generated a real Godot project once. The new entry has no installed, mobile or Bevy generation acceptance.。
@@ -4500,7 +4510,7 @@
 <a id="build.diagnostic_repair"></a>
 ### Repair a diagnostic and review the original build target
 
-`build.diagnostic_repair` · 创作与工程 · 未发布工作树
+`build.diagnostic_repair` · 创作与工程 · 源码交付
 
 入口：Current task problems → Open source → Save → Review target again → Back to source
 
@@ -4517,7 +4527,7 @@
 <a id="build.diagnostic_changes"></a>
 ### Compare consecutive plan diagnostics
 
-`build.diagnostic_changes` · 创作与工程 · 未发布工作树
+`build.diagnostic_changes` · 创作与工程 · 源码交付
 
 入口：Review a target → edit a reported field → Save → Review target again → compare resolved, remaining and new issues by file
 
@@ -4534,7 +4544,7 @@
 <a id="build.diagnostic_navigation"></a>
 ### Filter problems and navigate saved sources
 
-`build.diagnostic_navigation` · 创作与工程 · 未发布工作树
+`build.diagnostic_navigation` · 创作与工程 · 源码交付
 
 入口：Current task problems → F8 → Next file in source → Save → Review target again → focused issue → F8
 
@@ -4551,7 +4561,7 @@
 <a id="film.episode_authoring"></a>
 ### Shorts planning, edit handoff and review
 
-`film.episode_authoring` · 创作与工程 · 未发布工作树
+`film.episode_authoring` · 创作与工程 · 源码交付
 
 入口：Film → Vertical narrative Shorts → Episode brief → shots and cues → handoff → MP4 review → archive
 
@@ -4569,7 +4579,7 @@
 <a id="film.picture_timeline"></a>
 ### Non-destructive picture timeline
 
-`film.picture_timeline` · 创作与工程 · 未发布工作树
+`film.picture_timeline` · 创作与工程 · 源码交付
 
 入口：Saved episode → choose frame rate → generate → trim, split, reorder or replace → check → save cut → export and restore
 
@@ -4586,7 +4596,7 @@
 <a id="film.timeline_playback"></a>
 ### Film playhead, cross-clip preview and synchronized cue audio
 
-`film.timeline_playback` · 创作与工程 · 未发布工作树
+`film.timeline_playback` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Play → seek across cuts → mute → return to source frame → compare history
 
@@ -4604,7 +4614,7 @@
 <a id="film.cue_mix"></a>
 ### Per-cut volume, mute, fades and cue location
 
-`film.cue_mix` · 创作与工程 · 未发布工作树
+`film.cue_mix` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Mix audio → Go to cue → Apply mix → save → export → reopen
 
@@ -4622,7 +4632,7 @@
 <a id="film.audio_tracks"></a>
 ### Independent audio clips across picture cuts
 
-`film.audio_tracks` · 创作与工程 · 未发布工作树
+`film.audio_tracks` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Audio tracks → place, trim and overlap → preview → review → export and restore
 
@@ -4640,7 +4650,7 @@
 <a id="film.visual_layers"></a>
 ### Timed captions and multi-picture compositing
 
-`film.visual_layers` · 创作与工程 · 未发布工作树
+`film.visual_layers` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Captions and compositing → preview → check → save → export and restore
 
@@ -4658,7 +4668,7 @@
 <a id="film.motion"></a>
 ### Layer keyframes and picture transitions
 
-`film.motion` · 创作与工程 · 未发布工作树
+`film.motion` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Keyframes and transitions → inspect an overlap → save → export and restore
 
@@ -4676,7 +4686,7 @@
 <a id="film.movie_render"></a>
 ### Export the saved timeline as MP4
 
-`film.movie_render` · 创作与工程 · 未发布工作树
+`film.movie_render` · 创作与工程 · 源码交付
 
 入口：Episode brief → Edit timeline → Render MP4 → Download MP4 → Clear temporary video
 
@@ -4695,7 +4705,7 @@
 <a id="film.master_delivery"></a>
 ### Compare review movies and deliver a master
 
-`film.master_delivery` · 创作与工程 · 未发布工作树
+`film.master_delivery` · 创作与工程 · 源码交付
 
 入口：Rendered or registered MP4 → Review and delivery → compare → record candidate → approve → designate master → download package
 
@@ -4720,12 +4730,12 @@
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Project metadata and portable source contracts**；Resolve the configured Godot entry and indexed references while reusing draft revisions, match selection, limits and text fidelity\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
+| 可移植 JS 语义 | **Project metadata and portable source contracts**；Resolve the configured Godot entry and indexed references while reusing draft revisions, match selection, limits and text fidelity\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
 | 桌面宿主 | **Library admission and editor lifecycle**；Choose native paths, track generated Library modules and protect pending saves and background drafts on close\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
-| 本机服务与适配 | **Godot session over shared source storage**；Attach job admission and preview commands to reviewed source reads, search, publication, recovery and session undo\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
-| 执行后端 | **Godot editor import and existing-game window**；Stage the reviewed project and user directories, then verify the tool, import and start the configured game\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview\.test\.mjs](../scripts/tests/godot-preview.test.mjs) |
+| 本机服务与适配 | **Godot session over shared source storage**；Attach job admission and preview commands to reviewed source reads, search, publication, recovery and session undo\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-disk-comparison/README\.md](../docs/test-results/source-disk-comparison/README.md) |
+| 执行后端 | **Godot editor import and existing-game window**；Stage the reviewed project and user directories, then verify the tool, import and start the configured game\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-disk-comparison/README\.md](../docs/test-results/source-disk-comparison/README.md) |
 | 交互与渲染 | **Godot navigation, diagnostics and save-and-run extension**；Mount scene and configuration shortcuts, problems, the trust prompt and a rerun action on the shared editor\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
-| 本机服务与适配 | **Godot task reader and source observation profile**；Keep four task reads and the existing Godot file and saved search vocabulary on a single inspection slot\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/godot-preview-http\.test\.mjs](../scripts/tests/godot-preview-http.test.mjs) |
+| 本机服务与适配 | **Godot task reader and source observation profile**；Keep four task reads and the existing Godot file and saved search vocabulary on a single inspection slot\. | 3 / 3 / 3 / 3 | [docs/test-results/godot-project-preview/README\.md](../docs/test-results/godot-project-preview/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) |
 
 平台：Linux x86_64 desktop and Node.js 24 local session, /proc and flock for saving、Godot 4 editor, graphical session, optional Rust Lese worker。边界：The host selects the project and executable. Each run uses a verified private copy and fresh user data. Trusted project code has the current user’s permissions.；One reviewed save covers up to 32 owned text files and 4 MiB per version. Each rename is atomic. Interrupted batches require explicit recovery. The last confirmed set can be restored as drafts in the session.；The Rust VM reads a job, an indexed file or a saved search. One opt-in line or selection proposal can fill drafts. Saving, recovery and process control remain explicit host actions.；Godot owns execution and engine diagnostics. No conversion to a World, standalone export, external platform services or Android execution.。
 
@@ -4740,12 +4750,12 @@
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Portable source model**；Capture draft identities, validate budgets, select literal matches, preserve line separators and compute changed regions\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
-| 本机服务与适配 | **Source session, search and command hosts**；Keep one reviewed index, validate selected occurrences and accept a one-use save ticket\. HTTP and CLI share the same session operations\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
-| 存储与事务 | **Indexed Linux store and recoverable writer**；Check the entire proposed index, pin the original files, lock the directory and preserve interrupted batches for explicit restoration\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 可移植 JS 语义 | **Portable source model**；Capture draft identities, validate budgets, select literal matches, preserve line separators and compute changed regions\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
+| 本机服务与适配 | **Source session, search and command hosts**；Keep one reviewed index, validate selected occurrences and accept a one-use save ticket\. HTTP and CLI share the same session operations\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-disk-comparison/README\.md](../docs/test-results/source-disk-comparison/README.md) |
+| 存储与事务 | **Indexed Linux store and recoverable writer**；Check the entire proposed index, pin the original files, lock the directory and preserve interrupted batches for explicit restoration\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-workspace-sweep/README\.md](../docs/test-results/source-workspace-sweep/README.md) |
 | 交互与渲染 | **Shared source editor and plain folder view**；Navigate tabs, search drafted text, compare external changes, review selected edits, inspect receipts and stage undo\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
-| 本机服务与适配 | **Selected-file and saved-search Lese controls**；Expose six typed file and search operations with separate read and proposal grants under the active host vocabulary\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
-| 本机服务与适配 | **Plain folder admission and local commands**；Index supported text files, skip generated outputs and nested projects, and offer reviewed source operations without engine commands\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-folder\.test\.mjs](../scripts/tests/source-folder.test.mjs) |
+| 本机服务与适配 | **Selected-file and saved-search Lese controls**；Expose six typed file and search operations with separate read and proposal grants under the active host vocabulary\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
+| 本机服务与适配 | **Plain folder admission and local commands**；Index supported text files, skip generated outputs and nested projects, and offer reviewed source operations without engine commands\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
 | 桌面宿主 | **Library admission and editor lifecycle**；Choose a Linux source directory and guard editor switching, dirty close and resume without registering a Viento project\. | 3 / 3 / 3 / 3 | [docs/test-results/source-workspace/README\.md](../docs/test-results/source-workspace/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
 
 平台：Linux x86_64 desktop or Node.js 24 on Linux, /proc and flock for saving、Optional Lese protocol 4 worker。边界：The plain folder profile admits supported existing files without project registration, task routes, engine launch or code execution. Managed roots require their dedicated entry.；Up to 32 tabs and 32 files per review, 1 MiB per buffer and 4 MiB per version. The host checks the index and file identities. Individual renames are atomic and interrupted batches need explicit recovery.；Manual search includes drafts. Lese has separate file and saved search reads and opt-in proposals. Only an explicit host confirmation publishes changes. Drafts and one previous save are session state.；The editor works with existing files. Android, file creation, renaming and repository operations are outside this release.。
@@ -4761,11 +4771,11 @@
 
 | 架构 | 实现／职责 | 四项评分 | 证据入口 |
 | --- | --- | --- | --- |
-| 可移植 JS 语义 | **Language provider and source position model**；Resolve extension-specific actions, normalize UTF-16 positions, index named declarations and check single-document formatting ranges\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
-| 本机服务与适配 | **Reviewed language queries and result lifetime**；Capture indexed files and draft versions, bound work, recheck the review and validate the last result before navigation or draft handoff\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
-| 本机服务与适配 | **Local compiler and standard I/O adapters**；Analyze strict JSON, run TypeScript on virtual buffers and translate a subset of LSP with a private source mirror for Rust and C-family tools\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language\.test\.mjs](../scripts/tests/source-language.test.mjs) |
+| 可移植 JS 语义 | **Language provider and source position model**；Resolve extension-specific actions, normalize UTF-16 positions, index named declarations and check single-document formatting ranges\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
+| 本机服务与适配 | **Reviewed language queries and result lifetime**；Capture indexed files and draft versions, bound work, recheck the review and validate the last result before navigation or draft handoff\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) |
+| 本机服务与适配 | **Local compiler and standard I/O adapters**；Analyze strict JSON, run TypeScript on virtual buffers and translate a subset of LSP with a private source mirror for Rust and C-family tools\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/language-stdio/README\.md](../docs/test-results/language-stdio/README.md) |
 | 交互与渲染 | **Source language actions and navigation**；Show only available actions, resolve result ranges in the ordinary reader and return formatter changes to undoable drafts\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/release-0\.4\.2/README\.md](../docs/test-results/release-0.4.2/README.md) |
-| 本机服务与适配 | **Typed saved language observations**；Expose studio\.language\.info, item and propose\_format on a distinct grant pair, bound to one saved document and action\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[scripts/tests/source-language-lese\.test\.mjs](../scripts/tests/source-language-lese.test.mjs) |
+| 本机服务与适配 | **Typed saved language observations**；Expose studio\.language\.info, item and propose\_format on a distinct grant pair, bound to one saved document and action\. | 3 / 3 / 3 / 3 | [docs/test-results/language-services/README\.md](../docs/test-results/language-services/README.md)、[docs/RELEASE\_0\.4\.2\.md](../docs/RELEASE_0.4.2.md)、[docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) |
 
 平台：Linux x86_64 desktop or Node.js 24 on Linux、Optional TypeScript compiler library, rust-analyzer, clangd and Lese protocol 4 worker。边界：An extension and action select a registered provider. The built-in name index finds declarations. Strict JSON has diagnostics and formatting. GDScript runtime checks stay with Godot.；Optional TypeScript uses virtual files. One-shot standard I/O servers receive source-only mirrors. Rust uses one synthetic crate. The C family uses fallback settings. External tools must be trusted.；At most 256 documents and 8 MiB per language input, 256 result rows and a 15 second analysis deadline. A response references a review, a saved snapshot and the exact draft overlay.；The language scope can read saved observations and propose one formatter result. Review and confirmation remain with the source editor. External IDE control and integration into World documents remain open.。
 
@@ -5082,7 +5092,7 @@
 | 本机服务与适配 | **Local template VM and CLI**；Build a fresh operation signature and check the selected input policy, typed output and single VM receipt\. The CLI checks a source and layout revision\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/RELEASE\_0\.4\.4\.md](../docs/RELEASE_0.4.4.md) |
 | 交互与渲染 | **Field selection, comparison and batch undo**；Display selected fields and current values, compare a verified batch and return it to Fields\. Preserve unrelated edits on undo and withdraw stale reviews\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/workload\.md](../docs/test-results/lese-harness/workload.md)、[docs/test-results/lese-harness/workload\.json](../docs/test-results/lese-harness/workload.json)、[docs/test-results/lese-harness/workload-outline-fields\.png](../docs/test-results/lese-harness/workload-outline-fields.png) |
 
-平台：Linux source checkout, Chrome 159 and the local LeseLang 0.5.1 Rust worker、CLI inspection and review of a document with an optional project root。边界：Bind one to eight existing scalar fields or short sections in source order. The card contains their descriptors and the goal. A separate grant passes values to the local worker.；The only VM operation returns a private receipt. The parser must preserve the layout and every unselected value. Existing files must still match the read source.；The editor can take a reviewed batch once. Authors keep control of edits, undo and normal saving. The CLI ends at review.；No media binding, structural editing, automatic file writes, installed host or paid provider trial in this workflow.。
+平台：Linux source checkout, Chrome 159 and the local LeseLang 0.5.1 Rust worker、CLI inspection and review of a document with an optional project root。边界：Bind one to eight existing scalar fields or short sections in source order. The card contains their descriptors and the goal. A separate grant passes values to the local worker.；The only VM operation returns a private receipt. The parser must preserve the layout and every unselected value. Existing files must still match the read source.；The editor can take a reviewed batch once. Authors keep control of edits, undo and normal saving. The CLI ends at review.；No media binding, structural editing, automatic file writes, installed host or paid provider trial in this workflow.；Source 0.4.6. Local CLI replay accepts --preserve with selected slot names. The VM still returns every output. The inspector verifies the resulting draft with the current protected values.。
 
 下一步：Validate additional workload types against their actual editor constraints and confirm the same handoff and readback before adding new operations.
 
@@ -5099,9 +5109,9 @@
 | 本机服务与适配 | **Local template VM and CLI**；Offer keep alongside fill only for granted local inputs, verify one typed receipt and share inspection with the CLI\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/field-rule\.md](../docs/test-results/lese-harness/field-rule.md)、[docs/test-results/lese-harness/field-rule\.json](../docs/test-results/lese-harness/field-rule.json)、[docs/RELEASE\_0\.4\.5\.md](../docs/RELEASE_0.4.5.md) |
 | 交互与渲染 | **Field editor rule preview, comparison and takeover**；Show selected slots, program, keep reason or changed rows\. Return accepted values to the existing draft and its undo path\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/field-rule\.md](../docs/test-results/lese-harness/field-rule.md)、[docs/test-results/lese-harness/field-rule\.json](../docs/test-results/lese-harness/field-rule.json)、[docs/test-results/lese-harness/field-rule-preview\.png](../docs/test-results/lese-harness/field-rule-preview.png) |
 
-平台：Linux source checkout with Chrome 159 and the pinned LeseLang 0.5.1 Rust worker、CLI one-shot inspection and replay。边界：A verified local turn can hand off its source and selected slot identities on explicit request. There is no model connection in a running rule.；One open Fields draft, up to eight scalar slots, one check at a time and 64 checks per binding. Composition waits. A new edit immediately retires the old review.；Each visit verifies one fill or keep receipt. Keep gives a reason without a proposal. Only the author may take a fresh proposal into the current draft.；Saving, leaving Fields and stopping end the binding. A separate explicit action can stage source and selectors for the template editor. No active grant persists.。
+平台：Linux source checkout with Chrome 159 and the pinned LeseLang 0.5.1 Rust worker、CLI one-shot inspection and replay。边界：A verified local turn can hand off its source and selected slot identities on explicit request. There is no model connection in a running rule.；One open Fields draft, up to eight scalar slots, one check at a time and 64 checks per binding. Composition waits. A new edit immediately retires the old review.；Each visit verifies one fill or keep receipt. Keep gives a reason without a proposal. Only the author may take a fresh proposal into the current draft.；Saving, leaving Fields and stopping end the binding. A separate explicit action can stage source and selectors for the template editor. No active grant persists.；Source 0.4.6. Pause discards the offer. Resume restarts the same rule on fresh inputs after composition and pending work settle. The original permission and check budget remain in force.。
 
-下一步：Check the handoff through the installed desktop window. Template publication and reuse have separate coverage.
+下一步：Check pause, revised input, protected values and explicit save in an installed desktop window. Project-wide resumption remains a design direction.
 
 <a id="studio.leselang_template_rules"></a>
 ### Keep a Lese rule on a document type and reuse it across drafts
@@ -5118,9 +5128,9 @@
 | 交互与渲染 | **Template editor and per-document rule review**；Stage a checked program, copy a mapping, locate a compiler diagnostic, compare values, take changes into the draft and undo\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
 | 存储与事务 | **Native validation and portable workspace declarations**；Keep type declarations in isolated projects and full backups without transferring a live grant\. | 4 / 4 / 3 / 3 | [docs/test-results/lese-harness/template-rules\.md](../docs/test-results/lese-harness/template-rules.md)、[docs/test-results/lese-harness/template-rules\.json](../docs/test-results/lese-harness/template-rules.json)、[docs/test-results/lese-harness/template-rules-desktop\.json](../docs/test-results/lese-harness/template-rules-desktop.json) |
 
-平台：Linux source checkout and staged desktop service in Chrome 159 with the LeseLang 0.5.1 Rust worker、Staged Linux Tauri window with WebKitGTK 2.52.6 on a virtual display, two cold restarts and a fresh grant on the copied program、CLI inspection and one local preview on a template or registered document、Desktop archive and mobile storage CLI round trip。边界：Up to eight declarations per type. Each program reads one to eight ordered text arguments from distinct typed paths. A copied program has an independent mapping. No model, callback or saved permission is required.；The author starts each preview. The local worker can fill the selected fields or return a keep reason. A trial in settings has no adoption or save path. Entering Fields and restoring a backup never run a program.；Recheck owner, saved bytes, active draft, slot kinds and layout before handoff. A temporary limit or missing worker waits for manual retry. A conflicting source or type retires the preview.；Projects and full backups carry declarations. Resource packages omit them. Author adoption, type publication and document saving are separate actions. The staged binary was exercised without installation. No Android device or external model was used.。
+平台：Linux source checkout and staged desktop service in Chrome 159 with the LeseLang 0.5.1 Rust worker、Staged Linux Tauri window with WebKitGTK 2.52.6 on a virtual display, two cold restarts and a fresh grant on the copied program、CLI inspection and one local preview on a template or registered document、Desktop archive and mobile storage CLI round trip。边界：Up to eight declarations per type. Each program reads one to eight ordered text arguments from distinct typed paths. A copied program has an independent mapping. No model, callback or saved permission is required.；The author starts each preview. The local worker can fill the selected fields or return a keep reason. A trial in settings has no adoption or save path. Entering Fields and restoring a backup never run a program.；Recheck owner, saved bytes, active draft, slot kinds and layout before handoff. A temporary limit or missing worker waits for manual retry. A conflicting source or type retires the preview.；Projects and full backups carry declarations. Resource packages omit them. Author adoption, type publication and document saving are separate actions. The staged binary was exercised without installation. No Android device or external model was used.；On 2026-12-29 one of four working-tree browser attempts exceeded the one-pixel anchor limit at 390 px. Focus, caret and the current draft survived. See the independent template-input-anchor check.；Source 0.4.6. The template uses its own ordered slot names when an author protects a field. A second input shift was observed before limiting toolbar transitions. Three source runs and a prepared-service run then met the original limit at every sampled phase.。
 
-下一步：Repeat the missing-worker and template handoff checks on an installed package.
+下一步：Check on installed WebKit with the same position bound, including a narrow resize during active editing. Recheck current permissions and template changes independently.
 
 ## 旧功能链路映射
 

@@ -3,11 +3,13 @@
 
 Viento Studio connects **definitions → projections → scene implementation → assembly/build → project delivery**, with author source and stable metadata at the center. This document explains ownership, data flow, and extension boundaries. Use [Project workflow](PROJECT_WORKFLOW.md) for operations, the [portable engine API](../engine/README.md) for interfaces, and [Studio modules](STUDIO_MODULES.md) for GUI composition.
 
-Source is **0.4.2**, with **24 registered modules / 46 declared capabilities** and boot-only assembly. Source 0.3.3 includes the separated Lese runtime/control catalog, reference-game menu/pause/restart composition and existing-behavior script-return continuation; the host and domain contracts remain separate. [Status](STATUS.md) separates source, development validation, and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md); this revision preserves its exact preceding text in [Chinese](ARCHITECTURE.zh-CN.md).
+Source **0.4.6** retains boot-only assembly with **24 registered modules / 46 declared capabilities**. The host and domain contracts remain separate. [Status](STATUS.md) distinguishes source, development validation and installation. Earlier rounds remain in the [historical snapshot](history/architecture-2026-10-25.md) and the [Chinese reference](ARCHITECTURE.zh-CN.md).
 
 The current priority is a usable end-to-end creation paradigm. A future ns-nova native Studio replaces JS/Node/Web/Tauri implementations. What survives is author meaning, stable identity, command effects, provenance/revision, build/session/delivery contracts, and acceptance fixtures—not DOM state, implementation language, or HTTP routes. Maintaining two permanent GUIs or a permanent JS platform is not the goal. See [progressive native ownership](#progressive-native-ownership) and [ADR 0009](adr/0009-progressive-native-studio.md) for the current migration decision; [ADR 0008](adr/0008-native-nuis-and-bootstrap-runtime.md) and the [long-term design](NEXT_ARCHITECTURE.zh-CN.md#04-原生-idegui-迁移与副引擎) retain the original direction.
 
 ## General workload direction
+
+[Creative handback](adr/0010-author-direction-and-handback.md) keeps the same work available as the author changes roles. The workload identifies which choices are meaningful to protect. The host checks authority and the current version. A model can propose a program, and the local Lese worker can evaluate it. Studio owns which changes reach the draft, how the author can undo them and when the saved work changes.
 
 The [product direction](ROADMAP.md#general-workload-direction) calls for a native, extensible IDE that an agent can operate from brief to delivery. Content creation is the first workload. The [2026-12-07 design baseline](https://chatgpt.com/space/page_a83c43d4fc3481919ac5dfb50c2d4ad1) describes the wider scope, including future robotics and device simulation.
 
@@ -189,6 +191,10 @@ A Linux editor window owns one target. [The desktop host](../src-tauri/src/deskt
 | [Source UI](../web/source-workspace/shell.js) | Share [navigation](../web/source-workspace/view.js), [editor tabs](../web/source-workspace/edit.js), [search selection](../web/source-workspace/search.js) and [review](../web/source-workspace/review.js). | Each host provides file groups, syntax and initial selection. The [Godot extension](../web/godot-preview/app.js) mounts its own entry, configuration, diagnostics, trust prompt and optional save-and-run action. |
 
 The [search service](../scripts/lib/source-search.mjs) verifies indexed bytes before overlaying drafts. A result digest covers the query, snapshot, draft hashes and ordered match table. The host replays the selection, then reviews the entire proposed set against one index. A delayed navigation can reveal a line without taking focus away from a newer search.
+
+The [text model](../engine/source-text.mjs) joins independently edited spans without merging adjacent CR and LF breaks. The [editor](../web/source-workspace/edit.js) records only the tabs touched by a formatting or replacement action for undo. An unresolved save retains its submitted tabs until the author verifies the receipt or compares with disk. A language result belongs to its reviewed file index and draft revision.
+
+The [comparison model](../engine/source-workspace.mjs) maps open tabs onto a new index by relative path. It keeps the original tab set live until the author confirms and a second inspection matches the displayed snapshot and the draft revision. Rebinding uses the new review ID. A comparison neither publishes a file nor starts a task. The [review dialog](../web/source-workspace/review.js) and [CLI](../scripts/lib/source-cli.mjs) use the same line ending summary, independent of the normalized text diff.
 
 The [Linux writer](../scripts/adapters/node-source-store.mjs) holds a directory lock and [pinned file descriptors](../scripts/adapters/node-source-io.mjs). A file commits by rename. A batch flushes staged versions and backups before publishing a private [recovery record](../scripts/adapters/node-source-journal.mjs). External readers can observe individual renames. Failure triggers reverse restoration or explicit recovery. Closing drains admitted operations. A lost reply leads to receipt inspection, never another submission.
 
@@ -412,7 +418,9 @@ The host supplies the selected document, exact text, input mode and pending work
 | Which model reply can fill a field | [Field visit](../engine/leselang-property-harness.mjs) verifies a single response against the saved selection before a one-time handoff. | [Field panel](../web/modules/world-property-suggestion.js) shows the goal, granted actions, program and diff. |
 | Which Lese result can enter review | [Control session](../engine/leselang-control-session.mjs) tracks the catalog, operation scope, caller inputs, proposal and receipt. | Supply the editor context, show the review and delegate execution and publication to the trusted host. |
 
-A successful save may arrive after the index assigned a new ID to the same source. The editor resolves that source again before applying the receipt. Once the current workspace has an ID, a refresh that cannot establish the same owner leaves the current draft in place and suspends Save until the original index returns. Recovery checks both the source lookup and the selected row before opening the file. Only the session opened by that recovery can consume the draft. A different workspace, source or intervening draft invalidates the pending action. A malformed receipt leaves the draft intact and skips the index rebuild. Force overwrite still requires an explicit second confirmation. The existing storage policy for force writes remains in effect.
+A successful save may arrive after the index assigned a new ID to the same source. The editor resolves that source again before applying the receipt. Once the current workspace has an ID, a refresh that cannot establish the same owner leaves the current draft in place and suspends Save until the original index returns. Recovery checks both the source lookup and the selected row before opening the file. Only the session opened by that recovery can consume the draft. A different workspace, source or intervening draft invalidates the pending action. A malformed receipt leaves the draft intact and skips the index rebuild.
+
+**Source 0.4.6.** The [save coordinator](../engine/editor-save.mjs) captures the full conflicting revision before the first prompt. A second confirmation authorizes one conditional request for that revision with the same path and draft. A later conflict ends the attempt. The editor retains the original baseline until a verified save or reload. The storage API still supports its existing force flag. The editor leaves it off. Lese field reviews continue to use the same draft and require the author's own save.
 
 ### Recovery, save and preview
 
@@ -506,6 +514,8 @@ See [World](WORLD_PROJECTION.md), [transactions](WORLD_TRANSACTIONS.md), [object
 ## LeseLang controls Studio
 
 ### Provider-independent field suggestions
+
+**Source 0.4.6.** [Pause and resume](LESELANG_CONTROL.md#return-selected-fields-to-a-local-rule) keep author decisions on the current binding. Pause retires pending outcomes. Resume reads the latest draft once the previous visit drains. Manual programs and named templates use the same inspector to preserve selected values before parser checks. This gives GUI and CLI the same preview semantics without changing the VM signature. The controller has no model or publishing port.
 
 The [field harness](LESE_HARNESS.md) separates driver selection, task control, VM verification and publication. A host can inject `requestModel` or register [named provider and model choices](LESE_HARNESS.md#choose-a-model) at startup. The composition root passes a field-specific draft factory to World. The standard editor offers local replay. Provider credentials, object identity and editor commands stay outside the model request.
 

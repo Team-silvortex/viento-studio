@@ -21,7 +21,7 @@ export const APP_ERROR_MESSAGES = localize({
     overwriteWarn: '强制覆盖将覆盖该版本内容，可能覆盖其他编辑者的最新修改。',
     finalConfirm: '请再次确认，是否继续？',
     forceButton: '确认覆盖',
-    forceWarning: '⚠️ 危险操作：此操作会覆盖当前已存在的版本。请确认无误后再继续。',
+    forceWarning: '⚠️ 只会覆盖上面显示的版本。若文件再次更改，本次保存将停止，草稿会保留。',
   },
   forceSaveActionButton: '强制覆盖',
   conflictReloadMessage: '已加载服务器最新内容，你可以基于该内容继续编辑并保存。',

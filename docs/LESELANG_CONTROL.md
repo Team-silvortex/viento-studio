@@ -9,7 +9,7 @@ This controls Studio authoring. Game behaviors remain Godot GDScript or Bevy Rus
 <a id="当前覆盖与控制缺口"></a>
 ## Coverage and control gaps
 
-For a first experiment, open the [AI assistant](LESE_HARNESS.md#chat-with-the-built-in-assistant) in Studio 0.4.5 or follow the [field suggestion guide](LESE_HARNESS.md#try-a-suggestion). It covers manual replay, permission choices, the neutral adapter and recovery after a lost response. The [opt-in Node driver](LESE_HARNESS.md#openai-responses-in-a-node-host) uses that same visit.
+For a first experiment, open the [AI assistant](LESE_HARNESS.md#chat-with-the-built-in-assistant) in Studio 0.4.6 or follow the [field suggestion guide](LESE_HARNESS.md#try-a-suggestion). It covers manual replay, permission choices, the neutral adapter and recovery after a lost response. The [opt-in Node driver](LESE_HARNESS.md#openai-responses-in-a-node-host) uses that same visit.
 
 The [shared read host](../scripts/lib/studio-world-read-services.mjs) provides the CLI and console with the same typed bindings. Five scene reads cover behavior creation and references, animation directories and creation, and physics creation. World and input-map reads keep their own contracts. Additional panel services stay inside the [editor host](ARCHITECTURE.md#editor-inspection-and-http-dispatch). Registering a panel never adds a worker operation, a source-text grant or a write. Check the [host measurements](test-results/host-inspection-boundaries/README.md) when changing these bindings.
 
@@ -19,7 +19,7 @@ The [editor control context](ARCHITECTURE.md#editor-modes-activity-and-source-id
 
 The [projection and recipe choice checks](test-results/workload-choices/README.md) cover new editor forms. These choices belong to an unsaved draft. The host still requires complete requests, and Lese can read saved requirements through `studio.project.capabilities.summary()`. This change adds no VM operation, grant or implicit author write.
 
-The default World catalog in **0.4.5** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
+The default World catalog in **0.4.6** has **32 operations** with 23 reads, six pure parameter edits and three proposal operations. The separate [menu-edit scope](#menu-edit-scope) grew from four operations in 0.4.2 to nine in 0.4.3. Source 0.4.3 adds one [checkpoint plan read](#plan-a-saved-checkpoint) and a separate [retry and restart scope](#edit-retry-and-restart-values) with one read and three pure edits. The [film scope](#film-episode-scope) now includes fifteen reads and seventeen pure previews. The [film motion scope](#film-motion-scope) offers sixteen reads and six pure previews, including eight shared reads, two [render queries](#inspect-a-render-plan-or-job) and three [review and delivery reads](#inspect-reviews-and-delivery). All existing World signatures and grants remain available.
 
 | Author task | Available | Still missing |
 | --- | --- | --- |
@@ -309,6 +309,8 @@ Require a verified result and compare the returned proposal's review, snapshot, 
 
 Open a [source folder](SOURCE_WORKSPACE.md) and choose **Lese** in the toolbar for **Read source info** or **Suggest line edit**. **Find in files → Ask Lese** proposes a replacement for a checked selection. Manual search can include drafts. The VM works on saved sources.
 
+In both source folders and Godot projects, check the path and line in **Suggest line edit**. With all 32 tabs occupied you can still inspect a saved file. Close a tab before requesting a new draft. The editor reports success only after accepting the verified proposal. Switching files cancels an outstanding request and clears the previous file's result. A late response cannot replace the new selection. Saving requires separate review and confirmation. See the [browser and VM checks](test-results/source-workspace-sweep/README.md).
+
 Use the authenticated `GET /api/workspace/project` response to capture `reviewId` and `snapshotId`. Discover each scope with `GET /api/leselang?scope=source-file` or `GET /api/leselang?scope=source-search`. A call to `POST /api/leselang/run` carries `scope`, `expectedReviewId`, `expectedSnapshotId`, program `source` and named string `arguments`. Supply an empty object for a program without arguments.
 
 | Scope | Operation | Required grants | Verified observation or proposal |
@@ -329,6 +331,10 @@ fn main(value: string) = studio.source.propose_replace(replacement: value)
 ```
 
 Check `status: "verified"` and match the result to the reviewed selection before opening the single proposal in drafts. The host rechecks permissions and the observed source after execution. Cancellation, a changed selection or a lost grant invalidates the proposal. Read-only sessions disable proposals. A folder has no `host-task` scope, game command or programmatic apply. Godot sessions retain their independent `godot-source` and `godot-search` names.
+
+An empty line replacement clears the text and keeps the row. A selected replacement that removes every character on a row follows the same rule. The [source draft checks](test-results/source-draft-roundtrip/README.md) compare both results with a formatter that clears the same text, including a file with mixed line endings. Each route still requires author review and confirmation to save.
+
+After a [disk comparison](test-results/source-disk-comparison/README.md), obtain the current review ID, snapshot and file index before observing the source again. Adding a file can change indices. A fresh review can also change its ID while the snapshot stays identical. Only the author accepts the new baseline and reviews any remaining drafts. The existing proposal grants and operations are unchanged.
 
 ## Inspect a language result
 
@@ -457,7 +463,7 @@ Supply empty `arguments`. The `studio.progress.preview.recovery.read` grant expo
 
 ## Prepare the local execution tool
 
-Studio 0.4.5 pairs **LeseLang 0.5.1** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
+Studio 0.4.6 pairs **LeseLang 0.5.1** with the official JavaScript SDK and the registered Rust host from one implementation revision. The SDK ships with Studio. Prepare the separate worker on each machine. The catalog checks for an executable without starting one. The runtime validates protocol 4 on each run. For a release review, [compare the registered version and implementation](TESTING.md#checking-the-lese-version) with the bundled manifest.
 
 In **Lese control**, the version next to the saved World identifies the bundled SDK. The catalog exposes it as `runtime.sdkVersion`. Studio 0.4.3 and worker protocol 4 have separate version numbers. An explicit `VIENTO_LESELANG_WORKER` path overrides revision-based selection. Studio never assigns the SDK version to an unknown external executable.
 
@@ -1262,7 +1268,7 @@ The editor discovers `leselangWorkload` and, separately, `leselangWorkloadInputs
 {"scope":"workload-draft","step":"check","allowDraft":true,"kinds":["string","string"],"localInputs":true,"arguments":{"f1":"S-07","f2":"Quay"},"source":"fn main(f1: string, f2: string) = studio.workload.fill(f1: f1, f2: concat(left: f1, right: concat(left: \" · \", right: f2)))"}
 ```
 
-- **Inspect** returns `ready` with the signature `studio.workload.fill(f1: string, …) → string` for this selection. In Studio 0.4.5, a local-input visit additionally exposes `studio.workload.keep(note: string) → string`. Each operation uses its own name as its capability. The host checks grants on each call.
+- **Inspect** returns `ready` with the signature `studio.workload.fill(f1: string, …) → string` for this selection. In Studio 0.4.6, a local-input visit additionally exposes `studio.workload.keep(note: string) → string`. Each operation uses its own name as its capability. The host checks grants on each call.
 - **Check** requires `source`. With `localInputs`, only this step carries the exact set of string arguments. Omit both `localInputs` and `arguments` for a zero-argument program. Accepted kinds are `string`, `number` and `boolean`. A fresh Rust worker visit must call exactly one operation and return its receipt unchanged. Both responses include `scope` and echo `localInputs` when enabled. The receipt cannot authorize a World apply.
 - **Fill** returns `status` of `verified`, `action` of `fill` and ordered `values`, here `["S-07","S-07 · Quay"]`. Validate the returned strings against the [field limits](LESE_HARNESS.md#run-a-rule-against-local-values).
 - **Keep** returns `status` of `verified`, `action` of `keep` and one `note` with no `values`. The reason must be a nonempty, trimmed, single line of plain text without media, at most 512 UTF-8 bytes. The harness and CLI return `result.phase` of `keep`. The host rechecks ownership and source. There is no candidate, handoff or follow-up request to the model.
@@ -1288,6 +1294,16 @@ The editor discovers `leselangWorkload` and, separately, `leselangWorkloadInputs
 For the editor and `workload` CLI, `includeSections: true` opts into [section slots](../engine/section-fields.mjs) on a field read. A projected model carries `layout` of `sections`. The default `POST /api/doc/fields` response and the World metadata reader keep their existing scalar behavior. A change from section text to a list, heading or metadata invalidates review. Image, video and audio references in current field text also block selection and output.
 
 The [offline acceptance record](test-results/lese-harness/workload.md) covers permission denial, a rule reused on different unsaved values, a stale external edit, cancellation, batch undo and exact readback. Media bindings, schema changes, multi-document publication and unattended saving remain outside this operation.
+
+### Return selected fields to a local rule
+
+**Source 0.4.6.** [Pause and resume](LESE_HARNESS.md#pause-edit-and-resume) belong to the live editor binding. The CLI can replay the same restriction with `--local-inputs --preserve f1,f2` and the existing draft grant and expected revision. The host resolves badges in source order for a manual selection and in parameter order for a named rule. Repeated, unknown and all-selected lists are rejected. At least one field must remain open.
+
+The [controller](../engine/leselang-field-rule.mjs) discards the old review, cancels any pending readback and waits for the previous visit to settle. Resume captures the latest draft after text composition. The original owner, authority, timeout and 64-check budget still apply. A permission loss, changed source or uncertain adoption cannot be repaired by resuming.
+
+The [inspector](../engine/leselang-workload-inspection.mjs) validates the complete VM reply, then substitutes the captured originals for the protected slots. A protected input may itself be blank. Every proposed output still needs to meet the normal scalar rules. The parser and final handoff check the effective candidate. A fill with protection includes ordered `result.preserved` alongside the effective `result.values` in local CLI output. Keep replies are unchanged. The UI offers only actual differences. The mask never travels to the model, VM, saved declaration or project archive. No new Lese operation, permission or write path is granted.
+
+See the [author, CLI and Rust VM evidence](test-results/field-rule-handback/README.md).
 
 ### Template rule ownership
 

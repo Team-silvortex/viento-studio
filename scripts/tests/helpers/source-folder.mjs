@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 
@@ -6,6 +8,24 @@ export const linux = { skip: process.platform !== 'linux' && 'Source edits use L
 export const review = ({ reviewId, snapshotId }) => ({ reviewId, snapshotId });
 export const ticket = ({ editId, digest }) => ({ editId, digest });
 export const query = { text: 'SignalLoop', path: '', wholeWord: true, matchCase: true };
+
+// Only the disposable three-file fixture may be used here. Stop the
+// independent test writer just after the first of two renames.
+export function interruptFolderWrite(folder) {
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', [
+    'import fs from "node:fs/promises";',
+    'import { createSourceFolderService } from ' + JSON.stringify(new URL('../../lib/source-folder-service.mjs', import.meta.url).href) + ';',
+    'const service = createSourceFolderService({ folder: process.argv[1] });',
+    'const { reviewId, snapshotId, project } = await service.inspect();',
+    'if (project.files.map(file => file.path).join("|") !== "README.md|core/dispatch.rs|settings/app.toml") throw Error("Wrong test fixture");',
+    'const edits = [1, 2].map(index => ({ index, content: "during" }));',
+    'const { editId, digest } = await service.reviewBatch({ reviewId, snapshotId, edits });',
+    'const rename = fs.rename;',
+    'fs.rename = async (...args) => { await rename(...args); process.exit(73); };',
+    'await service.applyEdit({ editId, digest });',
+  ].join('\n'), folder], { encoding: 'utf8', timeout: 15000 });
+  assert.equal(child.status, 73, child.stderr);
+}
 
 export async function sourceFixture(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'viento-folder-'));

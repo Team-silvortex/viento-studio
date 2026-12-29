@@ -1,12 +1,12 @@
 # Function atlas: scoped recalibration
 
-Reviewed **2026-12-13**, source **0\.3\.5**, baseline commit `66600f4496d755213e25ccc03ca13d3d68dd05d6`.
+Reviewed **2026-12-29**, source **0\.4\.5**, baseline commit `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942`.
 
-Local review of 0\.3\.5 and working-tree evidence for from-blank authoring, progress storage, the hosted Godot port and the Crystal Courtyard player menu\. Earlier scores and observations retain their own context\. Developer storage records a separate workflow\. Interrupted-save recovery and current installation remain open\. A separate workload audit compares six starter fixtures and checks browser composition in drama projects\. Existing gates and scores stay unchanged\. A follow-up verified explicit projection and recipe choices, including ordinary Save in a drama workspace\. The atlas includes packaging evidence for source 0\.3\.6\. Source membership remains pinned to the reviewed 0\.3\.5 commit\. Source 0\.3\.7 adds packaging references for the reviewed object-action and build-diagnostic workflows\. Their execution records retain the original working-tree revisions\. The post-0\.4\.2 working tree adds separate sustained-play and LeseLang 0\.5\.1 observations\. Historical release and source membership facts retain their original revisions\. The Linux standalone gate separately records two post-0\.4\.2 source editor exports\. Installed-candidate acceptance remains open\. The second game extends the Linux hosted recovery observations\. Its profile is independent of author archive migration\. Additional local player transfers are separate from author migration and standalone distribution\. Source-editor preview grants are checked independently from the installed application and player distribution\. Preview transfers use separate local Studio stores and share the portable transfer format\. The source editor also recovered interrupted preview transactions\. An isolated packaged Linux editor covers native delivery and prepared-runtime checks separately\. The installed candidate is still open\. The 0\.4\.3 source review adds a local browser observation for field comparisons and keyboard focus\. Historical install evidence and acceptance gates keep their original scope\.
+The pinned 0\.4\.5 Git inventory covers 256 source features\. The initial comparison tracked 20 changed implementation files\. The catalog now describes source 0\.4\.6, with a separate staged handback observation\. Three source runs met the 390 px position gate after two failures\. Installed Studio remains open\. Earlier evidence retains its tested scope\.
 
 This review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.
 
-Baseline atlas SHA-256: `f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740`.
+Baseline atlas SHA-256: `39404cf4faff1dc6dcc15e41b92f5f11a6ec56340b785cf0564a043929489174`.
 
 ## Current inventory
 
@@ -17,19 +17,55 @@ Baseline atlas SHA-256: `f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd
 | implementations | 854 |
 | bindings | 1073 |
 | cells | 4292 |
-| evidence | 5067 |
+| evidence | 5089 |
 | dependencies | 799 |
-| workflows | 246 |
+| workflows | 251 |
 
 | Review item | Count |
 | --- | ---: |
-| contexts | 62 |
-| observations | 107 |
-| gates | 18 |
-| sourceMembership | 1 |
+| contexts | 81 |
+| observations | 136 |
+| gates | 30 |
+| sourceMembership | 2 |
 | crossProjectEdges | 2 |
+| scopedVerifications | 39 |
 
 Evidence categories **D / I / R / A / X / F are distinct classes, not a linear ladder**. A requested class must have its own explicitly passed observation in the exact gate context. A pinned source or a reported historical acceptance does not mean this review executed its tests; inspect provenance, tested revision, date and limitations. Reported and executed evidence hashes must match current repository file bytes. A source-inspection hash with a full source revision may instead match the exact local Git blob at that revision when the working-tree file has changed; no object is fetched. This preserves the original source observation and does not assert that old source equals current source. Repository links still open working-tree paths.
+
+## Workflow review
+
+Of 251 workflow entries, 31 name gaps, 146 record an empty gap list and 74 lack a gap assessment. An empty list leaves completeness open. 5 functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
+
+The 35 gap references point to 5 functions. Each path needs its own evidence.
+
+| Function | Workflows naming this gap |
+| --- | ---: |
+| [build\.standalone\_distribution](function-atlas.html#feature=build.standalone_distribution) | 30 |
+| [runtime\.project\_shared\_state](function-atlas.html#feature=runtime.project_shared_state) | 2 |
+| [runtime\.observation\_retention](function-atlas.html#feature=runtime.observation_retention) | 1 |
+| [delivery\.packaging](function-atlas.html#feature=delivery.packaging) | 1 |
+| [authoring\.project\_menu](function-atlas.html#feature=authoring.project_menu) | 1 |
+
+The [evidence index](function-atlas-review.html#evidence-panel) includes all 136 observations. 62 have no gate or source membership link. They remain available at their original scope.
+
+## Verification by workflow
+
+The 39 comparisons below use **historical level → level observed in this context**. A dash preserves an unknown value. Level 2 records an isolated test, 3 an integration check and 4 a real workflow with a defined environment. Other coordinates retain their original assessments. Only the specified paths participated in each check.
+
+| Gate | Binding and verification | Evidence | Scope |
+| --- | --- | --- | --- |
+| [release-vm-045-check](function-atlas-review.html#gate-release-vm-045-check) | [b1074](function-atlas.html#feature=studio.leselang_template_rules&binding=b1074) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-release-vm-045-run) | Create, edit, export, open through the Linux mobile storage helper and restore on desktop\. Check rule isolation after transfer\. |
+| [release-045-route-check](function-atlas-review.html#gate-release-045-route-check) | [b057](function-atlas.html#feature=authoring.languages&binding=b057) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-release-045-routes) | Switch language with an active scene draft and check selected fields, authored text and translated diagnostics in UI fixtures and the local service\. |
+| [release-045-route-check](function-atlas-review.html#gate-release-045-route-check) | [b071](function-atlas.html#feature=storage.workspace-maintenance&binding=b071) (4 → 4), [b072](function-atlas.html#feature=storage.application-isolation&binding=b072) (4 → 4), [b073](function-atlas.html#feature=storage.application-isolation&binding=b073) (4 → 4), [b086](function-atlas.html#feature=host.local-service&binding=b086) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-release-045-routes) | Use disposable workspace roots to rebind an asset store, verify identity, edit locally and exercise the read-only service\. |
+| [release-045-route-check](function-atlas-review.html#gate-release-045-route-check) | [b088](function-atlas.html#feature=scene.authoring_v1&binding=b088) (4 → 4), [b089](function-atlas.html#feature=scene.authoring_v1&binding=b089) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-release-045-routes) | Create and edit a v1 scene, keep explicit overrides and original metadata, restore the archive and run the rebuilt Godot scene\. |
+| [language-ports-045-check](function-atlas-review.html#gate-language-ports-045-check) | [b977](function-atlas.html#feature=studio.source_language&binding=b977) (3 → 3) | [2026-12-29 · executed](function-atlas-review.html#observation-language-ports-045-run) | The three real language providers and the pipe fixture passed their integration checks\. Browser coverage of TypeScript has a separate scope\. |
+| [folder-browser-045-check](function-atlas-review.html#gate-folder-browser-045-check) | [b968](function-atlas.html#feature=studio.source_workspace&binding=b968) (3 → 4), [b969](function-atlas.html#feature=studio.source_workspace&binding=b969) (3 → 4), [b970](function-atlas.html#feature=studio.source_workspace&binding=b970) (3 → 4), [b971](function-atlas.html#feature=studio.source_workspace&binding=b971) (3 → 4), [b972](function-atlas.html#feature=studio.source_workspace&binding=b972) (3 → 4), [b973](function-atlas.html#feature=studio.source_workspace&binding=b973) (3 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-folder-browser-045-run) | Chrome exercised exact search selection, draft replacements, external edits, read-only recovery, a single restore and cancellation before a new Lese proposal\. |
+| [language-browser-045-check](function-atlas-review.html#gate-language-browser-045-check) | [b975](function-atlas.html#feature=studio.source_language&binding=b975) (3 → 4), [b976](function-atlas.html#feature=studio.source_language&binding=b976) (3 → 4), [b978](function-atlas.html#feature=studio.source_language&binding=b978) (3 → 4), [b979](function-atlas.html#feature=studio.source_language&binding=b979) (3 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-language-browser-045-run) | Chrome followed definitions and diagnostics, cancelled a request, rejected stale formatting, undid an edit and reconciled the one reviewed save\. |
+| [godot-browser-045-check](function-atlas-review.html#gate-godot-browser-045-check) | [b962](function-atlas.html#feature=runtime.godot_project_preview&binding=b962) (3 → 4), [b964](function-atlas.html#feature=runtime.godot_project_preview&binding=b964) (3 → 4), [b965](function-atlas.html#feature=runtime.godot_project_preview&binding=b965) (3 → 4), [b966](function-atlas.html#feature=runtime.godot_project_preview&binding=b966) (3 → 4), [b967](function-atlas.html#feature=runtime.godot_project_preview&binding=b967) (3 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-godot-browser-045-run) | The editor stopped a running project, followed two diagnostics, staged a Lese repair, reran after review and retained the conflicting draft after a partial save\. |
+| [field-rule-browser-045-check](function-atlas-review.html#gate-field-rule-browser-045-check) | [b1067](function-atlas.html#feature=studio.leselang_field_rule&binding=b1067) (4 → 4), [b1068](function-atlas.html#feature=studio.leselang_field_rule&binding=b1068) (4 → 4), [b1069](function-atlas.html#feature=studio.leselang_field_rule&binding=b1069) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-field-rule-browser-045-run) | Preview a live rule, return a selected change to the author draft, undo and reopen after one explicit save\. |
+| [working-template-045-check](function-atlas-review.html#gate-working-template-045-check) | [b1070](function-atlas.html#feature=studio.leselang_template_rules&binding=b1070) (4 → 4), [b1071](function-atlas.html#feature=studio.leselang_template_rules&binding=b1071) (4 → 4), [b1072](function-atlas.html#feature=studio.leselang_template_rules&binding=b1072) (4 → 4), [b1073](function-atlas.html#feature=studio.leselang_template_rules&binding=b1073) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-working-template-045-completed) | Rehearse and remap a rule in the editor, save and reopen two documents and refuse a stale suggestion\. Narrow input positioning remains a separate failure\. |
+| [return-field-draft](function-atlas-review.html#gate-return-field-draft) | [b1064](function-atlas.html#feature=studio.leselang_workload&binding=b1064) (4 → 4), [b1067](function-atlas.html#feature=studio.leselang_field_rule&binding=b1067) (4 → 4), [b1069](function-atlas.html#feature=studio.leselang_field_rule&binding=b1069) (4 → 4), [b1071](function-atlas.html#feature=studio.leselang_template_rules&binding=b1071) (4 → 4), [b1073](function-atlas.html#feature=studio.leselang_template_rules&binding=b1073) (4 → 4) | [2026-12-29 · executed](function-atlas-review.html#observation-return-fields-live) | Source browser and real local worker exercised the current-draft offer, author protection, template order, undo and saved readback\. |
+| [return-field-draft](function-atlas-review.html#gate-return-field-draft) | [b1065](function-atlas.html#feature=studio.leselang_workload&binding=b1065) (4 → 3), [b1068](function-atlas.html#feature=studio.leselang_field_rule&binding=b1068) (4 → 3), [b1072](function-atlas.html#feature=studio.leselang_template_rules&binding=b1072) (4 → 3) | [2026-12-29 · executed](function-atlas-review.html#observation-return-fields-vm) | Focused CLI and native worker checks covered local slot protection and rejected requests\. This comparison is specific to replay, separate from previous browser outcomes\. |
 
 ## Explicit contexts
 
@@ -404,6 +440,120 @@ Version scope: Post-0\.4\.3 working tree\. Live sample before final feedback and
 `assistant-template-fields` · workload: Create an outline, game character and film shot, review several fields at once, then apply the same rule to changed local inputs\. · backend: Local LeseLang 0\.5\.1 Rust worker with protocol 4\. No engine or network model required\. · host: Private Node desktop session with two offline providers, the field editor and manual CLI replay\. · platform: Linux x86\_64, Chrome 159 with Chinese, English and Japanese controls · control: One explicit slot selection\. A separate opt-in passes local values to the worker\. Review, adoption and author save remain distinct\. · artifact: Temporary source checkout, real template definitions, synthetic project, recorded request paths and UI captures\..
 
 Version scope: Post-0\.4\.3 working tree\. Browser run on the application source fingerprint in workload\.json\.
+
+### 0\.4\.5 source inventory
+
+`source-0.4.5` · workload: Inspect the release catalogue and implementation paths · backend: Local Git object database · host: Local Git and Node · platform: Linux x86\_64 · control: Read-only release audit · artifact: Committed files and release atlas.
+
+Version scope: 0\.4\.5
+
+### 0\.4\.5 release verification record
+
+`candidate-045` · workload: Review reported application checks · backend: Studio source and optional tools · host: Prior release host · platform: Linux x86\_64 · control: Application test runner · artifact: Candidate application report.
+
+Version scope: 0\.4\.5 inputs tested on 2026-12-28
+
+### 0\.4\.5 staged desktop window
+
+`staged-window-045` · workload: Inspect a verification type and its rule on reopen · backend: Staged Tauri desktop · host: Linux staging prefix · platform: Linux x86\_64 · control: Staged GUI · artifact: Staged runtime record and screenshot.
+
+Version scope: 0\.4\.5 staging on 2026-12-28
+
+### 0\.4\.5 · local Studio control
+
+`release-vm-045` · workload: Review proposals, field rules, template declarations, source and language reads · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Rust VM and restricted Studio operations · artifact: File fixtures and native archive helpers on Linux.
+
+Version scope: 0\.4\.5
+
+### Working tree · local Studio control
+
+`working-vm-045` · workload: Review proposals, field rules, template declarations, source and language reads · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Rust VM and restricted Studio operations · artifact: File fixtures and native archive helpers on Linux.
+
+Version scope: Working tree after 0\.4\.5
+
+### 0\.4\.5 · recovered workflow entries
+
+`source-045-routes` · workload: Check locale changes, separate storage, local service and flat scene preservation · backend: Node workspace, archive helpers and Godot 4\.5 · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Command line, HTTP, UI fixtures and native engine · artifact: Disposable workspaces and rebuilt scene.
+
+Version scope: 0\.4\.5
+
+### Document conflict and draft protection
+
+`editor-draft-045` · workload: Reopen author content after a failed overwrite or a multiline edit · backend: Node store and field editor · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Editor test fixtures · artifact: Disposable author documents.
+
+Version scope: Working tree after 0\.4\.5
+
+### Language service transport
+
+`language-ports-045` · workload: Check framed child-process messages and real providers · backend: TypeScript 6\.0\.3, rust-analyzer 0\.3\.3121, clangd 19\.1\.2 · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Node language ports · artifact: Disposable source mirrors and a fixture server.
+
+Version scope: Working tree after 0\.4\.5
+
+### Source editing regression records
+
+`source-history-045` · workload: Inspect recorded working-tree repairs across three review passes · backend: Source, language and Godot fixtures · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Editor, CLI and VM · artifact: Prior Linux workflow reports.
+
+Version scope: Working tree after 0\.4\.5
+
+### Open a folder, review a conflict and restore once
+
+`folder-browser-045` · workload: Keep original bytes and drafts, restore an interrupted batch once and reject a stale result\. · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Editor controls and local Lese operations · artifact: Disposable files reopened in the source editor.
+
+Version scope: Working tree after 0\.4\.5
+
+### Navigate and review formatting in source tabs
+
+`language-browser-045` · workload: Read a definition and a diagnostic, keep an accepted change undoable until confirmed, and refuse publication on a newer revision\. · backend: TypeScript 6\.0\.3 and LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Editor controls and local Lese operations · artifact: Disposable files reopened in the source editor.
+
+Version scope: Working tree after 0\.4\.5
+
+### Follow a Godot diagnostic, repair sources and rerun
+
+`godot-browser-045` · workload: Run the disposable native project after a selected repair, preserve the decoy source and undo the batch\. · backend: Godot 4\.5 stable 876b29033 under Xvfb, dummy audio and LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Editor controls and local Lese operations · artifact: Disposable files reopened in the source editor.
+
+Version scope: Working tree after 0\.4\.5
+
+### Live field suggestions
+
+`field-rule-browser-045` · workload: Review a rule against a changing author draft · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Fields, synthetic adapter and real local checks · artifact: Saved and reopened author document.
+
+Version scope: Working tree after 0\.4\.5
+
+### 0\.4\.5 · reusable template rules
+
+`release-template-045` · workload: Map a rule onto another type, opt in, edit and reopen · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Template configuration and Fields · artifact: Two disposable document types and their source files.
+
+Version scope: 0\.4\.5
+
+### Working tree · reusable template rules
+
+`working-template-045` · workload: Map a rule onto another type, opt in, edit and reopen · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Template configuration and Fields · artifact: Two disposable document types and their source files.
+
+Version scope: Working tree after 0\.4\.5
+
+### 0\.4\.5 · selected control declarations
+
+`control-registries-045` · workload: Inspect the independent World, task, progress, menu, action, film, film motion and preview-task vocabularies · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Local Node 24\.21\.0 and disposable author fixtures · platform: Linux x86\_64 · control: Typed operation catalogues and local VM regression · artifact: Saved author fixtures and job readbacks.
+
+Version scope: 0\.4\.5
+
+### Working tree · return a field draft to a rule
+
+`working-field-handback` · workload: Pause, protect selected inputs, edit and review a fresh offer on the remaining fields · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Chrome 159\.0\.8154\.112, local Node 24\.21\.0 and disposable fixtures · platform: Linux x86\_64 · control: Fields, manual and named rules, CLI replay and native VM · artifact: Synthetic label and story drafts, explicit save and reopen.
+
+Version scope: Working tree after 0\.4\.5 · 2489d493bb1e
+
+### Prepared Linux service · field handback
+
+`prepared-field-handback` · workload: Select a template program, hand a draft back to it and check the bundled CLI · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Prepared service, embedded Node 24\.20\.0 and Chrome 159\.0\.8154\.112 · platform: Linux x86\_64 · control: Template editor in Chrome and CLI · artifact: Temporary runtime manifest b9592455253cc150faa8ea97cb1482497f67d4cacf9e260715c4c60d7691cca7.
+
+Version scope: Working tree after 0\.4\.5 · 2489d493bb1e
+
+### 0\.4\.6 · Harbor Light in a staged desktop and CLI
+
+`release-046-harbor` · workload: Keep the outline and a new line while handing prose back to a local template rule · backend: LeseLang 0\.5\.1 Rust worker, protocol 4 · host: Tauri development window, WebKitGTK, embedded Node 24\.20\.0, private Xvfb display · platform: Linux x86\_64 · control: Library, Fields and staged CLI · artifact: Temporary runtime manifest 3205198a3e81de2b40bfefb3b1b81572c3235f6f53c6db66382bd1bfe3bee0b7.
+
+Version scope: 0\.4\.6 source candidate · 014f87eb012e
 
 ## Scoped observations
 
@@ -1691,12 +1841,360 @@ Evidence: [docs/test-results/lese-harness/workload\.md](../docs/test-results/les
 
 Limitations: The browser used two deterministic offline providers and one private session\. The worker ran locally\. No live quality, credentials or billing claim\.; Checks cover one scalar batch and manual save\. No multi-file changes, media bindings, installed build, mobile device or autonomous publication\.
 
+### source-045-inspected
+
+Context: **0\.4\.5 source inventory** (`source-0.4.5`). Categories: **I**. Outcome: **recorded**. Provenance: **source-inspection**.
+
+All 1,362 distinct regular implementation files for 256 source or working-tree features match their declared hashes at this commit\. The checked-in digest also covers the sorted path list\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node scripts/function-atlas-release\.mjs 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942.
+
+Evidence: [docs/function-atlas\.json](../docs/function-atlas.json) (SHA-256 `f701c61bb8b00f3cfba34bc3c9796674b2c2f2ade460096aba969fd7422bd740`); [docs/test-results/function-atlas-recalibration-0\.4\.5/release\.json](../docs/test-results/function-atlas-recalibration-0.4.5/release.json) (SHA-256 `286f06acd6c4048cbf0d83cdc0bf8404af00596aefb30ed195f9dee20acde2fb`); [VERSION](../VERSION) (SHA-256 `345a551b61a5dc33388b9bf40df339c9a0d9446ced7eeaeb576e3dbf4321918e`).
+
+Limitations: The prototype, five plans, a deferred integration and legacy tooling have separate delivery labels\.
+
+### release-045-application
+
+Context: **0\.4\.5 release verification record** (`candidate-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+The candidate application suite recorded 11,646 passes and 652 skips\. The report accounts separately for 31 cases covered in overlapping checks\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.5 candidate; observation date: 2026-12-28. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.5/README\.md](../docs/test-results/release-0.4.5/README.md) (SHA-256 `e42f63651e25f21bcaf13567af9a169190c46de3a0365bcee450f68fd9ea55c0`); [docs/test-results/release-0\.4\.5/verification\.json](../docs/test-results/release-0.4.5/verification.json) (SHA-256 `cb21dd8128c4e8b1543b0922891d1ad634603a8527cd0aba4ca699ba8562ce27`).
+
+Limitations: Imported totals keep their original candidate identity\. The full application suite was not repeated in this review\.
+
+### release-045-staged
+
+Context: **0\.4\.5 staged desktop window** (`staged-window-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+The release report records a Software design workspace opened from the Library and reopened with the saved rule and its ordered arguments\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.5 candidate; observation date: 2026-12-28. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.5/README\.md](../docs/test-results/release-0.4.5/README.md) (SHA-256 `e42f63651e25f21bcaf13567af9a169190c46de3a0365bcee450f68fd9ea55c0`); [docs/test-results/release-0\.4\.5/native-window\.json](../docs/test-results/release-0.4.5/native-window.json) (SHA-256 `3fd89c4ca6f4c38ff4ffee11c73f2b4db6897b67896197414c253d0509b18284`).
+
+Limitations: The installation and full creation, recovery and delivery task remain open\.
+
+### release-vm-045-run
+
+Context: **0\.4\.5 · local Studio control** (`release-vm-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+60 cases passed with no skips\. Real VM paths include stale source, revoked grants, cancellation and no-save proposals\. Native archive and mobile storage helpers transferred a rule in a separate case\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-workload\.test\.mjs scripts/tests/leselang-field-rule\.test\.mjs scripts/tests/leselang-template-rules\.test\.mjs scripts/tests/leselang-template-sections\.test\.mjs scripts/tests/source-language-lese\.test\.mjs scripts/tests/godot-source-control\.test\.mjs.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: Includes contract fixtures as well as VM cases\. The storage helper ran on Linux\. No device or independent producer review\.
+
+### working-vm-045-run
+
+Context: **Working tree · local Studio control** (`working-vm-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+61 cases passed with no skips\. Real VM paths include stale source, revoked grants, cancellation and no-save proposals\. Native archive and mobile storage helpers transferred a rule in a separate case\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-workload\.test\.mjs scripts/tests/leselang-field-rule\.test\.mjs scripts/tests/leselang-template-rules\.test\.mjs scripts/tests/leselang-template-sections\.test\.mjs scripts/tests/source-language-lese\.test\.mjs scripts/tests/godot-source-control\.test\.mjs.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: Includes contract fixtures as well as VM cases\. The storage helper ran on Linux\. No device or independent producer review\.
+
+### release-045-routes
+
+Context: **0\.4\.5 · recovered workflow entries** (`source-045-routes`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+All 85 cases passed without skips\. The run covers translated HTTP responses, draft retention, media rebinding, registry checks, read-only service behavior, scene overrides, backup and a real Godot rebuild\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-isolation=none --test-reporter=tap scripts/tests/i18n\.test\.mjs scripts/tests/i18n-coverage\.test\.mjs scripts/tests/i18n-diagnostics\.test\.mjs scripts/tests/asset-binding\.test\.mjs scripts/tests/project-definition\.test\.mjs scripts/tests/workspace-layout\.test\.mjs scripts/tests/desktop-workspace\.test\.mjs scripts/tests/http-response\.test\.mjs scripts/tests/editor-inspection-host\.test\.mjs scripts/tests/scene-authoring\.test\.mjs scripts/tests/scene-edit\.test\.mjs scripts/tests/scene-edit-ui\.test\.mjs.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: The cases exercise parts of four routes independently\. No installed picker, native IME, Android UI or production asset store participated\.
+
+### editor-draft-045-guard
+
+Context: **Document conflict and draft protection** (`editor-draft-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+The recorded 292 editor and mobile draft tests include the seven new document cases, covering a later external save, conflict shortcuts and the original line separators or scalar escapes\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-28. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/editor-draft-guard/README\.md](../docs/test-results/editor-draft-guard/README.md) (SHA-256 `3954135bc749afec96c80939691e649dec67cd26fa046f01875099639a6b1348`).
+
+Limitations: Earlier working-tree report\. The separate failed source-language group is retained below\.
+
+### language-ports-045-failure
+
+Context: **Language service transport** (`language-ports-045`). Categories: **R**. Outcome: **failed**. Provenance: **reported**.
+
+The earlier restricted-host run failed seven source-language communication cases\. A standalone child exited without a reply\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-28. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/editor-draft-guard/README\.md](../docs/test-results/editor-draft-guard/README.md) (SHA-256 `3954135bc749afec96c80939691e649dec67cd26fa046f01875099639a6b1348`).
+
+Limitations: The same cases failed on the clean release subset\. This is a record of the earlier fixture\.
+
+### language-ports-045-fixture
+
+Context: **Language service transport** (`language-ports-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Replacing only the child fixture on the release subset changed the focused result from five passes and seven failures to twelve passes\. The production adapter and assertions stayed intact\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/language-stdio/README\.md](../docs/test-results/language-stdio/README.md) (SHA-256 `6297f185709746a85af1f8fdb1581e5506ae5a898dea4d6e3cab5d91f18276e0`).
+
+Limitations: Historical report covering multiple Node and provider versions\. Counts overlap\.
+
+### language-ports-045-run
+
+Context: **Language service transport** (`language-ports-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+All twelve checks passed with real TypeScript, rust-analyzer and clangd enabled\. The fixture also exercised fragmented messages, cancellation, errors and cleanup\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-isolation=none --test-reporter=tap scripts/tests/source-language-ports\.test\.mjs.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: The external language tools were tested at their ports\. No installed GUI or broader provider matrix\.
+
+### source-draft-roundtrip-045
+
+Context: **Source editing regression records** (`source-history-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Draft review kept original line endings, undo state and author ownership across tabs and stale format proposals\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/source-draft-roundtrip/README\.md](../docs/test-results/source-draft-roundtrip/README.md) (SHA-256 `b91103efa95fdbaca9a774b2f0d8b2f1b1e55df4a4198669a723c236a0bb9f62`).
+
+Limitations: Imported working-tree reports share fixtures\. Only the later individual runs below are fresh evidence for this review\.
+
+### source-disk-comparison-045
+
+Context: **Source editing regression records** (`source-history-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+The comparison identified external changes, retried after a second save, preserved conflict drafts and reconciled a lost reply\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/source-disk-comparison/README\.md](../docs/test-results/source-disk-comparison/README.md) (SHA-256 `ebc5d6afe83f3e43f0c0b1bab2039c8c34569bebc0874b1126bdae9a20385495`).
+
+Limitations: Imported working-tree reports share fixtures\. Only the later individual runs below are fresh evidence for this review\.
+
+### source-workspace-sweep-045
+
+Context: **Source editing regression records** (`source-history-045`). Categories: **R**. Outcome: **passed**. Provenance: **reported**.
+
+Source navigation retained exact occurrences\. The author could restore once after interruption and reject late proposals at the tab limit\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/source-workspace-sweep/README\.md](../docs/test-results/source-workspace-sweep/README.md) (SHA-256 `36d431ee6d91e693b9b8f09e3df0d1e2600ffa06d3507c344d3ff0831c0fc3c8`).
+
+Limitations: Imported working-tree reports share fixtures\. Only the later individual runs below are fresh evidence for this review\.
+
+### folder-browser-045-run
+
+Context: **Open a folder, review a conflict and restore once** (`folder-browser-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome exercised exact search selection, draft replacements, external edits, read-only recovery, a single restore and cancellation before a new Lese proposal\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/source-folder-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: The source folder fixture bypasses the native picker and shell close prompts\.
+
+### language-browser-045-run
+
+Context: **Navigate and review formatting in source tabs** (`language-browser-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Chrome followed definitions and diagnostics, cancelled a request, rejected stale formatting, undid an edit and reconciled the one reviewed save\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/source-language-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: TypeScript and the local control path have browser evidence\. Other providers have focused port checks\.
+
+### godot-browser-045-run
+
+Context: **Follow a Godot diagnostic, repair sources and rerun** (`godot-browser-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The editor stopped a running project, followed two diagnostics, staged a Lese repair, reran after review and retained the conflicting draft after a partial save\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/godot-preview-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: This run used the source editor and a native engine\. The installed picker, platform packaging and sound output were excluded\.
+
+### field-rule-browser-045-run
+
+Context: **Live field suggestions** (`field-rule-browser-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+One synthetic reply led to 25 local checks and one explicit save\. A handwritten change retired a pending suggestion\. Undo preserved other fields, and external edits blocked stale adoption\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-field-rule-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: No remote provider or background grant was used\.
+
+### release-template-045-completed
+
+Context: **0\.4\.5 · reusable template rules** (`release-template-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Three full runs each recorded 17 local checks, three document saves and two template saves\. The copied rule ran on a second type after a fresh grant\. An external program edit blocked stale adoption\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: A browser workflow on a disposable release subset\.
+
+### working-template-045-completed
+
+Context: **Working tree · reusable template rules** (`working-template-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Three full runs each recorded 17 local checks, three document saves and two template saves\. The copied rule ran on a second type after a fresh grant\. An external program edit blocked stale adoption\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: A separate first attempt stopped at the input position check\. These runs establish the completed author path only\.
+
+### template-input-045-shift
+
+Context: **Working tree · reusable template rules** (`working-template-045`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+At 390 × 736 the focused input moved from top 419 to 417 CSS pixels as review changed to keep\. The original one-pixel assertion stopped the first attempt\. Focus, visibility and the expected caret survived\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: The next three attempts met the unchanged limit\. The sample does not identify a cause or establish a release regression\.
+
+### control-registries-045-run
+
+Context: **0\.4\.5 · selected control declarations** (`control-registries-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+All 146 tests passed with zero skips\. The eight declaration arrays matched the working tree including ordered names, arguments, return types and capability tags\. Host tasks have 11 reads, progress has six reads and the menu registry has nine operations\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-control-manifest\.test\.mjs scripts/tests/leselang-control\.test\.mjs scripts/tests/leselang-menu\.test\.mjs scripts/tests/leselang-object-actions\.test\.mjs scripts/tests/leselang-progress-control\.test\.mjs scripts/tests/leselang-progress-service\.test\.mjs scripts/tests/leselang-task-control\.test\.mjs scripts/tests/leselang-task-service\.test\.mjs scripts/tests/leselang-task-host\.test\.mjs scripts/tests/leselang-film\.test\.mjs.
+
+Evidence: [docs/test-results/function-atlas-recalibration-0\.4\.5/runs\.json](../docs/test-results/function-atlas-recalibration-0.4.5/runs.json) (SHA-256 `f2c1204860a7d2f4de60e72e75e208a2c98f105134fe08f4db2234d02823eb8c`).
+
+Limitations: The comparison checks declared signatures\. Test coverage includes actual Rust reads, denied requests, stale revisions and cancellation\. It does not execute every possible action or approve a joint contract\.
+
+### template-045-resize-diagnostic
+
+Context: **0\.4\.5 · reusable template rules** (`release-template-045`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+The instrumented release application showed animated toolbar sizing at 390 px\. The new layout-transition assertion stopped another run on animated horizontal padding at 1100 px\.
+
+Tested source revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942; source version: 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/positions\.json](../docs/test-results/field-rule-handback/positions.json) (SHA-256 `42ef898c115101be92af5e38868d2edbccae704a1675d36775e0029b7b0a0f94`).
+
+Limitations: Only the measuring helper changed in the disposable release copy\. The original position criterion passed in the recorded control\. This new diagnostic is separate from release acceptance\.
+
+### template-working-resize-shift
+
+Context: **Working tree · reusable template rules** (`working-template-045`). Categories: **R**. Outcome: **failed**. Provenance: **executed**.
+
+A normal review-to-keep edit at 390 px moved from 418\.609375 to 420\.375 CSS px\. Position tracking alone was insufficient\. A separate trace showed toolbar wrapping while button dimensions were changing\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/positions\.json](../docs/test-results/field-rule-handback/positions.json) (SHA-256 `42ef898c115101be92af5e38868d2edbccae704a1675d36775e0029b7b0a0f94`).
+
+Limitations: The failing edit preceded an optional layout probe\. It does not prove what caused every earlier shift\.
+
+### template-working-steady
+
+Context: **Working tree · reusable template rules** (`working-template-045`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The final three Chrome runs sampled pending, checking and the result\. At 390 px the toolbar stayed at 152 px and the largest unrounded input displacement was 0\.328125 CSS px\. Caret, visibility and focus held\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome \(twice normally and once with VIENTO\_TEST\_TEMPLATE\_LIMIT=1\).
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/positions\.json](../docs/test-results/field-rule-handback/positions.json) (SHA-256 `42ef898c115101be92af5e38868d2edbccae704a1675d36775e0029b7b0a0f94`); [docs/test-results/field-rule-handback/checks\.json](../docs/test-results/field-rule-handback/checks.json) (SHA-256 `8fdd9671501495a82ebdd942fc6b89172bc645dd4cf6c7456608b921b1e6f53b`).
+
+Limitations: Two normal runs and one injected document-read limit\. No WebKit or physical device claim\.
+
+### return-fields-live
+
+Context: **Working tree · return a field draft to a rule** (`working-field-handback`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+A three-field rewrite became one proposal after a manual title edit\. Resuming used one local check and no model request\. Undo preserved both protected values\. Explicit Save and reopen preserved identity, BOM, CRLF, trailing spaces and unrelated edits\. The named story rule honored declaration order\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node scripts/tests/leselang-field-rule-smoke\.mjs /usr/bin/google-chrome &amp;&amp; node scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/checks\.json](../docs/test-results/field-rule-handback/checks.json) (SHA-256 `8fdd9671501495a82ebdd942fc6b89172bc645dd4cf6c7456608b921b1e6f53b`); [docs/test-results/field-rule-handback/handback\.png](../docs/test-results/field-rule-handback/handback.png) (SHA-256 `3e3a714dbc8a201a5ad1ca708c1c216659a0b87c04462b3d0458e5e91ea677b4`); [docs/test-results/field-rule-handback/takeover\.png](../docs/test-results/field-rule-handback/takeover.png) (SHA-256 `29bdf0237e6f3c0546009f4e755d716cd115b7c054f76ce7dd3795f0dfb620c3`).
+
+Limitations: Local programs on one open draft at a time\. One synthetic request elsewhere in the label workflow\. No autonomous story revision or model comparison\.
+
+### return-fields-vm
+
+Context: **Working tree · return a field draft to a rule** (`working-field-handback`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The Rust worker, CLI and editor tests verified protected inputs, rejected stale and malformed results, revoked permission, pending readback, composition, cancellation and the 64-check limit\. All 79 focused tests and 541 Lese tests passed\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: node --test --test-reporter=tap scripts/tests/leselang-\{field-rule,workload,template-rules,assistant-session\}\.test\.mjs scripts/tests/i18n\*\.test\.mjs scripts/tests/project-module-boundaries\.test\.mjs scripts/tests/editor-fields\.test\.mjs &amp;&amp; node --test --test-reporter=tap --test-concurrency=2 scripts/tests/leselang-\*\.test\.mjs.
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/checks\.json](../docs/test-results/field-rule-handback/checks.json) (SHA-256 `8fdd9671501495a82ebdd942fc6b89172bc645dd4cf6c7456608b921b1e6f53b`).
+
+Limitations: Overlapping suites\. The provider fixtures are synthetic\. No additional VM capability or joint acceptance\.
+
+### return-fields-prepared
+
+Context: **Prepared Linux service · field handback** (`prepared-field-handback`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+The named template test verified the prepared service before and after three document saves\. Embedded CLI replay preserved two fields, refused an obsolete revision and left the file untouched in both cases\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: VIENTO\_TEST\_DESKTOP\_RUNTIME="$runtime" "$node" scripts/tests/leselang-template-rules-smoke\.mjs /usr/bin/google-chrome.
+
+Evidence: [docs/test-results/field-rule-handback/README\.md](../docs/test-results/field-rule-handback/README.md) (SHA-256 `f1747fd62e78b3b2e34778d04d8f2642b540bfc4552c0353d40bde8968269fd6`); [docs/test-results/field-rule-handback/checks\.json](../docs/test-results/field-rule-handback/checks.json) (SHA-256 `8fdd9671501495a82ebdd942fc6b89172bc645dd4cf6c7456608b921b1e6f53b`); [docs/test-results/field-rule-handback/positions\.json](../docs/test-results/field-rule-handback/positions.json) (SHA-256 `42ef898c115101be92af5e38868d2edbccae704a1675d36775e0029b7b0a0f94`).
+
+Limitations: Temporary service in Chrome\. The live model fixture uses the source host\. Neither result establishes an installed desktop window\.
+
+### return-fields-story-archives
+
+Context: **Prepared Linux service · field handback** (`prepared-field-handback`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Harbor Light\. In an imported Literature project the author kept the outline, edited the dialogue and returned the prose\. The prepared editor applied and undid the prose alone, then saved once on request\. The original and revised chapters reopened at their recorded hashes\. CLI replay read each saved line without changing either chapter\.
+
+Tested source revision: Unknown / not recorded; source version: Working tree after 0\.4\.5; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/field-rule-handback/story\.md](../docs/test-results/field-rule-handback/story.md) (SHA-256 `f550cc83ed603dae9d5463dd6bf08f70338c70d2eab654c9a0031ee62b661f9f`); [docs/test-results/field-rule-handback/story\.json](../docs/test-results/field-rule-handback/story.json) (SHA-256 `141c437b031b5b9917e7c1347592460cc3bf10bb395fd13439d6444056326827`); [docs/test-results/field-rule-handback/story-cli\.json](../docs/test-results/field-rule-handback/story-cli.json) (SHA-256 `a95619af6595a5049c3baa13a713765055378b2af64f3edc1999f099f85a92d1`); [docs/test-results/field-rule-handback/story\.png](../docs/test-results/field-rule-handback/story.png) (SHA-256 `d2cb0fec3fec8933e7aabe1444788b2b91e6d720062cb250929e742f0a0b1ca2`); [docs/test-results/field-rule-handback/Harbor-Light\.viento\.zip](../docs/test-results/field-rule-handback/Harbor-Light.viento.zip) (SHA-256 `5bc849403998d38364ef773aaae5eef5f0376831c4a2a26d6d07091a4088e4e3`); [docs/test-results/field-rule-handback/Harbor-Light-Revision\.viento\.zip](../docs/test-results/field-rule-handback/Harbor-Light-Revision.viento.zip) (SHA-256 `44f92d02c4c0fc494d96097389560ab9edefd233c55379f6826615b9712e645a`).
+
+Limitations: One open chapter with a prewritten rule in Chrome\. Protecting outline bytes does not guarantee narrative equivalence\. No model, installed client or cross-scene resumption was tested\.
+
+### release-046-native-handback
+
+Context: **0\.4\.6 · Harbor Light in a staged desktop and CLI** (`release-046-harbor`). Categories: **R**. Outcome: **passed**. Provenance: **executed**.
+
+Two proposals became one after the author wrote a line\. Undo kept the dialogue\. Explicit save matched the revised chapter byte for byte\. A new process reopened the same chapter with no active rule\. The CLI rejected a stale revision and left both projects unchanged in eleven calls\.
+
+Tested source revision: Unknown / not recorded; source version: 0\.4\.6 source candidate; observation date: 2026-12-29. Command: Unknown / not recorded.
+
+Evidence: [docs/test-results/release-0\.4\.6/native-window\.json](../docs/test-results/release-0.4.6/native-window.json) (SHA-256 `bca45462a6a53cdd762ab4b02810e569e834baef06231b504afebf8a8ea6df6f`); [docs/test-results/release-0\.4\.6/native-review\.png](../docs/test-results/release-0.4.6/native-review.png) (SHA-256 `729bc842c3cfa6fd4459914a79fa99aa9b2a5ee17881b4c9965eca8feda0a68b`); [docs/test-results/release-0\.4\.6/native-reopen\.png](../docs/test-results/release-0.4.6/native-reopen.png) (SHA-256 `522c97a2e50e50ab2b635d60c57d4468017f71e149c99f609ee35e23a99f2dc7`); [docs/test-results/release-0\.4\.6/runtime-template\.json](../docs/test-results/release-0.4.6/runtime-template.json) (SHA-256 `df1d70af75fd4f672cfcf781211c3a2521388d9a0673ac17bf8023d48f1f24fb`); [docs/test-results/release-0\.4\.6/runtime\.json](../docs/test-results/release-0.4.6/runtime.json) (SHA-256 `d4c5f311dad46358dffbd81fa91103eccaa97d6b7536144ff538fa3930bae3d7`).
+
+Limitations: A native helper imported the synthetic work\. The recent entry was seeded in a temporary Library\.; No system file picker, replacement installation, external model or multi-document continuity claim\.
+
 ## Local gates
 
 | State | Count |
 | --- | ---: |
 | open | 1 |
-| passed | 15 |
+| passed | 27 |
 | failed | 0 |
 | blocked | 0 |
 | unreviewed | 2 |
@@ -1956,6 +2454,174 @@ Reason / boundary: The offline editor ran the typed operation through the local 
 
 Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
+### 0\.4\.5 · local grants, revision and archive checks
+
+`release-vm-045-check` · context `release-vm-045` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_workload, studio\.leselang\_field\_rule, studio\.leselang\_template\_rules, studio\.source\_language, runtime\.godot\_project\_preview. Workflows: lese-live-field-rule, lese-template-rules, source-language-review, existing-godot-preview. Dependencies: None recorded. Required evidence: R. Observations: release-vm-045-run.
+
+Acceptance: Reject stale or cancelled handoffs, respect separate grants and recover reusable rule declarations at the destination\.
+
+Next falsifiable step: Recheck when the worker, grants or storage format changes\.
+
+Reason / boundary: The local checks cover their named inputs\. E02 still needs separate joint evidence\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Working tree · local grants, revision and archive checks
+
+`working-vm-045-check` · context `working-vm-045` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_workload, studio\.leselang\_field\_rule, studio\.leselang\_template\_rules, studio\.source\_language, runtime\.godot\_project\_preview. Workflows: lese-live-field-rule, lese-template-rules, source-language-review, existing-godot-preview. Dependencies: None recorded. Required evidence: R. Observations: working-vm-045-run.
+
+Acceptance: Reject stale or cancelled handoffs, respect separate grants and recover reusable rule declarations at the destination\.
+
+Next falsifiable step: Recheck when the worker, grants or storage format changes\.
+
+Reason / boundary: The local checks cover their named inputs\. E02 still needs separate joint evidence\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Local authoring and workspace round trips
+
+`release-045-route-check` · context `source-045-routes` · state **passed** · permission **settled**.
+
+Functions: authoring\.languages, storage\.workspace-maintenance, storage\.application-isolation, host\.local-service, scene\.authoring\_v1. Workflows: language-draft-continuity, workspace-asset-rebinding, editor-read-only-service, scene-v1-preservation. Dependencies: None recorded. Required evidence: R. Observations: release-045-routes.
+
+Acceptance: Retain author text across locale changes, keep workspace identities when rebinding media, reject writes in read-only mode and rebuild an edited flat scene\.
+
+Next falsifiable step: Repeat the corresponding workflows on an installed target when qualifying that target\.
+
+Reason / boundary: The test entry points and scenario names are recorded in the suite receipt\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Protect a newer external save and keep unrelated fields
+
+`editor-draft-045-check` · context `editor-draft-045` · state **passed** · permission **settled**.
+
+Functions: authoring\.document-edit, authoring\.field-edit. Workflows: W01, W02. Dependencies: None recorded. Required evidence: R. Observations: editor-draft-045-guard.
+
+Acceptance: Keep external C and the local draft if confirmation was for B\. Preserve original separators and escaped values after reopening\.
+
+Next falsifiable step: Repeat the same saved files in the candidate WebView\.
+
+Reason / boundary: The document checks have their own fixture scope\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Language ports and provider boundaries
+
+`language-ports-045-check` · context `language-ports-045` · state **passed** · permission **settled**.
+
+Functions: studio\.source\_language. Workflows: source-language-review. Dependencies: None recorded. Required evidence: R. Observations: language-ports-045-failure, language-ports-045-fixture, language-ports-045-run.
+
+Acceptance: Exchange framed child data, keep ranges local and clean up on cancellation or failure\. Observe all three providers\.
+
+Next falsifiable step: Repeat on a second platform before claiming transport portability\.
+
+Reason / boundary: The latest unchanged port assertions have a passing run after the fixture correction\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Open a folder, review a conflict and restore once
+
+`folder-browser-045-check` · context `folder-browser-045` · state **passed** · permission **settled**.
+
+Functions: studio\.source\_workspace. Workflows: plain-source-folder. Dependencies: None recorded. Required evidence: R. Observations: folder-browser-045-run.
+
+Acceptance: Keep original bytes and drafts, restore an interrupted batch once and reject a stale result\.
+
+Next falsifiable step: Exercise native path selection and application close on an installed host\.
+
+Reason / boundary: The source folder fixture bypasses the native picker and shell close prompts\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Navigate and review formatting in source tabs
+
+`language-browser-045-check` · context `language-browser-045` · state **passed** · permission **settled**.
+
+Functions: studio\.source\_language. Workflows: source-language-review. Dependencies: None recorded. Required evidence: R. Observations: language-browser-045-run.
+
+Acceptance: Read a definition and a diagnostic, keep an accepted change undoable until confirmed, and refuse publication on a newer revision\.
+
+Next falsifiable step: Exercise other languages in the editor at their own provider versions\.
+
+Reason / boundary: TypeScript and the local control path have browser evidence\. Other providers have focused port checks\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Follow a Godot diagnostic, repair sources and rerun
+
+`godot-browser-045-check` · context `godot-browser-045` · state **passed** · permission **settled**.
+
+Functions: runtime\.godot\_project\_preview. Workflows: existing-godot-preview. Dependencies: None recorded. Required evidence: R. Observations: godot-browser-045-run.
+
+Acceptance: Run the disposable native project after a selected repair, preserve the decoy source and undo the batch\.
+
+Next falsifiable step: Retest path selection and process ownership in the installed shell\.
+
+Reason / boundary: This run used the source editor and a native engine\. The installed picker, platform packaging and sound output were excluded\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Live rule preview and explicit adoption
+
+`field-rule-browser-045-check` · context `field-rule-browser-045` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_field\_rule. Workflows: lese-live-field-rule. Dependencies: None recorded. Required evidence: R. Observations: field-rule-browser-045-run.
+
+Acceptance: Preview a local suggestion, adopt and undo a row, then save and reopen the same document without an active rule\.
+
+Next falsifiable step: Repeat in the installed host\.
+
+Reason / boundary: The real local worker checked synthetic inputs in a browser session\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Reusable template rule authoring and reopen
+
+`working-template-045-check` · context `working-template-045` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_template\_rules. Workflows: lese-template-rules. Dependencies: None recorded. Required evidence: R. Observations: working-template-045-completed.
+
+Acceptance: Map typed selectors, test a proposal, opt in separately on a second type and preserve both saved documents without live grants\.
+
+Next falsifiable step: Treat narrow input position stability as its own check\.
+
+Reason / boundary: Only the completed workflow attempts are used for the authoring outcome\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Keep the focused field steady during a template preview
+
+`template-input-anchor` · context `working-template-045` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_template\_rules, authoring\.field-edit. Workflows: lese-template-rules. Dependencies: None recorded. Required evidence: R. Observations: template-input-045-shift, working-template-045-completed, template-working-resize-shift, template-working-steady.
+
+Acceptance: On review → keep → review at 390 px, retain focus, visibility and caret with at most one CSS pixel of vertical movement on every transition\.
+
+Next falsifiable step: Repeat the one-pixel position bound in the installed desktop window during narrow editing and resize\.
+
+Reason / boundary: The initial two-pixel shift and the subsequent 1\.765625 px failure remain on record\. The final working tree limits button transitions to paint\. Three Chrome runs met the unchanged bound at each measured phase\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
+### Resume local preview without undoing author decisions
+
+`return-field-draft` · context `working-field-handback` · state **passed** · permission **settled**.
+
+Functions: studio\.leselang\_workload, studio\.leselang\_field\_rule, studio\.leselang\_template\_rules, authoring\.field-edit. Workflows: lese-field-handback. Dependencies: template-input-anchor. Required evidence: R. Observations: return-fields-live, return-fields-vm.
+
+Acceptance: Reject the previous offer on pause\. Check current local inputs once on resume, keep the author-selected fields, undo only the accepted edits, and preserve exact bytes on explicit save and reopen\.
+
+Next falsifiable step: Check handback on the installed candidate\. Changes to narrative meaning across documents require a separate acceptance case\.
+
+Reason / boundary: Manual and named programs used the same inspection and current-draft rules\. Uncertain adoption, stale source or loss of authority could not be resumed\.
+
+Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
+
 ## Actionable next gates
 
 - **Current installed candidate acceptance** (`installed-current`): Repeat both creation, recovery, transfer, sustained play and standalone delivery workflows in the installed candidate\. A temporary prefix and the bundled host in Chrome cover different parts of this gate\.
@@ -1963,6 +2629,7 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 ## Source membership, separate from maturity
 
 - **0\.3\.5** at `66600f4496d755213e25ccc03ca13d3d68dd05d6` (`source-membership-0.3.5`): These nine existing working-tree function entries are included in the exact 0\.3\.5 source baseline\. This records source membership only; it neither edits historical delivery scores/reasons nor promotes verification, installed readiness or backend/host scope\. Functions: behavior\.creation\_menu\_targets, studio\.world\_snapshot\_reads, studio\.scene\_source\_worker, studio\.scene\_preview\_image\_ownership, studio\.project\_job\_output, studio\.leselang\_task\_reads, studio\.native\_json\_source\_locations, world\.saved\_source\_locations, project\.capability\_requirements. Observations: current-source-membership.
+- **0\.4\.5** at `375bff3fad36e9671a5e9cff06b6e8b3aa5ee942` (`source-membership-0.4.5`): All 256 source features have registered implementations in this release\. This includes 27 features with older working-tree labels across 95 bindings\. The 20 implementation changes in the later working tree remain separate\. Functions: authoring\.parse-index, authoring\.document-edit, authoring\.field-edit, project\.type-templates, project\.starter-packs, identity\.registration-ownership, world\.query, world\.property-set, world\.changeset, world\.object-create, world\.relation-add, world\.resource-bind, projection\.authoring, media\.embed-play, export\.document-share, resource\.package, resource\.original-export, authoring\.languages, host\.library, host\.desktop-session, storage\.full-archive, export\.jobs-delivery, storage\.workspace-maintenance, storage\.application-isolation, host\.android-editing, host\.android-draft-recovery, host\.android-transfer, delivery\.packaging, delivery\.generated-cleanup, quality\.validation-support, host\.local-service, scene\.authoring\_v1, build\.snapshot\_plan, execution\.backend\_middleware, runtime\.godot\_generated\_project, build\.workbench\_lifecycle, scene\.saved\_preview, scene\.layout\_draft, core\.layout\_rust, core\.wasm\_bridge, runtime\.bevy\_rust, build\.standalone\_distribution, core\.history\_migration, core\.save\_state\_migration, scene\.source\_model, scene\.instances\_v2, scene\.groups\_v3, scene\.text\_draft\_preview, scene\.source\_layout, scene\.composition, behavior\.scene\_runtime, runtime\.objects\_inspection, runtime\.control\_replay, runtime\.instance\_control, execution\.tool\_identity, runtime\.verification\_cases, runtime\.case\_documents, runtime\.case\_suites, runtime\.case\_reports, scene\.composition\_inheritance, scene\.composition\_canvas, scene\.composition\_batch\_canvas, scene\.composition\_fragment\_editor, scene\.composition\_fragment\_inheritance, scene\.composition\_placement\_editor, backend\.project\_management, backend\.project\_catalog, scene\.composition\_structure\_editor, scene\.authoring\_workflow, studio\.system\_modules, scene\.composition\_placements\_editor, scene\.composition\_groups\_editor, scene\.composition\_definitions\_editor, scene\.composition\_definition\_rename, scene\.primitives3d, scene\.transform\_authoring3d, scene\.object\_authoring3d, scene\.environment\_authoring3d, scene\.properties\_authoring3d, scene\.navigation3d, scene\.picking3d, scene\.selection\_feedback3d, scene\.translation\_authoring3d, scene\.alignment\_authoring3d, scene\.distribution\_authoring3d, scene\.copy\_authoring3d, scene\.removal\_authoring3d, scene\.framing3d, scene\.standard\_views3d, scene\.pan3d, scene\.orthographic3d, scene\.orientation3d, scene\.touch\_navigation3d, scene\.fog3d, scene\.particles3d, backend\.project\_delivery, behavior\.authoring, behavior\.creation, script\.authoring, authoring\.source-indentation, authoring\.source-position, authoring\.source-diagnostic, authoring\.source-search, build\.task-problems, scene\.composition\_materialize, scene\.composition\_create, behavior\.bevy\_rust, behavior\.multi\_creation, behavior\.script\_links, behavior\.bevy\_fixed\_step, scene\.audio\_timeline, scene\.audio\_authoring, runtime\.godot\_audio, scene\.audio\_creation, build\.project\_assembly, runtime\.project\_scene\_switching, runtime\.project\_shared\_state, runtime\.project\_events, runtime\.project\_audio\_controls, scene\.audio\_audition, scene\.animation2d, scene\.animation\_creation, scene\.sprite\_animation, runtime\.project\_animation\_controls, scene\.animation\_clips, runtime\.project\_animation\_completion, authoring\.animation\_state\_script, authoring\.script\_parameter\_interface, script\.usage, authoring\.animation\_state\_graph, authoring\.animation\_state\_conditions, authoring\.animation\_state\_branches, runtime\.project\_animation\_state\_snapshots, runtime\.project\_animation\_state\_entries, runtime\.project\_animation\_state\_review, authoring\.animation\_shared\_state\_conditions, authoring\.animation\_condition\_groups, runtime\.project\_animation\_state\_entry\_triggers, runtime\.project\_event\_review, authoring\.animation\_state\_event\_preview, authoring\.animation\_state\_trial\_sequence, authoring\.animation\_state\_trial\_case, authoring\.animation\_state\_trial\_case\_editor, authoring\.animation\_state\_bindings, scene\.animation\_instance\_preview, runtime\.project\_animation\_instances, runtime\.project\_animation\_target\_review, build\.animation\_state\_preflight, scene\.physics2d, authoring\.physics2d, authoring\.physics2d\_targets, authoring\.physics2d\_creation, authoring\.physics2d\_space, authoring\.physics2d\_space\_edit, authoring\.physics2d\_space\_resize, scene\.physics2d\_response, runtime\.physics2d\_observation, scene\.physics2d\_character\_motion, runtime\.physics2d\_character\_events, scene\.physics2d\_one\_way, runtime\.physics2d\_character\_contacts, runtime\.physics2d\_planar\_contacts, runtime\.physics2d\_drop\_through, runtime\.physics2d\_platform\_motion, runtime\.physics2d\_platform\_events, runtime\.observation\_retention, runtime\.execution\_budget, runtime\.execution\_clock, runtime\.causal\_anchors, runtime\.execution\_frames, runtime\.animation\_requests, runtime\.audio\_requests, runtime\.event\_positions, runtime\.physics2d\_character\_intent, runtime\.physics2d\_platform\_control, runtime\.physics2d\_sensor\_occupancy, runtime\.physics2d\_case\_inspection, runtime\.physics2d\_planar\_intent, runtime\.physics2d\_sample\_diagram, runtime\.physics2d\_instance\_replay, scene\.world\_workspace, scene\.camera2d, scene\.camera2d\_composer, scene\.camera2d\_limits, scene\.hud2d, authoring\.scene\_navigation, authoring\.scene\_retry, workflow\.topdown\_collect, behavior\.parameter\_references, behavior\.retry\_parameter\_defaults, behavior\.binding\_copy, authoring\.scene\_restart, authoring\.project\_pause, authoring\.project\_menu, project\.film\_template, behavior\.menu\_target\_authoring, behavior\.script\_creation\_return, behavior\.creation\_parameters, behavior\.creation\_references, behavior\.creation\_audio, studio\.leselang\_control, behavior\.creation\_animation, studio\.leselang\_behavior\_creation, behavior\.existing\_script\_creation\_return, behavior\.creation\_menu\_targets, studio\.world\_snapshot\_reads, studio\.scene\_source\_worker, studio\.scene\_preview\_image\_ownership, studio\.project\_job\_output, studio\.leselang\_task\_reads, studio\.native\_json\_source\_locations, world\.saved\_source\_locations, project\.capability\_requirements, storage\.game\_progress, studio\.leselang\_progress\_reads, runtime\.game\_progress, delivery\.source\_evidence\_profiles, world\.object\_actions, world\.scene\_authoring, world\.saved\_targets, build\.selected\_review, build\.diagnostic\_repair, build\.diagnostic\_changes, build\.diagnostic\_navigation, film\.episode\_authoring, film\.picture\_timeline, film\.timeline\_playback, film\.cue\_mix, film\.audio\_tracks, film\.visual\_layers, film\.motion, film\.movie\_render, film\.master\_delivery, runtime\.godot\_project\_preview, studio\.source\_workspace, studio\.source\_language, runtime\.extended\_playtest, studio\.leselang\_compiler\_diagnostics, runtime\.checkpoint\_progress, storage\.progress\_transfer, runtime\.editor\_progress, storage\.editor\_transfer, storage\.editor\_recovery, behavior\.action\_state\_values, authoring\.input\_map\_rebind, authoring\.input\_map\_create, authoring\.assembly\_input, authoring\.input\_impact, authoring\.input\_map\_action, authoring\.input\_map\_bindings, runtime\.progress\_profile, studio\.leselang\_field\_draft, studio\.leselang\_assistant, studio\.leselang\_workload, studio\.leselang\_field\_rule, studio\.leselang\_template\_rules. Observations: source-045-inspected.
 
 ## Cross-project contract edges
 
@@ -1970,11 +2637,11 @@ Owner: Unknown / not recorded. Reviewer: Unknown / not recorded.
 
 `E02` · **strong** relationship · LeseLang official compiler/VM and JavaScript operation SDK → Viento Studio restricted host operations.
 
-Producer revision: 8452f423459db66140f47a055ff5073d23055693. Consumer revision: Unknown / not recorded. Local gate: `lese-cross-project-review`.
+Producer revision: 8452f423459db66140f47a055ff5073d23055693. Consumer revision: 375bff3fad36e9671a5e9cff06b6e8b3aa5ee942. Local gate: `lese-cross-project-review`.
 
 Contract: The 0\.5\.1 JavaScript bridge and Rust VM execute lese\.operations under worker protocol 4\. The host retains grants, compiler ranges, snapshot checks and explicit publication\.
 
-Scope: Uncommitted consumer measured by file hashes\. The earlier pair was 1122a926b1aa80973dc526dc17180d39ff1fa577 and 66600f4496d755213e25ccc03ca13d3d68dd05d6\. Local checks do not approve a cross-project contract\.
+Scope: The pinned 0\.4\.5 consumer ran the local 0\.5\.1 VM suite\. The working-tree comparison has its own input digests\. The earlier pinned pair was 1122a926b1aa80973dc526dc17180d39ff1fa577 and 66600f4496d755213e25ccc03ca13d3d68dd05d6\. Joint acceptance remains unreviewed\.
 
 ### Nuis/ns-nova to future Viento native host
 

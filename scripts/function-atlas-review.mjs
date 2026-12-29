@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A scoped review overlay over immutable atlas observations, never a score upgrade.
+// Contextual review of the original atlas. Keep historical scores intact.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { renderReviewHtml } from './function-atlas-review-view.mjs';
+import { gapGroups, reviewInventory, verificationRows } from './function-atlas-scopes.mjs';
 
 const EVIDENCE = ['D', 'I', 'R', 'A', 'X', 'F']; // Categories, not an ordered maturity scale.
 const STATES = ['open', 'passed', 'failed', 'blocked', 'unreviewed', 'not-applicable'];
@@ -53,8 +54,10 @@ function relative(file, label) {
 
 /** Validate current proofs or exact pinned source blobs without rewriting observations. */
 export async function validateReview(data, atlas, { root, atlasBytes } = {}) {
-  fields(data, ['schemaVersion', 'baseline', 'contexts', 'observations', 'gates', 'sourceMembership', 'crossProjectEdges'], 'review');
-  assert(data.schemaVersion === 1, 'Unsupported review schema');
+  const version = data?.schemaVersion;
+  assert(version === 1 || version === 2, 'Unsupported review schema');
+  fields(data, ['schemaVersion', 'baseline', 'contexts', 'observations', 'gates', 'sourceMembership', 'crossProjectEdges',
+    ...(version === 2 ? ['verifications'] : [])], 'review');
   assert(record(atlas) && atlas.schemaVersion === 1, 'Expected schema1 baseline atlas');
   assert(typeof root === 'string' && root && (typeof atlasBytes === 'string' || Buffer.isBuffer(atlasBytes) || atlasBytes instanceof Uint8Array), 'Exact atlasBytes and repository root required');
   const realRoot = await fs.realpath(root);
@@ -102,6 +105,7 @@ export async function validateReview(data, atlas, { root, atlasBytes } = {}) {
     if (item.provenance === 'source-inspection') assert(item.evidenceTypes.every(type => ['D', 'I'].includes(type)), `${label}: source inspection cannot supply runtime/acceptance evidence`);
     assert(item.sourceRevision === null || hex(item.sourceRevision, 40), `${label}: sourceRevision requires full40hex or null`);
     nullableText(item.sourceVersion, `${label}.sourceVersion`); date(item.observedAt, `${label}.observedAt`, true);
+    if (version === 2 && item.observedAt) assert(item.observedAt <= baseline.date, `${label}: observed after review date`);
     texts(item, ['scope'], label); nullableText(item.command, `${label}.command`);
     assert(Array.isArray(item.limitations) && item.limitations.every(text), `${label}: limitations must be text array`);
     assert(Array.isArray(item.refs) && item.refs.length > 0, `${label}: at least one pinned evidence ref required`);
@@ -169,7 +173,43 @@ export async function validateReview(data, atlas, { root, atlasBytes } = {}) {
     for (const name of ['producerRevision', 'consumerRevision']) assert(item[name] === null || hex(item[name], 40), `${label}: ${name} requires full40hex or null`);
     assert(gates.has(item.gate), `${label}: unknown gate`);
   }
+  if (version === 2) {
+    assert([...memberships.values()].some(item => item.revision === baseline.sourceCommit && item.version === baseline.sourceVersion),
+      'Review baseline needs a matching source membership');
+    validateVerifications(data, atlas, gates, observations);
+  }
   return summarizeReview(data, atlas);
+}
+
+// A level belongs to one local run and its exact binding. A release label,
+// another backend or an installation gate cannot supply that evidence.
+function validateVerifications(data, atlas, gates, observations) {
+  assert(Array.isArray(data.verifications), 'Expected scoped verifications');
+  const bindings = collection(atlas.bindings, 'atlas binding');
+  const reports = new Map(atlas.evidence.filter(item => item.kind === 'report').map(item => [item.id, item.path]));
+  const seen = new Set();
+  for (const row of data.verifications) {
+    fields(row, ['gate', 'observation', 'bindings', 'level', 'reason'], 'verification');
+    texts(row, ['gate', 'observation', 'reason'], 'verification');
+    const gate = gates.get(row.gate), observation = observations.get(row.observation);
+    assert(gate?.state === 'passed' && gate.requiredEvidence.includes('R'), 'Verification needs a passed regression gate');
+    assert(gate.observations.includes(row.observation) && observation?.outcome === 'passed'
+      && observation.evidenceTypes.includes('R') && observation.observedAt, 'Verification needs a dated passed regression on this gate');
+    assert([2, 3, 4].includes(row.level), 'Scoped regression verification level must be 2, 3 or 4');
+    members(row.bindings, bindings, 'verification.bindings', 1);
+    for (const id of row.bindings) {
+      const binding = bindings.get(id);
+      assert(gate.functions.includes(binding.function), `Verification binding ${id} is outside gate scope`);
+      assert(binding.evidence?.some(ref => observation.refs.some(file => reports.get(ref) === file.path)),
+        `Verification binding ${id} must cite a report pinned by the observation`);
+      const key = gate.context + '/' + id;
+      assert(!seen.has(key), `Duplicate verification for ${key}`);
+      seen.add(key);
+    }
+  }
+  for (const item of verificationRows(data, atlas)) {
+    assert(item.original !== undefined, `Missing original verification coordinate for ${item.binding}`);
+  }
 }
 
 /** Derive actionable local gates; neither missing rows nor N/A imply a pass. */
@@ -181,8 +221,10 @@ export function summarizeReview(data, atlas) {
       implementations: atlas.axes.implementation?.length || 0, bindings: atlas.bindings?.length || 0, cells: atlas.cells?.length || 0,
       evidence: atlas.evidence?.length || 0, dependencies: atlas.dependencies?.length || 0, workflows: atlas.workflows.length },
     reviewCounts: { contexts: data.contexts.length, observations: data.observations.length, gates: data.gates.length,
-      sourceMembership: data.sourceMembership.length, crossProjectEdges: data.crossProjectEdges.length },
+      sourceMembership: data.sourceMembership.length, crossProjectEdges: data.crossProjectEdges.length,
+      scopedVerifications: verificationRows(data, atlas).length },
     gateStates: stateCounts,
+    inventory: reviewInventory(data, atlas),
     readyGates: data.gates.filter(gate => ['open', 'failed'].includes(gate.state) && gate.permission === 'settled'
       && gate.dependsOn.every(id => gates.get(id)?.state === 'passed')).map(gate => gate.id),
     evidenceTypes: EVIDENCE.filter(type => data.observations.some(item => item.evidenceTypes.includes(type))),
@@ -192,12 +234,40 @@ const md = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;
   .replace(/[\\`*_{}[\]()#+.!|]/g, '\\$&').replace(/\r\n?|\n/g, ' ');
 const link = ref => `[${md(ref.path)}](../${ref.path.split('/').map(part => encodeURIComponent(part).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())).join('/')})`;
 
+function renderCalibration(data, atlas, summary) {
+  const rows = verificationRows(data, atlas), inventory = summary.inventory;
+  const gaps = gapGroups(atlas).map(row =>
+    `| [${md(row.feature)}](function-atlas.html#feature=${encodeURIComponent(row.feature)}) | ${row.workflows.length} |`);
+  const observations = new Map(data.observations.map(item => [item.id, item]));
+  const details = [];
+  for (const check of data.verifications || []) {
+    const run = observations.get(check.observation);
+    const items = rows.filter(row => row.gate === check.gate && check.bindings.includes(row.binding));
+    const targets = items.map(row =>
+      `[${md(row.binding)}](function-atlas.html#feature=${encodeURIComponent(row.feature)}&binding=${encodeURIComponent(row.binding)}) (${row.original ?? '—'} → ${row.level})`);
+    details.push(`| [${md(check.gate)}](function-atlas-review.html#gate-${check.gate}) | ${targets.join(', ')} | [${md(run.observedAt)} · ${md(run.provenance)}](function-atlas-review.html#observation-${run.id}) | ${md(check.reason)} |`);
+  }
+  return `## Workflow review
+
+Of ${summary.baselineCounts.workflows} workflow entries, ${inventory.workflowsWithNamedGaps} name gaps, ${inventory.workflowsWithEmptyGaps} record an empty gap list and ${inventory.workflowsWithoutGapReview} lack a gap assessment. An empty list leaves completeness open. ${inventory.functionsOutsideWorkflows} functions occur outside all steps and gaps. Browse these groups in the [offline review](function-atlas-review.html#survey).
+
+${gaps.length ? [`The ${inventory.namedGapReferences} gap references point to ${gaps.length} functions. Each path needs its own evidence.`, '', '| Function | Workflows naming this gap |', '| --- | ---: |', ...gaps].join('\n') : 'No named gap references recorded.'}
+
+The [evidence index](function-atlas-review.html#evidence-panel) includes all ${data.observations.length} observations. ${inventory.observationsOutsideGatesAndReleases} have no gate or source membership link. They remain available at their original scope.
+
+## Verification by workflow
+
+The ${rows.length} comparisons below use **historical level → level observed in this context**. A dash preserves an unknown value. Level 2 records an isolated test, 3 an integration check and 4 a real workflow with a defined environment. Other coordinates retain their original assessments. Only the specified paths participated in each check.
+
+${details.length ? ['| Gate | Binding and verification | Evidence | Scope |', '| --- | --- | --- | --- |', ...details].join('\n') : 'No scoped comparisons recorded.'}`;
+}
+
 export function renderReviewMarkdown(data, atlas) {
   const summary = summarizeReview(data, atlas), context = new Map(data.contexts.map(item => [item.id, item]));
   const gate = new Map(data.gates.map(item => [item.id, item]));
   const values = value => value.length ? value.map(md).join(', ') : 'None recorded';
   const nullable = value => value === null ? 'Unknown / not recorded' : md(value);
-  return `# Function atlas: scoped recalibration\n\nReviewed **${md(data.baseline.date)}**, source **${md(data.baseline.sourceVersion)}**, baseline commit \`${data.baseline.sourceCommit}\`.\n\n${md(data.baseline.scope)}\n\nThis review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.\n\nBaseline atlas SHA-256: \`${data.baseline.atlasSha256}\`.\n\n## Current inventory\n\n| Baseline item | Count |\n| --- | ---: |\n${Object.entries(summary.baselineCounts).map(([name, count]) => `| ${md(name)} | ${count} |`).join('\n')}\n\n| Review item | Count |\n| --- | ---: |\n${Object.entries(summary.reviewCounts).map(([name, count]) => `| ${md(name)} | ${count} |`).join('\n')}\n\nEvidence categories **D / I / R / A / X / F are distinct classes, not a linear ladder**. A requested class must have its own explicitly passed observation in the exact gate context. A pinned source or a reported historical acceptance does not mean this review executed its tests; inspect provenance, tested revision, date and limitations. Reported and executed evidence hashes must match current repository file bytes. A source-inspection hash with a full source revision may instead match the exact local Git blob at that revision when the working-tree file has changed; no object is fetched. This preserves the original source observation and does not assert that old source equals current source. Repository links still open working-tree paths.\n\n## Explicit contexts\n\n${data.contexts.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · workload: ${md(item.workload)} · backend: ${md(item.backend)} · host: ${md(item.host)} · platform: ${md(item.platform)} · control: ${md(item.control)} · artifact: ${md(item.artifact)}.\n\nVersion scope: ${md(item.versionScope)}`).join('\n\n')}\n\n## Scoped observations\n\n${data.observations.map(item => `### ${md(item.id)}\n\nContext: **${md(context.get(item.context).label)}** (\`${item.context}\`). Categories: **${item.evidenceTypes.map(md).join(' / ')}**. Outcome: **${md(item.outcome)}**. Provenance: **${md(item.provenance)}**.\n\n${md(item.scope)}\n\nTested source revision: ${nullable(item.sourceRevision)}; source version: ${nullable(item.sourceVersion)}; observation date: ${nullable(item.observedAt)}. Command: ${nullable(item.command)}.\n\nEvidence: ${item.refs.map(ref => `${link(ref)} (SHA-256 \`${ref.sha256}\`)`).join('; ')}.\n\nLimitations: ${item.limitations.length ? item.limitations.map(md).join('; ') : 'No additional limitation recorded; the explicit scope still applies.'}`).join('\n\n')}\n\n## Local gates\n\n| State | Count |\n| --- | ---: |\n${Object.entries(summary.gateStates).map(([state, count]) => `| ${md(state)} | ${count} |`).join('\n')}\n\nOnly an **open or failed** gate with **settled permission** and **all dependencies passed** is actionable. Blocked, unreviewed and not-applicable gates are never recommended. Not-applicable is an explicit reasoned boundary, not a passed dependency.\n\n${data.gates.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · context \`${item.context}\` · state **${md(item.state)}** · permission **${md(item.permission)}**.\n\nFunctions: ${values(item.functions)}. Workflows: ${values(item.workflows)}. Dependencies: ${values(item.dependsOn)}. Required evidence: ${values(item.requiredEvidence)}. Observations: ${values(item.observations)}.\n\nAcceptance: ${md(item.acceptance)}\n\nNext falsifiable step: ${md(item.next)}\n\nReason / boundary: ${md(item.reason)}\n\nOwner: ${nullable(item.owner)}. Reviewer: ${nullable(item.reviewer)}.`).join('\n\n')}\n\n## Actionable next gates\n\n${summary.readyGates.length ? summary.readyGates.map(id => `- **${md(gate.get(id).label)}** (\`${id}\`): ${md(gate.get(id).next)}`).join('\n') : 'None. No gate satisfies the explicit readiness conditions.'}\n\n## Source membership, separate from maturity\n\n${data.sourceMembership.length ? data.sourceMembership.map(item => `- **${md(item.version)}** at \`${item.revision}\` (\`${item.id}\`): ${md(item.scope)} Functions: ${values(item.functions)}. Observations: ${values(item.observations)}.`).join('\n') : 'No membership facts registered.'}\n\n## Cross-project contract edges\n\n${data.crossProjectEdges.length ? data.crossProjectEdges.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · **${md(item.relationship)}** relationship · ${md(item.producer)} → ${md(item.consumer)}.\n\nProducer revision: ${nullable(item.producerRevision)}. Consumer revision: ${nullable(item.consumerRevision)}. Local gate: \`${item.gate}\`.\n\nContract: ${md(item.contract)}\n\nScope: ${md(item.scope)}`).join('\n\n') : 'No cross-project contract edges registered.'}\n\n## Maintain and validate\n\nThe maintained review is [function-atlas-review.json](function-atlas-review.json). Validate IDs, exact context, evidence hashes, baseline preservation and gate readiness before regenerating this view:\n\n\`\`\`sh\nnode scripts/function-atlas-review.mjs --check\nnode scripts/function-atlas-review.mjs --write\nnode --test scripts/tests/function-atlas-review.test.mjs\n\`\`\`\n\nThe validator does not execute application acceptance tests or certify claims inside a report. A new run needs a scoped observation; a source hash refresh alone cannot create one.\n`;
+  return `# Function atlas: scoped recalibration\n\nReviewed **${md(data.baseline.date)}**, source **${md(data.baseline.sourceVersion)}**, baseline commit \`${data.baseline.sourceCommit}\`.\n\n${md(data.baseline.scope)}\n\nThis review is a local evidence and gate overlay. The original [atlas](FUNCTION_ATLAS.md) and [COO records](function-atlas.json) retain their identities, historical scores and reasons. No observation or source-membership row promotes an old delivery score. Unregistered contexts, observations and transitions remain **unreviewed**. There is no overall completion percentage, score average or implied coverage. Cross-project edges describe bounded contracts, not copied global cells.\n\nBaseline atlas SHA-256: \`${data.baseline.atlasSha256}\`.\n\n## Current inventory\n\n| Baseline item | Count |\n| --- | ---: |\n${Object.entries(summary.baselineCounts).map(([name, count]) => `| ${md(name)} | ${count} |`).join('\n')}\n\n| Review item | Count |\n| --- | ---: |\n${Object.entries(summary.reviewCounts).map(([name, count]) => `| ${md(name)} | ${count} |`).join('\n')}\n\nEvidence categories **D / I / R / A / X / F are distinct classes, not a linear ladder**. A requested class must have its own explicitly passed observation in the exact gate context. A pinned source or a reported historical acceptance does not mean this review executed its tests; inspect provenance, tested revision, date and limitations. Reported and executed evidence hashes must match current repository file bytes. A source-inspection hash with a full source revision may instead match the exact local Git blob at that revision when the working-tree file has changed; no object is fetched. This preserves the original source observation and does not assert that old source equals current source. Repository links still open working-tree paths.\n\n${renderCalibration(data, atlas, summary)}\n\n## Explicit contexts\n\n${data.contexts.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · workload: ${md(item.workload)} · backend: ${md(item.backend)} · host: ${md(item.host)} · platform: ${md(item.platform)} · control: ${md(item.control)} · artifact: ${md(item.artifact)}.\n\nVersion scope: ${md(item.versionScope)}`).join('\n\n')}\n\n## Scoped observations\n\n${data.observations.map(item => `### ${md(item.id)}\n\nContext: **${md(context.get(item.context).label)}** (\`${item.context}\`). Categories: **${item.evidenceTypes.map(md).join(' / ')}**. Outcome: **${md(item.outcome)}**. Provenance: **${md(item.provenance)}**.\n\n${md(item.scope)}\n\nTested source revision: ${nullable(item.sourceRevision)}; source version: ${nullable(item.sourceVersion)}; observation date: ${nullable(item.observedAt)}. Command: ${nullable(item.command)}.\n\nEvidence: ${item.refs.map(ref => `${link(ref)} (SHA-256 \`${ref.sha256}\`)`).join('; ')}.\n\nLimitations: ${item.limitations.length ? item.limitations.map(md).join('; ') : 'No additional limitation recorded; the explicit scope still applies.'}`).join('\n\n')}\n\n## Local gates\n\n| State | Count |\n| --- | ---: |\n${Object.entries(summary.gateStates).map(([state, count]) => `| ${md(state)} | ${count} |`).join('\n')}\n\nOnly an **open or failed** gate with **settled permission** and **all dependencies passed** is actionable. Blocked, unreviewed and not-applicable gates are never recommended. Not-applicable is an explicit reasoned boundary, not a passed dependency.\n\n${data.gates.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · context \`${item.context}\` · state **${md(item.state)}** · permission **${md(item.permission)}**.\n\nFunctions: ${values(item.functions)}. Workflows: ${values(item.workflows)}. Dependencies: ${values(item.dependsOn)}. Required evidence: ${values(item.requiredEvidence)}. Observations: ${values(item.observations)}.\n\nAcceptance: ${md(item.acceptance)}\n\nNext falsifiable step: ${md(item.next)}\n\nReason / boundary: ${md(item.reason)}\n\nOwner: ${nullable(item.owner)}. Reviewer: ${nullable(item.reviewer)}.`).join('\n\n')}\n\n## Actionable next gates\n\n${summary.readyGates.length ? summary.readyGates.map(id => `- **${md(gate.get(id).label)}** (\`${id}\`): ${md(gate.get(id).next)}`).join('\n') : 'None. No gate satisfies the explicit readiness conditions.'}\n\n## Source membership, separate from maturity\n\n${data.sourceMembership.length ? data.sourceMembership.map(item => `- **${md(item.version)}** at \`${item.revision}\` (\`${item.id}\`): ${md(item.scope)} Functions: ${values(item.functions)}. Observations: ${values(item.observations)}.`).join('\n') : 'No membership facts registered.'}\n\n## Cross-project contract edges\n\n${data.crossProjectEdges.length ? data.crossProjectEdges.map(item => `### ${md(item.label)}\n\n\`${item.id}\` · **${md(item.relationship)}** relationship · ${md(item.producer)} → ${md(item.consumer)}.\n\nProducer revision: ${nullable(item.producerRevision)}. Consumer revision: ${nullable(item.consumerRevision)}. Local gate: \`${item.gate}\`.\n\nContract: ${md(item.contract)}\n\nScope: ${md(item.scope)}`).join('\n\n') : 'No cross-project contract edges registered.'}\n\n## Maintain and validate\n\nThe maintained review is [function-atlas-review.json](function-atlas-review.json). Validate IDs, exact context, evidence hashes, baseline preservation and gate readiness before regenerating this view:\n\n\`\`\`sh\nnode scripts/function-atlas-review.mjs --check\nnode scripts/function-atlas-review.mjs --write\nnode --test scripts/tests/function-atlas-review.test.mjs\n\`\`\`\n\nThe validator does not execute application acceptance tests or certify claims inside a report. A new run needs a scoped observation; a source hash refresh alone cannot create one.\n`;
 }
 
 async function main() {

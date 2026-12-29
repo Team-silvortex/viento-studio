@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { displaySource, sourceFromInput, sourceFormat, changeRegion, replaceSourceLine } from '../../engine/source-text.mjs';
+import { displaySource, sourceFromInput, sourceFormat, sourceReviewFormat, changeRegion, replaceSourceLine } from '../../engine/source-text.mjs';
 import { createGodotPreviewService } from '../lib/godot-preview-service.mjs';
 import { previewCommand } from '../godot-preview.mjs';
 import { nativeProject, linux, validScript, brokenScript, config, review, simulatedEditor } from './helpers/native-godot-project.mjs';
@@ -36,6 +36,46 @@ test('textarea edits and line proposals retain the UTF-8 signature, literal line
   assert.equal(sourceFromInput('a\r\nb\nc\rd', 'a\nc\nd'), 'a\r\nc\rd');
   assert.equal(replaceSourceLine('\ufeff\nx\n', 3, '', 'y'), '\ufeff\nx\ny');
   assert.throws(() => replaceSourceLine('a', 2, '', 'z'), { errorCode: 'workspace_source_changed' });
+});
+
+test('review identifies changed line endings even outside the visible text diff with identical format labels', () => {
+  const disk = 'a\r\nsame\r\nb\nend', draft = 'A\r\nsame\nb\r\nend';
+  assert.equal(changeRegion(disk, draft).removed, 1);
+  const review = sourceReviewFormat(disk, draft);
+  assert.equal(review.originalFormat, review.candidateFormat);
+  assert.deepEqual(review.lineEndings, { count: 2, line: 2, before: 'CRLF', after: 'LF' });
+  assert.deepEqual(sourceReviewFormat(disk, draft.replace('A', 'a')).lineEndings, review.lineEndings);
+  assert.equal(sourceReviewFormat(disk, '\ufeff' + disk).lineEndings, undefined);
+  assert.equal(sourceReviewFormat(disk, disk + '\r\nextra').lineEndings, undefined);
+  assert.equal(sourceReviewFormat('no break', 'new\nrow').lineEndings, undefined);
+  assert.deepEqual(sourceReviewFormat('a\rb\r', 'a\nb\n').lineEndings, { count: 2, line: 1, before: 'CR', after: 'LF' });
+});
+
+test('clearing a source row between CR and LF keeps two breaks in the textarea and line proposal', () => {
+  const raw = '\ufeff甲\r🚉\n乙\r\n';
+  const blank = '\ufeff甲\r\r\n乙\r\n';
+  assert.equal(sourceFromInput(raw, '甲\n\n乙\n'), blank);
+  assert.equal(replaceSourceLine(raw, 2, '🚉', ''), blank);
+  assert.deepEqual(changeRegion(raw, blank), { line: 2, removed: 1, added: 1, before: '🚉', after: '' });
+  for (const left of ['\r', '\n', '\r\n']) for (const right of ['\r', '\n', '\r\n']) {
+    const source = 'A' + left + 'B' + right + 'C';
+    for (const value of ['A\n\nC', 'A\n\n\nC', 'A\nC', 'A\n\nB\nC']) {
+      assert.equal(displaySource(sourceFromInput(source, value)), value);
+    }
+    assert.equal(displaySource(replaceSourceLine(source, 2, 'B', '')), 'A\n\nC');
+  }
+});
+
+test('refilling an empty source row restores only an LF protected by a matching disk baseline', () => {
+  const original = '\ufeff甲\r🚉\n乙\r\n';
+  const blank = sourceFromInput(original, '甲\n\n乙\n');
+  const typed = '甲\n回\n乙\n';
+  assert.equal(sourceFromInput(blank, typed, original), original.replace('🚉', '回'));
+  assert.equal(sourceFromInput(blank, typed, blank), '\ufeff甲\r回\r\n乙\r\n');
+  assert.equal(sourceFromInput(blank, typed, '甲\r🚉\n乙\n'), '\ufeff甲\r回\r\n乙\r\n');
+  assert.equal(sourceFromInput(blank, typed, '甲\r🚉\n乙'), '\ufeff甲\r回\r\n乙\r\n');
+  const genuine = '甲\r\r\n乙\r\n';
+  assert.equal(sourceFromInput(genuine, typed, '甲\r原文\r\n乙\r\n'), '甲\r回\r\n乙\r\n');
 });
 
 test('review is write-free, applies exactly once, invalidates old tasks and restores the previous bytes only by review', linux, async t => {
@@ -277,6 +317,7 @@ test('CLI publishes only the exact reviewed input, with a new snapshot for a sep
   await fs.writeFile(input, formatted);
   const format = await cmd('review-edit', ...fields);
   assert.equal(format.candidateFormat, 'UTF-8 BOM · CRLF');
+  assert.deepEqual(format.lineEndings, { count: 4, line: 1, before: 'LF', after: 'CRLF' });
   assert.equal(format.changes.after, formatted);
   assert.equal(format.changes.before, validScript);
   assert.equal(await f.fingerprint(), first);

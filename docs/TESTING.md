@@ -181,6 +181,8 @@ The service tests use a substitute encoder for cancellation, conflicts, cleanup 
 
 ### Lese field harness
 
+For changes to live preview or rule ownership, [pause and return a draft](test-results/field-rule-handback/README.md#reproduce). Check the pending, checking and result phases at 390 px, including caret, focus, visibility and unrounded position. The named template case has a separate prepared-service variant.
+
 [Run the focused tests and browser variants](test-results/lese-harness/README.md#reproduce) and [try the offline CLI](LESE_HARNESS.md#reproduce-a-review-from-the-cli). Use normal worker discovery for compiler feedback. Select the executable explicitly for the separate check that an unversioned worker cannot authorize repair. Confirm that late replies, stale selections and incomplete streams cannot populate the field. A dropped save response must allow a fresh read without another write. [Repeat the paste checks](test-results/lese-harness/limits.md) for both exact and oversized UTF-8 inputs. Check the complete text and whether the author can edit it after a refusal.
 
 For changes to draft controls, field previews or undo, use the [author workflow check](test-results/lese-harness/authoring.md#reproduce). It records the commands sent by the visible editor. Require a fresh confirmation after preview, exact source restoration, retained typing after a lost response and refusal after an external edit that leaves all field values unchanged.
@@ -532,6 +534,12 @@ Only the drivers and disposable projects come from the checkout on the second pa
 
 Use Linux, Node.js 24, `/proc` and `flock`. The [fixture](../scripts/tests/helpers/source-folder.mjs) creates a temporary directory. The VM and [browser test](../scripts/tests/source-folder-smoke.mjs) use a local Lese protocol 4 worker. A graphical Godot session is only needed for the separate preview check below.
 
+The [source draft checks](test-results/source-draft-roundtrip/README.md) cover manual edits, CLI replacements and real Lese proposals. The language browser test below also drops a save response and one receipt response in the temporary page. It verifies the original edit ID and counts writes.
+
+The folder test includes [disk comparison](test-results/source-disk-comparison/README.md) after a Lese replacement. It moves file indices, changes a file twice, retries failed reads, checks which files were replaced and restores the exact external version. The language test cancels a comparison before verifying the outstanding save receipt.
+
+The same [folder run](test-results/source-workspace-sweep/README.md) interrupts a disposable two-file save, blocks a conflicting restore and drops one recovery reply. Its [navigation checks](../scripts/tests/helpers/source-navigation.mjs) compare repeated occurrences across Find, Edit and F4, click a 4,100-line text file and hold a verified Lese proposal across a tab switch. At the 32-tab limit, verify that a new line suggestion sends no VM request.
+
 ```sh
 export VIENTO_LESELANG_TEST_WORKER=/absolute/path/to/leselang-agent-worker
 node --test --test-concurrency=2 scripts/tests/source-folder.test.mjs \
@@ -546,6 +554,8 @@ For a desktop pass, follow [the two-file change](SOURCE_WORKSPACE.md#try-a-two-f
 ## Source language services
 
 Use Node.js 24 on Linux. The portable contracts, CLI, temporary standard I/O server, lifecycle and access policy tests run without additional language tools. Set any available absolute test paths to enable the corresponding real tools. Use the existing Lese protocol 4 worker for the VM and browser passes. Optional tool checks report skips when no test path is provided.
+
+For a [focused pipe check](test-results/language-stdio/README.md), run `node --test --test-isolation=none scripts/tests/source-language-ports.test.mjs`. This keeps the test reporter in the parent process and still starts a separate language server. Expect nine passing checks plus one for each configured tool. The broader folder suite below also needs permission to listen on loopback.
 
 ```sh
 export VIENTO_TEST_TYPESCRIPT=/opt/typescript/lib/typescript.js
@@ -649,7 +659,15 @@ Open `browser.json` in the output directory. The `mobileLibraryModules` list com
 ```sh
 node scripts/function-atlas.mjs --write --refresh-sources
 node scripts/function-atlas.mjs --check
-node --test --test-reporter=tap scripts/tests/function-atlas.test.mjs scripts/tests/function-atlas-view.test.mjs
+node scripts/function-atlas-release.mjs --check
+node --test --test-reporter=tap scripts/tests/function-atlas*.test.mjs
+```
+
+After an atlas edit, inspect the changes and update the review pin using the [maintenance guide](FEATURE_ATLAS.md#maintain-the-records). Check the generated review and follow its links in a disposable Chrome profile. The browser test uses local files and writes no result into the repository.
+
+```sh
+node scripts/function-atlas-review.mjs --check
+node scripts/tests/function-atlas-review-smoke.mjs /usr/bin/google-chrome
 ```
 
 Translation does not raise scores or rewrite evidence. Preserve original history/network hashes and retain exact pre-conversion references.

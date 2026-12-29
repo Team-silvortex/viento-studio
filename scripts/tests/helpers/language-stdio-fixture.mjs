@@ -3,21 +3,25 @@ import fs from 'node:fs';
 import { languageFrames } from '../../adapters/lsp-channel.mjs';
 
 const [, , mode, log] = process.argv;
+// Some restricted Node hosts expose empty process streams for inherited
+// pipes. Read and write the same child descriptors directly.
+const input = fs.createReadStream(null, { fd: 0, autoClose: false });
+const output = fs.createWriteStream(null, { fd: 1, autoClose: false });
 const cwd = process.cwd();
 const receipt = { cwd, entries: fs.readdirSync('.').sort() };
 const record = () => fs.writeFileSync(log, JSON.stringify(receipt));
 const send = payload => {
   const json = JSON.stringify({ jsonrpc: '2.0', ...payload });
-  process.stdout.write('Content-Length: ' + Buffer.byteLength(json) + '\r\n\r\n' + json);
+  output.write('Content-Length: ' + Buffer.byteLength(json) + '\r\n\r\n' + json);
 };
 const range = (a, b) => ({ start: { line: 0, character: a }, end: { line: 0, character: b } });
 let uri;
-process.stdin.on('data', languageFrames(({ method, id, result, error, params }) => {
+input.on('data', languageFrames(({ method, id, result, error, params }) => {
   if (method === 'initialize') {
     record();
     if (mode === 'exit') return process.exit(0);
     if (mode === 'cancel') return;
-    if (mode === 'invalid-frame') return process.stdout.write('Content-Length: 1\r\n\r\n!');
+    if (mode === 'invalid-frame') return output.write('Content-Length: 1\r\n\r\n!');
     send({ id, result: { capabilities: { definitionProvider: true, documentFormattingProvider: true,
       positionEncoding: mode === 'encoding' ? 'utf-8' : 'utf-16' } } });
   } else if (method === 'textDocument/didOpen') {

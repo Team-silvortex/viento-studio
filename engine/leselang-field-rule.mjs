@@ -1,7 +1,7 @@
 // An explicit, memory-only binding to one mount of the field editor. Edits
 // retire the old review immediately. At most one inspection can be active
 // and only the last settled revision can be next. No model port lives here.
-import { workloadInspection } from './leselang-workload-inspection.mjs';
+import { preservedWorkloadSlots, workloadInspection } from './leselang-workload-inspection.mjs';
 import { MAX_WORKLOAD_FIELDS } from './workload-fields.mjs';
 import { DRAFT_LIMITS } from './leselang-assistant-input.mjs';
 import { leselangError, leselangErrorCode, leselangText } from './leselang-values.mjs';
@@ -21,10 +21,11 @@ export function createFieldRule({ binding, capture, control, current, notify, de
     || !Number.isInteger(delayMs) || delayMs < 0 || !Number.isInteger(timeoutMs) || timeoutMs < 1) throw stale();
   const fields = Object.freeze(binding.fields.map(field => Object.freeze({ ...field })));
   let generation = 0, runs = 0, active = null, review = null, timer, due = false, stopped = false, blocked = false;
+  let paused = false, composing = false, preserved = Object.freeze([]);
   let pausedCode;
   let state = Object.freeze({ phase: 'idle', runs });
   function show(phase, data = {}) {
-    state = Object.freeze({ phase, runs, ...data });
+    state = Object.freeze({ phase, runs, preserved, ...data });
     try { notify(state); } catch { /* Presentation cannot authorize a retry. */ }
   }
   function invalidate() {
@@ -72,6 +73,7 @@ export function createFieldRule({ binding, capture, control, current, notify, de
   }
   function failure(code) {
     invalidate();
+    paused = false;
     blocked = endBinding.has(code);
     pausedCode = code === 'leselang_worker_unavailable' || code === 'rate_limited' ? code : undefined;
     show('failed', { code, retryable: !blocked });
@@ -80,14 +82,14 @@ export function createFieldRule({ binding, capture, control, current, notify, de
     if (owns(job)) failure(leselangErrorCode(error) || 'leselang_draft_unverified');
   }
   function inspection(job, workload) {
-    return workloadInspection({ workload, localInputs: true, allowDraft: true, control(command, options) {
+    return workloadInspection({ workload, localInputs: true, allowDraft: true, preserve: preserved, control(command, options) {
       guard(job, workload);
       if (command.step === 'check') runs++;
       return control(command, options);
     } });
   }
   async function run() {
-    if (active || !due || !refresh()) return;
+    if (active || paused || !due || !refresh()) return;
     due = false;
     if (runs >= FIELD_RULE_LIMIT) { show('limit'); return; }
     const job = begin('checking');
@@ -115,8 +117,10 @@ export function createFieldRule({ binding, capture, control, current, notify, de
   }
   // During composition the old result is already unusable. Wait for the
   // committed text. A pending check drains before the next one can start.
-  function changed(composing = false) {
+  function changed(inComposition = false) {
     if (!refresh() || blocked) return;
+    composing = inComposition;
+    if (paused) return;
     // Typing cannot restore a missing runtime or replenish a request
     // allowance. Keep retry visible except during an uncommitted composition.
     if (pausedCode && !composing) {
@@ -129,11 +133,35 @@ export function createFieldRule({ binding, capture, control, current, notify, de
     show(composing ? 'composing' : 'pending');
   }
   function check() {
-    if (!refresh() || blocked || active || state.phase === 'composing') return false;
+    if (!refresh() || blocked || paused || active || composing) return false;
     pausedCode = undefined;
     invalidate();
     due = true;
     void run();
+    return true;
+  }
+  // Taking over invalidates the entire offer, including an outstanding
+  // readback. Keep the rule and its original limits, never the old values.
+  function pause() {
+    if (!refresh() || paused || blocked || pausedCode || runs >= FIELD_RULE_LIMIT) return false;
+    paused = true;
+    invalidate();
+    active?.controller.abort();
+    show('paused');
+    return true;
+  }
+  function resume(slots = preserved) {
+    if (!refresh() || !paused || blocked) return false;
+    preserved = preservedWorkloadSlots(fields, slots);
+    paused = false;
+    invalidate();
+    if (composing) show('composing');
+    else {
+      due = true;
+      show('pending');
+      // finish() will pick up this request if the old visit is draining.
+      void run();
+    }
     return true;
   }
   async function take(id) {
@@ -159,5 +187,5 @@ export function createFieldRule({ binding, capture, control, current, notify, de
     } catch (error) { fail(job, error); return false; }
     finally { finish(job); }
   }
-  return Object.freeze({ changed, check, take, refresh, stop, snapshot: () => state });
+  return Object.freeze({ changed, check, pause, resume, take, refresh, stop, snapshot: () => state });
 }

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { validateReview, summarizeReview, renderReviewMarkdown } from '../function-atlas-review.mjs';
 import { renderReviewHtml } from '../function-atlas-review-view.mjs';
+import { gapGroups, verificationRows, workflowSurvey } from '../function-atlas-scopes.mjs';
 
 const script = fileURLToPath(new URL('../function-atlas-review.mjs', import.meta.url));
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -41,6 +42,84 @@ async function fixture(t) {
 }
 function passed(result) { assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stdout + result.stderr); }
 function refused(result, pattern) { assert.notEqual(result.status, 0); assert.match(result.stderr + result.stdout, pattern); }
+
+async function contextualFixture(t) {
+  const f = await fixture(t);
+  f.atlas.bindings[0] = { id: 'b1', architecture: 'core', function: 'f.domain', implementation: 'i.core', evidence: ['e1'] };
+  f.atlas.cells.push({ coordinates: ['core', 'f.domain', 'i.core', 'verification'], value: null, reason: 'Unknown' });
+  f.atlas.evidence[0] = { id: 'e1', kind: 'report', path: 'docs/proof.txt' };
+  f.atlas.workflows[0].steps = ['f.domain'];
+  f.data.schemaVersion = 2;
+  f.data.gates[1].state = 'passed';
+  f.data.verifications = [{ gate: 'g.runtime', observation: 'obs.runtime', bindings: ['b1'], level: 4, reason: 'One observed workflow' }];
+  f.validate = () => {
+    const atlasBytes = Buffer.from(json(f.atlas));
+    f.data.baseline.atlasSha256 = digest(atlasBytes);
+    return validateReview(f.data, f.atlas, { root: f.root, atlasBytes });
+  };
+  return f;
+}
+
+test('a verified context keeps a historical null, reports one scoped row and leaves other dimensions intact', async t => {
+  const f = await contextualFixture(t), before = structuredClone(f.atlas);
+  const summary = await f.validate();
+  assert.equal(summary.reviewCounts.scopedVerifications, 1);
+  assert.equal(summary.inventory.observationsOutsideGatesAndReleases, 1);
+  assert.deepEqual(verificationRows(f.data, f.atlas), [{ binding: 'b1', feature: 'f.domain', architecture: 'core',
+    implementation: 'i.core', original: null, level: 4, gate: 'g.runtime', observation: 'obs.runtime' }]);
+  assert.match(renderReviewMarkdown(f.data, f.atlas), /feature=f\.domain&binding=b1\) \(— → 4\)/);
+  assert.deepEqual(f.atlas, before);
+});
+
+test('unreviewed workflows stay separate from empty reviews and named gaps participate in the index', async t => {
+  const { atlas } = await contextualFixture(t);
+  assert.deepEqual(workflowSurvey(atlas), { named: [], empty: [], unreviewed: ['w.runtime'], outside: ['f.runtime'] });
+  atlas.workflows.push({ id: 'prior', steps: ['f.domain'], gaps: [] }, { id: 'gap', steps: ['f.domain'], gaps: ['f.runtime'] });
+  assert.deepEqual(workflowSurvey(atlas), { named: ['gap'], empty: ['prior'], unreviewed: ['w.runtime'], outside: [] });
+  atlas.workflows.push({ id: 'shared', steps: [], gaps: ['f.domain', 'f.runtime'] });
+  assert.deepEqual(gapGroups(atlas), [{ feature: 'f.runtime', workflows: ['gap', 'shared'] }, { feature: 'f.domain', workflows: ['shared'] }]);
+});
+
+test('a new baseline must include the dated evidence and have a matching inspected release', async t => {
+  const f = await contextualFixture(t);
+  f.data.baseline.date = '2026-12-06';
+  await assert.rejects(f.validate(), /after review date/);
+  f.data.baseline.date = '2026-12-08';
+  f.data.baseline.sourceVersion = 'fixture2';
+  await assert.rejects(f.validate(), /matching source membership/);
+  f.data.baseline.sourceVersion = 'fixture1';
+  f.data.baseline.sourceCommit = 'c'.repeat(40);
+  await assert.rejects(f.validate(), /matching source membership/);
+});
+
+test('verification requires a dated passed regression on the same gate and report for the exact binding', async t => {
+  const f = await contextualFixture(t), row = f.data.verifications[0];
+  for (const [delta, error] of [
+    [{ gate: 'g.domain' }, /passed regression gate/], [{ observation: 'obs.other' }, /on this gate/],
+    [{ level: 5 }, /level/], [{ level: '4' }, /level/], [{ bindings: ['absent'] }, /unknown reference/],
+    [{ bindings: [] }, /at least/], [{ bindings: ['b1', 'b1'] }, /duplicate reference/],
+  ]) {
+    f.data.verifications = [{ ...row, ...delta }];
+    await assert.rejects(f.validate(), error);
+  }
+  f.data.verifications = [row, row];
+  await assert.rejects(f.validate(), /Duplicate verification/);
+  f.data.verifications = [row];
+  f.data.gates[1].state = 'open';
+  await assert.rejects(f.validate(), /passed regression gate/);
+  f.data.gates[1].state = 'passed';
+  f.data.observations[1].observedAt = null;
+  await assert.rejects(f.validate(), /dated passed regression/);
+  f.data.observations[1].observedAt = '2026-12-07';
+  f.data.gates[1].functions = ['f.runtime'];
+  await assert.rejects(f.validate(), /outside gate scope/);
+  f.data.gates[1].functions = ['f.domain'];
+  f.atlas.evidence[0].path = 'docs/another.json';
+  await assert.rejects(f.validate(), /cite a report/);
+  f.atlas.evidence[0].path = 'docs/proof.txt';
+  f.atlas.cells.pop();
+  await assert.rejects(f.validate(), /Missing original verification/);
+});
 
 test('review validation is read-only, preserves historical scores and keeps source membership separate', async t => {
   const f = await fixture(t), before = structuredClone(f.data), atlasBefore = structuredClone(f.atlas);

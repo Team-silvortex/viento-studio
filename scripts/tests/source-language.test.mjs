@@ -50,6 +50,14 @@ test('format splices preserve signature, mixed untouched delimiters, no final LF
   }
 });
 
+test('format splices keep distinct line breaks at both boundaries of a change', () => {
+  assert.equal(formatLanguageDocument('\ufeffA\r  \nB\r\n', [
+    { start: 2, end: 3, text: '' }, { start: 3, end: 4, text: '' },
+  ]), '\ufeffA\r\r\nB\r\n');
+  assert.equal(formatLanguageDocument('A\nB\rC', [{ start: 4, end: 4, text: '\n' }]), 'A\nB\r\r\nC');
+  assert.equal(formatLanguageDocument('A\rB\nC', [{ start: 2, end: 3, text: 'D\n' }]), 'A\rD\r\r\nC');
+});
+
 test('the local index resolves a draft-only declaration, captures input immediately and rejects changed drafts and review ABA', async t => {
   const f = await sourceFixture(t);
   await f.write('call.gd', 'func go():\n    run_train()\n');

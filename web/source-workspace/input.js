@@ -1,6 +1,7 @@
 import { renderLine } from './syntax.js';
 import { t } from '/i18n/index.js';
 import { displaySource, sourceFormat, sourceFromInput } from '../../engine/source-text.mjs';
+import { findSourceOffsets } from '../../engine/source-workspace.mjs';
 
 const el = id => document.getElementById(id);
 const height = 22;
@@ -63,15 +64,14 @@ export function setupSourceInput(changed, tokens) {
   function find(delta = 0) {
     const query = el('query').value;
     if (!delta) {
-      matches = []; at = 0;
-      if (query) {
-        const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        for (const match of text.matchAll(new RegExp(escaped, 'giu'))) matches.push(match.index);
-      }
+      matches = findSourceOffsets(text, query); at = 0;
     } else if (matches.length) at = (at + delta + matches.length) % matches.length;
     el('matches').textContent = (matches.length ? at + 1 : 0) + '/' + matches.length;
     el('next').disabled = el('previous').disabled = !matches.length;
-    if (matches.length) select(indexAt(matches[at]) + 1, matches[at], query.length);
+    if (matches.length) {
+      const row = indexAt(matches[at]);
+      highlightMatch({ line: row + 1, offset: matches[at] - starts[row], length: query.length });
+    }
   }
   function render() {
     text = area.value;
@@ -82,7 +82,7 @@ export function setupSourceInput(changed, tokens) {
     cursor(); gutter();
   }
   function input() {
-    content = area.value === baseline ? original : sourceFromInput(reference ?? content, area.value);
+    content = area.value === baseline ? original : sourceFromInput(reference ?? content, area.value, original);
     if (!el('finder').hidden) {
       el('finder').hidden = true;
       el('findButton').setAttribute('aria-expanded', 'false');

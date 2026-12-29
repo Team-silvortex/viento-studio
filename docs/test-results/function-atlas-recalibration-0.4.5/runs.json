@@ -1,0 +1,1424 @@
+{
+  "date": "2026-12-29",
+  "platform": "linux x64",
+  "node": "v24.21.0",
+  "base": "375bff3fad36e9671a5e9cff06b6e8b3aa5ee942",
+  "trees": {
+    "release": "Disposable source subset from the pinned commit. The archive and mobile storage helpers came from this subset.",
+    "working": "Uncommitted authoring code on the same base. The delta lists every changed implementation file indexed in the release. It excludes changes to tests and documentation."
+  },
+  "implementationChanges": [
+    {
+      "path": "engine/editor-save.mjs",
+      "release": "112d9ed306c572fcef936c3be600b78936a571e7d171c322305ef4854e751e18",
+      "working": "3ba953b988bbe13047b547c9b10b1d5c7a85303852466bcf69201c7ad114a0da"
+    },
+    {
+      "path": "engine/source-draft.mjs",
+      "release": "aa67dd9d5829b0f2fb3ac46388745dfe271c02e49bc6d079bb753e55b5864c74",
+      "working": "82e4fa64a2719308e6bc65cc5a97d59010fed5f1ee0fd4da2834718db197575b"
+    },
+    {
+      "path": "engine/source-language.mjs",
+      "release": "7e4f67893db953765f27174e2f381c9ad23dcede9292163ec493dc31cdd20c52",
+      "working": "f205dd1667cf46c80956bb46637b9d755dd3724cd103c435e3dfbde7c01bbd03"
+    },
+    {
+      "path": "engine/source-text.mjs",
+      "release": "17448d985422c2e55ae7a11290aace686bfb9d5c81c0e6e624e1f8c626047f5d",
+      "working": "c4da023a04ed656a7cdeeeda2839095344f94af3af846e535ece3f4400006cf5"
+    },
+    {
+      "path": "engine/source-workspace.mjs",
+      "release": "4704228fe5e9dd8683ddde2a6b3422db5dc0895fd8623f770f87c9efc6b47424",
+      "working": "a08dd9cd1b746e0327a7beb12fdd8899277a7452282758528650c21a93c07685"
+    },
+    {
+      "path": "scripts/lib/source-cli.mjs",
+      "release": "2f1f4c339738ee433c1157e5075e9e00c3955a72617130aae4c53d4e853b1803",
+      "working": "ca11536732d0fd3b9f026582cd811eae99a2839ce7581749b7fc0b6a07b6d913"
+    },
+    {
+      "path": "web/i18n/en.js",
+      "release": "fc006dbd7e4cacb51fd9d339a7b9e1abf8e448356771a72f1583986334130c92",
+      "working": "df55f0d98fef4d2224a4d5ac655474d04b4dc84d9ab116e6e065239475914c3a"
+    },
+    {
+      "path": "web/i18n/ja.js",
+      "release": "e30670bf11c20eb2e19333b47ecdf81d49b46866356c362ae9ebffa93c84a8f3",
+      "working": "75a6efe102d82f27a016cd7333b7d7518da5c5e9e45af493e82f0aa00e82bdf1"
+    },
+    {
+      "path": "web/modules/app-editor-save-feedback.js",
+      "release": "8ee04a7d6887a95e347d387172458990d54df857cbbb892ee42d2deecbe18954",
+      "working": "a4e134bcd630f0b3b5d054a7e8ff74a42838430e942017de1b603884688a7801"
+    },
+    {
+      "path": "web/modules/app-editor-shortcuts.js",
+      "release": "516a97541fa1f1a17ba5ace9261a250b94f2b5a173a52f94ec183ab7b3f88ba6",
+      "working": "7aca70dfa8cd0357751cad4a6e6cc8a0d9c57d42e6b8eddb9a7ca5f3dc2aaad4"
+    },
+    {
+      "path": "web/modules/app-field-editor.js",
+      "release": "7947dcaee448129c1de0e4a344eaed1d7ad2e8753fd0ba6330a4e2963a2d52bb",
+      "working": "99f2dbcd1f5488bf21cd2eaf92a5bfdd6d186fa0868c46aebb7b3dbacf2a6958"
+    },
+    {
+      "path": "web/modules/app-request-labels.js",
+      "release": "d4aafc1cc687449e837699a62145b1ce8d1e4ceb36bb425d4ebd8f4f84000500",
+      "working": "8caf315be914b9446da3eff841668586a683663889a7fbf44ae67fa187e4bab2"
+    },
+    {
+      "path": "web/source-workspace/edit.js",
+      "release": "d49fda588801fd7a7af103079dc0ba80210655f7ff35b3569e519b49197279b3",
+      "working": "fb9347f3048f6663f6abd0574de8b3b9edd4d3e23a8f6603a3c50696bb908bf2"
+    },
+    {
+      "path": "web/source-workspace/input.js",
+      "release": "cf2478a2808a768f61ab72c0c0b7ab1e9f6bdac739a039131dbde915215dd544",
+      "working": "a0802904cd841d2e88759949b051ef59a10e5540b911ffc2ad54a34449f46ddd"
+    },
+    {
+      "path": "web/source-workspace/language.js",
+      "release": "eb02a975bbf054812d5ec25255cacb4c94a5fc255aeab84d56bf620f20cf9200",
+      "working": "484d2284bfc0696d98a73f4c71486692363eabc4927bb04bf56a11f34be0fa90"
+    },
+    {
+      "path": "web/source-workspace/preview.css",
+      "release": "26259dee8f65970834a9042611985f6d810aa502823b229992c96a7a64b4b419",
+      "working": "c0894aa3062011757f94df153fa08621f92f4b3dc5e777a06aa35d2a9985c94b"
+    },
+    {
+      "path": "web/source-workspace/review.js",
+      "release": "7cf876cf6d6cf31cecf09413ab4f3264f4a8467d4527189ffafd3773d18b83cd",
+      "working": "33d55f4e2babffc4a470f592ed002ed52bf218eb6571db7b6027a23dfe1da8e7"
+    },
+    {
+      "path": "web/source-workspace/shell.js",
+      "release": "c1e4665c9970e58fcbbbc97dc9231b0a6ef4739e26ce4155b0f6c1ee6b98b755",
+      "working": "230c4fa544ceebd3719777aa144918c59f4de41adad764b0587b0bb6c0da20f5"
+    },
+    {
+      "path": "web/source-workspace/source-control.js",
+      "release": "2ada8d0c93b276c34d9b89f9e095d9f2b39294e830455e8e4c3adca83eba7140",
+      "working": "29ad8fe0ea6295091ec894a51bf5807e944b7fe99effd7db4a9fa64d4a403fbe"
+    },
+    {
+      "path": "web/source-workspace/view.js",
+      "release": "75a7d07be1f1a7ab04d000f4f1779fa2346598c09dcf3cb9226ca23bc7ab1432",
+      "working": "c199642643a782ab945cb3eab5ed8a33d11471c310e449aeb0c70ff8600d18cd"
+    }
+  ],
+  "tools": {
+    "leselang": {
+      "version": "0.5.1",
+      "protocol": 4,
+      "revision": "8452f423459db66140f47a055ff5073d23055693",
+      "workerSha256": "ee442cf389ecfe68af6a52f3e4de30017b7adda6aa03c30c361984f0d7520aba"
+    },
+    "archiveHelperSha256": "ef497d7df43678be7b1358ef39386387c863900f599a2fd422cd598b9e35ac21",
+    "mobileStorageHelperSha256": "a023f6c3bd86cb015c9c4e9d8cc0b609d8a74f344d204c9cb3497e9d8f345e50",
+    "typescript": "6.0.3",
+    "rustAnalyzer": "0.3.3121",
+    "clangd": "19.1.2",
+    "godot": "4.5.stable.official.876b29033",
+    "rustc": "1.95.0"
+  },
+  "setup": [
+    "Use fresh local HOME, XDG and temporary directories, disposable inputs, the pinned worker and a loopback listener.",
+    "Run desktop/prepare.mjs with the cached Node archive and build the two helper examples using cargo build --manifest-path src-tauri/Cargo.toml --locked --offline -j2 --example workspace-archive --example mobile-storage.",
+    "Use VIENTO_LESELANG_TEST_WORKER, VIENTO_TEST_ARCHIVE_BINARY and VIENTO_MOBILE_STORE_BIN for the VM suites. Use VIENTO_TEST_TYPESCRIPT, VIENTO_TEST_RUST_ANALYZER and VIENTO_TEST_CLANGD for the port tests.",
+    "Set VIENTO_GODOT_BIN for the release routes and Godot preview, under Xvfb with software rendering. Supply VIENTO_LESELANG_WORKER for the source browsers and VIENTO_TYPESCRIPT_LIB for language review. The two rule tests use the pinned default worker in an isolated cache and a fresh VIENTO_ASSISTANT_OUTPUT per attempt."
+  ],
+  "initialRestrictions": [
+    "The first release VM run passed 56 cases, failed three on local listeners and skipped one archive case. With loopback, the release passed 59 and the working tree 60 with one archive skip each before building the helpers.",
+    "The initial restricted route run passed 59, failed 22 and skipped four. It included listener denials and missing child output. The run below enabled local processes, loopback, native helpers and Godot without changing assertions."
+  ],
+  "registries": {
+    "method": "The selected declaration arrays are deeply equal in release and working inputs. Digests use UTF-8 JSON.stringify in declaration order. Capabilities count operation requirements, including pure previews. Overlapping scopes must stay separate.",
+    "scopes": {
+      "world": {
+        "count": 32,
+        "sha256": "185428928c227cb706e2bb42ec762b8fb5ad51da827af6ef60ee17b4d7dcaba5",
+        "capabilities": {
+          "studio.world.read": 29,
+          "studio.property.propose": 1,
+          "studio.behavior.propose": 1,
+          "studio.physics2d.propose": 1
+        }
+      },
+      "task": {
+        "count": 11,
+        "sha256": "d40143a0087fa03d488948a7b1e4d4a2a3167c3b87011b0b2b2566c45334e31b",
+        "capabilities": {
+          "studio.task.read": 11
+        }
+      },
+      "progress": {
+        "count": 6,
+        "sha256": "046cbcdba340942ca30742f83ae7621761b4c25aad4fd8716b0b5f908c89c34a",
+        "capabilities": {
+          "studio.progress.read": 6
+        }
+      },
+      "menu": {
+        "count": 9,
+        "sha256": "f95ade0c2c5aa382b97ac6532f4bc9fc7292aa33e3588a85521894ef168dd139",
+        "capabilities": {
+          "studio.world.read": 9
+        }
+      },
+      "action": {
+        "count": 2,
+        "sha256": "d2e9128dbd66efe6f47dce0b2d93deb1ca351e8dddb2b346b4858ddf6774e086",
+        "capabilities": {
+          "studio.world.read": 2
+        }
+      },
+      "film": {
+        "count": 32,
+        "sha256": "60c36352fcac51552e4b43e1f722395d4a57180139a1c0bfaf6b04dba4281fe0",
+        "capabilities": {
+          "studio.world.read": 32
+        }
+      },
+      "filmMotion": {
+        "count": 22,
+        "sha256": "c91999f531925b45b028e7a811a39c31cbb88b9a87ce5638ef8b123c90b99a8c",
+        "capabilities": {
+          "studio.world.read": 22
+        }
+      },
+      "previewTask": {
+        "count": 4,
+        "sha256": "1d8f14d252159df2311f1658ef73b6467d8733e60f7ae9cbe32209652bc93b2c",
+        "capabilities": {
+          "studio.task.read": 4
+        }
+      }
+    }
+  },
+  "suites": {
+    "releaseRegistries": {
+      "tree": "release",
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-control-manifest.test.mjs scripts/tests/leselang-control.test.mjs scripts/tests/leselang-menu.test.mjs scripts/tests/leselang-object-actions.test.mjs scripts/tests/leselang-progress-control.test.mjs scripts/tests/leselang-progress-service.test.mjs scripts/tests/leselang-task-control.test.mjs scripts/tests/leselang-task-service.test.mjs scripts/tests/leselang-task-host.test.mjs scripts/tests/leselang-film.test.mjs",
+      "inputs": {
+        "scripts/tests/leselang-control-manifest.test.mjs": "c6e7b8beacd6f89df6cd4aa4fedddaca4ad02acfeb42e46fa442ce2eb1a0350e",
+        "scripts/tests/leselang-control.test.mjs": "25a1b7d9987b418dd28b1524a96652f69ad5dd1aa7002d52d4d51ea23d2081e5",
+        "scripts/tests/leselang-menu.test.mjs": "4e917dd90f9a9526eb8e6d789b82e55628a0fa47b829cdb44cd05aa31f7a0300",
+        "scripts/tests/leselang-object-actions.test.mjs": "7bbdfda4e12ec51489c10e9c4a09cd4184e8f809d00498d6d175916c253893ba",
+        "scripts/tests/leselang-progress-control.test.mjs": "86e5f88e3a1e6c445d43dd1f6cfc20a80625778b9bb11b8c38436a7ce6f30584",
+        "scripts/tests/leselang-progress-service.test.mjs": "35fa33afe71ca868543727b10baf8da6e5a2f356e18c00fbb2563a7bfdc0307c",
+        "scripts/tests/leselang-task-control.test.mjs": "f61e1a18c3d259456e6a989237b94ff486e92ec70b10b589824b55e07269287b",
+        "scripts/tests/leselang-task-service.test.mjs": "8fa56dd6df6b56e3db92b0bda6222103d629b29c72f9c9da2823c98076b2e120",
+        "scripts/tests/leselang-task-host.test.mjs": "083c09eb3b774029ca379ff8c62602169c7e51110e02d5eac8d684bfb87e7bac",
+        "scripts/tests/leselang-film.test.mjs": "bc9f98b36c56411ec7d2427c6d73c35296920735625549bfddb4f38817509d85"
+      },
+      "totals": {
+        "tests": 146,
+        "pass": 146,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": [
+        "control discovery distinguishes reads, pure transforms and proposals without changing SDK signatures",
+        "missing host domains disable exactly the affected operations while saved-World reads remain available",
+        "discovery never grants authority or advertises in-program application, and fails closed for truthy flags",
+        "program requests cannot select a runtime, executable or publication policy",
+        "Leselang catalog declares thirty-two scalar operations and no publication callback",
+        "Leselang requests detach exact fields, named UTF-8 strings and saved-world revisions",
+        "opaque apply accepts only its UUID, never replacement commands or values",
+        "pages preserve exact unsigned offsets and both list count and UTF-8 budgets",
+        "object summary stays within scalar bounds without leaking arbitrary properties or host paths",
+        "creation summaries and author results reject oversized scalars without shortening content",
+        "Film builds only the requested registry and preserves the direct combined handler API",
+        "film keeps a separate World read catalog and rejects proposal flags and missing revision fences",
+        "real Rust Film operations discover the saved cut, page diagnostics and return an exact source move",
+        "native film rejects stale content, denied grants, cancellation, invalid moves and oversized complete results",
+        "real Film CLI reads a registered episode at an explicit revision without rewriting the author file",
+        "native film derives a frame sequence without writing and pages saved versions and historical clips",
+        "native clip previews match shared trim, move, split and replacement, even beyond the source scalar limit",
+        "native film keeps historical inspection available on plan and asset changes, rejecting stale edits",
+        "native frame previews reject invalid inputs, denied reads, cancelled runs and source changes",
+        "native film locates cut boundaries and reads source audio offsets on trimmed and historical clips",
+        "native film pages simultaneous sounds on the UTF-8 budget without omitting or duplicating cues",
+        "native playback queries reject plan, media, frame and run conflicts without issuing commands",
+        "a mix preview and subsequent reads share one unmodified saved episode even beyond the scalar budget",
+        "native cue mix reads, pure previews and per-frame gain agree across cuts without altering shared audio",
+        "native cue mix rejects missing recordings, invalid envelopes, stale sources and revoked access",
+        "independent clip placement, mix, mute and removal all preview the same saved cut without writes",
+        "native Lese pages independent tracks, preserves source levels across a picture boundary and previews typed edits",
+        "native audio previews enforce source policies and permit explicit stale-asset repair without silent rebinding",
+        "native captions and overlays use the shared layer order, exclusive boundaries and pure version previews",
+        "layer pages and frame summaries stay bounded with eight overlays and a caption in one frame",
+        "native layer previews reject invalid shapes, revoked reads and stale media except for explicit repair",
+        "motion discovery is an independent saved-World read scope without proposals",
+        "native motion pages share the saved playback frame, including fractional poses and outgoing source time",
+        "native motion previews upsert and remove on the latest cut without publishing or changing later reads",
+        "native motion rejects cross-scope calls, invalid edits, stale media, revoked reads, conflicts and cancellation",
+        "concurrent timeline, motion and output reads share one saved episode but poll live progress",
+        "the local renderer is probed only for motion control and a disabled port stays unavailable",
+        "native render queries match the latest saved cut and expose bounded progress without download authority",
+        "native render queries refuse unfenced, stale or denied reads and cannot control the job",
+        "native receipt history and comparison preserve edit and movie identities without private delivery data",
+        "native delivery checks paginate large histories and reject stale registrations, forged chains and invalid indices",
+        "delivery reads reject mutation authority, missing grants, stale source and cancellation before and during a query",
+        "menu operations declare four bounded reads and two pure calls with no new proposal grant",
+        "native menu directory names distinguish identical member labels and summaries omit the complete assembly lists",
+        "native menu target and append return the shared exact parameter fragment with no proposals, opt-in or author writes",
+        "native menu references are cached once per scene/assembly inside one saved-world run",
+        "native menu directory refuses stale world, scene, member, assembly and input provenance and rejects final-world changes",
+        "native menu readiness requires reference and creation ports independently of animation and proposal permissions",
+        "native menu cancellation during saved directory inspection publishes no result and writes no author data",
+        "native menu pure operations reject self/foreign targets, paused mode and complete-output overflow",
+        "native CLI injects the saved references port and performs a pure menu edit with no proposal opt-in",
+        "object-actions keeps the full World registry unchanged and only admits a pinned, read-only request",
+        "object-actions catalog and real Rust VM expose only the selected receipt with no proposals",
+        "native build review returns the inspector plan request without starting a job or proposing a write",
+        "native review rejects non-targets, blocked planning, altered identities, stale revisions and absent read grants",
+        "real Rust VM rejects unavailable sources, other scopes and missing grants before discovery",
+        "real Rust VM refuses mismatched identities and invalid action rows without exposing host details",
+        "saved World identity is checked before execution and after the real Rust VM returns",
+        "cancelling a pending Rust VM action read discards its late receipt",
+        "cancelling a pending Rust VM review discards its late receipt",
+        "native Lese CLI returns exactly the ordinary saved scene directory and rejects stale or write options",
+        "progress retains four reads and adds two transfer plans separate from World and task scopes",
+        "progress run captures a detached exact identity and exact nullable revision with bounded named strings",
+        "progress catalog is explicit and rejects executable fields and inherited scope without executing getters",
+        "progress discovery advertises readiness without granting writes, continuation or World access",
+        "progress discovery needs no World capture, worker launch or value exposure",
+        "missing host port and default or non-true independent grants never read progress",
+        "entry matches all four identity fields and an exact revision before VM creation",
+        "host snapshots reject raw bytes paths duplicate keys and accessors without execution",
+        "callbacks and final receipt reject status or value drift even with the same revision",
+        "scope final verification and live progress policy remain authoritative",
+        "standalone and shared host serialize scope runs without reading author World or tasks",
+        "consumer cancellation abandons a pending read and releases admission without cancelling a store task",
+        "disposal during pending host creation closes the late host exactly once without execution",
+        "host failures expose controlled progress errors without local paths or raw bytes",
+        "native Rust VM reads summary keys and complete typed false zero empty and Unicode values",
+        "native nonready summary diagnoses but keys and values never become empty save data",
+        "native operation admission rejects World and host task reads including cold branches before callbacks",
+        "native complete scalar JSON overflow fails without truncating a stored value",
+        "explicit local progress CLI catalog uses a whitelist profile and no World root",
+        "native local progress CLI pins a reviewed saved slot and preserves author profile and program bytes",
+        "known nonready discovery leaves diagnostic summary available and marks keys and values unavailable",
+        "a read-only carrier close error does not hide a verified result or wedge future admission",
+        "native VM callback cancellation and grant loss abandon only reads and publish no late result",
+        "recovery review requires an explicit blocked status, trusted port and live grant",
+        "recovery rejects malformed and unbound host reviews without forwarding local details",
+        "native recovery review returns only pinned metadata and never exposes a candidate as loaded",
+        "native recovery review rejects a different interrupted publication between admission, callback and final result",
+        "consumer cancellation, disposal and grant loss cannot publish a late recovery read",
+        "native progress CLI keeps an unknown writer and distinguishes a blocked slot from missing",
+        "the transfer catalog requires a profile and an explicit file, without reading either file or values for discovery",
+        "actual VM computes the exact exported revision and a transfer plan over the granted missing, identical or differing target",
+        "actual VM cannot name an input path, bypass a denied read, change a digest or read unbound transfer bytes",
+        "actual VM rechecks both endpoints and the read grant after verification before returning a transfer plan",
+        "cancelling the actual VM while a file read is delayed drops the late transfer and admits a fresh observation",
+        "a slow final transfer read cannot hide a destination change that occurs while its file is open",
+        "task scope exposes eleven read-only operations while default World declarations stay exact",
+        "task run capture detaches named strings and admits only an explicit task owner or null",
+        "task catalog scope and run accessors reject without evaluating executable input",
+        "task manifest requires runtime, host output port and independent strict-true read policy",
+        "real Rust VM and the ordinary reader inspect the exact same owned Node task even with author root offline",
+        "returning to a report needs both the current task and its original World revision",
+        "source counts lead to exact locations in offline assembly members and expire on the next plan",
+        "native diagnostic and a fresh review preserve an assembly when a non-entry member is repaired",
+        "task discovery needs no World capture, worker launch or author publication",
+        "hosts without the shared task port advertise unavailable rather than a fabricated empty job",
+        "strict task-read policy denies discovery reads and run admission independently of World grants",
+        "native Rust VM: current summary logs read one exact host task and preserve complete author bytes",
+        "native standalone task reads expose verified provenance but never grant a download, delivery or publication",
+        "a cancelled native delivery observation leaves the package owner running",
+        "native playtest observation follows the frozen run and returns only counters, labels and identities",
+        "native playtest reads reject other modes, denied grants, malformed output and changed jobs",
+        "cancelling a native playtest observation cannot interrupt the engine or publish the late reply",
+        "native task log frames preserve gaps, UTF-16 cursors and 4KiB complete JSON bounds",
+        "native logs never round a u64 cursor or split a surrogate pair at page edges",
+        "native no-job read returns none and a new owner before verification invalidates it",
+        "native wrong or replaced job IDs never read another output owner",
+        "native final verification binds job backend build snapshot and kind while allowing live state advancement",
+        "native task scope cannot execute World or proposal operations and World scope cannot gain task authority",
+        "native Rust compiler refuses a lost task grant before any operation callback",
+        "native pending task reads cancel only their VM consumer and do not cancel the execution job",
+        "native disposal and policy revocation during a read publish no late result",
+        "native malformed receipts and failed application verification do not publish a task report",
+        "native task summaries omit full plans raw event records and game/runtime state",
+        "native plan observations keep absent admitted build IDs stable when a result plan appears",
+        "native terminal job output may drain without granting job-cancellation authority",
+        "native task diagnostic retains the assembly target and separate member location without raw output",
+        "native task diagnostic rejects invalid indexes, missing rows and changed identities before publication",
+        "a cancelled or denied native diagnostic read never cancels a task or issues an author command",
+        "native task comparison checks both plan identities and validates a complete bounded partition",
+        "native diagnostic changes reject stale jobs, mismatched or partial receipts and ineligible tasks",
+        "native source summaries page over one owned comparison including unlocated and resolved-only rows",
+        "native source summaries preserve full UTF-8 paths when the byte budget shortens a page",
+        "native source summaries reject invalid offsets, stale identities and malformed receipts",
+        "native diagnosticChanges discards cancelled or denied reads without changing either plan",
+        "native diagnosticSources discards cancelled or denied reads without changing either plan",
+        "native diagnostic navigator binds the requested group and severity to the current task without exposing source",
+        "native source navigation returns exact paths and whole lists within the VM byte budget",
+        "native source navigation rejects empty or malformed paths before reading and rejects missing or mismatched response paths",
+        "native diagnostic navigation rejects unsupported filters and tasks before reading the diagnostic list",
+        "native diagnostic navigation rejects stale tasks, changed filters and malformed index lists",
+        "cancelled or denied navigation preserves the task and author source without a path",
+        "cancelled or denied navigation preserves the task and author source with a path",
+        "native hosted progress observation keeps save results across cancellation without exposing player data",
+        "native hosted progress rejects other modes, denied access, injected player data and stale replies",
+        "native hosted progress cancellation abandons the observer and drains late data without cancelling a run"
+      ]
+    },
+    "releaseVM": {
+      "tree": "release",
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-workload.test.mjs scripts/tests/leselang-field-rule.test.mjs scripts/tests/leselang-template-rules.test.mjs scripts/tests/leselang-template-sections.test.mjs scripts/tests/source-language-lese.test.mjs scripts/tests/godot-source-control.test.mjs",
+      "inputs": {
+        "scripts/tests/leselang-workload.test.mjs": "899d2b50aab5ff1bebbe8c0ec65df8c0e5859f792f1c1bde1034a992b9a2e2ba",
+        "scripts/tests/leselang-field-rule.test.mjs": "5050ec0b8e4f5ff29c898e459d50730ad7865cc43a63cfffb915d5c29ab2144d",
+        "scripts/tests/leselang-template-rules.test.mjs": "672f2ad4a6922dbfc00d616c1b6772f7002ae7849e79c6923d106b44cc8865d1",
+        "scripts/tests/leselang-template-sections.test.mjs": "4c1c580fbf7f3a5daed98dc3b88ed1e3333d59510b23a6b6132118098cec7684",
+        "scripts/tests/source-language-lese.test.mjs": "c8e509b9665a2687820b0abcef9e2904eeecabf021f490a11ecd4f798e776923",
+        "scripts/tests/godot-source-control.test.mjs": "38c68b5ce49693f07aaa438a88cc778f22a308141a80bc734cbce2673003f721"
+      },
+      "totals": {
+        "tests": 60,
+        "pass": 60,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": [
+        "HTTP accepts only a confirmed indexed candidate and recovers a dropped save reply without replay",
+        "encoded JSON overhead cannot shrink or bypass the 1 MiB source limit",
+        "typed source pages advance on Unicode boundaries without losing escapes, BOM or CRLF",
+        "Rust VM source reads and explicit one-line proposals never apply, execute or cross review and grant boundaries",
+        "a verified VM proposal cannot outlive a changed file or a revoked grant during the final read",
+        "a missing Lese worker rejects a Godot observation before reading source",
+        "in-flight source observations respect abort and drain before owner reuse",
+        "HTTP search, replace-to-drafts, digest review and apply share an indexed scope and one-time save receipt",
+        "Rust VM reads exact saved matches and proposes only a selected batch with independent grants and no save authority",
+        "Rust VM cross-file verification discards cancelled, revoked and externally changed proposals after execution",
+        "one offline answer becomes an explicit local rule, keeps handwritten text and only hands off fresh values",
+        "keep is local only, requires one authentic receipt and a plain bounded note",
+        "CLI reports the same keep or review, binds the exact revision and never writes",
+        "only a live author grant and the last local turn can arm a rule, including an unchanged result",
+        "composition waits, bursts coalesce and an older check cannot replace a later edit even after ABA",
+        "when a source or grant changes, a stale review cannot be restored by editing again",
+        "editing or stopping during the final readback invalidates the answer before any handoff",
+        "field identity, invalid drafts and the per-binding run limit are checked before VM dispatch",
+        "a missing local worker pauses live checks until explicit retry with the latest draft",
+        "a timed-out worker cannot publish, even when a newer edit is queued and cancellation drains late",
+        "template declarations reject executable flags, grants, duplicate identities, unsafe labels and excessive data",
+        "named paths survive reorder, added fields, sections and separators in real keys",
+        "ambiguous, positional, missing, media and retyped fields never fall back to an ordinal",
+        "reusing a rule preserves its signature across templates and excludes missing, duplicate and retyped targets",
+        "template preview, save and definition import validate the effective declaration without executing it",
+        "the field endpoint only includes a requested owner and follows registration over guesses or directory",
+        "the CLI reads the active rule, runs only with two grants and never delegates to a model or saves",
+        "the CLI can rehearse a saved type before creating any document and detects default or rule changes",
+        "an unsaved rule trial uses the local VM once and has no path to adoption or publication",
+        "the VM checks one named program, rejects broader operations and leaves the source and handoff intact on conflict",
+        "template controls work without assistant grants and stop on a revocation or new owner",
+        "a staged declaration has only the checked program and semantic slots, never an activation or collected arguments",
+        "stopping a named rule after native dispatch retires a late verified result without a second visit",
+        "a resource package carries the parser and template file without installing a Lese program",
+        "desktop creation → local edit → archive → mobile storage → desktop keeps custom rules isolated and executable",
+        "leaf headings preserve the title, mixed endings, duplicate labels and opaque blocks",
+        "a literal title can have a body without sharing the title or inferring metadata",
+        "a proposed paragraph cannot change the structure or masquerade as a scalar field",
+        "a fresh Rust visit can fill every built-in template without a template-specific driver",
+        "CLI shares section projection and rejects a heading edited after card creation",
+        "template selection preserves order, duplicate keys, unsaved values, BOM, CRLF and omitted nodes",
+        "saved and unsaved inline media stay with the media editor",
+        "a temporary parse limit withdraws any older proposal and remains distinguishable from a layout change",
+        "reparse checks every value and the complete layout before releasing a proposal",
+        "a workload card can disclose only selected names, kinds, groups and the goal",
+        "isolated template registry requires its own permission, exact arity, values and a real Rust receipt",
+        "one Lese visit drives game, film and software templates without domain-specific programs",
+        "lost ownership, permission changes, cancelled reads and late outcomes retire the complete batch",
+        "a CLI draft revision binds the parser and exact source and never publishes a reply",
+        "parameter binding needs a separate grant, exact slot names, trusted verification and bounded local data",
+        "a local rule and compile correction see only descriptors, while a fresh VM combines each author draft",
+        "an adopted suggestion is impossible after cancelling an in-flight local readback",
+        "CLI replay recomputes from local inputs without a provider or authority to write",
+        "file and search grants do not authorize language observations or drafts, invalid inputs fail before a tool call",
+        "a missing VM does not dispatch a language tool or retire the manual formatting preview",
+        "real Rust VM binds one saved result, selects a symbol and proposes only the exact host formatter output",
+        "real Rust VM rejects changed disk, a newer result and revoked grants at the final observation boundary",
+        "a verified formatting proposal is not a save ticket and a later external edit wins over its reviewed draft",
+        "real Rust VM cancellation during verification returns no proposal and a second scope cannot overlap",
+        "real Rust VM sees the same declaration service in the Godot profile with no launch or save"
+      ]
+    },
+    "workingVM": {
+      "tree": "working",
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/leselang-workload.test.mjs scripts/tests/leselang-field-rule.test.mjs scripts/tests/leselang-template-rules.test.mjs scripts/tests/leselang-template-sections.test.mjs scripts/tests/source-language-lese.test.mjs scripts/tests/godot-source-control.test.mjs",
+      "inputs": {
+        "scripts/tests/leselang-workload.test.mjs": "899d2b50aab5ff1bebbe8c0ec65df8c0e5859f792f1c1bde1034a992b9a2e2ba",
+        "scripts/tests/leselang-field-rule.test.mjs": "5050ec0b8e4f5ff29c898e459d50730ad7865cc43a63cfffb915d5c29ab2144d",
+        "scripts/tests/leselang-template-rules.test.mjs": "672f2ad4a6922dbfc00d616c1b6772f7002ae7849e79c6923d106b44cc8865d1",
+        "scripts/tests/leselang-template-sections.test.mjs": "4c1c580fbf7f3a5daed98dc3b88ed1e3333d59510b23a6b6132118098cec7684",
+        "scripts/tests/source-language-lese.test.mjs": "97430150912dc01dad17986a2b2ec5e8c976d9e3c33118281c00ffdaf2935843",
+        "scripts/tests/godot-source-control.test.mjs": "38c68b5ce49693f07aaa438a88cc778f22a308141a80bc734cbce2673003f721"
+      },
+      "totals": {
+        "tests": 61,
+        "pass": 61,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": [
+        "HTTP accepts only a confirmed indexed candidate and recovers a dropped save reply without replay",
+        "encoded JSON overhead cannot shrink or bypass the 1 MiB source limit",
+        "typed source pages advance on Unicode boundaries without losing escapes, BOM or CRLF",
+        "Rust VM source reads and explicit one-line proposals never apply, execute or cross review and grant boundaries",
+        "a verified VM proposal cannot outlive a changed file or a revoked grant during the final read",
+        "a missing Lese worker rejects a Godot observation before reading source",
+        "in-flight source observations respect abort and drain before owner reuse",
+        "HTTP search, replace-to-drafts, digest review and apply share an indexed scope and one-time save receipt",
+        "Rust VM reads exact saved matches and proposes only a selected batch with independent grants and no save authority",
+        "Rust VM cross-file verification discards cancelled, revoked and externally changed proposals after execution",
+        "one offline answer becomes an explicit local rule, keeps handwritten text and only hands off fresh values",
+        "keep is local only, requires one authentic receipt and a plain bounded note",
+        "CLI reports the same keep or review, binds the exact revision and never writes",
+        "only a live author grant and the last local turn can arm a rule, including an unchanged result",
+        "composition waits, bursts coalesce and an older check cannot replace a later edit even after ABA",
+        "when a source or grant changes, a stale review cannot be restored by editing again",
+        "editing or stopping during the final readback invalidates the answer before any handoff",
+        "field identity, invalid drafts and the per-binding run limit are checked before VM dispatch",
+        "a missing local worker pauses live checks until explicit retry with the latest draft",
+        "a timed-out worker cannot publish, even when a newer edit is queued and cancellation drains late",
+        "template declarations reject executable flags, grants, duplicate identities, unsafe labels and excessive data",
+        "named paths survive reorder, added fields, sections and separators in real keys",
+        "ambiguous, positional, missing, media and retyped fields never fall back to an ordinal",
+        "reusing a rule preserves its signature across templates and excludes missing, duplicate and retyped targets",
+        "template preview, save and definition import validate the effective declaration without executing it",
+        "the field endpoint only includes a requested owner and follows registration over guesses or directory",
+        "the CLI reads the active rule, runs only with two grants and never delegates to a model or saves",
+        "the CLI can rehearse a saved type before creating any document and detects default or rule changes",
+        "an unsaved rule trial uses the local VM once and has no path to adoption or publication",
+        "the VM checks one named program, rejects broader operations and leaves the source and handoff intact on conflict",
+        "template controls work without assistant grants and stop on a revocation or new owner",
+        "a staged declaration has only the checked program and semantic slots, never an activation or collected arguments",
+        "stopping a named rule after native dispatch retires a late verified result without a second visit",
+        "a resource package carries the parser and template file without installing a Lese program",
+        "desktop creation → local edit → archive → mobile storage → desktop keeps custom rules isolated and executable",
+        "leaf headings preserve the title, mixed endings, duplicate labels and opaque blocks",
+        "a literal title can have a body without sharing the title or inferring metadata",
+        "a proposed paragraph cannot change the structure or masquerade as a scalar field",
+        "a fresh Rust visit can fill every built-in template without a template-specific driver",
+        "CLI shares section projection and rejects a heading edited after card creation",
+        "template selection preserves order, duplicate keys, unsaved values, BOM, CRLF and omitted nodes",
+        "saved and unsaved inline media stay with the media editor",
+        "a temporary parse limit withdraws any older proposal and remains distinguishable from a layout change",
+        "reparse checks every value and the complete layout before releasing a proposal",
+        "a workload card can disclose only selected names, kinds, groups and the goal",
+        "isolated template registry requires its own permission, exact arity, values and a real Rust receipt",
+        "one Lese visit drives game, film and software templates without domain-specific programs",
+        "lost ownership, permission changes, cancelled reads and late outcomes retire the complete batch",
+        "a CLI draft revision binds the parser and exact source and never publishes a reply",
+        "parameter binding needs a separate grant, exact slot names, trusted verification and bounded local data",
+        "a local rule and compile correction see only descriptors, while a fresh VM combines each author draft",
+        "an adopted suggestion is impossible after cancelling an in-flight local readback",
+        "CLI replay recomputes from local inputs without a provider or authority to write",
+        "file and search grants do not authorize language observations or drafts, invalid inputs fail before a tool call",
+        "a missing VM does not dispatch a language tool or retire the manual formatting preview",
+        "real Rust VM line, search and formatting proposals agree on a blank row before review and save",
+        "real Rust VM binds one saved result, selects a symbol and proposes only the exact host formatter output",
+        "real Rust VM rejects changed disk, a newer result and revoked grants at the final observation boundary",
+        "a verified formatting proposal is not a save ticket and a later external edit wins over its reviewed draft",
+        "real Rust VM cancellation during verification returns no proposal and a second scope cannot overlap",
+        "real Rust VM sees the same declaration service in the Godot profile with no launch or save"
+      ]
+    },
+    "routes": {
+      "tree": "release",
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/i18n.test.mjs scripts/tests/i18n-coverage.test.mjs scripts/tests/i18n-diagnostics.test.mjs scripts/tests/asset-binding.test.mjs scripts/tests/project-definition.test.mjs scripts/tests/workspace-layout.test.mjs scripts/tests/desktop-workspace.test.mjs scripts/tests/http-response.test.mjs scripts/tests/editor-inspection-host.test.mjs scripts/tests/scene-authoring.test.mjs scripts/tests/scene-edit.test.mjs scripts/tests/scene-edit-ui.test.mjs",
+      "inputs": {
+        "scripts/tests/i18n.test.mjs": "4674ef57b895e1a3e7889a4adbd8e3fd61cb8ea90068c8b822824885173e4d2e",
+        "scripts/tests/i18n-coverage.test.mjs": "ece3de5128940ec2322ade2b4df284e206d52558f764e2fdcd10cde6285e907e",
+        "scripts/tests/i18n-diagnostics.test.mjs": "9afce6184f6ac3d9a5a314bea0b3abe070b0852c988f6c524b95b2ba3d2c1ff0",
+        "scripts/tests/asset-binding.test.mjs": "a0a585e5dfae549f4dc210893a993fcb776318ef46731714099d577416d3e68e",
+        "scripts/tests/project-definition.test.mjs": "46ff91af400a9b78c20ec7d4fed122faa7037bd292850abeb3b29dcd12376f0f",
+        "scripts/tests/workspace-layout.test.mjs": "867b46fcccd908ebdaad99782c37e91fcdd7b0a3ae5a7bd90a861c0d78d0dad6",
+        "scripts/tests/desktop-workspace.test.mjs": "95a79fabec528755b749c2e40a373315ab36e09050e294cb867d606ed7bd09ac",
+        "scripts/tests/http-response.test.mjs": "f30692ddc37a945c59491515242a51cb5e2313dd38ae6403add4985663937454",
+        "scripts/tests/editor-inspection-host.test.mjs": "ebe2e092c015b17e7128694f28e1437084a0102da21a46c5c5dbcfb0d9441cea",
+        "scripts/tests/scene-authoring.test.mjs": "4f7cb797f6ce23264d6316d333d5fd9250dd8e123af1390081cd603df424845c",
+        "scripts/tests/scene-edit.test.mjs": "16f871673d1aa936528de54e8b63198feceb76097823583ad266582a8cdc4baa",
+        "scripts/tests/scene-edit-ui.test.mjs": "a02fdc9513929220098940fd8b4f5dcad8732499189eea9375d00ccc8e4cfa11"
+      },
+      "totals": {
+        "tests": 85,
+        "pass": 85,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": [
+        "asset rebinding retains other local settings, raw data and registered identities",
+        "asset rebinding respects a live registry lock without replacing the original binding",
+        "asset rebinding rejects a linked private-directory without changing its target",
+        "asset rebinding rejects a linked local-file without changing its target",
+        "asset rebinding rejects invalid destinations without changing the original configuration",
+        "workspace verification rejects a replaced asset-file and leaves data untouched",
+        "workspace verification rejects a replaced asset-directory and leaves data untouched",
+        "workspace verification rejects a replaced default-asset-root and leaves data untouched",
+        "workspace verification rejects a replaced document-file and leaves data untouched",
+        "workspace verification rejects a replaced document-directory and leaves data untouched",
+        "workspace verification rejects a replaced document-as-directory and leaves data untouched",
+        "workspace verification accepts legal asset names starting with two dots",
+        "media upload refuses a store changed during streaming and can retry into the new store",
+        "desktop workspaces keep sources, cache and installed application files separate through save and rebuild",
+        "an empty desktop workspace starts successfully and its engine exits when the owning app closes stdin",
+        "desktop shutdown during startup stops and reaps the running index worker",
+        "desktop shutdown during rebuild stops and reaps the running index worker",
+        "panel readers coalesce with the Studio controls in a single live capture and retain every result",
+        "editor and CLI offer the same limited read controls without panel, write or raw capture access",
+        "panel reads release failed captures and observe the next saved revision without retaining a prior workspace",
+        "a frozen service response still carries the trace of its own HTTP request",
+        "concurrent requests do not store their IDs in a reused application result",
+        "JSON envelopes preserve explicit application IDs, scalar values and error metadata",
+        "importing the HTTP router never opens a workspace, creates readers or starts a build service",
+        "native preferences and the shared browser/API registry accept the same language IDs",
+        "translation catalogues have identical keys, no duplicate entries and intact parameters",
+        "marked interface messages are covered in English and Japanese",
+        "nested interface diagnostics switch language while paths, punctuation and UI-like authored names stay literal",
+        "message tracking does not confuse fullwidth or whitespace-distinct authored filenames",
+        "invalid or unknown diagnostic descriptors fall back to literal diagnostics without interpreting parameters",
+        "HTTP template, field and export failures provide translated reasons without changing project data",
+        "language changes update retained UI references while preserving authored labels and interpolation values",
+        "English and Japanese catalogues preserve all message parameters",
+        "unknown messages cannot resolve inherited object properties in either catalogue",
+        "desktop language preferences require the local session and stay outside the project",
+        "definition adoption: generated templates reject an unusable hidden directory in preview and apply",
+        "definition adoption: generated templates reject an unusable nested hidden directory in preview and apply",
+        "definition adoption: generated templates reject an unusable reserved directory in preview and apply",
+        "definition adoption: generated templates reject an unusable nested reserved directory in preview and apply",
+        "definition adoption: generated templates reject an unusable overlong UTF-8 directory in preview and apply",
+        "definition adoption: v2 generated templates support preview, repair, creation, rebuilding and export without rewriting old data",
+        "definition adoption: v3 generated templates support preview, repair, creation, rebuilding and export without rewriting old data",
+        "definition adoption: missing, malformed and oversized template files fail before changing the manifest or originals",
+        "definition adoption: changes in the same millisecond retain independent recovery journals",
+        "definition adoption: manifest write failure preserves the previous project, releases the lock and permits an immediate retry",
+        "blank → ordinary actors and imported image → atomic scene → reopened build plan, complete backup and dependency package",
+        "scene authoring rejects stale actor inputs and preserves occupied user paths before any new scene is published",
+        "scene references preserve changed image bytes; build capture refuses stale resource fingerprints",
+        "native blank creation → authored scene → Node and Rust complete archive restores preserve build identity and every file",
+        "real Godot runs a scene authored from the blank template and imported media",
+        "scene editing locks identity and preserves partial inheritance, explicit false and null without materializing absent fields",
+        "scene fields can override one inherited value and return it to projection inheritance without affecting other overrides",
+        "scene edit conflicts and failed reads preserve draft values and refresh source revisions only after a consistent source read",
+        "an uncertain scene update reconciles the complete content and never mistakes an existing identity for success",
+        "scene edit keeps dirty inputs, overrides and selection across languages, protects dismissal, and maps diagnostics to fields",
+        "scene edit capability is independent of creation and saved updates do not revive the previous plan",
+        "unrepresentable scene declarations are refused and immutable metadata changes never rebase a saved draft",
+        "successful scene update remains saved when refresh fails and blocks duplicate submit",
+        "new scene forms also support partial projection overrides and an explicit no-image override",
+        "scene creation cannot recover the old scene plan after refreshing the build workbench",
+        "legacy scene upgrade is explicit, remains a draft, and seeds stable IDs before clone and reorder",
+        "v2 instance identities survive definition changes, inheritance toggles, languages, and partial overrides",
+        "legacy scenes still reject repeated definitions until explicitly upgraded",
+        "scene groups require explicit upgrade, retain instance identities and serialize only explicit memberships",
+        "saved group memberships survive inheritance switching and empty groups can be removed without reassigning actors",
+        "invalid scene group names and parent depths block preview without sending a command",
+        "existing scene edits append dependencies atomically, preserve source formatting and other author files, and resolve inherited versus overridden fields",
+        "removing actors and restoring projection inheritance retains old dependencies without reusing stale scene overrides",
+        "an existing scene edit invalidates an editor build preview before engine execution and allows a new plan",
+        "selected edited-scene export preserves current and historical dependencies and builds after import into another blank project",
+        "edited-scene bytes and dependencies survive Node → Rust → mobile → Rust complete migration",
+        "real Godot rebuild uses edited layout, new actor references, explicit overrides and cleared inherited images",
+        "registration preserves raw bytes and stable IDs; indexing never accepts changed content as the original",
+        "separate application/workspace roots support editing, external media, offline metadata and legacy/ID URLs",
+        "reference indexes include image, video and audio paths in every source format, including renamed aliases",
+        "reference indexes exclude fenced code examples while retaining bare IDs and explicit attachments",
+        "v1 registration retains workspace identity and the old manifest; unsupported versions do not mutate sources",
+        "ambiguous registry identities and unsafe paths fail before replacing existing metadata",
+        "registration refuses symlinked metadata directories without writing outside the workspace",
+        "read-only preview serves a separate workspace and refuses write requests",
+        "registration keeps a live lock and recovers a lock whose owner no longer exists",
+        "reusing a renamed asset alias cannot write a conflicting registry",
+        "automatic workspace names and manifests stay compatible with the native importer",
+        "image references support any asset folder and encoded filenames",
+        "custom standardization output cannot prune application files or an external asset store"
+      ]
+    },
+    "ports": {
+      "tree": "working",
+      "command": "node --test --test-isolation=none --test-reporter=tap scripts/tests/source-language-ports.test.mjs",
+      "inputs": {
+        "scripts/tests/source-language-ports.test.mjs": "6b57505e84650b934819503092a09d56c6be38bba06eacf60e7c0b431ee84d11"
+      },
+      "totals": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": [
+        "LSP frames use byte lengths, fragmented headers, adjacent messages and bounded UTF-8",
+        "only host-configured absolute tool paths enable optional providers",
+        "a real pipe transports only indexed texts and maps reviewed URIs, never a server command or external target",
+        "stdio adapter closes and removes the private mirror after encoding",
+        "stdio adapter closes and removes the private mirror after invalid-range",
+        "stdio adapter closes and removes the private mirror after exit",
+        "stdio adapter closes and removes the private mirror after invalid-frame",
+        "stdio adapter closes and removes the private mirror after overlap",
+        "stdio adapter closes and removes the private mirror after cancel",
+        "real TypeScript checks an imported dirty source, returns UTF-16 locations and formats into a BOM/CRLF draft",
+        "real rust-analyzer returns symbols, diagnostics and cross-file definition from the private mirror",
+        "real clangd returns symbols, diagnostics and cross-file definition from the private mirror"
+      ]
+    }
+  },
+  "browsers": {
+    "folder": {
+      "tree": "working",
+      "command": "node scripts/tests/source-folder-smoke.mjs /usr/bin/google-chrome",
+      "inputSha256": "953e10013d0e58cf5589c4c587fff6550af5d4fbc27461f83730a0fd982bfbc9",
+      "result": {
+        "browser": "Chrome/159.0.8154.112",
+        "files": 3,
+        "selected": 2,
+        "engineCommands": false,
+        "sourceInfo": true,
+        "proposal": true,
+        "previewBeforeWrite": true,
+        "replacementFocus": true,
+        "retainedComment": true,
+        "retainedBomAndCrlf": true,
+        "mixedBlankLine": true,
+        "exactRefill": true,
+        "undo": true,
+        "reopened": true,
+        "readOnly": true,
+        "emptyFolder": true,
+        "managedRoot": true,
+        "staleComparisonRefused": true,
+        "compareRetry": true,
+        "cleanTabsReindexed": true,
+        "matchedDraftSkipped": true,
+        "leseReadAfterCompare": true,
+        "mixedEndingConflict": true,
+        "externalVersionRestored": true,
+        "interruptedSave": true,
+        "readOnlyRecovery": true,
+        "singleRestore": true,
+        "findLineRetained": true,
+        "occurrenceHandoff": true,
+        "selectedReplacementUndo": true,
+        "plainTextSelection": true,
+        "tabLimitBeforeDispatch": true,
+        "matchAfterFreeingTab": true,
+        "cancelledProposalDropped": true,
+        "proposalRetry": true,
+        "languages": [
+          "en",
+          "ja",
+          "zh-CN"
+        ]
+      }
+    },
+    "language": {
+      "tree": "working",
+      "command": "node scripts/tests/source-language-smoke.mjs /usr/bin/google-chrome",
+      "inputSha256": "6e492bbe4cae2671e712894ee631f77fa7c9fa804cff8b603f04eb04ec53bf38",
+      "result": {
+        "browser": "Chrome/159.0.8154.112",
+        "definition": true,
+        "caretMoved": true,
+        "cancel": true,
+        "dirtyDependency": true,
+        "diagnosticRange": true,
+        "undoDraft": true,
+        "stale": true,
+        "reconciledFormat": true,
+        "singleSave": true,
+        "compareKeptReceipt": true,
+        "undoAcrossTabs": true,
+        "undoTabClose": true,
+        "failedReadRetired": true,
+        "locales": [
+          "en",
+          "ja",
+          "zh-CN"
+        ],
+        "verifiedProposal": true,
+        "absentWorker": true,
+        "reviewedSave": true,
+        "restoredBytes": true,
+        "staleSaveRefused": true,
+        "draftRetained": true,
+        "readOnlyGodot": true
+      }
+    },
+    "godot": {
+      "tree": "working",
+      "command": "node scripts/tests/godot-preview-smoke.mjs /usr/bin/google-chrome",
+      "inputSha256": "7bb72cdb1c5da49ce8f80d9ac7d39133348a32206d23a0f5009221f01c699e9e",
+      "result": {
+        "browser": "Chrome/159.0.8154.112",
+        "engine": "4.5.stable.official.876b29033",
+        "fixtureAudioDriver": "Dummy",
+        "stale": "godot_source_changed",
+        "line": 3,
+        "nextLine": 4,
+        "nextFile": "scripts/follow.gd",
+        "rerun": "succeeded",
+        "afterReload": "cancelled",
+        "liveStopAndEdit": true,
+        "keyboardAndLeseAgree": true,
+        "externalChangeReviewed": true,
+        "onlyReviewedSaves": true,
+        "batchRerun": true,
+        "preservedDecoy": true,
+        "batchUndo": true,
+        "savedAndDraftSearch": true,
+        "leseSelectedReplace": true,
+        "partialSaveKeepsDraft": true,
+        "conflictFocused": true
+      }
+    },
+    "field": {
+      "tree": "working",
+      "command": "node scripts/tests/leselang-field-rule-smoke.mjs /usr/bin/google-chrome",
+      "inputSha256": "3f04d0730dd1c5bac045bc89bef5f967d6d127cac02344237d3a812b9bdc46ee",
+      "result": {
+        "status": "passed",
+        "steps": [
+          "The synthetic adapter received only the goal and selected descriptors. One keep reply, no adoption, then explicit activation on the open Fields draft.",
+          "Three edits produced one check. Handwriting removed the action immediately. Composing text produced zero checks until the committed value generated a fresh diff.",
+          "An invalid number kept its focus and blocked checking. At 390 px the author adopted a single changed row and undid it without touching separate edits. No self-trigger or disk writes.",
+          "At 320 × 568 a rule with initially identical output stayed available. Visibility and level selected two keep reasons and one text change. Undo preserved the later switch and level.",
+          "Manual replay worked at 320 px. Switching to Source retired the binding. Explicit Save and reload kept the same document ID, BOM, CRLF, trailing spaces and unrelated edits. No rule restarted.",
+          "The same rule recognized an existing label after reopening. An external edit between preview and adoption blocked the stale action and further replay. Both the external file and local draft survived."
+        ],
+        "source": "4d53dd0f0e3479609afa7f3099125c1c9b9467a738d6e9218c4100f22f3e8766",
+        "runtime": {
+          "pinned": true,
+          "protocolVersion": 4
+        },
+        "browser": "Chrome/159.0.8154.112",
+        "totals": {
+          "syntheticRequests": 1,
+          "checks": 25,
+          "explicitSaves": 1
+        }
+      }
+    },
+    "templates": [
+      {
+        "tree": "release",
+        "command": "node scripts/tests/leselang-template-rules-smoke.mjs /usr/bin/google-chrome",
+        "inputSha256": "226f9360d70f9b16b6a3d52fb838c7b66832d229b44e7d00e6619ac94d0961d1",
+        "browser": "Chrome/159.0.8154.112",
+        "source": "4439c391fad2ba3a419da0eaf84065c0d1bd0032fedab416bdac0a45717d5414",
+        "runtime": {
+          "pinned": true,
+          "protocolVersion": 4
+        },
+        "completedSteps": [
+          "With an empty cache both settings and Fields explained the missing runtime. Typing preserved a handwritten value without another request. Retried explicitly after staging the pinned worker in the disposable cache.",
+          "Created a verification from the starter, inspected its code and ordered slots, cancelled by keyboard, opted in locally, previewed, took, undid and preserved a handwritten name. Only Save wrote bytes. Reopening left the rule off.",
+          "Stopped a sample with a successful worker response still in transit. It left no result, changed value or saved declaration.",
+          "Tested unsaved defaults, a compiler failure and a corrected program locally. Editing retired the trial. Staged a manually verified program and saved three declarations without values or grants. Parse preview and save never ran Lese.",
+          "Copied a YAML rule to Markdown sections on another type. Duplicate targets were blocked and changing the template retired the mapping. Tested the new name and mapping on a narrow screen. The original rule stayed intact.",
+          "Created a story from the second type, opted in separately and edited the scene. The copied program suggested a new review heading, which was accepted, saved and reopened with no active grant.",
+          "Changing the rule cleared the grant. The staged rule ran on another file with reversed slots and an extra field. The new rule kept the draft. Both exact files reopened independently.",
+          "An external program change between preview and adoption blocked the old result without retry. A number in place of a text slot disabled activation before dispatch."
+        ],
+        "attempts": [
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          },
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 419,
+                  "bottom": 464,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 419,
+                  "bottom": 464,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          },
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          }
+        ]
+      },
+      {
+        "tree": "working",
+        "command": "node scripts/tests/leselang-template-rules-smoke.mjs /usr/bin/google-chrome",
+        "inputSha256": "226f9360d70f9b16b6a3d52fb838c7b66832d229b44e7d00e6619ac94d0961d1",
+        "browser": "Chrome/159.0.8154.112",
+        "source": "4d53dd0f0e3479609afa7f3099125c1c9b9467a738d6e9218c4100f22f3e8766",
+        "runtime": {
+          "pinned": true,
+          "protocolVersion": 4
+        },
+        "completedSteps": [
+          "With an empty cache both settings and Fields explained the missing runtime. Typing preserved a handwritten value without another request. Retried explicitly after staging the pinned worker in the disposable cache.",
+          "Created a verification from the starter, inspected its code and ordered slots, cancelled by keyboard, opted in locally, previewed, took, undid and preserved a handwritten name. Only Save wrote bytes. Reopening left the rule off.",
+          "Stopped a sample with a successful worker response still in transit. It left no result, changed value or saved declaration.",
+          "Tested unsaved defaults, a compiler failure and a corrected program locally. Editing retired the trial. Staged a manually verified program and saved three declarations without values or grants. Parse preview and save never ran Lese.",
+          "Copied a YAML rule to Markdown sections on another type. Duplicate targets were blocked and changing the template retired the mapping. Tested the new name and mapping on a narrow screen. The original rule stayed intact.",
+          "Created a story from the second type, opted in separately and edited the scene. The copied program suggested a new review heading, which was accepted, saved and reopened with no active grant.",
+          "Changing the rule cleared the grant. The staged rule ran on another file with reversed slots and an extra field. The new rule kept the draft. Both exact files reopened independently.",
+          "An external program change between preview and adoption blocked the old result without retry. A number in place of a text slot disabled activation before dispatch."
+        ],
+        "attempts": [
+          {
+            "status": "failed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 419,
+                  "bottom": 463,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            ],
+            "focus": "docFieldValue-0",
+            "problem": "Draft left unchanged · 保留已有的验证名称"
+          },
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 419,
+                  "bottom": 463,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 463,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          },
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 419,
+                  "bottom": 464,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 419,
+                  "bottom": 464,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          },
+          {
+            "status": "passed",
+            "typing": [
+              {
+                "width": 1100,
+                "result": "review",
+                "before": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    0,
+                    0
+                  ]
+                },
+                "after": {
+                  "top": 630,
+                  "bottom": 670,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "keep",
+                "before": {
+                  "top": 419,
+                  "bottom": 463,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                },
+                "after": {
+                  "top": 419,
+                  "bottom": 464,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                }
+              },
+              {
+                "width": 390,
+                "result": "review",
+                "before": {
+                  "top": 417,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    2,
+                    2
+                  ]
+                },
+                "after": {
+                  "top": 418,
+                  "bottom": 462,
+                  "visible": true,
+                  "focused": true,
+                  "caret": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ],
+            "totals": {
+              "modelRequests": 0,
+              "localChecks": 17,
+              "documentSaves": 3,
+              "templateSaves": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Test groups and attempts overlap. Counts are per suite. Input fingerprints identify test entry points. The rule fixture source digest also includes its test harness and source subset.",
+    "Synthetic author data and replies only. No model service, installed desktop application or mobile device was tested.",
+    "The first working-tree template attempt stopped at the existing one-pixel vertical position assertion with the field focused. The original limit remained in place in all comparisons."
+  ]
+}

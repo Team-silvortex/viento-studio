@@ -69,6 +69,8 @@ Text fields accept media markers. An existing structured media `src` may be repl
 
 Use **Save changes**, `Ctrl/Cmd+S`, or `Ctrl/Cmd+Enter` in field editing. When a save conflicts, **Keep draft** retains the draft. **Load latest (discard draft)** replaces it with the latest verified file. Leaving the editor then shows that text. The next save uses the revision you loaded.
 
+**Source 0.4.6.** Choose **Overwrite** only after checking the version shown. **Confirm overwrite** covers that version alone. If another editor saves again before Studio checks the write, the file and your draft stay separate. Choose **Save changes** again to see the new conflict. Press `Esc` to cancel. Shortcuts such as `Ctrl/Cmd+1` no longer select a conflict action.
+
 If a save succeeds and the index refresh fails, retry the refresh. Studio already has the saved file. A newly created document appears in the directory with its own title and content. Other entries and derived information can still reflect the preceding index. Template saves also wait for index refresh.
 
 Build and export read saved content. Returning to the desktop library retains the window draft but does not save it. Android interruption-recovery copies are not complete backups.

@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-29",
+  "source": "2489d493bb1ee4e868028fbf1d6a26e91f038c577fb121fe05b121bfe46678b8",
+  "runtime": {
+    "pinned": true,
+    "protocolVersion": 4
+  },
+  "preparedEditor": {
+    "format": "viento-prepared-editor-check",
+    "schemaVersion": 1,
+    "files": 1487,
+    "bytes": 15410586,
+    "manifestSha256": "b9592455253cc150faa8ea97cb1482497f67d4cacf9e260715c4c60d7691cca7",
+    "nodeVersion": "v24.20.0",
+    "nodeSha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "wasmSha256": "76b8fb46a5d047b4323acab2a6ad13321f66940394b6f78968ef49356ba3e424"
+  },
+  "command": "workload --root \"$root\" --draft documents/chapters/harbor-light.md --rule harbor-light --expected-revision \"$revision\" --allow-draft --local-inputs --preserve f1,f2",
+  "runs": [
+    {
+      "archive": "Harbor-Light.viento.zip",
+      "chapterSha256Before": "8d4799c59ae566b1973d5bb4b1828473d0b8bedf49edc40166f27773ab99e735",
+      "chapterSha256After": "8d4799c59ae566b1973d5bb4b1828473d0b8bedf49edc40166f27773ab99e735",
+      "reply": {
+        "status": "verified",
+        "revision": "sha256:c3cfc73fa94253f33c98ba997581129291c119ae4933cc8a9f87619939a3f34d",
+        "rule": "harbor-light",
+        "fields": [
+          {
+            "slot": "f1",
+            "group": "",
+            "label": "大纲",
+            "kind": "string"
+          },
+          {
+            "slot": "f2",
+            "group": "",
+            "label": "台词",
+            "kind": "string"
+          },
+          {
+            "slot": "f3",
+            "group": "",
+            "label": "正文",
+            "kind": "string"
+          }
+        ],
+        "result": {
+          "phase": "review",
+          "values": [
+            "阿禾退掉末班船的票。她自愿留下守灯，好让夜里归航的人认得渡口。",
+            "我今晚不走了。",
+            "售票员把零钱推回窗外。阿禾没数，朝黑漆漆的河心抬了抬下巴。“我今晚不走了。”她转身挑亮灯芯。末班船拐过芦苇荡，渡口的灯还在。"
+          ],
+          "preserved": [
+            "f1",
+            "f2"
+          ]
+        }
+      }
+    },
+    {
+      "archive": "Harbor-Light-Revision.viento.zip",
+      "chapterSha256Before": "7d5b4e06e8e88b786b4805698ba8d76f58de45044de6aadfd5040119beb3cd29",
+      "chapterSha256After": "7d5b4e06e8e88b786b4805698ba8d76f58de45044de6aadfd5040119beb3cd29",
+      "reply": {
+        "status": "verified",
+        "revision": "sha256:0082bef326205d85a72ccee6177581981be3e8c562d1bb18f68ca2d99d153bf7",
+        "rule": "harbor-light",
+        "fields": [
+          {
+            "slot": "f1",
+            "group": "",
+            "label": "大纲",
+            "kind": "string"
+          },
+          {
+            "slot": "f2",
+            "group": "",
+            "label": "台词",
+            "kind": "string"
+          },
+          {
+            "slot": "f3",
+            "group": "",
+            "label": "正文",
+            "kind": "string"
+          }
+        ],
+        "result": {
+          "phase": "review",
+          "values": [
+            "阿禾退掉末班船的票。她自愿留下守灯，好让夜里归航的人认得渡口。",
+            "总得有人替他们留盏灯。",
+            "售票员把零钱推回窗外。阿禾没数，朝黑漆漆的河心抬了抬下巴。“总得有人替他们留盏灯。”她转身挑亮灯芯。末班船拐过芦苇荡，渡口的灯还在。"
+          ],
+          "preserved": [
+            "f1",
+            "f2"
+          ]
+        }
+      }
+    }
+  ]
+}

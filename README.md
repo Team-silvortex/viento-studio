@@ -59,6 +59,12 @@ Pause both movies at **0.960 s** to spot the new title. The first shot in C007 i
 
 [Render locally on Linux](docs/FILM_TIMELINE.md#render-an-mp4-on-linux) with FFmpeg and the listed dependencies. To see what a recipient gets, [download the delivery ZIP](docs/test-results/film-delivery/EP01-C007-delivery.zip?raw=true) with the MP4, timeline, review records and checksums.
 
+## Write one line of a scene
+
+In [Harbor Light](docs/test-results/field-rule-handback/story.md), the last boat is leaving. Keep the outline, write a line of dialogue and let a local rule work it into the prose. [Pause and resume](docs/LESE_HARNESS.md#pause-edit-and-resume) lets you undo that suggestion without losing your own line. You can try both drafts with the local Lese worker, without a model account.
+
+[Original chapter project](docs/test-results/field-rule-handback/Harbor-Light.viento.zip?raw=true) · [Revised project](docs/test-results/field-rule-handback/Harbor-Light-Revision.viento.zip?raw=true) · [See the change](docs/test-results/field-rule-handback/story.png)
+
 <a id="从源码开始"></a>
 
 ## Run from source
@@ -92,4 +98,4 @@ For a local edit, [find the owning module](docs/ARCHITECTURE.md#reading-and-exte
 
 [Contributing](.github/CONTRIBUTING.md) · [0.5.0 goals](docs/MILESTONE_0.5.0.md) · [Issues](https://github.com/Team-silvortex/viento-studio/issues) · [Security](.github/SECURITY.md) · [GPLv3](LICENSE)
 
-[0.4.5 release notes](docs/RELEASE_0.4.5.md) · [Source checks](docs/test-results/release-0.4.5/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
+[0.4.6 release notes](docs/RELEASE_0.4.6.md) · [Source checks](docs/test-results/release-0.4.6/README.md) · [History](docs/history/README.md) · [Documentation policy](docs/DOCUMENTATION.md) · [Archived Chinese README](README.zh-CN.md)
